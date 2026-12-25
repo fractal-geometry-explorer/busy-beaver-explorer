@@ -15,14 +15,14 @@
   "<b>The question is open.</b> The tape is a list of numbers: runs <code>(001)^(2j)</code> separated by single <code>0001</code>. The bouncer side writes the same list in the complemented words <code>110</code> / <code>1110</code>. The recoding sweeps are proved in Lean (six crossing rules). In the samples, a cycle adds 2 to every entry and pushes new small entries at the left end. How the cycle starts and ends is not proved, so halting (A reading a 1) is not ruled out."
  ],
  "halting_odds": {
-  "asof": "8 December 2026",
+  "asof": "24 December 2026",
   "log10_p_ever": null,
   "p_ever": "no model yet",
   "p_hunt": "unknown",
   "outlook": "unknown",
   "route": "decode",
   "target": "unknown",
-  "model": "A list of counters all incremented together each cycle; how a cycle starts and ends is not proved, and a halt (A reading a 1) is never seen; no random element is identified.",
+  "model": "A list of counters all incremented together each cycle; a halt (A reading a 1) is never seen in the run. Cycle starts with made-up last blocks can halt. With the last blocks as the machine makes them and the counter drawn like in the real run, 4.6 million cycles gave no halt, so the chance per cycle is below about 7*10^-7 in that model. It is not zero there: 21 chosen counters in a row lead to a halt. Whether the real rule for the counter, N' = A + 4B + 13, ever produces such a list is not known.",
   "proof": "No random model yet.",
   "basis": "digest verdict and 'Does it halt from blank tape?' (open); no halt in 1.00*10^15 steps with whole rounds jumped",
   "confidence": "medium"
@@ -123,6 +123,18 @@
    "title": "Halts if and only if the run with whole rounds jumped stops",
    "text": "A second, faster run in Lean: its only jump is the rule for one unit of the counter, which does not depend on the length of the list; everything else is one machine step at a time. Lean proves with no hypothesis that the machine halts from blank tape if and only if this run stops. This does not decide the machine.",
    "where": "<code>halts_iff_stops</code>, <code>holdouts/1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC/lean/RoundRun.lean</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "A made-up cycle start can halt; none seen with the far end as the machine makes it",
+   "text": "At the start of a cycle the tape is a list of blocks on the left and a counter N on the right. With N and the leading even blocks drawn at random before every cycle, 22 of 6,887,472 cycles halt; for example N = 19 with left side <code>111011101101101101101110111101101101111101</code> (nearest cell first) halts after 915 steps. The cause is the last blocks, next to the end of the tape: with N drawn at random but those blocks left as the machine made them, 26.0 million cycles gave no halt; with the last ten redrawn, 22 of 7.2 million halt. None of the halting starts is known to occur in the run from blank tape.",
+   "where": "<code>holdouts/1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC/c/cycle_random.cpp</code>, <code>cycle_reach.cpp</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "A free counter can drive it into a halt",
+   "text": "Run every cycle exactly and choose only the counter N before each one: from 50 blocks of size 2, a list of 21 counters leads to a halt. Each cycle that stops five units short of the list takes 1 off the last block, and with the end piece <code>1 (011)^E 0011</code> and a last block of exactly 2 the next cycle halts. So no proof can allow every counter, however exactly it describes the end of the tape: it must use that the next counter is A + 4B + 13, made from two earlier blocks. In the real run such short counters were never seen more than 10 times in a row up to 10<sup>15</sup> steps; the chain uses 17.",
+   "where": "<code>holdouts/1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC/py/drain.py</code>"
   },
   {
    "level": "open",

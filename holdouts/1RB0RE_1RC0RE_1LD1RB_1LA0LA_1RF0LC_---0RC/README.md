@@ -32,7 +32,8 @@ Open. Lean (`lean/Blank.lean`): the halting configurations, no halt in 10^4 step
 
 ## Later
 
-1. Find the exact correspondence between the two encodings (which short-digit word each long block becomes).
+1. Done on 24 December: the two encodings are two spellings of one list of numbers (see "The tape is one list of numbers").
+   Next: a rule for the unsettled numbers in the zone.
 2. Sample at the A-left events, write the tape as a list of numbers and look for a pass map, as for the 1RB0LA_1RC--- family.
 3. Check whether the map is a counter (growth exponent below 1 suggests passes of growing length).
 
@@ -84,3 +85,30 @@ In words of runs of 1s (a = `1 3`, b = `1 7`, c = `1 5`, X = `12`, W = `10`) the
 A halt needs E to read `0 0`, that is A or B on `1 0 0`, or C on `1 1 0 0`; pairs of 0s inside the tape exist only within five
 cells of the head in 2e6 steps. Not proved, and the zone's rule is not decoded: the sweep rules of
 `lean/Transducers.lean` describe each pass over the trail, but no statement about the trail as a whole is proved.
+
+## The tape is one list of numbers (24 December 2026, night)
+
+**Two spellings of one list.** Most of the time the head works inside a short stretch of about 25 cells, a *packet*, that
+moves slowly left, or sweeps right. Right of it a number k is written `(110)^k 1010`. A pass to the right rewrites this as
+runs of 1s (`1 3`, `1 7`, `12`, ...), and the next pass to the left turns it back. So the two encodings seen before are
+one list. The trail reads 9, 5, 9, 5, 4, 6, 2, 3, 9, 4, 3, 9, 9, 9, 9, 4, 3, 8, 3, 9, ...
+
+**Which lists pass unchanged** depends on the numbers mod 4. Call a list *settled* if it splits into groups: a single number
+that is 1 mod 4 (5 or more), or a number that is 0 mod 4 (4 or more), then any amount of numbers that are 2 mod 4, then one that is 3 mod 4.
+
+**Proved in Lean** (`lean/Trail.lean`, kernel, no axioms beyond `propext` and `Quot.sound`): for every settled list, of any
+length and with numbers of any size, the head crosses it to the right from state C to state C, and the packet's pass back to the
+left writes the same list again, 14 cells further right (`trail`). This is the first statement about the trail as a whole.
+
+**Measured** (`py/settled.py`):
+
+- 60 of 60 random settled lists put into the tape pass unchanged. Of 60 lists spoiled at one number only 2 pass, so
+  "settled" is nearly, but not exactly, the right condition.
+- In the first 5*10^6 steps, at all 158 turns to the right after a long pass left, the list right of the head is settled from
+  the first number (118 times) or after at most 7 numbers; the last two numbers belong to the right end.
+
+**The zone.** The unsettled numbers near the turn, 1s, 3s in the wrong place and numbers with other separators, turn the
+packet round and get rewritten. Some periods have one turn there, others more than 100, and the order looks random. When
+the packet gets out, it leaves settled numbers behind on the right. No rule was found for how many turns a period
+needs, so the machine is not decided. A halt could only happen in the zone or at the ends of the tape, as long as the list right of
+the zone is settled.

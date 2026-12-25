@@ -185,6 +185,12 @@ In the changes of stage counted so far that end in a closed R, Z is always empty
 `narrow_port.py` writes the file, and its `check` finds an event after all of 1,500 random covered chains with 1 to 5 digits in Z.
 Open: an empty Q, an empty P before an item with a = 2 or 3, chains with defects, and left words with a junction cell.
 
+**Words of any width** (`stage_short`, `stage_short0`, `lean/Short.lean`, kernel only; `cF_sound` for the chain after the return).
+Words of one or two digits can wrap twice in one unit, which the shapes above do not allow. Here the change of stage is computed with the functions of the chain law: a unit fails at one increment of one item after another, and at that increment Q and P are all ones, whatever their widths. So one rule covers all widths. The return leaves a clean chain that can be computed, also for Z of any length, and from there the walk over the left words ends in another event. With Z empty the first Q of that chain must begin with three zero digits.
+Of the first 200 changes of stage in the real run after step 20,000,000, 31 have a covered shape; the theorems before this one cover 16 (`stage_count.py`).
+`1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RA_0LB---/py/short_port.py` writes the file. Its `check` compares with direct runs. In 2,000 random covered chains direct runs always reach an event, and in the 1,000 of them with Z not empty the tape after the return is the computed one.
+Not covered: an empty Q above a P that fails at its second or third increment, and an empty P before an item that fails in phase a = 2 or 3; also a P that fails at its second increment, and an item in phase a = 2 unless it is the first and Z is empty. Chains with defects and left words with a junction cell are open too.
+
 The files are written by `1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RA_0LB---/py/wave_port.py` from those of `1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_1LE---`. Its
 `check` compares the law with direct runs: 1,500 random chains, no mismatch. Narrower
 words and the lemma `StageChanges` are still open.

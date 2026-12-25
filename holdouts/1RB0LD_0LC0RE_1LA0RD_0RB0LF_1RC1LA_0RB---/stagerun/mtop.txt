@@ -1,0 +1,94 @@
+   0 x kind 1 cell    -6  plain  visits       1  extra cell gone after   0  2
+   1 A kind 2 cell    -4  plain  visits       2  extra cell gone after   0  s02
+   2 A kind 2 cell    -2  plain  visits       5  extra cell gone after   0  ss12
+   3 A kind 2 cell     0  plain  visits      10  extra cell gone after   0  s^4 1002
+   4 A kind 2 cell     2  plain  visits      36  extra cell gone after   5  s^5 2s0102
+   4 x kind 1 cell   -28  plain  visits       4  extra cell gone after   0  0002
+   5 A kind 2 cell     4  plain  visits      14  extra cell gone after   0  s^5 1s0120s02
+   5 B kind 1 cell   -29  plain  visits       1  extra cell gone after   0  21s02
+   6 A kind 2 cell     6  plain  visits      15  extra cell gone after   1  s^5 1s01sss1102
+   6 B kind 1 cell   -27  plain  visits       6  extra cell gone after   0  sss10002
+   6 x kind 1 cell   -54  plain  visits       1  extra cell gone after   0  2
+   7 A kind 2 cell     8  plain  visits      21  extra cell gone after   0  s^5 1s01sss21200s02
+   7 B kind 1 cell   -25  plain  visits      10  extra cell gone after   0  sss20210s02
+   8 A kind 2 cell    10  plain  visits      60  extra cell gone after   0  s^5 1s01 s^5 002s012
+   8 B kind 1 cell   -23  plain  visits      36  extra cell gone after   0  s^5 020s2002
+   9 A kind 2 cell    12  plain  visits      80  extra cell gone after   0  s^5 1s01 s^5 2sss201212
+   9 B kind 1 cell   -21  plain  visits      36  extra cell gone after   0  s^5 2sss0222102
+  10 A kind 2 cell    14  plain  visits     206  extra cell gone after  20  s^5 1s01 s^6 0ss0s10s1122
+  10 B kind 1 cell   -19  plain  visits      96  extra cell gone after   0  s^6 0ss1s00s02012
+  11 A kind 2 cell    16  plain  visits     365  extra cell gone after   0  s^5 1s01 s^6 2ss0 s^4 10011102
+  11 B kind 1 cell   -17  plain  visits      69  extra cell gone after   0  s^6 2ss1 s^4 20100122
+  12 A kind 2 cell    18  plain  visits     399  extra cell gone after   2  s^5 1s01 s^7 0s0 s^4 12221s012
+  12 B kind 1 cell   -15  plain  visits     134  extra cell gone after   0  s^7 0s1 s^4 22020s0202
+  12 x kind 1 cell   -72  plain  visits       3  extra cell gone after   0  2220s0202
+  13 A kind 2 cell    20  plain  visits     943  extra cell gone after   8  s^5 1s01 s^7 2s0 s^4 1s00ss2102002
+  13 B kind 1 cell   -13  plain  visits     134  extra cell gone after   0  s^7 2s1 s^4 2s02ss0002212
+  14 A kind 2 cell    22  plain  visits     784  extra cell gone after   2  s^5 1s01 s^8 00 s^4 1s22sss0s1021202
+  14 B kind 1 cell   -11  plain  visits     477  extra cell gone after   0  s^8 01 s^4 2s21sss1s22100002
+  14 x kind 1 cell   -68  plain  visits       6  extra cell gone after   0  s22sss0s21200002
+  15 A kind 2 cell    24  plain  visits    1862  extra cell gone after   8  s^5 1s01 s^8 20 s^4 1ss00ss2sss21122112
+  15 B kind 1 cell    -9  plain  visits     263  extra cell gone after   0  s^8 21 s^4 2ss01ss2sss122021102
+  16 A kind 2 cell    26  plain  visits    1553  extra cell gone after   1  s^5 1s01 s^14 1ss12ss2sss11222222122
+  16 B kind 1 cell    -7  plain  visits   16397  extra cell gone after   0  s^14 1ss21ss0sss212211121012
+  16 x kind 1 cell   -77  plain  visits       1  extra cell gone after   0  0ss1sss110021121012
+  16 x kind 1 cell  -106  plain  visits       2  extra cell gone after   0  11021121012
+  17 A kind 2 cell    28  plain  visits   17302  extra cell gone after   0  s^5 1s01 s^14 2ss02ss0sss00ss12002100102
+  17 B kind 1 cell    -5  plain  visits   16397  extra cell gone after   0  s^14 2ss11ss1sss20ss01202220022
+  18 A kind 2 cell    30  plain  visits   98327  extra cell gone after   5  s^5 1s01 s^15 0s0s0s0sss00 s^4 222202022202
+  18 B kind 1 cell    -3  plain  visits   32782  extra cell gone after   0  s^15 0s1s1s2sss01 s^4 0111101220002
+  18 x kind 1 cell   -80  plain  visits      12  extra cell gone after   0  s1sss20 s^4 1002101220002
+  18 x kind 2 cell  -102  plain  visits       2  extra cell gone after   0  0 s^4 2212101220002
+  18 x kind 1 cell  -124  plain  visits       3  extra cell gone after   0  200201220002
+  19 A kind 2 cell    32  plain  visits   92119  extra cell gone after   0  s^5 1s01 s^15 2s0s2s0sss00 s^4 0ss121211101212
+  19 B kind 1 cell    -1  plain  visits   32782  extra cell gone after   0  s^15 2s1s0s1sss20 s^4 2ss1202002022102
+  20 A kind 2 cell    34  plain  visits  196632  extra cell gone after   2  s^5 1s01 s^16 00ss00sss00 s^4 0ss201ss1211002222
+  20 B kind 1 cell     1  plain  visits   21862  extra cell gone after   0  s^16 01ss22sss01 s^4 1ss001ss00201100112
+  20 x kind 1 cell   -80  plain  visits      11  extra cell gone after   0  1sss20 s^4 2ss200ss11201100112
+  20 x kind 2 cell   -98  plain  visits       2  extra cell gone after   0  0 s^4 0ss222ss11201100112
+  20 x kind 2 cell  -120  plain  visits      11  extra cell gone after   0  ss102ss22201100112
+  21 A kind 2 cell    36  plain  visits  368349  extra cell gone after   1  s^5 1s01 s^16 20ss20sss00 s^4 0 s^4 1ss21110202001102
+  21 B kind 1 cell     3  plain  visits   65551  extra cell gone after   0  s^16 21ss10sss20 s^4 2 s^4 1ss20212101022022
+  22 A kind 2 cell    38  plain  visits  393241  extra cell gone after   1  s^5 1s01 s^20 02sss01 s^4 0 s^4 0ss01210210011220012
+  22 B kind 1 cell     5  plain  visits  349546  extra cell gone after   0  s^20 00sss10 s^4 1 s^4 2ss211120000001021002
+  22 x kind 3 cell  -118  plain  visits      44  extra cell gone after   0  s^4 1ss211201000001021002
+  23 A kind 2 cell    40  plain  visits    10^6  extra cell gone after   2  s^5 1s01 s^20 20sss02 s^5 2sss1ss21s0s210012202022212
+  23 B kind 1 cell     7  plain  visits    10^6  extra cell gone after   0  s^20 21sss21 s^5 2sss1ss20s0s1122111122020202
+  24 A kind 2 cell    42  plain  visits    10^6  extra cell gone after   1  s^5 1s01 s^25 02 s^5 2sss2ss00s1s2022002102111010002
+  24 B kind 1 cell     9  plain  visits    10^7  extra cell gone after   0  s^25 01 s^5 1sss2ss22s0s2102022111202111112
+  24 x kind 1 cell  -120  plain  visits      37  extra cell gone after   0  sss0ss20s1s2122022111202111112
+  25 A kind 2 cell    44  plain  visits    10^9  extra cell gone after   0  s^5 1s01 s^25 21 s^5 1sss2 s^5 1s0111002012012110002102
+  25 B kind 1 cell    11  plain  visits    10^7  extra cell gone after   0  s^25 20 s^5 0sss2 s^5 2s0100011200212112111122
+  26 A kind 2 cell    46  plain  visits    10^8  extra cell gone after   0  s^5 1s01 s^32 2sss2 s^5 2s0021221120021022102102012
+  26 B kind 1 cell    13  plain  visits    10^9  extra cell gone after   0  s^32 2sss1 s^5 0s02212011111202221221112002
+  27 A kind 2 cell    48  plain  visits   10^10  extra cell gone after   2  s^5 1s01 s^33 0ss1 s^6 2s2s2201210022020100112011022
+  27 B kind 1 cell    15  plain  visits    10^9  extra cell gone after   0  s^33 0ss0 s^6 1s0s12110221112110100102121202
+  28 A kind 2 cell    50  plain  visits   10^11  extra cell gone after   2  s^5 1s01 s^33 2ss1 s^6 1ss221ss0200120021100220210101002
+  28 B kind 1 cell    17  plain  visits    10^9  extra cell gone after   0  s^33 2ss0 s^6 0ss101ss1021002122100022202222112
+  29 A kind 2 cell    52  plain  visits   10^10  extra cell gone after   2  s^5 1s01 s^34 0s1 s^6 1ss10s0s011ss00212021020021200000202
+  29 B kind 1 cell    19  plain  visits   10^10  extra cell gone after   0  s^34 0s0 s^6 0ss01s1s212ss10202200121001210110222
+  29 x kind 1 cell  -175  plain  visits       3  extra cell gone after   0  s122ss10202200121001210110222
+  29 x kind 1 cell  -185  plain  visits       6  extra cell gone after   0  0ss21202200121001210110222
+  30 A kind 2 cell    54  plain  visits   10^10  extra cell gone after   1  s^5 1s01 s^34 2s1 s^6 1ss10s2s011 s^4 0012211201120221211101
+  30 B kind 1 cell    21  plain  visits   10^10  extra cell gone after   0  s^34 2s0 s^6 0ss01s0s122 s^4 1111102221202212001010102
+  31 A kind 2 cell    56  plain  visits   10^11  extra cell gone after   2  s^5 1s01 s^35 01 s^6 1ss10ss0011 s^6 01120022101211000021001
+  31 B kind 1 cell    23  plain  visits   10^10  extra cell gone after   0  s^35 00 s^6 0ss01ss2212 s^6 10021010100210002222222202
+...
+  44 A kind 2 cell    82  plain  visits   10^16  extra cell gone after 140  s^5 1s01 s^53 0 s^12 11ss20ss110 s^4 0ss211s1010100s02201100
+  75 A kind 2 cell   144  plain  visits   10^34  extra cell gone after 4670  s^5 1s01 s^69 2 s^28 1s1ss1 s^16 1 s^4 21 s^4 21ss0sss1ss01s
+...
+ 476 B kind 1 cell   913  plain  visits   10^97  extra cell gone after   0  s^323 0 s^113 1 s^335 0 s^37 1 s^5 2 s^28 0s1 s^4 2 s^34 1 s
+ 476 x kind 3 cell -2180  plain  visits  10^111  extra cell gone after   0  s^37 0 s^5 0 s^28 0s1 s^4 2 s^34 2 s^5 01 s^8 00 s^19 2s0s0 
+ 477 A kind 2 cell   948  plain  visits  10^231  extra cell gone after   2  s^5 1s01 s^323 2 s^113 0 s^336 0 s^36 1 s^5 1 s^28 1s0 s^4 1
+ 477 B kind 1 cell   915  plain  visits   10^97  extra cell gone after   0  s^323 2 s^113 1 s^336 2 s^36 2 s^5 0 s^28 2s0 s^4 1 s^35 0 s
+ 478 A kind 2 cell   950  plain  visits   10^98  extra cell gone after   2  s^5 1s01 s^324 0 s^112 0 s^336 2 s^36 1 s^5 1 s^28 1s0 s^4 1
+ 478 B kind 1 cell   917  plain  visits  10^130  extra cell gone after   0  s^324 0 s^112 1 s^336 1 s^36 0 s^5 2 s^28 0s2 s^4 2 s^35 1 s
+ 478 x kind 3 cell -2180  plain  visits  10^111  extra cell gone after   0  s^36 0 s^5 0 s^28 0s1 s^4 2 s^35 2 s^4 01 s^8 00 s^20 20s0 s
+ 479 A kind 2 cell   952  plain  visits  10^232  extra cell gone after   2  s^5 1s01 s^324 2 s^112 0 s^337 0 s^35 1 s^5 1 s^28 1s0 s^4 1
+ 479 B kind 1 cell   919  plain  visits   10^97  extra cell gone after   0  s^324 2 s^112 1 s^337 1 s^35 1 s^5 1 s^28 1s1 s^4 0 s^36 1ss
+ 480 A kind 2 cell   954  plain  visits   10^98  extra cell gone after   2  s^5 1s01 s^325 0 s^111 0 s^337 2 s^35 1 s^5 1 s^28 1s0 s^4 1
+rare events by type {'x': 116, 'A': 480, 'B': 475}; with an extra cell on the left: 0
+  up to type A the extra cell was gone after (visits: times) {'2': 431, '0': 25, '1': 15, '8': 3, '5': 2, '20': 1, '140': 1, '11': 1, '4670': 1}
+  up to type B the extra cell was gone after (visits: times) {'0': 475}
+  up to type x the extra cell was gone after (visits: times) {'0': 116}
+100000000 steps cell by cell: 70 rare events, among them in order the first 45 of this script; after those 0 of type A or B

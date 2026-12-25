@@ -129,9 +129,21 @@
    "where": "<code>py/trail.py</code>, <code>README.md</code>"
   },
   {
+   "level": "kernel",
+   "title": "The trail moves 14 cells right, for settled lists of any length",
+   "text": "Write a number k as the cells <code>(110)<sup>k</sup> 1010</code>. A list of numbers is settled if it splits into groups: one number that is 1 mod 4 (at least 5), or one that is 0 mod 4 (at least 4), then numbers that are 2 mod 4, then one that is 3 mod 4. For every settled list the head crosses it to the right from state C to state C, and the pass back to the left writes the same list 14 cells further right.",
+   "where": "<code>trail</code>, <code>lean/Trail.lean</code>"
+  },
+  {
+   "level": "heuristic",
+   "title": "The tape is one list of numbers, settled except near the turn",
+   "text": "The two encodings of the tape are two spellings of one list of numbers. At 158 of 158 turns after a long pass left in the first 5&middot;10<sup>6</sup> steps, the list right of the head is settled after at most 7 numbers. The unsettled numbers in the zone turn the head round and get rewritten, once or more than 100 times per period, in an order that looks random. Measured, not proved.",
+   "where": "<code>py/settled.py</code>"
+  },
+  {
    "level": "open",
    "title": "Does it halt from blank tape?",
-   "text": "Not known. No macro rule has been proved for this machine yet; see the README's Later section for the next steps. <b>Next step (5 December 2026).</b> DeepMind's stack reduction (PR 55, compiled here) gives a proved reduced system, and busycoq's template scan finds one counter at the left end, where the head keeps returning. Next, as the README plans: find the exact correspondence between the two encodings (which short digit word each long block becomes), then sample at the A-left events and fit a pass map on the list of digits.",
+   "text": "Not known. The settled part of the tape has a proved rule, the zone does not; see the README's Later section for the next steps. <b>Next step (5 December 2026).</b> DeepMind's stack reduction (PR 55, compiled here) gives a proved reduced system, and busycoq's template scan finds one counter at the left end, where the head keeps returning. The two encodings are now matched, and the settled part of the list is proved to pass unchanged. Next: a rule for the unsettled numbers in the zone, where the head turns.",
    "where": "",
    "hand": true
   }

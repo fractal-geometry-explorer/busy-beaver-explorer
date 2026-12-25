@@ -327,6 +327,76 @@ left and entries of any size on the right, run for 3·10^5 or 10^6 steps, did no
 one tape met in such runs was joined to the right half of another, with the same state and the same few cells next to the head (2 or more on
 each side), 2 of about 90,000 joined tapes halted within 30,000 steps. So the two halves must know something about each other, but little.
 
+**One whole cycle as a map on the two sides of the tape** (24 December 2026). Write the left side with the
+nearest cell first, c = `011`, and let a cycle start be state B on the 0 of `0 1 (001)^N`, with `1 1 1`, blocks
+`c^k 0111` and a short end piece on the left. Then a cycle is:
+
+1. *Rounds.* While the counter has units left, `round` (proved in Lean) gives one unit: the list on the right is only
+   stored, and all that happens is a short rewriting at the near end of the left side. Whole blocks of even size are crossed in one pass
+   to the left, and each comes back as one odd entry of the list, so the left side is read like a stack.
+2. *The last two rounds* (observed, on random tapes with last entry at least 3). The round that takes the last unit follows the same rule (2,239 of
+   2,239). The round after it, with the counter used up, ends in the next cycle start (3,000 of 3,000): with s = (g1, g2, entries − 1) its last two numbers y, z
+   make the new counter N = 4y + z + 3, which is odd, and the others become the new blocks, the last one nearest the head.
+
+So all the machine keeps from cycle to cycle is the left side and N. In 74,000 cycles from 6,000 random starts the left side always had
+the shape above, with about 310 different end pieces (`01`, `101`, `(1011)^j 101`, ...), and none halted.
+
+**A cycle start of this shape can halt** (`c/cycle_random.cpp`, exact runs from made-up starts). When the counter
+and the leading even blocks are drawn at random before every cycle, and only what lies beyond them is kept from
+the cycle before, 22 of 6,887,472 cycles halt. Two of the shortest, each checked with a second, plain simulator like the other 20:
+
+| N | left side, nearest cell first | halts after |
+|---|---|---|
+| 19 | `111011101101101101101110111101101101111101` | 915 steps |
+| 5 | `1110111011011011110110110110110011` | 1,023 steps |
+
+When nothing is redrawn, so that N and the blocks are the ones the machine made itself, 5.1 million cycles from random starts gave
+no halt. The two counts are not a fair comparison of rates, because the tapes of the unchanged runs grow larger (about 100,000
+steps per cycle against 10,000).
+
+None of the halting starts is known to occur in the run from blank tape. The next measurement shows where they come from.
+
+**The halts come from the last blocks, not from the counter** (24 December 2026, `c/cycle_reach.cpp`, observed). Let the
+reach of a cycle be d = (N − 1)/2 − (number of blocks), the d of the far-end table above.
+
+- *Real run.* Up to 10^15 steps each of the three start states makes about 2,606 cycle starts, and step count ≈ 21.7 × (number of cycles)^4.
+  The number of blocks grows to 7,820, but the reach does not grow: half of its values lie between −5 and 3 and all
+  after the first ten cycles between −76 and 33, with much the same spread in cycles 200 to 400 as in cycles 1,600 to 2,600.
+- *Counter drawn at random, everything at the far end left as the machine made it.* No halt in 26.0 million cycles: 21.4 million with d drawn evenly
+  (widths 6 to 50, lists of 30 to 100 blocks) and 4.6 million with d taken from the real run (lists of 80, 160 and 320 blocks).
+- *The sizes of the last 10 even blocks redrawn as well* (from 0, 2, 4, 6): 22 halts in 7.2 million cycles. Redrawing only the
+  last three, or only blocks at least one, three or six places further in, gave none in about a million cycles each, too few to tell.
+
+So the halting starts above come from putting made-up blocks next to an end piece that does not belong to them; `cycle_random` does that
+too. A proof has to say which last blocks go with which end piece. It cannot leave the counter free, though: see the next paragraph.
+
+What it means for the run: no halt was seen at any tape size, so there is no rate to scale, only a bound. The spread of the reach
+is the same at every size, so if there is a chance of a halt per cycle at all, it should not fade as the tape grows. The 4.6 million cycles with
+real reaches put it below about 7·10^-7 per cycle (95%). In this model the run so far had less than a 0.2% chance
+to halt, and a halt would typically take more than a million cycles, about 10^25 steps. The model takes the reach as given from outside, which in the
+real run it is not: it comes from blocks made earlier at the far end.
+
+**A free counter can drive the machine into a halt** (24 December 2026, `py/drain.py`, exact, cell by cell). Start from 50 blocks of size 2
+and the end piece `01`, run every cycle exactly, and before each cycle choose only the counter N. With the reaches 9, −5, −4, then −5 seventeen
+times, then 0, the machine halts in the 21st cycle, after 485,475 steps of it. All these reaches occur in the real run. What happens:
+
+1. Reaches 9, −5, −4 leave the end piece `(011)^4 0011` behind blocks of size 4.
+2. A cycle with reach −5 stops at the last block and takes 1 off it (the first time it goes from 4 to 3). After five of them the block is used up, and the end piece is `1 (011)^4 0011`.
+3. Reach −5 again takes 1 off the new last block each time, from 14 down to 2.
+4. With end piece `1 (011)^E 0011` (tried: E = 2, 4, ..., 14) and a last block of exactly 2, every reach tried from −4 to 30 halts. With last blocks of 0, 1 and 3 to 8
+   none did (12 and 20 blocks, the others of size 2, 4 or 6).
+
+So no closed set that allows every odd counter, or even just the reaches seen in the real run in any order, can avoid the halt, even if it
+remembers the far end exactly. A proof has to use N' = A + 4B + 13: the next counter comes from blocks made at the far end earlier.
+That may well be enough to forbid the chain above, but this is not shown. In the real run up to 10^15 steps, a reach of −5 or
+less was never seen more than 10 cycles in a row (the chain has 17), and the end piece `(011)^E 0011`, E at least 2, stood at 3 of the 7,817 cycle starts
+of the three start states, with last blocks 4, 8 and 4; the form with a 1 in front never did. The 26.0 million cycles above did not meet the chain
+because a random counter almost never hits the same block so many times in a row; so if halts are possible at all, the true chance per cycle may be far below the
+bound given above.
+
+Closed sets with less memory fail sooner (observed, by sampling): when it is only known which 2 to 14 neighbouring pieces of the left side may follow
+each other, and sizes only as 1, 2, or larger odd or even, a halt turns up within a few thousand tries for every length.
+
 ```sh
 # cycle starts from the Lean run (LEAN_PATH as lean/check.sh sets it), then the far-end table
 lean --run holdouts/1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC/lean/EngineRun.lean 20000 A cycles > /tmp/cycles.txt
@@ -338,6 +408,14 @@ python3 holdouts/1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC/py/cycle_table.py /tm
 python3 holdouts/1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC/py/engine_check.py 20000000
 g++ -O2 -march=native -o round_sim holdouts/1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC/c/round_sim.cpp
 ./round_sim A 12000 check    # compares the whole tape after every jump, a minute; ./round_sim A 100000000 for a long run
+g++ -O2 -march=native -o cycle_random holdouts/1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC/c/cycle_random.cpp
+./cycle_random 21 170 12 12 4       # counter and leading blocks redrawn: a halt every few 100,000 cycles
+./cycle_random 24 170 10 10 4 12    # the machine left alone for 12 cycles at a time
+g++ -O2 -march=native -o cycle_reach holdouts/1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC/c/cycle_reach.cpp
+./cycle_reach real A 1e13           # cycle starts of the real run
+./cycle_reach draw 5 100 30 12      # counter drawn at random: no halt
+./cycle_reach draw 21 100 30 12 10 4   # last 10 blocks drawn too: a halt every few 100,000 cycles
+python3 holdouts/1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC/py/drain.py    # chosen counters lead to a halt, 2 seconds
 ```
 
 ## Pages

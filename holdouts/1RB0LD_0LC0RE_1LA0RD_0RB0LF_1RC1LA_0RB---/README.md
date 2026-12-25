@@ -286,6 +286,107 @@ condition alone is not kept: `cell_z1`, `cell_110` and `cell_q3` pass cells of t
 tape can get one of the words that way. So an invariant has to speak about both sides of the tape. Searches for one of a
 simple kind (all words of up to 12 cells on both sides of the head, with or without the phase of the layout) failed:
 each closed set found contains a halting configuration.
+
+**A candidate for the invariant: one pattern for each side (24 December 2026, tested, not proved).** At an event, read
+both sides away from the event cell.
+
+- Left: none of the 9 words `111`, `11000`, `00011`, `00001`, `110011`, `0001000`, `1101011`, `00010011`, `11001000`.
+- Right: 0, then in blocks a = 00, b = 01, c = 10, d = 11
+  `(ac|cc)* d Q ( P cd Q | P b Q | Z d Q )* END`, where `Q = (ab|bb)* b`, `P = (ca|cc)*`, `Z = (ac|cc)(ac|cc)*`, and
+  END is `cacc`, `acacc`, or nothing if the last item is `d abb` or `b abb`; blank behind it.
+
+The right pattern is the layout of the stage law with two more ways to go on after `01`, and with the ends that the run
+shows. `c/mpair.cpp` tests the pair (`stagerun/mpair.txt`, trusted):
+
+- On the run to 5·10^9 steps the right side is in its pattern at every one of the 7,055,859 events tested (all in the
+  first 10^6 steps, 1 in 64 later) but the first, at step 44. The left side is in its pattern at 99.97 % of them.
+- Of 1,000,000 random members, with the left and the right side drawn independently, none halts within 2·10^7 steps, and
+  all but 2 come back to the pair in that time. The way back can be long (18,740,301 steps in one case).
+
+This suggested that the two sides need no link at events. The paragraphs below show that they do for a similar pair, so
+this one is probably false too, although no member that halts was found among 900,000 aimed at that. If every member of the pair comes
+back to the pair, this machine never halts. That is not proved. Five checkers for all members at once (sets of
+automaton states for the far cells, repeated stretches as one item, exact languages by saturation) each report a halt
+that no real tape was seen to have, because they lose what the head changed far from where it is now. Widening the
+pair until every event stays inside it fails too: left tapes with `111` near the event cell occur, and they halt with some
+right sides of the pattern, so those events need a link between the sides.
+**A tighter pair, refuted (24 December 2026).** *This pair is not an invariant: a member of it halts, see the next
+paragraph. The tests below did not find that member.* The 2 members above that
+did not come back are not near a halt: they keep a stretch deep on the right that the grammar does not allow, so they are
+only outside the pair. Two automata replace the grammar and the 9 words (`stagerun/mpair_left.aut`, 19 states, and
+`stagerun/mpair_right.aut`, 29 states, format in `c/mpair_aut.cpp`):
+
+- Left: `0 (010|110|100|1010)* 1`, that is 3-cell digits and the 4-cell separator, with at most one extra cell between two
+  of them.
+- Right: a language given by its 8-cell windows, grown until no tested move left it, restricted to tapes that are events.
+
+`stagerun/mpair_aut.txt` (trusted):
+
+- On the run to 5·10^9 steps the right side is in its pattern at all 7,055,859 events tested, the left side at all but 5
+  (the first at step 166,585). So events of the run lie in the pair.
+- Of 5,000,000 random members, with the two sides drawn independently, none halts and every one comes back to the pair,
+  the slowest after 10,717 steps. On the way back 94,539 of them pass an event with the left side outside its pattern;
+  in 150 of these the right side is outside too, never before the left.
+
+**A member that halts, and the condition that is left (24 December 2026).** The left side
+`010010010010010010010010010010011101` with the right side `01101101001010101` is in the tighter pair (at steps 0 and 5
+only) and halts at step 2,475. Random members miss such tapes: all six found by a search aimed at them have 9 or more
+digits `100` in a row next to the event cell, or nearly so, and the extra cell behind them. So both sides being in their
+patterns is not enough.
+
+What the left side does can be written down exactly. A visit in D to `0 y` that comes back changes y as follows; w* stands
+for w after one visit, w** after two (`visit` in `py/mtop.py`; equal to the machine run directly on all 65,535 y of up to
+16 cells, not proved in Lean):
+
+| y | becomes |
+|---|---|
+| `0 w` | `1 w` |
+| `11 w` | `10 w` |
+| `10 0 w` | `010 w*` |
+| `10 10 w` | `1010 w**` |
+| `10 1110 w` | `010 110 w*` |
+| `10 1111 w` | halts |
+| `10 110 w` | `010` and then what this table makes of `10 w*`, without a new visit |
+
+- Rule z1 puts `1010` in front of y, rule q110 puts `010`, and q3 puts one extra `1`.
+- *One extra cell is safe for ordinary moves.* Take every left side made of digits and separators with one extra `1` or
+  one extra `0` in front, and close it under visits and the pushes `010` and `1010`. Up to 26 cells the result is exactly
+  the language of a small automaton and no visit halts. `stagerun/mleft_closed.aut` (32 states) is the union of the two.
+- *Three extra cells are not.* With extra `1`s put in front at any time in between, up to 22 cells: none of the left sides
+  halts with 1 (40,786 of them) or 2 (141,274), and 314 halt with 3.
+- Extra cells come only from the **rare events**: Z empty, then Q = 1^w, 0 1^k or 1 0 1^k before `01 00` (the shapes of q1,
+  q2, q3). From a left side without an extra cell all rare moves tested stay inside the closed set. From one with an extra
+  cell some leave it.
+- The extra `1` that a rare move leaves in front of j digits `100` is gone after 2·3^(j-1) - 1 visits (measured for j up
+  to 6, when no other extra cell or separator is close).
+
+On the run (`c/mrare.cpp`, `stagerun/mrare.txt`, trusted): to 5·10^9 steps the left side is in the closed set at all
+9,392,256 events tested, and **all 84 rare events start from a left side with no extra cell**.
+
+So what is missing is a statement about time, not about shape: after each rare event the extra cell is gone before the
+next one. That compares the left counter with the counters on the right, and it fails for some tapes of the same shape.
+Patterns for each side separately do not seem able to express it.
+
+**The gap between rare events against the life of the extra cell (24 December 2026, tested, not proved).** Some rare
+events follow each other after one or two events. Those lie inside a visit to the left side, which halts only at
+`10 1111`, so they can be left out. `py/mtop.py` lists the others, the outermost ones. It does visits by the table above and
+runs of events at one cell by the chain law, and it agrees with a run cell by cell over 10^8 steps (45 outermost events).
+
+The outermost rare events form a cycle. Once in each round (type A) the right side is `011000101` and then blank, two cells
+further to the right than the round before, and the left side starts with s^5 1 s 0 1 s^n (s = `1010`, digits
+0 = `010`, 1 = `110`, 2 = `100`). Then comes one with a fixed right side of 44 cells (type B), and in some rounds one or
+more others (type x). In 480 rounds (`stagerun/mtop.txt`, trusted):
+
+- there are 1,071 such events, and **all of them start from a left side with no extra cell**;
+- the extra cell is seen only between a type B or x event and the next type A event. It is gone after 2 visits in 431
+  of 480 rounds, after at most 20 in 478, and after 140 and 4,670 in the other two;
+- the gap before type A grows with n: 2·10^5 visits in round 20, at least 10^25 from round 100 on and at least 10^92
+  from round 440 on. The extra cell came closest in round 4 (5 visits of 36); in round 75, where it lasted 4,670 visits,
+  the gap was 10^34.
+
+The extra cell lasts long only if many digits 2 follow it directly, and in late rounds the words between long runs of s
+are mostly single digits. So a failure looks less and less likely, but this is no proof: it needs a law for the cycle,
+from the left side at one type A event to the left side at the next.
 - Why D never reads 1 with a 1 to its left (millions of times per 10^8 steps): a local invariant that no CTL window
   up to 8 cells captures; it should follow from the decoded layout.
 
@@ -295,6 +396,16 @@ each closed set found contains a halting configuration.
 - `c/mcell.cpp`: which rule of `lean/MCell.lean` or `lean/MSweep.lean` applies at every event of the run (5·10^9 steps:
   about 100 s);
   `py/mcell_stages.py`: the same at the changes of stage (`ST=60`: about a minute).
+- `c/mpair.cpp`: tests the candidate pair of patterns on the run and on random members (the log: first two lines of
+  `mpair 5000000000 1000 1000000`, last line of `mpair 1000 1000000 20000000`).
+- `c/mpair_aut.cpp`: the same test for the tighter pair (a minute; the log: `mpair_aut stagerun/mpair_left.aut
+  stagerun/mpair_right.aut 5000000000 5000000 20000000`).
+- `c/mrare.cpp`: extra cells on the left at the events of the run, and the member of the tighter pair that halts (under a
+  minute; the log: `mrare stagerun/mleft_plain.aut stagerun/mleft_closed.aut 5000000000`, then with the two sides above and
+  10000 steps).
+- `py/mtop.py`: the outermost rare events, their gaps and the life of the extra cell (`run 480`: under two minutes;
+  `check 100000000`: half a minute; the log holds the first and last lines of the
+  one, rounds 44 and 75, and the other).
 - `py/msweep_gen.py` writes the word lists and the certificate of `lean/MSweep.lean`, or checks them (a second).
 - `py/make_lean.py py/lean_config.json lean/` (from this folder; the config holds the renaming) writes
   `lean/VisitL.lean`, `lean/VisitR.lean`, `lean/Counter.lean`, `lean/Stream.lean`; `py/rows.json` holds the rows.

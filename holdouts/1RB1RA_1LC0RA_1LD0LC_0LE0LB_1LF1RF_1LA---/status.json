@@ -10,10 +10,10 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 9 December 2026.",
+ "asof": "Status as of 24 December 2026.",
  "verdict": [
   "<b>The question is open.</b> A bouncer over a 1010… background growing to the right, with a slowly growing left end whose outermost 40 runs stay frozen while defects (00, 11, 0000) churn behind them; chaotic, open.",
-  "Lean proves that it halts if and only if a head meets <code>000</code> in state C (kernel), the 18 collisions of the head with single defects, no halt in the first 10<sup>7</sup> steps and 8 shift rules of the sweeps; the census of collisions and the rest of the description are observation of the run, marked as such."
+  "Lean proves that it halts if and only if a head meets <code>000</code> in state C (kernel), the 18 collisions of the head with single defects, no halt in the first 10<sup>7</sup> steps and 8 shift rules of the sweeps; the census of collisions and the rest of the description are observation of the run, marked as such. Since 24 December Lean also proves that the regular low part at the fast end goes round for ever, for every tape beyond it, unless the head is lost out there; so a halt can only come from the defects of the slow side."
  ],
  "halting_odds": {
   "asof": "8 December 2026",
@@ -138,6 +138,18 @@
    "where": "<code>halting_seed</code>, <code>lean/Seed.lean</code>"
   },
   {
+   "level": "kernel",
+   "title": "The low part never stops, unless the ray is lost beyond it",
+   "text": "Seen from the fast end, the tape has two regular long stretches and then a third. Cut it a little way into the third. With at least 17 pairs <code>10</code> there and <em>any</em> tape behind them, either the low part goes round for ever, the same again every 32 sweeps with its two stretches 32 and 8 cells longer, or at some arrival the head never comes back from the pairs: the machine halts further on or runs there for ever. Two generated tables are behind it, both checked by the kernel: 1,052 claims about how the head can come back from a tape of which only the first cells are known, and 1,175 entries showing that the 37 arrivals of a cycle never bring the number of pairs more than 14 below its start, since the cycle adds 12. The Lean files treat the mirror image; <code>halts_iff</code> in <code>lean/Mirror.lean</code> carries halting over.",
+   "where": "<code>forever</code>, <code>lean/Forever.lean</code>; <code>cycle32</code>, <code>lean/Cycle32Glue.lean</code> (written by <code>py/cycle32.py</code>); <code>sound</code>, <code>lean/Return.lean</code>; <code>lean/ReturnData.lean</code> (written by <code>py/returns.py</code>)"
+  },
+  {
+   "level": "kernel",
+   "title": "The run from blank tape is on that cycle; a halt can only come after the head is lost beyond it",
+   "text": "After 698,020 steps from blank tape (sweep 320) the machine is at the start of the cycle with 19 pairs. So the low part goes round for ever or the head is lost beyond the second cluster, and if the machine halts, the head has first been lost there. These steps too are evaluated by the kernel.",
+   "where": "<code>run_from_blank</code>, <code>lost_of_halts_original</code>, <code>lean/FromBlank.lean</code>"
+  },
+  {
    "level": "trusted",
    "title": "How a <code>000</code> survives, in the first 10<sup>10</sup> steps",
    "text": "Of the blocks <code>000</code> that outlive the collision that made them, 258 had the head on the slow side; the next head, moving right, has a single phase and destroyed each of them (a proved collision rule). 1 was left behind a head that turned back at <code>0011</code>; the next head came moving left, once: formed at step 102,826,942 and reached 39 steps later in state D. In synthetic runs the returning head is in the dangerous phase in none of 310 placements of one or two defects beyond the pair and in 15 of 489 placements of up to six random defects.",
@@ -173,6 +185,11 @@
     "level": "kernel",
     "value": "one collision",
     "text": "Halts iff a head meets <code>000</code> in state C (moving left)."
+   },
+   {
+    "level": "kernel",
+    "value": "32 sweeps, for ever",
+    "text": "The low part at the fast end goes round whatever stands beyond it, unless the head is lost there; proved for the run from blank tape from step 698,020 on."
    },
    {
     "level": "trusted",
@@ -241,6 +258,7 @@
     "heading": "What is proved, and what is not",
     "html": [
      "<ul><li><b>Sweeps</b> (<code>lean/Sweeps.lean</code>, kernel): B and A shift <code>10</code>↔<code>01</code> rightward; B, C and D cross leftward unchanged; for every number of copies and every tape around.</li><li><b>Bounded run</b> (<code>lean/Blank.lean</code>): no halt in 10<sup>7</sup> steps (native), 10,000 (kernel); the halting transition is the only way to stop.</li><li><b>The halting collision</b> (<code>lean/Collision.lean</code>, kernel): halts from blank tape iff the run reaches the configuration described above (<code>halts_iff_collision</code>; the halting transition can only be reached through it, <code>back</code>).</li><li><b>Particle table</b> (<code>lean/Particles.lean</code>, kernel): 18 window rules, one per defect, direction and phase, each proved by <code>rfl</code> for every tape around.</li><li><b>The halting collision</b> (<code>lean/Collision.lean</code>, kernel): halts from blank tape iff the run reaches the configuration described above (<code>halts_iff_collision</code>; the halting transition can only be reached through it, <code>back</code>).</li><li><b>Particle table</b> (<code>lean/Particles.lean</code>, kernel): 18 window rules, one per defect, direction and phase, each proved by <code>rfl</code> for every tape around.</li></ul>",
+     "<p><b>Proved for every tape beyond (24 December 2026).</b> The tape at the fast end has two long regular stretches, then a third. Cut it a little way into the third. Lean's kernel shows that whatever stands beyond the cut, the low part comes back every 32 sweeps for ever, with its two stretches 32 and 8 cells longer, or the head is lost out there at some arrival (it halts, or never comes back). The reason: three pairs <code>10</code> before the far tape, everything that comes back is the same head moving left, and the pairs it uses up never outrun the 12 pairs the cycle adds. The run from blank tape is on this cycle from step 698,020 on, so a halt can only come from the defects beyond (<code>lean/Forever.lean</code>, <code>lean/FromBlank.lean</code>).</p>",
      "<p>The census of collisions and everything about the run's long-term behaviour is observation of the simulated run (trusted or heuristic). Nothing here decides halting.</p>"
     ]
    },
@@ -283,7 +301,7 @@
    }
   ]
  },
- "summary": "A bouncer over a 1010… background growing to the right, with a slowly growing left end whose outermost 40 runs stay frozen while defects (00, 11, 0000) churn behind them; chaotic, open. Accelerated run: no halt in 3.72e13 steps.",
+ "summary": "A bouncer over a 1010… background growing to the right, with a slowly growing left end whose outermost 40 runs stay frozen while defects (00, 11, 0000) churn behind them; chaotic, open. Accelerated run: no halt in 3.72e13 steps. Lean: the regular low part at the fast end goes round for ever, for every tape beyond, unless the head is lost there.",
  "family": "bouncer over a 10 background with a defect gas",
  "decision": "open"
 }

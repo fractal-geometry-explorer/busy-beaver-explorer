@@ -192,6 +192,12 @@
    "where": "<code>stage_z</code>, <code>lean/StageZ.lean</code>, written by <code>py/narrow_port.py</code> in 1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RA_0LB---"
   },
   {
+   "level": "kernel",
+   "title": "A change of stage with words of any width reaches another event, with two exceptions",
+   "text": "Words of one or two digits can wrap twice in one unit, which the shapes above do not allow. Here the change of stage is computed with the functions of the chain law: a unit fails at one increment of one item after another, and at that increment Q and P are all ones, whatever their widths. So one rule covers all widths. The return leaves a clean chain that can be computed, also for Z of any length, and from there the walk over the left words ends in another event. With Z empty the first Q of that chain must begin with two zero digits. Of the first 400 changes of era from blank tape, 224 have a covered shape; the theorems before this one cover 77 (<code>py/stage_count.py</code> in 1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RA_0LB---). In 2,000 random covered chains direct runs always reach an event, and in the 1,000 of them with Z not empty the tape after the return is the computed one. Not covered: an empty Q above a P that fails at its second or third increment, and an empty P before an item that fails in phase a = 2 or 3. Chains with defects and left words with a junction cell are open too.",
+   "where": "<code>stage_short</code>, <code>stage_short0</code> (with <code>cF_sound</code>), <code>lean/Short.lean</code>, written by <code>py/short_port.py</code> in 1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RA_0LB---"
+  },
+  {
    "level": "open",
    "title": "Which kind of change comes, and the new words",
    "text": "R3 makes the kind of change a bit computed word by word during the sweep back; a closed form for it, and for the new widths and values, is open, and so is whether a change of era can ever halt.",

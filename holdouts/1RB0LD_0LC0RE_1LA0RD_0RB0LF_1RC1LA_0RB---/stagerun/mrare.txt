@@ -1,0 +1,8 @@
+5000000000 steps, no halt; events tested 9392256, left side in CLOSED at 9392256
+  rare events of kind 1: 49, left side in PLAIN at 49
+  rare events of kind 2: 30, left side in PLAIN at 30
+  rare events of kind 3: 5, left side in PLAIN at 5
+event with the left side in CLOSED at step 0
+event with the left side in CLOSED at step 5
+event with the left side in CLOSED at step 2467
+halt at step 2475

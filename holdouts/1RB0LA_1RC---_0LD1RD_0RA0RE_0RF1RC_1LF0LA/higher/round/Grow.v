@@ -6,6 +6,7 @@
     every K there is a number q of restarts, independent of what stands there, within which K more full levels appear,
     if the round model gets through q restarts at all.  So only a walker that meets a failed condition can stop the growth.
     Walkers that reach the end of the listed gaps are absorbed there ([Emerge.Absorb]), and the levels grow all the same.
+    [levels_grow_run]: the same for any given run of restarts; the tape with K more levels is one of its own tapes.
     New against Clean.v: any first gap.  From any tape the next level begins after at most 3 visits ([level_starts]).  A
     gap close to the lead gap of the level either gets that lead gap at the next visit or the one after it, or the
     walker meets an odd mark while it lacks too little and the odd step fails (2n + 5 <= K, [mark_out]).
@@ -147,30 +148,24 @@ Proof.
       split; [f_equal; f_equal; lia|]. destruct o as [|[y|] o]; cbn [wide] in *; auto; lia.
 Qed.
 (** from any tape: after at most 3 visits the level begins *)
-Lemma level_starts N T0 w0 : entry N w0 -> forall a n b, (3 <= n)%nat -> visits N T0 w0 n a b ->
-  exists s R, (s <= 3)%nat /\ visits N T0 w0 s a (odR N w0 0 R) /\ wide (B N) R /\ visits N T0 w0 (n - s) (odR N w0 0 R) b.
+Lemma level_starts N T0 w0 (b : nat -> list tok) : entry N w0 -> (forall j, (j < 3)%nat -> visit N T0 w0 (b j) (b (S j))) ->
+  exists s R, (s <= 3)%nat /\ b s = odR N w0 0 R /\ wide (B N) R.
 Proof.
-  intros He a n b Hn Hv. pose proof He as (HN & [q Hq] & Hw0 & Hlow).
-  assert (Hfst : forall a j, (1 <= j)%nat -> visits N T0 w0 j a b -> exists c, visit N T0 w0 a c /\ visits N T0 w0 (j - 1) c b).
-  { intros a0 j Hj H. replace j with (1 + (j - 1))%nat in H by lia. apply visits_split in H as (c & V & H). exists c. rewrite <- visits_one. auto. }
-  destruct (Hfst a n ltac:(lia) Hv) as (c & V1 & H1). assert (W1 := proj2 (visits_one _ _ _ _ _) V1).
-  assert (Hc : exists g t, c = G g :: t /\ 2 * w0 - N + 15 <= g /\ (wide (B N) t \/ 2 * w0 + 4 * N + 21 <= g)).
+  intros He Hv. pose proof He as (HN & [q Hq] & Hw0 & Hlow).
+  pose proof (Hv 0%nat ltac:(lia)) as V1. pose proof (Hv 1%nat ltac:(lia)) as V2. pose proof (Hv 2%nat ltac:(lia)) as V3. clear Hv.
+  assert (Hc : exists g t, b 1%nat = G g :: t /\ 2 * w0 - N + 15 <= g /\ (wide (B N) t \/ 2 * w0 + 4 * N + 21 <= g)).
   { destruct V1 as (g & t & g1 & t1 & _ & -> & _ & Ho). do 2 eexists. split; [reflexivity|]. split.
     - apply leaves_reach in Ho as (g' & t' & E & Hr); [|unfold At; fields; lia | reflexivity]. apply Ginj in E as [<- _].
       unfold reach, At in Hr. fields. lia.
     - apply (second_wide N) in Ho as (g' & o & E & HW); [|lia | reflexivity | unfold At; fields; lia | unfold At; fields; lia].
       apply Ginj in E as [<- ->]. destruct HW as [HW|HW]; [left; exact HW | right].
       unfold reach, At in HW. fields. pose proof (p4lin (N + 2)). lia. }
-  destruct Hc as (g & t & -> & Hg & Ht). destruct (Hfst _ (n - 1)%nat ltac:(lia) H1) as (c & V2 & H2).
-  assert (W2 := visits_app _ _ _ _ _ _ _ _ W1 (proj2 (visits_one _ _ _ _ _) V2)).
-  destruct Ht as [Ht|Ht].
-  2:{ destruct (visit_long _ _ _ _ _ _ He Ht V2) as (R & -> & HR). exists 2%nat, R. split; [lia|]. split; [exact W2|].
-      split; [exact HR|]. replace (n - 2)%nat with (n - 1 - 1)%nat by lia. exact H2. }
-  destruct (visit_near _ _ _ _ _ _ He Hg Ht V2) as [(He0 & R & -> & HR) | (He0 & Hb & R & -> & HR)].
-  { exists 2%nat, R. split; [lia|]. split; [exact W2|]. split; [exact HR|]. replace (n - 2)%nat with (n - 1 - 1)%nat by lia. exact H2. }
-  destruct (Hfst _ (n - 1 - 1)%nat ltac:(lia) H2) as (c & V3 & H3). assert (W3 := visits_app _ _ _ _ _ _ _ _ W2 (proj2 (visits_one _ _ _ _ _) V3)).
-  apply visit_near in V3 as [(He1 & R' & -> & HR') | (He1 & Hb1 & _)]; [| |exact He | Z.div_mod_to_equations; lia | exact HR].
-  - exists 3%nat, R'. split; [lia|]. split; [exact W3|]. split; [exact HR'|]. replace (n - 3)%nat with (n - 1 - 1 - 1)%nat by lia. exact H3.
+  destruct Hc as (g & t & E1 & Hg & Ht). rewrite E1 in V2. destruct Ht as [Ht|Ht].
+  2:{ destruct (visit_long _ _ _ _ _ _ He Ht V2) as (R & E2 & HR). exists 2%nat, R. auto. }
+  destruct (visit_near _ _ _ _ _ _ He Hg Ht V2) as [(He0 & R & E2 & HR) | (He0 & Hb & R & E2 & HR)].
+  { exists 2%nat, R. auto. }
+  rewrite E2 in V3. apply visit_near in V3 as [(He1 & R' & E3 & HR') | (He1 & Hb1 & _)]; [| |exact He | Z.div_mod_to_equations; lia | exact HR].
+  - exists 3%nat, R'. auto.
   - exfalso. Z.div_mod_to_equations; lia.
 Qed.
 
@@ -192,94 +187,83 @@ Proof.
   destruct b as [|[g1|] t1]; [destruct Hb | | destruct Hb]. exists g1, t1. split; [exact Hb|]. split; [|exact Hv].
   symmetry. exact (cycles_det _ _ _ _ (count_up ls g1 t1 Hl Hb) Hy).
 Qed.
-Lemma visits_ones ls N T0 w0 : start ls -> next ls N T0 w0 -> forall m a y, wide 11 a ->
-  cyclesA (m * 2 ^ S (length ls)) (put ls (ones ls) a) y -> exists b, y = put ls (ones ls) b /\ visits N T0 w0 m a b /\ wide 11 b.
+(* q restarts, one after the other *)
+Definition run (q : nat) (p : nat -> list tok) := forall i, (i < q)%nat -> cycleA (p i) (p (S i)).
+Lemma run_part q p : run q p -> forall m i, (i + m <= q)%nat -> cyclesA m (p i) (p (i + m)%nat).
 Proof.
-  intros Hl Hn m. induction m as [|m IH]; intros a y Ha Hy.
-  - cbn [Nat.mul] in Hy. inversion Hy; subst. exists a. split; [reflexivity|]. split; [constructor | exact Ha].
-  - replace (S m * 2 ^ S (length ls))%nat with (m * 2 ^ S (length ls) + 2 ^ S (length ls))%nat in Hy by lia.
-    apply cycles_split in Hy as (x & Hx & Hy). destruct (IH a x Ha Hx) as (b & -> & Hv & Hb).
-    destruct b as [|[g|] t]; [destruct Hb | | destruct Hb].
-    destruct (visit_ones ls N T0 w0 g t y Hl Hn Hb Hy) as (g1 & t1 & Hg1 & -> & Hc). exists (G g1 :: t1). split; [reflexivity|].
-    split; [econstructor; eassumption | exact Hg1].
+  intros H m. induction m as [|m IH]; intros i Hi; [rewrite Nat.add_0_r; constructor|].
+  econstructor; [apply H; lia|]. rewrite <- Nat.add_succ_comm. apply IH. lia.
 Qed.
-(* and back: a visit is a run of the round model *)
-Lemma visit_run ls N T0 w0 a b : start ls -> next ls N T0 w0 -> visit N T0 w0 a b -> cyclesA (2 ^ S (length ls)) (put ls (ones ls) a) (put ls (ones ls) b).
+Lemma run_of m a y : cyclesA m a y -> exists p, run m p /\ p 0%nat = a /\ p m = y.
 Proof.
-  intros Hl Hn V. pose proof Hn as (K & He & _ & [K0 HK] & _ & H). assert (Hb := visit_out _ _ _ _ _ He V).
-  destruct V as (g & t & g1 & t1 & -> & -> & Hg & Ho). cbn [wide] in Hb. cbn [put].
-  replace (2 ^ S (length ls))%nat with (1 + (2 ^ S (length ls) - 1))%nat
-    by (pose proof (Nat.pow_nonzero 2 (S (length ls)) ltac:(discriminate)); lia).
-  eapply cyclesA_trans; [|exact (cycles_A _ _ _ (count_up ls _ t1 Hl Hb))]. econstructor; [|constructor].
-  destruct (H g t Hg) as [(t0 & -> & Hs) _]. destruct (H (g1 - (T0 - 3 * N - 14)) t1 Hb) as [_ <-].
-  replace (g1 - (T0 - 3 * N - 14) + (T0 - 3 * N - 14)) with g1 by lia.
-  assert (Hr : forall k0 r, hd 0 ((K ++ k0) ++ r) = 1320) by (intros; rewrite HK; reflexivity).
-  assert (HC : forall o, cut (gaps K) ++ o = cut (gaps K ++ o)) by (intros; rewrite HK; reflexivity). rewrite HC. clear HC.
-  remember (G g1 :: t1) as o eqn:Eo. clear Eo Hb g1 t1.
-  destruct Ho as [k T v n z t' c i Hw Hc Hc0 Hz Hi Hn1 | k T v n z g1 Hw Hz Hv Hm]; apply (frame K) in Hw; rewrite app_nil_r in Hw;
-    assert (HS := steps_trans _ _ _ Hs Hw).
-  - apply cy_die. pose proof (cyc 1257 t0 _ _ _ _ _ t' c i ltac:(lia) HS Hc Hc0 Hz Hi Hn1 ltac:(rewrite Hr; lia)) as HC.
-    rewrite <- app_assoc, gaps_app, <- app_assoc in HC. exact HC.
-  - pose proof (cy_abs 1257 t0 _ _ _ _ _ g1 ltac:(lia) HS Hz Hv Hm ltac:(rewrite Hr; lia)) as HC.
-    rewrite <- app_assoc, gaps_app in HC. exact HC.
+  induction 1 as [a | m a b c H _ (p & Hp & H0 & Hm)]; [exists (fun _ => a); split; [intros i Hi; lia | auto]|].
+  exists (fun i => match i with O => a | S i => p i end). split; [|auto]. intros [|i] Hi; [rewrite H0; exact H | apply Hp; lia].
 Qed.
-Lemma visits_run ls N T0 w0 m a b : start ls -> next ls N T0 w0 -> visits N T0 w0 m a b ->
-  cyclesA (m * 2 ^ S (length ls)) (put ls (ones ls) a) (put ls (ones ls) b).
+Lemma visits_ones ls N T0 w0 q p a m : start ls -> next ls N T0 w0 -> run q p -> wide 11 a -> p 0%nat = put ls (ones ls) a ->
+  (m * 2 ^ S (length ls) <= q)%nat -> exists b, b 0%nat = a /\ (forall j, (j <= m)%nat -> p (j * 2 ^ S (length ls))%nat = put ls (ones ls) (b j) /\ wide 11 (b j)) /\
+  forall j, (j < m)%nat -> visit N T0 w0 (b j) (b (S j)).
 Proof.
-  intros Hl Hn. induction 1 as [a | m a b c _ IH V]; [constructor|].
-  replace (S m * 2 ^ S (length ls))%nat with (m * 2 ^ S (length ls) + 2 ^ S (length ls))%nat by lia.
-  eapply cyclesA_trans; [exact IH | exact (visit_run _ _ _ _ _ _ Hl Hn V)].
+  intros Hl Hn Hp Ha H0. set (c := (2 ^ S (length ls))%nat). induction m as [|m IH]; intros Hq.
+  - exists (fun _ => a). split; [reflexivity|]. split; [|intros j Hj; lia]. intros j Hj. replace j with 0%nat by lia. auto.
+  - destruct (IH ltac:(lia)) as (b & Hb0 & Hb & Hv). destruct (Hb m ltac:(lia)) as [E Hw].
+    pose proof (run_part q p Hp c (m * c)%nat ltac:(lia)) as HC. rewrite E in HC.
+    destruct (b m) as [|[g|] t] eqn:Eb; [destruct Hw | | destruct Hw].
+    destruct (visit_ones ls N T0 w0 g t _ Hl Hn Hw HC) as (g1 & t1 & Hg1 & E1 & Hc).
+    exists (fun j => if (j <=? m)%nat then b j else G g1 :: t1). split; [exact Hb0|]. split.
+    + intros j Hj. destruct (Nat.leb_spec j m); [apply Hb; lia|]. replace (j * c)%nat with (m * c + c)%nat by (replace j with (S m) by lia; lia). auto.
+    + intros j Hj. destruct (Nat.leb_spec j m); [|lia]. destruct (Nat.leb_spec (S j) m); [apply Hv; lia|]. replace j with m by lia. rewrite Eb. exact Hc.
 Qed.
+Lemma visits_of N T0 w0 (b : nat -> list tok) i m : (forall j, (j < m)%nat -> visit N T0 w0 (b (j + i)%nat) (b (S (j + i)))) -> visits N T0 w0 m (b i) (b (m + i)%nat).
+Proof. induction m as [|m IH]; intros H; [constructor|]. econstructor; [apply IH; intros; apply H; lia | apply (H m); lia]. Qed.
 
 (** ** One more full level, from any tape *)
-Theorem one_more_level ls : start ls -> exists l q, start (ls ++ [l]) /\ forall g t y, 11 <= g ->
-  cyclesA q (tape_of ls (ones ls) g t) y ->
-  exists i g' t', (i <= q)%nat /\ 11 <= g' /\ cyclesA i (tape_of ls (ones ls) g t) (tape_of (ls ++ [l]) (ones (ls ++ [l])) g' t') /\
-    cyclesA (q - i) (tape_of (ls ++ [l]) (ones (ls ++ [l])) g' t') y.
+Theorem one_more_level ls : start ls -> exists l q, start (ls ++ [l]) /\ forall p g t, run q p -> 11 <= g -> p 0%nat = tape_of ls (ones ls) g t ->
+  exists i g' t', (i <= q)%nat /\ 11 <= g' /\ p i = tape_of (ls ++ [l]) (ones (ls ++ [l])) g' t'.
 Proof.
   intros Hl. destruct (next_exists ls Hl) as (N & T0 & w0 & Hn). pose proof Hn as (K & He & HN & _ & Hs & _).
   destruct (level_exists N (Z.of_nat (length ls) + 4) T0 w0 ltac:(lia) HN He) as (h & T1 & w1 & _ & Hl2).
   specialize (Hl2 [] (lv_nil _ _ _)).
   assert (Hfull : full N (S h)) by (inversion Hl2; assumption).
   assert (Hfit := full_fits N (Z.of_nat (length ls) + 4) _ ltac:(lia) HN Hfull).
-  exists (Lev N (S h) T0 w0 (T1 - 3 * (2 * N + 3) - 14)), ((3 + 2 * S (S h) + 4) * 2 ^ S (length ls))%nat.
-  split; [apply Hs, Hl2|]. intros g t y Hg Hy.
-  destruct (visits_ones ls N T0 w0 Hl Hn _ (G g :: t) y Hg Hy) as (b & -> & Hv & _).
-  destruct (level_starts N T0 w0 He (G g :: t) (3 + 2 * S (S h) + 4)%nat b ltac:(clear; lia) Hv) as (s & R0 & Hs1 & H1 & HR0 & H2).
-  match type of H2 with visits _ _ _ ?n _ _ => replace n with (2 * S (S h) + 0 + (4 + (3 - s)))%nat in H2 by (clear - Hs1; lia) end.
-  apply visits_split in H2 as (c & Hc1 & H2). apply visits_split in H2 as (d & Hc2 & H3).
-  destruct (visits_marks N T0 w0 (odR N w0 0 R0) He 0) with (m := S (S h)) (b := c) as (R & -> & HR);
-    [intros b0 Hb0; inversion Hb0; subst; eauto | intros j Hj; apply Hfit; lia | exact Hc1|].
-  destruct (visits_clean N T0 w0 h _ He Hfull (Hfit (S h) ltac:(lia)) R eq_refl HR d Hc2) as (g' & t' & Hg' & ->).
-  assert (HV := visits_app _ _ _ _ _ _ _ _ (visits_app _ _ _ _ _ _ _ _ H1 Hc1) Hc2).
-  set (i := (4 + (2 * S (S h) + 0 + s))%nat) in HV.
-  apply (visits_run ls _ _ _ _ _ _ Hl Hn) in HV. apply (visits_run ls _ _ _ _ _ _ Hl Hn) in H3.
-  match type of HV with cyclesA _ _ ?z => assert (E : z = tape_of (ls ++ [Lev N (S h) T0 w0 (T1 - 3 * (2 * N + 3) - 14)])
-    (ones (ls ++ [Lev N (S h) T0 w0 (T1 - 3 * (2 * N + 3) - 14)])) g' t') end.
-  { unfold ones. rewrite app_length. cbn [length]. rewrite Nat.add_1_r.
-    replace (repeat true (S (S (length ls)))) with (true :: repeat true (length ls) ++ [true]) by (rewrite <- repeat_cons; reflexivity).
-    cbn [repeat app tape_of put odR]. unfold near. rewrite tape_snoc by apply repeat_length.
-    unfold group, lead, odd_group. cbn [lN lw lh]. rewrite <- !app_assoc. reflexivity. }
-  rewrite E in HV, H3. exists (i * 2 ^ S (length ls))%nat, g', t'. split; [apply Nat.mul_le_mono_r; lia|]. split; [exact Hg'|].
-  split; [exact HV|]. rewrite <- Nat.mul_sub_distr_r. replace (3 + 2 * S (S h) + 4 - i)%nat with (3 - s)%nat by lia. exact H3.
+  exists (Lev N (S h) T0 w0 (T1 - 3 * (2 * N + 3) - 14)), ((4 + (2 * S (S h) + 3)) * 2 ^ S (length ls))%nat.
+  split; [apply Hs, Hl2|]. intros p g t Hp Hg H0.
+  destruct (visits_ones ls N T0 w0 _ p (G g :: t) _ Hl Hn Hp Hg H0 (le_n _)) as (b & Hb0 & Hb & Hv).
+  destruct (level_starts N T0 w0 b He ltac:(intros j Hj; apply Hv; lia)) as (s & R0 & Hs1 & E0 & HR0).
+  pose proof (visits_of N T0 w0 b s (2 * S (S h) + 0) ltac:(intros j Hj; apply Hv; lia)) as H1.
+  pose proof (visits_of N T0 w0 b (2 * S (S h) + 0 + s) 4 ltac:(intros j Hj; apply Hv; lia)) as H2.
+  destruct (visits_marks N T0 w0 (b s) He 0) with (m := S (S h)) (b := b (2 * S (S h) + 0 + s)%nat) as (R & E1 & HR);
+    [intros b0 Hb1; inversion Hb1; subst; eauto | intros j Hj; apply Hfit; lia | exact H1|].
+  destruct (visits_clean N T0 w0 h _ He Hfull (Hfit (S h) ltac:(lia)) R E1 HR _ H2) as (g' & t' & Hg' & E2).
+  exists ((4 + (2 * S (S h) + 0 + s)) * 2 ^ S (length ls))%nat, g', t'. split; [apply Nat.mul_le_mono_r; lia|]. split; [exact Hg'|].
+  destruct (Hb (4 + (2 * S (S h) + 0 + s))%nat ltac:(lia)) as [-> _]. rewrite E2.
+  unfold ones. rewrite app_length. cbn [length]. rewrite Nat.add_1_r.
+  replace (repeat true (S (S (length ls)))) with (true :: repeat true (length ls) ++ [true]) by (rewrite <- repeat_cons; reflexivity).
+  cbn [repeat app tape_of put odR]. unfold near. rewrite tape_snoc by apply repeat_length.
+  unfold group, lead, odd_group. cbn [lN lw lh]. rewrite <- !app_assoc. reflexivity.
 Qed.
 
 (** ** The number of full levels grows without end: K more levels within q restarts, whatever stands behind the first ones,
-    unless a walker meets a failed condition before that (then there are no q restarts). *)
+    unless a walker meets a failed condition before that (then there are no q restarts).  [levels_grow_run] speaks about
+    any run of restarts: the tape with K more levels is one of the tapes of this very run. *)
+Theorem levels_grow_run K : forall ls, start ls -> exists ls' q, start ls' /\ length ls' = (length ls + K)%nat /\ forall p g t, run q p -> 11 <= g ->
+  p 0%nat = tape_of ls (ones ls) g t -> exists i g' t', (i <= q)%nat /\ 11 <= g' /\ p i = tape_of ls' (ones ls') g' t'.
+Proof.
+  induction K as [|K IH]; intros ls Hl.
+  - exists ls, O. split; [exact Hl|]. split; [lia|]. intros p g t _ Hg H0. exists O, g, t. auto.
+  - destruct (one_more_level ls Hl) as (l & q1 & Hl1 & H1). destruct (IH _ Hl1) as (ls' & q2 & Hl' & Hlen & H2).
+    exists ls', (q1 + q2)%nat. split; [exact Hl'|]. split; [rewrite Hlen, app_length; cbn [length]; lia|].
+    intros p g t Hp Hg H0. destruct (H1 p g t ltac:(intros i Hi; apply Hp; lia) Hg H0) as (i & g1 & t1 & Hi & Hg1 & E1).
+    destruct (H2 (fun j => p (j + i)%nat) g1 t1 ltac:(intros j Hj; apply (Hp (j + i)%nat); lia) Hg1 E1) as (j & g' & t' & Hj & Hg' & E2).
+    exists (j + i)%nat, g', t'. split; [lia|]. auto.
+Qed.
 Theorem levels_grow K : forall ls, start ls -> exists ls' q, start ls' /\ length ls' = (length ls + K)%nat /\ forall g t y, 11 <= g ->
   cyclesA q (tape_of ls (ones ls) g t) y ->
   exists i g' t', (i <= q)%nat /\ 11 <= g' /\ cyclesA i (tape_of ls (ones ls) g t) (tape_of ls' (ones ls') g' t').
 Proof.
-  induction K as [|K IH]; intros ls Hl.
-  - exists ls, O. split; [exact Hl|]. split; [lia|]. intros g t y Hg _. exists O, g, t. split; [lia|]. split; [exact Hg | constructor].
-  - destruct (one_more_level ls Hl) as (l & q1 & Hl1 & H1). destruct (IH _ Hl1) as (ls' & q2 & Hl' & Hlen & H2).
-    exists ls', (q1 + q2)%nat. split; [exact Hl'|]. split; [rewrite Hlen, app_length; cbn [length]; lia|].
-    intros g t y Hg Hy. apply cycles_split in Hy as (x & Hx & Hy).
-    destruct (H1 g t x Hg Hx) as (i & g1 & t1 & Hi & Hg1 & HC & HC').
-    assert (Hy2 := cyclesA_trans _ _ _ _ _ HC' Hy). replace (q1 - i + q2)%nat with (q2 + (q1 - i))%nat in Hy2 by lia.
-    apply cycles_split in Hy2 as (x2 & Hx2 & _).
-    destruct (H2 g1 t1 x2 Hg1 Hx2) as (j & g' & t' & Hj & Hg' & HC2). exists (i + j)%nat, g', t'. split; [lia|]. split; [exact Hg'|].
-    eapply cyclesA_trans; eassumption.
+  intros ls Hl. destruct (levels_grow_run K ls Hl) as (ls' & q & Hl' & Hlen & H). exists ls', q. split; [exact Hl'|]. split; [exact Hlen|].
+  intros g t y Hg Hy. apply run_of in Hy as (p & Hp & H0 & _). destruct (H p g t Hp Hg H0) as (i & g' & t' & Hi & Hg' & E).
+  exists i, g', t'. split; [exact Hi|]. split; [exact Hg'|]. rewrite <- H0, <- E. exact (run_part q p Hp i 0%nat Hi).
 Qed.
 End Grow.
+Print Assumptions levels_grow_run.
 Print Assumptions levels_grow.

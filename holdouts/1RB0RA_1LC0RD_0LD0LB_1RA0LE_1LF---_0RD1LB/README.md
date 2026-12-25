@@ -374,8 +374,7 @@ sightings in 193,414 looks at the tape, 7 of them alone (more than 25 cells on b
 **What this does not show.** The units in front must stay apart from each other and from the group, and in the real run
 they collide. A right end is not part of the searches. All of this is trusted computation, not Lean.
 
-**What is left.** (1) Let the units in front collide too: a collision may leave new kinds of units and one-shot units, so
-the closed set must be widened to them. (2) Bound how many one-shot units can stand alone at the same time. (3) The right end.
+**What is left.** See the end of the seventh pass.
 
 ```sh
 cd holdouts/1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LF---_0RD1LB/units
@@ -388,12 +387,75 @@ grep -v '^000 \|^111 ' closed_units.txt > /tmp/usual.txt
 python3 oneshot.py 1e11 20                                      # one-shot units in the real run, 2 minutes
 ```
 
+## Letting the units in front collide (24 December 2026, seventh pass)
+
+The sixth pass kept the units in front apart. Here some of them collide. Ordinary units are the 22 other than `111` and
+`000`; the head starts on the right. Everything is trusted computation. Outputs: `units/collide_out.txt`.
+
+**A colliding pair in front of three units: no halt (complete).** Take any row of ordinary units that stay apart, then two
+units that may collide in every way, then three units that may collide in every way: 232,798,074 states, no halt
+(`units/tworows.cpp`). The pair and the three units stay apart from each other. The same search finds the known halt when the unit in front is `111` and the rhythm is the halting one.
+
+**One colliding pair anywhere in the row: the rhythms close.** All rhythms behind such a row lie in a finite set: 2,506
+words of length 12, or 25,473 of length 16 (`units/rhythmsets.cpp`; the program also finds the 55 words of the sixth pass again).
+Searching three units under the second set was stopped at 650 million states, still growing, with no halt so far.
+
+**Any number of colliding pairs: the rhythms do not close.** With pairs allowed at every place, the set keeps growing for
+word lengths 12, 16, 20, 24 and 28 up to the limit of 50 to 60 million states. Each collision can disturb the rhythm once, and the
+disturbances of a long row add up, as with the units `111`. So this method alone cannot settle rows with many collisions.
+
+**How much disturbance a halt needs (complete).** Count a *break* whenever the rhythm does something that no ordinary row does
+(after it, any ordinary rhythm may follow). Three units do not halt with 0, 1 or 2 breaks; with 3 breaks they can
+(`units/groups4.cpp`, last argument). Whether colliding pairs can make those three breaks in the right order is not known.
+
+**Plain simulation.** 1,400 random tapes (300 of them also with `111` and `000`), 4 to 10 colliding groups in front of three
+or four units, 225,700 returns
+of the head, 1.4·10^10 steps: no halt (`units/pairrows.c`).
+
+**What is left.** (1) Decide whether a row of colliding pairs can make the three breaks. (2) Follow what collisions leave
+behind: groups that meet later units of the row are not covered. (3) The right end.
+
+```sh
+cd holdouts/1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LF---_0RD1LB/units
+for p in rhythmsets tworows groups4; do g++ -O3 -march=native -fopenmp -o /tmp/$p $p.cpp; done
+grep -v '^000 \|^111 ' closed_units.txt > /tmp/usual.txt
+python3 closedset.py 12 0 /tmp/R12_
+/tmp/tworows /tmp/usual.txt 2 /tmp/usual.txt 3 /tmp/R12_0.txt 3e8       # 2 minutes, 8 GB
+/tmp/rhythmsets /tmp/usual.txt 12 1e6 1 /tmp/E12_ 1 2                   # at most one colliding pair, seconds
+/tmp/groups4 /tmp/usual.txt 3 6e7 1 /tmp/R12_0.txt 3                    # breaks, 20 seconds
+```
+
 ## Evidence and how to reproduce
 
 ```sh
 ./tmrun 1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LF---_0RD1LB 1000000000 records 100000      # tapes at each new cell
 ./tokrun 1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LF---_0RD1LB 1000000000 a=10,b=110 L 100000 # the tape as words at the left end (R for the right)
 python3 -m bbtools.ctl 1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LF---_0RD1LB 5                # (from tools/py) the closed language and its halts
+```
+
+## The low part and a random tape beyond it (24 December 2026)
+
+For [`1RB1LD_1LC---_1RE0LD_1LC1LD_1RF0RE_1RA0RC`](../1RB1LD_1LC---_1RE0LD_1LC1LD_1RF0RE_1RA0RC/README.md) and nine other machines Lean
+proves that the regular part of the tape at the fast end goes round for ever whatever stands beyond it, unless the head is
+lost there: the pairs `10` just behind the cut are used up more slowly than the cycle adds new ones. The same cut can
+be made here. At sweep 1,018 the second long stretch gives a cycle of 14 sweeps in which the head goes over to the pairs 16
+times (`2212121121221121`, 1 = state A, 2 = state B) and 8 pairs are added.
+
+- **It looks true.** With 60 random cells beyond the cut, 505 of 1,000 tapes halt out there, and in the other 495 the stretch
+  grows, from 40 pairs to at least 77 in 40 cycles and at least 117 in 80 (`tools/raywalls/fartapes.cpp`; an experiment, not
+  a proof). The slowest tapes gain one pair per cycle, so the head uses up 7 of the 8 pairs added.
+- **The method does not prove it.** It lists what can come back from a tape of which only the first cells are known. With
+  16 to 20 cells kept (30,523 claims at most), or with up to 28 cells and 6 defects kept (18,335 claims), the worst case it allows still uses up
+  more than 8 pairs per cycle. What the tables forget is the gap behind a `111` near the cut: the head turns on the `111`
+  again and again, each time moving it one pair nearer, and the gap behind it grows beyond any fixed number of cells.
+- The later cuts (28 sweeps, 24 arrivals, gain 10; 56 sweeps, 40 arrivals, gain 22; 56 sweeps, 32 arrivals, gain 16) were not
+  put through the tables. For the last two a search for bad tapes found gains of 1 to 2 pairs per cycle, no better in proportion.
+
+A proof would have to follow the gap as a number, as the unit description above does.
+
+```sh
+g++ -O2 -o /tmp/fartapes tools/raywalls/fartapes.cpp
+/tmp/fartapes 1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LF---_0RD1LB 2212121121221121 8 A B B 60 1000 5 40 40   # and 80 for 40 cycles
 ```
 
 ## For later

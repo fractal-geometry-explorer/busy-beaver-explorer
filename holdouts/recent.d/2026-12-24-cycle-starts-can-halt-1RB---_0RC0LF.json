@@ -1,0 +1,13 @@
+{
+ "date": "2026-12-24",
+ "prs": [],
+ "kind": "negative",
+ "title": "Three machines with one table: no proof can leave the counter free, since 21 chosen counters lead to a halt",
+ "text": "At the start of each cycle the tape is a list of blocks and one counter. With the last ten blocks drawn at random, 22 of 7.2 million cycles halt. With only the counter drawn at random, 26.0 million cycles gave no halt. So a proof that the machines never halt has to say which last blocks go with which end of the tape, and it cannot leave the counter free: with every cycle exact, a list of 21 chosen counters leads to a halt. How far the counter reaches past the list stays in the same range up to 10^15 steps.",
+ "rests": "exact simulation from made-up starts, each halt checked with a second simulator",
+ "machines": [
+  "1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC",
+  "1RB0LC_1LA0RD_1LB1LF_0LA0RE_1RD0RA_1LD---",
+  "1RB0LC_1LA0RD_0RB0LF_1RA1RE_1RC---_1LC0LB"
+ ]
+}
