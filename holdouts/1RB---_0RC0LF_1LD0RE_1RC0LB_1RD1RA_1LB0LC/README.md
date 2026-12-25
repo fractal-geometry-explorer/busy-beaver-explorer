@@ -422,8 +422,30 @@ Run this way for 30 million cycles from each of the three start states (about 1.
 - Rows of cycles with reach −5 or less get longer with time: at most 10 up to 10^15 steps, at most 22 in the 90 million cycles. Beyond length 6, each further cycle is a little less than half as likely.
 - The end piece `(011)^E 0011` (E at least 2) stood at about 44,600 cycle starts. Its last block was 4 at 34,320 of them, 3 at 982 and 2 at 29. It was never 1 or 0, and the form
   with a 1 in front, one step before the halt, never came. So one more hit on the last block has a chance of about 3%, twice in a row.
-- The chain needs about 17 such hits. If each has a chance of 3% whatever came before, a cycle completes the chain with chance about 5·10^-30, at any tape size, and a halt would be
-  expected after about 10^29 cycles, some 10^118 steps. This is a rough guess: it stretches two measured factors to seventeen.
+- The chain needs about 17 such hits. A first guess took 3% for each of them, whatever came before, and got a halt after about 10^118 steps. That was too early: see the next paragraph.
+
+**A short counter cannot halt, and what the road to a halt costs** (25 December 2026; `lean/LowReach.lean`, `c/halt_road.cpp`).
+When the counter is used up at some even block, that block loses one `011`, the blocks before it grow by 2 as always, and everything behind it stays as it is. This is
+proved in Lean for any row and any tape behind it (`short_counter`, axioms propext, Quot.sound; the blocks up to there even and not 0). So reach −5 takes 1 off the last block, reach −6 takes 1 off the
+one before it, and with a lower reach the end of the row does not change. The next cycle start always comes, so a halt needs a counter that lasts to the last block.
+
+The rest is observed:
+
+- *One cycle is never enough.* Each of the 3,134 end pieces (up to 400 cells long) seen in 3 million cycles of the real run, with last blocks of 0 to 10, five sizes before them and reaches −6 to 14: 3.6 million cycles, no halt (`halt_road ends`).
+- *All halts found need one kind of end piece.* With free reaches the row ends were explored in random order (`halt_road map`, six searches of about a minute, 70,000 to 110,000 row ends each, not
+  complete). Every halt found has an end piece that starts with `1 (011)^E 0011` or, less often, `1 (011)^E 0 (011)^2 01`, behind a last block of 2 to 4. In the roads printed, the leading 1 is what is left of a last block that was used up.
+  Of the real end pieces that would turn into such a one, `(011)^4 0011` with last blocks 4 4 is by far the most common (about 1 cycle in 2,900; all end pieces `(011)^E 0011`: 1 in 2,000).
+- *17 hits are needed* from there, in one row of reaches −5 or less: 5 use up the last block, which lets the next one grow to 14, and 12 bring that one to 2. A reach of −6 in the first part counts as a hit too, lower ones only wait.
+- *Hits get rarer faster than 3%.* In such a row no new blocks are made, so the reaches come from the front of the row and do not depend on its end. One can therefore take the real rows and count how many hits each would give
+  (`halt_road rows`). In 120 million cycles, counted from every cycle on:
+
+| hits, at least | 1 | 2 | 3 | 4 | 5 | 6 |
+|---|---|---|---|---|---|---|
+| share of cycles | 7.5·10^-2 | 6.2·10^-3 | 1.7·10^-4 | 2.6·10^-6 | 2 cycles | none |
+| times rarer | | 12 | 37 | 66 | about 150 | |
+
+If each further hit were only 150 times rarer, a cycle would complete the road with chance about 10^-38, and a halt would come after some 10^150 steps. The factor was still growing where the count ends, so the true number should be larger. It
+is a rough model: the search for roads is not complete, and rows of 17 hits are far outside what was measured. The reason hits thin out: in the long rows the reach is mostly far below −6 (in rows of 15 cycles or more, 2% of the reaches are −5, 3% are −6 and 74% are below −15).
 
 *Why low reaches come in rows* (rough averages, not a proof). A cycle makes about 2d + 6 new blocks when d is around 0 or more and hardly any when d is −4 or less. If b blocks are made per cycle for a while, then when these blocks
 reach the front the pair used up changes by 2 − 4/b per cycle, so the reach stays level only if 5 − 10/b = b' − 2, with b' the number made then.
@@ -453,6 +475,10 @@ g++ -O3 -march=native -o queue_run holdouts/1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1
 ./queue_run halt                # the start that halts by itself, a second
 ./queue_run check A 700         # queue against the whole tape, 20 seconds
 ./queue_run run A 30000000      # 8 minutes
+g++ -O3 -march=native -o halt_road holdouts/1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC/c/halt_road.cpp
+./halt_road ends A 100000       # no real end piece halts in one cycle
+./halt_road map 60 6            # row ends that can halt, with free reaches, a minute
+./halt_road rows A 3000000      # hits in the real rows of low reaches, a minute
 holdouts/1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC/lean/check_big.sh    # 10^25 steps in Lean for each start state, 4 minutes and a minute to compile
 ```
 

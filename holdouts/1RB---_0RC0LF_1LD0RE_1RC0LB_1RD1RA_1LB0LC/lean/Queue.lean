@@ -258,7 +258,7 @@ theorem cycle_rule {f m N A B p : Nat} {mid kn gs l : List Nat} {W L : List Bool
     | cons c js => cases js with
       | nil => simp at hlen
       | cons x js => exact ⟨c, x, js, rfl⟩
-  have h1 := arrive a b c m js x p (blks gs (app W blank)) hm h3
+  have h1 := arrive a b c m js x p (blks gs (app W blank)) hm (by omega)
   have hN' : m + 2 * (js.length + 1) = N := by
     rw [hjs] at hN; simp only [List.length_map, List.length_cons] at hN; omega
   rw [hN'] at h1

@@ -131,6 +131,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>cycle_rule</code>, <code>holdouts/1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC/lean/Queue.lean</code></p>
       </div>
       <div class="card">
+        <h3>A cycle with a short counter does not halt</h3>
+        <p>When the counter is used up at an even block, that block loses one <code>011</code>, the blocks before it grow by 2, and everything behind it stays as it is, whatever it is; the next cycle start is reached. So a halt needs a counter that lasts to the last block of the list.</p>
+        <p class="where"><code>short_counter</code>, <code>holdouts/1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC/lean/LowReach.lean</code></p>
+      </div>
+      <div class="card">
         <h3>Recoding sweeps</h3>
         <p><code>E&gt; (001)^n &rarr; (110)^n E&gt;</code>, <code>D&gt; (010)^n &rarr; (101)^n D&gt;</code>, <code>C&gt; (100)^n &rarr; (011)^n C&gt;</code>, <code>A&gt; (0001)^n &rarr; (1101)^n A&gt;</code>, <code>E&gt; (1000)^n &rarr; (1110)^n E&gt;</code> and leftward <code>(0111)^n C&gt; 0 &rarr; C&gt; 0 (0001)^n</code>, for every n.</p>
         <p class="where"><code>lean/Rules.lean</code></p>
@@ -238,6 +243,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>Draft rule table (batch decode pass, 2026-12-21): scattered</h3>
         <p>At 10^9 steps the 9778 visits to the tape ends show 1215 different kinds of change (381 of them first seen in the second half); the 10 most common cover only 65%. Changes stay near the ends (only 7% of visits reach the far half; median 1 words changed). The number of words on the tape keeps growing (1 → 9260 over the window), so a rule table needs list-level rules, not a fixed set of registers. The accelerated run (rleaccel_rec, setting 6b) reached about 10^7 steps. Commonest kinds: R-end visits C→C (2966 times): x0 at N0 → x0 − 1; z0 → 3, rewriting nothing to 0 e^* at N0 | R-end visits C→C (1515 times): z0 → 2; z1 → 2, rewriting 100 to e^* 0 e^* 0 at M | R-end visits C→C (1481 times): x0 at M → x0 − 1; z0 → 2, rewriting nothing to 100 e^* 0 at M.</p>
         <p class="where"><code>holdouts/1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC/DRAFT_RULES.md</code>, <code>tools/ruledraft/</code></p>
+      </div>
+      <div class="card">
+        <h3>What the road to a halt costs</h3>
+        <p>Observed: none of the 3,134 end pieces (up to 400 cells) seen in 3 million cycles leads to a halt within one cycle (3.6 million cycles tried). The cheapest road found needs 17 hits on the last two blocks in one row of short counters. In 120 million cycles, rows with at least 1, 2, 3, 4 hits make up 7.5%, 0.62%, 0.017% and 0.00026% of the starting points, and 5 hits came twice. Stretched to 17, this puts a halt beyond about 10<sup>150</sup> steps. The search for roads is not complete.</p>
+        <p class="where"><code>holdouts/1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC/c/halt_road.cpp</code></p>
       </div>
     </div>
     <h3><span class="tag t-open">open</span> Open</h3>

@@ -194,7 +194,7 @@ theorem later_mono : ∀ (l : List Nat), later (l.map (· + 1)) ≤ later (l.map
     omega
 
 /-- **From the start of a cycle to the block `p`**: every block before it is on the right, two `001` longer. -/
-theorem arrive (a b c m : Nat) (js : List Nat) (x p : Nat) (L : Tape) (hm : m % 2 = 1) (h3 : 3 ≤ m) :
+theorem arrive (a b c m : Nat) (js : List Nat) (x p : Nat) (L : Tape) (hm : m % 2 = 1) (h3 : 3 ≤ m + 2 * js.length) :
     ReachGe trans (startC (m + 2 * (js.length + 1)) (blks ((a + 2) :: (b + 1) :: (c + 1) :: (x + 1) :: js.map (· + 1)) (blk (p + 1) L)))
       (boundL (((x :: js).map (· + 2)).reverse ++ [c + 2, b + 2, a + 3]) (half p L) (term m))
       (24 * later ((a + 2) :: (b + 1) :: (c + 1) :: (x + 1) :: js.map (· + 1))) := by
