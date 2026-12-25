@@ -125,8 +125,8 @@ second kind.
 **Lean theorem `blank_halts0` (`lean/arith/halt/Halt0.lean`): this machine halts from blank tape.** `blank_halts1`
 (`lean/arith/halt/Halt1.lean`) is the same for `1RB1LF_1RC1LD_1LB1LE_1LE0LD_0LA0RE_1RD---`, the same table started in another state. It stops
 at about block 2.87·10^250 (the other one at about block 1.42·10^3890); these numbers come from `py/oversized.py` in the folder of
-`1RB1LC_1LA1LD_1LD0LC_0LE0RD_1RA1LF_1RC---` and are not part of the theorems. The block that stops the machine has 251 digits
-(3,891 digits for the other one).
+`1RB1LC_1LA1LD_1LD0LC_0LE0RD_1RA1LF_1RC---` and are not part of the theorems. The block that stops the machine is a number with about 1.3·10^250
+digits (6.4·10^3889 digits for the other one).
 
 What the theorems rest on: the three standard axioms and `native_decide` (Lean's compiler) for closed computations: the run
 from blank tape to the first round start (`Reach.lean`), and `check .. = true`, the follow-up of the rounds (3 seconds here,

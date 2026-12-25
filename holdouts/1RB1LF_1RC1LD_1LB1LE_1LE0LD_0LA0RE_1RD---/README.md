@@ -68,7 +68,7 @@ blank tape (`halt1` in `Reach.lean`).
 
 **Lean theorem `blank_halts1` in [`lean/arith/halt/Halt1.lean` of `1RB0RA_0RC0LB_1LD1RF_1LE1RA_1RD1RB_1LA---`](../1RB0RA_0RC0LB_1LD1RF_1LE1RA_1RD1RB_1LA---/lean/arith/halt/Halt1.lean): this machine halts from blank
 tape.** See "It halts" in [that folder's README](../1RB0RA_0RC0LB_1LD1RF_1LE1RA_1RD1RB_1LA---/README.md) for how it goes and what it rests on (`native_decide` for closed computations, about
-3 minutes and 5 GB of memory). The block that stops it has 3,891 digits.
+3 minutes and 5 GB of memory). The block that stops it is a number with about 6.4·10^3889 digits.
 
 ## Status
 
