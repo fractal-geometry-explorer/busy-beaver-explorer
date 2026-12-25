@@ -585,7 +585,7 @@ So 76% of the 61,738 visits show a row that is covered, against 21% before. This
 190 million states, and it is not known whether a real row can make that rhythm. Any two of the 384 groups in one row, and the right end behind a row with
 one group, did not finish.
 
-**What is left.** See the end of the fourteenth pass.
+**What is left.** See the end of the fifteenth pass.
 
 ```sh
 cd holdouts/1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LF---_0RD1LB/units
@@ -684,7 +684,7 @@ through the gap. Rank 0 with the head outside on the left is the table. 313 of t
 
 **What this does not give.** The rule stops when two units come closer than 4 cells. It says nothing about what they make then, and that is where a halt could come from.
 
-**What is left.** See the end of the fourteenth pass.
+**What is left.** See the end of the fifteenth pass.
 
 ```sh
 python3 holdouts/1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LF---_0RD1LB/units/pairlean.py --check   # the generated Lean is up to date
@@ -712,7 +712,7 @@ with an even middle, then 5 to 29 alternating cells. In 57,493 visits (93%) all 
 So the right end holds nothing special at these moments. Of 1,518,345 neighbours, 346,028 of them closer than 26 cells, all but 5 obey the gap table of the twelfth
 pass (`units/realunits.py`). So the table holds at short distances too, where the Lean theorem does not reach.
 
-**A row of whole units does not halt in the next visit (tested, not proved for every row).** `units/unitrows.cpp` puts units in a row, lets the head come once from the left
+**Rows of whole units did not halt in the next visit in these tests.** (The fifteenth pass found a longer row that does.) `units/unitrows.cpp` puts units in a row, lets the head come once from the left
 in any phase, and stops when it leaves on the left. The tape outside is alternating.
 
 | gaps | rows | visits | halts |
@@ -725,7 +725,7 @@ in any phase, and stops when it leaves on the left. The tape outside is alternat
 The outcome is always a row of units with even middles. The number of units stays the same or falls by an even number; it rose, by 2, only with gaps that
 break the table or with lone pairs. Between 7% and 8% of the outcomes in the first two rows have a lone pair (or `0000`).
 
-**So a halt needs a lone pair first (heuristic).** `units/unitmc.cpp` starts from all stretches of M neighbouring units of the real run, draws rows made only of allowed stretches,
+**Halts from the neighbours of the real run came from a lone pair (heuristic).** `units/unitmc.cpp` starts from all stretches of M neighbouring units of the real run, draws rows made only of allowed stretches,
 runs them for 8 left-end visits and adds what is new. Gaps from 16 cells and middles from 8 cells on count mod 4.
 
 | units in a stretch | rows drawn | halts | halts directly from a row of whole units | new stretches a round, first and last |
@@ -737,8 +737,7 @@ runs them for 8 left-end visits and adds what is new. Gaps from 16 cells and mid
 Every halting row had a lone pair at the last left-end visit, often a lone `00` one cell behind a unit (`00100`). Pairs of neighbours nearly stop growing,
 but they are too coarse: rows made of them halt. Stretches of 4 did not halt, but their number still grows.
 
-**What is left.** (1) Prove for every row that whole units with gaps from the table do not halt in the next visit. The head only meets
-one or a few units at a time, so this should be a finite check. (2) Find where a lone pair can stand and how it disappears. It is the only way to a halt seen so far.
+**What is left.** See the end of the fifteenth pass.
 
 ```sh
 cd holdouts/1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LF---_0RD1LB/units
@@ -746,6 +745,69 @@ g++ -O2 -fopenmp -o /tmp/closepairs closepairs.cpp; /tmp/closepairs left_units.t
 g++ -O2 -o /tmp/unitrows unitrows.cpp; /tmp/unitrows rule 5 4 6; /tmp/unitrows rule 30 40 60 150000 1
 gcc -O2 -o /tmp/snap snap.c; /tmp/snap 1e10 > /tmp/snap.txt; python3 realunits.py /tmp/snap.txt   # 1 minute
 g++ -std=c++17 -O3 -march=native -fopenmp -o /tmp/unitmc unitmc.cpp; /tmp/unitmc /tmp/snap.txt 3 40 10000 8 1 10 16 8 30
+```
+
+## One visit to a row of units, exactly (25 December 2026, fifteenth pass)
+
+The fourteenth pass asked for a proof that a row of whole units, with gaps from the table of colliding pairs, never halts in the next visit. That statement is false.
+Outputs: `units/onevisit_out.txt`.
+
+**The method (exact).** `units/onevisit.cpp` treats all rows at once, of any length. For each boundary between two cells it keeps the list of states in which
+the head crosses it during the visit. The lists that can come from the left and from the right are built up cell by cell until nothing new appears. Lists longer than
+a limit are dropped. So every halt it finds belongs to a real row, and if it finds none, no row halts in a visit that crosses each place at most that many times.
+For rows of at most 40 cells it gives the same 36,756 rows as a direct list.
+
+**A row of 32 whole units halts (trusted computation).** Up to 28 crossings of a place there is no halt (1,528,432 states). With the limit at 30 there is one.
+The program prints the row, 404 cells long. A separate simulator (`units/halting_row.py`) runs it: the head arrives in state A
+and halts after 7,882 steps, having crossed no place more than 29 times. All gaps are from the table, and no piece is lone. The millions of tests of the fourteenth pass
+missed it because such rows are long and special: a stretch of the row repeats `11100` and `111` (8) `00` with gaps 0 and 2 six times.
+
+**With the gaps of the real run no halt is found (trusted computation, up to 34 crossings).** Up to 10^10 steps the real run keeps larger gaps than the table asks for, for example 4 instead of 0
+between two units `111` (01) `00` in one class. With the smallest gaps seen in the real run, no row of whole units halts in a visit that crosses each place at most 34 times
+(1,637,260 states). The real run itself never crosses a place more than 32 times in one visit (`units/crossings.c`). These gaps are measured, not proved to last.
+
+**From where can a lone piece lead to a halt? (trusted computation, up to 22 crossings).** `units/pieces.py` puts one lone `00`, `0000` or `11` in a row of whole units with gaps from the table and
+asks the same for all 378 places. In 144 of them the next visit can halt. "Any" includes the end of the row.
+
+| piece | unit before it | dangerous: gap in front, then gap behind |
+|---|---|---|
+| `00` | `11100` | 1, any; 3 or more, 0 |
+| `00` | longer, ends in `100` | 1, any; 3, 7, 11 and so on, 0 |
+| `00` | ends in `0000` | 1 or 3, any; 7, 11 and so on, 0 or 2 |
+| `0000` | ends in `100` | 1, any; 3, 7, 11 and so on, 0 or 2; 5, 9 and so on, 0 |
+| `0000` | ends in `0000` | 1 or 3, any; 5, 9 and so on, 0 |
+| `11` | ends in `100` | 0, 2 or 4, any |
+| `11` | ends in `0000` | 0, 8, 12 and so on, 1; 2 or 4, any |
+
+So a lone piece is harmless when it is at least 5 cells behind its unit and at least 4 cells (`11`: 3 cells) in front of the next one. Check by plain simulation:
+4,000,000 random rows with one lone piece gave 66,140 halts, all from places in this table.
+
+**Where lone pieces really stand.** After one visit to a random row of whole units a lone `00` is mostly 5 or more cells behind a unit that ends in `100`, a lone `0000` 3 or more, a lone `11` 6 or more.
+The next unit can then still be 0 or 2 cells behind, so dangerous places do arise in random rows. In the real run there are 4,392 lone pieces up to 10^10 steps,
+and none is at a dangerous place: the unit before always ends in `100` and has a middle, and at least 8 cells are free behind the piece.
+
+| piece | gap in front | gap behind | seen |
+|---|---|---|---|
+| `0000` | 3 | 10 or more | 1,604 |
+| `0000` | 9 or more | 8 or more | 2,709 |
+| `00` | 11 or more | 8 or more | 79 |
+
+(147 rows have two lone `0000`; the table is for one.)
+
+**What this does not give.** Whole units with gaps from the table do not exclude a halt, and the larger gaps of the real run are only observed.
+
+**What is left.** (1) Find why the real run keeps larger gaps than two colliding units allow. If those smallest gaps last for ever, whole units
+do not halt within 34 crossings. (2) Show that at least 4 cells stay free behind a lone piece. (3) Bound how often one visit crosses a place, or find a method without that limit.
+
+```sh
+cd holdouts/1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LF---_0RD1LB/units
+g++ -O3 -std=c++17 -o /tmp/onevisit onevisit.cpp; /tmp/onevisit check 40; /tmp/onevisit 28
+/tmp/onevisit 30 | tee /tmp/row30.txt; python3 halting_row.py < /tmp/row30.txt                 # the row that halts, 15 seconds
+gcc -O2 -o /tmp/snap snap.c; /tmp/snap 1e10 > /tmp/snap.txt; python3 realunits.py /tmp/snap.txt --gaps > /tmp/gaps.txt
+GAPS=/tmp/gaps.txt /tmp/onevisit 34
+python3 pieces.py /tmp/onevisit 16                                                            # the places; limit 22 takes longer
+g++ -O2 -o /tmp/unitrows unitrows.cpp; WHERE=1 /tmp/unitrows lone 5 8 14 1000000 2
+gcc -O3 -o /tmp/crossings crossings.c; /tmp/crossings 1e10                                    # 1 minute
 ```
 
 ## Evidence and how to reproduce

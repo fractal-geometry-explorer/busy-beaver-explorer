@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-25",
+ "prs": [],
+ "kind": "negative",
+ "title": "No finite rule found for the tape right of the head",
+ "text": "For 1RB0RD_1LC1LB_---1LD_1RA0RE_1RD0LF_1LE0LD the open question is now about the tape to the right of the head alone: it must never have a dangerous beginning when the head reaches a left cell for the first time. The dangerous beginnings are listed up to 14 cells (the shortest are 001, 1101, 10001 and 11001). They show no sign of following a finite automaton, and 26 more proof searches did not close. The machine stays open.",
+ "rests": "computation (c/badright.cpp, c/rightclose.cpp)",
+ "machines": [
+  "1RB0RD_1LC1LB_---1LD_1RA0RE_1RD0LF_1LE0LD"
+ ]
+}

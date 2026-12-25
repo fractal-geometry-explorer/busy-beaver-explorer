@@ -216,7 +216,61 @@ Changing one cell in seven on the right makes up to one run in six halt. So what
 `c/anyleft_push.cpp` uses that: it keeps the right side exactly, however long, and only the nearest gaps on the left. No setting closes so far. 16 settings reach a halt (a false one as far as is known), the
 largest after 45 million facts; three more were stopped after up to 125 million facts without one. In the false routes that were read, a gap about 3 to 5 places to the left had been forgotten.
 
-Next step: find a rule for the right side from the seven moves (which rows `R` can be left behind by a trip), rather than a larger search.
+## Which right sides are dangerous (25 December 2026)
+
+**Backwards from the halt.** In the seven moves a `goL` always has `1 0` first on its right, so the halt row can only be reached from `goR L (01 10 001 R)`: D crosses the pairs `01` and `10` and meets `001`. (This is the word `110001` of
+`lean/HaltWord.lean`, seen from D.)
+
+**Fresh cells.** Each time the head reaches a left cell it has never read, everything to its left is still the original tape, which may be anything. So the state is only the word on the right. Call a beginning `p` *dangerous* if for some
+left tape `goR L (p …)` halts before anything beyond `p` is read. "No left tape leads to a halt" says exactly that the right side never has a dangerous beginning when `goR` stands at a fresh cell.
+
+**The shortest dangerous beginnings** (computation, `c/badright.cpp`; left words up to 17 cells):
+
+| cells | dangerous beginnings that contain no shorter one at the start |
+|---|---|
+| 3 to 5 | `001`, `1101`, `10001`, `11001` |
+| 6 | none |
+| 7 | `0000001`, `0001001`, `0110001`, `1011001`, `1110001`, `1111001` |
+| 8 to 14 | 3, 17, 13, 32, 54, 95, 181 of them |
+
+All of them end in `01`. Up to 7 cells the list is the same with left words of 17, 19, 21 and 23 cells. The longer rows may still grow. Of the 16,384 words of 14 cells 9,733 have no dangerous beginning.
+
+**No finite rule in sight.** If the dangerous beginnings followed a finite automaton, right sides would fall into finitely many kinds (same kind: the same cells put in front make them dangerous). The number of kinds among words of
+2, 3, …, 9 cells is 3, 5, 8, 12, 18, 28, 46, 67 (tested with up to 5 cells in front): it grows by about half with each cell. A smaller rule that holds only for the words the machine really makes is still possible.
+
+**Searches for one.** `c/rightclose.cpp` keeps what the trip wrote on the left exactly and knows the right side by its nearest gaps, 3 to 12 of them or as many as cover 8 to 24 cells. 25 of 26 settings reach a halt (a false one as far as is known;
+the program has not been checked by a second one), and the largest ran out of time.
+
+The next section looks for a counter-type rule instead, with a quantity that the seven moves keep.
+
+## What the seven moves keep (25 December 2026)
+
+A quantity that never changes, or only goes one way, could exclude the dangerous right sides. None was found that does.
+
+**Single cells: only the number of 1s modulo 3** (by hand). Give cell `i` any weight `f(i)` in any commutative group, and give the head at boundary `p` (its right-hand cell is `p`) a weight `G(p)` in the row `goL` and `H(p)` in the row `goR`.
+Suppose every move keeps the sum over the 1s plus the head's weight.
+
+- R3 gives `G(p) - H(p) = f(p+1)`, and L1 gives `G(p) - H(p) = f(p-1)`. So `f(p+1) = f(p-1)`.
+- R4 gives `f(p) + f(p+2) + G(p) - H(p) = 0`, so `2f(p) + f(p+1) = 0`. Used twice: `f(p+2) = 4f(p)`, so `3f(p) = 0` and `f(p+1) = f(p)`.
+
+So the only such quantity is (number of 1s, plus 1 if the row is `goL`) modulo 3, up to a constant and a part that depends on the head's position alone (R1, R2 and L2 move it by 2, L3 by 3, so that part is constant too). It is 2 in the real run. All seven
+moves keep it. It does not help, because a halt can have any number of 1s on its left. It also excludes counters whose value is a sum of place values, such as binary ones, as kept quantities.
+
+**Blocks of cells: the same one** (computation, `py/kept.py kept`). A weight for each block of up to 7 neighbouring cells, for blocks of up to 4 cells also by position modulo 2, 3 or 4, and for the 2 to 6 cells around the head: the only kept quantity is again
+the one modulo 3. Nothing is kept modulo 2, modulo 5 or as a whole number.
+
+**One-way quantities: none** (computation, `py/kept.py oneway`). Same kind of weights, blocks of up to 6 cells: nothing always goes down or stays and sometimes goes down.
+
+**The right side alone: no relation** (computation, `c/freshright.c`, `py/kept.py fresh`). At a fresh left cell only the right side matters, so a useful rule would be a relation that its block counts always satisfy. Among 187,760 different right sides in the
+row `goL` and 141,298 in the row `goR`, from 100,000 random left tapes each, the counts of blocks of up to 8 cells (up to 6 by position modulo 2, up to 5 modulo 3) satisfy none, except that some blocks are never met. That the blocks are missing is a fact about
+these samples: `1111` is met in only about 1 of 10,000 right sides, so a rare block can look like a missing one.
+
+What is left: a rule that is not a sum over blocks, such as one that compares the lengths of two gaps far apart.
+
+```sh
+gcc -O2 -o /tmp/fr c/freshright.c && /tmp/fr h 100000 7 | sort -u > /tmp/fresh_h.txt
+python3 py/kept.py kept 4 2 2; python3 py/kept.py oneway 4 2 2; python3 py/kept.py fresh 6 1 /tmp/fresh_h.txt
+```
 
 ## Pages
 

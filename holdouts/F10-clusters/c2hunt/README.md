@@ -311,13 +311,26 @@ the last application is done for real and compared). `c2rules f 5 3000000` print
 every n (same md5), and `c2rules 36 20 0 1` finds no halt and no missing rule below 2^36. It splits a few more
 classes than `c2classes` (7,596 class runs against 7,574 below 2^21), so its digests are its own.
 
-The rerun of the 2^56 search with this program is in progress (jobs `...-c2-rules56-0` to `-3`, about 20% done on
-24 December, no halt and no missing rule). Until it ends, the 2^56 bound comes from `c2classes`, and the bound from
-the rule table is 2^36.
+**The 2^56 bound from the rule table.** `c2rules 56 24 PART 4` ran over all four parts (jobs `...-c2-rules56-0` to
+`-3`, 24 and 25 December): 18,808,184,006 class runs and 14,357,988,773 numbers run directly, no halt and no missing
+rule. So every single tape with 2 <= n < 2^56 ones returns, and this now rests on the 49 proved rules and on the
+programs that apply them, not on the list model.
+
+| part | class runs | numbers run directly | digest |
+|---|---|---|---|
+| 0 | 4,696,328,490 | 3,584,825,309 | 33f27f67fab590d7 |
+| 1 | 4,723,656,072 | 3,606,037,229 | 91c4e19a093388ae |
+| 2 | 4,679,860,997 | 3,572,319,672 | 2c32b9f2e848ca7d |
+| 3 | 4,708,338,447 | 3,594,806,563 | 6f516bd29b9261af |
+
+`c2classes` made 70 class runs fewer in all; part 3 agrees with it to the digest, and both leave the same
+4,953,896,771 classes split at the last depth. The first fifth of the run used a slower build of the same search
+(rule table looked up at run time, 128-bit numbers); the two builds gave the same counts and digests below 2^36 and
+on one work unit of the 2^56 run, where a build that traps on overflow agreed as well.
 
 **Almost every number returns.** A decided class n = r mod 2^d is decided for all its members, not only those
 below 2^56. So the numbers that are not known to return lie in the classes still split at the last depth, and
-their share of all numbers is 4,953,896,771 / 2^55 = 1.4·10^-7 (counted by `c2classes`). The count of split classes grows by a factor 1.53 per bit against 2
+their share of all numbers is 4,953,896,771 / 2^55 = 1.4·10^-7 (the same count from both searches). The count of split classes grows by a factor 1.53 per bit against 2
 for all classes, so the share keeps falling by about a quarter per bit as far as it was followed, but nothing proves
 that it goes to 0, and the orbit from the blank tape is one single sequence: a density statement says nothing
 about it.

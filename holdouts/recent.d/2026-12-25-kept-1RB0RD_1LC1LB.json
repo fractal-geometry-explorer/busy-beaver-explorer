@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-25",
+ "prs": [],
+ "kind": "negative",
+ "title": "What the seven moves keep",
+ "text": "For 1RB0RD_1LC1LB_---1LD_1RA0RE_1RD0LF_1LE0LD, a rule that keeps out the dangerous right sides cannot be a simple count. The only sum over blocks of up to 7 neighbouring cells that every move keeps is the number of 1s modulo 3, which does not help, and no such sum (blocks of up to 6 cells) only goes one way. The machine stays open.",
+ "rests": "By hand for single cells; Python runs for blocks (py/kept.py, c/freshright.c)",
+ "machines": [
+  "1RB0RD_1LC1LB_---1LD_1RA0RE_1RD0LF_1LE0LD"
+ ]
+}
