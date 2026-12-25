@@ -240,6 +240,18 @@
   },
   {
    "level": "kernel",
+   "title": "What two walls sent together do, for tokens of every size",
+   "text": "Two walls with nothing between them have thirteen kinds of moves, and Lean proves each of them for tokens of every size and every rest of the tape. With six tokens in front of them they can always make one, but for one case: the walls N 0 and U in front of an empty token, if the next two tokens are not an empty one and one that is not empty. As long as they keep to these moves, they leave at most three empty tokens in a row. In two ways they become one wall, and then there are at most five in a row as long as that wall stays one.",
+   "where": "<code>Moves2.sound</code>, <code>only_trouble_two</code>, <code>two_walls_short</code>, <code>then_one_wall</code>, <code>lean/TwoWalls.lean</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "In the runs two walls sent together keep to these moves for a long time",
+   "text": "In the first 40,000 tokens taken from blank tape 265 pairs of walls are sent in one run and 272 in the other. All their visits, about 3.5 million in each run, are as the moves say. By then 73 and 98 of the pairs have met another group, 40 and 52 have become one wall, 21 and 23 have come to the one place that the moves do not cover, 7 and 9 have come to the right end, and the others are still on the way as two walls.",
+   "where": "<code>py/pairs_of_walls.py</code>"
+  },
+  {
+   "level": "kernel",
    "title": "From blank tape into the steady regime; halting reduced to its exit",
    "text": "After 47,003 steps from blank tape the run is at X(21, M, 3) with M = t2<sup>3</sup> t8 t2<sup>3</sup> (list simulator, kernel). So the machine halts from blank tape if and only if it halts from X(0, M, 66), the configuration (step 215,402) where the left end has eaten all of the t<sub>5</sub> block and meets M.",
    "where": "<code>start_steady</code>, <code>halts_iff_steady_exit</code>, <code>lean/Entry.lean</code>"
@@ -448,6 +460,7 @@
   "python3 holdouts/1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA/py/wall_states.py   # about 5 seconds",
   "holdouts/1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA/lean/check_wall.sh   # about 3 minutes",
   "python3 holdouts/1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA/py/many_walls.py 40000   # about 2 minutes",
+  "python3 holdouts/1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA/py/pairs_of_walls.py 40000   # about 90 seconds",
   "python3 holdouts/1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA/py/end_table.py table   # also: control, family"
  ],
  "explainer": {
@@ -599,7 +612,8 @@
      "<p><b>Where empty tokens come from.</b> A wall that meets nothing bad never leaves more than three empty tokens in a row. Longer stretches come only from bad meetings, and they cause the next one. A wall can even dissolve in front of such a stretch and make it four tokens longer. All this is proved. In both runs the longest stretch so far has ten tokens; whether longer ones will come is open.</p>",
      "<p><b>How they go away.</b> The next wall ends a long stretch, however long it is. It cuts the stretch into pieces 1 0 0. Only one form of wall does not: it dissolves and makes the stretch three tokens longer. Both are proved. In the first 40,000 tokens this second case came up once in each run, against 320 and 398 times for the first.</p>",
      "<p><b>One wall is a small machine.</b> On a row of tokens 0, 1 and 2 a wall behaves like a machine with 388 states that reads the row token by token. Lean has checked its whole table. So a single wall never leaves more than nine empty tokens in a row, unless it dissolves in front of a longer stretch, and then it adds four at most. With larger tokens a wall can become many walls, and no such list is known.</p>",
-     "<p><b>When one wall becomes several.</b> There is only one place where this can happen: a certain form of the wall comes to an empty token with a token behind it that is not empty. Everywhere else a wall stays one wall, for tokens of every size, and then it leaves at most five empty tokens in a row. This is proved. In both runs about one in seven of the walls sent alone comes to such a place, and most of them soon become one wall again. The large groups come from walls that were sent together or that met.</p>"
+     "<p><b>When one wall becomes several.</b> There is only one place where this can happen: a certain form of the wall comes to an empty token with a token behind it that is not empty. Everywhere else a wall stays one wall, for tokens of every size, and then it leaves at most five empty tokens in a row. This is proved. In both runs about one in seven of the walls sent alone comes to such a place, and most of them soon become one wall again. The large groups come from walls that were sent together or that met.</p>",
+     "<p><b>Two walls together.</b> Walls are often sent two at a time. Such a pair also has a short list of moves, for tokens of every size, and again there is only one place that the list does not cover. As long as the pair keeps to its moves it leaves at most three empty tokens in a row. This is proved. In both runs most pairs keep to the list until they meet another group, or for as long as we have looked. Some lose a wall and go on as one.</p>"
     ]
    },
    {

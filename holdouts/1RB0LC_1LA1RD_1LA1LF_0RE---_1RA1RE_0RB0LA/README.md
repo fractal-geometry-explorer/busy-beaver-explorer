@@ -680,7 +680,43 @@ cut `<4>' <2> a` as one place. The wall runs over the places in pairs (first, se
 
   Where two tokens could be seen in front of the wall, it was always the gap above; in 69 and 90 cases the next tokens were not made yet.
 - *Large groups.* The most walls in a group are 27, and 27 had been sent into it. So many walls come from walls that are sent together and from groups that meet, not from single walls.
-- *Next.* The same table of moves for two walls that are sent together, since these are the commonest groups with more than one wall.
+
+**Two walls sent together** (`lean/TwoWalls.lean`, proved in the kernel; `py/pairs_of_walls.py`, measured).
+
+- *Moves* (`Move2`, `Moves2.sound`), for tokens of every size and every rest:
+
+| walls | tokens in front | leaves | goes on as |
+|---|---|---|---|
+| U U | x y u+2 | x y+2 | U U in front of u |
+| U U | x y 1 d u+1 | x y+2 | N d+1 U in front of u |
+| U U | x y 1 d 0 v | x y+2 | N d+1 N v |
+| U U | x y 0 d u+1 | x y+2 | N d U in front of u |
+| U U | x y 0 d+1 0 v | x y+2 | N d+1 N v |
+| U U | x y 0 0 0 v | x y+2 0 0 | N v, one wall |
+| N w U | u+1 | 0 w | U U in front of u |
+| N w+1 U | 0 d u+1 | 0 w+1 | N d+1 U in front of u |
+| N w+1 U | 0 d 0 v | 0 w+1 | N d+1 N v |
+| N0 U | 0 0 u+1 | 2 | N0 in front of 0 u, one wall |
+| N w+1 N v | u+1 | 0 w+1 | N v U in front of u |
+| N w+1 N v+1 | 0 u | 0 w+1 | N v+1 N u |
+| N w+1 N0 | 0 u | 0 w+1 0 0 | N u, one wall |
+
+- *The one gap* (`only_trouble_two`): with six tokens in front of them two walls can always move, but for N0 U in front of 0, if the next two tokens are not 0 u+1.
+- *Bound* (`two_walls_short`, `then_one_wall`): with these moves at most 3 empty tokens in a row, and 3 do come up. If the two become one wall, at most 5, as long as that one stays one wall.
+- *In the runs*, first 40,000 tokens taken:
+
+| | state A | state B |
+|---|---|---|
+| pairs sent | 265 | 272 |
+| visits, all as the moves say | 3,512,756 | 3,460,331 |
+| met another group | 73 | 98 |
+| became one wall by a move / were one at once | 38 / 2 | 50 / 2 |
+| came to the gap | 21 | 23 |
+| came to the right end | 7 | 9 |
+| still two walls on the way | 124 | 90 |
+
+  At the gap the next tokens are most often 0 1 1 (16 and 18 times).
+- *Next.* What happens at the gap: N0 in front of a wall and an empty token, and the same for one wall. The tokens 0 1 are the commonest there in both.
 
 **Control** (`end_table.py control`, 5&middot;10<sup>8</sup> steps). Matching visits alone prove little: eight unrelated token
 tapes also spend most visits in these cycles (56% to 77% at the left, 73% to 85% at the right). But the longest stretch

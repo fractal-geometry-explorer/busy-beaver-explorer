@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-25",
+ "prs": [],
+ "kind": "structure",
+ "title": "The moves of two walls together in two token queue machines",
+ "text": "In 1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA and 1RB1LC_1LA0RE_0LD---_1LB1LD_1RB1RF_0LA0RB walls are often sent two at a time. Lean now has all thirteen moves of such a pair for tokens of every size, and the one place that they do not cover. As long as a pair keeps to them it leaves at most three empty tokens in a row. All visits to such pairs in the first 40,000 tokens of both runs, about seven million, are as the moves say. Both machines stay open.",
+ "rests": "Lean kernel (TwoWalls.lean); measured in the runs (pairs_of_walls.py)",
+ "machines": [
+  "1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA",
+  "1RB1LC_1LA0RE_0LD---_1LB1LD_1RB1RF_0LA0RB"
+ ]
+}
