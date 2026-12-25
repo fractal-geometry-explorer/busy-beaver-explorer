@@ -398,10 +398,20 @@ answers packets, finds its answers cell by cell, and jumps when they repeat. Che
 length agree with a plain run (`check`); 58 of 58 small rows with the strings of the used-up row, through the collapse and part of the way
 back, agree with plain runs, and 2 more did not finish in time (`rows`); a separately written follower gave the same 27 blocks and strings.
 
-After this collapse the parity can change again, and where it goes is not known. The way back was followed only a little: in the second
-large gap the head goes over a run of about 10^8 words again and again, moving its ends by a few words each time, and that needs
-a further kind of jump. The blocks of the real tape at its next collapse have about 4^100 (10^60) words or more, so the
-single run has to be followed past this collapse, and probably more, before it says anything about them.
+**After it the distance is very likely odd.** The way back of the real row is too long to follow: in the second large gap the head goes over a
+run of about 2*10^8 words again and again, and the small blocks beside it count like a counter of their own. But the parity does not seem to depend on the
+lengths of the blocks. 140 small rows with the 28 strings of the real one, or some of them, and random blocks were run cell by
+cell (two samples, 100 and 40; `py/parity.py flip`): the distance is odd at every blank checkpoint after the collapse, in all 140.
+
+The reason seems to lie at the left edge alone (`py/parity.py edge`, 12 rows). Before the collapse and after it, the row is a single 1 followed by pairs 10 and 11, and
+at a checkpoint it ends in `0 1^8`. So its length is odd, and the parity of the right end is fixed by the place of the left edge. In the collapse the head
+comes back in state E over the whole row, one cell past the old left edge, with the same first cells right of it in every row,
+and the new left edge lies an odd number of cells (3 at first) further left. An ordinary answer never moves the left edge.
+
+**The third collapse** was not reached. Four small versions of the row were followed by jumps for some minutes (`py/parity.py far`). They got to right ends of
+10^69, 10^132, 10^203 and 10^319 cells, still odd and without a further collapse. A block of 4^100 words is about 10^61 cells long. If the real row behaves in the same way, a single block
+of that length gets a second sweep, not an ordinary return. This is a guess from small rows, not a proof, and it says nothing about blocks much
+longer than that, or about the real tape with several blocks left of the string.
 
 *Correction.* An earlier version of this page said that the new left ends last longer than the old one, because they were followed for more than
 22,000 jumps and the old one for 962. The jumps are not comparable: those of the old one grow exponentially, those of the new
@@ -547,8 +557,9 @@ transition is F reading 1: the machine halts exactly when A reads a 0 that is fo
 * The left end: which left ends halt, collapse or become regular (section "Left ends"). What a full collapse does is
   proved (section "What a collapse does"), also where a string K stops it. The way back over that
   string is proved for all lengths as long as the left part answers (section "The way back over the string"). The run on
-  blank tape was followed to its next collapse, for blocks up to about 3.85*10^17 words (`py/follow.py`). Next: a jump over sweeps
-  that move both ends of a long run by a fixed amount, to get past that collapse and see whether the distance becomes odd.
+  blank tape was followed to its next collapse, for blocks up to about 3.85*10^17 words (`py/follow.py`). Small rows say that the distance is odd after
+  that, so a block of 4^100 words would get a second sweep (`py/parity.py`). Next: what a second sweep leaves of the real row, with
+  its several blocks left of K.
 
 ## Check
 
