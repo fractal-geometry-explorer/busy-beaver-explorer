@@ -89,7 +89,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <h2 id="h-short">In short</h2>
     <div class="verdict">
       <p><b>It halts</b> (Lean theorem, 25 December 2026: kernel-checked lemmas plus one long calculation and three bit identities evaluated by compiled Lean code). The left half of the tape is a block of ones that only grows, so the right half receives the same kind of visit again and again. Each pair of cells there turns the visits it receives into the visits it passes on by a running parity, which is linear arithmetic modulo 2. So the visits received 80 million levels deep can be computed in seconds, and there the machine reads the fatal 1.</p>
-      <p>The exact halting step is not known; scaling up a direct run suggests about 10<sup>17</sup>.</p>
+      <p>The halting step is number 29,551,751,003,255,464, about 2.96&middot;10<sup>16</sup> (exact count by a program, not part of the Lean proof). The head reads the fatal 1 more than 111 million cells to the right of the start.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -175,6 +175,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>c/linear.cpp</code></p>
       </div>
       <div class="card">
+        <h3>The halt is at step 29,551,751,003,255,464</h3>
+        <p>The steps are counted level by level: a pair of cells spends 8 steps on a token, up to terms that cancel from one level to the next, and a backward pass finds how many tokens each level has received when the machine halts (62,552,698 at the top). The halting transition is included. The same count for earlier moments agrees with the raw machine at all 195 moments up to step 1,584,169 and at steps 108,594,635, 988,827,155 and 3,930,989,647.</p>
+        <p class="where"><code>c/steps.cpp</code>, <code>py/steps.py</code></p>
+      </div>
+      <div class="card">
         <h3>No halt in the first 10<sup>9</sup> steps</h3>
         <p>The C simulator <code>tools/c/triage.c</code> runs 10<sup>9</sup> steps without a halt; at the end 43,516 cells have been visited and 38,421 of them hold a 1.</p>
         <p class="where"><code>holdouts/triage.json</code></p>
@@ -233,6 +238,7 @@ python3 holdouts/1RB0RF_1RC1RE_0LD---_1LE1LD_1RF0RF_0RA0LB/py/rules.py &gt; hold
 holdouts/1RB0RF_1RC1RE_0LD---_1LE1LD_1RF0RF_0RA0LB/lean/check.sh
 holdouts/1RB0RF_1RC1RE_0LD---_1LE1LD_1RF0RF_0RA0LB/lean/check_halt.sh      # the halt; about a minute
 g++ -O3 -march=native -std=c++20 -o linear holdouts/1RB0RF_1RC1RE_0LD---_1LE1LD_1RF0RF_0RA0LB/c/linear.cpp &amp;&amp; ./linear 27      # the same calculation in C++, 2 seconds
+g++ -O3 -march=native -std=c++20 -o steps holdouts/1RB0RF_1RC1RE_0LD---_1LE1LD_1RF0RF_0RA0LB/c/steps.cpp &amp;&amp; ./steps 27 &amp;&amp; python3 holdouts/1RB0RF_1RC1RE_0LD---_1LE1LD_1RF0RF_0RA0LB/py/steps.py ./steps      # the halting step, and its tests
 gcc -O2 -o triage tools/c/triage.c &amp;&amp; ./triage 1RB0RF_1RC1RE_0LD---_1LE1LD_1RF0RF_0RA0LB 1000000000
 python3 holdouts/1RB0RF_1RC1RE_0LD---_1LE1LD_1RF0RF_0RA0LB/py/route.py        # rewrites lean/Route.lean</code></pre>
   </section>

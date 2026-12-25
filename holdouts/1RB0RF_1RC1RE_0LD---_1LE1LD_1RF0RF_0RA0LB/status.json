@@ -13,7 +13,7 @@
  "asof": "Status as of 25 December 2026.",
  "verdict": [
   "<b>It halts</b> (Lean theorem, 25 December 2026: kernel-checked lemmas plus one long calculation and three bit identities evaluated by compiled Lean code). The left half of the tape is a block of ones that only grows, so the right half receives the same kind of visit again and again. Each pair of cells there turns the visits it receives into the visits it passes on by a running parity, which is linear arithmetic modulo 2. So the visits received 80 million levels deep can be computed in seconds, and there the machine reads the fatal 1.",
-  "The exact halting step is not known; scaling up a direct run suggests about 10<sup>17</sup>."
+  "The halting step is number 29,551,751,003,255,464, about 2.96&middot;10<sup>16</sup> (exact count by a program, not part of the Lean proof). The head reads the fatal 1 more than 111 million cells to the right of the start."
  ],
  "claims": [
   {
@@ -39,6 +39,12 @@
    "title": "The halt is at level 81,776,887",
    "text": "A level is a pair <code>10</code>, <code>11</code> or a single <code>0</code> in front of the rest. The C++ version of the calculation reaches the halt there, on the short word <code>0 0 11 11 11 0 11</code>. It was compared with a level-by-level calculation at the 4,730 levels up to 14,603 that start with a single 0; all agree.",
    "where": "<code>c/linear.cpp</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "The halt is at step 29,551,751,003,255,464",
+   "text": "The steps are counted level by level: a pair of cells spends 8 steps on a token, up to terms that cancel from one level to the next, and a backward pass finds how many tokens each level has received when the machine halts (62,552,698 at the top). The halting transition is included. The same count for earlier moments agrees with the raw machine at all 195 moments up to step 1,584,169 and at steps 108,594,635, 988,827,155 and 3,930,989,647.",
+   "where": "<code>c/steps.cpp</code>, <code>py/steps.py</code>"
   },
   {
    "level": "heuristic",
@@ -131,11 +137,12 @@
   "holdouts/1RB0RF_1RC1RE_0LD---_1LE1LD_1RF0RF_0RA0LB/lean/check.sh",
   "holdouts/1RB0RF_1RC1RE_0LD---_1LE1LD_1RF0RF_0RA0LB/lean/check_halt.sh      # the halt; about a minute",
   "g++ -O3 -march=native -std=c++20 -o linear holdouts/1RB0RF_1RC1RE_0LD---_1LE1LD_1RF0RF_0RA0LB/c/linear.cpp && ./linear 27      # the same calculation in C++, 2 seconds",
+  "g++ -O3 -march=native -std=c++20 -o steps holdouts/1RB0RF_1RC1RE_0LD---_1LE1LD_1RF0RF_0RA0LB/c/steps.cpp && ./steps 27 && python3 holdouts/1RB0RF_1RC1RE_0LD---_1LE1LD_1RF0RF_0RA0LB/py/steps.py ./steps      # the halting step, and its tests",
   "gcc -O2 -o triage tools/c/triage.c && ./triage 1RB0RF_1RC1RE_0LD---_1LE1LD_1RF0RF_0RA0LB 1000000000",
   "python3 holdouts/1RB0RF_1RC1RE_0LD---_1LE1LD_1RF0RF_0RA0LB/py/route.py        # rewrites lean/Route.lean"
  ],
  "explainer": {
-  "lede": "It halts. Half of its tape is a plain block of ones; the other half looks like noise. But that noise is linear: each pair of cells passes on a running parity of what it receives, so the machine can be followed 80 million levels deep in seconds, down to its halt.",
+  "lede": "It halts, at step 29,551,751,003,255,464. Half of its tape is a plain block of ones; the other half looks like noise. But that noise is linear: each pair of cells passes on a running parity of what it receives, so the machine can be followed 80 million levels deep in seconds, down to its halt.",
   "facts": [
    {
     "level": "native",
@@ -150,9 +157,9 @@
     "added": true
    },
    {
-    "level": "heuristic",
-    "value": "about 10<sup>17</sup> steps",
-    "text": "The halting step, estimated by scaling up a direct run; the exact number is not known.",
+    "level": "trusted",
+    "value": "2.96&middot;10<sup>16</sup> steps",
+    "text": "The halting step is number 29,551,751,003,255,464.",
     "added": true
    },
    {
@@ -203,7 +210,7 @@
     "heading": "Noise made of parities",
     "html": [
      "<p>The left half is a block of ones that only grows, so it sends the head back in the same way every time. The right half therefore receives the same visit, called <code>e</code>, for ever. There is only one other kind of visit, <code>a</code>, and the cells inside turn one into the other.</p><p>Cut the right half into pairs <code>10</code> and <code>11</code> and single <code>0</code>s. A pair takes the word of visits it receives and passes on another: letter by letter, it reports whether it has seen an even or an odd number of <code>a</code>s so far. In the language of power series with coefficients modulo 2, that is a division by 1 + x. A single <code>0</code> swallows the letters up to the first <code>a</code> and lets a few cells behind it be rewritten.</p>",
-     "<p>Divisions by 1 + x can be done many at a time: 1 + x to the power 2<sup>k</sup> is just 1 + x<sup>2<sup>k</sup></sup>, one shift and one XOR. So the word that arrives 80 million levels deep costs seconds instead of the roughly 10<sup>17</sup> steps of the machine. There the cells after a single <code>0</code> happen to read <code>0 11 11 11 0 11</code> and the next visit is an <code>a</code>. State C reads a 1, and the machine stops.</p>"
+     "<p>Divisions by 1 + x can be done many at a time: 1 + x to the power 2<sup>k</sup> is just 1 + x<sup>2<sup>k</sup></sup>, one shift and one XOR. So the word that arrives 80 million levels deep costs seconds instead of the 2.96&middot;10<sup>16</sup> steps of the machine. There the cells after a single <code>0</code> happen to read <code>0 11 11 11 0 11</code> and the next visit is an <code>a</code>. State C reads a 1, and the machine stops.</p>"
     ]
    },
    {
@@ -244,7 +251,7 @@
    }
   ]
  },
- "summary": "The left half of the tape is a block of ones that only grows; on the right each pair of cells passes on a running parity of the head's visits, so the run is linear arithmetic modulo 2 and can be followed 80 million levels deep. There it halts: a Lean theorem since 25 Dec 2026 (kernel-checked lemmas, one long evaluation by compiled Lean code). The halting step is about 10^17 (estimate).",
+ "summary": "The left half of the tape is a block of ones that only grows; on the right each pair of cells passes on a running parity of the head's visits, so the run is linear arithmetic modulo 2 and can be followed 80 million levels deep. There it halts: a Lean theorem since 25 Dec 2026 (kernel-checked lemmas, one long evaluation by compiled Lean code). The halting step is 29,551,751,003,255,464.",
  "family": "Unary counter beside a linear (parity) right side",
  "decision": "halts",
  "sections": [

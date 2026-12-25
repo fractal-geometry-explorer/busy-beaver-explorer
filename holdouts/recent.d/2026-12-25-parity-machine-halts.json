@@ -3,7 +3,7 @@
  "prs": [],
  "kind": "halts",
  "title": "A counter beside a parity machine halts, about 80 million levels deep",
- "text": "1RB0RF_1RC1RE_0LD---_1LE1LD_1RF0RF_0RA0LB halts when started on a blank tape. The left half of its tape is a block of ones that only grows; on the right, each pair of cells passes on a running parity of the head's visits. That is linear arithmetic modulo 2, so the run can be followed 80 million levels deep in seconds, down to the halt. The halt is a Lean theorem (<code>halts</code>); the exact halting step, about 10<sup>17</sup> by a scaling estimate, is not known.",
+ "text": "1RB0RF_1RC1RE_0LD---_1LE1LD_1RF0RF_0RA0LB halts when started on a blank tape. The left half of its tape is a block of ones that only grows; on the right, each pair of cells passes on a running parity of the head's visits. That is linear arithmetic modulo 2, so the run can be followed 80 million levels deep in seconds, down to the halt. The halt is a Lean theorem (<code>halts</code>); the halting step, 29,551,751,003,255,464 (about 2.96&middot;10<sup>16</sup>), was counted by a separate program.",
  "rests": "Lean 4: kernel-checked lemmas, one statement evaluated by compiled code (<code>native_decide</code>) and three bit identities (<code>bv_decide</code>)",
  "machines": [
   "1RB0RF_1RC1RE_0LD---_1LE1LD_1RF0RF_0RA0LB"
