@@ -70,6 +70,7 @@ passes over the prefix.
 - `mod_four` (`lean/CycleMap.lean`): the mod 4 rule for one cycle, for every left word; `lift`, `map5`, `reach15`
   (see "The mod 4 rule in Lean" below);
 - `gap_trip`, `gap_law`, `stay0`, `stay2` (`lean/Walls.lean`): the same rule for long gaps inside the word (see "Long gaps are walls");
+- `way_back`, `after_trip`, `never_halts` (`lean/WayBack.lean`): only a trip into the first word can halt (see "The way back cannot halt");
 - `turn_join`, `sweep_join`, `sweeps_join` (`lean/Short.lean`) and `left_table` (`lean/LeftTable.lean`): see "A gap that is too short".
 
 **Lean, native_decide**: `blank_runs_native`, no halt in 10^7 steps (`lean/Blank.lean`).
@@ -94,6 +95,7 @@ gcc -O2 -o cyc17 holdouts/1RB0LE_1RC0RF_0RD0RB_1RE0RC_1LA0LA_1RA---/c/cyc17.c
 ./cyc17 1500000000 60                            # 28 cycles, ~2 min, 1.5 GB
 python3 holdouts/1RB0LE_1RC0RF_0RD0RB_1RE0RC_1LA0LA_1RA---/py/check_map.py far 60   # the laws of the cycle map and the 209 words, 3 minutes
 python3 holdouts/1RB0LE_1RC0RF_0RD0RB_1RE0RC_1LA0LA_1RA---/py/check_walls.py   # the rule for gaps inside the word, 10 seconds
+python3 holdouts/1RB0LE_1RC0RF_0RD0RB_1RE0RC_1LA0LA_1RA---/py/way_back.py   # the 374 cases of the way back, 2 seconds
 g++ -O2 -pthread -o leftparts holdouts/1RB0LE_1RC0RF_0RD0RB_1RE0RC_1LA0LA_1RA---/c/leftparts.cpp && ./leftparts test && ./leftparts 3000   # 693,470 left parts, no halt, 10 seconds
 python3 holdouts/1RB0LE_1RC0RF_0RD0RB_1RE0RC_1LA0LA_1RA---/py/no_cut_works.py 65 67 5 3 5 1 5 3 3 1 7 1 7 7 3 5 3 1 5   # no table with cut 65, 15 seconds
 holdouts/1RB0LE_1RC0RF_0RD0RB_1RE0RC_1LA0LA_1RA---/lean/check_table.sh          # the 83 words, 3 minutes
@@ -110,6 +112,8 @@ g++ -O2 -o exactcycles holdouts/1RB0LE_1RC0RF_0RD0RB_1RE0RC_1LA0LA_1RA---/c/exac
 | `lean/CycleMap.lean` | one cycle as a map: the mod 4 rule, and the run from blank tape to cycle 15 by it |
 | `lean/Walls.lean` | long gaps inside the word: each part to the left goes through a cycle of its own |
 | `lean/Short.lean` | a gap too short for its left neighbour: three blocks join into one |
+| `lean/WayBack.lean` | the way back over any blocks: closed list of 374 cases without a halt |
+| `py/way_back.py` | finds that list, compares it with the Lean file and tests it on random runs |
 | `lean/LeftTable.lean`, `lean/check_table.sh` | the closed table of 83 words for the leftmost word (3 minutes) |
 | `py/left_words.py` | finds the 83 words |
 | `c/exactcycles.cpp` | the run cycle by cycle, exact, gaps as big numbers |
@@ -268,11 +272,37 @@ This section uses the sizes of the gaps. Computed, not proved in Lean.
   Heuristic: the number of left parts grows like B^1.7, while each such coincidence should have a chance of order 1/B. So three or more at once should become rarer and rarer, and
   probably never happen. This is a guess, not a proof.
 
+## The way back cannot halt (Lean, 25 December 2026)
+
+`lean/WayBack.lean`, kernel only. After its trip into the first word the head runs back to the right in state D, over blocks `(10)^b 00 (10)^b' 00 ...`.
+
+* **The theorem** (`after_trip`). Let the head stand in state D in front of at least 2 pairs, with any word P to its left and any blocks after that, of any sizes and in any number.
+  If the machine halts from there, then the head came back to P first (it stood at most four cells away from it). `way_back` says the same for any tape on the left and
+  any sequence of pairs `10` and `00` on the right, also an endless one. It also covers all later cycles, as long as the head stays away from P.
+* **So a halt can only happen during a trip into the first word.** With blank tape instead of P the machine never halts (`never_halts`).
+* **Why it holds.** Read the tape in pairs of cells. The head leaves a pair after at most six steps, and only few patterns of pairs occur near it. Direction, state, two pairs to the left, three to the right
+  and one bit (is there a `01` further right?) give a closed list of 374 cases, and none of them halts. Shorter windows do not close.
+* **What is left** is the second visit. The first visit of a cycle is covered by `left_table` while the first gap is odd and long enough. A second visit within the same cycle finds the word
+  in another phase, and then a halt is possible: the tape of `py/no_cut_works.py` is an example.
+
+**How often do neighbouring blocks run out together?** The head turns left on its way back when it meets an exactly empty block, and in the tests it came back over a whole gap only when several neighbouring blocks had run out. `c/leftparts.cpp` now counts them, over
+the complete lists of the section before (computed; empty when the way back starts):
+
+| B | 1 empty block | 2, apart | 2 in a row | 3, all apart | 3, two of them in a row | 3 in a row, or 4 |
+|---|---|---|---|---|---|---|
+| 100 | 182 | 27 | 3 | 0 | 0 | 0 |
+| 1,000 | 12,070 | 2,281 | 289 | 3 | 0 | 0 |
+| 3,000 | 76,525 | 13,554 | 3,258 | 9 | 3 | 0 |
+| 10,000 | 584,057 | 96,024 | 10,000 | 9 | 3 | 0 |
+
+The number of parts grows sevenfold from B = 3,000 to 10,000, but no new case with three empty blocks came, and three in a row never occurred. This supports the guess that
+such coincidences stop, but it does not prove it.
+
 ## For later
 
-- **Which coincidences happen?** Count single, double and triple coincidences in the lists as B grows. If triples never occur,
-  look for the reason in the numbers modulo powers of 3: the gaps follow g' = (3g - h)/2 plus a constant from a short list.
-- **In Lean**: the rule "one visit, no halt" for the way back over any blocks. The random tests suggest that it holds without conditions on the block sizes.
+- **A second visit needs how many empty blocks?** Find the least chain of blocks after which the head comes back to the first word, for any sizes of the other blocks. If it takes three empty blocks in a row,
+  it is enough to exclude those.
+- **Which numbers can occur?** The gaps follow g' = (3g - h)/2 plus a constant from a short list. Look for a reason modulo powers of 3 why three neighbouring gaps never run out together.
 
 ## Remainder classes (family survey)
 
