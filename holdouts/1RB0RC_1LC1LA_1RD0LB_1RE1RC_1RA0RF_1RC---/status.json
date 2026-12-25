@@ -144,8 +144,8 @@
   {
    "level": "trusted",
    "title": "The event is absent, but no simple rule forbids it",
-   "text": "In 10^10 rules from each of the four starts the event never came, and no block 4 stood directly on a block 4. One growth that leads in that direction (a block 2 on a 4 that itself stands on something other than a 6, growing to 6) came 42 times; the next one (6 to 10) never. Put by hand into 1.5 million real positions, that next step gave a block 4 on a block 4 in 5 percent of them and the event in 167, with no stop within 60,000 rules. Two blocks 4 put there by hand stopped the game in 99 of 3,000 positions.",
-   "where": "<code>c/onestop.cpp</code>"
+   "text": "In 10^12 rules from each of the four starts the event never came. One growth that leads in that direction (a block 2 on a 4 that itself stands on something other than a 6, growing to 6) came 263 times; the next one (6 to 10) never. From 20 million random starting lists that the invariant allows, the first came 550,272 times and the next one 104 times, so nothing forbids it; it is only rare. None of those lists led to the event or to a stop within 5,000 rules.",
+   "where": "<code>c/chain.cpp</code>, <code>c/onestop.cpp</code>"
   },
   {
    "level": "trusted",
@@ -262,7 +262,7 @@
      "<p>So a gap of 5 or more can only be made in three ways: F at the gaps <code>1 3</code> or <code>1 4</code>, or C at the gaps <code>4 4</code>. Lean proves that if none of these three ever happens, the machine never halts, and the same for the three other machines with this table (<code>lean/Trips.lean</code>).</p>",
      "<p>None of them has happened in 10<sup>10</sup> moves of the game from any of the four starts.</p>",
      "<p><b>One event decides.</b> Look at how a gap 1 is made: only by a block 4, 7, 10, ..., and it always comes with at least one gap 2 right behind it. So F never meets <code>1 3</code> or <code>1 4</code>. Following the gaps 4 in the same way leaves one event that must come before any stop: state C, just after closing a block, meets the gaps <code>1 2 1</code>. Lean proves that if this never happens, none of the four machines halts (<code>lean/OneStop.lean</code>).</p>",
-     "<p>It has not happened in 10<sup>10</sup> moves from any start. But no simple rule seems to forbid it. A chain of rare growths of blocks leads towards it: the first of them came 42 times in those four runs, the next one never. When we put that next one into real positions by hand, the event followed in 167 of 1.5 million, though the game did not stop there. So the machine may never halt, or halt after an enormous time; this does not say which.</p>",
+     "<p>It has not happened in 10<sup>12</sup> moves from any start. But nothing found so far forbids it. A chain of rare growths of blocks leads towards it. The first of them came 263 times in those four runs, the second never. On 20 million random starting lists the first came 550,272 times and the second 104 times: so the second is possible, about once in 5,000 tries, and a real run would have to go on enormously longer to see one. From none of those lists did the game stop. So the machine may never halt, or halt after an enormous time; this does not say which.</p>",
      "<p>A proof needs a description of all the lists that can occur. A complete search found no description by an automaton on the gaps with 6 states or fewer, and what may come next in a list seems to depend on numbers arbitrarily far away.</p>"
     ]
    },
@@ -271,7 +271,7 @@
     "eyebrow": "Next",
     "heading": "What to try next",
     "html": [
-     "<p><b>Next step (25 December 2026).</b> Settle the one event above: can state C meet the gaps <code>1 2 1</code> just after closing a block? Either prove that the chain of rare growths always breaks (a block 2 standing on a 4 grows to 6, and that 6 would have to grow to 10 before the head reads it), or find lists from a real run where it goes through. The answer would serve all four machines with this table.</p>",
+     "<p><b>Next step (25 December 2026).</b> Settle the one event above: can state C meet the gaps <code>1 2 1</code> just after closing a block? The second growth of the chain (6 to 10) is possible, so a proof cannot rest on forbidding it. What is left to find out is whether the later steps, from a block 4 on a block 4 to the event and from the event to a stop, can happen on an allowed starting list. One such list that stops would show that no simple invariant exists; a reason why none can would settle all four machines.</p>",
      "<p><b>Next step (5 December 2026).</b> Make a list of its defect kinds and speeds from the run, then work out by symbolic runs what each pair of defects does when they meet and what each does at either end; with the proved sweeps over the background that is a finite collision table, and the halting check (F entered on a rightward sweep at the bad phase) can be run on it. 1RB0RF_1RC0RD_1LD1LB_1RE0LC_1RA1RD_1RD---, also open here, has the same table (<code>holdouts/related.json</code>) and the same lap-carry result (carries do not grow from both ends), so one collision table may serve both.</p>"
     ]
    },

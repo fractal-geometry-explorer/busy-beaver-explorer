@@ -3,7 +3,7 @@
  "prs": [],
  "kind": "structure",
  "title": "One event decides four holdouts with one table",
- "text": "Lean now shows that the short game behind four holdouts can stop only after one particular event: state C, just after closing a block, meets the gaps 1 2 1. If that never happens, none of the four machines halts. It did not happen in 10^10 rules from each start. A chain of rare block growths leads towards it, and nothing found so far forbids it, so all four stay open.",
+ "text": "Lean now shows that the short game behind four holdouts can stop only after one particular event: state C, just after closing a block, meets the gaps 1 2 1. If that never happens, none of the four machines halts. It did not happen in 10^12 rules from each start. A chain of rare block growths leads towards it. Its second step never came in those runs but does happen from random starting lists, so all four stay open.",
  "rests": "Lean kernel (propext, Classical.choice, Quot.sound) for the reduction; trusted C++ for the runs",
  "machines": [
   "1RB0RC_1LC1LA_1RD0LB_1RE1RC_1RA0RF_1RC---",

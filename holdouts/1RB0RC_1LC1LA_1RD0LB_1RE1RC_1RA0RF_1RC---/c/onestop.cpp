@@ -56,23 +56,25 @@ int main(int argc, char** argv) {
              "ABCE"[q], t, ok ? "no stop" : "STOP", ev, p, g2, g6);
     }
   } else if (argc > 4 && string(argv[1]) == "force") {
-    long trials = atol(argv[2]), T = atol(argv[3]), ev = 0, p = 0, stop = 0; vector<int> end; vector<Game> pos; mt19937_64 r(11);
+    long trials = atol(argv[2]), T = atol(argv[3]), ev = 0, p = 0, stop = 0, used = 0; vector<int> end; vector<Game> pos; mt19937_64 r(11);
     for (int i = 4; i < argc; i++) end.push_back(atoi(argv[i]));
     for (Game s : start) for (long t = 0; t < 20000000; t++) {
-      if (t > 1000 && s.m == 'R' && s.L.back() == 5 && s.L.size() > 5 && r() % 200 == 0) pos.push_back(s);
+      if (t > 1000 && s.m == 'R' && s.L.back() == 5 && s.L.size() > 5 && !s.G.empty() && r() % 200 == 0) pos.push_back(s);
       if (!step(s)) return 1;
     }
-    #pragma omp parallel for schedule(dynamic) reduction(+ : ev, p, stop)
+    #pragma omp parallel for schedule(dynamic) reduction(+ : ev, p, stop, used)
     for (long i = 0; i < trials; i++) {
       Game c;
       #pragma omp critical
       c = pos[r() % pos.size()];
+      if (end.back() == 4 && c.G.back() > 2) continue;  // no block 4 next to a gap 3 or 4: lean's Trip.Neat rules it out
       for (int b : end) c.L.push_back(b);
+      used++;
       bool e = false, q = false, s = false;
       for (long t = 0; t < T && !s; t++) { e |= event(c); if (t) q |= pair44(c); s = !step(c); }
       ev += e; p += q; stop += s;
     }
-    printf("%ld real positions with the blocks", trials); for (int b : end) printf(" %d", b);
+    printf("%ld real positions with the blocks", used); for (int b : end) printf(" %d", b);
     printf(" added: event in %ld, block 4 on 4 in %ld, stop in %ld (%ld rules each)\n", ev, p, stop, T);
   } else return puts("run RULES | force TRIALS RULES BLOCK..."), 1;
 }
