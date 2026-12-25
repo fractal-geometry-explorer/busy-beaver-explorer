@@ -397,6 +397,16 @@ round reaches it with at least two visits. A halt now needs a junk `11` that a r
 junk `11` away from the word end (route 2). The run has neither: in 20,000,000 rounds every junk event was followed
 by a round that passed through it. Both routes are again statements about the counts that reach the end, not
 about the shapes there.
+**With realistic next-round counts (25 December, `py/junkclosure.py 6 0 -6 10`).** Consecutive rounds bring
+counts about twice apart. At the same block the run shows `c − 2m` between −6 and 10 ("Every junk shape"). So the
+closure is restricted to next-round counts `2n − 6` to `2n + 10`, where `n` is the junk round's count, over the
+3,072 dangerous junk words up to six tokens after the doubler (156,648 cases). There is still no halt, and 146,604
+cases come out clean. Route 1 (the count runs out just before the junk, leaving `111` at the end) remains in 4,736
+cases, and only for words of four or more tokens: none with three or fewer, which includes the tight `j = 2` row.
+Every value of the gap from −6 to 10 gives some. In 5,300 cases (40 of them with three tokens) the next round does
+not reach the junk at all. With the gap widened to −20 to 30, route 2 (a new `11` inside the word) also shows up
+with three tokens (20 cases). So the gap spread alone does not exclude either route. A proof still needs the counts.
+
 <!-- J12-11100-closure:end -->
 
 ## Events, third round
