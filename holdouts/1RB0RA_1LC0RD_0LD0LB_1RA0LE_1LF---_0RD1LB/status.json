@@ -296,8 +296,14 @@
   {
    "level": "heuristic",
    "title": "From 2.5·10<sup>12</sup> steps on the row holds long regular stretches",
-   "text": "A faster simulator follows the run to 10<sup>14</sup> steps without a halt. The row grows from about 90 units to 588 and later to 7,071, almost all of them alike and at equal distances. While a stretch grows, visit after visit adds the same piece. Both growths seen so far stopped, and the reason is not known.",
+   "text": "A faster simulator follows the run to 10<sup>14</sup> steps without a halt. The row grows from about 90 units to 588 and later to 7,071, almost all of them alike and at equal distances. While a stretch grows, visit after visit adds the same piece. Every growth seen so far stopped, see the next claim.",
    "where": "<code>units/fastrows.cpp</code>, <code>units/realgaps_out.txt</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "A regular stretch cannot grow for ever while the units in front stay apart",
+   "text": "The stretch grows while the rhythm 0222 arrives at the right end: one new unit every 12 trips of the head. Some unit in front must start this rhythm, and a complete search shows that the stretch always moves faster than that unit. The gap closes by at least 1 cell per trip, until they collide. So a growth adds one unit for every 12 cells of that gap. This predicts the size of four growths of the real run to within 2 units, the largest with 7,071 units. A second search shows that in every row of five or more ordinary units that start apart some gap closes. Rhythms kept up by endless collisions in front are not covered.",
+   "where": "<code>units/convoy.py</code>, <code>units/frontrows.py</code>, <code>units/rightgun.cpp</code>, <code>units/growth_out.txt</code>"
   },
   {
    "level": "heuristic",
@@ -314,7 +320,7 @@
   {
    "level": "open",
    "title": "Does it halt from blank tape?",
-   "text": "Not known. Lean reduces it to one question: does the run ever reach the halting collision (a head moving left meeting <code>1100</code> in state C)? <b>Next step (25 December 2026).</b> One unit or two can never lead to a halt, whatever rhythm the head keeps, and three or four do not behind any number of ordinary units that stay apart. Only a row of units <code>111</code> or <code>000</code> could change that. One colliding pair just in front of three units does not change this. Searching backwards from the halts, several collisions in front have not produced the three disturbances of the rhythm that a halt needs, but not every route is covered. The right end behind an ordinary row does not halt as long as it is at most 140 cells long. The long units of the real run change none of this. One group of units that have come close, anywhere in the row, does not halt either. The gap between two neighbouring units, mod 4, follows from the two units (a Lean theorem, for units of every length). When units collide, the tape is again a row of such units, and an exact search found a long row of them that halts in one visit. With the larger gaps of the real run no such row was found. The larger gaps have a reason: the units in front let only few rhythms of the head through. Next: find what starts and stops the long regular stretches that appear in the row after 2.5·10<sup>12</sup> steps, and study four or more units that collide at once.",
+   "text": "Not known. Lean reduces it to one question: does the run ever reach the halting collision (a head moving left meeting <code>1100</code> in state C)? <b>Next step (25 December 2026).</b> One unit or two can never lead to a halt, whatever rhythm the head keeps, and three or four do not behind any number of ordinary units that stay apart. Only a row of units <code>111</code> or <code>000</code> could change that. One colliding pair just in front of three units does not change this. Searching backwards from the halts, several collisions in front have not produced the three disturbances of the rhythm that a halt needs, but not every route is covered. The right end behind an ordinary row does not halt as long as it is at most 140 cells long. The long units of the real run change none of this. One group of units that have come close, anywhere in the row, does not halt either. The gap between two neighbouring units, mod 4, follows from the two units (a Lean theorem, for units of every length). When units collide, the tape is again a row of such units, and an exact search found a long row of them that halts in one visit. With the larger gaps of the real run no such row was found. The larger gaps have a reason: the units in front let only few rhythms of the head through. The long regular stretches that appear after 2.5·10<sup>12</sup> steps cannot grow for ever while the units in front stay apart. Next: find what a collision in front does to a long stretch behind it, and study four or more units that collide at once.",
    "where": ""
   }
  ],

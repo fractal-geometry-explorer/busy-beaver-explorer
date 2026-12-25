@@ -585,7 +585,7 @@ So 76% of the 61,738 visits show a row that is covered, against 21% before. This
 190 million states, and it is not known whether a real row can make that rhythm. Any two of the 384 groups in one row, and the right end behind a row with
 one group, did not finish.
 
-**What is left.** See the end of the sixteenth pass.
+**What is left.** See the end of the seventeenth pass.
 
 ```sh
 cd holdouts/1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LF---_0RD1LB/units
@@ -684,7 +684,7 @@ through the gap. Rank 0 with the head outside on the left is the table. 313 of t
 
 **What this does not give.** The rule stops when two units come closer than 4 cells. It says nothing about what they make then, and that is where a halt could come from.
 
-**What is left.** See the end of the sixteenth pass.
+**What is left.** See the end of the seventeenth pass.
 
 ```sh
 python3 holdouts/1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LF---_0RD1LB/units/pairlean.py --check   # the generated Lean is up to date
@@ -737,7 +737,7 @@ runs them for 8 left-end visits and adds what is new. Gaps from 16 cells and mid
 Every halting row had a lone pair at the last left-end visit, often a lone `00` one cell behind a unit (`00100`). Pairs of neighbours nearly stop growing,
 but they are too coarse: rows made of them halt. Stretches of 4 did not halt, but their number still grows.
 
-**What is left.** See the end of the sixteenth pass.
+**What is left.** See the end of the seventeenth pass.
 
 ```sh
 cd holdouts/1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LF---_0RD1LB/units
@@ -796,7 +796,7 @@ and none is at a dangerous place: the unit before always ends in `100` and has a
 
 **What this does not give.** Whole units with gaps from the table do not exclude a halt, and the larger gaps of the real run are only observed.
 
-**What is left.** See the end of the sixteenth pass.
+**What is left.** See the end of the seventeenth pass.
 
 ```sh
 cd holdouts/1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LF---_0RD1LB/units
@@ -850,9 +850,7 @@ While such a stretch grows, visit after visit adds the same piece. Both growths 
 **What this does not give.** The search assumes that the units in front stay apart, and in the real run they collide too. After a collision in front the rhythm can leave the closed set for a moment.
 Two kinds of gaps show that this happens.
 
-**What is left.** (1) Find what starts and stops the regular growth. A growth that never stops would show that the machine does not halt.
-(2) Groups of four or more units that collide at once: how small do the gaps get with the rhythms that occur, and from where can a halt follow? (3) Show that at least 4 cells stay free behind a lone piece.
-(4) Bound how often one visit crosses a place.
+**What is left.** See the end of the seventeenth pass.
 
 ```sh
 cd holdouts/1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LF---_0RD1LB/units
@@ -862,6 +860,50 @@ python3 closedset.py 12 0 /tmp/R12_; g++ -O3 -march=native -fopenmp -o /tmp/rhyt
 g++ -O3 -march=native -std=c++17 -o /tmp/fastrows fastrows.cpp; /tmp/fastrows 1e12              # smallest gaps of the run
 /tmp/fastrows test left_units.txt 60000 1 60                                                  # random rows
 /tmp/fastrows 1e14 print 200000 > /tmp/rows14.txt                                             # the rows to 10^14 steps, 15 minutes
+```
+
+## What stops the regular growth (25 December 2026, seventeenth pass)
+
+The sixteenth pass found long stretches of equal units at equal distances that grow for a while and then stop. A growth that never stops would show that the machine does not halt.
+It cannot happen as long as the units in front stay apart. Outputs: `units/growth_out.txt`. All of this is trusted computation, not Lean.
+
+**What makes the stretch grow.** Every growth that was looked at happens while the rhythm 0222, repeated, arrives at the right end. Take a right end of the real run, leave out the rest of the
+row, and feed it with this rhythm for ever (`units/rightgun.cpp`). From 1,254 of 1,264 starts it becomes a machine that makes one new unit every 12 trips of the head. After
+12 trips its last 60 cells are the same again, 13 cells further to the right. The units it makes hand on the same rhythm and all move left together, 18 cells in 12 trips. So the units
+stand at equal distances. The other 10 starts make no units.
+
+**What stops it.** Some unit in front must turn another rhythm into 0222, because the left edge itself sends 0202. That unit is always slower than the stretch behind it. So the stretch runs into it,
+and after the collision the rhythm is a different one.
+
+- Take any unit of the list, fed with any rhythm that occurs behind ordinary units that stay apart (the closed set of the sixth pass). If it hands on 0222 for ever, or any mixture of 0222 and 022222, then the gap
+  between it and the stretch closes by at least 1 cell per trip. The only exception is a unit that is fed with such a mixture itself: it belongs to the stretch, and its gap stays the same (`units/convoy.py`, complete).
+- The same from the other side (`units/frontrows.py`, complete for units that stay apart): put unit after unit behind the left edge, and keep only rows in which no gap closes in the long run. There is one kind of row with one
+  unit, two kinds with two, one with three, one with four, and none with five. So in every row of five or more ordinary units some gap closes, and two units collide.
+
+**The size of a growth can be predicted.** The gap closes by 1 cell per trip and a new unit needs 12 trips. So a growth adds one unit for every 12 cells of the gap in front of the stretch:
+
+| growth near step | units early on | gap in front | predicted at the end | at the end |
+|---|---|---|---|---|
+| 1.6·10^12 | 50 | 516 | 93 | 93 |
+| 3.0·10^12 | 96 | 290 | 120 | 119 |
+| 3.4 to 3.9·10^12 | 122 | 5,596 | 588 | 588 |
+| 5.4 to 6.4·10^13 | 2,839 | 50,808 | 7,073 | 7,071 |
+
+In the third growth the prediction was 588 at each of the 41 moments looked at, from beginning to end. The gaps in the front part of the row grow with the tape. So larger growths should
+come again, each of them finite.
+
+**What this does not give.** The two searches let the units in front stay apart until the collision. After a collision the rhythm is not controlled. A growth kept alive for ever by an endless series of collisions in front is not excluded,
+but nothing like it was seen.
+
+**What is left.** (1) Every row of five or more units has a collision ahead, so the machine lives from collision to collision: find what a collision in front does to a long stretch behind it. (2) Groups of four or more units that collide at once.
+(3) Show that at least 4 cells stay free behind a lone piece. (4) Bound how often one visit crosses a place.
+
+```sh
+cd holdouts/1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LF---_0RD1LB/units
+python3 frontrows.py 6 8; python3 closedset.py 12 0 /tmp/R12_; python3 convoy.py /tmp/R12_0.txt     # 20 seconds each
+g++ -O3 -march=native -std=c++17 -o /tmp/fastrows fastrows.cpp; /tmp/fastrows 4e12 print 480 > /tmp/rows.txt
+python3 growth.py predict /tmp/rows.txt 3.4e12 3.88e12; python3 growth.py rows /tmp/rows.txt 6 | tail
+python3 growth.py tails /tmp/rows.txt > /tmp/tails.txt; g++ -O2 -std=c++17 -o /tmp/rightgun rightgun.cpp; /tmp/rightgun /tmp/tails.txt 1200
 ```
 
 ## Evidence and how to reproduce
