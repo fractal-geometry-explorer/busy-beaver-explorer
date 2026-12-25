@@ -6731,7 +6731,7 @@
      "pr": [],
      "map": false,
      "dm": "",
-     "route": "model",
+     "route": "proof",
      "tier": "",
      "threads": []
     },
@@ -7345,7 +7345,7 @@
      "pr": [],
      "map": false,
      "dm": "",
-     "route": "proof",
+     "route": "model",
      "tier": "",
      "threads": []
     },

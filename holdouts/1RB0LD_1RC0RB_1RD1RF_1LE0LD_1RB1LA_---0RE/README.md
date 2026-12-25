@@ -13,7 +13,7 @@ bbchallenge id 18358. One of the six-state holdouts whose halting from blank tap
 
 ## Status
 
-Open. Lean (kernel): the halting configurations and bounded runs (`lean/Blank.lean`); the halt from `C> 1 0` and four shift rules (`lean/Rules.lean`); 60 event rules for all sizes (`lean/Events.lean`). C: no halt in 20,000,000,000 steps.
+Open. Lean (kernel): the halting configurations and bounded runs (`lean/Blank.lean`); the halt from `C> 1 0` and four shift rules (`lean/Rules.lean`); 60 event rules for all sizes (`lean/Events.lean`). C: no halt in 20,000,000,000 steps. A reduced model of the whole run (measured, not proved): no halt in 8,900 rounds, more than 10^2,680 steps.
 
 ## What it does
 
@@ -35,28 +35,80 @@ end acts as a counter. Width ~ t^0.66 (57,266 cells at 10^9 steps); turns at the
 Halting: F (on 0) follows only C on a 1, so the machine halts exactly from `C> 1 0` (Lean `halt_ctx`). In 10^9
 steps C never read `1 0` ahead (`ctxcount M 1e9 C 3`).
 
+## The game behind the sweeps (25 December 2026)
+
+Measured on runs, not proved. The other two holdouts with this table,
+[`1RB0RA_1RC1RF_1LD0LC_1RA1LE_1RA0LC_---0RD`](../1RB0RA_1RC1RF_1LD0LC_1RA1LE_1RA0LC_---0RD/README.md) and
+[`1RB1RF_1LC0LB_1RE1LD_1RE0LB_1RA0RE_---0RC`](../1RB1RF_1LC0LB_1RE1LD_1RE0LB_1RA0RE_---0RC/README.md), had already
+been decoded to a binary counter playing against base-3 counters; this machine plays the same kind of game with its
+own numbers.
+
+**Cut the tape between cells 9 and 10.** From step 150,000 on, the head always comes back over the cut in state D,
+and the left half always sends it out again in state B or E. The left half is a clock (a binary counter): after a
+first stretch of 245 E it sends, in round j = 0, 1, 2, ...,
+
+    B, N_j times, then E, 3 N_j times,     N_j = 256 * 2^j.
+
+**The right half** is a row of 4-cell words. After every round of rounds 0 to 45 it reads
+
+    0011^31   0110 d d d d   1100^n        d in {0110, 0010, 1110}
+
+- `0011^31` is a counter of 31 base-3 digits (`0011`, `0001`, `0111` = 0, 1, 2, lowest first). Each B adds 1; a carry
+  out of the last digit goes on to the right as a B. Under E a block of zeros is crossed, and a block with other
+  digits is wiped within a few signals per digit, sometimes with a few B going on to the right.
+- `d d d d` is a small base-3 counter: each E that crosses the block moves it one step, and after 81 of them n has
+  grown by 2.
+- K carries out of the block, once they have brought the words after it to `0110^5 1100^n`, write the number 2K in
+  base 3 into the long run (two cells to the right of the word grid). The E stretch wipes that too.
+
+So the only thing that changes from round to round is which base-3 digits 256 * 2^j has.
+
+**What happens** (`c/game.cpp`, which plays a round at a time):
+
+| rounds | right half after the round |
+|---|---|
+| 0 to 45 | the form above; n doubles |
+| 46, 47 | the first carries leave the block (N exceeds 3^31 from round 42 on). Three words `1101 1100 0100` stay in the long run, move right by one word at a time and reach its end a few thousand signals before the round is over |
+| from 47 | `0011^31 0110 d d d d 1100^R 1101 e ... e 1011 0011^n` with e in {`1001`, `1000`, `1011`}: the old run has become a **second block** of fixed length R, about 2^50.25 = 1.33 * 10^15 words, followed by a new small counter and a new growing run |
+| 109, 240 | the new small counter goes from 4 digits to 3 and then to 2 (the period under E goes 6,561, 2,187, 729) |
+| 240 to 8,899 | no further change of form, and **no halt** |
+
+Round 8,899 is beyond 10^2,680 machine steps.
+
+**Why this decides nothing.** The same game with another block length or another first N does halt in some cases:
+with a block of 16 digits and N_j = 1000 * 2^j it halts in round 15 (`./game M 60 0 16 1000`), others leave the
+regular form. So survival depends on the digits met on the way, and no argument from the shape alone can work. Here
+the stable form should last until the base-3 digits of 2^j fill the second block, near round 2 * 10^15; then the
+words after it are hit by B again, and a third block may form. That collision has not been computed.
+
+**Checks.** `c/direct.cpp` runs the machine itself: over 2.4 * 10^10 steps the clock is as stated, and the right half
+after each of the rounds 0 to 10 is word for word the one of `c/game.cpp`. The left half alone, always entered in
+state D, keeps the rule for 2 * 10^8 signals (N up to 33,554,432). The rule for K carries was compared with K single
+signals for 200 random cases with K up to 1,500. The clock's rule for all j and the skipping of whole periods are
+not proved.
+
+```sh
+cd holdouts/1RB0LD_1RC0RB_1RD1RF_1LE0LD_1RB1LA_---0RE/c
+g++ -O2 -o game game.cpp && g++ -O2 -o direct direct.cpp
+./game 1RB0LD_1RC0RB_1RD1RF_1LE0LD_1RB1LA_---0RE 600          # every round, 2 seconds
+./game 1RB0LD_1RC0RB_1RD1RF_1LE0LD_1RB1LA_---0RE 8900 0       # changes of the period only, about 75 seconds
+./direct 1RB0LD_1RC0RB_1RD1RF_1LE0LD_1RB1LA_---0RE 2.4e10     # the machine itself, about 2 minutes
+```
+
 ## Files
 
 - `py/events.py` writes `lean/Events.lean` (`python3 py/events.py lean > lean/Events.lean`) and `c/rules.txt` (`python3 py/events.py cov > c/rules.txt`); `py/mined.txt`, `py/hand.py`.
+- `c/game.cpp`: the reduced game, a round at a time; `c/direct.cpp`: the same quantities read off the machine itself.
 - Coverage: the batch's `c/evcov.c` in `../1RB---_1LC1RF_0LE0RD_0RB0LC_1RD0LD_0RC0RA/`: `./evcov 1RB0LD_1RC0RB_1RD1RF_1LE0LD_1RB1LA_---0RE 3000000000 135 E c/rules.txt 0 0 'C:10'`.
 - `lean/rules.py` writes `lean/Rules.lean` (halting context and shift rules, by `bbtools.symtm`).
 - Near-miss counts: `c/ctxcount.c` in `../1RB---_1LC1RF_0LE0RD_0RB0LC_1RD0LD_0RC0RA/c`.
 
 ## Next steps
 
-The sweeps over the long run and the counter at the left end are the structure; the events at cell 135 are only the local work between sweeps. Next: the sweep rule (0110 <-> 1110 over the whole run) and the law of the left-end counter, as a macro machine.
+Prove the clock (the left half is a plain binary counter) and the digit rules of the block in Lean. Then compute the
+collision near round 2 * 10^15, when the second block is full: it needs the leading base-3 digits of a power of 2 and
+the phases of the small counters, not the whole run.
 
-## Deciders tried (F11, 13 November 2026)
-
-None closes. Each reaches a halting configuration in its abstraction, which says nothing about halting.
-
-- n-gram CPS (`tools/c/ngramcps.c`), equal widths on both sides: a halting local configuration is reached with plain up to width 22, history 1 up to width 15, history 2 up to width 13, history 3 up to width 13, LRU history up to width 8 (larger widths ran out of the 150 s or 60 million configuration budget).
-- n-gram CPS with every cell tagged by its position mod p: fails for p = 2 up to width 20, p = 3 up to width 16, p = 4 up to width 16, p = 6 up to width 16.
-- n-gram CPS where each side also carries the state of a small automaton that has read that side from the far end (every automaton with up to 3 states on both sides, or 4 states on one side), with position mod 1..4 and widths 4, 6, 8: no closed set without a halt in all 120 parameter sets.
-- Run-length windows (the K nearest runs of equal macro cells on each side, run lengths kept exactly below T and mod M above): fails for all 72 parameter sets (cells of 1 to 4 bits, K = 2, 4, 6, T = 2, 4, M = 1, 2, 4).
-- Two-automaton closed tape language by SAT (a deterministic automaton reading each side inward, n states each, CaDiCaL): no solution for n = 2..9; n = 10 not finished in 150 s.
-
-## Where a halt can come from
 
 `lean/Route.lean` (kernel, written by `py/route.py`): `halt_route`, two steps before any halt the machine is in one
 of: B with 0 under the head, 1 right, 0 two right.

@@ -10,24 +10,54 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 5 December 2026.",
+ "asof": "Status as of 25 December 2026.",
  "verdict": [
-  "<b>The question is open.</b> The machine rewrites the left end of a word of blocks a<sup>n</sup> and x<sup>n</sup>: each sweep of the head turns one x into three a (proved in Lean for all block lengths, with or without a stack of a's to the left). The rules for the deeper levels of the word are only observed, so no map is known yet. No halt in 10<sup>9</sup> steps."
+  "<b>Open, and probably never halting.</b> The table is decoded: the tape is two lists of numbers, runs of 1s left of the head and runs of <code>10</code> from the head on, and Lean's kernel proves exact rules for them. <b>The machine halts exactly when these rules run out</b>, which happens when a pass over an odd run meets a run of exactly two 1s. Followed with big numbers, the rules do not run out in more than 10<sup>9,153</sup> steps."
  ],
  "halting_odds": {
-  "asof": "24 December 2026",
-  "log10_p_ever": -28,
-  "p_ever": "about 10^-28 (heuristic)",
+  "asof": "25 December 2026",
+  "log10_p_ever": -800,
+  "p_ever": "below 10^-800 (heuristic)",
   "p_hunt": "negligible",
-  "outlook": "unlikely",
+  "outlook": "negligible",
   "route": "proof",
   "target": "exact",
-  "model": "Tape words over a = 10, x = 1000, | = 100. A halt needs a left-end front a^n | with n = 1 mod 3, which takes an exact equality between two block lengths; its chance per left-end visit is about 0.26/N for block size N, and N grows exponentially with the visits, so the expected number still to come is a convergent sum.",
-  "proof": "Rule out the length equalities (q = p - 1 and deeper versions), or show that what stands behind such a front fails within (2n+4)/3 inner rounds.",
-  "basis": "holdouts/F10-clusters/README.md: accelerated run past 10^60 steps with one such front, at the start; random-tape rates for N = 12 to 400.",
+  "model": "Exact rules on two lists of numbers (Lean). A halt needs a pass over an odd run to meet a run of exactly two 1s. In all tests that seems to need a contact first: an even run directly on the bottom run, an exact equality of two numbers. From move 10^6 on the leftovers always had at least 2,791 binary digits, and they grow.",
+  "proof": "Prove that a halt needs a contact, then exclude contacts: a question about 3/2-like maps on several numbers of similar size. The mod 3 pattern of the two runs is not an invariant of the rules.",
+  "basis": "holdouts/1RB1RE_0LC0LF_0LA0LD_1LE1LC_1RA0LB_---0RE/lean/Lists.lean (halts_iff), py/lists.py run 60 and starts 1500",
   "confidence": "medium"
  },
  "claims": [
+  {
+   "level": "kernel",
+   "title": "The table is a set of exact rules on two lists of numbers",
+   "text": "S lists the runs of 1s left of the head, V the runs of <code>10</code> from the head on, each closed by one 0. A run of V is written onto S as new runs; then a pass to the left joins, cuts or turns the first runs of S, depending on parity. <code>rule_some</code> proves every rule for all lists, <code>rule_none</code> that the machine halts wherever there is no rule. Axioms: propext, Classical.choice and Quot.sound.",
+   "where": "<code>rule_some</code>, <code>rule_none</code>, <code>halts_iff</code>, <code>holdouts/1RB1RE_0LC0LF_0LA0LD_1LE1LC_1RA0LB_---0RE/lean/Lists.lean</code>"
+  },
+  {
+   "level": "kernel",
+   "title": "The exact halting condition",
+   "text": "This machine halts from blank tape if and only if the rules run out from the lists S = [1], V = []. They run out when a pass over an odd run meets a run of exactly two 1s, or at a run of <code>10</code> right of an empty run.",
+   "where": "<code>halts_blank_iff</code>, <code>holdouts/1RB1RE_0LC0LF_0LA0LD_1LE1LC_1RA0LB_---0RE/lean/Lists.lean</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "No halt in the first 10<sup>9,153</sup> steps (by the rules)",
+   "text": "The rules followed for a minute with big numbers, long chains taken in one move. The longest run of 1s then has 4,576 decimal digits. The plain rules agree with the machine cell by cell on 300 random tapes (6,995 rules, 36 halts), and the big-number version with the plain rules on 24,000 moves.",
+   "where": "<code>python3 holdouts/1RB1RE_0LC0LF_0LA0LD_1LE1LC_1RA0LB_---0RE/py/lists.py run 60</code>, <code>check 300</code>, <code>fast 60</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "A pattern mod 3 that keeps the halt away, but is not an invariant",
+   "text": "In both holdouts with this table, from rule 16 on, only runs that are 2 mod 3 were pushed down in S (outside the bottom of the list), so no deeper run was 2 mod 3 and none could be the run of two 1s that a halt needs. The rules alone do not force this: 332 of the 1,500 starts S = [s] with s up to 1,500 break the pattern. In all 332 it breaks at most four moves after a <em>contact</em>: an even run stands directly on the bottom run 3, an exact equality of two numbers. This machine's own run has its last contact at move 382. None of the 1,500 starts halts in 20,000 moves.",
+   "where": "<code>python3 holdouts/1RB1RE_0LC0LF_0LA0LD_1LE1LC_1RA0LB_---0RE/py/lists.py starts 1500</code>, <code>run 60</code>"
+  },
+  {
+   "level": "heuristic",
+   "title": "A halt is very unlikely",
+   "text": "The pattern seems to break only after a contact, when no ones are left between two runs. From move 10<sup>6</sup> on, 325,815 levels were pushed and the number of ones left below the pushed run always had at least 2,791 binary digits. If the leftovers behave like random numbers of that size, the chance of ever halting is below 10<sup>-800</sup>.",
+   "where": "README, The table as rules on two lists"
+  },
   {
    "level": "kernel",
    "title": "The halting configurations",
@@ -73,7 +103,7 @@
   {
    "level": "trusted",
    "title": "The next level, observed",
-   "text": "With first blocks a^p 0 a^m 0 x^q and m ≤ q, the left end goes (p, m, q) → (1, 3m + p + 1, q − m), e.g. (1, 11, 4023) → (1, 35, 4012) → (1, 107, 3977) → ... and (714, 1491, 6138) → (1, 5188, 4647). For m &gt; q the next level of the word is rewritten and the counter y^K at the right end sometimes gains one. Seen in simulation, not proved.",
+   "text": "With first blocks a^p 0 a^m 0 x^q and m ≤ q, the left end goes (p, m, q) → (1, 3m + p + 1, q − m), e.g. (1, 11, 4023) → (1, 35, 4012) → (1, 107, 3977) → ... and (714, 1491, 6138) → (1, 5188, 4647). For m &gt; q the next level of the word is rewritten and the counter y^K at the right end sometimes gains one. Seen in simulation, not proved. (Now covered by the rules on two lists.)",
    "where": "<code>c/events.c</code>"
   },
   {
@@ -97,7 +127,7 @@
   {
    "level": "open",
    "title": "Does it halt from blank tape?",
-   "text": "Not known. The basic sweeps are proved, but the rules for the deeper levels of the word, and so a map on the block lengths, are not found yet (see \"For later\" in the README). <b>Next step (5 December 2026).</b> Find the next level of the rewriting. Each sweep turns one x into three a (proved for all lengths); log the word of blocks <code>a<sup>n</sup></code>, <code>x<sup>n</sup></code> and the counter <code>y<sup>K</sup></code> each time the x's at the left end run out, and fit what the deeper level does then. The lap-carry screen sees long carries here (longest 492 letters), which fits a nested map: once two levels are written as rules, the map on block lengths should follow by induction, as for the basic sweep.",
+   "text": "Not known, but very probably not. It halts exactly when the rules on the two lists run out. A proof would have to show that a halt needs a contact, an exact equality between two numbers that grow without bound, and exclude it; closing the rules under local patterns (remainders mod 6 or 12, parities of repeat counts) failed in every version tried.",
    "where": ""
   },
   {
@@ -110,27 +140,28 @@
  "check": [
   ". /etc/profile.d/lean.sh      # after scripts/setup-lean.sh",
   "holdouts/1RB1RE_0LC0LF_0LA0LD_1LE1LC_1RA0LB_---0RE/lean/check.sh",
+  "python3 holdouts/1RB1RE_0LC0LF_0LA0LD_1LE1LC_1RA0LB_---0RE/py/lists.py check 300    # the rules against the machine; also: fast 60, run 60, starts 1500",
   "PYTHONPATH=tools/py python3 holdouts/1RB1RE_0LC0LF_0LA0LD_1LE1LC_1RA0LB_---0RE/py/gen_rules.py | diff - holdouts/1RB1RE_0LC0LF_0LA0LD_1LE1LC_1RA0LB_---0RE/lean/Rules.lean",
   "gcc -O2 -o events holdouts/1RB1RE_0LC0LF_0LA0LD_1LE1LC_1RA0LB_---0RE/c/events.c && ./events 1RB1RE_0LC0LF_0LA0LD_1LE1LC_1RA0LB_---0RE 1000000000 L 1 a=10 x=1000 | grep \"E> 0 a\"",
   "python3 tools/py/bbtools/rleaccel.py 1RB1RE_0LC0LF_0LA0LD_1LE1LC_1RA0LB_---0RE 4 171200000    # minutes"
  ],
  "explainer": {
-  "lede": "Nobody knows. This machine works on the left end of a word made of blocks of two kinds, a = 10 and x = 1000: each trip of the head turns one x into three a. That much is proved; how the deeper blocks get rewritten is still being decoded.",
+  "lede": "Probably never. The tape is two lists of numbers: runs of 1s on the left of the head, runs of <code>10</code> on its right. A few exact rules, all proved, say what each round does to them. The machine stops exactly when a pass to the left over an odd run meets a run of exactly two 1s. In the runs of both machines with this table, no such run has come near.",
   "facts": [
    {
     "level": "kernel",
-    "value": "x → 3a",
-    "text": "The basic sweep, proved in Lean for all block lengths."
+    "value": "exact rules",
+    "text": "The machine halts if and only if the rules run out (Lean, kernel)."
    },
    {
     "level": "trusted",
-    "value": "10<sup>9</sup> steps",
-    "text": "No halt in the C simulator."
+    "value": "10<sup>9,153</sup> steps",
+    "text": "No halt, followed by the rules with big numbers."
    },
    {
     "level": "open",
-    "value": "nested map",
-    "text": "Rules of the deeper levels not yet found."
+    "value": "an equality",
+    "text": "Can two huge numbers ever match exactly? Nobody has excluded it."
    }
   ],
   "presets": [
@@ -142,6 +173,17 @@
    "steps": 20000
   },
   "sections": [
+   {
+    "id": "lists",
+    "eyebrow": "The exact rules",
+    "heading": "Two lists of numbers",
+    "html": [
+     "<p>Stop the machine when its head reads the right side of the tape. Left of the head stand runs of 1s with one 0 between them; call their lengths S = [r1, r2, ...]. From the head on stand runs of <code>10</code>, each closed by one 0; call their lengths V = [k1, k2, ...]. Every step of the machine is a step on these two lists.</p>",
+     "<p><b>Write.</b> The first number k of V is used up. The first run of S loses a 1, and in front of it appear k &minus; 1 runs of a single 1 and a run of two 1s. <b>Read.</b> Then the head goes left over the first run r of S. If r is even, it is joined to the run behind it. If r is odd, what stands behind it decides: a single 1 is swallowed, and about half of r moves to V; a run of three or more loses three 1s; <b>a run of exactly two 1s stops the machine</b>.</p>",
+     "<p>Lean proves this for all lists, in both directions: the machine halts if and only if the rules run out. With big numbers the rules can be followed for more than 10<sup>9,153</sup> steps. In all that time no run of S below the first few was of the form 3n + 2, apart from the very start, and so none could be 2.</p>",
+     "<p>That looks like a law, but it is not one for these rules: other starting numbers break it, for example a start with a single run of 33. In all 332 such starts found among the first 1,500, a coincidence came just before: a run used up exactly all the ones between itself and the last run on the left. The numbers have thousands of binary digits by now, so such a coincidence is extremely unlikely. A proof that it never happens is missing.</p>"
+    ]
+   },
    {
     "id": "tape",
     "eyebrow": "What the tape is made of",
@@ -158,7 +200,7 @@
     "eyebrow": "Does it halt?",
     "heading": "Open",
     "html": [
-     "<p>The machine halts exactly when the head in state E reads a 1 with <code>0 1</code> to its left. The basic sweeps never do that. When m &gt; q the deeper blocks are rewritten in ways that have been seen but not yet written down as rules; those rules, iterated, would turn the question into one about a map on the block lengths, which looks Collatz-like (one regime multiplies a count by 3/2).</p>"
+     "<p>The machine halts exactly when the head in state E reads a 1 with <code>0 1</code> to its left. In terms of the two lists, that is a pass over an odd run that meets a run of exactly two 1s. It has not happened in more than 10<sup>9,153</sup> steps.</p>"
     ]
    },
    {
@@ -166,7 +208,7 @@
     "eyebrow": "Next",
     "heading": "What to try next",
     "html": [
-     "<p><b>Next step (5 December 2026).</b> Find the next level of the rewriting. Each sweep turns one x into three a (proved for all lengths); log the word of blocks <code>a<sup>n</sup></code>, <code>x<sup>n</sup></code> and the counter <code>y<sup>K</sup></code> each time the x's at the left end run out, and fit what the deeper level does then. The lap-carry screen sees long carries here (longest 492 letters), which fits a nested map: once two levels are written as rules, the map on block lengths should follow by induction, as for the basic sweep.</p>"
+     "<p>The rules for the block lengths, long asked for here, are found (first section). Two steps are left: prove that a halt needs the coincidence described there, and prove that it never happens. The second is a question about numbers and looks hard.</p>"
     ]
    },
    {
@@ -203,6 +245,6 @@
    }
   ]
  },
- "summary": "A rewriting system on the left end of a word of blocks a^n, x^n (a = 10, x = 1000) with a slow counter y^K at the right; each sweep turns one x into three a. Basic rules proved in Lean; the nested map not yet found.",
+ "summary": "Two lists of numbers, runs of 1s left of the head and runs of 10 from the head on, with exact rules proved in Lean. The machine halts exactly when a pass over an odd run meets a run of exactly two 1s. No halt in more than 10^9,153 steps by the rules; a halt seems to need an exact equality between numbers with thousands of binary digits.",
  "decision": "open"
 }

@@ -1,9 +1,11 @@
 # 1RB1RE_0LC0LF_0LA0LD_1LE1LC_1RA0LB_---0RE
 
-bbchallenge id 40254, one of the six-state holdouts. **Open; partly understood.** The machine is a rewriting
+bbchallenge id 40254, one of the six-state holdouts. **Open; the table is decoded.** Four exact rules on two lists of numbers
+describe every step (section "The table as rules on two lists"), and Lean proves that the machine halts exactly when they run out. It probably never
+halts. An older view: the machine is a rewriting
 system acting on the left end of a word made of blocks `a^n` and `x^n` (a = 10, x = 1000), with a slow counter
 `y^K` (y = a^4 0) at the right end. The two basic left-end rules are proved in Lean for all values; the rules for
-the deeper levels of the word are only observed.
+the deeper levels of the word were only observed; the lists below replace them.
 
 | state | read 0 | read 1 |
 |---|---|---|
@@ -14,7 +16,57 @@ the deeper levels of the word are only observed.
 | E | 1RA | 0LB |
 | F | --- | 0RE |
 
-## What it does
+## The table as rules on two lists (25 December 2026)
+
+Look at the tape when the head is in state B:
+
+    ... 0 1^r3 0 1^r2 0 1^r1 [B] (10)^k1 0 (10)^k2 0 ...            S = [r1, r2, ...]     V = [k1, k2, ...]
+
+Left of the head stand runs of 1s with one 0 between them, from the head on runs of `10` with one 0 behind each. Runs may be empty, and
+behind the end of each list everything is 0, so lists never end. One round does this:
+
+1. **Write.** If k1 > 0, it is used up: the run r1 becomes r1 - 1, and k1 - 1 runs of a single 1 and a run of two 1s are put in front of it.
+2. **Read.** The head reads the 0 behind (10)^k1 and goes left over the first run r. What happens depends on r and on the run r' behind it (y is the one after that):
+
+| r | r' | what the head leaves |
+|---|---|---|
+| even | 0 | y + 1 on the left; 0 and r/2 in front of V |
+| even | 1 or more | r + r' + 2 on the left |
+| odd | 0 | y + r + 3 on the left |
+| odd | 1 | 0 and (r + 1)/2 in front of V, and the pass goes on with the next run |
+| odd | **2** | **halt** |
+| odd | 3 or more | 2 and r' - 3 on the left; (r + 1)/2 in front of V |
+
+- **Lean, kernel** (`lean/Lists.lean`): `rule_some`, every rule for all lists; `rule_none`: where there is no rule, the machine halts. (Besides the row
+  above that is only the case of `10` right of an empty run.) So the rules are exact in both directions: `halts_iff`. `halts_blank_iff`: **this machine
+  halts from blank tape exactly when the rules run out from S = [1], V = []**. `halts_sister_iff`: the holdout
+  [`1RB0LC_1RC1RA_0LD0LF_0LB0LE_1LA1LD_---0RA`](../1RB0LC_1RC1RA_0LD0LF_0LB0LE_1LA1LD_---0RA/README.md) has the same table, and halts exactly when they run out from S = [2], V = [].
+- **Computed** (`py/lists.py`): 6,995 rules on 300 random tapes agree with the machine cell by cell; 36 of the tapes halt, all as the rules say.
+  With big numbers (`run 60`, one minute each) neither run halts in more than 10^9,153 steps here and 10^8,725 for the sister. The longest runs of 1s then have
+  more than 4,300 decimal digits, and the first list has only a few large runs. The big-number version is checked against the plain
+  rules (`fast 60`), not proved.
+
+**How far a halt is** (computed). In step 1 only runs that are 2 mod 3 are pushed down in both holdouts, apart from the first 16 rules and the
+bottom of the list. So what lies deeper in the list is 1 mod 3 (0 mod 3 is possible at the bottom), and no run of two 1s
+is ever met. This held in all rounds that were followed.
+
+It is not an invariant of the rules. Of the 1,500 starts S = [s], V = [] with s up to 1,500, 332 get a run that is 2 mod 3 below the first run, and 136 of
+these go on to meet it on a pass, for example s = 33. In all 332 the pattern breaks at most four moves after one and the same event, a *contact*: an even run stands directly on
+the bottom run 3, with no single 1s left between them. A contact is an exact equality between two numbers. In the run of this holdout the last contact is
+at move 382, in that of the sister at move 13, and they did no harm. None of the 1,500 starts halts in 20,000 moves (`starts 1500`). That a halt needs a contact is
+seen, not proved.
+
+**Odds** (heuristic). From move 10^6 on, more than 300,000 levels were pushed in each run, and the number of ones left below the pushed run had at least 2,791 binary digits every
+time. The leftovers look like random numbers of the size of the runs, so a contact has a chance of about 2^-2800 per level by now, falling quickly as the
+runs grow. That puts the chance of ever halting below 10^-800. A proof would have to exclude contacts, a question
+about 3/2-like maps on several numbers of similar size. Closing the rules under local patterns (runs mod 6 or 12, repeat counts by parity, windows
+of up to five entries) failed in each version tried.
+
+DeepMind's file on this table (see `OUTSIDE.md`) proves an equivalent rewriting system on small tokens (`segmented_step_sound`), which does not sum
+over whole runs. The rules here were found and proved separately. The earlier token view (a = 10, x = 1000) is worked out in
+[`F10-clusters`](../F10-clusters/README.md); an x there is a 1 followed by a 0 in V.
+
+## What it does (older view)
 
 Words: `a = 10`, `x = 1000`, `y = a^4 0 = 101010100`. Every time the head stands at the left end in state E,
 the tape is
@@ -47,17 +99,12 @@ left. None of the rules above does that.
 
 ## For later
 
-Stopped after the two basic rules and the observed m ≤ q step. Missing: the exact rules for m > q (several cases
-by m − q, partly fitted in scratch work), the rules at the second level (x^q next to y^K → a^(3q), K + 1), and the
-assembly into a map on the list of block lengths. That map is a nested rewriting system, plausibly of the
-Collatz-like kind (the pure regime `0 a^3 0 x^n y...` gives n → 3n/2 for even n). Next: prove the m ≤ q step as a
-Lean induction over `ri` (it needs a rule moving a^m onto the stack, found by `symtm` with offsets m + 2), fit the
-m > q cases with `c/events.c`, then iterate the list map in Python.
+The map that was asked for here is found (section "The table as rules on two lists"). What is open is whether the rules ever run out.
 
 ## Status
 
 Open. Lean: the halting configurations (`step_none_iff`), no halt in 10,000 steps by the kernel and in 10,000,000
-by `native_decide` (`lean/Blank.lean`); the rules `ra` and `ri` for all values (`lean/Rules.lean`). C
+by `native_decide` (`lean/Blank.lean`); the rules `ra` and `ri` for all values (`lean/Rules.lean`); the exact rules on two lists and the halting condition (`lean/Lists.lean`). C
 (`tools/c/triage.c`): no halt in 1,000,000,000 steps.
 
 ## Pages
@@ -70,6 +117,7 @@ by `native_decide` (`lean/Blank.lean`); the rules `ra` and `ri` for all values (
 ```sh
 . /etc/profile.d/lean.sh && holdouts/1RB1RE_0LC0LF_0LA0LD_1LE1LC_1RA0LB_---0RE/lean/check.sh
 PYTHONPATH=tools/py python3 holdouts/1RB1RE_0LC0LF_0LA0LD_1LE1LC_1RA0LB_---0RE/py/gen_rules.py | diff - holdouts/1RB1RE_0LC0LF_0LA0LD_1LE1LC_1RA0LB_---0RE/lean/Rules.lean
+python3 holdouts/1RB1RE_0LC0LF_0LA0LD_1LE1LC_1RA0LB_---0RE/py/lists.py check 300    # also: fast 60, run 60, starts 1500
 gcc -O2 -o events holdouts/1RB1RE_0LC0LF_0LA0LD_1LE1LC_1RA0LB_---0RE/c/events.c && ./events 1RB1RE_0LC0LF_0LA0LD_1LE1LC_1RA0LB_---0RE 1000000000 L 1 a=10 x=1000 | grep "E> 0 a"   # y shows as a^4 0
 ```
 

@@ -11,21 +11,21 @@
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.",
   "<p>Unlike most machines of its group, this one is not slow on the right: the head sweeps the whole tape again and again, and the tape grows like a power of the step count (about t<sup>0.66</sup>: 57,266 cells after 10<sup>9</sup> steps). Almost all of the tape is one long periodic run: the word <code>0110</code> repeated when the head has just reached the left end, the word <code>1110</code> when it has just reached the right end. Each sweep turns every word into the other one (the rightward sweep turns <code>0110</code> into <code>1110</code>, the leftward one back). Near the left end sits a short irregular part (<code>0 (110)^32 0 (110)^3 0 110 &hellip;</code> around step 2.5·10<sup>8</sup>) that acts as a counter and decides how far the next sweeps go; the width grows in jumps (by 1,621, 3,237, 3,217, 6,473 and 6,477 cells between the turns listed below), which roughly double every second jump.</p>"
  ],
- "asof": "Status as of 12 November 2026.",
+ "asof": "Status as of 25 December 2026.",
  "verdict": [
-  "<b>The question is open.</b> The machine can halt only from <code>C&gt; 1 0</code> (proved in Lean); in 20,000,000,000 steps that never happens, and in the first 10<sup>9</sup> steps C never even reads a 1 followed by a 0."
+  "<b>The question is open.</b> The machine can halt only from <code>C&gt; 1 0</code> (proved in Lean); in 20,000,000,000 steps that never happens, and in the first 10<sup>9</sup> steps C never even reads a 1 followed by a 0. A model of the whole run, measured but not proved, goes on for 8,900 doubling rounds (more than 10<sup>2680</sup> steps) without a halt; the same model with other starting numbers sometimes halts."
  ],
  "halting_odds": {
-  "asof": "8 December 2026",
+  "asof": "25 December 2026",
   "log10_p_ever": null,
-  "p_ever": "small (structural, not quantified)",
+  "p_ever": "not quantified",
   "p_hunt": "negligible",
-  "outlook": "unlikely",
-  "route": "proof",
+  "outlook": "unknown",
+  "route": "model",
   "target": "regular",
-  "model": "A bouncer over 0110/1110 with a logarithmically growing counter at the left end; a halt needs C> 1 0, but every 1 that C reads is followed by another 1 (in 3*10^9 steps never 1 0), and 60 event rules proved for all sizes cover 99.7% of events.",
-  "proof": "The decoded run has no random element: the halting configuration is excluded by the shape of the run, so a proof needs the shape as an invariant (a closed set or an induction on the decoded rules).",
-  "basis": "status claims 'No near misses', 'C> 1 0 never occurs' and the 60 event rules (kernel); no halt in 4.81*10^12 accelerated steps",
+  "model": "A binary counter at the left end acts as a clock: 256*2^j signals B, then three times as many E, in round j. The right half answers with base-3 counters. No halt in 8,900 rounds; the form has been stable since round 240 and should stay so until about round 2*10^15, when the base-3 digits of 2^j fill a block of 1.33*10^15 words.",
+  "proof": "No closed set of tapes can be read off the shape alone: the same game with other block lengths or first numbers halts in some cases, so the digits matter.",
+  "basis": "c/game.cpp (8,900 rounds) and c/direct.cpp (agreement with the machine for 11 rounds); measured, not proved",
   "confidence": "low"
  },
  "claims": [
@@ -126,9 +126,33 @@
    "where": "sweeps of 13 November 2026 (family F11); the tagged and run-length deciders are not in the repository yet"
   },
   {
+   "level": "trusted",
+   "title": "The left half is a clock",
+   "text": "Cut the tape between cells 9 and 10. From step 150,000 on the head always comes back over the cut in state D and is sent out again in state B or E: 256&middot;2<sup>j</sup> times B, then 768&middot;2<sup>j</sup> times E, for j = 0, 1, 2, &hellip; Seen on the machine for 2.4&middot;10<sup>10</sup> steps and on the left half alone for 2&middot;10<sup>8</sup> signals; not proved for all j.",
+   "where": "<code>c/direct.cpp</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "The right half is a chain of base-3 counters",
+   "text": "In words of four cells the right half reads <code>0011^31 0110 d d d d 1100^n</code>. Each B adds 1 to a counter of 31 base-3 digits written in the first block, each E wipes it or crosses it and moves the four digits <code>d</code> one step, and n grows by 2 for every 81 E that cross. The model agrees with the machine word for word after each of the first 11 rounds.",
+   "where": "<code>c/game.cpp</code>, <code>c/direct.cpp</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "No halt in 8,900 rounds of the reduced game (more than 10<sup>2680</sup> steps)",
+   "text": "This rests on the clock rule and on skipped periods, which are measured and not proved. At round 47 the old run has turned into a second fixed block of about 1.33&middot;10<sup>15</sup> words; the small counter behind it has four digits, three from round 109 and two from round 240, and the form has not changed since.",
+   "where": "<code>c/game.cpp</code>"
+  },
+  {
+   "level": "heuristic",
+   "title": "Other starting numbers can halt",
+   "text": "The same game with a first block of 16 digits and rounds of 1000&middot;2<sup>j</sup> signals halts in round 15. So the shape of the tape alone does not exclude a halt. For this machine the next change is expected near round 2&middot;10<sup>15</sup>, when the base-3 digits of 2<sup>j</sup> fill the second block; what happens there has not been computed.",
+   "where": "<code>c/game.cpp</code> with a block length and a first number"
+  },
+  {
    "level": "open",
    "title": "Does it halt from blank tape?",
-   "text": "Not known. C reads a 1 only inside the words <code>0110</code>/<code>1110</code> of the long run or in the counter at the left end, and so far always with a 1 after it; a proof would need the rule of the counter and of how far the sweeps reach.",
+   "text": "Not known. The run is a game between a binary clock and base-3 counters; the open part is what happens each time the base-3 digits of a power of 2 fill a block, next near round 2&middot;10<sup>15</sup>.",
    "where": ""
   },
   {
@@ -143,15 +167,21 @@
   "holdouts/1RB0LD_1RC0RB_1RD1RF_1LE0LD_1RB1LA_---0RE/lean/check.sh",
   "gcc -O2 -o tmrun tools/c/tmrun.c && ./tmrun 1RB0LD_1RC0RB_1RD1RF_1LE0LD_1RB1LA_---0RE 20000000000",
   "gcc -O2 -o ctxcount holdouts/1RB---_1LC1RF_0LE0RD_0RB0LC_1RD0LD_0RC0RA/c/ctxcount.c && ./ctxcount 1RB0LD_1RC0RB_1RD1RF_1LE0LD_1RB1LA_---0RE 1e9 C 3",
-  "python3 holdouts/1RB0LD_1RC0RB_1RD1RF_1LE0LD_1RB1LA_---0RE/py/route.py        # rewrites lean/Route.lean"
+  "python3 holdouts/1RB0LD_1RC0RB_1RD1RF_1LE0LD_1RB1LA_---0RE/py/route.py        # rewrites lean/Route.lean",
+  "cd holdouts/1RB0LD_1RC0RB_1RD1RF_1LE0LD_1RB1LA_---0RE/c && g++ -O2 -o game game.cpp && ./game 1RB0LD_1RC0RB_1RD1RF_1LE0LD_1RB1LA_---0RE 600"
  ],
  "explainer": {
-  "lede": "Nobody knows. The head sweeps a long run of four-cell words back and forth, and between sweeps it works at one cell near the left end; 99.7% of its events there follow rules proved for every size, but the sweeps themselves and what sets their length are not yet a rule. The one way to stop has never come up.",
+  "lede": "Nobody knows. The left end of the tape works as a clock that keeps doubling its rounds, and the rest of the tape answers by counting in base 3. In 8,900 rounds, far beyond 10<sup>2680</sup> steps, it never stops, but the same game with other starting numbers sometimes does.",
   "facts": [
    {
     "level": "trusted",
     "value": "4.81&middot;10<sup>12</sup> steps",
     "text": "No halt in the run-length accelerator (proved cycle jumps, blocks of 4, a back symbol)."
+   },
+   {
+    "level": "trusted",
+    "value": "8,900 rounds",
+    "text": "Of the reduced game (measured, not proved) without a halt: more than 10<sup>2680</sup> steps."
    },
    {
     "level": "kernel",
@@ -206,6 +236,17 @@
     ]
    },
    {
+    "id": "game",
+    "eyebrow": "The rule",
+    "heading": "A binary clock against base-3 counters",
+    "html": [
+     "<p>Cut the tape between cells 9 and 10. From step 150,000 on the head always comes back over the cut in state D, and the left half sends it out again in state B or in state E. The left half is a clock: in round j it sends B 256&middot;2<sup>j</sup> times and then E three times as often.</p>",
+     "<p>The right half is a row of four-cell words. Its first 31 words are the digits of a number in base 3 (<code>0011</code>, <code>0001</code>, <code>0111</code> for 0, 1, 2, lowest digit first): each B adds 1, and the long stretch of E wipes the digits again. Behind them sits a small counter of four digits, and behind that the long run, which grows by two words for every 81 signals E.</p>",
+     "<div style=\"overflow-x:auto\"><table class=\"tbl\"><thead><tr><th>rounds</th><th>what happens</th></tr></thead><tbody><tr><td>0 to 45</td><td>the form above; the run doubles every round</td></tr><tr><td>46, 47</td><td>the block of 31 digits has overflowed (from round 42 on); a few words are left inside the long run, travel to its end and turn it into a second block of fixed length, about 1.33&middot;10<sup>15</sup> words, with a new small counter and a new run behind it</td></tr><tr><td>109 and 240</td><td>the new small counter loses a digit each time and keeps two</td></tr><tr><td>240 to 8,899</td><td>nothing changes any more, and the machine does not halt</td></tr></tbody></table></div>",
+     "<p>All this is measured, not proved; it agrees with the machine word for word after each of the first 11 rounds. With other starting numbers the same game does halt: with 16 digits and rounds of 1000&middot;2<sup>j</sup> it stops in round 15. So the digits decide, not the shape.</p>"
+    ]
+   },
+   {
     "id": "halt",
     "eyebrow": "Halting",
     "heading": "The one way to stop",
@@ -221,7 +262,7 @@
     "eyebrow": "What is left",
     "heading": "What a proof would need",
     "html": [
-     "<p>A description of the sweeps as a rule on (counter, length of the run), from which one would read that C never meets <code>1 0</code>. The long run is crossed by shift rules (proved in <code>lean/Rules.lean</code>), so the counter at the left end is the missing piece.</p>"
+     "<p>The clock and the counting rules above have to be proved, and then one has to know what happens each time the base-3 digits of 2<sup>j</sup> fill a block. That has happened once (rounds 42 to 47) and left a second block of about 1.33&middot;10<sup>15</sup> words, which will be full near round 2&middot;10<sup>15</sup>. The run itself cannot be followed that far; the collision would have to be computed from the leading digits of a power of 2.</p>"
     ]
    },
    {
@@ -235,7 +276,7 @@
    }
   ]
  },
- "summary": "A bouncer with a counter: sweeps turn a long run of 0110 into 1110 and back, and near the left end the head works at one cell (E on cell 135); 60 event rules there proved for all sizes cover 99.7% of 2.1·10^6 events in 3·10^9 steps; C> 1 0 (from it the machine halts) never occurs. Accelerated run: no halt in 4.81e12 steps.",
+ "summary": "A binary clock at the left end (256·2^j signals B, then three times as many E, in round j) plays against base-3 counters on the right. No halt in 8,900 rounds of this reduced game (beyond 10^2680 steps; measured, not proved). Other starting numbers can halt. The next change is expected near round 2·10^15.",
  "family": "sweeping bouncer over 0110/1110, with a counter",
  "decision": "open"
 }

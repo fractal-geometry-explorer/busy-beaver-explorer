@@ -41,8 +41,8 @@ Each family now also shows three things read from today's files:
 | - | **[F07](#f07-chaotic-bells-over-block-lists-rest-22-machines)** Chaotic bells over block lists (rest) | 22 | model 1 · proof 10 · decode 11 | nearly 2 | 1 on 1 | no shared technique found | |
 | - | **[F08](#f08-counter-beside-a-chaotic-edge-or-wall-rest-27-machines)** Counter beside a chaotic edge or wall (rest) | 27 | hunt 1 · neither 7 · model 4 · proof 6 · decode 8 | lemma 5 · orbit 2 · nearly 3 | 3 on 6 | no shared technique found | |
 | - | **[F09](#f09-bouncers-over-lists-of-counters-rest-10-machines)** Bouncers over lists of counters (rest) | 10 | decode 10 | lemma 1 · nearly 1 | 1 on 1 | no shared technique found | |
-| - | **[F10](#f10-block-splitting-mess-machines-rest-39-machines)** Block-splitting 'mess' machines (rest) | 39 | hunt 2 · neither 8 · model 4 · proof 15 · decode 7 | orbit 19 | 5 on 11 | no shared technique found | |
-| - | **[F11](#f11-defect-gases-particle-seas-and-cellular-automaton-zones-rest-38-machines)** Defect gases, particle seas and cellular-automaton zones (rest) | 38 | hunt 1 · neither 4 · model 4 · proof 9 · decode 20 | lemma 5 · orbit 4 · nearly 1 | 2 on 2 | no shared technique found | |
+| - | **[F10](#f10-block-splitting-mess-machines-rest-39-machines)** Block-splitting 'mess' machines (rest) | 39 | hunt 2 · neither 8 · model 3 · proof 16 · decode 7 | orbit 19 | 5 on 11 | no shared technique found | |
+| - | **[F11](#f11-defect-gases-particle-seas-and-cellular-automaton-zones-rest-38-machines)** Defect gases, particle seas and cellular-automaton zones (rest) | 38 | hunt 1 · neither 4 · model 5 · proof 8 · decode 20 | lemma 5 · orbit 4 · nearly 1 | 2 on 2 | no shared technique found | |
 
 R00, the outside proofs awaiting compilation, is empty: Compiled on 21 and 22 November 2026 (`tools/coq/busycoq/prs-43-68`): every machine proof in PRs 43 to 68 compiles, including PR 60's 836 native_compute jobs, and all 34 machines moved to decided.
 
@@ -781,7 +781,7 @@ No technique shared by several of these is in sight; they are listed so that eve
 
 ### F10 Block-splitting 'mess' machines (rest) (39 machines)
 
-**Now (9 December 2026).** Routes: hunt 2 · neither 8 · model 4 · proof 15 · decode 7. Board: orbit 19. Threads: Hunt the four block-halving maps; Decode the hole-wandering block triple; Extend the F10 list-map hunt; Resume the G two-way hunt; Run the 2^44 event map for 1RB1LD_0RC0RF.
+**Now (9 December 2026).** Routes: hunt 2 · neither 8 · model 3 · proof 16 · decode 7. Board: orbit 19. Threads: Hunt the four block-halving maps; Decode the hole-wandering block triple; Extend the F10 list-map hunt; Resume the G two-way hunt; Run the 2^44 event map for 1RB1LD_0RC0RF.
 
 | machine | standing | community class | table set | 13 Nov family | route | board | notes |
 |---|---|---|---|---|---|---|---|
@@ -789,7 +789,7 @@ No technique shared by several of these is in sight; they are listed so that eve
 | [`1RB1RA_1RC1LB_1LD0RA_1LB0LE_1LF1LD_---0LD`](../bb6-1RB1RA_1RC1LB_1LD0RA_1LB0LE/README.md) | open | Cubic Mess | T78 (2) | F10 | - | - |  |
 | [`1RB0LC_1RC1RA_0LD0LF_0LB0LE_1LA1LD_---0RA`](1RB0LC_1RC1RA_0LD0LF_0LB0LE_1LA1LD_---0RA/README.md) | open | Quadratic Mess | T81 (2) | F10 | proof | - |  |
 | [`1RB1RE_0LC0LF_0LA0LD_1LE1LC_1RA0LB_---0RE`](1RB1RE_0LC0LF_0LA0LD_1LE1LC_1RA0LB_---0RE/README.md) | open | Quadratic Mess | T81 (2) | F10 | proof | - |  |
-| [`1RB0LD_1RC1RE_1LA0RA_1LE1LC_1RF1RC_---1RA`](1RB0LD_1RC1RE_1LA0RA_1LE1LC_1RF1RC_---1RA/README.md) | open | Quadratic Mess | T87 (2) | F10 | model | - |  |
+| [`1RB0LD_1RC1RE_1LA0RA_1LE1LC_1RF1RC_---1RA`](1RB0LD_1RC1RE_1LA0RA_1LE1LC_1RF1RC_---1RA/README.md) | open | Quadratic Mess | T87 (2) | F10 | proof | - |  |
 | [`1RB1RF_1LC1LF_---1LD_1LE0RA_1RE1LB_1RD0LD`](1RB1RF_1LC1LF_---1LD_1LE0RA_1RE1LB_1RD0LD/README.md) | open | Quadratic Mess | T87 (2) | F10 | proof | - | DeepMind: acceleration |
 | [`1RB0RA_1RC1RD_1LD1LB_0RF1LE_1LE0LC_---1RA`](1RB0RA_1RC1RD_1LD1LB_0RF1LE_1LE0LC_---1RA/README.md) | open | Quadratic Mess | T104 (2) | F10 | decode | - |  |
 | [`1RB1RE_0LC1RF_---1LD_1LE0LD_1LA1LB_1RF0RA`](1RB1RE_0LC1RF_---1LD_1LE0LD_1LA1LB_1RF0RA/README.md) | open | Quadratic Mess | T104 (2) | F10 | decode | - |  |
@@ -827,14 +827,14 @@ No technique shared by several of these is in sight; they are listed so that eve
 
 ### F11 Defect gases, particle seas and cellular-automaton zones (rest) (38 machines)
 
-**Now (9 December 2026).** Routes: hunt 1 · neither 4 · model 4 · proof 9 · decode 20. Board: lemma 5 · orbit 4 · nearly 1. Threads: Prove the zone never reaches the right end; Tie the 1010-sea mirror pair.
+**Now (9 December 2026).** Routes: hunt 1 · neither 4 · model 5 · proof 8 · decode 20. Board: lemma 5 · orbit 4 · nearly 1. Threads: Prove the zone never reaches the right end; Tie the 1010-sea mirror pair.
 
 | machine | standing | community class | table set | 13 Nov family | route | board | notes |
 |---|---|---|---|---|---|---|---|
 | [`1RB---_0RC1RC_1RD0LE_1RE0RB_1LF0RA_1LC1LF`](1RB---_0RC1RC_1RD0LE_1RE0RB_1LF0RA_1LC1LF/README.md) | open | Unknown | T27 (3) | F11 | decode | - |  |
 | [`1RB0LF_1RC1RB_1LD0RA_1LA0LE_0LC1LC_1LE---`](1RB0LF_1RC1RB_1LD0RA_1LA0LE_0LC1LC_1LE---/README.md) | open | Unknown | T27 (3) | F11 | decode | - |  |
 | [`1RB1RA_1LC0RE_1LE0LD_0LB1LB_1RA0LF_1LD---`](1RB1RA_1LC0RE_1LE0LD_0LB1LB_1RA0LF_1LD---/README.md) | open | Unknown | T27 (3) | F11 | decode | - |  |
-| [`1RB0LD_1RC0RB_1RD1RF_1LE0LD_1RB1LA_---0RE`](1RB0LD_1RC0RB_1RD1RF_1LE0LD_1RB1LA_---0RE/README.md) | open | Unknown | T39 (3) | F11 | proof | - |  |
+| [`1RB0LD_1RC0RB_1RD1RF_1LE0LD_1RB1LA_---0RE`](1RB0LD_1RC0RB_1RD1RF_1LE0LD_1RB1LA_---0RE/README.md) | open | Unknown | T39 (3) | F11 | model | - |  |
 | [`1RB0RA_1RC1RF_1LD0LC_1RA1LE_1RA0LC_---0RD`](1RB0RA_1RC1RF_1LD0LC_1RA1LE_1RA0LC_---0RD/README.md) | open | Unknown | T39 (3) | F11 | decode | - |  |
 | [`1RB1RF_1LC0LB_1RE1LD_1RE0LB_1RA0RE_---0RC`](1RB1RF_1LC0LB_1RE1LD_1RE0LB_1RA0RE_---0RC/README.md) | open | Unknown | T39 (3) | F11 | model | - |  |
 | [`1RB0RE_1LC---_0RA0LD_1LC1LD_1RF0LA_1RC1RE`](1RB0RE_1LC---_0RA0LD_1LC1LD_1RF0LA_1RC1RE/README.md) | open | Unknown | T53 (3) | F11 | model | orbit |  |

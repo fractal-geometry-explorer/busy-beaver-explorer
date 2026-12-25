@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-25",
+ "prs": [],
+ "kind": "structure",
+ "title": "The odometer of trains, a whole train at a time",
+ "text": "A second set of rules for the two holdouts of the odometer of trains, found separately and proved in Lean for all lengths. It takes a whole train per step instead of one car, and shows that the state is a stack of trains whose number never goes down. It also names a second way for the rules to run out: no marker that calls for a reload is left. In about 440,000 reloads per machine the head always found one within 24 trains, while the stack grew to more than 220,000. Both machines stay open.",
+ "rests": "Lean kernel; the long runs and the match on random states are trusted computation",
+ "machines": [
+  "1RB---_1LC0LD_1RD0LB_0RF1RE_1RF0RA_0LE0RC",
+  "1RB0LF_0RC1RD_0LD0RA_1RC0RE_1RF---_1LA0LB"
+ ]
+}

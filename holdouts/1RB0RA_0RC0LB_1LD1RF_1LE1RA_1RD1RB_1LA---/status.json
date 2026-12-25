@@ -12,7 +12,7 @@
  ],
  "asof": "Status as of 25 December 2026.",
  "verdict": [
-  "<b>The question is open, but a halt is computed.</b> A queue of growing blocks feeds a counter with Fibonacci levels. The ordinary rounds are proved in Lean for all sizes. In the other rounds, known from simulation, the machine halts if an oversized block meets a low counter. This run then halts when it reads block number 2.87&middot;10<sup>250</sup>, after about 10<sup>2.6&middot;10<sup>250</sup></sup> steps. This is a computation, not a proof."
+  "<b>The question is open, but a halt is computed.</b> A queue of growing blocks feeds a counter with Fibonacci levels. Its rounds are proved in Lean for all sizes but five, and so is the halt when an oversized block meets a low counter. This run then halts when it reads block number 2.87&middot;10<sup>250</sup>, after about 10<sup>2.6&middot;10<sup>250</sup></sup> steps. That the run gets there is a computation, not a proof."
  ],
  "halting_odds": {
   "asof": "25 December 2026",
@@ -22,8 +22,8 @@
   "route": "proof",
   "target": "exact",
   "model": "On the epoch map a halt needs an oversized entry (28 times the sum of the queue, 7 times the sum of all earlier entries) to be read while the counter is low. py/oversized.py computes that this happens. Exact coincidences with Fibonacci numbers are the other way to halt, with negligible chance.",
-  "proof": "The hard rounds of the map (large entry, empty counter) for all sizes, and the state of the counter after 10^250 entries.",
-  "basis": "py/oversized.py and py/epoch_map.py in the folder of 1RB1LC_1LA1LD_1LD0LC_0LE0RD_1RA1LF_1RC--- (computed from the observed map; direct run of the map to 1.3*10^9 entries agrees)",
+  "proof": "The state of the counter when an oversized entry is read, as arithmetic about the proved rounds.",
+  "basis": "py/oversized.py and py/epoch_map.py in the folder of 1RB1LC_1LA1LD_1LD0LC_0LE0RD_1RA1LF_1RC--- (computed from the map, proved except for five sizes; direct run of the map to 1.3*10^9 entries agrees)",
   "confidence": "medium",
   "log10_p_ever": null
  },
@@ -137,6 +137,12 @@
    "where": "<code>Good.run</code>, <code>halts_hard</code>, <code>lean/Rounds.lean</code>; <code>halts0</code>, <code>lean/SameTable.lean</code>"
   },
   {
+   "level": "kernel",
+   "title": "The hard rounds and the halt, except for five sizes",
+   "text": "In a hard round a used-up counter at level m meets a first block a &gt; v<sub>m+1</sub> - 2. For a = v<sub>m+1</sub> - 1, for v<sub>m+1</sub> + 2 &le; a &le; v<sub>m+3</sub> - 2 and for v<sub>m+3</sub> + 1 &le; a &le; 2v<sub>m+3</sub> - 2 the next round start is proved, for every level and every list of blocks. For a &ge; 2v<sub>m+3</sub> (and m &ge; 1) the table halts. Not covered: a = v<sub>m+1</sub>, v<sub>m+1</sub> + 1, v<sub>m+3</sub> - 1, v<sub>m+3</sub> and 2v<sub>m+3</sub> - 1. So a run of rounds from the start to such a large block would prove a halt.",
+   "where": "<code>HardNext</code>, <code>Fatal</code>, <code>Exact</code>, <code>halts_of_rounds</code>, <code>lean/AllRounds.lean</code>; <code>hard_halts</code>, <code>lean/Hard.lean</code>"
+  },
+  {
    "level": "native",
    "title": "From blank tape, a halt needs a hard round",
    "text": "The run from blank tape is at a round start after 40,585,669 steps, so if this machine halts, the five rules lead from that start to a hard round.",
@@ -145,13 +151,13 @@
   {
    "level": "trusted",
    "title": "How far the proved rules carry",
-   "text": "The first hard round of this run comes after 1,423,529 ordinary rounds, when the last block has about 439,000 digits.",
+   "text": "The first hard round of this run comes after 1,423,529 ordinary rounds, when the last block has about 439,000 digits. In the first 20,000,000 rounds there is one more, after 9,074,627. Neither block is large enough for a halt.",
    "where": "<code>py/roundmap.py far</code> (follows the rule proved in Lean on numbers; Python is trusted)"
   },
   {
    "level": "heuristic",
    "title": "The epoch map: a counter with Fibonacci levels",
-   "text": "With q = <code>10000</code>, r = <code>1000</code>, S = <code>1011</code>, p = <code>10110</code>, F = 2, 3, 5, 8, 13, ... and E(k) = <code>S q^(F_k-2) r</code> E(k-2), an epoch starts at a top block q^N, a queue of blocks, a last block q^x and E(k). Four rules give the next start: pay (x &ge; F_k - 1: x loses F_k - 1, k goes up), pop (x = F_k - 2: the oldest block y is used up, x = y + F_k), refill (0 &lt; x &lt; F_k - 2: x gains F_(k-1) + 1, k goes down), touch (x = 0: y gains 1). The new top is the sum of the whole queue, or 3 times it, plus known terms. Observed, not proved: exact on 3,463 random tapes (k = 3 to 8, whole tape compared), on this machine's real epoch starts and on 300 further steps of its tail.",
+   "text": "With q = <code>10000</code>, r = <code>1000</code>, S = <code>1011</code>, p = <code>10110</code>, F = 2, 3, 5, 8, 13, ... and E(k) = <code>S q^(F_k-2) r</code> E(k-2), an epoch starts at a top block q^N, a queue of blocks, a last block q^x and E(k). Four rules give the next start: pay (x &ge; F_k - 1: x loses F_k - 1, k goes up), pop (x = F_k - 2: the oldest block y is used up, x = y + F_k), refill (0 &lt; x &lt; F_k - 2: x gains F_(k-1) + 1, k goes down), touch (x = 0: y gains 1). The new top is the sum of the whole queue, or 3 times it, plus known terms. The rules are proved in the form of the two claims on rounds. This form is checked: exact on 3,463 random tapes (k = 3 to 8, whole tape compared), on this machine's real epoch starts and on 300 further steps of its tail.",
    "where": "<code>holdouts/1RB1LC_1LA1LD_1LD0LC_0LE0RD_1RA1LF_1RC---/py/stackmap.py</code> (<code>rules</code>, <code>real</code>, <code>tail</code>)"
   },
   {
@@ -163,13 +169,13 @@
   {
    "level": "heuristic",
    "title": "The map leads to a halt",
-   "text": "This run then halts when it reads block number 2.87&middot;10<sup>250</sup>, after about 10<sup>2.6&middot;10<sup>250</sup></sup> steps. Computed from the epoch map, which is observed for the rounds that matter, and from one regularity of the counter seen over 60,000 blocks. The computation agrees with a direct run of the map at 23 points up to block 790,000,000. Not a proof.",
+   "text": "This run then halts when it reads block number 2.87&middot;10<sup>250</sup>, after about 10<sup>2.6&middot;10<sup>250</sup></sup> steps. Computed from the epoch map, whose rounds are proved in Lean except for five exact sizes, by a program that jumps over long stretches; the regularity it uses there is an exact finite check (<code>py/section.py</code>), and it bounds the distance from the five exact sizes the map leaves out. The computation agrees with a direct run of the map at 23 points up to block 790,000,000. Not a proof.",
    "where": "<code>holdouts/1RB1LC_1LA1LD_1LD0LC_0LE0RD_1RA1LF_1RC---/py/oversized.py</code> (<code>run C 700</code>, <code>probe</code>), <code>holdouts/1RB1LC_1LA1LD_1LD0LC_0LE0RD_1RA1LF_1RC---/c/far_map.cpp</code>"
   },
   {
    "level": "open",
    "title": "Does it halt?",
-   "text": "Not proved either way. If the epoch map is right, yes: see the claim above. A proof needs the hard rounds for all sizes and the state of the counter at that far block.",
+   "text": "Not proved either way. By the computation above, yes. A proof still needs the state of the counter at that far block, and that none of the five uncovered sizes comes up before it.",
    "where": ""
   },
   {
@@ -189,6 +195,7 @@
   "python3 holdouts/1RB1LC_1LA1LD_1LD0LC_0LE0RD_1RA1LF_1RC---/py/stackmap.py real",
   "python3 holdouts/1RB1LC_1LA1LD_1LD0LC_0LE0RD_1RA1LF_1RC---/py/stackmap.py far 12000",
   "python3 holdouts/1RB0RA_0RC0LB_1LD1RF_1LE1RA_1RD1RB_1LA---/py/roundmap.py check",
+  "python3 holdouts/1RB0RA_0RC0LB_1LD1RF_1LE1RA_1RD1RB_1LA---/py/roundmap.py hard",
   "python3 holdouts/1RB0RA_0RC0LB_1LD1RF_1LE1RA_1RD1RB_1LA---/py/roundmap.py far",
   "python3 holdouts/1RB1LC_1LA1LD_1LD0LC_0LE0RD_1RA1LF_1RC---/py/oversized.py run C 700"
  ],
@@ -264,7 +271,7 @@
     "eyebrow": "Can it halt?",
     "heading": "Only F reading a 1 stops it",
     "html": [
-     "<p>The only halting transition is F on a 1. F is entered after C reads a 1, about once every 50 steps, and so far always with <code>0101</code> to its left and a 0 under the head. The regular part of a round (the block cycle above) never brings F onto a 1; a halt would have to come from the irregular moments: the turn at the left end, and the merging of blocks. The epoch map below describes them, from simulation: a halt comes when an oversized block meets a low counter. It is not proved.</p>"
+     "<p>The only halting transition is F on a 1. F is entered after C reads a 1, about once every 50 steps, and so far always with <code>0101</code> to its left and a 0 under the head. The regular part of a round (the block cycle above) never brings F onto a 1; a halt would have to come from the irregular moments: the turn at the left end, and the merging of blocks. The epoch map below describes them: a halt comes when an oversized block meets a low counter.</p>"
     ]
    },
    {
@@ -284,7 +291,7 @@
     "html": [
      "<p>Write F = 2, 3, 5, 8, 13, 21, ... (k = 1, 2, 3, ...). At the start of an epoch the tape is a top block N, a queue of older blocks, and a small tail with two numbers, x and a level k. Let y be the oldest block. The next epoch is given by one of four rules (it is the table of 1RB1LC_1LA1LD_1LD0LC_0LE0RD_1RA1LF_1RC--- started in state C, in a mirror):</p><div style=\"overflow-x:auto\"><table class=\"tbl\"><thead><tr><th>when</th><th>tail</th></tr></thead><tbody><tr><td>x &ge; F_k - 1</td><td>x loses F_k - 1, the level goes up by 1</td></tr><tr><td>x = F_k - 2</td><td>block y is used up, x becomes y + F_k</td></tr><tr><td>0 &lt; x &lt; F_k - 2</td><td>x gains F_(k-1) + 1, the level goes down by 1</td></tr><tr><td>x = 0</td><td>y gains 1, x becomes F_(k-1), the level goes down by 1</td></tr></tbody></table></div><p>Every step also pushes a new block at the other end of the queue, about as large as the sum of all the others or three times that. So the queue never runs out. Using up one block takes about F_k epochs, and each epoch about doubles the tape.</p>",
      "<p>The last rule needs y to be smaller than F_k - 2. If y is larger, the outcome depends on its size. Very large ones, from 2F_(k+2) - 4 on, halt. Ordinary blocks are at most 3 times the sum of all earlier ones, and that keeps them just below this bound. But now and then the machine writes an oversized block, 7 times that sum. It is read much later. If the counter is then high above the blocks, nothing happens. If the blocks have caught up with the counter, the machine can halt.</p><p>This run then halts when it reads block number 2.87&middot;10<sup>250</sup>, after about 10<sup>2.6&middot;10<sup>250</sup></sup> steps. The number comes from a computation with logarithms of the blocks, checked against direct runs of the rules. It is not a proof.</p>",
-     "<p>All of this is read off simulations and checked on thousands of tapes. It is not proved.</p>"
+     "<p>The rules were read off simulations. They are now proved in Lean for every size, except for five exact sizes of the large block. That the run really gets to the halting block is not proved.</p>"
     ]
    },
    {
@@ -322,7 +329,7 @@
    }
   ]
  },
- "summary": "A queue of growing blocks feeds a small counter with Fibonacci levels (ordinary rounds proved in Lean; the rounds that could halt are observed, not proved). By this map the machine halts, at block 2.87&middot;10<sup>250</sup> (computed, not proved). Deepest run so far: no halt in 10<sup>86</sup> steps (proved in Lean, checked accelerated simulator).",
+ "summary": "A queue of growing blocks feeds a small counter with Fibonacci levels (its rounds and the halt at a very large block are proved in Lean, except for five exact sizes). By computation the machine halts, at block 2.87&middot;10<sup>250</sup> (not proved). Deepest run so far: no halt in 10<sup>86</sup> steps (proved in Lean, checked accelerated simulator).",
  "family": "block-doubling counter + bouncer",
  "decision": "open"
 }

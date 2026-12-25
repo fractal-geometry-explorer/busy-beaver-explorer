@@ -192,13 +192,14 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
 <div class="wrap">
 <header class="hero">
   <p class="crumb"><a href="../index.html">Busy Beaver Explorer</a> / holdouts / 1RB0LD_1RC0RB_1RD1RF_1LE0LD_1RB1LA_---0RE / explained</p>
-  <span class="eyebrow">A 6-state Busy Beaver machine · Status as of 12 November 2026.</span>
+  <span class="eyebrow">A 6-state Busy Beaver machine · Status as of 25 December 2026.</span>
   <h1>Does this machine ever halt?</h1>
   <p class="machine-id">1RB0LD_1RC0RB_1RD1RF_1LE0LD_1RB1LA_---0RE</p>
   <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
-  <div class="col"><p class="lede">Nobody knows. The head sweeps a long run of four-cell words back and forth, and between sweeps it works at one cell near the left end; 99.7% of its events there follow rules proved for every size, but the sweeps themselves and what sets their length are not yet a rule. The one way to stop has never come up.</p></div>
+  <div class="col"><p class="lede">Nobody knows. The left end of the tape works as a clock that keeps doubling its rounds, and the rest of the tape answers by counting in base 3. In 8,900 rounds, far beyond 10<sup>2680</sup> steps, it never stops, but the same game with other starting numbers sometimes does.</p></div>
   <div class="facts">
-    <div class="fact"><span class="ev c">Computed</span><b>4.81&middot;10<sup>12</sup> steps</b><span class="small">No halt in the run-length accelerator (proved cycle jumps, blocks of 4, a back symbol).</span></div>
+    <div class="fact"><span class="ev c">Computed</span><b>10<sup>2,680</sup> steps</b><span class="small">No halt; the deepest run in the ledger below.</span></div>
+    <div class="fact"><span class="ev c">Computed</span><b>8,900 rounds</b><span class="small">Of the reduced game (measured, not proved) without a halt: more than 10<sup>2680</sup> steps.</span></div>
     <div class="fact"><span class="ev k">Kernel</span><b>60 rules</b><span class="small">Event rules proved in Lean for every size.</span></div>
     <div class="fact"><span class="ev c">Computed</span><b>99.7%</b><span class="small">Of the 2,088,696 events of 3&middot;10<sup>9</sup> steps follow them.</span></div>
     <div class="fact"><span class="ev k">Kernel</span><b>C&gt; 1 0</b><span class="small">From it the machine halts (Lean <code>halt_ctx</code>); every halt passes through it (from the table).</span></div>
@@ -218,7 +219,7 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
     <div><span class="ev h">Heuristic</span> evidence and estimates</div>
     <div><span class="ev o">Open</span> not known</div>
   </div>
-  <nav class="toc" aria-label="Sections"><a href="#machine">The machine</a><a href="#run">Watch it run</a><a href="#glance">The run at a glance</a><a href="#shape">The shape of the run</a><a href="#sweeps">A bouncer with a counter</a><a href="#halt">The one way to stop</a><a href="#open">What a proof would need</a><a href="#related-machines">Related machines</a><a href="#compare">Side by side</a><a href="#ledger">What is known</a><a href="#check">Check it</a></nav>
+  <nav class="toc" aria-label="Sections"><a href="#machine">The machine</a><a href="#run">Watch it run</a><a href="#glance">The run at a glance</a><a href="#shape">The shape of the run</a><a href="#sweeps">A bouncer with a counter</a><a href="#game">A binary clock against base-3 counters</a><a href="#halt">The one way to stop</a><a href="#open">What a proof would need</a><a href="#related-machines">Related machines</a><a href="#compare">Side by side</a><a href="#ledger">What is known</a><a href="#check">Check it</a></nav>
 </header>
 <section id="machine">
   <span class="eyebrow">The machine</span>
@@ -313,6 +314,14 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
 <p>The moments the head turned at each end, from the run of <code>tools/c/tokrun.c</code> to 3·10<sup>8</sup> steps:</p>
 <div style="overflow-x:auto"><table class="tbl"><thead><tr><th>step</th><th>end reached</th><th>width</th></tr></thead><tbody><tr><td>21,462,671</td><td>left</td><td>5,066</td></tr><tr><td>22,298,470</td><td>right</td><td>5,071</td></tr><tr><td>31,783,946</td><td>left</td><td>6,687</td></tr><tr><td>31,798,140</td><td>right</td><td>6,688</td></tr><tr><td>54,729,845</td><td>left</td><td>9,924</td></tr><tr><td>56,456,910</td><td>right</td><td>9,929</td></tr><tr><td>84,392,656</td><td>left</td><td>13,141</td></tr><tr><td>84,412,680</td><td>right</td><td>13,142</td></tr><tr><td>156,386,041</td><td>left</td><td>19,614</td></tr><tr><td>159,688,208</td><td>right</td><td>19,619</td></tr><tr><td>252,596,376</td><td>left</td><td>26,091</td></tr><tr><td>252,629,350</td><td>right</td><td>26,092</td></tr></tbody></table></div>
 </section>
+<section id="game">
+  <span class="eyebrow">The rule</span>
+  <h2>A binary clock against base-3 counters</h2>
+<p>Cut the tape between cells 9 and 10. From step 150,000 on the head always comes back over the cut in state D, and the left half sends it out again in state B or in state E. The left half is a clock: in round j it sends B 256&middot;2<sup>j</sup> times and then E three times as often.</p>
+<p>The right half is a row of four-cell words. Its first 31 words are the digits of a number in base 3 (<code>0011</code>, <code>0001</code>, <code>0111</code> for 0, 1, 2, lowest digit first): each B adds 1, and the long stretch of E wipes the digits again. Behind them sits a small counter of four digits, and behind that the long run, which grows by two words for every 81 signals E.</p>
+<div style="overflow-x:auto"><table class="tbl"><thead><tr><th>rounds</th><th>what happens</th></tr></thead><tbody><tr><td>0 to 45</td><td>the form above; the run doubles every round</td></tr><tr><td>46, 47</td><td>the block of 31 digits has overflowed (from round 42 on); a few words are left inside the long run, travel to its end and turn it into a second block of fixed length, about 1.33&middot;10<sup>15</sup> words, with a new small counter and a new run behind it</td></tr><tr><td>109 and 240</td><td>the new small counter loses a digit each time and keeps two</td></tr><tr><td>240 to 8,899</td><td>nothing changes any more, and the machine does not halt</td></tr></tbody></table></div>
+<p>All this is measured, not proved; it agrees with the machine word for word after each of the first 11 rounds. With other starting numbers the same game does halt: with 16 digits and rounds of 1000&middot;2<sup>j</sup> it stops in round 15. So the digits decide, not the shape.</p>
+</section>
 <section id="halt">
   <span class="eyebrow">Halting</span>
   <h2>The one way to stop</h2>
@@ -324,7 +333,7 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
 <section id="open">
   <span class="eyebrow">What is left</span>
   <h2>What a proof would need</h2>
-<p>A description of the sweeps as a rule on (counter, length of the run), from which one would read that C never meets <code>1 0</code>. The long run is crossed by shift rules (proved in <code>lean/Rules.lean</code>), so the counter at the left end is the missing piece.</p>
+<p>The clock and the counting rules above have to be proved, and then one has to know what happens each time the base-3 digits of 2<sup>j</sup> fill a block. That has happened once (rounds 42 to 47) and left a second block of about 1.33&middot;10<sup>15</sup> words, which will be full near round 2&middot;10<sup>15</sup>. The run itself cannot be followed that far; the collision would have to be computed from the leading digits of a power of 2.</p>
 </section>
 <section id="related-machines">
   <span class="eyebrow">Family</span>
@@ -355,7 +364,7 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
 <section id="ledger">
   <span class="eyebrow">What is known</span>
   <h2>Every result, by what it rests on</h2>
-  <div class="col"><p>Status as of 12 November 2026. The same list as the <a href="proof-status.html">proof-status page</a>, built from the same file.</p></div>
+  <div class="col"><p>Status as of 25 December 2026. The same list as the <a href="proof-status.html">proof-status page</a>, built from the same file.</p></div>
   <div class="lfilter" role="group" aria-label="Filter by evidence level">
     <button type="button" data-f="all" aria-pressed="true">All</button>
     <button type="button" data-f="kernel" aria-pressed="false">Kernel</button>
@@ -380,7 +389,11 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
     <div class="litem" data-level="trusted"><div><span class="ev c">Computed</span><div class="w"><code>c/rules.txt</code> with the batch's <code>c/evcov.c</code></div></div><div><b>Coverage: 99.7% of the events</b><p>2,088,696 events in 3&middot;10<sup>9</sup> steps, 6,155 not matched by a rule. The events are a small part of the run: most steps are sweeps over the long run, which lie inside uncovered events.</p></div></div>
     <div class="litem" data-level="trusted"><div><span class="ev c">Computed</span><div class="w"><code>evcov ... C:10</code></div></div><div><b>C&gt; 1 0 never occurs</b><p>In 3&middot;10<sup>9</sup> steps C never has <code>1 0</code> ahead.</p></div></div>
     <div class="litem" data-level="trusted"><div><span class="ev c">Computed</span><div class="w">sweeps of 13 November 2026 (family F11); the tagged and run-length deciders are not in the repository yet</div></div><div><b>Regular-language deciders tried (F11)</b><p>None of these closes: each reaches a halting configuration in its abstraction, which says nothing about whether the machine halts. n-gram CPS (<code>tools/c/ngramcps.c</code>), equal widths on both sides: a halting local configuration is reached with plain up to width 22, history 1 up to width 15, history 2 up to width 13, history 3 up to width 13, LRU history up to width 8 (larger widths ran out of the 150 s or 60 million configuration budget). n-gram CPS with every cell tagged by its position mod p: fails for p = 2 up to width 20, p = 3 up to width 16, p = 4 up to width 16, p = 6 up to width 16. n-gram CPS where each side also carries the state of a small automaton that has read that side from the far end (every automaton with up to 3 states on both sides, or 4 states on one side), with position mod 1..4 and widths 4, 6, 8: no closed set without a halt in all 120 parameter sets. Run-length windows (the K nearest runs of equal macro cells on each side, run lengths kept exactly below T and mod M above): fails for all 72 parameter sets (cells of 1 to 4 bits, K = 2, 4, 6, T = 2, 4, M = 1, 2, 4). Two-automaton closed tape language by SAT (a deterministic automaton reading each side inward, n states each, CaDiCaL): no solution for n = 2..9; n = 10 not finished in 150 s.</p></div></div>
-    <div class="litem" data-level="open"><div><span class="ev o">Open</span></div><div><b>Does it halt from blank tape?</b><p>Not known. C reads a 1 only inside the words <code>0110</code>/<code>1110</code> of the long run or in the counter at the left end, and so far always with a 1 after it; a proof would need the rule of the counter and of how far the sweeps reach.</p></div></div>
+    <div class="litem" data-level="trusted"><div><span class="ev c">Computed</span><div class="w"><code>c/direct.cpp</code></div></div><div><b>The left half is a clock</b><p>Cut the tape between cells 9 and 10. From step 150,000 on the head always comes back over the cut in state D and is sent out again in state B or E: 256&middot;2<sup>j</sup> times B, then 768&middot;2<sup>j</sup> times E, for j = 0, 1, 2, &hellip; Seen on the machine for 2.4&middot;10<sup>10</sup> steps and on the left half alone for 2&middot;10<sup>8</sup> signals; not proved for all j.</p></div></div>
+    <div class="litem" data-level="trusted"><div><span class="ev c">Computed</span><div class="w"><code>c/game.cpp</code>, <code>c/direct.cpp</code></div></div><div><b>The right half is a chain of base-3 counters</b><p>In words of four cells the right half reads <code>0011^31 0110 d d d d 1100^n</code>. Each B adds 1 to a counter of 31 base-3 digits written in the first block, each E wipes it or crosses it and moves the four digits <code>d</code> one step, and n grows by 2 for every 81 E that cross. The model agrees with the machine word for word after each of the first 11 rounds.</p></div></div>
+    <div class="litem" data-level="trusted"><div><span class="ev c">Computed</span><div class="w"><code>c/game.cpp</code></div></div><div><b>No halt in 8,900 rounds of the reduced game (more than 10<sup>2680</sup> steps)</b><p>This rests on the clock rule and on skipped periods, which are measured and not proved. At round 47 the old run has turned into a second fixed block of about 1.33&middot;10<sup>15</sup> words; the small counter behind it has four digits, three from round 109 and two from round 240, and the form has not changed since.</p></div></div>
+    <div class="litem" data-level="heuristic"><div><span class="ev h">Heuristic</span><div class="w"><code>c/game.cpp</code> with a block length and a first number</div></div><div><b>Other starting numbers can halt</b><p>The same game with a first block of 16 digits and rounds of 1000&middot;2<sup>j</sup> signals halts in round 15. So the shape of the tape alone does not exclude a halt. For this machine the next change is expected near round 2&middot;10<sup>15</sup>, when the base-3 digits of 2<sup>j</sup> fill the second block; what happens there has not been computed.</p></div></div>
+    <div class="litem" data-level="open"><div><span class="ev o">Open</span></div><div><b>Does it halt from blank tape?</b><p>Not known. The run is a game between a binary clock and base-3 counters; the open part is what happens each time the base-3 digits of a power of 2 fill a block, next near round 2&middot;10<sup>15</sup>.</p></div></div>
     <div class="litem" data-level="trusted"><div><span class="ev c">Computed</span><div class="w"><code>holdouts/related.json</code>, written by <code>holdouts/related.py compute</code> (<code>tools/c/cfgmatch.c</code>, <code>tools/c/lockstep.c</code>)</div></div><div><b>Related holdouts</b><p>The same table as 1RB0RA_1RC1RF_1LD0LC_1RA1LE_1RA0LC_---0RD up to renaming, started in another state; no common configuration in the first 10<sup>7</sup> steps of each. The same table as 1RB1RF_1LC0LB_1RE1LD_1RE0LB_1RA0RE_---0RC up to renaming, started in another state; no common configuration in the first 10<sup>7</sup> steps of each.</p></div></div>
 </section>
 <section id="check">
@@ -390,7 +403,8 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
 holdouts/1RB0LD_1RC0RB_1RD1RF_1LE0LD_1RB1LA_---0RE/lean/check.sh
 gcc -O2 -o tmrun tools/c/tmrun.c &amp;&amp; ./tmrun 1RB0LD_1RC0RB_1RD1RF_1LE0LD_1RB1LA_---0RE 20000000000
 gcc -O2 -o ctxcount holdouts/1RB---_1LC1RF_0LE0RD_0RB0LC_1RD0LD_0RC0RA/c/ctxcount.c &amp;&amp; ./ctxcount 1RB0LD_1RC0RB_1RD1RF_1LE0LD_1RB1LA_---0RE 1e9 C 3
-python3 holdouts/1RB0LD_1RC0RB_1RD1RF_1LE0LD_1RB1LA_---0RE/py/route.py        # rewrites lean/Route.lean</code></pre>
+python3 holdouts/1RB0LD_1RC0RB_1RD1RF_1LE0LD_1RB1LA_---0RE/py/route.py        # rewrites lean/Route.lean
+cd holdouts/1RB0LD_1RC0RB_1RD1RF_1LE0LD_1RB1LA_---0RE/c &amp;&amp; g++ -O2 -o game game.cpp &amp;&amp; ./game 1RB0LD_1RC0RB_1RD1RF_1LE0LD_1RB1LA_---0RE 600</code></pre>
 </section>
 <footer class="foot">
   <p>Built by <code>tools/pages/build_explainer.py</code> from <code>holdouts/1RB0LD_1RC0RB_1RD1RF_1LE0LD_1RB1LA_---0RE/status.json</code>; edit that file and rebuild rather than editing this page.</p>

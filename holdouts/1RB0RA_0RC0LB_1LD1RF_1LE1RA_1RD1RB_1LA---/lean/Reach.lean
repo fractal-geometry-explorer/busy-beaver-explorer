@@ -1,10 +1,11 @@
-import SameTable
+import AllRounds
 
 /-!
 # The three runs reach their round starts
 
 By evaluation in compiled code (`native_decide`) of the list simulator of `TM/Fin.lean`.  With `SameTable.lean`: each of
-the three machines halts from blank tape only if rounds of `Next` lead from its start to a hard round.
+the three machines halts from blank tape only if rounds of `Next` lead from its start to a hard round.  With
+`AllRounds.lean`: it halts if rounds, ordinary or hard, lead from there to a first block that is `Fatal`.
 -/
 
 namespace H97509
@@ -94,8 +95,31 @@ theorem main1 (h : Halts trans1 (blankCfg .A)) : ∃ s, Nexts start1 s ∧ Good 
 /-- **1RB1LC_1LA1LD_1LD0LC_0LE0RD_1RA1LF_1RC--- halts from blank tape only at a hard round.** -/
 theorem main2 (h : Halts trans2 (blankCfg .A)) : ∃ s, Nexts start2 s ∧ Good s ∧ Hard s := halts2 good2 reach2 h
 
+/-- **A run of rounds from the start to a fatal block is a proof that the machine halts from blank tape.** -/
+theorem halt0 {t : Nums} (h : Rounds start0 t) (hf : Fatal t) : Halts H97509.trans (blankCfg .A) :=
+  fatal_halts good0 reach0 h hf
+theorem halt1 {t : Nums} (h : Rounds start1 t) (hf : Fatal t) : Halts trans1 (blankCfg .A) :=
+  fatal_halts1 good1 reach1 h hf
+theorem halt2 {t : Nums} (h : Rounds start2 t) (hf : Fatal t) : Halts trans2 (blankCfg .A) :=
+  fatal_halts2 good2 reach2 h hf
+
+/-- **The same as a statement about the function `nstep` of `RoundMap.lean`: `k` steps from the start to a fatal
+start prove a halt from blank tape.** -/
+theorem halt0_iter {k : Nat} {t : Nums} (h : iter k start0 = some t) (hf : fatal t = true) :
+    Halts H97509.trans (blankCfg .A) := halt0 (iter_rounds k good0 h).1 (fatal_spec hf)
+theorem halt1_iter {k : Nat} {t : Nums} (h : iter k start1 = some t) (hf : fatal t = true) :
+    Halts trans1 (blankCfg .A) := halt1 (iter_rounds k good1 h).1 (fatal_spec hf)
+theorem halt2_iter {k : Nat} {t : Nums} (h : iter k start2 = some t) (hf : fatal t = true) :
+    Halts trans2 (blankCfg .A) := halt2 (iter_rounds k good2 h).1 (fatal_spec hf)
+
 #print axioms main0
 #print axioms main1
 #print axioms main2
+#print axioms halt0
+#print axioms halt1
+#print axioms halt2
+#print axioms halt0_iter
+#print axioms halt1_iter
+#print axioms halt2_iter
 
 end H97509

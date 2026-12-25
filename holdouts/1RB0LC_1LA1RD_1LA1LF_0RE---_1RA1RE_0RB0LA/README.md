@@ -625,7 +625,62 @@ cut `<4>' <2> a` as one place. The wall runs over the places in pairs (first, se
 
 - *One or two walls* over 57,120 regular rows leave at most 9 in a row, and never more when the row gets longer.
 - *Open.* Whether many walls, one after the other, can make a stretch grow again and again.
-- *Next.* How a stretch goes away again: what the next wall leaves of a stretch of 4 to 10 empty tokens.
+
+**How a stretch goes away** (`lean/StretchGone.lean`, proved in the kernel; `py/stretch_ends.py`, measured).
+
+- *The forms.* What a single wall in front of a stretch leaves before it is N0, and how many empty tokens it takes for that (`arrives`):
+
+| wall | leaves | takes |
+|---|---|---|
+| U | 0 1 | 4 |
+| N0 | nothing | 0 |
+| N w, w at least 1 | 0 w | 2 |
+| G0 | 0 0 | 0 |
+| G w, w at least 1 | 0 0 0 w | 2 |
+| J w | w 0 0 0 | 1 |
+
+- *Cutting* (`cuts`): N0 takes three empty tokens every two visits and leaves 1 0 0. So with each of these forms no four in a row are left (`stretch_gone`), for every length and every rest.
+- *The exception* (`H_dissolves`): H is gone after one visit and leaves 0 0 0. The stretch behind it is then three longer, and the rest has had no visit.
+- *In the runs*, first 40,000 tokens taken: a wall comes 321 (state A) and 399 (state B) times to four or more in a row. At most three in a row are left each time, but for one H in each run, which
+  makes 7 out of 4. Stretches at the right end are not counted. If more walls follow the first one closely, they are not covered by the theorem.
+
+**One wall as a machine that reads tokens** (`lean/WallStates.lean`, proved in the kernel, `lean/check_wall.sh`, about 3 minutes; `py/wall_states.py`).
+
+- *States.* A state is what stands between the settled tokens and the part of the row that the wall has not needed yet. For tokens 0 and 1 there are 25 states, for tokens 0, 1 and 2 there are 388.
+  `states` lists them with their moves, and `states_checked` runs the Turing machine for each of the 1,164 moves with an unknown rest behind.
+- *Bound* (`one_wall`): over any row of tokens 0, 1, 2 a wall leaves at most 9 empty tokens in a row while it is there. If it dissolves, this happens at a token that is not empty, it has left at most 4 at the end,
+  and the rest of the row is untouched. So a stretch of s gives at most max(9, s + 4).
+- *Larger tokens.* For tokens 0 to 3 there were more than 600,000 states and no end in sight; one wall can become ten there. In front of 0 2 0 1 3 0 3 0 2 3 0 0 1 0 0 1 1 1, with at most 2 empty tokens in a row,
+  a wall N0 leaves 9. A search found no row with many more; nothing is proved.
+
+**When one wall becomes several** (`lean/OneWall.lean`, proved in the kernel; `py/many_walls.py`, measured).
+
+- *Moves* (`Move`, `Moves.sound`), for tokens of every size and every rest:
+
+| wall | tokens in front | leaves | goes on as |
+|---|---|---|---|
+| U | x y z+1 | x y+1 | U in front of z |
+| U | x y 0 w | x y+1 | N w |
+| N w | z+1 | 0 w | U in front of z |
+| N w+1 | 0 v | 0 w+1 | N v |
+| N0 | 0 0 v | 1 0 0 | N v |
+
+- *The one gap* (`only_trouble`): with four tokens in front of it a wall can always move, but for N0 in front of 0 and a token that is not empty. With 0 1 there are two walls after one visit (`splits`).
+- *Bound* (`one_wall_short`): as long as a wall moves like this, it leaves at most 5 empty tokens in a row. N0 in front of 0 0 0 1 7 1 leaves 1 0 0 0 0 0 8, so 5 is the best bound.
+- *In the runs*, first 40,000 tokens taken:
+
+| | state A | state B |
+|---|---|---|
+| walls sent alone | 1,349 | 1,393 |
+| of these, two or three walls at some time | 176 | 241 |
+| visits as one wall | 19,792,300 | 19,010,422 |
+| visits as two or three walls | 911 | 2,122 |
+| times it happens | 196 | 270 |
+| then one wall again / at the right end / met another group | 153 / 19 / 24 | 214 / 21 / 35 |
+
+  Where two tokens could be seen in front of the wall, it was always the gap above; in 69 and 90 cases the next tokens were not made yet.
+- *Large groups.* The most walls in a group are 27, and 27 had been sent into it. So many walls come from walls that are sent together and from groups that meet, not from single walls.
+- *Next.* The same table of moves for two walls that are sent together, since these are the commonest groups with more than one wall.
 
 **Control** (`end_table.py control`, 5&middot;10<sup>8</sup> steps). Matching visits alone prove little: eight unrelated token
 tapes also spend most visits in these cycles (56% to 77% at the left, 73% to 85% at the right). But the longest stretch

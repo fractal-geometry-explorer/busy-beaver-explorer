@@ -6,4 +6,4 @@ set -e
 cd "$(dirname "$0")"
 ../../../tools/lean/check_native.sh . "Machine.lean RSimRun.lean" RSimLong.lean
 # the runs from blank tape reach the round starts of SameTable.lean (Reach.lean, up to 735 million steps, 75 s)
-../../../tools/lean/check_native.sh . "Machine.lean TripRules.lean Rounds.lean SameTable.lean" Reach.lean
+../../../tools/lean/check_native.sh . "Machine.lean TripRules.lean RoundMap.lean Rounds.lean SameTable.lean HardRules.lean Hard.lean AllRounds.lean" Reach.lean

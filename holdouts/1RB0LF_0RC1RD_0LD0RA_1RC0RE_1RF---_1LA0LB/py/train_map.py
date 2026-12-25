@@ -164,7 +164,8 @@ def far(s, seconds):
           "the last three trains now have about 2^%s cars" % [x[1].bit_length() for x in g if x[1]][-3:])
 
 
-for s in "AE":
-    print("start", s, "| map and machine agree for 700 trips,", check(s, 700), "steps")
-for s in "AE":
-    far(s, float(sys.argv[1]) if len(sys.argv) > 1 else 20)
+if __name__ == "__main__":
+    for s in "AE":
+        print("start", s, "| map and machine agree for 700 trips,", check(s, 700), "steps")
+    for s in "AE":
+        far(s, float(sys.argv[1]) if len(sys.argv) > 1 else 20)

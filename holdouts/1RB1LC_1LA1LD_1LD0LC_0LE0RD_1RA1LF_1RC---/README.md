@@ -31,7 +31,7 @@ Write p = `10110`, q = `10000`, S = `1011`, r = `1000`.
 Each epoch about doubles the tape and costs about four times as many steps, so the tape grows like the square root
 of the step count on the left. The right end hardly moves.
 
-## The epoch map (observed, exact on every tape tried)
+## The epoch map (exact on every tape tried; proved in another form, see below)
 
 `py/stackmap.py` (with `c/epoch.cpp`) finds, states and checks the map from one r-type epoch start to the next. It holds
 for the shared table, so it covers `1RB1LF_1RC1LD_1LB1LE_1LE0LD_0LA0RE_1RD---` and
@@ -86,10 +86,11 @@ most 3.71, and no coincidence. A later one has chance about 1/F_k at each meetin
     python3 holdouts/1RB1LC_1LA1LD_1LD0LC_0LE0RD_1RA1LF_1RC---/py/stackmap.py large 4 90      # x = 0 under every y up to the halting range
     python3 holdouts/1RB1LC_1LA1LD_1LD0LC_0LE0RD_1RA1LF_1RC---/py/stackmap.py far 12000       # the map alone, 4 s
 
-## Oversized entries: two of the three machines halt, if the map is right (25 December 2026)
+## Oversized entries: by computation, two of the three machines halt (25 December 2026)
 
-This is a computation on top of the epoch map (`py/oversized.py`; its docstring gives the method). The map is only partly
-proved, so nothing here is a proof.
+This is a computation on top of the epoch map (`py/oversized.py`; its docstring gives the method). The rounds of the map
+are proved in Lean, except for five exact sizes, but how the counter moves over so many of them is not. So nothing here is
+a proof.
 
 | start | machine | oversized entries read | read near the bound | result |
 |---|---|---|---|---|
@@ -100,28 +101,30 @@ proved, so nothing here is a proof.
 The machine would make about 10^(2.6·10^250) steps from state C and about 10^(1.3·10^3890) from state E.
 
 How the entry can be computed without running that far: the first few hundred (for E, 9,000) entries, as exact integers,
-fix where the oversized entries are pushed. Between two events the pushed tops are alternately 3 and 1 times the sum so far
-with one parity, so the logarithm of entry 10^250 is known to hundreds of digits. When the level k is far above the entry
-read, reading is periodic and can be jumped over. When the entry has caught up with k, the state depends only on
-log_phi(entry) mod 6 and on one choice made when it caught up; the last 2,100 entries before each oversized one are then
-read one by one.
+fix where the oversized entries are pushed. Between two events the pushed tops are alternately 3 and 1 times the sum s so
+far with one parity, so the logarithm of entry 10^250 is known to hundreds of digits. When the level k is far above the
+entry read, reading is periodic and can be jumped over. In a long stretch of even entries where the entries have caught up
+with k, **the state of the counter before each pair of entries is a function T(s), constant on 16 intervals of
+log_phi(s) mod 6, or the same function shifted by 3 levels**. `py/section.py` proves this by a finite check in Q(sqrt 5).
 
 What it rests on:
 
-- the epoch map, including the two- and three-epoch cases. `py/epoch_map.py test 150` compares whole tapes on random
-  states, the 6s and 28s tops included;
-- that the "one choice" is kept through a long phase. This was seen over 60,000 entries, not proved. The script stops if
-  the reading of the choice is not clear-cut;
-- 60-bit comparisons. No comparison with the halting bound was closer than 10^-9, and the script would stop at one;
-- that no coincidence happens on the way (not looked for beyond the first entries; chance negligible).
+- the epoch map, whose rounds are proved in Lean except at the five exact sizes e = G(j), G(j)+1, G(j+2)-1, G(j+2),
+  2G(j+2)-1 at x = 0;
+- that no comparison is close enough for the lower-order terms or the rounding to matter, and that none of the five exact
+  sizes occurs. The script asserts this. Single comparisons are off by at least 3·10^-6 (relative). For the long stretches
+  it bounds the distance from below by a continued-fraction argument (Baker-Davenport): at least 2^-67 where 2^-(10^18)
+  would be enough, and similar in all other stretches;
+- the script itself. It is an ordinary program, not checked by a proof assistant.
 
 Checks: level and parity agree with a direct run of the map (`c/far_map.cpp`, rounded sizes, exact parities) at 21, 23 and 23
 random entries up to number 790,000,000 for A, C and E, of which 0, 10 and 1 were near the bound. The direct run also reads
 C's first oversized entry, number 1,344,249,414, far below the bound, as computed. The results do not change with the number
-of entries taken as exact integers (700 and 2,500 for A, 700 to 2,300 for C, 9,000 and 9,500 for E).
+of entries taken as exact integers (700 and 2,500 for A, 700 to 2,300 for C, 9,000 and 9,500 for E, the last with an earlier version of the script).
 
     python3 holdouts/1RB1LC_1LA1LD_1LD0LC_0LE0RD_1RA1LF_1RC---/py/epoch_map.py test 150
-    python3 holdouts/1RB1LC_1LA1LD_1LD0LC_0LE0RD_1RA1LF_1RC---/py/oversized.py run C 700       # 2 s;   run A 2500 takes 11 s, run E 9000 takes 45 s
+    python3 holdouts/1RB1LC_1LA1LD_1LD0LC_0LE0RD_1RA1LF_1RC---/py/oversized.py run C 700       # 2 s;   run A 700 takes 2 s, run E 9000 takes 2 min
+    python3 holdouts/1RB1LC_1LA1LD_1LD0LC_0LE0RD_1RA1LF_1RC---/py/section.py                # the finite check for T
     g++ -O2 -o far holdouts/1RB1LC_1LA1LD_1LD0LC_0LE0RD_1RA1LF_1RC---/c/far_map.cpp && ./far C 100000000 7000000 | grep '^[0-9]' > pts && python3 holdouts/1RB1LC_1LA1LD_1LD0LC_0LE0RD_1RA1LF_1RC---/py/oversized.py probe C pts
 
 ## Does it halt?
@@ -133,9 +136,9 @@ entries; later ones are not known. Open.
 
 ## For later
 
-- Prove the four rules of the epoch map for all sizes (Lean). The induction is on the levels E(k).
-- Prove the hard rounds (y >= F_k), which push the 6s and 28s tops, and the halt for y >= 2F_(k+2) - 4. With them, and a
-  proof that the "one choice" is kept, the halts from states C and E would become theorems.
+- The rules of the epoch map, the hard rounds and the halt for y >= 2F_(k+2) - 4 are proved (see below), except for five
+  exact sizes. The halts from states C and E now need only arithmetic in Lean: the function T, and the distances to the
+  five exact sizes.
 - `bbtools.cycles` with block size 5 accelerates the run (3·10^9 steps in under 100 s). Its cycle rules are about
   120 KB of Lean each, so none are kept here.
 
@@ -143,7 +146,7 @@ entries; later ones are not known. Open.
 
 - `lean/Rules.lean`: `round`, generated by `py/gen_rules.py` (`bbtools.symtm`).
 - `c/tok.c`: prints the tape at events (here: state D at the left end), tokenized into the words p, q, S, r.
-- `py/epoch_map.py`: the map with the exact tops of all cases; `py/oversized.py`: the computation above;
+- `py/epoch_map.py`: the map with the exact tops of all cases; `py/oversized.py`, `py/section.py`: the computation above;
   `c/far_map.cpp`: the map followed entry by entry.
 - `c/epoch.cpp`, `py/stackmap.py`: one epoch by direct simulation, and the epoch map with its checks.
 
@@ -153,7 +156,11 @@ The five ordinary kinds of round are proved in Lean for every level, counter and
 are proved" in [`lean/` of `1RB0RA_0RC0LB_1LD1RF_1LE1RA_1RD1RB_1LA---`](../1RB0RA_0RC0LB_1LD1RF_1LE1RA_1RD1RB_1LA---/README.md), whose table is this one in a mirror. From blank tape this machine can halt only after a hard round, a
 used-up counter in front of a first block that is too large (`main2`, with `native_decide` for the 735,198,450 steps to the
 first round start). This run has no hard round in its first 20,000,000 rounds, by which time the last block has about
-6.2 million digits (`py/roundmap.py far` there, Python). What a hard round does is observed, not proved.
+6.2 million digits (`py/roundmap.py far` there, Python).
+
+The hard rounds and the halt are proved too, except for five exact sizes of the first block: see "The hard rounds and the
+halt are proved" there. So a run of rounds from the start to a block that is too large would be a proof of a halt from
+blank tape (`halt2` in `Reach.lean`). No such run is proved.
 
 ## Status
 

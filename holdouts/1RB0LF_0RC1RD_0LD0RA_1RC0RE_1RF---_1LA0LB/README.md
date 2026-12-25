@@ -76,9 +76,11 @@ double, and why trips to the far left are rare.
 - **Trusted** (`py/train_map.py`): the map and the machine agree cell by cell for 700 trips from both starting words. Run with
   big numbers it stays defined for more than 400,000 reloads from each start. The number of trips then has about 30,500 digits,
   and the last trains have about 2^100000 cars.
-- **Heuristic**: a new row is about half the length of the last one or longer. To shrink to a few cells a row has to be halved
-  about 100,000 times in a row, each time with the right parity, so the chance of ever leaving the map is below 10^-1000. This
-  is a model, not a proof, and leaving the map need not mean a halt.
+- **Only the last row matters** (kernel, `not_halts_sister_of_last`, proved in the folder of the holdout with the same table): this machine never halts unless a reload reads 0, 2 or 4 in
+  the last row, or the head turns just before the last row at the only marker `b` left. The rows before it change by at most 3 per reload and never get short. See
+  [One row decides](../1RB---_1LC0LD_1RD0LB_0RF1RE_1RF0RA_0LE0RC/README.md#one-row-decides-25-december-2026).
+- **Trusted** (`c/rows.cpp` there): followed for 10,000,000 reloads, more than 10^756304 steps, without either case. The last row then has 2,512,473 binary
+  digits. The longest series of odd last rows was 23; using up the markers `b` would take a series that grows exponentially with the number of rows. This is not a proof.
 
 ## Status and evidence
 
@@ -86,12 +88,26 @@ double, and why trips to the far left are rare.
 `py/gen_rules.py` with `bbtools.symtm.prove`): `sweep_train`. **Lean** (`lean/Blank.lean`, generated):
 `step_none_iff`, no halt in 10^4 steps (kernel), 10^7 (`native_decide`).
 
+## Whole runs at a time (25 December 2026)
+
+A second set of rules, found separately and proved in the folder of the holdout with the same table
+([`1RB---_1LC0LD_1RD0LB_0RF1RE_1RF0RA_0LE0RC`](../1RB---_1LC0LD_1RD0LB_0RF1RE_1RF0RA_0LE0RC/README.md#whole-runs-at-a-time-25-december-2026), `lean/Stack.lean` and
+`lean/Runs.lean`), sums these trips: one rule eats a whole train. It adds two things to the map above.
+
+- **Kernel**: `size_ok`: the number of trains never goes down. In the words of this map: left of the train that is being eaten, the row
+  before every `a` and `b` is `s^6` and the row before every `m` is empty, so the state is a stack of trains and a list of plain rows.
+- There is a second way for the map to fail, besides rows of a few cells: the head may find no `b` at all on its way left. That would need a way left past
+  every train of the stack. After 440,581 reloads the stack has 220,693 trains and a third of the markers are `b`; from reload 100 on the head never
+  passed more than 22 trains in a row (trusted computation).
+
+**Kernel**: `not_halts_sister_rules` there: this machine never halts if those rules always have an answer from step 14,025 on.
+
 **Lean, kernel** (`lean/Trains.lean`): the exact map, see above.
 
 **Computed (trusted)**: no halt in the first 10^11 steps (`c/deepR.c`, direct simulation, which also gives the
 leftmost cell reached per doubling of the step count); `c/a011.c` counts the near misses `A>0 1 1`.
 
-**Open**: whether the rows ever get short enough for the map to fail.
+**Open**: whether the last row is ever 0, 2 or 4 when it is read, or uses up the last marker `b`.
 
 ## Reproduce
 

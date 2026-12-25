@@ -83,12 +83,12 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB1RE_0LC0LF_0LA0LD_1LE1LC_1RA0LB_---0RE</p>
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.</p>
-    <p class="asof">Status as of 5 December 2026.</p>
+    <p class="asof">Status as of 25 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
-      <p><b>The question is open.</b> The machine rewrites the left end of a word of blocks a<sup>n</sup> and x<sup>n</sup>: each sweep of the head turns one x into three a (proved in Lean for all block lengths, with or without a stack of a's to the left). The rules for the deeper levels of the word are only observed, so no map is known yet. No halt in 10<sup>9</sup> steps.</p>
+      <p><b>Open, and probably never halting.</b> The table is decoded: the tape is two lists of numbers, runs of 1s left of the head and runs of <code>10</code> from the head on, and Lean's kernel proves exact rules for them. <b>The machine halts exactly when these rules run out</b>, which happens when a pass over an odd run meets a run of exactly two 1s. Followed with big numbers, the rules do not run out in more than 10<sup>9,153</sup> steps.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -115,6 +115,16 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     </div>
     <h3><span class="tag t-kernel">kernel</span> Proved in Lean, kernel-checked</h3>
     <div class="cards">
+      <div class="card">
+        <h3>The table is a set of exact rules on two lists of numbers</h3>
+        <p>S lists the runs of 1s left of the head, V the runs of <code>10</code> from the head on, each closed by one 0. A run of V is written onto S as new runs; then a pass to the left joins, cuts or turns the first runs of S, depending on parity. <code>rule_some</code> proves every rule for all lists, <code>rule_none</code> that the machine halts wherever there is no rule. Axioms: propext, Classical.choice and Quot.sound.</p>
+        <p class="where"><code>rule_some</code>, <code>rule_none</code>, <code>halts_iff</code>, <code>holdouts/1RB1RE_0LC0LF_0LA0LD_1LE1LC_1RA0LB_---0RE/lean/Lists.lean</code></p>
+      </div>
+      <div class="card">
+        <h3>The exact halting condition</h3>
+        <p>This machine halts from blank tape if and only if the rules run out from the lists S = [1], V = []. They run out when a pass over an odd run meets a run of exactly two 1s, or at a run of <code>10</code> right of an empty run.</p>
+        <p class="where"><code>halts_blank_iff</code>, <code>holdouts/1RB1RE_0LC0LF_0LA0LD_1LE1LC_1RA0LB_---0RE/lean/Lists.lean</code></p>
+      </div>
       <div class="card">
         <h3>The halting configurations</h3>
         <p>The machine stops exactly when it reads the symbol of a halting transition (F0); the generated statement covers every configuration.</p>
@@ -147,6 +157,16 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <h3><span class="tag t-comp">trusted</span> Computed, not proved</h3>
     <div class="cards">
       <div class="card">
+        <h3>No halt in the first 10<sup>9,153</sup> steps (by the rules)</h3>
+        <p>The rules followed for a minute with big numbers, long chains taken in one move. The longest run of 1s then has 4,576 decimal digits. The plain rules agree with the machine cell by cell on 300 random tapes (6,995 rules, 36 halts), and the big-number version with the plain rules on 24,000 moves.</p>
+        <p class="where"><code>python3 holdouts/1RB1RE_0LC0LF_0LA0LD_1LE1LC_1RA0LB_---0RE/py/lists.py run 60</code>, <code>check 300</code>, <code>fast 60</code></p>
+      </div>
+      <div class="card">
+        <h3>A pattern mod 3 that keeps the halt away, but is not an invariant</h3>
+        <p>In both holdouts with this table, from rule 16 on, only runs that are 2 mod 3 were pushed down in S (outside the bottom of the list), so no deeper run was 2 mod 3 and none could be the run of two 1s that a halt needs. The rules alone do not force this: 332 of the 1,500 starts S = [s] with s up to 1,500 break the pattern. In all 332 it breaks at most four moves after a <em>contact</em>: an even run stands directly on the bottom run 3, an exact equality of two numbers. This machine's own run has its last contact at move 382. None of the 1,500 starts halts in 20,000 moves.</p>
+        <p class="where"><code>python3 holdouts/1RB1RE_0LC0LF_0LA0LD_1LE1LC_1RA0LB_---0RE/py/lists.py starts 1500</code>, <code>run 60</code></p>
+      </div>
+      <div class="card">
         <h3>No halt in the first 10<sup>9</sup> steps</h3>
         <p>The C simulator <code>tools/c/triage.c</code> runs 10<sup>9</sup> steps without a halt; at the end 33,485 cells have been visited and 18,463 of them hold a 1.</p>
         <p class="where"><code>holdouts/triage.json</code></p>
@@ -158,7 +178,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
       </div>
       <div class="card">
         <h3>The next level, observed</h3>
-        <p>With first blocks a^p 0 a^m 0 x^q and m ≤ q, the left end goes (p, m, q) → (1, 3m + p + 1, q − m), e.g. (1, 11, 4023) → (1, 35, 4012) → (1, 107, 3977) → ... and (714, 1491, 6138) → (1, 5188, 4647). For m &gt; q the next level of the word is rewritten and the counter y^K at the right end sometimes gains one. Seen in simulation, not proved.</p>
+        <p>With first blocks a^p 0 a^m 0 x^q and m ≤ q, the left end goes (p, m, q) → (1, 3m + p + 1, q − m), e.g. (1, 11, 4023) → (1, 35, 4012) → (1, 107, 3977) → ... and (714, 1491, 6138) → (1, 5188, 4647). For m &gt; q the next level of the word is rewritten and the counter y^K at the right end sometimes gains one. Seen in simulation, not proved. (Now covered by the rules on two lists.)</p>
         <p class="where"><code>c/events.c</code></p>
       </div>
       <div class="card">
@@ -175,6 +195,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <h3><span class="tag t-heur">heuristic</span> Evidence only</h3>
     <div class="cards">
       <div class="card">
+        <h3>A halt is very unlikely</h3>
+        <p>The pattern seems to break only after a contact, when no ones are left between two runs. From move 10<sup>6</sup> on, 325,815 levels were pushed and the number of ones left below the pushed run always had at least 2,791 binary digits. If the leftovers behave like random numbers of that size, the chance of ever halting is below 10<sup>-800</sup>.</p>
+        <p class="where">README, The table as rules on two lists</p>
+      </div>
+      <div class="card">
         <h3>Growth shape: exp/sqrt</h3>
         <p>Left of the start, the visited part of the tape grows like the square root of the step count, the signature of a head sweeping back and forth across the whole tape and adding a cell or a few at the end of each sweep (a <em>bouncer</em>-like shape) (fitted exponent 0.37). Right of the start it grows like the logarithm of the step count: each new cell costs a roughly constant factor more time, the signature of a <em>counter</em> or of a Collatz-like map whose values are written on the tape (fitted exponent 0.058).</p>
         <p class="where"><code>tools/py/bbtools/triage.py</code></p>
@@ -189,7 +214,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <div class="cards">
       <div class="card open">
         <h3>Does it halt from blank tape?</h3>
-        <p>Not known. The basic sweeps are proved, but the rules for the deeper levels of the word, and so a map on the block lengths, are not found yet (see "For later" in the README). <b>Next step (5 December 2026).</b> Find the next level of the rewriting. Each sweep turns one x into three a (proved for all lengths); log the word of blocks <code>a<sup>n</sup></code>, <code>x<sup>n</sup></code> and the counter <code>y<sup>K</sup></code> each time the x's at the left end run out, and fit what the deeper level does then. The lap-carry screen sees long carries here (longest 492 letters), which fits a nested map: once two levels are written as rules, the map on block lengths should follow by induction, as for the basic sweep.</p>
+        <p>Not known, but very probably not. It halts exactly when the rules on the two lists run out. A proof would have to show that a halt needs a contact, an exact equality between two numbers that grow without bound, and exclude it; closing the rules under local patterns (remainders mod 6 or 12, parities of repeat counts) failed in every version tried.</p>
       </div>
     </div>
   </section>
@@ -197,6 +222,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <h2 id="h-check">Check it yourself</h2>
     <pre><code>. /etc/profile.d/lean.sh      # after scripts/setup-lean.sh
 holdouts/1RB1RE_0LC0LF_0LA0LD_1LE1LC_1RA0LB_---0RE/lean/check.sh
+python3 holdouts/1RB1RE_0LC0LF_0LA0LD_1LE1LC_1RA0LB_---0RE/py/lists.py check 300    # the rules against the machine; also: fast 60, run 60, starts 1500
 PYTHONPATH=tools/py python3 holdouts/1RB1RE_0LC0LF_0LA0LD_1LE1LC_1RA0LB_---0RE/py/gen_rules.py | diff - holdouts/1RB1RE_0LC0LF_0LA0LD_1LE1LC_1RA0LB_---0RE/lean/Rules.lean
 gcc -O2 -o events holdouts/1RB1RE_0LC0LF_0LA0LD_1LE1LC_1RA0LB_---0RE/c/events.c &amp;&amp; ./events 1RB1RE_0LC0LF_0LA0LD_1LE1LC_1RA0LB_---0RE 1000000000 L 1 a=10 x=1000 | grep &quot;E&gt; 0 a&quot;
 python3 tools/py/bbtools/rleaccel.py 1RB1RE_0LC0LF_0LA0LD_1LE1LC_1RA0LB_---0RE 4 171200000    # minutes</code></pre>

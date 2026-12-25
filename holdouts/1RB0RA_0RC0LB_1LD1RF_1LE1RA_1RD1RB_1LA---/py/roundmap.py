@@ -1,13 +1,15 @@
 #!/usr/bin/env python3
-"""The round rule proved in lean/Rounds.lean (`Next`), run on numbers.
+"""The round rule proved in lean/Rounds.lean (`Next`) and lean/AllRounds.lean (`HardNext`, `Fatal`), run on numbers.
 
 A round start X(m, j, [n1, .., nk, N]) is the tape (state B)
     chain(m) (00010)^v(m) 00011101 B> 0000101 (10100)^j 1000 (10100)^n1 1000 .. 1000 (10100)^N 1
 with v = 0, 1, 3, 6, 11, 19, .. and chain(0) = 1101, chain(1) = 11011101, chain(m+2) = chain(m) (00010)^v(m) 00011101.
 
 usage: roundmap.py check [N]     the rule against direct simulation, on N random starts (default 60; every kind of round)
-       roundmap.py far [ROUNDS]  follow the three runs until the first hard round (a used-up counter in front of a
-                                 first block larger than v(m+1) - 2) or for ROUNDS rounds (default 20,000,000; 1 min)
+       roundmap.py hard [N]      the same for the hard rounds and the halt (default 60)
+       roundmap.py far [ROUNDS]  follow the three runs for ROUNDS rounds (default 20,000,000; 1 min) and list the
+                                 hard rounds (a used-up counter in front of a first block larger than v(m+1) - 2);
+                                 stops at a hard round other than `mid`
 """
 import math
 import random
@@ -44,6 +46,26 @@ def nxt(m, j, ns):
     return m - 2, v + j + 2, r + [2 * n + s + (v - j - 2) + 1]
 
 
+def hard(m, a, r, n):
+    """(kind, next start) of the hard round X(m, v(m) + 1, [a] + r + [n]): `HardNext`; ('halt', None): `Fatal`;
+    (None, None) for the sizes not covered: `Exact`"""
+    v, w, b, s = V[m], V[m + 1], V[m + 3], sum(r)
+    n2, r2 = n + a + s, r + [n + 1]
+    if a == w - 1:
+        x = 2 * n2 + 1 + sum(r2)
+        return 'low', (m, v + 2, [a + 1] + r2 + [x, x + v + 1 + a + 1 + sum(r2)])
+    if w + 2 <= a <= b - 3:
+        return 'mid', (m, v + 2, [a + 1] + r2 + [n2 + 1, 6 * n + 6 * s + 4 * a + v + 4])
+    n3, r3 = n2 + a - w - 1 + sum(r2), r2 + [n2 + 1]
+    if a == b - 2:
+        x = 2 * n3 + 1 + sum(r3)
+        return 'top', (m + 1, 1, [a + 1] + r3 + [x, x + a + 1 + sum(r3)])
+    if b + 1 <= a <= 2 * b - 2:
+        n4, r4 = n3 + a - b + sum(r3), r3 + [n3 + 1]
+        return 'upper', (m + 1, 1, [a + 1] + r4 + [2 * n4 + 1 + sum(r4) + 2 * b - a - 2])
+    return ('halt', None) if a >= 2 * b and m else (None, None)
+
+
 def chain(m):
     if m < 2:
         return ('1101', '11011101')[m]
@@ -56,13 +78,13 @@ def tape(m, j, ns):
 
 
 def reaches(s, t, limit):
-    """steps from X(s) to X(t), or None"""
-    L, R = tape(*t)
+    """steps from X(s) to X(t), or to the halt if t is None; None if not reached"""
+    L, R = tape(*t) if t else ('', '')
     l, r = [int(c) for c in tape(*s)[0]], [int(c) for c in reversed(tape(*s)[1])]
     R, q, n = [int(c) for c in reversed(R)], 'B', 0
     L = [int(c) for c in L]
     while n < limit:
-        if n and q == 'B' and len(l) == len(L) and l == L:
+        if n and t and q == 'B' and len(l) == len(L) and l == L:
             i = 0
             while i < len(r) and not r[i]:
                 i += 1
@@ -70,7 +92,7 @@ def reaches(s, t, limit):
                 return n
         a = r.pop() if r else 0
         if T[q][a] is None:
-            return None
+            return None if t else n
         w, d, q = T[q][a]
         if d == 1:
             l.append(w)
@@ -97,11 +119,24 @@ def check(count):
     print('random starts, each next round start reached exactly:', kinds)
 
 
+def check_hard(count):
+    rng, kinds = random.Random(1), {}
+    while sum(kinds.values()) < count:
+        m = rng.choice([1, 1, 2])
+        w, b = V[m + 1], V[m + 3]
+        a = rng.choice([w - 1, rng.randint(w + 2, b - 3), b - 2, rng.randint(b + 1, 2 * b - 2), 2 * b + rng.randint(0, 9)])
+        r, n = [rng.randint(1, 5) for _ in range(rng.randint(0, 2))], rng.randint(3, 5)
+        k, t = hard(m, a, r, n)
+        assert reaches((m, V[m] + 1, [a] + r + [n]), t, 10**8), (m, a, r, n, t)
+        kinds[k] = kinds.get(k, 0) + 1
+    print('random hard rounds, each next round start or halt reached exactly:', kinds)
+
+
 def far(rounds):
     for name, _, _, (m, j, ns) in RUNS:
         # exact blocks while they can still be read, then only the size of the last block (float mantissa, exponent)
         q, n, s, ex = deque(ns[:-1]), ns[-1], sum(ns[:-1]), 0
-        read, kept, hard = 0, len(ns) - 1, None
+        read, kept, seen, stop = 0, len(ns) - 1, [], None
         exact = True
         for k in range(rounds):
             v = V[m]
@@ -114,8 +149,16 @@ def far(rounds):
             elif j == v + 1:
                 a, w = q[0], V[m + 1]
                 if a + 2 > w:
-                    hard = k
-                    break
+                    if not (kept == 400 and w + 2 <= a <= V[m + 3] - 3):
+                        stop = k                          # not a `mid` round, or the blocks are still being listed
+                        break
+                    seen.append(k)
+                    q[0] = a + 1                          # two new blocks, beyond the 400 that are listed
+                    x, y = n + 1, n + s + 1
+                    n, s, j = 6 * n + 6 * (s - a) + 4 * a + v + 4, s + 1 + x + y, v + 2
+                    if n > 1e200:
+                        n, s, ex = n / 1e200, s / 1e200, ex + 200
+                    continue
                 q[0] = a + 1
                 new, n = n + 1, 3 * n + 3 * (s - a) + a + w
                 s += new + 1
@@ -142,13 +185,16 @@ def far(rounds):
                     exact, n, s = False, float(n), float(s)
             if not exact and n > 1e200:
                 n, s, ex = n / 1e200, s / 1e200, ex + 200
-        print(name, 'first hard round after %d rounds' % hard if hard is not None else 'no hard round in %d' % rounds,
+        print(name, 'stops at round %d' % stop if stop is not None else '%d rounds' % rounds,
+              '; hard rounds after', seen or 'none',
               '; level %d, blocks read %d, last block about 10^%d' % (m, read, ex + math.log10(n)), flush=True)
 
 
 if __name__ == '__main__':
     if sys.argv[1:2] == ['check']:
         check(int(sys.argv[2]) if len(sys.argv) > 2 else 60)
+    elif sys.argv[1:2] == ['hard']:
+        check_hard(int(sys.argv[2]) if len(sys.argv) > 2 else 60)
     elif sys.argv[1:2] == ['far']:
         far(int(sys.argv[2]) if len(sys.argv) > 2 else 20000000)
     else:

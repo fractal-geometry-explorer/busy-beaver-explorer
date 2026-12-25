@@ -125,17 +125,6 @@ theorem halts2 {s : Nums} {n : Nat} (g : Good s) (h : steps n (blankCfg .D) = so
     (hh : Halts trans2 (blankCfg .A)) : ∃ t, Nexts s t ∧ Good t ∧ Hard t :=
   halts_hard g (halts_after h (mir_blank ren2 .A ▸ mir_halts ren2_ok _ hh))
 
-/-! First round starts of the three runs, read off a direct simulation (steps 40,585,669; 9,636,175; 735,198,450).
-That the runs reach them: `Reach.lean`. -/
-
-def start0 : Nums := ⟨1, 11, [4, 12, 26, 49, 287, 387], 779⟩
-def start1 : Nums := ⟨1, 9, [4, 12, 26, 49, 96], 565⟩
-def start2 : Nums := ⟨1, 7, [4, 6, 12, 28, 53, 309, 417, 832], 4977⟩
-
-theorem good0 : Good start0 := ⟨by decide, by decide, by decide, .inl (by decide)⟩
-theorem good1 : Good start1 := ⟨by decide, by decide, by decide, .inl (by decide)⟩
-theorem good2 : Good start2 := ⟨by decide, by decide, by decide, .inl (by decide)⟩
-
 #print axioms halts0
 #print axioms halts1
 #print axioms halts2

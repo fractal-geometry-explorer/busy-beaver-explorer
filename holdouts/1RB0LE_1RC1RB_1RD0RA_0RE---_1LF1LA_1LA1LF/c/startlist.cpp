@@ -140,17 +140,21 @@ static inline __m512i carryv(__m512i top,int&carry){ unsigned t=_mm512_movepi64_
 struct BV {
   vector<u64> a; size_t base=0, n=0;
   BV(){ a.assign(64,0); base=16*64; }
-  void ensure(size_t bits){ if(base+bits+128>a.size()*64) a.resize(max(a.size()*2,(base+bits+128)/64+1),0); }
+  // large lists (over BIGW words, 8 MB) grow by 1/16 instead of doubling, and clear() gives their memory back
+  static const size_t BIGW=(size_t)1<<20;
+  void ensure(size_t bits){ size_t need=(base+bits+128)/64+1; if(base+bits+128>a.size()*64){ if(need>BIGW){ a.reserve(need+need/16); a.resize(need+need/16,0); } else a.resize(max(a.size()*2,need),0); } }
+  // give back the unused top of a large list
+  void tighten(){ size_t need=(base+n+128)/64+1; if(a.size()>BIGW&&need<a.size()/4*3){ a.resize(need+need/16); a.shrink_to_fit(); } }
   int get(size_t i)const{ size_t g=base+i; return (a[g>>6]>>(g&63))&1; }
   void set(size_t i,int b){ size_t g=base+i; if(b) a[g>>6]|=1ULL<<(g&63); else a[g>>6]&=~(1ULL<<(g&63)); }
   u64 get64(size_t i)const{ size_t g=base+i, w=g>>6; int o=g&63; u64 lo=a[w]>>o; if(o) lo|=a[w+1]<<(64-o); return lo; }
-  void clear(){ if(a.size()<64) a.resize(64,0); base=16*64; n=0; }
+  void clear(){ if(a.size()>BIGW) vector<u64>().swap(a); if(a.size()<64) a.resize(64,0); base=16*64; n=0; }
   void append64(u64 x,int m){ if(m<=0) return; ensure(n+64); x&=msk(m); size_t g=base+n, w=g>>6; int o=g&63;
     a[w]=(a[w]&msk(o))|(x<<o); if(o&&o+m>64) a[w+1]=(a[w+1]&~msk(o+m-64))|(x>>(64-o)); n+=m; }
   void push_back(int b){ append64(b,1); }
   int back()const{ return get(n-1); }
   void pop_back(size_t k){ n-=k; }
-  void push_front(int b){ if(base==0){ size_t used=(n+63)/64+2, hw=used/2+16; if(a.size()<used+2*hw) a.resize(used+2*hw,0);
+  void push_front(int b){ if(base==0){ size_t used=(n+63)/64+2, hw=used>BIGW?used/16:used/2+16; if(a.size()<used+2*hw){ if(used>BIGW) a.reserve(used+2*hw); a.resize(used+2*hw,0); }
       memmove(&a[hw],&a[0],used*8); memset(&a[0],0,hw*8); base=hw*64; } base--; n++; set(0,b); }
   int parity()const{ int q=0; size_t i=0; for(;i+64<=n;i+=64) q^=__builtin_parityll(get64(i)); if(i<n) q^=__builtin_parityll(get64(i)&msk(n-i)); return q; }
   void appendRange(const BV&s,size_t from,size_t to){ for(size_t i=from;i<to;i+=64){ int m=min<size_t>(64,to-i); append64(s.get64(i),m);} }

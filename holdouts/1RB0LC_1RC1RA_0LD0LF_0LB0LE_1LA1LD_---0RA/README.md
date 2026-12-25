@@ -11,13 +11,24 @@ bbchallenge id 91338, group G10 (one side grows like √t, the other like a smal
 | E | 1LA | 1LD |
 | F | --- | 0RA |
 
-## What it does
+## The table as rules on two lists (25 December 2026)
+
+The block lengths do follow a rule. This is the table of [`1RB1RE_0LC0LF_0LA0LD_1LE1LC_1RA0LB_---0RE`](../1RB1RE_0LC0LF_0LA0LD_1LE1LC_1RA0LB_---0RE/README.md#the-table-as-rules-on-two-lists-25-december-2026)
+started in another state, and that table is now decoded: the tape is a list of runs of 1s left of the head (the solid blocks) and a list of runs of `10` from the
+head on, and a handful of exact rules say what one round does to the two lists.
+
+- **Lean, kernel** (`halts_sister_iff`, `lean/Lists.lean` in that folder): **this machine halts from blank tape exactly when the rules run out from S = [2],
+  V = []**. They run out when a pass to the left over an odd run meets a run of exactly two 1s.
+- **Computed** (`py/lists.py run 60` there): no halt in more than 10^8,725 steps, followed by the rules with big numbers.
+- **Odds** (heuristic): below 10^-800. A halt seems to need an exact equality between numbers that now have more than 2,800 binary digits.
+
+## What it does (older view)
 
 The tape has three parts. Far left: the `10` background of a bouncer that grows to the left like the square root of the step count. Far right (the slow side, 115 cells right of the start after 10^9 steps): a periodic pattern `(1111 0 1 0 1 0)` repeated, which only grows by a cell now and then. In between: one or two *solid blocks* of 1s, thousands of cells long, separated by stretches of `10`.
 
 Rightward sweeps fill `10` into `11` (rules `sweep_rB_10`, `sweep_rA_01`), leftward sweeps cut solid stretches back into `10` or `0010`. So the solid block is moved, grown and cut: e.g. at step 4·10^7 the tape reads `1^3 0 (10)* 1 0 1^964 0 (10)* 1 0 1 0 1^1388 E> (10)* …`, at 3·10^8 `1^7533 B> (10)* …` (a single block), at 5.4·10^8 `1^6847 0 (10)* 1 0 1^925 A>0 (10)* …`.
 
-Each time a block runs into the right part, the right end gets a few new cells, which is why the slow side grows in rare steps (right extent ~ t^0.13). The lengths of the blocks look irregular; we have no rule for them.
+Each time a block runs into the right part, the right end gets a few new cells, which is why the slow side grows in rare steps (right extent ~ t^0.13). The lengths of the blocks look irregular; their exact rule is in the section above.
 
 ## Halting
 
@@ -42,7 +53,7 @@ python3 -m bbtools.ctl 1RB0LC_1RC1RA_0LD0LF_0LB0LE_1LA1LD_---0RA 5              
 
 ## For later
 
-Sample the run each time a solid block is born or dies, record the block lengths, and look for a map between them (the staircase suggests a Collatz-like map on the block length).
+The map of the block lengths is found (see above). What is open is whether its rules ever run out.
 
 ## First look
 

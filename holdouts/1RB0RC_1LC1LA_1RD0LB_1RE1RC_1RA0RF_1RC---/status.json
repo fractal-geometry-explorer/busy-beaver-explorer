@@ -148,6 +148,18 @@
    "where": "<code>c/chain.cpp</code>, <code>c/onestop.cpp</code>"
   },
   {
+   "level": "kernel",
+   "title": "The gate: two blocks 4 in a row with a gap 1 beside them",
+   "text": "A sharper condition than the event above. Any stop of the game needs the head, on its way back, to read two blocks 4 in a row with a gap 1 beside them. The other form of the event, over a block 6, is proved harmless. If this gate never comes from the four starting positions, none of the four machines with this table halts. Whether it can come is open.",
+   "where": "<code>tidy_next</code>, <code>gate_before</code>, <code>four_of_no_gate</code>, <code>lean/Gate.lean</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "The gate has not been seen",
+   "text": "In 10^12 rules from each of the four starts the gate never came. It did not come either in about 210 million starting lists, most of them bred from the ones that got furthest. Where two blocks 4 are put into real positions by hand, the gate comes and some of those games stop (231 of 104,799); no stop came without it.",
+   "where": "<code>c/chain.cpp</code>"
+  },
+  {
    "level": "trusted",
    "title": "The game ran 10<sup>10</sup> rules without a stop",
    "text": "From each of the four starting positions, 10<sup>10</sup> rules, about 6.3&middot;10<sup>10</sup> machine steps. The lists agree with the machine's own tape in 1,612 places.",
@@ -263,6 +275,7 @@
      "<p>None of them has happened in 10<sup>10</sup> moves of the game from any of the four starts.</p>",
      "<p><b>One event decides.</b> Look at how a gap 1 is made: only by a block 4, 7, 10, ..., and it always comes with at least one gap 2 right behind it. So F never meets <code>1 3</code> or <code>1 4</code>. Following the gaps 4 in the same way leaves one event that must come before any stop: state C, just after closing a block, meets the gaps <code>1 2 1</code>. Lean proves that if this never happens, none of the four machines halts (<code>lean/OneStop.lean</code>).</p>",
      "<p>It has not happened in 10<sup>12</sup> moves from any start. But nothing found so far forbids it. A chain of rare growths of blocks leads towards it. The first of them came 263 times in those four runs, the second never. On 20 million random starting lists the first came 550,272 times and the second 104 times: so the second is possible, about once in 5,000 tries, and a real run would have to go on enormously longer to see one. From none of those lists did the game stop. So the machine may never halt, or halt after an enormous time; this does not say which.</p>",
+     "<p><b>A narrower gate.</b> The event turns out to come in two forms, and Lean proves one of them harmless. The other needs something earlier: on its way back the head must cross two blocks 4 in a row with a gap 1 beside them (<code>lean/Gate.lean</code>). It did not come in 10<sup>12</sup> moves from any of the four starts, nor in about 210 million starting lists bred to get as close as possible. If we put two blocks 4 in place by hand, some games do stop. So the open question is now small: can this machine ever build that pair with a gap 1 next to it?</p>",
      "<p>A proof needs a description of all the lists that can occur. A complete search found no description by an automaton on the gaps with 6 states or fewer, and what may come next in a list seems to depend on numbers arbitrarily far away.</p>"
     ]
    },
@@ -271,7 +284,7 @@
     "eyebrow": "Next",
     "heading": "What to try next",
     "html": [
-     "<p><b>Next step (25 December 2026).</b> Settle the one event above: can state C meet the gaps <code>1 2 1</code> just after closing a block? The second growth of the chain (6 to 10) is possible, so a proof cannot rest on forbidding it. What is left to find out is whether the later steps, from a block 4 on a block 4 to the event and from the event to a stop, can happen on an allowed starting list. One such list that stops would show that no simple invariant exists; a reason why none can would settle all four machines.</p>",
+     "<p><b>Next step (25 December 2026).</b> Decide the gate: can the head ever cross two blocks 4 in a row with a gap 1 beside them? The block standing on such a pair would have to grow twice, for example from 5 to 9 to 13. The first growth has been seen, the second not. Show that a second wall never stands right above that block, or find a starting list where it does. The answer would serve all four machines with this table.</p>",
      "<p><b>Next step (5 December 2026).</b> Make a list of its defect kinds and speeds from the run, then work out by symbolic runs what each pair of defects does when they meet and what each does at either end; with the proved sweeps over the background that is a finite collision table, and the halting check (F entered on a rightward sweep at the bad phase) can be run on it. 1RB0RF_1RC0RD_1LD1LB_1RE0LC_1RA1RD_1RD---, also open here, has the same table (<code>holdouts/related.json</code>) and the same lap-carry result (carries do not grow from both ends), so one collision table may serve both.</p>"
     ]
    },

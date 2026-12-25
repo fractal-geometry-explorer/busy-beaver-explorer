@@ -52,6 +52,44 @@ The only halting transition is F0. Regular sweeps, shallow carries and pushes ne
 (0,1) (3,3) (1,1) with q = 10 halt after 1,164 steps. So the question is whether the orbit ever produces such a
 deep event. No argument for that either way is known.
 
+## Deep carries, and why a halt is so unlikely (25 December 2026)
+
+**Short answer.** A deep carry halts the machine only if its tail has one exact length. The tail doubles from one deep
+carry to the next, so this gets hopeless quickly. An estimate, not a proof: the machine stays **open**.
+
+**The map** (`lean/StackMap.lean`, kernel). Write each half of the tape as the list of its blocks, `a` for `1^(a+1) 0`,
+nearest first; then every group `110` is a 1. Twenty-two rules of at most 11 steps each, for all lists, turn the run into
+a map on two lists (first proved by DeepMind). `halts_iff_map`: the machine halts from blank tape iff the orbit of the
+map stops. `halts_iff_end`: it halts iff the head, moving right, meets a lone 1 with nothing after it.
+
+**The simulator** (`c/stacks.cpp`). Runs of equal numbers are crossed at once, and a loop that repeats with the same
+changes is done to its end at once, so a deep carry costs a few thousand operations whatever its size. It has the same
+tapes as the run without jumps at 998 sweep starts in a row (570 million operations without jumps, 140,938 with). From blank tape it
+went to a tape of more than 2^979 cells without a halt (6 minutes; computed). The older run of 6.87·10^934 steps below is longer.
+
+**Which carries halt** (`py/carry_law.py law`, computed for x = 7..14 and a long gap behind the mark). Let the tape end in
+a marked group with number m, then x groups `110`, then `1 0`, then a tail of q ones in the list (one more than the
+number of groups `110` in it). If the tail pays for the gap (q <= 4x) the carry is shallow. If not, it passes the mark, and the machine halts in
+that sweep exactly when q - 4x is
+
+| m | x even | x odd |
+|---|---|---|
+| 2 (`1110`) | 8 | 7 |
+| 5 (`1111110`) | 9 | 10 |
+| 0 | 12 | 11 |
+| 3 | 13 | 14 |
+| 6 | 16 | 15 |
+| 8 | 12 | 11 |
+| 9 | 17 | 18 |
+| 4, 7 | never | never |
+
+So the tail must run out just behind the mark. A carry that passes several marks has one such chance at each of them.
+
+**How often.** In a run to about 2^400 cells there were 403 deep carries, about one per doubling of the tape, and the mark was 2 (208 times)
+or 5 (194 times), once 0. The closest call was q - 4x = 32, early on. If q - 4x is spread evenly, one deep carry halts with a chance of about 1/q per mark; the
+sum of 1/q is 0.04 for tapes below 2^20, 3·10^-6 from 2^20 to 2^40, and 10^-114 near 2^390. Random lists agree: with numbers up to 2^4, 32 of 573
+starts halted, up to 2^6 12 of 602, up to 2^8 6 of 523, up to 2^10 2 of 545, and none of 2,166 starts with numbers up to 2^13 and more.
+
 ## Status and evidence
 
 Open.
@@ -72,6 +110,9 @@ Open.
 python3 holdouts/1RB0LD_1RC1RE_1LA0RA_1LE1LC_1RF1RC_---1RA/py/gen_rules.py > holdouts/1RB0LD_1RC1RE_1LA0RA_1LE1LC_1RF1RC_---1RA/lean/Rules.lean
 python3 holdouts/1RB0LD_1RC1RE_1LA0RA_1LE1LC_1RF1RC_---1RA/py/walker.py check
 gcc -O2 -o walker holdouts/1RB0LD_1RC1RE_1LA0RA_1LE1LC_1RF1RC_---1RA/c/walker.c && ./walker 1e12 1
+python3 holdouts/1RB0LD_1RC1RE_1LA0RA_1LE1LC_1RF1RC_---1RA/py/carry_law.py blank; python3 holdouts/1RB0LD_1RC1RE_1LA0RA_1LE1LC_1RF1RC_---1RA/py/carry_law.py law
+g++ -O2 -std=c++17 -o stacks holdouts/1RB0LD_1RC1RE_1LA0RA_1LE1LC_1RF1RC_---1RA/c/stacks.cpp -lgmpxx -lgmp && ./stacks check 45 && ./stacks run 60     # needs libgmp-dev
+./stacks random 4 6 45 7 100000
 ```
 
 ## Pages
@@ -81,11 +122,9 @@ gcc -O2 -o walker holdouts/1RB0LD_1RC1RE_1LA0RA_1LE1LC_1RF1RC_---1RA/c/walker.c 
 
 ## For later
 
-1. The deep events are the only unmodelled sweeps and the cell-by-cell part dominates the run time; derive closed
-   forms for the common deep patterns (no items left, x ≤ k with one or two items paying) so the simulator can go
-   much further.
-2. Prove the shallow carry in Lean (it needs an induction over k with the tail re-bracketed by 4).
-3. Look for a heuristic for how often deep events occur and whether the halting ones have positive density.
+1. A proof needs to exclude one exact tail length at every deep carry. The parities alone do not do it: q - 4x takes the
+   values around the bad ones freely in the random lists. No invariant is known.
+2. Prove the shallow carry and the table of halting tails in Lean, from the rules in `lean/StackMap.lean`.
 
 ## Accelerated run
 
