@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-25",
+ "prs": [],
+ "kind": "lean",
+ "title": "1RB1LD_1LC0RD: how base-3 digits turn into base-2 digits",
+ "text": "The tape of 1RB1LD_1LC0RD_0LA0RB_0LE1LF_1RF0LC_0RB--- is a number with digits in base 3 and base 2. Lean now proves how it counts and how the bases are exchanged: a two-cell defect born at the right end turns two neighbouring base-3 digits into two base-2 digits. A simulator that jumps with these rules reaches 10^283 steps without a halt. A halt needs a second defect to follow almost at once; in the run this gets farther away.",
+ "rests": "Lean kernel for the rules; computation for the run; whether the machine halts stays open",
+ "machines": [
+  "1RB1LD_1LC0RD_0LA0RB_0LE1LF_1RF0LC_0RB---"
+ ]
+}

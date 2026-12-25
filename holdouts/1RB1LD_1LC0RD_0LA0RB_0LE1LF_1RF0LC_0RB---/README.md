@@ -1,6 +1,6 @@
 # 1RB1LD_1LC0RD_0LA0RB_0LE1LF_1RF0LC_0RB---
 
-bbchallenge id 11545. One of the six-state holdouts whose halting from blank tape is open. Family: **mixed-radix word counter: ternary words 110, binary words 10 / 1000, slowly growing left prefix (rule not found)**.
+bbchallenge id 11545. One of the six-state holdouts whose halting from blank tape is open. Family: **mixed-radix counter: base-3 digits `101`, base-2 digits `1010` / `1000`; digit rule and exchange rule proved in Lean**.
 
 | state | read 0 | read 1 |
 |---|---|---|
@@ -32,8 +32,49 @@ A base-b digit is passed b times as rarely as its neighbour on the busy side, so
 counter whose digits are the words: base 3 for `110`, base 2 for the pairs of `10` / `1000`, counting outwards from a
 busiest point in the middle of the tape. The turn counts confirm the left block: from step 3,083,613 to 3,258,424 the
 head turns at cells 5, 8, …, 20 from the left end 25, 75, 225, 675, 2025, 6075 times. The left end grows when the
-base-3 block next to it overflows. The junction factors 5/2, 3/10 and 3/5 (exact to three decimals) are where words of
-one base become the other; their rule is what is missing, and it is why the extensions come at irregular times.
+base-3 block next to it overflows. The junction factors 5/2, 3/10 and 3/5 come from cutting the tape inside a digit; see
+the next section.
+
+## The digit rule and the exchange rule (25 December 2026)
+
+**Digits.** Right of the head read `1010` = `0` and `1000` = `1` (base 2, 4 cells) and `101` = `T` (base 3, 3 cells). The
+head arrives in state B and comes back in state D. `lean/Digits.lean` proves, for every word W followed by a 1:
+
+    need(empty) = 1    need(0 W) = 2 need(W) - 1    need(1 W) = 2 need(W)    need(T W) = ceil(need(W) / 3)
+
+- while need(W) >= 2 a visit comes back and lowers need by exactly 1 (`arrive`, `need_dec`);
+- at need(W) = 1 the head gets through (`through`). It leaves each T in state 1, 2 or 3 (cells `010`, `011`, `001`): the
+  number of times the T has sent the head on in its current round.
+
+Over whole digits the crossing counts change by 3 or 1/2. The words `1^a 0^b` of `py/visits.py` cut inside digits, which gives
+5/2 · 3/10 = 3/4 and 5/2 · 3/5 = 3/2.
+
+**Exchange.** When the head gets through to the blank tape at the right end, the tape gains 2 cells and the head comes back
+with a defect h = `01` on its left (`h_born`). h passes b (`h_b`) and T in state 1 (`h_T1`). Otherwise, with z = one cell `0`:
+
+| meeting | becomes | cells | Lean |
+|---|---|---|---|
+| `T h`, T in state 2 or 3 | `z b` | 5 | `h_T2`, `h_T3` |
+| `b z` | `h T` | 5 | `z_b` |
+| `T z`, T in state 1 or 2 | `b` | 4 | `z_T1`, `z_T2`, `z_T2'` |
+| `T z`, T in state 3 | `z T` | 4 | `z_T3` |
+
+So `T T h` can become `b b` (`TTh`). Each move of the left end adds three cells, one new T (observed in the run).
+
+**A halt.** `T z` in state 2 leaves the cells `0111` next to the head for one visit. If that visit brings back a new h, the
+machine halts (`h_halt`). For that the word to the right must have need 1. In 10^283 steps `0111` was made 155 times, and
+after step 10^9 the need was never below t^0.6 (t = step count). The other halting doors of the stack reduction (outer
+modes) were not approached: mode DL was never entered up to 10^131 steps. No invariant is known; for arbitrary digit words this halt is not excluded.
+
+**The machine with the same turns.** `py/twin_rules.py` tests `1RB0LD_0RC---_1LD0RF_0LE0RA_0RA1LF_0LA1LB` on small tapes:
+same digit rule (300 of 300 random words), same exchange moves and same halt, except one move. From `0111` this machine goes back
+left and leaves `1010`; the other sends its head right once more and leaves a passed base-2 digit. Tested, not proved;
+the moves at the left end were not compared.
+
+**Jump simulator.** `py/digit_jump.py` does each clean stretch in one jump, step count included. Checked against the
+plain machine at 1,656 configurations up to step 2,878,177 (`check`); an earlier version, equal to it over 20,000 outer moves, was
+compared with the 42 rules at 3,079 configurations up to 3.3·10^9 steps, and gives the known left-end moves and the 27 near
+misses up to 10^11 steps. No halt in 10^283 steps.
 
 ## Same turns as `1RB0LD_0RC---_1LD0RF_0LE0RA_0RA1LF_0LA1LB`
 
@@ -54,29 +95,31 @@ and `tools/py/eqvscreen/sections.py`; output `py/visits_2.3e8.txt`.
 **Proved in Lean, kernel only** (`lean/Blank.lean`): the halting configurations (`step_none_iff`); no halt in 10,000
 steps (`blank_runs_kernel`).
 
+The digit rule, the exchange rule and one way to halt (`lean/Digits.lean`), for every tape.
+
 **Proved in Lean with `native_decide`**: no halt in 10^7 steps (`blank_runs_native`).
 
 **Computed** (trusted C): no halt in 10^11 steps (`tools/c/tmrun.c`; 262 cells, 203 left and 59 right of the start,
 115 ones). All 61 left extensions have the shape above.
 
-**Heuristic**: the width grows like the logarithm of the step count, at irregular times; the visit profile of a
-mixed-radix counter (above).
+No halt in 10^283 steps with the jump simulator (`py/digit_jump.py`).
 
-**Open**: the rule at the junctions (how a block of one base turns into the other), when the left end moves, and the
-question.
+**Heuristic**: the width grows like the logarithm of the step count, at irregular times.
+
+**Open**: an invariant that keeps a second defect from arriving too early, and the question.
 
 The closed-tape-language search (`bbtools.ctl`, K up to 6, and K = 8 on the mirrored machine) finds no closed set, so
 the halt is not confined to an edge.
 
 ## Status
 
-Open, no macro rule proved. Kernel: halting configurations, no halt in 10,000 steps; native: no halt in 10^7 steps;
-trusted: no halt in 10^11 steps. The counter reading is heuristic (measured on two stretches of the run).
+Open. Kernel: halting configurations, no halt in 10,000 steps, digit and exchange rules; native: no halt in 10^7 steps;
+trusted: no halt in 10^11 steps (plain) and 10^283 steps (jump simulator).
 
 ## How far it was run
 
-Direct simulation to 10^11 steps (`tools/c/tmrun.c`, earlier pass); there is no accelerated simulator, since the rule
-at the junctions is not known. `bbtools.listframe` was tried as a first decider of structure: its case table of
+Direct simulation to 10^11 steps (`tools/c/tmrun.c`, earlier pass), and to 10^283 steps with
+`py/digit_jump.py`. `bbtools.listframe` was tried as a first decider of structure: its case table of
 head-turn frames keeps growing (115, 124, 137 cases after 10^5, 10^6, 4·10^6 steps), so the run is not a finite
 frame map at that resolution.
 
@@ -102,16 +145,19 @@ the words `10`, `110`, `1000`, `11000` above; the token loop is the base-2/base-
 
 ## Open questions
 
-* Read the words as digits with the bases above and find the value they encode at each extension; check whether
-  one tick of the busiest point adds 1 to it, and what the junctions do (5/2, 3/10 and 3/5 suggest a Collatz-like
-  rule with factors 3/2 and 5/2).
-* Find the event at which the busiest point moves, and a macro rule between such events.
+* Bound from below the need of the word right of a defect, along the run. It is smallest near the left end, where the base-3
+  digits are dense; the invariant has to say how they are spread.
+* Prove the rules for `1RB0LD_0RC---_1LD0RF_0LE0RA_0RA1LF_0LA1LB` too, and that its one different move never changes where the
+  head turns. That would make the two machines one question.
 
 ## Layout
 
 | path | what it is |
 |---|---|
 | `lean/Machine.lean`, `lean/Blank.lean` | the machine, the halting configurations and bounded runs (generated) |
+| `lean/Digits.lean` | the digit rule, the exchange rule and one way to halt |
+| `py/digit_jump.py` | the jump simulator and its check |
+| `py/twin_rules.py` | the same rules tested on the machine with the same turns |
 | `py/visits.py`, `py/visits_2.3e8.txt` | crossings of every word between two steps, and their ratios |
 | `py/check_stack_reduction.js`, `py/stack_reduction_1e11.json` | checks of the transcribed stack reduction, and its counts to 10^11 steps |
 
@@ -122,6 +168,8 @@ the words `10`, `110`, `1000`, `11000` above; the token loop is the base-2/base-
 gcc -O2 -o tmrun tools/c/tmrun.c && ./tmrun 1RB1LD_1LC0RD_0LA0RB_0LE1LF_1RF0LC_0RB--- 100000000000 records 100000
 python3 holdouts/1RB1LD_1LC0RD_0LA0RB_0LE1LF_1RF0LC_0RB---/py/visits.py 230340600 249136500
 node holdouts/1RB1LD_1LC0RD_0LA0RB_0LE1LF_1RF0LC_0RB---/py/check_stack_reduction.js check 500000
+python3 holdouts/1RB1LD_1LC0RD_0LA0RB_0LE1LF_1RF0LC_0RB---/py/digit_jump.py check
+python3 holdouts/1RB1LD_1LC0RD_0LA0RB_0LE1LF_1RF0LC_0RB---/py/digit_jump.py run 60
 ```
 
 ## Pages
