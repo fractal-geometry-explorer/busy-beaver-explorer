@@ -27,6 +27,7 @@ The machine halts only when F reads a 1; F is entered from E reading a 1, so `1 
 - `lean/Rules.lean` (kernel, written by `py/rules.py`): `erase_C`, `erase_D` and the halting situations.
 - `lean/Zone.lean` (kernel, hand-written): the settled zone at the left end, below.
 - `lean/Opening.lean` (kernel, hand-written): how the stored text is opened, and the walls.
+- `lean/Walls.lean` (kernel, hand-written): how new letters and new walls are made.
 - `c/visits.c` (trusted, our code): in the first 2·10⁸ steps the machine is in state F 111,044 times, always on a 0.
 
 ## The settled zone at the left end (25 December 2026)
@@ -75,9 +76,27 @@ spelling at the same cells, and the outer letters are already being rewritten. F
 from its outer end. In 10^8 steps the head turned back 15,601 of 22,447 times (70%) at the end of the tape or at one of the two
 walls (2,214, 10,487 and 2,900; `c/walls.cpp` in the folder of `1RB0LE_1LC0RA_1RD0RC_1LA0LD_1LB0LF_1LC---`, start state 0, trips of more than 30 cells).
 
-Not known: the other turning points, how new walls are made, and so what new text an opened text gives. No simple rule
+Not known: the other turning points, and what new text an opened text gives. No simple rule
 from old letters to new ones was seen: the part between the new zone and the opened text spreads until it covers all of it,
 and trips of very different lengths cross it.
+
+## How new walls are made (25 December 2026)
+
+Proved in `lean/Walls.lean` (kernel, for every text; words are read from the left end inward):
+
+| step | rule | theorem |
+|---|---|---|
+| 1 | on its way in the head meets the gate `0101100`, leaves `0101101` and an extra `101` there, and goes back out: the stored text has gained a letter `v` | `birth`, `text_grows` |
+| 2 | on the next way in, the extra `101` in front of a letter is written as a wall: `010010` before `u`, `0010010` before `v` | `extra_wall` |
+| 1 and 2 | a gate with a letter behind it gives a new letter on this visit and a new wall on the next way in | `wall_made` |
+
+So each `v` made at a gate brings an extra `101`, and that is what turns into a wall.
+
+Measured in 10^8 steps (`c/births.cpp` in the folder of `1RB0LE_1LC0RA_1RD0RC_1LA0LD_1LB0LF_1LC---`, start state 0): the gate was used 48,145 times, 33,220 of them with a
+letter behind it, and 33,220 of those gave a wall on the next way in. In all, 48,483 walls were written from an extra `101`,
+and the head met a wall 47,515 times (the two counts are close, but single walls were not traced).
+
+Not known: where the other extra `101`s come from, and how the gates themselves are made.
 
 ## What is open, next steps
 

@@ -164,6 +164,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>If the next <code>00</code> lies 2 cells (mod 6) beyond the header, the head is at a wall <code>010010</code>. It is sent back after 148 steps, plus 102 for each letter between; those letters move out 3 cells unchanged, and the wall becomes <code>101</code>. A second kind of wall, <code>0010010</code>, becomes <code>0101</code> in the same way.</p>
         <p class="where"><code>wall_visit</code>, <code>wall_visit₂</code>, <code>lean/Opening.lean</code></p>
       </div>
+      <div class="card">
+        <h3>New letters and new walls come from a gate</h3>
+        <p>When the head meets the gate <code>0101100</code> on its way in, it leaves the letter <code>0101101</code> and an extra <code>101</code> there and goes back out, so the stored text gains one letter. On the next way in, an extra <code>101</code> in front of a letter is written as a wall: <code>010010</code> before <code>101100</code>, <code>0010010</code> before <code>0101101</code>. So a gate with a letter behind it always gives a new letter and then a new wall.</p>
+        <p class="where"><code>birth</code>, <code>text_grows</code>, <code>extra_wall</code>, <code>wall_made</code>, <code>lean/Walls.lean</code></p>
+      </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
     <div class="cards">
@@ -222,8 +227,13 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
       </div>
       <div class="card">
         <h3>How much of the run the walls explain</h3>
-        <p>In the first 10<sup>8</sup> steps 9,294 of 12,879 outer turning points (72%, trips of more than 30 cells) are at the end of the tape or at one of the two walls. At step 4,019,532 the stored text is opened, and 71 of the 95 letters are then found in the new spelling at the same cells. The other turning points, and how new walls are made, are not understood.</p>
+        <p>In the first 10<sup>8</sup> steps 9,294 of 12,879 outer turning points (72%, trips of more than 30 cells) are at the end of the tape or at one of the two walls. At step 4,019,532 the stored text is opened, and 71 of the 95 letters are then found in the new spelling at the same cells. The other turning points are not understood.</p>
         <p class="where"><code>holdouts/1RB0LE_1LC0RA_1RD0RC_1LA0LD_1LB0LF_1LC---/c/walls.cpp</code> (start state 4); the opened letters: direct run</p>
+      </div>
+      <div class="card">
+        <h3>How often the gate makes a wall</h3>
+        <p>In the first 10<sup>8</sup> steps the gate was used 28,467 times, 19,114 of them with a letter behind it, and 19,113 of those gave a wall on the next way in. In all 28,279 walls were written from an extra <code>101</code>, and the head met a wall 31,449 times (so at least 3,170 come about in some other way). Where the other extra <code>101</code>s come from, and how gates are made, is not known.</p>
+        <p class="where"><code>holdouts/1RB0LE_1LC0RA_1RD0RC_1LA0LD_1LB0LF_1LC---/c/births.cpp</code> (start state 4)</p>
       </div>
       <div class="card">
         <h3>Related holdouts</h3>

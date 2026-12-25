@@ -165,8 +165,20 @@
   {
    "level": "trusted",
    "title": "How much of the run the walls explain",
-   "text": "In the first 10<sup>8</sup> steps 9,294 of 12,879 outer turning points (72%, trips of more than 30 cells) are at the end of the tape or at one of the two walls. At step 4,019,532 the stored text is opened, and 71 of the 95 letters are then found in the new spelling at the same cells. The other turning points, and how new walls are made, are not understood.",
+   "text": "In the first 10<sup>8</sup> steps 9,294 of 12,879 outer turning points (72%, trips of more than 30 cells) are at the end of the tape or at one of the two walls. At step 4,019,532 the stored text is opened, and 71 of the 95 letters are then found in the new spelling at the same cells. The other turning points are not understood.",
    "where": "<code>holdouts/1RB0LE_1LC0RA_1RD0RC_1LA0LD_1LB0LF_1LC---/c/walls.cpp</code> (start state 4); the opened letters: direct run"
+  },
+  {
+   "level": "kernel",
+   "title": "New letters and new walls come from a gate",
+   "text": "When the head meets the gate <code>0101100</code> on its way in, it leaves the letter <code>0101101</code> and an extra <code>101</code> there and goes back out, so the stored text gains one letter. On the next way in, an extra <code>101</code> in front of a letter is written as a wall: <code>010010</code> before <code>101100</code>, <code>0010010</code> before <code>0101101</code>. So a gate with a letter behind it always gives a new letter and then a new wall.",
+   "where": "<code>birth</code>, <code>text_grows</code>, <code>extra_wall</code>, <code>wall_made</code>, <code>lean/Walls.lean</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "How often the gate makes a wall",
+   "text": "In the first 10<sup>8</sup> steps the gate was used 28,467 times, 19,114 of them with a letter behind it, and 19,113 of those gave a wall on the next way in. In all 28,279 walls were written from an extra <code>101</code>, and the head met a wall 31,449 times (so at least 3,170 come about in some other way). Where the other extra <code>101</code>s come from, and how gates are made, is not known.",
+   "where": "<code>holdouts/1RB0LE_1LC0RA_1RD0RC_1LA0LD_1LB0LF_1LC---/c/births.cpp</code> (start state 4)"
   },
   {
    "level": "open",
@@ -239,7 +251,8 @@
      "<p>So the zone only stores its text. It cannot cause a halt, and the rest of the tape cannot tell what the text says. If the inner edge stays at the same cell while each visit moves the zone out by 3 cells, one more 6-cell word must join it every two visits, and that is how it grows.</p>",
      "<p>Now and then the head goes past the inner edge and starts to rewrite the stored text. The large openings came near steps 4.03&middot;10<sup>6</sup>, about 10<sup>8</sup> and about 4.8&middot;10<sup>9</sup>. After each one a new zone starts from nothing.</p>",
      "<p>What the head does on its way out depends on one number: how many cells lie before the next <code>00</code>, counted mod 6. With 0 the text is put back. With 4 it is opened: every word keeps its place but is spelled differently, <code>001011</code> and <code>0001001</code>. With 2 the head meets a wall that sends it back once and is then used up. Lean proves all three for texts of any length.</p>",
-     "<p>The end of the tape and the walls account for 72% of the head's outer turning points in the first 10<sup>8</sup> steps. How new walls are made is not understood, so whether the machine halts stays open.</p>"
+     "<p>The end of the tape and the walls account for 72% of the head's outer turning points in the first 10<sup>8</sup> steps. The other turning points are not understood.</p>",
+     "<p>Walls are made at a gate, the seven cells <code>0101100</code>. When the head meets it on the way in, it leaves the stored word <code>0101101</code> and an extra <code>101</code>, and turns back. On its next way in, that extra <code>101</code> becomes a wall if a stored word follows it. Lean proves both steps. How the gates are made is not known, so whether the machine halts stays open.</p>"
     ]
    },
    {
