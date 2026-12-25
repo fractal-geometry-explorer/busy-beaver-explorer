@@ -6,15 +6,19 @@ A reset is a frame (L, p, []) with odd p >= 7: A reads a 0 and nothing but p one
 its nonzero gaps are 3 mod 4 with multiples of 4 gaps 0 between them, before the first and after the last; one more gap 0 is
 allowed at the far left end.
 
-The proof is a closed tape language.  Two finite automata read the two sides of the head from the far ends towards it
+After the word on the right has been reworked for a while there is often a moment with no nonzero gap left, n gaps 0 with
+n = 0 or 1 mod 4, and only digits (blocks 1 mod 4), at least one, before the last block, which is a multiple of 4.  From
+every such moment the machine cannot halt before the next reset, and the list there is regular.
+
+The proofs are closed tape languages.  Two finite automata read the two sides of the head from the far ends towards it
 (`left`, `right`), and the closure of all start triples (state, left automaton state, right automaton state) under the
 machine never contains the halting transition.  It stops at resets and at the frames (g :: L, 3, []) with g >= 6, from
 which the machine runs for ever.  The left automaton keeps the last gap, the one before it, the runs of gaps 0 before
 them, and at most one irregularity further left; the right one keeps the last blocks, the first block E while it is
 near, and at most one block that is 2 mod 4.  Afterwards both automata are minimised.
 
-usage: safety.py lean FILE      write the automata and the set as Lean numbers (a few seconds)
-       safety.py test SECONDS   random regular lists, token by token: no halt before the next reset
+usage: safety.py lean FILE      write the automata and the two sets as Lean numbers (a few seconds)
+       safety.py test SECONDS   random regular lists and digit words, token by token: both statements
 """
 import random
 import sys
@@ -164,20 +168,69 @@ def ones(p):
     return p if p < 7 else 7 + (p + 1) % 2
 
 
-def certificate():
+def digit_words(rn):
+    """right states of a multiple of 4 as last block; of a further open block 4d + 1; and of the words that end with one"""
+    last, opened = {read(rn, (1,) * 4)}, set()
+    while True:
+        n = len(last) + len(opened)
+        words = {rn[s][0] for s in opened}
+        last |= {read(rn, (1,) * 4, s) for s in last}
+        opened |= {read(rn, (0, 1), s) for s in last} | {rn[s][1] for s in words} | {read(rn, (1,) * 4, s) for s in opened}
+        if len(last) + len(opened) == n:
+            return last, opened, words
+
+
+OTHER = 12
+
+
+def tag_step(t, x):
+    """0 to 3: gaps 0 only, that many mod 4; 4 to 7: a regular list and then t - 4 gaps 0; 8 to 11: a regular list and then
+    a gap 1, 2, 3 or 0 mod 4; OTHER: anything.  The tags 0, 1, 4, 10 are regular lists."""
+    if x:
+        return (t + 1) % 4 if t < 4 else 4 + (t + 1) % 4 if t < 8 else 5 if t == 10 else OTHER
+    if t in (1, 2, 5):
+        return 8
+    return 8 + (t - 7) % 4 if 8 <= t < 12 else OTHER
+
+
+def tags(ln):
+    """the tag of each left state; states that would need two tags get OTHER"""
+    tag = {0: 0}
+    todo = [0]
+    while todo:
+        s = todo.pop()
+        for x in (0, 1):
+            t, n = tag_step(tag[s], x) if s or x else 0, ln[s][x]
+            if tag.get(n, t) != t:
+                t = OTHER
+            if tag.get(n) != t:
+                tag[n] = t
+                todo.append(n)
+    return [tag.get(s, OTHER) for s in range(len(ln))]
+
+
+def certificate(digits):
+    """the first set (from the regular resets), or with `digits` the second one"""
     ls, ln = table(left)
     rs, rn = table(right)
     bar = {p: read(rn, (1,) * p + (0,)) for p in range(3, 40, 2)}
     reset = {r for p, r in bar.items() if p >= 7}
     loop = {l for l, s in enumerate(ls) if isinstance(s, tuple) and s[3] >= 6 and s[3] % 4 == 2}
-    starts = {(A, l, r) for l in regular(ln)[0] for r in reset}
+    tag = tags(ln)
+    if digits:
+        starts = {(A, read(ln, (1,) * n), rn[w][0]) for n in range(40) if n % 4 < 2 for w in digit_words(rn)[2]}
+    else:
+        starts = {(A, l, r) for l in regular(ln)[0] for r in reset}
 
     def stop(q, l, r):
-        return q == A and (r in reset or (r == bar[3] and l in loop))
+        if q == A and r in reset:
+            assert not digits or tag[l] in (0, 1, 4, 10), "an irregular list"
+            return True
+        return q == A and r == bar[3] and l in loop
 
     S = closure(ln, rn, starts, stop, lambda c: "DEAD" in (ls[c[1]], rs[c[2]]))
     print(len(ls), "x", len(rs), "states,", len(S), "triples, no halt")
-    lflag = [l in loop for l in range(len(ls))]
+    lflag = [(l in loop, tag[l]) for l in range(len(ls))]
     rflag = [0 if s == "BLANK" else ones(s[1]) if s[0] == "E" else 11 if r in reset else 10 if r == bar[3] else 9
              for r, s in enumerate(rs)]
     size = None
@@ -194,7 +247,7 @@ def certificate():
         col, rn, rflag = minimise(rn, rows, rflag)
         S = {(q, l, col[r]) for q, l, r in S}
     print("minimised:", len(ln), "x", len(rn), "states,", len(S), "triples")
-    return ln, rn, S, lflag, rflag
+    return ln, rn, S, [f[0] for f in lflag], rflag, [f[1] for f in lflag]
 
 
 def zeros(ln):
@@ -218,33 +271,52 @@ def pack(values, bits):
     return hex(n)
 
 
-def lean(path):
-    ln, rn, S, lflag, rflag = certificate()
-    assert max(len(ln), len(rn)) <= 256
+def fields(digits):
+    ln, rn, S, loops, rflag, tag = certificate(digits)
     nl, nr = len(ln), len(rn)
+    assert max(nl, nr) <= 256
     live = 0
     for q, l, r in S:
         live |= 1 << ((q * nr + r) * nl + l)
-    G, H = regular(ln)
-    out = [("nL", nl, "Number of left states."),
-           ("nR", nr, "Number of right states."),
-           ("tL", pack([s for row in ln for s in row], 8), "Left transitions: byte `2 * s + x` is the state after `s` reads `x`."),
-           ("tR", pack([s for row in rn for s in row], 8), "Right transitions."),
-           ("live", hex(live), "The set: bit `(q * nR + r) * nL + l` for the triple `(q, l, r)`."),
-           ("regs", pack([l in G for l in range(nl)], 1), "Left states of the regular lists."),
-           ("regs3", pack([l in H for l in range(nl)], 1), "Those of the lists with a gap `4d + 3` next to the head."),
-           ("loops", pack(lflag, 1), "Left states whose nearest gap is at least 6, used for the endless loop."),
-           ("gapL", pack(zeros(ln), 4), "A lower bound for the nearest gap, 4 bits for each left state."),
-           ("onesR", pack([min(f, 9) for f in rflag], 4),
-            "The number of ones in the class of `onesCls`, 4 bits for each right state, 9 for tapes that are not only ones."),
-           ("resets", pack([f == 11 for f in rflag], 1), "Right states of `0 1^p` with odd `p ≥ 7`."),
-           ("threes", pack([f == 10 for f in rflag], 1), "Right state of `0 1^3`.")]
+    out = {"nL": nl, "nR": nr, "tL": pack([s for row in ln for s in row], 8), "tR": pack([s for row in rn for s in row], 8),
+           "live": hex(live), "loops": pack(loops, 1), "gapL": pack(zeros(ln), 4), "tagL": pack(tag, 4),
+           "onesR": pack([min(f, 9) for f in rflag], 4), "resets": pack([f == 11 for f in rflag], 1),
+           "threes": pack([f == 10 for f in rflag], 1), "strict": "true" if digits else "false"}
+    return ln, rn, len(S), out
+
+
+def lean(path):
+    out = ["/-! The automata and the closed sets of `Safety.lean` and `Digits.lean`, as numbers.  Generated by `py/safety.py`;",
+           "do not edit. -/", "", "namespace H5088", "",
+           "/-- Two automata and a set of triples, packed into numbers. -/", "structure Cert where"]
+    for name, kind, text in (
+            ("nL", "Nat", "number of left states"), ("nR", "Nat", "number of right states"),
+            ("tL", "Nat", "left transitions: byte `2 * s + x` is the state after `s` reads `x`"),
+            ("tR", "Nat", "right transitions"),
+            ("live", "Nat", "the set: bit `(q * nR + r) * nL + l` for the triple `(q, l, r)`"),
+            ("loops", "Nat", "left states whose nearest gap is at least 6, used for the endless loop"),
+            ("gapL", "Nat", "a lower bound for the nearest gap, 4 bits for each left state"),
+            ("tagL", "Nat", "what is known about the list, 4 bits for each left state (`Tag`)"),
+            ("onesR", "Nat", "the class of a tape of ones, 4 bits for each right state, 9 for other tapes"),
+            ("resets", "Nat", "right states of `0 1^p` with odd `p ≥ 7`"), ("threes", "Nat", "right state of `0 1^3`"),
+            ("strict", "Bool", "the resets reached must have regular lists")):
+        out += [f"  /-- {text} -/", f"  {name} : {kind}"]
+    for digits, name, text in ((False, "certReset", "from the resets with a regular list"),
+                               (True, "certDigits", "from the moments with digits and gaps 0 only")):
+        ln, rn, size, values = fields(digits)
+        out += ["", f"/-- The set {text}: {size} triples. -/", f"def {name} : Cert where"]
+        out += [f"  {k} := {v}" for k, v in values.items()]
+        if digits:
+            last, opened, words = digit_words(rn)
+            for k, v, t in (("lastR", last, "a last block `4e + 4`"), ("openR", opened, "then digits and an open block `4d + 1`"),
+                            ("wordR", words, "a last block and at least one digit")):
+                out += ["", f"/-- Right states of `certDigits`: {t}. -/", f"def {k} : Nat := {pack([r in v for r in range(len(rn))], 1)}"]
+        else:
+            G, H = regular(ln)
+            for k, v, t in (("regs", G, "the regular lists"), ("regs3", H, "those with a gap `4d + 3` next to the head")):
+                out += ["", f"/-- Left states of `certReset`: {t}. -/", f"def {k} : Nat := {pack([l in v for l in range(len(ln))], 1)}"]
     with open(path, "w") as f:
-        f.write("/-! The automata and the closed set of `Safety.lean`, as numbers.  Generated by `py/safety.py`; do not edit.\n"
-                f"{len(S)} triples. -/\n\nnamespace H5088.Cert\n")
-        for name, value, text in out:
-            f.write(f"\n/-- {text} -/\ndef {name} : Nat := {value}\n")
-        f.write("\nend H5088.Cert\n")
+        f.write("\n".join(out + ["", "end H5088", ""]))
 
 
 def random_regular():
@@ -255,26 +327,41 @@ def random_regular():
     return L
 
 
+def is_regular(L):
+    t = 0
+    for i, g in enumerate(L):
+        t = tag_step(t, 1)
+        for _ in range(g):
+            t = tag_step(t, 0)
+    return t in (0, 1, 4, 10)
+
+
 def test(seconds):
-    t0, n, cut, loops = time.time(), 0, 0, 0
+    t0, n, cut, loops = time.time(), [0, 0], 0, 0
     while time.time() - t0 < seconds:
-        L, p, R = random_regular(), random.randrange(7, 25, 2), []
-        start = L[:], p
-        n += 1
+        digits = random.random() < 0.5
+        if digits:
+            L, p = [0] * (4 * random.randint(0, 2) + random.randint(0, 1)), 0
+            R = [4 * random.randint(1, 4)] + [4 * int(random.expovariate(0.7)) + 1 for _ in range(random.randint(1, 9))]
+        else:
+            L, p, R = random_regular(), random.randrange(7, 25, 2), []
+        start = L[:], p, R[:]
+        n[digits] += 1
         for _ in range(5000):
             try:
                 p = step(L, p, R)
             except Halt:
                 sys.exit(f"halt from {start}")
             if not R and p >= 7:
-                assert p % 2
+                assert p % 2 and (not digits or is_regular(L)), start
                 break
             if not R and p == 3 and L and L[-1] >= 6:
                 loops += 1
                 break
         else:
             cut += 1
-    print(f"{n} regular lists, no halt before the next reset; {loops} ended in the endless loop, {cut} were cut off")
+    print(f"{n[0]} regular lists and {n[1]} digit words, no halt before the next reset, regular lists after the digit words;"
+          f" {loops} ended in the endless loop, {cut} were cut off")
 
 
 if __name__ == "__main__":

@@ -204,6 +204,21 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>A <code>0</code> is always overwritten by a <code>1</code> and a <code>1</code> by a <code>0</code>. So a cell holds a <code>1</code> exactly when the head has left it an odd number of times.</p>
         <p class="where"><code>flips</code>, <code>lean/Flip.lean</code></p>
       </div>
+      <div class="card">
+        <h3>Text is copied into the zone, letter by letter</h3>
+        <p>At the inner edge of the settled zone stands a front, a short fixed word. It moves the letters of the text behind it into the zone one by one and unchanged, for a text of any length, as long as what lies behind the text keeps sending the head back. Proved for six fronts; one of them works one letter behind.</p>
+        <p class="where"><code>copies</code>, <code>carries</code>, <code>frontA_copies</code> to <code>frontE_copies</code>, <code>carry_carries</code>, <code>lean/Copy.lean</code></p>
+      </div>
+      <div class="card">
+        <h3>Copying fronts never meet</h3>
+        <p>A copying front lets exactly as many trips of the head through as come in: two for each <code>u</code> it moves and three for each <code>v</code>. So two fronts in one tape keep their distance, counted in trips. Proved for five fronts.</p>
+        <p class="where"><code>keep_distance</code>, <code>distance</code>, <code>frontA_transit</code> to <code>frontE_transit</code>, <code>lean/Meet.lean</code></p>
+      </div>
+      <div class="card">
+        <h3>Where new letters v come from</h3>
+        <p>A front <code>0 u</code> that has only letters <code>u</code> between itself and a single <code>101</code> turns that <code>101</code> into two letters <code>v</code> and one more front: <code>0 u u<sup>i+2</sup> 101 u</code> becomes <code>v v u<sup>i</sup> 0 u 0 u</code> in two trips, for every i.</p>
+        <p class="where"><code>meeting</code>, <code>lean/Meet.lean</code></p>
+      </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
     <div class="cards">
@@ -304,6 +319,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>The last 8 runs before the head are not enough</h3>
         <p>Consider finite descriptions of the tape that treat two texts alike when their last 8 runs of equal gaps agree, with lengths counted modulo 3. None of them can prove that the machine never halts: with the transitions that the run of 3·10<sup>8</sup> steps forces, a halt is always reachable in the description. This does not say that the machine halts.</p>
         <p class="where"><code>holdouts/1RB0LE_1LC0RA_1RD0RC_1LA0LD_1LB0LF_1LC---/c/complete.cpp</code></p>
+      </div>
+      <div class="card">
+        <h3>These fronts lay down nearly the whole zone</h3>
+        <p>In 3·10<sup>9</sup> steps the two largest zones of this machine had 798 and 4,068 letters. 790 and 4,067 of them were laid down by one of the six fronts.</p>
+        <p class="where"><code>holdouts/1RB0LE_1LC0RA_1RD0RC_1LA0LD_1LB0LF_1LC---/c/copy.cpp</code></p>
       </div>
       <div class="card">
         <h3>Related holdouts</h3>

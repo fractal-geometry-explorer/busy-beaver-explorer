@@ -2,7 +2,8 @@
 """The resets of 1RB1LE_1LC0LF_1LA1RD_1LB0RD_0LC0LA_---1RA, the times when the word right of the head is used up.
 
 At a reset only the gaps (far to near) and p ones are left.  The list is clean if its nonzero gaps are 3 mod 4 with
-multiples of 4 gaps 0 between them; one more gap 0 at the far end is allowed, and `bit` says whether it is there.
+multiples of 4 gaps 0 between them, before the first and after the last; one more gap 0 at the far end is allowed, and `bit`
+says whether it is there.
 The reset is A(m) if p = 4m + 3, and B(m) if p = 9 with 4m gaps 0 next to the head.  When p = 3 the reset with p = 9
 follows two rules later and is counted instead.  Law, measured for m >= 2 (not proved), from one reset to the next:
 
@@ -16,7 +17,18 @@ usage: resets.py run SECONDS          the resets from blank tape against the law
        resets.py law SECONDS          random clean lists with the right end of the real run: the law, and visits to A(1)
        resets.py ends SECONDS         random clean lists that end in 0^(4z) 3: the law for m = 2 to 6, and halts within two
                                       resets of A(1), for z = 0 to 9
+       resets.py tails SECONDS        five long right ends, each with every list of up to 4 further gaps (runs of 0, 4 or 8
+                                      gaps 0; gaps 3 and 7): the law, and whether the run has a digit moment
+       resets.py moments SECONDS      random clean lists with right ends of any length: digit moments against the next list
+       resets.py words SECONDS        random clean lists left of random digit words, not only gaps 0: the next list, by the
+                                      number of digits
+       resets.py frozen SECONDS       the run from A(6) at the real right end: how much of the right end stays from reset to
+                                      reset
+
+A digit moment is a time with only gaps 0 on the left, n of them with n % 4 < 2, and on the right only digits (blocks
+4d + 1), at least one, before a last block that is a positive multiple of 4.  Lean (Digits.lean): the next list is clean.
 """
+import itertools
 import random
 import sys
 import time
@@ -36,11 +48,14 @@ def clean(L):
             return False
         else:
             zeros = 0
-    return zeros % 4 == 0 or (zeros == 1 and L[0] == 0)
+    return zeros % 4 < 2
 
 
 def bit(L):
-    return int(bool(L) and L[0] == 0)
+    zeros = 0
+    while zeros < len(L) and L[zeros] == 0:
+        zeros += 1
+    return zeros % 4
 
 
 def name(L, p):
@@ -59,14 +74,22 @@ def law(reset, b):
     return ("B", m) if b else ("A", m + 2)
 
 
-def next_reset(L, p, R, deadline, limit=None):
-    """run to the next reset, in place; returns p, or None when the time or the limit on the rules is up"""
+def digit_moment(L, p, R):
+    return (not any(L) and (len(L) + p) % 4 < 2 and len(R) > 1 and R[0] % 4 == 0 and R[0] > 0
+            and all(b % 4 == 1 for b in R[1:]))
+
+
+def next_reset(L, p, R, deadline, limit=None, moments=None):
+    """run to the next reset, in place; returns p, or None when the time or the limit on the rules is up; the digit moments
+    on the way are appended to moments"""
     first, count = True, 0
     while first or R or p == 3:
         if not first or R:
             up(L, p, R)
             down(L, p, R)
             walk(L, p, R)
+        if moments is not None and digit_moment(L, p, R):
+            moments.append((len(L) + p, R[::-1]))
         if not first and not R and p != 3:
             break
         p, first, count = step(L, p, R), False, count + 1
@@ -127,7 +150,7 @@ def test_law(seconds):
                 if p is None:
                     break
                 if was_clean and now[1] >= 2:
-                    ones += bit(L)
+                    ones += bit(L) == 1
                     if name(L, p) == law(now, b) and clean(L):
                         good += 1
                     else:
@@ -173,8 +196,101 @@ def test_ends(seconds):
         print("%2d  %8d / %-8d   %8d / %d (%d)" % (z, right[z], tried[z], halts[z], visits[z], cut[z]))
 
 
+def start(kind, m, L):
+    """the list and p of a reset A(m) or B(m) with the list L before its last gaps 0"""
+    return (L + [0] * (4 * m), 9) if kind == "B" else (L, 4 * m + 3)
+
+
+def test_tails(seconds):
+    random.seed(4)
+    deadline = time.time() + seconds
+    ends = [(9,), (9, 2), (9, 2, 3), (9, 2, 3, 8), (9, 2, 3, 9)]
+    pairs = list(itertools.product((0, 1, 2), (3, 7)))
+    jobs = [(end, tail) for n in range(5) for tail in itertools.product(pairs, repeat=n) for end in ends]
+    random.shuffle(jobs)
+    count = {end: [0] * 5 for end in ends}
+    for end, tail in jobs:
+        if time.time() > deadline:
+            print("time is up")
+            break
+        for kind, b in itertools.product("AB", (0, 1)):
+            L = [0] * b
+            for z, g in tail:
+                L += [g] + [0] * (4 * z)
+            L.append(3)
+            for z in reversed(end):
+                L += [0] * (4 * z) + [3]
+            m, moments = random.randint(2, 4), []
+            L, p = start(kind, m, L)
+            p = next_reset(L, p, [], deadline + 5, 20000, moments)
+            row = count[end]
+            row[0] += 1
+            if p is None:
+                row[1] += 1
+                continue
+            good = clean(L) and name(L, p) == law((kind, m), b)
+            row[2] += good
+            row[3] += good and bool(moments)
+            row[4] += not good and bool(moments)
+    print("runs of 4 gaps 0 from the right      tried  stopped  law right  with a moment  law wrong, with a moment")
+    for end in ends:
+        print("%-34s %7d %8d %10d %14d %25d" % (end, *count[end]))
+
+
+def test_moments(seconds):
+    random.seed(5)
+    deadline = time.time() + seconds
+    table = {}
+    while time.time() < deadline:
+        L, moments = random_clean(random.randint(1, 6)) + [3], []
+        L, p = start(random.choice("AB"), random.randint(1, 6), L)
+        p = next_reset(L, p, [], deadline, 8000, moments)
+        if p is not None:
+            key = bool(moments), clean(L)
+            table[key] = table.get(key, 0) + 1
+    for (moment, regular), n in sorted(table.items()):
+        print("%-16s next list %-10s %8d" % ("digit moment," if moment else "no digit moment,",
+                                             "clean" if regular else "not clean", n))
+
+
+def test_words(seconds):
+    random.seed(6)
+    deadline = time.time() + seconds
+    lengths = range(1, 12)
+    tried, bad, cut = ([0] * 12 for _ in range(3))
+    while time.time() < deadline:
+        k, L = random.choice(lengths), random_clean(random.randint(1, 9))
+        R = [4 * random.randint(1, 3)] + [4 * random.choice([0, 0, 1, 1, 2]) + 1 for _ in range(k)]
+        tried[k] += 1
+        if next_reset(L, 0, R, deadline, 5000) is None:
+            cut[k] += 1
+        else:
+            bad[k] += not clean(L)
+    print("digits    next list not clean / tried (stopped after 5000 rules, or in an endless loop)")
+    for k in lengths:
+        print("%6d    %8d / %d (%d)" % (k, bad[k], tried[k], cut[k]))
+
+
+def frozen(seconds):
+    deadline = time.time() + seconds
+    L, p, before = [0] + RIGHT_END, 27, None
+    while p is not None:
+        # leave out the gaps 0 of B(m), and with them the difference between A and B
+        now = L[:max(i for i, g in enumerate(L) if g) + 1]
+        same = 0
+        if before is not None:
+            while same < min(len(now), len(before)) and now[-1 - same] == before[-1 - same]:
+                same += 1
+        print("%s(%d) bit %d  %6d gaps, the last %d as at the reset before" % (*name(L, p), bit(L), len(L), same))
+        before, moments = now, []
+        p = next_reset(L, p, [], deadline, moments=moments)
+        if p is not None:
+            print("    digit moments on the way: %d" % len(moments))
+
+
 if __name__ == "__main__":
-    modes = {"ends": test_ends, "run": run, "clean": test_clean, "law": test_law}
+    modes = {"tails": test_tails, "moments": test_moments, "words": test_words, "frozen": frozen,
+             "ends": test_ends, "run": run, "clean": test_clean, "law": test_law}
     if len(sys.argv) != 3 or sys.argv[1] not in modes:
         sys.exit(__doc__)
     modes[sys.argv[1]](float(sys.argv[2]))

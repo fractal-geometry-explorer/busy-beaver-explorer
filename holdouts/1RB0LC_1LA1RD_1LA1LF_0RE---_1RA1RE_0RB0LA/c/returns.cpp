@@ -200,6 +200,7 @@ int main(int argc, char **argv) {
     if (!move()) { printf("HALT after %lld steps\n", steps); return 0; }
     if (!arrival(away)) continue;
     arrivals++;
+    if (arrivals < show) continue;
     vector<Run> tape = pieces();
     if (arrivals == show) { for (Run &x : tape) printf("%d %d %lld\n", x.len, x.cut, x.n); return 0; }
     uint64_t h = q * 2 + facing_left + 1;

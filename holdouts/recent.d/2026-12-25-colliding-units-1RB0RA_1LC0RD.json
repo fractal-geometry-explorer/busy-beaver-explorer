@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-25",
+ "prs": [],
+ "kind": "analysis",
+ "title": "1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LF---_0RD1LB: colliding units turn into units again",
+ "text": "In 1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LF---_0RD1LB two units that collide in any way always leave two units again, whenever the head is on the left (complete search). At all 61,738 left-end visits of the real run between 10^6 and 10^10 steps the tape is a row of such units. Rows of whole units did not halt in the next visit in 3.3 million tests, and every halt found in random rows needed a lone pair of equal cells first. The machine stays open.",
+ "rests": "computation",
+ "machines": [
+  "1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LF---_0RD1LB"
+ ]
+}

@@ -26,8 +26,11 @@ cells they share are handed to the common part, the two machines halt together. 
 ```
 python3 tools/endscreen/run.py shadow 1e10 shadow.jsonl         # about 25 minutes on 4 cores
 python3 tools/endscreen/run.py repeat 1e11 repeat.jsonl         # about 3 hours; continues where it stopped
+python3 tools/endscreen/report.py repeat.jsonl shadow.jsonl > holdouts/END_SCREENS.md
 python3 tools/tests/test_endscreen.py
 ```
+
+Results for the open holdouts (25 December 2026): [`holdouts/END_SCREENS.md`](../../holdouts/END_SCREENS.md).
 
 `ends.h` runs the tape 8 cells at a time away from the ends, about 10^9 steps a second. The test compares it with a cell-by-cell run and
 with a plain Python version of the definition.

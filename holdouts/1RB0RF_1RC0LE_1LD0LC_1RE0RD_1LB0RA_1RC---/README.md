@@ -90,7 +90,7 @@ spelling at the same cells, and the outer letters are already being rewritten. F
 from its outer end. In 10^8 steps the head turned back 9,294 of 12,879 times (72%) at the end of the tape or at one of the two
 walls (2,031, 5,382 and 1,881; `c/walls.cpp` in the folder of `1RB0LE_1LC0RA_1RD0RC_1LA0LD_1LB0LF_1LC---`, start state 4, trips of more than 30 cells).
 
-Not known: the other turning points, and what new text an opened text gives. No simple rule
+Not known: the other turning points, and what new text an opened text gives (partly answered below: a front copies text into the zone). No simple rule
 from old letters to new ones was seen: the part between the new zone and the opened text spreads until it covers all of it,
 and trips of very different lengths cross it.
 
@@ -264,6 +264,59 @@ gaps agree, with run lengths counted modulo 3.
 This says nothing about whether the machine halts. It says that what keeps the run away from a halt is not visible in the last few
 runs before the head, so a description has to remember something from further away, and we do not know what.
 
+## Text is copied into the zone by a front (25 December 2026)
+
+After an opening, a new zone grows. Where do its letters come from? At the inner edge of the zone stands a **front**, a short fixed word,
+and behind it lies text in the letters `u` and `v`. Proved in `lean/Copy.lean` (kernel):
+
+- The front takes the first letter of the text, the same letter is added to the zone, and the same front stands behind it
+  (`Copier`). This is proved for the fronts `0 u`, `0 u 0 u`, `0 uv 101`, `0 u 0 uv 101` and `0 u 0 uv 1010 uv 1010 uv 1010 u`.
+- So a text of **any length** is laid down as new zone **letter by letter and unchanged** (`copies`), whatever the zone holds and
+  whatever lies behind the text, as long as what lies behind sends the head back each time it comes: twice for a `u`, three times for a `v`.
+- A sixth front, `0 uv 101 v 101 v` and so on, holds one letter and gives it out when it takes the next. It copies as well, one letter
+  behind (`carry_carries`, `carries`).
+
+Measured in 3 * 10^9 steps (`c/copy.cpp` in the folder of `1RB0LE_1LC0RA_1RD0RC_1LA0LD_1LB0LF_1LC---`): the six fronts lay down nearly every letter of the large zones.
+
+| machine | zone | letters | laid down by a front |
+|---|---|---|---|
+| `1RB0LE_1LC0RA_1RD0RC_1LA0LD_1LB0LF_1LC---` | until step 7.1 * 10^7 | 582 | 577 |
+| | until step 2.55 * 10^9 | 3,847 | 3,843 |
+| | at 3 * 10^9, still growing | 804 | 193 |
+| `1RB0RF_1RC0LE_1LD0LC_1RE0RD_1LB0RA_1RC---` | until step 1.21 * 10^8 | 798 | 790 |
+| | at 3 * 10^9, still growing | 4,068 | 4,067 |
+
+So the zone's edge makes no new text. In the text behind it there are more pieces such as `0`, `101` and `1010` between the letters, and
+every change of the text must happen there. `py/fronts.py` in the same folder writes the Lean file.
+
+Not known: which letters reach the front, and how long the part behind it keeps sending the head back. The theorem takes that as its assumption.
+A swap of two neighbouring letters in an old zone sometimes changes nothing in the length and the time of the next epoch (10 of 28 swaps in one test), and
+sometimes everything after it, so the inner pieces do not simply copy.
+
+## When inner pieces meet (25 December 2026)
+
+Behind the zone comes an inner part with many short pieces between the letters, then a long run of `u`, then the other end of the
+tape. Just after 10^9 steps (`c/pieces.cpp` in the folder of `1RB0LE_1LC0RA_1RD0RC_1LA0LD_1LB0LF_1LC---`): zone 12,063 cells, inner part 3,493 cells, then
+`u` 1,233 times.
+
+Proved in `lean/Meet.lean` (kernel):
+
+- **Copying fronts never meet.** A front lets exactly as many trips of the head through as come in, two for each `u` it moves and
+  three for each `v` (`Transit`, for the five fronts `frontA` to `frontE`). So while the outer of two fronts takes the letters `p` from the text
+  between them, the inner one adds letters `q` of the same cost, and the cost of the text between them stays the same (`keep_distance`, `distance`).
+- **A front that reaches a single `101` makes two new letters `v`** (`meeting`). For every i, in two trips,
+  `0 u u^(i+2) 101 u` becomes `v v u^i 0 u 0 u`. The `101` is used up, and there is one front more. The rest behind it can be anything
+  that sends the head back twice.
+
+So the second rule is one source of the `v` in the text, and fronts only carry them outward.
+
+Tapes put together at random (`pieces random`): from the pieces `u`, `v`, `0`, `101`, 6 of 8,000 tapes halt within 3 * 10^5 steps. From
+`u`, `v`, `0 u`, `101 u`, `1010 u`, none of 8,000 halts within 10^6 steps. The run's own tapes also hold other combinations, such as `101 v`.
+
+Not known: the rule when letters `v` stand between the front and the `101` (several different things happen, and in some cases the head goes
+back into the zone), the other pieces such as `0101 v 100`, and what happens at the far end of the run of `u`. Whether the machine halts
+stays open.
+
 ## Halting
 
 Proved (kernel, `lean/Halt.lean`): F1 is the halting transition and F is entered only by A1 (0RF), so one step before any
@@ -314,6 +367,8 @@ that each follow a few counters.
 | `lean/Gaps.lean` | the stored side as a list of gaps, and the one stored word a halt needs (kernel, hand-written) |
 | `lean/Period.lean` | dangerous stored words come in families with period 3 (kernel, hand-written) |
 | `lean/Flip.lean` | every move flips the cell it reads (kernel, hand-written) |
+| `lean/Copy.lean` | fronts copy text into the settled zone (kernel, written by `py/fronts.py` of the twin) |
+| `lean/Meet.lean` | fronts keep their distance; a front and a single `101` make two letters `v` (kernel, hand-written) |
 | `lean/Halt.lean` | the halting pattern `A>1 1` (kernel, hand-written) |
 | `py/rules.py` | writes `lean/Rules.lean` with `tools/py/bbtools/symtm.py` |
 | `py/observe.py` | turn tapes, block lists, shifted comparisons, head path, pre-halt counts |

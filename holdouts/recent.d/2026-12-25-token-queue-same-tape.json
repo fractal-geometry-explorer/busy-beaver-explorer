@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-25",
+ "prs": [],
+ "kind": "structure",
+ "title": "Two token queue machines reach the same tape, up to one gap",
+ "text": "1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA and 1RB1LC_1LA0RE_0LD---_1LB1LD_1RB1RF_0LA0RB are one tape with 66 or 41 copies of a token. A Lean proof now shows that after four rounds both stand on exactly the same tape, except that one gap has 17,733 pieces in one and 2,108 in the other; the same tape comes out for every number of copies from 240 on. It still holds after round five, by measurement. A proof that they halt together would need this for every later round, so both stay open.",
+ "rests": "Lean with native_decide (RoundsFour.lean); round five measured (same_tape.py)",
+ "machines": [
+  "1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA",
+  "1RB1LC_1LA0RE_0LD---_1LB1LD_1RB1RF_0LA0RB"
+ ]
+}

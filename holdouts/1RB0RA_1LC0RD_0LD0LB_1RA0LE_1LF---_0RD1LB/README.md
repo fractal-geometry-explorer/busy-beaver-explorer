@@ -585,7 +585,7 @@ So 76% of the 61,738 visits show a row that is covered, against 21% before. This
 190 million states, and it is not known whether a real row can make that rhythm. Any two of the 384 groups in one row, and the right end behind a row with
 one group, did not finish.
 
-**What is left.** See the end of the thirteenth pass.
+**What is left.** See the end of the fourteenth pass.
 
 ```sh
 cd holdouts/1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LF---_0RD1LB/units
@@ -684,11 +684,68 @@ through the gap. Rank 0 with the head outside on the left is the table. 313 of t
 
 **What this does not give.** The rule stops when two units come closer than 4 cells. It says nothing about what they make then, and that is where a halt could come from.
 
-**What is left.** (1) A finite description of the close groups that settled neighbours make when they collide. (2) The same for the right end.
+**What is left.** See the end of the fourteenth pass.
 
 ```sh
 python3 holdouts/1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LF---_0RD1LB/units/pairlean.py --check   # the generated Lean is up to date
 python3 holdouts/1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LF---_0RD1LB/units/pairlean.py --table   # the settled gaps for each pair of classes
+```
+
+## What colliding neighbours turn into (25 December 2026, fourteenth pass)
+
+The twelfth pass counted more and more different close groups. Read in the right way they are nothing new. Whenever the head is on the left, a close group is a row
+of the same units, only with short gaps. Outputs: `units/unitrows_out.txt`.
+
+**Two units turn into two units (trusted computation, complete).** Two settled units collide in every way, any number of times and with any rhythm:
+41,475 configurations. Whenever the head is on the left the tape is again two units (`units/closepairs.cpp`):
+
+| the tape is | configurations |
+|---|---|
+| two whole units, each `111` (01) `00` or `111` (01) `0000`, the middle of even length | 25,781 |
+| `111` (01) `00` and a lone `00`, `0000` or `11` | 1,133 |
+
+The gap between two whole units is even and can shrink to 0. How far it can shrink depends only on the two units: the output lists the smallest gap for each class.
+A lone pair of equal cells (or `0000`) is left only on the right, behind a unit that ends in `100`.
+
+**The real run is such a row (trusted, 10^6 to 10^10 steps).** At each of the 61,738 left-end visits the tape is an alternating edge, then a row of units
+with an even middle, then 5 to 29 alternating cells. In 57,493 visits (93%) all units are whole. The others have one or two lone `0000`, or one lone `00`.
+So the right end holds nothing special at these moments. Of 1,518,345 neighbours, 346,028 of them closer than 26 cells, all but 5 obey the gap table of the twelfth
+pass (`units/realunits.py`). So the table holds at short distances too, where the Lean theorem does not reach.
+
+**A row of whole units does not halt in the next visit (tested, not proved for every row).** `units/unitrows.cpp` puts units in a row, lets the head come once from the left
+in any phase, and stops when it leaves on the left. The tape outside is alternating.
+
+| gaps | rows | visits | halts |
+|---|---|---|---|
+| as two colliding units leave them | all rows of 3, 4, 5 and 6 units with short middles and gaps, 505,225 | 1,010,450 | 0 |
+| the same | random, 3 to 30 units, 1,150,000 | 2,300,000 | 0 |
+| every even gap | random, 3 to 12 units, 150,000 | 300,000 | 85 |
+| every gap, lone pairs allowed | random, 3 to 12 units, 150,000 | 300,000 | 627 |
+
+The outcome is always a row of units with even middles. The number of units stays the same or falls by an even number; it rose, by 2, only with gaps that
+break the table or with lone pairs. Between 7% and 8% of the outcomes in the first two rows have a lone pair (or `0000`).
+
+**So a halt needs a lone pair first (heuristic).** `units/unitmc.cpp` starts from all stretches of M neighbouring units of the real run, draws rows made only of allowed stretches,
+runs them for 8 left-end visits and adds what is new. Gaps from 16 cells and middles from 8 cells on count mod 4.
+
+| units in a stretch | rows drawn | halts | halts directly from a row of whole units | new stretches a round, first and last |
+|---|---|---|---|---|
+| 2 | 240,000 | 1,410 | 0 | 4,195, 227 |
+| 3 | 400,000 | 66 | 0 | 11,849, 16,720 |
+| 4 | 300,000 | 0 | 0 | 11,615, 32,764 |
+
+Every halting row had a lone pair at the last left-end visit, often a lone `00` one cell behind a unit (`00100`). Pairs of neighbours nearly stop growing,
+but they are too coarse: rows made of them halt. Stretches of 4 did not halt, but their number still grows.
+
+**What is left.** (1) Prove for every row that whole units with gaps from the table do not halt in the next visit. The head only meets
+one or a few units at a time, so this should be a finite check. (2) Find where a lone pair can stand and how it disappears. It is the only way to a halt seen so far.
+
+```sh
+cd holdouts/1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LF---_0RD1LB/units
+g++ -O2 -fopenmp -o /tmp/closepairs closepairs.cpp; /tmp/closepairs left_units.txt          # under a second
+g++ -O2 -o /tmp/unitrows unitrows.cpp; /tmp/unitrows rule 5 4 6; /tmp/unitrows rule 30 40 60 150000 1
+gcc -O2 -o /tmp/snap snap.c; /tmp/snap 1e10 > /tmp/snap.txt; python3 realunits.py /tmp/snap.txt   # 1 minute
+g++ -std=c++17 -O3 -march=native -fopenmp -o /tmp/unitmc unitmc.cpp; /tmp/unitmc /tmp/snap.txt 3 40 10000 8 1 10 16 8 30
 ```
 
 ## Evidence and how to reproduce

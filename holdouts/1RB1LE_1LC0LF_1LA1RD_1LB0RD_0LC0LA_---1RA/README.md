@@ -17,7 +17,8 @@ Open. Lean (`lean/`): a token model that covers every case (`Tokens.lean`): **th
 run reaches an E frame whose first gap is 1 and whose second gap is not 0** (`halts_iff`, `mstep_none_iff`); the laws
 that let it jump exponentially far (`Jumps.lean`); a checked simulator built on them, with no halt in 2^83 steps by the
 kernel and in 2^455 steps by `native_decide` (`FastRun.lean`). A regular list of gaps is safe until the word on the
-right is used up again, so **a halt needs an irregular list at such a time, later than step 2^83** (`Safety.lean`). C++
+right is used up again, so **a halt needs an irregular list at such a time, later than step 2^83** (`Safety.lean`), and with only digits
+right of the head and no nonzero gap left of it, the next such list is regular (`Digits.lean`). C++
 (`c/tokens.cpp`): no halt in 2^4211 steps. The overflow and epoch laws below are measured, not proved.
 
 ## Token model
@@ -63,6 +64,18 @@ The proof is a closed tape language: two automata with 209 and 135 states read t
 of a state and two automaton states are closed under every step, contain no halt, and can be left only at the next reset or
 into an endless loop (`loop_not_halts`). `py/safety.py` finds them in a few seconds; the kernel checks them in about 20.
 
+**After a digit moment the next list is regular** (`lean/Digits.lean`, proved). Between two resets there are often times
+with only gaps 0 left of the head, n of them with n = 0 or 1 mod 4, and only digits, at least one, before a last block that
+is a positive multiple of 4. Call such a time a digit moment.
+
+- `digits_safe`: from a digit moment the machine cannot halt before the next reset, and the list there is regular. The digits
+  and their number do not matter.
+- `digits_then_two`: so a halt after a digit moment has to pass two resets at least.
+
+So an irregular list can follow a regular one only when there is no digit moment between them. The proof is a second closed
+language, 95 and 74 automaton states and 920 triples. The converse is nearly true: of 90,732 random runs from regular
+lists (`resets.py moments`) the next list was regular in all 74,859 with a digit moment and in 9 of the 15,873 without.
+
 **The law of the resets** (`py/resets.py`, measured, not proved).
 
 - *It almost always disappears in time.* Write A(m) for a reset with p = 4m + 3 and B(m) for one with p = 9 and 4m gaps 0
@@ -76,9 +89,15 @@ into an endless loop (`loop_not_halts`). `py/safety.py` finds them in a few seco
   This held at all 12 steps of the real run since 2^13 steps (the resets are A2 B2 B2 A4 B4 B4 B4 A6 A5 A4 B4 A6 A5), and
   6,342 times out of 6,342 from random lists that end like the real ones (`... 3 0^36 3 0^32 3 0^12 3 0^8 3 0^36 3`).
 - *It needs a long right end.* From random regular lists that end in `3 0^(4z) 3`, m = 2 to 6 (`resets.py ends`), the
-  law fails always for z = 0, in 60% of the trials for z = 1, 12% for z = 3, 2% for z = 5 and 3 of 3,854 for z = 9. The
-  real run has had z = 9 at every reset since about step 2^22. So the law is not a theorem about all regular lists; a proof has to use
-  how long the list is.
+  law fails always for z = 0, in 59% of the trials for z = 1, 13% for z = 3, 2% for z = 5 and 1 of 3,159 for z = 9. The
+  real run has had z = 9 at every reset since about step 2^22. So the law is not a theorem about all regular lists; a proof has
+  to use how long the list is.
+- *With two more runs of the real right end no failure is left.* Lists that end in `3 0^8 3 0^36 3`, or in one of three longer
+  parts of a real right end, with every choice of up to 4 further gaps (3 or 7, runs of 0, 4 or 8 gaps 0): the law held in all
+  24,880 trials, and every one had a digit moment (`resets.py tails`). With `3 0^36 3` alone it failed for 5 of 6,220.
+- *The right end freezes.* From A(6) at the real right end, more and more of it is the same at the next reset (`resets.py
+  frozen`): the last 72, 89, 102, 310, 355, 858 and 1,737 gaps at seven resets in a row, with 37 to 1,134 digit
+  moments between two resets.
 - *The weak point is A(1)*, after enough bits 1 in a row: the list after it is irregular, so two irregularities can meet.
   Whether that halts depends on the right end too. Halts within two resets of A(1), from the same random lists:
 
@@ -132,9 +151,17 @@ Token simulator (`c/tokens.cpp`, `py/tokens.py`): 2^4211 steps in three minutes;
 
 ## Open questions
 
-- The law of the resets as a theorem, for regular lists with a long enough right end, and what the bit does: it is the far
-  left end of the tape at a reset. By `halt_needs_irregular` it would be enough that every later reset is regular, or
-  that the irregular lists after A(1) are harmless with the right ends that occur. A(1) is not harmless for all lists.
+- The law of the resets as a theorem. By `digits_safe` the part about regular lists is reduced to one question: does the run
+  from a reset with a long right end always reach a digit moment? The right end freezes, so its shape could be known, but
+  no proof is in sight, for two reasons.
+  - On the way there blocks that are 2 mod 4 are made and used up again and again, and the question is whether the last one is
+    used up in time. That depends on how many trips the word on the right allows, which is exponential in its digits, and
+    not on residues. A closed language cannot see it: from regular lists left of random digit words the next list is
+    irregular in 5% of the trials with 3 digits and still in 2% with 11 (`resets.py words`).
+  - A proved law would not settle the machine. Enough bits 1 in a row lead to A(1), where the law says nothing, and what the
+    bit does (it is the far left end of the tape at a reset) is open.
+- By `halt_needs_irregular` it would be enough that every later reset is regular, or that the irregular lists after A(1) are
+  harmless with the right ends that occur. A(1) is not harmless for all lists.
 - The overflow law and the epoch change as theorems; both should follow from the jump laws.
 
 ## Earlier approaches

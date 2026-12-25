@@ -167,7 +167,7 @@ a `11` wall and `z` for one that ends in `00`. Three moves make up a little over
 | `a o, b, …` ; `1o, …` | `b−1, …` ; `1o, (a+1) o, …` | a even, b ≥ 2 |
 | `a z, b, …` ; `1o, s, …` | `(a+3) o, b−1, …` ; `s−1, …` | a odd, b, s ≥ 2 |
 
-So the head carries walls one at a time from left to right, and the gaps it leaves behind change by about 2. The other turns involve a gap of 1 or 2 or a tape end, and are not written as rules yet.
+So the head carries walls one at a time from left to right, and the gaps it leaves behind change by about 2. The other turns involve a gap of 1 or 2 or a tape end; the next section has them all.
 
 **What this says about the halt.** The halt needs `o, 2z, 1z` in a row on the right. The first move could write `2z` only with a = 2. But the first two moves leave `1o` on the right, so among the three only the third can come before the first, and it leaves a ≥ 4. So these moves never write `2z`.
 The dangerous neighbours come from the short gaps: `4o, 1o, 1o, …` on the left with `k z` nearest on the right is a loop of 28 steps that takes 2 off k each time. It does make `1o, 2z, 3z` (4 cases listed in the first 9·10^8 steps),
@@ -184,7 +184,39 @@ This would also explain why a changed cell could cause a halt in the trials abov
 **Not proved.** `c/anyleft_close.cpp` looks for a closed set that allows any left tape, with 1 to 5 gaps known on each side, caps 4 to 16 and lengths kept modulo 2, 4 or 8. All 21 settings reach a halt that no real start shows.
 The false routes come from forgetting: a gap that was capped, or a far gap that was dropped, comes back with the wrong length.
 
-Next step: write the short-gap turns as rules too, prove the moves in Lean, and prove "any left tape" by induction over the moves with the exact lengths, not caps.
+## The whole machine as seven moves (25 December 2026)
+
+Look at the head only when it has just moved left in state E onto the first cell of `L` (`goL L R`), or is in state D on the first cell of `R` (`goR L R`). `L` is read from the head to the left, `R` to the right.
+Then seven moves are the whole machine, short gaps included (Lean, `lean/Moves.lean`, kernel):
+
+| | before | after |
+|---|---|---|
+| L1 | `goL (0 L) R` | `goR (1 L) R` |
+| L2 | `goL (1 0 L) R` | `goL L (1 0 R)` |
+| L3 | `goL (1 1 c L) R` | `goR L (c 0 0 R)` |
+| R1 | `goR L (1 0 R)` | `goR (1 0 L) R` |
+| R2 | `goR L (0 1 R)` | `goR (0 1 L) R` |
+| R3 | `goR L (1 1 R)` | `goL L (1 0 R)` |
+| R4 | `goR L (0 0 0 R)` | `goL L (1 0 1 R)` |
+| R5 | `goR (1^j 0 1 c L) (0 0 1 R)` | `goR L (c 1^(j+5) R)` |
+| halt | `goR (1^j 0 0 L) (0 0 1 R)` | |
+
+(L1 to L3 and R1 to R5 are eight rows; R1 and R2 are one move, crossing a pair.)
+
+- `macro_total`: from either situation the machine is at the halt row or comes back to one of the two situations. `halts_at`: the halt row halts.
+- `no_halt_of_any_left`: the run from blank tape is at `goR L blank` after 7 steps, so if no left tape leads from there to a halt, the machine never halts.
+- `even_gap`, `even_gap_one`, `odd_gap`: the turns on the list of gaps, for gaps of any length. `loop`: the loop at short gaps, which takes 2 off the gap on the right in 28 steps.
+- `c/moves.c` runs the machine by these moves. Tape, head and state agree with the cell-by-cell run at 5·10^9 steps. In that run j is never more than 1.
+
+**What is left to prove** is one statement: *no left tape leads from `goR L blank` to a halt*. More evidence for it: 6.4·10^10 steps from random left tapes without a halt (`c/rightwords.cpp`).
+
+**What such a proof has to remember.** Half-way through a trip, all left cells beyond the nearest w were replaced by random ones. Done once, no halt was found for w = 8, 16, 32, 64, 128 or 256
+(about 100,000 runs each), while w = 0 halted in one run of 17. Done again and again in the same run, no halt was found for w = 12, 16, 24, 32, 48 or 64 (about 50,000 runs each), and 2 of 54,000 halted for w = 8.
+Changing one cell in seven on the right makes up to one run in six halt. So what matters is the right side and a few cells on the left.
+`c/anyleft_push.cpp` uses that: it keeps the right side exactly, however long, and only the nearest gaps on the left. No setting closes so far. 16 settings reach a halt (a false one as far as is known), the
+largest after 45 million facts; three more were stopped after up to 125 million facts without one. In the false routes that were read, a gap about 3 to 5 places to the left had been forgotten.
+
+Next step: find a rule for the right side from the seven moves (which rows `R` can be left behind by a trip), rather than a larger search.
 
 ## Pages
 
