@@ -160,9 +160,15 @@
    "where": "<code>c/gaps.c</code>, <code>c/wallclose.cpp</code>, README"
   },
   {
+   "level": "kernel",
+   "title": "The whole machine as seven moves",
+   "text": "Looked at only when the head has just moved left in state E, or stands in state D, the machine is seven short moves on the cells next to the head, plus one halting pattern, and Lean proves that this list is complete. The run from blank tape is in state D at the right end after 7 steps. So if no left tape leads from that position to a halt, the machine never halts (also Lean). That last condition is not proved.",
+   "where": "<code>lean/Moves.lean</code>, <code>c/moves.c</code>"
+  },
+  {
    "level": "heuristic",
    "title": "No left tape seems to lead to a halt",
-   "text": "Start the head in D at the right end, with blank cells to the right and any tape at all to the left. No halt was found: not for any left tape before 25 of its cells are read (33,554,431 branches), and not for about 368,000 random ones run for 10<sup>5</sup> to 10<sup>7</sup> steps. The real run is in this position at each new right-end cell it reaches in D, so if no left tape leads to a halt, the machine never halts. Not proved: closed sets that allow any left tape reach a false halt in all 21 settings tried.",
+   "text": "Start the head in D at the right end, with blank cells to the right and any tape at all to the left. No halt was found: not for any left tape before 25 of its cells are read (33,554,431 branches), and not for about 368,000 random ones run for 10<sup>5</sup> to 10<sup>7</sup> steps, nor in 6.4&middot;10<sup>10</sup> more steps from random left tapes. The real run is in this position at each new right-end cell it reaches in D, so if no left tape leads to a halt, the machine never halts. Not proved: closed sets that allow any left tape reach a false halt in all 21 settings tried.",
    "where": "<code>c/anyleft.cpp</code>, <code>c/randleft.cpp</code>, <code>c/anyleft_close.cpp</code>, README"
   },
   {

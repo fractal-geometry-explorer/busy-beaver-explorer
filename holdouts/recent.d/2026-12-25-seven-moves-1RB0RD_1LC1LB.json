@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-25",
+ "prs": [],
+ "kind": "lean",
+ "title": "The whole machine as seven moves",
+ "text": "Lean proves that 1RB0RD_1LC1LB_---1LD_1RA0RE_1RD0LF_1LE0LD is seven short moves on the cells next to the head, plus one halting pattern, and that one statement would settle it: if the head is put in state D at the right end of its tape, no left tape leads to a halt. That statement is not proved. No halt was found in 6.4·10^10 steps from random left tapes. The machine stays open.",
+ "rests": "Lean kernel (lean/Moves.lean); the random tapes are a C run (c/rightwords.cpp)",
+ "machines": [
+  "1RB0RD_1LC1LB_---1LD_1RA0RE_1RD0LF_1LE0LD"
+ ]
+}
