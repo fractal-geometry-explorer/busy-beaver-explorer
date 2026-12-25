@@ -845,6 +845,23 @@ For rounds 2, 3 and 4 this gives exactly the next word of the run. A run is a lo
 - *The same rounds from many starts.* 52 of the 1,000 random words get to exactly the word of round 2 of the run from blank tape.
 - *So* a proof for all rounds needs a property of the words that rules out a halt inside the word. That walls are gears far into the stretch is then nearly free, but it is no theorem for all words.
 
+**What the real tapes avoid** (`py/end_halts.py`, computed; `lean/EndHalts.lean`, proved in the kernel). Nothing was found so far.
+
+- *Where similar tapes halt.* 12,000 random words of 5 to 40 tokens, followed round after round up to 1,200 tokens, the first round left out: 13,763 different rounds with 4.7 million tokens, and 29 halts.
+  One was in the middle of the tape, 28 at the right end, and 13 of these went the same way, through the last place below.
+- *The way.* How often the right end comes to each place:
+
+| place | the tape ends in | in the 13,763 rounds | run of state A, rounds 2, 3, 4, 5 |
+|---|---|---|---|
+| 0 | `1001001001001001` | 11,801 | 3, 1, 4, 10 |
+| 1 | `1011000100100100101001` | 287 | 0, 0, 0, 1 |
+| 2 | `0010100101100100100101001` | 92 | 0 |
+| 3 | `01000101001010101010100100010110001` | 20 | 0 |
+
+- *The last place* (`fatal_end`): four visits, and the fifth one halts the machine, whatever tokens stand in front. Only a wall that comes in time can change this.
+- *So* the real run goes the first steps like the other tapes. From place 0 about one in 400 came to a halt of any kind, and the run has been there 18 times in these rounds. That it has not halted needs no special reason.
+  If the rounds go on like this for ever, a halt some day is more likely than not. This is a guess from counts on short words, not a proof.
+
 **Control** (`end_table.py control`, 5&middot;10<sup>8</sup> steps). Matching visits alone prove little: eight unrelated token
 tapes also spend most visits in these cycles (56% to 77% at the left, 73% to 85% at the right). But the longest stretch
 of consecutive pieces they share with either machine is 7, against 73 (left) and 57 (right) between the two machines.

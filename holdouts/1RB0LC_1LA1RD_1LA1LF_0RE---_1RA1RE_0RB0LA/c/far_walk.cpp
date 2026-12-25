@@ -1,7 +1,8 @@
 // far_walk.cpp : the runs from blank tape far out, group by group, and every odd piece in them (see py/far_walk.py).
 //   g++ -O2 -std=c++17 -o far_walk far_walk.cpp;  ./far_walk A 1000000       so many tokens taken in the run of state A;  steps  as third word: print them
 //   ./far_walk tape FILE 4000       from the tokens in the file and number 0, until 4000 tokens 1 in a row met the number 0: print the tokens on the tape then,
-//                                 or in capitals why it does not come to this
+//                                 or in capitals why it does not come to this;
+//                                 ends  as fourth word: print the right end too, after each visit to it
 // The tape is a list of groups of walls with settled tokens between them, as in py/groups.py: a group owes the rest of the tape the visits that it has
 // passed on, and these are done when the tokens behind the group run out.  Here a group is a word of cells, and one visit to a word is done by
 // the machine itself and then looked up.  If the head has to see more, the word is taken with one token more.  A word that is cut off is always
@@ -265,7 +266,10 @@ const Answer& seen(Group* g, bool front) {
     return a;
 }
 
+bool show_ends = false;
+
 void watch(Group* g) {
+    if (show_ends && g->end) printf("end %s\n", g->walls->cells.c_str());
     longest = std::max(longest, (long)g->walls->cells.size());
     piles[std::min(g->walls->pile, 8)]++;
     if (!g->end && g->walls->odd) {
@@ -377,6 +381,7 @@ int main(int argc, char** argv) {
     none = word("");
     if (argc > 3 && !strcmp(argv[1], "tape")) {
         first = new Group{none, {}};
+        show_ends = argc > 4;
         return from_file(argv[2], atol(argv[3]));
     }
     first = new Group{none, from_a ? std::deque<int>{0, 1} : std::deque<int>{0}};
