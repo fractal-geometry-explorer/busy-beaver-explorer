@@ -160,7 +160,7 @@ theorem half_hi (a : ℤ) : (a:ℝ)/2 ≤ ((a/2 : ℤ):ℝ) + 1 := by
   have : (a:ℝ) ≤ 2 * (((a/2 : ℤ):ℝ) + 1) := by exact_mod_cast this
   linarith
 
-theorem mkCon_ok {P lo hi : ℕ} {C : Con} (h0 : 0 < lo) (hle : lo ≤ hi) (h : mkCon P lo hi = some C) : C.Ok lo hi ∧ C.P = P := by
+theorem mkCon_ok {P lo hi : ℕ} {C : Con} (h0 : 0 < lo) (hle : lo ≤ hi) (h : mkCon P lo hi = some C) : C.Ok lo hi ∧ C.P = P ∧ C.up = true := by
   unfold mkCon at h
   simp only at h
   generalize Nat.log2 lo = k at h
@@ -196,7 +196,7 @@ theorem mkCon_ok {P lo hi : ℕ} {C : Con} (h0 : 0 < lo) (hle : lo ≤ hi) (h : 
   have t1 := mul_le_mul_of_nonneg_left r2.1 k0
   have t2 := mul_le_mul_of_nonneg_left r2.2 k0
   push_cast at hw1 hw2
-  refine ⟨⟨h0, hle, ?_, ?_, ?_, ?_⟩, rfl⟩ <;> unfold Con.D <;> simp only <;> (try rw [ht _ a0, ht _ a1]) <;> push_cast <;>
+  refine ⟨⟨h0, hle, ?_, ?_, ?_, ?_⟩, rfl, rfl⟩ <;> unfold Con.D <;> simp only <;> (try rw [ht _ a0, ht _ a1]) <;> push_cast <;>
     constructor <;> linarith
 
 #print axioms mkCon_ok

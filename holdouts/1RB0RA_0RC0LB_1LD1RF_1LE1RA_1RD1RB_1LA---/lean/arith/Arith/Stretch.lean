@@ -41,13 +41,13 @@ theorem fine_sh (l z : ℕ) (i : ℤ × ℤ) : fine K (l+3*z) (sh K z i) = fine 
   push_cast
   congr 1
   apply propext
-  constructor <;> rintro (h | ⟨h, k⟩ | ⟨h, k⟩)
+  constructor <;> rintro (h | ⟨h, k⟩ | ⟨u, h, k⟩)
   · left; linarith
   · right; left; constructor <;> linarith
-  · right; right; constructor <;> linarith
+  · right; right; refine ⟨u, ?_, ?_⟩ <;> linarith
   · left; linarith
   · right; left; constructor <;> linarith
-  · right; right; constructor <;> linarith
+  · right; right; refine ⟨u, ?_, ?_⟩ <;> linarith
 
 theorem zeros_sh (n l p q z : ℕ) (i : ℤ × ℤ) :
     zeros K n (l+3*z) p q (sh K z i) = (zeros K n l p q i).map fun u => (u.1 + 3*z, u.2) := by
@@ -84,7 +84,7 @@ theorem rd2_sh (m p q z : ℕ) (i k k' : ℤ × ℤ) :
 theorem rd2_sound (hK : K.Ok) {m p q : ℕ} {i k k' : ℤ × ℤ} {a b b' c : ℕ} (ha : In K i a) (hb : In K k b) (hb' : In K k' b')
     (hm : 2*K.E + 40 ≤ m) (h1 : 1 ≤ c) (h3 : c ≤ 3) (hp : (a+c) % 2 = p) (hq : b % 2 = q) (hq' : b' % 2 = q) {m' p' : ℕ}
     (h : rd2 K m p i q k k' = some (m', p')) (y : List ℕ) :
-    ∃ c', Go m (a+c) (b :: b' :: y) m' (b'+c') y ∧ 1 ≤ c' ∧ c' ≤ 3 ∧ (b'+c') % 2 = p' ∧ m < m' := by
+    ∃ c', Go K.up m (a+c) (b :: b' :: y) m' (b'+c') y ∧ 1 ≤ c' ∧ c' ≤ 3 ∧ (b'+c') % 2 = p' ∧ m < m' := by
   unfold rd2 at h
   split at h
   · cases h
@@ -94,11 +94,11 @@ theorem rd2_sound (hK : K.Ok) {m p q : ℕ} {i k k' : ℤ × ℤ} {a b b' c : �
     exact ⟨c2, g.trans g', s1, s2, s3, by omega⟩
 
 /-- the state of the counter: level `m`, `x = a + c` with parity `p`, after the block `a` -/
-def At (m0 x0 : ℕ) (l : List ℕ) (a m p : ℕ) : Prop := ∃ c, Go m0 x0 l m (a+c) [] ∧ 1 ≤ c ∧ c ≤ 3 ∧ (a+c) % 2 = p
+def At (u : Bool) (m0 x0 : ℕ) (l : List ℕ) (a m p : ℕ) : Prop := ∃ c, Go u m0 x0 l m (a+c) [] ∧ 1 ≤ c ∧ c ≤ 3 ∧ (a+c) % 2 = p
 
-theorem At.pair (hK : K.Ok) {m0 x0 : ℕ} {l : List ℕ} {a m p q : ℕ} {i k k' : ℤ × ℤ} {b b' : ℕ} (h : At m0 x0 l a m p)
+theorem At.pair (hK : K.Ok) {m0 x0 : ℕ} {l : List ℕ} {a m p q : ℕ} {i k k' : ℤ × ℤ} {b b' : ℕ} (h : At K.up m0 x0 l a m p)
     (ha : In K i a) (hb : In K k b) (hb' : In K k' b') (hm : 2*K.E + 40 ≤ m) (hq : b % 2 = q) (hq' : b' % 2 = q) {m' p' : ℕ}
-    (e : rd2 K m p i q k k' = some (m', p')) : At m0 x0 (l ++ [b, b']) b' m' p' ∧ m < m' := by
+    (e : rd2 K m p i q k k' = some (m', p')) : At K.up m0 x0 (l ++ [b, b']) b' m' p' ∧ m < m' := by
   obtain ⟨c, g, h1, h3, hp⟩ := h
   obtain ⟨c', g', r1, r2, r3, r4⟩ := rd2_sound hK ha hb hb' hm h1 h3 hp hq hq' e []
   exact ⟨⟨c', (g.app [b, b']).trans (by simpa using g'), r1, r2, r3⟩, r4⟩

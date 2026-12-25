@@ -84,7 +84,7 @@ def rdExactU : Nat → Nat × Nat → Nat → Nat → List Nat → Option (Nat �
         if x = v0 then rdExactU n w (m+2) (a+1) l
         else let v2 := w.1; let v4 := w.2 + w.1 + 2
           if a = v2 ∨ a = v2 + 1 ∨ a + 1 = v4 ∨ a = v4 ∨ 2 * v4 ≤ a + 1 then none
-        else rdExactU n w (m+2) 1 ((a+1) :: l)
+        else rdExactU n w (m+2) (if v2 < a then 3 else 1) ((a+1) :: l)
 
 
 theorem pstepU_eq (t : PS) : pstepU (vp t.m) t = pstep t := by

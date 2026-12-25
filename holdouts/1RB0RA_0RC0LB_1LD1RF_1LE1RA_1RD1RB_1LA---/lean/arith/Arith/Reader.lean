@@ -58,14 +58,14 @@ theorem iv_In (hC : C.Ok lo hi) (E : ℕ) {f e a : ℕ} (hf : f = 1 ∨ f = 3 �
     push_cast at h1' h2' <;> (try rw [L_one] at h1' h2') <;> nlinarith
 
 /-- the counter has read `l` and is at `s` -/
-def RSt (lo hi m0 x0 : ℕ) (l : List ℕ) (s : RS) : Prop :=
-  ∃ a c, Go m0 x0 l s.m (a+c) [] ∧ 1 ≤ c ∧ c ≤ 3 ∧ (a+c) % 2 = s.p ∧ Bl lo hi s.f s.e a ∧ (s.f = 1 ∨ s.f = 3 ∨ s.f = 7)
+def RSt (u : Bool) (lo hi m0 x0 : ℕ) (l : List ℕ) (s : RS) : Prop :=
+  ∃ a c, Go u m0 x0 l s.m (a+c) [] ∧ 1 ≤ c ∧ c ≤ 3 ∧ (a+c) % 2 = s.p ∧ Bl lo hi s.f s.e a ∧ (s.f = 1 ∨ s.f = 3 ∨ s.f = 7)
 
 variable {m0 x0 : ℕ}
 
 theorem rdOne_sound (hC : C.Ok lo hi) {E : ℕ} (hE : 3 ≤ E) (hP : E ≤ C.P) {l : List ℕ} {s s' : RS} {f e q b : ℕ}
-    (h : RSt lo hi m0 x0 l s) (hm : 2*E + 40 ≤ s.m) (hr : rdOne C E s f e q = some s') (hb : Bl lo hi f e b) (hq : b % 2 = q) :
-    RSt lo hi m0 x0 (l ++ [b]) s' ∧ s.m < s'.m := by
+    (h : RSt C.up lo hi m0 x0 l s) (hm : 2*E + 40 ≤ s.m) (hr : rdOne C E s f e q = some s') (hb : Bl lo hi f e b) (hq : b % 2 = q) :
+    RSt C.up lo hi m0 x0 (l ++ [b]) s' ∧ s.m < s'.m := by
   obtain ⟨a, c, g, h1, h3, hp, ha, hf⟩ := h
   unfold rdOne at hr
   split at hr
@@ -80,8 +80,8 @@ theorem rdOne_sound (hC : C.Ok lo hi) {E : ℕ} (hE : 3 ≤ E) (hP : E ≤ C.P) 
   exact ⟨⟨b, c', (g.app [b]).trans g', r1, r2, r3, hb, hf'⟩, r4⟩
 
 theorem rdPair_sound (hC : C.Ok lo hi) {E : ℕ} (hE : 3 ≤ E) (hP : E ≤ C.P) {l : List ℕ} {s s' : RS} {e q a b : ℕ}
-    (h : RSt lo hi m0 x0 l s) (hm : 2*E + 40 ≤ s.m) (hr : rdPair C E s e q = some s') (ha : Bl lo hi 3 e a) (hb : Bl lo hi 1 (e+2) b)
-    (hqa : a % 2 = q) (hqb : b % 2 = q) : RSt lo hi m0 x0 (l ++ [a, b]) s' ∧ s.m < s'.m := by
+    (h : RSt C.up lo hi m0 x0 l s) (hm : 2*E + 40 ≤ s.m) (hr : rdPair C E s e q = some s') (ha : Bl lo hi 3 e a) (hb : Bl lo hi 1 (e+2) b)
+    (hqa : a % 2 = q) (hqb : b % 2 = q) : RSt C.up lo hi m0 x0 (l ++ [a, b]) s' ∧ s.m < s'.m := by
   unfold rdPair at hr
   split at hr
   · cases hr
@@ -133,10 +133,10 @@ theorem rdOne_far {E : ℕ} {s : RS} {f e q : ℕ} (hf : f = 1 ∨ f = 3 ∨ f =
 theorem iv_snd (f e : ℕ) : (C.iv f e).2 = (C.iv f 0).2 + e * C.two.2 := by unfold Con.iv; simp only; push_cast; ring
 
 theorem far_block (hC : C.Ok lo hi) {E : ℕ} (hE : 3 ≤ E) (hP : E ≤ C.P) (t0 : 0 ≤ C.two.2) (t3 : C.three.2 ≤ 2 * C.two.2)
-    {q : ℕ} (n : ℕ) {k e : ℕ} {l r : List ℕ} {s : RS} (h : RSt lo hi m0 x0 l s) (hm : 2*E + 40 ≤ s.m) (hf : s.f = 1) (he : s.e + 1 = e)
+    {q : ℕ} (n : ℕ) {k e : ℕ} {l r : List ℕ} {s : RS} (h : RSt C.up lo hi m0 x0 l s) (hm : 2*E + 40 ≤ s.m) (hf : s.f = 1) (he : s.e + 1 = e)
     (hb : (C.iv 1 (e+3*n)).2 + (C.K E).e ≤ s.m * C.D) (hr : Cl lo hi q e (n + k) r) :
     ∃ r1 r2, r = r1 ++ r2 ∧ Cl lo hi q (e+3*n) k r2 ∧
-      RSt lo hi m0 x0 (l ++ r1) ⟨(farN (2*n) s.m s.p q).1, (farN (2*n) s.m s.p q).2, 1, e + 3*n - 1⟩ := by
+      RSt C.up lo hi m0 x0 (l ++ r1) ⟨(farN (2*n) s.m s.p q).1, (farN (2*n) s.m s.p q).2, 1, e + 3*n - 1⟩ := by
   have D0 : (0:ℤ) ≤ C.D := by unfold Con.D; positivity
   induction n generalizing e l r s with
   | zero =>

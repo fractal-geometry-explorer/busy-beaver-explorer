@@ -78,9 +78,9 @@ def OnTable (C : Con) (lo E v e : ℕ) (s : RS) : Prop :=
 
 theorem pair_on_table (hC : C.Ok lo hi) {E : ℕ} (hE : 3 ≤ E) (hP : E ≤ C.P) (hT : tableOk C (cells C) E = true)
     (hR : rangeOk C (cells C) (cut0 C) = true) {l : List ℕ} {s : RS} {v e a b : ℕ}
-    (h : RSt lo hi m0 x0 l s) (hm : 2*E + 40 ≤ s.m) (ht : OnTable C lo E v e s) (ha : Bl lo hi 3 e a) (hb : Bl lo hi 1 (e+2) b)
+    (h : RSt C.up lo hi m0 x0 l s) (hm : 2*E + 40 ≤ s.m) (ht : OnTable C lo E v e s) (ha : Bl lo hi 3 e a) (hb : Bl lo hi 1 (e+2) b)
     (hqa : a % 2 = 0) (hqb : b % 2 = 0) (hc : ∃ c ∈ cells C, ∃ z, Inside C E c z v (yy C lo (e+3))) :
-    ∃ s', RSt lo hi m0 x0 (l ++ [a, b]) s' ∧ s.m < s'.m ∧ OnTable C lo E v (e+3) s' := by
+    ∃ s', RSt C.up lo hi m0 x0 (l ++ [a, b]) s' ∧ s.m < s'.m ∧ OnTable C lo E v (e+3) s' := by
   obtain ⟨c, hc1, z, ⟨i1, i2⟩, em, ep, ef, ee⟩ := ht
   obtain ⟨c', hc2, z', j1, j2⟩ := hc
   obtain ⟨a0, w, go, w1, w3, wp, ha0, _⟩ := h
@@ -147,14 +147,14 @@ theorem pair_on_table (hC : C.Ok lo hi) {E : ℕ} (hE : 3 ≤ E) (hP : E ≤ C.P
   obtain ⟨o1, o2⟩ := okAt_spec hT hc2 (d := z' - z) ⟨by omega, by omega⟩
     (y := (th lo + (e + 3) * L 2) * C.D - (6*z+3*v)*C.D) (by push_cast; linarith) (by push_cast; linarith)
     (by push_cast; linarith) (by push_cast; linarith)
-  refine ⟨⟨l2 + 3*(2*z+v), p2, 1, e+2⟩, ⟨b, w', (go.app [a, b]).trans (by simpa using go'), r1, r2, r3, hb, .inl rfl⟩, r4,
+  refine ⟨⟨l2 + 3*(2*z+v), p2, 1, e+2⟩, ⟨b, w', (go.app [a, b]).trans (by change Go C.up _ _ _ _ _ _ at go'; simpa using go'), r1, r2, r3, hb, .inl rfl⟩, r4,
     c', hc2, z', ⟨by unfold yy; push_cast; linarith, by unfold yy; push_cast; linarith⟩, by simp only; omega, o2, rfl, rfl⟩
 
 theorem pairs_on_table (hC : C.Ok lo hi) {E : ℕ} (hE : 3 ≤ E) (hP : E ≤ C.P) (hT : tableOk C (cells C) E = true)
     (hR : rangeOk C (cells C) (cut0 C) = true) {v : ℕ} (k : ℕ) {l r : List ℕ} {s : RS} {e : ℕ}
-    (h : RSt lo hi m0 x0 l s) (hm : 2*E + 40 ≤ s.m) (ht : OnTable C lo E v e s) (hr : Cl lo hi 0 e k r)
+    (h : RSt C.up lo hi m0 x0 l s) (hm : 2*E + 40 ≤ s.m) (ht : OnTable C lo E v e s) (hr : Cl lo hi 0 e k r)
     (hc : ∀ n ≤ k, ∃ c ∈ cells C, ∃ z, Inside C E c z v (yy C lo (e+3*n))) :
-    ∃ s', RSt lo hi m0 x0 (l ++ r) s' ∧ s.m ≤ s'.m ∧ OnTable C lo E v (e+3*k) s' := by
+    ∃ s', RSt C.up lo hi m0 x0 (l ++ r) s' ∧ s.m ≤ s'.m ∧ OnTable C lo E v (e+3*k) s' := by
   induction k generalizing l r s e with
   | zero => cases hr; exact ⟨s, by simpa using h, le_refl _, ht⟩
   | succ k ih =>
@@ -179,8 +179,8 @@ theorem findCell_spec {cs : List Cell} {g : ℤ} {t : ℤ × ℤ} {v z : ℕ} {c
 
 theorem jump_sound (hC : C.Ok lo hi) {E : ℕ} (hE : 3 ≤ E) (hP : E ≤ C.P) (hT : tableOk C (cells C) E = true)
     (hR : rangeOk C (cells C) (cut0 C) = true) {cv : List (ℤ × ℤ)} {q k v e : ℕ} {l r : List ℕ} {s s' : RS}
-    (h : RSt lo hi m0 x0 l s) (hj : jump C cv (cells C) E s e q k v = some s') (hr : Cl lo hi q e k r) :
-    RSt lo hi m0 x0 (l ++ r) s' ∧ s.m ≤ s'.m := by
+    (h : RSt C.up lo hi m0 x0 l s) (hj : jump C cv (cells C) E s e q k v = some s') (hr : Cl lo hi q e k r) :
+    RSt C.up lo hi m0 x0 (l ++ r) s' ∧ s.m ≤ s'.m := by
   unfold jump at hj
   simp only at hj
   split at hj

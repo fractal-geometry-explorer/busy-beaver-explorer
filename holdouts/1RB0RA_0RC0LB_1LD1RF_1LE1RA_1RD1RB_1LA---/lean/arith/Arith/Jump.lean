@@ -17,11 +17,11 @@ theorem farN_ge (n m p q : ℕ) : m ≤ (farN n m p q).1 := by
   | succ n ih => exact le_trans (far_gt m p q).le (ih _ _)
 
 theorem farJump_aux (hC : C.Ok lo hi) {E : ℕ} (hE : 3 ≤ E) (hP : E ≤ C.P) (t0 : 0 ≤ C.two.2) (t3 : C.three.2 ≤ 2 * C.two.2)
-    {q g p : ℕ} (J : ℕ) {k e : ℕ} {l r : List ℕ} {s : RS} (h : RSt lo hi m0 x0 l s) (hm : 2*E + 40 ≤ s.m) (hf : s.f = 1)
+    {q g p : ℕ} (J : ℕ) {k e : ℕ} {l r : List ℕ} {s : RS} (h : RSt C.up lo hi m0 x0 l s) (hm : 2*E + 40 ≤ s.m) (hf : s.f = 1)
     (he : s.e + 1 = e) (hp : s.p = p)
     (hu : farN 12 (s.m%3) p q = (s.m%3 + g, p)) (hg : g % 3 = 0)
     (hb : ∀ j < J, (C.iv 1 (e+18*(j+1))).2 + (C.K E).e ≤ (s.m + g*j : ℕ) * C.D) (hr : Cl lo hi q e (6*J + k) r) :
-    ∃ r1 r2, r = r1 ++ r2 ∧ Cl lo hi q (e+18*J) k r2 ∧ RSt lo hi m0 x0 (l ++ r1) ⟨s.m + g*J, p, 1, e + 18*J - 1⟩ := by
+    ∃ r1 r2, r = r1 ++ r2 ∧ Cl lo hi q (e+18*J) k r2 ∧ RSt C.up lo hi m0 x0 (l ++ r1) ⟨s.m + g*J, p, 1, e + 18*J - 1⟩ := by
   induction J generalizing e l r s with
   | zero =>
     refine ⟨[], r, rfl, by simpa using hr, ?_⟩
@@ -49,8 +49,8 @@ theorem farJump_aux (hC : C.Ok lo hi) {E : ℕ} (hE : 3 ≤ E) (hP : E ≤ C.P) 
     exact h2
 
 theorem farJump_sound (hC : C.Ok lo hi) {E : ℕ} (hE : 3 ≤ E) (hP : E ≤ C.P) {q J k e : ℕ} {l r : List ℕ} {s s' : RS}
-    (h : RSt lo hi m0 x0 l s) (hm : 2*E + 40 ≤ s.m) (hj : farJump C E s e q J = some s') (hr : Cl lo hi q e (6*J + k) r) :
-    ∃ r1 r2, r = r1 ++ r2 ∧ Cl lo hi q (e+18*J) k r2 ∧ RSt lo hi m0 x0 (l ++ r1) s' ∧ s.m ≤ s'.m := by
+    (h : RSt C.up lo hi m0 x0 l s) (hm : 2*E + 40 ≤ s.m) (hj : farJump C E s e q J = some s') (hr : Cl lo hi q e (6*J + k) r) :
+    ∃ r1 r2, r = r1 ++ r2 ∧ Cl lo hi q (e+18*J) k r2 ∧ RSt C.up lo hi m0 x0 (l ++ r1) s' ∧ s.m ≤ s'.m := by
   unfold farJump at hj
   simp only at hj
   split at hj

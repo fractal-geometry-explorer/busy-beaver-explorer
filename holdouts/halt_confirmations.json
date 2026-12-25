@@ -165,6 +165,15 @@
     "holdouts/1RB0RA_0RC0LB_1LD1RF_1LE1RA_1RD1RB_1LA---/lean/arith/check.sh",
     "holdouts/1RB1LC_1LA1LD_1LD0LC_0LE0RD_1RA1LF_1RC---/py/oversized.py"
    ]
+  },
+  "1RB1LC_1LA1LD_1LD0LC_0LE0RD_1RA1LF_1RC---": {
+   "kind": "proof",
+   "text": "Lean theorem blank_halts2 (25 December 2026). Kernel-checked lemmas (the round map of the machine, laws for the number and the sizes of the pushed blocks, a bound for the level of the counter, a parity that is kept) reduce the halt to closed statements evaluated by native_decide, with numbers of 408 million bits. The number of the halting block, which has 122,971,397 digits, comes from py/far_halt.py and is not part of the proof.",
+   "where": [
+    "holdouts/1RB0RA_0RC0LB_1LD1RF_1LE1RA_1RD1RB_1LA---/lean/arith/halt/Halt2.lean",
+    "holdouts/1RB0RA_0RC0LB_1LD1RF_1LE1RA_1RD1RB_1LA---/lean/arith/check.sh",
+    "holdouts/1RB1LC_1LA1LD_1LD0LC_0LE0RD_1RA1LF_1RC---/py/far_halt.py"
+   ]
   }
  },
  "odds": {}
