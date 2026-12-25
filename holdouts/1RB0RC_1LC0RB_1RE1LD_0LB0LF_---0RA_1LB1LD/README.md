@@ -154,3 +154,26 @@ A separate direct count (`c/shield_count.cpp` in the folder of `1RB0LB_1RC1LC_1L
 a block from step 3·10^5 to 1.5·10^10, all of them listed turns. So the run has not come to an exit. The machine stays open.
 This adds to what was known: `halt_untouched` says that a halt can only happen at the blank right end, and the regular stretch of period 3 there protects it. The
 soup in the middle is still not decoded, so nothing here says whether the stretch can run out.
+
+## A conservation law inside the soup (25 December 2026)
+
+Computed and observed, not proved in Lean. The machine stays open. `c/right_end.c` looks at the tape each time the head comes back to the right end from far away;
+D is the number of cells of the clean zone, written as `(001)^*` left of the head.
+
+**A conservation law.** Write n(w) for the number of places where the word w is on the tape. At each of these arrivals, with R arrivals and L visits to
+new cells at the left end so far,
+
+    n(11) + 2 n(1001) + 2 n(10101)  =  180 + 4 R + L          cells from the first to the last 1  =  305 + 5 R + 3 L
+
+Both hold at all 10,721 arrivals tested. The first is not a matter of counting cells. It holds step by step (`py/step_law.py`): away from the ends the sum
+
+    left of the head  n(11) + 2 n(1001) + 2 n(10101),   right of the head  n(1),   plus a term given by the state and the 10 cells on each side
+
+is the same before and after every step, for all 7,068 surroundings seen in 3·10^6 steps. With one weight changed the test fails, and so it does with only 8
+cells on each side. So the soup is not free: the head only moves this quantity around, and new amounts come in only at the two ends.
+
+**It does not bound the stretch.** The soup can hold as much of the quantity per cell as the stretch does (`(10)^*` holds 1 per cell, `(001)^*` only 2/3), so
+the law allows the stretch to be turned into soup. Weights on groups of up to 10 neighbouring cells do not help either: `tools/py/wall_weights.py` (K = 5, 7, 9, right end,
+period 3, from step 3·10^5) leaves 6 cells per visit unpaid. And the largest fall of D below its maximum so far keeps growing, slowly: 46 cells at step 1.8·10^6,
+64 at 4.7·10^7, 82 at 1.0·10^10, 91 at 2.0·10^10, and none larger up to 6·10^10 steps, when D is 40,870. That looks like a random walk with upward drift, for which no fixed bound exists.
+

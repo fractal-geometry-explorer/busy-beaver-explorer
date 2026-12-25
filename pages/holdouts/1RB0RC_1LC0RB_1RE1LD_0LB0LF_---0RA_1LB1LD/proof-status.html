@@ -191,6 +191,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>From step 10<sup>6</sup> to 3&middot;10<sup>10</sup>, the head stepped to 40 cells from the right end 34,364 times. Each time the state was A, and the tape from there on was the zone followed by T. So in this stretch the end is only reached by trips, and a halt would need the soup to eat the whole zone first. This agrees with the native-checked closed set above (<code>halts_needs_short_end</code>), which proves that a halt needs the regular stretch at the right end to run out.</p>
         <p class="where"><code>c/endtrips.c</code> (<code>./endtrips 3e10 4000</code>, 3 minutes)</p>
       </div>
+      <div class="card">
+        <h3>A conservation law inside the tape</h3>
+        <p>Away from the two ends, a weighted count of short words is the same before and after every step: 11 once, 1001 and 10101 twice each on the left of the head, every 1 on its right, and a term given by the 10 cells on each side. Checked for all 7,068 surroundings seen in 3&middot;10<sup>6</sup> steps, and in a second program at 10,721 arrivals at the right end. The law does not stop the stretch at the right end from running out.</p>
+        <p class="where"><code>py/step_law.py</code>, <code>c/right_end.c</code></p>
+      </div>
     </div>
     <h3><span class="tag t-heur">heuristic</span> Evidence only</h3>
     <div class="cards">

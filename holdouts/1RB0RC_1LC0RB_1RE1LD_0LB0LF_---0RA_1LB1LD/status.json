@@ -137,6 +137,12 @@
    "where": "<code>c/endtrips.c</code>; <code>py/endtrip.py ckpt</code> on the checkpoint in <code>jobs/_archive/1RB0RC_1LC0RB_1RE1LD_0LB0LF_---0RA_1LB1LD-chunkrun-1e13.tar.gz</code>"
   },
   {
+   "level": "trusted",
+   "title": "A conservation law inside the tape",
+   "text": "Away from the two ends, a weighted count of short words is the same before and after every step: 11 once, 1001 and 10101 twice each on the left of the head, every 1 on its right, and a term given by the 10 cells on each side. Checked for all 7,068 surroundings seen in 3&middot;10<sup>6</sup> steps, and in a second program at 10,721 arrivals at the right end. The law does not stop the stretch at the right end from running out.",
+   "where": "<code>py/step_law.py</code>, <code>c/right_end.c</code>"
+  },
+  {
    "level": "open",
    "title": "Does it halt from blank tape?",
    "text": "Not known. A halt needs the soup to eat the whole clean zone at the right end; no bound on how fast the soup eats it is known.",
