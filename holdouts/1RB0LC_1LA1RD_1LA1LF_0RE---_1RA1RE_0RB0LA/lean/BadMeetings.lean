@@ -146,7 +146,7 @@ theorem go_sound {X : Nat → Tape} (hX : ∀ i, Next (X i) (X (i + 1))) (n : Na
             · cases h
 
 /-- Take off the `010` at the end. -/
-def trim (T : List Bool) : Option (List Bool) :=
+def beforeMark (T : List Bool) : Option (List Bool) :=
   let S := T.take (T.length - 3)
   if S ++ [false, true, false] = T then some S else none
 
@@ -158,7 +158,7 @@ def rounds (fuel : Nat) : Nat → List Bool → Nat → Option (List Bool × Nat
     | none => none
     | some (R, false, j) => rounds fuel k ([false, true, false] ++ R) j
     | some (R, true, j) =>
-      match trim ([false, true, false] ++ R) with
+      match beforeMark ([false, true, false] ++ R) with
       | none => none
       | some S => rounds fuel k S j
 
@@ -181,7 +181,7 @@ theorem rounds_sound {X : Nat → Tape} (hX : ∀ i, Next (X i) (X (i + 1))) (fu
       · cases h
       · rename_i S1 ht
         refine .succ ⟨app R Y, ⟨m, h1⟩, ?_⟩ (ih _ _ _ _ h)
-        unfold trim at ht
+        unfold beforeMark at ht
         simp only at ht
         split at ht
         · rename_i e
