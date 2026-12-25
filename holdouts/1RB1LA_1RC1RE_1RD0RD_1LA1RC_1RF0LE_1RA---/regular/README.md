@@ -11,5 +11,8 @@ See the section "One nested counter" of `../README.md` for the result.  Files:
 * `walk.c`: random tapes all of whose windows are in a set, and how often they halt.
 * `packet.c`: one packet through a string, and the search for repeats (library for `py/follow.py`); `plain.c`: plain run of one row, to check it.
 * `parity.c`: plain runs of many rows; parity of the right end at all blank checkpoints (for `py/parity.py flip`).
+* `strings.c`: plain runs of rows with several strings K or I5 (for `py/strings.py`).
+* `inside.py`: the table of `lean/Inside.lean`.
+* `pairs.cpp`: all automata with up to N states that read the left side in pairs; is one of them a proof? `./pairs 8 0 4` is the first of four parts, a minute each.
 
 Example: `./grams 20 1000000 128 1 5 9 d > w; ./grams 20 1000000 1 1 0 0 d > b; python3 g2d.py 20 w b | ./far`

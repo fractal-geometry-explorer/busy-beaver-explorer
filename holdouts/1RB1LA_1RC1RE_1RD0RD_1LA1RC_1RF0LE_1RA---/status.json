@@ -139,7 +139,7 @@
   {
    "level": "heuristic",
    "title": "Halts need a visit to the blank left end, and are rare after the first visits",
-   "text": "No halt on 60,000 random tapes made of the pairs 10 and 11 while the head stays inside them. On 20,000 such tapes with a blank left end, 597 halted before the second visit to it from more than 60 cells away, 2 in the 52,914 cases after two to four visits, and none in the 31,728 cases after five to eleven. Regular invariants from windows of up to 28 cells do not prove that late tapes are safe.",
+   "text": "No halt on 60,000 random tapes made of the pairs 10 and 11 while the head stays inside them (proved below). On 20,000 such tapes with a blank left end, 597 halted before the second visit to it from more than 60 cells away, 2 in the 52,914 cases after two to four visits, and none in the 31,728 cases after five to eleven. Regular invariants from windows of up to 28 cells do not prove that late tapes are safe.",
    "where": "README section 'One nested counter'; <code>regular/</code>"
   },
   {
@@ -177,6 +177,24 @@
    "title": "The way back over the string: even or odd distance decides",
    "text": "The new counter in the gap moves its right end by four cells with every packet that is answered. Theorems <code>normal_return</code> and <code>second_sweep</code>: when it meets the string K or I5, an even distance gives an ordinary return and an odd one a second sweep, for every distance and every tape on the left that answers the packets needed. Over a regular left end no condition is left (<code>normal_return_regular</code>). Whether the left part of the real tape answers that many packets is open. A later collapse could change even to odd, so an ordinary return for every long block is not proved and may be false.",
    "where": "<code>lean/Gap.lean</code>, <code>lean/gap_rules.py</code>; README section 'The way back over the string'"
+  },
+  {
+   "level": "kernel",
+   "title": "Even or odd distance is set at the left edge",
+   "text": "In the whole run from blank tape, zeros left of the head stand only at even distances from the leftmost visited cell (<code>run_row</code>). From the left edge on, the head can come back over a string in D (ordinary return) only at an odd distance and in E (a new sweep) only at an even one, whatever stands on the right (<code>answer_or_sweep</code>). Only a visit to the left edge can change this parity. How many such visits the real row gets is open.",
+   "where": "<code>lean/Parity.lean</code>; README section 'The left edge decides'"
+  },
+  {
+   "level": "kernel",
+   "title": "No halt away from the left edge",
+   "text": "With blank tape on the right and any row of the pairs 10 and 11 on the left, the machine does not halt from any state before the head goes left of that row (<code>no_halt_inside</code>). So a halt is possible only after a visit to the left edge.",
+   "where": "<code>lean/Inside.lean</code>; README section 'The left edge decides'"
+  },
+  {
+   "level": "trusted",
+   "title": "No proof by a small automaton that reads pairs",
+   "text": "No finite automaton with up to 8 states that reads the tape left of the head as a single 1 and then pairs 10 and 11 proves that the machine never halts (exhaustive search). This says nothing about larger automata or other kinds of proof.",
+   "where": "<code>regular/pairs.cpp</code>; README section 'The left edge decides'"
   },
   {
    "level": "heuristic",

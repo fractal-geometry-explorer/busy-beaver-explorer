@@ -230,7 +230,7 @@ one word more is one more packet, sent when fewer than three words are left; tha
 
 **Pairs.** Every cell pattern left of the head is a row of the pairs 10 and 11 (u = 10 10 11), after one or two
 cells at the left end. This held at all 57,000 moments sampled in the first 400,000 steps. On 60,000 random rows of pairs no
-run halted while the head stayed inside the row. So in the runs seen, a halt needs a visit to the blank left end.
+run halted while the head stayed inside the row. Both facts are now proved (section "The left edge decides").
 
 **Halts after a visit to the left end** (`regular/visits.c`, 20,000 random tapes of 6 words, 600,000 steps each).
 Here visit 0 is the time before the head first returns to the left end from more than 60 cells away.
@@ -413,6 +413,29 @@ and the new left edge lies an odd number of cells (3 at first) further left. An 
 of that length gets a second sweep, not an ordinary return. This is a guess from small rows, not a proof, and it says nothing about blocks much
 longer than that, or about the real tape with several blocks left of the string.
 
+### The left edge decides (25 December 2026)
+
+**Why even and odd matter** (`lean/Parity.lean`). Give every cell its height, the distance from the leftmost visited cell. In the whole run from
+blank tape the zeros left of the head stand only at even heights (`run_row`). When the head moves right, it enters A, C or E at an even height and
+B, D or F at an odd one, except while A or E runs left over ones. So over a string the head comes back in D (ordinary return) only at an odd
+distance from the left edge, and in E (a new sweep) only at an even one, whatever stands on the right (`answer_or_sweep`). The parity can only
+change when the head goes past the left edge, and each such visit moves the edge by one cell.
+
+**What a second sweep leaves.** It erases the row up to the next string K or I5 and leaves marks and gaps there, as the first one did. Then the
+same rule decides again. In 240 random rows with one to four such strings, the head came back over a string in D 184 times, always after the left edge
+had moved by an even number of cells, and in E 137 times, always after an odd number (`py/strings.py` repeats this with other rows).
+For the real row the number of visits to the left edge is not known, so it is open which of its sweeps are the last.
+
+**No halt away from the left edge** (`no_halt_inside` in `lean/Inside.lean`). Let the tape right of the head be blank and let a row of pairs 10 and 11
+stand on its left, with anything beyond. From every state, the machine does not halt before the head goes left of that row. The proof is a
+table with 24 entries for each symbol (`regular/inside.py`): it is enough to remember the last pair. `no_halt_safe` says the same for every
+tape on the right that this table calls safe. So a halt is possible only after the head has come to the left edge.
+
+**No small proof that the machine never halts** (`regular/pairs.cpp`). One could hope for a finite automaton that reads the tape left of
+the head as a single 1 and then pairs, and from which blank tape never leads to a halt. No automaton with up to 8 states for the pairs does this (all of them
+were tried). As a control, the same search with up to 4 states on the 253 tables that differ from this one in one entry finds a proof for 140. `far.cpp`
+confirms all 140, and none of the 43 tables that halt within 200,000 steps is among them.
+
 *Correction.* An earlier version of this page said that the new left ends last longer than the old one, because they were followed for more than
 22,000 jumps and the old one for 962. The jumps are not comparable: those of the old one grow exponentially, those of the new
 ones had only passed some 10^5 packets. Which one lasts longer is not known.
@@ -536,7 +559,7 @@ string) and the feeding on the run of w.
 
 ## Status
 
-Open. Lean: `lean/Counter.lean`, `lean/Induct.lean`, `lean/Second.lean`, `lean/Zone.lean`, `lean/Nested.lean` (the counter rule, the bottom moves and the nested counter, see above), `lean/Regular.lean` (the left end that never runs out), `lean/Collapse.lean` (what a collapse does), `lean/Gap.lean` (the way back over a string that stopped it), `lean/Blank.lean` (halting configurations, no halt in 10^4 steps by the kernel, 10^7 by
+Open. Lean: `lean/Counter.lean`, `lean/Induct.lean`, `lean/Second.lean`, `lean/Zone.lean`, `lean/Nested.lean` (the counter rule, the bottom moves and the nested counter, see above), `lean/Regular.lean` (the left end that never runs out), `lean/Collapse.lean` (what a collapse does), `lean/Gap.lean` (the way back over a string that stopped it), `lean/Parity.lean` and `lean/Inside.lean` (the parity set at the left edge, no halt away from it), `lean/Blank.lean` (halting configurations, no halt in 10^4 steps by the kernel, 10^7 by
 `native_decide`), `lean/Rules.lean`. No halt in 3.07*10^19 steps (exact simulation, see above). The only halting
 transition is F reading 1: the machine halts exactly when A reads a 0 that is followed by `1 0 1`.
 
@@ -558,8 +581,9 @@ transition is F reading 1: the machine halts exactly when A reads a 0 that is fo
   proved (section "What a collapse does"), also where a string K stops it. The way back over that
   string is proved for all lengths as long as the left part answers (section "The way back over the string"). The run on
   blank tape was followed to its next collapse, for blocks up to about 3.85*10^17 words (`py/follow.py`). Small rows say that the distance is odd after
-  that, so a block of 4^100 words would get a second sweep (`py/parity.py`). Next: what a second sweep leaves of the real row, with
-  its several blocks left of K.
+  that, so a block of 4^100 words would get a second sweep (`py/parity.py`). Which way each sweep ends is
+  proved to depend only on the parity of the distance from the left edge (section "The left edge decides"). Next: count the visits
+  to the left edge for the real left end, and find which tapes on the right are safe when the head leaves that edge.
 
 ## Check
 
