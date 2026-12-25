@@ -1,5 +1,6 @@
 // The run of 1RB---_1LC0RF_1RF0LD_0LE1LC_0RC0LC_1RB0RA as the recursion of lean/Recursion.lean.
 //   g++ -O2 -o recursion recursion.cpp && ./recursion 1e11                the real run (12 s; 7e11 in under 2 minutes)
+//   ./recursion near K0 K1 SEED SECONDS     runs like the real one: at step K0 every block grows by 4*(0..3), then on to K1
 //   ./recursion rand LO HI SEED SECONDS     random lists of 12 blocks of LO..HI cells, calls from random cells: how often a halt?
 // Prints how small the sums of 2 and 3 neighbouring block lengths get (a halt needs three tiny blocks in a row).
 #include <cstdio>
@@ -63,6 +64,19 @@ int main(int argc, char **argv) {
       stops += halted;
     }
     printf("blocks %d..%d: %lld lists, %lld calls, %lld reach a halting third call\n", lo, hi, runs, calls, stops);
+  } else if (argc > 5 && !strcmp(argv[1], "near")) {
+    ll K0 = (ll)atof(argv[2]), K1 = (ll)atof(argv[3]), runs = 0, stops = 0; std::mt19937_64 rng(atoi(argv[4])); double secs = atof(argv[5]);
+    push({1, 1});
+    while (k < K0) { k += 1; call(); push({1, 2}); k += 2; }
+    std::vector<Block> base = l; ll k0 = k; clock_t t0 = clock();
+    calls = 0; memset(sum2, 0, sizeof sum2); memset(sum3, 0, sizeof sum3);
+    while (clock() - t0 < secs * CLOCKS_PER_SEC) {
+      runs++; k = k0; halted = false; l = base;
+      for (Block &b : l) b.n += 4 * (rng() % 4);
+      while (k < K1 && !halted) { k += 1; call(); push({1, 2}); k += 2; }
+      stops += halted;
+    }
+    printf("steps %lld to %lld: %lld runs, %lld calls, %lld reach a halting third call\n", K0, K1, runs, calls, stops);
   } else {
     ll S = (ll)atof(argc > 1 ? argv[1] : "1e10");
     push({1, 1});

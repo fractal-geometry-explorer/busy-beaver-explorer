@@ -15,16 +15,16 @@
   "<b>The question is open.</b> Lean proves an exact recursive description of the whole run (one map, seven rules, all lengths), the halting configurations and no halt in the first 10<sup>7</sup> steps. The trips from the right end follow an exact base-3 ruler as far as they were checked. No halt in the first 10<sup>13</sup> steps."
  ],
  "halting_odds": {
-  "asof": "8 December 2026",
-  "log10_p_ever": null,
-  "p_ever": "no model yet",
-  "p_hunt": "unknown",
-  "outlook": "unknown",
-  "route": "decode",
-  "target": "unknown",
-  "model": "A bouncer over 10/01 domains with moving, merging defects; a halt needs F> 1 1, and DeepMind's doorway (D on 0 with 0 1 1 1 0 to its right) is never approached closer than 0 1 1 0, but the defect dynamics are not decoded.",
-  "proof": "No random model yet.",
-  "basis": "Claims 'F never reads 1 with a 1 to its right', 'DeepMind's halting doorway is never approached closer than a block of two' (2,750,029 times 0 1 1 0, never 0 1^m 0 with m >= 3, in 10^10 steps).",
+  "asof": "25 December 2026",
+  "log10_p_ever": 0,
+  "p_ever": "about 1 in the near-miss model, with the first halt expected around 10^21 to 10^24 steps",
+  "p_hunt": "about 10^-5 to 10^-4 for 100 times the 7*10^11 steps run; 0.1 to 1% for a day of one core (about 2*10^17 steps)",
+  "outlook": "probably-halts-unreachable",
+  "route": "neither",
+  "target": "coin",
+  "model": "A halt needs three tiny neighbouring blocks (sum about 7 to 9). Perturbed copies of the real run meet three blocks of sum 13 about 0.01 to 0.07 times per tenfold of steps near 10^11 to 10^12, and small sums grow like steps^0.5; about 1.5*10^-4 halts per such triple.",
+  "proof": "A proof would have to show that three tiny blocks never meet in the real run; no closed set was found.",
+  "basis": "c/recursion.cpp near (6,453 perturbed runs, windows from 10^8 to 10^12, no halt) and rand (16 halts in about 10 million random lists); extrapolated over about ten factors of 10, so a rough estimate.",
   "confidence": "low"
  },
  "claims": [
@@ -145,7 +145,7 @@
   {
    "level": "heuristic",
    "title": "A halt seems to need three tiny blocks in a row",
-   "text": "In a search over all short block patterns only lists with three tiny neighbours led to a halt. In 7&middot;10<sup>11</sup> steps (224 million calls) the lengths of three neighbouring blocks never add up to less than 17, while two neighbours come down to 4. In random lists of short blocks (6 to 16 cells, calls from random cells) a halting third call does occur: 11 times in 6.4 million lists. So the rules alone do not exclude a halt, and it looks like a rare accident rather than an impossibility. Searches for a closed set of block lists (windows of 2 to 4 blocks, lengths exact up to 8 to 25) reached a halt in the abstraction or ran out of time.",
+   "text": "In a search over all short block patterns only lists with three tiny neighbours led to a halt. In 7&middot;10<sup>11</sup> steps (224 million calls) the lengths of three neighbouring blocks never add up to less than 17, while two neighbours come down to 4. In random lists of short blocks (6 to 16 cells, calls from random cells) a halting third call does occur: 11 times in 6.4 million lists. So the rules alone do not exclude a halt, and it looks like a rare accident rather than an impossibility. Searches for a closed set of block lists (windows of 2 to 4 blocks, lengths exact up to 8 to 25) reached a halt in the abstraction or ran out of time. Perturbed copies of the real run, from 10<sup>8</sup> up to 10<sup>12</sup> steps, meet small triples more and more often (roughly like the square root of the step count). Combined with the random lists, that puts the first halt around 10<sup>21</sup> to 10<sup>24</sup> steps, far beyond a direct run. This is a rough model, not a result.",
    "where": "<code>g++ -O2 -o recursion holdouts/1RB---_1LC0RF_1RF0LD_0LE1LC_0RC0LC_1RB0RA/c/recursion.cpp && ./recursion 7e11 && ./recursion rand 6 16 1 55</code>"
   },
   {

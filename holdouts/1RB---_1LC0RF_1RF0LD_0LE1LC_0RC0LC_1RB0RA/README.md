@@ -71,6 +71,29 @@ tiny blocks led there. In 7e11 steps three neighbouring lengths never sum to les
 17 (two: 4). It is not impossible by the rules: random lists of 12 blocks of 6 to 16 cells, called from random cells, reach a
 halting third call 11 times in 6.4 million lists (`c/recursion.cpp rand 6 16 SEED 55`, seeds 1 to 3).
 
+**Odds of a halt (25 December 2026, heuristic).** The model says the machine halts, but only around 10^21 to 10^24 steps.
+It multiplies two measured rates.
+
+1. *Near misses.* `c/recursion.cpp near K0 K1 SEED SECONDS` takes the real tape at step K0, lengthens every block by a
+   random multiple of 4 and runs on to K1. No run halted. How often three neighbouring blocks have a given sum, per run:
+
+   | steps | runs | sum 13 | sum 15 | sum 17 | sum 21 | sum 25 |
+   |---|---:|---:|---:|---:|---:|---:|
+   | 10^8 to 10^9 | 2,795 | 0 | 0.0004 | 0.005 | 0.44 | 71 |
+   | 10^9 to 10^10 | 3,052 | 0.002 | 0.006 | 0.034 | 1.5 | 230 |
+   | 10^10 to 10^11 | 499 | 0.07 | 0.15 | 0.39 | 5.2 | 750 |
+   | 10^11 to 10^12 | 107 | 0.01 | 0.06 | 0.34 | 16 | 2,300 |
+
+   Sums 21 and 25 grow by a factor of 3 to 3.5 per tenfold of steps, like steps^0.5. Sum 13 is rare and comes in clusters
+   (one hit in the last row), so its rate is uncertain by about ten.
+2. *Near miss to halt.* Random lists (`rand 6 16`) halt about once per 50 triples of sum 7. In lists of 10 to 25 cells
+   sums 7 and 13 come as 2 to 411, which gives about 1.5·10^-4 halts per triple of sum 13. Those lists themselves never halted.
+
+Together: about 10^-6 to 10^-5 expected halts between 10^11 and 10^12 steps, growing like steps^0.5. The simulator makes
+about 5·10^7 calls per second and steps grow like calls^1.28, so a day of one core reaches about 2·10^17 steps with a
+chance of 0.1 to 1%. Brute force is not worth it. The model assumes that the real run meets tiny triples like a perturbed
+one; the real run agrees so far (one sum of 17 or less in 7·10^11 steps), but a hidden rule could forbid them.
+
 **Closed-set search that fails.** Windows of 2 to 4 blocks on the left stack, with the right side exact by the recursion,
 lengths exact below 8 to 25 and mod 4 above: each setting reached a halt in the abstraction or ran out of its 100 seconds.
 Any single block can shrink to length 1, and the windows lose which neighbours shrink together.
