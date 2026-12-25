@@ -5913,7 +5913,7 @@
      "pr": [],
      "map": false,
      "dm": "",
-     "route": "decode",
+     "route": "proof",
      "tier": "lemma",
      "threads": [
       "Decode the defect-gas bouncers"
@@ -6031,7 +6031,7 @@
      "pr": [],
      "map": false,
      "dm": "",
-     "route": "decode",
+     "route": "proof",
      "tier": "lemma",
      "threads": [
       "Decode the defect-gas bouncers"
@@ -6049,7 +6049,7 @@
      "pr": [],
      "map": false,
      "dm": "",
-     "route": "decode",
+     "route": "proof",
      "tier": "",
      "threads": []
     },
@@ -6115,7 +6115,7 @@
      "pr": [],
      "map": false,
      "dm": "",
-     "route": "decode",
+     "route": "proof",
      "tier": "",
      "threads": []
     },
@@ -6131,7 +6131,7 @@
      "pr": [],
      "map": false,
      "dm": "",
-     "route": "neither",
+     "route": "proof",
      "tier": "",
      "threads": []
     },
@@ -6195,7 +6195,7 @@
      "pr": [],
      "map": false,
      "dm": "",
-     "route": "neither",
+     "route": "proof",
      "tier": "",
      "threads": []
     },
@@ -6211,7 +6211,7 @@
      "pr": [],
      "map": false,
      "dm": "",
-     "route": "neither",
+     "route": "proof",
      "tier": "",
      "threads": []
     },
@@ -6227,7 +6227,7 @@
      "pr": [],
      "map": false,
      "dm": "",
-     "route": "neither",
+     "route": "proof",
      "tier": "",
      "threads": []
     },
@@ -6275,7 +6275,7 @@
      "pr": [],
      "map": false,
      "dm": "",
-     "route": "decode",
+     "route": "proof",
      "tier": "lemma",
      "threads": [
       "Decode the defect-gas bouncers"
