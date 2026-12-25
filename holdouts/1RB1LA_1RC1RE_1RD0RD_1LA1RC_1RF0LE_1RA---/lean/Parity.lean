@@ -102,7 +102,7 @@ structure Row (m : Nat) (c : Config) : Prop where
   inv : Inv m c
   blank : ∀ i, m ≤ i → c.l i = false
 
-theorem row_step {m : Nat} {c c' : Config} (h : Row m c) (hs : step c = some c') : ∃ m', Row m' c' := by
+theorem height_step {m : Nat} {c c' : Config} (h : Row m c) (hs : step c = some c') : ∃ m', Row m' c' := by
   cases ht : trans c.st (c.r 0) with
   | none => simp [step, TM.step, ht] at hs
   | some x =>
@@ -129,19 +129,19 @@ theorem row_step {m : Nat} {c c' : Config} (h : Row m c) (hs : step c = some c')
         rw [h0]
         exact ⟨0, inv_edge _ _ q hq, fun i _ => h.blank (i + 1) (by omega)⟩
 
-theorem row_steps : ∀ (n m : Nat) (c c' : Config), Row m c → steps n c = some c' → ∃ m', Row m' c'
+theorem height_steps : ∀ (n m : Nat) (c c' : Config), Row m c → steps n c = some c' → ∃ m', Row m' c'
   | 0, m, c, c', h, hs => by simp only [steps, TM.steps, Option.some.injEq] at hs; subst hs; exact ⟨m, h⟩
   | n + 1, m, c, c', h, hs => by
     cases h1 : step c with
     | none => simp [steps, TM.steps, show TM.step trans c = none from h1] at hs
     | some c1 =>
-      obtain ⟨m1, h2⟩ := row_step h h1
-      exact row_steps n m1 c1 c' h2 (by simpa [steps, TM.steps, show TM.step trans c = some c1 from h1] using hs)
+      obtain ⟨m1, h2⟩ := height_step h h1
+      exact height_steps n m1 c1 c' h2 (by simpa [steps, TM.steps, show TM.step trans c = some c1 from h1] using hs)
 
 /-- The whole run from blank tape: at every step there is a height m, the distance from the leftmost cell, with zeros
 left of the head only at even heights and with the state fixed by the parity of m, unless A or E runs left over ones. -/
 theorem run_row (n : Nat) (c : Config) (h : steps n ⟨TM.blank, TM.blank, .A⟩ = some c) : ∃ m, Row m c :=
-  row_steps n 0 _ c ⟨⟨fun _ h => absurd h (by omega), Or.inr (by simp [even])⟩, fun _ _ => rfl⟩ h
+  height_steps n 0 _ c ⟨⟨fun _ h => absurd h (by omega), Or.inr (by simp [even])⟩, fun _ _ => rfl⟩ h
 
 end H60438
 

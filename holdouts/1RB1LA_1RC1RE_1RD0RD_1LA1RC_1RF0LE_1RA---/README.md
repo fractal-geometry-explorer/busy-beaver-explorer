@@ -434,7 +434,47 @@ tape on the right that this table calls safe. So a halt is possible only after t
 **No small proof that the machine never halts** (`regular/pairs.cpp`). One could hope for a finite automaton that reads the tape left of
 the head as a single 1 and then pairs, and from which blank tape never leads to a halt. No automaton with up to 8 states for the pairs does this (all of them
 were tried). As a control, the same search with up to 4 states on the 253 tables that differ from this one in one entry finds a proof for 140. `far.cpp`
-confirms all 140, and none of the 43 tables that halt within 200,000 steps is among them.
+confirms all 140, and none of the 43 tables that halt within 200,000 steps is among them. Automata whose states are permuted by both pairs were tried
+up to 10 states, and up to 12 if the pair 11 has period 3: no proof either.
+
+### What a halt needs (25 December 2026)
+
+**A 0 at an even height with a 1 right of it** (`halt_needs_01` in `lean/Front.lean`). Heights are counted from the left edge at the last visit there. If the
+machine halts before it comes back to the edge, the tape had such a pair `01` at that visit. An old row of pairs has its zeros at even heights. If the
+edge has moved by an odd number of cells since then, they are at odd heights, and the row is harmless. So the danger is an old row that is met after the edge has moved by
+an even number of cells, by the front of a sweep in state E. In state C the head runs over such a row
+without turning and changes each pair 01 into 11 and back (`cross_grid`): that is the ordinary way back over a string.
+
+**In real-type rows this did not come up.** Each time the front of a sweep stood in E at an even height, the next two cells were noted: in 36 rows with strings K and I5
+and in the first 8*10^9 steps from blank tape they were 00 or 11 about 21,000 times, and never 01 or 10. In random rows 01 comes up, and then the machine halts.
+
+**With the real left end**, a block of 9 to 68 words and then a random string of 12 to 80 pairs, none of 15,292 rows halted (`regular/behind.cpp`; 274 did not finish).
+
+**A row on the grid is always crossed** (`cross_any` in `lean/AnyRow.lean`). The new counter in the gap moves its right end by four cells per answered packet.
+When it meets an untouched row whose zeros are at even heights, the head reaches the first free cell in state C and runs over the whole row. This is
+proved for every length of the gap and every row, not only for K and I5, as long as the left part answers the packets needed. If the zeros of
+the row are at odd heights, there is no halt before the next visit to the left edge (`halt_needs_01`). So while the left part answers, neither case can halt before that visit.
+
+What is left is a left part that stops answering: the counter in the gap collapses itself, or the gap is too short for it. On blank tape from state E, `regular/arrival.c` followed
+1.2*10^10 steps. The head reaches 39,222 new cells at an even distance in state C, one in E (cell 27) and two in A.
+
+**How the halts behind a gap come about.** In all halting runs traced, the row was off the grid. The counter eats some of it, then collapses, the left edge has moved by an odd number of cells, and the rest of
+the row is now on the grid. The new sweep runs from the left edge over everything rewritten and meets the first untouched pair in state E. If that pair is 01, the machine halts.
+Random rows off the grid, up to 2*10^5 steps each (`regular/gap_halts.cpp`):
+
+| gap (cells) | rows | halt | crossed for good | not finished |
+|---|---|---|---|---|
+| 20 | 15,628 | 923 | 7,728 | 6,977 |
+| 30 | 13,931 | 563 | 6,395 | 6,973 |
+| 40 | 7,460 | 75 | 437 | 6,948 |
+| 50 | 7,289 | 35 | 163 | 7,091 |
+| 60 | 6,705 | 1 | 2 | 6,702 |
+| 70 | 7,070 | 1 | 13 | 7,056 |
+| 90 | 7,078 | 11 | 37 | 7,030 |
+| 120, 200, 400 (to 10^6 steps) | 4,260 | 0 | 0 | 4,260 |
+
+So halts do not become rarer behind long gaps as far as one can tell: nearly all of those runs are unfinished, also after 3*10^8 steps (257 of 260 rows with gaps of 48 to 88), and of the runs
+that end about one in ten to one in five halts. What the counter in a long gap does to a row off the grid when it collapses is open.
 
 *Correction.* An earlier version of this page said that the new left ends last longer than the old one, because they were followed for more than
 22,000 jumps and the old one for 962. The jumps are not comparable: those of the old one grow exponentially, those of the new
@@ -559,7 +599,7 @@ string) and the feeding on the run of w.
 
 ## Status
 
-Open. Lean: `lean/Counter.lean`, `lean/Induct.lean`, `lean/Second.lean`, `lean/Zone.lean`, `lean/Nested.lean` (the counter rule, the bottom moves and the nested counter, see above), `lean/Regular.lean` (the left end that never runs out), `lean/Collapse.lean` (what a collapse does), `lean/Gap.lean` (the way back over a string that stopped it), `lean/Parity.lean` and `lean/Inside.lean` (the parity set at the left edge, no halt away from it), `lean/Blank.lean` (halting configurations, no halt in 10^4 steps by the kernel, 10^7 by
+Open. Lean: `lean/Counter.lean`, `lean/Induct.lean`, `lean/Second.lean`, `lean/Zone.lean`, `lean/Nested.lean` (the counter rule, the bottom moves and the nested counter, see above), `lean/Regular.lean` (the left end that never runs out), `lean/Collapse.lean` (what a collapse does), `lean/Gap.lean` (the way back over a string that stopped it), `lean/Parity.lean` and `lean/Inside.lean` (the parity set at the left edge, no halt away from it), `lean/Front.lean` (what a halt needs), `lean/AnyRow.lean` (any row on the grid is crossed), `lean/Blank.lean` (halting configurations, no halt in 10^4 steps by the kernel, 10^7 by
 `native_decide`), `lean/Rules.lean`. No halt in 3.07*10^19 steps (exact simulation, see above). The only halting
 transition is F reading 1: the machine halts exactly when A reads a 0 that is followed by `1 0 1`.
 
@@ -583,7 +623,7 @@ transition is F reading 1: the machine halts exactly when A reads a 0 that is fo
   blank tape was followed to its next collapse, for blocks up to about 3.85*10^17 words (`py/follow.py`). Small rows say that the distance is odd after
   that, so a block of 4^100 words would get a second sweep (`py/parity.py`). Which way each sweep ends is
   proved to depend only on the parity of the distance from the left edge (section "The left edge decides"). Next: count the visits
-  to the left edge for the real left end, and find which tapes on the right are safe when the head leaves that edge.
+  to the left edge for the real left end, and follow what is left after a sweep into a row off the grid: the row on the grid is always crossed while the left part answers (section "What a halt needs").
 
 ## Check
 

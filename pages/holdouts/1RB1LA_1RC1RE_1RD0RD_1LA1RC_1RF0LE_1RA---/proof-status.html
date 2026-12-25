@@ -170,6 +170,16 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>With blank tape on the right and any row of the pairs 10 and 11 on the left, the machine does not halt from any state before the head goes left of that row (<code>no_halt_inside</code>). So a halt is possible only after a visit to the left edge.</p>
         <p class="where"><code>lean/Inside.lean</code>; README section 'The left edge decides'</p>
       </div>
+      <div class="card">
+        <h3>What a halt needs</h3>
+        <p>If the machine halts before it comes back to the left edge, then at the last visit there the tape had a 0 at an even distance from the edge with a 1 right of it (<code>halt_needs_01</code>). In state C at an even distance the head runs over any row of the pairs 01 and 11 without turning (<code>cross_grid</code>).</p>
+        <p class="where"><code>lean/Front.lean</code>; README section 'What a halt needs'</p>
+      </div>
+      <div class="card">
+        <h3>Any row on the grid is crossed after a collapse</h3>
+        <p>The counter that is rebuilt in a gap meets any untouched row whose zeros lie at even distances from the left edge in state C, and the head runs over all of it (<code>cross_any</code>). This holds for every length of the gap and every such row, as long as the left part answers the packets needed. With zeros at odd distances there is no halt before the next visit to the left edge (<code>halt_needs_01</code>). Open is what happens when the left part stops answering.</p>
+        <p class="where"><code>lean/AnyRow.lean</code>, <code>lean/Front.lean</code>; README section 'What a halt needs'</p>
+      </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
     <div class="cards">
@@ -267,6 +277,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>A collapse that is stopped by a string K repairs a long row</h3>
         <p>After the sweep has turned at a string K or I5, the machine builds a new counter in the gaps left of it. In 3,240 random rows the head then came over the string in one of two ways, and never halted. With a last block of at least 400 words it was always an ordinary return (240 rows): the counters on the right go on, with a new left end. With shorter blocks it was mostly a second sweep, which erases them too. For single blocks this was checked for every length from 2 to 20,000 words: a second sweep up to 399, an ordinary return from 400 on. A run by jumps extends it to about 3.85&middot;10<sup>17</sup> words. There the new counter itself collapses. In 140 small rows with the same strings that collapse always changed even to odd, so longer blocks, up to the next collapse, probably get a second sweep. The real blocks have about 4<sup>100</sup> words or more, and the real row was not followed.</p>
         <p class="where"><code>py/collapse.py over</code>, <code>py/gap.py</code>, <code>py/follow.py</code>, <code>py/parity.py</code>, <code>regular/gap.c</code>; README sections 'What a collapse does' and 'The way back over the string'</p>
+      </div>
+      <div class="card">
+        <h3>After a collapse, rows off the grid can halt when the new counter collapses</h3>
+        <p>In all halting runs traced, the counter in the gap eats part of a row off the grid and collapses; the rest of the row is then on the grid, and the new sweep meets its first pair 01 in state E. For random rows and gaps of 20 to 90 cells about one in ten to one in five of the runs that end halts. For gaps of 120 cells or more none of 4,260 runs ended in 10<sup>6</sup> steps, so nothing is known about long gaps. With the real left end, one block and then random strings, none of 15,292 rows halted (274 unfinished).</p>
+        <p class="where"><code>regular/gap_halts.cpp</code>, <code>regular/behind.cpp</code>; README section 'What a halt needs'</p>
       </div>
       <div class="card">
         <h3>After a collapse: no halt from the real left end, but some other left ends halt</h3>
