@@ -68,16 +68,26 @@ class Machine:
                            check=True)
         self.directory = directory
 
-    def tapes(self, word, gap, n, rounds, copies=3):
-        """the runs behind the left end after the given rounds, for `copies` equal words `gap` apart"""
-        state, first, front = LEFT['L1']
-        tape = parse(front) + ((11, 0, n),) + (tuple(word) + ((11, 0, gap),)) * copies + parse(RIGHT['R1'], end=True)
-        now = cells(tape) * 3 / 22                              # the visit at which a run from one point is so long
-        written = now - (copies * gap + (copies - 1) * cells(word) / 11)    # and the first word was written
-        stops = ' '.join(str(int(2.8 * 5 ** k * written - now)) for k in rounds)    # just before its image is eaten
+    def follow(self, tape, stops):
+        """the runs of the tape at the given visits"""
+        state, first, _ = LEFT['L1']
         out = subprocess.run([os.path.join(self.directory, 'follow')], capture_output=True, text=True, timeout=300,
-                             input=f'{stops}\n{state} {first} ' + ' '.join('%d:%d:%d' % x for x in tape) + '\n').stdout
+                             input=' '.join(map(str, stops)) + f'\n{state} {first} ' + ' '.join('%d:%d:%d' % x for x in tape)
+                             + '\n').stdout
         return [tuple(tuple(map(int, x.split(':'))) for x in line.split()) for line in out.splitlines()]
+
+    def round(self, words, gap, n=100, rounds=(1,)):
+        """the tapes after the given rounds, for a list of words `gap` apart"""
+        tape = parse(LEFT['L1'][2]) + ((11, 0, n),)
+        for word in words:
+            tape += tuple(word) + ((11, 0, gap),)
+        tape += parse(RIGHT['R1'], end=True)
+        now = cells(tape) * 3 / 22                              # the visit at which a run from one point is so long
+        written = now - len(words) * gap - sum(map(cells, words[1:])) / 11      # and the first word was written
+        return self.follow(tape, [int(2.8 * 5 ** k * written - now) for k in rounds])       # before its image is eaten
+
+    def tapes(self, word, gap, n, rounds, copies=3):
+        return self.round([word] * copies, gap, n, rounds)
 
 
 def behind(tape):
