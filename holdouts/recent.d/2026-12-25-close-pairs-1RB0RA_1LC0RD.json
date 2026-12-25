@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-25",
+ "prs": [],
+ "kind": "analysis",
+ "title": "1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LF---_0RD1LB: a row in which at most two units come close at a time never halts",
+ "text": "In 1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LF---_0RD1LB a row of any number of units cannot halt as long as at most two of them are close at the same time, even if those two run into each other. This is a Lean theorem, for units of any length and any rhythm of the head. Three close units can halt, but only for certain rhythms, and a search over rows of colliding pairs found none that sends one. The machine stays open.",
+ "rests": "Lean kernel for the theorem; trusted computation for three and four units, partly samples",
+ "machines": [
+  "1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LF---_0RD1LB"
+ ]
+}
