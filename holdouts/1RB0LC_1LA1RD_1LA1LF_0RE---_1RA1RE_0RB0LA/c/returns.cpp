@@ -179,14 +179,19 @@ string text(const vector<Run> &t, size_t from, size_t to) {
   return out;
 }
 
+// the tape X(0, M, b)
+void start(ll b) {
+  for (const char *p = "10111110111110101010101010111011"; *p; p++) cell(l, *p - '0');
+  push(r, T, 0, 1); push(r, T, 1, b); push(r, T, 0, 3); push(r, T, 2, 1); push(r, T, 0, 6);
+}
+
 #ifndef NO_MAIN
 int main(int argc, char **argv) {
   if (argc < 3) { fprintf(stderr, "usage: returns B STEPS [ARRIVAL]\n"); return 1; }
   ll b = atoll(argv[1]), show = argc > 3 ? atoll(argv[3]) : 0;
   double limit = atof(argv[2]), next = 1e6;
   read_table();
-  for (const char *p = "10111110111110101010101010111011"; *p; p++) cell(l, *p - '0');
-  push(r, T, 0, 1); push(r, T, 1, b); push(r, T, 0, 3); push(r, T, 2, 1); push(r, T, 0, 6);
+  start(b);
 
   unordered_map<uint64_t, ll> last;           // form -> its last arrival
   ll arrivals = 0, seen = 0, wait = 0, fewest = 0, at = 0;

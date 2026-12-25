@@ -286,7 +286,68 @@ and V<sub>k</sub> = `a b a b^(2k+1) a b a b a`.
 
   For k = 2, 3, 4 the first word is `H b c^2 b^(10k-6) c b^2 c b c^2 b^(r-3) a b a b a` (6 of 6 tapes with r = 10k + 6 and 10k + 9); the words after it
   were not put in a rule. Every later word moves the last piece by one b, so an image is not a function of V<sub>k</sub> alone.
-- *Next.* Find a rule for the image of `a b a` that includes these counts.
+- The next section gives the rule behind these counts.
+
+**A rule with charges** (`py/charge_rule.py`, measured). Give a piece of 11 + 6q cells the charge q: a = -1, b = 0, c = 1, d = 2,
+`<29>` = 3, `<35>` = 4. The pieces of the tape are numbered places. When a wall group passes, counted from the group:
+
+  1. a charge -1 at an odd place hops one place to the right, and at an even place it stays;
+  2. if the group is D, every positive charge then moves one place to the left;
+  3. charges that meet are added, but a place holds at least -1: of two charges -1 one goes on to the right.
+
+- *One group, one word.* P<sub>2</sub>, P<sub>3</sub> and D, at even and odd distance, give the word of the rule in 8,223 of 8,223 tests with random
+  words, and in 570 of 570 with the words of the tapes of b = 41 and 66. Left out are the cases where two charges -1 meet and
+  a third is at most two places further on: there it holds in 30 of 261 random tests and in 0 of 6 with words of the tapes,
+  and new pieces or walls appear.
+- *Whole tapes.* Add one word (`a`, `a b a` or `a b a b a`) to a random list of 12 to 21 words. The rule gives the new image from the old one
+  in 120 of 120 cases if the images of the last 10 words are left out; for 8, 6 and 4 words in 117, 111 and 90.
+- *What it explains.* c and a cancel (1 - 1 = 0) and a d becomes b c. Only D moves positive charges, and only `a b a` sends D, so a
+  gap between a positive charge and an a behind it grows by one for each later `a b a`; these are the counters above. In a run (c a)<sup>k</sup>
+  the next D cancels everything but the two ends. T<sub>k</sub> becomes V<sub>k</sub> in the same way. After many D a word has all its positive charges at the left and all
+  its a at the right.
+- *What is missing* is the right end, where new pieces are written and three charges -1 often stand together. The next section
+  has a rule for it.
+
+**One wall at a time** (`py/one_wall.py`, measured). P<sub>j</sub> is two walls and D is four. A single wall is simpler than a group. Take the
+cut `<4>' <2> a` as one place. The wall runs over the places in pairs (first, second):
+
+  - first &ge; 0: (first, second) becomes (first - 1, second + 1);
+  - first = -1: nothing changes.
+
+- *Bad meetings.* This is right for 2,848 of 2,848 random words with charges -1 to 5, except when the wall meets three charges
+  -1 in a row, the first of them as the first of a pair (0 of 152). In plain b a wall leaves a c a c a c ... behind, and the
+  next wall turns that back into b. Two walls with opposite pairs give the rule for P<sub>j</sub> above.
+- *A finite automaton.* For words of charges -1, 0, 1 a wall is a finite automaton with 42 states, bad meetings included. It was
+  read off from the machine and is right for 1,500 of 1,500 random words of 27 to 52 places. With charges of 2 and more the search did not end.
+- *The right end.* Each wall that arrives writes `a a a`, and the end adds one b a visit in between. If d is the number of cells between
+  one wall and the next, the next `a a a` stands floor(d/11) + 2 places behind the one before, and its first a is the first of a pair for that wall.
+- *Whole images.* From the distances of the walls that the left end sends, these rules give the image of a random list of words
+  (a, ababa, cbcbc, T<sub>1</sub>, T<sub>2</sub>, 90 to 130 b apart) right to the last piece in all 54 of 120 lists without a bad meeting. The other 66 have one.
+- *`a b a` leads to one:* the third wall of D meets the `a a a` of the first. In 60 lists of words `a b a b a` and `a b a` there is a bad
+  meeting exactly when there is an `a b a`; the 14 others are right to the last piece.
+- *A bad meeting can halt the machine.* From S b<sup>60</sup> wall b<sup>11</sup> w b<sup>300</sup> R with w = `a^3 d^3 b a^3 d c a^3 d b a` the machine halts after 316,588 steps (plain step by step
+  run). With words of charges -1, 0, 1 only, the automaton has no halt. Whether such a word ever stands in front of a wall in the runs of the two machines
+  is not known; the next section looks at what they have met so far.
+
+**Bad meetings in the runs** (`py/bad_meetings.py`, `c/meetings.cpp`, measured; X(0, M, b) up to arrival 171,000).
+
+- *The search* looks at every wall at every arrival at the left end. On 3,000 random test words it found 627 of 629 bad meetings, with no
+  false alarm.
+- *How many:*
+
+| arrivals | 0 to 1,250 | to 2,500 | to 5,000 | to 10,000 | to 20,000 | to 40,000 | to 80,000 | to 160,000 | to 171,000 |
+|---|---|---|---|---|---|---|---|---|---|
+| b = 41 | 28 | 29 | 5 | 37 | 64 | 76 | 103 | 219 | 8 |
+| b = 66 | 26 | 31 | 3 | 33 | 11 | 135 | 7 | 199 | 67 |
+
+  They do not die out, but there are fewer per arrival. The largest charge in the first 40 places in front is 4.
+- *The same in both runs.* Of the first 512 bad meetings, 500 are the same words in the same order for b = 41 and 66, at other
+  times. Every word met for b = 66 is also met for b = 41. With other numbers of copies, compared with b = 41: 538 of 569 for b = 30, 539 of 551
+  for b = 53, 338 of 346 for b = 90, but 247 of 569 for b = 22. So b seems to change only the distances, once it is large enough, and the two
+  machines should halt together or not at all.
+- *Far from halting.* No word shares more than the first 4 of 18 places with the word that halts. Of 9,000 random words of 40 places that start with
+  `a a a`, none halts either. This does not exclude a later halt.
+- *Next.* Prove that the order of events does not depend on b (for b large enough), so that one argument settles both machines.
 
 **Control** (`end_table.py control`, 5&middot;10<sup>8</sup> steps). Matching visits alone prove little: eight unrelated token
 tapes also spend most visits in these cycles (56% to 77% at the left, 73% to 85% at the right). But the longest stretch

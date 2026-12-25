@@ -69,6 +69,19 @@ the `tail_round` above.
   cluster at the junction in their last record. The other tripling list,
   `1RB0LE_1RC0LB_1RD1RF_1RE0RB_1LA0RD_0RE---`, halts at the same cluster.
 
+### Does the real run build the cluster? (25 December 2026)
+
+* **A simulator on the list** (`c/lists.cpp`). It keeps the block lengths as numbers and uses the junction rules, so the
+  plain rounds are done in one stroke. Its tapes equal the machine's at all 39,474 records from the 30th to 1.5*10^9 steps. It ran to 10^20
+  steps (step counts here are estimates to leading order, from the number of sweeps): **the cluster does not form, and no halt.**
+* `0 111 00` at the junction is not a new case: D leaves the same cells of it as of `10 10 10`, so it is a block again.
+* **Why it is unlikely.** The part of the tape right of the junction is only read, so a cluster can come only from
+  places where the first block ran out and left an old junction behind. In random tests on small lists (`c/coincidences.cpp`: about 7,900 lists, the first
+  block forced to run out at chosen moments) the cluster never appeared with fewer than three run-outs close together, and
+  9 times with exactly three. In the real run, two run-outs within 300 cells of each other happened once away
+  from the right end, when the tape was 2,106 cells wide, in 57 run-outs up to 4*10^17 steps. The tape is now about 2*10^10 cells wide. If the
+  places of the run-outs were random, the chance of a cluster later on would be about 10^-13. This is a heuristic: the run has no random element.
+
 ### The run (`c/m5fast.c`)
 
 `m5fast` applies the three kinds of rounds in one stroke wherever they fit (also with more than two blocks between,
@@ -86,8 +99,8 @@ transition is C reading 1; none of the proved rounds can halt.
 
 ## For later
 
-* Decide whether the run can build the cluster `0 <0> 1 <0> 1 <0> 1 <1> 0` at a junction. The junction only reads the tape to
-  its right, which was written at the right end by earlier sweeps, so the question is which words the right end can write.
+* A proof that the machine runs for ever has to show that three run-outs never fall close together. That is a statement about the
+  block lengths as numbers, and no pattern in them is known.
 * The sweeps that involve the end of the tape, for lists of any length (`tail_round` has 0, 1 or 2 blocks between).
 * Middle blocks of 0 or 1, and `00` after a block below 2, are not covered; neither case occurs in the first 3*10^8 steps.
 
@@ -99,6 +112,9 @@ gcc -O2 -o rec holdouts/1RB1LC_1LA0RE_0LD---_1RE0LF_1RF0RD_1LD0LB/c/rec.c && ./r
 gcc -O2 -o m5fast holdouts/1RB1LC_1LA0RE_0LD---_1RE0LF_1RF0RD_1LD0LB/c/m5fast.c
 python3 holdouts/1RB1LC_1LA0RE_0LD---_1RE0LF_1RF0RD_1LD0LB/lean/sweeps_check.py 3e8   # the sweep theorems against the real run, about a minute
 gcc -O2 -o findlists holdouts/1RB1LC_1LA0RE_0LD---_1RE0LF_1RF0RD_1LD0LB/c/findlists.c && ./findlists 1 0 60 200000 9 5   # random lists that halt
+g++ -O2 -o lists holdouts/1RB1LC_1LA0RE_0LD---_1RE0LF_1RF0RD_1LD0LB/c/lists.cpp && gcc -O2 -o records holdouts/1RB1LC_1LA0RE_0LD---_1RE0LF_1RF0RD_1LD0LB/c/records.c
+./records 1500000000 | cut -d' ' -f2 | tail -n +30 > r.txt; ./lists $(head -1 r.txt) 60 39474 | cmp - r.txt   # list simulator against the machine
+./lists $(head -1 r.txt) 1500      # to 10^20 steps, 25 minutes
 SZ=268435456 ./m5fast 12 11   # checked against the plain machine to 10^11 steps, 7 minutes
 ./m5fast 18                   # the long run
 ```

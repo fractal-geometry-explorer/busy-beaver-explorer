@@ -1,0 +1,59 @@
+# neighbours.py left_units.txt rows.txt
+starts 2888 states 30952 closed sets 2 sizes [11188, 11188] ; states on cycles outside them 352
+on such a cycle the head never comes between the units; before a closed set is reached it travels right between them at most 5 times
+settled neighbours: 286 of 722
+gap mod 4 (row: left unit, column: right unit; * both 0 and 2)
+                   11100 2 2 2 0 0 0 0 0 0 0 0 0 0 0 0 0
+                 1110000 0 * * 2 2 2 2 2 2 2 2 2 2 2 2 2
+                 1110100 2 * * 0 0 0 0 0 0 0 0 0 0 0 0 0
+               111010000 0 * * 2 2 2 2 2 2 2 2 2 2 2 2 2
+               111010100 2 * * 0 0 0 0 0 0 0 0 0 0 0 0 0
+             11101010000 0 * * 2 2 2 2 2 2 2 2 2 2 2 2 2
+             11101010100 2 * * 0 0 0 0 0 0 0 0 0 0 0 0 0
+           1110101010000 0 * * 2 2 2 2 2 2 2 2 2 2 2 2 2
+           1110101010100 2 * * 0 0 0 0 0 0 0 0 0 0 0 0 0
+         111010101010000 0 * * 2 2 2 2 2 2 2 2 2 2 2 2 2
+         111010101010100 2 * * 0 0 0 0 0 0 0 0 0 0 0 0 0
+       11101010101010000 0 * * 2 2 2 2 2 2 2 2 2 2 2 2 2
+       11101010101010100 2 * * 0 0 0 0 0 0 0 0 0 0 0 0 0
+     1110101010101010000 0 * * 2 2 2 2 2 2 2 2 2 2 2 2 2
+     1110101010101010100 2 * * 0 0 0 0 0 0 0 0 0 0 0 0 0
+   111010101010101010000 0 * * 2 2 2 2 2 2 2 2 2 2 2 2 2
+neighbours in the rows of the run: 979867, outside the table: 0
+
+# a second program (rowgroups.cpp with the pairs as starts and nothing dropped, every rhythm): the same 286 pairs from the 105 real ones, 1,426 configurations
+# two units that collide in every way, from the settled positions, every rhythm: 41,475 configurations (complete), no halt
+# three units, from settled positions of the real run, every rhythm: 2,786 halting arrivals, as from all positions
+
+# neighbourmc, 12 visits a tape, gaps up to 148 cells; first, 5th, 20th and last round
+M=2, 20000 samples a round, 77 rounds. windows of 2 groups: real rows 61738, windows 2280, tokens 738
+round 0: new windows 28422, all 30702, tokens 6698, tapes with something new 6228 of 20000, halts 0, unfinished 0, misfit 0;windows of list units only 198, with one close group 11615; different groups 3240, right ends 3453
+round 4: new windows 19475, all 126688, tokens 29503, tapes with something new 5714 of 20000, halts 0, unfinished 0, misfit 0;windows of list units only 199, with one close group 33318; different groups 11134, right ends 18363
+round 19: new windows 10283, all 323633, tokens 74800, tapes with something new 3387 of 20000, halts 0, unfinished 0, misfit 0;windows of list units only 203, with one close group 68870; different groups 24962, right ends 49832
+round 76: new windows 6902, all 774640, tokens 174606, tapes with something new 2371 of 20000, halts 0, unfinished 0, misfit 0;windows of list units only 210, with one close group 141717; different groups 53625, right ends 120975
+M=3, 20000 samples a round, 75 rounds. windows of 3 groups: real rows 61738, windows 4857, tokens 738
+round 0: new windows 21812, all 26669, tokens 2059, tapes with something new 3941 of 20000, halts 0, unfinished 0, misfit 0;windows of list units only 772, with one close group 8562; different groups 1202, right ends 852
+round 4: new windows 11918, all 92367, tokens 6090, tapes with something new 2948 of 20000, halts 0, unfinished 0, misfit 0;windows of list units only 930, with one close group 23314; different groups 3381, right ends 2703
+round 19: new windows 6104, all 202914, tokens 13912, tapes with something new 1670 of 20000, halts 0, unfinished 0, misfit 0;windows of list units only 992, with one close group 42987; different groups 6927, right ends 6979
+round 74: new windows 3201, all 421625, tokens 28213, tapes with something new 931 of 20000, halts 0, unfinished 0, misfit 0;windows of list units only 1055, with one close group 77727; different groups 13069, right ends 15138
+M=2, 10000 samples a round, 40 rounds. windows of 2 groups: real rows 61738, windows 2280, tokens 738
+round 0: new windows 21062, all 23342, tokens 5367, tapes with something new 4050 of 10000, halts 0, unfinished 0, misfit 0;windows of list units only 185, with one close group 9181; different groups 2468, right ends 2894
+round 4: new windows 11499, all 78498, tokens 19827, tapes with something new 3076 of 10000, halts 0, unfinished 0, misfit 0;windows of list units only 196, with one close group 22978; different groups 7390, right ends 12431
+round 19: new windows 6653, all 199693, tokens 50195, tapes with something new 2043 of 10000, halts 0, unfinished 0, misfit 0;windows of list units only 199, with one close group 46726; different groups 16746, right ends 33443
+round 39: new windows 5602, all 324392, tokens 80026, tapes with something new 1780 of 10000, halts 0, unfinished 0, misfit 0;windows of list units only 202, with one close group 68054; different groups 25131, right ends 54889
+M=3, 10000 samples a round, 40 rounds. windows of 3 groups: real rows 61738, windows 4857, tokens 738
+round 0: new windows 16238, all 21095, tokens 1789, tapes with something new 2655 of 10000, halts 0, unfinished 0, misfit 0;windows of list units only 719, with one close group 7029; different groups 1048, right ends 736
+round 4: new windows 7717, all 61245, tokens 4556, tapes with something new 1791 of 10000, halts 0, unfinished 0, misfit 0;windows of list units only 870, with one close group 16897; different groups 2502, right ends 2049
+round 19: new windows 4336, all 135996, tokens 10168, tapes with something new 1123 of 10000, halts 0, unfinished 0, misfit 0;windows of list units only 938, with one close group 31289; different groups 5061, right ends 5102
+round 39: new windows 3246, all 209690, tokens 15599, tapes with something new 884 of 10000, halts 0, unfinished 0, misfit 0;windows of list units only 981, with one close group 44510; different groups 7333, right ends 8261
+M=4, 10000 samples a round, 40 rounds. windows of 4 groups: real rows 61738, windows 8383, tokens 738
+round 0: new windows 13360, all 21743, tokens 1237, tapes with something new 1695 of 10000, halts 0, unfinished 0, misfit 0;windows of list units only 768, with one close group 5200; different groups 774, right ends 458
+round 4: new windows 8429, all 63959, tokens 2426, tapes with something new 1426 of 10000, halts 0, unfinished 0, misfit 0;windows of list units only 1235, with one close group 12650; different groups 1653, right ends 768
+round 19: new windows 4477, all 149008, tokens 4813, tapes with something new 898 of 10000, halts 0, unfinished 0, misfit 0;windows of list units only 1919, with one close group 24784; different groups 3180, right ends 1628
+round 39: new windows 3296, all 219889, tokens 6814, tapes with something new 659 of 10000, halts 0, unfinished 0, misfit 0;windows of list units only 2336, with one close group 34477; different groups 4364, right ends 2445
+M=6, 10000 samples a round, 40 rounds. windows of 6 groups: real rows 61738, windows 18578, tokens 738
+round 0: new windows 19577, all 38155, tokens 1129, tapes with something new 1357 of 10000, halts 0, unfinished 0, misfit 0;windows of list units only 944, with one close group 7263; different groups 719, right ends 405
+round 4: new windows 8085, all 84776, tokens 1833, tapes with something new 712 of 10000, halts 0, unfinished 0, misfit 0;windows of list units only 1129, with one close group 10918; different groups 1333, right ends 495
+round 19: new windows 2710, all 150160, tokens 2738, tapes with something new 274 of 10000, halts 0, unfinished 0, misfit 0;windows of list units only 1328, with one close group 15346; different groups 2090, right ends 643
+round 39: new windows 1553, all 193355, tokens 3272, tapes with something new 158 of 10000, halts 0, unfinished 0, misfit 0;windows of list units only 1416, with one close group 17559; different groups 2541, right ends 726
+control: a file with the single row "51 I3 8 O4 I3 O2 15", which is known to halt: 200 of 200 tapes halt

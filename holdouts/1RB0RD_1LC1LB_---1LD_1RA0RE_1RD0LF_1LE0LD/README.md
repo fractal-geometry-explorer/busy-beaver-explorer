@@ -116,11 +116,47 @@ A met `1100` 23,036 times after the first steps. The next cell was a 1 every tim
   Of the other 58,151 changes only 2 did. So the word is hard to reach, but a tape that does not contain it can still make it.
 - n-gram closures (left and right halves known by their words of n cells) reach a halt for n = 4, 6, 8, 10, 12 and 14; n = 16 ran out of room.
 
-A proof of non-halting needs a property of the run's own tape that a single changed cell can break. If there is none, the active zone looks
-statistically steady, and a halt would be a matter of time: no meeting in 4·10^11 steps means a rate below about 10^-11 per step.
+**No halt in 10^13 steps** (computation, `c/blockhunt.c`: a table run over 12-cell blocks, compared with a cell-by-cell run up to 4·10^8 steps).
+The run from blank tape reached step 10^13 with its right end about 4.06·10^9 cells out; the head never went back more than 75,108 cells after the
+last visit to the left end. Three comparison runs of the same length, each with one cell changed at step 10^8, did not halt either. If a halt has a steady
+rate in the active zone, 4·10^13 steps without one put it below about 7.5·10^-14 per step (95%). That is a heuristic, not a bound on this run.
 
-Next step: a long run of `c/hunt.c` (10^13 steps take about 5 hours on one core), or an exact map of how the single extra cells between runs of `10` move and
-merge, since `110001` needs two of them within five cells.
+A proof of non-halting needs a property of the run's own tape that a single changed cell can break. If there is none, a halt is a matter of time.
+
+## Walls and stray cells (25 December 2026)
+
+Call two equal neighbours a *wall* (`00` or `11`) and the number of cells from one wall to the next the *gap*. In the `1010…` sea walls of
+the two types alternate with even gaps; an odd gap, between two walls of the same type, is a *stray cell*.
+
+**Moves** (Lean, `lean/Walls.lean`, kernel). Going right in D the head reads pairs. It crosses every row of pairs `10` and `01`, turning each
+into the other (`pass`), so walls between pairs stay where they are and only change type. A wall inside a pair turns the head: `11` (`turn11`), `000` (`turn000`), or
+`001` (`turn001_a`, `turn001_b`, and `turn001_halt`, which is the halt). Going left in E the head turns at the first 0 out of step (`back0`) or at `11` (`back11`).
+So the head sees nothing but strays when it goes right, and every wall when it goes left.
+
+**The halt in these terms.** `110001` is `11`, gap 2, `00`, gap 1, `00`.
+
+**The even-gap rule** (observed, `c/gaps.c`). In four runs of 1.5·10^11 steps (the real one, and three with one cell changed) A met `1100` 34,650 times after step 1,000.
+The gap from that `00` to the next wall was even in all 34,644 cases where that wall is less than 78 cells away; in the other 6 it is further and was not measured. A halt needs gap 1. **If the rule always holds, the machine never halts.**
+
+**Where it comes from** (observed). About half of the near misses could be traced back. In the common shapes the `1100` is written when the head goes left into a tape ending `1001001 10`, and
+the next wall on the right is then a `11`. Such a link, between the word on the left and the type of the first wall on the right however far away, is usual in this
+run but mostly not strict: `0101 0101 0011` on the left had `11` on the right 647,660 times and `00` 10,466 times. For the words behind the near misses no exception was seen.
+
+**No proof yet.** `c/wallclose.cpp` looks for a closed set of tapes known by the lengths of the nearest few gaps on each side, capped with their parity kept. All 24 settings tried (1 to 6
+gaps, caps 4 to 14) fail: 23 reach a halt that the real run does not show, and one ran out of room. So the rule depends on more than the nearest gaps.
+
+Two more ways to look for such a set also fail (computation, 25 December 2026):
+
+- Backwards from the halt (`c/backset.cpp`, with the words the real run shows from `c/seenwords.cpp`): collect every pattern the run must never meet. The list closes for
+  all 8 settings tried (3 to 6 gaps, caps 4 to 10; 1,429 to 176,581 patterns), but each list contains the blank start, so it proves nothing.
+  (A first version left the start out. It treated a written 0 and a never-visited 0 as different when stepping back, which is wrong.)
+- Forwards, with whole-side counts added (`c/sideclose.cpp`: length, walls, odd gaps, ones and an alternating sum, each modulo 2, 3 or 5): all 18 settings with counts, at 3 or 4 gaps,
+  reach a halt. Without counts, the shortest false route to a halt takes 30 steps with 2 gaps known (caps 12 to 30) and 62 with 3 (cap 8). With 4 gaps (caps 6 and 8) and 5 (cap 6)
+  the search ran out of room with none found in the first 110 to 149 steps. Knowing longer gaps hardly helps; knowing more gaps does.
+
+So a proof has to describe the whole list of gaps, not the nearest few.
+
+Next step: find a rule for the whole list of gaps at a turn, for example what one full trip of the head does to it, and look for the even-gap rule there.
 
 ## Pages
 

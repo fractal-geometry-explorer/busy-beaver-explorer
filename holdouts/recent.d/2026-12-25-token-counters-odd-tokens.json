@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-25",
+ "prs": [],
+ "kind": "observation",
+ "title": "Two slow counters: when the odd token made at the right end does no harm",
+ "text": "1RB1LE_1LC0LF_1LA1RD_1LB0RD_0LC0LA_---1RA: one odd block alone never led to a halt in 246,612 random runs, and a measured law of the resets (6,342 of 6,342 random steps, and the real run since 2^13 steps) says it is gone before the next one, unless a number at the right end, moved by one bit per reset, has counted down to 1. 1RB1LD_1RC0RB_1LA1LE_1LC0LA_1LF0RD_0LB---: whether the odd gap can halt depends on the far part of the list only through an automaton with 9 states, one of them safe, and every real list from 2^216 to 2^2371 steps passes through the safe one. Both stay open: neither law is proved.",
+ "rests": "Python measurements on the real runs and on random lists; no new proof",
+ "machines": [
+  "1RB1LE_1LC0LF_1LA1RD_1LB0RD_0LC0LA_---1RA",
+  "1RB1LD_1RC0RB_1LA1LE_1LC0LA_1LF0RD_0LB---"
+ ]
+}

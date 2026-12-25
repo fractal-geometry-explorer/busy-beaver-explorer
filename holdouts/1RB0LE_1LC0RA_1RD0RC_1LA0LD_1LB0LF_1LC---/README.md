@@ -32,6 +32,8 @@ The machine halts only when F reads a 1; F is entered from E reading a 1, so `1 
 - `lean/Fork.lean` (kernel, hand-written): a halt needs an unsafe fork.
 - `lean/Both.lean` (kernel, hand-written): both sides stay clean, and the five dangerous words.
 - `lean/Source.lean` (kernel, hand-written): the four sources of a dangerous fork.
+- `lean/Gaps.lean` (kernel, hand-written): the stored side as a list of gaps, and the one stored word a halt needs.
+- `lean/Period.lean` (kernel, hand-written): dangerous stored words come in families with period 3.
 - `c/visits.c` (trusted, our code): in the first 2·10⁸ steps the machine is in state F 111,044 times, always on a 0.
 
 ## The settled zone at the left end (25 December 2026)
@@ -190,6 +192,50 @@ not there with `0110` either, whatever the next cell is.
 
 Not known: why. The question is now about the stored side alone: does the head, in these two positions, ever meet
 `11010010` or `10000010`? Longer lists of short forbidden words (up to 12 cells) did not settle it.
+
+## How the stored side is built up (25 December 2026)
+
+Between five modes of the head there are 62 moves, listed by `py/moves.py` in the folder of `1RB0LE_1LC0RA_1RD0RC_1LA0LD_1LB0LF_1LC---`. Three matter
+for the stored side:
+
+- **P** writes: it reads the other side as pieces `01`, `101`, `1101` and stores `10`, `100`, `1000` for them, until it meets `00`.
+- **k** (with the helpers D and E) takes stored words away again and writes them, respelled, to the other side.
+- **K** turns the head round.
+
+So the stored side is best read as a list of gaps: the number of `0`s after each `1`. Proved in `lean/Gaps.lean` (kernel, about
+75 seconds and 4.5 GB of memory), as long as no source turns up:
+
+- a gap is at most 3, except right at the top, where it can be 4 or 5 for a moment;
+- a gap of 3 is only found among the last few cells, never deeper; no two gaps in a row are 0 below the top, and a gap 0 is not followed by a gap of 2 or more (`Built`,
+  `Clean`; the exact places are in the list `marks`).
+
+This removes two of the four sources above, because `10000010` has a gap of 5. **A halt needs the stored word `11010010`**, the
+gaps 0, 1, 2, 1, right before the head (`halt_needs_word`, `never_halts_without_word`).
+
+Measured in 10^9 steps (`c/gaps.cpp` in the folder of `1RB0LE_1LC0RA_1RD0RC_1LA0LD_1LB0LF_1LC---`, start state 0; every 16th mark, the 40 gaps nearest to the head): at
+10,701,526 marks the word `11010010` is not stored anywhere at the marks k and K, neither at the top nor deeper.
+
+Not known: why. Followed further back in the same way, the word needs other words such as `11010110110`, these need others, and
+their number grows with every round (7, 6, 7, 8, 19, 39 in one search), so this chain does not end by itself. A closure over
+all words of up to 18 cells on both sides also still reaches a halt.
+
+## Period 3 (25 December 2026)
+
+The list of stored words that lead to `11010010` has a pattern. Read a stored word as gaps (the number of `0`s after each `1`); most
+gaps are 1. **Making a run of gaps of 1 longer by three changes nothing.** Proved in `lean/Period.lean` (kernel):
+
+- On its way out the head takes `101010` away in 18 steps, writes `010110` on the other side, and is in the same situation as
+  before (`pass`, `passes` for any number of them). So a long run matters to what lies below only through its length modulo 3.
+- An infinite family (`family`): for every n the stored word `11010010 (101010)^(n+1) 100010` with the head at `0110` leads to
+  the source after 26 + 18 n steps, whatever else is on the tape.
+
+Measured (`py/period.py` in the folder of `1RB0LE_1LC0RA_1RD0RC_1LA0LD_1LB0LF_1LC---`): there are 504 shortest dangerous words of at most 28 cells that begin
+with a `1`. In 1,996 of the 1,999 places where they have a run of gaps of 1, the lengths 4 to 16 are dangerous with period 3.
+
+This is why lists of short forbidden words cannot settle the question: they do not see the length of a long run modulo 3.
+A description that does count modulo 3 was tried as well (`c/closure.cpp`, up to 6 runs on each side). It still allows a
+halt, so more is needed. The real run looks simple in these terms: with two runs kept on each side it uses about 300 classes
+on one side and 250 to 270 on the other in 8 * 10^7 steps, and few new ones towards the end.
 
 ## What is open, next steps
 

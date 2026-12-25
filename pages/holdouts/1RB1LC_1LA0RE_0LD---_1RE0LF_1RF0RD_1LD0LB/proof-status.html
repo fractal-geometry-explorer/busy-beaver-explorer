@@ -88,7 +88,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
-      <p><b>The question is open.</b> Left of the start the tape is a list of blocks of <code>a = 10</code> separated by <code>s = 01100</code>, with one junction cell j somewhere. Lean proves three kinds of rounds, each for all block lengths: the junction in the first block moves a word over (two more on the left, one fewer on the right); the junction in a later block makes the first block pay one word, the block before the junction gain three and the block after it lose one, the blocks in between being crossed unchanged (proved with up to two blocks between); and with no junction, the first block pays one word into a run of <code>1001100</code> words at the right end. The second kind is the tripling: a block of c words that the junction passes comes back as 3c plus a few. Jumping over these rounds, the run is followed exactly (checked against the machine to 10<sup>11</sup> steps) to 10<sup>12</sup> steps without a halt. The junction meeting a separator and the first block running out are instances of three junction rules, now proved for lists of any length. But some lists of the same form halt: Lean checks one with seven blocks, which stops after 31,746 steps. So a proof that the machine runs for ever has to use more than the form of the tape.</p>
+      <p><b>The question is open.</b> Left of the start the tape is a list of blocks of <code>a = 10</code> separated by <code>s = 01100</code>, with one junction cell j somewhere. Lean proves three kinds of rounds, each for all block lengths: the junction in the first block moves a word over (two more on the left, one fewer on the right); the junction in a later block makes the first block pay one word, the block before the junction gain three and the block after it lose one, the blocks in between being crossed unchanged (proved with up to two blocks between); and with no junction, the first block pays one word into a run of <code>1001100</code> words at the right end. The second kind is the tripling: a block of c words that the junction passes comes back as 3c plus a few. Jumping over these rounds, the run is followed exactly (checked against the machine to 10<sup>11</sup> steps) to 10<sup>12</sup> steps without a halt. The junction meeting a separator and the first block running out are instances of three junction rules, now proved for lists of any length. But some lists of the same form halt: Lean checks one with seven blocks, which stops after 31,746 steps. So a proof that the machine runs for ever has to use more than the form of the tape. A simulator on the block lengths runs to about 10<sup>20</sup> steps without a halt.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -177,6 +177,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>lean/sweeps_check.py</code></p>
       </div>
       <div class="card">
+        <h3>No cluster and no halt to about 10<sup>20</sup> steps</h3>
+        <p><code>c/lists.cpp</code> runs the machine on the list of block lengths, with the junction rules. Its tapes equal the machine's at all 39,474 records from the 30th up to 1.5&middot;10<sup>9</sup> steps. It ran to about 10<sup>20</sup> steps (7&middot;10<sup>9</sup> sweeps) without a halt and without the cluster at the junction.</p>
+        <p class="where"><code>c/lists.cpp</code>, <code>c/records.c</code></p>
+      </div>
+      <div class="card">
         <h3>An accelerated simulator, checked against the machine</h3>
         <p><code>c/m5fast.c</code> applies the three kinds of rounds in one stroke wherever the tape has their form (with any number of blocks between; the step counts follow the same pattern), and simulates the rest. Run beside the plain machine it agrees in tape and state at all 13,356 records in D on the left (every jump included) up to 1.015&middot;10<sup>11</sup> steps.</p>
         <p class="where"><code>c/m5fast 12 11</code></p>
@@ -200,6 +205,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <h3><span class="tag t-heur">heuristic</span> Evidence only</h3>
     <div class="cards">
       <div class="card">
+        <h3>The cluster needs three coincidences</h3>
+        <p>In about 7,900 random small lists with the first block forced to run out at chosen moments, the cluster never appeared with fewer than three run-outs close together. In the real run two run-outs came within 300 cells of each other once away from the right end, when the tape was 2,106 cells wide. If the later places were random, the chance that the cluster ever forms would be about 10<sup>&minus;13</sup>. The run is not random, so this is not a proof.</p>
+        <p class="where"><code>c/coincidences.cpp</code>, <code>c/lists.cpp</code></p>
+      </div>
+      <div class="card">
         <h3>Why the blocks triple</h3>
         <p>While the junction sits in a block after a separator, every round moves one word from the block after the junction to the block before it and adds two more there (b &rarr; b+3, c &rarr; c&minus;1). So a block of c words that the junction passes leaves 3c words plus what was there before, which matches the pairs seen earlier (3, 11 &rarr; 9, 41 &rarr; 35, 123, ...); the first block pays for it, one word a round. What happens when the junction reaches a separator, or the first block runs out, is still simulated, not decoded.</p>
       </div>
@@ -213,7 +223,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <div class="cards">
       <div class="card open">
         <h3>Does it halt from blank tape?</h3>
-        <p>Not known. The only halting transition is C reading 1. None of the three junction rules halts, so a halt needs another junction, such as the cluster <code>0 &lt;0&gt; 1 &lt;0&gt; 1 &lt;0&gt; 1 &lt;1&gt; 0</code>, which some lists of blocks do build. What is missing is a description of the words the right end of the tape can write.</p>
+        <p>Not known. The only halting transition is C reading 1. None of the three junction rules halts, so a halt needs another junction, such as the cluster <code>0 &lt;0&gt; 1 &lt;0&gt; 1 &lt;0&gt; 1 &lt;1&gt; 0</code>, which some lists of blocks do build. The run has not built it in about 10<sup>20</sup> steps. What is missing is a reason why the first block can never run out three times at nearly the same place.</p>
       </div>
     </div>
   </section>

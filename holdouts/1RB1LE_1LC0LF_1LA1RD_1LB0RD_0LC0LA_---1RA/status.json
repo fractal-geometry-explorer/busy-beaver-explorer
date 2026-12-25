@@ -14,20 +14,20 @@
  "asof": "Status as of 25 December 2026.",
  "verdict": [
   "<b>The question is open.</b> The exact halting condition is proved in Lean, with a token model that covers every case. No halt in the first 2<sup>83</sup> steps by the kernel alone, in the first 2<sup>455</sup> with <code>native_decide</code>, and in the first 2<sup>4211</sup> in C++.",
-  "<b>Where a halt would come from.</b> State E meets a gap of exactly one 0 with another 0 behind the next 1. The digits of the counter forbid this; only the odd blocks made at the right end of the tape could bring it about.",
-  "<b>What a proof needs.</b> An invariant for the word that is left when the right end is used up. A finite set of residues mod 4 with the last few tokens on each side is not enough."
+  "<b>Where a halt would come from.</b> State E meets a gap of exactly one 0 with another 0 behind the next 1. The digits of the counter forbid this. The odd block made each time the right end is used up does no harm by itself; two of them would have to meet.",
+  "<b>What a proof needs.</b> A measured law says when the odd block disappears in time: always, unless a small number at the right end has counted down to 1. The law, and the bit at the left end that steers it, are not proved."
  ],
  "halting_odds": {
   "asof": "25 December 2026",
   "log10_p_ever": null,
-  "p_ever": "no model yet",
-  "p_hunt": "unknown",
-  "outlook": "unknown",
-  "route": "decode",
-  "target": "unknown",
-  "model": "A complete token model: the halting pattern is a gap 1 with a gap of at least 1 behind it under state E. Digits exclude it; blocks that are 2 mod 4, made each time the right end is used up, could bring it about. No probability model for them yet.",
-  "proof": "No random model yet.",
-  "basis": "none: no map or random element in the repo yet",
+  "p_ever": "below about 1 in 10,000 if the bits are fair coins",
+  "p_hunt": "negligible: the right end is far from its weak point at 2^4211 steps",
+  "outlook": "unlikely",
+  "route": "proof",
+  "target": "walk",
+  "model": "At each reset the right end is in a state A(m) or B(m), and a bit moves it: A(m) to B(m) or A(m - 1), B(m) to A(m + 2) or itself. The odd block of a reset disappears before the next one unless the state is A(1). With fair bits m drifts up and falls to 1 with chance about 6% from the last reset seen; about 4,900 random visits to A(1) gave no halt, so a halt there has a chance below about 1 in 1,600 (rule of three; short random lists).",
+  "proof": "The law of the resets as a theorem, and then either that the bits never lead to A(1) again or that A(1) is harmless.",
+  "basis": "py/resets.py: the real run and random lists",
   "confidence": "low"
  },
  "claims": [
@@ -66,6 +66,12 @@
    "title": "No halt in the first 2<sup>4211</sup> steps",
    "text": "The token simulator with the jumps, in C++, three minutes. Its rules agree with the raw machine on 6,000 random frames (178 of them halting) and its jumps with the rules on 3,437 random frames (<code>py/tokens.py test</code>). The step count is a lower bound.",
    "where": "<code>c/tokens.cpp</code>, <code>py/tokens.py</code>"
+  },
+  {
+   "level": "heuristic",
+   "title": "The law of the resets",
+   "text": "At a reset the word right of the head is used up. If the list of gaps is clean then (gaps 3 mod 4 and gaps 0 in fours, but for one gap 0 at the far left, the bit), 246,612 random runs reached no halt before the next reset (3,496 of them stopped after 8,000 rules). Write A(m) for p = 4m + 3 ones and B(m) for p = 9 with 4m gaps 0 next to the head. For m &ge; 2 the next list is clean again, and the bit 0 leads from A(m) to B(m) and from B(m) to A(m + 2), the bit 1 from A(m) to A(m &minus; 1) and from B(m) to itself. This holds at all 12 steps of the real run since 2<sup>13</sup> steps and at 6,342 of 6,342 random ones. After A(1) the list is not clean; about 4,900 random visits there gave no halt.",
+   "where": "<code>py/resets.py</code>"
   },
   {
    "level": "kernel",
@@ -154,7 +160,7 @@
   {
    "level": "open",
    "title": "Does it halt from blank tape?",
-   "text": "Not known. The machine halts exactly when E meets a gap 1 with a gap of at least 1 behind it. Away from the right end the residues of the tokens mod 4 rule that out, but each time the right end is used up a block that is 2 mod 4 is made, and nothing proved so far controls what happens when it comes to the front. In 2<sup>4211</sup> steps it has always been harmless.",
+   "text": "Not known. The machine halts exactly when E meets a gap 1 with a gap of at least 1 behind it. Digits rule that out, and the odd block made at each reset seems to do no harm alone. The law of the resets says it is gone before the next one, except after a reset A(1), which comes only after enough bits 1. Neither the law nor the way the bits behave is proved.",
    "where": ""
   }
  ],

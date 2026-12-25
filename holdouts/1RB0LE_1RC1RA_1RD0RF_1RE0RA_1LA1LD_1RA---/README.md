@@ -99,6 +99,13 @@ So the theorems about that table hold here too, in particular `f_turn`, `f_turn_
 length. A complete search found no automaton with at most 6 states that proves non-halting for the four starts at once.
 Which words can be written, and so whether the machine halts, stays open; the details are in that folder.
 
+## The trip game (25 December 2026)
+
+The shared table is now reduced to a game with about a dozen rules on two lists of numbers
+([`lean/Trips.lean`](../1RB0RC_1LC1LA_1RD0LB_1RE1RC_1RA0RF_1RC---/lean/Trips.lean), kernel; rules and results in [that folder](../1RB0RC_1LC1LA_1RD0LB_1RE1RC_1RA0RF_1RC---/README.md)). If the game never
+stops from the position that belongs to start state C, this machine never halts. It ran 10^10 rules from there without a
+stop (about 6.3·10^10 machine steps). No closed set of tapes that would prove it was found.
+
 <!-- related machines: written by holdouts/related.py -->
 
 ## Related machines

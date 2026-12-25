@@ -12,7 +12,7 @@
  ],
  "asof": "Status as of 25 December 2026.",
  "verdict": [
-  "<b>The question is open.</b> Lean proves no halt in the first 10<sup>7</sup> steps, the C simulator none in 10<sup>9</sup>. The macro structure described below is observed in the simulation, not proved."
+  "<b>The question is open.</b> Lean proves no halt in the first 10<sup>7</sup> steps, a C run none in 10<sup>13</sup>. The macro structure described below is observed in the simulation, not proved."
  ],
  "halting_odds": {
   "asof": "8 December 2026",
@@ -131,6 +131,12 @@
   },
   {
    "level": "trusted",
+   "title": "No halt in the first 10<sup>13</sup> steps",
+   "text": "A table-driven run over blocks of 12 cells, compared with a cell-by-cell run up to 4&middot;10<sup>8</sup> steps, reaches step 10<sup>13</sup> without a halt. The right end is then about 4.06&middot;10<sup>9</sup> cells out. Three comparison runs of the same length with one cell changed did not halt either.",
+   "where": "<code>c/blockhunt.c</code>"
+  },
+  {
+   "level": "trusted",
    "title": "How close the run comes to a halt",
    "text": "In 10<sup>11</sup> steps from blank tape, and in three runs of that length with one cell changed, A met 1100 23,036 times after the first steps, and the next cell was a 1 every time. A halt needs 01 there.",
    "where": "<code>c/hunt.c</code>"
@@ -140,6 +146,18 @@
    "title": "The halting word is rare, not visibly forbidden",
    "text": "Of 60,000 single-cell changes near the right end, 1,849 wrote 110001 themselves and 524 of those led to a halt within 10<sup>6</sup> steps. Of the other 58,151, 2 did. So a tape without the word can make it, and a proof of non-halting would need a property special to the run's own tape.",
    "where": "<code>c/pert.c</code>"
+  },
+  {
+   "level": "kernel",
+   "title": "How the head meets walls",
+   "text": "Call two equal neighbours a wall. Going right in state D the head crosses every row of pairs 10 and 01 and turns each into the other, so walls between pairs stay in place. Only a wall inside a pair (11, 000 or 001) turns it, and 001 after the pairs 01, 10 is the halt.",
+   "where": "<code>pass</code>, <code>turn11</code>, <code>turn000</code>, <code>turn001_a</code>, <code>turn001_b</code>, <code>turn001_halt</code>, <code>lean/Walls.lean</code>"
+  },
+  {
+   "level": "heuristic",
+   "title": "The even-gap rule",
+   "text": "In four runs of 1.5&middot;10<sup>11</sup> steps (the real one and three with one cell changed) A met 1100 34,650 times after step 1,000, and the next wall was an even number of cells further on in all 34,644 cases where it is less than 78 cells away (the other 6 were not measured further). A halt needs a gap of 1. If the rule always holds, the machine never halts; it is not proved, and closed sets that know only the nearest gaps do not give it (24 settings tried), nor does working back from the halt (8 settings: each list of patterns to avoid contains the blank start), nor adding counts of the whole side.",
+   "where": "<code>c/gaps.c</code>, <code>c/wallclose.cpp</code>, README"
   },
   {
    "level": "open",

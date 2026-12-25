@@ -117,14 +117,65 @@ one run, so they hold for all four holdouts that share it: this machine (which s
   proves non-halting for all four starts at once (`c/gapdfa.cpp`, a complete search, about 7 minutes on 4 cores).
   Larger ones are not excluded.
 
-What is missing is the same reader theorem for state C, where the outcome depends on the length of the open block, and a
-set of tapes closed under both.
+The rules for state C are in the next section. A set of tapes that the machine never leaves is still missing.
 
 ```sh
 python3 holdouts/1RB0RC_1LC1LA_1RD0LB_1RE1RC_1RA0RF_1RC---/py/law.py words 7
 cd holdouts/1RB0RC_1LC1LA_1RD0LB_1RE1RC_1RA0RF_1RC---/c
 g++ -O2 -std=c++17 -o classwords classwords.cpp && ./classwords 1 5000 300 200000
 g++ -O2 -std=c++17 -o gapdfa gapdfa.cpp && ./gapdfa 5 60 4      # 6 states: PP=4 PK=0..3 ./gapdfa 6 900 4
+```
+
+## The trip game: fourteen rules, state C included (25 December 2026)
+
+`lean/Trips.lean` turns the machine into a small game on two lists of numbers, the blocks behind the head and the gaps
+ahead of it. The head is in one of three modes: going out in F, going out in C with an open block of `o` cells, or coming
+back (R) onto a block of `b` cells.
+
+| mode | next number | what happens |
+|---|---|---|
+| F | gap 1, then a gap `g` | turn: the gaps 1 and `g` become `g + 2`, R |
+| F | gap 1, then blank tape | turn: the gap 1 is gone, R |
+| F | gap 2 | C with `o = 3` |
+| F | gap 3 | a block 3, F |
+| F | gap 4 | a block 4, C with `o = 0` |
+| F | blank tape | R onto a block 5 |
+| C | gap 1 | `o` grows by 2 |
+| C | gap 2 | a block `o + 2`, F |
+| C | gap 3 | a block `o + 3`, C with `o = 0` |
+| C | gap 4 | turn: R onto a block `o + 3`; the next gap, if any, grows by 1 |
+| C | blank tape | R onto a block `o + 4` |
+| R | block `3k + 2` | leaves `k + 1` gaps 2, R onto the next block |
+| R | block `3k + 1` | leaves `k` gaps 2 and then a gap 1, R onto the next block |
+| R | block `3k` | a wall: leaves `k - 1` gaps 2, the next block grows by 4, F |
+
+At the end of the blocks: `3k + 1` leaves `k` gaps 2 and goes on in C with `o = 4`; the other two leave `k` and `k - 1`
+gaps 2 and go on in F behind a block 4. The Lean function `next` lists all cases.
+
+**Proved (kernel).** Every rule is a run of the machine of at least one step (`next_sound`). The game stops only at three
+patterns, F on the gaps `1 3` or `1 4` and C on the gaps `4 4`, where a gap of 5 or 6 would be made (`good_next`). If the game never stops from its four
+starting positions, that is, if none of the three ever comes up (`not_halts_of_no_bad`), this table never halts from blank tape in the states A, B, C and E, so none of the four holdouts halts
+(`four`). The converse is not claimed: a stop of the game would not yet be a halt. For state C, `c_read` proves the reader
+for a list of any length: with an open block 3 it passes every word S^j P (`j` gaps 1, then 2 2) and leaves one block
+`5 + 2j`; at a word Q it turns, adds 4 to the block behind, and goes on behind a block 6 (`c_read_Q`).
+
+**Computed.** From each of the four starts the game ran 10^10 rules, about 6.3·10^10 machine steps, without a stop
+(`c/trips.cpp`; its lists agree with the machine's tape in 1,612 places, `py/trips_check.py`).
+
+**No closed set of tapes found.** So the machines stay open.
+
+- A complete search over finite automata that read the gap list, with the trip rules as steps and the block list kept
+  exactly, finds none with at most 6 states for the four starts at once (`c/tripsearch/`). This allows more than the
+  earlier cell-by-cell search, which also ended at 6.
+- Automata that remember the nearest gaps, made longer only where a false stop showed the need, did not close either
+  (up to about 1,400 remembered endings).
+- A likely reason, observed only: in the tapes that occur, what may come next depends on gaps arbitrarily far away, with any
+  number of 1s and 2s in between. A set that works must carry such a mark over any distance.
+
+```sh
+cd holdouts/1RB0RC_1LC1LA_1RD0LB_1RE1RC_1RA0RF_1RC---
+g++ -O2 -std=c++17 -o /tmp/trips c/trips.cpp && /tmp/trips A 1e10      # about 40 seconds; starts A, B, C, E
+python3 py/trips_check.py /tmp/trips
 ```
 
 <!-- related machines: written by holdouts/related.py -->

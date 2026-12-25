@@ -76,6 +76,13 @@ So a jump is a finite rule on the walls and the residues mod 8, and on the sizes
 becomes `n` words at the left end and `3 n` ones. Three jumps of the real run are proved for **every** size of all their
 long blocks (`lean/Jump.lean`), with a simulator checked in Lean that runs on tapes with open block sizes (`lean/Sizes.lean`).
 
+**In general** (`lean/General.lean`, kernel): the rule holds for every jump, not only for these. Let `k` trips lead from one tape to another. If every
+marked block, of any of the eight rotations of `11110100` or of runs of 1s taken as `11111111`, has more than `4 k` words, then the same `k` trips are
+made for all other sizes above `4 k`, and the resulting tape is the same except that each block is longer or shorter by the change made at the start.
+In particular a run of 1s counts only modulo 8 (`ones_mod_eight`). The proof uses the table of crossing sequences (`lean/Table.lean`, 125 sequences, 181
+edges, each checked): when a trip crosses a block, all but at most four of its words are read in the same way. The rule is about trips that stay in this table;
+all trips of the deep runs do. The bound `4 k` is what the proof needs; in a phase the block in front loses one word per trip.
+
 There is no short list of jumps: the walls keep taking new forms, and trips that reach the right end carry its slow changes
 into every jump.
 
@@ -92,8 +99,18 @@ halting walls, though: of 1.5 million made-up tapes that obey the rule for neigh
 `1.1`, `2.1`, `2.2` or `3.2`, or by a last group `1.0`), three halt in the next trip, all three with `2.1 2.1 5.b`. Tapes put together at random from
 neighbouring groups of the run get two small groups more often (386 of 60,000 tapes within 100 trips), and none of them halted in that time.
 
+**Where the pair comes from.** No rule that ignores the sizes of long blocks can exclude two small groups for the run from blank tape: when the long blocks and runs of 1s of its tapes are given random
+sizes between phases (the jump rule says that only residues and the order in which blocks are used up can matter), `6.1 2.1 2.1 a.b` appears,
+about once in several hundred thousand irregular trips. In all cases seen `a` was at least 6. By the trip table, a `5.b` behind two groups `2.1` can only come from `2.1 a.b` with
+`a` from 3 to 7 that the trip enters with the crossing sequence `BBEDABEF`, among the windows of 21 cells that occur. In 300,000 stretches of tape collected from such runs that
+sequence met a group `2.1` ten times, always the second one of an existing pair, with `7.1` or `9.1` behind it, although `2.1 3.1` and `2.1 4.1` occur thousands of times. In these
+runs (more than 7 million irregular trips), and in 145,000 tapes joined at long blocks from pieces of their tapes (16 million trips), nothing halted.
+So the halts seem to be blocked by how a trip arrives at a group, not by which groups stand side by side. This is observation, not proof.
+
 **Not found: a set of tapes that is closed under trips and has no halt.** Windows of 5 to 26 cells, and windows of 1 to 3 groups with
 `a`, `b` cut off at 6 to 10 and their residues, all reach a halt. The list of groups keeps making new triples.
+A search backwards from the halts, for a finite list of forbidden stretches of at most 120 cells, does not close either, also when each stretch carries the state in which a trip
+arrives (the set of crossing sequences still possible; 247 of the 1,781 such sets occur). It meets stretches with a long block on both sides whose crossing cannot be decided from inside.
 
 ## What is proved
 
@@ -114,6 +131,8 @@ neighbouring groups of the run get two small groups more often (386 of 60,000 ta
   `reach₀`, and `phase₀`, a phase of 35 trips of the real run with 3,931 steps each.
 - Lean (`lean/Sizes.lean`, kernel): `trips_sound`, the simulator with open block sizes is right for every size. `lean/Jump.lean`
   (`native_decide`): `jump1`, `jump2`, `jump3`, three whole jumps of the run (35, 49, 77 trips) for every size.
+- Lean (`lean/General.lean`, kernel, with the generated table `lean/Table.lean`): `trip_sound`, a path in the table is a run of the machine; `jump_general`,
+  `jump_run`, the jump rule for any number of trips and any number of long blocks; `ones_mod_eight`, the same for one run of 1s.
 - Lean (`lean/Blank.lean`, generated): the halting configurations, no halt in 10^4 / 10^7 steps.
 
 Everything under "What it does" is observation from simulation, not proof. So are the stretches, the slip and the
@@ -126,9 +145,12 @@ the long run: a halt needs a list there that makes F read 1, and no invariant th
 
 ## For later
 
-- Two small groups with a `5.b` behind them: find what makes them, and whether a jump of the run can do it. A rule for neighbouring
-  groups alone does not exclude them, and it is not closed under trips.
-- Any invariant has to use more than three neighbouring groups.
+Parked on 25 December 2026. Where to go on:
+
+- Prove that the crossing sequence `BBEDABEF` never enters `2.1 a.b` with `a <= 5`, or that `a >= 6` whenever `1.1 2.1 a.b` stands in the tape and the trip passes it. This would exclude
+  nearly all known halting walls. It needs a statement about which of the two ways of crossing a long block can meet which wall.
+- The few halts without two small groups (with a `0.b` or `1.0`) and the right end need their own argument.
+- The table of 125 crossing sequences is not complete for all tapes: 5 of the 145,000 joined tapes left it (without halting).
 
 ## Reproduce
 

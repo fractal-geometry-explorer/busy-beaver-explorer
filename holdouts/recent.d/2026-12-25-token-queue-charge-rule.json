@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-25",
+ "prs": [],
+ "kind": "structure",
+ "title": "The token queue follows a rule with charges",
+ "text": "1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA and 1RB1LC_1LA0RE_0LD---_1LB1LD_1RB1RF_0LA0RB are one tape with 66 or 41 copies of a token. The pieces on this tape behave like particles with charges: when a group of walls passes, negative charges hop right at every second place, one kind of group moves positive charges one step left, and charges that meet are added up. This agreed with the machine in all 8,793 tests, except where three negative charges are close together. What is still missing is a rule for the right end, where new words are written. Both machines stay open.",
+ "rests": "Python and C++ experiments (charge_rule.py, crossing.cpp), measured",
+ "machines": [
+  "1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA",
+  "1RB1LC_1LA0RE_0LD---_1LB1LD_1RB1RF_0LA0RB"
+ ]
+}
