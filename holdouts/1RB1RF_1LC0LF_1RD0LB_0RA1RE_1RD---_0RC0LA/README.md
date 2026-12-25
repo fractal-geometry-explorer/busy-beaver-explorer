@@ -319,6 +319,39 @@ stay defined forever? What remains for a non-halting proof is a closed set of ex
 the converted old tape and the run lengths that decide whether an excursion leaves the far part in `RF` (9 December:
 for random bodies it does not always).
 
+## One table for this machine and three other holdouts (25 December 2026)
+
+Every theorem from `lean/GroupsRaw.lean` to `lean/XPass.lean` is now stated for the table of seven states in
+`lean/Union.lean` (namespace `U89727`): this machine's table, except that A1 leads to a new state G, which acts like F
+on 0 and stops on 1. The table stops in two places, E1 and G1. Four holdouts follow it step for step until it stops
+(`lean/Link.lean`, kernel):
+
+| machine | start state of the table | halts where the table stops in |
+|---|---|---|
+| `1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RD---_0RC0LA` | A | E |
+| `1RB0RE_1LC0RA_0LD1LB_1LA1LF_0LB0RD_0LB---` (mirrored; its step 25 is step 11 of the table) | A | G |
+| `1RB---_0RC1RA_1RD1RF_1LE0LF_1RB0LD_0RE0LC` | E | E |
+| `1RB0LD_0RC1RA_1RD1RF_1LA0LE_0RA0LC_0RA---` | E | G |
+
+At a stop exactly one machine of a pair halts and the other goes on (`stop_A`, `stop_E`). So for each pair: neither
+machine halts exactly when the table never stops (`neither_halts_A`, `neither_halts_E`). This does not say that the two
+halt together: after a stop, nothing is known about the one that goes on.
+
+`lean/Start.lean` starts the counter from blank tape. After 2,158 steps from A, and 507 from E, the table is at an
+extended frame (`reach_startA`, `reach_startE`), and if the pass can be repeated for ever from there, neither machine of
+the pair halts (`never_halt_A`, `never_halt_E`). The pass here (`tpass`) first drops blank cells at the end of the old
+tape. Without that, `xpass` does not know the move at pass 17,757 from A, where the old tape is `0101010`: that is
+`010101` and a blank cell, and the ordinary end move applies.
+
+`py/xpass_fast.cpp` runs the same pass compiled, with equal groups counted in runs. In 600,000,000 passes from each start
+(about 1.8·10^18 and 2.2·10^18 steps, under a minute each) no unknown move came up. Overflows from A come at passes 113,
+11,853 and 94,887,320, from E at 9, 35, 2,210 and 13,988,797. The step counts are estimates; at the overflow of pass
+11,853 the estimate is 8.73·10^8 and a plain run gives 8.75·10^8.
+
+What is left for a proof that neither machine of a pair halts: a set of extended frames that contains the start frame,
+that the pass never leaves, and on which it is always defined. Between overflows this is done
+(`no_halt_until_overflow`); the excursion after an overflow is the open part.
+
 ## Does it halt?
 
 The only halt is E reading 1, and E is entered only from D reading 1 (D1 = 1RE): the machine stops exactly when the
@@ -362,6 +395,8 @@ applies whole sweeps symbolically, so that the run can go beyond 10^11.
 - `py/excursion_moves.py`, `py/excursion_families.txt`, `py/excursion_lean.py`, `py/excursion_fam_lean.py`: the end-move
   catalogue and the generators of `lean/ExcursionRaw.lean` and `lean/ExcursionFam.lean`; `lean/Excursion.lean`,
   `lean/XPass.lean`: the extended pass (`xpass_sound`); `py/xpass.py`: its Python twin, checked against the macro model.
+- `lean/Union.lean`, `lean/Link.lean`, `lean/Start.lean`: the shared table, the four machines that follow it, the start from
+  blank tape; `py/xpass_fast.cpp`, `py/xpass_fast_check.py`: the pass compiled, and its comparison with `py/xpass.py`.
 - `py/shape_screen.py`: the shape screen (random counter words, and tapes of the run with runs and digits
   scrambled), run with `tools/c/batchrun.c`.
 
@@ -393,6 +428,8 @@ python3 holdouts/1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RD---_0RC0LA/py/group_macro.py 874
 /tmp/tmrun 1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RD---_0RC0LA 874031456 at B R 1000000000 | awk '$1>=874031455' | head -1 > /tmp/f874.txt
 python3 holdouts/1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RD---_0RC0LA/py/xpass.py real /tmp/f874.txt 9000   # 5,909 of 5,909 passes, 4 minutes
 python3 holdouts/1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RD---_0RC0LA/py/xpass.py syn 21 25 2500                # xpass vs macro on sampled overflow tapes
+g++ -O2 -o /tmp/xpass_fast holdouts/1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RD---_0RC0LA/py/xpass_fast.cpp && /tmp/xpass_fast A 6e8 && /tmp/xpass_fast E 6e8   # 2 minutes
+(cd holdouts/1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RD---_0RC0LA/py && python3 xpass_fast_check.py /tmp/xpass_fast 5000)
 (cd holdouts/1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RD---_0RC0LA/py && python3 slot_farwin.py 6 slot_farwin_seeds.txt)   # 1 minute
 (cd holdouts/1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RD---_0RC0LA/py && python3 slot_deepclose.py && python3 slot_nearwin.py 4 slot_nearwin_seeds.txt)
 python3 holdouts/1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RD---_0RC0LA/py/slot_chainrun.py 2 24 30000   # 30 minutes
@@ -409,8 +446,8 @@ Other holdouts of the list of 608 that are tied to this one. The comparison of t
 
 - [`1RB---_0RC1RA_1RD1RF_1LE0LF_1RB0LD_0RE0LC`](../1RB---_0RC1RA_1RD1RF_1LE0LF_1RB0LD_0RE0LC/README.md): rename A→C, B→D, C→E, D→B, E→A, F→F; it is this table started in state E
 
-**Same tapes at another pace (observed, not proved).** Leave the states aside and compare only the tape and the place of the head. Then a large part of the first 10^7 configurations of this machine are configurations of the machines below, in the same order and up to the end of the run. The steps at which they occur differ, the tables are not renamings of each other, and equal tapes with different states may be continued differently, so this does not tie the halting questions together.
+**Same tapes at another pace (observed, not proved).** Leave the states aside and compare only the tape and the place of the head. Then a large part of the first 10^7 configurations of this machine are configurations of the machines below, in the same order and up to the end of the run. The steps at which they occur differ, the tables are not renamings of each other, and equal tapes with different states may be continued differently, so this alone does not tie the halting questions together.
 
-- [`1RB0RE_1LC0RA_0LD1LB_1LA1LF_0LB0RD_0LB---`](../1RB0RE_1LC0RA_0LD1LB_1LA1LF_0LB0RD_0LB---/README.md) (in a mirror): 9,999,977 configurations, the last at step 9,999,986 here and step 10,000,000 there
+- [`1RB0RE_1LC0RA_0LD1LB_1LA1LF_0LB0RD_0LB---`](../1RB0RE_1LC0RA_0LD1LB_1LA1LF_0LB0RD_0LB---/README.md) (in a mirror): 9,999,977 configurations, the last at step 9,999,986 here and step 10,000,000 there. For this pair Lean proves the tie: both follow one table of seven states until it stops, one of the two halts where it stops, and neither halts exactly when it never stops (`neither_halts_A`, `lean/Link.lean` in the folder of `1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RD---_0RC0LA`)
 
 <!-- end of related machines -->

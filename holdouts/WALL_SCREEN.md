@@ -47,3 +47,28 @@ model does not apply as it stands: its answers depend on the parity of the lengt
 part only where a loss can go on does give a bound: at most 4 copies of the tail are lost while every run of ones is shorter than 12, at most 7 while
 every run is shorter than 15. The machine's own tape has runs of up to 20, where the search does not close, so the machine stays open. A second result: no run of 22 or more is ever written while the tail lasts. See
 [its README](1RB1LD_0LC0RA_1RA1LC_1RE0LC_---1RF_0RD0RB/README.md).
+
+## Do the runs of ones have a limit? (25 December 2026)
+
+For `1RB1LD_0LC0RA_1RA1LC_1RE0LC_---1RF_0RD0RB` no 22 ones ever stand in a row in state C while the tail lasts, and Lean checks it (`tools/lean/TM/DfaPairRuns.lean`). Does
+something like it hold for the other four machines with a Lean certificate? **No limit was proved for any of them, so there is no new Lean theorem here.** For two
+of them a limit that rests on short pieces of the tape cannot hold. The program is `tools/c/run_growth.cpp`; all numbers are computed, not proved.
+
+| machine | longest inner run of ones in each decade, ending at step 10^6, 10^7, 10^8, 10^9, 10^10 | longest run reached by bad left parts | verdict |
+|---|---|---|---|
+| `1RB1LC_1LA---_1LD0LA_1RE0LE_0RF1RE_1LB1RD` | 2,171 at 10^7, 3,758 at 10^8 | not needed | no limit in sight: the runs grow with the tape |
+| `1RB0RE_1RC1RE_1LD1LC_0RB0LC_1RF0RB_---1RA` | 19, 29, 39, 53, 53 | `(1110)^m (10)^m`: 62, 120, 240 for halves of 60, 120, 240 cells | none from short pieces |
+| `1RB0RD_0LC1LD_1RA1LA_1RE1LB_---0RF_1RA1RF` | 27, 24, 30, 35, 37 | 46 and 47 with 60 and 240 cells | open |
+| `1RB1LA_1RC1RD_0LA0LD_1RE1LC_0RF0LF_---0RA` | 11, 13, 14, 14, 17 | 30 and 37 with 60 and 240 cells | open |
+
+- **How the bad left parts are made.** A hill climb changes the cells beside the wall so that the longest run gets longer. It uses only windows of 10 cells that occur
+  in the real tape, and starts with at most 8 ones in a row.
+- **Why short pieces cannot give a limit for `1RB0RE_1RC1RE_1LD1LC_0RB0LC_1RF0RB_---1RA`.** Long rows of `1110` and of `10`, side by side, turn into one run of ones about as long as each of them.
+  A list of forbidden short pieces would have to forbid such rows. In 300 samples of its own run up to step 10^9 a row of `10` reached 49 cells and a row of `1110` 39 cells.
+- **The two open cases.** For `1RB0RD_0LC1LD_1RA1LA_1RE1LB_---0RF_1RA1RF` none of the 961 pairs of repeated words of up to 6 cells without `00` gives growing runs. For
+  `1RB1LA_1RC1RD_0LA0LD_1RE1LC_0RF0LF_---0RA` all 59 growing pairs (of 1,296, words of up to 5 cells) contain the word `100`, and rows of `100` longer than 8 cells were not seen in 300 samples of its first
+  10^9 steps. That speaks for a limit. Against it: the record in the real run still creeps up in both. A backward search for a list of forbidden pieces for
+  `1RB1LA_1RC1RD_0LA0LD_1RE1LC_0RF0LF_---0RA` did not end. This says little, because the same search did not find the known limit of `1RB1LD_0LC0RA_1RA1LC_1RE0LC_---1RF_0RD0RB` either.
+- **Closed sets.** Automata that remember the last 5, 9 or 12 cells and count the ones do not give a limit for the two open cases: their closed sets contain runs of 60 or
+  more. With 16 cells, or with the last 3 to 5 runs, the sets passed 4 to 6 million situations without closing.
+

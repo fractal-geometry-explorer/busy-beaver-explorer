@@ -175,6 +175,10 @@ a sweep runs into `0 0 0 1`, as long as it never runs into `0 0 0 0`, the only p
 list of the nine, and the rules for one doubled cell on alternating ground are in section 7 of
 [`../halving-cascade/README.md`](../halving-cascade/README.md).
 
+**A halt needs a chain of four visits** (Lean, kernel, `H5380_chain` in `../halving-cascade/lean/NineChain.lean`): from blank tape
+the machine can halt only after it has come to `c> 0 1 0 0 R`, then `a> 1 1 1 0 0 R`, then `a> 1 0 0 R`, then `c> 0 0 R`,
+with the same tape `R` behind, which contains a 1. This does not decide the machine.
+
 ## Pages
 
 - [`pages/holdouts/1RB1LD_1LC---_1RE0LD_1LC1LD_1RF0RE_1RA0RC/explainer.html`](../../pages/holdouts/1RB1LD_1LC---_1RE0LD_1LC1LD_1RF0RE_1RA0RC/explainer.html)

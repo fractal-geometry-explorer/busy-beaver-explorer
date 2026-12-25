@@ -165,6 +165,12 @@
    "where": "<code>round_ends</code>, <code>not_halts_of_clean_rounds</code>, <code>lean/Front.lean</code>; the general theorem is <code>tools/lean/TM/Front.lean</code>"
   },
   {
+   "level": "kernel",
+   "title": "No halt in the first 10<sup>106</sup> steps",
+   "text": "What a round leaves is worked out by a short program on digits and separators. It carries the number of visits still to be made: a separator doubles it, a digit divides it by 3. If the program never stops, the machine never halts, and it can stop only where the visits have run out in front of a digit. The Lean kernel runs its first 200 rounds.",
+   "where": "<code>runs_long</code>, <code>not_halts_of_program</code>, <code>lean/Front.lean</code>; the program is <code>tools/lean/TM/FrontRun.lean</code>"
+  },
+  {
    "level": "trusted",
    "title": "8,000 rounds, more than 10<sup>4794</sup> steps, no halt",
    "text": "The rounds followed with many visits at once to the common digits and everything else cell by cell. The program agrees with the plain machine on 20,000 random words and on the first rounds of the run. Every word on the way is made of whole digits and separators.",

@@ -56,6 +56,16 @@ the Q run is used up a new group `11 P2 101011 P2 101011 P14` is built and the n
 leftward sweep passes through the last few groups, changes each a little, and turns at the first group that does
 not pass the change on, like the carry of a counter.
 
+## The counter rules of a relative hold here (25 December 2026)
+
+This machine follows the seven-state table of [`1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RD---_0RC0LA`](../1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RD---_0RC0LA/README.md) (`lean/Union.lean` there), started in state E, step for step until that table stops. So the counter rules proved there (one pass, every move of an overflow excursion, no stop between overflows) hold for this machine too. Lean (`lean/Link.lean` and `lean/Start.lean` there, kernel) proves:
+
+- where the table stops, exactly one of this machine and `1RB---_0RC1RA_1RD1RF_1LE0LF_1RB0LD_0RE0LC` halts, and the other goes on;
+- neither of the two halts exactly when the table never stops (`neither_halts_E`);
+- from blank tape the table reaches a counter frame after 507 steps, and if the counter pass can be repeated for ever from there, neither of the two halts (`never_halt_E`).
+
+Whether the pass can be repeated for ever is open. A compiled copy of it ran 600,000,000 passes, about 2.2·10^18 steps, and met no move outside the proved list. The table there gives the names of the states and the four machines.
+
 ## Halting
 
 The machine halts only when state F reads a 1. The proved sweeps and turns never do, so a halt can only come from

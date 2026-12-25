@@ -25,6 +25,16 @@ stored in the gaps (observed).
 **Proved** (`lean/Rules.lean`): going left, B, C, D, F turn runs of rotations of `v` into rotations of `u` (8 rules),
 plus the sweeps over `(10)^n` / `(01)^n` shared with the sibling machine.
 
+## The counter rules of a relative hold here (25 December 2026)
+
+This machine follows the seven-state table of [`1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RD---_0RC0LA`](../1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RD---_0RC0LA/README.md) (`lean/Union.lean` there), left and right exchanged and started in state A, step for step until that table stops (its step 25 is step 11 of the table). So the counter rules proved there (one pass, every move of an overflow excursion, no stop between overflows) hold for this machine too. Lean (`lean/Link.lean` and `lean/Start.lean` there, kernel) proves:
+
+- where the table stops, exactly one of this machine and `1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RD---_0RC0LA` halts, and the other goes on;
+- neither of the two halts exactly when the table never stops (`neither_halts_A`);
+- from blank tape the table reaches a counter frame after 2,158 steps, and if the counter pass can be repeated for ever from there, neither of the two halts (`never_halt_A`).
+
+Whether the pass can be repeated for ever is open. A compiled copy of it ran 600,000,000 passes, about 1.8·10^18 steps, and met no move outside the proved list. The table there gives the names of the states and the four machines.
+
 ## Halting
 
 Only F1 halts; F is entered only from D1 (1LF): halts iff `1 D> 1`. backward reasoning fails at every depth up to 20,000 (a 20,000-step backward chain exists, [`../deciders_rerun/backward_chains/`](../deciders_rerun/backward_chains/)); CTL K = 3..6: halts remain; n-gram CPS 3..7
@@ -56,8 +66,8 @@ Other holdouts of the list of 608 that are tied to this one. The comparison of t
 
 - [`1RB0LD_0RC1RA_1RD1RF_1LA0LE_0RA0LC_0RA---`](../1RB0LD_0RC1RA_1RD1RF_1LA0LE_0RA0LC_0RA---/README.md): rename A→D, B→A, C→B, D→C, E→E, F→F and exchange left and right; it is this table started in state B, in a mirror
 
-**Same tapes at another pace (observed, not proved).** Leave the states aside and compare only the tape and the place of the head. Then a large part of the first 10^7 configurations of this machine are configurations of the machines below, in the same order and up to the end of the run. The steps at which they occur differ, the tables are not renamings of each other, and equal tapes with different states may be continued differently, so this does not tie the halting questions together.
+**Same tapes at another pace (observed, not proved).** Leave the states aside and compare only the tape and the place of the head. Then a large part of the first 10^7 configurations of this machine are configurations of the machines below, in the same order and up to the end of the run. The steps at which they occur differ, the tables are not renamings of each other, and equal tapes with different states may be continued differently, so this alone does not tie the halting questions together.
 
-- [`1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RD---_0RC0LA`](../1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RD---_0RC0LA/README.md) (in a mirror): 9,999,977 configurations, the last at step 10,000,000 here and step 9,999,986 there
+- [`1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RD---_0RC0LA`](../1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RD---_0RC0LA/README.md) (in a mirror): 9,999,977 configurations, the last at step 10,000,000 here and step 9,999,986 there. For this pair Lean proves the tie: both follow one table of seven states until it stops, one of the two halts where it stops, and neither halts exactly when it never stops (`neither_halts_A`, `lean/Link.lean` in the folder of `1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RD---_0RC0LA`)
 
 <!-- end of related machines -->

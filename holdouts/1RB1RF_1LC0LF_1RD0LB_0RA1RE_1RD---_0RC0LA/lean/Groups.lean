@@ -9,7 +9,7 @@ as functions of the group (`G`, `CvA`, `CvB`) and the interfaces `U1 = 001` (the
 head) and `U0 = 010` (the return, state C, on the left).  `Pass.lean` composes them.
 -/
 
-namespace H89727
+namespace U89727
 
 open TM
 
@@ -164,4 +164,4 @@ theorem mergeEnd_P (p P : Nat) (L : Tape) :
   refine ⟨_, steps_bridge trans (mergeEndP_raw p _) rfl rfl ?_⟩
   simp only [G]; rw [rot_tt, rot_tt, rot_tt]; rfl
 
-end H89727
+end U89727

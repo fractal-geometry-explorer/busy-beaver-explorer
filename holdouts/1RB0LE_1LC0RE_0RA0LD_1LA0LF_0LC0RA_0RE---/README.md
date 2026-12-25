@@ -149,6 +149,21 @@ In 8,000 rounds from the start every word was clean (trusted, `bbtools.push run`
 whether that holds for ever. It can fail only if the visits run out on the way in, so it depends on long runs of equal digits,
 as in the change-of-era rules of this family; no proof of that is known.
 
+### The rounds as arithmetic
+
+`tools/lean/TM/FrontRun.lean` says what a round leaves, as a program on lists of digits and separators. It carries one
+number, the visits still to be made to the rest of the word: a separator doubles it, a digit divides it by 3. The program
+can stop only where the visits have run out: with none left, the front meets a digit 1, or an extra cell `0` a digit 0 or 1,
+or an extra cell `1` a digit 1. In `lean/Front.lean`, kernel only:
+
+- **If the program never stops, the machine never halts** (`not_halts_of_program`).
+- **The machine is still running after 10^106 steps** (`runs_long`): the kernel runs the first 200 rounds of the program, and
+  every visit takes at least one step.
+
+`python3 -m bbtools.tokens check` compares the program with the machine's visits on random words, stops included (trusted).
+In rounds 101 to 600 at least 10^29 visits were left where the word was back in step (trusted, `bbtools.tokens run`; this is
+the smallest value over the eleven tables). That is evidence, not a proof: nobody knows a bound for all rounds.
+
 ## Scripts
 
 - `c/cross.c` (crossing profile), `c/longrun.c` (long run with the halting-state count), `c/d1ev.c` (the tape at

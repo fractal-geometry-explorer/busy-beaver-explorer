@@ -163,3 +163,8 @@ Other holdouts of the list of 608 that are tied to this one. The comparison of t
 - [`1RB0RF_1LC0RC_0LD1LC_1RE1LB_1RF---_1LE1RA`](../1RB0RF_1LC0RC_0LD1LC_1RE1LB_1RF---_1LE1RA/README.md): rename A→F, B→E, C→A, D→B, E→C, F→D and exchange left and right; it is this table started in state C, in a mirror
 
 <!-- end of related machines -->
+
+## Do the runs of ones have a limit? (25 December 2026): no limit in sight
+
+The inner runs of ones grow with the tape: 2,171 ones at step 10^7 and 3,758 at step 10^8.
+Computed with `tools/c/run_growth.cpp`; details in [WALL_SCREEN.md](../WALL_SCREEN.md).

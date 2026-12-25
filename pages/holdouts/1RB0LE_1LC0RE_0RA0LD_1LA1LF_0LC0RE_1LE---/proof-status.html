@@ -224,6 +224,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>Call the word of a round clean if it is made of the digits 010, 110, 100 and the separator 1010, with blank tape behind. A round that starts from a clean word always ends, so the machine cannot halt in it. If every round leaves a clean word, the machine never halts. A round can leave one cell out of step, and only a later round that runs into it can halt.</p>
         <p class="where"><code>round_ends</code>, <code>not_halts_of_clean_rounds</code>, <code>lean/Front.lean</code>; the general theorem is <code>tools/lean/TM/Front.lean</code></p>
       </div>
+      <div class="card">
+        <h3>No halt in the first 10<sup>111</sup> steps</h3>
+        <p>What a round leaves is worked out by a short program on digits and separators. It carries the number of visits still to be made: a separator doubles it, a digit divides it by 3. If the program never stops, the machine never halts, and it can stop only where the visits have run out in front of a digit. The Lean kernel runs its first 200 rounds.</p>
+        <p class="where"><code>runs_long</code>, <code>not_halts_of_program</code>, <code>lean/Front.lean</code>; the program is <code>tools/lean/TM/FrontRun.lean</code></p>
+      </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
     <div class="cards">

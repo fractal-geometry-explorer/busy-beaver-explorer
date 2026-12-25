@@ -1,5 +1,5 @@
 import Push
-import TM.Front
+import TM.FrontRun
 
 /-!
 # 1RB---_1LC0RF_0RA0LD_1LE1LA_1RF0LF_0LC0RA: a round from a clean word never halts
@@ -12,85 +12,96 @@ namespace H22247.Front
 
 open TM TM.Push TM.Front H22247.Push
 
-abbrev V : Tape → Tape → Prop := Visit (trans) .D .F .A
+/-- One visit, in at least `k` steps. -/
+abbrev V : Nat → Tape → Tape → Prop := Visit (trans) .D .F .A
 
-theorem t0 {u : Tape} : V (app [false, true, false] u) (app [true, true, false] u) := by
-  exact ⟨.A, .inr rfl, fun R => ⟨3, rfl⟩⟩
+theorem t0 {u : Tape} : V (1) (app [false, true, false] u) (app [true, true, false] u) := by
+  exact ⟨.A, .inr rfl, fun R => ⟨3, by decide, rfl⟩⟩
 
-theorem t1 {u : Tape} : V (app [true, true, false] u) (app [true, false, false] u) := by
-  exact ⟨.F, .inl rfl, fun R => ⟨5, rfl⟩⟩
+theorem t1 {u : Tape} : V (1) (app [true, true, false] u) (app [true, false, false] u) := by
+  exact ⟨.F, .inl rfl, fun R => ⟨5, by decide, rfl⟩⟩
 
-theorem t2 {u v : Tape}
-    (hv : Visit (trans) .D .F .A ((u)) v) : V (app [true, false, false] u) (app [false, true, false] v) := by
+theorem t2 {u v : Tape} {kv : Nat}
+    (hv : V kv ((u)) v) : V (kv) (app [true, false, false] u) (app [false, true, false] v) := by
   obtain ⟨_, rfl | rfl, hv⟩ := hv
-  · exact ⟨.A, .inr rfl, fun R => (Rch.trans (c' := ⟨(u), cons false (app [false, true, true] R), .D⟩) ⟨7, rfl⟩ <|
-      Rch.trans (hv (app [false, true, true] R)) ⟨5, rfl⟩)⟩
-  · exact ⟨.A, .inr rfl, fun R => (Rch.trans (c' := ⟨(u), cons false (app [false, true, true] R), .D⟩) ⟨7, rfl⟩ <|
-      Rch.trans (hv (app [false, true, true] R)) ⟨3, rfl⟩)⟩
+  · exact ⟨.A, .inr rfl, fun R => ((Rch.trans (j := 0) (c' := ⟨(u), cons false (app [false, true, true] R), .D⟩) ⟨7, Nat.zero_le _, rfl⟩ <|
+      Rch.trans (hv (app [false, true, true] R)) ⟨5, Nat.zero_le _, rfl⟩) : Rch _ _ _ _).le (by omega)⟩
+  · exact ⟨.A, .inr rfl, fun R => ((Rch.trans (j := 0) (c' := ⟨(u), cons false (app [false, true, true] R), .D⟩) ⟨7, Nat.zero_le _, rfl⟩ <|
+      Rch.trans (hv (app [false, true, true] R)) ⟨3, Nat.zero_le _, rfl⟩) : Rch _ _ _ _).le (by omega)⟩
 
-theorem ts {u v w : Tape}
-    (hv : Visit (trans) .D .F .A ((u)) v)
-    (hw : Visit (trans) .D .F .A ((v)) w) : V (app [true, false, true, false] u) (app [true, false, true, false] w) := by
+theorem ts {u v w : Tape} {kv kw : Nat}
+    (hv : V kv ((u)) v)
+    (hw : V kw ((v)) w) : V (kv + kw) (app [true, false, true, false] u) (app [true, false, true, false] w) := by
   obtain ⟨_, rfl | rfl, hv⟩ := hv
   all_goals obtain ⟨_, rfl | rfl, hw⟩ := hw
-  · exact ⟨.F, .inl rfl, fun R => (Rch.trans (c' := ⟨(u), cons false (app [false, false, false, true] R), .D⟩) ⟨4, rfl⟩ <|
+  · exact ⟨.F, .inl rfl, fun R => ((Rch.trans (j := 0) (c' := ⟨(u), cons false (app [false, false, false, true] R), .D⟩) ⟨4, Nat.zero_le _, rfl⟩ <|
       Rch.trans (hv (app [false, false, false, true] R)) <|
-      (Rch.trans (c' := ⟨(v), cons false (app [false, true, false, true] R), .D⟩) ⟨5, rfl⟩ <|
-      Rch.trans (hw (app [false, true, false, true] R)) ⟨8, rfl⟩))⟩
-  · exact ⟨.F, .inl rfl, fun R => (Rch.trans (c' := ⟨(u), cons false (app [false, false, false, true] R), .D⟩) ⟨4, rfl⟩ <|
+      (Rch.trans (j := 0) (c' := ⟨(v), cons false (app [false, true, false, true] R), .D⟩) ⟨5, Nat.zero_le _, rfl⟩ <|
+      Rch.trans (hw (app [false, true, false, true] R)) ⟨8, Nat.zero_le _, rfl⟩)) : Rch _ _ _ _).le (by omega)⟩
+  · exact ⟨.F, .inl rfl, fun R => ((Rch.trans (j := 0) (c' := ⟨(u), cons false (app [false, false, false, true] R), .D⟩) ⟨4, Nat.zero_le _, rfl⟩ <|
       Rch.trans (hv (app [false, false, false, true] R)) <|
-      (Rch.trans (c' := ⟨(v), cons false (app [false, true, false, true] R), .D⟩) ⟨5, rfl⟩ <|
-      Rch.trans (hw (app [false, true, false, true] R)) ⟨6, rfl⟩))⟩
-  · exact ⟨.F, .inl rfl, fun R => (Rch.trans (c' := ⟨(u), cons false (app [false, false, false, true] R), .D⟩) ⟨4, rfl⟩ <|
+      (Rch.trans (j := 0) (c' := ⟨(v), cons false (app [false, true, false, true] R), .D⟩) ⟨5, Nat.zero_le _, rfl⟩ <|
+      Rch.trans (hw (app [false, true, false, true] R)) ⟨6, Nat.zero_le _, rfl⟩)) : Rch _ _ _ _).le (by omega)⟩
+  · exact ⟨.F, .inl rfl, fun R => ((Rch.trans (j := 0) (c' := ⟨(u), cons false (app [false, false, false, true] R), .D⟩) ⟨4, Nat.zero_le _, rfl⟩ <|
       Rch.trans (hv (app [false, false, false, true] R)) <|
-      (Rch.trans (c' := ⟨(v), cons false (app [false, true, false, true] R), .D⟩) ⟨3, rfl⟩ <|
-      Rch.trans (hw (app [false, true, false, true] R)) ⟨8, rfl⟩))⟩
-  · exact ⟨.F, .inl rfl, fun R => (Rch.trans (c' := ⟨(u), cons false (app [false, false, false, true] R), .D⟩) ⟨4, rfl⟩ <|
+      (Rch.trans (j := 0) (c' := ⟨(v), cons false (app [false, true, false, true] R), .D⟩) ⟨3, Nat.zero_le _, rfl⟩ <|
+      Rch.trans (hw (app [false, true, false, true] R)) ⟨8, Nat.zero_le _, rfl⟩)) : Rch _ _ _ _).le (by omega)⟩
+  · exact ⟨.F, .inl rfl, fun R => ((Rch.trans (j := 0) (c' := ⟨(u), cons false (app [false, false, false, true] R), .D⟩) ⟨4, Nat.zero_le _, rfl⟩ <|
       Rch.trans (hv (app [false, false, false, true] R)) <|
-      (Rch.trans (c' := ⟨(v), cons false (app [false, true, false, true] R), .D⟩) ⟨3, rfl⟩ <|
-      Rch.trans (hw (app [false, true, false, true] R)) ⟨6, rfl⟩))⟩
+      (Rch.trans (j := 0) (c' := ⟨(v), cons false (app [false, true, false, true] R), .D⟩) ⟨3, Nat.zero_le _, rfl⟩ <|
+      Rch.trans (hw (app [false, true, false, true] R)) ⟨6, Nat.zero_le _, rfl⟩)) : Rch _ _ _ _).le (by omega)⟩
 
-theorem zr {u : Tape} : V (app [false] u) (app [true] u) := by
-  exact ⟨.A, .inr rfl, fun R => ⟨3, rfl⟩⟩
+theorem zr {u : Tape} : V (1) (app [false] u) (app [true] u) := by
+  exact ⟨.A, .inr rfl, fun R => ⟨3, by decide, rfl⟩⟩
 
-theorem o1 {u : Tape} : V (app [true, true, true, false] u) (app [true, false, true, false] u) := by
-  exact ⟨.F, .inl rfl, fun R => ⟨5, rfl⟩⟩
+theorem o1 {u : Tape} : V (1) (app [true, true, true, false] u) (app [true, false, true, false] u) := by
+  exact ⟨.F, .inl rfl, fun R => ⟨5, by decide, rfl⟩⟩
 
-theorem o2 {u : Tape} : V (app [true, true, false, false] u) (app [true, false, false, false] u) := by
-  exact ⟨.F, .inl rfl, fun R => ⟨5, rfl⟩⟩
+theorem o2 {u : Tape} : V (1) (app [true, true, false, false] u) (app [true, false, false, false] u) := by
+  exact ⟨.F, .inl rfl, fun R => ⟨5, by decide, rfl⟩⟩
 
-theorem os {u : Tape} : V (app [true, true, false, true, false] u) (app [true, false, false, true, false] u) := by
-  exact ⟨.F, .inl rfl, fun R => ⟨5, rfl⟩⟩
+theorem os {u : Tape} : V (1) (app [true, true, false, true, false] u) (app [true, false, false, true, false] u) := by
+  exact ⟨.F, .inl rfl, fun R => ⟨5, by decide, rfl⟩⟩
 
-theorem f1 {u v : Tape}
-    (hv : Visit (trans) .D .F .A (app [true] (u)) v) : V (app [true, false, true, true, false] u) (app [true, false, true, false] v) := by
+theorem f1 {u v : Tape} {kv : Nat}
+    (hv : V kv (app [true] (u)) v) : V (kv) (app [true, false, true, true, false] u) (app [true, false, true, false] v) := by
   obtain ⟨_, rfl | rfl, hv⟩ := hv
-  · exact ⟨.F, .inl rfl, fun R => (Rch.trans (c' := ⟨app [true] (u), cons false (app [false, true, false, true] R), .D⟩) ⟨12, rfl⟩ <|
-      Rch.trans (hv (app [false, true, false, true] R)) ⟨8, rfl⟩)⟩
-  · exact ⟨.F, .inl rfl, fun R => (Rch.trans (c' := ⟨app [true] (u), cons false (app [false, true, false, true] R), .D⟩) ⟨12, rfl⟩ <|
-      Rch.trans (hv (app [false, true, false, true] R)) ⟨6, rfl⟩)⟩
+  · exact ⟨.F, .inl rfl, fun R => ((Rch.trans (j := 0) (c' := ⟨app [true] (u), cons false (app [false, true, false, true] R), .D⟩) ⟨12, Nat.zero_le _, rfl⟩ <|
+      Rch.trans (hv (app [false, true, false, true] R)) ⟨8, Nat.zero_le _, rfl⟩) : Rch _ _ _ _).le (by omega)⟩
+  · exact ⟨.F, .inl rfl, fun R => ((Rch.trans (j := 0) (c' := ⟨app [true] (u), cons false (app [false, true, false, true] R), .D⟩) ⟨12, Nat.zero_le _, rfl⟩ <|
+      Rch.trans (hv (app [false, true, false, true] R)) ⟨6, Nat.zero_le _, rfl⟩) : Rch _ _ _ _).le (by omega)⟩
 
-theorem base : Base V where
+theorem base : Base (V 0) where
+  t0 _ := t0.le (Nat.zero_le _)
+  t1 _ := t1.le (Nat.zero_le _)
+  t2 h := t2 h
+  ts h h' := ts h h'
+  z _ := zr.le (Nat.zero_le _)
+  o0 h h' := ts h h'
+  o1 _ := o1.le (Nat.zero_le _)
+  o2 _ := o2.le (Nat.zero_le _)
+  os _ := os.le (Nat.zero_le _)
+
+abbrev B := base
+
+/-- The same rules with their steps. -/
+theorem cbase : CBase V where
+  pos := Visit.pos (by decide) (by decide)
   t0 _ := t0
   t1 _ := t1
   t2 h := t2 h
   ts h h' := ts h h'
   z _ := zr
-  o0 h h' := ts h h'
   o1 _ := o1
-  o2 _ := o2
-  os _ := os
-
-abbrev B := base
 
 
-theorem a1 : A1 V := by
+theorem a1 : A1 (V 0) := by
   intro l g
   obtain ⟨v, hv, av⟩ := g.p.1.1.next
   exact (av.tk B .sep).step (f1 hv)
 
 /-- **A round that starts from a clean word ends.** -/
-theorem round_ends (l : List Tok) : ∃ y, V (a (word l)) y :=
+theorem round_ends (l : List Tok) : ∃ y, V 0 (a (word l)) y :=
   let ⟨y, h, _⟩ := (front B a1 l).next
   ⟨y, h⟩
 
@@ -100,7 +111,23 @@ theorem start : TM.steps (trans) 6 (blankCfg .A) = some (cfg .A (word [.d2])) :=
 
 /-- **If every round leaves a clean word, this machine never halts from blank tape**: a halt needs a round, starting from
 a clean word, that leaves a word with cells out of step. -/
-theorem not_halts_of_clean_rounds (H : ∀ k y, Rounds V (word [.d2]) k y → ∃ l, y = word l) : ¬ HaltsFromBlank :=
+theorem not_halts_of_clean_rounds (H : ∀ k y, Rounds (V 0) (word [.d2]) k y → ∃ l, y = word l) : ¬ HaltsFromBlank :=
   fun h => not_halts_of_clean (trans) rows (.inl rfl) base a1 start H h
+
+/-! ## The rounds as arithmetic -/
+
+/-- What the table does with the front at a digit 1. -/
+abbrev one : One := oneB
+
+theorem one_ok : one.Ok V :=
+  oneB_ok cbase fun h => f1 h
+
+/-- **If the program on digits and separators never stops, this machine never halts from blank tape.** -/
+theorem not_halts_of_program (H : ∀ k, ∃ f, (runs one f k [.d2] 0).isSome) : ¬ HaltsFromBlank :=
+  fun h => not_halts_of_runs rows (.inl rfl) cbase one_ok start H h
+
+/-- The kernel runs 200 rounds: **the machine is still running after `10 ^ 111` steps.** -/
+theorem runs_long : ∃ c, TM.steps trans (10 ^ 111) (blankCfg .A) = some c :=
+  runs_bound rows (.inl rfl) cbase one_ok start (k := 200) (f := 10000) (by decide +kernel)
 
 end H22247.Front

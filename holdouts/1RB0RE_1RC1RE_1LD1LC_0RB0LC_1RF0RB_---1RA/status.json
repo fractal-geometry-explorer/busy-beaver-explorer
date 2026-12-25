@@ -149,6 +149,12 @@
    "where": "<code>halts_needs_short_end</code>, <code>lean/WallProof.lean</code> (written by <code>tools/py/dfapair_exit.py</code>)"
   },
   {
+   "level": "trusted",
+   "title": "Do the runs of ones have a limit? No limit from short pieces",
+   "text": "The longest inner run of ones in the real tape is 19, 29, 39, 53 and 53 in the decades ending at step 10<sup>6</sup> to 10<sup>10</sup>. A left part <code>(1110)^m (10)^m</code> beside the wall turns into one long run: 62, 120 and 240 ones for halves of 60, 120 and 240 cells. So no list of forbidden short pieces can limit the runs unless it forbids such rows.",
+   "where": "<code>tools/c/run_growth.cpp</code>, <code>holdouts/WALL_SCREEN.md</code>"
+  },
+  {
    "level": "open",
    "title": "Does it halt from blank tape?",
    "text": "Not known. If every 0 away from the right end stays single, E never sees two 0s inside the tape, and the right end is safe as long as the periodic block keeps its phase; both are observed, neither is proved. A closed tape language with run-parity counters and the block's phase is the natural candidate; the generic window searches fail at the right end.",

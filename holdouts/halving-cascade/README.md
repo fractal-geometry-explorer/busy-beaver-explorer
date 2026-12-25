@@ -138,8 +138,8 @@ one arrival parity away from halting; both times the fourth visit came in the sa
 not a proof in either direction: nothing here shows the arrival parities are free (X reaching visit 2 eighteen
 times and visit 3 never suggests they are not, at least in X), and nothing shows a law that forbids the fourth
 step. It does change what the question is: these machines may halt after a very long time. The four-step chain is
-the only route found; that there is no other way to put a wall left of the head rests on reading the tables, not
-on Lean.
+the only route: since the evening of 25 December this is a Lean theorem for all nine machines of section 7
+(`lean/NineChain.lean`).
 
 **Where the time goes at depth** (measured from checkpoints near 2·10^17 (Y), 4.6·10^16 (X) and 3.5·10^16 (Z)
 steps, 4·10^8 simulator operations each). The driver (the first 20 to 30 pieces of the tape) takes about 1% (Z), 4% (Y)
@@ -324,6 +324,25 @@ word the first exception has 36 cells (`010110101110101110101110101110100100`), 
 755 of 85,626 are exceptions. So a proof that a halt needs three trips past the last turning place would have to
 control where runs of 1s can be, which is again a statement about the far end of the tape.
 
+**The chain is the only way to halt** (Lean, kernel only: `lean/Chain.lean`, and `lean/NineChain.lean` for each of the nine
+from blank tape). If one of the nine halts, its run comes to
+
+| | configuration | leaves |
+|---|---|---|
+| S1 | `c> 0 1 0 0 R` | `1 1 1 0 0 R` |
+| S2 | `a> 1 1 1 0 0 R` | `0 1 1 0 0 R` |
+| S3 | `a> 1 0 0 R` | `0 0 0 R` |
+| stop | `c> 0 0 R` | |
+
+in this order, with **the same tape `R` behind all four**, and with a 1 somewhere in `R`. The reason is short. What stands to the
+right of the head was left there by moves to the left, and only `a` turning on a 1 writes a 0 on such a move. So `0 0 0 R` right of
+the head can only come from S3, `0 1 1 0 0 R` only from S2, and `1 1 1 0 0 R` only from S1. Each of these is one step of an
+induction on patterns of at most five cells. The turn at the blank end (`c> 0 0 0 0 ...`), where the nine differ, leaves none of the
+patterns with a 1 behind.
+
+So the stage logs above miss no way to halt, and a stage 1 with only 0s behind it can be ignored. This does not
+decide a machine: the theorem says what a halt needs, not that it never comes.
+
 ## Files
 
 * `c/cascade.c`: plain simulator with three outputs (defect lists per sweep, depth per sweep, wall entries).
@@ -338,5 +357,6 @@ control where runs of 1s can be, which is again a statement about the far end of
 * `py/cascade.py`: runs it for the three machines and prints and saves the checks above
   (`python3 holdouts/halving-cascade/py/cascade.py 1e10` takes about 15 minutes; `py/cascade-1e10.json` is its output).
 * `py/core_search.py`, `py/particle.py` (`--diff`: the smallest patterns the trio answers differently), `c/pairs.cpp`,
-  `lean/`: section 7. `py/nine.py` writes `lean/Nine.lean`.
+  `lean/`: section 7. `py/nine.py` writes `lean/Nine.lean`, `py/nine_chain.py` writes
+  `lean/NineChain.lean`.
 * Lean: `holdouts/<machine>/lean/Rules.lean` (regenerate with each folder's `py/rules.py`, check with `lean/check.sh`).

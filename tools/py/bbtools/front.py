@@ -7,7 +7,7 @@ usage: python3 -m bbtools.front MACHINE NAMESPACE > holdouts/MACHINE/lean/Front.
 """
 import sys
 
-from bbtools import push
+from bbtools import push, tokens
 
 N = 'ABCDEF'
 TOK = {'d0': '010', 'd1': '110', 'd2': '100', 'sep': '1010'}
@@ -54,9 +54,11 @@ class Rules:
         out = []
         for (n, tape, right, q, _), h in zip(seams, hyps):
             r = app(right, 'R')
-            out.append('(Rch.trans (c\' := ⟨%s, cons false (%s), .%s⟩) ⟨%d, rfl⟩ <|\n      Rch.trans (%s (%s)) ' % (
+            out.append('(Rch.trans (j := 0) (c\' := ⟨%s, cons false (%s), .%s⟩) ⟨%d, Nat.zero_le _, rfl⟩ <|\n      Rch.trans (%s (%s)) ' % (
                 tape, r, N[q], n, h, r))
-        return '<|\n      '.join(out) + '⟨%d, rfl⟩' % last[0] + ')' * len(out)
+        if not seams:
+            return '⟨%d, by decide, rfl⟩' % last[0]
+        return '(' + '<|\n      '.join(out) + '⟨%d, Nat.zero_le _, rfl⟩' % last[0] + ')' * len(out) + ' : Rch _ _ _ _).le (by omega)'
 
     def rule(self, name, cells, inner, start='D', blank=False, word=None):
         """One rule: from state D (a visit) or F (a pass) into `cells u`.  inner: the visits (D) or passes ((q, cell)) behind."""
@@ -70,8 +72,8 @@ class Rules:
         for ch in ends:
             seams, last = self.run(cells + '0' * 16 * blank, q0, ch, u)
             assert len(seams) == len(inner), (name, seams)
-            hyps = [('Visit (%s) .%s .%s .%s (%s) %s' % (self.t, N[m.d], N[m.e], N[m.x], x[1], v)) if k == 'D' else
-                    'Pass (%s) .%s .%s %s (%s) %s' % (self.t, N[self.f], N[k[0]], 'true' if k[1] == '1' else 'false', x[1], v)
+            hyps = [('V k%s (%s) %s' % (v, x[1], v)) if k == 'D' else
+                    'Pass (%s) .%s .%s %s k%s (%s) %s' % (self.t, N[self.f], N[k[0]], 'true' if k[1] == '1' else 'false', v, x[1], v)
                     for x, v, k in zip(seams, vs, inner)]
             use = ['h%s' % v if two or k != 'D' else 'h%s.e' % v for v, k in zip(vs, inner)]
             term = self.chain(seams, last, use)
@@ -82,11 +84,12 @@ class Rules:
                 term = 'fun R => ' + term
             proofs.append(term)
             out = app(''.join(last[3]).rstrip('0') if blank else last[3], last[4])
-        goal = lambda c, o: ('V (%s) (%s)' % (c, o) if start == 'D' else 'Pass (%s) .%s .%s %s (%s) (%s)' % (
-            self.t, N[self.f], N[last[1]], 'true' if last[2] == '1' else 'false', c, o))
+        k = ' + '.join('k' + v for v in vs) or '1'
+        goal = lambda c, o: ('V (%s) (%s) (%s)' % (k, c, o) if start == 'D' else 'Pass (%s) .%s .%s %s (%s) (%s) (%s)' % (
+            self.t, N[self.f], N[last[1]], 'true' if last[2] == '1' else 'false', k, c, o))
         self.ends[name] = (N[last[1]], last[2])
         head = 'theorem %s%s%s : %s := by\n' % (
-            name, '' if blank else ' {%s : Tape}' % ' '.join('u' + vs), ''.join('\n    (h%s : %s)' % x for x in zip(vs, hyps)),
+            name, '' if blank else ' {%s : Tape}' % ' '.join('u' + vs) + (' {%s : Nat}' % ' '.join('k' + v for v in vs) if vs else ''), ''.join('\n    (h%s : %s)' % x for x in zip(vs, hyps)),
             goal(app(cells, u), 'word ' + word if word else out))
         if blank:
             long = lambda c: app(c, 'blank')
@@ -119,6 +122,13 @@ BY_TOKEN = {
 }
 
 
+def bound(name):
+    """The largest T for which `runs` in TM.FrontRun counts 10 ** T steps in ROUNDS rounds: in each round, the most visits
+    left at a digit 1."""
+    most = (max((n - 1 for _, mode, n, t in path if mode == 'F' and t == 1), default=0) for path in tokens.rounds(name, ROUNDS))
+    return len(str(sum(most))) - 1
+
+
 def write(name, ns):
     r = Rules(name)
     m = r.m
@@ -135,8 +145,8 @@ def write(name, ns):
     r.rule('os', '11010', '')
     tail = []
     key = [k for k in BY_TOKEN if k in name]
-    blank = '  | nil => exact (all_word B %s).step fb\n'
-    start = '\ntheorem a1 : A1 V := by\n  intro l g\n'
+    blank = '  | nil => exact (all_word B %s).step (fb.le (Nat.zero_le _))\n'
+    start = '\ntheorem a1 : A1 (V 0) := by\n  intro l g\n'
     toks = dict(zip('010 110 100 1010'.split(), ('.d0', '.d1', '.d2', '.sep')))
 
     def clean(cells):
@@ -146,7 +156,10 @@ def write(name, ns):
             o.append(toks[t])
             cells = cells[len(t):]
         return '[' + ', '.join(o) + ']'
+    one = key[0] if key else 'B' if '1LE1LA_1RF0LF' in name else 'A' if '0RA_0RE---' in name or '1RC1LA_0RB---' in name else (
+        'G' if name.endswith('0LA---') else 'F')
     seams, last = r.run('10110' + '0' * 16, m.d, [], 'blank')
+    e = clean(''.join(last[3])[4:])
     blank = blank % clean(''.join(last[3]))
     if key:
         r.rule('fb', '10110', '', blank=True, word=clean(''.join(last[3])))
@@ -169,7 +182,7 @@ def write(name, ns):
                              '      exact (as.tk B .sep).step (f%s%s hs)\n') % (t, a, t, ''.join(' h' + v for v in 'vw'[:n - 1]))
             else:
                 a = ['(all_word B u)', 'av', 'aw', 'ax', 'ay'][n]
-                tail[-1] += '    | %s => exact %s.step (f%s%s)\n' % (t, LAST[how].format(a), t, args or '')
+                tail[-1] += '    | %s => exact %s.step (f%s%s)\n' % (t, LAST[how].format(a), t, args or '.le (Nat.zero_le _)')
     elif '1LE1LA_1RF0LF' in name:
         r.rule('f1', '10110', 'D')
         tail.append(start + '  obtain ⟨v, hv, av⟩ := g.p.1.1.next\n  exact (av.tk B .sep).step (f1 hv)\n')
@@ -200,13 +213,18 @@ def write(name, ns):
     print('\n'.join(r.out))
     print(BASE)
     print(''.join(tail))
-    print(FOOT.format(ns=ns, t=r.t, start=clean(push.TABLES[name][3]), D=D, E=E, X=X, A=N[m.a], n=push.TABLES[name][2],
+    tables = '(%s) rows %s' % (r.t, '(.inl rfl)' if m.x == m.a else '(.inr rfl)')
+    T = bound(name)
+    long = ('steps_of_mir <| ' if mirror else '') + 'runs_bound rows %s cbase one_ok start (k := %d) (f := %d) (by decide +kernel)' % (tables.split('rows ')[1], ROUNDS, FUEL)
+    print(FOOT.format(one=ONE[one][0].format(e=e), ok=ONE[one][1], T=T, k=ROUNDS, long=long, ns=ns, t=r.t, start=clean(push.TABLES[name][3]), D=D, E=E, X=X, A=N[m.a], n=push.TABLES[name][2],
+                      end2='fun h => not_halts_of_runs rows %s cbase one_ok start H %s' % (
+                          tables.split('rows ')[1], '(mir_of_halts h)' if mirror else 'h'),
                       end='fun h => not_halts_of_clean (%s) rows %s base a1 start H %s' % (
                           r.t, '(.inl rfl)' if m.x == m.a else '(.inr rfl)', '(mir_of_halts h)' if mirror else 'h')))
 
 
 HEAD = """import Push
-import TM.Front
+import TM.FrontRun
 
 /-!
 # {name}: a round from a clean word never halts
@@ -219,28 +237,75 @@ namespace {ns}.Front
 
 open TM TM.Push TM.Front {ns}.Push
 
-abbrev V : Tape → Tape → Prop := Visit ({t}) .{D} .{E} .{X}
+/-- One visit, in at least `k` steps. -/
+abbrev V : Nat → Tape → Tape → Prop := Visit ({t}) .{D} .{E} .{X}
 """
-BASE = """theorem base : Base V where
+BASE = """theorem base : Base (V 0) where
+  t0 _ := t0.le (Nat.zero_le _)
+  t1 _ := t1.le (Nat.zero_le _)
+  t2 h := t2 h
+  ts h h' := ts h h'
+  z _ := zr.le (Nat.zero_le _)
+  o0 h h' := ts h h'
+  o1 _ := o1.le (Nat.zero_le _)
+  o2 _ := o2.le (Nat.zero_le _)
+  os _ := os.le (Nat.zero_le _)
+
+abbrev B := base
+
+/-- The same rules with their steps. -/
+theorem cbase : CBase V where
+  pos := Visit.pos (by decide) (by decide)
   t0 _ := t0
   t1 _ := t1
   t2 h := t2 h
   ts h h' := ts h h'
   z _ := zr
-  o0 h h' := ts h h'
   o1 _ := o1
-  o2 _ := o2
-  os _ := os
-
-abbrev B := base
 """
+# the table's rule at a digit 1 -> its name in `TM.FrontRun`, and the proof
+ONE = {
+    'A': ('oneA', 'oneA_ok cbase (visit₁ B) fun h h\' => f1 h h\''),
+    'B': ('oneB', 'oneB_ok cbase fun h => f1 h'),
+    '1LA1LF_0LC0RE_1LA': ('oneE', '''oneE_ok cbase (visit B) fb (fun _ => fd0) (fun _ => fd1) (fun h => fd2 h) fun h h' => fsep h h\''''),
+    'F': ('oneF', '''oneF_ok cbase (fun h h' => fE h h') (fun h h' => fB h h') (fun _ => p0) (fun h h' => p1E h h')
+    (fun h h' => p1B h h') (fun h h' => p2 h h') (fun h h' => ps h h') pn'''),
+    'G': ('oneG', '''oneG_ok cbase (visit B) (fun h h' => fE h h') (fun h h' => fB h h') (fun h => p0E h) (fun h => p0B h)
+    (fun h => p1 h) (fun h => p2 h) (fun h h' h'' => ps h h' h'') pn (by simp [word, tk, Tok.cells, cons_false_blank])'''),
+}
+C1 = '''by
+  refine oneC_ok cbase fb (fun h => ?_) (fun _ => fd1) (fun _ => fd2) fun _ => fsep
+  rw [Nat.add_comm] at h
+  obtain ⟨j, k, v, f, h, l⟩ := h.pop
+  exact ⟨j, k, v, fd0 f, h, l⟩'''
+C2 = '''by
+  refine oneC_ok cbase fb (fun h => ?_) (fun _ => fd1) (fun _ => fd2) fun _ => fsep
+  rw [Nat.add_comm] at h
+  obtain ⟨j, k, v, f, h, l⟩ := h.pop
+  obtain ⟨j', k', w, f', h, l'⟩ := h.pop
+  exact ⟨j + j', k', w, fd0 f f', h, by omega⟩'''
+D1 = '''by
+  refine oneD_ok cbase fb (fun h => ?_) (fun h => fd1 h) (fun _ => fd2) fun h => fsep h
+  rw [Nat.add_comm] at h
+  obtain ⟨j, k, v, f, h, l⟩ := h.pop
+  exact ⟨j, k, v, h, l, fun g => fd0 f g⟩'''
+D2 = '''by
+  refine oneD_ok cbase fb (fun h => ?_) (fun h => fd1 h) (fun _ => fd2) fun h => fsep h
+  rw [Nat.add_comm] at h
+  obtain ⟨j, k, v, f, h, l⟩ := h.pop
+  obtain ⟨j', k', w, f', h, l'⟩ := h.pop
+  exact ⟨j + j', k', w, h, by omega, fun g => fd0 f f' g⟩'''
+ONE.update({
+    '1LA1LF_0LC0RE_1LE': ('oneC 2 {e}', C2), '1LA1LF_0LC0RA_0LB': ('oneD 1 {e}', D1), '1LA1LF_0LC0RA_0LE': ('oneD 2 {e}', D2),
+    '1LA0RD_0RB0LD_1RC1RF_1RA': ('oneC 1 {e}', C1), '0LD0RF_1LB0RE_0RC0LE_1RD1RA': ('oneC 1 {e}', C1)})
+ROUNDS, FUEL = 200, 10000
 PASS = """
 /-- What a run into a clean word from state {F} does. -/
-theorem pass (l : List Tok) (g : G V l) :
-    (∃ r, Pass ({t}) .{F} .{E} false (word l) r ∧ All V (z r)) ∨ ∃ r, Pass ({t}) .{F} .B true (word l) r ∧ All V (o r) := by
+theorem pass (l : List Tok) (g : G (V 0) l) :
+    (∃ r, Pass ({t}) .{F} .{E} false 0 (word l) r ∧ All (V 0) (z r)) ∨ ∃ r, Pass ({t}) .{F} .B true 0 (word l) r ∧ All (V 0) (o r) := by
   induction l with
 """
-PASS_LA = """  | nil => exact .inl ⟨_, pn, (all_word B [.d0, .d2]).cast (by simp [word, tk, Tok.cells, cons_false_blank])⟩
+PASS_LA = """  | nil => exact .inl ⟨_, pn.le (Nat.zero_le _), (all_word B [.d0, .d2]).cast (by simp [word, tk, Tok.cells, cons_false_blank])⟩
   | cons t u ih =>
     have p := g.2.1.p.1
     cases t with
@@ -258,11 +323,11 @@ PASS_LA = """  | nil => exact .inl ⟨_, pn, (all_word B [.d0, .d2]).cast (by si
       obtain ⟨x, h, a⟩ := (g.2.2 rfl 2).2.next
       exact .inl ⟨_, ps (visit₁ B u) (visit B u 1) h, a.tk B .d0⟩
 """
-PASS_LC = """  | nil => exact .inr ⟨_, pn, (all_word B [.d2]).cast (by simp [word, tk, Tok.cells, cons_false_blank])⟩
+PASS_LC = """  | nil => exact .inr ⟨_, pn.le (Nat.zero_le _), (all_word B [.d2]).cast (by simp [word, tk, Tok.cells, cons_false_blank])⟩
   | cons t u ih =>
     have p := g.2.1.p.1
     cases t with
-    | d0 => exact .inr ⟨_, p0, (all_word B u).tk B .sep⟩
+    | d0 => exact .inr ⟨_, p0.le (Nat.zero_le _), (all_word B u).tk B .sep⟩
     | d1 =>
       rcases ih g.2.1 with ⟨r, h, a⟩ | ⟨r, h, a⟩
       · obtain ⟨x, h', a⟩ := a.next
@@ -279,7 +344,7 @@ PASS_LC = """  | nil => exact .inr ⟨_, pn, (all_word B [.d2]).cast (by simp [w
       exact .inl ⟨_, ps h h', a.tk B .d0⟩
 """
 A1_PASS = """
-theorem a1 : A1 V := by
+theorem a1 : A1 (V 0) := by
   intro l g
   rcases pass l g with ⟨r, h, a⟩ | ⟨r, h, a⟩
   · obtain ⟨x, h', a⟩ := a.next
@@ -290,7 +355,7 @@ theorem a1 : A1 V := by
 PASS_LA += A1_PASS
 PASS_LC += A1_PASS
 FOOT = """/-- **A round that starts from a clean word ends.** -/
-theorem round_ends (l : List Tok) : ∃ y, V (a (word l)) y :=
+theorem round_ends (l : List Tok) : ∃ y, V 0 (a (word l)) y :=
   let ⟨y, h, _⟩ := (front B a1 l).next
   ⟨y, h⟩
 
@@ -300,8 +365,24 @@ theorem start : TM.steps ({t}) {n} (blankCfg .A) = some (cfg .{A} (word {start})
 
 /-- **If every round leaves a clean word, this machine never halts from blank tape**: a halt needs a round, starting from
 a clean word, that leaves a word with cells out of step. -/
-theorem not_halts_of_clean_rounds (H : ∀ k y, Rounds V (word {start}) k y → ∃ l, y = word l) : ¬ HaltsFromBlank :=
+theorem not_halts_of_clean_rounds (H : ∀ k y, Rounds (V 0) (word {start}) k y → ∃ l, y = word l) : ¬ HaltsFromBlank :=
   {end}
+
+/-! ## The rounds as arithmetic -/
+
+/-- What the table does with the front at a digit 1. -/
+abbrev one : One := {one}
+
+theorem one_ok : one.Ok V :=
+  {ok}
+
+/-- **If the program on digits and separators never stops, this machine never halts from blank tape.** -/
+theorem not_halts_of_program (H : ∀ k, ∃ f, (runs one f k {start} 0).isSome) : ¬ HaltsFromBlank :=
+  {end2}
+
+/-- The kernel runs {k} rounds: **the machine is still running after `10 ^ {T}` steps.** -/
+theorem runs_long : ∃ c, TM.steps trans (10 ^ {T}) (blankCfg .A) = some c :=
+  {long}
 
 end {ns}.Front"""
 

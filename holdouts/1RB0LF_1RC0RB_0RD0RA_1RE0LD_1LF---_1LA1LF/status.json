@@ -166,6 +166,12 @@
    "title": "One core in nine machines",
    "text": "This table contains a core of seven transitions that eight other holdouts share. From any tape the machine follows the core, and it halts exactly when the core runs into <code>0001</code>, as long as it never runs into <code>0000</code>, the only place where the nine tables differ. From blank tape that place is met at the far end of the tape, so this does not decide the machine.",
    "where": "<code>follow</code>, <code>halts_iff</code>, <code>holdouts/halving-cascade/lean/Core.lean</code>; the table in <code>Nine.lean</code>"
+  },
+  {
+   "level": "kernel",
+   "title": "The only way to halt: a chain of four visits",
+   "text": "If this machine halts from blank tape, its run comes through four fixed configurations in this order, each with the same tape R behind, where R contains a 1: <code>c&gt; 0 1 0 0 R</code>, <code>a&gt; 1 1 1 0 0 R</code>, <code>a&gt; 1 0 0 R</code>, <code>c&gt; 0 0 R</code> (a and c are the core's names of two states). This says what a halt needs; it does not decide the machine.",
+   "where": "<code>H51276_chain</code>, <code>holdouts/halving-cascade/lean/NineChain.lean</code>; <code>Core.chain</code> in <code>Chain.lean</code>"
   }
  ],
  "check": [

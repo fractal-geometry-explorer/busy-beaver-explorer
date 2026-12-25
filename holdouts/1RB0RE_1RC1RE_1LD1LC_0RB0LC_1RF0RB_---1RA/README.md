@@ -282,3 +282,8 @@ of: A with 1 under the head, 0 right, 0 two right; B with 1 under the head, 0 ri
 . /etc/profile.d/lean.sh && holdouts/1RB0RE_1RC1RE_1LD1LC_0RB0LC_1RF0RB_---1RA/lean/check.sh
 python3 holdouts/1RB0RE_1RC1RE_1LD1LC_0RB0LC_1RF0RB_---1RA/py/rules.py | diff - holdouts/1RB0RE_1RC1RE_1LD1LC_0RB0LC_1RF0RB_---1RA/lean/Rules.lean
 ```
+
+## Do the runs of ones have a limit? (25 December 2026): no limit from short pieces
+
+The longest inner run of ones in the real tape is 19, 29, 39, 53 and 53 in the decades ending at step 10^6 to 10^10. A left part `(1110)^m (10)^m` beside the wall turns into one long run of ones: 62, 120 and 240 for halves of 60, 120 and 240 cells. So no list of forbidden short pieces can limit the runs unless it forbids such rows.
+Computed with `tools/c/run_growth.cpp`; details in [WALL_SCREEN.md](../WALL_SCREEN.md).

@@ -10,9 +10,9 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 5 December 2026.",
+ "asof": "Status as of 25 December 2026.",
  "verdict": [
-  "<b>The question is open.</b> Lean proves the twelve shift rules that make the leftward sweep turn v-words into u-words. The tape is a growing run of v on the left and a region of u-blocks separated by short markers on the right whose sizes form a counter-like hierarchy; the rule by which the markers move was not derived. The machine halts only on <code>1 D&gt; 1</code>."
+  "<b>The question is open.</b> Lean proves the twelve shift rules that make the leftward sweep turn v-words into u-words. The tape is a growing run of v on the left and a region of u-blocks separated by short markers on the right whose sizes form a counter-like hierarchy; the rule by which the markers move was not derived. The machine halts only on <code>1 D&gt; 1</code>. The counter is decoded: this machine follows, step for step, the table for which the counter rules of 1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RD---_0RC0LA are proved, so those rules hold here. What is left is to show that they can be applied for ever."
  ],
  "halting_odds": {
   "asof": "8 December 2026",
@@ -119,6 +119,18 @@
    "where": "<code>holdouts/1RB0RE_1LC0RA_0LD1LB_1LA1LF_0LB0RD_0LB---/DRAFT_RULES.md</code>, <code>tools/ruledraft/</code>"
   },
   {
+   "level": "kernel",
+   "title": "One table for four holdouts, and what is left to prove",
+   "text": "The counter rules proved for this family use a table of seven states that stops in two places. Four holdouts follow it step for step until it stops: this one and 1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RD---_0RC0LA when it starts in A, 1RB---_0RC1RA_1RD1RF_1LE0LF_1RB0LD_0RE0LC and 1RB0LD_0RC1RA_1RD1RF_1LA0LE_0RA0LC_0RA--- when it starts in E. Where the table stops, exactly one machine of a pair halts and the other goes on. So neither machine of the pair halts exactly when the table never stops. The run from blank tape reaches a counter frame after 2,158 steps of the table; if the counter pass can then be repeated for ever, neither machine of the pair halts. Whether it can is open.",
+   "where": "<code>neither_halts_A</code>, <code>holdouts/1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RD---_0RC0LA/lean/Link.lean</code>; <code>reach_startA</code>, <code>never_halt_A</code>, <code>holdouts/1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RD---_0RC0LA/lean/Start.lean</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "600 million counter passes without an unknown move",
+   "text": "A compiled copy of the proved pass runs 600,000,000 passes from that frame, about 1.8&middot;10<sup>18</sup> steps, and every move is one of the proved ones. The carry runs off the top 113 passes in, 11,853 passes in and 94,887,320 passes in. The copy agrees with the Python form of the Lean definition on the first 5,000 passes. Other accelerators ran this pair further; the point here is that no further kind of move turned up.",
+   "where": "<code>holdouts/1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RD---_0RC0LA/py/xpass_fast.cpp</code>, <code>xpass_fast_check.py</code>"
+  },
+  {
    "level": "open",
    "title": "Does it halt from blank tape?",
    "text": "Not known. The halting pattern <code>1 D&gt; 1</code> could arise at the markers between u-blocks or at the turn; the markers' rule (how a group of gaps is rewritten when the head passes) was not derived. <b>Next step (5 December 2026).</b> 1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RD---_0RC0LA writes the same tape at every new cell (<code>holdouts/related.json</code>, same_tapes), so a re-sync proof (<code>tools/py/syncpair.py</code>) would make one question of the two. Then state the marker rule in DeepMind's one-sided word-stack reduction (PR 68, compiled here), with u and v as stack letters: every defect gap in the random-tape screen is even, which suggests the markers move in steps of two cells. The sibling 1RB0RE_1LC0RA_0LD1LB_1LA1LE_0LB0LF_1LD--- should be checked against the same rule.",
@@ -135,7 +147,9 @@
   ". /etc/profile.d/lean.sh      # after scripts/setup-lean.sh",
   "holdouts/1RB0RE_1LC0RA_0LD1LB_1LA1LF_0LB0RD_0LB---/lean/check.sh",
   "python3 holdouts/1RB0RE_1LC0RA_0LD1LB_1LA1LF_0LB0RD_0LB---/py/rules.py > holdouts/1RB0RE_1LC0RA_0LD1LB_1LA1LF_0LB0RD_0LB---/lean/Rules.lean",
-  "gcc -O2 -o triage tools/c/triage.c && ./triage 1RB0RE_1LC0RA_0LD1LB_1LA1LF_0LB0RD_0LB--- 1000000000"
+  "gcc -O2 -o triage tools/c/triage.c && ./triage 1RB0RE_1LC0RA_0LD1LB_1LA1LF_0LB0RD_0LB--- 1000000000",
+  "holdouts/1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RD---_0RC0LA/lean/check.sh",
+  "g++ -O2 -o /tmp/xpass_fast holdouts/1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RD---_0RC0LA/py/xpass_fast.cpp && /tmp/xpass_fast A 6e8      # 1 minute"
  ],
  "explainer": {
   "lede": "Nobody knows. Started on a blank tape, this Turing machine has run for 10<sup>9</sup> steps without stopping. This page runs the real machine in your browser, shows the shape of its run, and lists what is known, each result marked by what it rests on.",
@@ -241,12 +255,12 @@
     "html": [
      "<p>Other holdouts of the list of 608 that are tied to this one. The comparison of tables is exact; everything about runs was checked on the first 10<sup>7</sup> steps of each machine and is an observation, not a proof (<code>holdouts/related.py</code>, <code>holdouts/related.json</code>).</p>",
      "<p><b>Same table as the machine below, started in another state.</b> Renaming the states as shown turns this machine's table into the other one, the halting transition included. The other machine starts in its own state A, which is not this machine's A: its run from blank tape is the run of this table started in another state. These are different runs: in the first 10<sup>7</sup> steps of each, no configuration of this machine's run occurs in the other, even up to a shift of the tape. So each of these holdouts is its own halting question, and settling one does not settle another.</p><ul><li><a href=\"../1RB0LD_0RC1RA_1RD1RF_1LA0LE_0RA0LC_0RA---/explainer.html\">1RB0LD_0RC1RA_1RD1RF_1LA0LE_0RA0LC_0RA---</a>: rename A→D, B→A, C→B, D→C, E→E, F→F and exchange left and right; it is this table started in state B, in a mirror</li></ul>",
-     "<p><b>Same tapes at another pace (observed, not proved).</b> Leave the states aside and compare only the tape and the place of the head. Then a large part of the first 10<sup>7</sup> configurations of this machine are configurations of the machines below, in the same order and up to the end of the run. The steps at which they occur differ, the tables are not renamings of each other, and equal tapes with different states may be continued differently, so this does not tie the halting questions together.</p><ul><li><a href=\"../1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RD---_0RC0LA/explainer.html\">1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RD---_0RC0LA</a> (in a mirror): 9,999,977 configurations, the last at step 10,000,000 here and step 9,999,986 there</li></ul>"
+     "<p><b>Same tapes at another pace (observed, not proved).</b> Leave the states aside and compare only the tape and the place of the head. Then a large part of the first 10<sup>7</sup> configurations of this machine are configurations of the machines below, in the same order and up to the end of the run. The steps at which they occur differ, the tables are not renamings of each other, and equal tapes with different states may be continued differently, so this alone does not tie the halting questions together.</p><ul><li><a href=\"../1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RD---_0RC0LA/explainer.html\">1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RD---_0RC0LA</a> (in a mirror): 9,999,977 configurations, the last at step 10,000,000 here and step 9,999,986 there. For this pair Lean proves the tie: both follow one table of seven states until it stops, one of the two halts where it stops, and neither halts exactly when it never stops (<code>neither_halts_A</code>, <code>lean/Link.lean</code> in the folder of <code>1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RD---_0RC0LA</code>)</li></ul>"
     ]
    }
   ]
  },
- "summary": "A bouncer over 8-cell words: going left the head turns v = 10100100 into u = 11111010; the u side carries separators whose spacings shrink by about half from one group to the next, like the digits of a counter; sibling of 1RB0RE_1LC0RA_0LD1LB_1LA1LE_0LB0LF_1LD---. Accelerated run: no halt in 2.17e13 steps.",
+ "summary": "A bouncer over 8-cell words: going left the head turns v = 10100100 into u = 11111010; the u side carries separators whose spacings shrink by about half from one group to the next, like the digits of a counter; sibling of 1RB0RE_1LC0RA_0LD1LB_1LA1LE_0LB0LF_1LD---. Accelerated run: no halt in 2.17e13 steps. Follows, with three other holdouts, one seven-state table whose counter passes are proved in Lean; neither it nor 1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RD---_0RC0LA halts if those passes repeat for ever (open).",
  "family": "bouncer of 8-cell words + separator counter",
  "decision": "open"
 }

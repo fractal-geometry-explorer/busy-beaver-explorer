@@ -782,7 +782,33 @@ cut `<4>' <2> a` as one place. The wall runs over the places in pairs (first, se
   The longest word of one group had 1,084 cells, and the number at the left end is never above 7.
 - *One that lasts.* All but one are gone after at most 6 visits. In the other one (B, token 2,866,772) `twice` left a long token with no wall near it. It moved on alone through 0 2 0 2 ..., one token a visit as `next_long` says, for about 400 visits, until the next group of walls came up from behind and took it in.
 - *(110)^3* was there after 2 visits in each run, (110)^4 never.
-- *Next.* Prove that a round of this kind is always followed by another: that all that a round leaves behind the long rest does not depend on its length.
+
+**A longer gap changes nothing but the next gap** (`lean/LongerGap.lean`, proved in the kernel; `py/longer_gap.py`, computed).
+
+- *Set-up.* A round starts with a number l, a word W of tokens and walls, and N tokens 1 at the right end (`tape l W N`). The left end works on W, which sends walls into the stretch; then with the
+  number 0 it eats the stretch, one token in three visits (`eats`).
+- *Delay.* `Delay k d X Z`: d visits lead from X to Z, each of them leaving 1 1 (k = false) or 0 2 (k = true) in front. At the right end 1<sup>n+d</sup> is 1<sup>n</sup> with a delay d (`delay_ones`).
+  Visits keep the delay (`Delay.visit`), and so do walls that come to the stretch in one of these ways (`Shift.gear`), whatever has happened behind them:
+
+| gear | stands in front of | leaves |
+|---|---|---|
+| wall, 0 | 1 1 1 1 ... | 0 2 |
+| wall, 1 | 0 2 0 2 ... | 1 1 |
+| wall, wall, 0 | 0 2 0 2 ... | 0 2 |
+| N2 | 0 2 0 2 ... | 0 2 |
+
+- *One round* (`Round.longer`): if `Round` holds from l, W, N to l', W', N', then it holds from l, W, N + d to l', W', N' + 5d, for every d. After k rounds the difference is 5<sup>k</sup> d (`Rounds.longer`).
+- *So* (`never_halts`): if the rounds go on for ever from N, the machine never halts from N + d.
+- *Is it so in the runs?* In rounds 2, 3 and 4 all walls that come to the stretch are gears (273, 436 and 871 times), and 100 tokens after the start of the round both runs have the same number and word:
+
+| round | tokens in W | stretch for A | for B | difference |
+|---|---|---|---|---|
+| 2 | 974 | 874 | 249 | 625 |
+| 3 | 4,645 | 3,264 | 139 | 3,125 |
+| 4 | 21,718 | 15,887 | 262 | 15,625 |
+
+- *What is missing.* That each round is followed by another of this form. This needs two things for all rounds: the walls that come to the stretch are gears, and the stretch of B is never used up before W is done.
+  The words W are not known in advance, and they get about five times as long from round to round.
 
 **Control** (`end_table.py control`, 5&middot;10<sup>8</sup> steps). Matching visits alone prove little: eight unrelated token
 tapes also spend most visits in these cycles (56% to 77% at the left, 73% to 85% at the right). But the longest stretch
