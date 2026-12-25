@@ -56,6 +56,12 @@ irregularly because the walls are digits of a counter.
 
 Everything under "What it does" is observation from simulation, not proof.
 
+## A run by jumps to 10^100 visits (25 December 2026)
+
+`py/jumprun.py` of [`1RB0LF_0RC0LC_1LA1LD_1RE1LC_---1RA_0LC0RD`](../1RB0LF_0RC0LC_1LA1LD_1RE1LC_---1RA_0LC0RD/README.md) jumps from one merge or birth to the next. It reached 10^100 visits to the
+growing end, at least 2.7·10^199 steps, without a halt (tested against the direct run, not proved). Four walls were never
+closer than 81 blocks at a birth, 78,934 after the 100th. The gaps show no sign of a rule that keeps walls apart.
+
 ## Open
 
 Halting. A proof needs the merges and births as rules, and a lower bound on the gaps between walls along this run.

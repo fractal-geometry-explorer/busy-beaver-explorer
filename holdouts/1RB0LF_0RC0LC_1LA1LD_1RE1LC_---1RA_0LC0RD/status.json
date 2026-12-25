@@ -16,15 +16,15 @@
  ],
  "halting_odds": {
   "asof": "25 December 2026",
-  "log10_p_ever": -12,
-  "p_ever": "below 10^-10 (heuristic)",
+  "log10_p_ever": -8,
+  "p_ever": "about 10^-8 (heuristic)",
   "p_hunt": "negligible",
   "outlook": "negligible",
   "route": "proof",
   "target": "blocked",
   "model": "Walls between runs of 0101111 are ten-state digits of a counter (carry on 3 of 10 states); a carry out of the top starts a birth, which adds a wall. Sweeps of the proved map never halt. In experiments a halt needs a crowd: at least four walls within about a dozen blocks when a birth starts (about 0.2% of touching quadruples halt), or some ten or more touching walls without a birth.",
-  "proof": "At the births up to 1.4x10^10 steps the closest four walls span 75 blocks or more. After 10^19 steps the runs are of order 10^8 blocks or longer; one short gap is normal (walls merge), but two more gaps of at most a dozen blocks at a birth have chance about (12/10^8)^2, about 10^-14, if gaps are spread out independently, and births come only a few per doubling of the step count, with ever longer runs.",
-  "basis": "c/crowds.c, c/dump.c, py/model.py and lean/Sibling.lean of 1RB0LF_0RC0LC_1LA1LD_1RE1LC_---1RA_0LC0RD; the independence of the gaps is assumed, not checked",
+  "proof": "No halt in a run by jumps to 10^100 visits (at least 3.5x10^199 steps). A halt needs two more gaps of at most a dozen blocks beside a merging pair at a birth. The measured chance that a neighbouring gap is below a fraction x of the local scale is about proportional to x. The oldest runs at the left end are only 10^4 to 10^7 blocks long, so the next crowds there have a chance of order (12/10^5)^2 each; later scales are larger and add little. This replaces an earlier estimate of 10^-12, which overlooked the short old runs.",
+  "basis": "py/jumprun.py, c/crowds.c and lean/Sibling.lean of 1RB0LF_0RC0LC_1LA1LD_1RE1LC_---1RA_0LC0RD; the independence of neighbouring gaps is assumed",
   "confidence": "low"
  },
  "claims": [
@@ -131,9 +131,21 @@
    "where": "<code>c/crowds.c</code>, <code>c/dump.c</code>"
   },
   {
+   "level": "heuristic",
+   "title": "A far run by jumps: 10<sup>100</sup> visits to the growing end without a halt",
+   "text": "Between merges and births the effect of any number of sweeps is a sum, so a program can jump from event to event. It ran to 10<sup>100</sup> visits, at least 3.5&middot;10<sup>199</sup> steps, through 1,222 births, and ended with 189 walls. No halt. The jumps follow the proved map. The merges and births are run cell by cell with long runs shortened, which is tested, not proved: the state agrees with the direct run at all 2,318 stops up to visit 19,366 (4&middot;10<sup>8</sup> steps), and two different shortenings give the same state at every 100th birth.",
+   "where": "<code>py/jumprun.py</code>, <code>c/localrun.c</code>"
+  },
+  {
+   "level": "heuristic",
+   "title": "How close the walls come",
+   "text": "Halting lists found so far need four walls within about a dozen blocks at a birth. In the far run the closest four walls at any birth span 75 blocks, early on, and 34,458 or more after the 100th birth. But nothing seems to push walls apart: of 1,587 merges, the nearest other wall was within 1/10 of the longest run nearby 431 times, within 1/100 65 times and within 1/1000 7 times, roughly in proportion. The oldest runs, at the left end, are the shortest (now 30,276, 68,841, 269,438 and 2,418,472 blocks) and shrink by about 113 blocks per birth.",
+   "where": "<code>py/jumprun.py</code>"
+  },
+  {
    "level": "open",
    "title": "Does it halt from blank tape?",
-   "text": "Not known. The machine halts only when D reads a 0 with a 0 on its right (then E reads 0); <code>D&gt; 0 (11)^k 0</code> leads there. No sweep of the proved wall map does this, so a halt can only come from a birth or a merge of walls. <b>Next step (25 December 2026).</b> Prove the merges of two walls and the sweeps of a birth as rules. Then show that the walls stay apart: in the experiments a halt needs at least four walls within about a dozen blocks at a birth, or many more elsewhere, so a proof needs a lower bound on the gaps along the run from blank tape. No invariant of that kind is known.",
+   "text": "Not known. The machine halts only when D reads a 0 with a 0 on its right (then E reads 0); <code>D&gt; 0 (11)^k 0</code> leads there. No sweep of the proved wall map does this, so a halt can only come from a birth or a merge of walls. <b>Next step (25 December 2026).</b> The measured gaps next to a merging pair look spread out evenly over all sizes, so there is no sign of a simple rule that keeps walls apart. A proof would have to rule out three small gaps at the same birth by arithmetic on the visit counts. Smaller steps: prove in Lean that long runs can be shortened (it is what the far run rests on), and prove the merges and the sweeps of a birth as rules.",
    "where": ""
   },
   {
@@ -213,7 +225,8 @@
     "eyebrow": "Next",
     "heading": "What to try next",
     "html": [
-     "<p><b>Next step (25 December 2026).</b> Prove the merges of two walls and the sweeps of a birth as rules. Then show that the walls stay apart: in the experiments a halt needs at least four walls within about a dozen blocks at a birth, or many more elsewhere, so a proof needs a lower bound on the gaps along the run from blank tape. No invariant of that kind is known.</p>",
+     "<p>A run that jumps from one merge or birth to the next reached 10<sup>100</sup> visits to the growing end (at least 3.5&middot;10<sup>199</sup> steps) without a halt. At a birth, four walls were never closer than 75 blocks, and never closer than 34,458 after the 100th birth.</p>",
+     "<p><b>Next step (25 December 2026).</b> The measured gaps next to a merging pair look spread out evenly over all sizes, so there is no sign of a simple rule that keeps walls apart. A proof would have to rule out three small gaps at the same birth by arithmetic on the visit counts. Smaller steps: prove in Lean that long runs can be shortened (it is what the far run rests on), and prove the merges and the sweeps of a birth as rules.</p>",
      "<p>Lean exhibits wall lists that halt: four touching walls (digits 8, 2, 5, 0 from the left) when a birth starts halt after 3,572 steps, and ten touching walls halt after 6,851 steps without a birth. So <em>no wall list halts</em> is false, and a proof that the machine runs forever has to use the distances between walls. The machine <a href=\"../1RB1RD_1LC0RF_0LA0RA_1LE1RA_---1LB_0RA0LD/explainer.html\"><code>1RB1RD_1LC0RF_0LA0RA_1LE1RA_---1LB_0RA0LD</code></a> has the same table in a mirror, and the wall map is now proved for it too.</p>"
     ]
    },

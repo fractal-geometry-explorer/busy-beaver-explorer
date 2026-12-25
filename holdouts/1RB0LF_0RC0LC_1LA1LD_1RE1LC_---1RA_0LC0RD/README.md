@@ -108,6 +108,26 @@ touching walls; 6,851 steps). So no argument that treats all wall lists alike ca
 tape stays far from this: at its 24 births up to 1.4·10^10 steps four neighbouring walls span at least 75 blocks, and
 the runs keep growing. The same file carries the map over to `1RB1RD_1LC0RF_0LA0RA_1LE1RA_---1LB_0RA0LD`, the same table in a mirror (28 births, at least 104 blocks).
 
+### Do the walls stay apart? A run by jumps to 10^100 visits (25 December 2026)
+
+In sweeps of the proved map each visit to a wall changes the runs beside it by a constant that depends on its digit, so
+any number of sweeps is a sum. `py/jumprun.py` jumps to the next merge or birth and runs that sweep cell by cell, with
+long runs shortened. Not proved, but tested: it agrees with the direct runs of both machines at every stop up to
+4·10^8 steps (2,318 stops here, 3,149 for the twin), and two different shortenings give the same state at every 100th birth.
+
+| | this machine | `1RB1RD_1LC0RF_0LA0RA_1LE1RA_---1LB_0RA0LD` |
+|---|---|---|
+| visits to the growing end | 10^100 | 10^100 |
+| steps, at least | 3.5·10^199 | 2.7·10^199 |
+| births; walls at the end | 1,222; 189 | 1,222; 188 |
+| closest four walls at a birth | 75 blocks (9th) | 81 blocks (7th) |
+| the same after the 100th birth | 34,458 | 78,934 |
+| merges; nearest other wall within 1/10, 1/100, 1/1000 of the longest run nearby | 1,587; 431, 65, 7 | 1,637; 480, 77, 8 |
+
+No halt. The last row falls roughly in proportion to the fraction, so nothing seems to push walls apart: a crowd is
+unlikely, not excluded, and no simple lower bound on the gaps shows up. The oldest runs, at the left end, are the
+shortest (10^4 to 10^7 blocks) and lose about 113 blocks per birth; the next chance of a crowd is there.
+
 **Open.** A proof of non-halting needs (1) the merge catalogue: every pair (s, s', short run) and its resolution,
 proved like the wall events, and (2) a lower bound on the gaps between walls along the run, so that compound situations stay in that
 catalogue; a closed set of compound words that ignores the gaps cannot exist, since crowds halt. The C-mode passes of a birth are not yet
@@ -122,6 +142,8 @@ rules.
 gcc -O2 -o /tmp/m09dump c/dump.c && /tmp/m09dump 200000000 0 50 > /tmp/dump.txt
 python3 py/verify.py /tmp/dump.txt 50            # model vs direct simulation, 252 checkpoints
 gcc -O2 -o /tmp/crowds c/crowds.c && /tmp/crowds 1 4 0 20000 0 10 12     # crowded walls; usage in the file
+/tmp/m09dump 400000000 0 1 0 > /tmp/d0.txt && python3 py/jumprun.py check /tmp/d0.txt 200    # start state 2, line 18 for the twin
+python3 py/jumprun.py run /tmp/d0.txt 200 100 600                 # to 10^100 visits, about 90 s; add 29 17 for other cuts
 python3 py/hybrid.py 199879429 60 /tmp/dump.txt  # C fast passes + symbolic births/merges, checked
 python3 py/rules.py > lean/Walls.lean            # regenerate the rules; py/reach.py 178 104 > lean/Reach.lean
 ```
