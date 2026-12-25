@@ -116,9 +116,12 @@ build "$HERE" TM/SameTable.lean
 # TM.Front (what a round of TM.Push does to a word of whole digits and separators) is imported directly too.
 echo "== tools/lean/TM/Front.lean"
 build "$HERE" TM/Front.lean
+# TM.DfaPair (closed sets given by two deterministic automata, for large certificates) is imported directly too.
+echo "== tools/lean/TM/DfaPair.lean"
+build "$HERE" TM/DfaPair.lean
 if [ $# -eq 0 ]; then
   mkdir -p "$HERE/out/Test"
-  for f in BB2 BB4 Loop2 Loop2Cert Examples ListFrame Sync Cycle PdsBB4 Cover; do
+  for f in BB2 BB4 Loop2 Loop2Cert Examples ListFrame Sync Cycle PdsBB4 Cover DfaPair; do
     echo "== tools/lean/Test/$f.lean"
     build "$HERE" "Test/$f.lean"
   done
