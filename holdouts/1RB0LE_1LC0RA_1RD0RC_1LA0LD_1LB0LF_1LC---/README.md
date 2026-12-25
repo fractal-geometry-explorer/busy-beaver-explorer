@@ -36,6 +36,7 @@ The machine halts only when F reads a 1; F is entered from E reading a 1, so `1 
 - `lean/Period.lean` (kernel, hand-written): dangerous stored words come in families with period 3.
 - `lean/Flip.lean` (kernel, hand-written): every move flips the cell it reads.
 - `lean/Copy.lean` (kernel, written by `py/fronts.py`): fronts copy text into the settled zone.
+- `lean/Meet.lean` (kernel, hand-written): fronts keep their distance; a front and a single `101` make two letters `v`.
 - `c/visits.c` (trusted, our code): in the first 2·10⁸ steps the machine is in state F 111,044 times, always on a 0.
 
 ## The settled zone at the left end (25 December 2026)
@@ -286,6 +287,30 @@ every change of the text must happen there. `py/fronts.py` in the same folder wr
 Not known: which letters reach the front, and how long the part behind it keeps sending the head back. The theorem takes that as its assumption.
 A swap of two neighbouring letters in an old zone sometimes changes nothing in the length and the time of the next epoch (10 of 28 swaps in one test), and
 sometimes everything after it, so the inner pieces do not simply copy.
+
+## When inner pieces meet (25 December 2026)
+
+Behind the zone comes an inner part with many short pieces between the letters, then a long run of `u`, then the other end of the
+tape. Just after 10^9 steps (`c/pieces.cpp` in the folder of `1RB0LE_1LC0RA_1RD0RC_1LA0LD_1LB0LF_1LC---`): zone 13,547 cells, inner part 2,500 cells, then
+`u` 1,154 times.
+
+Proved in `lean/Meet.lean` (kernel):
+
+- **Copying fronts never meet.** A front lets exactly as many trips of the head through as come in, two for each `u` it moves and
+  three for each `v` (`Transit`, for the five fronts `frontA` to `frontE`). So while the outer of two fronts takes the letters `p` from the text
+  between them, the inner one adds letters `q` of the same cost, and the cost of the text between them stays the same (`keep_distance`, `distance`).
+- **A front that reaches a single `101` makes two new letters `v`** (`meeting`). For every i, in two trips,
+  `0 u u^(i+2) 101 u` becomes `v v u^i 0 u 0 u`. The `101` is used up, and there is one front more. The rest behind it can be anything
+  that sends the head back twice.
+
+So the second rule is one source of the `v` in the text, and fronts only carry them outward.
+
+Tapes put together at random (`pieces random`): from the pieces `u`, `v`, `0`, `101`, 6 of 8,000 tapes halt within 3 * 10^5 steps. From
+`u`, `v`, `0 u`, `101 u`, `1010 u`, none of 8,000 halts within 10^6 steps. The run's own tapes also hold other combinations, such as `101 v`.
+
+Not known: the rule when letters `v` stand between the front and the `101` (several different things happen, and in some cases the head goes
+back into the zone), the other pieces such as `0101 v 100`, and what happens at the far end of the run of `u`. Whether the machine halts
+stays open.
 
 ## What is open, next steps
 

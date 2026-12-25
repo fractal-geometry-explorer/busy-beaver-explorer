@@ -277,6 +277,18 @@
    "where": "<code>holdouts/1RB0LE_1LC0RA_1RD0RC_1LA0LD_1LB0LF_1LC---/c/copy.cpp</code>"
   },
   {
+   "level": "kernel",
+   "title": "Copying fronts never meet",
+   "text": "A copying front lets exactly as many trips of the head through as come in: two for each <code>u</code> it moves and three for each <code>v</code>. So two fronts in one tape keep their distance, counted in trips. Proved for five fronts.",
+   "where": "<code>keep_distance</code>, <code>distance</code>, <code>frontA_transit</code> to <code>frontE_transit</code>, <code>lean/Meet.lean</code>"
+  },
+  {
+   "level": "kernel",
+   "title": "Where new letters v come from",
+   "text": "A front <code>0 u</code> that has only letters <code>u</code> between itself and a single <code>101</code> turns that <code>101</code> into two letters <code>v</code> and one more front: <code>0 u u<sup>i+2</sup> 101 u</code> becomes <code>v v u<sup>i</sup> 0 u 0 u</code> in two trips, for every i.",
+   "where": "<code>meeting</code>, <code>lean/Meet.lean</code>"
+  },
+  {
    "level": "open",
    "title": "Does it halt from blank tape?",
    "text": "Not known. The irregular part is where the work and any halt happen; it grows without bound and its rules are not known beyond the four sweep rules. Since neighbouring tapes halt, the next step is to find what the real tapes have in common (for example the run lengths divisible by 3).",
@@ -356,7 +368,8 @@
      "<p>The stored side has a simple make-up: after each <code>1</code> come at most three <code>0</code>s, and three only near the top. Lean proves this as long as nothing dangerous turns up, and it rules out <code>10000010</code>. So a halt needs one word, <code>11010010</code>, stored right before the head. In samples from 10<sup>9</sup> steps it is not found on the stored side when the head is about to move out.</p>",
      "<p>Many longer stored words lead to <code>11010010</code>, and they follow a rule. A run of <code>10</code>s can be made longer by three of them without changing what happens, because the head passes <code>101010</code> and is then in the same situation as before. Lean proves this and one infinite family of dangerous words. So a proof that the machine never halts has to count modulo 3.</p>",
      "<p>We also tried to learn a finite description of the tape from the run itself. It does not work if the description only looks at the last 8 runs before the head: a halt can then always be reached in the description, however it is completed. What keeps the real run away from a halt must be stored further away.</p>",
-     "<p>Where do the letters of a new zone come from? A short fixed word, a front, stands at the zone's edge. It takes the letters of the text behind it one by one and adds them to the zone unchanged. Lean proves this for texts of any length, as long as the part behind the text keeps sending the head back. In the largest zone we looked at, 4,067 of 4,068 letters came in this way. So all changes to the text happen further inside. How they happen, and whether the machine halts, stays open.</p>"
+     "<p>Where do the letters of a new zone come from? A short fixed word, a front, stands at the zone's edge. It takes the letters of the text behind it one by one and adds them to the zone unchanged. Lean proves this for texts of any length, as long as the part behind the text keeps sending the head back. In the largest zone we looked at, 4,067 of 4,068 letters came in this way.</p>",
+     "<p>The changes to the text happen further inside. Two copying fronts never meet, because each lets as many trips of the head through as come in. But when a front reaches a single <code>101</code>, that <code>101</code> turns into two new letters <code>v</code> and one more front. Lean proves both rules, the second one for a run of <code>u</code> of any length between the two pieces. With letters <code>v</code> between them other things happen, and those rules are not known yet. Whether the machine halts stays open.</p>"
     ]
    },
    {
