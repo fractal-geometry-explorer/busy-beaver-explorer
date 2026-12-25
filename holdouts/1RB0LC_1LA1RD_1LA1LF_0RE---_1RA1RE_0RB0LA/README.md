@@ -607,9 +607,25 @@ cut `<4>' <2> a` as one place. The wall runs over the places in pairs (first, se
 
   The commonest stumble closes one token in front and one behind (139 of 247 and 179 of 333).
 - *A single wall* (`table_cost`): in the 40 bad meetings of `BadMeetings.lean` it leaves as many tokens as it takes and holds back 1 to 4 visits, which closes 2 tokens for each, both sides together.
-- *No bound for every row* (`empty_stretch`): in front of 3n + 2 empty tokens a wall holds back n + 1 visits, for every n and every rest. In the runs there were at most 5 empty tokens in a row.
+- *No bound for every row* (`empty_stretch`): in front of 3n + 2 empty tokens a wall holds back n + 1 visits, for every n and every rest. In the runs there are up to 10 empty tokens in a row, see below.
 - So the distance is small because groups stumble rarely, not because of a law that brings it back.
-- *Next.* Whether a long stretch of empty tokens can ever form in these runs, and why there were never more than 5.
+
+**Stretches of empty tokens** (`py/empty_stretches.py`, measured; `lean/Stretch.lean`, proved in the kernel).
+
+- *Correction.* The first version of the section above said that there were never more than 5 in a row. That looked only between the groups and only every 20 tokens taken.
+- *Clean walls* (`clean_short`, `clean_short_end`) leave at most 3 in a row, on the way and at the right end. A wall that comes to 4 or more has a bad meeting (`long_bad`).
+- *A wall can dissolve* (`dissolves`): in front of 0 1 0 1 it leaves 2 1 0 0 0 0 after three visits, one of which comes through. In front of n more empty tokens that makes n + 4 in a row, for every n and
+  every rest. So no fixed bound holds for every row.
+- *In the runs*, looked at after every visit, the longest stretch for every 5,000 tokens taken (3 stands for three or fewer):
+
+| tokens taken / 5,000 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| state A | 10 | 7 | 7 | 7 | 3 | 6 | 3 | 7 | 7 | 7 | 3 | 3 |
+| state B | 10 | 7 | 7 | 6 | 7 | 7 | 7 | 3 | 10 | 3 | 3 | 3 |
+
+- *One or two walls* over 57,120 regular rows leave at most 9 in a row, and never more when the row gets longer.
+- *Open.* Whether many walls, one after the other, can make a stretch grow again and again.
+- *Next.* How a stretch goes away again: what the next wall leaves of a stretch of 4 to 10 empty tokens.
 
 **Control** (`end_table.py control`, 5&middot;10<sup>8</sup> steps). Matching visits alone prove little: eight unrelated token
 tapes also spend most visits in these cycles (56% to 77% at the left, 73% to 85% at the right). But the longest stretch

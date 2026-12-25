@@ -223,8 +223,20 @@
   {
    "level": "trusted",
    "title": "Groups that meet were sent close together because a group rarely closes a distance",
-   "text": "There is an exact balance for two groups that meet: the tokens left at the left end between the sending of the two are the tokens still between them, those that each of the two has closed, and two for each wall sent in the front one. It is right in all 535 meetings of the first 40,000 tokens taken in both runs. About six groups in seven never close a distance, even over thousands of visits, and the others mostly do so once, by one token on each side. In a meeting the group behind had closed at most 5 tokens and the one in front at most 6. There were never more than 5 empty tokens in a row. A few stumbles give a token back, but no rule does so. The distance is small because stumbles are rare; this does not prove a bound.",
+   "text": "There is an exact balance for two groups that meet: the tokens left at the left end between the sending of the two are the tokens still between them, those that each of the two has closed, and two for each wall sent in the front one. It is right in all 535 meetings of the first 40,000 tokens taken in both runs. About six groups in seven never close a distance, even over thousands of visits, and the others mostly do so once, by one token on each side. In a meeting the group behind had closed at most 5 tokens and the one in front at most 6. A few stumbles give a token back, but no rule does so. The distance is small because stumbles are rare; this does not prove a bound.",
    "where": "<code>py/group_gaps.py</code>"
+  },
+  {
+   "level": "kernel",
+   "title": "Four or more empty tokens in a row come only from bad meetings",
+   "text": "A wall without a bad meeting leaves at most three empty tokens in a row, on its way and at the right end. A wall that comes to four or more in a row always has a bad meeting. But a wall can also dissolve: in front of the tokens 0 1 0 1 it is gone after three visits of the head and leaves 2 1 0 0 0 0. If a stretch of empty tokens follows, that makes it four longer, for every length and every rest of the tape. So no fixed bound holds for every row of tokens.",
+   "where": "<code>clean_short</code>, <code>clean_short_end</code>, <code>long_bad</code>, <code>dissolves</code>, <code>lean/Stretch.lean</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "Up to ten empty tokens in a row in the runs from blank tape",
+   "text": "Looked at after every visit of the head, for the first 60,000 tokens taken in both runs. Stretches of ten come up in both, at the right end at first, and none is longer. Between them there are long times with three or fewer. One or two walls sent over 57,120 regular rows leave at most nine in a row, and no more when the row gets longer. Whether the stretches in these runs stay bounded is not known.",
+   "where": "<code>py/empty_stretches.py</code>"
   },
   {
    "level": "native",
@@ -381,6 +393,7 @@
   "./walk A 3e9 all > numbers && python3 holdouts/1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA/py/groups.py A numbers   # a few seconds after the run; the same with B",
   "python3 holdouts/1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA/py/group_meetings.py 40000   # about 80 seconds",
   "python3 holdouts/1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA/py/group_gaps.py 40000   # about 90 seconds",
+  "python3 holdouts/1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA/py/empty_stretches.py 60000   # about 3 minutes",
   "python3 holdouts/1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA/py/end_table.py table   # also: control, family"
  ],
  "explainer": {
@@ -462,7 +475,8 @@
      "<p><b>A whole round.</b> The right end fits into the same picture. A wall that is sent out runs over all tokens there are, and over as many again that are made on its way, and then writes 0 0 0. With this the machine is a short program on a list of small numbers, and Lean proves that it is right until a wall has a bad meeting. Two walls sent together always have one, because the second runs into the 0 0 0 of the first. Some rows seem never to have one: from the word 2 1 0 come longer and longer words made of the same few blocks. If the runs from blank tape were like that, a proof would be near. They are not: their first bad meetings come after 9 and 7 steps, and more follow.</p>",
      "<p><b>With bad meetings.</b> A longer program does not stop at a bad meeting. It cuts the tape into groups of walls with settled tokens between them. Each group can be worked out by itself; it only has to remember how many visits of the head it has let through to the tape behind it. This much is proved. When two groups touch, they go on as one. This program follows both machines from blank tape, with the same numbers as the plain run for 3&middot;10<sup>9</sup> steps. It also shows why the question is hard: in the first 6,000 tokens fewer than one group in five reaches the right end alone and without a bad meeting, and groups run into each other all the time.</p>",
      "<p><b>Which groups meet.</b> Only close neighbours. In the first 40,000 tokens of both runs, two groups that meet were sent at most 10 visits of the head apart, and the largest distances come early. This is seen, not proved. The shapes of the groups are another matter: new kinds of meetings keep coming. Lean has a table of the commonest ones. In some of them two walls go on as one.</p>",
-     "<p><b>Why only close neighbours.</b> A group that meets nothing bad takes two tokens in front, leaves two behind and lets the head through, so it keeps its distance to both neighbours. Only a stumble closes a distance, mostly by one token on each side. In both runs about six groups in seven never stumble, even over thousands of visits. So only groups that start close together can meet. But this is not a law: Lean shows that a long stretch of empty tokens would close any distance. In the runs there were never more than five of them in a row.</p>"
+     "<p><b>Why only close neighbours.</b> A group that meets nothing bad takes two tokens in front, leaves two behind and lets the head through, so it keeps its distance to both neighbours. Only a stumble closes a distance, mostly by one token on each side. In both runs about six groups in seven never stumble, even over thousands of visits. So only groups that start close together can meet. But this is not a law: Lean shows that a long stretch of empty tokens would close any distance. In the runs there are up to ten of them in a row.</p>",
+     "<p><b>Where empty tokens come from.</b> A wall that meets nothing bad never leaves more than three empty tokens in a row. Longer stretches come only from bad meetings, and they cause the next one. A wall can even dissolve in front of such a stretch and make it four tokens longer. All this is proved. In both runs the longest stretch so far has ten tokens; whether longer ones will come is open.</p>"
     ]
    },
    {
