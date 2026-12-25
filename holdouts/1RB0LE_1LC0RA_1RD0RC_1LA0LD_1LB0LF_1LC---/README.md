@@ -26,6 +26,7 @@ The machine halts only when F reads a 1; F is entered from E reading a 1, so `1 
 - `lean/Blank.lean` (generated): the halting configurations; no halt in 10⁴ steps (kernel) and 10⁷ (`native_decide`).
 - `lean/Rules.lean` (kernel, written by `py/rules.py`): `erase_C`, `erase_D` and the halting situations.
 - `lean/Zone.lean` (kernel, hand-written): the settled zone at the left end, below.
+- `lean/Opening.lean` (kernel, hand-written): how the stored text is opened, and the walls.
 - `c/visits.c` (trusted, our code): in the first 2·10⁸ steps the machine is in state F 111,044 times, always on a 0.
 
 ## The settled zone at the left end (25 December 2026)
@@ -54,6 +55,29 @@ zone starts from nothing. Epochs begin near steps 4.3·10^6, 7.07·10^7 and abou
 zone. 202 tapes with random letters in the zone, each run for 3·10^7 steps through an opening, gave no halt. Searches for
 a closed tape language (automata learnt from which tapes halt, and windows of up to 24 cells) did not close, so whether
 the machine halts is still open.
+
+## How the stored text is opened (25 December 2026)
+
+On its way out to the left end the head carries the header `1110010` through a crossed text. What happens depends on the
+distance from the header to the next `00`, counted mod 6 (`lean/Opening.lean`, kernel, for every text):
+
+| cells before the next `00`, mod 6 | what happens | theorem |
+|---|---|---|
+| 0 | the text is put back, 3 cells further out | `outward` (`Zone.lean`) |
+| 4 | the text is opened: every letter stays in its place and gets a new spelling, `u = 001011`, `v = 0001001` | `opening` |
+| 2 | the head meets a wall and is sent back; the text it passed moves out 3 cells and the wall is used up | `wall_visit` |
+
+In Lean the opened letters are cut one place over (`010110`, `0010010`). A wall is `010010`, read outward, and becomes
+`101`; a second kind, `0010010`, becomes `0101` (`wall_visit₂`). Both take 148 steps, plus 102 for every letter passed.
+
+Measured. At the visit of step 70,650,641 the text is opened: 511 of the 580 letters, 155 of them `v`, are then on the tape in the new
+spelling at the same cells, and the outer letters are already being rewritten. From there the head eats the opened text
+from its outer end. In 10^8 steps the head turned back 15,601 of 22,447 times (70%) at the end of the tape or at one of the two
+walls (2,214, 10,487 and 2,900; `c/walls.cpp` in the folder of `1RB0LE_1LC0RA_1RD0RC_1LA0LD_1LB0LF_1LC---`, start state 0, trips of more than 30 cells).
+
+Not known: the other turning points, how new walls are made, and so what new text an opened text gives. No simple rule
+from old letters to new ones was seen: the part between the new zone and the opened text spreads until it covers all of it,
+and trips of very different lengths cross it.
 
 ## What is open, next steps
 

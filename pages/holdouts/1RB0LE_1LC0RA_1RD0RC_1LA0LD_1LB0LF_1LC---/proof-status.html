@@ -148,6 +148,16 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>From the left end inward the tape is the header <code>11100100</code>, a word <em>w</em> in the letters <code>101100</code> and <code>0101101</code>, and a rest. For every <em>w</em>, crossing it to the end of the tape and back takes 102 (|<em>w</em>| + 1) steps, never halts, and leaves the same header and the same word 3 cells further out. So if every trip into the rest comes back without looking past the last 11 cells of the zone, the word has no effect on whether the machine halts: it never halts if all trips come back, and it halts if one of them halts.</p>
         <p class="where"><code>zone_visit</code>, <code>zone_visits</code>, <code>zone_never_halts</code>, <code>zone_halts</code>, <code>lean/Zone.lean</code></p>
       </div>
+      <div class="card">
+        <h3>Opening the stored text changes its spelling, not its letters</h3>
+        <p>If the next <code>00</code> lies 4 cells (mod 6) beyond the header, the head runs out through the whole text without a halt and leaves each letter in its place in a new spelling: <code>101100</code> becomes <code>001011</code>, and <code>0101101</code> becomes <code>0001001</code> (up to where the letters are cut). This holds for every text.</p>
+        <p class="where"><code>opening</code>, <code>lean/Opening.lean</code></p>
+      </div>
+      <div class="card">
+        <h3>Walls send the head back once</h3>
+        <p>If the next <code>00</code> lies 2 cells (mod 6) beyond the header, the head is at a wall <code>010010</code>. It is sent back after 148 steps, plus 102 for each letter between; those letters move out 3 cells unchanged, and the wall becomes <code>101</code>. A second kind of wall, <code>0010010</code>, becomes <code>0101</code> in the same way.</p>
+        <p class="where"><code>wall_visit</code>, <code>wall_visit₂</code>, <code>lean/Opening.lean</code></p>
+      </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
     <div class="cards">
@@ -188,6 +198,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>How the settled zone grows, and when it is opened</h3>
         <p>In the first 10<sup>8</sup> steps the condition of the theorem holds at 2,186 of 2,195 visits to the left end, if the last two letters at most are counted to the rest. The inner edge of the zone is back at the same cell after two visits 1,344 of 2,193 times: each visit moves the zone out by 3 cells, so it takes in one 6-cell letter every two visits. At the other 9 visits the head goes deeper. The large ones start a new epoch, near steps 4.3&middot;10<sup>6</sup>, 7.07&middot;10<sup>7</sup> and about 2.5&middot;10<sup>9</sup>: the old zone becomes the text being rewritten, and a new one starts from nothing. At 1.8&middot;10<sup>10</sup> steps the zone had 7,869 letters. No halt in 2&middot;10<sup>10</sup> steps.</p>
         <p class="where"><code>holdouts/1RB0LE_1LC0RA_1RD0RC_1LA0LD_1LB0LF_1LC---/c/zone.cpp</code> (start state 0); the later steps: direct runs</p>
+      </div>
+      <div class="card">
+        <h3>How much of the run the walls explain</h3>
+        <p>In the first 10<sup>8</sup> steps 15,601 of 22,447 outer turning points (70%, trips of more than 30 cells) are at the end of the tape or at one of the two walls. At step 70,650,641 the stored text is opened, and 511 of the 580 letters are then found in the new spelling at the same cells. The other turning points, and how new walls are made, are not understood.</p>
+        <p class="where"><code>holdouts/1RB0LE_1LC0RA_1RD0RC_1LA0LD_1LB0LF_1LC---/c/walls.cpp</code> (start state 0); the opened letters: direct run</p>
       </div>
       <div class="card">
         <h3>Related holdouts</h3>
