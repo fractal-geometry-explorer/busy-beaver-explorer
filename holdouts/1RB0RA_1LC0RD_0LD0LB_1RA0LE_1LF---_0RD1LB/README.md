@@ -497,7 +497,7 @@ cd holdouts/1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LF---_0RD1LB/units
 g++ -O3 -march=native -fopenmp -o /tmp/rightend rightend.cpp
 grep -v '^000 \|^111 ' closed_units.txt > /tmp/usual.txt; python3 closedset.py 12 0 /tmp/R12_
 /tmp/rightend right_ends.txt /tmp/usual.txt /tmp/R12_0.txt 28 120 4e7                    # up to 120 cells, seconds
-gcc -O2 -o /tmp/snap snap.c && /tmp/snap 1e10 > /tmp/snap.txt && python3 rightrun.py /tmp/snap.txt /tmp/usual.txt /tmp/shapes.txt     # the real run, 2 minutes
+gcc -O2 -o /tmp/snap snap.c; /tmp/snap 10000000000 > /tmp/snap.txt                            # the left-end visits
 /tmp/rightend right_ends.txt /tmp/usual.txt /tmp/R12_0.txt 28 140 4e7 keep_shapes.txt /tmp/shapes.txt     # up to 140 cells, 5 minutes
 /tmp/rightend right_ends.txt /tmp/usual.txt /tmp/R12_0.txt 1000 400 2e7                  # nothing dropped, 2 minutes
 ```
@@ -539,8 +539,7 @@ make three units halt, so it proves nothing. With any number of pairs they had n
 **How much of the real run this covers.** Of the units in its rows (left-end visits from step 10^6 to 10^10) 92% are now covered, 80% before. A row made only of such
 units shows at 13,242 of 61,738 visits, against 390 before. The rest of the units are longer groups, two or more units that have come close.
 
-**What is left.** (1) Rows with colliding groups: they are what most visits still show. (2) Right ends longer than 140 cells. (3) Units that
-leave the right end and meet it again, and the one-shot units `111` and `000`: with any number of these in the row every rhythm is possible.
+**What is left.** See the end of the eleventh pass.
 
 ```sh
 cd holdouts/1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LF---_0RD1LB/units
@@ -551,6 +550,51 @@ python3 rowrhythms.py 12 L long /tmp/L_                                         
 head -13 left_units.txt > /tmp/usual_left.txt; /tmp/groups4 /tmp/usual_left.txt 4 8e7 0 /tmp/L_sharp.txt     # four ordinary units, 1 minute
 /tmp/rightend right_ends.txt left_units.txt /tmp/L_words.txt 28 140 4e7                      # the right end, 2 minutes
 /tmp/tworows /tmp/usual_left.txt 2 /tmp/usual_left.txt 3 /tmp/L_words.txt 6e8 - 0             # a pair, then three units
+```
+
+## Groups of units that have come close (25 December 2026, eleventh pass)
+
+Most left-end visits of the real run show a row in which some units have come close (less than 28 cells apart). `units/realrows.py` lists these
+*close groups*: from step 10^6 to 10^10 there are only 384 different ones (`units/real_groups.txt`), and a row never has more than 4. This pass
+lets them into the row. All of it is trusted computation. Outputs: `units/rowgroups_out.txt`.
+
+**What is assumed.** The head starts at the left end. Inside a group the units collide in every way, for ever. Parts that end up 28 or more cells apart
+are assumed not to meet again. In the real run such parts do meet again, so this is not a proof about the run.
+
+**One close group anywhere in the row: no halt (complete).** `units/rowgroups.cpp` feeds each of the 384 groups with every rhythm of a row of ordinary and long
+units: 8,893,328 states, no halt. The rhythms behind such a row, with any number of units in front of and behind the group, again form a closed set. It is wide:
+27,731 words of length 16, against 74 without a group. Check: plain simulation of 4,500 random rows with one group read 265,500 letters, all allowed.
+
+**Several close groups, exactly as the real run shows them.** The run shows 1,128 different rows with two to four groups. Behind any row of ordinary and
+long units, 310 of them are complete, without a halt (at most 5 million states each). 59 outgrew that limit, and the 759 longest were not tried.
+
+**How much of the real run this covers.**
+
+| the row at a left-end visit | visits |
+|---|---|
+| ordinary and long units only (tenth pass) | 13,242 |
+| one close group | 20,192 |
+| several close groups, complete | 13,560 |
+| several close groups, not complete | 14,744 |
+
+So 76% of the 61,738 visits show a row that is covered, against 21% before. This is about the row alone, without the right end.
+
+**What did not work.** The set of rhythms behind one group is too wide to go on with. Two units behind it do not halt (complete), but three units reach a halt after
+190 million states, and it is not known whether a real row can make that rhythm. Any two of the 384 groups in one row, and the right end behind a row with
+one group, did not finish.
+
+**What is left.** (1) Parts that drift apart and meet again: this is how the run makes new groups. (2) The longer rows with several groups. (3) The right end behind rows with close
+groups, and right ends longer than 140 cells. A set of allowed rhythms alone will hardly do for (1) and (3): one group already makes
+most short rhythms. The description would have to say which units can stand next to which.
+
+```sh
+cd holdouts/1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LF---_0RD1LB/units
+g++ -O3 -march=native -fopenmp -o /tmp/rowgroups rowgroups.cpp; gcc -O3 -march=native -o /tmp/rhythmcheck rhythmcheck.c
+/tmp/rowgroups left_units.txt real_groups.txt 16 1.1e8 28 /tmp/G_                            # one group, 1 minute
+/tmp/rhythmcheck /tmp/G_1.txt left_units.txt 3 1500 60 5 l real_groups.txt                    # plain simulation
+gcc -O2 -o /tmp/snap snap.c; /tmp/snap 10000000000 > /tmp/snap.txt                            # the left-end visits
+python3 realrows.py /tmp/snap.txt left_units.txt 28 /tmp/groups.txt /tmp/rows.txt                  # the groups and rows of the run
+head -1 /tmp/rows.txt > /tmp/row.txt; /tmp/rowgroups left_units.txt /tmp/row.txt 2 5e6 28 /tmp/x /tmp/G_0.txt     # one real row
 ```
 
 ## Evidence and how to reproduce

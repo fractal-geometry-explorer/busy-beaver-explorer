@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-25",
+ "prs": [],
+ "kind": "analysis",
+ "title": "1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LF---_0RD1LB: one close group of units anywhere in the row does not lead to a halt",
+ "text": "In most left-end visits of 1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LF---_0RD1LB some units of the row have come close. The run to 10^10 steps shows only 384 different close groups. Complete searches find no halt with any one of them in a row of ordinary and long units, nor in 310 of the 1,128 different rows with several. This covers the row at 76% of the visits, 21% before. Parts that drift apart are assumed not to meet again and the right end is left out, so the machine stays open.",
+ "rests": "computation",
+ "machines": [
+  "1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LF---_0RD1LB"
+ ]
+}
