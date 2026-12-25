@@ -242,7 +242,8 @@ left end. With both ends at rest everything moves at a constant speed, in cells 
 - *Not closed.* Take a word, its new word, let P2 cross at even distance until nothing changes, and repeat. From ababa
   the longest word has 13, 49, 149 and 399 runs after rounds 1 to 4; in round 5 a wall changes and the count stops. This is a
   simplified run (only P2, only even), but it shows no sign of a finite list of words.
-- *Next.* The long words contain the shorter ones, so look for a recursive description instead of a list.
+- *Next.* Each of these words starts with the one before it (the last with the first 133 of its 149 runs), so look for a
+  recursive description instead of a list.
 
 **Control** (`end_table.py control`, 5&middot;10<sup>8</sup> steps). Matching visits alone prove little: eight unrelated token
 tapes also spend most visits in these cycles (56% to 77% at the left, 73% to 85% at the right). But the longest stretch
