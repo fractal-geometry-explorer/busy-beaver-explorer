@@ -8,7 +8,7 @@ set -e
 cd "$(dirname "$0")"
 PREFIX="$(lake env lean --print-prefix)"
 export LEAN="$PREFIX/bin/lean" LEANLIB="$PREFIX/lib/lean"
-MACHINE="Machine.lean TripRules.lean RoundMap.lean Rounds.lean SameTable.lean HardRules.lean Hard.lean MergeRules.lean Merge.lean AllRounds.lean"
+MACHINE="Machine.lean TripRules.lean RoundMap.lean Rounds.lean SameTable.lean HardRules.lean Hard.lean MergeRules.lean Merge.lean ExactRules.lean Exact.lean AllRounds.lean"
 ../../../../tools/lean/check_native.sh .. "$MACHINE"
 (cd .. && LEAN_PATH="$LEANLIB:$PWD/../../../tools/lean/out:out" "$LEAN" --load-dynlib=out/native/lib.so -o out/Reach.olean Reach.lean)
 [ -n "$NO_CACHE_GET" ] || lake exe cache get
