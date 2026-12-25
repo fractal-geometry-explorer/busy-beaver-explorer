@@ -191,6 +191,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>The best-mode accelerator (<code>rleaccel_rec.py auto</code>, 120 s, every block size and back width raced) reached 3.9&middot;10<sup>8</sup> steps with no halt and no proved cycle (<code>auto-sweep.tsv</code>). No whole-tape translated cycle (<code>globcycle</code>, K = 1, K = 2). Quick_Sim's proof system leaves it undecided (timed out after 40,280 loops; <code>iqs-sweep.tsv</code>). The level screen does not pass (no counter with levels at a tape end; <code>holdouts/levgram.json</code>). Closed-language searches (token grammars, one-counter closed languages, weighted FAR) do not close. Random-tape screen: tapes resampled from its own blocks never halt, while uniform random tapes halt 100% of the time; its own tape with one or three cells flipped never halts (<code>fuzzscreen-sweep.tsv</code>; a signal, not a proof). Reduced systems: DeepMind's Lean files, compiled here, give a stack reduction (PR 57).</p>
         <p class="where"><code>holdouts/recent-proofs/followup/</code> (sweeps of 3 and 4 December, read for this machine on 5 December 2026)</p>
       </div>
+      <div class="card">
+        <h3>While all runs of ones stay short, the tail can lose only a few copies</h3>
+        <p>Far passes from the left may shorten the tail. If every run of ones has fewer than 12 ones, no sequence of passes takes more than 4 copies of <code>10</code> from the tail; with fewer than 15 ones, not more than 7. This holds for every irregular region with such runs, by an exhaustive search over 1,013 and 57,303 cases. It does not settle the machine: its own tape has longer runs (up to 20 near the tail in 10<sup>10</sup> steps), and with runs of up to 17 a tail can already lose 22 copies.</p>
+        <p class="where"><code>c/adaptive_memory.cpp</code>, checked against <code>c/drain.cpp</code>; README, section on short runs</p>
+      </div>
     </div>
     <h3><span class="tag t-heur">heuristic</span> Evidence only</h3>
     <div class="cards">
