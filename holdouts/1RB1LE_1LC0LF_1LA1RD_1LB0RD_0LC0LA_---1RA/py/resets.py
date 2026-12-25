@@ -14,6 +14,8 @@ and the next list is clean again.  From A(1) the next list is not clean.
 usage: resets.py run SECONDS          the resets from blank tape against the law
        resets.py clean SECONDS        random clean lists: no halt up to the next reset
        resets.py law SECONDS          random clean lists with the right end of the real run: the law, and visits to A(1)
+       resets.py ends SECONDS         random clean lists that end in 0^(4z) 3: the law for m = 2 to 6, and halts within two
+                                      resets of A(1), for z = 0 to 9
 """
 import random
 import sys
@@ -136,8 +138,43 @@ def test_law(seconds):
           % (good, bad, ones, visits, halts))
 
 
+def test_ends(seconds):
+    random.seed(3)
+    deadline = time.time() + seconds
+    zs = range(10)
+    right, tried, halts, visits, cut = ([0] * 10 for _ in range(5))
+    while time.time() < deadline:
+        z = random.choice(zs)
+        L, R = random_clean(random.randint(2, 5)) + [3] + [0] * (4 * z) + [3], []
+        if random.random() < 0.5:
+            now = random.choice("AB"), random.randint(2, 6)
+            p = 4 * now[1] + 3
+            if now[0] == "B":
+                p = 9
+                L += [0] * (4 * now[1])
+            b = bit(L)
+            p = next_reset(L, p, R, deadline, 5000)
+            if p is not None:
+                tried[z] += 1
+                right[z] += clean(L) and name(L, p) == law(now, b)
+        else:
+            p = 7
+            visits[z] += 1
+            try:
+                for _ in range(2):
+                    p = next_reset(L, p, R, deadline, 5000)
+                    if p is None:
+                        cut[z] += 1
+                        break
+            except Halt:
+                halts[z] += 1
+    print(" z    law right / tried     halts / visits to A(1) (stopped after 5000 rules, or in an endless loop)")
+    for z in zs:
+        print("%2d  %8d / %-8d   %8d / %d (%d)" % (z, right[z], tried[z], halts[z], visits[z], cut[z]))
+
+
 if __name__ == "__main__":
-    modes = {"run": run, "clean": test_clean, "law": test_law}
+    modes = {"ends": test_ends, "run": run, "clean": test_clean, "law": test_law}
     if len(sys.argv) != 3 or sys.argv[1] not in modes:
         sys.exit(__doc__)
     modes[sys.argv[1]](float(sys.argv[2]))

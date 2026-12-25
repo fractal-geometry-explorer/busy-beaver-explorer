@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-25",
+ "prs": [],
+ "kind": "lemma",
+ "title": "A slow counter: a halt must be announced by an irregular reset",
+ "text": "1RB1LE_1LC0LF_1LA1RD_1LB0RD_0LC0LA_---1RA: from every regular list of gaps the machine cannot halt before the word on the right is used up again, so a halt from blank tape needs an irregular list at such a time, later than step 2^83 (2^455 with native_decide). The law that would keep the lists regular is still only measured, and it fails for lists with a short right end. The state in which a number at the right end has counted down to 1 is not harmless in general: with a short right end the machine halted after 1,055 of 3,922 random visits, with the length seen in the real run after none of 3,959. The machine stays open.",
+ "rests": "Lean kernel (a closed set of 5,670 tape patterns), native_decide for the bound 2^455; Python measurements for the law and the visits",
+ "machines": [
+  "1RB1LE_1LC0LF_1LA1RD_1LB0RD_0LC0LA_---1RA"
+ ]
+}

@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-25",
+ "prs": [],
+ "kind": "lean",
+ "title": "1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LF---_0RD1LB: the rule for neighbouring units, proved in Lean",
+ "text": "In 1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LF---_0RD1LB all units of the tape belong to 11 families, each with a middle of any length. For any two of them that stay at least 4 cells apart, whatever the head does outside, the distance mod 4 follows a small table once the head has passed between them 5 times. This is a kernel-checked theorem for units of every length. It says nothing about units that collide, so the machine stays open.",
+ "rests": "lean",
+ "machines": [
+  "1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LF---_0RD1LB"
+ ]
+}

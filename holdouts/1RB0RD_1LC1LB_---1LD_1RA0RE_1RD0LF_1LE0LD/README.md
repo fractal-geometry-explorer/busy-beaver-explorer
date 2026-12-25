@@ -156,7 +156,35 @@ Two more ways to look for such a set also fail (computation, 25 December 2026):
 
 So a proof has to describe the whole list of gaps, not the nearest few.
 
-Next step: find a rule for the whole list of gaps at a turn, for example what one full trip of the head does to it, and look for the even-gap rule there.
+## One trip as moves on the gap list (25 December 2026)
+
+Take the moments when the head has just turned left: E on a 1, coming from D. Write the gaps to its left as `a, b, …` and to its right as `r, s, …`, nearest first, with `o` for a gap that ends in
+a `11` wall and `z` for one that ends in `00`. Three moves make up a little over half of all turns (observed, `py/gapmoves.py`: every one of the 265,497 turns in 1.2·10^7 steps where one applies, away from the tape ends):
+
+| before | after | when |
+|---|---|---|
+| `a o, b, …` ; `r, …` | `b−1, …` ; `1o, a z, r, …` | a even, b ≥ 2, r starts with a 0 |
+| `a o, b, …` ; `1o, …` | `b−1, …` ; `1o, (a+1) o, …` | a even, b ≥ 2 |
+| `a z, b, …` ; `1o, s, …` | `(a+3) o, b−1, …` ; `s−1, …` | a odd, b, s ≥ 2 |
+
+So the head carries walls one at a time from left to right, and the gaps it leaves behind change by about 2. The other turns involve a gap of 1 or 2 or a tape end, and are not written as rules yet.
+
+**What this says about the halt.** The halt needs `o, 2z, 1z` in a row on the right. The first move could write `2z` only with a = 2. But the first two moves leave `1o` on the right, so among the three only the third can come before the first, and it leaves a ≥ 4. So these moves never write `2z`.
+The dangerous neighbours come from the short gaps: `4o, 1o, 1o, …` on the left with `k z` nearest on the right is a loop of 28 steps that takes 2 off k each time. It does make `1o, 2z, 3z` (4 cases listed in the first 9·10^8 steps),
+and a hand-made `1o, 2z, 1z` in the loop passes without halting.
+
+**Any left tape** (observed). Put the head in D at the right end, blank cells to the right, and *any* tape to the left. No halt was found:
+
+- all left tapes, read out cell by cell, until the run has read 25 cells of it (`c/anyleft.cpp`; 33,554,431 branches);
+- about 368,000 random left tapes with 8 to 60 gaps, for 10^5 to 10^7 steps each (`c/randleft.cpp`). Many of them hold the halt word already.
+
+The real run is in this position at every new right-end cell it reaches in D. So **if no left tape leads to a halt, the machine never halts**, and nothing about the old tape has to be known.
+This would also explain why a changed cell could cause a halt in the trials above: the head was in the middle of a trip, so the change could spoil what that trip had written (a guess, not checked).
+
+**Not proved.** `c/anyleft_close.cpp` looks for a closed set that allows any left tape, with 1 to 5 gaps known on each side, caps 4 to 16 and lengths kept modulo 2, 4 or 8. All 21 settings reach a halt that no real start shows.
+The false routes come from forgetting: a gap that was capped, or a far gap that was dropped, comes back with the wrong length.
+
+Next step: write the short-gap turns as rules too, prove the moves in Lean, and prove "any left tape" by induction over the moves with the exact lengths, not caps.
 
 ## Pages
 

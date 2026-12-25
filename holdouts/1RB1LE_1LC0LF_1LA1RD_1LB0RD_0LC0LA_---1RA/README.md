@@ -16,8 +16,9 @@ bbchallenge id 5088. One of the six-state holdouts whose halting from blank tape
 Open. Lean (`lean/`): a token model that covers every case (`Tokens.lean`): **the machine halts if and only if the token
 run reaches an E frame whose first gap is 1 and whose second gap is not 0** (`halts_iff`, `mstep_none_iff`); the laws
 that let it jump exponentially far (`Jumps.lean`); a checked simulator built on them, with no halt in 2^83 steps by the
-kernel and in 2^455 steps by `native_decide` (`FastRun.lean`). C++ (`c/tokens.cpp`): no halt in 2^4211 steps. The
-overflow and epoch laws below are measured, not proved.
+kernel and in 2^455 steps by `native_decide` (`FastRun.lean`). A regular list of gaps is safe until the word on the
+right is used up again, so **a halt needs an irregular list at such a time, later than step 2^83** (`Safety.lean`). C++
+(`c/tokens.cpp`): no halt in 2^4211 steps. The overflow and epoch laws below are measured, not proved.
 
 ## Token model
 
@@ -47,13 +48,23 @@ from b + 1 to b + 2 (`count_up`), or push a gap 3 and take the digit from b + 2 
 then 6, 10, ...), the only blocks that are not digits. When such a block comes to the front an odd number of gaps 0
 is pushed and the residues mod 4 of the gaps no longer protect the machine from the halting pattern.
 
-**The law of the resets** (`py/resets.py`, measured, not proved). Call such a time a reset. Only gaps and p ones are
-left then. Call the list of gaps clean if its nonzero gaps are 3 mod 4 with multiples of 4 gaps 0 between them, where one
-more gap 0 at the far left end is allowed; the bit says whether that one is there.
+**Regular lists are safe** (`lean/Safety.lean`, proved). Call a time when the word is used up and p is odd and at least 7 a
+reset. Only gaps and p ones are left then. Call the list of gaps regular if its nonzero gaps are 3 mod 4 with multiples
+of 4 gaps 0 between them, before the first and after the last; one more gap 0 at the far left end is allowed, and the bit
+says whether it is there.
 
-- *One irregularity alone does no harm.* From 246,612 random clean lists the machine never halted before the next reset
-  (3,496 of these runs were stopped after 8,000 rules). In the halts found from other random lists, a second
-  irregularity was left in the list from before (seen in the dozen looked at).
+- `safe`: from a reset with a regular list, any odd p ≥ 7, the machine cannot halt before the next reset. So one
+  irregularity alone does no harm; two must meet, and the first has to be left over at a reset.
+- `halt_needs_irregular`: a halt from blank tape comes after a reset with an irregular list, later than step 2^83
+  (`native_decide`: later than step 2^455).
+- `regular_can_halt`: it may halt after the next reset, for example from the single gap 7 with p = 7.
+
+The proof is a closed tape language: two automata with 209 and 135 states read the two sides of the head, and 5,670 triples
+of a state and two automaton states are closed under every step, contain no halt, and can be left only at the next reset or
+into an endless loop (`loop_not_halts`). `py/safety.py` finds them in a few seconds; the kernel checks them in about 20.
+
+**The law of the resets** (`py/resets.py`, measured, not proved).
+
 - *It almost always disappears in time.* Write A(m) for a reset with p = 4m + 3 and B(m) for one with p = 9 and 4m gaps 0
   next to the head. For m ≥ 2 the next list is clean again, and the next reset is
 
@@ -64,9 +75,21 @@ more gap 0 at the far left end is allowed; the bit says whether that one is ther
 
   This held at all 12 steps of the real run since 2^13 steps (the resets are A2 B2 B2 A4 B4 B4 B4 A6 A5 A4 B4 A6 A5), and
   6,342 times out of 6,342 from random lists that end like the real ones (`... 3 0^36 3 0^32 3 0^12 3 0^8 3 0^36 3`).
-- *The weak point is A(1)*, after enough bits 1 in a row: the list after it is not clean, so two irregularities can meet.
-  The real run passed A(1) once, at its start. About 4,900 random visits to A(1) (3,934 of them with a shorter right
-  end), each followed for up to three more resets, gave no halt.
+- *It needs a long right end.* From random regular lists that end in `3 0^(4z) 3`, m = 2 to 6 (`resets.py ends`), the
+  law fails always for z = 0, in 60% of the trials for z = 1, 12% for z = 3, 2% for z = 5 and 3 of 3,854 for z = 9. The
+  real run has had z = 9 at every reset since about step 2^22. So the law is not a theorem about all regular lists; a proof has to use
+  how long the list is.
+- *The weak point is A(1)*, after enough bits 1 in a row: the list after it is irregular, so two irregularities can meet.
+  Whether that halts depends on the right end too. Halts within two resets of A(1), from the same random lists:
+
+  | z | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 |
+  |---|---|---|---|---|---|---|---|---|---|---|
+  | halts | 0 | 1,055 | 165 | 109 | 39 | 6 | 3 | 1 | 1 | 0 |
+  | visits | 3,907 | 3,922 | 3,839 | 3,900 | 3,896 | 3,961 | 3,874 | 3,949 | 3,856 | 3,959 |
+
+  With the real right end there was no halt in about 4,900 visits (3,934 of them with a shorter part of it), and in
+  about 450 of them, looked at reset by reset, the list was regular again two resets after A(1). The real run passed A(1)
+  once, at its start.
 
 So the irregularities are not harmless for a structural reason that holds for ever: it depends on the bits. If they
 were fair coins (3,104 of 6,342 were 1), m would drift upwards by 1 per round, the chance to fall from A(m) to A(1) would
@@ -109,8 +132,9 @@ Token simulator (`c/tokens.cpp`, `py/tokens.py`): 2^4211 steps in three minutes;
 
 ## Open questions
 
-- The law of the resets as a theorem, and what the bit does: it is the far left end of the tape at a reset. A proof that the
-  machine never halts needs either that A(1) is never reached again, or that A(1) is harmless too.
+- The law of the resets as a theorem, for regular lists with a long enough right end, and what the bit does: it is the far
+  left end of the tape at a reset. By `halt_needs_irregular` it would be enough that every later reset is regular, or
+  that the irregular lists after A(1) are harmless with the right ends that occur. A(1) is not harmless for all lists.
 - The overflow law and the epoch change as theorems; both should follow from the jump laws.
 
 ## Earlier approaches

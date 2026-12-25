@@ -193,6 +193,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>On its way out the head takes the stored word <code>101010</code> away in 18 steps and is then in the same situation as before. So a long run of <code>10</code>s matters to what lies below only through its length modulo 3. For every n the stored word <code>11010010 (101010)<sup>n+1</sup> 100010</code> with the head at <code>0110</code> leads to the dangerous word.</p>
         <p class="where"><code>pass</code>, <code>passes</code>, <code>family</code>, <code>lean/Period.lean</code></p>
       </div>
+      <div class="card">
+        <h3>Every move flips the cell it reads</h3>
+        <p>A <code>0</code> is always overwritten by a <code>1</code> and a <code>1</code> by a <code>0</code>. So a cell holds a <code>1</code> exactly when the head has left it an odd number of times.</p>
+        <p class="where"><code>flips</code>, <code>lean/Flip.lean</code></p>
+      </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
     <div class="cards">
@@ -273,6 +278,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>Nearly all short dangerous words follow the period</h3>
         <p>There are 504 shortest dangerous stored words of at most 28 cells that begin with a <code>1</code>. In 1,996 of 1,999 places where they have a run of <code>10</code>s, the run's lengths from 4 to 16 are dangerous with period 3. A closure that counts modulo 3 was tried too and does not yet exclude a halt.</p>
         <p class="where"><code>holdouts/1RB0LE_1LC0RA_1RD0RC_1LA0LD_1LB0LF_1LC---/py/period.py</code>, <code>c/closure.cpp</code></p>
+      </div>
+      <div class="card">
+        <h3>The last 8 runs before the head are not enough</h3>
+        <p>Consider finite descriptions of the tape that treat two texts alike when their last 8 runs of equal gaps agree, with lengths counted modulo 3. None of them can prove that the machine never halts: with the transitions that the run of 3·10<sup>8</sup> steps forces, a halt is always reachable in the description. This does not say that the machine halts.</p>
+        <p class="where"><code>holdouts/1RB0LE_1LC0RA_1RD0RC_1LA0LD_1LB0LF_1LC---/c/complete.cpp</code></p>
       </div>
       <div class="card">
         <h3>Related holdouts</h3>

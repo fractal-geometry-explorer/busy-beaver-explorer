@@ -90,8 +90,8 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <h2 id="h-short">In short</h2>
     <div class="verdict">
       <p><b>The question is open.</b> The exact halting condition is proved in Lean, with a token model that covers every case. No halt in the first 2<sup>83</sup> steps by the kernel alone, in the first 2<sup>455</sup> with <code>native_decide</code>, and in the first 2<sup>4211</sup> in C++.</p>
-      <p><b>Where a halt would come from.</b> State E meets a gap of exactly one 0 with another 0 behind the next 1. The digits of the counter forbid this. The odd block made each time the right end is used up does no harm by itself; two of them would have to meet.</p>
-      <p><b>What a proof needs.</b> A measured law says when the odd block disappears in time: always, unless a small number at the right end has counted down to 1. The law, and the bit at the left end that steers it, are not proved.</p>
+      <p><b>Where a halt would come from.</b> State E meets a gap of exactly one 0 with another 0 behind the next 1. The digits of the counter forbid this. The odd block made each time the right end is used up does no harm by itself, which is now proved: a halt needs an irregular list of gaps at such a time, later than step 2<sup>83</sup>.</p>
+      <p><b>What a proof needs.</b> A measured law says when the odd block disappears in time: always, unless a small number at the right end has counted down to 1. The law holds only for lists with a long right end, and it is not proved. The number 1 is not harmless in general: short lists exist that halt after it.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -137,6 +137,16 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>No halt in the first 2<sup>83</sup> steps</h3>
         <p>The accelerated token simulator, proved to be a run of the machine (<code>go_sound</code>), evaluated by Lean's kernel.</p>
         <p class="where"><code>runs_kernel</code>, <code>lean/FastRun.lean</code></p>
+      </div>
+      <div class="card">
+        <h3>A regular list is safe until the next reset</h3>
+        <p>A reset is a time when the word right of the head is used up and p ones are left, p odd and at least 7. The list of gaps is regular if its nonzero gaps are 3 mod 4 with multiples of 4 gaps 0 between them, before the first and after the last, but for one more gap 0 allowed at the far left (the bit). From a reset with any regular list the machine cannot halt before it passes another reset. The proof is a finite set of tape patterns (5,670 triples of a state and two automaton states), closed under every step, checked by the kernel. After the next reset it can halt: the single gap 7 with 7 ones is a regular list that does.</p>
+        <p class="where"><code>safe</code>, <code>regular_can_halt</code>, <code>checked</code>, <code>lean/Safety.lean</code>, <code>lean/SafetyCheck.lean</code>; <code>py/safety.py</code></p>
+      </div>
+      <div class="card">
+        <h3>A halt needs an irregular reset</h3>
+        <p>If the machine halts from blank tape, it first passes a reset whose list of gaps is not regular, later than step 2<sup>83</sup>. With <code>native_decide</code>: later than step 2<sup>455</sup> (<code>halt_needs_irregular_native</code>).</p>
+        <p class="where"><code>halt_needs_irregular</code>, <code>lean/Safety.lean</code></p>
       </div>
       <div class="card">
         <h3>No halt in the first 10,000 steps</h3>
@@ -214,7 +224,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <div class="cards">
       <div class="card">
         <h3>The law of the resets</h3>
-        <p>At a reset the word right of the head is used up. If the list of gaps is clean then (gaps 3 mod 4 and gaps 0 in fours, but for one gap 0 at the far left, the bit), 246,612 random runs reached no halt before the next reset (3,496 of them stopped after 8,000 rules). Write A(m) for p = 4m + 3 ones and B(m) for p = 9 with 4m gaps 0 next to the head. For m &ge; 2 the next list is clean again, and the bit 0 leads from A(m) to B(m) and from B(m) to A(m + 2), the bit 1 from A(m) to A(m &minus; 1) and from B(m) to itself. This holds at all 12 steps of the real run since 2<sup>13</sup> steps and at 6,342 of 6,342 random ones. After A(1) the list is not clean; about 4,900 random visits there gave no halt.</p>
+        <p>Write A(m) for a reset with p = 4m + 3 ones and B(m) for one with p = 9 and 4m gaps 0 next to the head. For a regular list with m &ge; 2 the next list is regular again, and the bit 0 leads from A(m) to B(m) and from B(m) to A(m + 2), the bit 1 from A(m) to A(m &minus; 1) and from B(m) to itself. This holds at all 12 steps of the real run since 2<sup>13</sup> steps and at 6,342 of 6,342 random ones with the real right end. It is not true of every regular list: with 4z gaps 0 before the last gap it failed at 2,251 of 3,777 random steps for z = 1 and at 3 of 3,854 for z = 9, the value in the real run since about step 2<sup>22</sup>. After A(1) the list is irregular. About 4,900 random visits there with the real right end gave no halt, but with z = 1 the machine halted within two resets in 1,055 of 3,922.</p>
         <p class="where"><code>py/resets.py</code></p>
       </div>
       <div class="card">
@@ -237,7 +247,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <div class="cards">
       <div class="card open">
         <h3>Does it halt from blank tape?</h3>
-        <p>Not known. The machine halts exactly when E meets a gap 1 with a gap of at least 1 behind it. Digits rule that out, and the odd block made at each reset seems to do no harm alone. The law of the resets says it is gone before the next one, except after a reset A(1), which comes only after enough bits 1. Neither the law nor the way the bits behave is proved.</p>
+        <p>Not known. The machine halts exactly when E meets a gap 1 with a gap of at least 1 behind it, and before that it must pass a reset with an irregular list of gaps. The measured law of the resets gives a regular list each time, except after a reset A(1), which comes only after enough bits 1. Neither the law nor the way the bits behave is proved, and A(1) is dangerous when the right end is short.</p>
       </div>
     </div>
   </section>

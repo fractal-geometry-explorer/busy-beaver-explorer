@@ -245,6 +245,25 @@ A description that does count modulo 3 was tried as well (`c/closure.cpp`, up to
 halt, so more is needed. The real run looks simple in these terms: with two runs kept on each side it uses about 300 classes
 on one side and 250 to 270 on the other in 8 * 10^7 steps, and few new ones towards the end.
 
+## A description learnt from the run (25 December 2026)
+
+To prove that the machine never halts it would be enough to have a finite description of the tape: every text on each side of the head
+gets one of finitely many states, and no halt is reachable from them. We tried to learn one from the run itself
+(`c/complete.cpp` in the folder of `1RB0LE_1LC0RA_1RD0RC_1LA0LD_1LB0LF_1LC---`; our code, trusted). Two texts get the same state when their last M runs of equal
+gaps agree, with run lengths counted modulo 3.
+
+- With M = 2 the run uses about 300 states on one side and 250 to 270 on the other, and with only the transitions seen in the run no halt is reachable.
+  But about 100 transitions that the description needs are never seen in the run, so it is not closed.
+- **These transitions cannot be filled in.** Even if each of them leads to a new state of its own, which is the most careful choice, a
+  halt becomes reachable. This was found for M = 8, so it holds for every smaller M too: no description that
+  treats two texts alike when their last 8 runs agree can work, whatever it does elsewhere. (The transitions come from 3 * 10^8 steps.)
+- **A conserved parity.** Every move flips the cell it reads (`flips`, `lean/Flip.lean`, kernel), so a cell holds a 1 exactly when the
+  head has left it an odd number of times, and the parities of the 1s at even and at odd places follow the number of steps modulo 4.
+  Letting the states know these parities and the length modulo 6 does not help: for M = 1, 2 and 3 a halt is still reachable.
+
+This says nothing about whether the machine halts. It says that what keeps the run away from a halt is not visible in the last few
+runs before the head, so a description has to remember something from further away, and we do not know what.
+
 ## Halting
 
 Proved (kernel, `lean/Halt.lean`): F1 is the halting transition and F is entered only by A1 (0RF), so one step before any
@@ -294,6 +313,7 @@ that each follow a few counters.
 | `lean/Source.lean` | the four sources of a dangerous fork (kernel, hand-written) |
 | `lean/Gaps.lean` | the stored side as a list of gaps, and the one stored word a halt needs (kernel, hand-written) |
 | `lean/Period.lean` | dangerous stored words come in families with period 3 (kernel, hand-written) |
+| `lean/Flip.lean` | every move flips the cell it reads (kernel, hand-written) |
 | `lean/Halt.lean` | the halting pattern `A>1 1` (kernel, hand-written) |
 | `py/rules.py` | writes `lean/Rules.lean` with `tools/py/bbtools/symtm.py` |
 | `py/observe.py` | turn tapes, block lists, shifted comparisons, head path, pre-halt counts |

@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-25",
+ "prs": [],
+ "kind": "structure",
+ "title": "1RB0LA_0RC1LF: the blocks' effects cancel on average only",
+ "text": "For 1RB0LA_0RC1LF_0RD0LA_1LD0LE_1RB1LF_---1LA, rare moves pass through a long row of blocks, and each block moves them a little closer together or further apart. It is now proved that these changes cancel exactly when averaged over all rows of blocks, and that they need not cancel for a single row. The run itself looks like the average. But it is one fixed row, so this does not settle whether the machine halts. A proof would need something special about that row.",
+ "rests": "Lean kernel (lean/Cancel.lean); computation (c/drift.cpp dense) for the run",
+ "machines": [
+  "1RB0LA_0RC1LF_0RD0LA_1LD0LE_1RB1LF_---1LA"
+ ]
+}

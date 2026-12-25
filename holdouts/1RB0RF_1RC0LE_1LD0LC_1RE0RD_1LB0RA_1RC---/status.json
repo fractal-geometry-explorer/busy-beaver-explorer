@@ -253,6 +253,18 @@
    "where": "<code>holdouts/1RB0LE_1LC0RA_1RD0RC_1LA0LD_1LB0LF_1LC---/py/period.py</code>, <code>c/closure.cpp</code>"
   },
   {
+   "level": "kernel",
+   "title": "Every move flips the cell it reads",
+   "text": "A <code>0</code> is always overwritten by a <code>1</code> and a <code>1</code> by a <code>0</code>. So a cell holds a <code>1</code> exactly when the head has left it an odd number of times.",
+   "where": "<code>flips</code>, <code>lean/Flip.lean</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "The last 8 runs before the head are not enough",
+   "text": "Consider finite descriptions of the tape that treat two texts alike when their last 8 runs of equal gaps agree, with lengths counted modulo 3. None of them can prove that the machine never halts: with the transitions that the run of 3·10<sup>8</sup> steps forces, a halt is always reachable in the description. This does not say that the machine halts.",
+   "where": "<code>holdouts/1RB0LE_1LC0RA_1RD0RC_1LA0LD_1LB0LF_1LC---/c/complete.cpp</code>"
+  },
+  {
    "level": "open",
    "title": "Does it halt from blank tape?",
    "text": "Not known. The irregular part is where the work and any halt happen; it grows without bound and its rules are not known beyond the four sweep rules. Since neighbouring tapes halt, the next step is to find what the real tapes have in common (for example the run lengths divisible by 3).",
@@ -330,7 +342,8 @@
      "<p>What can go wrong at a fork is a short list. Lean proves that only five beginnings of the word after the fork are dangerous: <code>10001</code>, <code>100101</code>, <code>10101</code>, <code>101101</code> and <code>1101</code>. With the word <code>100010100</code> the machine really halts, 99 steps later. The run has never offered a dangerous word in 10<sup>9</sup> steps.</p>",
      "<p>Where would a dangerous word come from? On its way out the head carries words from the stored side to the other side. Lean proves that a dangerous one can only come from <code>11010010</code> or <code>10000010</code>, stored right before the head in one of two positions. In 10<sup>9</sup> steps the head was in these positions about 70 million times and never met either word.</p>",
      "<p>The stored side has a simple make-up: after each <code>1</code> come at most three <code>0</code>s, and three only near the top. Lean proves this as long as nothing dangerous turns up, and it rules out <code>10000010</code>. So a halt needs one word, <code>11010010</code>, stored right before the head. In samples from 10<sup>9</sup> steps it is not found on the stored side when the head is about to move out.</p>",
-     "<p>Many longer stored words lead to <code>11010010</code>, and they follow a rule. A run of <code>10</code>s can be made longer by three of them without changing what happens, because the head passes <code>101010</code> and is then in the same situation as before. Lean proves this and one infinite family of dangerous words. So a proof that the machine never halts has to count modulo 3. A first search that does so did not succeed, and whether the machine halts stays open.</p>"
+     "<p>Many longer stored words lead to <code>11010010</code>, and they follow a rule. A run of <code>10</code>s can be made longer by three of them without changing what happens, because the head passes <code>101010</code> and is then in the same situation as before. Lean proves this and one infinite family of dangerous words. So a proof that the machine never halts has to count modulo 3.</p>",
+     "<p>We also tried to learn a finite description of the tape from the run itself. It does not work if the description only looks at the last 8 runs before the head: a halt can then always be reached in the description, however it is completed. What keeps the real run away from a halt must be stored further away. What it is, and whether the machine halts, stays open.</p>"
     ]
    },
    {
