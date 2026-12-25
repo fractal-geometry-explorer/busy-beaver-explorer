@@ -129,6 +129,40 @@ Does one of those halt? None was found (`c/pieces.cpp`; long means at least 12 w
 So no rule about windows of up to 50 cells can be closed, while whole walls between long blocks show no halt. If there is a proof without block lengths, it has to
 follow whole walls, not windows. These are experiments; none of this is a proof.
 
+## When two walls meet
+
+Write `a` for a plain group `a.1` with `a >= 2`, and keep `a.b` for the others (*special* groups). Plain groups are inert: a trip passes them and brings them back unchanged. So a
+tape is a list of numbers, and the only thing that moves is the leftmost special group. Trip starts of the run after start 14,000:
+
+    2 (4)^14 6 (1.1) 7 5 (5.1+101)        a trip turns at the 1.1 and uses up the number in front of it
+    2 (4)^15 9 (1.1) 10 5 (5.1+101)
+    2 (4)^15 (6.2) (2.2) 4 16 5 (5.1+101)     the 9 changes the special group
+    2 (4)^16 (9.2) 4 16 5 (5.1+101)
+    2 (4)^17 14 16 5 (5.1+101)            it has merged into plain numbers; now the next special group moves
+
+- **What a meeting is.** A special group walks left, uses up one number after the other and leaves plain numbers behind it (in a block `4 4 4 ...`: `6 (1.1) k`, with `k` growing by 3 per trip).
+  When it reaches the plain numbers of the next wall they change its form, until it turns into a plain number itself. Then all groups up to the next special group are plain.
+- **So the walls that arise are lists of plain numbers.** Among 756,896 different plain walls of the joined runs above every pair of neighbours occurs (numbers from 18 on taken mod 8).
+  The triples most clearly missing are `2 2 3` (262 expected) and `x 4 2` for most `x`. No linear rule mod 2, 3, 5 or 7 on the numbers and their places holds.
+- **Lists that halt.** Random plain lists, with no regard to the run, rarely halt: of 200,085 lists of up to 16 numbers from 2 to 7, without `2 2 2` and `2 2 3`, 27 did. The lists found contain `2 2` followed by small numbers, such as `2 2 3 4`,
+  `2 2 6 3 6.0` and `2 2 6 6 5 1.0`, or a longer row of 2, 3 and 5, such as `2 3 2 5 2 5 4`.
+- **Where `2 2` comes from.** Usually in two trips: `a 2 s` with `a = 1 mod 4` and a special group `s` becomes `(..) 1.1 2 c`, and then `.. 2 2 c`. As `c` has just been made from a special group,
+  it is large: in the walls `2 2` is followed by a number from 6 on (one 4 in 640 cases).
+- **Aimed joins.** 19 million trips on joins that prefer walls with `2 2` or `a 2 6` (`groups aim`) did not halt. `2 2 6` came up more than 10,000 times and was never followed by 3, 4 or 5,
+  and 499 times `2 2 6 6 3` was always followed by a number from 8 on. At the right end of a tape, `2 2 6 5 1.0`, `2 2 6 6 3 6.0` and `2 2 6 6 3 5 5.0` do halt.
+
+A rule behind this has not been found:
+
+- **Neighbours only.** Allow every plain list whose rows of `K` neighbours have been seen, run it, add the new rows, repeat (`groups close`). With `K = 3` and 4 this halts from the first or second
+  round on, at `2 2 6 5 1.0`; with `K = 5` and 6 also, later.
+- **With memory.** Remember everything since the last `2 2` or `a 2` (`a = 1 mod 4`) as long as only 6, 2 and at most two more numbers followed. The halts then need about 10 rounds or more
+  (for example `2 2 6 6 6 6 6 5 1.0`), but they come: 32 in 23 million trips.
+- **Exact sets.** The tapes that halt within `n` trips form a regular set. Among tapes with the 20-cell windows of the run, its smallest automaton has 2,767, 13,204, 61,661 and 279,961 states for
+  `n` = 1 to 4, so this set does not close either.
+
+So the real walls keep away from the halting lists more strictly than any rule tried here explains, but each rule fails a few rounds later than the one before. That leaves both possibilities open:
+an invariant with a longer memory, or a halt that is only very rare.
+
 ## What is proved
 
 - Lean, kernel (`lean/Rules.lean`, from `py/rules.py`): the sweep rules
@@ -167,8 +201,8 @@ Parked on 25 December 2026. Where to go on:
 - Prove that the crossing sequence `BBEDABEF` never enters `2.1 a.b` with `a <= 5`, or that `a >= 6` whenever `1.1 2.1 a.b` stands in the tape and the trip passes it. This would exclude
   nearly all known halting walls. It needs a statement about which of the two ways of crossing a long block can meet which wall.
 - The few halts without two small groups (with a `0.b` or `1.0`) and the right end need their own argument.
-- A closed set of whole walls: under the two ways of crossing a block, a single wall runs through finitely many forms (957,317 forms from 475,127 walls of the run, no halt between two blocks of
-  8-cell words). What is missing is a description of the walls that can arise when two of them meet.
+- The walls that arise when two meet are lists of plain numbers ("When two walls meet"). What is missing is the rule for what can follow `2 2 6 ... 6`. A next step is to refine the memory
+  only where a false halt needs it (abstraction refinement), working backwards from `2 2 6 ... 6 5 1.0`.
 - The table of 125 crossing sequences holds what the run needs. Joined tapes need a few more. `py/trip.py edges20` gives all trips that cross no border more than 20 times
   (179 sequences, 279 edges); no trip of the experiments above that was run with it needed more.
 
@@ -184,6 +218,7 @@ python3 py/trip.py edges /tmp/edges.txt; python3 py/trip.py start A /tmp/state.t
 g++ -O2 -std=c++17 -o /tmp/pieces c/pieces.cpp; python3 py/trip.py edges20 /tmp/edges20.txt
 python3 py/trip.py start A /tmp/state.txt; /tmp/pieces walls /tmp/edges20.txt /tmp/state.txt /tmp/walls.txt 300 1
 /tmp/pieces close /tmp/edges20.txt /tmp/walls.txt 24 60 1
+g++ -O3 -std=c++17 -o /tmp/groups c/groups.cpp; /tmp/groups close 3 -1 240 1; /tmp/groups close 3 2 240 3; /tmp/groups aim /tmp/walls.txt 240 4
 cd ../..
 python3 holdouts/1RB1RA_1LC0RE_1LE0LD_0LB1LB_1RA0LF_1LD---/py/rules.py > holdouts/1RB1RA_1LC0RE_1LE0LD_0LB1LB_1RA0LF_1LD---/lean/Rules.lean
 . /etc/profile.d/lean.sh && holdouts/1RB1RA_1LC0RE_1LE0LD_0LB1LB_1RA0LF_1LD---/lean/check.sh

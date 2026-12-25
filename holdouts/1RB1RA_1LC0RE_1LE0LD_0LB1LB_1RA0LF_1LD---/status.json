@@ -119,6 +119,12 @@
    "where": "<code>c/pieces.cpp</code>, <code>py/trip.py edges20</code>"
   },
   {
+   "level": "heuristic",
+   "title": "When two walls meet, the result is a list of plain numbers",
+   "text": "Groups <code>1<sup>a</sup> 01</code> with <i>a</i> at least 2 are inert, so a tape is a list of numbers in which only the leftmost other group moves; it uses up the numbers to its left and at the end becomes a number itself. In 756,896 different walls every pair of neighbouring numbers occurs. Lists that halt contain 2, 2 followed by small numbers, or a longer row of 2, 3 and 5. The walls avoid them: 19 million trips aimed at the walls closest to a halt gave none, and 2, 2, 6 was never followed by 3, 4 or 5. But every rule tried that remembers only a few neighbours reaches a halt after some rounds, also with a longer memory after 2, 2. So it is open whether a halt is impossible or only very rare.",
+   "where": "<code>c/groups.cpp</code>; README, &ldquo;When two walls meet&rdquo;"
+  },
+  {
    "level": "trusted",
    "title": "Short walls on which a trip halts",
    "text": "Among all walls of one or two groups <code>1<sup>a</sup>(01)<sup>b</sup></code> with <i>a</i> up to 9 and <i>b</i> up to 5, none halts a trip. With two of the small groups <code>1</code>, <code>1101</code> side by side in front, exactly 23 pairs do. Each of these pairs starts with <i>a</i> = 5. Halts at the right end and longer walls are not covered.",
