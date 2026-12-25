@@ -155,6 +155,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>Lean exhibits wall lists that halt: four touching walls (digits 8, 2, 5, 0 from the left) when a birth starts halt after 3,572 steps, and ten touching walls halt after 6,851 steps without a birth. So <em>no wall list halts</em> is false, and a proof that the machine runs forever has to use the distances between walls. These lists are made up; neither occurs in the run from blank tape as far as it has been followed.</p>
         <p class="where"><code>H66058.birth_crowd_halts</code>, <code>H66058.crowd_halts</code>, <code>lean/Sibling.lean</code></p>
       </div>
+      <div class="card">
+        <h3>Any number of sweeps at once</h3>
+        <p>Each visit to a wall changes the block runs beside it by constants that depend only on its digit, so <i>P</i> sweeps are a sum over visits. Proved for every <i>P</i> and every list of walls, with any tape beyond them, as long as each run is long enough for its number of visits (22 blocks per 100 visits, and 9 more).</p>
+        <p class="where"><code>lean/Jump.lean</code> <code>jump_reach</code></p>
+      </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
     <div class="cards">
@@ -162,6 +167,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>No halt in the first 10<sup>7</sup> steps</h3>
         <p>The same run, evaluated by compiled code.</p>
         <p class="where"><code>blank_runs_native</code>, <code>lean/Blank.lean</code></p>
+      </div>
+      <div class="card">
+        <h3>No halt in the first 10<sup>100</sup> steps</h3>
+        <p>A run-length simulator in Lean, started on blank tape. It makes the proved jumps and crosses runs with their true lengths. Nothing is shortened, and merges and births are run as they happen. Every kind of move is proved correct, and Lean evaluates the run with compiled code (<code>native_decide</code>, about 4 minutes).</p>
+        <p class="where"><code>lean/JumpRun.lean</code> <code>H66058.no_halt_far</code>, <code>lean/Jump.lean</code> <code>jump_ok</code></p>
       </div>
     </div>
     <h3><span class="tag t-comp">trusted</span> Computed, not proved</h3>
@@ -216,7 +226,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
       </div>
       <div class="card">
         <h3>A far run by jumps: 10<sup>100</sup> visits to the growing end without a halt</h3>
-        <p>Between merges and births the effect of any number of sweeps is a sum, so a program can jump from event to event. It ran to 10<sup>100</sup> visits, at least 3.5&middot;10<sup>199</sup> steps, through 1,222 births, and ended with 189 walls. No halt. The jumps follow the proved map. The merges and births are run cell by cell with long runs shortened, which is tested, not proved: the state agrees with the direct run at all 2,318 stops up to visit 19,366 (4&middot;10<sup>8</sup> steps), and two different shortenings give the same state at every 100th birth.</p>
+        <p>Between merges and births the effect of any number of sweeps is a sum, so a program can jump from event to event. It ran to 10<sup>100</sup> visits, at least 3.5&middot;10<sup>199</sup> steps, through 1,222 births, and ended with 189 walls. No halt. The jumps follow the proved map. The merges and births are run cell by cell with long runs shortened, which is tested, not proved: the state agrees with the direct run at all 2,318 stops up to visit 19,366 (4&middot;10<sup>8</sup> steps), and two different shortenings give the same state at every 100th birth. The first 10<sup>100</sup> steps are proved in Lean, without shortening.</p>
         <p class="where"><code>py/jumprun.py</code>, <code>c/localrun.c</code></p>
       </div>
       <div class="card">
@@ -229,7 +239,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <div class="cards">
       <div class="card open">
         <h3>Does it halt from blank tape?</h3>
-        <p>Not known. The machine halts only when D reads a 0 with a 0 on its right (then E reads 0); <code>D&gt; 0 (11)^k 0</code> leads there. No sweep of the proved wall map does this, so a halt can only come from a birth or a merge of walls. <b>Next step (25 December 2026).</b> The measured gaps next to a merging pair look spread out evenly over all sizes, so there is no sign of a simple rule that keeps walls apart. A proof would have to rule out three small gaps at the same birth by arithmetic on the visit counts. Smaller steps: prove in Lean that long runs can be shortened (it is what the far run rests on), and prove the merges and the sweeps of a birth as rules.</p>
+        <p>Not known. The machine halts only when D reads a 0 with a 0 on its right (then E reads 0); <code>D&gt; 0 (11)^k 0</code> leads there. No sweep of the proved wall map does this, so a halt can only come from a birth or a merge of walls. <b>Next step (25 December 2026).</b> The measured gaps next to a merging pair look spread out evenly over all sizes, so there is no sign of a simple rule that keeps walls apart. A proof would have to rule out three small gaps at the same birth by arithmetic on the visit counts. What a halt needs is known only from examples, so a smaller step is to prove which crowds of walls can halt at all: the merges and the sweeps of a birth as rules for any gaps.</p>
       </div>
     </div>
   </section>

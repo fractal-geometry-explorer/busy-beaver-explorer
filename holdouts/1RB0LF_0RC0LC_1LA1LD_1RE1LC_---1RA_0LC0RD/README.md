@@ -128,6 +128,22 @@ No halt. The last row falls roughly in proportion to the fraction, so nothing se
 unlikely, not excluded, and no simple lower bound on the gaps shows up. The oldest runs, at the left end, are the
 shortest (10^4 to 10^7 blocks) and lose about 113 blocks per birth; the next chance of a crowd is there.
 
+### The first 10^100 steps in Lean (25 December 2026)
+
+`lean/Jump.lean` and `lean/JumpRun.lean` prove a jumping run instead of testing one, for both machines.
+
+- `jump_reach` (kernel): `P` sweeps at once, for every `P`, every wall list and any tape beyond it. `J P ws` is the wall
+  list after them, computed as sums over visits. The condition `OkJ P ws` asks for 22 blocks per 100 visits plus 9 in
+  every run, and that no visit gets past the last wall of `ws`.
+- `jump_ok` (kernel): the moves given to the run-length simulator `tools/lean/TM/RLE.lean` are sound. They read the walls
+  off the tape, jump, make one proved sweep when a run is short, and cross whole runs in merges and births. Nothing is
+  shortened: all lengths are the true ones.
+- `H66058.no_halt_far`, `H175040.no_halt_far` (`native_decide`, about 4 minutes each): 10^100 steps from blank tape
+  without a halt, for this machine and for `1RB1RD_1LC0RF_0LA0RA_1LE1RA_---1LB_0RA0LD`. Each run is 17 million moves, about
+  15,000 of them jumps over many sweeps.
+
+The far run above goes further (10^199 steps) and records the gaps, but rests on shortened runs, which are only tested.
+
 **Open.** A proof of non-halting needs (1) the merge catalogue: every pair (s, s', short run) and its resolution,
 proved like the wall events, and (2) a lower bound on the gaps between walls along the run, so that compound situations stay in that
 catalogue; a closed set of compound words that ignores the gaps cannot exist, since crowds halt. The C-mode passes of a birth are not yet
@@ -138,6 +154,8 @@ rules.
 ```sh
 ./tmrun 1RB0LF_0RC0LC_1LA1LD_1RE1LC_---1RA_0LC0RD 1000000000 records 100000000 | tail -2
 . /etc/profile.d/lean.sh && holdouts/1RB0LF_0RC0LC_1LA1LD_1RE1LC_---1RA_0LC0RD/lean/check.sh
+# the first 10^100 steps, with compiled code (about 10 minutes)
+tools/lean/check_native.sh holdouts/1RB0LF_0RC0LC_1LA1LD_1RE1LC_---1RA_0LC0RD/lean "Machine.lean Blank.lean Rules.lean Walls.lean Pass.lean Reach.lean Sibling.lean Jump.lean" JumpRun.lean
 # the wall model (run from the machine's folder)
 gcc -O2 -o /tmp/m09dump c/dump.c && /tmp/m09dump 200000000 0 50 > /tmp/dump.txt
 python3 py/verify.py /tmp/dump.txt 50            # model vs direct simulation, 252 checkpoints

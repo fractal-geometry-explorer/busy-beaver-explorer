@@ -62,6 +62,9 @@ Everything under "What it does" is observation from simulation, not proof.
 growing end, at least 2.7·10^199 steps, without a halt (tested against the direct run, not proved). Four walls were never
 closer than 81 blocks at a birth, 78,934 after the 100th. The gaps show no sign of a rule that keeps walls apart.
 
+The first 10^100 steps are proved in Lean without a halt: `H175040.no_halt_far` in `lean/JumpRun.lean` of the twin
+(`native_decide`). Every move of that simulator is proved, and it uses the true run lengths.
+
 ## Open
 
 Halting. A proof needs the merges and births as rules, and a lower bound on the gaps between walls along this run.
