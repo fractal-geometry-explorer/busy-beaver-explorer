@@ -90,6 +90,11 @@ first try: `1RB1RF_1LC0LA_---0LD_1LE1RB_0RA0LB_1RE0RE` (cleanest round tape: `00
 C5 first (one decode, two machines, Lean pieces already there), then C2, C3, C4, C6, C7. C1 needs a long-run map,
 not a decode.
 
+**C5, 25 December 2026: decoded.** The table of `1RB1RE_0LC0LF_0LA0LD_1LE1LC_1RA0LB_---0RE` and
+`1RB0LC_1RC1RA_0LD0LF_0LB0LE_1LA1LD_---0RA` is a set of exact rules on two lists of numbers, proved in Lean in both directions (halts if and only if the rules run
+out): [`1RB1RE_0LC0LF_0LA0LD_1LE1LC_1RA0LB_---0RE/README.md`](../1RB1RE_0LC0LF_0LA0LD_1LE1LC_1RA0LB_---0RE/README.md#the-table-as-rules-on-two-lists-25-december-2026). It replaces the fitted round rules
+below, and its big-number run puts the odds of a halt below 10^-800 instead of 10^-28.
+
 ## C5 decode, part 1: `1RB1RE_0LC0LF_0LA0LD_1LE1LC_1RA0LB_---0RE` (21 December)
 
 **Coding.** Read the tape as the list of gaps after each 1: gap 1 = token `a` (= `10`), gap 3 = `x` (= `1000`),
