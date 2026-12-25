@@ -226,6 +226,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>stretch_gone</code>, <code>H_dissolves</code>, <code>lean/StretchGone.lean</code></p>
       </div>
       <div class="card">
+        <h3>One wall can not make a very long stretch out of short ones, for tokens 0, 1 and 2</h3>
+        <p>While a wall goes over a row of tokens 0, 1 and 2 it is a machine with 388 states that reads one token after the other, bad meetings included. Lean checks all of its 1,164 moves. It follows, for a row of any length and every rest of the tape: while the wall is there it leaves at most nine empty tokens in a row, whatever the row. If it dissolves, it has left at most four at the end, and the rest of the row stays as it was. So a wall leaves at most nine in a row, or four more than there were.</p>
+        <p class="where"><code>one_wall</code>, <code>lean/WallStates.lean</code>, <code>lean/check_wall.sh</code>, <code>py/wall_states.py</code></p>
+      </div>
+      <div class="card">
         <h3>The sweep transducers are exact</h3>
         <p>Lean checks each of the 20 rightward and 30 leftward transitions learned from the first 3&middot;10<sup>8</sup> steps against the table (<code>sweepR_ok</code>, <code>sweepL_ok</code>) and proves that every path of either transducer is the machine's run across the word it reads, in every tape around it: the head crosses the two ends of the word in the states the path's first and last crossing sequences list, and the word ends as the path's output (<code>sweepR_run</code>, <code>sweepL_run</code>). 15 cycles are stated as block rewrites <code>u<sup>k</sup></code> &rarr; <code>v<sup>k</sup></code> for every k, for example <code>10</code> &rarr; <code>01</code> (rightward, <code>rewriteR_1</code>); <code>01010100101</code> &rarr; <code>11101010101</code> (leftward, <code>rewriteL_1</code>). The turns are exact as well: 3 turn tiles for sweeps arriving rightwards and 3 for sweeps arriving leftwards cover all 15,350 turns between two long sweeps in that run (<code>turnR_ok</code>, <code>turnL_ok</code>), and a sweep, a turn tile and the sweep back are proved to be one run of the machine that never passes the turning cell (<code>excursionR_run</code>, <code>excursionL_run</code>). Not proved: that the run from blank tape only makes sweeps and turns of these tables. A proof of that would show the machine never halts, because no table entry contains the halting instruction.</p>
         <p class="where"><code>lean/Transducers.lean</code> (written by <code>tools/sweep-transducer/leangen.py</code>), <code>tools/lean/TM/Tiling.lean</code></p>
@@ -310,6 +315,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>In the runs one wall nearly always ends a stretch</h3>
         <p>In the first 40,000 tokens taken from blank tape a wall comes 321 times in one run and 399 times in the other to four or more empty tokens in a row. Each time but one in each run at most three in a row are left. The one exception in each run is the form H, which makes seven out of four. Stretches at the right end of the tape are not counted here.</p>
         <p class="where"><code>py/stretch_ends.py</code></p>
+      </div>
+      <div class="card">
+        <h3>With tokens 3 one wall has no such short list of states</h3>
+        <p>For tokens 0 to 3 the list of states had not ended after 600,000 of them, since one wall can become ten walls there. A row with at most two empty tokens in a row is known in which one wall, of the form N 0, leaves nine. No row was found in which it leaves many more, but no bound is proved.</p>
+        <p class="where"><code>py/wall_states.py</code></p>
       </div>
       <div class="card">
         <h3>No round comes back to an earlier form</h3>
@@ -450,6 +460,8 @@ python3 holdouts/1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA/py/group_meetings.py 
 python3 holdouts/1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA/py/group_gaps.py 40000   # about 90 seconds
 python3 holdouts/1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA/py/empty_stretches.py 60000   # about 3 minutes
 python3 holdouts/1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA/py/stretch_ends.py 40000   # about 90 seconds
+python3 holdouts/1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA/py/wall_states.py   # about 5 seconds
+holdouts/1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA/lean/check_wall.sh   # about 3 minutes
 python3 holdouts/1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA/py/end_table.py table   # also: control, family</code></pre>
   </section>
   <footer>

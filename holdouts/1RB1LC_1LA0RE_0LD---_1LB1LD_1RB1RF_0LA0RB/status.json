@@ -251,6 +251,18 @@
    "where": "<code>py/stretch_ends.py</code>"
   },
   {
+   "level": "kernel",
+   "title": "One wall can not make a very long stretch out of short ones, for tokens 0, 1 and 2",
+   "text": "While a wall goes over a row of tokens 0, 1 and 2 it is a machine with 388 states that reads one token after the other, bad meetings included. Lean checks all of its 1,164 moves. It follows, for a row of any length and every rest of the tape: while the wall is there it leaves at most nine empty tokens in a row, whatever the row. If it dissolves, it has left at most four at the end, and the rest of the row stays as it was. So a wall leaves at most nine in a row, or four more than there were.",
+   "where": "<code>one_wall</code>, <code>lean/WallStates.lean</code>, <code>lean/check_wall.sh</code>, <code>py/wall_states.py</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "With tokens 3 one wall has no such short list of states",
+   "text": "For tokens 0 to 3 the list of states had not ended after 600,000 of them, since one wall can become ten walls there. A row with at most two empty tokens in a row is known in which one wall, of the form N 0, leaves nine. No row was found in which it leaves many more, but no bound is proved.",
+   "where": "<code>py/wall_states.py</code>"
+  },
+  {
    "level": "native",
    "title": "After four rounds both machines are on the same tape, up to one gap",
    "text": "K(n) is one fixed tape with a single gap of n pieces; everything else on it is written out in the Lean file. X(0, M, 66) reaches K(17733) and X(0, M, 41) reaches K(2108), and for every b &ge; 240 the run from X(0, M, b) reaches K(625b &minus; 23517). So this machine halts from blank tape if and only if K(17733) halts, and the second machine if and only if K(2108) halts: at this point the two differ in the length of one gap and in nothing else. This does not prove that they halt together. For that the same has to hold in every later round, on tapes that nobody has written down yet. The simulator is proved correct in Lean's kernel; its runs (about 6&middot;10<sup>9</sup> moves) are evaluated by compiled code (<code>native_decide</code>).",
@@ -407,6 +419,8 @@
   "python3 holdouts/1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA/py/group_gaps.py 40000   # about 90 seconds",
   "python3 holdouts/1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA/py/empty_stretches.py 60000   # about 3 minutes",
   "python3 holdouts/1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA/py/stretch_ends.py 40000   # about 90 seconds",
+  "python3 holdouts/1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA/py/wall_states.py   # about 5 seconds",
+  "holdouts/1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA/lean/check_wall.sh   # about 3 minutes",
   "python3 holdouts/1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA/py/end_table.py table   # also: control, family"
  ],
  "explainer": {
@@ -490,7 +504,8 @@
      "<p><b>Which groups meet.</b> Only close neighbours. In the first 40,000 tokens of both runs, two groups that meet were sent at most 10 visits of the head apart, and the largest distances come early. This is seen, not proved. The shapes of the groups are another matter: new kinds of meetings keep coming. Lean has a table of the commonest ones. In some of them two walls go on as one.</p>",
      "<p><b>Why only close neighbours.</b> A group that meets nothing bad takes two tokens in front, leaves two behind and lets the head through, so it keeps its distance to both neighbours. Only a stumble closes a distance, mostly by one token on each side. In both runs about six groups in seven never stumble, even over thousands of visits. So only groups that start close together can meet. But this is not a law: Lean shows that a long stretch of empty tokens would close any distance. In the runs there are up to ten of them in a row.</p>",
      "<p><b>Where empty tokens come from.</b> A wall that meets nothing bad never leaves more than three empty tokens in a row. Longer stretches come only from bad meetings, and they cause the next one. A wall can even dissolve in front of such a stretch and make it four tokens longer. All this is proved. In both runs the longest stretch so far has ten tokens; whether longer ones will come is open.</p>",
-     "<p><b>How they go away.</b> The next wall ends a long stretch, however long it is. It cuts the stretch into pieces 1 0 0. Only one form of wall does not: it dissolves and makes the stretch three tokens longer. Both are proved. In the first 40,000 tokens this second case came up once in each run, against 320 and 398 times for the first.</p>"
+     "<p><b>How they go away.</b> The next wall ends a long stretch, however long it is. It cuts the stretch into pieces 1 0 0. Only one form of wall does not: it dissolves and makes the stretch three tokens longer. Both are proved. In the first 40,000 tokens this second case came up once in each run, against 320 and 398 times for the first.</p>",
+     "<p><b>One wall is a small machine.</b> On a row of tokens 0, 1 and 2 a wall behaves like a machine with 388 states that reads the row token by token. Lean has checked its whole table. So a single wall never leaves more than nine empty tokens in a row, unless it dissolves in front of a longer stretch, and then it adds four at most. With larger tokens a wall can become many walls, and no such list is known.</p>"
     ]
    },
    {
