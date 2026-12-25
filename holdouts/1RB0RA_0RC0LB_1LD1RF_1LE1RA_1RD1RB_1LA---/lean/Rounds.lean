@@ -1,4 +1,5 @@
 import TripRules
+import RoundMap
 
 /-!
 # The rounds of the Fibonacci counter
@@ -202,17 +203,6 @@ theorem zigT (n : Nat) : ∀ (i w : Nat) (L Y : Tape),
     exact (cast h1 (by nf) rfl rfl rfl).trans h2
 
 /-! ### The chain -/
-
-/-- the levels: 0, 1, 3, 6, 11, 19, 32, ... -/
-def v : Nat → Nat
-  | 0 => 0
-  | 1 => 1
-  | n + 2 => v (n + 1) + v n + 2
-
-theorem v_le (n : Nat) : v n ≤ v (n+1) := by
-  cases n with
-  | zero => decide
-  | succ n => show v (n+1) ≤ v (n+1) + v n + 2; omega
 
 /-- left tape beyond the d-block of level `m` (cell next to the head first) -/
 def rest : Nat → Tape
@@ -569,62 +559,9 @@ theorem bump (m a q : Nat) (r : List Nat) (N : Nat) (hr : ∀ a ∈ r, 1 ≤ a) 
 
 /-! ### All ordinary rounds together -/
 
-/-- the numbers of a round start: level, counter, blocks, last block -/
-structure Nums where
-  m : Nat
-  j : Nat
-  r : List Nat
-  N : Nat
-  deriving DecidableEq, Repr
-
 /-- the machine's configuration at a round start -/
 def Nums.cfg (s : Nums) : Config := X s.m s.j s.r s.N
 
-/-- The round rule as a relation between numbers. -/
-inductive Next : Nums → Nums → Prop
-  | up (m e : Nat) (r : List Nat) (N : Nat) :
-      Next ⟨m, v m + (e + 2), r, N⟩ ⟨m+1, e+1, r ++ [N+1], N + 1 + e + r.sum⟩
-  | down (m j q : Nat) (r : List Nat) (N : Nat) (h : v (m+2) = j + (q + 2)) :
-      Next ⟨m+2, j, r, N⟩ ⟨m, v (m+2) + j + 2, r, 2*N + r.sum + q + 1⟩
-  | below (m j e : Nat) (r : List Nat) (N : Nat) (h : v (m+2) = j + 1) (h' : 2 * v (m+2) + 1 = v m + (e + 2)) :
-      Next ⟨m+2, j, r, N⟩ ⟨m+1, e+1, r ++ [2*N+1+r.sum], 2*N + 1 + r.sum + e + r.sum⟩
-  | eat (m a : Nat) (r : List Nat) (N : Nat) :
-      Next ⟨m+1, v (m+1), a :: r, N⟩ ⟨m, v (m+2) + 1 + a, r, N + v (m+2) + 2⟩
-  | bump (m a q : Nat) (r : List Nat) (N : Nat) (h : v (m+2) = a + 2 + q) :
-      Next ⟨m+1, v (m+1) + 1, a :: r, N⟩ ⟨m, v (m+2) + 1, (a+1) :: r ++ [N+1], 3*N + 3*r.sum + a + v (m+2)⟩
-
-/-- what every round start from the second on satisfies -/
-structure Good (s : Nums) : Prop where
-  j : 1 ≤ s.j
-  r : ∀ a ∈ s.r, 1 ≤ a
-  N : 3 ≤ s.N
-  fresh : v s.m + 2 ≤ s.j ∨ s.r ≠ []
-
-/-- a used-up counter in front of a first block larger than `v (m+1) - 2` -/
-def Hard (s : Nums) : Prop := ∃ m a r N, s = ⟨m, v m + 1, a :: r, N⟩ ∧ v (m+1) < a + 2
-
-theorem Good.next {s t : Nums} (g : Good s) (h : Next s t) : Good t := by
-  obtain ⟨hj, hr, hN, hf⟩ := g
-  cases h with
-  | up m e r N =>
-    refine ⟨by simp, ?_, by simp only at hN ⊢; omega, .inr (by simp)⟩
-    intro x hx; simp at hx; rcases hx with hx | hx; exact hr x hx; omega
-  | down m j q r N h =>
-    have := v_le m; have e1 : v (m+2) = v (m+1) + v m + 2 := rfl
-    exact ⟨by simp only; omega, hr, by simp only at hN ⊢; omega, .inl (by simp only; omega)⟩
-  | below m j e r N h h' =>
-    refine ⟨by simp, ?_, by simp only at hN ⊢; omega, .inr (by simp)⟩
-    intro x hx; simp at hx; rcases hx with hx | hx; exact hr x hx; omega
-  | eat m a r N =>
-    have e1 : v (m+2) = v (m+1) + v m + 2 := rfl
-    have := hr a (by simp)
-    exact ⟨by simp only; omega, fun x hx => hr x (by simp [hx]), by simp only at hN ⊢; omega, .inl (by simp only; omega)⟩
-  | bump m a q r N h =>
-    have e1 : v (m+2) = v (m+1) + v m + 2 := rfl
-    refine ⟨by simp, ?_, by simp only at hN ⊢; omega, .inl (by simp only; omega)⟩
-    intro x hx; simp at hx; rcases hx with hx | hx | hx; omega; exact hr x (by simp [hx]); omega
-
-/-- **Every ordinary round, for every level, counter and stack.** -/
 theorem Good.run {s t : Nums} (g : Good s) (h : Next s t) : RP s.cfg t.cfg := by
   obtain ⟨hj, hr, hN, hf⟩ := g
   cases h with
@@ -639,39 +576,6 @@ theorem Good.run {s t : Nums} (g : Good s) (h : Next s t) : RP s.cfg t.cfg := by
   | bump m a q r N h => exact H97509.bump m a q r N (fun x hx => hr x (by simp [hx])) (hr a (by simp)) hN h
 
 /-- the rule covers every round start except the hard ones -/
-theorem Good.next_or_hard {s : Nums} (g : Good s) : (∃ t, Next s t) ∨ Hard s := by
-  obtain ⟨m, j, r, N⟩ := s
-  obtain ⟨hj, hr, hN, hf⟩ := g
-  simp only at hj hr hN hf
-  by_cases h1 : v m + 2 ≤ j
-  · obtain ⟨e, rfl⟩ : ∃ e, j = v m + (e + 2) := ⟨j - v m - 2, by omega⟩
-    exact .inl ⟨_, .up m e r N⟩
-  obtain ⟨a, r, rfl⟩ : ∃ a r', r = a :: r' := by
-    cases r with
-    | nil => simp [h1] at hf
-    | cons a r => exact ⟨a, r, rfl⟩
-  by_cases h2 : j = v m + 1
-  · subst h2
-    by_cases h3 : v (m+1) < a + 2
-    · exact .inr ⟨m, a, r, N, rfl, h3⟩
-    · have ha := hr a (by simp)
-      cases m with
-      | zero => simp [v] at h3
-      | succ m => exact .inl ⟨_, .bump m a (v (m+2) - a - 2) r N (by change ¬ v (m+2) < a + 2 at h3; omega)⟩
-  by_cases h3 : j = v m
-  · subst h3
-    cases m with
-    | zero => simp [v] at hj
-    | succ m => exact .inl ⟨_, .eat m a r N⟩
-  match m with
-  | 0 => simp [v] at h1 h2 h3; omega
-  | 1 => simp [v] at h1 h2 h3; omega
-  | m + 2 =>
-    by_cases h4 : v (m+2) = j + 1
-    · have := v_le m; have e1 : v (m+2) = v (m+1) + v m + 2 := rfl
-      exact .inl ⟨_, .below m j (2 * v (m+2) + 1 - v m - 2) (a :: r) N h4 (by omega)⟩
-    · exact .inl ⟨_, .down m j (v (m+2) - j - 2) (a :: r) N (by omega)⟩
-
 theorem steps_split {a b : Nat} {c c' c'' : Config} (h : steps a c = some c') (h' : steps (a+b) c = some c'') :
     steps b c' = some c'' := by
   induction a generalizing c with
@@ -683,11 +587,6 @@ theorem steps_split {a b : Nat} {c c' c'' : Config} (h : steps a c = some c') (h
     | some d =>
       rw [H97509.steps, steps_succ_of_step _ _ hs] at h h'
       exact ih h h'
-
-/-- any number of ordinary rounds -/
-inductive Nexts : Nums → Nums → Prop
-  | refl (s : Nums) : Nexts s s
-  | step {s t u : Nums} : Next s t → Nexts t u → Nexts s u
 
 /-- **The machine halts from a round start only after it has come to a hard round.** -/
 theorem halts_hard {s : Nums} (g : Good s) (h : Halts H97509.trans s.cfg) : ∃ t, Nexts s t ∧ Good t ∧ Hard t := by

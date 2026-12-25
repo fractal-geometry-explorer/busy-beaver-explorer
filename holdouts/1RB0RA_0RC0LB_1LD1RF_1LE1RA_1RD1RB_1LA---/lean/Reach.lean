@@ -103,11 +103,23 @@ theorem halt1 {t : Nums} (h : Rounds start1 t) (hf : Fatal t) : Halts trans1 (bl
 theorem halt2 {t : Nums} (h : Rounds start2 t) (hf : Fatal t) : Halts trans2 (blankCfg .A) :=
   fatal_halts2 good2 reach2 h hf
 
+/-- **The same as a statement about the function `nstep` of `RoundMap.lean`: `k` steps from the start to a fatal
+start prove a halt from blank tape.** -/
+theorem halt0_iter {k : Nat} {t : Nums} (h : iter k start0 = some t) (hf : fatal t = true) :
+    Halts H97509.trans (blankCfg .A) := halt0 (iter_rounds k good0 h).1 (fatal_spec hf)
+theorem halt1_iter {k : Nat} {t : Nums} (h : iter k start1 = some t) (hf : fatal t = true) :
+    Halts trans1 (blankCfg .A) := halt1 (iter_rounds k good1 h).1 (fatal_spec hf)
+theorem halt2_iter {k : Nat} {t : Nums} (h : iter k start2 = some t) (hf : fatal t = true) :
+    Halts trans2 (blankCfg .A) := halt2 (iter_rounds k good2 h).1 (fatal_spec hf)
+
 #print axioms main0
 #print axioms main1
 #print axioms main2
 #print axioms halt0
 #print axioms halt1
 #print axioms halt2
+#print axioms halt0_iter
+#print axioms halt1_iter
+#print axioms halt2_iter
 
 end H97509

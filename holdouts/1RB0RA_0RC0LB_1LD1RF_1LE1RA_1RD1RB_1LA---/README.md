@@ -101,6 +101,11 @@ to a block a >= 2b (`Fatal`), the machine halts. `Reach.lean` states this from b
 (`halt0`, `halt1`, `halt2`). In the other direction, a run that halts comes to such a block or to one of the exact sizes
 (`rounds_of_halts`).
 
+For the arithmetic, the round map is also stated on its own, with no reference to the machine, in `lean/RoundMap.lean`
+(it imports nothing): `Nums`, `Next`, `HardNext`, `Rounds`, `Fatal`, and `nstep`, a function that computes the next round
+start (`step_round`: it follows the proved rules). `halt0_iter` in `Reach.lean` says: if `iter k start0 = some t` and
+`fatal t` for some k, then this machine halts from blank tape (`halt1_iter`, `halt2_iter` for the other two).
+
 How the proof goes: in a hard round the counter runs down a block that is too large for it, so the pass over the levels is
 repeated, each time with one more finished block on the right. If the block is still not used up after three repeats, the
 head comes back to it in state F and reads a 1.

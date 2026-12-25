@@ -15,35 +15,6 @@ set_option linter.unusedSimpArgs false
 namespace H97509
 open TM
 
-/-- the total after a hard round with first block `a`, before anything is added: `N + a + r.sum` -/
-abbrev N2 (a : Nat) (r : List Nat) (N : Nat) : Nat := N + a + r.sum
-abbrev r3 (a : Nat) (r : List Nat) (N : Nat) : List Nat := r ++ [N+1] ++ [N2 a r N + 1]
-abbrev N3 (m a : Nat) (r : List Nat) (N : Nat) : Nat := N2 a r N + (a - v (m+1) - 1) + (r ++ [N+1]).sum
-abbrev N4 (m z : Nat) (r : List Nat) (N : Nat) : Nat :=
-  N3 m (v (m+3) + 1 + z) r N + (z+1) + (r3 (v (m+3) + 1 + z) r N).sum
-
-/-- The hard rounds: a used-up counter in front of a first block larger than `v (m+1) - 2`. -/
-inductive HardNext : Nums → Nums → Prop
-  | low (m a : Nat) (r : List Nat) (N : Nat) (h : a + 1 = v (m+1)) :
-      HardNext ⟨m, v m + 1, a :: r, N⟩ ⟨m, v m + 2, (a+1) :: (r ++ [N+1]) ++ [2 * N2 a r N + 1 + (r ++ [N+1]).sum],
-        2 * N2 a r N + 1 + (r ++ [N+1]).sum + (v m + 1) + ((a+1) :: (r ++ [N+1])).sum⟩
-  | mid (m a : Nat) (r : List Nat) (N : Nat) (h1 : v (m+1) + 2 ≤ a) (h2 : a + 3 ≤ v (m+3)) :
-      HardNext ⟨m, v m + 1, a :: r, N⟩ ⟨m, v m + 2, (a+1) :: r3 a r N, 6*N + 6*r.sum + 4*a + v m + 4⟩
-  | top (m a : Nat) (r : List Nat) (N : Nat) (h : a + 2 = v (m+3)) :
-      HardNext ⟨m, v m + 1, a :: r, N⟩ ⟨m+1, 1, (a+1) :: r3 a r N ++ [2 * N3 m a r N + 1 + (r3 a r N).sum],
-        2 * N3 m a r N + 1 + (r3 a r N).sum + ((a+1) :: r3 a r N).sum⟩
-  | upper (m z : Nat) (r : List Nat) (N : Nat) (h : z + 3 ≤ v (m+3)) :
-      HardNext ⟨m, v m + 1, (v (m+3) + 1 + z) :: r, N⟩
-        ⟨m+1, 1, (v (m+3) + 1 + z + 1) :: (r3 (v (m+3) + 1 + z) r N ++ [N3 m (v (m+3) + 1 + z) r N + 1]),
-          2 * N4 m z r N + 1 + (r3 (v (m+3) + 1 + z) r N ++ [N3 m (v (m+3) + 1 + z) r N + 1]).sum + (v (m+3) - z - 3)⟩
-
-/-- a first block that makes the machine halt -/
-def Fatal (s : Nums) : Prop := ∃ m a r N, s = ⟨m+1, v (m+1) + 1, a :: r, N⟩ ∧ 2 * v (m+4) ≤ a
-
-/-- what is not covered: five exact sizes, and a large block at level 0 -/
-def Exact (s : Nums) : Prop := ∃ m a r N, s = ⟨m, v m + 1, a :: r, N⟩ ∧
-  (a = v (m+1) ∨ a = v (m+1) + 1 ∨ a + 1 = v (m+3) ∨ a = v (m+3) ∨ a + 1 = 2 * v (m+3) ∨ m = 0 ∧ 2 * v 3 ≤ a)
-
 theorem Good.hardRun {s t : Nums} (g : Good s) (h : HardNext s t) : RP s.cfg t.cfg := by
   obtain ⟨hj, hr, hN, hf⟩ := g
   cases h with
@@ -52,60 +23,13 @@ theorem Good.hardRun {s t : Nums} (g : Good s) (h : HardNext s t) : RP s.cfg t.c
   | top m a r N h => exact hard_b2 m a r N (fun x hx => hr x (by simp [hx])) hN h
   | upper m z r N h => exact hard_upper m z r N (fun x hx => hr x (by simp [hx])) hN h
 
-theorem Good.hardNext {s t : Nums} (g : Good s) (h : HardNext s t) : Good t := by
-  obtain ⟨hj, hr, hN, hf⟩ := g
-  cases h with
-  | low m a r N h =>
-    refine ⟨by simp, ?_, by simp only [N2, N3, N4] at hN ⊢; omega, .inl (by simp)⟩
-    intro x hx; simp at hx; rcases hx with hx | hx | hx | hx; omega; exact hr x (by simp [hx]); omega; omega
-  | mid m a r N h1 h2 =>
-    refine ⟨by simp, ?_, by simp only [N2, N3, N4] at hN ⊢; omega, .inl (by simp)⟩
-    intro x hx; simp at hx; rcases hx with hx | hx | hx | hx; omega; exact hr x (by simp [hx]); omega; omega
-  | top m a r N h =>
-    refine ⟨by simp, ?_, by simp only [N2, N3, N4] at hN ⊢; omega, .inr (by simp)⟩
-    intro x hx; simp at hx; rcases hx with hx | hx | hx | hx | hx; omega; exact hr x (by simp [hx]); omega; omega; omega
-  | upper m z r N h =>
-    refine ⟨by simp, ?_, by simp only [N2, N3, N4] at hN ⊢; omega, .inr (by simp)⟩
-    intro x hx; simp at hx; rcases hx with hx | hx | hx | hx | hx; omega; exact hr x (by simp [hx]); omega; omega; omega
-
-/-- one round, ordinary or hard -/
-def Round (s t : Nums) : Prop := Next s t ∨ HardNext s t
-
 theorem Good.round {s t : Nums} (g : Good s) (h : Round s t) : Good t ∧ RP s.cfg t.cfg :=
   h.elim (fun h => ⟨g.next h, g.run h⟩) (fun h => ⟨g.hardNext h, g.hardRun h⟩)
-
-/-- **Every round start goes on, halts, or has one of the exact sizes.** -/
-theorem Good.cases {s : Nums} (g : Good s) : (∃ t, Round s t) ∨ Fatal s ∨ Exact s := by
-  rcases g.next_or_hard with ⟨t, h⟩ | ⟨m, a, r, N, rfl, h⟩
-  · exact .inl ⟨t, .inl h⟩
-  have e1 : v (m+2) = v (m+1) + v m + 2 := rfl
-  have e2 : v (m+3) = v (m+2) + v (m+1) + 2 := rfl
-  by_cases c : (a = v (m+1) ∨ a = v (m+1) + 1 ∨ a + 1 = v (m+3) ∨ a = v (m+3) ∨ a + 1 = 2 * v (m+3) ∨ m = 0 ∧ 2 * v 3 ≤ a)
-  · exact .inr (.inr ⟨m, a, r, N, rfl, c⟩)
-  by_cases c1 : a + 1 = v (m+1)
-  · exact .inl ⟨_, .inr (.low m a r N c1)⟩
-  by_cases c2 : a + 3 ≤ v (m+3)
-  · exact .inl ⟨_, .inr (.mid m a r N (by omega) c2)⟩
-  by_cases c3 : a + 2 = v (m+3)
-  · exact .inl ⟨_, .inr (.top m a r N c3)⟩
-  by_cases c4 : a + 2 ≤ 2 * v (m+3)
-  · obtain ⟨z, rfl⟩ : ∃ z, a = v (m+3) + 1 + z := ⟨a - v (m+3) - 1, by omega⟩
-    exact .inl ⟨_, .inr (.upper m z r N (by omega))⟩
-  · have c5 : a + 1 ≠ 2 * v (m+3) := fun h => c (.inr (.inr (.inr (.inr (.inl h)))))
-    have c6 : 2 * v (m+3) ≤ a := by omega
-    cases m with
-    | zero => exact absurd (.inr (.inr (.inr (.inr (.inr ⟨rfl, c6⟩))))) c
-    | succ m => exact .inr (.inl ⟨m, a, r, N, rfl, c6⟩)
 
 theorem Good.fatal {s : Nums} (g : Good s) (h : Fatal s) : Halts H97509.trans s.cfg := by
   obtain ⟨m, a, r, N, rfl, h⟩ := h
   obtain ⟨z, rfl⟩ : ∃ z, a = 2 * v (m+4) + z := ⟨a - 2 * v (m+4), by omega⟩
   exact hard_halts m z r N (fun x hx => g.r x (by simp [hx])) g.N
-
-/-- any number of rounds -/
-inductive Rounds : Nums → Nums → Prop
-  | refl (s : Nums) : Rounds s s
-  | step {s t u : Nums} : Round s t → Rounds t u → Rounds s u
 
 /-- **A run of rounds that comes to a fatal block proves a halt.** -/
 theorem halts_of_rounds {s t : Nums} (g : Good s) (h : Rounds s t) (hf : Fatal t) : Halts H97509.trans s.cfg := by
@@ -129,6 +53,11 @@ theorem rounds_of_halts {s : Nums} (g : Good s) (h : Halts H97509.trans s.cfg) :
         rw [hd, H97509.steps, steps_halt H97509.trans h1 h2 d] at hk
         cases hk
     · exact ⟨s, .refl s, g, hh⟩
+
+/-- **From a good round start, `k` steps of the map to a fatal start prove a halt.** -/
+theorem halts_of_iterate {s t : Nums} (k : Nat) (g : Good s) (h : iter k s = some t) (hf : fatal t = true) :
+    Halts H97509.trans s.cfg :=
+  halts_of_rounds g (iter_rounds k g h).1 (fatal_spec hf)
 
 /-! ## The three machines -/
 
@@ -164,6 +93,7 @@ theorem halts_fatal {q : St} (g : Good s) (h : steps n (blankCfg q) = some s.cfg
     (hh : Halts H97509.trans (blankCfg q)) : ∃ t, Rounds s t ∧ Good t ∧ (Fatal t ∨ Exact t) :=
   rounds_of_halts g (halts_after h hh)
 
+#print axioms halts_of_iterate
 #print axioms fatal_halts
 #print axioms fatal_halts1
 #print axioms fatal_halts2
