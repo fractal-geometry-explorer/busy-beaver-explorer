@@ -89,6 +89,44 @@ start, 49,828 right), 65,631 ones.
 python3 holdouts/1RB0RC_1LC1LA_1RD0LB_1RE1RC_1RA0RF_1RC---/py/rules.py | diff - holdouts/1RB0RC_1LC1LA_1RD0LB_1RE1RC_1RA0RF_1RC---/lean/Rules.lean
 ```
 
+## The reader, once for four machines (25 December 2026)
+
+`lean/Law.lean` turns the tape into *blocks* (runs of 1s, behind the head) and *gaps* (runs of 0s, ahead of it). Almost all
+of the gap list is made of three words: S (gap 1), P (gaps 2 2) and Q (gaps 4 2). `lean/Reader.lean` proves, by induction,
+what one excursion in state F does to a word list of **any length**. The head enters `u`, a list of P and Q, with a
+nonempty block behind it, and comes back onto that block:
+
+| gaps ahead | left behind | theorem |
+|---|---|---|
+| `u`, S, a gap `g`, anything | `sigma u`, the gap `g + 2`, the same anything | `f_turn` |
+| `u`, S, blank tape | `sigma u` | `f_turn_last` |
+| `u` (not empty), blank tape | `sigma u`, P | `f_end_run` |
+
+`sigma` leaves P as it is and turns Q into S P. So `P Q S P` comes back as `P S P Q`. These are rules of the table, not of
+one run, so they hold for all four holdouts that share it: this machine (which starts it in state A),
+`1RB1RE_1LC0RA_1LD1LB_1LE0LF_1LA0LB_1LB---` (B, in a mirror), `1RB0LE_1RC1RA_1RD0RF_1RE0RA_1LA1LD_1RA---` (C) and
+`1RB0RF_1RC0RD_1LD1LB_1RE0LC_1RA1RD_1RD---` (E). Each of the other three folders has a `lean/Twin.lean` that proves the link.
+
+**Which words can be written?** Not answered. What is known, all by computation and not proved:
+
+- Every halting tape found contains S directly before Q. `f_turn` shows what that pair does: it leaves a gap 6, which is
+  in none of the words. Of the runs from all tapes of at most 7 words (two starts each, 20,000 rules), 321 halt and each tape has that pair (`py/law.py words 7`).
+- Without that pair nothing halted: 645,000 random tapes of up to 300 letters (`c/classwords.cpp`).
+- That set of tapes is not closed, so it is not a proof: during a run single gaps 2 and gaps 3 also appear.
+- No automaton with at most 6 states, reading the gaps 1 to 4 from the far end towards the head, gives a closed set that
+  proves non-halting for all four starts at once (`c/gapdfa.cpp`, a complete search, about 7 minutes on 4 cores).
+  Larger ones are not excluded.
+
+What is missing is the same reader theorem for state C, where the outcome depends on the length of the open block, and a
+set of tapes closed under both.
+
+```sh
+python3 holdouts/1RB0RC_1LC1LA_1RD0LB_1RE1RC_1RA0RF_1RC---/py/law.py words 7
+cd holdouts/1RB0RC_1LC1LA_1RD0LB_1RE1RC_1RA0RF_1RC---/c
+g++ -O2 -std=c++17 -o classwords classwords.cpp && ./classwords 1 5000 300 200000
+g++ -O2 -std=c++17 -o gapdfa gapdfa.cpp && ./gapdfa 5 60 4      # 6 states: PP=4 PK=0..3 ./gapdfa 6 900 4
+```
+
 <!-- related machines: written by holdouts/related.py -->
 
 ## Related machines
