@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-25",
+ "prs": [],
+ "kind": "lemma",
+ "title": "Two mixed base-3 / base-2 counters: a power bound on one way to halt",
+ "text": "For 1RB1LD_1LC0RD_0LA0RB_0LE1LF_1RF0LC_0RB--- and 1RB0LD_0RC---_1LD0RF_0LE0RA_0RA1LF_0LA1LB, Lean proves that the known way to halt inside the counting needs as many factors 3 as factors 2 in the digits to the right of it. In the runs those digits hold far more factors 2, and the gap grows. The defects that would have to bring about such a halt are absorbed after at most 51 base-3 digits, on tapes with up to about 2,200.",
+ "rests": "Lean kernel for the bound; computation for the runs; whether either machine halts stays open",
+ "machines": [
+  "1RB1LD_1LC0RD_0LA0RB_0LE1LF_1RF0LC_0RB---",
+  "1RB0LD_0RC---_1LD0RF_0LE0RA_0RA1LF_0LA1LB"
+ ]
+}

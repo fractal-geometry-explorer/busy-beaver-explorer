@@ -16,15 +16,15 @@
   "<b>The question is open.</b> The machine can halt only from <code>A&gt; 0 1</code> or <code>1 F&gt; 1</code>. Its stack is a counter, and Lean proves that a halt can only follow one of the counter's overflows (<code>halts_iff</code>, kernel). An accelerated run that jumps from overflow to overflow finds no halt in the first 240 of them, about 10<sup>135</sup> steps. The halt is avoided by a margin that grows with every overflow, not by a local rule, and no proof of the margin is known."
  ],
  "halting_odds": {
-  "asof": "24 December 2026",
+  "asof": "25 December 2026",
   "log10_p_ever": null,
-  "p_ever": "not quantified; no halt in 240 counter overflows (about 10^135 steps), and the capacity at the dangerous call sites grows like 2^(1.7 k)",
+  "p_ever": "below 10^-300 for the halt after 0111 (heuristic); the other ways to halt are not estimated",
   "p_hunt": "negligible",
   "outlook": "probably never halts",
   "route": "model",
   "target": "word",
-  "model": "A stack counter of binary digits and ternary pass-through digits; a halt needs an overflow at one of the few dangerous call sites of the stream, and the capacity there grows exponentially with the overflow count.",
-  "proof": "A lower bound on the stack capacity at the dangerous call sites (powers of 2 against powers of 3).",
+  "model": "The halt studied (0111 meeting a second defect) needs 2^u <= 3^T to its right (Lean: safe), so a defect that has passed almost every base-3 digit. Defects are absorbed after about 30 of them, at most 51 seen; beyond 30 each further one is passed with probability about 0.8. With over 4,000 on the tape after 6,376 turns, 0.8^4000 is below 10^-300.",
+  "proof": "Show that a defect from the right end never passes almost all base-3 digits of the tape. Which digits it meets is set by the base-2 and base-3 digits of numbers like 36^k / 3^n, so this looks like open questions on the digits of powers.",
   "basis": "lean/Overflow.lean (halts_iff, kernel); py/overflow.py (accelerated run, trusted); README section on the counter overflow",
   "confidence": "low"
  },
@@ -132,6 +132,18 @@
    "where": "<code>holdouts/1RB1LD_1LC0RD_0LA0RB_0LE1LF_1RF0LC_0RB---/py/twin_turns.py</code>"
   },
   {
+   "level": "kernel",
+   "title": "This way to halt needs few base-2 digits to its right",
+   "text": "For every word W of digits, need(W) is at least 2<sup>u</sup>/3<sup>T</sup>, where u is the number of digits <code>1000</code> and T the number of digits <code>101</code> in W. So when the cells <code>0111</code> are made and 2<sup>u</sup> &gt; 3<sup>T</sup> to their right, the head comes back without a new defect and this halt does not happen.",
+   "where": "<code>need_lower</code>, <code>safe</code>, <code>lean/Digits.lean</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "Defects die out near the right end",
+   "text": "Each defect is absorbed after passing few base-3 digits: about 30 on average and never more than 51, once the tape has more than 60 of them, in runs where the tape grew to about 2,200. The halt described above needs a defect that has passed almost all of them, because only near the left end are the powers of 2 and 3 to the right in balance.",
+   "where": "<code>holdouts/1RB1LD_1LC0RD_0LA0RB_0LE1LF_1RF0LC_0RB---/py/defect_depth.py</code>"
+  },
+  {
    "level": "trusted",
    "title": "What the December screens found",
    "text": "The best-mode accelerator (<code>rleaccel_rec.py auto</code>, 120 s, every block size and back width raced) reached 1.7&middot;10<sup>8</sup> steps with no halt and no proved cycle (<code>auto-sweep.tsv</code>). No whole-tape translated cycle (<code>globcycle</code>, K = 1, K = 2). Quick_Sim's proof system leaves it undecided (stopped at its loop limit after 50,000 loops; <code>iqs-sweep.tsv</code>). The level screen does not pass (no counter with levels at a tape end; <code>holdouts/levgram.json</code>). Closed-language searches (token grammars, one-counter closed languages, weighted FAR) do not close. Random-tape screen: defects placed on a lattice mod 4, 6 never halt (off the lattice 46% halt) (<code>fuzzscreen-sweep.tsv</code>; a signal, not a proof).",
@@ -182,7 +194,7 @@
   {
    "level": "open",
    "title": "Does it halt from blank tape?",
-   "text": "Not known. Neither halting context has ever been approached, which points to a local invariant (A is entered after a write of 0 to its left or right, and the words of the tape keep a 0 after every place A starts on a 0); it is not proved. A windowed closed tape language (<code>bbtools.ctl</code>) with windows up to 7 cells does not exclude the halt. <b>Next step (5 December 2026).</b> Two concrete leads. First, the reduced-system equivalence screen found that it follows the same reduced system as 1RB1LD_1LC0RD_0LA0RB_0LE1LF_1RF0LC_0RB--- at every turn (<code>REDUCED_EQUIVALENCE_SCREEN.md</code>), so the two questions can be merged. Second, the six machines that differ from it only in D1 are all decided upstream, and Lean proves the odometer rules for all of them (<code>lean/D1Variants.lean</code>), so its hard part does not live in D1. The local invariant suggested by the absence of near misses (A always starts on a 0 with a 0 beside it) is still the most direct proof attempt. <b>24 December 2026.</b> The local invariant does not exist in that form: the halting word <code>10111</code> occurs on the stream off the item boundaries, and the machine avoids it only because every counter overflow so far (240 of them, 10<sup>135</sup> steps) fell where the shift it causes is harmless. The open step is a lower bound on the stack's capacity at the few dangerous call sites. <b>Later on 24 December.</b> <code>halts_iff</code> in <code>lean/Overflow.lean</code> (kernel) reduces the question to the streams at overflows: what is left is to show that <code>Dies 0 (10X)</code> fails for each of them. The link between the two machines is not proved either. The one move that differs changes the digits' value by an amount that shrinks exponentially in the run, so the turns could part only where W comes extremely close to W*. Ruling that out needs a bound on how close 36<sup>k</sup>/3<sup>n</sup> can come to a fixed number, and a proof that the digits stay close to W.",
+   "text": "Not known. Neither halting context has ever been approached, which points to a local invariant (A is entered after a write of 0 to its left or right, and the words of the tape keep a 0 after every place A starts on a 0); it is not proved. A windowed closed tape language (<code>bbtools.ctl</code>) with windows up to 7 cells does not exclude the halt. <b>Next step (5 December 2026).</b> Two concrete leads. First, the reduced-system equivalence screen found that it follows the same reduced system as 1RB1LD_1LC0RD_0LA0RB_0LE1LF_1RF0LC_0RB--- at every turn (<code>REDUCED_EQUIVALENCE_SCREEN.md</code>), so the two questions can be merged. Second, the six machines that differ from it only in D1 are all decided upstream, and Lean proves the odometer rules for all of them (<code>lean/D1Variants.lean</code>), so its hard part does not live in D1. The local invariant suggested by the absence of near misses (A always starts on a 0 with a 0 beside it) is still the most direct proof attempt. <b>24 December 2026.</b> The local invariant does not exist in that form: the halting word <code>10111</code> occurs on the stream off the item boundaries, and the machine avoids it only because every counter overflow so far (240 of them, 10<sup>135</sup> steps) fell where the shift it causes is harmless. The open step is a lower bound on the stack's capacity at the few dangerous call sites. <b>Later on 24 December.</b> <code>halts_iff</code> in <code>lean/Overflow.lean</code> (kernel) reduces the question to the streams at overflows: what is left is to show that <code>Dies 0 (10X)</code> fails for each of them. The link between the two machines is not proved either. The one move that differs changes the digits' value by an amount that shrinks exponentially in the run, so the turns could part only where W comes extremely close to W*. Ruling that out needs a bound on how close 36<sup>k</sup>/3<sup>n</sup> can come to a fixed number, and a proof that the digits stay close to W. For the halt after <code>0111</code> it would be enough to show that no defect ever passes almost all base-3 digits of the tape; no argument for that is known.",
    "where": ""
   }
  ],

@@ -65,6 +65,21 @@ right and F coming back. Only one move differs (`z_T2'`). In a jump simulation b
 number decides each turn; see "The turn law" in the [other README](../1RB1LD_1LC0RD_0LA0RB_0LE1LF_1RF0LC_0RB---/README.md)
 (`py/twin_turns.py` there). Measured, not proved, so the two questions stay separate.
 
+## How far the known halt is (25 December 2026)
+
+`lean/Digits.lean` proves need(W) >= 2^u / 3^T for every word W with u digits `1000` and T digits `101` (`need_lower`). So when `0111`
+is made and 2^u > 3^T to its right, the visit comes back without a new defect and this halt does not happen (`safe`).
+In the run of `1RB1LD_1LC0RD_0LA0RB_0LE1LF_1RF0LC_0RB---` this held all 67 times `0111` was made up to 10^120 steps, and u - 1.585 T grew from 4 to 386.
+
+The two sides are in balance only near the left end, so this halt needs a defect that has passed almost all T. Defects are absorbed
+long before: after about 30 T on average and at most 51, on tapes of up to about 2,200 T (`py/defect_depth.py` in the folder of
+`1RB1LD_1LC0RD_0LA0RB_0LE1LF_1RF0LC_0RB---`, both machines). Beyond 30, each further T is passed with probability about 0.8, so with
+over 4,000 T on the tape after 6,376 turns the chance is below 10^-300. Heuristic.
+
+**Why this is not a proof.** Whether a defect passes a T depends on how often that T was visited modulo 3, that is, on digits of
+numbers like 36^k / 3^n. A proof must exclude that these digits ever line up along the whole tape, which looks like the open questions
+on the digits of powers of 2 in base 3. The halts outside this one (outer modes of the stack reduction) are not covered.
+
 ## The odometer law and the six D1 variants (5 December 2026)
 
 DeepMind's odometer reduction (cryptids, `Accelerations/OdometerReduction/`) reads the tape as a stack of tokens
