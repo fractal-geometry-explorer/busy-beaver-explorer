@@ -12,31 +12,9 @@
 #include <deque>
 #include <iostream>
 #include <sstream>
-#include <string>
 
 const size_t REST = 24, PERIOD = 8;
 struct Rest { string start, left, right, middle; ll first, last, arrivals; };
-
-string text(const vector<Run> &t, size_t from, size_t to) {
-  ostringstream out;
-  for (size_t i = from; i < to; i++) out << t[i].len << ':' << t[i].cut << ':' << t[i].n << ' ';
-  return out.str();
-}
-
-void load(istringstream &in, const string &left) {
-  vector<int> cells;
-  int c = left[0] - '0', len, cut;
-  ll n;
-  char colon;
-  while (in >> len >> colon >> cut >> colon >> n)
-    for (ll k = 0; k < n; k++) {
-      for (int i = 0; i < len; i++) { cells.push_back(c); c ^= 1; }
-      c ^= 1;
-    }
-  l.clear(); r.clear();
-  for (size_t i = 0; i < left.size(); i++) cell(l, cells[i]);
-  for (size_t i = cells.size(); i-- > left.size();) cell(r, cells[i]);
-}
 
 size_t period(const deque<Rest> &h, string Rest::*word) {
   for (size_t p = 1; p <= PERIOD; p++) {
@@ -57,8 +35,6 @@ int main() {
     ll many;
     in >> q >> left >> many;
     load(in, left);
-    steps = 0;
-    facing_left = true;
     deque<Rest> h;
     ll arrivals = 0, before = -1;
     bool away = true, eaten = false, halted = false, found = false;

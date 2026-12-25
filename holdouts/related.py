@@ -306,6 +306,10 @@ def lean_twin(machine, other, o, slowed=False):
 F11_SHIELD = "holdouts/1RB---_0RC0RF_0RD0RA_1RE0LB_1LF0LE_1RC0LE/lean/Shield.lean"
 SHIELD_PROVED = {frozenset(("1RB---_0RC0RF_0RD0RA_1RE0LB_1LF0LE_1RC0LE", "1RB0RA_1LC0RA_0LF0LD_1LE---_0LC0LB_1LA0RE"))}
 
+# Same-table pairs proved to halt together by a shield whose cut moves (tools/lean/TM/MovingShield.lean).
+RAY_PAIR = "holdouts/ray-pair/lean/Pair.lean"
+MOVING_PROVED = {frozenset(("1RB0RA_1RC0RF_1RD1LE_1RE---_1LF1LE_1RA0LE", "1RB1LC_1RC---_1LD1LC_1RE0LC_1RF0RE_1RA0RD"))}
+
 
 def paragraphs(machine, rels, steps, o):
     """The paragraphs of the section for one machine."""
@@ -397,6 +401,11 @@ def paragraphs(machine, rels, steps, o):
                      f"the short block that holds the one extra word) answers every visit of the head in the same "
                      f"way in both runs, whatever the rest of the tape does (Lean: {o.code('halts_iff_partner')}, "
                      f"{o.code(F11_SHIELD)}). So these two are one halting question.")
+        elif shared == 0 and any(frozenset((machine, m)) in MOVING_PROVED for m in others):
+            head += (f"These are different runs: in the first {n} steps of each, no configuration of this machine's "
+                     f"run occurs in the other's, even up to a shift of the tape. But the tapes come to agree except "
+                     f"at the left end, and it is proved that the two halt together or not at all (Lean: "
+                     f"{o.code('RayPair.halts_iff')}, {o.code(RAY_PAIR)}). So these two are one halting question.")
         elif shared == 0:
             head += (f"These are different runs: in the first {n} steps of each, no configuration of this machine's "
                      f"run occurs in {'any of the others' if many else 'the other'}, even up to a shift of the "

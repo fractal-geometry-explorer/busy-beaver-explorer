@@ -6169,7 +6169,7 @@
      "pr": [],
      "map": false,
      "dm": "",
-     "route": "decode",
+     "route": "neither",
      "tier": "",
      "threads": []
     },
@@ -7301,7 +7301,7 @@
      "pr": [],
      "map": false,
      "dm": "",
-     "route": "decode",
+     "route": "proof",
      "tier": "",
      "threads": []
     },

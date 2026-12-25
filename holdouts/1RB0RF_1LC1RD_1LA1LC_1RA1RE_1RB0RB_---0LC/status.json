@@ -13,7 +13,7 @@
  "asof": "Status as of 25 December 2026.",
  "verdict": [
   "<b>The question is open, but the bulk of the run is now an exact, proved map.</b> Read the tape as a list of numbers (blocks <code>1^(3k+2) 0</code>). Each round trip of the head from the right end applies a recursive map W: if the last number is 0, add 2 to the one before it; if it is m &ge; 1, erase it, recurse on the list two shorter, then repeat the whole round trip m&minus;1 more times. The left-end code <code>1^(3a+1) 0^(3b+2)</code> is the call stack of this recursion written on the tape. Lean proves every round trip covered by the map, with its exact step count, and the map never halts. A halt can only come from the left end of the tape, where the recursion bottoms out. That end is decoded along the cycle described next, not in general.",
-  "<b>The end where a halt must happen repeats, but the repetition does not settle the question.</b> Every 436 visits the left end grows by 1,065 cells and shows the same 499 cells again. Lean proves that this end word always runs through the whole cycle without a halt, whatever is on the rest of the tape. Lean also proves that a suitable tape beyond it makes the next arrival differ, so the cycle alone cannot show that the machine never halts. In 10<sup>11</sup> steps the cycle has not broken since step 1,135,278.",
+  "<b>The end where a halt must happen repeats, but the repetition does not settle the question.</b> Every 436 visits the left end grows by 1,065 cells and shows the same 499 cells again. Lean proves that this end word always runs through the whole cycle without a halt, whatever is on the rest of the tape. Lean also proves that a suitable tape beyond it makes the next arrival differ, so the cycle alone cannot show that the machine never halts. Coming back to it does not rule out a halt either: Lean proves that a tape of the same form, with another gap and other blocks, halts. In 10<sup>11</sup> steps the cycle has not broken since step 1,135,278.",
   "Lean proves no halt in the first 10<sup>7</sup> steps (10,000 by the kernel alone); the C simulator finds none in 10<sup>9</sup>."
  ],
  "halting_odds": {
@@ -157,6 +157,24 @@
    "where": "<code>1RB0RF_1LC1RD_1LA1LC_1RA1RE_1RB0RB_---0LC/c/escape.cpp</code>, <code>c/lockin.c</code>"
   },
   {
+   "level": "kernel",
+   "title": "A tape of the cycle's form halts",
+   "text": "The tape the cycle starts from has a first block <code>1^9</code>, an empty list, tail 1 and regular frames. With gap 1 instead of 6 and six other frames the machine halts after 231,116 steps, whatever is on the rest of the tape. So these features alone cannot show that the machine never halts.",
+   "where": "<code>form_can_halt</code>, <code>lean/CycleHalt.lean</code>"
+  },
+  {
+   "level": "heuristic",
+   "title": "Leaving the cycle: no halt found",
+   "text": "Of 434 million random starts just before the end is reached, 93,863 left the cycle. 82,888 of them came back and made one whole long trip, 10,975 hit the step or tape limit, none halted. Whether each start can really occur was not checked. Coming back alone is no protection: the halting tape above first comes back to the cycle's visits and halts on the long trip after them.",
+   "where": "<code>1RB0RF_1LC1RD_1LA1LC_1RA1RE_1RB0RB_---0LC/c/fallback.cpp</code>, <code>py/endcycle.py halt</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "The rest of the tape is regular when the end word comes back",
+   "text": "In the first 2&middot;10<sup>10</sup> steps the end word comes back 134 times. From the third time on (step 5,280,358) everything beyond it has the regular form <code>1^(3j+4) 0^(3r+2)</code>, up to the end of the tape. So the machine never halts if no tape made of the end word and such blocks halts; none is known that does.",
+   "where": "<code>1RB0RF_1LC1RD_1LA1LC_1RA1RE_1RB0RB_---0LC/c/rightside.c</code>"
+  },
+  {
    "level": "trusted",
    "title": "Related holdouts",
    "text": "The same table as 1RB1RA_1LC0LF_1RA1LD_1LB1LE_1LC0LC_---0RA up to renaming and mirroring, started in another state; no common configuration in the first 10<sup>7</sup> steps of each. The same table as 1RB1RE_1RC0RF_1LD1RA_1LB1LD_1RC0RC_---0LD up to renaming, started in another state; no common configuration in the first 10<sup>7</sup> steps of each.",
@@ -170,7 +188,7 @@
   "holdouts/1RB0RF_1LC1RD_1LA1LC_1RA1RE_1RB0RB_---0LC/lean/check.sh",
   "gcc -O2 -o triage tools/c/triage.c && ./triage 1RB0RF_1LC1RD_1LA1LC_1RA1RE_1RB0RB_---0LC 1000000000",
   "python3 holdouts/1RB0RF_1LC1RD_1LA1LC_1RA1RE_1RB0RB_---0LC/py/route.py        # rewrites lean/Route.lean",
-  "python3 holdouts/1RB0RF_1LC1RD_1LA1LC_1RA1RE_1RB0RB_---0LC/py/endcycle.py check"
+  "python3 holdouts/1RB0RF_1LC1RD_1LA1LC_1RA1RE_1RB0RB_---0LC/py/endcycle.py check && python3 holdouts/1RB0RF_1LC1RD_1LA1LC_1RA1RE_1RB0RB_---0LC/py/endcycle.py halt"
  ],
  "explainer": {
   "lede": "Nobody knows yet. Away from the left end of the tape, though, the machine is decoded exactly: it runs a recursive carry on a list of numbers, and the tape's \"second code\" is the recursion's call stack written out. Lean proves this part, and it never halts.",

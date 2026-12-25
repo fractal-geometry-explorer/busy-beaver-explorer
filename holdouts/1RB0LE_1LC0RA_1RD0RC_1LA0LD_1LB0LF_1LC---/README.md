@@ -29,6 +29,9 @@ The machine halts only when F reads a 1; F is entered from E reading a 1, so `1 
 - `lean/Opening.lean` (kernel, hand-written): how the stored text is opened, and the walls.
 - `lean/Walls.lean` (kernel, hand-written): how new letters and new walls are made.
 - `lean/Gates.lean` (kernel, hand-written): how gates are made, and the cycle of walls and gates.
+- `lean/Fork.lean` (kernel, hand-written): a halt needs an unsafe fork.
+- `lean/Both.lean` (kernel, hand-written): both sides stay clean, and the five dangerous words.
+- `lean/Source.lean` (kernel, hand-written): the four sources of a dangerous fork.
 - `c/visits.c` (trusted, our code): in the first 2·10⁸ steps the machine is in state F 111,044 times, always on a 0.
 
 ## The settled zone at the left end (25 December 2026)
@@ -117,6 +120,76 @@ from the three moves (33,220, 13,597 and 1,342).
 
 Not known: an order in which these moves follow each other, which is what a proof about halting would need. The loop is
 about single pieces; how many are on the tape at once, and where, is not described.
+
+## A halt needs an unsafe fork (25 December 2026)
+
+Proved in `lean/Fork.lean` (kernel). Call the tape left of the head the stored side. A **fork** is a visit in state C with
+`110` just left of the head and `1110` starting at the head's cell. Read the cells beyond the `1110` going right. The fork is **safe** if they
+begin with `0`, `1100` or `10100`.
+
+- If every fork of the run from blank tape is safe, the machine never halts (`never_halts_of_safe`). So a halt needs an
+  unsafe fork first (`halt_needs_fork`).
+- The same holds from any tape whose stored side has no `111` and no `1100` (read towards the head), with the head in one
+  of 60 local positions, and with anything at all on the other side (`never_halts_of_inv`).
+
+The reason: a halt needs `111` on the stored side. That can only form from a `1100` there, the machine makes such a `1100`
+in passing and removes it within a few moves, and only an unsafe fork can turn it into `111`. The proof follows the machine from
+each of the 60 positions until it is in one of them again (at most 36 steps); neither side of the tape is bounded.
+
+Measured in 10^9 steps (`c/forks.cpp` in the folder of `1RB0LE_1LC0RA_1RD0RC_1LA0LD_1LB0LF_1LC---`, start state 0): 2,637,269 forks, all safe (2,531,399 with
+`1100`, 102,958 with `10100`, 2,912 with `0`).
+
+Not known: why every fork is safe. An unsafe fork does not have to lead to a halt, so finding one would not decide the
+machine either. But a proof that the right side never offers another word at a fork would prove that the machine never halts.
+
+## The words offered at a fork (25 December 2026)
+
+Proved in `lean/Both.lean` (kernel), sharpening the theorem above. The unread side stays clean as well: read from the head
+outward it never has `111` or `0011` (apart from the `111` of a mark `1110`). With both sides clean, only five beginnings
+of the word after the `1110` are **dangerous**:
+
+    10001   100101   10101   101101   1101
+
+- A halt needs a fork with a dangerous word (`halt_needs_danger`); a run without one never halts
+  (`never_halts_of_no_danger`).
+- The danger is real: at a fork with the word `100010100` the machine halts after 99 steps, and with `110101100` after 83,
+  whatever else is on the tape (`danger_can_halt`).
+
+Measured in 10^9 steps (`c/words.cpp` in the folder of `1RB0LE_1LC0RA_1RD0RC_1LA0LD_1LB0LF_1LC---`, start state 0): of 2,637,269 forks none is dangerous. The
+words begin with `0`, `1100` or `10100` only. Looking at 24 cells there are 684 different words, and the number keeps
+growing with the length, so they are not a short list. 99.87% of the forks are reached by one short move: the head stands
+on `0110` with `100` before it and turns that into `1110` with `110` before it, and leaves the word as it was.
+
+Not known: why no dangerous word turns up. Such words do follow a `1110` at other marks (`10001`, `100101`, `10101` and
+`1101` in the first 2 * 10^7 steps from start state 0), only never when `110` stands before the head. So the missing fact links
+the two sides of the tape: what is stored just before the head and what comes after the `1110`. Rules about short words alone do not explain it: a search that keeps track of
+which words of up to 14 cells occur on each side, but not of where, still reaches a halt.
+
+## Where a dangerous fork can come from (25 December 2026)
+
+Proved in `lean/Source.lean` (kernel). Following a dangerous fork back, almost every way into a fork turns out to be harmless:
+the head has written the start of the word itself just before, and what it writes there is never dangerous. Four **sources**
+remain. In each the head is on its way out into the stored side, and a short word is stored right before it (read towards
+the head; cells from the head's cell on are read away from the stored side):
+
+| state | stored just before the head | from the head's cell on |
+|---|---|---|
+| C | `11010010` or `10000010` | `01101` |
+| D | `11010010` or `10000010` | `10010` |
+
+- A halt needs a source (`halt_needs_source`); a run without one never halts (`never_halts_of_no_source`).
+- A source can lead to a halt: with `110100101` stored and `0110100` from the head's cell on, in state C, the machine is at
+  a source after 3 steps and halts after 107, whatever else is on the tape (`source_can_halt`).
+
+This is what ties the `110` before a fork to the word after it: the head carries the word from the stored side to the
+other side while it moves out, and a dangerous word next to `110` can only come from one of these stored words.
+
+Measured in 10^9 steps (`c/sources.cpp` in the folder of `1RB0LE_1LC0RA_1RD0RC_1LA0LD_1LB0LF_1LC---`, start state 0): no source. The head was in state C at `01101` 45,389,239 times
+and in state D at `10010` 23,717,421 times, and never with one of the two stored words before it. In state C the two words are
+not there with `0110` either, whatever the next cell is.
+
+Not known: why. The question is now about the stored side alone: does the head, in these two positions, ever meet
+`11010010` or `10000010`? Longer lists of short forbidden words (up to 12 cells) did not settle it.
 
 ## What is open, next steps
 

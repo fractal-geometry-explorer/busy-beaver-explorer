@@ -222,6 +222,12 @@
   },
   {
    "level": "trusted",
+   "title": "No halt in the first 10<sup>1,579</sup> steps (accelerated run, DeepMind's reduction)",
+   "text": "The map in DeepMind's proof for this machine (google-deepmind/cryptids, Lean), written out by hand from the rules inside the proof (<code>tools/outside/counters/odometer.py</code>) and run by <code>tools/outside/counters/run.py</code>, makes 20,733,952 macro steps without a halt, in 280 seconds. That is more than 10<sup>1,579</sup> machine steps, counted only from the most visits that one round pays to one place of the odometer. The program is tested, not proved: every one of its rules, from hundreds or thousands of random states, equals a direct run cell for cell. It says nothing about later steps.",
+   "where": "<code>python3 tools/outside/counters/run.py run 280 1RB0LD_0LC0RE_1LA0RD_0RB0LD_1RC1RF_1RA---</code>"
+  },
+  {
+   "level": "trusted",
    "title": "704 close calls, all 1 1 0",
    "text": "E1 fires 704 times in that run, never inside a jump: always in the direct stretch after a left-end visit. Each of the 701 with a logged context has B on a 1, E on the next 1 and then a 0. Per visit their number grows slowly (302 in the first 100 visits, 412 in the last 100).",
    "where": "<code>py/blockjump/results/nearmiss.txt</code>, <code>py/blockjump/nearmiss.py</code>"
@@ -247,6 +253,11 @@
  "explainer": {
   "lede": "Nobody knows. Started on a blank tape, this machine feeds two counters from one engine: per pair of visits, 3 is added to a binary number on the left and 1 to a base-3 number on the right. Each time the left one overflows the layout shifts and junk piles up on the right. It halts only if a sweep after an overflow finds three 1s in a row; 704 close calls in 3&middot;10<sup>119</sup> steps, all misses, each one two 1s followed by a 0.",
   "facts": [
+   {
+    "level": "trusted",
+    "value": "10<sup>1,579</sup> steps",
+    "text": "No halt in an accelerated run (DeepMind's reduction, run as a program)."
+   },
    {
     "level": "trusted",
     "value": "3&middot;10<sup>119</sup> steps",
@@ -360,7 +371,7 @@
    }
   ]
  },
- "summary": "Counts n twice, as 3n in binary on the left and n in base 3 on the right (proved event rules for all sizes); each left overflow shifts the layout and piles junk into the base-3 side, and it halts only if a reset sweep finds 111. An exact overflow-to-overflow accelerator finds no halt in 3.02e119 steps (704 close calls, all 1 1 0).",
+ "summary": "Counts n twice, as 3n in binary on the left and n in base 3 on the right (proved event rules for all sizes); each left overflow shifts the layout and piles junk into the base-3 side, and it halts only if a reset sweep finds 111. An exact overflow-to-overflow accelerator finds no halt in 3.02e119 steps (704 close calls, all 1 1 0). Accelerated run: no halt in 1.00e1579 steps.",
  "family": "G11-T base 2 and base 3 (1RB0LD_0LC0RE)",
  "decision": "open"
 }

@@ -88,7 +88,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
-      <p><b>The question is open.</b> With <code>u = 1110</code>, at the right extensions the tape is a few large blocks <code>u^x</code> separated by short defects (<code>1^k</code>, <code>1^2 0</code>, <code>u^2</code>). The leftward sweeps turn each block into a block of <code>w = 10011110</code> (the sweeps over 8-cell words are proved in Lean) and the rightward sweeps turn it back. The large blocks grow and split irregularly (104, 108, 96, 41 at step 1.8&middot;10<sup>6</sup>; 3608, 11238, 1167, 526, 783 at step 4.8&middot;10<sup>9</sup>); the width grows like &radic;t. <b>The rule for one round trip is known.</b> A trip from the left end changes the list of blocks only where it turns, and it turns at the same wall until the block in front of that wall is used up (proved in Lean for every length). Then the wall changes, and that is where blocks split and merge. No set of tapes that is closed under this rule and excludes a halt has been found.</p>
+      <p><b>The question is open.</b> With <code>u = 1110</code>, at the right extensions the tape is a few large blocks <code>u^x</code> separated by short defects (<code>1^k</code>, <code>1^2 0</code>, <code>u^2</code>). The leftward sweeps turn each block into a block of <code>w = 10011110</code> (the sweeps over 8-cell words are proved in Lean) and the rightward sweeps turn it back. The large blocks grow and split irregularly (104, 108, 96, 41 at step 1.8&middot;10<sup>6</sup>; 3608, 11238, 1167, 526, 783 at step 4.8&middot;10<sup>9</sup>); the width grows like &radic;t. <b>The rule for one round trip is known.</b> A trip from the left end changes the list of blocks only where it turns, and it turns at the same wall until the block in front of that wall is used up (proved in Lean for every length). Then the wall changes, and that is where blocks split and merge. <b>These jumps follow a rule too:</b> the sizes of the long blocks do not matter, except the length mod 8 of a run of 1s that is turned into a block. Nearly all halts found inside the tape come from a special row of short groups, which the run has not shown. No set of tapes that is closed under this rule and excludes a halt has been found.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -158,6 +158,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>After 244,337 steps the tape has this form with a block of 35 words in front of the wall. 35 trips of 3,931 steps later the block is gone and the run of 1s behind the wall has grown from 3 to 108.</p>
         <p class="where"><code>reach&#8320;</code>, <code>phase&#8320;</code>, <code>lean/Trip.lean</code></p>
       </div>
+      <div class="card">
+        <h3>Three whole jumps, for every block size</h3>
+        <p>A jump is what happens between two steady phases, when the turning wall changes. Three jumps of the run from blank tape (35, 49 and 77 trips) are proved for every size of all their long blocks: the same walls come out after the same number of trips. In the second and third, runs of 1s are turned into blocks, one word for every eight 1s. The simulator that runs on tapes with open block sizes is proved correct by the kernel; its three runs are evaluated by compiled code.</p>
+        <p class="where"><code>trips_sound</code>, <code>lean/Sizes.lean</code>; <code>jump1</code>, <code>jump2</code>, <code>jump3</code>, <code>lean/Jump.lean</code></p>
+      </div>
     </div>
     <h3><span class="tag t-comp">trusted</span> Computed, not proved</h3>
     <div class="cards">
@@ -170,6 +175,16 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>No halt in the first 1.18&middot;10<sup>14</sup> steps (accelerated run, best mode)</h3>
         <p>The run-length simulator <code>tools/py/bbtools/rleaccel_rec.py</code> (runs crossed in one step, cycle jumps used only after a symbolic proof of the one-cycle rule, proofs that may apply earlier rules, one-cycle Collatz rules for residue classes, exact step counts), driven by the best-mode driver <code>tools/py/bbtools/rleaccel_auto.py</code>: every setting (block size, back window, motif tape, rule options) starts from blank tape and the better half goes on each round; when the winner stalls, its tape is converted to every other setting and they race again. Each conversion is checked cell for cell against the tape it replaces, and leaves the step count unchanged. Schedule: blocks of 8 with a back symbol, no Collatz rules from the start; blocks of 8 with a back symbol, all affine rules, no Collatz rules from macro step 12,265,000. It runs 17,189,000 macro steps from blank tape without a halt, in 71 seconds. That is more than 1.18&middot;10<sup>14</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.</p>
         <p class="where"><code>python3 tools/py/bbtools/rleaccel_auto.py 1RB1RA_1LC0RE_1LE0LD_0LB1LB_1RA0LF_1LD--- --replay '8b:c@0,8b:ac@12265000' --macro 17189000</code></p>
+      </div>
+      <div class="card">
+        <h3>The jump rule: block sizes do not matter, runs of 1s matter mod 8</h3>
+        <p>The last 12 jumps before step 2&middot;10<sup>10</sup> were run again with each long block made longer by 1 to 16. A longer block of 8-cell words changes nothing but its own length. A run of 1s that is turned into a block changes the jump through its length mod 8 only; a run that is not turned has no effect. Short blocks that are used up inside a jump do matter, and the walls keep taking new forms, so the jumps do not form a short list.</p>
+        <p class="where">runs of 25 December 2026 with the exact trip rule (<code>py/trip.py</code>); the script is not in the repository</p>
+      </div>
+      <div class="card">
+        <h3>Short walls on which a trip halts</h3>
+        <p>Among all walls of one or two groups <code>1<sup>a</sup>(01)<sup>b</sup></code> with <i>a</i> up to 9 and <i>b</i> up to 5, none halts a trip. With two of the small groups <code>1</code>, <code>1101</code> side by side in front, exactly 23 pairs do. Each of these pairs starts with <i>a</i> = 5. Halts at the right end and longer walls are not covered.</p>
+        <p class="where"><code>python3 py/trip.py halts</code></p>
       </div>
       <div class="card">
         <h3>No halt in the first 10<sup>70</sup> trips</h3>
@@ -205,6 +220,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>tools/py/bbtools/triage.py</code></p>
       </div>
       <div class="card">
+        <h3>The first half of a halting wall is rare, and no simple rule excludes the rest</h3>
+        <p>In 1.05 million trips outside steady phases (three starts of the table) two small groups stood side by side once, with a harmless group behind them. The run obeys a rule for which groups may be neighbours, but that rule does not exclude a halt: of 1.5 million made-up tapes that obey it, three halt in the next trip, all with two small groups followed by one with <i>a</i> = 5.</p>
+        <p class="where">measured on 25 December 2026; the scripts are not in the repository</p>
+      </div>
+      <div class="card">
         <h3>The jumps in depth and the slips at the right end are blocks being used up</h3>
         <p>The longest stretches of trips with exactly the same depth up to 6&middot;10<sup>9</sup> steps (1423, 917, 2473, 926, 2531, 944, 4156 and 1557 trips) are each one steady phase. At the right end every 8th visit is 15 cells deep; in 89 such visits the gap differs from 8 eight times. After the first 5.3&middot;10<sup>5</sup> steps the block nearest the right end is used up only inside those eight windows or at most 13 trips before one. In the window of the longest late slip (47 visits, steps 3.9&middot;10<sup>8</sup> to 7.6&middot;10<sup>8</sup>) end blocks of 1424 and 920 words are used up.</p>
         <p class="where">measured to 3&middot;10<sup>9</sup> steps (right end) and 6&middot;10<sup>9</sup> steps (depth)</p>
@@ -229,7 +249,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <div class="cards">
       <div class="card open">
         <h3>Does it halt from blank tape?</h3>
-        <p>Not known. The decider pipeline of bbchallenge left it open; no proof either way is recorded here yet. <b>Next step (25 December 2026).</b> The rule for one trip is known; the rule for a whole jump is not. When a block is used up, a run of 3<i>m</i> + <i>c</i> ones is worked through and becomes new blocks and walls. Compose the trips of that part into one rule from the numbers to the new list, and look for an invariant on those numbers. Windows of up to three neighbouring groups are too small for one.</p>
+        <p>Not known. The decider pipeline of bbchallenge left it open; no proof either way is recorded here yet. <b>Next step (25 December 2026).</b> Nearly all halting walls found inside the tape are two small groups (<code>1.0</code> or <code>2.1</code>) side by side with a group <code>5.b</code> behind them. Find which jumps make two small groups, and whether the <code>5.b</code> can follow. A rule for neighbouring groups alone does not exclude it. The right end needs its own argument.</p>
       </div>
     </div>
   </section>

@@ -31,8 +31,43 @@ the tape is
 * **The tripling.** With the junction in a later block every round moves one word from the block after it to the
   block before it and adds two: a block of c words that the junction passes comes back as 3c plus what was there,
   which is the 3n, 3n+8 pattern seen in the lists (3, 11 -> 9, 41 -> 35, 123; 51, 107 -> 153, 329). The first block
-  pays one word a round. Not decoded yet: what happens when the junction reaches a separator, when it reaches the
-  tail, and when the first block runs out; these take a bounded number of rounds each.
+  pays one word a round.
+* **Every kind of sweep** (`lean/Sweeps.lean`, kernel, for lists of any length, 25 December 2026): see below.
+
+### The rare events are the same three rules (`lean/Sweeps.lean`)
+
+Read the tape from the left as blocks `(10)^n` split by `s`, up to the first place, the *junction*, where the next cells
+are neither. With R the rest of the tape, which is never read:
+
+| junction after `(10)^b` | becomes |
+|---|---|
+| `11 R` | `(10)^b 10 R` |
+| `010 R` | `(10)^b 101 R` |
+| `00 R`, b >= 2 | `(10)^(b-2) s 1 R` |
+
+The separator before the junction's block then puts `(10)^2` in front of it, the first block pays one word, and the
+blocks between (at least 2 each, any number of them) come back unchanged. A first block of 1 becomes 0. A first
+block of 0 is replaced, with the separator after it, by `(10)^2 1`, a new junction. If the junction is in the first block,
+one word is put in front instead. The junction crossing a separator and the first block running out are
+instances of these rules: for example `<b> 0 <1> s <c>` goes to `<b+4> 1 <1> 0 <c>`, `<b+7> 0 <0> 0 <c>`,
+`<b+7> s <0> 1 <c>`, `<b+7> s <3> 0 <c-1>`.
+
+Lean: `sweep_first`, `sweep_two`, `sweep_one`, `sweep_zero` with `junction_11`, `junction_010`, `junction_00`.
+`lean/sweeps_check.py` compares them with the real run: of the 21,123 sweeps in the first 3*10^8 steps they cover 20,754, and
+every predicted tape is the real one. The other 369 have no junction, or one that involves the end of the tape; almost all of them are
+the `tail_round` above.
+
+### Lists that halt
+
+* **`list_halts`** (`lean/HaltingList.lean`, kernel): from `0^inf D> 0 a^2 s a^5 s a^1 s a^3 s a^2 s a^0 s a^4 1 0^inf`,
+  a tape with every separator whole, the machine makes 31,746 steps and halts. So no invariant that allows every
+  such list can prove that this machine runs for ever. The run from blank tape is not known to reach such a list.
+  `c/findlists.c` found it: 16 of about 243,000 random lists halted.
+* **`cluster_halts`** (`lean/Sweeps.lean`, kernel): a junction `0 1111 0000 1` halts in the same sweep, for any list before it
+  and any tape after it; `cluster_end_halts` is the same with `0 1111 000 1100 1` at the end of the tape.
+  In blocks both begin `0 <0> 1 <0> 1 <0> 1 <1> 0`. The four halting lists looked at also have this
+  cluster at the junction in their last record. The other tripling list,
+  `1RB0LE_1RC0LB_1RD1RF_1RE0RB_1LA0RD_0RE---`, halts at the same cluster.
 
 ### The run (`c/m5fast.c`)
 
@@ -46,15 +81,15 @@ rounds and each of those rounds is a sweep of the whole tape.
 ## Status
 
 Open. Lean: `lean/Blank.lean` (halting configurations, no halt in 10^4 steps by the kernel, 10^7 by
-`native_decide`), `lean/Rules.lean`, `lean/Rounds.lean`. No halt to 10^12 steps (`c/m5fast.c`). The only halting
+`native_decide`), `lean/Rules.lean`, `lean/Rounds.lean`, `lean/Sweeps.lean`, `lean/HaltingList.lean`. No halt to 10^12 steps (`c/m5fast.c`). The only halting
 transition is C reading 1; none of the proved rounds can halt.
 
 ## For later
 
-* Decode the junction crossing a separator, reaching the tail, and the first block running out, as rules with
-  symbolic lengths; then the run becomes a map on the list of block lengths, and the jumps would cover everything.
-* Prove the rounds with any number of blocks between (a list induction over crossing lemmas; symtm proves the
-  cases with 0, 1, 2 blocks).
+* Decide whether the run can build the cluster `0 <0> 1 <0> 1 <0> 1 <1> 0` at a junction. The junction only reads the tape to
+  its right, which was written at the right end by earlier sweeps, so the question is which words the right end can write.
+* The sweeps that involve the end of the tape, for lists of any length (`tail_round` has 0, 1 or 2 blocks between).
+* Middle blocks of 0 or 1, and `00` after a block below 2, are not covered; neither case occurs in the first 3*10^8 steps.
 
 ## Check
 
@@ -62,6 +97,8 @@ transition is C reading 1; none of the proved rounds can halt.
 . /etc/profile.d/lean.sh && holdouts/1RB1LC_1LA0RE_0LD---_1RE0LF_1RF0RD_1LD0LB/lean/check.sh
 gcc -O2 -o rec holdouts/1RB1LC_1LA0RE_0LD---_1RE0LF_1RF0RD_1LD0LB/c/rec.c && ./rec 1RB1LC_1LA0RE_0LD---_1RE0LF_1RF0RD_1LD0LB 2000000000 L 10000000 > records.txt   # the tape at each record on the left
 gcc -O2 -o m5fast holdouts/1RB1LC_1LA0RE_0LD---_1RE0LF_1RF0RD_1LD0LB/c/m5fast.c
+python3 holdouts/1RB1LC_1LA0RE_0LD---_1RE0LF_1RF0RD_1LD0LB/lean/sweeps_check.py 3e8   # the sweep theorems against the real run, about a minute
+gcc -O2 -o findlists holdouts/1RB1LC_1LA0RE_0LD---_1RE0LF_1RF0RD_1LD0LB/c/findlists.c && ./findlists 1 0 60 200000 9 5   # random lists that halt
 SZ=268435456 ./m5fast 12 11   # checked against the plain machine to 10^11 steps, 7 minutes
 ./m5fast 18                   # the long run
 ```

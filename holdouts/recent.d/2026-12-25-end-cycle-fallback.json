@@ -1,0 +1,13 @@
+{
+ "date": "2026-12-25",
+ "prs": [],
+ "kind": "structure",
+ "title": "Coming back to the cycle does not protect three machines from a halt",
+ "text": "1RB0RF_1LC1RD_1LA1LC_1RA1RE_1RB0RB_---0LC, 1RB1RE_1RC0RF_1LD1RA_1LB1LD_1RC0RC_---0LD and 1RB1RA_1LC0LF_1RA1LD_1LB1LE_1LC0LC_---0RA repeat the same 436 visits at the end where they could halt, and a run can leave that cycle. Lean now proves that a tape of the cycle's form, with another gap and other blocks, halts after 231,116 steps. That run first comes back to the cycle's visits and halts on the long trip after them. Of 93,863 sampled ways out of the cycle itself none halted. No tape is known that starts with the cycle's own end word, goes on in the regular pattern and halts, so the machines stay open.",
+ "rests": "Lean kernel (lean/CycleHalt.lean; axioms propext, Quot.sound); the samples (c/fallback.cpp) are heuristic",
+ "machines": [
+  "1RB0RF_1LC1RD_1LA1LC_1RA1RE_1RB0RB_---0LC",
+  "1RB1RE_1RC0RF_1LD1RA_1LB1LD_1RC0RC_---0LD",
+  "1RB1RA_1LC0LF_1RA1LD_1LB1LE_1LC0LC_---0RA"
+ ]
+}

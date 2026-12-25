@@ -12,7 +12,7 @@
  ],
  "asof": "Status as of 25 December 2026.",
  "verdict": [
-  "<b>The question is open.</b> With <code>u = 1110</code>, at the right extensions the tape is a few large blocks <code>u^x</code> separated by short defects (<code>1^k</code>, <code>1^2 0</code>, <code>u^2</code>). The leftward sweeps turn each block into a block of <code>w = 10011110</code> (the sweeps over 8-cell words are proved in Lean) and the rightward sweeps turn it back. The large blocks grow and split irregularly (104, 108, 96, 41 at step 1.8&middot;10<sup>6</sup>; 3608, 11238, 1167, 526, 783 at step 4.8&middot;10<sup>9</sup>); the width grows like &radic;t. <b>The rule for one round trip is known.</b> A trip from the left end changes the list of blocks only where it turns, and it turns at the same wall until the block in front of that wall is used up (proved in Lean for every length). Then the wall changes, and that is where blocks split and merge. No set of tapes that is closed under this rule and excludes a halt has been found."
+  "<b>The question is open.</b> With <code>u = 1110</code>, at the right extensions the tape is a few large blocks <code>u^x</code> separated by short defects (<code>1^k</code>, <code>1^2 0</code>, <code>u^2</code>). The leftward sweeps turn each block into a block of <code>w = 10011110</code> (the sweeps over 8-cell words are proved in Lean) and the rightward sweeps turn it back. The large blocks grow and split irregularly (104, 108, 96, 41 at step 1.8&middot;10<sup>6</sup>; 3608, 11238, 1167, 526, 783 at step 4.8&middot;10<sup>9</sup>); the width grows like &radic;t. <b>The rule for one round trip is known.</b> A trip from the left end changes the list of blocks only where it turns, and it turns at the same wall until the block in front of that wall is used up (proved in Lean for every length). Then the wall changes, and that is where blocks split and merge. <b>These jumps follow a rule too:</b> the sizes of the long blocks do not matter, except the length mod 8 of a run of 1s that is turned into a block. Nearly all halts found inside the tape come from a special row of short groups, which the run has not shown. No set of tapes that is closed under this rule and excludes a halt has been found."
  ],
  "halting_odds": {
   "asof": "25 December 2026",
@@ -22,7 +22,7 @@
   "outlook": "unknown",
   "route": "decode",
   "target": "unknown",
-  "model": "A trip is a finite transducer on the list of blocks and walls. A steady phase, which cannot halt, uses up one block; then the walls near the turning place are rewritten. A halt needs a particular wall there. The walls keep taking new forms, so no invariant is known, and no rate for new walls has been measured.",
+  "model": "A trip is a finite transducer on the list of blocks and walls, and a jump depends only on the walls and on lengths of runs of 1s mod 8. Nearly all halts found inside the tape come from two small groups (1.0 or 2.1) side by side with a group 5.b behind them. Two such groups met once in 1.05 million trips outside steady phases, without the 5.b. If the residues mod 8 behave like random numbers, the chance does not die out as the run goes on, but no rate is known, and nothing shows that the run can form the whole wall.",
   "proof": "No random model yet.",
   "basis": "lean/Trip.lean; no halt in 10^70 trips (c/trips.cpp); 1 of 4,000 random tapes halted within 6 trips",
   "confidence": "medium"
@@ -95,6 +95,30 @@
    "where": "<code>reach&#8320;</code>, <code>phase&#8320;</code>, <code>lean/Trip.lean</code>"
   },
   {
+   "level": "native",
+   "title": "Three whole jumps, for every block size",
+   "text": "A jump is what happens between two steady phases, when the turning wall changes. Three jumps of the run from blank tape (35, 49 and 77 trips) are proved for every size of all their long blocks: the same walls come out after the same number of trips. In the second and third, runs of 1s are turned into blocks, one word for every eight 1s. The simulator that runs on tapes with open block sizes is proved correct by the kernel; its three runs are evaluated by compiled code.",
+   "where": "<code>trips_sound</code>, <code>lean/Sizes.lean</code>; <code>jump1</code>, <code>jump2</code>, <code>jump3</code>, <code>lean/Jump.lean</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "The jump rule: block sizes do not matter, runs of 1s matter mod 8",
+   "text": "The last 12 jumps before step 2&middot;10<sup>10</sup> were run again with each long block made longer by 1 to 16. A longer block of 8-cell words changes nothing but its own length. A run of 1s that is turned into a block changes the jump through its length mod 8 only; a run that is not turned has no effect. Short blocks that are used up inside a jump do matter, and the walls keep taking new forms, so the jumps do not form a short list.",
+   "where": "runs of 25 December 2026 with the exact trip rule (<code>py/trip.py</code>); the script is not in the repository"
+  },
+  {
+   "level": "trusted",
+   "title": "Short walls on which a trip halts",
+   "text": "Among all walls of one or two groups <code>1<sup>a</sup>(01)<sup>b</sup></code> with <i>a</i> up to 9 and <i>b</i> up to 5, none halts a trip. With two of the small groups <code>1</code>, <code>1101</code> side by side in front, exactly 23 pairs do. Each of these pairs starts with <i>a</i> = 5. Halts at the right end and longer walls are not covered.",
+   "where": "<code>python3 py/trip.py halts</code>"
+  },
+  {
+   "level": "heuristic",
+   "title": "The first half of a halting wall is rare, and no simple rule excludes the rest",
+   "text": "In 1.05 million trips outside steady phases (three starts of the table) two small groups stood side by side once, with a harmless group behind them. The run obeys a rule for which groups may be neighbours, but that rule does not exclude a halt: of 1.5 million made-up tapes that obey it, three halt in the next trip, all with two small groups followed by one with <i>a</i> = 5.",
+   "where": "measured on 25 December 2026; the scripts are not in the repository"
+  },
+  {
    "level": "trusted",
    "title": "No halt in the first 10<sup>70</sup> trips",
    "text": "One trip acts on the tape as a finite transducer with 125 states (crossing sequences) and 181 edges, all collected from real trips. <code>c/trips.cpp</code> composes trips exactly, many at a time, and stops if a trip leaves the table. From blank tape it takes 10<sup>70</sup> trips without a halt; the same table started in E and in F (the two related holdouts) takes 10<sup>47</sup> and 10<sup>61</sup> trips. Its tapes agree cell for cell with a plain simulator up to 3&middot;10<sup>8</sup> steps.",
@@ -145,7 +169,7 @@
   {
    "level": "open",
    "title": "Does it halt from blank tape?",
-   "text": "Not known. The decider pipeline of bbchallenge left it open; no proof either way is recorded here yet. <b>Next step (25 December 2026).</b> The rule for one trip is known; the rule for a whole jump is not. When a block is used up, a run of 3<i>m</i> + <i>c</i> ones is worked through and becomes new blocks and walls. Compose the trips of that part into one rule from the numbers to the new list, and look for an invariant on those numbers. Windows of up to three neighbouring groups are too small for one.",
+   "text": "Not known. The decider pipeline of bbchallenge left it open; no proof either way is recorded here yet. <b>Next step (25 December 2026).</b> Nearly all halting walls found inside the tape are two small groups (<code>1.0</code> or <code>2.1</code>) side by side with a group <code>5.b</code> behind them. Find which jumps make two small groups, and whether the <code>5.b</code> can follow. A rule for neighbouring groups alone does not exclude it. The right end needs its own argument.",
    "where": ""
   },
   {
@@ -213,7 +237,9 @@
      "<p>Each trip adds one <code>4.1</code> at the left, passes everything up to the place where it turns, and changes the list only there. At the wall <code>6.1 1.1 k.1</code> the group in front gets two more 1s and <code>k</code> grows by 3. If the group in front is a <code>4.1</code>, that gives back the same wall, <code>6.1 1.1</code>. So a block of <i>m</i> words lasts for <i>m</i> equal trips (proved in Lean for every <i>m</i>).</p>",
      "<p><b>Why the depth jumps.</b> The trips keep exactly the same depth, for up to 4,156 trips in a row in the first 6&middot;10<sup>9</sup> steps, while one block is used up. When it is gone, the next wall is in front, the turning wall itself changes, and the depth jumps. The trips then work through the long run of 1s that has grown behind the wall and turn it into new blocks and walls. Those are the splits and merges in the block list.</p>",
      "<p><b>Why the right end slips.</b> Every 8th visit to the right end goes 15 cells deep. The count is off only around the times when the block nearest the right end is used up: 8 windows in the first 3&middot;10<sup>9</sup> steps, and none after step 7.6&middot;10<sup>8</sup> (measured, not proved).</p>",
-     "<p>The rule makes it possible to follow 10<sup>70</sup> trips from blank tape. None of them halts.</p>"
+     "<p><b>What a jump depends on.</b> Not on how long the blocks are. Make any long block of 8-cell words longer and the same jump happens, with the same walls after the same number of trips. Only a run of 1s that is being turned into a block matters, and only through its length mod 8. Three jumps of the real run are proved in Lean for every size of their blocks.</p>",
+     "<p>The rule makes it possible to follow 10<sup>70</sup> trips from blank tape. None of them halts.</p>",
+     "<p><b>What a halt would need.</b> Nearly all halts found inside the tape come from two small groups, <code>1.0</code> or <code>2.1</code>, side by side with a group <code>5.b</code> behind them, for example <code>2.1 2.1 5.0 2.0</code>. In the run two small groups met once in about a million trips outside the steady stretches, and the next group was a harmless one. Nothing proves that the whole wall cannot appear.</p>"
     ]
    },
    {
@@ -221,7 +247,7 @@
     "eyebrow": "Next",
     "heading": "What to try next",
     "html": [
-     "<p><b>Next step (25 December 2026).</b> The rule for one trip is known; the rule for a whole jump is not. When a block is used up, a run of 3<i>m</i> + <i>c</i> ones is worked through and becomes new blocks and walls. Compose the trips of that part into one rule from the numbers to the new list, and look for an invariant on those numbers. Windows of up to three neighbouring groups are too small for one.</p>"
+     "<p><b>Next step (25 December 2026).</b> Nearly all halting walls found inside the tape are two small groups (<code>1.0</code> or <code>2.1</code>) side by side with a group <code>5.b</code> behind them. Find which jumps make two small groups, and whether the <code>5.b</code> can follow. A rule for neighbouring groups alone does not exclude it. The right end needs its own argument.</p>"
     ]
    },
    {
@@ -258,7 +284,7 @@
    }
   ]
  },
- "summary": "A list of a few large blocks of 1110 separated by short defects (runs of 1s, 0s), which the sweeps rewrite into blocks of 10011110 and back. The rule for one round trip is proved: trips turn at one wall until the block in front of it is used up, then the wall changes and blocks split or merge. Which walls can come up in the long run is not known; halting open. Accelerated run: no halt in 1.18e14 steps. Trip simulator: no halt in 10^70 trips.",
+ "summary": "A list of a few large blocks of 1110 separated by short defects (runs of 1s, 0s), which the sweeps rewrite into blocks of 10011110 and back. The rule for one round trip is proved: trips turn at one wall until the block in front of it is used up, then the wall changes and blocks split or merge. A jump depends on the walls and on lengths of 1-runs mod 8, not on block sizes (three jumps proved for every size). Which walls can come up in the long run is not known; halting open. Accelerated run: no halt in 1.18e14 steps. Trip simulator: no halt in 10^70 trips.",
  "family": "few-block counter with a known trip rule",
  "decision": "open"
 }

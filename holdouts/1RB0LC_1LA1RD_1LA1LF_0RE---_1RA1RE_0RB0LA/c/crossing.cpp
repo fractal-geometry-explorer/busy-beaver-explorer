@@ -12,32 +12,6 @@
 #include "returns.cpp"
 #include <iostream>
 #include <sstream>
-#include <string>
-
-string text(const vector<Run> &t, size_t from, size_t to) {
-  ostringstream out;
-  for (size_t i = from; i < to; i++) out << t[i].len << ':' << t[i].cut << ':' << t[i].n << ' ';
-  return out.str();
-}
-
-vector<Run> load(istringstream &in, const string &left) {
-  vector<int> cells;
-  vector<Run> t;
-  int c = left[0] - '0', len, cut;
-  ll n;
-  char colon;
-  while (in >> len >> colon >> cut >> colon >> n) {
-    t.push_back({len, cut, n});
-    for (ll k = 0; k < n; k++) {
-      for (int i = 0; i < len; i++) { cells.push_back(c); c ^= 1; }
-      c ^= 1;
-    }
-  }
-  l.clear(); r.clear();
-  for (size_t i = 0; i < left.size(); i++) cell(l, cells[i]);
-  for (size_t i = cells.size(); i-- > left.size();) cell(r, cells[i]);
-  return t;
-}
 
 int main() {
   const double LIMIT = 3e9;
@@ -58,8 +32,6 @@ int main() {
     };
     ends();
     const string front = text(t, 0, i), back = text(t, j, t.size());
-    steps = 0;
-    facing_left = true;
     ll arrivals = 0, still = 0;
     bool away = true;
     string answer = "no rest", atoms;

@@ -162,6 +162,12 @@
    "where": "<code>py/overflow.py check</code>, <code>py/overflow.py run 240</code>, <code>py/overflow_240.txt</code>"
   },
   {
+   "level": "trusted",
+   "title": "No halt in the first 10<sup>1,509</sup> steps (accelerated run, DeepMind's reduction)",
+   "text": "The map in DeepMind's proof for this machine (google-deepmind/cryptids, Lean), written out by hand from the rules inside the proof (<code>tools/outside/counters/odometer.py</code>) and run by <code>tools/outside/counters/run.py</code>, makes 18,546,688 macro steps without a halt, in 280 seconds. That is more than 10<sup>1,509</sup> machine steps, counted only from the most visits that one round pays to one place of the odometer. The program is tested, not proved: every one of its rules, from hundreds or thousands of random states, equals a direct run cell for cell. It says nothing about later steps.",
+   "where": "<code>python3 tools/outside/counters/run.py run 280 1RB0LD_0RC---_1LD0RF_0LE0RA_0RA1LF_0LA1LB</code>"
+  },
+  {
    "level": "kernel",
    "title": "A halt can only follow an overflow of the stack counter",
    "text": "On the proved token rules, the stack's room <code>cap</code> (L0: 2c+1, L1: 2c, L2: c/3) is all that matters: a call on a stack with room c+1 returns to the unchanged stream with room c, and a call on a stack with no room ends at the empty stack (<code>call</code>). <code>halts_iff</code>: the machine halts from blank tape exactly when, at some overflow with stream X, the number system <code>Dies</code> started with no room on <code>10X</code> reads <code>10111</code> before a call finds no room. So the question is only about the streams at overflows.",
@@ -189,6 +195,11 @@
  "explainer": {
   "lede": "Nobody knows. Its tape is a counter of binary and ternary digits, and the machine can stop only just after the counter overflows, if the overflow comes at one of a few dangerous moments. It has overflowed 240 times in about 10<sup>135</sup> steps and never at such a moment, with more room each time.",
   "facts": [
+   {
+    "level": "trusted",
+    "value": "10<sup>1,509</sup> steps",
+    "text": "No halt in an accelerated run (DeepMind's reduction, run as a program)."
+   },
    {
     "level": "trusted",
     "value": "10<sup>135</sup> steps",
@@ -315,7 +326,7 @@
    }
   ]
  },
- "summary": "A stack counter of binary and ternary digits fed by a stream; a halt can only follow a counter overflow, and none of the first 240 overflows (about 10^135 steps) halts.",
+ "summary": "A stack counter of binary and ternary digits fed by a stream; a halt can only follow a counter overflow, and none of the first 240 overflows (about 10^135 steps) halts. Accelerated run: no halt in 1.00e1509 steps.",
  "family": "two-ended counter, (011)^n left / 10 right",
  "decision": "open"
 }

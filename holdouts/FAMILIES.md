@@ -39,14 +39,14 @@ Each family now also shows three things read from today's files:
 | - | **[F03](#f03-binary-counters-with-markers-epochs-and-resets-rest-8-machines)** Binary counters with markers, epochs and resets (rest) | 8 | proof 3 · decode 5 | - | 1 on 1 | no shared technique found | |
 | - | **[F06](#f06-other-block-list-countdown-counters-skelet-1-like-rest-17-machines)** Other block-list countdown counters (Skelet 1-like) (rest) | 17 | model 4 · proof 6 · decode 7 | nearly 1 | 1 on 1 | no shared technique found | |
 | - | **[F07](#f07-chaotic-bells-over-block-lists-rest-22-machines)** Chaotic bells over block lists (rest) | 22 | model 1 · proof 8 · decode 13 | nearly 2 | 1 on 1 | no shared technique found | |
-| - | **[F08](#f08-counter-beside-a-chaotic-edge-or-wall-rest-27-machines)** Counter beside a chaotic edge or wall (rest) | 27 | hunt 1 · neither 6 · model 4 · proof 6 · decode 9 | lemma 5 · orbit 2 · nearly 3 | 3 on 6 | no shared technique found | |
+| - | **[F08](#f08-counter-beside-a-chaotic-edge-or-wall-rest-27-machines)** Counter beside a chaotic edge or wall (rest) | 27 | hunt 1 · neither 7 · model 4 · proof 6 · decode 8 | lemma 5 · orbit 2 · nearly 3 | 3 on 6 | no shared technique found | |
 | - | **[F09](#f09-bouncers-over-lists-of-counters-rest-10-machines)** Bouncers over lists of counters (rest) | 10 | decode 10 | nearly 1 | 1 on 1 | no shared technique found | |
 | - | **[F10](#f10-block-splitting-mess-machines-rest-39-machines)** Block-splitting 'mess' machines (rest) | 39 | neither 8 · model 4 · proof 14 · decode 10 | orbit 19 | 5 on 11 | no shared technique found | |
-| - | **[F11](#f11-defect-gases-particle-seas-and-cellular-automaton-zones-rest-40-machines)** Defect gases, particle seas and cellular-automaton zones (rest) | 40 | hunt 1 · neither 4 · model 4 · proof 7 · decode 24 | lemma 2 · orbit 4 | 2 on 2 | no shared technique found | |
+| - | **[F11](#f11-defect-gases-particle-seas-and-cellular-automaton-zones-rest-40-machines)** Defect gases, particle seas and cellular-automaton zones (rest) | 40 | hunt 1 · neither 4 · model 4 · proof 8 · decode 23 | lemma 2 · orbit 4 | 2 on 2 | no shared technique found | |
 
 R00, the outside proofs awaiting compilation, is empty: Compiled on 21 and 22 November 2026 (`tools/coq/busycoq/prs-43-68`): every machine proof in PRs 43 to 68 compiles, including PR 60's 836 native_compute jobs, and all 34 machines moved to decided.
 
-In all: routes hunt 10 · neither 45 · model 47 · proof 222 · decode 135 · none 5; on the board 192 (lemma 28 · pair 20 · orbit 128 · nearly 16); 90 machines have a thread.
+In all: routes hunt 10 · neither 46 · model 47 · proof 223 · decode 133 · none 5; on the board 192 (lemma 28 · pair 20 · orbit 128 · nearly 16); 90 machines have a thread.
 
 ## Recommended next attacks
 
@@ -56,7 +56,7 @@ Read from the columns above (9 December 2026); these point at gaps, they are not
 - **Cheap machines with no thread:** 35 machines are on the `lemma` or `pair` tier of the board or on route `verify` or `hunt` and have no thread (F11 3, R01 20, R05 3, R12 3, R15 6); they are listed in the next section.
 - **Halt hunts:** 10 machines are on route `verify` or `hunt`; 5 of them have a thread.
 - **Structural lemmas:** 28 machines are on the `lemma` tier; 18 of them have a thread.
-- **Decode first:** 135 machines have no random model yet (route `decode`), 37 of them with a thread; the residual F families hold most of them.
+- **Decode first:** 133 machines have no random model yet (route `decode`), 37 of them with a thread; the residual F families hold most of them.
 
 ## Cheap machines with no thread
 
@@ -716,7 +716,7 @@ No technique shared by several of these is in sight; they are listed so that eve
 
 ### F08 Counter beside a chaotic edge or wall (rest) (27 machines)
 
-**Now (9 December 2026).** Routes: hunt 1 · neither 6 · model 4 · proof 6 · decode 9. Board: lemma 5 · orbit 2 · nearly 3. Threads: Decode the defect-gas bouncers; Hunt the six-cell counter's S events; Write the irregular tokens' life-cycle table.
+**Now (9 December 2026).** Routes: hunt 1 · neither 7 · model 4 · proof 6 · decode 8. Board: lemma 5 · orbit 2 · nearly 3. Threads: Decode the defect-gas bouncers; Hunt the six-cell counter's S events; Write the irregular tokens' life-cycle table.
 
 | machine | standing | community class | table set | 13 Nov family | route | board | notes |
 |---|---|---|---|---|---|---|---|
@@ -724,7 +724,7 @@ No technique shared by several of these is in sight; they are listed so that eve
 | [`1RB0LF_1RC0RB_0RD0RA_1RE0LD_1LF---_1LA1LF`](1RB0LF_1RC0RB_0RD0RA_1RE0LD_1LF---_1LA1LF/README.md) | open | Structural counter + chaotic edge | T12 (4) | F08 | decode | lemma | thread: Decode the defect-gas bouncers |
 | [`1RB0LF_1RC0RB_0RD0RA_1RE1LE_1RF---_1LA1LF`](1RB0LF_1RC0RB_0RD0RA_1RE1LE_1RF---_1LA1LF/README.md) | open | Structural counter + chaotic edge | T12 (4) | F08 | decode | - |  |
 | [`1RB1RA_1LC0RA_1LD0LC_0LE0LB_1LF1RF_1LA---`](1RB1RA_1LC0RA_1LD0LC_0LE0LB_1LF1RF_1LA---/README.md) | open | Structural counter + chaotic edge | T12 (4) | F08 | decode | lemma | thread: Decode the defect-gas bouncers |
-| [`1RB0RA_1RC0RF_1RD1LE_1RE---_1LF1LE_1RA0LE`](1RB0RA_1RC0RF_1RD1LE_1RE---_1LF1LE_1RA0LE/README.md) | open | Structural counter + chaotic edge | T21 (4) | F08 | decode | - |  |
+| [`1RB0RA_1RC0RF_1RD1LE_1RE---_1LF1LE_1RA0LE`](1RB0RA_1RC0RF_1RD1LE_1RE---_1LF1LE_1RA0LE/README.md) | open | Structural counter + chaotic edge | T21 (4) | F08 | neither | - |  |
 | [`1RB0RD_1RC1LE_1LD---_1RF0LE_1LD1LE_1RA0RF`](1RB0RD_1RC1LE_1LD---_1RF0LE_1LD1LE_1RA0RF/README.md) | open | Structural counter + chaotic edge | T21 (4) | F08 | neither | - |  |
 | [`1RB1LC_1RC---_1LD1LC_1RE0LC_1RF0RE_1RA0RD`](1RB1LC_1RC---_1LD1LC_1RE0LC_1RF0RE_1RA0RD/README.md) | open | Structural counter + chaotic edge | T21 (4) | F08 | neither | - |  |
 | [`1RB1LD_1LC---_1RE0LD_1LC1LD_1RF0RE_1RA0RC`](1RB1LD_1LC---_1RE0LD_1LC1LD_1RF0RE_1RA0RC/README.md) | open | Structural counter + chaotic edge | T21 (4) | F08 | neither | - |  |
@@ -813,7 +813,7 @@ No technique shared by several of these is in sight; they are listed so that eve
 
 ### F11 Defect gases, particle seas and cellular-automaton zones (rest) (40 machines)
 
-**Now (9 December 2026).** Routes: hunt 1 · neither 4 · model 4 · proof 7 · decode 24. Board: lemma 2 · orbit 4. Threads: Prove the zone never reaches the right end; Tie the 1010-sea mirror pair.
+**Now (9 December 2026).** Routes: hunt 1 · neither 4 · model 4 · proof 8 · decode 23. Board: lemma 2 · orbit 4. Threads: Prove the zone never reaches the right end; Tie the 1010-sea mirror pair.
 
 | machine | standing | community class | table set | 13 Nov family | route | board | notes |
 |---|---|---|---|---|---|---|---|
@@ -840,7 +840,7 @@ No technique shared by several of these is in sight; they are listed so that eve
 | [`1RB---_0RC1RD_1LD1LF_1LE0RB_1RF1LD_1LA0LC`](1RB---_0RC1RD_1LD1LF_1LE0RB_1RF1LD_1LA0LC/README.md) | open | Chaotic 1dCA-like in bouncer | - | F11 | decode | - |  |
 | [`1RB---_1LC0RF_1RF0LD_0LE1LC_0RC0LC_1RB0RA`](1RB---_1LC0RF_1RF0LD_0LE1LC_0RC0LC_1RB0RA/README.md) | open | Unknown | - | F11 | neither | - |  |
 | [`1RB0LA_0LC0RA_1LA1LD_1LC0LE_1RF0LF_0RB---`](1RB0LA_0LC0RA_1LA1LD_1LC0LE_1RF0LF_0RB---/README.md) | open | Unknown | - | F11 | decode | - |  |
-| [`1RB0LA_0RC1LF_0RD0LA_1LD0LE_1RB1LF_---1LA`](1RB0LA_0RC1LF_0RD0LA_1LD0LE_1RB1LF_---1LA/README.md) | open | Spaghetti | - | F11 | decode | - |  |
+| [`1RB0LA_0RC1LF_0RD0LA_1LD0LE_1RB1LF_---1LA`](1RB0LA_0RC1LF_0RD0LA_1LD0LE_1RB1LF_---1LA/README.md) | open | Spaghetti | - | F11 | proof | - |  |
 | [`1RB0LB_1RC1LE_1LD0RF_---1LB_0LA0LC_1LB1RA`](1RB0LB_1RC1LE_1LD0RF_---1LB_0LA0LC_1LB1RA/README.md) | open | Spaghetti | - | F11 | decode | - |  |
 | [`1RB0LC_1LC0RF_1LD1RC_1LA0RE_1LB1RD_---0RD`](1RB0LC_1LC0RF_1LD1RC_1LA0RE_1LB1RD_---0RD/README.md) | open | Chaotic 1dCA-like in bouncer | - | F11 | model | - |  |
 | [`1RB0LC_1RC1RA_0RD1LE_1RE1RF_1LC0RB_---1RD`](1RB0LC_1RC1RA_0RD1LE_1RE1RF_1LC0RB_---1RD/README.md) | open | Unknown | - | F11 | decode | - |  |

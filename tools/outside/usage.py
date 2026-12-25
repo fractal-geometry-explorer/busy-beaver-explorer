@@ -10,6 +10,8 @@ import folders  # noqa: E402
 
 MENTION = re.compile(r"deepmind|cryptids", re.I)
 SKIP = {"OUTSIDE.md", "outside"}
+ROUNDS = re.compile(r"(10<sup>\d+</sup>|10\^\d+|\d[\d,]*(?: million)?) (?:further |more )?"
+                    r"(rounds|rebuilds|overflows|epochs|laps|resets|generations|sweeps|phases|turns|levels)\b")
 TEXT = (".md", ".json", ".py", ".lean", ".c", ".cpp", ".v", ".html", ".txt")
 
 
@@ -27,6 +29,21 @@ def cites(d):
     return False
 
 
+def in_rounds(d):
+    """The largest run of a model of ours that our notes count in rounds, overflows and so on, or ''. A text search."""
+    p, best = os.path.join(d, "status.json"), (999, "")
+    if os.path.exists(p):
+        spec = folders.load(p)
+        texts = [spec.get("summary", "")] + [c.get("title", "") + " | " + c.get("text", "") for c in spec.get("claims", [])
+                                             if c.get("level") in ("trusted", "native", "kernel")]
+        for num, unit in ROUNDS.findall(re.sub(r"&middot;|&nbsp;", " ", " ".join(texts))):
+            k = re.fullmatch(r"10(?:<sup>|\^)(\d+)(?:</sup>)?", num)
+            n = 10 ** int(k[1]) if k else int(num.split()[0].replace(",", "") or 0) * (10 ** 6 if "million" in num else 1)
+            if n < 10 ** 12:
+                best = max(best, (n, unit))
+    return f"{best[0]:,} {best[1]}" if best[1] else ""
+
+
 def rows(D):
     for m in sorted(D["open"]):
         if not any("Accelerations" in f["path"] for f in D["files"].get(m, [])):
@@ -35,17 +52,17 @@ def rows(D):
         theirs = D["frontier"].get(m, {}).get("log10_reach") or 0
         deep = m in D["deep"].get("machines", D["deep"])
         run = D["runs"].get(m)
-        ran = "deep" if deep or m in D["wordrun"] else "short" if run else "no"
-        yield {"m": m, "map": m in D["maps"], "ran": ran, "own": m in D["ownmap"], "cites": cites(D["dir"][m]),
-               "ours": ours, "theirs": theirs, "gap": theirs - ours}
+        ran = "deep" if deep or m in D["wordrun"] else "short" if run or m in D["counters"] else "no"
+        yield {"m": m, "map": m in D["maps"] or m in D["counters"], "ran": ran, "own": m in D["ownmap"], "cites": cites(D["dir"][m]),
+               "ours": ours, "rounds": in_rounds(D["dir"][m]), "theirs": theirs, "gap": theirs - ours}
 
 
 def table(rs):
-    out = ["| Machine | Runnable copy | Run here | Own proved map | Our deepest run | DeepMind's stated reach |",
-           "|---|---|---|---|---|---|"]
+    out = ["| Machine | Runnable copy | Run here | Own proved map | Our deepest run in steps | Our models, in rounds | DeepMind's stated reach |",
+           "|---|---|---|---|---|---|---|"]
     for r in rs:
         out.append(f"| `{r['m']}` | {'yes' if r['map'] else 'no'} | {r['ran']} | {'yes' if r['own'] else 'no'} | "
-                   f"{folders.pretty(r['ours'])} | {folders.pretty(r['theirs']) if r['theirs'] else 'not given'} |")
+                   f"{folders.pretty(r['ours'])} | {r['rounds'] or '-'} | {folders.pretty(r['theirs']) if r['theirs'] else 'not given'} |")
     return out
 
 
@@ -59,20 +76,24 @@ def main():
            "Made by `tools/outside/usage.py`. It covers the machines that are open here and have a DeepMind reduction. "
            "What each outside source says about one machine is in that machine's `OUTSIDE.md`.", "",
            f"- {len(R)} open machines have a DeepMind reduction.",
-           f"- {sum(r['map'] for r in R)} of them have a runnable copy, `outside/dm_map.lean`, whose tapes match the direct run.",
+           f"- {sum(r['map'] for r in R)} of them have a program that matches the direct run: "
+           f"`outside/dm_map.lean` in their folder, or for {len(D['counters'])} one in `tools/outside/counters/`.",
            f"- {sum(r['ran'] == 'deep' for r in R)} reductions had long runs here before, {sum(r['ran'] == 'short' for r in R)} "
-           "were run for the first time on 25 December 2026 (10 to 200 seconds each).",
+           "were run for the first time on 25 December 2026 (10 to 400 seconds each).",
            f"- {sum(r['own'] for r in R)} machines have a map we proved ourselves, which our analyses use instead.",
            f"- {len(ignored)} reductions are neither run, nor replaced by a map of ours, nor cited in our own notes; "
            f"{len(read_only)} more are cited but not run. For most of them the file proves its rules without a step "
            "function we could extract.",
-           f"- On {len(behind)} machines DeepMind's stated reach is more than ten times ours. They do not say how it was "
-           "reached, and running their published step functions does not reproduce the largest of these numbers.", "",
+           f"- On {len(behind)} machines DeepMind's stated reach is more than ten times ours. They do not say how it "
+           "was reached.",
+           "- A gap in steps does not always mean that DeepMind got further. Some of our models run far past the step count "
+           "in the table, but our notes count those runs in rounds, overflows and the like. The column \"in rounds\" gives the "
+           "largest such number found by a text search of the machine's page. Read the page before starting on a machine.", "",
            "\"Run here: deep\" means 900 seconds of the step map (`holdouts/dm_stepmaps_deep.json`) or a word-run run; "
-           "\"short\" is `tools/outside/runs.json`.", "",
+           "\"short\" is `tools/outside/runs.json` or `tools/outside/counters/runs.json`.", "",
            "## Still ignored: not run, not cited, no map of our own", "",
            f"Ordered by how much further DeepMind says it got. On the first {sum(r['gap'] > 1 for r in ignored)} that is "
-           "more than ten times our depth, so those are the ones to start with.", ""] + table(ignored) + [
+           "more than ten times our depth in steps. Those without a number in rounds are the ones to start with.", ""] + table(ignored) + [
            "", "## Cited but not run", ""] + table(read_only) + [
            "", "## DeepMind's stated reach is more than ten times ours", ""] + table(behind)
     with open(os.path.join(folders.HOLD, "OUTSIDE_USAGE.md"), "w") as f:

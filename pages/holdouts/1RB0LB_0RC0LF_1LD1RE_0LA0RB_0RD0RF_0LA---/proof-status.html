@@ -192,9 +192,9 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>holdouts/1RB---_0LC0RB_1RA1LD_0RD1LE_1LF0LA_1LB0LE/c/</code><code>longrun.c</code></p>
       </div>
       <div class="card">
-        <h3>No halt in the first 2.07&middot;10<sup>19</sup> steps (accelerated run, blockjump)</h3>
-        <p>The block-cycle accelerator <code>tools/py/blockjump/run.py</code> (a hub window and two sides cut into blocks; each block's run under the periodic stream of visits it receives is computed once, every assumed return state is checked one level further out, and a jump stops before the first visit not checked; on the sweep of 6 December 2026 every tape it recorded up to 2&middot;10<sup>10</sup> steps, 9,209 tapes of 465 machines, equals plain C simulation cell for cell) makes 96 jumps from blank tape without a halt, in 901 seconds. That is more than 2.07&middot;10<sup>19</sup> machine steps. It proves nothing about the run after that, so it does not decide the machine.</p>
-        <p class="where"><code>python3 tools/py/blockjump/run.py 1RB0LB_0RC0LF_1LD1RE_0LA0RB_0RD0RF_0LA--- 20694681135458527254 log.txt --wall 901</code></p>
+        <h3>No halt in the first 10<sup>717</sup> steps (accelerated run, DeepMind's reduction)</h3>
+        <p>The map in DeepMind's proof for this machine (google-deepmind/cryptids, Lean), written out by hand from the rules inside the proof (<code>tools/outside/counters/odometer.py</code>) and run by <code>tools/outside/counters/run.py</code>, makes 40,144,896 macro steps without a halt, in 280 seconds. That is more than 10<sup>717</sup> machine steps, counted only from the most visits that one round pays to one place of the odometer. The program is tested, not proved: every one of its rules, from hundreds or thousands of random states, equals a direct run cell for cell. It says nothing about later steps.</p>
+        <p class="where"><code>python3 tools/outside/counters/run.py run 280 1RB0LB_0RC0LF_1LD1RE_0LA0RB_0RD0RF_0LA---</code></p>
       </div>
       <div class="card">
         <h3>The left side is clockwork</h3>

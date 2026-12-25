@@ -271,6 +271,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>py/blockjump/</code> (longrun job <code>1RB0LD_0LC0RE_1LA0RD_0RB0LD_1RC1RF_1RA----blockjump</code>), <code>py/blockjump/results/</code>, <code>c/tapeat.c</code></p>
       </div>
       <div class="card">
+        <h3>No halt in the first 10<sup>1,579</sup> steps (accelerated run, DeepMind's reduction)</h3>
+        <p>The map in DeepMind's proof for this machine (google-deepmind/cryptids, Lean), written out by hand from the rules inside the proof (<code>tools/outside/counters/odometer.py</code>) and run by <code>tools/outside/counters/run.py</code>, makes 20,733,952 macro steps without a halt, in 280 seconds. That is more than 10<sup>1,579</sup> machine steps, counted only from the most visits that one round pays to one place of the odometer. The program is tested, not proved: every one of its rules, from hundreds or thousands of random states, equals a direct run cell for cell. It says nothing about later steps.</p>
+        <p class="where"><code>python3 tools/outside/counters/run.py run 280 1RB0LD_0LC0RE_1LA0RD_0RB0LD_1RC1RF_1RA---</code></p>
+      </div>
+      <div class="card">
         <h3>704 close calls, all 1 1 0</h3>
         <p>E1 fires 704 times in that run, never inside a jump: always in the direct stretch after a left-end visit. Each of the 701 with a logged context has B on a 1, E on the next 1 and then a 0. Per visit their number grows slowly (302 in the first 100 visits, 412 in the last 100).</p>
         <p class="where"><code>py/blockjump/results/nearmiss.txt</code>, <code>py/blockjump/nearmiss.py</code></p>

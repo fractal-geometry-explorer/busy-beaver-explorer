@@ -1904,12 +1904,11 @@
   },
   {
    "machine": "1RB1LD_0RC0LF_1LD1RE_0LA0RB_0RD1RB_0LD---",
-   "tool": "rleaccel.cpp",
-   "K": 4,
-   "back": true,
-   "macro": 1792400000,
-   "log10": 10.162,
-   "seconds": 240
+   "tool": "counter_map",
+   "macro": 39370752,
+   "log10": 710.0,
+   "seconds": 280,
+   "map": "odometer.py"
   },
   {
    "machine": "1RB1LD_0RC0RF_1LC0LA_0LE1LD_1LA---_0RB0LF",
@@ -2771,19 +2770,19 @@
   },
   {
    "machine": "1RB0LB_0RC0LD_1LD1RE_0LA0RF_1RB0RD_0RB---",
-   "tool": "blockjump",
-   "jumps": 574,
-   "tmax": "102315353365244774905718649846887920257223423051841998818663452631678624513408999266890788324",
-   "log10": 92.01,
-   "seconds": 903
+   "tool": "counter_map",
+   "macro": 42471424,
+   "log10": 737.0,
+   "seconds": 280,
+   "map": "odometer.py"
   },
   {
    "machine": "1RB0LB_0RC0LF_1LD1RE_0LA0RB_0RD0RF_0LA---",
-   "tool": "blockjump",
-   "jumps": 96,
-   "tmax": "20694681135458527254",
-   "log10": 19.316,
-   "seconds": 901
+   "tool": "counter_map",
+   "macro": 40144896,
+   "log10": 717.0,
+   "seconds": 280,
+   "map": "odometer.py"
   },
   {
    "machine": "1RB0LC_1RC0RA_1LD1LA_1RE1LD_---1RF_0RD1RA",
@@ -2811,11 +2810,11 @@
   },
   {
    "machine": "1RB---_1RC0LE_0LD0RF_1LB0RE_0RC0LE_1RD1RA",
-   "tool": "blockjump",
-   "jumps": 514,
-   "tmax": "1244350782859926494538736924538595036144289026093753665109315184099014063556439019239580686240948493340083287648680388273720012585405127276365767520657882635028480821558378708900341730783991560060106936006690604968779883282053347857376155605850527609031251245042396",
-   "log10": 264.095,
-   "seconds": 6019
+   "tool": "counter_map",
+   "macro": 18546688,
+   "log10": 1482.0,
+   "seconds": 280,
+   "map": "odometer.py"
   },
   {
    "machine": "1RB0LB_1LC0RE_1LA1LD_0LC---_0RB0RF_1RE1RB",
@@ -2843,6 +2842,54 @@
    "seconds": 200,
    "digits": 327521,
    "matched": 20
+  },
+  {
+   "machine": "1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RF0LE_1RA---",
+   "tool": "counter_map",
+   "macro": 1611800,
+   "log10": 1680064.0,
+   "seconds": 400,
+   "map": "needle5.py"
+  },
+  {
+   "machine": "1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RF1RC_1RA---",
+   "tool": "counter_map",
+   "macro": 1621600,
+   "log10": 1682018.0,
+   "seconds": 400,
+   "map": "needle5.py"
+  },
+  {
+   "machine": "1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RB0RF_1RC---",
+   "tool": "counter_map",
+   "macro": 582800,
+   "log10": 7924112.0,
+   "seconds": 400,
+   "map": "needle3.py"
+  },
+  {
+   "machine": "1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RB0RF_0RB---",
+   "tool": "counter_map",
+   "macro": 559600,
+   "log10": 7491100.0,
+   "seconds": 400,
+   "map": "needle3.py"
+  },
+  {
+   "machine": "1RB0LD_0LC0RE_1LA0RD_0RB0LD_1RC1RF_1RA---",
+   "tool": "counter_map",
+   "macro": 20733952,
+   "log10": 1579.0,
+   "seconds": 280,
+   "map": "odometer.py"
+  },
+  {
+   "machine": "1RB0LD_0RC---_1LD0RF_0LE0RA_0RA1LF_0LA1LB",
+   "tool": "counter_map",
+   "macro": 18546688,
+   "log10": 1509.0,
+   "seconds": 280,
+   "map": "odometer.py"
   }
  ]
 }

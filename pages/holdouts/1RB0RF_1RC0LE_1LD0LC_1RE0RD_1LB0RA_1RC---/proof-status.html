@@ -174,6 +174,21 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>A wall that has sent the head back is a <code>101</code>. When the head next passes it on its way out, it leaves a gate <code>0101100</code>, whatever lies beyond. The gate gives a letter and an extra <code>101</code>, and that gives the next wall. One whole round is proved for a used wall followed by any number of letters <code>101100</code> (at least one) and a <code>0101101</code>. Two further moves that leave an extra <code>101</code> are proved too.</p>
         <p class="where"><code>used_wall_leaves_gate</code>, <code>two_gates</code>, <code>gate_behind_101</code>, <code>extra_from_header</code>, <code>cycle</code>, <code>lean/Gates.lean</code></p>
       </div>
+      <div class="card">
+        <h3>A halt needs an unsafe fork</h3>
+        <p>A fork is a visit in state C with <code>011</code> just right of the head and <code>0111</code> ending at the head's cell. It is safe if the cells beyond, going left, begin with <code>0</code>, <code>1100</code> or <code>10100</code>. If every fork of the run from blank tape is safe, the machine never halts. Neither side of the tape is bounded in the proof.</p>
+        <p class="where"><code>never_halts_of_safe</code>, <code>halt_needs_fork</code>, <code>lean/Fork.lean</code></p>
+      </div>
+      <div class="card">
+        <h3>Only five words at a fork are dangerous</h3>
+        <p>The unread side of the tape stays clean too: from the head outward it never has <code>111</code> or <code>0011</code> (apart from the <code>111</code> of a mark <code>1110</code>). So a halt needs a fork whose word begins with one of <code>10001</code>, <code>100101</code>, <code>10101</code>, <code>101101</code> and <code>1101</code>. Some of these forks do halt: the word <code>100010100</code> after 99 steps, <code>110101100</code> after 83, whatever else is on the tape.</p>
+        <p class="where"><code>halt_needs_danger</code>, <code>never_halts_of_no_danger</code>, <code>danger_can_halt</code>, <code>lean/Both.lean</code></p>
+      </div>
+      <div class="card">
+        <h3>A halt needs one of four sources</h3>
+        <p>A dangerous fork can only come from a source: the head on its way out into the stored side, with <code>11010010</code> or <code>10000010</code> stored just before it, in state C with <code>01101</code> from the head's cell on, or in state D with <code>10010</code>. So a run without a source never halts. A source can really lead to a halt; one example halts after 107 steps.</p>
+        <p class="where"><code>halt_needs_source</code>, <code>never_halts_of_no_source</code>, <code>source_can_halt</code>, <code>lean/Source.lean</code></p>
+      </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
     <div class="cards">
@@ -244,6 +259,21 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>The loop accounts for nearly all gates and walls of this kind</h3>
         <p>In the first 10<sup>8</sup> steps 27,972 of 28,467 gates used (98.3%) were left by a used wall, and 27,960 of 28,279 extra <code>101</code>s written as walls (98.9%) come from the three proved moves. The order in which the moves follow each other is not known.</p>
         <p class="where"><code>holdouts/1RB0LE_1LC0RA_1RD0RC_1LA0LD_1LB0LF_1LC---/c/gates.cpp</code> (start state 4)</p>
+      </div>
+      <div class="card">
+        <h3>Every fork so far is safe</h3>
+        <p>The first 10<sup>9</sup> steps have 2,742,046 forks, all of them safe. Why is not known.</p>
+        <p class="where"><code>holdouts/1RB0LE_1LC0RA_1RD0RC_1LA0LD_1LB0LF_1LC---/c/forks.cpp</code> (start state 4)</p>
+      </div>
+      <div class="card">
+        <h3>No dangerous word so far</h3>
+        <p>None of the 2,742,046 forks in the first 10<sup>9</sup> steps has a dangerous word. Their words begin with <code>0</code>, <code>1100</code> or <code>10100</code>, and there are 676 different ones of 24 cells. Why no dangerous one turns up is not known.</p>
+        <p class="where"><code>holdouts/1RB0LE_1LC0RA_1RD0RC_1LA0LD_1LB0LF_1LC---/c/words.cpp</code> (start state 4)</p>
+      </div>
+      <div class="card">
+        <h3>No source so far</h3>
+        <p>In the first 10<sup>9</sup> steps the head was in the two positions 45,031,456 and 24,198,853 times, never with one of the two stored words before it. Why is not known.</p>
+        <p class="where"><code>holdouts/1RB0LE_1LC0RA_1RD0RC_1LA0LD_1LB0LF_1LC---/c/sources.cpp</code> (start state 4)</p>
       </div>
       <div class="card">
         <h3>Related holdouts</h3>

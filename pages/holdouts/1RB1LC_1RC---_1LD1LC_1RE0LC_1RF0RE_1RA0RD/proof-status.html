@@ -83,12 +83,13 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB1LC_1RC---_1LD1LC_1RE0LC_1RF0RE_1RA0RD</p>
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.</p>
-    <p class="asof">Status as of 24 December 2026.</p>
+    <p class="asof">Status as of 25 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
       <p><b>Open.</b> Decoded on 9 December 2026. With C and D renamed, the table is that of 1RB1LD_1LC---_1RE0LD_1LC1LD_1RF0RE_1RA0RC (decoded the same day) except B0, which fires only at the blank right end, so the same ray rules hold: the head is a ray bouncing among walls (two equal neighbouring cells) in alternating tape, and each wall lets it through or turns it back according to the ray's phase (Lean, <code>lean/Rays.lean</code>). The walls form a counter whose blocks are S, S/4, S/4, S/8, S/16, S/32, ... cells (S the sweep count; the earlier &ldquo;nearly halving domains&rdquo;), and the part of the tape where it is exactly regular keeps growing. 26 of the 32 sweep classes are proved in Lean for all block lengths. Since 24 December Lean also proves that the part left of the third block goes round for ever, for every tape beyond it, unless the ray is lost out there; so a halt can only come from further right. A halt needs a zero run 000 met in phase E; in the related table that only follows a turn on 1100, which this run has never made in 2.4&middot;10<sup>14</sup> steps.</p>
+      <p><b>It is the same question as <a href="../1RB0RA_1RC0RF_1RD1LE_1RE---_1LF1LE_1RA0LE/explainer.html"><code>1RB0RA_1RC0RF_1RD1LE_1RE---_1LF1LE_1RA0LE</code></a></b> (Lean, 25 December 2026): from blank tape, one halts exactly when the other does. Neither is decided.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -154,6 +155,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>The run from blank tape is on that cycle; a halt can only come after the ray is lost beyond it</h3>
         <p>After 196,415 steps from blank tape (sweep 128) the machine is at the start of the cycle with 12 pairs. So the low part goes round for ever or the ray is lost beyond the second cluster, and if the machine halts, the ray has first been lost there. These steps too are evaluated by the kernel.</p>
         <p class="where"><code>run_from_blank</code>, <code>lost_of_haltsFromBlank</code>, <code>lean/FromBlank.lean</code></p>
+      </div>
+      <div class="card">
+        <h3>Halts if and only if 1RB0RA_1RC0RF_1RD1LE_1RE---_1LF1LE_1RA0LE halts</h3>
+        <p>The two machines have one table with the states renamed, and start in different states. After 1,005 steps of <a href="../1RB0RA_1RC0RF_1RD1LE_1RE---_1LF1LE_1RA0LE/explainer.html"><code>1RB0RA_1RC0RF_1RD1LE_1RE---_1LF1LE_1RA0LE</code></a> and 3,095 steps of <a href="../1RB1LC_1RC---_1LD1LC_1RE0LC_1RF0RE_1RA0RD/explainer.html"><code>1RB1LC_1RC---_1LD1LC_1RE0LC_1RF0RE_1RA0RD</code></a> the two tapes are the same except at the left end, where the second has longer stretches of alternating cells (36 and 16 cells more). Lean follows the nine ways the two left ends can differ: whatever the head brings from the right, both runs send it back in the same state, and the cells the ends come to share are handed to the common part. So the two holdouts are one question. Kernel only, no <code>native_decide</code>.</p>
+        <p class="where"><code>RayPair.halts_iff</code>, <code>holdouts/ray-pair/lean/Pair.lean</code></p>
       </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
@@ -231,6 +237,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <h2 id="h-check">Check it yourself</h2>
     <pre><code>. /etc/profile.d/lean.sh      # after scripts/setup-lean.sh
 holdouts/1RB1LC_1RC---_1LD1LC_1RE0LC_1RF0RE_1RA0RD/lean/check.sh
+holdouts/ray-pair/lean/check.sh    # RayPair.halts_iff, the pair halts together
 gcc -O2 -o triage tools/c/triage.c &amp;&amp; ./triage 1RB1LC_1RC---_1LD1LC_1RE0LC_1RF0RE_1RA0RD 1000000000
 python3 holdouts/1RB1LC_1RC---_1LD1LC_1RE0LC_1RF0RE_1RA0RD/py/rules.py | diff - holdouts/1RB1LC_1RC---_1LD1LC_1RE0LC_1RF0RE_1RA0RD/lean/Rules.lean   # the rules file is current
 python3 holdouts/1RB1LC_1RC---_1LD1LC_1RE0LC_1RF0RE_1RA0RD/py/rays.py   # rewrites lean/Rays.lean

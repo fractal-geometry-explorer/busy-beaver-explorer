@@ -31,6 +31,10 @@ always runs through the whole cycle without a halt, and that some tapes with the
 not decide this machine. In its own run the cycle starts at step 2,152,784 and has not broken in 10^11 steps
 (365 returns, no halt). Details and programs: the README of 1RB0RF_1LC1RD_1LA1LC_1RA1RE_1RB0RB_---0LC, same section.
 
+Coming back to the cycle after leaving it does not rule out a halt either. `form_can_halt_C` (`1RB0RF_1LC1RD_1LA1LC_1RA1RE_1RB0RB_---0LC/lean/CycleHalt.lean`,
+kernel) is a tape of the form the cycle starts from, with another gap and other frames, that halts after 231,116 steps. Of 93,863 sampled
+ways out of the cycle none halted (the README of 1RB0RF_1LC1RD_1LA1LC_1RA1RE_1RB0RB_---0LC has the details).
+
 ## Halting
 
 The only halting transition is F0. `bbtools.ctl` finds closed tape languages (windows of 2 to 6 cells) that cover the run but still allow halts, with only a local constraint near the head: at K = 6 the head cell and the cells to its right read `001101` or `001111`.

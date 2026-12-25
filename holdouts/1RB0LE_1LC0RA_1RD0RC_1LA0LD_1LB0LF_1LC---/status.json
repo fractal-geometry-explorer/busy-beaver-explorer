@@ -170,6 +170,42 @@
    "where": "<code>holdouts/1RB0LE_1LC0RA_1RD0RC_1LA0LD_1LB0LF_1LC---/c/gates.cpp</code> (start state 0)"
   },
   {
+   "level": "kernel",
+   "title": "A halt needs an unsafe fork",
+   "text": "A fork is a visit in state C with <code>110</code> just left of the head and <code>1110</code> starting at the head's cell. It is safe if the cells beyond, going right, begin with <code>0</code>, <code>1100</code> or <code>10100</code>. If every fork of the run from blank tape is safe, the machine never halts. Neither side of the tape is bounded in the proof.",
+   "where": "<code>never_halts_of_safe</code>, <code>halt_needs_fork</code>, <code>lean/Fork.lean</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "Every fork so far is safe",
+   "text": "The first 10<sup>9</sup> steps have 2,637,269 forks, all of them safe. Why is not known.",
+   "where": "<code>holdouts/1RB0LE_1LC0RA_1RD0RC_1LA0LD_1LB0LF_1LC---/c/forks.cpp</code> (start state 0)"
+  },
+  {
+   "level": "kernel",
+   "title": "Only five words at a fork are dangerous",
+   "text": "The unread side of the tape stays clean too: from the head outward it never has <code>111</code> or <code>0011</code> (apart from the <code>111</code> of a mark <code>1110</code>). So a halt needs a fork whose word begins with one of <code>10001</code>, <code>100101</code>, <code>10101</code>, <code>101101</code> and <code>1101</code>. Some of these forks do halt: the word <code>100010100</code> after 99 steps, <code>110101100</code> after 83, whatever else is on the tape.",
+   "where": "<code>halt_needs_danger</code>, <code>never_halts_of_no_danger</code>, <code>danger_can_halt</code>, <code>lean/Both.lean</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "No dangerous word so far",
+   "text": "None of the 2,637,269 forks in the first 10<sup>9</sup> steps has a dangerous word. Their words begin with <code>0</code>, <code>1100</code> or <code>10100</code>, and there are 684 different ones of 24 cells. Why no dangerous one turns up is not known.",
+   "where": "<code>holdouts/1RB0LE_1LC0RA_1RD0RC_1LA0LD_1LB0LF_1LC---/c/words.cpp</code> (start state 0)"
+  },
+  {
+   "level": "kernel",
+   "title": "A halt needs one of four sources",
+   "text": "A dangerous fork can only come from a source: the head on its way out into the stored side, with <code>11010010</code> or <code>10000010</code> stored just before it, in state C with <code>01101</code> from the head's cell on, or in state D with <code>10010</code>. So a run without a source never halts. A source can really lead to a halt; one example halts after 107 steps.",
+   "where": "<code>halt_needs_source</code>, <code>never_halts_of_no_source</code>, <code>source_can_halt</code>, <code>lean/Source.lean</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "No source so far",
+   "text": "In the first 10<sup>9</sup> steps the head was in the two positions 45,389,239 and 23,717,421 times, never with one of the two stored words before it. Why is not known.",
+   "where": "<code>holdouts/1RB0LE_1LC0RA_1RD0RC_1LA0LD_1LB0LF_1LC---/c/sources.cpp</code> (start state 0)"
+  },
+  {
    "level": "open",
    "title": "Does it halt from blank tape?",
    "where": "",
@@ -243,7 +279,10 @@
      "<p>What the head does on its way out depends on one number: how many cells lie before the next <code>00</code>, counted mod 6. With 0 the text is put back. With 4 it is opened: every word keeps its place but is spelled differently, <code>001011</code> and <code>0001001</code>. With 2 the head meets a wall that sends it back once and is then used up. Lean proves all three for texts of any length.</p>",
      "<p>The end of the tape and the walls account for 70% of the head's outer turning points in the first 10<sup>8</sup> steps. The other turning points are not understood.</p>",
      "<p>Walls are made at a gate, the seven cells <code>0101100</code>. When the head meets it on the way in, it leaves the stored word <code>0101101</code> and an extra <code>101</code>, and turns back. On its next way in, that extra <code>101</code> becomes a wall if a stored word follows it. Lean proves both steps.</p>",
-     "<p>The gates come from the walls. A wall that has sent the head back once is left as <code>101</code>, and when the head next passes it on the way out, it leaves a gate there. So the pieces go round in a loop: wall, used wall, gate, new word with an extra <code>101</code>, wall. In the first 10<sup>8</sup> steps 98.7% of the gates came about in this way. The order in which the pieces meet is not known, so whether the machine halts stays open.</p>"
+     "<p>The gates come from the walls. A wall that has sent the head back once is left as <code>101</code>, and when the head next passes it on the way out, it leaves a gate there. So the pieces go round in a loop: wall, used wall, gate, new word with an extra <code>101</code>, wall. In the first 10<sup>8</sup> steps 98.7% of the gates came about in this way. The order in which the pieces meet is not known, so whether the machine halts stays open.</p>",
+     "<p>Halting comes down to one local question. There is a single kind of place, a fork, where the machine could go wrong: state C with <code>110</code> just left of the head and <code>1110</code> starting at the head's cell. If the cells beyond begin with <code>0</code>, <code>1100</code> or <code>10100</code>, nothing happens. Lean proves that the machine never halts if this is so at every fork. In the first 10<sup>9</sup> steps it is so at all 2,637,269 forks.</p>",
+     "<p>What can go wrong at a fork is a short list. Lean proves that only five beginnings of the word after the fork are dangerous: <code>10001</code>, <code>100101</code>, <code>10101</code>, <code>101101</code> and <code>1101</code>. With the word <code>100010100</code> the machine really halts, 99 steps later. The run has never offered a dangerous word in 10<sup>9</sup> steps.</p>",
+     "<p>Where would a dangerous word come from? On its way out the head carries words from the stored side to the other side. Lean proves that a dangerous one can only come from <code>11010010</code> or <code>10000010</code>, stored right before the head in one of two positions. In 10<sup>9</sup> steps the head was in these positions about 70 million times and never met either word. Why is not known, so whether the machine halts stays open.</p>"
     ]
    },
    {

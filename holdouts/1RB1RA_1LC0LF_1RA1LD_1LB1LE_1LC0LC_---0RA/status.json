@@ -13,7 +13,7 @@
  "asof": "Status as of 25 December 2026.",
  "verdict": [
   "<b>Open.</b> The tape is made of a periodic 9-cell pattern with many defects; the first stretch of the pattern grows steadily, the defects behind it look random. No macro structure has been found.",
-  "<b>The end where a halt must happen repeats, but the repetition does not settle the question.</b> Every 436 visits the right end grows by 1,065 cells and shows the same 499 cells again. Lean proves that this end word always runs through the whole cycle without a halt, whatever is on the rest of the tape. Lean also proves that a suitable tape beyond it makes the next arrival differ, so the cycle alone cannot show that the machine never halts. In 10<sup>11</sup> steps the cycle has not broken since step 2,152,784."
+  "<b>The end where a halt must happen repeats, but the repetition does not settle the question.</b> Every 436 visits the right end grows by 1,065 cells and shows the same 499 cells again. Lean proves that this end word always runs through the whole cycle without a halt, whatever is on the rest of the tape. Lean also proves that a suitable tape beyond it makes the next arrival differ, so the cycle alone cannot show that the machine never halts. Coming back to it does not rule out a halt either: Lean proves that a tape of the same form, with another gap and other blocks, halts. In 10<sup>11</sup> steps the cycle has not broken since step 2,152,784."
  ],
  "halting_odds": {
   "asof": "8 December 2026",
@@ -125,6 +125,18 @@
    "title": "Random tapes rarely break the cycle",
    "text": "With random blocks beyond the cycle's end, 6 of 5.9 million samples left the cycle (samples that grew too long, 74% of all, were dropped); none halted in the next 3&middot;10<sup>6</sup> steps. Random bulk tapes fall into the cycle: 46,668 of 47,179 did within the step limit, and none halted.",
    "where": "<code>1RB0RF_1LC1RD_1LA1LC_1RA1RE_1RB0RB_---0LC/c/escape.cpp</code>, <code>c/lockin.c</code>"
+  },
+  {
+   "level": "kernel",
+   "title": "A tape of the cycle's form halts",
+   "text": "The tape the cycle starts from has a first block <code>1^9</code>, an empty list, tail 1 and regular frames. With gap 1 instead of 6 and six other frames the machine halts after 231,116 steps, whatever is on the rest of the tape. So these features alone cannot show that the machine never halts.",
+   "where": "<code>form_can_halt_C</code>, <code>1RB0RF_1LC1RD_1LA1LC_1RA1RE_1RB0RB_---0LC/lean/CycleHalt.lean</code>"
+  },
+  {
+   "level": "heuristic",
+   "title": "Leaving the cycle: no halt found",
+   "text": "Of 434 million random starts just before the end is reached, 93,863 left the cycle. 82,888 of them came back and made one whole long trip, 10,975 hit the step or tape limit, none halted. Whether each start can really occur was not checked. Coming back alone is no protection: the halting tape above first comes back to the cycle's visits and halts on the long trip after them.",
+   "where": "<code>1RB0RF_1LC1RD_1LA1LC_1RA1RE_1RB0RB_---0LC/c/fallback.cpp</code>, <code>py/endcycle.py halt</code>"
   },
   {
    "level": "trusted",

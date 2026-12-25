@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-25",
+ "prs": [],
+ "kind": "evidence",
+ "title": "1RB0LA_0RC1LF: the dangerous patterns do not seem to occur",
+ "text": "For 1RB0LA_0RC1LF_0RD0LA_1LD0LE_1RB1LF_---1LA, lone moves that reach the left end close together could halt the machine, but only on certain lists of blocks. Those lists do not seem to occur in the run. A block of five 1s always stands next to the leftmost block when such a move arrives, and with it in place 6.6 million random groups did no harm. Neither did 193,540 extra groups put into lists from the run itself. The blocks near the left end are all young and can form only few patterns. So the machine probably never halts, but there is no proof of that yet.",
+ "rests": "computation (c/pairs.cpp, c/signal.cpp probe); not a proof",
+ "machines": [
+  "1RB0LA_0RC1LF_0RD0LA_1LD0LE_1RB1LF_---1LA"
+ ]
+}

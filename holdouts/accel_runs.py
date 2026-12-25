@@ -33,6 +33,7 @@ TOOLS = {
                   "python3 tools/py/blockjump/run.py {m} {tmax} log.txt --wall {seconds}"),
     "Quick_Sim": ("Shawn Ligocki's <code>Quick_Sim.py</code> (github.com/sligocki/busy-beaver, commit cc35611)",
                   "python3 Code/Quick_Sim.py -r --max-loops={macro} {m}"),
+    "counter_map": ("<code>tools/outside/counters/run.py</code>", "python3 tools/outside/counters/run.py run {seconds} {m}"),
     "dm_map": ("<code>tools/outside/run_maps.py</code>", "python3 tools/outside/run_maps.py {seconds} {m}"),
 }
 DM_TEXT = ("DeepMind's reduction of this machine (google-deepmind/cryptids, Lean; our plain copy is "
@@ -77,6 +78,14 @@ AUTO_TEXT = ("The run-length simulator {tool} (runs crossed in one step, cycle j
              "and leaves the step count unchanged. Schedule: {sched}. It runs {macro:,} macro steps from blank tape "
              "without a halt, in {seconds:,} seconds. That is more than {depth} machine steps. It found no rule that "
              "repeats forever, so it does not decide the machine.")
+CM_TEXT = ("The map in DeepMind's proof for this machine (google-deepmind/cryptids, Lean), written out by hand from the "
+           "rules inside the proof (<code>tools/outside/counters/{map}</code>) and run by {tool}, makes {macro:,} macro steps "
+           "without a halt, in {seconds:,} seconds. That is more than {depth} machine "
+           "steps, counted only from {why}. The program is tested, not proved: every one of its rules, from hundreds or thousands of random states, equals a direct "
+           "run cell for cell. It says nothing about later steps.")
+CM_WHY = {"odometer.py": "the most visits that one round pays to one place of the odometer",
+          "needle5.py": "the largest number that one round adds to a binary counter on the tape, one at a time",
+          "needle3.py": "the largest number that one round adds to a binary counter on the tape, one at a time"}
 OPT_WORDS = {"a": "all affine rules", "o": "no affine rules", "s": "no residue splits", "c": "no Collatz rules",
             "g": "order splits (a run that drains by a varying amount, e.g. while another doubles)",
             "j": "drain jumps (many cycles of an order-split rule at once)"}
@@ -161,6 +170,8 @@ def claim_for(r):
     elif r["tool"] == "rleaccel_auto.py":
         text = AUTO_TEXT.format(tool=REC_TOOL, tool2=tool, macro=macro, seconds=r["seconds"], depth=depth,
                                 sched="; ".join(sched_words(r["schedule"])))
+    elif r["tool"] == "counter_map":
+        text = CM_TEXT.format(tool=tool, macro=macro, seconds=r["seconds"], depth=depth, map=r["map"], why=CM_WHY[r["map"]])
     elif r["tool"] == "dm_map":
         text = DM_TEXT.format(tool=tool, macro=macro, seconds=r["seconds"], digits=r["digits"], depth=depth,
                               matched=r["matched"])
@@ -177,7 +188,7 @@ def claim_for(r):
             f"without a halt, in {r['seconds']:,} seconds. That is more than {depth} machine steps. "
             f"It found no rule that repeats forever, so it does not decide the machine.")
     what = ("Quick_Sim" if r["tool"] == "Quick_Sim" else "blockjump" if r["tool"] == "blockjump"
-            else "DeepMind's reduction" if r["tool"] == "dm_map" else "block size re-probed" if r["tool"] == "rleaccel_reprobe.py"
+            else "DeepMind's reduction" if r["tool"] in ("dm_map", "counter_map") else "block size re-probed" if r["tool"] == "rleaccel_reprobe.py"
             else "best mode" if r["tool"] == "rleaccel_auto.py" else f"blocks of {K}" + back_what(r, " and "))
     if r.get("collatz"):
         what += ", Collatz rules"
@@ -206,7 +217,7 @@ def apply(spec, r):
                                   else "No halt in the block-cycle accelerator (blockjump: checked block returns, jumps over whole visit cycles)."
                                   if r["tool"] == "blockjump"
                                   else "No halt in an accelerated run (DeepMind's reduction, run as a program)."
-                                  if r["tool"] == "dm_map"
+                                  if r["tool"] in ("dm_map", "counter_map")
                                   else "No halt in the run-length accelerator (proved cycle jumps, block size re-probed when the run stalls)."
                                   if r["tool"] == "rleaccel_reprobe.py"
                                   else "No halt in the run-length accelerator (proved cycle jumps, best-mode driver: "

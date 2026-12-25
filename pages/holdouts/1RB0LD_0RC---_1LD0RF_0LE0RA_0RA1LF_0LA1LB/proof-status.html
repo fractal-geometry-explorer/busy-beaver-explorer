@@ -222,6 +222,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>The stack of the odometer law is a counter: a 0 on the stream adds one, token L0 becomes L1, L1 becomes L0 and passes one call down, L2 passes three calls down. <code>py/overflow.py</code> does every call that stays above the bottom of the stack by arithmetic, with its exact cost in steps, and runs only the overflowing calls rule by rule. It agrees with the rule-by-rule run on the first 20 overflows and with the C simulator on overflows 22 to 27 (the last at step 29,258,603,276). It reaches overflow 240, at about 10<sup>135</sup> steps, with no halt; a longer run reached overflow 352. The accelerator is not verified.</p>
         <p class="where"><code>py/overflow.py check</code>, <code>py/overflow.py run 240</code>, <code>py/overflow_240.txt</code></p>
       </div>
+      <div class="card">
+        <h3>No halt in the first 10<sup>1,509</sup> steps (accelerated run, DeepMind's reduction)</h3>
+        <p>The map in DeepMind's proof for this machine (google-deepmind/cryptids, Lean), written out by hand from the rules inside the proof (<code>tools/outside/counters/odometer.py</code>) and run by <code>tools/outside/counters/run.py</code>, makes 18,546,688 macro steps without a halt, in 280 seconds. That is more than 10<sup>1,509</sup> machine steps, counted only from the most visits that one round pays to one place of the odometer. The program is tested, not proved: every one of its rules, from hundreds or thousands of random states, equals a direct run cell for cell. It says nothing about later steps.</p>
+        <p class="where"><code>python3 tools/outside/counters/run.py run 280 1RB0LD_0RC---_1LD0RF_0LE0RA_0RA1LF_0LA1LB</code></p>
+      </div>
     </div>
     <h3><span class="tag t-heur">heuristic</span> Evidence only</h3>
     <div class="cards">

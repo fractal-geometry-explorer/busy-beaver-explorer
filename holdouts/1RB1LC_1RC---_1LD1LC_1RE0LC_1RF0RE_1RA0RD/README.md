@@ -149,6 +149,14 @@ the growing regular part of the counter may well drive the chance per doubling t
   (8,388,608 = 2^23 sweeps, step 241,838,916,190,617; tape from -16,777,215 to 311,346; 34,568 walls; about 30 minutes).
 - Heuristic: the counter's regular prefix and periods beyond the proved classes, the random model.
 
+## The same question as another holdout (Lean, 25 December 2026)
+
+`RayPair.halts_iff` ([`../ray-pair/`](../ray-pair/README.md), kernel only): this machine halts from blank tape if and only if
+[`1RB0RA_1RC0RF_1RD1LE_1RE---_1LF1LE_1RA0LE`](../1RB0RA_1RC0RF_1RD1LE_1RE---_1LF1LE_1RA0LE/README.md) does. The tables are the same up to names, and after 1,005 and 3,095 steps the two tapes differ
+only at the left end, in a way that never shows in how the head comes back.
+
+That machine's folder describes the same run from the other side: the first five blocks as an exact driver, and a chain of four visits that a halt needs.
+
 ## What is open
 
 Whether it halts. The macro picture is complete at the level of rules (the ray rules are proved and the simulator
@@ -187,7 +195,7 @@ python3 holdouts/1RB1LC_1RC---_1LD1LC_1RE0LC_1RF0RE_1RA0RD/py/check_raysim.py
 
 Other holdouts of the list of 608 that are tied to this one. The comparison of tables is exact; everything about runs was checked on the first 10^7 steps of each machine and is an observation, not a proof (`holdouts/related.py`, `holdouts/related.json`).
 
-**Same table as the machine below, started in another state.** Renaming the states as shown turns this machine's table into the other one, the halting transition included. The other machine starts in its own state A, which is not this machine's A: its run from blank tape is the run of this table started in another state. These are different runs: in the first 10^7 steps of each, no configuration of this machine's run occurs in the other, even up to a shift of the tape. So each of these holdouts is its own halting question, and settling one does not settle another.
+**Same table as the machine below, started in another state.** Renaming the states as shown turns this machine's table into the other one, the halting transition included. The other machine starts in its own state A, which is not this machine's A: its run from blank tape is the run of this table started in another state. These are different runs: in the first 10^7 steps of each, no configuration of this machine's run occurs in the other's, even up to a shift of the tape. But the tapes come to agree except at the left end, and it is proved that the two halt together or not at all (Lean: `RayPair.halts_iff`, `holdouts/ray-pair/lean/Pair.lean`). So these two are one halting question.
 
 - [`1RB0RA_1RC0RF_1RD1LE_1RE---_1LF1LE_1RA0LE`](../1RB0RA_1RC0RF_1RD1LE_1RE---_1LF1LE_1RA0LE/README.md): rename A→C, B→D, C→E, D→F, E→A, F→B; it is this table started in state E
 

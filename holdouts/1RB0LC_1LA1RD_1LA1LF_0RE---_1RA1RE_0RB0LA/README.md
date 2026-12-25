@@ -242,8 +242,51 @@ left end. With both ends at rest everything moves at a constant speed, in cells 
 - *Not closed.* Take a word, its new word, let P2 cross at even distance until nothing changes, and repeat. From ababa
   the longest word has 13, 49, 149 and 399 runs after rounds 1 to 4; in round 5 a wall changes and the count stops. This is a
   simplified run (only P2, only even), but it shows no sign of a finite list of words.
-- *Next.* Each of these words starts with the one before it (the last with the first 133 of its 149 runs), so look for a
-  recursive description instead of a list.
+- Each of these words starts with the one before it (the last with the first 133 of its 149 runs). The next section gives
+  the rule behind this.
+
+**A recursive rule for some words** (`py/word_recursion.py`, `c/follow.cpp`, measured). Let T<sub>k</sub> = `a b a b a (c a)^k b a b a`
+and V<sub>k</sub> = `a b a b^(2k+1) a b a b a`.
+
+- *Rule.* If all runs of b between the words are odd and long enough, one round does
+
+      T_k  ->  T_2 b^3 T_(5k-3) b^5 T_1   (k >= 1),        b^g  ->  b^(5g-10)
+
+  This held in 20 of 20 tests (10 values of k from 1 to 20). If the run behind T<sub>k</sub> is even, the same list comes out with V in
+  place of T (20 of 20).
+- *The machine follows it.* Start from four equal words, 101 b apart, between the two ends at rest. Behind the left end the
+  tape is a list of T<sub>k</sub> after round 1 for the words `a b a b a`, `a`, `c b c b c` and `a b a b a b a`. In rounds 2 and 3 all finished
+  pieces are those of the rule (up to 1,399). With `a b a b a` 41 apart this also holds in round 4 (1,539 pieces). The last
+  word of each tape is left out, because later walls still have to cross it.
+- *The real tapes are different.* On the simplest tapes of rounds 3 and 4 for b = 41, none of the 132 words contains a
+  T<sub>k</sub>. Of the 59 different words with at most 30 runs, 13 (41 of 116 occurrences) lead to a list of T<sub>k</sub> when four copies
+  stand alone on a tape 151 apart. The commonest that do not are V<sub>1</sub>, V<sub>2</sub> and `a b a`.
+- The next section says where V<sub>k</sub> comes from and what it turns into. Separately, the rule for T<sub>k</sub> could be proved in Lean; it would show that this table never
+  halts from such a test tape, which says nothing yet about the two machines.
+
+**The sister words V<sub>k</sub>** (`py/word_sister.py`, measured).
+
+- *Where they come from.* One wall group through one word, k = 1 to 12, distances 60 to 65, P<sub>0</sub> to P<sub>13</sub> and D: D always turns
+  T<sub>k</sub> into V<sub>k</sub>, P<sub>j</sub> does so at odd distance and changes nothing at even distance, and V<sub>k</sub> is never changed. No exception
+  in 1,080 tests for each family.
+- *What the words send out*, read from left to right: `a b a` sends D, `a b a b a` sends P<sub>3</sub>, T<sub>k</sub> sends P<sub>2</sub> b<sup>6</sup> P<sub>5k&minus;2</sub> b<sup>4</sup> P<sub>3</sub>
+  and V<sub>k</sub> sends P<sub>3</sub> b<sup>10k&minus;4</sup> D. So V<sub>k</sub> acts as the two words `a b a` and `a b a b a`.
+- *Which family.* Words `a b a b a` with one to five words `a b a` anywhere behind them all give V<sub>2</sub> (20 of 20 tapes), and
+  with none they all give T<sub>2</sub> (4 of 4). On the simplest tapes of rounds 3 and 4 for b = 41 the last piece `a b a` has no word behind
+  it, so nearly every new word is met by a D. This fits that no T<sub>k</sub> is seen there.
+- *One `a b a`* followed by 9, 16 or 30 words `a b a b a` (151 apart) settles: its image is `<29> b c^2 (b a)^10 (c a)^370 b a b a`, and the words behind it
+  give T<sub>2</sub> as before.
+- *Many copies of V<sub>1</sub>* do not settle. Let r be the number of words from here to the end of the old tape, and
+  H = `<29> b c^2 b^3 c b^3 c b^3 c b^2 c`. Each six words, down to r = 12 (24, 25, 30 and 31 copies), give the six words
+
+      H b^7 c b^(r-3) a b a b a b a
+      <29> b^2 c b c d <35> b^3 c <41> <29> b^2 d c^2 b^3 d b c b^10 c b c^2 b^(r-4) a b a b a
+      d c b d b^2 c b c^2 b^(r-5) a b a b a
+      a b a b a,   V_1,   V_2
+
+  For k = 2, 3, 4 the first word is `H b c^2 b^(10k-6) c b^2 c b c^2 b^(r-3) a b a b a` (6 of 6 tapes with r = 10k + 6 and 10k + 9); the words after it
+  were not put in a rule. Every later word moves the last piece by one b, so an image is not a function of V<sub>k</sub> alone.
+- *Next.* Find a rule for the image of `a b a` that includes these counts.
 
 **Control** (`end_table.py control`, 5&middot;10<sup>8</sup> steps). Matching visits alone prove little: eight unrelated token
 tapes also spend most visits in these cycles (56% to 77% at the left, 73% to 85% at the right). But the longest stretch
