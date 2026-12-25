@@ -198,6 +198,28 @@ step_Tns
     (j : ℕ) : ∃ cfg', ReachesPlus target (cfg_Tns j) cfg' ∧ (IsInPatternSet ps cfg' ∨ (step target cfg').isNone)
 ```
 
+### Tapes they prove halting
+
+Shapes taken from their statements "this tape halts": the machine halts from every tape that holds one, whatever else is on it (each was run here). Read left to right; the head is on the cell after `>`. The last column is the closest that the first 3·10^8 steps from blank tape came.
+
+| shape | steps to the halt | closest approach | their statement |
+|---|---|---|---|
+| `0 E> 1 0 1 0 0 1 0 1 1` | 10 | 1 of 9 cells wrong, once; always the cell 8 to the right | `halt_T0_11` |
+| `0 E> 1 0 1 0 0 1 0 1 0 1 1` | 12 | 1 of 11 cells wrong, once; always the cell 10 to the right | `halt_T10_23` |
+| `0 E> 1 0 1 0 1 0 0 1 0 1 1` | 12 | 2 of 11 cells wrong, once | `halt_T0_11` |
+| `0 E> 1 0 1 0 0 1 0 0 1 0 1 1` | 13 | 3 of 12 cells wrong, 27 times | `halt_T10_24` |
+| `0 E> 1 0 1 0 1 0 0 1 0 1 0 1 1` | 14 | 3 of 13 cells wrong, once | `halt_T10_23` |
+| `0 E> 1 0 1 0 1 0 1 0 0 1 0 1 1` | 14 | 2 of 13 cells wrong, 26 times | `halt_T0_11` |
+| `0 E> 1 0 1 0 1 0 0 1 0 0 1 0 1 1` | 15 | 4 of 14 cells wrong, 24,359 times | `halt_T10_24` |
+| `0 E> 1 0 1 0 1 0 1 0 0 1 0 1 0 1 1` | 16 | 3 of 15 cells wrong, 25 times | `halt_T10_23` |
+
+82 longer shapes from the same statements are left out.
+
+- Not shown to be complete: there may be other ways to halt.
+- Against our open condition "The wall counter y returns to 0 off a multiple of 3": end of a case we reduce to. Our proof has one direction: no halt unless the orbit reaches the named case. The shape is the tape at the end of such a case. That it halts was never in doubt; what is open is whether the orbit gets there.
+
+Method and limits: [`holdouts/HALT_SHAPES.md`](../HALT_SHAPES.md).
+
 ## busycoq (github.com/ccz181078/busycoq, BB6 at `2e09779`)
 
 - [verify/1RB0LD_1RC1RF_1LA0RA_0LA0LE_1LD1LA_0RB---.v, line 6](https://github.com/ccz181078/busycoq/blob/2e09779/verify/1RB0LD_1RC1RF_1LA0RA_0LA0LE_1LD1LA_0RB---.v#L6): `init:  c0 -->* S0 1 1 0`

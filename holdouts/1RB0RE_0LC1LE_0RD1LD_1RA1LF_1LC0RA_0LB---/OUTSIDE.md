@@ -135,6 +135,19 @@ step_mCL_58
     (lt1 : List ℕ) (r2 : ℕ) (rt2 : List (ℕ × Sep3)) : (evalSegCfg .mCL (2 :: lt1) (((r2 + 1), .s2) :: rt2)) [target_tm]⊢⁺ evalSegCfg .mCL00 (0 :: lt1) (((r2 + 1), .s2) :: rt2)
 ```
 
+### Tapes they prove halting
+
+Shapes taken from their statements "this tape halts": the machine halts from every tape that holds one, whatever else is on it (each was run here). Read left to right; the head is on the cell after `>`. The last column is the closest that the first 3·10^8 steps from blank tape came.
+
+| shape | steps to the halt | closest approach | their statement |
+|---|---|---|---|
+| `1 1 C> 1` | 2 | 1 of 2 cells wrong, 11 times | `step_mCL_16_halt`, `step_mCL0_72_halt` and others |
+
+- **Complete:** every halt passes one of these shapes (backward search from the undefined transition), so the machine halts exactly when it reaches one.
+- It is on neither of our two lists of near misses, so there was no stated condition to compare with.
+
+Method and limits: [`holdouts/HALT_SHAPES.md`](../HALT_SHAPES.md).
+
 ## busycoq (github.com/ccz181078/busycoq, BB6 at `2e09779`)
 
 - [verify/CPS_LRU_v3.v](https://github.com/ccz181078/busycoq/blob/2e09779/verify/CPS_LRU_v3.v): the same table started in another state.

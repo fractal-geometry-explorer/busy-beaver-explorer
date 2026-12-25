@@ -79,6 +79,21 @@ stack_system_closed
     (cfg : Cfg (Fin 2) (Fin 6)) (h : IsInStackSystem cfg) : ∃ cfg', (cfg [target_tm]⊢⁺ cfg') ∧ (IsInStackSystem cfg' ∨ (step target_tm cfg').isNone)
 ```
 
+### Tapes they prove halting
+
+Shapes taken from their statements "this tape halts": the machine halts from every tape that holds one, whatever else is on it (each was run here). Read left to right; the head is on the cell after `>`. The last column is the closest that the first 3·10^8 steps from blank tape came.
+
+| shape | steps to the halt | closest approach | their statement |
+|---|---|---|---|
+| `F> 1 0 0` | 2 | 1 of 2 cells wrong, 595,985 times | `mode_FR0_singleton_zero_halt`, `counterexample_inv397_FR0_singleton_zero_halts` |
+| `B> 1 1 0 0` | 3 | 1 of 3 cells wrong, 483,808 times | `mode_BR0_singleton_one_halt`, `counterexample_inv397_BR0_singleton_one_halts` |
+| `B> 1 0 1 0 0` | 4 | 1 of 4 cells wrong, 112,177 times | `preimage_BR0_two_zeros_halt` |
+
+- **Complete:** every halt passes one of these shapes (backward search from the undefined transition), so the machine halts exactly when it reaches one.
+- This machine can only halt on untouched tape at the right end (`holdouts/HALT_SIDE.md`), so a shape matters only when it stands at that end. Every shape listed can stand there, so none is ruled out.
+
+Method and limits: [`holdouts/HALT_SHAPES.md`](../HALT_SHAPES.md).
+
 ## Wiki and community tracker
 
 - Tracker class: Bouncer + Chaotic Edge.

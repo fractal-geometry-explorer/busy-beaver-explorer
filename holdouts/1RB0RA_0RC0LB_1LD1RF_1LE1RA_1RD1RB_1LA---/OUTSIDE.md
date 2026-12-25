@@ -145,6 +145,13 @@ sARB_01_r13_exit
     (bL : BaseL) (bR : BaseR) : ReachesIn tm 8 (baseEncode (.sEL1, (1, 0) :: (0, 1) :: bL, bR)) (baseEncode (.sEL1, bL, (.r1 4) :: bR))
 ```
 
+### Tapes they prove halting
+
+- No tape obtained from: `stepMacro_none_halts`. Read them in their file.
+- It is on neither of our two lists of near misses, so there was no stated condition to compare with.
+
+Method and limits: [`holdouts/HALT_SHAPES.md`](../HALT_SHAPES.md).
+
 ## busycoq (github.com/ccz181078/busycoq, BB6 at `2e09779`)
 
 - [verify/Eqv_v2.v](https://github.com/ccz181078/busycoq/blob/2e09779/verify/Eqv_v2.v): the same table started in another state.

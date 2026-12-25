@@ -124,6 +124,8 @@ def build():
         for c, what in data["odds_classes"].items():
             L.append(f"| {c} | {what} |")
         L.append("")
+    L.append("What the tapes that DeepMind proves halting say about 75 of these entries: [HALT_SHAPES.md](HALT_SHAPES.md).")
+    L.append("")
     titles = {e["title"] for e in entries}
     L.append("## Shortlist")
     L.append("")

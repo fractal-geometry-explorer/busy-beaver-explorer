@@ -117,6 +117,21 @@ validStack420_step_closed
     (cfg : Cfg (Fin 2) (Fin 6)) (h : ValidStack420 cfg) : ∃ cfg', (cfg [target_tm]⊢⁺ cfg') ∧ (ValidStack420 cfg' ∨ (step target_tm cfg').isNone)
 ```
 
+### Tapes they prove halting
+
+Shapes taken from their statements "this tape halts": the machine halts from every tape that holds one, whatever else is on it (each was run here). Read left to right; the head is on the cell after `>`. The last column is the closest that the first 3·10^8 steps from blank tape came.
+
+| shape | steps to the halt | closest approach | their statement |
+|---|---|---|---|
+| `1 1 0 A> 0 0` | 7 | 1 of 4 cells wrong, 6,951 times | `mode_AR_empty_preimage_halt` |
+| `1 1 0 0 C> 0` | 4 | 1 of 4 cells wrong, 21,425,216 times; always the cell 4 to the left | `mode_CR_n_n_empty_halt` |
+| `1 1 0 0 F> 1` | 4 | 1 of 4 cells wrong, 13,539,868 times | `mode_FL_1_n_halt` |
+
+- **Complete:** every halt passes one of these shapes (backward search from the undefined transition), so the machine halts exactly when it reaches one.
+- Against our open condition "The Pascal bulk never sends 303 copy bits in a row": already in our reduction. Their shapes are the words our zone automaton stops on. The open part is how many copy bits the bulk sends in a row, and no shape speaks about that.
+
+Method and limits: [`holdouts/HALT_SHAPES.md`](../HALT_SHAPES.md).
+
 ## busycoq (github.com/ccz181078/busycoq, BB6 at `2e09779`)
 
 - [verify/Eqv_v2.v, line 13620](https://github.com/ccz181078/busycoq/blob/2e09779/verify/Eqv_v2.v#L13620): proved to halt together with `1LB---_0LC1LE_1LD1LA_1RE0RF_0LD0RD_0LA0RD`

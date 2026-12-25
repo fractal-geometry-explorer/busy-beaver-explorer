@@ -73,6 +73,19 @@ segmented_system_closed
     (s : SegState) (hs : ValidSeg s) : ∃ cfg', ((evalCfg s) [target_tm]⊢⁺ cfg') ∧ ((∃ s', ValidSeg s' ∧ cfg' = evalCfg s') ∨ (step target_tm cfg').isNone)
 ```
 
+### Tapes they prove halting
+
+Shapes taken from their statements "this tape halts": the machine halts from every tape that holds one, whatever else is on it (each was run here). Read left to right; the head is on the cell after `>`. The last column is the closest that the first 3·10^8 steps from blank tape came.
+
+| shape | steps to the halt | closest approach | their statement |
+|---|---|---|---|
+| `1 D> 0` | 1 | 1 of 1 cells wrong, 33,965,231 times | `step_mBR_one_halt` |
+
+- **Complete:** every halt passes one of these shapes (backward search from the undefined transition), so the machine halts exactly when it reaches one.
+- It is on neither of our two lists of near misses, so there was no stated condition to compare with.
+
+Method and limits: [`holdouts/HALT_SHAPES.md`](../HALT_SHAPES.md).
+
 ## busycoq (github.com/ccz181078/busycoq, BB6 at `2e09779`)
 
 - [verify/Eqv_v2.v, line 6940](https://github.com/ccz181078/busycoq/blob/2e09779/verify/Eqv_v2.v#L6940): proved to halt together with `1RB1LC_1LC0RC_1LD0RB_1LE---_0LF1RE_1RA0LA`

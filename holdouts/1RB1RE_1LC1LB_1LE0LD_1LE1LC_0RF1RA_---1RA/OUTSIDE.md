@@ -92,5 +92,5 @@ rule_C_cons_zero
 
 ## Used here
 
-- No simulation here has used an outside map.
+- DeepMind's map ran here for 96,468,991 macro steps (10 seconds, 25 December 2026), no halt (`tools/outside/runs.json`).
 - Deepest run in our ledger: 10^91,568 steps (trusted).

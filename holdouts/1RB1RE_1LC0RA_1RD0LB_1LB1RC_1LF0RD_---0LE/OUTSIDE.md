@@ -135,6 +135,28 @@ step_D
     (a b c : ℕ) : ∃ cfg', ReachesPlus target (cfg_D a b c) cfg' ∧ (IsInPatternSet ps cfg' ∨ (step target cfg').isNone)
 ```
 
+### Tapes they prove halting
+
+Shapes taken from their statements "this tape halts": the machine halts from every tape that holds one, whatever else is on it (each was run here). Read left to right; the head is on the cell after `>`. The last column is the closest that the first 3·10^8 steps from blank tape came.
+
+| shape | steps to the halt | closest approach | their statement |
+|---|---|---|---|
+| `0 0 1 C> 0 0 0` | 9 | 2 of 5 cells wrong, 90 times | `step_C1_0` |
+| `0 1 1 1 1 0 D> 0 1 0 0` | 32 | 1 of 9 cells wrong, once; always the cell 3 to the right | `step_D_b3_c0` |
+| `0 1 1 1 1 0 1 0 D> 0 1 0 0` | 42 | 2 of 11 cells wrong, 19 times | `step_D_b3_c0` |
+| `0 0 1 1 1 1 1 0 D> 0 1 0 0` | 34 | 2 of 11 cells wrong, 2 times | `step_D_b4_c0` |
+| `0 1 1 1 1 0 1 0 1 0 D> 0 1 0 0` | 52 | 1 of 13 cells wrong, 18 times | `step_D_b3_c0` |
+| `0 0 1 1 1 1 1 0 1 0 D> 0 1 0 0` | 44 | 3 of 13 cells wrong, 101 times | `step_D_b4_c0` |
+| `0 1 1 1 1 0 1 0 1 0 1 0 D> 0 1 0 0` | 62 | 2 of 15 cells wrong, 18 times | `step_D_b3_c0` |
+| `0 0 1 1 1 1 1 0 1 0 1 0 D> 0 1 0 0` | 54 | 2 of 15 cells wrong, 18 times | `step_D_b4_c0` |
+
+53 longer shapes from the same statements are left out.
+
+- Not shown to be complete: there may be other ways to halt.
+- Against our open condition "The orbit of 1 hits a threshold": same as our halts-iff. Lean already proves that the machine halts exactly when the orbit reaches its halting case. The shape is the tape at that moment, so it repeats one direction of that theorem and says nothing about whether the orbit gets there.
+
+Method and limits: [`holdouts/HALT_SHAPES.md`](../HALT_SHAPES.md).
+
 ## Wiki and community tracker
 
 - Wiki: **BMO5, started in D**, the table of BMO5 (1RB0LD_1LC0RA_1RA1LB_1LA1LE_1RF0LC_---0RE) started in state D; its wiki page redirects there (mxdys, August 2024).

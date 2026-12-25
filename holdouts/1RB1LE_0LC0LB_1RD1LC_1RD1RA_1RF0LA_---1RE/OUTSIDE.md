@@ -81,6 +81,28 @@ step_A1_odd_d1
     (k d : ℕ) : ReachesPlus target (encode (.A 1 (2 * k + 1) (d + 1))) (encode (.A (6 * k + 8) 0 d))
 ```
 
+### Tapes they prove halting
+
+Shapes taken from their statements "this tape halts": the machine halts from every tape that holds one, whatever else is on it (each was run here). Read left to right; the head is on the cell after `>`. The last column is the closest that the first 3·10^8 steps from blank tape came.
+
+| shape | steps to the halt | closest approach | their statement |
+|---|---|---|---|
+| `0 A> 1 0 0` | 4 | 1 of 3 cells wrong, 20 times | `step_A0_c0_halt` |
+| `0 A> 1 0 1 0 0` | 6 | 1 of 5 cells wrong, 17 times | `step_A0_c0_halt` |
+| `0 A> 1 0 1 0 1 0 0` | 8 | 1 of 7 cells wrong, 15 times; always the cell 6 to the right | `step_A0_c0_halt` |
+| `0 A> 1 0 1 0 1 0 1 0 0` | 10 | 1 of 9 cells wrong, 15 times; always the cell 8 to the right | `step_A0_c0_halt` |
+| `0 A> 1 0 1 0 1 0 1 0 1 0 0` | 12 | 1 of 11 cells wrong, 15 times; always the cell 10 to the right | `step_A0_c0_halt` |
+| `0 A> 1 0 1 0 1 0 1 0 1 0 1 0 0` | 14 | 1 of 13 cells wrong, 15 times; always the cell 12 to the right | `step_A0_c0_halt` |
+| `0 A> 1 0 1 0 1 0 1 0 1 0 1 0 1 0 0` | 16 | 1 of 15 cells wrong, 15 times; always the cell 14 to the right | `step_A0_c0_halt` |
+| `0 A> 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 0` | 18 | 1 of 17 cells wrong, 15 times; always the cell 16 to the right | `step_A0_c0_halt` |
+
+22 longer shapes from the same statements are left out.
+
+- Not shown to be complete: there may be other ways to halt.
+- Against our open condition "Epoch maps that halt when m runs out": same as our halts-iff. Lean already proves that the machine halts exactly when the orbit reaches its halting case. The shape is the tape at that moment, so it repeats one direction of that theorem and says nothing about whether the orbit gets there.
+
+Method and limits: [`holdouts/HALT_SHAPES.md`](../HALT_SHAPES.md).
+
 ## Other repositories
 
 - [rwst/bbchallenge: 1RB0RC_0LC0LB_0LD1LC_0LE1LA_0LF---_1RF1RA/previous-work](https://github.com/rwst/bbchallenge/tree/a9581b9/1RB0RC_0LC0LB_0LD1LC_0LE1LA_0LF---_1RF1RA/previous-work)

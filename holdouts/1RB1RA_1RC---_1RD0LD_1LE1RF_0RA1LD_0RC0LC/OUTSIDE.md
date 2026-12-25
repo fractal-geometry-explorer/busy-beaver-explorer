@@ -88,6 +88,29 @@ one_sided_word_stack_halt_sound
     ∀ s, evalOneSidedValid guardSpec s = true → stepStack s = none → ∃ (n_h : ℕ) (cfg_h : Cfg (Fin 2) (Fin 6)), n_h ≤ 64 ∧ ((evalStackCfg s) [target_tm]⊢^{n_h} cfg_h) ∧ (step target_tm cfg_h).isNone
 ```
 
+### Tapes they prove halting
+
+Shapes taken from their statements "this tape halts": the machine halts from every tape that holds one, whatever else is on it (each was run here). Read left to right; the head is on the cell after `>`. The last column is the closest that the first 3·10^8 steps from blank tape came.
+
+| shape | steps to the halt | closest approach | their statement |
+|---|---|---|---|
+| `A> 0 1` | 1 | 1 of 1 cells wrong, 1,010 times | `guarded_list_counter_halt_sound` |
+| `0 0 0 1 1 1 A> 0 0 0 0 0 0 0 0 0 0` | 121 | 3 of 15 cells wrong, 2 times | `guarded_list_counter_halt_sound` |
+| `0 0 0 0 1 F> 0 0 0 0 0 0 0 0 0 0 0 1 1` | 172 | 3 of 17 cells wrong, once | `guarded_list_counter_halt_sound` |
+| `0 0 0 0 1 F> 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0` | 184 | 1 of 20 cells wrong, once; always the cell 2 to the right | `guarded_list_counter_halt_sound` |
+| `0001111111 A> 0000000000000000` | 237 | 6 of 25 cells wrong, once | `guarded_list_counter_halt_sound` |
+| `001010101010101010101 F> 00001` | 50 | 1 of 25 cells wrong, 17,408 times | `guarded_list_counter_halt_sound` |
+| `000010101 F> 0000000000000000000000` | 340 | 2 of 30 cells wrong, 37 times | `guarded_list_counter_halt_sound` |
+| `000011111111111 F> 000000000000000000` | 584 | 2 of 32 cells wrong, once | `guarded_list_counter_halt_sound` |
+
+7 longer shapes from the same statements are left out.
+
+- **Complete:** every halt passes one of these shapes (backward search from the undefined transition), so the machine halts exactly when it reaches one.
+- No tape obtained from: `one_sided_word_stack_halt_sound`. Read them in their file.
+- It is on neither of our two lists of near misses, so there was no stated condition to compare with.
+
+Method and limits: [`holdouts/HALT_SHAPES.md`](../HALT_SHAPES.md).
+
 ## Wiki and community tracker
 
 - Tracker class: Cubic Mess.

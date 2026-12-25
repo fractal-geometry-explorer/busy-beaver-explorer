@@ -119,6 +119,19 @@ step_EL_two_cons
     (b : ℕ) (L' R₁ : List ℕ) : (cfgEL (2 :: b :: L') R₁) [target]⊢⁺ encode (.EL b L' 0 (bumpHead (bumpHead R₁)))
 ```
 
+### Tapes they prove halting
+
+Shapes taken from their statements "this tape halts": the machine halts from every tape that holds one, whatever else is on it (each was run here). Read left to right; the head is on the cell after `>`. The last column is the closest that the first 3·10^8 steps from blank tape came.
+
+| shape | steps to the halt | closest approach | their statement |
+|---|---|---|---|
+| `0 0 E> 1` | 2 | 1 of 2 cells wrong, 22,291 times | `halt_EL_zero_nil` |
+
+- **Complete:** every halt passes one of these shapes (backward search from the undefined transition), so the machine halts exactly when it reaches one.
+- This machine can only halt on untouched tape at the left end (`holdouts/HALT_SIDE.md`), so a shape matters only when it stands at that end. Every shape listed can stand there, so none is ruled out.
+
+Method and limits: [`holdouts/HALT_SHAPES.md`](../HALT_SHAPES.md).
+
 ## busycoq (github.com/ccz181078/busycoq, BB6 at `2e09779`)
 
 - [verify/Eqv_v3.v, line 4419](https://github.com/ccz181078/busycoq/blob/2e09779/verify/Eqv_v3.v#L4419): proved to halt together with `1RB1RF_1LC1LF_---1LD_1LE0RA_1LF1LB_1RD0LD`

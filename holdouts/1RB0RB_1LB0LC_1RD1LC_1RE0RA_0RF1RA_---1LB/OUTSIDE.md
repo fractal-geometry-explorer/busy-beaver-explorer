@@ -97,6 +97,28 @@ step_D
     (a b c : ℕ) : ∃ cfg', ReachesPlus target (cfg_D a b c) cfg' ∧ (IsInPatternSet ps cfg' ∨ (step target cfg').isNone)
 ```
 
+### Tapes they prove halting
+
+Shapes taken from their statements "this tape halts": the machine halts from every tape that holds one, whatever else is on it (each was run here). Read left to right; the head is on the cell after `>`. The last column is the closest that the first 3·10^8 steps from blank tape came.
+
+| shape | steps to the halt | closest approach | their statement |
+|---|---|---|---|
+| `E> 0 0` | 1 | 1 of 1 cells wrong, 10,787 times | `step_E_b0_c0` |
+| `D> 0 0 0` | 2 | 1 of 2 cells wrong, 46,204 times | `step_D_b0_c0` |
+| `D> 1 1 1 0 0` | 6 | 1 of 4 cells wrong, 127 times | `step_D_b_3k3_c0` |
+| `D> 1 1 1 1 1 1 0 0` | 11 | 1 of 7 cells wrong, 124 times | `step_D_b_3k3_c0` |
+| `D> 1 1 1 1 1 1 1 1 1 0 0` | 16 | 1 of 10 cells wrong, 121 times | `step_D_b_3k3_c0` |
+| `D> 1 1 1 1 1 1 1 1 1 1 1 1 0 0` | 21 | 1 of 13 cells wrong, 119 times | `step_D_b_3k3_c0` |
+| `D> 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 0 0` | 26 | 1 of 16 cells wrong, 116 times | `step_D_b_3k3_c0` |
+| `D> 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 0 0` | 31 | 1 of 19 cells wrong, 115 times | `step_D_b_3k3_c0` |
+
+24 longer shapes from the same statements are left out.
+
+- **Complete:** every halt passes one of these shapes (backward search from the undefined transition), so the machine halts exactly when it reaches one.
+- Against our open condition "Small reductions to a two- or three-number orbit": same as our halts-iff. Lean already proves that the machine halts exactly when the orbit reaches its halting case. The shape is the tape at that moment, so it repeats one direction of that theorem and says nothing about whether the orbit gets there.
+
+Method and limits: [`holdouts/HALT_SHAPES.md`](../HALT_SHAPES.md).
+
 ## busycoq (github.com/ccz181078/busycoq, BB6 at `2e09779`)
 
 - [verify/Eqv_v3.v, line 9495](https://github.com/ccz181078/busycoq/blob/2e09779/verify/Eqv_v3.v#L9495): proved to halt together with `1LB0LB_1RB0RC_1LD1RC_1LE0LA_1LF1LA_---0RA`

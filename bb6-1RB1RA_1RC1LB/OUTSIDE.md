@@ -95,6 +95,19 @@ rule_B_cons
     (d : ℕ) (L R : List ℕ) : (cfgB L (d :: R)) [target]⊢⁺ (cfgB (d :: bumpHead L) R)
 ```
 
+### Tapes they prove halting
+
+Shapes taken from their statements "this tape halts": the machine halts from every tape that holds one, whatever else is on it (each was run here). Read left to right; the head is on the cell after `>`. The last column is the closest that the first 3·10^8 steps from blank tape came.
+
+| shape | steps to the halt | closest approach | their statement |
+|---|---|---|---|
+| `0 0 0 1 C> 0` | 4 | 1 of 4 cells wrong, 3 times; always the cell 2 to the left | `halt_CR_zero_nil` |
+
+- **Complete:** every halt passes one of these shapes (backward search from the undefined transition), so the machine halts exactly when it reaches one.
+- Against our open condition "N is a power of two at a super step": same as our halts-iff. Lean already proves that the machine halts exactly when the orbit reaches its halting case. The shape is the tape at that moment, so it repeats one direction of that theorem and says nothing about whether the orbit gets there.
+
+Method and limits: [`holdouts/HALT_SHAPES.md`](../holdouts/HALT_SHAPES.md).
+
 ## busycoq (github.com/ccz181078/busycoq, BB6 at `2e09779`)
 
 - [verify/Eqv_Misc.v, line 606](https://github.com/ccz181078/busycoq/blob/2e09779/verify/Eqv_Misc.v#L606): proved to halt together with `1RB1RA_1RC1LB_1LD0RA_1RA0LE_---0LF_0RD0LB`

@@ -82,6 +82,23 @@ validStack5_step_closed
     (cfg : Cfg (Fin 2) (Fin 6)) (h : ValidStack5 cfg) : ∃ cfg', (cfg [target_tm]⊢⁺ cfg') ∧ (ValidStack5 cfg' ∨ (step target_tm cfg').isNone)
 ```
 
+### Tapes they prove halting
+
+Shapes taken from their statements "this tape halts": the machine halts from every tape that holds one, whatever else is on it (each was run here). Read left to right; the head is on the cell after `>`. The last column is the closest that the first 3·10^8 steps from blank tape came.
+
+| shape | steps to the halt | closest approach | their statement |
+|---|---|---|---|
+| `F> 0 0 0` | 2 | 1 of 2 cells wrong, 3,107 times; always the cell 1 to the right | `validStack5_halt_F0_nil`, `validStack5_halt_FR_nil` |
+| `0 A> 1 0 0 0` | 5 | 1 of 4 cells wrong, 22,808 times | `validStack5_halt_AL_zero_nil` |
+| `B> 1 1 0 0 0` | 6 | 1 of 4 cells wrong, 22,807 times | `validStack5_halt_BR_one_nil` |
+| `F> 1 1 1 0 0 0` | 7 | 1 of 5 cells wrong, 3,112 times | `validStack5_halt_FR_two_nil` |
+| `B> 1 0 1 1 0 0 0` | 8 | 1 of 6 cells wrong, 19,692 times | `validStack5_halt_BR_zero_one_nil` |
+
+- **Complete:** every halt passes one of these shapes (backward search from the undefined transition), so the machine halts exactly when it reaches one.
+- This machine can only halt on untouched tape at the right end (`holdouts/HALT_SIDE.md`), so a shape matters only when it stands at that end. Every shape listed can stand there, so none is ruled out.
+
+Method and limits: [`holdouts/HALT_SHAPES.md`](../HALT_SHAPES.md).
+
 ## Wiki and community tracker
 
 - Tracker class: Unknown.

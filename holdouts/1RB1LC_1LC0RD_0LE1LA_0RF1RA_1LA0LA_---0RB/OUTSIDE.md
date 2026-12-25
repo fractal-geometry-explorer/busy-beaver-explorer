@@ -144,6 +144,22 @@ step_CL_odd_any
     (k : ℕ) : ∀ (X Y : tape), (((([1] ^ (2 * k + 2)) +> (0 >> X)) <{{C}} Y)) [target_tm]⊢⁺ ((0 >> X) <{{C}} (([1] ^ (2 * k + 2)) +> Y))
 ```
 
+### Tapes they prove halting
+
+Shapes taken from their statements "this tape halts": the machine halts from every tape that holds one, whatever else is on it (each was run here). Read left to right; the head is on the cell after `>`. The last column is the closest that the first 3·10^8 steps from blank tape came.
+
+| shape | steps to the halt | closest approach | their statement |
+|---|---|---|---|
+| `D> 0 0` | 1 | 1 of 1 cells wrong, 24,964 times | `validStack630_halt_D0_nil` |
+| `B> 1 0 0` | 2 | 1 of 2 cells wrong, 57,026 times | `validStack630_halt_BR_zero` |
+| `D> 0 1 1 0 0` | 4 | 1 of 4 cells wrong, 40 times; always the cell 3 to the right | `validStack630_halt_D0_one` |
+| `0 0 0 A> 1 1 0 0` | 9 | 1 of 6 cells wrong, 79 times | `validStack630_halt_AL_zero_zero` |
+
+- **Complete:** every halt passes one of these shapes (backward search from the undefined transition), so the machine halts exactly when it reaches one.
+- Against our open condition "The fold map reaches a halt": same as our halts-iff. Lean already proves that the machine halts exactly when the orbit reaches its halting case. The shape is the tape at that moment, so it repeats one direction of that theorem and says nothing about whether the orbit gets there.
+
+Method and limits: [`holdouts/HALT_SHAPES.md`](../HALT_SHAPES.md).
+
 ## Wiki and community tracker
 
 - Tracker class: Quadratic Mess.

@@ -4,7 +4,8 @@ usage: python3 tools/outside/folders.py SRC [MACHINE...]
 
 SRC holds google-deepmind/cryptids checkouts named in dm_extract.SOURCES (needed for the rule statements). Everything
 else comes from this repository: holdouts/external.json, dm_frontier.json, known.json, dm_stepmaps_deep.json,
-accel_runs.json and tools/outside/{sources,maps,runs}.json. The six studied machines get the file in their bb6-* folder.
+accel_runs.json, tools/outside/{sources,maps,runs}.json and tools/outside/halt_shapes. The six studied machines get the
+file in their bb6-* folder.
 Nothing is checked here except where the text says so.
 """
 import json
@@ -18,6 +19,7 @@ HOLD = os.path.join(REPO, "holdouts")
 sys.path[:0] = [HERE, HOLD]
 import build_pages  # noqa: E402
 import gen  # noqa: E402
+from halt_shapes import page as halt_page  # noqa: E402
 
 DATE = "25 December 2026"
 WIKI = "https://wiki.bbchallenge.org/wiki/"
@@ -155,6 +157,7 @@ def page(m, D, src):
                         "steps\", `⊢*` \"in any number of steps\"); the names are the theorems in the file above."
                         + (f" {left} longer or further statements are only in the file." if left else ""), "", "```text"]
                 out += rules + ["```", ""]
+        out += halt_page.section(m)
     # busycoq
     bc = {f: h for f, h in S["busycoq"].get(m, {}).items()}
     if bc:

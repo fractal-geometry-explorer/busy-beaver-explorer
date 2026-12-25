@@ -91,6 +91,22 @@ step_C
     (k a b : ℕ) : ∃ cfg', ReachesPlus target (cfg_C k a b) cfg' ∧ (IsInPatternSet ps cfg' ∨ (step target cfg').isNone)
 ```
 
+### Tapes they prove halting
+
+Shapes taken from their statements "this tape halts": the machine halts from every tape that holds one, whatever else is on it (each was run here). Read left to right; the head is on the cell after `>`. The last column is the closest that the first 3·10^8 steps from blank tape came.
+
+| shape | steps to the halt | closest approach | their statement |
+|---|---|---|---|
+| `C> 0 1 0 0` | 3 | 1 of 3 cells wrong, 9,934 times | `step_C_a0` |
+| `C> 0 1 0 1 0 0` | 5 | 1 of 5 cells wrong, 10 times; always the cell 4 to the right | `step_C_a1_b0` |
+| `C> 0 1 0 1 0 1 0 0` | 7 | 1 of 7 cells wrong, once; always the cell 2 to the right | `step_C_a1_b1` |
+
+- **Complete:** every halt passes one of these shapes (backward search from the undefined transition), so the machine halts exactly when it reaches one.
+- Against our open condition "Event maps with a counter run-out": same as our halts-iff. Lean already proves that the machine halts exactly when the orbit reaches its halting case. The shape is the tape at that moment, so it repeats one direction of that theorem and says nothing about whether the orbit gets there.
+- This machine can only halt on untouched tape at the right end (`holdouts/HALT_SIDE.md`), so a shape matters only when it stands at that end. Every shape listed can stand there, so none is ruled out.
+
+Method and limits: [`holdouts/HALT_SHAPES.md`](../HALT_SHAPES.md).
+
 ## busycoq (github.com/ccz181078/busycoq, BB6 at `2e09779`)
 
 - [verify/Eqv_Misc.v, line 9](https://github.com/ccz181078/busycoq/blob/2e09779/verify/Eqv_Misc.v#L9): `LC_ws:  LC ([D1;D11;D11]^^n) 0 = 0inf <* w^^n`

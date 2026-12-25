@@ -88,6 +88,28 @@ multiStep_trans_aux
     ∀ {n₁ n₂ : ℕ} {c₁ c₂ c₃ : Cfg (Fin 2) (Fin 6)}, multiStep target_tm c₁ n₁ = some c₂ → multiStep target_tm c₂ n₂ = some c₃ → multiStep target_tm c₁ (n₁ + n₂) = some c₃
 ```
 
+### Tapes they prove halting
+
+Shapes taken from their statements "this tape halts": the machine halts from every tape that holds one, whatever else is on it (each was run here). Read left to right; the head is on the cell after `>`. The last column is the closest that the first 3·10^8 steps from blank tape came.
+
+| shape | steps to the halt | closest approach | their statement |
+|---|---|---|---|
+| `B> 1 0 0` | 2 | 1 of 2 cells wrong, 1,045 times | `scan_odd_tail_halts` |
+| `A> 0 1 0 0` | 3 | 1 of 3 cells wrong, once; always the cell 1 to the right | `step_mode0_even_head_odd_tail_halts` |
+| `B> 1 1 1 0 0` | 4 | 1 of 4 cells wrong, 1,246 times | `scan_odd_tail_halts` |
+| `A> 0 1 1 1 0 0` | 5 | 1 of 5 cells wrong, once; always the cell 4 to the right | `step_mode0_even_head_odd_tail_halts` |
+| `B> 1 0 1 1 0 0` | 5 | 1 of 5 cells wrong, 202 times | `scan_odd_tail_halts` |
+| `A> 0 1 0 1 1 0 0` | 6 | 1 of 6 cells wrong, once; always the cell 2 to the right | `step_mode0_even_head_odd_tail_halts` |
+| `B> 1 1 1 1 1 0 0` | 6 | 1 of 6 cells wrong, 1,246 times | `scan_odd_tail_halts` |
+| `A> 0 1 1 1 1 1 0 0` | 7 | 1 of 7 cells wrong, 5 times | `step_mode0_even_head_odd_tail_halts` |
+
+112 longer shapes from the same statements are left out.
+
+- **Complete:** every halt passes one of these shapes (backward search from the undefined transition), so the machine halts exactly when it reaches one.
+- This machine can only halt on untouched tape at the right end (`holdouts/HALT_SIDE.md`), so a shape matters only when it stands at that end. Every shape listed can stand there, so none is ruled out.
+
+Method and limits: [`holdouts/HALT_SHAPES.md`](../HALT_SHAPES.md).
+
 ## busycoq (github.com/ccz181078/busycoq, BB6 at `2e09779`)
 
 - [verify/Eqv_Misc.v, line 397](https://github.com/ccz181078/busycoq/blob/2e09779/verify/Eqv_Misc.v#L397): proved to halt together with `1RB1LA_1LC0RE_1LF1LD_1RE0LC_1RA1RE_---0LD`

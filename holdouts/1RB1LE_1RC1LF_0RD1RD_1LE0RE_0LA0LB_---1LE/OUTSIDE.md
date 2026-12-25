@@ -122,6 +122,28 @@ absorb_zero_B_one_cons
     (L' R' : List ℕ) (d₂ : ℕ) : (cfg_B (0 :: 0 :: L') (1 :: d₂ :: R')) [target_tm]⊢⁺ (cfg_B (3 :: 0 :: L') (d₂ :: R'))
 ```
 
+### Tapes they prove halting
+
+Shapes taken from their statements "this tape halts": the machine halts from every tape that holds one, whatever else is on it (each was run here). Read left to right; the head is on the cell after `>`. The last column is the closest that the first 3·10^8 steps from blank tape came.
+
+| shape | steps to the halt | closest approach | their statement |
+|---|---|---|---|
+| `0 1 E> 1` | 2 | 1 of 2 cells wrong, 37,492,417 times | `e_block_mod2` |
+| `0 1 1 D> 0` | 3 | 1 of 3 cells wrong, 9,480 times | `rule_D_mod1` |
+| `0 1 1 A> 0 1` | 5 | 2 of 4 cells wrong, 37,474,425 times | `rule_A_mod1` |
+| `0 1 1 1 E> 0` | 4 | 1 of 4 cells wrong, 9,397 times | `rule_E_mod2` |
+| `0 1 1 1 1 E> 1` | 5 | 1 of 5 cells wrong, 37,473,564 times | `e_block_mod2` |
+| `0 1 1 1 1 1 D> 0` | 6 | 1 of 6 cells wrong, 9,405 times | `rule_D_mod1` |
+| `0 1 1 1 1 1 A> 0 1` | 8 | 2 of 7 cells wrong, 37,455,652 times | `rule_A_mod1` |
+| `0 1 1 1 1 1 1 E> 0` | 7 | 1 of 7 cells wrong, 9,374 times; always the cell 7 to the left | `rule_E_mod2` |
+
+16 longer shapes from the same statements are left out.
+
+- **Complete:** every halt passes one of these shapes (backward search from the undefined transition), so the machine halts exactly when it reaches one.
+- Against our open condition "Every overflow cycle lands on another block list": already in our reduction. Their families are the last sweeps before the halt, with odd runs at the head. Our Lean overflow laws already cover every run up to 14, which is more.
+
+Method and limits: [`holdouts/HALT_SHAPES.md`](../HALT_SHAPES.md).
+
 ## busycoq (github.com/ccz181078/busycoq, BB6 at `2e09779`)
 
 - [verify/Eqv.v, line 1576](https://github.com/ccz181078/busycoq/blob/2e09779/verify/Eqv.v#L1576): proved to halt together with `1LB0RC_1LC1RF_0LD1LD_1RE0LE_0RA0RB_---1RE`

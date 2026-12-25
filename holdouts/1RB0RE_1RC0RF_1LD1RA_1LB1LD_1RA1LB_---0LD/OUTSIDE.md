@@ -110,6 +110,13 @@ segmented_system_closed
     ∀ s, ValidSeg s → ∃ cfg', ((evalCfg s) [target_tm]⊢⁺ cfg') ∧ ((∃ s', ValidSeg s' ∧ cfg' = evalCfg s') ∨ (step target_tm cfg').isNone)
 ```
 
+### Tapes they prove halting
+
+- No tape obtained from: `tm_halt_to_tm324`, `tm_halt_to_target`. Read them in their file.
+- It is on neither of our two lists of near misses, so there was no stated condition to compare with.
+
+Method and limits: [`holdouts/HALT_SHAPES.md`](../HALT_SHAPES.md).
+
 ## busycoq (github.com/ccz181078/busycoq, BB6 at `2e09779`)
 
 - [verify/Eqv_v2.v, line 10280](https://github.com/ccz181078/busycoq/blob/2e09779/verify/Eqv_v2.v#L10280): proved to halt together with `1LB1RD_1LC1LB_1RA0RF_1RC0RE_1RD1LC_---0LB`

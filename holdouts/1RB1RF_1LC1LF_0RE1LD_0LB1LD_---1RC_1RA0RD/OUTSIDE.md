@@ -99,6 +99,13 @@ rule_13
     (a b : ℕ) : ReachesPlus target (cfg_E a (b + 2) 1) (cfg_E 0 b (2 * a + 5))
 ```
 
+### Tapes they prove halting
+
+- No tape obtained from: `rule_7`. Read them in their file.
+- Against our open condition "Event maps with a counter run-out": same as our halts-iff. Lean already proves that the machine halts exactly when the orbit reaches its halting case. The shape is the tape at that moment, so it repeats one direction of that theorem and says nothing about whether the orbit gets there.
+
+Method and limits: [`holdouts/HALT_SHAPES.md`](../HALT_SHAPES.md).
+
 ## Other repositories
 
 - [rwst/bbchallenge: 1RB1RF_1LC1LF_0RE1LD_0LB1LD_---1RC_1RA0RD](https://github.com/rwst/bbchallenge/tree/a9581b9/1RB1RF_1LC1LF_0RE1LD_0LB1LD_---1RC_1RA0RD) (3 files name this machine)

@@ -60,6 +60,19 @@ step_R_closed
     (l : List OdomTok) (w : tape) : ∃ cfg', ((cfg_R l w) [target_tm]⊢⁺ cfg') ∧ (IsInOdomSystem cfg' ∨ (step target_tm cfg').isNone)
 ```
 
+### Tapes they prove halting
+
+Shapes taken from their statements "this tape halts": the machine halts from every tape that holds one, whatever else is on it (each was run here). Read left to right; the head is on the cell after `>`. The last column is the closest that the first 3·10^8 steps from blank tape came.
+
+| shape | steps to the halt | closest approach | their statement |
+|---|---|---|---|
+| `C> 1 1 1` | 2 | 1 of 2 cells wrong, 12,500,339 times | `step_R_111_halt` |
+
+- Not shown to be complete: there may be other ways to halt.
+- Against our open condition "No round's cascade halts at the word's right end": already in our reduction. The shapes 1 1 1 and 1 1 1 1 at C are the word our visit law already names. They give no reason why the cascade misses the end of the word.
+
+Method and limits: [`holdouts/HALT_SHAPES.md`](../HALT_SHAPES.md).
+
 ## busycoq (github.com/ccz181078/busycoq, BB6 at `2e09779`)
 
 - [verify/Eqv_Misc.v, line 6980](https://github.com/ccz181078/busycoq/blob/2e09779/verify/Eqv_Misc.v#L6980): proved to halt together with `1RB0LB_0RC0LD_1LD1RE_0LA0RB_0RD0RF_0LA---`

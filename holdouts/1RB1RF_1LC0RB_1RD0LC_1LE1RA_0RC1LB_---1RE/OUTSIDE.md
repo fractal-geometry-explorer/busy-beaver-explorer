@@ -112,6 +112,25 @@ one_sided_word_stack_halt_sound
     ∀ s, evalOneSidedValid guardSpec s = true → stepStack s = none → ∃ (n_h : ℕ) (cfg_h : Cfg (Fin 2) (Fin 6)), n_h ≤ 64 ∧ ((evalStackCfg s) [target_tm]⊢^{n_h} cfg_h) ∧ (step target_tm cfg_h).isNone
 ```
 
+### Tapes they prove halting
+
+Shapes taken from their statements "this tape halts": the machine halts from every tape that holds one, whatever else is on it (each was run here). Read left to right; the head is on the cell after `>`. The last column is the closest that the first 3·10^8 steps from blank tape came.
+
+| shape | steps to the halt | closest approach | their statement |
+|---|---|---|---|
+| `A> 1 0` | 1 | 1 of 1 cells wrong, 1,667,170 times | `halt_sound_tm676`, `one_sided_word_stack_halt_sound` |
+| `D> 1 1 0` | 2 | 1 of 2 cells wrong, 3,335,342 times | `halt_sound_tm676`, `one_sided_word_stack_halt_sound` |
+| `0 0 E> 1 0` | 5 | 1 of 3 cells wrong, 5,228 times; always the cell 1 to the right | `halt_sound_tm676`, `one_sided_word_stack_halt_sound` |
+| `1 1 D> 0 0 1 0` | 9 | 1 of 5 cells wrong, 672,914 times | `halt_sound_tm676`, `one_sided_word_stack_halt_sound` |
+| `0 E> 0 0 0 0 0 1 1 0` | 13 | 2 of 8 cells wrong, 2,031 times | `halt_sound_tm676`, `one_sided_word_stack_halt_sound` |
+| `0 0 0 1 1 1 0 0 1 1 1 0 0 D> 0 0 0 0 0 0 0 0 0 0 1 0` | 125 | 2 of 24 cells wrong, once | `halt_sound_tm676`, `one_sided_word_stack_halt_sound` |
+| `00000011100111001110011100 D> 000000000000010` | 414 | 5 of 40 cells wrong, 7 times | `halt_sound_tm676`, `one_sided_word_stack_halt_sound` |
+
+- **Complete:** every halt passes one of these shapes (backward search from the undefined transition), so the machine halts exactly when it reaches one.
+- Against our open condition "A Long49-style counter behind doublers": does not touch the missing piece. One shape holds 0 1 1 0, the damaged doubler. The missing piece is a lower bound on how often the counter is called.
+
+Method and limits: [`holdouts/HALT_SHAPES.md`](../HALT_SHAPES.md).
+
 ## busycoq (github.com/ccz181078/busycoq, BB6 at `2e09779`)
 
 - [verify/CTLv1.v](https://github.com/ccz181078/busycoq/blob/2e09779/verify/CTLv1.v): the same table started in another state.

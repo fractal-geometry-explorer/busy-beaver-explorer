@@ -115,6 +115,13 @@ step_state
     ∀ s : State, match next s with | some s' => ReachesPlus target (encode s) (encode s') | none => ∃ cfg', ReachesStar target (encode s) cfg' ∧ (step target cfg').isNone = true | .P_1 0 b c 0 => by simp only [next] split_ifs with h · have h_r
 ```
 
+### Tapes they prove halting
+
+- No tape obtained from: `rule_6_halt`, `rule_8_halt`, `rule_13_halt`, `rule_18_halt`, `rule_23_halt`, `rule_28_halt`. Read them in their file.
+- Against our open condition "A near-power-of-2 chain": no tape obtained. No tape could be sampled. Their six halting rules are the stops of the map, which our halts-iff already covers.
+
+Method and limits: [`holdouts/HALT_SHAPES.md`](../HALT_SHAPES.md).
+
 ## busycoq (github.com/ccz181078/busycoq, BB6 at `2e09779`)
 
 - [verify/Eqv_v2.v, line 10510](https://github.com/ccz181078/busycoq/blob/2e09779/verify/Eqv_v2.v#L10510): proved to halt together with `1LB0LD_1LC1LF_1RD---_1RE1LA_0RF0RB_0RA0LC`

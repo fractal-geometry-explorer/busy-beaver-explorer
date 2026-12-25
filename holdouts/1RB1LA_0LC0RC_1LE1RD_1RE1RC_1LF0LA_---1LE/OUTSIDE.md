@@ -87,6 +87,20 @@ step_P
     (m k : ℕ) : ∃ cfg', ReachesPlus target (cfg_P m k) cfg' ∧ (IsInPatternSet ps cfg' ∨ (step target cfg').isNone)
 ```
 
+### Tapes they prove halting
+
+Shapes taken from their statements "this tape halts": the machine halts from every tape that holds one, whatever else is on it (each was run here). Read left to right; the head is on the cell after `>`. The last column is the closest that the first 3·10^8 steps from blank tape came.
+
+| shape | steps to the halt | closest approach | their statement |
+|---|---|---|---|
+| `0 0 0 1 E> 1` | 8 | 1 of 4 cells wrong, 3 times | `step_P_m1` |
+
+- Not shown to be complete: there may be other ways to halt.
+- Against our open condition "p + 3 a power of two": same as our halts-iff. Lean already proves that the machine halts exactly when the orbit reaches its halting case. The shape is the tape at that moment, so it repeats one direction of that theorem and says nothing about whether the orbit gets there.
+- This machine can only halt on untouched tape at the left end (`holdouts/HALT_SIDE.md`), so a shape matters only when it stands at that end. Every shape listed can stand there, so none is ruled out.
+
+Method and limits: [`holdouts/HALT_SHAPES.md`](../HALT_SHAPES.md).
+
 ## busycoq (github.com/ccz181078/busycoq, BB6 at `2e09779`)
 
 - [verify/Eqv_v3.v, line 10449](https://github.com/ccz181078/busycoq/blob/2e09779/verify/Eqv_v3.v#L10449): proved to halt together with `1LB1RA_1LC0LE_1RD0RA_---1RC_1RC1LF_1LC1LE`

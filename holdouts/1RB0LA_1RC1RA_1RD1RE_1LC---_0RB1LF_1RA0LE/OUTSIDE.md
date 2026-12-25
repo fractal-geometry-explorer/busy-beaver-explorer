@@ -85,6 +85,28 @@ one_sided_word_stack_step_sound
     ∀ s s', evalOneSidedValid guardSpec s = true → stepStack s = some s' → evalOneSidedValid guardSpec s' = true ∧ ∃ n, UnifiedJBLU specL specR (modeIsRight s.mode) (modeIsRight s'.mode) (gsEffCushionLen specL (modePfxL s.mode) s.L) (gsEffCushionLen specR (modePfxR s.mode) s.R) (gsEffCushionLen specL (modePfxL s'.mode) s'.L) (gsEffCushionLen specR (modePfxR s'.mode) s'.R) s.L s'.L s.R s'.R n ∧ (modeIsRight s.mode = true → modeIsRight s'.mode = false → GSFinalStepDir target_tm (evalStackCfg s) n Dir.left) ∧ (modeIsRight s.mode = false → modeIsRight s'.mode = true → GSFinalStepDir target_tm (evalStackCfg s) n Dir.right) ∧ ((evalStackCfg s) [target_tm]⊢^{n} evalStackCfg s')
 ```
 
+### Tapes they prove halting
+
+Shapes taken from their statements "this tape halts": the machine halts from every tape that holds one, whatever else is on it (each was run here). Read left to right; the head is on the cell after `>`. The last column is the closest that the first 3·10^8 steps from blank tape came.
+
+| shape | steps to the halt | closest approach | their statement |
+|---|---|---|---|
+| `B> 0 0 1` | 2 | 1 of 2 cells wrong, 9,671,234 times; always the cell 2 to the right | `halt_mCR_001`, `one_sided_word_stack_halt_sound` |
+| `0 B> 1 1 1` | 6 | 1 of 3 cells wrong, 9,671,003 times | `halt_mCR_0_111`, `one_sided_word_stack_halt_sound` |
+| `0 F> 0 1 1` | 6 | 2 of 3 cells wrong, 4,835,509 times | `one_sided_word_stack_halt_sound` |
+| `0 F> 1 0 1` | 4 | 2 of 3 cells wrong, 4,835,938 times | `one_sided_word_stack_halt_sound` |
+| `F> 0 0 0 0 1` | 4 | 3 of 4 cells wrong, 4,835,509 times | `one_sided_word_stack_halt_sound` |
+| `B> 0 1 0 1 1 1` | 9 | 1 of 5 cells wrong, 9,671,003 times | `one_sided_word_stack_halt_sound` |
+| `0 0 0 B> 0 0 0 1` | 29 | 1 of 6 cells wrong, 429 times; always the cell 1 to the right | `one_sided_word_stack_halt_sound` |
+| `F> 0 0 1 0 0 0 1` | 6 | 3 of 6 cells wrong, once | `one_sided_word_stack_halt_sound` |
+
+31 longer shapes from the same statements are left out.
+
+- **Complete:** every halt passes one of these shapes (backward search from the undefined transition), so the machine halts exactly when it reaches one.
+- Against our open condition "The parity law of the 0-runs": used in a proof. DeepMind's shapes are complete: every halt passes one of them. That pointed at the one step here that rested on reading the table, and it is now a Lean theorem (`halts_blank_iff_B`, `lean/OnlyWayIn.lean`): the machine halts if and only if the run reaches B> 0 0 1. The parity law itself is untouched.
+
+Method and limits: [`holdouts/HALT_SHAPES.md`](../HALT_SHAPES.md).
+
 ## busycoq (github.com/ccz181078/busycoq, BB6 at `2e09779`)
 
 - [verify/Eqv_v2.v](https://github.com/ccz181078/busycoq/blob/2e09779/verify/Eqv_v2.v): the same table started in another state.

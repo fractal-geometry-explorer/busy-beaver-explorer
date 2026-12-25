@@ -76,6 +76,21 @@ validStack784_step_closed
     (cfg : Cfg (Fin 2) (Fin 6)) (h : ValidStack784 cfg) : ∃ cfg', (cfg [target_tm]⊢⁺ cfg') ∧ (ValidStack784 cfg' ∨ (step target_tm cfg').isNone)
 ```
 
+### Tapes they prove halting
+
+Shapes taken from their statements "this tape halts": the machine halts from every tape that holds one, whatever else is on it (each was run here). Read left to right; the head is on the cell after `>`. The last column is the closest that the first 3·10^8 steps from blank tape came.
+
+| shape | steps to the halt | closest approach | their statement |
+|---|---|---|---|
+| `0 B> 0` | 1 | 1 of 1 cells wrong, 29,991,989 times | `mode_B0_nil_L_halts`, `mode_B1_nil_L_halts` |
+| `0 0 F> 0` | 2 | 1 of 2 cells wrong, 40,568 times | `counterexample_validStack_FL_nil_halts` |
+| `0 1 0 1 D> 0 0` | 12 | 2 of 5 cells wrong, 29,951,349 times | `mode_D1_zero_s0_zero_halts` |
+
+- **Complete:** every halt passes one of these shapes (backward search from the undefined transition), so the machine halts exactly when it reaches one.
+- Against our open condition "A 4/3 round map reaches a halting tail": same as our halts-iff. Lean already proves that the machine halts exactly when the orbit reaches its halting case. The shape is the tape at that moment, so it repeats one direction of that theorem and says nothing about whether the orbit gets there.
+
+Method and limits: [`holdouts/HALT_SHAPES.md`](../HALT_SHAPES.md).
+
 ## Other repositories
 
 - [thomasreus-bb/bb6-vampire-family-1RB0LA_0RC0RB_1LD1LA_1LC1RE_1RF0RD_1LC---: scan/m105](https://github.com/thomasreus-bb/bb6-vampire-family-1RB0LA_0RC0RB_1LD1LA_1LC1RE_1RF0RD_1LC---/tree/17a0bf5/scan/m105) (8 files name this machine)

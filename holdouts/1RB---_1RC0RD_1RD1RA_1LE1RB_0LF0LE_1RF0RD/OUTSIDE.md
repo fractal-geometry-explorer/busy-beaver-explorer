@@ -50,6 +50,28 @@ stepMacro_none_halts
     ∀ s, ValidState s → stepMacro s = none → ∃ (n_h : ℕ) (cfg_h : Cfg (Fin 2) (Fin 6)), 1 ≤ n_h ∧ n_h ≤ 32 ∧ ((evalCfg s) [target_tm]⊢^{n_h} cfg_h) ∧ (step target_tm cfg_h).isNone
 ```
 
+### Tapes they prove halting
+
+Shapes taken from their statements "this tape halts": the machine halts from every tape that holds one, whatever else is on it (each was run here). Read left to right; the head is on the cell after `>`. The last column is the closest that the first 3·10^8 steps from blank tape came.
+
+| shape | steps to the halt | closest approach | their statement |
+|---|---|---|---|
+| `B> 0 1 1` | 2 | 1 of 2 cells wrong, 6,818,163 times | `stepErBody_none_halts` |
+| `0 0 1 0 1 0 1 1 B> 0 0 0` | 76 | 2 of 10 cells wrong, 5 times | `stepErBody_none_halts` |
+| `0 0 0 0 1 0 1 1 1 1 B> 0 0 0` | 108 | 2 of 12 cells wrong, 3 times | `stepErBody_none_halts` |
+| `0 1 0 1 0 1 B> 0 0 0 1 1 0 1 1` | 37 | 2 of 13 cells wrong, once | `stepErBody_none_halts` |
+| `0 1 0 1 0 1 0 1 1 1 B> 0 0 0 1` | 75 | 1 of 13 cells wrong, 3 times; always the cell 2 to the left | `stepErBody_none_halts` |
+| `0 0 1 0 1 0 1 1 1 1 1 B> 0 0 0 0 1 1` | 85 | 3 of 16 cells wrong, 817,466 times | `stepErBody_none_halts` |
+| `0 0 1 0 1 0 1 0 1 1 1 1 1 1 1 B> 0 0 0 1` | 169 | 3 of 18 cells wrong, 10,727 times | `stepErBody_none_halts` |
+| `0 0 0 1 0 1 0 1 1 1 1 1 1 1 1 B> 0 0 0 1` | 225 | 3 of 18 cells wrong, 16,391 times | `stepErBody_none_halts` |
+
+19 longer shapes from the same statements are left out.
+
+- **Complete:** every halt passes one of these shapes (backward search from the undefined transition), so the machine halts exactly when it reaches one.
+- Against our open condition "An overflow lands on (d, M, 2^(d+1) + 1)": same as our halts-iff. Lean already proves that the machine halts exactly when the orbit reaches its halting case. The shape is the tape at that moment, so it repeats one direction of that theorem and says nothing about whether the orbit gets there.
+
+Method and limits: [`holdouts/HALT_SHAPES.md`](../HALT_SHAPES.md).
+
 ## Wiki and community tracker
 
 - Tracker class: Shift-overflow counter.

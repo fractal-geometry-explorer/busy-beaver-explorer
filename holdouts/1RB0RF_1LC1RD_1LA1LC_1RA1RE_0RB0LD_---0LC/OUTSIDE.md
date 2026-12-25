@@ -91,6 +91,28 @@ tm_aux_to_main
     (L R : tape) : (((1 >> L) <{{3}} (0 >> R)) [target_tm]⊢^{2} ((0 >> 1 >> L) {{1}}> R))
 ```
 
+### Tapes they prove halting
+
+Shapes taken from their statements "this tape halts": the machine halts from every tape that holds one, whatever else is on it (each was run here). Read left to right; the head is on the cell after `>`. The last column is the closest that the first 3·10^8 steps from blank tape came.
+
+| shape | steps to the halt | closest approach | their statement |
+|---|---|---|---|
+| `0 C> 0 0 1 0` | 5 | 1 of 4 cells wrong, 4,581,370 times | `one_sided_word_stack_halt_sound` |
+| `0 0 0 C> 0 0 0 0 0 0 1 0` | 37 | 1 of 10 cells wrong, 566 times; always the cell 6 to the right | `one_sided_word_stack_halt_sound` |
+| `0 0 0 C> 0 0 0 0 1 0 1 0` | 25 | 1 of 10 cells wrong, once; always the cell 6 to the right | `one_sided_word_stack_halt_sound` |
+| `0 C> 0 1 1 1 1 1 1 1 1 0 0 1 0` | 32 | 1 of 13 cells wrong, 117 times; always the cell 11 to the right | `one_sided_word_stack_halt_sound` |
+| `0 0 0 0 0 C> 0 0 0 0 0 0 0 0 0 0 1 0` | 85 | 1 of 16 cells wrong, 566 times | `one_sided_word_stack_halt_sound` |
+| `0 0 0 0 0 0 0 0 0 C> 0 0 1 1 1 1 0 0` | 167 | 1 of 16 cells wrong, 566 times; always the cell 1 to the right | `one_sided_word_stack_halt_sound` |
+| `00111111111111111 C> 100000010` | 100 | 3 of 25 cells wrong, 312 times | `one_sided_word_stack_halt_sound` |
+| `0000 C> 0100111100111100111111010` | 90 | 5 of 28 cells wrong, 35 times | `one_sided_word_stack_halt_sound` |
+
+4 longer shapes from the same statements are left out.
+
+- Not shown to be complete: there may be other ways to halt.
+- It is on neither of our two lists of near misses, so there was no stated condition to compare with.
+
+Method and limits: [`holdouts/HALT_SHAPES.md`](../HALT_SHAPES.md).
+
 ## busycoq (github.com/ccz181078/busycoq, BB6 at `2e09779`)
 
 - [verify/Eqv_v2.v, line 7680](https://github.com/ccz181078/busycoq/blob/2e09779/verify/Eqv_v2.v#L7680): proved to halt together with `1LB1RD_1LC1LB_1RA0RF_1RC1RE_0RA0LD_---0LB`

@@ -95,6 +95,19 @@ step_C
     (m k b : ℕ) : ∃ cfg', ReachesPlus target (cfg_C m k b) cfg' ∧ (IsInPatternSet ps cfg' ∨ (step target cfg').isNone)
 ```
 
+### Tapes they prove halting
+
+Shapes taken from their statements "this tape halts": the machine halts from every tape that holds one, whatever else is on it (each was run here). Read left to right; the head is on the cell after `>`. The last column is the closest that the first 3·10^8 steps from blank tape came.
+
+| shape | steps to the halt | closest approach | their statement |
+|---|---|---|---|
+| `0 1 1 C> 1 1` | 7 | 1 of 4 cells wrong, 184,290 times | `step_C_m2_k0_b2_halt` |
+
+- Not shown to be complete: there may be other ways to halt.
+- Against our open condition "DeepMind's map visits m = 3b + 1": same as our halts-iff. Lean already proves that the machine halts exactly when the orbit reaches its halting case. The shape is the tape at that moment, so it repeats one direction of that theorem and says nothing about whether the orbit gets there.
+
+Method and limits: [`holdouts/HALT_SHAPES.md`](../HALT_SHAPES.md).
+
 ## busycoq (github.com/ccz181078/busycoq, BB6 at `2e09779`)
 
 - [verify/CubicCap.v, line 1678](https://github.com/ccz181078/busycoq/blob/2e09779/verify/CubicCap.v#L1678)

@@ -139,6 +139,19 @@ step_mA0R_57
     (L : List (ℕ × Sep3)) (rt1 : List ℕ) : (evalSegCfg .mA0R L (1 :: rt1)) [target_tm]⊢⁺ evalSegCfg .mBL ((1, .s0) :: L) rt1
 ```
 
+### Tapes they prove halting
+
+Shapes taken from their statements "this tape halts": the machine halts from every tape that holds one, whatever else is on it (each was run here). Read left to right; the head is on the cell after `>`. The last column is the closest that the first 3·10^8 steps from blank tape came.
+
+| shape | steps to the halt | closest approach | their statement |
+|---|---|---|---|
+| `A> 0 1` | 1 | 1 of 1 cells wrong, 35 times | `step_mDR_44_halt` |
+
+- **Complete:** every halt passes one of these shapes (backward search from the undefined transition), so the machine halts exactly when it reaches one.
+- Against our open condition "No block of zeros gets a halting size": end of a case we reduce to. The shape is only the last step before the halt. Our proof has one direction: no halt unless the orbit reaches the named case. The shape is the tape at the end of such a case. That it halts was never in doubt; what is open is whether the orbit gets there.
+
+Method and limits: [`holdouts/HALT_SHAPES.md`](../HALT_SHAPES.md).
+
 ## busycoq (github.com/ccz181078/busycoq, BB6 at `2e09779`)
 
 - [verify/Eqv_v2.v, line 2160](https://github.com/ccz181078/busycoq/blob/2e09779/verify/Eqv_v2.v#L2160): proved to halt together with `1LB1RD_1RC0RC_1LE0LA_0RB---_1RF0LC_1RD1RE`

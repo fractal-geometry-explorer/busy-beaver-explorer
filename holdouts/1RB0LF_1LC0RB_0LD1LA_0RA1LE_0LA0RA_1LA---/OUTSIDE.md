@@ -143,6 +143,21 @@ step_D3B1_1_D5
     (L U R : List (ℕ × ℕ)) : (ModeD L ((1, 2) :: U) R) [target_tm]⊢⁺ (ModeA L U ((2, 0) :: (0, 0) :: R))
 ```
 
+### Tapes they prove halting
+
+Shapes taken from their statements "this tape halts": the machine halts from every tape that holds one, whatever else is on it (each was run here). Read left to right; the head is on the cell after `>`. The last column is the closest that the first 3·10^8 steps from blank tape came.
+
+| shape | steps to the halt | closest approach | their statement |
+|---|---|---|---|
+| `1 A> 1` | 1 | 1 of 1 cells wrong, 28,620,523 times | `mode_AL_ge1_halts`, `counterexample_validStack_AL_ge1_halts` |
+| `1 1 1 B> 0` | 3 | 1 of 3 cells wrong, 11,806,904 times | `counterexample_validStack_BR_ge2_nil_halts` |
+| `1 1 0 D> 1` | 3 | 1 of 3 cells wrong, 12,280 times | `mode_DL_zero_sep0_ge1_halts` |
+
+- **Complete:** every halt passes one of these shapes (backward search from the undefined transition), so the machine halts exactly when it reaches one.
+- It is on neither of our two lists of near misses, so there was no stated condition to compare with.
+
+Method and limits: [`holdouts/HALT_SHAPES.md`](../HALT_SHAPES.md).
+
 ## busycoq (github.com/ccz181078/busycoq, BB6 at `2e09779`)
 
 - [verify/Eqv_v2.v](https://github.com/ccz181078/busycoq/blob/2e09779/verify/Eqv_v2.v): the same table started in another state.

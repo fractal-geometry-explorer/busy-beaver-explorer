@@ -135,6 +135,22 @@ stack_system_closed
     ∀ cfg, IsInStackSystem cfg → ∃ cfg', (cfg [target_tm]⊢⁺ cfg') ∧ (IsInStackSystem cfg' ∨ (step target_tm cfg').isNone)
 ```
 
+### Tapes they prove halting
+
+Shapes taken from their statements "this tape halts": the machine halts from every tape that holds one, whatever else is on it (each was run here). Read left to right; the head is on the cell after `>`. The last column is the closest that the first 3·10^8 steps from blank tape came.
+
+| shape | steps to the halt | closest approach | their statement |
+|---|---|---|---|
+| `1 D> 1` | 1 | 1 of 1 cells wrong, 13 times | `D_head_ge2_halts` |
+| `A> 0 1 1 1` | 3 | 1 of 3 cells wrong, 28,197,893 times | `counterexample_validStack118_M0_ge3_halts` |
+| `1 1 A> 0 0` | 4 | 1 of 3 cells wrong, 14,098,949 times | `counterexample_validStack118_M0_left_ge2_nil_halts`, `counterexample_validStack118_M0_left_ge2_zero_halts` |
+
+- **Complete:** every halt passes one of these shapes (backward search from the undefined transition), so the machine halts exactly when it reaches one.
+- Against our open condition "Every change of stage returns to the stage layout": shows that form alone cannot prove it. These are DeepMind's own counterexamples: tapes inside the set of tapes they reason with that do halt. So the form of the tape alone cannot prove this condition; a proof has to use the sizes that occur in the run. They confirm that a change of stage has to be followed on real tapes.
+- Against our open condition "The stage pair never meets 000 1 in state D": shows that form alone cannot prove it. These are DeepMind's own counterexamples: tapes inside the set of tapes they reason with that do halt. So the form of the tape alone cannot prove this condition; a proof has to use the sizes that occur in the run. The stage pair has a proved joint tape language; the shape 1 D> 1 is a halt of both machines, not the window 0 0 0 D> 1 that is open.
+
+Method and limits: [`holdouts/HALT_SHAPES.md`](../HALT_SHAPES.md).
+
 ## busycoq (github.com/ccz181078/busycoq, BB6 at `2e09779`)
 
 - [verify/Eqv.v, line 748](https://github.com/ccz181078/busycoq/blob/2e09779/verify/Eqv.v#L748): proved to halt together with `1LB---_1RC0LF_0LA0RD_1RE1RA_0LD0RF_0RC0LA`

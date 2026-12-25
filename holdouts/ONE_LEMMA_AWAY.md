@@ -24,6 +24,8 @@ In all, 224 of the <!-- n:undecided -->462<!-- /n --> undecided holdouts appear 
 | F | false or moved: the statement as first written fails, or a thread moved it out of the lemma tier |
 | C | no odds: a certificate question, nothing to perturb |
 
+What the tapes that DeepMind proves halting say about 75 of these entries: [HALT_SHAPES.md](HALT_SHAPES.md).
+
 ## Shortlist
 
 The entries that look cheapest now, and why.
@@ -128,7 +130,7 @@ A structural lemma. Lean (or Coq) proves that the machine never halts if one sta
 
 **Machine.** [1RB0LA_1RC1RA_1RD1RE_1LC---_0RB1LF_1RA0LE](1RB0LA_1RC1RA_1RD1RE_1LC---_0RB1LF_1RA0LE/)
 
-**Proved.** The machine halts exactly from C> 0 1, reached only when B meets 0 0 1 or A meets 0 0 0 1 moving right (the runs in Lean; that there is no other way in rests on reading the table). The token machine (8 December, py/token_machine.py): at the points D (state D on 0) and S (C on 1 after a right move) the tape is closed blocks, an open block, a gap and chains (k, z); one step changes at most two tokens per side, and the only halt is S at a chain with z = 3. New 9 December, lean/Tokens.lean (kernel, token level): every irregular length (block or gap 0 mod 4, even chain, defect) is a charge passed from token to token, and the parity law can break only when a defect meets a lone 1 with a finite gap.
+**Proved.** The machine halts from blank tape if and only if B meets 0 0 1 moving right (lean/OnlyWayIn.lean, halts_blank_iff_B, 25 December, kernel; before, that there is no other way in rested on reading the table). The token machine (8 December, py/token_machine.py): at the points D (state D on 0) and S (C on 1 after a right move) the tape is closed blocks, an open block, a gap and chains (k, z); one step changes at most two tokens per side, and the only halt is S at a chain with z = 3. New 9 December, lean/Tokens.lean (kernel, token level): every irregular length (block or gap 0 mod 4, even chain, defect) is a charge passed from token to token, and the parity law can break only when a defect meets a lone 1 with a finite gap.
 
 **Lemma odds.** class H (hazard: perturbed runs fail at a measurable rate per event; the real run survives by its orbit).
 
@@ -305,7 +307,7 @@ One condition makes two open questions one. Proving it does not decide either ma
 
 ### F05 twin windows: ten pairs
 
-**Condition.** Every time D reads a 1, the window around it is 0 0 D>1 (seven pairs) or 1 0 0 0 D>1 1 (three pairs), where the two tables meet again.
+**Condition.** Every time D reads a 1 with a 0 on its left, the window around it is 0 0 D>1 (seven pairs) or 1 0 0 0 D>1 1 (three pairs), where the two tables meet again. (With a 1 on its left both machines halt, so that case needs no excluding.)
 
 **Machines (20).**
 

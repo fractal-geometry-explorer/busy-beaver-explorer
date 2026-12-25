@@ -43,6 +43,28 @@ Collected by `tools/outside/folders.py` on 25 December 2026. These are other peo
 > Start: A(0, 1), reached after 15 raw TM steps
 > ```
 
+### Tapes they prove halting
+
+Shapes taken from their statements "this tape halts": the machine halts from every tape that holds one, whatever else is on it (each was run here). Read left to right; the head is on the cell after `>`. The last column is the closest that the first 3·10^8 steps from blank tape came.
+
+| shape | steps to the halt | closest approach | their statement |
+|---|---|---|---|
+| `0 0 0 1 D> 0` | 4 | 1 of 4 cells wrong, 74,942,410 times | `close_D_m1_halt` |
+| `0 0 1 0 A> 0 0 0 0` | 18 | 1 of 7 cells wrong, 30 times | `step_A_m0_even` |
+| `0 0 0 1 1 0 A> 0 0 0 0` | 20 | 2 of 9 cells wrong, 2 times | `step_A_m1_even` |
+| `0 0 1 0 1 0 1 0 A> 0 0 0 0 0 0` | 46 | 1 of 13 cells wrong, 26 times | `step_A_m0_even` |
+| `0 0 0 1 1 0 1 0 A> 0 0 0 0 0 0` | 42 | 1 of 13 cells wrong, once; always the cell 5 to the left | `step_A_m1_odd` |
+| `0 0 0 1 1 0 1 0 1 0 A> 0 0 0 0 0 0` | 48 | 2 of 15 cells wrong, once | `step_A_m1_even` |
+| `0 0 1 0 1 0 1 0 1 0 1 0 A> 0 0 0 0 0 0 0 0` | 86 | 1 of 19 cells wrong, 25 times; always the cell 12 to the left | `step_A_m0_even` |
+| `0 0 0 1 1 0 1 0 1 0 1 0 A> 0 0 0 0 0 0 0 0` | 82 | 3 of 19 cells wrong, 27 times | `step_A_m1_odd` |
+
+83 longer shapes from the same statements are left out.
+
+- **Complete:** every halt passes one of these shapes (backward search from the undefined transition), so the machine halts exactly when it reaches one.
+- It is on neither of our two lists of near misses, so there was no stated condition to compare with.
+
+Method and limits: [`holdouts/HALT_SHAPES.md`](../HALT_SHAPES.md).
+
 ## Other repositories
 
 - [Yeyito777/bbchallenge-discoveries: README.md](https://github.com/Yeyito777/bbchallenge-discoveries/tree/36e60d3/README.md)

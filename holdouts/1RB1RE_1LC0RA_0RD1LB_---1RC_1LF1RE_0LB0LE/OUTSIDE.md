@@ -81,6 +81,29 @@ step_A
     (a b c : ℕ) : ∃ cfg', ReachesPlus target (cfg_A a b c) cfg' ∧ (IsInPatternSet ps cfg' ∨ (step target cfg').isNone)
 ```
 
+### Tapes they prove halting
+
+Shapes taken from their statements "this tape halts": the machine halts from every tape that holds one, whatever else is on it (each was run here). Read left to right; the head is on the cell after `>`. The last column is the closest that the first 3·10^8 steps from blank tape came.
+
+| shape | steps to the halt | closest approach | their statement |
+|---|---|---|---|
+| `0 0 0 0 A> 1 0 0 0` | 13 | 1 of 7 cells wrong, 2 times | `step_A_a0_c1` |
+| `0 0 0 0 A> 0 1 1 0 0 0` | 19 | 2 of 9 cells wrong, 14 times | `step_A_a0_c1` |
+| `0 0 0 0 A> 0 1 0 1 1 0 0 0` | 25 | 2 of 11 cells wrong, 14 times | `step_A_a0_c1` |
+| `0 0 0 0 A> 0 1 0 1 0 1 1 0 0 0` | 31 | 2 of 13 cells wrong, 14 times | `step_A_a0_c1` |
+| `0 0 0 0 A> 0 1 0 1 0 1 0 1 1 0 0 0` | 37 | 2 of 15 cells wrong, 15 times | `step_A_a0_c1` |
+| `0 0 0 0 A> 0 1 0 1 0 1 0 1 0 1 1 0 0 0` | 43 | 1 of 17 cells wrong, once; always the cell 2 to the left | `step_A_a0_c1` |
+| `0 0 0 0 A> 0 1 0 1 0 1 0 1 0 1 0 1 1 0 0 0` | 49 | 1 of 19 cells wrong, once; always the cell 3 to the left | `step_A_a0_c1` |
+| `0 0 0 0 A> 0 1 0 1 0 1 0 1 0 1 0 1 0 1 1 0 0 0` | 55 | 1 of 21 cells wrong, once; always the cell 2 to the left | `step_A_a0_c1` |
+
+22 longer shapes from the same statements are left out.
+
+- Not shown to be complete: there may be other ways to halt.
+- Against our open condition "Small reductions to a two- or three-number orbit": same as our halts-iff. Lean already proves that the machine halts exactly when the orbit reaches its halting case. The shape is the tape at that moment, so it repeats one direction of that theorem and says nothing about whether the orbit gets there.
+- This machine can only halt on untouched tape at the right end (`holdouts/HALT_SIDE.md`), so a shape matters only when it stands at that end. Every shape listed can stand there, so none is ruled out.
+
+Method and limits: [`holdouts/HALT_SHAPES.md`](../HALT_SHAPES.md).
+
 ## Other repositories
 
 - [rwst/bbchallenge: 1RB1RE_1LC0RA_0RD1LB_---1RC_1LF1RE_0LB0LE](https://github.com/rwst/bbchallenge/tree/a9581b9/1RB1RE_1LC0RA_0RD1LB_---1RC_1LF1RE_0LB0LE) (6 files name this machine)

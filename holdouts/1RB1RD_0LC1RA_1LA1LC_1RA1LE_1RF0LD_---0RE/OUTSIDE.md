@@ -111,6 +111,29 @@ step_state
     ∀ s : State, match next s with | some s' => ReachesPlus target (encode s) (encode s') | none => ∃ cfg', ReachesStar target (encode s) cfg' ∧ (step target cfg').isNone = true | .P_1 a 0 => rule_1 a | .P_1 a 1 => rule_2 a | .P_1 a (c + 2) => by have ha : (∃ m, a = 2 * m) ∨ (∃ m, a = 2 * m + 1)
 ```
 
+### Tapes they prove halting
+
+Shapes taken from their statements "this tape halts": the machine halts from every tape that holds one, whatever else is on it (each was run here). Read left to right; the head is on the cell after `>`. The last column is the closest that the first 3·10^8 steps from blank tape came.
+
+| shape | steps to the halt | closest approach | their statement |
+|---|---|---|---|
+| `0 1 A> 1 1 0 0` | 9 | 1 of 5 cells wrong, once; always the cell 2 to the left | `rule_4_halt` |
+| `0 1 1 1 A> 1 1 0 0` | 13 | 1 of 7 cells wrong, once; always the cell 4 to the left | `rule_4_halt` |
+| `0 1 1 1 1 1 A> 1 1 0 0` | 17 | 1 of 9 cells wrong, 2 times | `rule_4_halt` |
+| `0 1 1 1 1 1 1 1 A> 1 1 0 0` | 21 | 1 of 11 cells wrong, once; always the cell 8 to the left | `rule_4_halt` |
+| `0 1 1 1 1 1 1 1 1 1 A> 1 1 0 0` | 25 | 1 of 13 cells wrong, once; always the cell 10 to the left | `rule_4_halt` |
+| `0 1 1 1 1 1 1 1 1 1 1 1 A> 1 1 0 0` | 29 | 1 of 15 cells wrong, once; always the cell 12 to the left | `rule_4_halt` |
+| `0 1 1 1 1 1 1 1 1 1 1 1 1 1 A> 1 1 0 0` | 33 | 1 of 17 cells wrong, once; always the cell 14 to the left | `rule_4_halt` |
+| `0 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 A> 1 1 0 0` | 37 | 1 of 19 cells wrong, once; always the cell 16 to the left | `rule_4_halt` |
+
+22 longer shapes from the same statements are left out.
+
+- Not shown to be complete: there may be other ways to halt.
+- Against our open condition "E(x, 0) or E(x, 1)": same as our halts-iff. Lean already proves that the machine halts exactly when the orbit reaches its halting case. The shape is the tape at that moment, so it repeats one direction of that theorem and says nothing about whether the orbit gets there.
+- This machine can only halt on untouched tape at the right end (`holdouts/HALT_SIDE.md`), so a shape matters only when it stands at that end. Every shape listed can stand there, so none is ruled out.
+
+Method and limits: [`holdouts/HALT_SHAPES.md`](../HALT_SHAPES.md).
+
 ## busycoq (github.com/ccz181078/busycoq, BB6 at `2e09779`)
 
 - [verify/CubicCap.v, line 3446](https://github.com/ccz181078/busycoq/blob/2e09779/verify/CubicCap.v#L3446)

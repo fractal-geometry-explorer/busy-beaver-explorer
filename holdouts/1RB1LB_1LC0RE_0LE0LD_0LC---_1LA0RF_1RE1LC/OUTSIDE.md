@@ -124,6 +124,29 @@ one_sided_word_stack_halt_sound
     (s : GuardedStackState StackMode TokL TokR) (hv : evalOneSidedValid guardSpec s = true) (hh : stepStack s = none) : ∃ (n_h : ℕ) (cfg_h : Cfg (Fin 2) (Fin 6)), n_h ≤ 64 ∧ ((evalStackCfg s) [target_tm]⊢^{n_h} cfg_h) ∧ (step target_tm cfg_h).isNone
 ```
 
+### Tapes they prove halting
+
+Shapes taken from their statements "this tape halts": the machine halts from every tape that holds one, whatever else is on it (each was run here). Read left to right; the head is on the cell after `>`. The last column is the closest that the first 3·10^8 steps from blank tape came.
+
+| shape | steps to the halt | closest approach | their statement |
+|---|---|---|---|
+| `1 C> 1` | 1 | 1 of 1 cells wrong, 21,552 times | `halt_sound_core`, `guarded_list_counter_halt_sound` |
+| `1 1 0 0 E> 0 1 1` | 10 | 1 of 6 cells wrong, 4,860 times | `halt_sound_core`, `guarded_list_counter_halt_sound` |
+| `1 0 0 E> 0 0 0 0 0 0 1 1 1 1 0 0` | 81 | 4 of 14 cells wrong, 13 times | `guarded_list_counter_halt_sound` |
+| `1 1 0 1 0 0 0 1 0 0 E> 0 1 0 0 0 0` | 64 | 4 of 15 cells wrong, 25 times | `halt_sound_core` |
+| `1 1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 E> 0 1 1 0 0 0 0` | 218 | 3 of 22 cells wrong, once | `halt_sound_core` |
+| `10001000100000000 F> 0000000000` | 663 | 6 of 26 cells wrong, 40 times | `guarded_list_counter_halt_sound` |
+| `000000 E> 0111111111110000000000` | 589 | 5 of 27 cells wrong, once | `halt_sound_core`, `guarded_list_counter_halt_sound` |
+| `110111100 F> 0001111111100000000` | 315 | 7 of 27 cells wrong, 24 times | `guarded_list_counter_halt_sound` |
+
+12 longer shapes from the same statements are left out.
+
+- **Complete:** every halt passes one of these shapes (backward search from the undefined transition), so the machine halts exactly when it reaches one.
+- No tape obtained from: `one_sided_word_stack_halt_sound`. Read them in their file.
+- It is on neither of our two lists of near misses, so there was no stated condition to compare with.
+
+Method and limits: [`holdouts/HALT_SHAPES.md`](../HALT_SHAPES.md).
+
 ## Wiki and community tracker
 
 - Tracker class: Unknown.

@@ -153,6 +153,28 @@ step_none_state
     (s : State) (hnext : next s = none) : ∃ cfg', ReachesPlus target (encode s) cfg' ∧ (step target cfg').isNone
 ```
 
+### Tapes they prove halting
+
+Shapes taken from their statements "this tape halts": the machine halts from every tape that holds one, whatever else is on it (each was run here). Read left to right; the head is on the cell after `>`. The last column is the closest that the first 3·10^8 steps from blank tape came.
+
+| shape | steps to the halt | closest approach | their statement |
+|---|---|---|---|
+| `0 1 1 D> 1 1 0 0 1` | 13 | 1 of 7 cells wrong, 22 times; always the cell 4 to the right | `step_D230_halt`, `step_none_state` |
+| `0 1 1 D> 1 1 1 1 0 0 1` | 15 | 1 of 9 cells wrong, 2 times; always the cell 5 to the right | `step_D230_halt`, `step_none_state` |
+| `0 1 1 D> 1 1 1 1 1 1 0 0 1` | 17 | 2 of 11 cells wrong, 27,555 times | `step_D230_halt`, `step_none_state` |
+| `0 1 1 D> 1 1 1 1 1 1 1 1 0 0 1` | 19 | 1 of 13 cells wrong, 20 times; always the cell 10 to the right | `step_D230_halt` |
+| `0 1 1 D> 1 1 1 1 1 1 1 1 1 1 0 0 1` | 21 | 2 of 15 cells wrong, 27,516 times | `step_D230_halt` |
+| `0 1 1 D> 1 1 1 1 1 1 1 1 1 1 1 1 0 0 1` | 23 | 1 of 17 cells wrong, 2 times; always the cell 10 to the right | `step_D230_halt`, `step_none_state` |
+| `0 1 1 D> 1 1 1 1 1 1 1 1 1 1 1 1 1 1 0 0 1` | 25 | 1 of 19 cells wrong, 20 times | `step_D230_halt` |
+| `0 1 1 D> 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 0 0 1` | 27 | 2 of 21 cells wrong, 27,453 times | `step_D230_halt` |
+
+22 longer shapes from the same statements are left out.
+
+- Not shown to be complete: there may be other ways to halt.
+- Against our open condition "Epoch maps that halt when m runs out": same as our halts-iff. Lean already proves that the machine halts exactly when the orbit reaches its halting case. The shape is the tape at that moment, so it repeats one direction of that theorem and says nothing about whether the orbit gets there.
+
+Method and limits: [`holdouts/HALT_SHAPES.md`](../HALT_SHAPES.md).
+
 ## busycoq (github.com/ccz181078/busycoq, BB6 at `2e09779`)
 
 - [verify/Eqv_Misc.v, line 248](https://github.com/ccz181078/busycoq/blob/2e09779/verify/Eqv_Misc.v#L248): proved to halt together with `1RB1RA_0RC1RF_1LD---_0LE1LE_1RA1LD_1LD0LF`

@@ -110,6 +110,28 @@ halt_mER_000
     (l r : tape) : ∃ cfg_h, multiStep target_tm_204 (l {{4}}> (0 >> 0 >> 0 >> r)) 2 = some cfg_h ∧ (step target_tm_204 cfg_h).isNone
 ```
 
+### Tapes they prove halting
+
+Shapes taken from their statements "this tape halts": the machine halts from every tape that holds one, whatever else is on it (each was run here). Read left to right; the head is on the cell after `>`. The last column is the closest that the first 3·10^8 steps from blank tape came.
+
+| shape | steps to the halt | closest approach | their statement |
+|---|---|---|---|
+| `D> 0 0` | 1 | 1 of 1 cells wrong, 21,428,307 times | `step_none_halts_orig_204`, `step_none_halts_204` and others |
+| `F> 0 0 0` | 2 | 1 of 2 cells wrong, 175 times | `step_none_halts_orig_204`, `step_none_halts_204` and others |
+| `0 0 1 0 1 B> 0 0 0 0` | 25 | 1 of 8 cells wrong, 91 times | `step_none_halts_orig_204`, `step_none_halts_204` and others |
+| `0 0 0 C> 1 0 0 0 0 0` | 29 | 1 of 8 cells wrong, once; always the cell 2 to the right | `step_none_halts_orig_204`, `step_none_halts_204` and others |
+| `0 0 1 1 1 C> 1 0 0 0` | 17 | 1 of 8 cells wrong, 101 times | `step_none_halts_orig_204`, `step_none_halts_204` and others |
+| `0 0 0 F> 1 1 0 0 0 0` | 31 | 2 of 8 cells wrong, once | `step_none_halts_orig_204`, `step_none_halts_204` and others |
+| `0 0 1 0 1 B> 0 0 0 1 0 0 0` | 28 | 2 of 11 cells wrong, 91 times | `step_none_halts_orig_204`, `step_none_halts_204` and others |
+| `0 0 1 1 1 0 1 1 B> 0 0 0 0 0` | 36 | 4 of 12 cells wrong, 2 times | `step_none_halts_orig_204`, `step_none_halts_204` and others |
+
+5 longer shapes from the same statements are left out.
+
+- **Complete:** every halt passes one of these shapes (backward search from the undefined transition), so the machine halts exactly when it reaches one.
+- Against our open condition "No turn at the left end faces a dead word": already in our reduction. Their shapes are the last steps before a halt. Among them are short tapes with three 0s right after 1 0 pairs, the form of the dead words in our `halts_iff`.
+
+Method and limits: [`holdouts/HALT_SHAPES.md`](../HALT_SHAPES.md).
+
 ## Wiki and community tracker
 
 - Tracker class: Shift-overflow counter.

@@ -140,6 +140,20 @@ validStack278_step_closed
     ∀ cfg, ValidStack278 cfg → ∃ cfg', (cfg [target_tm]⊢⁺ cfg') ∧ (ValidStack278 cfg' ∨ (step target_tm cfg').isNone)
 ```
 
+### Tapes they prove halting
+
+Shapes taken from their statements "this tape halts": the machine halts from every tape that holds one, whatever else is on it (each was run here). Read left to right; the head is on the cell after `>`. The last column is the closest that the first 3·10^8 steps from blank tape came.
+
+| shape | steps to the halt | closest approach | their statement |
+|---|---|---|---|
+| `1 1 1 C> 0` | 3 | 1 of 3 cells wrong, 28,907,455 times | `counterexample_validStack278_M0_add3_halts` |
+| `1 1 0 C> 0 0 1 1` | 15 | 1 of 6 cells wrong, 3,235,347 times | `counterexample_validStack278_stage3_P_ge2_halts` |
+
+- **Complete:** every halt passes one of these shapes (backward search from the undefined transition), so the machine halts exactly when it reaches one.
+- Against our open condition "Every change of stage returns to the stage layout": shows that form alone cannot prove it. These are DeepMind's own counterexamples: tapes inside the set of tapes they reason with that do halt. So the form of the tape alone cannot prove this condition; a proof has to use the sizes that occur in the run. They confirm that a change of stage has to be followed on real tapes.
+
+Method and limits: [`holdouts/HALT_SHAPES.md`](../HALT_SHAPES.md).
+
 ## busycoq (github.com/ccz181078/busycoq, BB6 at `2e09779`)
 
 - [verify/Eqv.v](https://github.com/ccz181078/busycoq/blob/2e09779/verify/Eqv.v): the same table started in another state.
@@ -155,5 +169,4 @@ validStack278_step_closed
 ## Used here
 
 - No runnable outside map, so no simulation here uses one.
-- Deepest run in our ledger: 10^10.5 steps (trusted).
-- DeepMind states a deeper reach (10^295.1).
+- Deepest run in our ledger: 10^4,794 steps (trusted).

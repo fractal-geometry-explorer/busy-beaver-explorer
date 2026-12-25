@@ -106,6 +106,19 @@ rule_F_one_cons
     (a b e : ℕ) (L R : List ℕ) : (encode (.F a b L 1 (e :: R))) [target]⊢⁺ (encode (.F 0 (a + 1) (b :: L) e R))
 ```
 
+### Tapes they prove halting
+
+Shapes taken from their statements "this tape halts": the machine halts from every tape that holds one, whatever else is on it (each was run here). Read left to right; the head is on the cell after `>`. The last column is the closest that the first 3·10^8 steps from blank tape came.
+
+| shape | steps to the halt | closest approach | their statement |
+|---|---|---|---|
+| `0 1 0 1 1 C> 0` | 14 | 1 of 5 cells wrong, 75,497 times | `halt_C_zero_zero` |
+
+- Not shown to be complete: there may be other ways to halt.
+- Against our open condition "F10's halving map reaches a critical frame": same as our halts-iff. Lean already proves that the machine halts exactly when the orbit reaches its halting case. The shape is the tape at that moment, so it repeats one direction of that theorem and says nothing about whether the orbit gets there.
+
+Method and limits: [`holdouts/HALT_SHAPES.md`](../HALT_SHAPES.md).
+
 ## busycoq (github.com/ccz181078/busycoq, BB6 at `2e09779`)
 
 - [verify/Eqv_DoublingShort.v, line 8](https://github.com/ccz181078/busycoq/blob/2e09779/verify/Eqv_DoublingShort.v#L8): `scan_one:  scan b (digit b 1 L) R -[b]=> scan b L (trail b *> R)`

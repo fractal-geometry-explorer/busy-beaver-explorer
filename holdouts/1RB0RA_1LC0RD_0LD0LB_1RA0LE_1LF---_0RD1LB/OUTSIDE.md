@@ -88,6 +88,25 @@ one_sided_word_stack_halt_sound
     (s : GuardedStackState StackMode TokL TokR) (hv : evalOneSidedValid guardSpec s = true) (hh : stepStack s = none) : ∃ (n_h : ℕ) (cfg_h : Cfg (Fin 2) (Fin 6)), n_h ≤ 64 ∧ ((evalStackCfg s) [target_tm]⊢^{n_h} cfg_h) ∧ (step target_tm cfg_h).isNone
 ```
 
+### Tapes they prove halting
+
+Shapes taken from their statements "this tape halts": the machine halts from every tape that holds one, whatever else is on it (each was run here). Read left to right; the head is on the cell after `>`. The last column is the closest that the first 3·10^8 steps from blank tape came.
+
+| shape | steps to the halt | closest approach | their statement |
+|---|---|---|---|
+| `E> 1` | 0 | never in this state on this cell | `guarded_list_counter_halt_sound` |
+| `1 1 0 B> 0` | 3 | 1 of 3 cells wrong, 115,588 times | `guarded_list_counter_halt_sound` |
+| `0 0 B> 0 0 0 0 0 0` | 20 | 1 of 7 cells wrong, 298 times | `guarded_list_counter_halt_sound` |
+| `0 0 B> 0 0 0 0 0 1 1` | 22 | 2 of 8 cells wrong, 6,819 times | `guarded_list_counter_halt_sound` |
+| `0 0 0 0 D> 0 0 0 0 0 1 0 1 0 0 0 0 0` | 67 | 3 of 16 cells wrong, once | `guarded_list_counter_halt_sound` |
+| `11011111101010100010100 B> 01000000` | 193 | 5 of 30 cells wrong, once | `guarded_list_counter_halt_sound` |
+
+- **Complete:** every halt passes one of these shapes (backward search from the undefined transition), so the machine halts exactly when it reaches one.
+- No tape obtained from: `one_sided_word_stack_halt_sound`. Read them in their file.
+- Against our open condition "The head never meets the dangerous block in the bouncing phase": already in our reduction. The shape is the halting word our reduction already ends in. It gives no reason why the run avoids it.
+
+Method and limits: [`holdouts/HALT_SHAPES.md`](../HALT_SHAPES.md).
+
 ## busycoq (github.com/ccz181078/busycoq, BB6 at `2e09779`)
 
 - [verify/Eqv_v3.v, line 8001](https://github.com/ccz181078/busycoq/blob/2e09779/verify/Eqv_v3.v#L8001): proved to halt together with `1LB0LA_1RC0LD_0RD0RB_1LA0RE_1RF---_1LF1RB`

@@ -63,6 +63,29 @@ one_sided_word_stack_halt_sound
     (s : GuardedStackState StackMode TokL TokR) (hv : evalOneSidedValid guardSpec s = true) (hs : stepStack s = none) : ∃ (n_h : ℕ) (cfg_h : Cfg (Fin 2) (Fin 6)), n_h ≤ 64 ∧ ((evalStackCfg s) [target_tm]⊢^{n_h} cfg_h) ∧ (step target_tm cfg_h).isNone
 ```
 
+### Tapes they prove halting
+
+Shapes taken from their statements "this tape halts": the machine halts from every tape that holds one, whatever else is on it (each was run here). Read left to right; the head is on the cell after `>`. The last column is the closest that the first 3·10^8 steps from blank tape came.
+
+| shape | steps to the halt | closest approach | their statement |
+|---|---|---|---|
+| `1 A> 1` | 1 | 1 of 1 cells wrong, 31,262,891 times | `step_mAL_halt`, `one_sided_word_stack_halt_sound` |
+| `1 E> 0 0` | 3 | 1 of 2 cells wrong, 4,368 times; always the cell 1 to the left | `one_sided_word_stack_halt_sound` |
+| `1 E> 1 0` | 3 | 1 of 2 cells wrong, 18,808,666 times; always the cell 1 to the left | `step_E_1_0_halt`, `one_sided_word_stack_halt_sound` |
+| `1 1 0 0 0 E> 0 0` | 7 | 2 of 6 cells wrong, 2,936 times | `one_sided_word_stack_halt_sound` |
+| `1 1 0 1 0 1 0 0 0 0 0 D> 0 0 0` | 71 | 3 of 13 cells wrong, 968 times | `one_sided_word_stack_halt_sound` |
+| `1 1 0 1 0 1 0 1 0 0 1 0 0 E> 0 0 0 0 0` | 97 | 3 of 17 cells wrong, 31,173 times | `one_sided_word_stack_halt_sound` |
+| `1 1 0 0 0 1 0 0 1 0 0 1 0 0 1 0 0 E> 0 0` | 27 | 3 of 18 cells wrong, 4 times | `one_sided_word_stack_halt_sound` |
+| `1 1 0 0 0 0 0 0 1 0 1 0 1 0 E> 0 0 0 0 0 0` | 56 | 2 of 19 cells wrong, 109 times | `one_sided_word_stack_halt_sound` |
+
+7 longer shapes from the same statements are left out.
+
+- **Complete:** every halt passes one of these shapes (backward search from the undefined transition), so the machine halts exactly when it reaches one.
+- No tape obtained from: `step_E_00_halt`. Read them in their file.
+- It is on neither of our two lists of near misses, so there was no stated condition to compare with.
+
+Method and limits: [`holdouts/HALT_SHAPES.md`](../HALT_SHAPES.md).
+
 ## busycoq (github.com/ccz181078/busycoq, BB6 at `2e09779`)
 
 - [verify/Eqv_v2.v, line 16830](https://github.com/ccz181078/busycoq/blob/2e09779/verify/Eqv_v2.v#L16830): proved to halt together with `1RB1RF_1LC0RA_1RB1LD_0LE---_1LB1LE_0LC0RB`

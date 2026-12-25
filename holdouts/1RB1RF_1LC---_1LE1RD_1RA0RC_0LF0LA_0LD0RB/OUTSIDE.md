@@ -82,6 +82,13 @@ step_all
     (cfg : Cfg (Fin 2) (Fin 6)) (h_in : IsInPatternSet ps cfg) : ∃ cfg', ((cfg) [target]⊢⁺ cfg') ∧ (IsInPatternSet ps cfg' ∨ (step target cfg').isNone)
 ```
 
+### Tapes they prove halting
+
+- No tape obtained from: `rule_1_halt`, `rule_8_halt`. Read them in their file.
+- Against our open condition "A doubling leaves exactly one pair": no tape obtained. No tape could be sampled. Their rules 1 and 8 are the stops of the map, which our halts-iff already covers.
+
+Method and limits: [`holdouts/HALT_SHAPES.md`](../HALT_SHAPES.md).
+
 ## busycoq (github.com/ccz181078/busycoq, BB6 at `2e09779`)
 
 - [verify/Eqv_v2.v](https://github.com/ccz181078/busycoq/blob/2e09779/verify/Eqv_v2.v): the same table started in another state.

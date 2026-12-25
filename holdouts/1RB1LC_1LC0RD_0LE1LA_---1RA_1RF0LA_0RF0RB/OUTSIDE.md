@@ -79,6 +79,21 @@ validStack457_step_closed
     (cfg : Cfg (Fin 2) (Fin 6)) (h : ValidStack457 cfg) : ∃ cfg', (cfg [target_tm]⊢⁺ cfg') ∧ (ValidStack457 cfg' ∨ (step target_tm cfg').isNone)
 ```
 
+### Tapes they prove halting
+
+Shapes taken from their statements "this tape halts": the machine halts from every tape that holds one, whatever else is on it (each was run here). Read left to right; the head is on the cell after `>`. The last column is the closest that the first 3·10^8 steps from blank tape came.
+
+| shape | steps to the halt | closest approach | their statement |
+|---|---|---|---|
+| `B> 1 0` | 1 | 1 of 1 cells wrong, 49,980,699 times | `validStack457_halt_BR_n_n_zero_s0`, `validStack457_halt_BR_n_n_zero_s1` and others |
+| `A> 0 1 0` | 2 | 1 of 2 cells wrong, 49,966,101 times | `validStack457_halt_AL_n_n_nil_zero` |
+| `0 0 1 1 0 A> 1 0` | 19 | 1 of 6 cells wrong, 54 times | `validStack457_halt_AL_n_00_push_zero_s1` |
+
+- **Complete:** every halt passes one of these shapes (backward search from the undefined transition), so the machine halts exactly when it reaches one.
+- It is on neither of our two lists of near misses, so there was no stated condition to compare with.
+
+Method and limits: [`holdouts/HALT_SHAPES.md`](../HALT_SHAPES.md).
+
 ## busycoq (github.com/ccz181078/busycoq, BB6 at `2e09779`)
 
 - [verify/Eqv_WordPairs.v, line 86](https://github.com/ccz181078/busycoq/blob/2e09779/verify/Eqv_WordPairs.v#L86): `f_spec:  match f c with | Some c' => to_config c -[machine b]->+ to_config c' | None => halts (machine b) (to_config c) end`

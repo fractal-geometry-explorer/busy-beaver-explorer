@@ -122,6 +122,21 @@ validStack274_closed
     (cfg : Cfg (Fin 2) (Fin 6)) (h : ValidStack274 cfg) : ∃ cfg', (cfg [target_tm]⊢⁺ cfg') ∧ (ValidStack274 cfg' ∨ (step target_tm cfg').isNone)
 ```
 
+### Tapes they prove halting
+
+Shapes taken from their statements "this tape halts": the machine halts from every tape that holds one, whatever else is on it (each was run here). Read left to right; the head is on the cell after `>`. The last column is the closest that the first 3·10^8 steps from blank tape came.
+
+| shape | steps to the halt | closest approach | their statement |
+|---|---|---|---|
+| `1 0 B> 0` | 2 | 1 of 2 cells wrong, 5,575 times | `cfgBB_zero_cons_halts` |
+| `1 0 0 E> 0` | 3 | 1 of 3 cells wrong, 13,381 times | `cfgAB_zero_zero_cons_halts` |
+| `1 0 0 0 1 E> 1` | 7 | 1 of 5 cells wrong, 23,248 times | `cfgAR_one_zero_zero_cons_halts` |
+
+- **Complete:** every halt passes one of these shapes (backward search from the undefined transition), so the machine halts exactly when it reaches one.
+- Against our open condition "No inside 000 in the (1110)^n particle system": end of a case we reduce to. The shape is the halting word our reduction already ends in. It gives no reason why the run avoids it. Their shapes are the pattern 0 0 0 (1 0 0 for the third machine) and the same pattern met 7 steps later at the end of a runner.
+
+Method and limits: [`holdouts/HALT_SHAPES.md`](../HALT_SHAPES.md).
+
 ## busycoq (github.com/ccz181078/busycoq, BB6 at `2e09779`)
 
 - [verify/Eqv_v2.v, line 9170](https://github.com/ccz181078/busycoq/blob/2e09779/verify/Eqv_v2.v#L9170): proved to halt together with `1RB---_0LC0RF_1LA0LD_1LE0RC_1LB1LD_1RB1RF`

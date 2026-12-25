@@ -61,6 +61,19 @@ segmented_system_closed
     (s : SegState) (hs : ValidSeg s) : ∃ cfg', ((evalCfg s) [target_tm]⊢⁺ cfg') ∧ ((∃ s', ValidSeg s' ∧ cfg' = evalCfg s') ∨ (step target_tm cfg').isNone)
 ```
 
+### Tapes they prove halting
+
+Shapes taken from their statements "this tape halts": the machine halts from every tape that holds one, whatever else is on it (each was run here). Read left to right; the head is on the cell after `>`. The last column is the closest that the first 3·10^8 steps from blank tape came.
+
+| shape | steps to the halt | closest approach | their statement |
+|---|---|---|---|
+| `A> 1 1` | 2 | 1 of 1 cells wrong, 74,891,554 times | `step_mAR_halt11` |
+
+- Not shown to be complete: there may be other ways to halt.
+- Against our open condition "No wall runs into a frozen 01 wall": does not touch the missing piece. The shape, A> 1 1, is one step before the halt, and other ways to halt exist beside it. That a halt needs a frozen 01 wall still rests on simulation.
+
+Method and limits: [`holdouts/HALT_SHAPES.md`](../HALT_SHAPES.md).
+
 ## busycoq (github.com/ccz181078/busycoq, BB6 at `2e09779`)
 
 - [verify/Eqv_v2.v](https://github.com/ccz181078/busycoq/blob/2e09779/verify/Eqv_v2.v): the same table started in another state.

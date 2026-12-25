@@ -7,6 +7,7 @@ Everything other people have published about a holdout, next to the machine it i
 | `OUTSIDE.md` | DeepMind's reduction (their description and proved rules), busycoq theorems, other repositories, wiki, tracker, and what was used here. All 608 machines. |
 | `outside/dm_map.lean` | DeepMind's reduction as a plain Lean 4 program, without Mathlib. 290 machines. |
 | `counters/` (here) | 11 more reductions whose step rules are only inside the proofs, written out by hand as programs: two maps on pairs of binary counters (5 machines) and one odometer (6 machines). |
+| `halt_shapes/` (here) | Tapes that DeepMind proves halting, as short shapes, for 321 machines, and how close each run comes to them. Compared with our near misses in [`holdouts/HALT_SHAPES.md`](../../holdouts/HALT_SHAPES.md). |
 
 Which reductions are still not run or used: [`holdouts/OUTSIDE_USAGE.md`](../../holdouts/OUTSIDE_USAGE.md).
 
@@ -57,6 +58,7 @@ and each one is a single run of equal cells, or less. That is as fast as our run
 ```sh
 python3 tools/outside/dm_extract.py SRC --new MACHINE   # try a machine that has no program yet
 python3 tools/outside/check_maps.py --record MACHINE
+python3 tools/outside/halt_shapes/extract.py SRC WORK   # only if their halting statements changed; see its README
 python3 tools/outside/folders.py SRC
 python3 tools/outside/usage.py
 ```

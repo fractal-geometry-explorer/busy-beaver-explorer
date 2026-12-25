@@ -133,6 +133,25 @@ validStack620_step_closed
     (m : StackMode) (L R : List ℕ) (hv : ValidStack620 m L R) : ∃ cfg', ((evalStackCfg1 m L R) [target_tm]⊢⁺ cfg') ∧ ((∃ m' L' R', cfg' = evalStackCfg1 m' L' R' ∧ ValidStack620 m' L' R') ∨ (step target_tm cfg').isNone)
 ```
 
+### Tapes they prove halting
+
+Shapes taken from their statements "this tape halts": the machine halts from every tape that holds one, whatever else is on it (each was run here). Read left to right; the head is on the cell after `>`. The last column is the closest that the first 3·10^8 steps from blank tape came.
+
+| shape | steps to the halt | closest approach | their statement |
+|---|---|---|---|
+| `0 0 1 1 B> 0` | 4 | 1 of 4 cells wrong, 3,394 times | `rule_B_one_nil`, `counterexample_validStack620_B_one_nil_halts` |
+| `0 0 1 1 0 C> 1` | 5 | 1 of 5 cells wrong, 12,699 times | `rule_CR_one_nil`, `counterexample_validStack620_CR_one_nil_halts` |
+| `0 0 1 1 0 1 B> 0` | 6 | 1 of 6 cells wrong, 6,297 times | `preimage_B_zero_one_nil_halts` |
+| `0 0 1 1 1 1 1 B> 0` | 11 | 1 of 7 cells wrong, 1,846 times | `preimage_B_four_nil_halts` |
+| `0 0 1 1 0 1 0 C> 1` | 7 | 1 of 7 cells wrong, 6,402 times | `preimage_CR_zero_one_nil_halts` |
+| `0 0 1 1 1 1 1 0 C> 1` | 12 | 1 of 8 cells wrong, 4,452 times | `preimage_CR_four_nil_halts` |
+
+- **Complete:** every halt passes one of these shapes (backward search from the undefined transition), so the machine halts exactly when it reaches one.
+- Against our open condition "Event maps with a counter run-out": same as our halts-iff. Lean already proves that the machine halts exactly when the orbit reaches its halting case. The shape is the tape at that moment, so it repeats one direction of that theorem and says nothing about whether the orbit gets there.
+- This machine can only halt on untouched tape at the left end (`holdouts/HALT_SIDE.md`), so a shape matters only when it stands at that end. Every shape listed can stand there, so none is ruled out.
+
+Method and limits: [`holdouts/HALT_SHAPES.md`](../HALT_SHAPES.md).
+
 ## busycoq (github.com/ccz181078/busycoq, BB6 at `2e09779`)
 
 - [verify/Eqv_v2.v](https://github.com/ccz181078/busycoq/blob/2e09779/verify/Eqv_v2.v): the same table started in another state.

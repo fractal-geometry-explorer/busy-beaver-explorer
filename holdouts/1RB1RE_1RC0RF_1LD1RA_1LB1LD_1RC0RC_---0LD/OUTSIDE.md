@@ -64,6 +64,20 @@ one_sided_word_stack_halt_sound
     ∀ s, evalOneSidedValid guardSpec s = true → stepStack s = none → ∃ (n_h : ℕ) (cfg_h : Cfg (Fin 2) (Fin 6)), n_h ≤ 64 ∧ ((evalStackCfg s) [target_tm]⊢^{n_h} cfg_h) ∧ (step target_tm cfg_h).isNone
 ```
 
+### Tapes they prove halting
+
+Shapes taken from their statements "this tape halts": the machine halts from every tape that holds one, whatever else is on it (each was run here). Read left to right; the head is on the cell after `>`. The last column is the closest that the first 3·10^8 steps from blank tape came.
+
+| shape | steps to the halt | closest approach | their statement |
+|---|---|---|---|
+| `B> 1 0` | 1 | 1 of 1 cells wrong, 41,641,197 times | `one_sided_word_stack_halt_sound` |
+| `0 0 0 0 0 0 0 0 0 A> 1 1 1 0 0 0 0 0` | 161 | 2 of 16 cells wrong, once | `one_sided_word_stack_halt_sound` |
+
+- **Complete:** every halt passes one of these shapes (backward search from the undefined transition), so the machine halts exactly when it reaches one.
+- It is on neither of our two lists of near misses, so there was no stated condition to compare with.
+
+Method and limits: [`holdouts/HALT_SHAPES.md`](../HALT_SHAPES.md).
+
 ## busycoq (github.com/ccz181078/busycoq, BB6 at `2e09779`)
 
 - [verify/Eqv_v2.v](https://github.com/ccz181078/busycoq/blob/2e09779/verify/Eqv_v2.v): the same table started in another state.
@@ -77,4 +91,4 @@ one_sided_word_stack_halt_sound
 ## Used here
 
 - DeepMind's map ran here for 50,331,647 macro steps (10 seconds, 25 December 2026), no halt (`tools/outside/runs.json`).
-- Deepest run in our ledger: 10^10.1 steps (trusted).
+- Deepest run in our ledger: 10^11.0 steps (trusted).

@@ -93,6 +93,29 @@ segmented_system_closed
     (s : SegState) (hv : ValidSeg s) : ∃ cfg', ((evalCfg s) [target_tm]⊢⁺ cfg') ∧ ((∃ s', ValidSeg s' ∧ cfg' = evalCfg s') ∨ (step target_tm cfg').isNone)
 ```
 
+### Tapes they prove halting
+
+Shapes taken from their statements "this tape halts": the machine halts from every tape that holds one, whatever else is on it (each was run here). Read left to right; the head is on the cell after `>`. The last column is the closest that the first 3·10^8 steps from blank tape came.
+
+| shape | steps to the halt | closest approach | their statement |
+|---|---|---|---|
+| `0 C> 0` | 1 | 1 of 1 cells wrong, 12,507,677 times | `stepCL_none_halts` |
+| `0 1 1 C> 0 1 1 0 0 0` | 29 | 1 of 8 cells wrong, once; always the cell 2 to the left | `stepCL_none_halts` |
+| `0 1 1 C> 0 1 1 0 1 1 1 0 0 0` | 51 | 2 of 12 cells wrong, 2 times | `stepCL_none_halts` |
+| `0 1 1 C> 0 1 1 0 1 1 1 1 1 0 0 0` | 53 | 2 of 14 cells wrong, 2 times | `stepCL_none_halts` |
+| `0 0 1 0 1 0 1 1 C> 0 1 0 0 0 0 0 0 0 0` | 126 | 2 of 17 cells wrong, once | `stepCL_none_halts` |
+| `0 1 1 C> 0 1 0 1 1 0 1 0 0 0 0 0 0 0 0 0` | 153 | 3 of 18 cells wrong, 2 times | `stepCL_none_halts` |
+| `0 0 0 1 0 1 1 C> 0 1 1 1 0 0 0 0 0 0 0 0 0 0` | 243 | 3 of 20 cells wrong, 2 times | `stepCL_none_halts` |
+| `011 C> 01101111101111101111110000` | 119 | 4 of 28 cells wrong, 2 times | `stepCL_none_halts` |
+
+9 longer shapes from the same statements are left out.
+
+- **Complete:** every halt passes one of these shapes (backward search from the undefined transition), so the machine halts exactly when it reaches one.
+- No tape obtained from: `step_CL_nil_halts`, `step_CL0_nil_halts`. Read them in their file.
+- It is on neither of our two lists of near misses, so there was no stated condition to compare with.
+
+Method and limits: [`holdouts/HALT_SHAPES.md`](../HALT_SHAPES.md).
+
 ## Wiki and community tracker
 
 - Tracker class: Shift-overflow bouncer counter.

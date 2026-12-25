@@ -98,6 +98,19 @@ step_R_closed
     (l : List OdomTok) (w : tape) : ∃ cfg', ((cfg_R l w) [target_tm]⊢⁺ cfg') ∧ (IsInOdomSystem cfg' ∨ (step target_tm cfg').isNone)
 ```
 
+### Tapes they prove halting
+
+Shapes taken from their statements "this tape halts": the machine halts from every tape that holds one, whatever else is on it (each was run here). Read left to right; the head is on the cell after `>`. The last column is the closest that the first 3·10^8 steps from blank tape came.
+
+| shape | steps to the halt | closest approach | their statement |
+|---|---|---|---|
+| `D> 1 0 1 1 1` | 4 | 1 of 4 cells wrong, 10,706,945 times | `step_R_10111_halt` |
+
+- Not shown to be complete: there may be other ways to halt.
+- It is on neither of our two lists of near misses, so there was no stated condition to compare with.
+
+Method and limits: [`holdouts/HALT_SHAPES.md`](../HALT_SHAPES.md).
+
 ## busycoq (github.com/ccz181078/busycoq, BB6 at `2e09779`)
 
 - [verify/Eqv_Misc.v](https://github.com/ccz181078/busycoq/blob/2e09779/verify/Eqv_Misc.v): the same table started in another state.
@@ -113,4 +126,4 @@ step_R_closed
 
 - DeepMind's map ran here for 18,546,688 macro steps (280 seconds, 25 December 2026), no halt. That is more than 10^1,482 machine steps (`tools/outside/counters/runs.json`).
 - No runnable outside map, so no simulation here uses one.
-- Deepest run in our ledger: 10^1,482 steps (trusted).
+- Deepest run in our ledger: 10^4,758 steps (trusted).

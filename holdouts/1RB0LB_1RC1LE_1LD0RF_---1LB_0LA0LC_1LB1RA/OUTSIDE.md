@@ -125,6 +125,25 @@ validStack705_step_closed
     (cfg : Cfg (Fin 2) (Fin 6)) (h : ValidStack705 cfg) : ∃ cfg', (cfg [target_tm]⊢⁺ cfg') ∧ (ValidStack705 cfg' ∨ (step target_tm cfg').isNone)
 ```
 
+### Tapes they prove halting
+
+Shapes taken from their statements "this tape halts": the machine halts from every tape that holds one, whatever else is on it (each was run here). Read left to right; the head is on the cell after `>`. The last column is the closest that the first 3·10^8 steps from blank tape came.
+
+| shape | steps to the halt | closest approach | their statement |
+|---|---|---|---|
+| `0 C> 0` | 1 | 1 of 1 cells wrong, 10,685,768 times | `rule_C0_nil`, `mode_M_C0_nil_halts` |
+| `0 0 1 1 1 C> 0` | 5 | 1 of 5 cells wrong, 2,591,411 times | `mode_M_C0_twos_nil_halts` |
+| `0 0 1 1 0 1 E> 0` | 8 | 1 of 6 cells wrong, 2,584,702 times | `counterexample_validStack_M_E0_zero_one_halts` |
+| `0 0 1 1 1 0 1 1 1 C> 0` | 9 | 1 of 9 cells wrong, 1,259 times; always the cell 8 to the left | `mode_M_C0_twos_nil_halts` |
+| `0 0 1 1 1 0 1 1 1 0 1 1 1 C> 0` | 13 | 2 of 13 cells wrong, 1,255 times | `mode_M_C0_twos_nil_halts` |
+| `0 0 1 1 1 0 1 1 1 0 1 1 1 0 1 1 1 C> 0` | 17 | 3 of 17 cells wrong, 3,541 times | `mode_M_C0_twos_nil_halts` |
+| `0 0 1 1 1 0 1 1 1 0 1 1 1 0 1 1 1 0 1 1 1 C> 0` | 21 | 4 of 21 cells wrong, 1,320 times | `mode_M_C0_twos_nil_halts` |
+
+- **Complete:** every halt passes one of these shapes (backward search from the undefined transition), so the machine halts exactly when it reaches one.
+- This machine can only halt on untouched tape at the left end (`holdouts/HALT_SIDE.md`), so a shape matters only when it stands at that end. Every shape listed can stand there, so none is ruled out.
+
+Method and limits: [`holdouts/HALT_SHAPES.md`](../HALT_SHAPES.md).
+
 ## Wiki and community tracker
 
 - Tracker class: Spaghetti.

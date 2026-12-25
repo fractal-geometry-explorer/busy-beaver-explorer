@@ -129,6 +129,29 @@ step_C
     (a f g d : ℕ) : ∃ cfg', ReachesPlus target (cfg_C a f g d) cfg' ∧ (IsInPatternSet ps cfg' ∨ (step target cfg').isNone)
 ```
 
+### Tapes they prove halting
+
+Shapes taken from their statements "this tape halts": the machine halts from every tape that holds one, whatever else is on it (each was run here). Read left to right; the head is on the cell after `>`. The last column is the closest that the first 3·10^8 steps from blank tape came.
+
+| shape | steps to the halt | closest approach | their statement |
+|---|---|---|---|
+| `0 0 1 1 1 0 1 1 1 1 C> 1` | 14 | 1 of 10 cells wrong, 2 times; always the cell 8 to the left | `step_L_a1_even_halt` |
+| `0 0 1 1 1 0 1 1 1 1 1 1 C> 1` | 16 | 1 of 12 cells wrong, 2 times; always the cell 10 to the left | `step_L_a1_even_halt` |
+| `0 0 1 1 1 0 1 1 1 1 1 1 1 1 C> 1` | 18 | 1 of 14 cells wrong, 2 times; always the cell 12 to the left | `step_L_a1_even_halt` |
+| `0 0 1 1 1 0 1 1 1 1 1 1 1 1 1 1 C> 1` | 20 | 1 of 16 cells wrong, 2 times; always the cell 14 to the left | `step_L_a1_even_halt` |
+| `0 0 1 1 1 0 1 1 1 1 1 1 1 1 1 1 1 1 C> 1` | 22 | 1 of 18 cells wrong, 3 times | `step_L_a1_even_halt` |
+| `0 0 0 0 1 1 C> 0 0 1 1 1 1 1 1 1 1 0 1 1 0 0` | 86 | 3 of 20 cells wrong, 12 times | `step_C_a1_g0_odd_halt` |
+| `0 0 1 1 1 0 1 1 1 1 1 1 1 1 1 1 1 1 1 1 C> 1` | 24 | 1 of 20 cells wrong, once; always the cell 18 to the left | `step_L_a1_even_halt` |
+| `0 0 0 0 1 1 C> 0 0 1 1 1 1 0 1 1 1 1 0 1 1 0 0` | 84 | 4 of 21 cells wrong, 14 times | `step_C_a1_g1_even_halt` |
+
+304 longer shapes from the same statements are left out.
+
+- Not shown to be complete: there may be other ways to halt.
+- Against our open condition "Three- and four-counter budgets": same as our halts-iff. Lean already proves that the machine halts exactly when the orbit reaches its halting case. The shape is the tape at that moment, so it repeats one direction of that theorem and says nothing about whether the orbit gets there.
+- This machine can only halt on untouched tape at the left end (`holdouts/HALT_SIDE.md`), so a shape matters only when it stands at that end. Every shape listed can stand there, so none is ruled out.
+
+Method and limits: [`holdouts/HALT_SHAPES.md`](../HALT_SHAPES.md).
+
 ## busycoq (github.com/ccz181078/busycoq, BB6 at `2e09779`)
 
 - [verify/Eqv_v2.v, line 25260](https://github.com/ccz181078/busycoq/blob/2e09779/verify/Eqv_v2.v#L25260): proved to halt together with `1RB1LA_1LC0RE_1LF1LD_1RB0LC_1LB1RA_---0LA`

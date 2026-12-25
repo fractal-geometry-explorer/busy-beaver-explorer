@@ -86,6 +86,28 @@ stack_system_closed
     (cfg : Cfg (Fin 2) (Fin 6)) (h : IsInStackSystem cfg) : ∃ cfg', (cfg [target_tm]⊢⁺ cfg') ∧ (IsInStackSystem cfg' ∨ (step target_tm cfg').isNone)
 ```
 
+### Tapes they prove halting
+
+Shapes taken from their statements "this tape halts": the machine halts from every tape that holds one, whatever else is on it (each was run here). Read left to right; the head is on the cell after `>`. The last column is the closest that the first 3·10^8 steps from blank tape came.
+
+| shape | steps to the halt | closest approach | their statement |
+|---|---|---|---|
+| `1 C> 1 0 0` | 5 | 1 of 3 cells wrong, 18,714,554 times | `drain_even_halts` |
+| `C> 1 0 1 0 0` | 15 | 1 of 4 cells wrong, 18,717,948 times | `drain_even_halts` |
+| `C> 1 1 0 1 0 0` | 16 | 1 of 5 cells wrong, 22,454 times | `drain_even_halts` |
+| `1 C> 1 1 1 0 0` | 9 | 1 of 5 cells wrong, 11,308 times | `drain_even_halts` |
+| `C> 1 1 1 0 1 0 0` | 17 | 1 of 6 cells wrong, 22,443 times | `drain_even_halts` |
+| `C> 1 1 0 1 0 1 0 0` | 26 | 1 of 7 cells wrong, 5,152 times; always the cell 7 to the right | `drain_even_halts` |
+| `C> 1 1 0 1 1 1 0 0` | 20 | 1 of 7 cells wrong, 8,616 times; always the cell 2 to the right | `drain_even_halts` |
+| `C> 1 1 1 1 0 1 0 0` | 18 | 1 of 7 cells wrong, 22,443 times | `drain_even_halts` |
+
+64 longer shapes from the same statements are left out.
+
+- Not shown to be complete: there may be other ways to halt.
+- It is on neither of our two lists of near misses, so there was no stated condition to compare with.
+
+Method and limits: [`holdouts/HALT_SHAPES.md`](../HALT_SHAPES.md).
+
 ## Wiki and community tracker
 
 - Tracker class: Sync bouncer counter.

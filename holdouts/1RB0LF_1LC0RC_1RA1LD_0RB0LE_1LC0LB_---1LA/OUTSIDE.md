@@ -42,6 +42,25 @@ one_sided_word_stack_halt_sound
     (s : GuardedStackState StackMode TokL TokR) (hv : evalOneSidedValid guardSpec s = true) (hh : stepStack s = none) : ∃ (n_h : ℕ) (cfg_h : Cfg (Fin 2) (Fin 6)), n_h ≤ 64 ∧ ((evalStackCfg s) [target_tm]⊢^{n_h} cfg_h) ∧ (step target_tm cfg_h).isNone
 ```
 
+### Tapes they prove halting
+
+Shapes taken from their statements "this tape halts": the machine halts from every tape that holds one, whatever else is on it (each was run here). Read left to right; the head is on the cell after `>`. The last column is the closest that the first 3·10^8 steps from blank tape came.
+
+| shape | steps to the halt | closest approach | their statement |
+|---|---|---|---|
+| `F> 0` | 0 | never in this state on this cell | `step_halt` |
+| `0 1 1 1 F> 1` | 4 | 1 of 4 cells wrong, 17,997 times | `step_halt` |
+| `0 1 1 1 1 1 1 1 F> 1` | 8 | 1 of 8 cells wrong, 5 times; always the cell 3 to the left | `step_halt` |
+| `0 1 1 1 1 1 1 1 1 1 1 1 F> 1` | 12 | 2 of 12 cells wrong, once | `step_halt` |
+| `010 B> 1111100001111111111000000000000` | 485 | 6 of 33 cells wrong, 13 times | `step_halt` |
+| `0111111111000 B> 11111011011011011000000000000000000000000000` | 1309 | 6 of 56 cells wrong, 37 times | `step_halt` |
+
+- **Complete:** every halt passes one of these shapes (backward search from the undefined transition), so the machine halts exactly when it reaches one.
+- No tape obtained from: `one_sided_word_stack_halt_sound`. Read them in their file.
+- Against our open condition "Base-5 wall counters: two mergers close together": end of a case we reduce to. Their shapes are the last sweep over a solid wall. No halts-iff onto the merger condition is proved here, and the shapes do not give one: they say nothing about how two mergers make such a wall.
+
+Method and limits: [`holdouts/HALT_SHAPES.md`](../HALT_SHAPES.md).
+
 ## busycoq (github.com/ccz181078/busycoq, BB6 at `2e09779`)
 
 - [verify/Eqv_v2.v, line 23400](https://github.com/ccz181078/busycoq/blob/2e09779/verify/Eqv_v2.v#L23400): proved to halt together with `1RB1LD_1RC0LF_1LA0RA_0RC0LE_1LA0LC_---1LB`

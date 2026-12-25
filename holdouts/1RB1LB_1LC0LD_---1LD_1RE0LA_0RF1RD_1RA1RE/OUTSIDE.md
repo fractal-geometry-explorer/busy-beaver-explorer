@@ -49,6 +49,28 @@ step_none_halts_aux
     ∀ s : GuardedStackState StackMode TokL TokR, evalOneSidedValid guardSpec s = true → stepStack s = none → ∃ (n_h : ℕ) (cfg_h : Cfg (Fin 2) (Fin 6)), n_h ≤ 64 ∧ ((evalStackCfg s) [target_tm]⊢^{n_h} cfg_h) ∧ (step target_tm cfg_h).isNone
 ```
 
+### Tapes they prove halting
+
+Shapes taken from their statements "this tape halts": the machine halts from every tape that holds one, whatever else is on it (each was run here). Read left to right; the head is on the cell after `>`. The last column is the closest that the first 3·10^8 steps from blank tape came.
+
+| shape | steps to the halt | closest approach | their statement |
+|---|---|---|---|
+| `0 B> 0` | 1 | 1 of 1 cells wrong, 21,147,294 times | `step_none_halts_aux` |
+| `0 0 1 D> 1` | 3 | 1 of 3 cells wrong, 21,158,147 times | `step_none_halts_aux` |
+| `0 0 1 1 1 1 D> 1` | 6 | 1 of 6 cells wrong, 10,158,309 times | `step_none_halts_aux` |
+| `0 0 1 1 1 1 1 0 F> 0 0 0` | 14 | 2 of 10 cells wrong, 1,100 times | `step_none_halts_aux` |
+| `0 0 D> 0 0 0 1 0 1 0 1 0 1 0 0 0 0` | 42 | 4 of 15 cells wrong, 208 times | `step_none_halts_aux` |
+| `0 0 D> 0 0 1 1 1 1 1 0 0 0 0 0 0 0 0 0` | 68 | 2 of 17 cells wrong, 1,096 times | `step_none_halts_aux` |
+| `0 0 1 1 0 1 0 1 D> 0 0 1 0 1 0 1 0 1 0 0 0 0` | 46 | 3 of 20 cells wrong, 4,043 times | `step_none_halts_aux` |
+| `00 D> 000101001011111000000000` | 96 | 6 of 25 cells wrong, 1,255 times | `step_none_halts_aux` |
+
+18 longer shapes from the same statements are left out.
+
+- **Complete:** every halt passes one of these shapes (backward search from the undefined transition), so the machine halts exactly when it reaches one.
+- This machine can only halt on untouched tape at the left end (`holdouts/HALT_SIDE.md`), so a shape matters only when it stands at that end. Every shape listed can stand there, so none is ruled out.
+
+Method and limits: [`holdouts/HALT_SHAPES.md`](../HALT_SHAPES.md).
+
 ## Wiki and community tracker
 
 - Tracker class: Unknown.

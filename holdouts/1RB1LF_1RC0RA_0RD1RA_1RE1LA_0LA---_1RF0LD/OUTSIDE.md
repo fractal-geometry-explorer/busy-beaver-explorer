@@ -116,6 +116,20 @@ validStack791_step_closed
     (cfg : Cfg (Fin 2) (Fin 6)) (h : ValidStack791 cfg) : ∃ cfg', (cfg [target_tm]⊢⁺ cfg') ∧ (ValidStack791 cfg' ∨ (step target_tm cfg').isNone)
 ```
 
+### Tapes they prove halting
+
+Shapes taken from their statements "this tape halts": the machine halts from every tape that holds one, whatever else is on it (each was run here). Read left to right; the head is on the cell after `>`. The last column is the closest that the first 3·10^8 steps from blank tape came.
+
+| shape | steps to the halt | closest approach | their statement |
+|---|---|---|---|
+| `A> 0 0 0 0 1` | 4 | 1 of 4 cells wrong, 35,642 times | `mode_ER_four_halts`, `counterexample_validStack_ER_four_halts` |
+| `0 0 A> 1 0 0 0 1` | 10 | 1 of 6 cells wrong, 63 times; always the cell 2 to the right | `counterexample_validStack_ER_00_30_halts` |
+
+- **Complete:** every halt passes one of these shapes (backward search from the undefined transition), so the machine halts exactly when it reaches one.
+- It is on neither of our two lists of near misses, so there was no stated condition to compare with.
+
+Method and limits: [`holdouts/HALT_SHAPES.md`](../HALT_SHAPES.md).
+
 ## Wiki and community tracker
 
 - Tracker class: Skelet 1-like Class 1.

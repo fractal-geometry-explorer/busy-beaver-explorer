@@ -114,6 +114,19 @@ validStack706_closed
     (cfg : Cfg (Fin 2) (Fin 6)) (h : ValidStack706 cfg) : ∃ cfg', (cfg [target_tm]⊢⁺ cfg') ∧ (ValidStack706 cfg' ∨ (step target_tm cfg').isNone)
 ```
 
+### Tapes they prove halting
+
+Shapes taken from their statements "this tape halts": the machine halts from every tape that holds one, whatever else is on it (each was run here). Read left to right; the head is on the cell after `>`. The last column is the closest that the first 3·10^8 steps from blank tape came.
+
+| shape | steps to the halt | closest approach | their statement |
+|---|---|---|---|
+| `0 0 1 0 A> 0 0` | 6 | 1 of 5 cells wrong, 46,705 times | `counterexample_validStack706_AR_n_n_00_nil_halts` |
+
+- Not shown to be complete: there may be other ways to halt.
+- This machine can only halt on untouched tape at the left end (`holdouts/HALT_SIDE.md`), so a shape matters only when it stands at that end. Every shape listed can stand there, so none is ruled out.
+
+Method and limits: [`holdouts/HALT_SHAPES.md`](../HALT_SHAPES.md).
+
 ## busycoq (github.com/ccz181078/busycoq, BB6 at `2e09779`)
 
 - [verify/Eqv_RegularPairs.v, line 238](https://github.com/ccz181078/busycoq/blob/2e09779/verify/Eqv_RegularPairs.v#L238): `guarded:  c0 -[tm]->* (F,(l,0,r)) -> exists t,r=[1]*>t`

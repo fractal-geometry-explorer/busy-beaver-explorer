@@ -141,6 +141,20 @@ mode_A_closed
     (L R : List (ℕ × ℕ)) : ∃ cfg', ((cfg_A L R) [target_tm]⊢⁺ cfg') ∧ ValidOrHalt cfg'
 ```
 
+### Tapes they prove halting
+
+Shapes taken from their statements "this tape halts": the machine halts from every tape that holds one, whatever else is on it (each was run here). Read left to right; the head is on the cell after `>`. The last column is the closest that the first 3·10^8 steps from blank tape came.
+
+| shape | steps to the halt | closest approach | their statement |
+|---|---|---|---|
+| `A> 0 1 0 1 1` | 4 | 1 of 4 cells wrong, 16,044,085 times | `counterexample_validStack148_A_00_10_halts` |
+| `0 1 0 1 1 B> 0 1` | 17 | 1 of 6 cells wrong, 4,687,406 times; always the cell 5 to the left | `counterexample_safeModeB148_B_10_00_00_halts` |
+
+- Not shown to be complete: there may be other ways to halt.
+- It is on neither of our two lists of near misses, so there was no stated condition to compare with.
+
+Method and limits: [`holdouts/HALT_SHAPES.md`](../HALT_SHAPES.md).
+
 ## busycoq (github.com/ccz181078/busycoq, BB6 at `2e09779`)
 
 - [verify/Eqv_v2.v](https://github.com/ccz181078/busycoq/blob/2e09779/verify/Eqv_v2.v): the same table started in another state.

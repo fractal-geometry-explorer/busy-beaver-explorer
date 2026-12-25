@@ -37,6 +37,28 @@ segmented_system_closed
     (s : SegState) (hv : ValidSeg s) : ∃ cfg', ((evalCfg s) [target_tm]⊢⁺ cfg') ∧ ((∃ s', ValidSeg s' ∧ cfg' = evalCfg s') ∨ (step target_tm cfg').isNone)
 ```
 
+### Tapes they prove halting
+
+Shapes taken from their statements "this tape halts": the machine halts from every tape that holds one, whatever else is on it (each was run here). Read left to right; the head is on the cell after `>`. The last column is the closest that the first 3·10^8 steps from blank tape came.
+
+| shape | steps to the halt | closest approach | their statement |
+|---|---|---|---|
+| `B> 0 1 1` | 2 | 1 of 2 cells wrong, 12,340,535 times | `step_BR_halts` |
+| `0 B> 1 1 1` | 6 | 1 of 3 cells wrong, 18,506,467 times | `step_BR_halts` |
+| `0 E> 0 1 1` | 4 | 1 of 3 cells wrong, 18,506,184 times | `step_EL_halts` |
+| `B> 1 0 0 1 1` | 4 | 1 of 4 cells wrong, 6,169,724 times | `step_BR_halts` |
+| `B> 0 1 0 0 1 1` | 7 | 1 of 5 cells wrong, 2,309,989 times | `step_BR_halts` |
+| `0 B> 1 1 0 0 1 1` | 11 | 2 of 6 cells wrong, 4,634 times | `step_BR_halts` |
+| `0 0 1 0 0 E> 1 0` | 14 | 1 of 6 cells wrong, 1,685 times | `step_EL_halts` |
+| `0 0 1 0 E> 0 0 0` | 13 | 1 of 6 cells wrong, 2,594 times | `step_EL_halts` |
+
+84 longer shapes from the same statements are left out.
+
+- **Complete:** every halt passes one of these shapes (backward search from the undefined transition), so the machine halts exactly when it reaches one.
+- It is on neither of our two lists of near misses, so there was no stated condition to compare with.
+
+Method and limits: [`holdouts/HALT_SHAPES.md`](../HALT_SHAPES.md).
+
 ## busycoq (github.com/ccz181078/busycoq, BB6 at `2e09779`)
 
 - [verify/Eqv_v3.v, line 8559](https://github.com/ccz181078/busycoq/blob/2e09779/verify/Eqv_v3.v#L8559): proved to halt together with `1RB1LE_0RC0RA_0RD0RF_1LD1LA_0LA0LE_1RB---`
@@ -50,4 +72,4 @@ segmented_system_closed
 ## Used here
 
 - DeepMind's step map ran here for 4,614,455,296 macro steps (300 seconds, 7 December), no halt (`holdouts/dm_stepmaps_deep.json`).
-- Deepest run in our ledger: 10^10.0 steps (trusted).
+- Deepest run in our ledger: 10^12.3 steps (trusted).

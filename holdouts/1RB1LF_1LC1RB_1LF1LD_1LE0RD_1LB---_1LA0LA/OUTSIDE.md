@@ -97,6 +97,28 @@ one_sided_word_stack_halt_sound
     ∀ s, evalOneSidedValid guardSpec s = true → stepStack s = none → ∃ (n_h : ℕ) (cfg_h : Cfg (Fin 2) (Fin 6)), n_h ≤ 64 ∧ ((evalStackCfg s) [target_tm]⊢^{n_h} cfg_h) ∧ (step target_tm cfg_h).isNone
 ```
 
+### Tapes they prove halting
+
+Shapes taken from their statements "this tape halts": the machine halts from every tape that holds one, whatever else is on it (each was run here). Read left to right; the head is on the cell after `>`. The last column is the closest that the first 3·10^8 steps from blank tape came.
+
+| shape | steps to the halt | closest approach | their statement |
+|---|---|---|---|
+| `E> 1` | 0 | never in this state on this cell | `one_sided_word_stack_halt_sound` |
+| `1 0 C> 1` | 2 | 1 of 2 cells wrong, 11,539,303 times | `one_sided_word_stack_halt_sound` |
+| `1 0 0 0 0 B> 1 1 1 1 0 0 0 0 0` | 73 | 2 of 13 cells wrong, 3 times | `one_sided_word_stack_halt_sound` |
+| `1 D> 11111110101110101110101110100` | 145 | 2 of 29 cells wrong, 655 times | `one_sided_word_stack_halt_sound` |
+| `00000000000000000 C> 11010111010000000` | 341 | 5 of 33 cells wrong, once | `one_sided_word_stack_halt_sound` |
+| `000000011111011111011111011111000 B> 111000000000000` | 557 | 9 of 47 cells wrong, 2 times | `one_sided_word_stack_halt_sound` |
+| `0000000000001111101111101111101111101111100 C> 00000000000` | 777 | 14 of 53 cells wrong, once | `one_sided_word_stack_halt_sound` |
+| `000000000000111110111110111110111110111110111110111110111110 D> 1111111110000000000000000000` | 2420 | 12 of 87 cells wrong, 2 times | `one_sided_word_stack_halt_sound` |
+
+2 longer shapes from the same statements are left out.
+
+- **Complete:** every halt passes one of these shapes (backward search from the undefined transition), so the machine halts exactly when it reaches one.
+- It is on neither of our two lists of near misses, so there was no stated condition to compare with.
+
+Method and limits: [`holdouts/HALT_SHAPES.md`](../HALT_SHAPES.md).
+
 ## busycoq (github.com/ccz181078/busycoq, BB6 at `2e09779`)
 
 - [verify/Eqv_v2.v, line 2490](https://github.com/ccz181078/busycoq/blob/2e09779/verify/Eqv_v2.v#L2490): proved to halt together with `1LB---_1LC1RB_1LD1LF_1LE0LE_1RB1LD_1LA0RF`

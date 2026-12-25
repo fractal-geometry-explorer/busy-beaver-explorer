@@ -119,6 +119,22 @@ one_sided_word_stack_halt_sound
     ∀ s : GuardedStackState StackMode TokL TokR, evalOneSidedValid guardSpec s = true → stepStack s = none → ∃ n_h cfg_h, n_h ≤ 64 ∧ ((evalStackCfg s) [target_tm]⊢^{n_h} cfg_h) ∧ (step target_tm cfg_h).isNone = true
 ```
 
+### Tapes they prove halting
+
+Shapes taken from their statements "this tape halts": the machine halts from every tape that holds one, whatever else is on it (each was run here). Read left to right; the head is on the cell after `>`. The last column is the closest that the first 3·10^8 steps from blank tape came.
+
+| shape | steps to the halt | closest approach | their statement |
+|---|---|---|---|
+| `0 B> 0` | 1 | 1 of 1 cells wrong, 8,248,479 times | `one_sided_word_stack_halt_sound_core`, `one_sided_word_stack_halt_sound` |
+| `0 0 0 F> 1 1` | 7 | 1 of 4 cells wrong, 3,567 times; always the cell 1 to the right | `one_sided_word_stack_halt_sound_core`, `one_sided_word_stack_halt_sound` |
+| `0 0 E> 0 0 0 1` | 8 | 1 of 5 cells wrong, 581,468 times | `one_sided_word_stack_halt_sound_core`, `one_sided_word_stack_halt_sound` |
+| `0 0 1 1 1 E> 0 0 0 1` | 11 | 1 of 8 cells wrong, 699,878 times; always the cell 1 to the right | `one_sided_word_stack_halt_sound_core`, `one_sided_word_stack_halt_sound` |
+
+- **Complete:** every halt passes one of these shapes (backward search from the undefined transition), so the machine halts exactly when it reaches one.
+- Against our open condition "No left tape leads to a halt": already in our reduction. Our theorem names the exact word on which the machine halts. Their shapes are the last 1 to 11 steps before a halt.
+
+Method and limits: [`holdouts/HALT_SHAPES.md`](../HALT_SHAPES.md).
+
 ## Wiki and community tracker
 
 - Tracker class: Unknown.
@@ -128,4 +144,4 @@ one_sided_word_stack_halt_sound
 ## Used here
 
 - DeepMind's map ran here for 46,137,343 macro steps (10 seconds, 25 December 2026), no halt (`tools/outside/runs.json`).
-- Deepest run in our ledger: 10^9.7 steps (trusted).
+- Deepest run in our ledger: 10^13.0 steps (trusted).
