@@ -276,6 +276,19 @@ accepts no word that halts. Finding one would prove the machine never halts.
 
 The scripts are in the project notes (`/mnt/project-files/notes/f09-oneway/`).
 
+**A faster learner, two long runs (24 and 25 December 2026).** `oneway/learn.cpp` does the same search several times faster, with four settings side by
+side (patterns of 3, 4 and 5 entries, `oneway/grams.txt`, written by `patterns.cpp`). Every failure it uses is checked again by a
+direct trip, start words that halt are refused, and `verify_found.py` is a separate check for any closed set. None was found:
+
+- Only `2 1 3` required (100 minutes): one setting stayed at 58 to 84 states for half an hour, with as few as 5 failures in a
+  round. That was misleading. The two guesses checked reject the real run at trips 35 and 36: they were nearly closed only because they left the real words out.
+- The first 300 words of the real run and every 60th up to trip 2,400 required (56 minutes, three settings starting from the facts of the
+  first run): every reading showed the full 400 failures per round, and the automata reached 151 to 530 states, still growing. Stopped there,
+  since each round had come to take up to two minutes.
+
+So a closed automaton, if there is one, is probably larger than a few hundred states or needs another way of reading the word. This is evidence, not a
+proof that none exists. A set described with run lengths as numbers, instead of a finite automaton, looks like the more natural next attempt.
+
 ## Next steps
 
 1. Lean: port the eleven rules (or cite the DeepMind file) and prove facts 1 and 2 on the list model; both are short
