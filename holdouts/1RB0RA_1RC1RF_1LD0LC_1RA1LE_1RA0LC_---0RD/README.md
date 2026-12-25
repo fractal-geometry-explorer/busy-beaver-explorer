@@ -88,7 +88,7 @@ python3 probe.py 14        # one overflow with a runaway marker (depth 149)
 python3 probe.py 16 8 4 1  # a frozen block that is too short
 ```
 
-## The excursion rule, and the run to width 1,688 (24 December 2026, second to eleventh pass)
+## The excursion rule, and the run to width 1,688 (24 December 2026, second to twelfth pass)
 
 Measured on runs, not proved. Scripts in `py/counter/` (`fast.py`, `verify2.py`, `zonerec.py`, `hybrid3.py`, `gsimx.c`,
 `rs2.c`, `gsimk.c`, `cross.c`, `stall.py`); table in `py/counter/excursions.txt`.
@@ -482,6 +482,33 @@ stall's law can be proved for every block length and width the way the run law w
   ninth pass, but it has not been written. (2) The stages with long or no periods. (3) Gluing it together: every
   stall form and every stall end of the family covered. That would close the family.
 
+**Twelfth pass: the excursion as a chain of counters.** In an overflow the right part, read in the excursion's
+alignment, is a chain: the inner cells, the first run (the first block), a short connector, the second run, a longer
+connector (often holding a plain base-3 number), the long run, the end. The run law gives the hits into the first run
+and how many carries leave its top. What the rest does with those carries is now computed from proved steps only.
+
+- **A full number passes a carry on** (`segproof.forward`, from the tables of `lemmas.py`). A run of all 2s entered in
+  A sends a probe in D and then a hit in A on to its right neighbour, becomes all 0 and comes back in D. A full plain
+  number entered in B sends B on, becomes 0 and comes back in C. Both follow by the same induction as the steps
+  themselves.
+- **Reading low digits only when needed** (`segproof.peel`). When the head enters a number in a way no step covers,
+  for example sweeping right in F into a nonzero run, the number's lowest digit becomes literal cells and the run
+  goes on. This is exact. It only costs symbolic length.
+- **The rest of the right part, carry by carry** (`excursion_chain.py`). Each carry is a probe in D, then a hit in
+  A, at the left end of the rest. Every part of the rest is run by `segproof`. When the literal cells repeat, the
+  check jumps whole periods until a number is two periods from full. On the first sample, each carry adds 2 to the
+  second run. Against the zone rule (`zonerec.zoneR`, checked only against reflections): on 24 overflows from 18
+  sampled stalls (seeds 3 and 4), at their real carry counts (up to 2,231,918,943 carries), 20 give exactly the same
+  right part, each in under 0.2 s. In the other 4, a carry passed on by the second run reaches the connector with the
+  plain number and runs to the right end of what is kept; these need the plain number's interplay with that
+  connector.
+- **What this gives.** For those 20 overflows the whole excursion is computed from proved steps: the inner cycle and
+  the run law (tenth pass), then the chain. Together with the stage laws of the eleventh pass, a stall can be
+  followed through stage, overflow and next stage without plain simulation and without an extrapolated rule. That
+  is a certified driver for samples. It is not yet a statement for every value of the numbers: the low digits at an
+  overflow still decide what comes next. The forms of stall stages do not settle into a short list either: over 40
+  samples, 234 distinct stage shapes, and 146 with numbers inside literal cells abstracted, still growing.
+
 Reproduce (about 7 minutes to width 800; the miniature towers take a few minutes each):
 
 ```sh
@@ -509,6 +536,7 @@ python3 stall_family.py 36 3 2 9.3    # more samples: 45 forms (2 minutes)
 python3 runlaw_proof.py               # the run law for runs of any length: carry step and left end (under a second)
 python3 lemmas.py                     # the three counter steps checked against the machine
 python3 stall_proof.py 12 1           # stall stages run as finite systems: which repeat (about 10 minutes)
+python3 excursion_chain.py 8 3        # overflows: the rest of the right part carry by carry, against the zone rule (5 minutes)
 ```
 
 ## Status
