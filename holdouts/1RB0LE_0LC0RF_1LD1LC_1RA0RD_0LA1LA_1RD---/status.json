@@ -12,20 +12,20 @@
  ],
  "asof": "25 December 2026",
  "verdict": [
-  "<b>The question is open.</b> Lean proves the exact way a halt would happen (<code>D&gt;0 0 1 1</code>, D moving right) and that the other way in is harmless; the C simulator finds no halt in the first 10<sup>11</sup> steps, and a calculation modulo 2 finds none in the first 6&middot;10<sup>17</sup>. No invariant that excludes it is known."
+  "<b>The question is open.</b> Lean proves the exact way a halt would happen (<code>D&gt;0 0 1 1</code>, D moving right) and that the other way in is harmless; the C simulator finds no halt in the first 10<sup>11</sup> steps, and a calculation modulo 2 finds none in the first 9&middot;10<sup>18</sup>. No closed set of left halves can exclude it, because some signals make the left half halt; whether the actual signal ever does is not known."
  ],
  "halting_odds": {
-  "asof": "8 December 2026",
+  "asof": "25 December 2026",
   "log10_p_ever": null,
-  "p_ever": "no model yet",
-  "p_hunt": "unknown",
-  "outlook": "unknown",
+  "p_ever": "not quantified",
+  "p_hunt": "negligible",
+  "outlook": "probably-halts-unreachable",
   "route": "decode",
   "target": "unknown",
-  "model": "A halt needs D, moving right, to read 0 0 1 1; the tape is irregular, and tapes resampled from its own blocks never halt while uniform random tapes do, which points to a block-level invariant rather than a random target.",
-  "proof": "No random model yet.",
-  "basis": "digest VERDICT and next step (random-tape screen); no halt in 10^11 steps; parity calculation to 200 million levels, no halt (25 December 2026)",
-  "confidence": "medium"
+  "model": "The left half is driven by the signal 1/(1+x)^L modulo 2, which looks random at the front. Some signals of 98 to 248 tokens make it halt; a weighted sampling gives a random signal a chance of 10^-20 to 2*10^-16 within its first few hundred tokens, a rough guide with no rate for later tokens. A signal that stays random-like would halt eventually, far out of reach.",
+  "proof": "A non-halting proof has to use the actual signal: no closed set of left halves excludes the halt.",
+  "basis": "digest VERDICT and next step (random-tape screen); no halt in 10^11 steps; parity calculation to 800 million levels, no halt (25 December 2026)",
+  "confidence": "low"
  },
  "claims": [
   {
@@ -96,9 +96,21 @@
   },
   {
    "level": "trusted",
-   "title": "No halt in the first 200 million levels, beyond 6&middot;10<sup>17</sup> steps",
-   "text": "The left side of the tape is linear modulo 2: every four cells (a level) pass on a running parity of the signal they receive, the structure that decided 1RB0RF_1RC1RE_0LD---_1LE1LD_1RF0RF_0RA0LB. So 2<sup>k</sup> levels are one division by 1 + x<sup>2<sup>k</sup></sup>, and only the last few hundred cells at the left end have to be simulated. Followed this way, the machine does not halt in the first 200,000,000 levels, which is more than 6&middot;10<sup>17</sup> steps. The calculation agrees with the raw machine on 1,500 of 1,500 levels. Whether the front can halt at all is not known: three random signals did not halt in 100 million levels each either (25 December 2026).",
+   "title": "No halt in the first 800 million levels, beyond 9&middot;10<sup>18</sup> steps",
+   "text": "The left side of the tape is linear modulo 2: every four cells (a level) pass on a running parity of the signal they receive, the structure that decided 1RB0RF_1RC1RE_0LD---_1LE1LD_1RF0RF_0RA0LB. So 2<sup>k</sup> levels are one division by 1 + x<sup>2<sup>k</sup></sup>, and only the last few hundred cells at the left end have to be simulated. Followed this way, the machine does not halt in the first 800,000,000 levels, which is more than 9&middot;10<sup>18</sup> steps. The calculation agrees with the raw machine on 1,500 of 1,500 levels. Three random signals did not halt in 100 million levels each either (25 December 2026).",
    "where": "<code>c/parity_front.cpp</code>, README"
+  },
+  {
+   "level": "trusted",
+   "title": "Some signals make the left half halt",
+   "text": "Fed with suitable tokens (98, 110 and 248 of them, found by a guided search), the left half of the start tape halts, and every earlier answer is the normal one. So no set of left halves that is closed under both tokens and contains the start tape can exclude the halt: a proof that the machine never halts has to use the actual signal, 1/(1 + x)<sup>L</sup> modulo 2. The signals found are not the machine's own (25 December 2026).",
+   "where": "<code>py/halting_signals.py</code>, <code>c/halting_signal_search.cpp</code>"
+  },
+  {
+   "level": "heuristic",
+   "title": "A halt is rare for random signals",
+   "text": "A weighted sampling of the chance that a random signal halts the left half within its first few hundred tokens gave 10<sup>-20</sup>, 2&middot;10<sup>-17</sup> and 2&middot;10<sup>-16</sup> in three runs. This is only a rough guide, probably too low, and no rate for later tokens was obtained. The machine's own signal has looked like a random one so far. If it always does, the machine halts, far beyond any run.",
+   "where": "README"
   },
   {
    "level": "trusted",
@@ -133,7 +145,7 @@
   {
    "level": "open",
    "title": "Does it halt from blank tape?",
-   "text": "Not known. A proof would have to show that D, moving right, never reads a 0 followed by <code>0 1 1</code>. The tape looks irregular and no invariant for it is known. Window CTL up to 7 cells and n-gram CPS (widths up to 9, see the README for the larger runs) fail. <b>Next step (5 December 2026).</b> The random-tape screen gives a block-level signal: tapes resampled from its own blocks never halt while uniform random tapes always do, so the halting pattern (D moving right onto <code>0 0 1 1</code>) seems impossible to build from its blocks. Name those blocks and test a closed language over them; DeepMind's one-sided word-stack reduction (PR 68, compiled here on 5 December) supplies Lean-proved words for one side of the tape, which is a natural first vocabulary.",
+   "text": "Not known. A proof would have to show that D, moving right, never reads a 0 followed by <code>0 1 1</code>. The tape looks irregular and no invariant for it is known. Window CTL up to 7 cells and n-gram CPS (widths up to 9, see the README for the larger runs) fail. <b>Next step (5 December 2026).</b> The random-tape screen gives a block-level signal: tapes resampled from its own blocks never halt while uniform random tapes always do, so the halting pattern (D moving right onto <code>0 0 1 1</code>) seems impossible to build from its blocks. Name those blocks and test a closed language over them; DeepMind's one-sided word-stack reduction (PR 68, compiled here on 5 December) supplies Lean-proved words for one side of the tape, which is a natural first vocabulary. <b>25 December 2026.</b> That step is now ruled out for the left half alone: some signals make it halt, so an argument has to use the actual signal.",
    "where": ""
   }
  ],
@@ -144,11 +156,11 @@
   "python3 holdouts/1RB0LE_0LC0RF_1LD1LC_1RA0RD_0LA1LA_1RD---/py/route.py        # rewrites lean/Route.lean"
  ],
  "explainer": {
-  "lede": "Nobody knows. Started on a blank tape, this machine does not stop in its first 6&middot;10<sup>17</sup> steps, by a calculation that follows its left end. Its head sweeps across a tape of short, irregular runs of 1s. This page runs the real machine in your browser and shows the one pattern that would make it stop.",
+  "lede": "Nobody knows. Started on a blank tape, this machine does not stop in its first 9&middot;10<sup>18</sup> steps, by a calculation that follows its left end. Its head sweeps across a tape of short, irregular runs of 1s. This page runs the real machine in your browser and shows the one pattern that would make it stop.",
   "facts": [
    {
     "level": "trusted",
-    "value": "6&middot;10<sup>17</sup> steps",
+    "value": "9&middot;10<sup>18</sup> steps",
     "text": "No halt, by a calculation modulo 2 checked against the raw machine."
    },
    {
