@@ -1,6 +1,6 @@
 # 1RB0RF_1LC0RD_1LA0LD_1LE0RA_0LB---_0LB1RB
 
-bbchallenge id 87181. One of the six-state holdouts. Analyzed by hand (group G02), partly: the sweep is understood, the macro rule is not.
+bbchallenge id 87181. One of the six-state holdouts (group G02). Its macro rule is known since 25 December 2026: the rule table of its mirror twin, see "The rule table" below.
 
 | state | read 0 | read 1 |
 |---|---|---|
@@ -36,10 +36,8 @@ progress (the separators break the regular regimes it accelerates). Open.
 
 ## Notes for later
 
-* Decode the separators: how a marker between two segments changes when a sweep passes (they look like digits
-  being carried), when the leading segment is cut off (~218 words), and how the right-end structure is fed.
-* With that, write the macro configuration as a list of (segment length, marker) and find its rule; the halting
-  question should then reduce to the right-end counter.
+* Done, see "The rule table": how the separators change when a sweep passes.
+* Prove the rules for every list, and that markers never pile up.
 
 ## Accelerated run (13 November 2026)
 
@@ -54,6 +52,49 @@ python3 holdouts/1RB0LC_1RC1RA_1LD0RE_1LA1LD_0RA1RF_0LC---/py/rsim_screen.py 1RB
 The order-based idea of lead 44 does not apply as stated: the separators move like carried digits, so the segment lengths go up and down. A learned closed language with run counters
 (`tools/monolist/ectl.cpp`, five settings) reaches a halt in its abstraction. Details:
 [`../recent-proofs/followup/monotone-list.md`](../recent-proofs/followup/monotone-list.md).
+
+## The rule table (25 December 2026)
+
+This machine is the table of [`1RB0LE_0RC---_1RD0LA_1RE0RA_1LC0LF_0RC1LC`](../1RB0LE_0RC---_1RD0LA_1RE0RA_1LC0LF_0RC1LC/README.md) in a mirror, started in that table's
+state E. The rule table found for that machine (its section "The rule table written by hand") also describes this run. So the
+separators that "look like digits being carried", which the sections above leave open, are its defects.
+
+**The tape.** Read it in the mirror, when the head (state A here) steps onto a fresh cell at the growing end. It is a list of
+blocks of 1s with single 0s between them, and ends `0 1 1`. Write a block of 4a+1 ones as the number `a`, a block of 4S+2 ones as
+the marker `<S>`, any other block of n ones as `[n]`. The background is `0 1 0 1 ...` (the word x = `10111110`). One bounce looks for the
+place nearest the growing end that breaks the background, changes a few numbers there, and appends `0 1`. The rules (merge, shift, push, marker step, end
+step, turn, flip, left bounce) are in the twin's README. The run starts at step 7 with the list `0 0`.
+
+**One rule was missing.** A block of 4k ones *inside* the wall, on a value place, when everything right of it is regular:
+
+    0 [4k] 0 V   ->   <0>, then 2k zeros, then V flipped
+
+It is used at bounces 14,604 and 85,875 of this run. `py/table_test.py` compares the table with the machine on 4,000 random walls with such a block,
+40 bounces each: no difference, no halt (in one bounce of ten no rule applied and the machine itself was run).
+
+**Checked, not proved.**
+
+- `c/runs.cpp`, mode 1, compares the list with the machine on the whole tape at every one of the first 30,000 bounces (about
+  3.3·10^9 steps): equal wherever the table has a rule. Ten bounces have none, all among the first 267 (short walls near the start); they are run on the machine.
+- On its own the table ran **2,147,483,648 bounces without a halt**, and every bounce after 267 had a rule. That is about 1.7·10^19 steps, estimated from the
+  bounce count n (steps are 3.3 n² to 3.74 n² in the first 1.6·10^10 steps, slowly rising). The earlier exact run reached 7.58·10^15 steps.
+
+**Two markers from early on (observed).** The twin has one marker until bounce 1.4 billion. This run has exactly two irregular blocks at every
+visit of the marker from bounce 1,991 to 892 million (50,101 visits), always at least 123 places apart, and the first one is near the left end of the
+list: at its flips (bounces 1,991, 665,026, 4,214,083, 27,636,974, 194,942,101) it stands at place 5, 7, 9, 9, 11, the second at 131, 2,549, 6,347,
+16,431, 43,751. So there are three levels: a short front, a middle part, and the long part at the growing end. The levels are not independent: when the
+plain stretch of the middle part runs out, the front is changed too (bounces 1,731 to 1,991 and 12,803 to 14,604).
+
+**What is left.** The walls known to halt have several markers close together (see the twin's README). A proof has to show that markers never pile up, for this
+start and for the twin's. This run is the better place to study two markers, since it has them from bounce 1,991.
+
+```sh
+cd holdouts/1RB0RF_1LC0RD_1LA0LD_1LE0RA_0LB---_0LB1RB
+g++ -O2 -o /tmp/runs c/runs.cpp
+/tmp/runs 30000 - "" 1              # every bounce compared with the machine, 25 s
+/tmp/runs 2147483648                # the table alone, about 7 minutes
+python3 py/table_test.py /tmp/runs  # the added rule on random walls, 6 s
+```
 
 ## Pages
 
