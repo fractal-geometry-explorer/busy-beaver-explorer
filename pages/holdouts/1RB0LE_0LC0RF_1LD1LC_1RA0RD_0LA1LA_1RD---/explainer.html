@@ -192,7 +192,7 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
 <div class="wrap">
 <header class="hero">
   <p class="crumb"><a href="../index.html">Busy Beaver Explorer</a> / holdouts / 1RB0LE_0LC0RF_1LD1LC_1RA0RD_0LA1LA_1RD--- / explained</p>
-  <span class="eyebrow">A 6-state Busy Beaver machine · Status as of 5 December 2026.</span>
+  <span class="eyebrow">A 6-state Busy Beaver machine · 25 December 2026</span>
   <h1>Does this machine ever halt?</h1>
   <p class="machine-id">1RB0LE_0LC0RF_1LD1LC_1RA0RD_0LA1LA_1RD---</p>
   <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
@@ -328,7 +328,7 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
 <section id="ledger">
   <span class="eyebrow">What is known</span>
   <h2>Every result, by what it rests on</h2>
-  <div class="col"><p>Status as of 5 December 2026. The same list as the <a href="proof-status.html">proof-status page</a>, built from the same file.</p></div>
+  <div class="col"><p>25 December 2026 The same list as the <a href="proof-status.html">proof-status page</a>, built from the same file.</p></div>
   <div class="lfilter" role="group" aria-label="Filter by evidence level">
     <button type="button" data-f="all" aria-pressed="true">All</button>
     <button type="button" data-f="kernel" aria-pressed="false">Kernel</button>
@@ -338,6 +338,8 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
     <button type="button" data-f="open" aria-pressed="false">Open</button>
   </div>
     <div class="litem" data-level="kernel"><div><span class="ev k">Kernel</span><div class="w"><code>step_none_iff</code>, <code>lean/Blank.lean</code></div></div><div><b>The halting configurations</b><p>The machine stops exactly when it reads the symbol of a halting transition (F1); the generated statement covers every configuration.</p></div></div>
+    <div class="litem" data-level="kernel"><div><span class="ev k">Kernel</span><div class="w">lean/Rules.lean</div></div><div><b>The right half is a counter</b><p>Right of the start cell the tape is always <code>0 0 0 1 0^7 (1 0 0 0)^n 1 0 1 1</code>. Lean (<code>trip</code>) shows that a visit in state F adds one block in 16n+84 steps, whatever lies to the left. Computation shows that the number of blocks never changes the left half, so the counter only marks time and the question is about the left half alone.</p></div></div>
+    <div class="litem" data-level="kernel"><div><span class="ev k">Kernel</span><div class="w">lean/Level.lean</div></div><div><b>Settled levels pass on a running parity</b><p>Lean (<code>Level.lean</code>, 18 theorems) proves the block rule of the left half: a settled block <code>0001</code>, <code>1011</code> or <code>1001</code> that receives a bit, and whose deeper side answers like a settled level, answers as expected and passes on 1 + p + c (mod 2). With the counter trip, only the unsettled front at the left end is not covered by a theorem.</p></div></div>
     <div class="litem" data-level="kernel"><div><span class="ev k">Kernel</span><div class="w"><code>halt_route</code>, <code>lean/Route.lean</code> (written by <code>py/route.py</code>)</div></div><div><b>Where a halt can come from</b><p>If the machine halts on its third step from a configuration, that configuration is one of: A with 0 under the head, 1 right, 1 two right. So a run can reach a halt only through one of these patterns, and a proof that the machine never halts only has to rule them out. The proof splits on the state and the five cells around the head.</p></div></div>
     <div class="litem" data-level="kernel"><div><span class="ev k">Kernel</span><div class="w"><code>halt_F</code>, <code>halt_B</code>, <code>halt_A</code>, <code>halt_D</code>, <code>enter_F</code>, <code>enter_B</code>, <code>enter_A</code>, <code>lean/Halt.lean</code></div></div><div><b>How a halt comes about</b><p>F reading 1 is the only halt. F is entered only from B reading 1 and B only from A reading 0 (<code>enter_F</code>, <code>enter_B</code>), so the machine halts exactly at <code>A&gt;0 1 1</code>. A is entered from D reading 0 and from E (<code>enter_A</code>); the E way is harmless, so a halt needs <code>D&gt;0 0 1 1</code> (<code>halt_D</code>).</p></div></div>
     <div class="litem" data-level="kernel"><div><span class="ev k">Kernel</span><div class="w"><code>enter_E</code>, <code>via_E0_safe</code>, <code>via_E1_safe</code>, <code>lean/Halt.lean</code></div></div><div><b>The way in through E is harmless</b><p>E is entered only from A reading 1, which writes 0 and steps left. Whatever E and A do next, the B or F that follows lands on a cell that has just been written with 0, so it does not halt. Proved for every surrounding tape.</p></div></div>

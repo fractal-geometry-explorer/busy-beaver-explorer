@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-25",
+ "prs": [],
+ "kind": "structure",
+ "title": "The right half of one holdout is only a clock",
+ "text": "Right of its start cell, 1RB0LE_0LC0RF_1LD1LC_1RA0RD_0LA1LA_1RD--- always holds a counter 0001 0^7 (1000)^n 1011. Lean shows that each visit adds one block in 16n+84 steps whatever lies to the left, and runs with extra blocks give the same left half, so the counter only marks time. Lean now also proves the rule of every settled level of the left half (a running parity), so only the front at the left end is not covered. It stays open.",
+ "rests": "Lean kernel (Rules.lean, trip); the independence of the left half is computation",
+ "machines": [
+  "1RB0LE_0LC0RF_1LD1LC_1RA0RD_0LA1LA_1RD---"
+ ]
+}
