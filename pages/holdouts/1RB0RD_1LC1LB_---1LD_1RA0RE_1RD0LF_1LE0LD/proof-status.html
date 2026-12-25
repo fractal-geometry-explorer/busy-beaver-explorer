@@ -228,6 +228,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>In four runs of 1.5&middot;10<sup>11</sup> steps (the real one and three with one cell changed) A met 1100 34,650 times after step 1,000, and the next wall was an even number of cells further on in all 34,644 cases where it is less than 78 cells away (the other 6 were not measured further). A halt needs a gap of 1. If the rule always holds, the machine never halts; it is not proved, and closed sets that know only the nearest gaps do not give it (24 settings tried), nor does working back from the halt (8 settings: each list of patterns to avoid contains the blank start), nor adding counts of the whole side.</p>
         <p class="where"><code>c/gaps.c</code>, <code>c/wallclose.cpp</code>, README</p>
       </div>
+      <div class="card">
+        <h3>No left tape seems to lead to a halt</h3>
+        <p>Start the head in D at the right end, with blank cells to the right and any tape at all to the left. No halt was found: not for any left tape before 25 of its cells are read (33,554,431 branches), and not for about 368,000 random ones run for 10<sup>5</sup> to 10<sup>7</sup> steps. The real run is in this position at each new right-end cell it reaches in D, so if no left tape leads to a halt, the machine never halts. Not proved: closed sets that allow any left tape reach a false halt in all 21 settings tried.</p>
+        <p class="where"><code>c/anyleft.cpp</code>, <code>c/randleft.cpp</code>, <code>c/anyleft_close.cpp</code>, README</p>
+      </div>
     </div>
     <h3><span class="tag t-open">open</span> Open</h3>
     <div class="cards">
