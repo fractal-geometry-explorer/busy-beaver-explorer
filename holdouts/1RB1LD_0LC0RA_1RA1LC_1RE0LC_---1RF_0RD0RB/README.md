@@ -305,6 +305,15 @@ cycle. Everything further left is hostile. If no losing cycle is left, the bound
   for runs shorter than 18, 12.5 million for shorter than 21, and 8.9 million for shorter than 24 (out of memory), with losing paths left in each.
 - **A stretch of 6s must be one symbol.** Passes cross it unchanged, so a search that counts the 6s never ends. The option SEA does this.
 
+**Do the runs stay short? (backward search, not proved)** `c/run_limit.cpp` starts from a run of 22 or more ones and lists the patterns of runs from
+which one pass can write it, then the patterns that lead to those, and so on. A list that ends would prove that the runs stay below 22.
+
+- It does not end: more than 45,000 patterns, half of them still open. Weaker limits do not help (24, 28, 34 and 40 all stay open).
+- The reason is visible in the list. Many patterns are a long run, a stretch such as `2 0 3 0 3 2 0 3` that can repeat any number of times, and another
+  run. No finite list of patterns covers these; it would take patterns with a repeating middle (a regular language).
+- The sample itself is very regular. Among 1.4 billion runs written by random passes the longest is 21, and only 171 different pairs and 976
+  different triples of neighbouring runs occur.
+
 So following whole passes works where windows of fixed length failed, but only for short runs. What is missing is a proof that runs
 stay below about 21, and an account of what each run of 15 or more can cost.
 
