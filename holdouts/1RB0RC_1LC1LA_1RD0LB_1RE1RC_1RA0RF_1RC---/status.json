@@ -218,7 +218,7 @@
      "<p>Look only at the gaps ahead of the head, and read them as words: <b>S</b> is a gap 1, <b>P</b> is the gaps 2 2, <b>Q</b> is the gaps 4 2. In state F the head passes every P and every Q. It turns at the first S, or at blank tape, and comes back to the block it left. The words it passed have then changed in a fixed way: P stays P, and Q becomes S P. If it turned at an S, that S has joined the next gap and made it longer by 2.</p>",
      "<pre>before   P  Q  S  P   =  2 2   4 2     1   2 2\nafter    P  S P  Q    =  2 2   1 2 2   4 2</pre>",
      "<p>Lean proves this for word lists of any length (<code>lean/Reader.lean</code>). It is a fact about the transition table, so it holds for all four open machines that share this table and differ only in their start state.</p>",
-     "<p>It also shows where the danger is. If S stands directly before Q, the S joins the gap 4 and leaves a gap 6, which is in none of the words. Every halting tape found so far contains that pair. In 645,000 random tapes without it, none halted. That is evidence and not a proof, because the machine also makes other gaps on the way, and nobody has found a list of allowed tapes that it never leaves.</p>"
+     "<p>It also shows where the danger is. If S stands directly before Q, the S joins the gap 4 and leaves a gap 6, which is in none of the words. Every halting tape found so far that is made of these three words contains that pair. In 645,000 random tapes without it, none halted. That is evidence and not a proof, because the machine also makes other gaps on the way, and nobody has found a list of allowed tapes that it never leaves.</p>"
     ]
    },
    {

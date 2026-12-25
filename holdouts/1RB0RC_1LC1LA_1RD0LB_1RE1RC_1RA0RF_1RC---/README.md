@@ -109,7 +109,7 @@ one run, so they hold for all four holdouts that share it: this machine (which s
 
 **Which words can be written?** Not answered. What is known, all by computation and not proved:
 
-- Every halting tape found contains S directly before Q. `f_turn` shows what that pair does: it leaves a gap 6, which is
+- Every halting tape found that is made of these three words contains S directly before Q. `f_turn` shows what that pair does: it leaves a gap 6, which is
   in none of the words. Of the runs from all tapes of at most 7 words (two starts each, 20,000 rules), 321 halt and each tape has that pair (`py/law.py words 7`).
 - Without that pair nothing halted: 645,000 random tapes of up to 300 letters (`c/classwords.cpp`).
 - That set of tapes is not closed, so it is not a proof: during a run single gaps 2 and gaps 3 also appear.
