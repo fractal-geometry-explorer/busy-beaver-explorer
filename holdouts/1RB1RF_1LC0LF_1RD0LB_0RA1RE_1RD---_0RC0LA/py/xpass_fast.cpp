@@ -48,9 +48,7 @@ static map<string, ll> used;
 static bool endC() {                                    // `gs` already holds the core's result
   int j = alt(); ll k;
   if (j >= 0) { int e = j + 1; if (e == 1) sety("0101"); else { push(2, e - 1); sety(""); } used["nC"]++; return true; }
-  { // f12: the three cells next to the head are 1
-    const Run &g = gs.back(); bool o3 = g.q >= 2; if (gs.empty()) o3 = false;
-    if (o3) { size_t a = at; if (lit("000100101")) { front("010101010"); used["f12"]++; return true; } at = a; } }
+  if (!gs.empty() && lit("000100101")) { front("010101010"); used["f12"]++; return true; }   // the three cells next to the head are 1
 #define C_LIT(name, w, P, Q, y) if (lit(w)) { push(P, Q); front(y); used[name]++; return true; }
 #define C_FAM(name, pre, body) if (fam(pre, "1", k)) { body; push(2, 1, k); front("0"); used[name]++; return true; }
 #define BL(name, cond, body, y) { size_t a = at; if ((cond) && restblank()) { body; sety(y); used[name]++; return true; } at = a; }
