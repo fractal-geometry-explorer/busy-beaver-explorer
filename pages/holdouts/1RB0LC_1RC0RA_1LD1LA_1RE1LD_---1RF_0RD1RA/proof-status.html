@@ -142,6 +142,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p><code>L 1 0 1 0 1 0 1 1 C&gt; 0^inf</code> reaches <code>L 1 1 1 1 1 0 1 0 1 B&gt; 0^inf</code> in 21 steps: the big block absorbs <code>0 1 0</code> and the tail moves two cells right (the pair of records at the end of each period).</p>
         <p class="where"><code>right_end_grow</code>, <code>lean/Rules.lean</code></p>
       </div>
+      <div class="card">
+        <h3>A halt starts at the left end</h3>
+        <p>This is the table of <code>1RB0RF_1LC1LF_1RD1LC_---1RE_0RC1RF_1RA0LB</code> started in its state F. For that table Lean proves an exact condition: in this machine's own states, it halts if and only if its run reaches <code>0^inf A&gt; 1 x</code>, where <code>0 x</code> is made of blocks <code>0 1</code> and <code>0 0 1</code> followed by <code>0 0 0</code>.</p>
+        <p class="where"><code>halts_iff_from_F</code>, <code>holdouts/1RB0RF_1LC1LF_1RD1LC_---1RE_0RC1RF_1RA0LB/lean/HaltTurn.lean</code></p>
+      </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
     <div class="cards">

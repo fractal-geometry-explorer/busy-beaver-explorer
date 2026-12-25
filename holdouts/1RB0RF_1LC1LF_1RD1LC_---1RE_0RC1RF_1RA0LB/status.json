@@ -13,7 +13,7 @@
  ],
  "asof": "Status as of 25 December 2026.",
  "verdict": [
-  "<b>The question is open.</b> No halt in the first 4.35&middot;10<sup>27</sup> steps (memoized simulator, checked against direct runs). The counter's increment rules and the effect of every kind of far-left visit are proved in Lean (kernel); when those visits come is measured, not proved."
+  "<b>The question is open.</b> No halt in the first 4.35&middot;10<sup>27</sup> steps (memoized simulator, checked against direct runs). Lean proves exactly when the machine halts: when the head turns at the left end and nothing but pairs <code>1 0</code> and single extra 0s stands before the first three 0s in a row. Whether that ever happens is not known."
  ],
  "halting_odds": {
   "asof": "8 December 2026",
@@ -34,6 +34,12 @@
    "title": "The halting configurations",
    "text": "The machine stops exactly when it reads the symbol of a halting transition (D0); the generated statement covers every configuration.",
    "where": "<code>step_none_iff</code>, <code>lean/Blank.lean</code>"
+  },
+  {
+   "level": "kernel",
+   "title": "Exactly when it halts",
+   "text": "The machine halts from blank tape if and only if its run reaches <code>0^inf F&gt; 1 x</code>, where <code>0 x</code> is made of blocks <code>0 1</code> and <code>0 0 1</code> followed by <code>0 0 0</code>. So a halt can only start at the left end of the tape, with no <code>1 1</code> before the first three 0s in a row. Reason: left of the head two 0s in a row occur only in blank tape, and a halt needs the turn <code>0 0 F&gt; 1</code>.",
+   "where": "<code>halts_iff</code>, <code>lean/HaltTurn.lean</code>"
   },
   {
    "level": "kernel",
@@ -126,6 +132,18 @@
    "where": "<code>py/far_left_law.py</code>, <code>lean/FarLeft.lean</code>"
   },
   {
+   "level": "trusted",
+   "title": "How close the run comes to the halting condition",
+   "text": "The head makes the turn at the left end 36 times between steps 1,000 and 4.35&middot;10<sup>27</sup>. Each time a <code>1 1</code> comes before any three 0s. The longest word without <code>1 1</code> is 250 of 483 cells, at step 9.08&middot;10<sup>18</sup>, and ends at the right-hand number.",
+   "where": "<code>tools/c/treememo.cpp</code>"
+  },
+  {
+   "level": "heuristic",
+   "title": "The left side is one binary counter between visits",
+   "text": "From one far-left visit to the next the left side counts in the words <code>1111</code> (1) and <code>1010</code> (0), and the odd blocks between its digits stay in place; the visit comes when all digits are 1. Read off the 256 carries between steps 9.2&middot;10<sup>6</sup> and 6.8&middot;10<sup>7</sup>. What happens to an extra 0 left behind by a visit has no rule yet.",
+   "where": ""
+  },
+  {
    "level": "heuristic",
    "title": "Epochs",
    "text": "The first 9.2&middot;10<sup>5</sup> steps are a smaller copy of the same structure, with a block <code>1^15</code> where the second epoch has <code>1^59</code> = 1^(4&middot;15 - 1). At step 920,431 the left digits have run out and the tape is rebuilt with a longer list of left digits and a wider counter. The memoized run shows the first left digit used up again at about 2.2&middot;10<sup>12</sup>, 9.1&middot;10<sup>18</sup>, 4.6&middot;10<sup>19</sup> and 1.94&middot;10<sup>25</sup> steps; each time the machine goes on. Whether one of these can ever produce a halting pattern is not known.",
@@ -140,7 +158,7 @@
   {
    "level": "open",
    "title": "Does it halt from blank tape?",
-   "text": "Not known. A halt needs D reading a 0 (after <code>1 1 0 1</code>). One way is proved: the head arrives at the left end in state B when the first left digit is used up and <code>0 0</code> follows the alternating zone. That zone and <code>0 0</code> do occur right after some visits, but so far the slower left counter has changed them before the next arrival. What is missing: the rule of the left counter between two far-left visits.",
+   "text": "Not known. By <code>halts_iff</code> it halts only if, at a turn at the left end, three 0s in a row stand in the tape with no <code>1 1</code> before them. In the sampled stretches of the run three 0s inside the tape were always filled at once or within the same visit, but there is no proof that this always happens.",
    "where": ""
   },
   {
@@ -170,8 +188,8 @@
    },
    {
     "level": "kernel",
-    "value": "left end",
-    "text": "What each kind of visit to the left end does, for every width, proved in Lean; one kind halts."
+    "value": "one way to halt",
+    "text": "Exactly when it halts, proved in Lean: a turn at the left end with no <code>1 1</code> before three 0s in a row."
    },
    {
     "level": "kernel",
@@ -242,8 +260,9 @@
     "eyebrow": "Halting",
     "heading": "Where a halt could happen",
     "html": [
-     "<p>The machine stops when D reads a 0. A closed tape language with windows of 5 cells, which contains every configuration reachable from blank tape, adds that the four cells left of the head must read <code>1 1 0 1</code>. Inside a round the counter cannot do this.</p>",
-     "<p>One way to halt is proved: the head arrives at the left end in state B when the first left digit is used up and <code>0 0</code> follows the alternating zone. The zone followed by <code>0 0</code> does occur in the run, right after some visits, but each time so far the slower left counter had changed those cells before the next arrival. What is missing is the rule of that counter between two far-left visits. The left overflows and the moments when a left digit runs out are not worked out either, so a halt could also come from them.</p>"
+     "<p>The machine stops when D reads a 0. Lean proves exactly when that happens: the head must turn at the very left end of the tape, and from there on the tape must consist of pairs <code>1 0</code> and single extra 0s until three 0s come in a row, with no <code>1 1</code> before them.</p>",
+     "<p>The reason is short. The machine writes a 0 while moving right only just behind a 1, so to the left of the head there are never two 0s in a row except in blank tape. A halt needs a turn with two 0s on its left, so that turn is at the left end.</p>",
+     "<p>The head has made this turn 36 times between steps 1,000 and 4.35&middot;10<sup>27</sup>, and each time it met a <code>1 1</code> first. The closest case came at step 9.08&middot;10<sup>18</sup>: 250 of the 483 cells were clear, and the right-hand number stopped it. What is missing is a proof that three 0s in a row never survive until such a turn. That would show that the machine never halts.</p>"
     ]
    },
    {
