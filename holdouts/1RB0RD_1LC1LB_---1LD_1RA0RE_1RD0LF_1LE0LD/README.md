@@ -123,8 +123,30 @@ rate in the active zone, 4·10^13 steps without one put it below about 7.5·10^-
 
 A proof of non-halting needs a property of the run's own tape that a single changed cell can break. If there is none, a halt is a matter of time.
 
-Next step: an exact map of how the single extra cells between runs of `10` move and merge, since `110001` needs two of them within five cells.
-That would show whether the word is forbidden or only rare. A longer hunt runs at about 2.5·10^9 steps a second on one free core.
+## Walls and stray cells (25 December 2026)
+
+Call two equal neighbours a *wall* (`00` or `11`) and the number of cells from one wall to the next the *gap*. In the `1010…` sea walls of
+the two types alternate with even gaps; an odd gap, between two walls of the same type, is a *stray cell*.
+
+**Moves** (Lean, `lean/Walls.lean`, kernel). Going right in D the head reads pairs. It crosses every row of pairs `10` and `01`, turning each
+into the other (`pass`), so walls between pairs stay where they are and only change type. A wall inside a pair turns the head: `11` (`turn11`), `000` (`turn000`), or
+`001` (`turn001_a`, `turn001_b`, and `turn001_halt`, which is the halt). Going left in E the head turns at the first 0 out of step (`back0`) or at `11` (`back11`).
+So the head sees nothing but strays when it goes right, and every wall when it goes left.
+
+**The halt in these terms.** `110001` is `11`, gap 2, `00`, gap 1, `00`.
+
+**The even-gap rule** (observed, `c/gaps.c`). In four runs of 1.5·10^11 steps (the real one, and three with one cell changed) A met `1100` 34,650 times after step 1,000.
+The gap from that `00` to the next wall was even every time: 2, 4, 6, … up to 78. A halt needs gap 1. **If the rule always holds, the machine never halts.**
+
+**Where it comes from** (observed). About half of the near misses could be traced back. In the common shapes the `1100` is written when the head goes left into a tape ending `1001001 10`, and
+the next wall on the right is then a `11`. Such a link, between the word on the left and the type of the first wall on the right however far away, is usual in this
+run but mostly not strict: `0101 0101 0011` on the left had `11` on the right 647,660 times and `00` 10,466 times. For the words behind the near misses no exception was seen.
+
+**No proof yet.** `c/wallclose.cpp` looks for a closed set of tapes known by the lengths of the nearest few gaps on each side, capped with their parity kept. All 24 settings tried (1 to 6
+gaps, caps 4 to 14) fail: 23 reach a halt that the real run does not show, and one ran out of room. So the rule depends on more than the nearest gaps.
+
+Next step: prove the even-gap rule. Start from the link above: find which left words fix the type of the first wall on the right with no exception, and check
+whether those words form a closed set under the moves.
 
 ## Pages
 

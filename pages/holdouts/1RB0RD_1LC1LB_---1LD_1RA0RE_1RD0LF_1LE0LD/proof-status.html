@@ -140,6 +140,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>The machine halts from blank tape if and only if at some step the head is in state A on the first cell of 1 1 0 0 0 1; the halt comes 10 steps later. Until then, whenever A reads a 0 with a 1 after it, the tape to its left ends in 101 or 1011.</p>
         <p class="where"><code>halts_iff</code>, <code>turn_context</code>, <code>lean/HaltWord.lean</code></p>
       </div>
+      <div class="card">
+        <h3>How the head meets walls</h3>
+        <p>Call two equal neighbours a wall. Going right in state D the head crosses every row of pairs 10 and 01 and turns each into the other, so walls between pairs stay in place. Only a wall inside a pair (11, 000 or 001) turns it, and 001 after the pairs 01, 10 is the halt.</p>
+        <p class="where"><code>pass</code>, <code>turn11</code>, <code>turn000</code>, <code>turn001_a</code>, <code>turn001_b</code>, <code>turn001_halt</code>, <code>lean/Walls.lean</code></p>
+      </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
     <div class="cards">
@@ -217,6 +222,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>The halting word is rare, not visibly forbidden</h3>
         <p>Of 60,000 single-cell changes near the right end, 1,849 wrote 110001 themselves and 524 of those led to a halt within 10<sup>6</sup> steps. Of the other 58,151, 2 did. So a tape without the word can make it, and a proof of non-halting would need a property special to the run's own tape.</p>
         <p class="where"><code>c/pert.c</code></p>
+      </div>
+      <div class="card">
+        <h3>The even-gap rule</h3>
+        <p>In four runs of 1.5&middot;10<sup>11</sup> steps (the real one and three with one cell changed) A met 1100 34,650 times after step 1,000, and the next wall was always an even number of cells further on. A halt needs a gap of 1. If the rule always holds, the machine never halts; it is not proved, and closed sets that know only the nearest gaps do not give it (24 settings tried).</p>
+        <p class="where"><code>c/gaps.c</code>, <code>c/wallclose.cpp</code>, README</p>
       </div>
     </div>
     <h3><span class="tag t-open">open</span> Open</h3>

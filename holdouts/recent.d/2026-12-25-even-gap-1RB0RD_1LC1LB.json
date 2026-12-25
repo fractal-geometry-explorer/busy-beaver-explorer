@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-25",
+ "prs": [],
+ "kind": "structure",
+ "title": "An even-gap rule that would rule out the halt",
+ "text": "1RB0RD_1LC1LB_---1LD_1RA0RE_1RD0LF_1LE0LD can only halt at 110001. Near misses, places where the head meets 1100, were followed by an even gap to the next pair of equal cells in all 34,650 cases seen, and a halt needs a gap of 1. The moves of the head past such pairs are proved in Lean; the rule itself is not. The machine stays open.",
+ "rests": "Lean kernel (Walls.lean) for the moves; the rule is observed in runs (c/gaps.c)",
+ "machines": [
+  "1RB0RD_1LC1LB_---1LD_1RA0RE_1RD0LF_1LE0LD"
+ ]
+}
