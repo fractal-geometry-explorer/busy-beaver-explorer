@@ -1,0 +1,46 @@
+// Can two h moves that arrive close together end the run of 1RB0LA_0RC1LF_0RD0LA_1LD0LE_1RB1LF_---1LA?  Random lists
+// 3 b1 ... bm with every bi a 5, a 6 or a pair 3 2 (read from the left end), m = 1 to 60, then h, 0 to 3 times s, h and
+// 150 times s, by the general rules of lean/ListRec.lean.  Counts halts and runs to the left for ever.
+//
+//   g++ -O2 -std=c++17 -o pairs pairs.cpp && ./pairs 1 900000        seed, number of trials; about 60 s
+#include <cstdio>
+#include <cstdlib>
+#include <random>
+#include <vector>
+typedef std::vector<int> L;  // left to right, the nearest block last
+struct Halt {};
+struct RunsLeft {};
+static void s(L &), h(L &);
+static void walk(L &a, int r, int z) {
+  for (; z >= 2; z -= 2) h(a);
+  if (z == 0) a.push_back(3 + r); else { a.push_back(3); a.push_back(r); }
+}
+static void erase(L &a, int r, int b) {
+  if (a.empty()) {
+    if (b == 1) a = {1 + r}; else if (b == 2) a = {1, r}; else if (b == 3) a = {4 + r}; else if (b == 4) a = {4, r};
+    else { a = {3}; s(a); walk(a, r, b - 5); }
+  } else if (b == 1) a.back() += 1 + r;
+  else if (b == 2) { a.back()++; a.push_back(r); }
+  else { s(a); walk(a, r, b - 3); }
+}
+static void s(L &a) {
+  int b = a.back(); a.pop_back();
+  if (b == 1) throw Halt();
+  if (b == 2) h(a); else erase(a, 2, b - 2);
+}
+static void h(L &a) {
+  if (a.empty()) throw RunsLeft();
+  int b = a.back(); a.pop_back(); erase(a, 3, b);
+}
+int main(int c, char **v) {
+  std::mt19937_64 r(c > 1 ? atoi(v[1]) : 1); long N = c > 2 ? atol(v[2]) : 100000, tot[7] = {}, ha[7] = {}, ru[7] = {};
+  for (long t = 0; t < N; t++) {
+    int m = 1 + r() % 60, g = r() % 4; L a = {3}; a.reserve(300);
+    for (int i = 0; i < m; i++) { int q = r() % 3; if (q == 2) { a.push_back(3); a.push_back(2); } else a.push_back(5 + q); }
+    L a0 = a; tot[m / 10]++; const char *e = nullptr;
+    try { h(a); for (int i = 0; i < g; i++) s(a); h(a); for (int i = 0; i < 150; i++) s(a); }
+    catch (Halt) { ha[m / 10]++; e = "halts"; } catch (RunsLeft) { ru[m / 10]++; e = "runs left"; }
+    if (e && ha[0] + ha[1] + ha[2] + ha[3] + ha[4] + ha[5] + ha[6] < 2) { printf("%s, %d s between:", e, g); for (int x : a0) printf(" %d", x); puts(""); }
+  }
+  for (int i = 0; i < 7; i++) printf("m from %d: %ld trials, %ld halt, %ld run left for ever\n", 10 * i, tot[i], ha[i], ru[i]);
+}

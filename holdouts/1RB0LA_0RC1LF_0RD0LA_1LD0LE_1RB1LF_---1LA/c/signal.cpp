@@ -3,7 +3,7 @@
 // 32 rounds into the next word of the signal, and that word goes through the rest of the list block by block.  What a
 // block does with a word is worked out once and remembered.  Step counts are exact, as in leftlist.cpp.
 //
-//   g++ -O2 -std=c++17 -o signal signal.cpp && ./signal 8192     8,192 x 32 rounds, about 10 s
+//   g++ -O2 -std=c++17 -o signal signal.cpp && ./signal 8192     8,192 x 32 rounds, about 20 s
 // Prints, at powers of two, the round, the exact step, and how the h moves arrive at the leftmost block; `close` lines
 // show the words that bring two h with no s between them (or an added cell) to the leftmost block.
 #include <algorithm>
@@ -130,7 +130,14 @@ int main(int c, char **v) {
         printf("round %lld step %lld: %zu blocks left of the settled part, %zu different words\n", round, steps, bl, words.size());
         fflush(stdout); next *= 2;
       }
-      if (k == N) break;
+      if (k == N) {
+        if (c > 2) {                         // the list itself, to compare with drift.cpp
+          S f; for (int a : cur) f += pieces[a];
+          unsigned long H = 0; for (char x : f) H = H * 1000003 + x;
+          printf("list of %zu blocks, hash %lx\n", f.size(), H);
+        }
+        break;
+      }
       int kk = k < 236 ? k : 76 + (k - 76) % 160, wd = sig[kk]; ll st = settled; settled += sc[kk]; nxt.clear();
       for (size_t i = 0; i < cur.size(); i++) {
         bool tip = i + 1 == cur.size();
