@@ -192,7 +192,7 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
 <div class="wrap">
 <header class="hero">
   <p class="crumb"><a href="../index.html">Busy Beaver Explorer</a> / holdouts / 1RB1LA_1RC1RD_0LA0LD_1RE1LC_0RF0LF_---0RA / explained</p>
-  <span class="eyebrow">A 6-state Busy Beaver machine · Status as of 5 December 2026.</span>
+  <span class="eyebrow">A 6-state Busy Beaver machine · Status as of 25 December 2026.</span>
   <h1>Does this machine ever halt?</h1>
   <p class="machine-id">1RB1LA_1RC1RD_0LA0LD_1RE1LC_0RF0LF_---0RA</p>
   <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
@@ -220,7 +220,7 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
     <div><span class="ev h">Heuristic</span> evidence and estimates</div>
     <div><span class="ev o">Open</span> not known</div>
   </div>
-  <nav class="toc" aria-label="Sections"><a href="#machine">The machine</a><a href="#run">Watch it run</a><a href="#glance">The run at a glance</a><a href="#structure">What the machine does: bouncer over a 11100 background, chaotic slow side</a><a href="#halting">What a halt would require</a><a href="#proved">What is proved, and what is not</a><a href="#later">What would move it forward</a><a href="#next">What to try next</a><a href="#shape">The shape of the run</a><a href="#draft-rules">Draft rule table</a><a href="#ledger">What is known</a><a href="#check">Check it</a></nav>
+  <nav class="toc" aria-label="Sections"><a href="#machine">The machine</a><a href="#run">Watch it run</a><a href="#glance">The run at a glance</a><a href="#structure">What the machine does: bouncer over a 11100 background, chaotic slow side</a><a href="#wall">The right part is a wall with a counter</a><a href="#halting">What a halt would require</a><a href="#proved">What is proved, and what is not</a><a href="#later">What would move it forward</a><a href="#next">What to try next</a><a href="#shape">The shape of the run</a><a href="#draft-rules">Draft rule table</a><a href="#ledger">What is known</a><a href="#check">Check it</a></nav>
 </header>
 <section id="machine">
   <span class="eyebrow">The machine</span>
@@ -305,6 +305,13 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
 <p>The right part of the tape is the word <code>11100</code> repeated (right end at step 2.7·10<sup>8</sup>: <code>3 : 3 : 3 : … 3 : 2 .</code> in run notation), growing like √t: a bouncer whose leftward passes rewrite each copy (eight proved shift rules) and whose rightward passes restore it.</p>
 <p>The left side (3,507 cells after 10<sup>9</sup> steps, exponent about 0.16) is different: runs of one to six 1s with gaps of one or two 0s and no visible order, e.g. <code>. 3 . 1 . 1 . 1 . 1 . 1 . 1 . 1 . 2 . 1 . 1 . 1 . 1 . 2 . 1 …</code>. Between 5.80·10<sup>8</sup> and 5.80·10<sup>8</sup>+70,000 steps the left wall advances 120 cells in a burst, and only 30 more in the next 4.5·10<sup>7</sup> steps: the slow side grows in bursts.</p>
 </section>
+<section id="wall">
+  <span class="eyebrow">25 December 2026, computed</span>
+  <h2>The right part is a wall with a counter</h2>
+<p>The irregular left part looks like the hard half of the machine. The regular right half is simple. Each time the head has crossed it to the left, it repeats one of five words. When the head comes back, the word, the state and the few cells next to it decide what happens next. Its length D does not matter as long as there are three copies of the word.</p>
+<p>So the whole machine is a head that works on the left part, a wall with five modes, and the number D. If D is ignored, the head only ever sees 4,657 different local situations, and none of them halts. <b>The machine can therefore halt only if D runs down to about 20 cells.</b> This is computed by our own code, not proved in Lean.</p>
+<p>In the run D goes the other way: it gains 5 cells in 6 visits to the right end and reaches about 35,000 cells after 3&middot;10<sup>9</sup> steps. The left part would have to destroy all of it. In the tests a left part never destroyed more than about 1.3 cells for each of its own cells, and D is already several times as long as the left part. What is missing is a proof of such a bound.</p>
+</section>
 <section id="halting">
   <span class="eyebrow">Halting</span>
   <h2>What a halt would require</h2>
@@ -319,12 +326,12 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
 <section id="later">
   <span class="eyebrow">Next</span>
   <h2>What would move it forward</h2>
-<p>Look at the boundary between the 11100 region and the chaotic region: which words cross it per pass.</p>
+<p>A bound on what the left part can destroy, and the wall in Lean.</p>
 </section>
 <section id="next">
   <span class="eyebrow">Next</span>
   <h2>What to try next</h2>
-<p><b>Next step (5 December 2026).</b> The 5-cell closed language puts 01110 to the left of a halt and leaves the right side free, including blank tape. Constrain the right side with DeepMind's stack reduction (PR 56, compiled here), or with a window that keeps run lengths mod 2, 3 or 5: in the random-tape screen defects placed on lattices of those periods never halt, so the slow left side's runs of 1 to 6 ones likely keep such a phase.</p>
+<p><b>Next step (25 December 2026).</b> The machine can halt only if its regular right part runs down to about 20 cells. Prove that a left part of n cells can destroy at most a fixed multiple of n cells of it, with a description of the left part finer than groups of 10 cells. Then put the wall and the closed set into Lean.</p>
 </section>
 <section id="shape">
   <span class="eyebrow">First look</span>
@@ -346,7 +353,7 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
 <section id="ledger">
   <span class="eyebrow">What is known</span>
   <h2>Every result, by what it rests on</h2>
-  <div class="col"><p>Status as of 5 December 2026. The same list as the <a href="proof-status.html">proof-status page</a>, built from the same file.</p></div>
+  <div class="col"><p>Status as of 25 December 2026. The same list as the <a href="proof-status.html">proof-status page</a>, built from the same file.</p></div>
   <div class="lfilter" role="group" aria-label="Filter by evidence level">
     <button type="button" data-f="all" aria-pressed="true">All</button>
     <button type="button" data-f="kernel" aria-pressed="false">Kernel</button>
@@ -372,7 +379,10 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
     <div class="litem" data-level="trusted"><div><span class="ev c">Computed</span><div class="w"><code>holdouts/recent-proofs/followup/</code> (sweeps of 3 and 4 December, read for this machine on 5 December 2026)</div></div><div><b>What the December screens found</b><p>The best-mode accelerator (<code>rleaccel_rec.py auto</code>, 120 s, every block size and back width raced) reached 5.8&middot;10<sup>8</sup> steps with no halt and no proved cycle (<code>auto-sweep.tsv</code>). No whole-tape translated cycle (<code>globcycle</code>, K = 1, K = 2). Quick_Sim's proof system leaves it undecided (timed out after 46,764 loops; <code>iqs-sweep.tsv</code>). The level screen does not pass (no counter with levels at a tape end; <code>holdouts/levgram.json</code>). Closed-language searches (token grammars, one-counter closed languages, weighted FAR) do not close. Random-tape screen: defects placed on a lattice mod 2, 3, 5 never halt (off the lattice 88% halt) (<code>fuzzscreen-sweep.tsv</code>; a signal, not a proof). Reduced systems: DeepMind's Lean files, compiled here, give a stack reduction (PR 56).</p></div></div>
     <div class="litem" data-level="heuristic"><div><span class="ev h">Heuristic</span><div class="w"><code>holdouts/1RB1LA_1RC1RD_0LA0LD_1RE1LC_0RF0LF_---0RA/DRAFT_RULES.md</code>, <code>tools/ruledraft/</code></div></div><div><b>Draft rule table (batch decode pass, 2026-12-21): no-words</b><p>32% of the tape is not covered by repeated words of up to 12 cells, so the word view itself does not fit: the structure, if any, is in longer or irregular words. A visit often changes the tape far from the end the head came from (87% of visits change a word in the far half; median 3 words changed, 90th percentile 152): the interior is rewritten all the time, as in a gas of moving defects, not only at the ends. The number of words on the tape keeps growing (1144 → 5986 over the window), so a rule table needs list-level rules, not a fixed set of registers. The accelerated run (rleaccel_rec, setting 5b) reached about 10^7 steps. Commonest kinds: R-end visits B→B (1699 times): z0 → 2; z1 → 3, rewriting 0 f^* to 0100 b^* 0 b^* at M | R-end visits B→B (1481 times): x0 at M → x0 − 2; z0 → 4, rewriting 0 to b^* 00 at M | R-end visits B→B (700 times): x0 at M → x0 + 1; z0 → 2, rewriting c^* b^* to f^* at M.</p></div></div>
     <div class="litem" data-level="kernel"><div><span class="ev k">Kernel</span><div class="w"><code>halt_untouched</code>, <code>lean/Untouched.lean</code>, <code>tools/lean/TM/Untouched.lean</code></div></div><div><b>It can only halt on untouched tape at the right end</b><p>Mark the cells the head has never visited. If the run from blank tape halts, then at the halt the cell under the head and every cell to its right have never been visited. The proof is a certificate of 2,616 local situations, checked by the kernel against a general theorem.</p></div></div>
-    <div class="litem" data-level="open"><div><span class="ev o">Open</span></div><div><b>Does it halt from blank tape?</b><p>Not known. F reading 0 halts. The 5-cell closed language puts <code>01110</code> to the left of the head; the right side is unconstrained (it allows blank tape after the head). <b>Next step (5 December 2026).</b> The 5-cell closed language puts 01110 to the left of a halt and leaves the right side free, including blank tape. Constrain the right side with DeepMind's stack reduction (PR 56, compiled here), or with a window that keeps run lengths mod 2, 3 or 5: in the random-tape screen defects placed on lattices of those periods never halt, so the slow left side's runs of 1 to 6 ones likely keep such a phase.</p></div></div>
+    <div class="litem" data-level="trusted"><div><span class="ev c">Computed</span><div class="w"><code>py/wall.py</code> (<code>uniform</code>, <code>run 1200</code>)</div></div><div><b>The regular right part is a wall with five modes and a counter</b><p>When the head has left the regular right part to the left, that part repeats one of five words: <code>11010</code>, <code>10110</code>, <code>01101</code>, <code>01011</code>, <code>10101</code>. What happens when the head comes back depends on the word, on the state and on the few cells next to the part, not on its length D, from three copies on (7,680 cases, each compared for 3 to 20 copies). The model gives the same tape, mode, D and state as the direct run at all 1,160 visits from 41 to 1,200.</p></div></div>
+    <div class="litem" data-level="trusted"><div><span class="ev c">Computed</span><div class="w"><code>py/wall.py closure 5</code></div></div><div><b>A halt needs the regular right part to shrink below about 20 cells</b><p>The n-gram closure of the wall model with 5 cells on each side of the head, started from visit 200 of the run and ignoring D, closes at 4,657 local situations without a halt. So as long as the regular part has at least three copies of its word, the machine does not halt. Our Python code, not a Lean proof.</p></div></div>
+    <div class="litem" data-level="heuristic"><div><span class="ev h">Heuristic</span><div class="w"><code>c/right_end.cpp</code>, <code>c/left_parts.cpp</code>, the README</div></div><div><b>The regular part only grows, and left parts can destroy little of it</b><p>In 3&middot;10<sup>9</sup> steps (36,578 visits to a fresh right cell) the length never falls more than 2 cells below its record and reaches about 35,000 cells. None of 240,000 random left parts halts with four or more copies of <code>11100</code> to its right. The largest fall found is 127 cells for a left part of 98 cells. A proof that a left part of n cells can destroy at most about 1.3 n cells would settle the machine. Weights on groups of 6 to 10 neighbouring cells that would prove it do not exist (linear programs, infeasible).</p></div></div>
+    <div class="litem" data-level="open"><div><span class="ev o">Open</span></div><div><b>Does it halt from blank tape?</b><p>Not known. <b>Next step (25 December 2026).</b> The machine can halt only if its regular right part runs down to about 20 cells. Prove that a left part of n cells can destroy at most a fixed multiple of n cells of it, with a description of the left part finer than groups of 10 cells. Then put the wall and the closed set into Lean.</p></div></div>
 </section>
 <section id="check">
   <span class="eyebrow">Check it yourself</span>

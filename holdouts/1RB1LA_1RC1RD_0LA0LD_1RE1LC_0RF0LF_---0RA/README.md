@@ -17,6 +17,34 @@ The right part of the tape is the word `11100` repeated (right end at step 2.7·
 
 The left side (3,507 cells after 10^9 steps, exponent about 0.16) is different: runs of one to six 1s with gaps of one or two 0s and no visible order, e.g. `. 3 . 1 . 1 . 1 . 1 . 1 . 1 . 1 . 2 . 1 . 1 . 1 . 1 . 2 . 1 …`. Between 5.80·10^8 and 5.80·10^8+70,000 steps the left wall advances 120 cells in a burst, and only 30 more in the next 4.5·10^7 steps: the slow side grows in bursts.
 
+## The right part is a wall with a counter (25 December 2026)
+
+Computed, not proved in Lean. At a visit to a fresh right cell the tape ends in a stretch that repeats `11100`, then `110` with C on
+the last cell. Let D be the length of the regular stretch as the head finds it when it is back in the left part.
+
+- **Five modes.** When the head has left the stretch to the left, the stretch reads P P ... P with P one of `11010`, `10110`,
+  `01101`, `01011`, `10101`. When the head comes back, the state in which it comes, the mode and the few cells next to the
+  stretch decide what happens. The answer does not depend on D from three copies of P on (`py/wall.py uniform`: 7,680 cases, each
+  the same for 3 to 20 copies). So the machine is a head working on the left part, a wall with five modes, and the counter D.
+- **Check.** The wall model gives the same left part, mode, D and state as the direct run at all 1,160 visits from 41 to 1,200
+  (`py/wall.py run 1200`).
+- **A halt needs a short stretch.** The n-gram closure of the wall model with 5 cells on each side of the head, started from
+  visit 200 of the run and blind to D, closes at 4,657 local situations without a halt (`py/wall.py closure 5`; also 6 and 7;
+  3 and 4 are too coarse). So the machine can halt only if the regular stretch first falls below three copies, that is below
+  about 20 cells.
+- **In the run the stretch grows.** By visit 36,578 (3·10^9 steps) it has about 35,000 cells and has never been more than 2 cells
+  below its record. It gains 5 cells in 6 visits. The edge of the stretch moves in six ways only in that time
+  (`c/right_end.cpp`); up to 2.6·10^10 steps three more moves occur, once each, at visits 63,103 to 63,105. The left part grows
+  much more slowly: 5,956 cells at visit 32,768.
+- **What a left part can destroy.** With four or more copies of `11100` to its right none of the 240,000 random left parts
+  tried halts; with two copies 219 of 100,000 do, with three 19 (`c/left_parts.cpp`). The largest fall found is 127 cells for a
+  left part of 98 cells, `(10)^48 10`, about 1.3 cells per cell of the left part.
+
+**Conclusion, a guess with a clear shape:** the machine never halts, because the left part would have to destroy a stretch several
+times its own length. **What is missing** is a proof that a left part of n cells can never destroy more than about 1.3 n + c cells.
+The simplest kind of proof was tried: a non-negative weight for each group of neighbouring cells that pays for every loss of D (a
+linear program over the closed set). It has no solution for groups of 6 to 10 cells, so it needs a finer description of the left part.
+
 ## Halting
 
 F reading 0 halts. The 5-cell closed language puts `01110` to the left of the head; the right side is unconstrained (it allows blank tape after the head).
@@ -40,7 +68,7 @@ python3 -m bbtools.ctl 1RB1LA_1RC1RD_0LA0LD_1RE1LC_0RF0LF_---0RA 5              
 
 ## For later
 
-Look at the boundary between the 11100 region and the chaotic region: which words cross it per pass.
+Bound what the left part can destroy (see the section on the wall). In Lean: the wall's answers for every D, then the closed set.
 
 ## First look
 
@@ -77,6 +105,9 @@ of: D with 0 under the head, 0 right, 0 two right.
 
 ```sh
 . /etc/profile.d/lean.sh && holdouts/1RB1LA_1RC1RD_0LA0LD_1RE1LC_0RF0LF_---0RA/lean/check.sh
+python3 holdouts/1RB1LA_1RC1RD_0LA0LD_1RE1LC_0RF0LF_---0RA/py/wall.py uniform       # also: run 1200, closure 5; seconds
+g++ -O2 -o right_end holdouts/1RB1LA_1RC1RD_0LA0LD_1RE1LC_0RF0LF_---0RA/c/right_end.cpp && ./right_end 3e9
+g++ -O2 -o left_parts holdouts/1RB1LA_1RC1RD_0LA0LD_1RE1LC_0RF0LF_---0RA/c/left_parts.cpp && ./left_parts random 24 4 100000 30 4 && ./left_parts pump 7 3
 ```
 
 ## Where it can halt (24 December 2026)

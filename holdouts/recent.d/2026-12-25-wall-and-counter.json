@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-25",
+ "prs": [],
+ "kind": "structure",
+ "title": "A chaotic machine that can halt only if its regular half runs down",
+ "text": "1RB1LA_1RC1RD_0LA0LD_1RE1LC_0RF0LF_---0RA was described as chaotic. Its regular right part is a wall with five modes and one counter, its length. Ignoring the length, the machine has 4,657 local situations and none halts, so it can halt only if the regular part shrinks to about 20 cells. In the run it grows by 5 cells every 6 visits and is about 35,000 cells long after 3*10^9 steps. A bound on what the irregular left part can destroy would settle the machine; it is not proved.",
+ "rests": "computation (Python and C++), not a proof",
+ "machines": [
+  "1RB1LA_1RC1RD_0LA0LD_1RE1LC_0RF0LF_---0RA"
+ ]
+}

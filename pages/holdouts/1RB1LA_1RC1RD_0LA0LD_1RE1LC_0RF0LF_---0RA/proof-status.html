@@ -83,12 +83,12 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB1LA_1RC1RD_0LA0LD_1RE1LC_0RF0LF_---0RA</p>
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.</p>
-    <p class="asof">Status as of 5 December 2026.</p>
+    <p class="asof">Status as of 25 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
-      <p><b>The question is open.</b> A bouncer over the 5-cell word 11100 grows to the right; the slow left side is a dense irregular mixture of runs of 1 to 6 ones; chaotic, open.</p>
+      <p><b>The question is open.</b> The right part of the tape repeats <code>11100</code> and acts as a wall with five modes and one counter, its length D. The slow left part is irregular. A closed set of 4,657 local situations (computed, not in Lean) shows that the machine can halt only if D first falls below about 20 cells; in the run D is about 35,000 after 3&middot;10<sup>9</sup> steps and has never been more than 2 below its record.</p>
       <p>Lean proves no halt in the first 10<sup>7</sup> steps (the first 10,000 by the kernel alone), 8 shift rules of the sweeps; the rest of the description below is observation of the run, marked as such.</p>
     </div>
   </section>
@@ -187,6 +187,16 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>The best-mode accelerator (<code>rleaccel_rec.py auto</code>, 120 s, every block size and back width raced) reached 5.8&middot;10<sup>8</sup> steps with no halt and no proved cycle (<code>auto-sweep.tsv</code>). No whole-tape translated cycle (<code>globcycle</code>, K = 1, K = 2). Quick_Sim's proof system leaves it undecided (timed out after 46,764 loops; <code>iqs-sweep.tsv</code>). The level screen does not pass (no counter with levels at a tape end; <code>holdouts/levgram.json</code>). Closed-language searches (token grammars, one-counter closed languages, weighted FAR) do not close. Random-tape screen: defects placed on a lattice mod 2, 3, 5 never halt (off the lattice 88% halt) (<code>fuzzscreen-sweep.tsv</code>; a signal, not a proof). Reduced systems: DeepMind's Lean files, compiled here, give a stack reduction (PR 56).</p>
         <p class="where"><code>holdouts/recent-proofs/followup/</code> (sweeps of 3 and 4 December, read for this machine on 5 December 2026)</p>
       </div>
+      <div class="card">
+        <h3>The regular right part is a wall with five modes and a counter</h3>
+        <p>When the head has left the regular right part to the left, that part repeats one of five words: <code>11010</code>, <code>10110</code>, <code>01101</code>, <code>01011</code>, <code>10101</code>. What happens when the head comes back depends on the word, on the state and on the few cells next to the part, not on its length D, from three copies on (7,680 cases, each compared for 3 to 20 copies). The model gives the same tape, mode, D and state as the direct run at all 1,160 visits from 41 to 1,200.</p>
+        <p class="where"><code>py/wall.py</code> (<code>uniform</code>, <code>run 1200</code>)</p>
+      </div>
+      <div class="card">
+        <h3>A halt needs the regular right part to shrink below about 20 cells</h3>
+        <p>The n-gram closure of the wall model with 5 cells on each side of the head, started from visit 200 of the run and ignoring D, closes at 4,657 local situations without a halt. So as long as the regular part has at least three copies of its word, the machine does not halt. Our Python code, not a Lean proof.</p>
+        <p class="where"><code>py/wall.py closure 5</code></p>
+      </div>
     </div>
     <h3><span class="tag t-heur">heuristic</span> Evidence only</h3>
     <div class="cards">
@@ -210,12 +220,17 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>32% of the tape is not covered by repeated words of up to 12 cells, so the word view itself does not fit: the structure, if any, is in longer or irregular words. A visit often changes the tape far from the end the head came from (87% of visits change a word in the far half; median 3 words changed, 90th percentile 152): the interior is rewritten all the time, as in a gas of moving defects, not only at the ends. The number of words on the tape keeps growing (1144 → 5986 over the window), so a rule table needs list-level rules, not a fixed set of registers. The accelerated run (rleaccel_rec, setting 5b) reached about 10^7 steps. Commonest kinds: R-end visits B→B (1699 times): z0 → 2; z1 → 3, rewriting 0 f^* to 0100 b^* 0 b^* at M | R-end visits B→B (1481 times): x0 at M → x0 − 2; z0 → 4, rewriting 0 to b^* 00 at M | R-end visits B→B (700 times): x0 at M → x0 + 1; z0 → 2, rewriting c^* b^* to f^* at M.</p>
         <p class="where"><code>holdouts/1RB1LA_1RC1RD_0LA0LD_1RE1LC_0RF0LF_---0RA/DRAFT_RULES.md</code>, <code>tools/ruledraft/</code></p>
       </div>
+      <div class="card">
+        <h3>The regular part only grows, and left parts can destroy little of it</h3>
+        <p>In 3&middot;10<sup>9</sup> steps (36,578 visits to a fresh right cell) the length never falls more than 2 cells below its record and reaches about 35,000 cells. None of 240,000 random left parts halts with four or more copies of <code>11100</code> to its right. The largest fall found is 127 cells for a left part of 98 cells. A proof that a left part of n cells can destroy at most about 1.3 n cells would settle the machine. Weights on groups of 6 to 10 neighbouring cells that would prove it do not exist (linear programs, infeasible).</p>
+        <p class="where"><code>c/right_end.cpp</code>, <code>c/left_parts.cpp</code>, the README</p>
+      </div>
     </div>
     <h3><span class="tag t-open">open</span> Open</h3>
     <div class="cards">
       <div class="card open">
         <h3>Does it halt from blank tape?</h3>
-        <p>Not known. F reading 0 halts. The 5-cell closed language puts <code>01110</code> to the left of the head; the right side is unconstrained (it allows blank tape after the head). <b>Next step (5 December 2026).</b> The 5-cell closed language puts 01110 to the left of a halt and leaves the right side free, including blank tape. Constrain the right side with DeepMind's stack reduction (PR 56, compiled here), or with a window that keeps run lengths mod 2, 3 or 5: in the random-tape screen defects placed on lattices of those periods never halt, so the slow left side's runs of 1 to 6 ones likely keep such a phase.</p>
+        <p>Not known. <b>Next step (25 December 2026).</b> The machine can halt only if its regular right part runs down to about 20 cells. Prove that a left part of n cells can destroy at most a fixed multiple of n cells of it, with a description of the left part finer than groups of 10 cells. Then put the wall and the closed set into Lean.</p>
       </div>
     </div>
   </section>
