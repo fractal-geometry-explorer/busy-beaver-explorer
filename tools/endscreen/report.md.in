@@ -1,0 +1,34 @@
+# Ends that repeat, and runs that shadow each other
+
+Written by `tools/endscreen/report.py` from the runs of `tools/endscreen/run.py`; [`tools/endscreen/README.md`](../tools/endscreen/README.md) says what is
+measured. Everything here is measured on bounded runs, except where a proof is named.
+
+## Runs that shadow each other
+
+@SETS@ transition tables are shared (up to names and mirror) by @MEMBERS@ of the open holdouts, @PAIRS@ (pair, end) cases. Each member was run for @SHASTEPS@ steps from
+blank tape, with up to six controls: the same table on unrelated tapes. In @ALIKE@ cases the two runs make the same visits at an end, but
+a control does so too, or the visits just repeat: the agreement belongs to the table. **@HITS@ cases stand out**:
+
+- **cells**: the widest stretch next to the end in which at least 80% of the later compared visits agree
+- **late**: agreement there, in the later half of the **visits** compared
+- **self**, **control**: the best agreement of either run with itself shifted, and with a control; "no control" when no control made enough visits
+
+| first | second | end | cells | late | visits | self | control |
+|---|---|---|---|---|---|---|---|
+@HITROWS@
+
+The ends L and R are those of the renamed table that `run.py` prints, not always those of the machine.
+
+## Ends that repeat
+
+All @OPEN@ open holdouts, @REPSTEPS@ steps. An end repeats if the state and the cells next to it have been the same as P visits earlier for at least a quarter of the logged visits, up
+to the last one. @REPEATS@ ends of @REPMACH@ machines repeat with a period above 1; @TRIVIAL@ more look the same at every visit. **@HALTEND@ of the repeating ends are
+the only place where their machine can halt** ([HALT_SIDE.md](HALT_SIDE.md)); they are listed first.
+
+- **cells: period** for each width at which the end repeats
+- the other columns are for the widest one: visits in a row that **held**, **different** contents in one period, **trips** in one period that leave these cells (where
+  the rest of the tape can interfere), and the step **since** which it holds
+
+| machine | end | halts here | cells: period | held | different | trips | since |
+|---|---|---|---|---|---|---|---|
+@ROWS@

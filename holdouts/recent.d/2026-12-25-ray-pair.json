@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-25",
+ "prs": [],
+ "kind": "structure",
+ "title": "Two holdouts are one question: the ray pair",
+ "text": "1RB0RA_1RC0RF_1RD1LE_1RE---_1LF1LE_1RA0LE halts from blank tape if and only if 1RB1LC_1RC---_1LD1LC_1RE0LC_1RF0RE_1RA0RD does. They have one table with the states renamed, and start in different states. Their tapes come to agree except at the left end, and nine pairs of words cover every way the two ends can differ. The pair was found by a new screen that compares the visits of the head to the ends of the tape. Neither machine is decided.",
+ "rests": "Lean kernel",
+ "machines": [
+  "1RB0RA_1RC0RF_1RD1LE_1RE---_1LF1LE_1RA0LE",
+  "1RB1LC_1RC---_1LD1LC_1RE0LC_1RF0RE_1RA0RD"
+ ]
+}

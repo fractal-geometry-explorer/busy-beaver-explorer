@@ -587,6 +587,18 @@
    "src": "holdouts/EQUIVALENCES.md#the-long45--long63-pair-13-december-2026"
   },
   {
+   "kind": "proved",
+   "machines": [
+    "1RB0RA_1RC0RF_1RD1LE_1RE---_1LF1LE_1RA0LE",
+    "1RB1LC_1RC---_1LD1LC_1RE0LC_1RF0RE_1RA0RD"
+   ],
+   "label": "ray pair",
+   "how": "One table, two starts. The tapes become equal except at the left end, where nine pairs of words cover every way the two ends can differ.",
+   "rests": "Lean kernel (RayPair.halts_iff)",
+   "date": "2026-12-25",
+   "src": "holdouts/ray-pair/README.md"
+  },
+  {
    "kind": "conditional",
    "machines": [
     "1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_1LE---",

@@ -37,6 +37,12 @@ tape if and only if `1RB0RA_1LC0RA_0LF0LD_1LE---_0LC0LB_1LA0RE` does (`halts_iff
 a finite *shield*: whatever the rest of the tape does, both runs answer every visit the same way (section "The F11 pair
 without GoodPair" below).
 
+**Update (25 December 2026).** The ray pair: `1RB0RA_1RC0RF_1RD1LE_1RE---_1LF1LE_1RA0LE` halts from blank tape if and only if
+`1RB1LC_1RC---_1LD1LC_1RE0LC_1RF0RE_1RA0RD` does (`RayPair.halts_iff`, kernel only, in [`ray-pair/`](ray-pair/README.md)). One table, two
+starts. The tapes become equal except at the left end, and nine pairs of words cover every way the two ends can differ, once the cells they come
+to share are handed to the common part (`tools/lean/TM/MovingShield.lean`). The pair was found by the shadowing screen of
+`tools/endscreen`.
+
 ## Method
 
 **Re-sync bisimulation (`tools/lean/TM/Sync.lean`, `tools/py/syncpair.py`).** X and Y run on one tape. A *pair* (p, q)
