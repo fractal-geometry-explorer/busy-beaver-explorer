@@ -251,6 +251,16 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>halting_row</code>, <code>lean/HaltingRow.lean</code></p>
       </div>
       <div class="card">
+        <h3>A token that is one pair too long is taken in by the wall behind it</h3>
+        <p>Most odd pieces in the runs are a token with one pair 01 too many. Lean proves what becomes of it, for tokens of every size. Each visit makes it a good token and the next one long, so the odd place moves on by one token. A wall in step moves on by two, so it comes nearer with each visit, and when one token is left between them it takes the long one in and nothing odd remains. This holds for any number of tokens between the two, if none of them from the third on is empty. A wall doubled by a second bad meeting turns into a long token in one visit.</p>
+        <p class="where"><code>next_long</code>, <code>heals</code>, <code>catches</code>, <code>next_twice</code>, <code>lean/LongToken.lean</code></p>
+      </div>
+      <div class="card">
+        <h3>A small place where the machine halts at once</h3>
+        <p>A wall and one token, of any size, in front of 010 110 110 110 110 halt the machine in that visit, whatever is on the left and on the right. A bad meeting in front of a wall can put one more 110 into it. In the runs the longest such piece so far has 110 three times.</p>
+        <p class="where"><code>four_halt</code>, <code>lean/LongToken.lean</code></p>
+      </div>
+      <div class="card">
         <h3>The sweep transducers are exact</h3>
         <p>Lean checks each of the 20 rightward and 30 leftward transitions learned from the first 3&middot;10<sup>8</sup> steps against the table (<code>sweepR_ok</code>, <code>sweepL_ok</code>) and proves that every path of either transducer is the machine's run across the word it reads, in every tape around it: the head crosses the two ends of the word in the states the path's first and last crossing sequences list, and the word ends as the path's output (<code>sweepR_run</code>, <code>sweepL_run</code>). 15 cycles are stated as block rewrites <code>u<sup>k</sup></code> &rarr; <code>v<sup>k</sup></code> for every k, for example <code>10</code> &rarr; <code>01</code> (rightward, <code>rewriteR_1</code>); <code>01010100101</code> &rarr; <code>11101010101</code> (leftward, <code>rewriteL_1</code>). The turns are exact as well: 3 turn tiles for sweeps arriving rightwards and 3 for sweeps arriving leftwards cover all 15,350 turns between two long sweeps in that run (<code>turnR_ok</code>, <code>turnL_ok</code>), and a sweep, a turn tile and the sweep back are proved to be one run of the machine that never passes the turning cell (<code>excursionR_run</code>, <code>excursionL_run</code>). Not proved: that the run from blank tape only makes sweeps and turns of these tables. A proof of that would show the machine never halts, because no table entry contains the halting instruction.</p>
         <p class="where"><code>lean/Transducers.lean</code> (written by <code>tools/sweep-transducer/leangen.py</code>), <code>tools/lean/TM/Tiling.lean</code></p>
@@ -358,7 +368,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
       </div>
       <div class="card">
         <h3>The way to a halt is narrow: odd pieces, and how rare they are</h3>
-        <p>Away from the right end, the proved rules for a visit have an answer in every case but one: a bad meeting right in front of what an earlier bad meeting has left. Only there or later can a visit halt. What comes of it is often an odd piece, cells that are neither tokens nor walls. In the first 40,000 tokens taken from blank tape this came up 10 times in one run and 13 times in the other, and each time the odd piece was gone after at most 6 visits. In random rows made of many empty tokens and tokens of size 3, 14,504 odd pieces led to one halt; 21,710 more led to none.</p>
+        <p>Away from the right end, the proved rules for a visit have an answer in every case but one: a bad meeting right in front of what an earlier bad meeting has left. Only there or later can a visit halt. What comes of it is often an odd piece, cells that are neither tokens nor walls. In the first 100,000 tokens taken from blank tape this came up 19 times in each run, in both with the same pieces in the same order, and each time the odd piece was gone after at most 6 visits. Of the 80 rows with an odd piece in each run, 52 have a token that is one pair too long and 23 a wall with one or two bad meetings more in it. In random rows made of many empty tokens and tokens of size 3, 14,504 odd pieces led to one halt; 21,710 more led to none.</p>
         <p class="where"><code>py/odd_pieces.py</code>, <code>c/odd_pieces.cpp</code></p>
       </div>
       <div class="card">
@@ -505,7 +515,7 @@ holdouts/1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA/lean/check_wall.sh   # about 
 python3 holdouts/1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA/py/many_walls.py 40000   # about 2 minutes
 python3 holdouts/1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA/py/pairs_of_walls.py 40000   # about 90 seconds
 python3 holdouts/1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA/py/open_place.py 40000   # about 90 seconds
-python3 holdouts/1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA/py/odd_pieces.py 40000   # about 2 minutes
+python3 holdouts/1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA/py/odd_pieces.py 100000   # about 8 minutes
 python3 holdouts/1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA/py/end_table.py table   # also: control, family</code></pre>
   </section>
   <footer>
