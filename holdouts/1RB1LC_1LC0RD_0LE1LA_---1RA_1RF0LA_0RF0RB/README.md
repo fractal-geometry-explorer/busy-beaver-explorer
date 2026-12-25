@@ -101,6 +101,14 @@ table of the first two blocks that can lead to a halt when the rest is free keep
 blocks has to be longer than 10^6. More than 20 searches for a closed set of lists (n-grams of blocks with exact lengths
 up to 64 and residues above) found none.
 
+**No remainder rule and no growing quantity will do.** Suppose a rule only looks at the number of blocks, their remainders
+mod 12, 24 or 48 and whether the first block is at least 7. It cannot separate the real run from a halt: halting lists fall in
+the same class as later real rounds. Mod 24, `[29, 5, 26, 5, 9]` halts in its third round and is in the class of real round
+32,925; mod 48, `[21, 19, 20, 371, 9]` halts in its third round and is in the class of round 32,281. The size of the tape does
+not help either: `[15, 11, b, 12]` halts for 149,998 of the b up to 200,000, the largest included. And the first block
+itself is not monotone (135 -> 33 and 231 -> 57 in the real run). A proof has to use the block lengths more finely
+than that. (Found by random search over the classes of the first 500,167 rounds.)
+
 ## Does it halt?
 
 The only undefined transition is D0, and D is entered only by B reading a 1. Two local patterns lead there, both

@@ -79,7 +79,7 @@
   {
    "level": "heuristic",
    "title": "Why the small first block is not excluded",
-   "text": "Lists whose later blocks are short can come down round by round, for example <code>[43, 2, 3, 8, 23]</code> to <code>[17, 26, 17, 23]</code>, <code>[15, 11, 53, 12]</code>, <code>[3, 5, 17, 59, 9]</code> and a halt. Random lists with a first block of 16 to 64 halt in 39 of 300,000 cases, with 64 or more in 0 of 600,000. More than 20 searches for a closed set of lists found none.",
+   "text": "Lists whose later blocks are short can come down round by round, for example <code>[43, 2, 3, 8, 23]</code> to <code>[17, 26, 17, 23]</code>, <code>[15, 11, 53, 12]</code>, <code>[3, 5, 17, 59, 9]</code> and a halt. Random lists with a first block of 16 to 64 halt in 39 of 300,000 cases, with 64 or more in 0 of 600,000. More than 20 searches for a closed set of lists found none. Remainders do not separate the run from a halt: <code>[29, 5, 26, 5, 9]</code> halts and has the same block remainders mod 24 as real round 32,925. Size does not either: <code>[15, 11, b, 12]</code> halts for about three quarters of all b up to 200,000.",
    "where": "<code>README.md</code>"
   },
   {
