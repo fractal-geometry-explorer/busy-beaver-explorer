@@ -25,7 +25,7 @@
   "route": "proof",
   "target": "unknown",
   "model": "Groups of h close together keep reaching the left end, but the lists that make them dangerous need two such groups one right after the other, or a large one. Groups get ever further apart, so in this model the chance of any end after the 25.6 million rounds is tiny.",
-  "proof": "Lean (kernel): a repeating signal acting on 59 blocks decides the question; the drift at one block is exact; up to five h leave the 5 next to the leftmost 3 in place on the bare list 3 5. m blocks change the weight of a group of h by at most m. Missing: a limit that does not grow with the number of blocks.",
+  "proof": "Lean (kernel): a repeating signal acting on 59 blocks decides the question; the drift at one block is exact; up to five h leave the 5 next to the leftmost 3 in place on the bare list 3 5. m blocks change the weight of a group of h by at most m. The changes cancel on average over all lists. Missing: a reason why they cancel for the list of this run.",
   "basis": "25,602,512 rounds without an end (c/drift.cpp); 193,540 extra groups on lists from the run and millions on random lists (c/signal.cpp probe, c/pairs.cpp)",
   "confidence": "medium"
  },
@@ -65,6 +65,12 @@
    "title": "A limit for how dense a group of h can get",
    "text": "Count 2 for each h, k for each addition of k, and take 1 off for each s. Every block passes this weight on, except for the change of its own length. A usual block (5, 6 or a pair 2, 3) therefore changes the weight by at most one between two times when it is usual, and m such blocks change it by at most m. A group with at most as many s as h that has passed m blocks has at most m more h than the weight of the moves that went in. The limit grows with the number of blocks, so by itself it does not rule out an end.",
    "where": "<code>balance</code>, <code>chain</code>, <code>few</code>, <code>lean/Balance.lean</code>"
+  },
+  {
+   "level": "kernel",
+   "title": "The changes cancel on average, not for every list",
+   "text": "One block changes the distance between two h by +1, 0 or −1. These changes need not cancel: m blocks 2, 3 in a row bring two h closer by m. But for a fixed row of h, the three states of a block stay three different states at every h. So over all 3<sup>m</sup> lists of m blocks, every distance ends as often at each value as a walk of m random steps +1, 0, −1 does, and its mean does not change. This holds while the distances are at least m + 1, so that no two h can meet. It is a statement about the distances of the drift rule, which is proved for the machine block by block.",
+   "where": "<code>pairs_shrink</code>, <code>next_inj</code>, <code>walk</code>, <code>cancel</code>, <code>lean/Cancel.lean</code>"
   },
   {
    "level": "trusted",
@@ -125,6 +131,12 @@
    "title": "How dense the groups are in the run",
    "text": "In 25,602,512 rounds the row of moves in front of each of about 285,000 blocks was weighed, 85 billion h and additions in all. The heaviest stretch anywhere has weight 15. At the leftmost block only two stretches weigh more than 2, both 5, and the largest group there has 6 h. On the list 3 5, ending the run with 12 h, the fewest that can, takes a stretch of weight 8. Longer rows can do it with less weight on longer lists, so weight 8 is not a safe limit.",
    "where": "<code>c/drift.cpp</code> with <code>dense</code>, <code>c/groups.cpp</code> with <code>weight</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "The run looks like the average",
+   "text": "In 5,122,512 rounds well separated h found a block as 5, 6 or 2, 3 in nearly equal shares: 33.3 to 33.4 percent each behind the first 128 blocks. So the run behaves like a random list, but it is one fixed list, and the average proves nothing about it.",
+   "where": "<code>c/drift.cpp</code> with <code>dense</code>"
   },
   {
    "level": "heuristic",
@@ -244,7 +256,7 @@
    "level": "open",
    "title": "Does it halt from blank tape?",
    "where": "",
-   "text": "Not known, but the run looks safe. A 5 next to the leftmost 3 protects against small groups of h, but twelve close h can halt the machine. How dense a group can get is limited by the number of blocks it has passed (proved), and in the run the groups stay far below that limit. <b>Next step (25 December 2026).</b> The proved limit allows every block to push the same way. Show that the changes at neighbouring blocks cancel in this run, so that the weight stays small at the left end."
+   "text": "Not known, but the run looks safe. A 5 next to the leftmost 3 protects against small groups of h, but twelve close h can halt the machine. Blocks change the distances between h like a random walk on average (proved), and the run looks like that average. On single lists the changes need not cancel, so a proof has to use what is special about the list of this run. <b>Next step (25 December 2026).</b> No such special property is known. The one open lead is that the signal repeats, so the row after each block repeats too, with a period that can grow at each block. A rule for how these periods grow would be a start."
   }
  ],
  "check": [
@@ -363,7 +375,8 @@
     "eyebrow": "Next",
     "heading": "What to try next",
     "html": [
-     "<p><b>Next step (25 December 2026).</b> The proved limit grows with the number of blocks, because it allows every block to push the same way. What is needed is a proof that these pushes cancel in this run, so that dense groups never get to the left end.</p>"
+     "<p>Do the pushes of the blocks cancel? On average they do: over all lists of m blocks, a distance ends exactly like a random walk of m steps (<code>walk</code>). But on single lists they need not: m blocks 2, 3 in a row bring two h closer by m (<code>pairs_shrink</code>). The list of the run looks random, with 5, 6 and 2 3 found equally often.</p>",
+     "<p><b>Next step (25 December 2026).</b> A proof needs something special about the list of this run, and none is known. One lead is left: the signal repeats, so the row after each block repeats too, with a period that can grow at each block.</p>"
     ]
    },
    {

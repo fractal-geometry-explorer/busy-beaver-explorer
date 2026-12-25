@@ -148,6 +148,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>balance</code>, <code>chain</code>, <code>few</code>, <code>lean/Balance.lean</code></p>
       </div>
       <div class="card">
+        <h3>The changes cancel on average, not for every list</h3>
+        <p>One block changes the distance between two h by +1, 0 or −1. These changes need not cancel: m blocks 2, 3 in a row bring two h closer by m. But for a fixed row of h, the three states of a block stay three different states at every h. So over all 3<sup>m</sup> lists of m blocks, every distance ends as often at each value as a walk of m random steps +1, 0, −1 does, and its mean does not change. This holds while the distances are at least m + 1, so that no two h can meet. It is a statement about the distances of the drift rule, which is proved for the machine block by block.</p>
+        <p class="where"><code>pairs_shrink</code>, <code>next_inj</code>, <code>walk</code>, <code>cancel</code>, <code>lean/Cancel.lean</code></p>
+      </div>
+      <div class="card">
         <h3>The machine is a recursion on the list of block lengths</h3>
         <p>Write the tape as a list of block lengths. Between two turns the head only makes two kinds of move on the list: <b>s</b> (a turn after the nearest block has grown by one) and <b>h</b> (a turn with a block of 3 in front). Each block takes a move, changes, and hands a short word of moves to the block on its left; nothing ever comes back to it. The theorem covers every list, with anything further left. With the rules for the leftmost block added, both moves are a program on finite lists that is proved to do what the machine does.</p>
         <p class="where"><code>ev_sound</code>, <code>run_sound</code>, <code>lean/ListRec.lean</code></p>
@@ -234,6 +239,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>c/drift.cpp</code> with <code>dense</code>, <code>c/groups.cpp</code> with <code>weight</code></p>
       </div>
       <div class="card">
+        <h3>The run looks like the average</h3>
+        <p>In 5,122,512 rounds well separated h found a block as 5, 6 or 2, 3 in nearly equal shares: 33.3 to 33.4 percent each behind the first 128 blocks. So the run behaves like a random list, but it is one fixed list, and the average proves nothing about it.</p>
+        <p class="where"><code>c/drift.cpp</code> with <code>dense</code></p>
+      </div>
+      <div class="card">
         <h3>How much the 5 withstands</h3>
         <p>All rows of h with all distances were tried on short lists. On 3 5 the shortest row that ends the run has 12 h, on 3 5 5 and 3 5 6 it has 11, and on 3 5 3 2 it has more than 11. An earlier version of this page said that no group of up to 12 h ends the run on such lists. That was wrong: the search had left out groups that pause on the way. Longer lists with random usual blocks were met by long rows of h with two to five s after each: 3 of them ended the run, in 1.9 billion h. So the 5 does not protect against dense rows for good.</p>
         <p class="where"><code>c/groups.cpp</code></p>
@@ -306,7 +316,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <div class="cards">
       <div class="card open">
         <h3>Does it halt from blank tape?</h3>
-        <p>Not known, but the run looks safe. A 5 next to the leftmost 3 protects against small groups of h, but twelve close h can halt the machine. How dense a group can get is limited by the number of blocks it has passed (proved), and in the run the groups stay far below that limit. <b>Next step (25 December 2026).</b> The proved limit allows every block to push the same way. Show that the changes at neighbouring blocks cancel in this run, so that the weight stays small at the left end.</p>
+        <p>Not known, but the run looks safe. A 5 next to the leftmost 3 protects against small groups of h, but twelve close h can halt the machine. Blocks change the distances between h like a random walk on average (proved), and the run looks like that average. On single lists the changes need not cancel, so a proof has to use what is special about the list of this run. <b>Next step (25 December 2026).</b> No such special property is known. The one open lead is that the signal repeats, so the row after each block repeats too, with a period that can grow at each block. A rule for how these periods grow would be a start.</p>
       </div>
     </div>
   </section>

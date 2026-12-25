@@ -82,6 +82,13 @@ change it by at most m (`chain`, `few`). It is the only such linear count on the
 dense`). On 3 5 the shortest rows that end the run, of 12 h, need a stretch of weight 8 (`./groups weight 12 3 5`); longer
 rows on longer lists need less.
 
+**Do the changes cancel?** On average, not for every list (`lean/Cancel.lean`). `m` blocks 2, 3 bring two h closer by `m`
+(`pairs_shrink`). But for a fixed row the three states of a block stay three different states at every h (`next_inj`), so over
+all 3^m lists of m blocks each distance ends exactly like a walk of m steps +1, 0, −1 (`walk`), with the mean unchanged
+(`cancel`); this needs distances of at least m + 1, so that no h meet. In the run the three states are found equally often
+(33.3 to 33.4 percent each behind the first 128 blocks, `./drift 1000 160076 dense`). The run is one fixed list, so the
+average proves nothing about it.
+
 The machine halts only when F reads a 0. F is entered from B or E reading a 1 and moving left, so `0 B> 1` and
 `0 E> 1` halt at once, and `0 1 1 D> 0` after three steps.
 
@@ -106,6 +113,7 @@ The machine halts only when F reads a 0. F is entered from B or E reading a 1 an
 - `lean/LeftEnd.lean` (kernel): what a 5 next to the leftmost 3 withstands (`row_keeps`, `five_keep`, `six_lose`,
   `twelve_halt`, `row_halt`).
 - `lean/Balance.lean` (kernel): the weight that every block passes on, and the limit for dense groups.
+- `lean/Cancel.lean` (kernel): the changes of a distance over all lists of m blocks.
 - `c/drift.cpp` (trusted, our code): 25,602,512 rounds without an end (about 6.9·10^16 steps by estimate). Lists equal to
   those of `signal.cpp` after 77, 1,000 and 8,192 words of the signal.
 - `c/visits.c` (trusted, our code): in the first 2·10⁸ steps the machine is in state F 9,297,309 times, always on a 1.
@@ -119,8 +127,8 @@ Searches for a finite set of local situations without a halt all failed (25 Dece
 the last moves seen by a block (up to 42 letters, or up to 4 h moves with their gaps), and combinations. The words near
 the right end are crowded with h and those at the left end are not, so a proof needs something that tells the two apart.
 
-**Next step.** The proved limit on dense groups grows with the number of blocks. Show that the changes at neighbouring
-blocks cancel in this run, so that the weight stays small at the left end.
+**Next step.** A proof needs something special about the list of this run, and none is known. One lead is left: the signal
+repeats, so the row after each block repeats too, with a period that can grow at each block.
 
 NGramCPS (n ≤ 10) and window CTL (K ≤ 7) leave the machine open.
 
