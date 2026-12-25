@@ -227,6 +227,24 @@ Not known: why. Followed further back in the same way, the word needs other word
 their number grows with every round (7, 6, 7, 8, 19, 39 in one search), so this chain does not end by itself. A closure over
 all words of up to 18 cells on both sides also still reaches a halt.
 
+## Period 3 (25 December 2026)
+
+The list of stored words that lead to `11010010` has a pattern. Read a stored word as gaps (the number of `0`s after each `1`); most
+gaps are 1. **Making a run of gaps of 1 longer by three changes nothing.** Proved in `lean/Period.lean` (kernel):
+
+- On its way out the head takes `101010` away in 18 steps, writes `010110` on the other side, and is in the same situation as
+  before (`pass`, `passes` for any number of them). So a long run matters to what lies below only through its length modulo 3.
+- An infinite family (`family`): for every n the stored word `11010010 (101010)^(n+1) 100010` with the head at `0110` leads to
+  the source after 26 + 18 n steps, whatever else is on the tape.
+
+Measured (`py/period.py` in the folder of `1RB0LE_1LC0RA_1RD0RC_1LA0LD_1LB0LF_1LC---`): there are 504 shortest dangerous words of at most 28 cells that begin
+with a `1`. In 1,996 of the 1,999 places where they have a run of gaps of 1, the lengths 4 to 16 are dangerous with period 3.
+
+This is why lists of short forbidden words cannot settle the question: they do not see the length of a long run modulo 3.
+A description that does count modulo 3 was tried as well (`c/closure.cpp`, up to 6 runs on each side). It still allows a
+halt, so more is needed. The real run looks simple in these terms: with two runs kept on each side it uses about 300 classes
+on one side and 250 to 270 on the other in 8 * 10^7 steps, and few new ones towards the end.
+
 ## Halting
 
 Proved (kernel, `lean/Halt.lean`): F1 is the halting transition and F is entered only by A1 (0RF), so one step before any
@@ -275,6 +293,7 @@ that each follow a few counters.
 | `lean/Both.lean` | both sides stay clean, and the five dangerous words (kernel, hand-written) |
 | `lean/Source.lean` | the four sources of a dangerous fork (kernel, hand-written) |
 | `lean/Gaps.lean` | the stored side as a list of gaps, and the one stored word a halt needs (kernel, hand-written) |
+| `lean/Period.lean` | dangerous stored words come in families with period 3 (kernel, hand-written) |
 | `lean/Halt.lean` | the halting pattern `A>1 1` (kernel, hand-written) |
 | `py/rules.py` | writes `lean/Rules.lean` with `tools/py/bbtools/symtm.py` |
 | `py/observe.py` | turn tapes, block lists, shifted comparisons, head path, pre-halt counts |

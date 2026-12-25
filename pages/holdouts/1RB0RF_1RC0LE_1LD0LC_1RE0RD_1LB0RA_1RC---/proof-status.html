@@ -194,6 +194,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>Read the stored side as a list of gaps, the number of <code>0</code>s after each <code>1</code>. As long as no source turns up, gaps are at most 3 below the top, and a gap of 3 is only found among the last few cells. This removes two of the four sources. What remains is the word <code>11010010</code> right before the head, in state C with <code>01101</code> from the head's cell on or in state D with <code>10010</code>. Without it the machine never halts.</p>
         <p class="where"><code>halt_needs_word</code>, <code>never_halts_without_word</code>, <code>lean/Gaps.lean</code></p>
       </div>
+      <div class="card">
+        <h3>Dangerous stored words come in families with period 3</h3>
+        <p>On its way out the head takes the stored word <code>101010</code> away in 18 steps and is then in the same situation as before. So a long run of <code>10</code>s matters to what lies below only through its length modulo 3. For every n the stored word <code>11010010 (101010)<sup>n+1</sup> 100010</code> with the head at <code>0110</code> leads to the dangerous word.</p>
+        <p class="where"><code>pass</code>, <code>passes</code>, <code>family</code>, <code>lean/Period.lean</code></p>
+      </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
     <div class="cards">
@@ -284,6 +289,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>The word is not stored at all so far</h3>
         <p>At 10,653,677 marks sampled from the first 10<sup>9</sup> steps, the word <code>11010010</code> is not among the 40 stored gaps nearest to the head when the head is about to move out or turn. Why is not known.</p>
         <p class="where"><code>holdouts/1RB0LE_1LC0RA_1RD0RC_1LA0LD_1LB0LF_1LC---/c/gaps.cpp</code> (start state 4)</p>
+      </div>
+      <div class="card">
+        <h3>Nearly all short dangerous words follow the period</h3>
+        <p>There are 504 shortest dangerous stored words of at most 28 cells that begin with a <code>1</code>. In 1,996 of 1,999 places where they have a run of <code>10</code>s, the run's lengths from 4 to 16 are dangerous with period 3. A closure that counts modulo 3 was tried too and does not yet exclude a halt.</p>
+        <p class="where"><code>holdouts/1RB0LE_1LC0RA_1RD0RC_1LA0LD_1LB0LF_1LC---/py/period.py</code>, <code>c/closure.cpp</code></p>
       </div>
       <div class="card">
         <h3>Related holdouts</h3>
