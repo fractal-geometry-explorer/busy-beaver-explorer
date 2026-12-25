@@ -54,8 +54,8 @@ n = 2, 10^6 steps each, and 300 tapes with n = 1 for 2·10^7 steps: no halt. Eve
 n = 2 with x <= 6 and the rest <= 4 (21,875 tapes, 3·10^5 steps each), n = 0 with x <= 30 and c <= 12 (403 tapes,
 10^6 steps each). The form matters: of the 10,548 tapes `0 w 1` with w any string of at most nine words a, b
 and single 0s (`word_tapes.cpp`), 4,234 halt within 10^5 steps, most of them within 25 steps where a 0 is followed
-by b instead of a (`0 0 b`, `a 0 b`). This suggests that the halt does not depend on the residues of the counters: the tape form itself looks
-safe, and a proof might not need the Collatz-like outer map.
+by b instead of a (`0 0 b`, `a 0 b`). This suggested that the tape form itself is safe. **That is false**: with five or more blocks some tapes
+of this form halt ("Tapes of the standard form can halt" below).
 
 **A candidate closed family of left-end tapes.** Call a left-end tape the tape right of the head when B reads a 0
 left of every 1. `grammar.py` holds a grammar G = HEAD SEG* END fitted to these tapes, with
@@ -304,7 +304,10 @@ Call a birth *unsafe* if it is not the one in the episode at the left end. `c/pa
 tape to the next one and stops at an unsafe birth. This splits the open statement in two: (A) a class X of left-end
 tapes from which one pass has no unsafe birth, and (B) the left-end tapes of the run stay in X.
 
-**(A) holds for a class given by local conditions.** Of 60,000 random strings of runs of a, b and 0
+**Correction (25 December): (A) is false for this class**, because standard tapes belong to it and some of them have an unsafe
+birth (see "Tapes of the standard form can halt" below); the random samples here were too small to meet one.
+
+**(A) seemed to hold for a class given by local conditions.** Of 60,000 random strings of runs of a, b and 0
 (`word_class.py free 60000 1`), 13,391 have an unsafe birth within one pass. Every one of them has a b that is not
 introduced the way the family does it. The class X of `word_class.py` forbids `0 0`, a b at the start or after 0,
 `b a b`, `b a^k b` with k >= 3 (so `b a^2 b` is allowed), `0 a^2 b`, `0 a^k b` with k >= 4, and a 1 before the
@@ -401,15 +404,36 @@ finished pieces). Checks: every cut of the 65,958 finished pieces leads to a fin
 the shapes, a part of them with counts above 100, all end the pass safely in a plain simulator; so do 1,200,000 random
 tapes of the form itself, with counts up to 1,000.
 
-**What is still open for one pass** is a merge with two or more ordinary blocks behind it. Every merge leaves another layer on the
-left side, so with an unlimited rest of the tape the list of shapes keeps growing (824 shapes after 70 seconds, 702 of
-them waiting, no danger among them); it needs a description of the left side as a stack of repeated layers. A direct
-search found no danger: 480,000 random tapes with one to six blocks behind the merge all end the pass safely.
-`c/pass/sections.py`, an earlier attempt with an unknown stack on the left, points the same way: 2,250 cases, no halt
-and no birth, but no closed list.
+**What is left for one pass** is a merge with two or more ordinary blocks behind it. For two to six blocks 27,584,000
+random tapes were all safe (counts below 24 to 200, `z` up to 6), but for five or more blocks the statement is false.
 
-This covers one pass. For the machine one also needs that every left-end tape of the run is of one of these forms
-(statement (B) above).
+## Tapes of the standard form can halt (25 December)
+
+**The smallest one found** is `a^5 0 a 0 a b^5 0 a b 0 a b^2 a 0 a 0 a b^6 1` (74 cells, five blocks and the tail).
+Started at its left end in state B, its first pass has an unsafe birth at step 1,425, and the machine halts after
+2,399 steps, six left-end events later. `a^11 0 a b^3 0 a b^5 a^2 0 a b^5 0 a b^5 0 a b^2 a 0 a 0 a b^3 0 a b a^3 0 a
+b^5 1` halts within its first pass, after 3,797 steps. Three programs agree on the births (`one_pass.cpp`,
+`standard_tapes.cpp` and a plain Python loop), the last two on the halts.
+
+**So no proof can rest on the form alone.** The grammar G and the class X above contain these tapes, so both have
+halting members. A proof has to use which counts, or how many blocks, the run reaches. The run from blank tape is not
+touched so far: its left-end tapes in the first 10^9 steps have at most two ordinary blocks in front of the tail.
+
+**How it happens.** A merge that runs across a block `b^y` with y odd leaves a layer `1^4 0 0 a^(3(y-1)/2)` on the
+left, so `b^5` leaves exactly six a's. A block that is converted leaves a layer `1^j a^P` with about 3j/2 a's or more,
+but each time the head comes back it can take an a off, so P can become small ("a thin layer"). In 300,000 free tapes
+with the layers `1^j a^P`, `1^4 0 0 a^(3m)`, `1^j a^P` (bottom to top) under a normal start, all 1,180 dangers had m =
+2 in the middle and a thin layer with j = 2, 5 or 8 and P <= 4 on top. Thin layers with j = 2 above six a's do occur
+in real passes, and there the births are found.
+
+**How rare it is.** One pass from 40,634,000 random tapes with 2 to 11 blocks, `b^5` made more frequent: 34 unsafe
+births. In the family `a^x 0 a b^y 0 a b^5 0 a b 0 a b^2 a 0 a 0 a b^c 1` with x odd from 5 to 23, y < 20, c < 40, 300
+of 8,000 tapes have one in the first pass, and 201 halt within 300,000 steps. Without a's behind the b's (z = 0),
+14,108,604 tapes with three to ten blocks and all combinations of small counts have none, but that is a matter of the
+counts: `a^5 0 a b^2 0 a b^5 0 a b 0 a b 0 a b^5 0 a b^18 0 a b^2 1` has one and halts after 26,377 steps.
+
+**What this leaves.** The useful statements are now narrower: (A') one pass is safe with at most two ordinary blocks
+in front of the tail (shown above for none and one), and (B') the run never has more, or never the counts above.
 
 ```sh
 cd holdouts/1RB---_1RC0LD_0LB0RE_1LB1LC_1RD1RF_1RD1RA/c/pass    # needs pip install z3-solver
@@ -418,6 +442,9 @@ python3 sympass.py check "a:x 0 a b:y a:z 0 a R" "x%2==1" "z>=1" 40     # about 
 python3 sections.py sweep; python3 sections.py return                   # about a minute
 python3 cut_closure.py "a:x 0 a b:y 0 a b:c 1" -n 3                       # the merge into the tail, about two minutes on 4 cores
 python3 cut_closure.py "a:x 0 a b:y 0 a b:w a:z 0 a b:c 1" -s 500 -e 6 -f 2 -t 20000 -c pieces.pkl     # one ordinary block: hours
+g++ -O2 -o standard_tapes standard_tapes.cpp
+echo 'x5 0 5 1 2a1 0 c6' | ./standard_tapes run 1000000                     # the smallest halting tape found
+./standard_tapes search 1 100 14                                         # random tapes, one pass each: a few unsafe births
 ```
 
 ## Later

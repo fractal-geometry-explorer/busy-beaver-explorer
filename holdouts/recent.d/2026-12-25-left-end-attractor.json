@@ -1,0 +1,13 @@
+{
+ "date": "2026-12-25",
+ "prs": [],
+ "kind": "structure",
+ "title": "Three halters share one list of left-end shapes, and any tape falls into it",
+ "text": "1RB0LD_0RC1RA_1RD1RB_1RE1LE_1LF0LA_---1LA, 1RB1RF_1RC1LC_1LD0LE_---1LE_1RF0LB_0RA1RE and 1RB1LB_1LC0LD_---1LD_1RE0LA_0RF1RD_1RA1RE share a table, start in different states, and can only halt at the left end. Whenever the head reaches a new leftmost cell, the state and the first 24 cells form one of 223 shapes: the same 223 in all three runs to 10^10 steps, and in random tapes after 30 such moments, with no exception in 21 million. The few tapes that halt begin differently. This is observed, not proved, and all three stay open.",
+ "rests": "computation",
+ "machines": [
+  "1RB0LD_0RC1RA_1RD1RB_1RE1LE_1LF0LA_---1LA",
+  "1RB1RF_1RC1LC_1LD0LE_---1LE_1RF0LB_0RA1RE",
+  "1RB1LB_1LC0LD_---1LD_1RE0LA_0RF1RD_1RA1RE"
+ ]
+}

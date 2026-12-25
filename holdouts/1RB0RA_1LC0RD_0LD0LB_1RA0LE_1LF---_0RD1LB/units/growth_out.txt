@@ -1,0 +1,118 @@
+# rightgun tails.txt 1200 (tails: growth.py tails, from the run up to 4*10^12 steps)
+starts 1264
+  per 12 trips: units 0, first cell -4, last cell 0, same tail: 4
+  per 12 trips: units 0, first cell -8, last cell 0, same tail: 4
+  per 12 trips: units 0, first cell 0, last cell 0, same tail: 1
+  per 12 trips: units 0, first cell 4, last cell 0, same tail: 1
+  per 12 trips: units 1, first cell -18, last cell 13, same tail: 1254
+
+# convoy.py R12_0.txt
+states 627216 , on endless paths 504
+cycle with a negative sum: no
+steps on cycles with sum 0: 56 ; every rhythm fed there is even: True (22 words of length 16)
+all other cycles: the gap closes by at least 1.000 cells per trip
+
+# frontrows.py 6 8
+units 1 rhythms 1 closing 0
+   020222022222 12 letters per trip 6/7 speed -5/7   edge | u0 v=-5/7
+units 2 rhythms 2 closing 0
+   0222 4 letters per trip 4/7 speed -2/7   edge | u0 v=-5/7 | u2 v=-2/7
+   0202220222220222 16 letters per trip 4/7 speed -4/7   edge | u0 v=-5/7 | v0 v=-4/7
+units 3 rhythms 1 closing 168
+   020222022202220222220222 24 letters per trip 3/7 speed -5/14   edge | u0 v=-5/7 | v0 v=-4/7 | v0 v=-5/14
+units 4 rhythms 1 closing 871
+   0222 4 letters per trip 2/7 speed -1/7   edge | u0 v=-5/7 | v0 v=-4/7 | v0 v=-5/14 | u2 v=-1/7
+units 5 rhythms 0 closing 168
+units 6 rhythms 0 closing 0
+
+# growth.py predict: the growths near 1.6, 3.0, 3.5 and 55 * 10^12 steps
+1607529313859 units 44 , gap in front of unit 16 : 700 , predicted 102
+1627726395419 units 50 , gap in front of unit 16 : 516 , predicted 93
+1648041551507 units 65 , gap in front of unit 16 : 340 , predicted 93
+at the end 1689033893367 units 93
+2950719188169 units 92 , gap in front of unit 22 : 332 , predicted 119
+2977777512023 units 96 , gap in front of unit 22 : 290 , predicted 120
+3004957775091 units 100 , gap in front of unit 22 : 242 , predicted 120
+3032257678831 units 104 , gap in front of unit 22 : 196 , predicted 120
+3059674164183 units 107 , gap in front of unit 22 : 156 , predicted 120
+3087207658885 units 111 , gap in front of unit 22 : 108 , predicted 120
+3114865079559 units 115 , gap in front of unit 22 : 66 , predicted 120
+at the end 3142649300253 units 119
+3401205319181 units 122 , gap in front of unit 13 : 5596 , predicted 588
+3412485888995 units 133 , gap in front of unit 13 : 5466 , predicted 588
+3423790756673 units 145 , gap in front of unit 13 : 5324 , predicted 588
+3435112285077 units 156 , gap in front of unit 13 : 5188 , predicted 588
+3446445524797 units 168 , gap in front of unit 13 : 5050 , predicted 588
+3457794362979 units 179 , gap in front of unit 13 : 4916 , predicted 588
+3469162531103 units 190 , gap in front of unit 13 : 4778 , predicted 588
+3480558628381 units 202 , gap in front of unit 13 : 4636 , predicted 588
+3491963891635 units 213 , gap in front of unit 13 : 4506 , predicted 588
+3503393607793 units 225 , gap in front of unit 13 : 4364 , predicted 588
+3514839897317 units 236 , gap in front of unit 13 : 4228 , predicted 588
+3526297904397 units 248 , gap in front of unit 13 : 4090 , predicted 588
+3537771442259 units 259 , gap in front of unit 13 : 3956 , predicted 588
+3549264329743 units 270 , gap in front of unit 13 : 3818 , predicted 588
+3560785268781 units 282 , gap in front of unit 13 : 3676 , predicted 588
+3572315225475 units 293 , gap in front of unit 13 : 3546 , predicted 588
+3583869790113 units 305 , gap in front of unit 13 : 3404 , predicted 588
+3595440840757 units 316 , gap in front of unit 13 : 3268 , predicted 588
+3607023615197 units 328 , gap in front of unit 13 : 3130 , predicted 588
+3618621852739 units 339 , gap in front of unit 13 : 2996 , predicted 588
+3630239459583 units 350 , gap in front of unit 13 : 2858 , predicted 588
+3641885240381 units 362 , gap in front of unit 13 : 2716 , predicted 588
+3653539890515 units 373 , gap in front of unit 13 : 2586 , predicted 588
+3665219303633 units 385 , gap in front of unit 13 : 2444 , predicted 588
+3676915115397 units 396 , gap in front of unit 13 : 2308 , predicted 588
+3688622657197 units 408 , gap in front of unit 13 : 2170 , predicted 588
+3700345594419 units 419 , gap in front of unit 13 : 2036 , predicted 588
+3712087920623 units 430 , gap in front of unit 13 : 1898 , predicted 588
+3723858543181 units 442 , gap in front of unit 13 : 1756 , predicted 588
+3735637886755 units 453 , gap in front of unit 13 : 1626 , predicted 588
+3747442148353 units 465 , gap in front of unit 13 : 1484 , predicted 588
+3759262721237 units 476 , gap in front of unit 13 : 1348 , predicted 588
+3771095030397 units 488 , gap in front of unit 13 : 1210 , predicted 588
+3782942667299 units 499 , gap in front of unit 13 : 1076 , predicted 588
+3794809712863 units 510 , gap in front of unit 13 : 938 , predicted 588
+3806705177181 units 522 , gap in front of unit 13 : 796 , predicted 588
+3818609214195 units 533 , gap in front of unit 13 : 666 , predicted 588
+3830538324273 units 545 , gap in front of unit 13 : 524 , predicted 588
+3842483658277 units 556 , gap in front of unit 13 : 388 , predicted 588
+3854440734797 units 568 , gap in front of unit 13 : 250 , predicted 588
+3866413071379 units 579 , gap in front of unit 13 : 116 , predicted 588
+at the end 3878404805643 units 588
+54037039998311 units 2839 , gap in front of unit 10 : 50808 , predicted 7073
+at the end 63816872483979 units 7071
+
+# growth.py rows, last 5 pieces, one row of 15000 visits
+1627726395419 50 46v6 62v6 34v6 (18v6)^7 2u12 | 15
+1689033893367 93 42u0 (26u0)^50 22u2 4v2 16v0 | 13
+1751411433673 93 42u0 (26u0)^50 22u2 4v2 16v0 | 13
+1814886801079 93 40u2 (26u0)^50 22u2 4v2 16v0 | 13
+1879436044171 93 24u2 (26u0)^48 22u2 4v2 16v0 | 13
+1945073163811 93 24u2 (26u0)^48 22u2 4v2 16v0 | 13
+2011794460511 93 24u2 (26u0)^48 22u2 4v2 16v0 | 13
+2079595013583 93 24u2 (26u0)^46 22u2 4v2 16v0 | 13
+2148486714137 93 24u2 (26u0)^46 22u2 4v2 16v0 | 13
+2218448521319 93 24u2 (26u0)^44 22u2 4v2 16v0 | 13
+2289510484571 93 24u2 (26u0)^44 22u2 4v2 16v0 | 13
+2361643659967 93 24u2 (26u0)^42 22u2 4v2 16v0 | 13
+2434868035831 91 24u2 (26u0)^42 22u2 4v2 16v0 | 13
+2509175495009 91 24u2 (26u0)^42 22u2 4v2 16v0 | 13
+2584562998663 89 24u2 (26u0)^42 22u2 4v2 16v0 | 13
+2661042364011 85 24u2 (26u0)^42 22u2 4v2 16v0 | 13
+2738591868741 85 24u2 (26u0)^28 22u2 4v2 16v0 | 13
+2817243474989 85 24u2 (26u0)^12 22u2 4v2 16v0 | 13
+2896965289371 86 22v6 22v6 14u10 18u2 10u0 | 5
+2977777512023 96 30v6 10v6 (18v6)^8 14u10 8u2 | 15
+3059674164183 107 18v6 30v6 10v6 (18v6)^20 2u12 | 15
+3142649300253 119 30v6 10v6 (18v6)^31 16u2 8u2 | 15
+3226715145209 119 38u0 18u0 (26u0)^33 8v8 6u6 | 15
+3311849189847 119 38u0 18u0 (26u0)^33 8v8 6u6 | 15
+3399094365721 120 18v6 6v6 18v6 16u2 8u2 | 15
+3487683525099 209 18v6 6v6 (18v6)^90 14u10 8u2 | 15
+3577367612245 298 38v6 18v6 6v6 (18v6)^180 2u12 | 15
+3668141021897 388 18v6 6v6 (18v6)^269 16u2 8u2 | 15
+3759995791469 477 18v6 6v6 (18v6)^358 14u10 8u2 | 15
+3852948260365 566 38v6 18v6 6v6 (18v6)^448 2u12 | 15
+3946942257243 588 14u0 (26u0)^470 22u2 4v2 16v0 | 13
+

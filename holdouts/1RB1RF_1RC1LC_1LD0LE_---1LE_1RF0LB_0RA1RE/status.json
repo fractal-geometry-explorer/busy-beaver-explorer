@@ -125,6 +125,18 @@
    "where": "<code>holdouts/1RB1RF_1RC1LC_1LD0LE_---1LE_1RF0LB_0RA1RE/DRAFT_RULES.md</code>, <code>tools/ruledraft/</code>"
   },
   {
+   "level": "trusted",
+   "title": "The left end uses one list of 223 shapes, whatever the start",
+   "text": "Each time the head reaches a new leftmost cell, the state and the first 24 cells form one of 223 shapes. The runs of <code>1RB0LD_0RC1RA_1RD1RB_1RE1LE_1LF0LA_---1LA</code>, <code>1RB1RF_1RC1LC_1LD0LE_---1LE_1RF0LB_0RA1RE</code> and <code>1RB1LB_1LC0LD_---1LD_1RE0LA_0RF1RD_1RA1RE</code> to 10<sup>10</sup> steps show exactly the same 223. Uniformly random tapes fall into the same list within 30 left extensions, with no exception in 21 million later ones. Observed, not proved.",
+   "where": "<code>holdouts/1RB0LD_0RC1RA_1RD1RB_1RE1LE_1LF0LA_---1LA/attractor/</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "Tapes that halt are rare, and the way back from a halt is short",
+   "text": "Of all 4&middot;10<sup>8</sup> right parts of up to 33 cells behind the 12 real shapes of 8 cells, 44 halt, after at most 4 left extensions, and none of the 44 begins like a shape of the list for more than 10 cells. Traced back from the halt with at most 36 cells of tape, there are at most 8 left extensions. A finite list closed against every possible right part does not exist by the method tried: it closes, but about a tenth of its shapes halt.",
+   "where": "<code>holdouts/1RB0LD_0RC1RA_1RD1RB_1RE1LE_1LF0LA_---1LA/attractor/</code>"
+  },
+  {
    "level": "open",
    "title": "Does it halt from blank tape?",
    "text": "Not known. The shallow near miss (D on a 1 with <code>1 0 1</code> on its left) happens tens of millions of times, so the safety comes from the order of pieces, not from a rare event. No invariant is known. A halt would have to happen at the far left end; regular descriptions of the tape tried so far (FAR/CTL automata, and pushdown abstractions with a k-testable description of one side for k up to 16) all fail to close, and the tape is not in the segment form of the recursive-sweep machines of busycoq PR 115.",

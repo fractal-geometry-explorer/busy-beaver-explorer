@@ -229,6 +229,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where">README section 'One nested counter'; <code>regular/</code></p>
       </div>
       <div class="card">
+        <h3>Random tapes halt early or hardly ever</h3>
+        <p>Of 14,000 random start tapes, 453 halt before step 10<sup>4</sup>, 79 in the next power of ten, 16 in the next, and 3 between 10<sup>6</sup> and 3&middot;10<sup>6</sup> steps. In that last stretch 52 tapes are found in the mode that provably never halts. In 1,400 tapes followed to 3&middot;10<sup>7</sup> steps, none halts after 10<sup>6</sup>. This suggests that the machine does not halt from blank tape; it proves nothing about that one run.</p>
+        <p class="where"><code>regular/fate.c</code>; README section 'Left ends'</p>
+      </div>
+      <div class="card">
         <h3>The left end of the real tape: no halt, then a second collapse</h3>
         <p>The left end meets the rest of the tape only through identical carries, so its future can be computed alone. The left end left by the first collapse (stock <code>a^762</code>) survives until that stock is used up, and then the row collapses again without a halt. What this collapse does to the counters that stand to the right of it was not followed.</p>
         <p class="where"><code>py/left_end.py</code> (compared with exact cell runs from 204 starting points); README section 'Left ends'</p>

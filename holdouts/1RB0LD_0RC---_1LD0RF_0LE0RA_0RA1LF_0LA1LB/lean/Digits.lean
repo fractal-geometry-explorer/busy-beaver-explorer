@@ -21,6 +21,7 @@ arrival at which the head first gets through the word `W`:
   `T h` becomes `z b` (5 cells each) with `z` one cell `0`; then `b z` becomes `h T`, and `T z` becomes `b` (states 1
   and 2) or `z T` (state 3).  So `T T h` can turn into `b b`: two base-3 digits and the defect become two base-2 digits.
 * `h_halt`: the defect `h` next to the four cells `0111` (made by `T z` in state 2) halts the machine.
+* `need_lower`, `safe`: `need W ≥ 2 ^ ones W / 3 ^ threes W`, so this halt needs a word with few `b1` for its `T` on the right.
 
 The statements are those of `lean/Digits.lean` of `1RB1LD_1LC0RD_0LA0RB_0LE1LF_1RF0LC_0RB---`, whose tape turns at the
 same places, with states C, F for B, D there.  One move differs: `z_T2'` sends the head right once more and leaves a passed
@@ -312,5 +313,50 @@ theorem TTh (l r : Tape) :
 /-- **The halt**: the defect `h` next to the cells `0111`. -/
 theorem h_halt (l r : Tape) : Halts trans (cD (h (app [true, true, true, false] l)) r) :=
   ⟨5, _, rfl, rfl⟩
+
+/-! ## How far a halt is -/
+
+/-- The number of digits `1000`, and of digits `T`, in a word. -/
+def ones : List Digit → Nat
+  | [] => 0
+  | .b true :: W => ones W + 1
+  | _ :: W => ones W
+def threes : List Digit → Nat
+  | [] => 0
+  | .T :: W => threes W + 1
+  | _ :: W => threes W
+
+/-- **A power of 2 against a power of 3**: `need W ≥ 2 ^ ones W / 3 ^ threes W`. -/
+theorem need_lower (W : List Digit) : 2 ^ ones W ≤ 3 ^ threes W * need W := by
+  induction W with
+  | nil => decide
+  | cons d W ih =>
+    have hp := need_pos W
+    cases d with
+    | b o =>
+      cases o with
+      | false => exact Nat.le_trans ih (Nat.mul_le_mul_left _ (by simp only [need]; omega))
+      | true =>
+        simp only [ones, threes, need, Nat.pow_succ]
+        calc 2 ^ ones W * 2 ≤ 3 ^ threes W * need W * 2 := Nat.mul_le_mul_right 2 ih
+          _ = 3 ^ threes W * (2 * need W) := by rw [Nat.mul_assoc, Nat.mul_comm (need W) 2]
+    | T =>
+      simp only [ones, threes, need, Nat.pow_succ]
+      calc 2 ^ ones W ≤ 3 ^ threes W * need W := ih
+        _ ≤ 3 ^ threes W * (3 * ((need W + 2) / 3)) := Nat.mul_le_mul_left _ (by omega)
+        _ = 3 ^ threes W * 3 * ((need W + 2) / 3) := (Nat.mul_assoc _ _ _).symm
+
+/-- **The cells `0111` are harmless while `3 ^ threes W < 2 ^ ones W` to their right**: the head comes back from its visit
+without a new defect, so `h_halt` does not apply. -/
+theorem safe (W : List Digit) (hW : 3 ^ threes W < 2 ^ ones W) (l r : Tape) :
+    Reach (cD (z (p2 l)) (enc W (cons true r)))
+      (cD (app [true, true, true, false] l) (enc (dec W) (cons true r))) := by
+  have h2 : 2 ≤ need W := by
+    have h := need_lower W
+    rcases Nat.lt_or_ge (need W) 2 with h1 | h1
+    · have : 3 ^ threes W * need W ≤ 3 ^ threes W * 1 := Nat.mul_le_mul_left _ (by omega)
+      omega
+    · exact h1
+  exact (z_T2 l _).trans (arrive W h2 _ r)
 
 end H2336

@@ -83,6 +83,19 @@ can part only where 36^k/3^n comes extremely close to a fixed number. A proof ne
 known for linear forms in logarithms) and a proof that the digits stay close to W. Agreeing turns alone would not show that the
 machines halt together: a halt depends on the digits in the middle as well.
 
+**How far the known halt is.** `lean/Digits.lean` proves need(W) >= 2^u / 3^T for every word W with u digits `1000` and T digits `101` (`need_lower`). So when `0111`
+is made and 2^u > 3^T to its right, the visit comes back without a new defect and this halt does not happen (`safe`).
+In the run of `1RB1LD_1LC0RD_0LA0RB_0LE1LF_1RF0LC_0RB---` this held all 67 times `0111` was made up to 10^120 steps, and u - 1.585 T grew from 4 to 386.
+
+The two sides are in balance only near the left end, so this halt needs a defect that has passed almost all T. Defects are absorbed
+long before: after about 30 T on average and at most 51, on tapes of up to about 2,200 T (`py/defect_depth.py` in the folder of
+`1RB1LD_1LC0RD_0LA0RB_0LE1LF_1RF0LC_0RB---`, both machines). Beyond 30, each further T is passed with probability about 0.8, so with
+over 4,000 T on the tape after 6,376 turns the chance is below 10^-300. Heuristic.
+
+**Why this is not a proof.** Whether a defect passes a T depends on how often that T was visited modulo 3, that is, on digits of
+numbers like 36^k / 3^n. A proof must exclude that these digits ever line up along the whole tape, which looks like the open questions
+on the digits of powers of 2 in base 3. The halts outside this one (outer modes of the stack reduction) are not covered.
+
 **Jump simulator.** `py/digit_jump.py` does each clean stretch in one jump, step count included. Checked against the
 plain machine at 1,656 configurations up to step 2,878,177 (`check`); an earlier version, equal to it over 20,000 outer moves, was
 compared with the 42 rules at 3,079 configurations up to 3.3·10^9 steps, and gives the known left-end moves and the 27 near

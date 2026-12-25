@@ -148,6 +148,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p><code>1RB0LD_0RC---_1LD0RF_0LE0RA_0RA1LF_0LA1LB</code> has the same digit rule, with the same need, and every exchange move above (proved for each machine from its own table). One move differs: from the cells <code>0111</code> this machine goes back left and leaves <code>1010</code>, while the other sends its head right once more and leaves a passed base-2 digit. The moves at the left end are not compared in Lean.</p>
         <p class="where"><code>lean/Digits.lean</code> here and in <code>holdouts/1RB0LD_0RC---_1LD0RF_0LE0RA_0RA1LF_0LA1LB</code></p>
       </div>
+      <div class="card">
+        <h3>This way to halt needs few base-2 digits to its right</h3>
+        <p>For every word W of digits, need(W) is at least 2<sup>u</sup>/3<sup>T</sup>, where u is the number of digits <code>1000</code> and T the number of digits <code>101</code> in W. So when the cells <code>0111</code> are made and 2<sup>u</sup> &gt; 3<sup>T</sup> to their right, the head comes back without a new defect and this halt does not happen.</p>
+        <p class="where"><code>need_lower</code>, <code>safe</code>, <code>lean/Digits.lean</code></p>
+      </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
     <div class="cards">
@@ -189,6 +194,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>With b base-2 and T base-3 digits on the tape, let W = (1201/2240) &middot; 2<sup>b</sup> / 3<sup>T</sup>. The tape next grows on the right when W is below a constant W*, on the left when it is above; W* lies between 0.6177732 and 0.6178002. A move of the left end divides W by 3, a move of the right end multiplies it by 36. This holds at all 3,168 right turns after the first 40 turns, and the turns of <a href="../1RB0LD_0RC---_1LD0RF_0LE0RA_0RA1LF_0LA1LB/explainer.html"><code>1RB0LD_0RC---_1LD0RF_0LE0RA_0RA1LF_0LA1LB</code></a> agree at all 6,376 turns run (after the first two). The constant 1201/2240 was read off the digits: their value approaches it in both machines, to 60 decimals at 680 base-2 digits. Computed, not proved.</p>
         <p class="where"><code>holdouts/1RB1LD_1LC0RD_0LA0RB_0LE1LF_1RF0LC_0RB---/py/twin_turns.py</code></p>
       </div>
+      <div class="card">
+        <h3>Defects die out near the right end</h3>
+        <p>Each defect is absorbed after passing few base-3 digits: about 30 on average and never more than 51, once the tape has more than 60 of them, in runs where the tape grew to about 2,200. The halt described above needs a defect that has passed almost all of them, because only near the left end are the powers of 2 and 3 to the right in balance.</p>
+        <p class="where"><code>holdouts/1RB1LD_1LC0RD_0LA0RB_0LE1LF_1RF0LC_0RB---/py/defect_depth.py</code></p>
+      </div>
     </div>
     <h3><span class="tag t-heur">heuristic</span> Evidence only</h3>
     <div class="cards">
@@ -222,7 +232,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <div class="cards">
       <div class="card open">
         <h3>Whether it halts</h3>
-        <p>Not known. The digit rule and the exchange rule are proved one move at a time; what is missing is a bound, along the whole run, on how soon the head can reach the right end again after a defect has been made. The rules at the left end, and that a halt outside the token loop does not occur, are observed only. The link between the two machines is not proved either. The one move that differs changes the digits' value by an amount that shrinks exponentially in the run, so the turns could part only where W comes extremely close to W*. Ruling that out needs a bound on how close 36<sup>k</sup>/3<sup>n</sup> can come to a fixed number, and a proof that the digits stay close to W.</p>
+        <p>Not known. The digit rule and the exchange rule are proved one move at a time; what is missing is a bound, along the whole run, on how soon the head can reach the right end again after a defect has been made. The rules at the left end, and that a halt outside the token loop does not occur, are observed only. The link between the two machines is not proved either. The one move that differs changes the digits' value by an amount that shrinks exponentially in the run, so the turns could part only where W comes extremely close to W*. Ruling that out needs a bound on how close 36<sup>k</sup>/3<sup>n</sup> can come to a fixed number, and a proof that the digits stay close to W. For the halt after <code>0111</code> it would be enough to show that no defect ever passes almost all base-3 digits of the tape; no argument for that is known.</p>
       </div>
     </div>
   </section>

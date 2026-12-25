@@ -1,0 +1,102 @@
+# smallest gap between two whole units, by kind (left unit, right unit, gap mod 4; as in fastrows.cpp).  - = does not occur, 20+ = 20 or more
+# real: fastrows 1e14;  any: rhythmpairs, 2 units, every rhythm;  two, two24: 2 units, rhythms R12_0, R24_2 of closedset.py;  three, four: R12_0;  test: fastrows test
+kind           real    any    two  two24  three   four   test
+2 0 2 0 2        10      2     10     10     10      2     10
+2 0 2 2 0         -      4      -      -      -      4      -
+2 0 2 2 2        10      2     10     10     10      2    20+
+2 0 2 4 0         4      0      4      4      4      0    20+
+2 0 2 4 2         -      -      -      -    20+    20+      -
+2 0 4 0 2         6      2      6      6      6      2      6
+2 0 4 2 0       20+      4      8      8      8      4    20+
+2 0 4 4 0         0      0      0      0      0      0      0
+2 2 2 0 0         -      4      -      -      -      -      -
+2 2 2 0 2        10      2     10     10     10      2     10
+2 2 2 2 0         4      0      8      8      8      0      8
+2 2 2 2 2        10      2     10     10     10      2    20+
+2 2 2 4 0         4      0      4      4      4      0    20+
+2 2 2 4 2       20+      -      -      -    20+     14      -
+2 2 4 0 0         0      0      0      0      0      0      0
+2 2 4 0 2         6      2      6      6      6      2      6
+2 2 4 2 0         4      0      4      4      4      0      8
+2 2 4 4 0         0      0      0      0      0      0      0
+4 0 2 0 0        12      4     12     12     12      4    20+
+4 0 2 0 2         -      6      -      -      -      6      -
+4 0 2 2 0         4      4      4      4      4      4      4
+4 0 2 2 2        18      2    20+    20+    20+      2    20+
+4 0 2 4 0       20+      -      -      -    20+      8      -
+4 0 2 4 2         2      2      2      2      2      2      6
+4 0 4 0 0         8      0      8      8      8      0    20+
+4 0 4 0 2        10      6     10     10     10      6     10
+4 0 4 2 2       20+      2    20+    20+     10      2    20+
+4 0 4 4 2         2      2      2      2      2      2      2
+4 2 2 0 0        12      4     12     12     12      4    20+
+4 2 2 0 2         -      6      -      -      -      6      -
+4 2 2 2 0         4      4      4      4      4      4      4
+4 2 2 2 2         -      2    20+    20+    20+      2    20+
+4 2 2 4 0         -      -      -      -    20+      8      -
+4 2 2 4 2         2      2      2      2      2      2      2
+4 2 4 0 0         8      0      8      8      8      0    20+
+4 2 4 0 2         -      6    20+    20+    20+    20+    20+
+4 2 4 2 2         -      2    20+    20+    20+    20+    20+
+4 2 4 4 2         2      2      2      2      2      2      2
+
+# rhythmpairs, first lines (any, two, two24, three, four)
+2 units, rhythms every (1 states), starts 286: configurations 41475, product states 42444 (complete), halts 0
+2 units, rhythms R12_0.txt (223 states), starts 286: configurations 5624, product states 50310 (complete), halts 0
+2 units, rhythms R24_2.txt (66950 states), starts 286: configurations 9469, product states 1772483 (complete), halts 0
+3 units, rhythms R12_0.txt (223 states), starts 5116: configurations 200012, product states 1058324 (complete), halts 0
+4 units, rhythms R12_0.txt (223 states), starts 91516: configurations 5941486, product states 23112700 (complete), halts 0
+
+# onevisit 34 with the gaps of the columns two and three; the same with the two smaller gaps of the real run added
+-1 10 -1 10 4 26 -1 6 8 -1 0 -1 -1 10 8 10 4 22 0 6 4 -1 0 -1 12 -1 4 22 20 2 8 10 -1 10 -1 2
+kinds of cells 143, boundaries 250; no place crossed more than 34 times: 1826419 states, HALTS 0, histories cut at the limit 15666
+-1 10 -1 10 4 26 -1 6 8 -1 0 -1 -1 10 4 10 4 22 0 6 4 -1 0 -1 12 -1 4 18 20 2 8 10 -1 10 -1 2
+kinds of cells 143, boundaries 250; no place crossed more than 34 times: 1890888 states, HALTS 0, histories cut at the limit 16491
+
+# fastrows test left_units.txt 60000 SEED 60, SEED = 1 2 3 4
+random rows 60000, left-end visits 3581678, halts 0; rows given up because units in front came close or vanished 714
+random rows 60000, left-end visits 3580742, halts 0; rows given up because units in front came close or vanished 793
+random rows 60000, left-end visits 3581150, halts 0; rows given up because units in front came close or vanished 762
+random rows 60000, left-end visits 3581466, halts 0; rows given up because units in front came close or vanished 803
+
+# fastrows 1e14: visits in each decade
+## to step 1e+07: visits 1311, moves 191477
+## to step 1e+08: visits 4237, moves 635762
+## to step 1e+09: visits 13539, moves 2072824
+## to step 1e+10: visits 42651, moves 6589909
+## to step 1e+11: visits 134194, moves 20916890
+## to step 1e+12: visits 425642, moves 66143758
+## to step 1e+13: visits 1350282, moves 238060293
+
+# fastrows 1e14 print 200000: step, number of units, most common neighbours (gap, kind u = ..100 or v = ..0000, middle)
+103547581765 42 
+406761269195 40 
+930023726513 46 
+1648041551507 65 18v6 18v6: 21
+2559306349219 89 26u0 26u0: 41
+3668141021897 388 18v6 18v6: 268  26v6 58v6: 21  58v6 26v6: 21
+4981726674221 584 26u0 26u0: 469  46u0 30u0: 16  30u0 46u0: 16
+6487901858501 584 26u0 26u0: 469  46u0 30u0: 16  30u0 46u0: 16
+8282667720329 568 26u0 26u0: 469  46u0 30u0: 16  30u0 46u0: 16
+10288058669755 566 26u0 26u0: 469  46u0 30u0: 16  30u0 46u0: 16
+12486140935227 560 26u0 26u0: 469  46u0 30u0: 16  30u0 46u0: 16
+14877065875655 556 26u0 26u0: 469  30u0 46u0: 14  46u0 30u0: 13
+17460660619681 556 26u0 26u0: 469  30u0 46u0: 13  46u0 30u0: 12
+20236918884691 556 26u0 26u0: 469  30u0 46u0: 13  46u0 30u0: 12
+23205808841545 552 26u0 26u0: 469  30u0 46u0: 12  46u0 30u0: 11
+26367378570885 552 26u0 26u0: 469  30u0 46u0: 11  46u0 30u0: 10
+29721619991235 552 26u0 26u0: 469  30u0 46u0: 10  46u0 30u0: 9
+33268489869153 552 26u0 26u0: 469  30u0 46u0: 10  46u0 30u0: 9
+37018341804665 548 46u0 30u0: 187  30u0 46u0: 186  26u0 26u0: 89
+40963306183621 546 46u0 30u0: 181  30u0 46u0: 180  26u0 26u0: 89
+45100950313585 546 46u0 30u0: 181  30u0 46u0: 180  26u0 26u0: 89
+49439014592331 542 58v6 26v6: 165  26v6 58v6: 165  26u0 26u0: 89
+54037039998311 2839 18v6 18v6: 2293  58v6 26v6: 182  26v6 58v6: 181
+58830700429323 5220 18v6 18v6: 4674  58v6 26v6: 182  26v6 58v6: 181
+63816872483979 7071 26u0 26u0: 6528  66u0 34u0: 182  34u0 66u0: 181
+68986130592059 7071 26u0 26u0: 6528  34u0 66u0: 138  66u0 34u0: 138
+74348047676437 7069 26u0 26u0: 6528  34u0 66u0: 137  66u0 34u0: 137
+79902636610059 7069 26u0 26u0: 6528  34u0 66u0: 137  66u0 34u0: 137
+85649806776893 7069 26u0 26u0: 6528  34u0 66u0: 137  66u0 34u0: 137
+91589691565003 7067 26u0 26u0: 6528  34u0 66u0: 137  66u0 34u0: 137
+97722253360949 7065 26u0 26u0: 6528  34u0 66u0: 137  66u0 34u0: 137

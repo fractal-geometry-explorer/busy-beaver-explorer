@@ -27,7 +27,10 @@ Open. Proved in Lean (the same development as for the twin `1RB0RC_1LC0RE_0LD0LB
   2^112 steps (kernel only) and 2^1527 steps (`native_decide`). Files `Link.lean`, `Jump.lean`, `Linked.lean` in
   `../1RB0RC_1LC0RE_0LD0LB_1RA1LE_1LB1RF_---0RD/lean/`; explanation in the twin's README, "The link".
 
-Not proved: that no arrival is ever bad, and any law from epoch to epoch. Until then a proof for the twin does not
+- the exact tape at the end of an epoch for every right word at its start (`epoch_end` in the twin's `lean/Epoch.lean`, stated for
+  the common table).
+
+Not proved: that no arrival is ever bad, and the reset, the other half of a law from epoch to epoch. Until then a proof for the twin does not
 transfer by itself.
 
 ## What it does

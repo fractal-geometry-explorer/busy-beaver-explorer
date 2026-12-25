@@ -332,7 +332,7 @@ run even two even neighbours of any kind appear only twice, the last time in tri
   up to 9 more pairs gives 2,046 words, and 2,044 of them reach `2 2`.
 - An earlier targeted search (1.66 million tries, up to 32 pairs) had missed them. It started from random words, and the coincidence needs about 25 pairs.
 
-So the avoidance was rarity, not a rule. None of the pair words found goes further than `0 2`, and no pair word is known to halt. In the family with each 4 directly after a 1, the first stage of a halt
+So the avoidance was rarity, not a rule. None of the pair words found goes further than `0 2`, and no pair word is known to halt (a word with fronts does: "A train of fronts that halts"). In the family with each 4 directly after a 1, the first stage of a halt
 (`6 0`) is reached, for example by `2 3131141111414141141413` in trip 215. No halt was found there either, in 715,000 tries around that word, but nothing
 now suggests that either family is safe. The Lean theorem is about the blank-tape run itself and is not affected.
 
@@ -486,13 +486,37 @@ In a search that forgets the entries in front of the wall, walls 5 and 8 apart a
 **A halt behind separated walls: open.** None was found, and none exists up to 360 entries. An even pair costs at least 4 unusual trips here, and going on from `4 4` costs at least about 5 more (searches with a few entries kept in front of the wall). At a factor of four each, that means words of very roughly 100,000 entries.
 The words of the blank-tape run are longer than that, so the middle of the word cannot be ruled out as a place where a halt starts.
 
+## A train of fronts that halts
+
+**This word halts:** `5[17000] 1[3938] 3[984] 11[245] 3[61] 1[15] 1[6] 14 14 [4] 14` (`[n]` = n copies of `1 3`; six fronts, then two touching walls). It is made only of the pieces of the blank-tape run. The machine itself, step by step on
+this finite tape of 133,564 cells, halts after 18,315,244,834 steps (`oneway/halting_tape.c`, about a minute). `oneway/jump.cpp` agrees (`jump lists`, trip about 33,985).
+
+**What it disproves.** All its entries are 1 and 3, and 4 directly after a 1. So "no word of L0 halts" (FRONTS-PUSHDOWN.md, "Every packing of fronts and walls") is false, and with it the hope that spacing and timing do not matter.
+No proof can rest on the form of the word alone: it has to say something about the distances between fronts in the blank-tape run.
+
+**How it was found: distances in ratio 4.** A front passes on one trip in four. So fronts at distances like 3938, 984, 245, 61, 15 all reach the walls at the same moment, and there they can do together what single fronts cannot.
+
+| fronts before touching walls | distances | words | `2 2` | halts |
+|---|---|---|---|---|
+| up to 6 | random, up to 60 | about 5 million | 0 | 0 |
+| 3 | ratio 4 | 2.7 million | 0 | 0 |
+| 4 | ratio 4 | about 800,000 | about 1 in 600 | 0 |
+| 6 | ratio 4, grown front by front (`oneway/trains.cpp`) | 346 | common | 1 |
+
+Fronts with at least one whole copy between them can also send every order of the first n trips to a wall, checked for n up to 5; the longest word needed has 3, 14, 50, 186 and 722 entries, about four times more per trip.
+
+**The halt is tuned to the copy.** Changing any one of the six distances by 1 to 12 removes it (138 changes tried). Without the wall that touches the first one there is no halt either. In the cases tried it does not matter what stands further right, as long as there is another wall or a long run, and more touching walls, as at the untouched end, also work.
+
+**The blank-tape run is not near such a train.** At its births from trip 2,000 to 249,295,648 there are 248 pairs of neighbouring distances between fronts. In 15 of them the ratio is between 3.2 and 5, and never twice in a row. The halting word has five such ratios in a row, each exact to a copy.
+So a halt looks very unlikely, and less likely as the distances grow, but this is an estimate and not a proof.
+
 ## Next steps
 
 Parked on 25 December 2026; the README says what would be needed to pick it up again.
 
 The remainders decide what arrives at a wall, and with the right order of arrivals even separated walls meet. So they do matter after all, and a proof that ignores them cannot work. What is left:
 
-- Look for a halt behind separated walls by building the word for a chosen order of trips step by step, instead of searching for it.
+- Find a law for the distances between the fronts of the blank-tape run, for example that three neighbouring distances are never close to ratio 4 twice in a row. Without such a law there is no proof, because words with tuned distances do halt.
 - Look for a law that limits which orders of trips the blank-tape run itself sends. Words in general can send any order.
 - Go through all meetings of two fronts at the untouched end as a finite table, for a proof instead of a search.
 - Find a bound on how close the third front can be when two meet there. This is the hard part, since remainders decide which fronts survive.

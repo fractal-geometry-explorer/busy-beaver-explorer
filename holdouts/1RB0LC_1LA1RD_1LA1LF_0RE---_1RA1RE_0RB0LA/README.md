@@ -374,7 +374,7 @@ cut `<4>' <2> a` as one place. The wall runs over the places in pairs (first, se
 - *One wall, proved.* A wall is `010110`. For any tokens x, y, z (t<sub>3j+2</sub> written as j) one round trip turns
   `wall x y z+1` into `x y+1 wall z`, on any tape (`pass_wall`). Pieces the head crosses like this change independently (`Pass.append`).
   So a wall crosses 2n tokens in n visits if every second one is not t<sub>2</sub> (`cross`). This is the rule for one wall of
-  `py/one_wall.py` for a wall that meets no charge -1 in the places it takes from. The case z = -1 in those terms, and with it the bad meetings, is not covered.
+  `py/one_wall.py` for a wall that meets no charge -1 in the places it takes from. The case z = -1 in those terms, and the bad meetings, are the subject of the next section.
 - *In the machine, proved.* The cycle of the left end holds for any middle the head crosses so (`cycle_pass`, `eat_gap`): while the left
   end eats m tokens t<sub>5</sub>, the rest makes 3m visits on its own. A wall 6m tokens away from the end of a word has then crossed them (`wall_leaves`).
 - *Bound for the settling time.* The right end moves away one place a visit, so a wall with D places in front of it reaches the right end
@@ -399,7 +399,32 @@ cut `<4>' <2> a` as one place. The wall runs over the places in pairs (first, se
 - *What is missing.* (1) This argument for all that happens on the tape, bad meetings and both ends included. (2) A bound for what the
   gap loses: from one round to the next it is five times as long, less 18, 105 and about 235 pieces for b = 41 after rounds 2, 3 and 4 (the last taken from b = 24 to 26). The limit
   23.8 has moved by 0.1, 0.1 and 0.04; it must stay below 41 for ever.
-- *Next.* (1) for the bad meetings, with `Pass` over several visits.
+
+**Empty tokens in the way of a wall** (`lean/Meetings.lean`, `lean/BadMeetings.lean`, proved in the kernel; `py/meeting_words.py`, tests and counts).
+
+- *Set-up.* Tokens t<sub>3j+2</sub> are written as j. The rest of the tape, to the right of the word, is unknown: X, and X', X'', ... after one
+  visit, two visits, ... (`Next`). Besides `wall` there is a second form, `ahead w` = `0100 (10)^(3w)`: a wall in front of w whose rest is one visit ahead.
+- *The moves.* One visit does one of these:
+
+| before | after | visits to the rest | name |
+|---|---|---|---|
+| `wall x y z+1` X | `x y+1 wall z` X' | 1 | `meet_full` |
+| `wall x y 0 w` X | `x y+1 ahead w` X'' | 2 | `meet_empty` |
+| `ahead w u+1` X | `0 w wall u` X | 0 | `catch_up` |
+| `ahead w+1 0 v` X | `0 w+1 ahead v` X' | 1 | `stay_ahead` |
+| `ahead 0 0 0 w` X | `1 0101 1010 (10)^(3w)` X' | 1 | `crash_zero` |
+| `0101 1010 (10)^(3w)` X | `0 0 ahead w` X | 0 | `mirror` |
+| `ahead 0 0 1 w` X | `2 ahead 0 ahead w` X' | 1 | `crash_one` |
+
+- *Together* (`walk_visits`). With the first four a wall crosses 2n tokens in n visits, and the rest has then had n visits, or n + 1 if the wall is ahead.
+  The only words left out have `ahead 0` in front of an empty token: these are the bad meetings.
+- *Bad meetings.* With a fourth empty token the wall is ahead again after two visits, but the rest has had one (`crash`): it falls back by one.
+  For a longer word `rounds` runs the machine on the word alone and lets the rest have a visit whenever the head leaves on the right; `rounds_sound` says
+  that the result holds for every rest. `table` has 40 words after which one wall is left.
+- *In the runs* (measured, b = 41 and 66, up to arrival 171,000). 463 of 1,081 bad meetings begin with 38 of these words. The rest falls back by 1, 2, 3 or 4 visits
+  in 360, 70, 31 and 2 of them. In 522 of the others the next wall or the right end is too close, and 96 end with more than one wall, or in no simple form.
+- *What it means for the gap.* What a wall leaves behind in these words does not depend on when the rest gets its visits.
+- *Next.* Two walls that touch (`ahead 0 ahead w` and `wall` right behind `ahead w`), and the right end; the rows for them can be found in the same way.
 
 **Control** (`end_table.py control`, 5&middot;10<sup>8</sup> steps). Matching visits alone prove little: eight unrelated token
 tapes also spend most visits in these cycles (56% to 77% at the left, 73% to 85% at the right). But the longest stretch

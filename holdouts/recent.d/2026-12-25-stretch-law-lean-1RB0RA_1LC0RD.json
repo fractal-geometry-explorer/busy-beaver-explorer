@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-25",
+ "prs": [],
+ "kind": "analysis",
+ "title": "1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LF---_0RD1LB: long regular stretches sleep and wake by one rule, proved for every length",
+ "text": "In 1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LF---_0RD1LB long regular stretches of units fall asleep and wake up by a fixed rule. This is now a Lean theorem for stretches of every length: a full round adds 4 or 20 cells to each gap, so the units of a stretch do not come close. It is enough to follow one unit, because each unit hands on the same kind of signal to the next. The machine stays open.",
+ "rests": "kernel",
+ "machines": [
+  "1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LF---_0RD1LB"
+ ]
+}

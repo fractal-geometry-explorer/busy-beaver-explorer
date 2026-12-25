@@ -123,6 +123,12 @@
    "title": "Does it halt from blank tape?",
    "text": "Not known. The machine halts only when D reads a 1. D is entered from C on a 0 (writing 0, moving right), at the boundary of a run. A halt would need a run boundary of an unusual shape. No invariant ruling that out has been found. CTL (windows of 2 to 5 cells) and NGramCPS (widths 2 to 8, history, LRU) fail. <b>Next step (5 December 2026).</b> Make the binary-carry reading exact: log the run lengths of <code>010111</code> on the left at each left visit and check that two equal runs of 2<sup>k</sup> &minus; 1 and the 1 between them always merge into one of 2<sup>k+1</sup> &minus; 1, and what the 0.4% of other lengths are. Those exceptions are where an unusual run boundary, and so D reading a 1, could come from. DeepMind's stack reduction (PR 56, compiled here) is a reduced system in which the merge rule can be stated and proved.",
    "where": ""
+  },
+  {
+   "level": "trusted",
+   "title": "A tape of the right form that halts",
+   "text": "In the stack model the tape is a word of repeated pairs, fronts and walls. The hope that every such word is safe, whatever the distances, is false: six fronts at distances 3938, 984, 245, 61, 15 and 6 before two touching walls halt. The machine itself, run on this finite tape of 133,564 cells, halts after 18,315,244,834 steps. The distances are in ratio 4 and tuned: changing one of them by 1 to 12 removes the halt. The run from blank tape has not been near such an arrangement, so this says nothing about whether it halts, but a proof must control the distances.",
+   "where": "<code>decode/oneway/halting_tape.c</code>, <code>decode/STACK.md</code>, section &ldquo;A train of fronts that halts&rdquo;"
   }
  ],
  "check": [

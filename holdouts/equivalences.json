@@ -610,6 +610,18 @@
    "rests": "Lean kernel (StagePair.halts_iff_of_not_exit)",
    "date": "2026-12-24",
    "src": "holdouts/stage-pair/README.md"
+  },
+  {
+   "kind": "parted",
+   "machines": [
+    "1RB0RE_1LC1LF_1RA1LD_0LB---_1RF1LE_0LB0RA",
+    "1RB1LA_0LC0RE_1LD1LB_1RE1LF_1RC0RA_0RC---"
+   ],
+   "label": "one table, two starts",
+   "how": "After renaming states the tables differ in one move, which costs the second machine two extra steps. So the first is the second's table started in E (it is itself started in A). The runs share no sample tape in their first 450,000 sweeps, so no tie between the two halting questions is known.",
+   "rests": "Lean kernel (Twin.lean) for the shared rules; the runs by computation",
+   "date": "2026-12-25",
+   "src": "holdouts/EQUIVALENCES.md#one-wall-counter-two-starts-25-december-2026"
   }
  ]
 }

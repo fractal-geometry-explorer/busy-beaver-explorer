@@ -20,15 +20,15 @@
  "halting_odds": {
   "asof": "25 December 2026",
   "log10_p_ever": null,
-  "p_ever": "small: the closest approaches recede (not quantified)",
+  "p_ever": "below 10^-300 for the halt after 0111 (heuristic); the other ways to halt are not estimated",
   "p_hunt": "negligible",
   "outlook": "unlikely",
   "route": "proof",
   "target": "receding",
-  "model": "Inside the token loop a halt needs the head to reach the right end again during the single visit after the cells 0111 are made. At all 155 such moments up to 10^283 steps the number of visits still needed (computed exactly) was large: after step 10^9 it was at least t^0.6, t the step count.",
-  "proof": "No invariant yet: it would have to bound from below the number of visits that the digits right of the defect still need, using how the base-3 digits are spread along the tape. For arbitrary digit words a halt is not excluded.",
+  "model": "The halt studied (0111 meeting a second defect) needs 2^u <= 3^T to its right (Lean: safe), so a defect that has passed almost every base-3 digit. Defects are absorbed after about 30 of them, at most 51 seen; beyond 30 each further one is passed with probability about 0.8. With over 4,000 on the tape after 6,376 turns, 0.8^4000 is below 10^-300.",
+  "proof": "Show that a defect from the right end never passes almost all base-3 digits of the tape. Which digits it meets is set by the base-2 and base-3 digits of numbers like 36^k / 3^n, so this looks like open questions on the digits of powers.",
   "basis": "lean/Digits.lean (digit rule, exchange rule, halt) and py/digit_jump.py (exact accelerated run)",
-  "confidence": "medium"
+  "confidence": "low"
  },
  "claims": [
   {
@@ -140,9 +140,21 @@
    "where": "<code>holdouts/1RB1LD_1LC0RD_0LA0RB_0LE1LF_1RF0LC_0RB---/py/twin_turns.py</code>"
   },
   {
+   "level": "kernel",
+   "title": "This way to halt needs few base-2 digits to its right",
+   "text": "For every word W of digits, need(W) is at least 2<sup>u</sup>/3<sup>T</sup>, where u is the number of digits <code>1000</code> and T the number of digits <code>101</code> in W. So when the cells <code>0111</code> are made and 2<sup>u</sup> &gt; 3<sup>T</sup> to their right, the head comes back without a new defect and this halt does not happen.",
+   "where": "<code>need_lower</code>, <code>safe</code>, <code>lean/Digits.lean</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "Defects die out near the right end",
+   "text": "Each defect is absorbed after passing few base-3 digits: about 30 on average and never more than 51, once the tape has more than 60 of them, in runs where the tape grew to about 2,200. The halt described above needs a defect that has passed almost all of them, because only near the left end are the powers of 2 and 3 to the right in balance.",
+   "where": "<code>holdouts/1RB1LD_1LC0RD_0LA0RB_0LE1LF_1RF0LC_0RB---/py/defect_depth.py</code>"
+  },
+  {
    "level": "open",
    "title": "Whether it halts",
-   "text": "Not known. The digit rule and the exchange rule are proved one move at a time; what is missing is a bound, along the whole run, on how soon the head can reach the right end again after a defect has been made. The rules at the left end, and that a halt outside the token loop does not occur, are observed only. The link between the two machines is not proved either. The one move that differs changes the digits' value by an amount that shrinks exponentially in the run, so the turns could part only where W comes extremely close to W*. Ruling that out needs a bound on how close 36<sup>k</sup>/3<sup>n</sup> can come to a fixed number, and a proof that the digits stay close to W.",
+   "text": "Not known. The digit rule and the exchange rule are proved one move at a time; what is missing is a bound, along the whole run, on how soon the head can reach the right end again after a defect has been made. The rules at the left end, and that a halt outside the token loop does not occur, are observed only. The link between the two machines is not proved either. The one move that differs changes the digits' value by an amount that shrinks exponentially in the run, so the turns could part only where W comes extremely close to W*. Ruling that out needs a bound on how close 36<sup>k</sup>/3<sup>n</sup> can come to a fixed number, and a proof that the digits stay close to W. For the halt after <code>0111</code> it would be enough to show that no defect ever passes almost all base-3 digits of the tape; no argument for that is known.",
    "where": ""
   }
  ],

@@ -183,6 +183,7 @@ static int halt() {
     return 1;
 }
 
+#ifndef QUEUE_RUN_PARTS_ONLY   // halt_road.cpp uses the functions above
 int main(int argc, char **argv) {
     make_table();
     const string mode = argc > 1 ? argv[1] : "";
@@ -191,3 +192,4 @@ int main(int argc, char **argv) {
     fprintf(stderr, "usage: see the head of queue_run.cpp\n");
     return 2;
 }
+#endif

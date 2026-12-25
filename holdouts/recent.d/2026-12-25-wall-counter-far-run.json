@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-25",
+ "prs": [],
+ "kind": "run",
+ "title": "Two wall counters followed to 10^100 visits: no crowd, no halt",
+ "text": "1RB1RD_1LC0RF_0LA0RA_1LE1RA_---1LB_0RA0LD and its mirror twin 1RB0LF_0RC0LC_1LA1LD_1RE1LC_---1RA_0LC0RD can only be seen to halt when at least four walls crowd together. A program that jumps from one merge or birth to the next followed both to 10^100 visits to the growing end (more than 10^199 steps). Neither halts, and after the 100th birth four walls are never within 34,000 blocks at a birth. The gaps show no rule that keeps walls apart, so both machines stay open.",
+ "rests": "computation: jumps along the Lean-proved map; merges and births run with shortened runs, tested against direct runs to 4*10^8 steps, not proved",
+ "machines": [
+  "1RB1RD_1LC0RF_0LA0RA_1LE1RA_---1LB_0RA0LD",
+  "1RB0LF_0RC0LC_1LA1LD_1RE1LC_---1RA_0LC0RD"
+ ]
+}

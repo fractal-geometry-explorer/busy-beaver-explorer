@@ -171,6 +171,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>The best-mode accelerator (<code>rleaccel_rec.py auto</code>, 120 s, every block size and back width raced) reached 7.5&middot;10<sup>9</sup> steps with no halt and no proved cycle (<code>auto-sweep.tsv</code>). No whole-tape translated cycle (<code>globcycle</code>, K = 1, K = 6b). Quick_Sim's proof system leaves it undecided (stopped at its loop limit after 50,000 loops; <code>iqs-sweep.tsv</code>). The level screen does not pass (no counter with levels at a tape end; <code>holdouts/levgram.json</code>). Closed-language searches (token grammars, one-counter closed languages, weighted FAR) do not close. Random-tape screen: defects placed on a lattice mod 2, 5 never halt (off the lattice 88% halt) (<code>fuzzscreen-sweep.tsv</code>; a signal, not a proof). Reduced systems: DeepMind's Lean files, compiled here, give a stack reduction (PR 56).</p>
         <p class="where"><code>holdouts/recent-proofs/followup/</code> (sweeps of 3 and 4 December, read for this machine on 5 December 2026)</p>
       </div>
+      <div class="card">
+        <h3>A tape of the right form that halts</h3>
+        <p>In the stack model the tape is a word of repeated pairs, fronts and walls. The hope that every such word is safe, whatever the distances, is false: six fronts at distances 3938, 984, 245, 61, 15 and 6 before two touching walls halt. The machine itself, run on this finite tape of 133,564 cells, halts after 18,315,244,834 steps. The distances are in ratio 4 and tuned: changing one of them by 1 to 12 removes the halt. The run from blank tape has not been near such an arrangement, so this says nothing about whether it halts, but a proof must control the distances.</p>
+        <p class="where"><code>decode/oneway/halting_tape.c</code>, <code>decode/STACK.md</code>, section &ldquo;A train of fronts that halts&rdquo;</p>
+      </div>
     </div>
     <h3><span class="tag t-heur">heuristic</span> Evidence only</h3>
     <div class="cards">

@@ -9,7 +9,7 @@ HERE=$(cd "$(dirname "$0")" && pwd)
 [ -f "$V/RoundEnd.vo" ] || sh "$HERE/../check_roundend.sh" "$B"
 cd "$V"
 for f in RPXr RPX RPXE IncXr IncX IncX2 TC_Borrow BorXr OddX OddX2 Climb MarkX Bridge GapStep Middle LeadDesc \
-         Overflow OverSmall TailC Round LevelLaw; do
+         Overflow OverSmall TailC Round LevelLaw Halt; do
   cp "$HERE/$f.v" .
   echo "== $f"
   coqc -Q . BusyCoq -Q ./BigInt BigInt "$f.v" 2>&1 | grep -E "Closed|Axioms|Error|rror:" || true

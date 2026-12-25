@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-25",
+ "prs": [],
+ "kind": "structure",
+ "title": "The end of an epoch of two token counters, exactly",
+ "text": "1RB0RC_1LC0RE_0LD0LB_1RA1LE_1LB1RF_---0RD and 1RB1LE_1RC0RD_1LD0RE_0LA0LC_1LC1RF_---0RA count in epochs. Lean now gives the exact tape at the end of an epoch for every word it can start with; the reset that follows is still open. A program built on it follows 33 arrivals at the right end, all of the good kind that keeps the two machines linked. The ordered part of the tape that keeps them good grows fast and is damaged slowly in tests, but no rule found excludes a long unlucky streak, so the link keeps its condition and both machines stay open.",
+ "rests": "kernel",
+ "machines": [
+  "1RB0RC_1LC0RE_0LD0LB_1RA1LE_1LB1RF_---0RD",
+  "1RB1LE_1RC0RD_1LD0RE_0LA0LC_1LC1RF_---0RA"
+ ]
+}

@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-25",
+ "prs": [],
+ "kind": "lean",
+ "title": "1RB1LD_1LC0RD_0LA0RB_0LE1LF_1RF0LC_0RB---: the same stack counter as its twin; a halt only after an overflow (Lean)",
+ "text": "1RB1LD_1LC0RD_0LA0RB_0LE1LF_1RF0LC_0RB--- reads as the odometer tokens of 1RB0LD_0RC---_1LD0RF_0LE0RA_0RA1LF_0LA1LB with the same stack rules and different stream rules (<code>lean/Tokens.lean</code>, generated). <code>lean/Overflow.lean</code> proves that a halt can only follow an overflow of the counter (<code>halts_iff</code>, kernel). An accelerated run on these rules finds no halt in the first 240 overflows, about 10<sup>133.7</sup> steps, and the streams at the overflows have the same lengths as in the twin. Details in the machine folder's OVERFLOW.md.",
+ "rests": "Lean kernel (propext, Classical.choice, Quot.sound); accelerated run (trusted)",
+ "machines": [
+  "1RB1LD_1LC0RD_0LA0RB_0LE1LF_1RF0LC_0RB---",
+  "1RB0LD_0RC---_1LD0RF_0LE0RA_0RA1LF_0LA1LB"
+ ]
+}
