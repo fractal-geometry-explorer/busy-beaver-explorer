@@ -59,23 +59,25 @@ class Crossing:
         out = subprocess.run([self.returns, str(b), '1e13', str(arrival)], capture_output=True, text=True).stdout
         return tuple(tuple(map(int, x.split())) for x in out.splitlines())
 
+    def runs(self, atoms, gaps, n=90):
+        """the runs behind the left end after the crossings, or the reason why there is no answer; the gaps are the
+        runs of t_5 between the atoms"""
+        state, first, front = LEFT['L1']
+        tape = parse(front) + ((11, 0, n),)
+        last = 500 + sum(map(cells, atoms)) // 4
+        for word, gap in zip(atoms, list(gaps) + [last]):
+            tape += tuple(word) + ((11, 0, gap),)
+        tape += parse(RIGHT['R1'], end=True)
+        self.p.stdin.write(f'{state} {first} {LONG} ' + ' '.join('%d:%d:%d' % x for x in tape) + '\n')
+        answer = self.p.stdout.readline().strip()
+        return [tuple(map(int, x.split(':'))) for x in answer.split('|')[3].split()] if '|' in answer else answer
+
     def __call__(self, atoms, gaps, n=90):
-        """what follows the left end, as a tuple of words and wall groups, or the reason why there is no answer; the
-        gaps are the runs of t_5 between the atoms"""
+        """what follows the left end, as a tuple of words and wall groups, or the reason why there is no answer"""
         key = tuple(atoms), tuple(gaps), n
         if key not in self.seen:
-            state, first, front = LEFT['L1']
-            tape = parse(front) + ((11, 0, n),)
-            last = 500 + sum(map(cells, atoms)) // 4
-            for word, gap in zip(atoms, list(gaps) + [last]):
-                tape += tuple(word) + ((11, 0, gap),)
-            tape += parse(RIGHT['R1'], end=True)
-            self.p.stdin.write(f'{state} {first} {LONG} ' + ' '.join('%d:%d:%d' % x for x in tape) + '\n')
-            answer = self.p.stdout.readline().strip()
-            if '|' in answer:
-                runs = [tuple(map(int, x.split(':'))) for x in answer.split('|')[3].split()]
-                answer = tuple(w for w in split(runs, LONG) if w)
-            self.seen[key] = answer
+            out = self.runs(atoms, gaps, n)
+            self.seen[key] = out if isinstance(out, str) else tuple(w for w in split(out, LONG) if w)
         return self.seen[key]
 
 

@@ -77,13 +77,14 @@ class Machine:
         return [tuple(tuple(map(int, x.split(':'))) for x in line.split()) for line in out.splitlines()]
 
     def round(self, words, gap, n=100, rounds=(1,)):
-        """the tapes after the given rounds, for a list of words `gap` apart"""
+        """the tapes after the given rounds, for a list of words `gap` apart (one number, or one for each word)"""
+        gaps = [gap] * len(words) if isinstance(gap, int) else gap
         tape = parse(LEFT['L1'][2]) + ((11, 0, n),)
-        for word in words:
-            tape += tuple(word) + ((11, 0, gap),)
+        for word, g in zip(words, gaps):
+            tape += tuple(word) + ((11, 0, g),)
         tape += parse(RIGHT['R1'], end=True)
         now = cells(tape) * 3 / 22                              # the visit at which a run from one point is so long
-        written = now - len(words) * gap - sum(map(cells, words[1:])) / 11      # and the first word was written
+        written = now - sum(gaps) - sum(map(cells, words[1:])) / 11     # and the first word was written
         return self.follow(tape, [int(2.8 * 5 ** k * written - now) for k in rounds])       # before its image is eaten
 
     def tapes(self, word, gap, n, rounds, copies=3):

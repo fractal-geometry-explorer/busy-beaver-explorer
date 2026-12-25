@@ -286,7 +286,28 @@ and V<sub>k</sub> = `a b a b^(2k+1) a b a b a`.
 
   For k = 2, 3, 4 the first word is `H b c^2 b^(10k-6) c b^2 c b c^2 b^(r-3) a b a b a` (6 of 6 tapes with r = 10k + 6 and 10k + 9); the words after it
   were not put in a rule. Every later word moves the last piece by one b, so an image is not a function of V<sub>k</sub> alone.
-- *Next.* Find a rule for the image of `a b a` that includes these counts.
+- The next section gives the rule behind these counts.
+
+**A rule with charges** (`py/charge_rule.py`, measured). Give a piece of 11 + 6q cells the charge q: a = -1, b = 0, c = 1, d = 2,
+`<29>` = 3, `<35>` = 4. The pieces of the tape are numbered places. When a wall group passes, counted from the group:
+
+  1. a charge -1 at an odd place hops one place to the right, and at an even place it stays;
+  2. if the group is D, every positive charge then moves one place to the left;
+  3. charges that meet are added, but a place holds at least -1: of two charges -1 one goes on to the right.
+
+- *One group, one word.* P<sub>2</sub>, P<sub>3</sub> and D, at even and odd distance, give the word of the rule in 8,223 of 8,223 tests with random
+  words, and in 570 of 570 with the words of the tapes of b = 41 and 66. Left out are the cases where two charges -1 meet and
+  a third is at most two places further on: there it holds in 30 of 261 random tests and in 0 of 6 with words of the tapes,
+  and new pieces or walls appear.
+- *Whole tapes.* Add one word (`a`, `a b a` or `a b a b a`) to a random list of 12 to 21 words. The rule gives the new image from the old one
+  in 120 of 120 cases if the images of the last 10 words are left out; for 8, 6 and 4 words in 117, 111 and 90.
+- *What it explains.* c and a cancel (1 - 1 = 0) and a d becomes b c. Only D moves positive charges, and only `a b a` sends D, so a
+  gap between a positive charge and an a behind it grows by one for each later `a b a`; these are the counters above. In a run (c a)<sup>k</sup>
+  the next D cancels everything but the two ends. T<sub>k</sub> becomes V<sub>k</sub> in the same way. After many D a word has all its positive charges at the left and all
+  its a at the right.
+- *What is missing* is the right end, where new pieces are written and three charges -1 often stand together. It remembers more than
+  the last few words, so no short table was found.
+- *Next.* Find what the right end writes, in terms of charges.
 
 **Control** (`end_table.py control`, 5&middot;10<sup>8</sup> steps). Matching visits alone prove little: eight unrelated token
 tapes also spend most visits in these cycles (56% to 77% at the left, 73% to 85% at the right). But the longest stretch
