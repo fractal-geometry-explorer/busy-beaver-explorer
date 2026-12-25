@@ -183,7 +183,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
       </div>
       <div class="card">
         <h3>Short counters halt (simulation)</h3>
-        <p>An exact C simulator also halts for m = 9 (650,522,774 steps, at the second arrival at the left end) and m = 32 (34,310,997,492 steps); the macro simulator halts for m = 39 (1.90&middot;10<sup>12</sup> steps). For m = 11 … 20 the front has not reached <code>Q</code> within 10<sup>14</sup> steps. An earlier note here said the arrivals for m = 6 … 10, 32 and 39 came without a halt; that was a misreading of the simulator, which stops one step before E reads 0.</p>
+        <p>An exact C simulator also halts for m = 9 (650,522,774 steps, at the second arrival at the left end) and m = 32 (34,310,997,492 steps); the macro simulator halts for m = 39 (1.90&middot;10<sup>12</sup> steps). For m = 11 … 20 the head reaches the left end in state D, which starts a longer stage instead of a halt (corrected 24 December; earlier text said the front does not arrive). An earlier note here said the arrivals for m = 6 … 10, 32 and 39 came without a halt; that was a misreading of the simulator, which stops one step before E reads 0.</p>
         <p class="where"><code>/mnt/project-files/lead38-residue/</code> (thread notes), <code>c/mrun.c</code> mode 2</p>
       </div>
     </div>
@@ -208,6 +208,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>Draft rule table (batch decode pass, 2026-12-21): open-ended</h3>
         <p>At 10^9 steps the 19999 visits to the tape ends show 2560 different kinds of change (1021 of them first seen in the second half); the 10 most common cover only 57%. Changes stay near the ends (only 0% of visits reach the far half; median 4 words changed). The accelerated run (rleaccel_rec, setting 2b) reached about 10^8 steps. Commonest kinds: R-end visits B→B (3764 times): x0 at N3 → x0 + 2; x1 at N1 → x1 + 1, rewriting 010 to 0 at N4 | R-end visits B→B (2599 times): x0 at N4 → x0 − 1; x1 at N3 → x1 + 2; x2 at N1 → x2 + 1 | R-end visits B→B (1558 times): x0 at N3 → x0 + 2; x1 at N1 → x1 + 1, rewriting 0 a^* to 010 at N5.</p>
         <p class="where"><code>holdouts/1RB0RB_1LC1RA_0LE1LD_0RE1LF_---1LA_1LD0LC/DRAFT_RULES.md</code>, <code>tools/ruledraft/</code></p>
+      </div>
+      <div class="card">
+        <h3>Stages that end in a halt or in a much longer stage</h3>
+        <p>The left 748 cells are always entered in state F and left in state A (35,351 visits, up to step 10<sup>10</sup>), so they can be run alone. When the head reaches the left end it either halts or writes a new counter as long as the whole tape. Of 293 finished short stages 41 halted (14%). The present stage should end after roughly 10<sup>48</sup> to 10<sup>56</sup> steps.</p>
+        <p class="where"><code>c/stage.cpp</code>, <code>README.md</code></p>
       </div>
     </div>
     <h3><span class="tag t-open">open</span> Open</h3>

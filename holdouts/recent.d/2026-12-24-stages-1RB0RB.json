@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-24",
+ "prs": [],
+ "kind": "structure",
+ "title": "1RB0RB_1LC1RA_0LE1LD_0RE1LF_---1LA_1LD0LC runs in stages, and about one stage in seven halts",
+ "text": "When the head reaches the left end of the tape, the machine halts or writes a new counter as long as the whole tape. The run has done the second six times. Of 293 finished short stages 41 halted. If long stages behave the same way the machine halts with probability 1, but the present stage alone should take roughly 10^48 to 10^56 steps. A model from measurements, not a proof. It also corrects the machine's page: counters of 11 to 20 pairs do reach the left end, and then start a longer stage.",
+ "rests": "heuristic",
+ "machines": [
+  "1RB0RB_1LC1RA_0LE1LD_0RE1LF_---1LA_1LD0LC"
+ ]
+}
