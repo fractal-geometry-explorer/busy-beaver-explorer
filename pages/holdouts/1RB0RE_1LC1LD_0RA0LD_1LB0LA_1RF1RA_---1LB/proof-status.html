@@ -171,9 +171,9 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>python3 tools/py/bbtools/regaccel.py 1RB0RE_1LC1LD_0RA0LD_1LB0LA_1RF1RA_---1LB 2 3601</code>; <code>holdouts/regaccel.json</code></p>
       </div>
       <div class="card">
-        <h3>No halt in the first 3.75&middot;10<sup>93,198</sup> steps (accelerated run, blocks of 2, Collatz rules)</h3>
-        <p>The run-length simulator <code>tools/py/bbtools/rleaccel_rec.py</code> (blocks of 2 cells, runs crossed in one step, cycle jumps used only after a symbolic proof of the one-cycle rule, and proofs that may themselves apply earlier rules to symbolic lengths, with exact polynomial step counts, and one-cycle Collatz rules (a cycle proved for every length in a residue class, such as x = 2w + 1 going to 3w + 4, taken one cycle at a time); tested cell for cell against direct runs) runs 580,000 macro steps from blank tape without a halt, in 300 seconds. That is more than 3.75&middot;10<sup>93,198</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.</p>
-        <p class="where"><code>python3 tools/py/bbtools/rleaccel_rec.py 1RB0RE_1LC1LD_0RA0LD_1LB0LA_1RF1RA_---1LB 2 --macro 580000</code></p>
+        <h3>No halt in the first 10<sup>461,585</sup> steps (accelerated run, DeepMind's reduction)</h3>
+        <p>DeepMind's reduction of this machine (google-deepmind/cryptids, Lean; our plain copy is <code>outside/dm_map.lean</code>), compiled and run by <code>tools/outside/run_maps.py</code> from its start, makes 2,621,439 macro steps without a halt, in 200 seconds. The largest number in its state then has 461,588 digits. The tape is as wide as that number up to a factor of 100 (compared in the first 120 states), and the head has visited every written cell, so that is more than 10<sup>461,585</sup> machine steps. The copy is tested, not proved: its first 41 tapes occur, in order, in the direct run. It says nothing about later steps.</p>
+        <p class="where"><code>python3 tools/outside/run_maps.py 200 1RB0RE_1LC1LD_0RA0LD_1LB0LA_1RF1RA_---1LB</code></p>
       </div>
     </div>
     <h3><span class="tag t-heur">heuristic</span> Evidence only</h3>

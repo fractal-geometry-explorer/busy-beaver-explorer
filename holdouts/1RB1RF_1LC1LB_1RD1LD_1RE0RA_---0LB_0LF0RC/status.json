@@ -81,9 +81,9 @@
   },
   {
    "level": "trusted",
-   "title": "No halt in the first 5.43&middot;10<sup>6,156</sup> steps (accelerated run, best mode)",
-   "text": "The run-length simulator <code>tools/py/bbtools/rleaccel_rec.py</code> (runs crossed in one step, cycle jumps used only after a symbolic proof of the one-cycle rule, proofs that may apply earlier rules, one-cycle Collatz rules for residue classes, exact step counts), driven by the best-mode driver <code>tools/py/bbtools/rleaccel_auto.py</code>: every setting (block size, back window, motif tape, rule options) starts from blank tape and the better half goes on each round; when the winner stalls, its tape is converted to every other setting and they race again. Each conversion is checked cell for cell against the tape it replaces, and leaves the step count unchanged. Schedule: blocks of 8 with a back symbol, no Collatz rules from the start; blocks of 12 with a back symbol, no Collatz rules from macro step 6,321,000. It runs 10,233,000 macro steps from blank tape without a halt, in 69 seconds. That is more than 5.43&middot;10<sup>6,156</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.",
-   "where": "<code>python3 tools/py/bbtools/rleaccel_auto.py 1RB1RF_1LC1LB_1RD1LD_1RE0RA_---0LB_0LF0RC --replay '8b:c@0,12b:c@6321000' --macro 10233000</code>"
+   "title": "No halt in the first 10<sup>218,719</sup> steps (accelerated run, DeepMind's reduction)",
+   "text": "DeepMind's reduction of this machine (google-deepmind/cryptids, Lean; our plain copy is <code>outside/dm_map.lean</code>), compiled and run by <code>tools/outside/run_maps.py</code> from its start, makes 4,194,303 macro steps without a halt, in 200 seconds. The largest number in its state then has 218,722 digits. The tape is as wide as that number up to a factor of 100 (compared in the first 120 states), and the head has visited every written cell, so that is more than 10<sup>218,719</sup> machine steps. The copy is tested, not proved: its first 117 tapes occur, in order, in the direct run. It says nothing about later steps.",
+   "where": "<code>python3 tools/outside/run_maps.py 200 1RB1RF_1LC1LB_1RD1LD_1RE0RA_---0LB_0LF0RC</code>"
   },
   {
    "level": "trusted",
@@ -143,8 +143,8 @@
   "facts": [
    {
     "level": "trusted",
-    "value": "5.43&middot;10<sup>6,156</sup> steps",
-    "text": "No halt in the run-length accelerator (proved cycle jumps, best-mode driver: every block size, back window, motif tape and rule option tried, switched when the run stalls)."
+    "value": "10<sup>218,719</sup> steps",
+    "text": "No halt in an accelerated run (DeepMind's reduction, run as a program)."
    },
    {
     "level": "trusted",
@@ -231,7 +231,7 @@
    }
   ]
  },
- "summary": "Two growing blocks rebuilt by a Collatz-like map (K' = 3K/4 or 3K/4 + X) drive a short list of counters; when the first counter runs out the machine halts or builds much larger counters, depending on remainders; the first run-out (step 3.0&middot;10<sup>23</sup>) did not halt, the next is due after about 10^(10<sup>11</sup>) steps; open. Lean: halts if and only if the orbit of one event under an explicit 13-shape event map stops (a cryptid). Accelerated run: no halt in 5.43e6156 steps.",
+ "summary": "Two growing blocks rebuilt by a Collatz-like map (K' = 3K/4 or 3K/4 + X) drive a short list of counters; when the first counter runs out the machine halts or builds much larger counters, depending on remainders; the first run-out (step 3.0&middot;10<sup>23</sup>) did not halt, the next is due after about 10^(10<sup>11</sup>) steps; open. Lean: halts if and only if the orbit of one event under an explicit 13-shape event map stops (a cryptid). Accelerated run: no halt in 1.00e218719 steps.",
  "family": "nested counters driven by a Collatz-like block map",
  "decision": "open",
  "reduced": {

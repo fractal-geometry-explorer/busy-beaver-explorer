@@ -176,9 +176,9 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>python3 tools/py/bbtools/regaccel.py 1RB1LD_1RC1RE_0LA1LB_0LD1LC_1RF0RA_---0RC 6 3600</code>; <code>holdouts/regaccel.json</code></p>
       </div>
       <div class="card">
-        <h3>No halt in the first 1.71&middot;10<sup>55,025</sup> steps (accelerated run, blocks of 6 and a back symbol, Collatz rules)</h3>
-        <p>The run-length simulator <code>tools/py/bbtools/rleaccel_rec.py</code> (blocks of 6 cells with a back symbol: the head carries the block behind it, as in Quick_Sim, runs crossed in one step, cycle jumps used only after a symbolic proof of the one-cycle rule, and proofs that may themselves apply earlier rules to symbolic lengths, with exact polynomial step counts, and one-cycle Collatz rules (a cycle proved for every length in a residue class, such as x = 2w + 1 going to 3w + 4, taken one cycle at a time); tested cell for cell against direct runs) runs 5,320,000 macro steps from blank tape without a halt, in 300 seconds. That is more than 1.71&middot;10<sup>55,025</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.</p>
-        <p class="where"><code>python3 tools/py/bbtools/rleaccel_rec.py 1RB1LD_1RC1RE_0LA1LB_0LD1LC_1RF0RA_---0RC 6b --macro 5320000</code></p>
+        <h3>No halt in the first 10<sup>294,824</sup> steps (accelerated run, DeepMind's reduction)</h3>
+        <p>DeepMind's reduction of this machine (google-deepmind/cryptids, Lean; our plain copy is <code>outside/dm_map.lean</code>), compiled and run by <code>tools/outside/run_maps.py</code> from its start, makes 3,145,727 macro steps without a halt, in 200 seconds. The largest number in its state then has 294,827 digits. The tape is as wide as that number up to a factor of 100 (compared in the first 120 states), and the head has visited every written cell, so that is more than 10<sup>294,824</sup> machine steps. The copy is tested, not proved: its first 37 tapes occur, in order, in the direct run. It says nothing about later steps.</p>
+        <p class="where"><code>python3 tools/outside/run_maps.py 200 1RB1LD_1RC1RE_0LA1LB_0LD1LC_1RF0RA_---0RC</code></p>
       </div>
     </div>
     <h3><span class="tag t-heur">heuristic</span> Evidence only</h3>

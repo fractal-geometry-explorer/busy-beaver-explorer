@@ -1,0 +1,80 @@
+# What others know about 1RB1RE_1RC0RF_1LD1RA_1LB1LD_1RC0RC_---0LD
+
+Collected by `tools/outside/folders.py` on 25 December 2026. These are other people's results, quoted; they are checked here only where the text says so. Our own results are in `README.md` and `status.json`.
+
+## DeepMind (google-deepmind/cryptids, Lean 4, Apache 2.0)
+
+- [M_1RB1RE_1RC0RF_1LD1RA_1LB1LD_1RC0RC_HHH0LD.lean](https://github.com/google-deepmind/cryptids/blob/b4d84c3/BusyBeaver/BB6/Accelerations/OneSidedWordStackReduction/M_1RB1RE_1RC0RF_1LD1RA_1LB1LD_1RC0RC_HHH0LD.lean) (main at `b4d84c3`): reduction to two stacks of (word, repeat count) pairs.
+- Their family name: Bidirectional Multi-Bit Word-Stack Transducer.
+- **Runnable copy:** [`outside/dm_map.lean`](outside/dm_map.lean), their step function `stepStack`. The first 500 tapes it gives were found, in order, in this machine's own run from blank tape.
+
+### Their description
+
+> Standalone, self-contained pure-kernel `HasOneSidedWordStackReduction target_tm` (`Option B`)
+> for E1 Group 69 (`E1-149`), with ZERO dependency on `PriorGuarded` and ZERO `set_option`:
+> - **4 nullary control modes (`StackMode`, `4 ≤ 6`):** `mA` (`3`), `mB` (`1`),
+>   `mC` (`2`), `mD` (`0`), eliminating 2 raw TM states (`4` and `5`; `q_elim = 4`).
+> - **Nowhere-dense `L` alphabet (`TokL`, `3 ≤ 5`, `NoFactor [0, 0, 1]` on `.leftSide`):**
+>   `L1 = [1]`, `L01 = [0, 1]`, `L5 = [0, 1, 1, 1, 1, 1]`. All `stride = 1, offset = 1, base = []`.
+> - **Dense `R` alphabet (`TokR`, `3 ≤ 5`):**
+>   `R0 = [0]`, `R1 = [1]`, `RW = [0, 0, 1, 1, 1, 1]`. All `stride = 1, offset = 1, base = []`.
+> - **Trivial 1-state one-sided DFA (`ndDfaStates = 0 ≤ 47` on `.leftSide`):**
+>   every structural invariant is purely local (`winOkL`/`winOkR`/`tailOkL`/`tailOkR`).
+> - **Bilateral `PopsTop` multi-cell sweeps on the real blank-tape orbit:**
+>   - `orbit_word_sweep_L` (`tL = .L5`, `d = 5 ≥ 3`): `k_orbL = 8641`.
+>   - `orbit_word_sweep_R` (`tR = .RW`, `d = 3 ≥ 3`): `k_orbR = 1130`.
+> - **Exact halting exit-gate soundness (`one_sided_word_stack_halt_sound`):** `n_h ∈ {1, 2} ≤ 64`.
+
+### Their proved rules
+
+Lean statements, shortened (`[011]` is a word on the tape, `⊢⁺` means "reaches in one or more steps", `⊢*` "in any number of steps"); the names are the theorems in the file above. 5 longer or further statements are only in the file.
+
+```text
+init_reaches_one_sided_word_stack_system
+    (init []) [target_tm]⊢⁺ evalStackCfg s₀
+mstep_0
+    (c : Cfg (Fin 2) (Fin 6)) : multiStep target_tm c 0 = some c
+walk_A_1
+    (k : ℕ) (d n : tape) : (((([1] ^ k) +> n)) <{{3}} (d)) [target_tm]⊢^{k} ((n) <{{3}} ((([1] ^ k) +> d)))
+step_B_1
+    (d n : tape) : (((1 >> n)) <{{1}} ((1 >> d))) [target_tm]⊢^{3} ((n) <{{1}} ((1 >> 0 >> d)))
+walk_B_1
+    (k : ℕ) (d n : tape) : (((([1] ^ k) +> n)) <{{1}} ((1 >> d))) [target_tm]⊢^{3 * k} ((n) <{{1}} ((1 >> (([0] ^ k) +> d))))
+step_C_111
+    (d n : tape) : ((n) {{2}}> ((1 >> 1 >> 1 >> d))) [target_tm]⊢^{3} (((0 >> 1 >> 1 >> n)) {{2}}> (d))
+walk_C_111
+    (q : ℕ) (d n : tape) : ((n) {{2}}> ((([1] ^ (3 * q)) +> d))) [target_tm]⊢^{3 * q} (((([011] ^ q) +> n)) {{2}}> (d))
+step_D_111
+    (d n : tape) : ((n) {{0}}> ((1 >> 1 >> 1 >> d))) [target_tm]⊢^{3} (((1 >> 0 >> 1 >> n)) {{0}}> (d))
+walk_D_111
+    (q : ℕ) (d n : tape) : ((n) {{0}}> ((([1] ^ (3 * q)) +> d))) [target_tm]⊢^{3 * q} (((([101] ^ q) +> n)) {{0}}> (d))
+step_D_W
+    (d n : tape) : ((n) {{0}}> ((0 >> 0 >> 1 >> 1 >> 1 >> 1 >> d))) [target_tm]⊢^{6} (((1 >> 0 >> 1 >> 1 >> 1 >> 1 >> n)) {{0}}> (d))
+walk_D_W
+    (k : ℕ) (d n : tape) : ((n) {{0}}> ((([001111] ^ k) +> d))) [target_tm]⊢^{6 * k} (((([101111] ^ k) +> n)) {{0}}> (d))
+step_A_N5_one
+    (d n : tape) : (((0 >> 1 >> 1 >> 1 >> 1 >> 1 >> n)) <{{3}} (d)) [target_tm]⊢^{16} ((n) <{{1}} ((1 >> 0 >> 0 >> 0 >> 0 >> 0 >> d)))
+step_B_N5_one
+    (d n : tape) : (((0 >> 1 >> 1 >> 1 >> 1 >> 1 >> n)) <{{1}} ((1 >> 0 >> 0 >> 0 >> 0 >> 0 >> d))) [target_tm]⊢^{14} ((n) <{{3}} ((([111111111100] ^ 1) +> d)))
+walk_A_N5_pair
+    (m : ℕ) (d n : tape) : (((([011111] ^ (2 * m)) +> n)) <{{3}} (d)) [target_tm]⊢^{30 * m} ((n) <{{3}} ((([111111111100] ^ m) +> d)))
+one_sided_word_stack_step_sound
+    ∀ s s', evalOneSidedValid guardSpec s = true → stepStack s = some s' → evalOneSidedValid guardSpec s' = true ∧ ∃ n, UnifiedJBLU specL specR (modeIsRight s.mode) (modeIsRight s'.mode) (gsEffCushionLen specL (modePfxL s.mode) s.L) (gsEffCushionLen specR (modePfxR s.mode) s.R) (gsEffCushionLen specL (modePfxL s'.mode) s'.L) (gsEffCushionLen specR (modePfxR s'.mode) s'.R) s.L s'.L s.R s'.R n ∧ (modeIsRight s.mode = true → modeIsRight s'.mode = false → GSFinalStepDir target_tm (evalStackCfg s) n Dir.left) ∧ (modeIsRight s.mode = false → modeIsRight s'.mode = true → GSFinalStepDir target_tm (evalStackCfg s) n Dir.right) ∧ ((evalStackCfg s) [target_tm]⊢^{n} evalStackCfg s')
+one_sided_word_stack_halt_sound
+    ∀ s, evalOneSidedValid guardSpec s = true → stepStack s = none → ∃ (n_h : ℕ) (cfg_h : Cfg (Fin 2) (Fin 6)), n_h ≤ 64 ∧ ((evalStackCfg s) [target_tm]⊢^{n_h} cfg_h) ∧ (step target_tm cfg_h).isNone
+```
+
+## busycoq (github.com/ccz181078/busycoq, BB6 at `2e09779`)
+
+- [verify/Eqv_v2.v](https://github.com/ccz181078/busycoq/blob/2e09779/verify/Eqv_v2.v): the same table started in another state.
+
+## Wiki and community tracker
+
+- Tracker class: Spaghetti.
+- Newer tracker: Tangled, chaotic tape. No structure that helps a proof yet.
+- Tracker: simulated to: 4.0e12 steps
+
+## Used here
+
+- DeepMind's map ran here for 50,331,647 macro steps (10 seconds, 25 December 2026), no halt (`tools/outside/runs.json`).
+- Deepest run in our ledger: 10^10.1 steps (trusted).

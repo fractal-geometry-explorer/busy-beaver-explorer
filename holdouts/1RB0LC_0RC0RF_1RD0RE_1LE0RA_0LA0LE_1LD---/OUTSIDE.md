@@ -1,0 +1,139 @@
+# What others know about 1RB0LC_0RC0RF_1RD0RE_1LE0RA_0LA0LE_1LD---
+
+Collected by `tools/outside/folders.py` on 25 December 2026. These are other people's results, quoted; they are checked here only where the text says so. Our own results are in `README.md` and `status.json`.
+
+## DeepMind (google-deepmind/cryptids, Lean 4, Apache 2.0)
+
+- [M_1RB0LC_0RC0RF_1RD0RE_1LE0RA_0LA0LE_1LDHHH.lean](https://github.com/google-deepmind/cryptids/blob/b4d84c3/BusyBeaver/BB6/Accelerations/TransducerReduction/M_1RB0LC_0RC0RF_1RD0RE_1LE0RA_0LA0LE_1LDHHH.lean) (main at `b4d84c3`): reduction to a finite transducer on two lists of tokens.
+- Their family name: Bidirectional Multi-Bit Word-Stack Transducer. Their stated simulation reach: 10^99.5 steps (7 December snapshot, method not stated).
+- **Runnable copy:** [`outside/dm_map.lean`](outside/dm_map.lean), their step function `stepMacro`. The first 500 tapes it gives were found, in order, in this machine's own run from blank tape.
+
+### Their proved rules
+
+Lean statements, shortened (`[011]` is a word on the tape, `⊢⁺` means "reaches in one or more steps", `⊢*` "in any number of steps"); the names are the theorems in the file above.
+
+```text
+init_reaches_transducer_system
+    (init []) [target_tm]⊢⁺ evalTransducerCfg .mAL [] [.Z2]
+step_mD_nil
+    (L : List TokL) : (evalTransducerCfg .mD L []) [target_tm]⊢⁺ evalTransducerCfg .mD1 L []
+step_mD_Z0
+    (L : List TokL) (R : List TokR) : (evalTransducerCfg .mD L (.Z0 :: R)) [target_tm]⊢⁺ evalTransducerCfg .mAL (.L2 :: L) R
+step_mD_Z1_nil
+    (L : List TokL) : (evalTransducerCfg .mD L [.Z1]) [target_tm]⊢⁺ evalTransducerCfg .mAL L [.Z2, .Z0]
+step_mD_Z1_Z0
+    (L : List TokL) (R : List TokR) : (evalTransducerCfg .mD L (.Z1 :: .Z0 :: R)) [target_tm]⊢⁺ evalTransducerCfg .mD1 L (.Z0 :: .Z0 :: R)
+step_mD_Z1_Z1
+    (L : List TokL) (R : List TokR) : (evalTransducerCfg .mD L (.Z1 :: .Z1 :: R)) [target_tm]⊢⁺ evalTransducerCfg .mAL L (.Z2 :: .Z0 :: .Z0 :: R)
+step_mD_Z1_Z2
+    (L : List TokL) (R : List TokR) : (evalTransducerCfg .mD L (.Z1 :: .Z2 :: R)) [target_tm]⊢⁺ evalTransducerCfg .mAL L (.Z2 :: .Z0 :: .Z1 :: R)
+step_mD_Z1_Z3
+    (L : List TokL) (R : List TokR) : (evalTransducerCfg .mD L (.Z1 :: .Z3 :: R)) [target_tm]⊢⁺ evalTransducerCfg .mAL L (.Z2 :: .Z0 :: .Z2 :: R)
+step_mD_Z1_Z4
+    (L : List TokL) (R : List TokR) : (evalTransducerCfg .mD L (.Z1 :: .Z4 :: R)) [target_tm]⊢⁺ evalTransducerCfg .mAL L (.Z2 :: .Z0 :: .Z3 :: R)
+step_mD_Z2
+    (L : List TokL) (R : List TokR) : (evalTransducerCfg .mD L (.Z2 :: R)) [target_tm]⊢⁺ evalTransducerCfg .mD1 L (.Z1 :: R)
+step_mD_Z3
+    (L : List TokL) (R : List TokR) : (evalTransducerCfg .mD L (.Z3 :: R)) [target_tm]⊢⁺ evalTransducerCfg .mAR L (.Z1 :: R)
+step_mD_Z4
+    (L : List TokL) (R : List TokR) : (evalTransducerCfg .mD L (.Z4 :: R)) [target_tm]⊢⁺ evalTransducerCfg .mAR L (.Z2 :: R)
+step_mD1_nil
+    (L : List TokL) : (evalTransducerCfg .mD1 L []) [target_tm]⊢⁺ evalTransducerCfg .mAR L []
+step_mD1_Z1
+    (L : List TokL) (R : List TokR) : (evalTransducerCfg .mD1 L (.Z1 :: R)) [target_tm]⊢⁺ evalTransducerCfg .mAR L (.Z0 :: R)
+step_mD1_Z2
+    (L : List TokL) (R : List TokR) : (evalTransducerCfg .mD1 L (.Z2 :: R)) [target_tm]⊢⁺ evalTransducerCfg .mAR L (.Z1 :: R)
+step_mD1_Z3
+    (L : List TokL) (R : List TokR) : (evalTransducerCfg .mD1 L (.Z3 :: R)) [target_tm]⊢⁺ evalTransducerCfg .mAR L (.Z2 :: R)
+step_mD1_Z4
+    (L : List TokL) (R : List TokR) : (evalTransducerCfg .mD1 L (.Z4 :: R)) [target_tm]⊢⁺ evalTransducerCfg .mAR L (.Z3 :: R)
+step_mD1_Z0_singleton
+    (L : List TokL) : (evalTransducerCfg .mD1 L [.Z0]) [target_tm]⊢⁺ evalTransducerCfg .mAL L [.Z2, .Z0]
+step_mD1_Z0_Z1
+    (L : List TokL) (R : List TokR) : (evalTransducerCfg .mD1 L (.Z0 :: .Z1 :: R)) [target_tm]⊢⁺ evalTransducerCfg .mAL L (.Z2 :: .Z0 :: .Z0 :: R)
+step_mD1_Z0_Z2
+    (L : List TokL) (R : List TokR) : (evalTransducerCfg .mD1 L (.Z0 :: .Z2 :: R)) [target_tm]⊢⁺ evalTransducerCfg .mAL L (.Z2 :: .Z0 :: .Z1 :: R)
+step_mD1_Z0_Z3
+    (L : List TokL) (R : List TokR) : (evalTransducerCfg .mD1 L (.Z0 :: .Z3 :: R)) [target_tm]⊢⁺ evalTransducerCfg .mAL L (.Z2 :: .Z0 :: .Z2 :: R)
+step_mD1_Z0_Z4
+    (L : List TokL) (R : List TokR) : (evalTransducerCfg .mD1 L (.Z0 :: .Z4 :: R)) [target_tm]⊢⁺ evalTransducerCfg .mAL L (.Z2 :: .Z0 :: .Z3 :: R)
+step_mAR_nil
+    (L : List TokL) : (evalTransducerCfg .mAR L []) [target_tm]⊢⁺ evalTransducerCfg .mAL (.L2 :: L) [.Z2]
+step_mAR_Z0
+    (L : List TokL) (R : List TokR) : (evalTransducerCfg .mAR L (.Z0 :: R)) [target_tm]⊢⁺ evalTransducerCfg .mCR L R
+step_mAR_Z1
+    (L : List TokL) (R : List TokR) : (evalTransducerCfg .mAR L (.Z1 :: R)) [target_tm]⊢⁺ evalTransducerCfg .mD (.L2 :: .L2 :: L) R
+step_mAR_Z2
+    (L : List TokL) (R : List TokR) : (evalTransducerCfg .mAR L (.Z2 :: R)) [target_tm]⊢⁺ evalTransducerCfg .mAL (.L2 :: L) (.Z2 :: .Z0 :: R)
+step_mAR_Z3
+    (L : List TokL) (R : List TokR) : (evalTransducerCfg .mAR L (.Z3 :: R)) [target_tm]⊢⁺ evalTransducerCfg .mAL (.L2 :: L) (.Z2 :: .Z1 :: R)
+step_mAR_Z4
+    (L : List TokL) (R : List TokR) : (evalTransducerCfg .mAR L (.Z4 :: R)) [target_tm]⊢⁺ evalTransducerCfg .mAL (.L2 :: L) (.Z2 :: .Z2 :: R)
+step_mCR_nil
+    (L : List TokL) : (evalTransducerCfg .mCR L []) [target_tm]⊢⁺ evalTransducerCfg .mAR (.L2 :: L) []
+step_mCR_Z0
+    (L : List TokL) (R : List TokR) : (evalTransducerCfg .mCR L (.Z0 :: R)) [target_tm]⊢⁺ evalTransducerCfg .mBR L R
+step_mCR_Z1
+    (L : List TokL) (R : List TokR) : (evalTransducerCfg .mCR L (.Z1 :: R)) [target_tm]⊢⁺ evalTransducerCfg .mAR (.L2 :: L) (.Z0 :: R)
+step_mCR_Z2
+    (L : List TokL) (R : List TokR) : (evalTransducerCfg .mCR L (.Z2 :: R)) [target_tm]⊢⁺ evalTransducerCfg .mAR (.L2 :: L) (.Z1 :: R)
+step_mCR_Z3
+    (L : List TokL) (R : List TokR) : (evalTransducerCfg .mCR L (.Z3 :: R)) [target_tm]⊢⁺ evalTransducerCfg .mAR (.L2 :: L) (.Z2 :: R)
+step_mCR_Z4
+    (L : List TokL) (R : List TokR) : (evalTransducerCfg .mCR L (.Z4 :: R)) [target_tm]⊢⁺ evalTransducerCfg .mAR (.L2 :: L) (.Z3 :: R)
+step_mBR_nil
+    (L : List TokL) : (evalTransducerCfg .mBR L []) [target_tm]⊢⁺ evalTransducerCfg .mAR L [.Z2]
+step_mBR_Z0
+    (L : List TokL) (R : List TokR) : (evalTransducerCfg .mBR L (.Z0 :: R)) [target_tm]⊢⁺ evalTransducerCfg .mD (.L5 :: L) R
+step_mBR_Z1
+    (L : List TokL) (R : List TokR) : (evalTransducerCfg .mBR L (.Z1 :: R)) [target_tm]⊢⁺ evalTransducerCfg .mAR L (.Z2 :: .Z0 :: R)
+step_mBR_Z2
+    (L : List TokL) (R : List TokR) : (evalTransducerCfg .mBR L (.Z2 :: R)) [target_tm]⊢⁺ evalTransducerCfg .mAR L (.Z2 :: .Z1 :: R)
+step_mBR_Z3
+    (L : List TokL) (R : List TokR) : (evalTransducerCfg .mBR L (.Z3 :: R)) [target_tm]⊢⁺ evalTransducerCfg .mAR L (.Z2 :: .Z2 :: R)
+step_mBR_Z4
+    (L : List TokL) (R : List TokR) : (evalTransducerCfg .mBR L (.Z4 :: R)) [target_tm]⊢⁺ evalTransducerCfg .mAR L (.Z2 :: .Z3 :: R)
+step_mAL_nil
+    (R : List TokR) : (evalTransducerCfg .mAL [] R) [target_tm]⊢⁺ evalTransducerCfg .mD [.L2] R
+step_mAL_L2
+    (L : List TokL) (R : List TokR) : (evalTransducerCfg .mAL (.L2 :: L) R) [target_tm]⊢⁺ evalTransducerCfg .mCL L R
+step_mAL_L5
+    (L : List TokL) (R : List TokR) : (evalTransducerCfg .mAL (.L5 :: L) R) [target_tm]⊢⁺ evalTransducerCfg .mAL L (.Z4 :: R)
+step_mCL_nil
+    (R : List TokR) : (evalTransducerCfg .mCL [] R) [target_tm]⊢⁺ evalTransducerCfg .mAL [] (.Z2 :: .Z0 :: R)
+step_mCL_L2
+    (L : List TokL) (R : List TokR) : (evalTransducerCfg .mCL (.L2 :: L) R) [target_tm]⊢⁺ evalTransducerCfg .mAL L (.Z3 :: R)
+step_mCL_L5
+    (L : List TokL) (R : List TokR) : (evalTransducerCfg .mCL (.L5 :: L) R) [target_tm]⊢⁺ evalTransducerCfg .mAR L (.Z3 :: R)
+step_mD1_Z0_Z0_halts
+    (L : List TokL) (R' : List TokR) : ∃ cfg_h, ((evalTransducerCfg .mD1 L ((.Z0 :: [.Z0]) ++ R')) [target_tm]⊢⁺ cfg_h) ∧ (step target_tm cfg_h).isNone
+transducer_step_sound
+    (m : TransducerMode) (L : List TokL) (R : List TokR) (m' : TransducerMode) (L' : List TokL) (R' : List TokR) (h : stepMacro m L R = some (m', L', R')) : (evalTransducerCfg m L R) [target_tm]⊢⁺ evalTransducerCfg m' L' R'
+step_mAL_L2_L2_to_mAL
+    (L : List TokL) (R : List TokR) : (evalTransducerCfg .mAL (.L2 :: .L2 :: L) R) [target_tm]⊢⁺ evalTransducerCfg .mAL L (.Z3 :: R)
+step_mD_Z3_to_mD
+    (L : List TokL) (R : List TokR) : (evalTransducerCfg .mD L (.Z3 :: R)) [target_tm]⊢⁺ evalTransducerCfg .mD (.L2 :: .L2 :: L) R
+sweep_left_to_right
+    (n : ℕ) (L : List TokL) (R : List TokR) : (evalTransducerCfg .mAL (List.replicate (2 * (n + 1)) .L2 ++ L) R) [target_tm]⊢⁺ evalTransducerCfg .mAL L (List.replicate (1 * (n + 1)) .Z3 ++ R)
+sweep_right_to_left
+    (n : ℕ) (L : List TokL) (R : List TokR) : (evalTransducerCfg .mD L (List.replicate (1 * (n + 1)) .Z3 ++ R)) [target_tm]⊢⁺ evalTransducerCfg .mD (List.replicate (2 * (n + 1)) .L2 ++ L) R
+sweep_mAL_L5
+    (n : ℕ) (L : List TokL) (R : List TokR) : (evalTransducerCfg .mAL (List.replicate (n + 1) .L5 ++ L) R) [target_tm]⊢⁺ evalTransducerCfg .mAL L (List.replicate (n + 1) .Z4 ++ R)
+step_mCR_Z0_Z0_to_mD
+    (L : List TokL) (R : List TokR) : (evalTransducerCfg .mCR L (.Z0 :: .Z0 :: R)) [target_tm]⊢⁺ evalTransducerCfg .mD (.L5 :: L) R
+step_mAR_Z0_Z0_Z0_to_mD
+    (L : List TokL) (R : List TokR) : (evalTransducerCfg .mAR L (.Z0 :: .Z0 :: .Z0 :: R)) [target_tm]⊢⁺ evalTransducerCfg .mD (.L5 :: L) R
+step_mD_Z2_Z0_Z0_to_mD
+    (L : List TokL) (R : List TokR) : (evalTransducerCfg .mD L (.Z2 :: .Z0 :: .Z0 :: R)) [target_tm]⊢⁺ evalTransducerCfg .mD (.L5 :: L) R
+```
+
+## Wiki and community tracker
+
+- Tracker class: Skelet 1-like Class 1.
+- Newer tracker: Near copy of a proved machine or a Skelet #1 sibling: one table entry differs, and it stops firing after about 1e8 steps.
+- Tracker: simulated to: 1.0e17 steps
+
+## Used here
+
+- DeepMind's map ran here for 73,400,319 macro steps (10 seconds, 25 December 2026), no halt (`tools/outside/runs.json`).
+- Deepest run in our ledger: 10^200.5 steps (trusted).

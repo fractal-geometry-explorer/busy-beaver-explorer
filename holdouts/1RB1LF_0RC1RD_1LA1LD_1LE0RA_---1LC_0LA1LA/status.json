@@ -107,9 +107,9 @@
   },
   {
    "level": "trusted",
-   "title": "No halt in the first 4.24&middot;10<sup>6,365</sup> steps (accelerated run, best mode)",
-   "text": "The run-length simulator <code>tools/py/bbtools/rleaccel_rec.py</code> (runs crossed in one step, cycle jumps used only after a symbolic proof of the one-cycle rule, proofs that may apply earlier rules, one-cycle Collatz rules for residue classes, exact step counts), driven by the best-mode driver <code>tools/py/bbtools/rleaccel_auto.py</code>: every setting (block size, back window, motif tape, rule options) starts from blank tape and the better half goes on each round; when the winner stalls, its tape is converted to every other setting and they race again. Each conversion is checked cell for cell against the tape it replaces, and leaves the step count unchanged. Schedule: blocks of 8 with a back symbol from the start. It runs 4,586,000 macro steps from blank tape without a halt, in 44 seconds. That is more than 4.24&middot;10<sup>6,365</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.",
-   "where": "<code>python3 tools/py/bbtools/rleaccel_auto.py 1RB1LF_0RC1RD_1LA1LD_1LE0RA_---1LC_0LA1LA --replay '8b@0' --macro 4586000</code>"
+   "title": "No halt in the first 10<sup>290,110</sup> steps (accelerated run, DeepMind's reduction)",
+   "text": "DeepMind's reduction of this machine (google-deepmind/cryptids, Lean; our plain copy is <code>outside/dm_map.lean</code>), compiled and run by <code>tools/outside/run_maps.py</code> from its start, makes 3,145,727 macro steps without a halt, in 200 seconds. The largest number in its state then has 290,113 digits. The tape is as wide as that number up to a factor of 100 (compared in the first 120 states), and the head has visited every written cell, so that is more than 10<sup>290,110</sup> machine steps. The copy is tested, not proved: its first 20 tapes occur, in order, in the direct run. It says nothing about later steps.",
+   "where": "<code>python3 tools/outside/run_maps.py 200 1RB1LF_0RC1RD_1LA1LD_1LE0RA_---1LC_0LA1LA</code>"
   },
   {
    "level": "open",
@@ -130,8 +130,8 @@
   "facts": [
    {
     "level": "trusted",
-    "value": "4.24&middot;10<sup>6,365</sup> steps",
-    "text": "No halt in the run-length accelerator (proved cycle jumps, best-mode driver: every block size, back window, motif tape and rule option tried, switched when the run stalls)."
+    "value": "10<sup>290,110</sup> steps",
+    "text": "No halt in an accelerated run (DeepMind's reduction, run as a program)."
    },
    {
     "level": "native",
@@ -208,6 +208,6 @@
    }
   ]
  },
- "summary": "Two blocks of ones (a, c) follow a piecewise-linear map with c about tripled each round; Lean proves, with no extra assumption, that it halts iff the orbit hits c - a = 10, 12 (c even) or a - c = 1, 3 (c odd); 2·10^7 rounds miss them. Deepest run so far: no halt in 9.15&middot;10<sup>96,987</sup> steps (region-memo accelerator).",
+ "summary": "Two blocks of ones (a, c) follow a piecewise-linear map with c about tripled each round; Lean proves, with no extra assumption, that it halts iff the orbit hits c - a = 10, 12 (c even) or a - c = 1, 3 (c odd); 2·10^7 rounds miss them. Deepest run so far: no halt in 9.15&middot;10<sup>96,987</sup> steps (region-memo accelerator). Accelerated run: no halt in 1.00e290110 steps.",
  "decision": "open"
 }
