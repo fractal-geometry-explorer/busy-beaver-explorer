@@ -125,6 +125,9 @@ build "$HERE" TM/DfaPair.lean
 # TM.DfaPairExit (the same with exits: a halt comes only after an exit) is imported directly too.
 echo "== tools/lean/TM/DfaPairExit.lean"
 build "$HERE" TM/DfaPairExit.lean
+# TM.DfaPairRuns (no long run of 1s before an exit) is imported directly too.
+echo "== tools/lean/TM/DfaPairRuns.lean"
+build "$HERE" TM/DfaPairRuns.lean
 if [ $# -eq 0 ]; then
   mkdir -p "$HERE/out/Test"
   for f in BB2 BB4 Loop2 Loop2Cert Examples ListFrame Sync Cycle PdsBB4 Cover DfaPair; do
