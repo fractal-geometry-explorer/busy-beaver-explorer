@@ -26,6 +26,35 @@ exactly `A>0 1 1`. A is entered from D0 (moving right) and from E0 / E1 (moving 
 from A1, which writes 0, and the following B or F reads that 0 (`enter_E`, `via_E0_safe`, `via_E1_safe`). So a halt
 needs `D>0 0 1 1` (`halt_D`). In 2*10^9 steps D read 0 about 2.4*10^8 times and never before `0 1 1` (`c/ctx.c`).
 
+## The left side is linear modulo 2 (25 December 2026)
+
+Right of the start the tape grows as a plain block (`0111 0111 ...`); left of it, every four cells (a *level*) pass on a
+running parity of what they receive. This is the structure that decided `1RB0RF_1RC1RE_0LD---_1LE1LD_1RF0RF_0RA0LB`
+(`tools/parity-screen/README.md`).
+
+- **Signal.** At the boundaries -3-4m the crossings are made of two tokens: `eF eA` and `cD dA` (lower case: the head
+  goes left in that state; upper case: it comes back in that one). A signal is a list of bits c_k: is there a `cD dA`
+  before the k-th `eF eA`. At level 0 all bits are 1.
+- **Settled level.** Its four cells are `0001`, `1011` or `1001` (which is `0001` still owing one `e`). It passes on
+  c'_k = 1 + p + c_0 + ... + c_k modulo 2, with p = 1 for `1011` and 0 otherwise.
+- **Jump.** A level is a division by 1 + x, so J = 2^k levels are one division by 1 + x^J: new(i) = old(i) + new(i - J).
+- **Front.** Only the last 60 to 300 cells before the left end are not settled. A level uses up 1.923 tokens on average
+  before it settles.
+- **Halt.** In the front, a pair of cells that has sent a letter halts if it is answered by F with content `10` or `11`,
+  or by B with content `11`. F has only been seen after the letter e, where it is harmless. B after the letter c does
+  occur with content `10` (610 times in the first 14 million levels) but has never been seen with `11`.
+
+`c/parity_front.cpp` follows the front with these jumps (about 170,000 levels a second). Checks: a slower program that
+walks every level (`c/parity_levels.cpp`) agrees with the raw machine on 1,500 of 1,500 levels (`py/parity_check.py`, 1.5*10^9 raw steps), and the fast program agrees
+with the slower one on the tokens used and the next 64 bits of the signal at levels 655,360, 1,015,808 and 1,998,848.
+
+**No halt in the first 200,000,000 levels.** That is more than 6*10^17 steps: when the front leaves level M, each settled
+level m has passed at least 1.923 (M - m) tokens at 16 steps each, together 15.4 M^2 steps (the raw machine takes about 4.3
+times that, measured from 10^6 to 10^10 steps). The rule and the bound are computations, not Lean theorems.
+**Whether a halt is possible at all is open**: random signals in place of the machine's own also ran without a halt
+(three runs of 100 million levels each), and automata built from the front's behaviour (up to 47 classes) do not exclude
+one. If the machine halts, the Lean proof of the solved machine is the template.
+
 ## What is established
 
 - **Kernel** (`lean/Halt.lean`): `halt_F`, `halt_B`, `halt_A`, `halt_D`, `enter_F`, `enter_B`, `enter_A`, `enter_E`,
@@ -41,7 +70,8 @@ needs `D>0 0 1 1` (`halt_D`). In 2*10^9 steps D read 0 about 2.4*10^8 times and 
 
 Open. Next: the D0 contexts are very lopsided (`0 1 0` in 79% of cases), which suggests a local invariant around
 D's rightward runs; try a CTL whose states remember the last few cells D has erased. Later: the tape itself looks
-chaotic.
+chaotic. (Since 25 December: it is linear behind the front, see above. Next: show that the front never answers c with B on
+`11`, or follow the levels to a halt.)
 
 ## Files
 
@@ -50,6 +80,8 @@ chaotic.
 | `lean/Machine.lean`, `lean/Blank.lean` | generated: the machine, its halting configurations, bounded runs from blank tape |
 | `lean/Halt.lean` | how a halt comes about: the halting patterns and the ways into the halting state (kernel) |
 | `lean/Rules.lean` | shift rules for any count (kernel, written by `tools/py/bbtools/symtm.py`) |
+| `c/parity_front.cpp` | follows the left end level by level, with jumps modulo 2; can save and resume |
+| `c/parity_levels.cpp`, `c/bond_letters.c`, `py/parity_check.py` | the slow reference without jumps, the raw letters, and their comparison (10 seconds) |
 | `c/longrun.c` | the run from blank tape, with the tape's extent at powers of ten |
 | `c/runhist.c` | the run lengths of the tape at every moment the head reaches a new cell |
 | `c/trfreq.c` | how often each transition is used |
