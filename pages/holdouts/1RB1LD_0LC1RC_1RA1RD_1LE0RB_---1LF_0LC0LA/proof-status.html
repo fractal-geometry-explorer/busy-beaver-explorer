@@ -209,6 +209,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>At 10^9 steps the 19998 visits to the tape ends show 350 different kinds of change (83 of them first seen in the second half); the 10 most common cover only 80%. A visit often changes the tape far from the end the head came from (66% of visits change a word in the far half; median 14 words changed, 90th percentile 22): the interior is rewritten all the time, as in a gas of moving defects, not only at the ends. The number of words on the tape keeps growing (208 → 1615 over the window), so a rule table needs list-level rules, not a fixed set of registers. The accelerated run (rleaccel_rec, setting 5b) reached about 10^6 steps. Commonest kinds: L-end visits C→C (5454 times): no exponent moves, rewriting 0 d^* to nothing at F1 | L-end visits C→C (1622 times): x0 at N1 → x0 + 1; x1 at N3 → x1 + 6; z0 → 13, rewriting b^* to d^* 0 at N2 | L-end visits C→C (1620 times): x0 at N1 → x0 + 1; x1 at M → x1 − 2; z0 → 2, rewriting d^* 0 d^* 0 d^* 0 to b^* at N2.</p>
         <p class="where"><code>holdouts/1RB1LD_0LC1RC_1RA1RD_1LE0RB_---1LF_0LC0LA/DRAFT_RULES.md</code>, <code>tools/ruledraft/</code></p>
       </div>
+      <div class="card">
+        <h3>A set given by the start of the tape alone that seems closed</h3>
+        <p>Lists that start with at least 98 blocks of five (with a condition on the rest while there are fewer than 108), or with one of 77 fixed fronts, followed by any list: none of 52 million random moves left this set and none halted, and the real run is inside it at every visit to the left end after step 256,743 (up to step 6&middot;10<sup>7</sup>). With 90 fives instead of 98 it is not closed. A random test, not a proof.</p>
+        <p class="where"><code>holdouts/1RB1LD_0LC1RC_1RA1RD_1LE0RB_---1LF_0LC0LA/c/closed_set.cpp</code></p>
+      </div>
     </div>
     <h3><span class="tag t-open">open</span> Open</h3>
     <div class="cards">
@@ -227,7 +232,8 @@ PYTHONPATH=tools/py python3 holdouts/1RB1LD_0LC1RC_1RA1RD_1LE0RB_---1LF_0LC0LA/p
 gcc -O2 -o tok holdouts/1RB1LD_0LC1RC_1RA1RD_1LE0RB_---1LF_0LC0LA/c/tok.c &amp;&amp; ./tok 1RB1LD_0LC1RC_1RA1RD_1LE0RB_---1LF_0LC0LA 300000000 at C L &#x27;&#x27; 100000000 | python3 holdouts/1RB1LD_0LC1RC_1RA1RD_1LE0RB_---1LF_0LC0LA/py/blocks.py
 holdouts/1RB1LD_0LC1RC_1RA1RD_1LE0RB_---1LF_0LC0LA/lean/check_big.sh
 g++ -O2 -o lists holdouts/1RB1LD_0LC1RC_1RA1RD_1LE0RB_---1LF_0LC0LA/c/lists.cpp &amp;&amp; ./lists 72
-g++ -O2 -march=native -o phases holdouts/1RB1LD_0LC1RC_1RA1RD_1LE0RB_---1LF_0LC0LA/c/phases.cpp &amp;&amp; ./phases 10000000</code></pre>
+g++ -O2 -march=native -o phases holdouts/1RB1LD_0LC1RC_1RA1RD_1LE0RB_---1LF_0LC0LA/c/phases.cpp &amp;&amp; ./phases 10000000
+g++ -O2 -o closed_set holdouts/1RB1LD_0LC1RC_1RA1RD_1LE0RB_---1LF_0LC0LA/c/closed_set.cpp &amp;&amp; ./closed_set 60 1</code></pre>
   </section>
   <footer>
     <p>Built by <code>tools/pages/build_status.py</code> from <code>holdouts/1RB1LD_0LC1RC_1RA1RD_1LE0RB_---1LF_0LC0LA/status.json</code>; edit that file and rebuild rather than editing this page.</p>
