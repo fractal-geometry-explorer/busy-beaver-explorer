@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-25",
+ "prs": [],
+ "kind": "analysis",
+ "title": "1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LF---_0RD1LB: the right end behind an ordinary row does not halt up to 140 cells",
+ "text": "For 1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LF---_0RD1LB, the slow right end of the tape is now searched instead of sampled. Behind any row of ordinary units, every shape of up to 140 cells is followed for any number of visits (32,025,352 states): no halt. Longer shapes keep multiplying and are covered only for 130 visits. The real run reaches 258 cells and its rows also hold other units, so the machine stays open.",
+ "rests": "computation",
+ "machines": [
+  "1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LF---_0RD1LB"
+ ]
+}

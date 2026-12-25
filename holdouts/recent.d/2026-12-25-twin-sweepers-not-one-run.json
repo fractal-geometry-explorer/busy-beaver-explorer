@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-25",
+ "prs": [],
+ "kind": "computation",
+ "title": "The twin defect sweepers share a schedule at the slow edge, not a run",
+ "text": "The runs of 1RB0RA_1RC1RD_1LD1LB_0RF1LE_1LE0LC_---1RA and 1RB1RE_0LC1RF_---1LD_1LE0LD_1LA1LB_1RF0RA agree at the slow edge in 1,297 visits in a row up to 2 * 10^9 steps. Their tapes agree there only on the 23-cell lattice, and three made-up tapes with other block counts agree with each twin just as well, so the match belongs to the shared table and is no link between the two runs. Runs of 3.9 * 10^15 and 4.7 * 10^15 steps never have the same tape behind the lattice at an edge turn. That the two halt together is therefore not shown, and both stay open. Tools: tools/crossgame/twinrun.cpp, edgedepth.c, twin_compare.py.",
+ "rests": "trusted computation (twinrun.cpp, checked against a plain simulator at one step for each start); nothing in Lean",
+ "machines": [
+  "1RB1RE_0LC1RF_---1LD_1LE0LD_1LA1LB_1RF0RA",
+  "1RB0RA_1RC1RD_1LD1LB_0RF1LE_1LE0LC_---1RA"
+ ]
+}

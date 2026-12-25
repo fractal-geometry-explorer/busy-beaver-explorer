@@ -28,6 +28,10 @@ is only known through the set of visit words it can produce.
 | `play.cpp`, `wordhash.h` | guided play of whole rounds on tapes built from such pieces; keeps the visit words that occurred |
 | `demand.cpp` | questions and answers derived together with a rule list as memory; breaks of a rule give new rules, judged by the words from `play` |
 | `check_broken.py`, `broken28.txt` | two tapes that break seven of the 28 rules, and a plain simulator that shows it |
+| `pieces.cpp` | completes the list of pieces of w cells: random tapes made of the pieces run for some rounds and new pieces are added until none appears |
+| `lattice.cpp` | change of the lattice length in one round, from random tapes made of the pieces, and the losing-cycle test for several look-ahead lengths |
+| `latreal.cpp` | the same length on the two real runs, written separately |
+| `oneround.cpp`, `losing_cycle.py` | proof search for one round with long runs as single symbols, and the losing-cycle test on the table it writes |
 | `weights.py` | linear program for one bounded running total of visit weights |
 | `visits.cpp` | visit words at each depth during one round of the real run |
 | `front.cpp` | length of the 23-cell lattice at each edge visit, and the check of the 87-round schedule |
@@ -125,3 +129,48 @@ REF=words.bin CAP=20000 TL=80 VERB=1 ./demand $M 40 40 J40.txt low40.txt up40.tx
   the word, the list grew from 1,790 entries (rules tied to patterns included) to 47,084 in 80 seconds, and 5,102 were
   dropped again. The new rules get longer each pass. So lists of forbidden visit words look unsuitable here; what the head
   asks at a depth depends on the whole tape in front of it. No impossibility is proved.
+
+## Fourth round: the lattice at the edge as a counter (25 December 2026)
+
+```sh
+./pieces $M 28 CL_28.txt 48                      # completed list of 28-cell pieces
+./lattice $M CL_28.txt 60 12 14 24 32            # one-round changes and losing cycles
+./latreal $M A 1000; ./latreal $M D 1000         # both real runs
+CLASS=CL_28.txt G23=5 TEF=t.te VERB=1 ./oneround $M 3 40 40 12 3 1 1 1 30; python3 losing_cycle.py t.te
+```
+
+At an edge visit the tape is `1`, then the 23-cell word `10111011010111011101100` repeated, then something else. Let F be the
+number of cells that match. The edge can only be in danger when fewer than two periods are left: with two periods no
+random rest failed, with one period 1,514 of 3,449 did.
+
+* **Observed law.** On tapes made of the listed pieces, F mod 23 takes the values 4, 6, 8, 9, 13, 17, 21, 22 (also 19 on the
+  lists of 13 and 20 cells). One round can take cells away, but no sequence of rounds takes away more than 28 in total. This was tested by
+  recording, for each F mod 23 and the next q cells, the smallest change in one round, and finding no cycle with
+  negative sum for q = 14, 16, 18, 20, 24, 32 (68 million single rounds). If this table were proved complete, neither twin would halt,
+  once each run is shown to be inside the class with F large enough.
+* **q = 12 is too short.** On the lists of 13 and 20 cells it gives a cycle that loses 23 cells.
+* **The real runs.** In rounds 30 to 1,000 the largest total loss is 9 cells in both runs (starts A and D of this table).
+* **The piece list has to be completed.** The 82 pieces of 13 cells seen at edge visits are not closed from round to round. Random
+  tapes add 16 (98 in total). For 20, 28 and 41 cells the lists settle at 321, 1,152 and 7,708. Settling is a test, not a proof.
+* **No proof of the table.** `oneround` derives all questions and answers of one round behind the exact lattice. Tried with 12
+  memory settings on the 82 pieces and a few on the completed lists. On the 82 pieces, with 40 cells of memory the number of tape contexts almost levels off (361,000 after 9
+  minutes) but the queue was still growing, and in 11 of 12 settings the
+  table already contains cycles that lose exactly one period and were never seen in the random rounds. With 60 cells
+  such a cycle appears later. With 120 cells none appeared, but memory (7 GB) ran out after 40 seconds with linear growth.
+  The completed lists of 13, 20, 28 and 41 cells
+  give such cycles too, also with lattice periods counted exactly up to 5 (not tried for 41). So the law stands as an
+  observation, and what is missing is a finite description of the rest of the tape that keeps the lattice phase.
+
+## Do the twins share a run? (25 December 2026)
+
+```sh
+g++ -O2 -o twinrun twinrun.cpp; gcc -O2 -o edgedepth edgedepth.c
+./twinrun A 50 rA; ./twinrun D 50 rD; python3 twin_compare.py merge rA rD      # same tape behind the lattice at some edge turn?
+./edgedepth A 2e9 dA; ./edgedepth D 2e9 dD; python3 twin_compare.py depth dA dD 320    # visits that agree
+python3 twin_compare.py tape t0 4 700 40; ./edgedepth C 1e9 d0 t0; python3 twin_compare.py depth d0 dA    # control: a made-up tape
+AT=1500000000 ./twinrun A 60 tape              # whole tape at a turn, to check against a plain simulator
+```
+
+`twinrun` makes about 4*10^15 steps in 50 seconds. The answer is no: the visits agree because the lattice at the edge has the same
+schedule for every tape tried, and behind the lattice the two runs never had the same tape. The comparison uses the number of cells and
+ones, so a common value would only be a candidate; there was none.

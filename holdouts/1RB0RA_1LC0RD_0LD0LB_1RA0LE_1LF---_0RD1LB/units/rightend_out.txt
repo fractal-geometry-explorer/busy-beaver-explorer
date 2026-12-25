@@ -1,0 +1,26 @@
+# rightend.cpp behind an ordinary row (R12_0 from closedset.py), from right_ends.txt
+## up to 120 cells, shapes of the real run looked up
+cut 28, length up to 120: closed after 357 visits, states 1219302, shapes 250851, longest 120, halts 0, trouble 0, too long to follow 53370
+shapes to look up, within the length: 142, found 133
+units that joined the row: 11100(751) 1110000(13387) 1110100(3752) 111010100(37) 11101010000(3) 1110101010000(23)
+## up to 140 cells, no KEEP: the 7 halts come from forgetting the unit that was split off
+cut 28, length up to 140: closed after 887 visits, states 31989247, shapes 6976310, longest 140, halts 7, trouble 0, too long to follow 1317531
+units that joined the row: 0000(2) 11100(26522) 1110000(353782) 1110100(127755) 111010000(268) 111010100(2420) 11101010000(99) 11101010100(1429) 1110101010000(1014) 1110101010100(92)
+halt after splitting off, shape 1110101001001011100001011101010010101010
+halt after splitting off, shape 1110101001011110100001011101010010101010
+## up to 140 cells, keep_shapes.txt, shapes of the real run looked up
+cut 28, length up to 140: closed after 887 visits, states 32025352, shapes 6983522, longest 140, halts 0, trouble 0, too long to follow 1318658
+shapes to look up, within the length: 191, found 177
+units that joined the row: 0000(2) 11100(26553) 1110000(354309) 1110100(127845) 111010000(268) 111010100(2424) 11101010000(101) 11101010100(1429) 1110101010000(1014) 1110101010100(92)
+## nothing dropped, no limit that matters, stopped at 1.95e7 states
+cut 1000, length up to 400: NOT closed after 130 visits, states 20082159, shapes 7951283, longest 391, halts 0, trouble 0, too long to follow 0
+units that joined the row:
+## control: every rhythm allowed (R = one state, all letters), up to 40 cells
+cut 28, length up to 40: closed after 279 visits, states 533042, shapes 498226, longest 40, halts 22369
+
+# random visits behind an ordinary row, units split off at 28, 36, 44, 60 cells: 2.5 million visits each, no halt; every rhythm allowed: 231 halts in 1.9 million visits
+
+# rightrun.py, real run, steps 10^6 to 10^10 (list of other units shortened)
+visits 61738 shapes 334 longest 259 visits by length [(0, 347), (20, 2595), (40, 2569), (60, 6659), (80, 11500), (100, 10247), (120, 7800), (140, 8602), (160, 6411), (180, 2586), (200, 1274), (220, 819), (240, 329)]
+visits with an ordinary row 390 ; units in rows 1174569 ordinary 945397
+other units: 11101010101010100(91566) 111010101010100(17812) 11101010101010000(14049) 1110101010101010000(10941) 1110101010101010100(6501) 111010101010000101010101110100(2380) 11101010101010100111010101010000(2329) 11101001010101110000(2294) 1110101010100001010101010101010101010101110100(2049) 11101001010101010101010101110000(2018) 1110100111010101010000(1881) 111010101010000101010101010101010101110100(1877) 11101010101010100101010101010101010101010111010101010000(1578) 111000010101010101010101010101110000(1513)

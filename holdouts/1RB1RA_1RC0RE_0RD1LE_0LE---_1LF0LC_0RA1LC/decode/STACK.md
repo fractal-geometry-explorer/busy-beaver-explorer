@@ -398,12 +398,46 @@ rounded down, so the remainder of g modulo 4 depends on r modulo 8, or on r modu
 and later decides whether two long runs with thousands of copies join. The list of runs is a map that branches on remainders of numbers it has divided and doubled before. In that sense
 the machine **is Collatz-like**. That is a judgement on the shape of the map, not a theorem.
 
-It does not mean that the question is out of reach for certain. A proof only needs "never `2 2`", and an invariant could ignore the remainders. But local invariants are ruled out
+It does not mean that the question is out of reach. A proof only needs "never `2 2`", and an invariant could ignore the remainders. But local invariants are ruled out
 so far: words made only of `1 3` and `1 4` can reach `2 2` ("What a halt needs"). An invariant would have to say something about the list that holds for every remainder.
+
+## Even pairs: where a halt can start
+
+Everything here is computation (`oneway/evenpairs.cpp`), not proof. The searches are random unless it says "all".
+
+**A halt starts with two neighbouring even entries.** The halt reads `0 0`, and every earlier stage of the known routes (`2 2`, `4 2`, `6 2`, `0 4`, `2 4`, `4 4`) is also a pair of
+neighbouring even entries, an *even pair*. A trip over a word without an even pair does not halt. It can make one in only four ways: the trip starts with 1, it starts with 3, it crosses `1 0`, or
+it crosses `1 2`. This holds for all 3,815,163 words of 2 to 9 entries from 0 to 6 that have no even pair. In the blank-tape run an even pair is made in trips 1 and 90, and never again up to
+trip 400,000 (plain simulation).
+
+**Not between separated walls.** If every two neighbouring walls have at least one copy of `1 3` between them, no even pair ever appeared: 0 in 190,000 random clusters with up to five fronts in the
+middle of the word, and 0 in 170,000 at the left end, whatever the gaps and phases. With touching walls (`14 14`) pairs are common. Walls do not move and fronts only add copies between
+them, so gaps between walls do not shrink. At every birth from trip 5,000 to trip 249,295,648 the smallest gap between two walls is at least 2, except in the untouched part at the right end.
+
+**The untouched end.** Every trip that gets through to the blank adds one more `14` there, so walls touch in that part. The leading front lives in it. It crosses one wall for every four arrivals and sends one trip on, so the
+untouched part keeps its length: 1,875 or 1,877 walls at every birth since trip 79,062. What fronts near it can do:
+
+| fronts close together | words | even pair | `6 2` | `2 2` |
+|---|---|---|---|---|
+| one or two, all small cases | 30,148 | not counted | 0 | 0 |
+| one or two, random | 600,000 | common | 0 | 0 |
+| three to nine, random | 930,000 | common | about 2 in 10,000 | 0 |
+
+A lone front with the right parity (an even number of copies up to the untouched walls, seen from the last wall) makes no even pair at all. With the wrong parity it makes one, leaves the odd run behind and is right again.
+
+**So a halt needs at least three fronts close together at the untouched end**, as far as these searches go. In the blank-tape run that has not come close since the first 10,000 trips or so. At trip 249,295,648 the next
+fronts behind the leading one are 5,218, 60,751 and 186,937 copies away from the untouched part. The remainders of the last section decide which fronts survive on the way, but not whether a single
+meeting is safe. The words over `1 3` and `1 4` that reach `2 2` have many touching walls, so they do not contradict this.
 
 ## Next steps
 
-This machine is parked as Collatz-like (25 December 2026). If someone takes it up again, the useful question is whether some property of the run list survives every outcome of a meeting and excludes `2 2`. The older steps:
+The remainders stay out of reach, but the section above says that they may not matter: a halt needs at least three fronts close together at the untouched end. In order:
+
+- Prove that words whose walls are all at least one copy apart never make an even pair, as a closed regular set (`oneway/learn.cpp`) or directly from the four ways above.
+- Go through all meetings of two fronts at the untouched end as a finite table, for a proof instead of a search.
+- Find a bound on how close the third front can be when two meet there. This is the hard part, since remainders decide which fronts survive.
+
+The older steps:
 
 1. Lean: port the eleven rules (or cite the DeepMind file) and prove facts 1 and 2 on the list model; both are short
    inductions.
