@@ -56,6 +56,14 @@ Words made only of the pairs `1 3` and `1 4`, where the run starts, avoid it up 
 
 ## For later
 
+**Parked on 25 December 2026** as Collatz-like (a judgement, not a theorem). What to know before picking it up again:
+
+- A proof must control the order in which trips reach a wall. Words in general can send any order, and the right one pushes separated walls together, so no argument that looks only at the gaps between walls can work.
+- Test any new claim about words with chosen orders of trips, not with random words. Random tests missed the 103-entry counterexample (`decode/oneway/even_pair_word.py`).
+- Pick it up again with a law for the orders that the blank-tape run itself sends, or with a way to build a word for a given order step by step. The second could give a halt behind separated walls. See "Next steps" in [decode/STACK.md](decode/STACK.md).
+
+Older ideas:
+
 1. Prove the turn-around moves at run boundaries (`1`, `1^3 0`, the reservoir) as symtm rules.
 2. Derive the map on run lists per sweep and check it against `tokrun`.
 3. Look for an invariant (run lengths 2^k - 1 except near the reservoir) that excludes the halting boundary.

@@ -488,6 +488,8 @@ The words of the blank-tape run are longer than that, so the middle of the word 
 
 ## Next steps
 
+Parked on 25 December 2026; the README says what would be needed to pick it up again.
+
 The remainders decide what arrives at a wall, and with the right order of arrivals even separated walls meet. So they do matter after all, and a proof that ignores them cannot work. What is left:
 
 - Look for a halt behind separated walls by building the word for a chosen order of trips step by step, instead of searching for it.
