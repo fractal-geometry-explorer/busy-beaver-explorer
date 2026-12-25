@@ -131,6 +131,27 @@ from the three moves (19,113, 7,758 and 1,089).
 Not known: an order in which these moves follow each other, which is what a proof about halting would need. The loop is
 about single pieces; how many are on the tape at once, and where, is not described.
 
+## A halt needs an unsafe fork (25 December 2026)
+
+Proved in `lean/Fork.lean` (kernel). Call the tape right of the head the stored side. A **fork** is a visit in state C with
+`011` just right of the head and `0111` ending at the head's cell. Read the cells beyond the `1110` going left. The fork is **safe** if they
+begin with `0`, `1100` or `10100`.
+
+- If every fork of the run from blank tape is safe, the machine never halts (`never_halts_of_safe`). So a halt needs an
+  unsafe fork first (`halt_needs_fork`).
+- The same holds from any tape whose stored side has no `111` and no `1100` (read towards the head), with the head in one
+  of 60 local positions, and with anything at all on the other side (`never_halts_of_inv`).
+
+The reason: a halt needs `111` on the stored side. That can only form from a `1100` there, the machine makes such a `1100`
+in passing and removes it within a few moves, and only an unsafe fork can turn it into `111`. The proof follows the machine from
+each of the 60 positions until it is in one of them again (at most 36 steps); neither side of the tape is bounded.
+
+Measured in 10^9 steps (`c/forks.cpp` in the folder of `1RB0LE_1LC0RA_1RD0RC_1LA0LD_1LB0LF_1LC---`, start state 4): 2,742,046 forks, all safe (2,599,500 with
+`1100`, 139,620 with `10100`, 2,926 with `0`).
+
+Not known: why every fork is safe. An unsafe fork does not have to lead to a halt, so finding one would not decide the
+machine either. But a proof that the left side never offers another word at a fork would prove that the machine never halts.
+
 ## Halting
 
 Proved (kernel, `lean/Halt.lean`): F1 is the halting transition and F is entered only by A1 (0RF), so one step before any
@@ -175,6 +196,7 @@ that each follow a few counters.
 | `lean/Opening.lean` | opening the stored text, and the walls (kernel, hand-written) |
 | `lean/Walls.lean` | how new letters and new walls are made (kernel, hand-written) |
 | `lean/Gates.lean` | how gates are made, and the cycle of walls and gates (kernel, hand-written) |
+| `lean/Fork.lean` | a halt needs an unsafe fork (kernel, hand-written) |
 | `lean/Halt.lean` | the halting pattern `A>1 1` (kernel, hand-written) |
 | `py/rules.py` | writes `lean/Rules.lean` with `tools/py/bbtools/symtm.py` |
 | `py/observe.py` | turn tapes, block lists, shifted comparisons, head path, pre-halt counts |

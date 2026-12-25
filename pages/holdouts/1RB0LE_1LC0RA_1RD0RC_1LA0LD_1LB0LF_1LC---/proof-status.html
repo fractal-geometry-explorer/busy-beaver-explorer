@@ -168,6 +168,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>A wall that has sent the head back is a <code>101</code>. When the head next passes it on its way out, it leaves a gate <code>0101100</code>, whatever lies beyond. The gate gives a letter and an extra <code>101</code>, and that gives the next wall. One whole round is proved for a used wall followed by any number of letters <code>101100</code> (at least one) and a <code>0101101</code>. Two further moves that leave an extra <code>101</code> are proved too.</p>
         <p class="where"><code>used_wall_leaves_gate</code>, <code>two_gates</code>, <code>gate_behind_101</code>, <code>extra_from_header</code>, <code>cycle</code>, <code>lean/Gates.lean</code></p>
       </div>
+      <div class="card">
+        <h3>A halt needs an unsafe fork</h3>
+        <p>A fork is a visit in state C with <code>110</code> just left of the head and <code>1110</code> starting at the head's cell. It is safe if the cells beyond, going right, begin with <code>0</code>, <code>1100</code> or <code>10100</code>. If every fork of the run from blank tape is safe, the machine never halts. Neither side of the tape is bounded in the proof.</p>
+        <p class="where"><code>never_halts_of_safe</code>, <code>halt_needs_fork</code>, <code>lean/Fork.lean</code></p>
+      </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
     <div class="cards">
@@ -223,6 +228,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>The loop accounts for nearly all gates and walls of this kind</h3>
         <p>In the first 10<sup>8</sup> steps 47,527 of 48,145 gates used (98.7%) were left by a used wall, and 48,159 of 48,483 extra <code>101</code>s written as walls (99.3%) come from the three proved moves. The order in which the moves follow each other is not known.</p>
         <p class="where"><code>holdouts/1RB0LE_1LC0RA_1RD0RC_1LA0LD_1LB0LF_1LC---/c/gates.cpp</code> (start state 0)</p>
+      </div>
+      <div class="card">
+        <h3>Every fork so far is safe</h3>
+        <p>The first 10<sup>9</sup> steps have 2,637,269 forks, all of them safe. Why is not known.</p>
+        <p class="where"><code>holdouts/1RB0LE_1LC0RA_1RD0RC_1LA0LD_1LB0LF_1LC---/c/forks.cpp</code> (start state 0)</p>
       </div>
       <div class="card">
         <h3>Related holdouts</h3>
