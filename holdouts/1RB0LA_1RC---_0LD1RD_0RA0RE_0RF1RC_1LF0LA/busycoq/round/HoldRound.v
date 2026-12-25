@@ -415,9 +415,9 @@ Theorem machine_level_emerges ls : NearEnd.start ls -> exists N w0 l, NearEnd.st
     exists R, y = Fill.put ls (Fill.zeros ls) (Emerge.odR N w0 m R) /\
       forall r, RS (enc (NearEnd.tape_of ls (Fill.zeros ls) g t) r) -->* RS (enc y r).
 Proof.
-  intros Hl. destruct (Emerge.level_emerges ls Hl) as (N & w0 & l & Hs & Hn & HN & H).
+  intros Hl. destruct (@Emerge.level_emerges Emerge.pure ls Hl) as (N & w0 & l & Hs & Hn & HN & H).
   exists N, w0, l. split; [exact Hs|]. split; [exact Hn|]. split; [exact HN|]. intros g t s m y Hg Ht Hs1 Hm Hy.
-  destruct (H g t s m y Hg Hs1 Hm Hy) as (R & E & _). exists R. split; [exact E|].
+  destruct (H g t s m y Hg Hs1 Hm (Emerge.cycles_A _ _ _ Hy)) as (R & E & _). exists R. split; [exact E|].
   apply (cycles_sound _ _ _ Hy). apply start_ok; [exact Hl | lia | exact Ht].
 Qed.
 
@@ -428,8 +428,8 @@ Theorem machine_levels_grow ls K : NearEnd.start ls -> exists ls' q, NearEnd.sta
   exists g' t', (11 <= g')%Z /\
     forall r, RS (enc (NearEnd.tape_of ls (Fill.ones ls) g t) r) -->* RS (enc (NearEnd.tape_of ls' (Fill.ones ls') g' t') r).
 Proof.
-  intros Hl. destruct (Grow.levels_grow K ls Hl) as (ls' & q & Hl' & Hlen & H). exists ls', q. split; [exact Hl'|]. split; [exact Hlen|].
-  intros g t y Hg Ht Hy. destruct (H g t y Hg Hy) as (i & g' & t' & _ & Hg' & HC). exists g', t'. split; [exact Hg'|].
+  intros Hl. destruct (@Grow.levels_grow Emerge.pure K ls Hl) as (ls' & q & Hl' & Hlen & H). exists ls', q. split; [exact Hl'|]. split; [exact Hlen|].
+  intros g t y Hg Ht Hy. destruct (H g t y Hg (Emerge.cycles_A _ _ _ Hy)) as (i & g' & t' & _ & Hg' & HC). apply Emerge.cycles_pure in HC. exists g', t'. split; [exact Hg'|].
   apply (cycles_sound _ _ _ HC). apply start_ok; [exact Hl | lia | exact Ht].
 Qed.
 End HoldRound.

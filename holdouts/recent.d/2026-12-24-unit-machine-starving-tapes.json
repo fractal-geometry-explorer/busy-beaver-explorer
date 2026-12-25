@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-24",
+ "prs": [],
+ "kind": "measurement",
+ "title": "Which tapes could starve 1RB0LE_0RC0RA_1RD1RB_0LA0RB_1LF---_1LD1LF",
+ "text": "The last long unit survives if new units bring more than a third of a supply each. A search found a repeating tape that brings only 0.324, so not every tape is safe. The tape written from it brings 0.464, and the worst tape found that the simplified model of the machine can write itself brings 0.37. In 20 million rounds of the model the supply stayed above 0.44. These are searches, not proofs, and the machine is not decided.",
+ "rests": "heuristic",
+ "machines": [
+  "1RB0LE_0RC0RA_1RD1RB_0LA0RB_1LF---_1LD1LF"
+ ]
+}

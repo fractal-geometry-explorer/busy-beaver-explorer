@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-24",
+ "prs": [],
+ "kind": "evidence",
+ "title": "First halting odds for 1RB0LE_0RC0RA_1RD1RB_0LA0RB_1LF---_1LD1LF",
+ "text": "The last long unit has to run out before the machine can halt. In 20 million rounds of the simplified model it grows like an upward random walk with independent-looking steps, which puts the chance of a halt near 10^-8,000,000. This is a heuristic, not a proof, and the machine is not decided.",
+ "rests": "heuristic",
+ "machines": [
+  "1RB0LE_0RC0RA_1RD1RB_0LA0RB_1LF---_1LD1LF"
+ ]
+}

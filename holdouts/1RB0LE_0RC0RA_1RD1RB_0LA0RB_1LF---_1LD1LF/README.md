@@ -242,6 +242,60 @@ not kept.)
 held 1,270 groups deep. So neither open point holds for every tape of this form; a proof has to use what the machine
 itself writes. In the five starts tried, the newest groups at the left end had d of 0.41 to 0.53 on average.
 
+### Can the incoming tape starve the long unit? (24 December 2026)
+
+Measurements on the chain of groups; nothing in this section is proved except where it says so. Only the group sizes b
+steer the letters, so a tape is given by the gaps between its groups of size 1. Because neither `aaa` nor `bb` is written,
+these gaps are at least 3. The supply (average d of the groups written) has to stay above 1/3.
+
+- **Some tapes starve it.** If the gaps 7, 4, 6, 3, 4, 3 repeat and the r's enter at the right moment, the chain locks into a
+  cycle that writes a supply of 0.324. So "every tape with gaps of at least 3 gives enough" is false. With gaps of at
+  most 6 the same search found nothing below 0.34. (`py/unit_hostile.py`, `c/unit_adversary.cpp`)
+- **One generation later the effect is gone.** The tape written during that cycle gives 0.464 when it is read in turn, the
+  next ones 0.454 and 0.453. In a search from about 20,000 start
+  positions, no written tape followed the bad gaps for more than 17 rounds. (Scratch program, not kept.)
+- **Two and three generations.** An adversary that chooses the first tape freely (gaps up to 7), but must let the chain write
+  the second tape itself, got the supply down to 0.37 at worst; with one more generation in between, to 0.39. These are
+  beam searches of up to 700 rounds, not lower bounds.
+- **The run itself.** In 20 million rounds the chain has supply 0.4534, never below 0.4408 in a stretch of 2,000 rounds. The
+  long unit is at 7,198,334 threes and was never below 12. The deepest r was 56 groups from the long unit, and no r reached the left end.
+  (`c/unit_groups_run.c`)
+- **Short patterns do not exclude the bad gaps.** The run contains every piece of the bad gap sequence up to 7 gaps
+  long, and new pieces keep appearing. It contains none of 10 gaps.
+- **Linear programs still fail** with the group sizes put in: one group with up to 12 letters of context, or up to 4
+  neighbouring groups with 4 letters, allow no supply at all. (Scratch program, not kept.)
+
+**A formula for the tape.** Let T_i be the letters written by the r's number i, i + 1, ... Then T_i = b s(W_i) a U_i, where
+T_(i+1) = W_i U_i, W_i is what r number i reads after its R, and s(a) = ab, s(b) = a (the Fibonacci substitution). It gives the
+letters written in 20 of 20 random tapes. Consequence, by hand: s(W) a contains `aa` exactly once for each b in W. Since W has no
+`aaa` and no `bb`, the letters of a long rewritten piece are at least 1/5 `aa`, more than the 1/6 that is needed. The supply can only fail
+where many letters are never rewritten, that is where many r's in a row die at the first group.
+
+**So the property to prove** is about two generations: a tape that the chain has written from any tape with gaps of
+at least 3 gives a supply above 1/3 when it is read. The searches leave a clear margin. A proof must also bound how deep an r goes.
+
+### Cutting the run into stretches, and the first halting odds (24 December 2026)
+
+Still about the chain of groups; measurements, except for the first point, which follows from the rules by hand.
+
+- **Stretches.** A letter is rewritten by the first held r it meets. So a round's own two letters stay as they are
+  exactly when no older r is left on the tape. Cut the run at those rounds: apart from one letter at the cut, letters of
+  different stretches never mix, and the gain (6 times the number of `aa`, minus the number of letters) is the sum over the stretches.
+- **In the run** 3 million rounds fall into 197,783 stretches. A stretch gains 23.6 on average. The plain losses, stretches of one
+  round (gain -2), are 74,065, or 2.5% of the rounds. The bad tape above has half of its stretches of that kind and loses 0.5
+  per stretch. (`c/unit_stretches.cpp`)
+- **No rule for a single stretch.** With group sizes 1 to 4 chosen freely, a stretch of 60 rounds can have a gain of -69.
+  So "a long stretch gains" is false for free sizes, and a proof has to use which sizes earlier r's leave behind. (Scratch
+  program, not kept.)
+- **The gains look like independent steps.** Over blocks of 1 to 50,000 gaps the variance per gap stays between 1.17 and 1.21,
+  with mean gain 1.588. No memory is visible at any scale. (`py/unit_walk.py`)
+- **Halting odds.** If the steps were random with that mean and variance, a long unit of 7,198,334 threes would ever run out
+  with chance about 10^-8,000,000. This is a heuristic: it assumes the chain describes the machine beyond the rounds
+  that were compared.
+
+This points to a drift that is real but looks random, with no exact rule found that pays for every loss. No proof was found, and the
+two-generation property stays open.
+
 ### The sweep rule proved in Lean (24 December 2026)
 
 `lean/SweepRule.lean` proves the sweep rule for the machine itself, for tapes with any number of units of any size
@@ -284,4 +338,5 @@ longer rests on anything measured.
   for state R, for a `T` with one pair before it, and for a stop at a `T` in the first unit.
 
 **What is left** for this machine is one statement: the long unit never shrinks to 3 or less. It loses 1 per round and
-is fed by the units that arrive from the left; see "An exact count for the supply".
+is fed by the units that arrive from the left; see "An exact count for the supply" and "Can the incoming tape
+starve the long unit?".

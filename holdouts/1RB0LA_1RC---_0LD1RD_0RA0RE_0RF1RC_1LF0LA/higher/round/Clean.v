@@ -14,15 +14,8 @@ From BusyCoq Require Import NearEnd Fill Emerge.
 Import ListNotations.
 Open Scope Z_scope.
 
-Lemma dead_out T w n z t out : 0 <= w -> 2 <= n -> 2 * w + Z2 n + 9 <= z -> leavesC (At [] T w n z t) out ->
-  out = G (T + 2 * w - 4 * n + 1) :: stairs (Z.to_nat n - 1) ++ E :: G (z - (2 * w + Z2 n + 9)) :: t.
-Proof.
-  intros Hw Hn Hz Ho. apply (leaves_det _ _ _ Ho).
-  replace (G (T + 2 * w - 4 * n + 1) :: stairs (Z.to_nat n - 1) ++ E :: G (z - (2 * w + Z2 n + 9)) :: t)
-    with (gaps ([] ++ [T + 2 * w - (4 * n - 1)]) ++ stairs (Z.to_nat n - 1) ++ E :: G (z - (2 * w + Z2 n + 9)) :: t)
-    by (cbn [app gaps map]; f_equal; f_equal; lia).
-  unfold At. apply (lvC _ _ _ _ _ _ _ w _ (st_refl _)); lia.
-Qed.
+Section Clean.
+Context {A : Absorb}.
 (** a gap so long that the counter overflows for a full 4^n: the second gap left is 2*4^n - 2 *)
 Lemma cap_block T w n z t out : 3 <= n -> 0 <= w -> 2 * w + 2 * 4 ^ n + 4 * n + 10 <= z -> leavesC (At [] T w n z t) out ->
   exists o2, out = G (T + 2 * w - 4 * n + 1) :: G (B n) :: o2.
@@ -70,17 +63,6 @@ Proof.
   + cfg_eq.
   + rewrite <- app_assoc. cbn [app]. replace (16 * (N + 10)) with (4 * (4 * (N + 10))) by lia. reflexivity.
 Qed.
-Lemma late_block e T w n z t out : 0 <= e -> 2 <= n -> 0 <= z -> z / 2 + e <= w -> leavesC (At [] T w n z t) out ->
-  wide (T + 2 * w - 4 * n + 1 + 6 * e + 12) out.
-Proof.
-  intros He Hn Hz0 Hz [k T1 v n1 z1 t0 c i Hs Hc Hc0 Hz1 _ Hn1].
-  assert (HL : late e (T + 2 * w - 4 * n + 1) (Cfg k T1 v n1 z1 t0)).
-  { apply (late_steps e _ _ _ He Hs); [unfold At; fields; lia|]. unfold At, late, reach. fields. left.
-    split; [reflexivity|]. split; [lia|]. lia. }
-  destruct HL as [(_ & _ & _ & Hl) | HR]; fields; [exfalso; pose proof (Z2_eq n1); pose proof (p4pos (n1 + 1)); Z.div_mod_to_equations; lia|].
-  unfold roomy, reach in HR. fields. destruct k as [|b k]; cbn [app gaps map wide]; lia.
-Qed.
-
 (* odd to even: the first gap is at least Dp, and more when x is only 2*4^N - 2 *)
 Lemma end_odd N T0 w0 h R b : entry N w0 -> full N h -> wide (B N) R -> visit N T0 w0 (odR N w0 (S h) R) b ->
   exists R', b = evR N w0 h R' /\ wide (Dp N h) R' /\ (forall r, R = G (B N) :: r -> wide (takes N h + 11) R').
@@ -158,7 +140,7 @@ Qed.
 (** ** k full levels become k + 1 full levels *)
 Theorem full_level_emerges ls : start ls -> exists N w0 l, start (ls ++ [l]) /\ lN l = N /\ N + 3 = 2 ^ (Z.of_nat (length ls) + 4) /\
   forall g t s y, 11 <= g -> (s = 1%nat /\ 2 * w0 + 4 * N + 21 <= g) \/ (s = 2%nat /\ g <= 2 * w0 - 2 * N) ->
-    cycles ((2 * lh l + 6 + s) * 2 ^ S (length ls)) (tape_of ls (zeros ls) g t) y ->
+    cyclesA ((2 * lh l + 6 + s) * 2 ^ S (length ls)) (tape_of ls (zeros ls) g t) y ->
     exists g' t', 11 <= g' /\ y = tape_of (ls ++ [l]) (zeros ls ++ [true]) g' t'.
 Proof.
   intros Hl. destruct (next_exists ls Hl) as (N & T0 & w0 & Hn). pose proof Hn as (K & He & HN & _ & Hs & _).
@@ -176,4 +158,5 @@ Proof.
   exists g', t'. split; [exact Hg'|]. unfold zeros. cbn [repeat app tape_of put odR]. unfold near. rewrite tape_snoc by apply repeat_length.
   unfold group, lead, odd_group. cbn [lN lw lh]. rewrite <- !app_assoc. reflexivity.
 Qed.
+End Clean.
 Print Assumptions full_level_emerges.

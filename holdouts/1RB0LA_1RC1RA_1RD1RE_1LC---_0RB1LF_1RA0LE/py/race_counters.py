@@ -49,7 +49,7 @@ def step(x):
     if k2 >= 2: x.R.pop(); x.R[-1][0] = k2 - 1; x.isD = 1; x.c += 4; x.g = 2 * k - 3; return 'Sdef'
     if z2 is None: x.R = []; x.isD = 1; x.c += 4; x.g = None; return 'SdefL'
     if z2 == 0: return 'ODD'
-    x.R.pop(); x.R.pop(); x.isD = 1; x.c += 4; x.g = 2 * k - 2 + z2; return 'BROKEN'
+    x.R.pop(); x.R.pop(); x.isD = 1; x.c += 4; x.g = 2 * k - 4 + z2; return 'BROKEN'
 
 def isdanger(x):
     return (not x.isD) and len(x.R) >= 2 and x.R[-1][1] == 0 and x.R[-1][0] >= 2 and x.R[-2][0] == 1 \

@@ -6003,7 +6003,7 @@
      "pr": [],
      "map": false,
      "dm": "",
-     "route": "proof",
+     "route": "neither",
      "tier": "lemma",
      "threads": [
       "Write the irregular tokens' life-cycle table"
@@ -7399,7 +7399,7 @@
      "pr": [],
      "map": false,
      "dm": "acceleration",
-     "route": "decode",
+     "route": "proof",
      "tier": "",
      "threads": []
     },

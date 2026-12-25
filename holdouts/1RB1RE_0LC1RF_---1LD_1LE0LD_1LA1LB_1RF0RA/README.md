@@ -203,6 +203,24 @@ Results:
 Status: still open. What is missing is a set of tapes closed under the rules that also covers every case where a
 comb is too small for the rule that takes from it.
 
+## Visit sequences at the slow edge (24 December 2026)
+
+The slow edge was studied through the words of visits at a cut near the edge (`tools/crossgame/`, see its README for the
+statements, commands and limits).
+
+* No halt can happen inside the tape, for any tape content: only state C on the never visited cell at the slow edge
+  can halt.
+* With the 40 cells that the real run has next to the edge, no content of up to 35 cells behind them leads to a halt at the
+  edge, even if that content is exchanged at every edge visit. This is exact for those lengths, not for all lengths.
+* In the real run the slow edge moves 3 cells per round, and the 23-cell lattice behind it follows a fixed schedule: 87
+  rounds later it is one period longer. This holds for all rounds from 160 to 3,943 (5*10^10 steps).
+* At edge visits the tape is a chain of runs of three periodic words with a fixed list of joints; the machine works like
+  a counter with several levels.
+* Regular invariants with a visit memory of fixed size do not close. The likely reason is that a cut inside a long run has
+  to compare two unbounded counts.
+
+Status: still open.
+
 ## Pages
 
 - [`pages/holdouts/1RB1RE_0LC1RF_---1LD_1LE0LD_1LA1LB_1RF0RA/explainer.html`](../../pages/holdouts/1RB1RE_0LC1RF_---1LD_1LE0LD_1LA1LB_1RF0RA/explainer.html)

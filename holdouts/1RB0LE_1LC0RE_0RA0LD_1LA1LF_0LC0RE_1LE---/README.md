@@ -260,9 +260,17 @@ From the first crossing to the next event the machine reads only the event cell,
 another event when P is a word of ones of any length, or in phase b = 2 (at least 2 digits) or b = 3 (at least 3),
 or empty at the end of the chain (an empty R) or before an item with a = 1. Q may have a single digit (two if b is 2 or 3);
 Q of the first item leaves at least two zero digits. The proof only keeps what the rest of the
-change needs: the return leaves the chain in A, and the first Q then begins with zero digits. How many changes of the real run have a covered shape was not counted here.
+change needs: the return leaves the chain in A, and the first Q then begins with zero digits. Of the first 100 changes of stage in the real run after step 20,000,000, 63 have a covered shape; the wide theorems alone cover 17 (`stage_count.py`).
 `1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RA_0LB---/py/narrow_port.py` writes the file, and its `check` finds an event after all of 1,500 random
-covered chains. Open: an empty Q, an empty P before an item with a = 2 or 3, Z not empty, and chains with defects.
+covered chains. Open: an empty Q, an empty P before an item with a = 2 or 3, and chains with defects.
+
+**A first word Z** (`stage_z`, `lean/StageZ.lean`, kernel only). The same holds when Z is not empty. At a change of stage Z is all
+ones. The return passes each digit `1010`, leaves `1000` and is back on the event cell in A. The tape then begins in one of four
+ways (`Fr`), and the automaton of `lean/Walk.lean` leads from each to the next event without a new node. Z may have any length, the
+items are as above, and the first item needs no extra width.
+In the changes of stage counted so far that end in a closed R, Z is always empty (`stage_count.py`), so this adds no real change here yet.
+`narrow_port.py` writes the file, and its `check` finds an event after all of 1,500 random covered chains with 1 to 5 digits in Z.
+Open: an empty Q, an empty P before an item with a = 2 or 3, chains with defects, and left words with a junction cell.
 
 **After the C-wave (trusted, `py/stage_change.py transient`).** What is left of a change of stage once the C-wave has left item 1 for the last time is local. The head works only on item 0 and on the left words next to the event cell, never more than 77 cells left of it, until the first event at the new event cell. There Z is empty and the first item of the new stage starts on the very next cell. It is made of the old item 0 and some of the nearest left digits (in a sample of 73 changes the new event cell lay from 54 cells left to 27 cells right of the old one). The head crosses into the event cell from the right in a few fixed patterns of states (D C D C D in 60 changes, A in 39, E C E C in 26, A A in 16, ...). Run on their own, left words entered in state D get the increment of `Stage.lean`, but entered in B, E or F they are rewritten into cells that no longer read as digits from the same cell; in the new stage the left words near the event cell are read again from the new event cell. The halting state F is entered 1,381 times during these changes, always on a 0. In 150 stages all 186 changes of stage with Z empty, with or without empty words, behave so. The rule for the new first item depends on the state in which the head first crosses into the event cell from the right after the C-wave (`rules` in the same script):
 

@@ -1,10 +1,11 @@
-"""Write lean/Narrow.lean of the first table and four siblings: changes of stage on chains with short and empty words.
+"""Write lean/Narrow.lean and lean/StageZ.lean of the first table and four siblings: changes of stage on chains with short and empty words.
 
 usage: python3 narrow_port.py              write the files (each needs StageWide.lean of the same folder)
        python3 narrow_port.py check N      compare the law with direct runs of N random chains and left words, each machine
 
 `stage_narrow`: a change of stage with Z empty reaches another event, for items whose P may be empty (at the end of the chain,
-or before an item with a = 1) or a word of ones of any length, and whose Q may be shorter than in `stage_wide`."""
+or before an item with a = 1) or a word of ones of any length, and whose Q may be shorter than in `stage_wide`.
+`stage_z`: the same with Z = 1...1, not empty."""
 import os, random, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -242,6 +243,107 @@ theorem stage_narrow (BL : Tape) {us : List LU} (g : Good us) (x : NItem) (xs : 
 
 end @NS@
 '''
+LEANZ = r'''import Narrow
+
+/-! # Changes of stage with a first word Z that is not empty, for @M@
+
+Written by `py/narrow_port.py` in the folder of 1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RA_0LB---; do not edit by hand.
+
+At a change of stage Z is all ones.  The visit that wraps it goes on into the first item, comes back in A (`front`) and
+passes every digit `1010` of Z in A, leaving `1000` (`nb_a1`).  So the head is back on the event cell in A, and the tape
+begins in one of four ways (`Fr`).  Each is a node of the automaton of `Walk.lean`, which leads to the next event. -/
+
+namespace @NS@
+open TM
+
+/-- How the tape right of the event cell begins after the return. -/
+inductive Fr : Tape → Prop where
+  | a (X : Tape) : Fr (app [true, false, false, false, true, false, false] X)
+  | b (X : Tape) : Fr (app [true, false, false, false, true, false, true] X)
+  | c (X : Tape) : Fr (app [true, false, true, true, false, true] X)
+  | d (X : Tape) : Fr (app [true, false, true, true, false, false, false, true, false, true] X)
+
+theorem Fr.digit {X : Tape} (h : Fr X) : Fr (app [true, false, false, false] X) := by
+  cases h with
+  | a X => exact .a (app [false, true, false, false] X)
+  | b X => exact .a (app [false, true, false, true] X)
+  | c X => exact .b (app [true, false, true] X)
+  | d X => exact .b (app [true, false, false, false, true, false, true] X)
+
+/-- From the event cell in A, the tape after it beginning as in `Fr`, every left word leads to an event. -/
+theorem walk_Z {us : List LU} (g : Good us) (BL : Tape) {X : Tape} (h : Fr X) :
+    RE ⟨cons false (lenc BL us), cons true X, .A⟩ := by
+  cases h with
+@WALKS@
+
+/-- The last digit of Z and the first item: out in A. -/
+theorem front (x : NItem) (xs : List NItem) (h : okChain (x :: xs)) :
+    ∃ X, Vis .B (app [true, false, true, false] (itemN x (chainN xs))) .A X ∧ Fr X := by
+  have G := good xs h.2
+  have ho := h.1
+  obtain ⟨a, v, p⟩ := x
+  cases a with
+  | one =>
+    obtain ⟨Z, hQ⟩ := hq ho.1@HB1o@ G (v + 1) ho.2@P1@
+    obtain ⟨k, e⟩ : ∃ k, v + 1 - lo p = k + 1 := ⟨v - lo p, by have := ho.2@P1@; simp only [NItem.ones] at this; omega⟩
+    simp only [e] at hQ
+    exact ⟨_, nb_a1 (item_a1 (Y := cons false (cons true (rep v [false, true, false, true] _))) hQ), .b _⟩
+  | two =>
+@FTWO@
+  | three =>
+    obtain ⟨Z, hQ⟩ := hq ho.1@HB1o@ G (v + 2) ho.2@P1@
+    obtain ⟨k, e⟩ : ∃ k, v + 2 - lo p = k + 1 := ⟨v + 1 - lo p, by have := ho.2@P1@; simp only [NItem.ones] at this; omega⟩
+    simp only [e] at hQ
+    have h3 := vis_out (item_a3_wave hQ) (zeros_front (k + 1) Z)
+    exact ⟨_, nb_a3 item_a3_first @N1@h3 v_E_00_none l_q_A_0 v_E_01_none (l_q_A_1d v_E_00_none l_q_A_0), .d _⟩
+
+/-- Z, all ones and not empty, and the chain. -/
+theorem front_z (x : NItem) (xs : List NItem) (h : okChain (x :: xs)) (k : Nat) :
+    ∃ X, Vis .B (rep (k + 1) [true, false, true, false] (itemN x (chainN xs))) .A X ∧ Fr X := by
+  induction k with
+  | zero => exact front x xs h
+  | succ k ih =>
+    obtain ⟨X, hX, f⟩ := ih
+    exact ⟨_, nb_a1 hX, f.digit⟩
+
+theorem enc_z1 (n : Nat) (X : Tape) : enc zd (List.replicate n true) X = rep n [true, false, true, false] X := by
+  induction n with
+  | zero => rfl
+  | succ n ih => simp only [List.replicate_succ, enc, ih]; rfl
+
+/-- **A change of stage with Z not empty reaches another event**, for Z of any length, any left words of digits and
+separators, and every chain `okChain` allows.  The first item needs no more width than the others. -/
+theorem stage_z (BL : Tape) {us : List LU} (g : Good us) (k : Nat) (x : NItem) (xs : List NItem) (h : okChain (x :: xs)) :
+    REp ⟨cons false (lenc BL us), cons false (enc zd (List.replicate (k + 1) true) (itemN x (chainN xs))), .A⟩ := by
+  rw [enc_z1]
+  obtain ⟨X, hX, f⟩ := front_z x xs h k
+  obtain ⟨t, c⟩ := hX true (cons false (lenc BL us))
+  have s0 : steps 1 ⟨cons false (lenc BL us), cons false (rep (k + 1) [true, false, true, false] (itemN x (chainN xs))), .A⟩ =
+      some ⟨cons true (cons false (lenc BL us)), rep (k + 1) [true, false, true, false] (itemN x (chainN xs)), .B⟩ := rfl
+  exact REp.of (steps_seq trans s0 c) (fun e => Bool.noConfusion (congrFun (congrArg TM.Cfg.r e) 0)) (walk_Z g BL f)
+
+#print axioms stage_z
+
+end @NS@
+'''
+FR = {'a': (1, 0, 0, 0, 1, 0, 0), 'b': (1, 0, 0, 0, 1, 0, 1), 'c': (1, 0, 1, 1, 0, 1), 'd': (1, 0, 1, 1, 0, 0, 0, 1, 0, 1)}
+
+
+def walks(M):
+    """The case of `walk_Z` for each beginning: the node of Walk.lean reached after one step."""
+    change_walk.load(M)
+    nodes, _ = change_walk.graph()
+    allE = '(all_N us g).e' if change_walk.c_leads_out(nodes, _) else '(all_E us g)'
+    o = []
+    for c, w in FR.items():
+        ks = [k for q, k in nodes if q == 'E' and all(x in (0, 1) for x in k) and ((0, 0) + w)[:len(k)] == k]
+        k = max(ks, key=len)
+        rest = ((0, 0) + w)[len(k):]
+        T = 'X' if not rest else '(app %s X)' % change_walk.bits(rest).replace('i', 'true').replace('o', 'false')
+        o.append('  | %s X => exact RE.of (t := 1) rfl (%s.r%d BL %s)' % (c, allE, nodes['E', k], T))
+    return '\n'.join(o)
+
+
 T3 = '''(app [false, true, false, true, false, true, false, true, false, true]
         (rep v [false, true, false, true] (app [false, true] (pT p (chainN xs)))))'''
 BOUNCE_RE = f'''    have s1 : steps 1 ⟨cons false (lenc BL us), cons true {T3}, .E⟩ = some ⟨cons false (cons false (lenc BL us)), _, .E⟩ := rfl
@@ -267,7 +369,6 @@ theorem wy_two {T : Tape} (h : WT T) (m : Nat) : WY (app [false, true, false, tr
       have hD := vis_out (item_a2 hQ) (zeros_front (k + 1) Z)
       exact ⟨_, nb_a2 hD %s⟩''' % ('(v_E_11_EcAdEcAd v_E_00_none l_q_A_0 v_E_01_none (l_q_A_1d v_E_00_none l_q_A_0))' if M.endswith('1LE---')
                                    else 'v_E_00_none l_q_A_0')
-        s = LEAN
         sub = {'M': M, 'WYTWO': two if full else '', 'HQTWO': hqtwo if full else '    exact absurd rfl (hb m)',
                'GTWO': gtwo if full else '      exact absurd rfl ho.2.2.1', 'OKP': '' if full else ' ∧ x.a ≠ .two ∧ ∀ m, x.p ≠ .two m',
                'HB': '' if full else ' (hb : ∀ m, x.p ≠ .two m)', 'HB1o': '' if full else ' ho.2.2.2', 'HB1': '' if full else ' h.2.2.2',
@@ -278,13 +379,18 @@ theorem wy_two {T : Tape} (h : WT T) (m : Nat) : WY (app [false, true, false, tr
                'BOUNCE': BOUNCE_RE if re else BOUNCE_RA,
                'CHAIN': 'steps_seq trans s0 (steps_seq trans c1 (steps_seq trans s1 ' + ('(steps_seq trans c2 (steps_seq trans s2 c3))))' if re else 'c3))'),
                'NS': ns}
-        for k, v in sub.items():
-            s = s.replace('@' + k + '@', v)
-        open(f'{R}/{M}/lean/Narrow.lean', 'w').write(s)
+        first = M.endswith('1LE---')
+        sub['WALKS'] = walks(M)
+        sub['FTWO'] = gtwo.replace('\n  ', '\n')[2:].replace('⟨_, nb_a2 hD', '⟨_, nb_a2 hD').replace('l_q_A_0⟩' if not first else 'l_q_A_0))⟩',
+                                   'l_q_A_0, .c _⟩' if not first else 'l_q_A_0)), .d _⟩') if full else '    exact absurd rfl ho.2.2.1'
+        for name, s in (('Narrow', LEAN), ('StageZ', LEANZ)):
+            for k, v in sub.items():
+                s = s.replace('@' + k + '@', v)
+            open(f'{R}/{M}/lean/{name}.lean', 'w').write(s)
 
 
-def covered(items, full, nz, first=True):
-    """Whether `stage_narrow` covers the chain: items [(Q, P)] as lists of digits, lowest first, the last P is R."""
+def covered(items, full, nz, k=0):
+    """Whether `stage_narrow` (Z empty, k = 0) or `stage_z` (Z = 1^k) covers the chain: items [(Q, P)] as lists of digits, lowest first, the last P is R."""
     def phase(w):       # which increment of w wraps it: 1^n, 0 1^n, 1 0 1^n
         return 1 if w and all(w) else 2 if len(w) > 1 and not w[0] and all(w[1:]) else 3 if len(w) > 1 and w[0] and not w[1] and all(w[2:]) else 0
     for i, (q, p) in enumerate(items):
@@ -296,20 +402,20 @@ def covered(items, full, nz, first=True):
         if not p and i + 1 < len(items) and not all(items[i + 1][0] or [0]):
             return False
         ones = len(q)
-        if not full and (b == 2 or i and a == 2) or ones <= low:
+        if not full and (b == 2 or (i or k) and a == 2) or ones <= low:
             return False
-        if i == 0 and nz + low > len(q) + (a > 1):
+        if i == 0 and not k and nz + low > len(q) + (a > 1):
             return False
     return True
 
 
-def reaches_event(M, items, us, limit=10 ** 6):
-    """Runs the change of stage from the event with these items and left units: does another event come?"""
+def reaches_event(M, items, us, k=0, limit=10 ** 6):
+    """Runs the change of stage from the event with Z = 1^k, these items and left units: does another event come?"""
     tr = change_walk.TR
     left = [0]
     for u in us:
         left += [1] if u == 'top' else change_walk.UNITS[u]
-    right = [0]
+    right = [0] + [1, 0, 1, 0] * k
     for i, (q, p) in enumerate(items):
         right += [1, 0] * (i > 0) + [1, 1] + [c for d in q for c in stage_law.QW[d]] + [0, 1] + [c for d in p for c in stage_law.PW[d]]
     t = [0] * 400 + left[::-1] + right + [0] * 60
@@ -334,13 +440,14 @@ def check(n):
     for M, (_, full, _, nz) in MS.items():
         change_walk.load(M)
         done = bad = 0
-        while done < n:
+        while done < 2 * n:
             items = [(word[g.randint(1, 3)](g.randint(0, 4)), g.choice([[], word[g.randint(1, 3)](g.randint(1, 4))])) for _ in range(g.randint(1, 5))]
-            if covered(items, full, nz):
+            k = g.randint(1, 5) if done >= n else 0
+            if covered(items, full, nz, k):
                 us = [g.choice(['d0', 'd1', 'd2', 'sep']) for _ in range(g.randint(0, 9))] + ['top']
                 done += 1
-                bad += not reaches_event(M, items, us)
-        print(M, n, 'random covered chains,', bad, 'without an event')
+                bad += not reaches_event(M, items, us, k)
+        print(M, n, 'random covered chains with Z empty and', n, 'with Z = 1^k,', bad, 'without an event')
 
 
 if __name__ == '__main__':

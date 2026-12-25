@@ -597,17 +597,24 @@ digits and `e = 2N + 3`; its group of marks has the gaps `2^e + D(m)` with
   levels: 1,177 follow the law, on the other 23 a walker fails.
 - **The number of full levels grows without end (`Clean.v`, `Grow.v`; for the machine: `machine_levels_grow`).** Put any
   tape behind any full levels (none is allowed too). For every `K` there is a number `q` of restarts, whatever stands
-  there, within which `K` more full levels appear, unless a walker meets a failed condition or the end of the listed
-  gaps before that. One more level with `h + 1` marks costs at most `2h + 9` walkers past the full levels: at most 3
+  there, within which `K` more full levels appear, unless a walker meets a failed condition before that. One more level with `h + 1` marks costs at most `2h + 9` walkers past the full levels: at most 3
   until it begins, 2 for each mark, and 4 until it has its own staircase. `grow_check.py`: random tapes behind 0 to 4 full levels
   follow this, or a walker fails. That happens often when the first gap is close to the level's lead gap: the odd step then
   has too little room.
+- **The absorptions do not stop the growth.** `Emerge.v`, `Clean.v` and `Grow.v` include them: a walker that reaches the
+  remains of the old main counter behind the listed gaps is absorbed, and the restart leaves its blocks, one gap `g` and
+  new remains. The proof asks only for `g >= T + 8w + 2*4^(n+2)` (trail `T`, lack `w`, `n` digits on arrival; class
+  `Absorb`). `absorb_check.py`: this holds, with much room, at the absorptions of cycles 2, 6, 14, 90, 266, 938, 1,962 and
+  5,482 (at 5,482 the gap is about 4^43,664, the bound 4^28,092), and the blocks are kept each time. That every
+  absorption does this is not proved, and `machine_levels_grow` is stated without absorptions.
+- **No remainder rule for the distances.** The halting cases are exact distances between a walker's end and a mark, so a rule
+  modulo a small number could exclude them. There is none for the moduli tried: over levels 0 to 5 of the pure run the
+  214,000 distances take every remainder modulo 3, 4, 5, 7, 8, 9, 11, 13, 16 and 17, for even and for odd gaps.
 - **The outer region alone (`outer.py`).** It follows only the walkers that pass all full levels and keeps a staircase as
   one object, so the pure run gets to restart 2.8 million (levels 0 to 8 full) in 3 minutes, with no failed condition.
   How a full level breaks up depends on `j mod 4`: levels 4 and 8 both show the form with the two kinds of group swapped.
 - **What this is not.** Not proved: that the walkers never meet a failed condition in the outer region (this is where the
-  machine could still halt), and
-  anything about the absorptions of the old main counter, which stand behind the levels in the real run. The machine
+  machine could still halt), and that every absorption of the old main counter goes through and leaves a long gap. The machine
   stays open.
 - **Behind the level that is filling up (observed, levels 0 to 3, in front of an endless gap; `levels_far.py`).** While
   level `j` fills, the walkers that pass it have `2N + 2` digits instead of `2N + 3`. They build groups of their own
@@ -646,5 +653,5 @@ g++ -O2 -o holdouts/1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA/higher/round/sim2 
 sh holdouts/1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA/busycoq/round/check_round.sh /path/to/busycoq   # every cycle of the round model is a run of the machine; the near-end law for the machine (Coq 8.20.1, 4 min)
 (cd holdouts/1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA/higher/round && python3 margins.py 3000)   # margins by level on the pure run and their closed forms, 30 s
 gcc -O2 -o holdouts/1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA/higher/round/chain_plain holdouts/1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA/higher/round/chain_plain.c && python3 holdouts/1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA/higher/round/chain_plain.py   # the merge shortcut rule by plain simulation, n = 3..11, 15 s
-(cd holdouts/1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA/higher/round && g++ -O2 -o sim2 ../sim2.cpp && gcc -O2 -o p3rem p3rem.c && gcc -O2 -o arrive arrive.c && python3 back_check.py && python3 check.py)   # the merged counter's return, closed form against the jump simulator, 114 cases
+(cd holdouts/1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA/higher/round && g++ -O2 -o sim2 ../sim2.cpp && gcc -O2 -o p3rem p3rem.c && gcc -O2 -o arrive arrive.c && python3 back_check.py && python3 check.py && python3 absorb_check.py)   # the merged counter's return, closed form against the jump simulator, 114 cases
 ```

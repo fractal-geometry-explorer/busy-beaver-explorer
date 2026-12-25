@@ -2,7 +2,8 @@
 // alternating background, no right end.  A marker stands 60 cells behind the last unit.  Each time the head passes it to
 // the right, its phase is noted (index in A1 A0 B1 D0) and the head is sent back.  The differences of the phases mod 4
 // must be a word of the automaton.  After TURNS passes or when two units come closer than 60 cells the tape is done.
-// usage: rhythmcheck LEVEL_M.txt units.txt M TAPES TURNS SEED      build: gcc -O3 -march=native -o rhythmcheck rhythmcheck.c
+// With a seventh argument it goes on when units vanish (111 and 000 do).
+// usage: rhythmcheck LEVEL_M.txt units.txt M TAPES TURNS SEED [v]      build: gcc -O3 -march=native -o rhythmcheck rhythmcheck.c
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -17,7 +18,7 @@ int main(int c,char**v){ static int R[20000][4]; int nr,n=0,sd; FILE*f=fopen(v[1
     while(done<TN&&lim--){ if(q>=X){ int a=t[q],ix=s==0?(a?0:1):s==1&&a?2:s==3&&!a?3:-1; if(ix<0){ odd++; break; }
           if(last>=0){ int d=((ix-last)%4+4)%4; st=R[st][d]; if(st<0){ bad++; break; } words++; } last=ix; done++;
           // units closer than 60 cells?  walls between S and X
-          int pw=-1,cl=0,big=0; for(int y=S+1;y<X-1;y++) if(t[y]==t[y+1]){ if(pw>=0&&y-pw>16) { if(y-pw<60) cl=1; big++; } pw=y; } if(cl||big<m-1){ met++; break; }
+          int pw=-1,cl=0,big=0; for(int y=S+1;y<X-1;y++) if(t[y]==t[y+1]){ if(pw>=0&&y-pw>16) { if(y-pw<60) cl=1; big++; } pw=y; } if(cl||(c<8&&big<m-1)){ met++; break; }
           q=X-1; s=t[q]?2:1; continue; }
       int a=t[q],y=N[s][a]; if(y<0){ halt++; break; } t[q]=W[s][a]; q+=M[s][a]; s=y; } }
   printf("M=%d: %d tapes, %ld phase differences read, outside the automaton %ld, halts %ld, not travelling at the marker %ld, stopped because units met %ld\n",m,K,words,bad,halt,odd,met); }

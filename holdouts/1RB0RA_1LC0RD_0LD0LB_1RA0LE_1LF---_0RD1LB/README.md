@@ -317,7 +317,8 @@ the automaton of one depth less fails.
 
 **Three units behind k others do not halt, for k = 0 to 7 (complete).** Allow only the rhythms of depth k: no halt for
 any k from 0 to 7 (64,901,556 states for k = 7). This holds as long as the k units in front stay apart from each other
-and from the three.
+and from the three. (The sets of depth k also allow starts with the head on different sides of different units,
+which makes them larger than needed.)
 
 **Random tapes.** Tapes made of the left edge, 3 to 24 random units and one of 7 right ends of the real run
 (`units/randtapes.c`): 35,000 tapes at 2 million steps and 250 at 50 million steps, no halt.
@@ -326,8 +327,7 @@ and from the three.
 front; the right end, which is only sampled. That three units do not halt at depths 0 to 7 although every rhythm
 of length 6 occurs at depths 6 and 7 suggests a rule on longer rhythms, or on the units and rhythm together. It is not known.
 
-**What is left.** Find the rule that keeps three units from halting at every depth. A halting rhythm for three units,
-compared with the automata, would show which long words never occur.
+**What is left.** See the end of the sixth pass.
 
 ```sh
 cd holdouts/1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LF---_0RD1LB/units
@@ -336,6 +336,56 @@ python3 depth.py 7 400000 /tmp/L                                # the automata, 
 /tmp/groups closed_units.txt 2 9e7                              # two units, every rhythm
 /tmp/groups closed_units.txt 3 9e7 /tmp/L[0-7].txt              # three units, about 5 minutes, several GB
 /tmp/rhythmcheck /tmp/L3.txt closed_units.txt 3 2500 120 3      # plain simulation against the automaton
+```
+
+## Three units can halt, behind enough one-shot units (24 December 2026, sixth pass)
+
+The fifth pass asked for the rule that keeps three units from halting at every depth. There is none for all 25 units, but
+there is one once two special units are rare. Outputs: `units/oneshot_out.txt`.
+
+**A halting tape with all units far apart (checked by plain simulation).** Left edge, 54 units `111` about 300 cells
+apart, three units, a right end that occurs in the real run, blank: it halts after 1,177,338 steps
+(`units/haltrow.py`). The reason is simple. `111` met from the right vanishes and sends the head back to the right once,
+in a phase fixed by its position mod 4. So a row of them can spell out any rhythm of even letters, and the shortest rhythm that
+halts three units has 53 letters, close to `00022` repeated. `000` does the same twice. Call these two the *one-shot*
+units. This also explains why the rhythms of the fifth pass do not settle.
+
+**Without one-shot units the rhythms are few, at every depth (complete).** Take any number of units from the other 22, far
+apart, head on their right. All their rhythms stay in a set given by 55 words of length 12 (head on their left: 42), and
+feeding this set through one more unit gives nothing new (`units/closedset.py`). So it holds for every number of units,
+not only up to 7. Plain simulation of 6 and 12 units stays inside the set; with one-shot units it leaves it.
+
+**No halt behind any number of units (complete).** With these rhythms, for groups far apart at the start:
+
+| units in front | group | configurations | states searched | halts |
+|---|---|---|---|---|
+| any number, no one-shot | 3 units, any of the 25 | 193,104 | 939,411 | 0 |
+| any number, no one-shot | 4 units, none one-shot | 5,950,221 | 21,813,406 | 0 |
+| the same, head starts on the left | 4 units, none one-shot | 7,927,602 | 46,144,832 | 0 |
+| any number, at most 1 one-shot | 3 units, any of the 25 | 231,554 | 3,829,594 | 0 |
+| any number, at most 2 one-shot | 3 units, any of the 25 | 293,565 | 27,743,186 | 0 |
+
+(`units/groups4.cpp`; the last two rows with the head on the right at the start.)
+
+**One-shot units in the real run.** They are common but almost always close to another unit: up to 10^11 steps, 736,834
+sightings in 193,414 looks at the tape, 7 of them alone (more than 25 cells on both sides); near step 1.037·10^15,
+13,532 sightings, none alone (`units/oneshot.py`). A sample, not a proof.
+
+**What this does not show.** The units in front must stay apart from each other and from the group, and in the real run
+they collide. A right end is not part of the searches. All of this is trusted computation, not Lean.
+
+**What is left.** (1) Let the units in front collide too: a collision may leave new kinds of units and one-shot units, so
+the closed set must be widened to them. (2) Bound how many one-shot units can stand alone at the same time. (3) The right end.
+
+```sh
+cd holdouts/1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LF---_0RD1LB/units
+python3 haltrow.py                                              # the halting tape, 1 second
+g++ -O3 -march=native -fopenmp -o /tmp/groups4 groups4.cpp
+python3 closedset.py 12 0 /tmp/R12_; python3 closedset.py 24 2 /tmp/R24_       # closed sets, 1 minute
+grep -v '^000 \|^111 ' closed_units.txt > /tmp/usual.txt
+/tmp/groups4 closed_units.txt 3 6e7 1 /tmp/R12_0.txt            # three units, seconds
+/tmp/groups4 /tmp/usual.txt 4 1.5e8 1 /tmp/R12_0.txt            # four units, 20 seconds
+python3 oneshot.py 1e11 20                                      # one-shot units in the real run, 2 minutes
 ```
 
 ## Evidence and how to reproduce

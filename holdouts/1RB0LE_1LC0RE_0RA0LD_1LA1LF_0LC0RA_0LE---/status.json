@@ -182,8 +182,14 @@
   {
    "level": "kernel",
    "title": "A change of stage with short or empty words also reaches another event",
-   "text": "With Z empty, a change of stage also reaches another event when P of an item is a word of ones of any length, or in phase b = 2 (at least 2 digits) or b = 3 (at least 3), or empty at the end of the chain (an empty R) or before an item with a = 1. Q may have a single digit (two if b is 2 or 3); Q of the first item leaves at least two zero digits. Any number of items, any left words of digits and separators. In the 400 changes of era followed so far Z always has a digit at the change, so the theorem does not reach the real run yet: Z not empty is the next case here. In 1,500 random covered chains direct runs always reach an event. Open: an empty Q, an empty P before an item with a = 2 or 3, Z not empty, and chains with defects.",
+   "text": "With Z empty, a change of stage also reaches another event when P of an item is a word of ones of any length, or in phase b = 2 (at least 2 digits) or b = 3 (at least 3), or empty at the end of the chain (an empty R) or before an item with a = 1. Q may have a single digit (two if b is 2 or 3); Q of the first item leaves at least two zero digits. Any number of items, any left words of digits and separators. In the 400 changes of era followed so far Z always has a digit at the change, so this theorem alone does not reach the real run; the next claim does. In 1,500 random covered chains direct runs always reach an event. Open: an empty Q, an empty P before an item with a = 2 or 3, and chains with defects.",
    "where": "<code>stage_narrow</code>, <code>lean/Narrow.lean</code>, written by <code>py/narrow_port.py</code> in 1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RA_0LB---"
+  },
+  {
+   "level": "kernel",
+   "title": "A change of stage with a first word Z also reaches another event",
+   "text": "The same holds when Z is not empty. At a change of stage Z is all ones. The return passes each of its digits, turns it into a zero and is back on the event cell, and from there the automaton of <code>lean/Walk.lean</code> leads to the next event without a new node. Z may have any length, the items are as in the claim before this one, and the first item needs no extra width. Of the first 400 changes of era from blank tape, all with Z not empty, 77 have a covered shape; no earlier theorem covers any of them (<code>py/stage_count.py</code> in 1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RA_0LB---). In 1,500 random covered chains with 1 to 5 digits in Z direct runs always reach an event. Open: an empty Q, an empty P before an item with a = 2 or 3, chains with defects, and left words with a junction cell.",
+   "where": "<code>stage_z</code>, <code>lean/StageZ.lean</code>, written by <code>py/narrow_port.py</code> in 1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RA_0LB---"
   },
   {
    "level": "open",

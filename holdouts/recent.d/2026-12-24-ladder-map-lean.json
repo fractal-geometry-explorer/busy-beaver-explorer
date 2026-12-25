@@ -1,0 +1,13 @@
+{
+ "date": "2026-12-24",
+ "prs": [],
+ "kind": "structure",
+ "title": "The 4/3 ladder map proved in Lean for three holdouts, with a condition under which they never halt",
+ "text": "The map from stage to stage of the three holdouts that share one 4/3 table is now a theorem for every prefix and every length of the main block, not a fit: each visit to the prefix reads a fixed number of cells of the main block, and one quantity grows by exactly 4 at every turn. It follows that each machine never halts if its main block stays at least as long as each climb needs; one and the same condition covers 1RB1RF_1RC0LD_1LB1RA_1RE1LE_0RC0LB_0RB--- and 1RB1LB_0RC0LD_1LD1RE_1RC0LA_1RD1RF_0RD---. The condition holds at the 30,000 stages computed for each run; proving it for all stages is an open question about a 4/3 map.",
+ "rests": "Lean kernel; compiled evaluation for two of the three starts and three rungs; the 30,000 stages are trusted computation",
+ "machines": [
+  "1RB1RF_1RC0LD_1LB1RA_1RE1LE_0RC0LB_0RB---",
+  "1RB1LC_1LA0RD_1LB1LF_1LE1RE_0LA0RB_0LB---",
+  "1RB1LB_0RC0LD_1LD1RE_1RC0LA_1RD1RF_0RD---"
+ ]
+}
