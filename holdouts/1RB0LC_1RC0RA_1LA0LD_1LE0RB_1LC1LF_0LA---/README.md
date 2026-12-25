@@ -153,6 +153,19 @@ simulator with the 9 December one from a checkpoint (the same tape, `| 1` count 
 rounds, with and without a block jump; it agreed on all five checkpoints), and `../1RB0LC_1RC0RA_1LA0LD_1LE0RB_1RB1LF_0LA---/py/verify6.py` repeats that on
 every restored checkpoint of the long runs (longrun jobs `1RB0LC_1RC0RA_1LA0LD_1LE0RB_1LC1LF_0LA----cursor-hunt-100x` in the project files).
 
+## Whole runs in one operation (25 December 2026)
+
+**No halt in more than 10^2091 steps** (19,710 births of a cursor, 2,852 phases without one, more than 10^1046 rounds;
+computed, not proved). This table is one of the cursor-core tables, up to renaming and mirroring. The law of a whole
+crossing (a run n becomes 3n, 3n+4 or 3n+8, for n+1 to n+3 rounds) is proved in Lean for lists of any length in the
+folder of [`1RB0LE_1RC1RF_1RD0RA_1LE0RC_1LC0LD_0RD---`](../1RB0LE_1RC1RF_1RD0RA_1LE0RC_1LC0LD_0RD---/README.md), on that machine's table; `py/births.py` there applies it to whole periodic stretches
+of the list at once (300 seconds for this run; the step count is a lower bound). For this machine it gives the same
+tape as the round-by-round simulator after each operation that ends within the first 6,000 rounds (`py/births.py check`). `1111` stood
+at 33 round starts, and the only words directly before a separator were `"1"`, `"0"`, `"10"`, `"00"`, `"11"`; every known halt needs `"110"` or `"1110"`
+there. The machine stays **open**.
+
+    python3 holdouts/1RB0LE_1RC1RF_1RD0RA_1LE0RC_1LC0LD_0RD---/py/births.py run 1RB0LC_1RC0RA_1LA0LD_1LE0RB_1LC1LF_0LA--- 300
+
 ## Pages
 
 - [`pages/holdouts/1RB0LC_1RC0RA_1LA0LD_1LE0RB_1LC1LF_0LA---/explainer.html`](../../pages/holdouts/1RB0LC_1RC0RA_1LA0LD_1LE0RB_1LC1LF_0LA---/explainer.html)

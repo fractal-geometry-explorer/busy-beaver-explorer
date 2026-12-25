@@ -215,6 +215,12 @@
    "where": "<code>c/start_halts.c</code>, <code>py/closure_census.py</code>, <code>c/run_shapes.c</code>, <code>c/next_start.c</code>, <code>py/closure_iter.py</code>"
   },
   {
+   "level": "trusted",
+   "title": "No halt in more than 10<sup>2449</sup> steps",
+   "text": "Whole runs of the list, and whole periodic stretches of runs, are crossed in one operation: 8,711 births of a cursor, more than 10<sup>1224</sup> rounds, no halt. Births and collisions are run round by round near the cursor; where the head passes a long periodic stretch in such a round, the result is extended from 5, 6 and 7 copies (not proved). The same tape as the round-by-round simulator after each operation that ends within the first 6,000 rounds.",
+   "where": "<code>holdouts/1RB0LE_1RC1RF_1RD0RA_1LE0RC_1LC0LD_0RD---/py/births.py run 1RB0LC_1LA1RF_1LD0LE_1RE0RA_1LC0RD_0RE--- 300</code>"
+  },
+  {
    "level": "open",
    "title": "Does it halt from blank tape?",
    "text": "Not known. The machine halts only when F reads a 1, and that happens only as <code>D&gt; 1 0 1 1</code> (see below). Every bounce is a proved mover lemma except the cells where the head turns, and every collision seen to 1.6&times;10<sup>18</sup> steps at the ends of the movers is a lemma for all values of its gaps, none halting; an exact simulator finds no halt to 1.5&times;10<sup>18</sup>. But new shapes still turn up (two after 10<sup>15</sup> steps), and no invariant yet rules out one that halts. No regular invariant was found: CTL by SAT with up to 16&times;16 and 20&times;12 states, NGramCPS (widths 2 to 14, history, LRU), RepWL and a CPS over runs of alternating cells all fail, each because a window forgets how far away the left end of the tape is.",

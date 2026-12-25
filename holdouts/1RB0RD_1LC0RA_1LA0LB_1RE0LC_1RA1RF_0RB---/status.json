@@ -95,6 +95,12 @@
    "where": "<code>holdouts/1RB0RD_1LC0RA_1LA0LB_1RE0LC_1LC1RF_0RB---/py/trio.py</code> (its group items)"
   },
   {
+   "level": "trusted",
+   "title": "No halt in more than 10<sup>2279</sup> steps",
+   "text": "Whole runs of the list, and whole periodic stretches of runs, are crossed in one operation: 10,289 births of a cursor, more than 10<sup>1139</sup> rounds, no halt. Births and collisions are run round by round near the cursor; where the head passes a long periodic stretch in such a round, the result is extended from 5, 6 and 7 copies (not proved). The same tape as the round-by-round simulator after each operation that ends within the first 6,000 rounds.",
+   "where": "<code>holdouts/1RB0LE_1RC1RF_1RD0RA_1LE0RC_1LC0LD_0RD---/py/births.py run 1RB0RD_1LC0RA_1LA0LB_1RE0LC_1RA1RF_0RB--- 300</code>"
+  },
+  {
    "level": "open",
    "title": "Does it halt from blank tape?",
    "text": "Not known. The decider pipeline of bbchallenge left it open; no proof either way is recorded here yet.",
