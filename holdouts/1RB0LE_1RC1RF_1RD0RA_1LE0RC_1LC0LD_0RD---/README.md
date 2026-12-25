@@ -78,6 +78,57 @@ differs by a few. At birth 103 (round 14,113,759,038,498 here and 14,113,759,038
 separate questions, although a comparison of the front of the list below 10^13 rounds could not tell them apart
 (`py/births.py shadow`).
 
+## Where a halt could come from: random lists (25 December 2026)
+
+**Short answer.** A halt needs a coincidence of small numbers, and the numbers of the run only grow. This makes a halt
+very unlikely, but it is an estimate, not a proof.
+
+`c/births.cpp` does the operations of `py/births.py` in C++ (the same tape, block for block, at seven checkpoints up to
+2,500 births on all 12 machines; `py/births_cpp_check.py`). It has two uses.
+
+**The real runs, 8 minutes each.** None halted, and no `"110"` or `"1110"` ever stood directly before a separator
+(472,819 births together):
+
+| machine | births | rounds, more than |
+|---|---|---|
+| `1RB0LC_1RC0RA_1LA0LD_1LE0RB_1RB1LF_0LA---` | 36,134 | 10^4136 |
+| `1RB0RC_1LC0LD_1RA0LB_1LE0RA_1RA1LF_0LC---` | 59,568 | 10^3757 |
+| `1RB0RD_1LC0RA_1LA0LB_1RE0LC_1LC1RF_0RB---` | 53,238 | 10^3830 |
+| `1RB0LC_1RC0RA_1LA0LD_1LE0RB_1LC1LF_0LA---` | 52,397 | 10^3745 |
+| `1RB0RC_1LC0LD_1RA0LB_1LE0RA_1LB1LF_0LC---` | 28,255 | 10^3894 |
+| `1RB0RD_1LC0RA_1LA0LB_1RE0LC_1RA1RF_0RB---` | 33,786 | 10^3907 |
+| `1RB0LE_1RC1RF_1RD0RA_1LE0RC_1LC0LD_0RD---` | 54,354 | 10^3888 |
+| `1RB0LC_1RC0RA_1LA0LD_1LE0RB_1RD1LF_0LA---` | 31,277 | 10^3935 |
+| `1RB0RC_1LC0LD_1RA0LB_1LE0RA_1RD1LF_0LC---` | 28,256 | 10^3851 |
+| `1RB0RD_1LC0RA_1LA0LB_1RE0LC_1LD1RF_0RB---` | 33,291 | 10^3922 |
+| `1RB0LC_1LA1RF_1LD0LE_1RE0RA_1LC0RD_0RE---` | 29,952 | 10^3865 |
+| `1RB1LC_1LA0RE_0LD---_1RE0LF_1RF0RD_1LD0LB` | 32,311 | 10^3780 |
+
+**Random lists.** Start from `m | x1 | ... | xk | 1 | 1 | ...` with random numbers, 2 to 7 of them at the front, and a
+tail of up to 2^60 units. A cursor stops directly before a separator all the time, at a steady rate per birth, also in
+the real runs, because every counting phase lays a new tail of ones. What it leaves there is almost always `"0"`, `"1"`,
+`"10"`, `"00"` or `"11"`, from which no halt is known. `"110"` before a separator, the first stage of every known halt:
+
+| front numbers up to | births, all three tables | `"110"` before a separator |
+|---|---|---|
+| 2^4 | 1,330,800 | 49 |
+| 2^6 | 1,362,000 | 77 |
+| 2^8 | 1,374,600 | 6 |
+| 2^10 | 1,321,800 | 4 |
+| 2^12 | 1,665,600 | 0 |
+| 2^14 | 1,569,600 | 1 |
+| 2^16 | 1,540,200 | 0 |
+| 2^20 | 1,484,400 | 0 |
+| 2^60 | 18,044,000 | 0 |
+
+`"1110"` before a separator, the last stage, never came up, and none of these lists halted; nor did any in another 13.6
+million births from fronts up to 2^4 and 2^6. So no clean list that halts is known: the halting tapes of `collide_halts`
+have a cursor put in by hand.
+
+The small numbers of the tail were harmless in all of this. One guess at the reason: they start as ones, and crossing an
+odd run leaves an odd run, so they are not arbitrary small numbers. The danger is in the front, where a cursor has to stop a few pairs from another one, with a chance that falls as the
+numbers grow.
+
 ## Halting
 
 F on a 1 only; F from B on a 1, B (with a 1 ahead) from A on a 0, A only from C on a 1: it halts iff `C> 1 0 1 1` occurs.
@@ -109,6 +160,7 @@ Open.
 - The table may not be finite. Counting the short stretches of tape on which a round is run explicitly (runs of 8 or
   more kept only by parity), 1,092 different ones occur in the first 1,600 births, 1,328 in 3,200 and 1,595 in 6,400:
   still about 250 new ones per doubling.
+- Open: a list without a cursor that halts, or a proof that there is none. `c/births.cpp random` finds none.
 - That map alone will not prove the machine runs forever: whether a cursor stops just before a separator depends on the
   sizes of the budgets, not on their residues.
 
@@ -122,6 +174,9 @@ python3 holdouts/1RB0LE_1RC1RF_1RD0RA_1LE0RC_1LC0LD_0RD---/py/births.py run 1RB0
 python3 holdouts/1RB0LE_1RC1RF_1RD0RA_1LE0RC_1LC0LD_0RD---/py/births.py check all        # about a minute for the 12 machines
 python3 holdouts/1RB0LE_1RC1RF_1RD0RA_1LE0RC_1LC0LD_0RD---/py/births.py check6
 python3 holdouts/1RB0LE_1RC1RF_1RD0RA_1LE0RC_1LC0LD_0RD---/py/births.py regimes; python3 holdouts/1RB0LE_1RC1RF_1RD0RA_1LE0RC_1LC0LD_0RD---/py/births.py shadow
+g++ -O2 -std=c++17 -DBIG -o births holdouts/1RB0LE_1RC1RF_1RD0RA_1LE0RC_1LC0LD_0RD---/c/births.cpp -lgmpxx -lgmp && ./births run 1LC D 480   # needs libgmp-dev
+g++ -O2 -std=c++17 -o births64 holdouts/1RB0LE_1RC1RF_1RD0RA_1LE0RC_1LC0LD_0RD---/c/births.cpp && ./births64 random 1LC 5 40 12 6
+python3 holdouts/1RB0LE_1RC1RF_1RD0RA_1LE0RC_1LC0LD_0RD---/py/births_cpp_check.py ./births
 ```
 
 ## Pages

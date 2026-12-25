@@ -84,6 +84,10 @@ there. The machine stays **open**.
 
     python3 holdouts/1RB0LE_1RC1RF_1RD0RA_1LE0RC_1LC0LD_0RD---/py/births.py run 1RB0RC_1LC0LD_1RA0LB_1LE0RA_1RD1LF_0LC--- 300
 
+**Further in C++:** 28,256 births, more than 10^3851 rounds, no halt and never a `"110"` or `"1110"` before a separator
+(`c/births.cpp` in the same folder, `run 1RD B 480`). Its random lists say why a halt is unlikely: the word appears
+only when the numbers near the front are small (a heuristic, see there).
+
 ## Reproduce
 
 ```sh

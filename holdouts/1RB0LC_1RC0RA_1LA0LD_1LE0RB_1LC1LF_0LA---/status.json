@@ -107,6 +107,12 @@
    "where": "<code>holdouts/1RB0LE_1RC1RF_1RD0RA_1LE0RC_1LC0LD_0RD---/py/births.py run 1RB0LC_1RC0RA_1LA0LD_1LE0RB_1LC1LF_0LA--- 300</code>"
   },
   {
+   "level": "trusted",
+   "title": "No halt in more than 10<sup>3745</sup> rounds",
+   "text": "The same operations in C++ with exact big integers: 52,397 births of a cursor in 8 minutes, no halt, and never a <code>110</code> or <code>1110</code> directly before a separator, which every known halt needs. The program has the same tapes as the Python simulator at seven checkpoints up to 2,500 births. Every round takes at least one step, so the step count is larger.",
+   "where": "<code>holdouts/1RB0LE_1RC1RF_1RD0RA_1LE0RC_1LC0LD_0RD---/c/births.cpp</code>, <code>run 1LC A 480</code>"
+  },
+  {
    "level": "open",
    "title": "Does it halt from blank tape?",
    "text": "Not known. The two phases are understood one sweep at a time, but the rebuilding of the list in the left phase has not been reduced to a map. <b>Next step (5 December 2026).</b> Reduce the left phase's rebuilding of the list to a map, so that one right phase and one left phase become one step on the list of block lengths. The family R03 (one table core with cursors that triple blocks, 12 machines) shares the phases, and the same-table machines 1RB0LE_1RC1RF_1RD0RA_1LE0RC_1LC0LD_0RD---, 1RB0RD_1LC0RA_1LA0LB_1RE0LC_1RA1RF_0RB--- and 1RB0RC_1LC0LD_1RA0LB_1LE0RA_1LB1LF_0LC--- should share the map; DeepMind's stack reduction (PR 58, compiled here) is a Lean-proved starting point for it.",
