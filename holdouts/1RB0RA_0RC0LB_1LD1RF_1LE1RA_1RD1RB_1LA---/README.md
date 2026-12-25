@@ -39,8 +39,9 @@ This is the table of `1RB1LC_1LA1LD_1LD0LC_0LE0RD_1RA1LF_1RC---` started in its 
 from one epoch to the next is now known for that table (observed, exact on every tape tried): the tail is a counter with
 Fibonacci levels, fed by the oldest stack entries. See "The epoch map" in
 [that folder's README](../1RB1LC_1LA1LD_1LD0LC_0LE0RD_1RA1LF_1RC---/README.md) and `py/stackmap.py` there.
-A halt needs an exact coincidence between a stack entry and a Fibonacci number. Following the map through 12,000 stack
-entries of this machine's run finds none, and the chance that one ever comes is below 10^-5000 (heuristic). Open.
+The machine halts if an oversized stack entry (7 times the sum of all earlier ones) is read while the counter is low.
+This run then **halts when it reads block number 2.87·10^250**, after about 10^(2.6·10^250) steps. This is computed from the map, whose rounds with
+large entries are not proved, so it is not a proof. See "Oversized entries" in that folder's README and `py/oversized.py`.
 
 ## The ordinary rounds are proved (25 December 2026)
 
@@ -75,14 +76,14 @@ induction over the level (`pass`), the conversions of the stack are inductions o
 
 Following the rule on numbers (`py/roundmap.py far`, Python): the first hard round of this machine's run comes after
 1,423,529 rounds. The other two runs have none in 20,000,000 rounds, by which time the last block has about 6.2 million
-digits. Not proved: what happens in a hard round. That is where the coincidences of the epoch map live.
+digits. Not proved: what happens in a hard round. That is where the halt would happen.
 
 ## Status
 
 Open. The only halt is F reading a 1. F is entered after C reads a 1, about once per 50 steps; in the first 2·10^8
 steps (4,004,892 visits) it always had `0101` to its left and a 0 under the head. The block cycle never puts F on
 a 1; a halt could only come from the irregular moments (the turn at the left end, merging blocks), which the
-epoch map above describes (observed). A halt by that map would be an exact coincidence of two huge numbers.
+epoch map above describes (observed). By that map this machine halts (computed, not proved).
 
 - Lean, kernel: the halting configurations, 10^4 steps from blank (`lean/Blank.lean`); the block cycle for all
   counts (`lean/Rules.lean`). `native_decide`: 10^7 steps.

@@ -48,8 +48,9 @@ This is the table of `1RB1LC_1LA1LD_1LD0LC_0LE0RD_1RA1LF_1RC---` started in its 
 from one epoch to the next is now known for that table (observed, exact on every tape tried): the tail is a counter with
 Fibonacci levels, fed by the oldest stack entries. See "The epoch map" in
 [that folder's README](../1RB1LC_1LA1LD_1LD0LC_0LE0RD_1RA1LF_1RC---/README.md) and `py/stackmap.py` there.
-A halt needs an exact coincidence between a stack entry and a Fibonacci number. Following the map through 12,000 stack
-entries of this machine's run finds none, and the chance that one ever comes is below 10^-5000 (heuristic). Open.
+The machine halts if an oversized stack entry (7 times the sum of all earlier ones) is read while the counter is low.
+This run then **halts when it reads block number 1.42·10^3890**, after about 10^(1.3·10^3890) steps. This is computed from the map, whose rounds with
+large entries are not proved, so it is not a proof. See "Oversized entries" in that folder's README and `py/oversized.py`.
 
 ## The ordinary rounds are proved (25 December 2026)
 

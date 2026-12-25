@@ -60,26 +60,25 @@ top once per step and come out at the bottom once per level, so it never runs em
 **When x = 0 meets a large entry** (y >= F_k - 2), by direct simulation of every y for k = 3, 4, 5 with a large next entry
 z = 90:
 
-- F_k <= y <= 2F_(k+2) - 5, except the two values below: the tail comes back to y + 1; x = 1, k. Same as a touch and a pay.
+- F_k <= y <= F_(k+2) - 4: two epochs. The tail comes back to y + 1; x = 1, k. They push the sum s of the whole queue, then
+  about 6s.
+- F_(k+2) - 1 <= y <= 2F_(k+2) - 6: three epochs. The tail comes back to y + 1; x = F_(k-1) + 2, k - 1. They push s, about 2s, and then
+  about **28s**. Such a last entry is called oversized below.
 - y >= 2F_(k+2) - 4: **halt** (ten values of y tried for each k).
 - y = F_k - 1 or y = F_(k+2) - 2: **halt** when z is large (z = 90), no halt for some small z (z = 7 with k = 4, 5).
 - y = F_k - 2 or y = F_(k+2) - 3: no halt; y is used up and z grows by F_k - 1 or F_(k+2) - 2.
 
-**The large halting range is out of reach** (argument on the map, not formalized). Each step changes P = x + F_(k+1) by a
-fixed amount: +1 for pay and refill, 0 for touch, y + 2 for pop. So P is at least the sum of all entries used up, and at x = 0 it
-equals F_(k+1). A new top is at most 3 times the sum of everything on the stack plus x + F_k + 2, so an entry is at most
-about 3 times the sum of the entries pushed before it, and at x = 0 the next entry is at most about 3F_(k+1). A halt
-needs 2F_(k+2) - 4, about 3.236 F_(k+1).
+**What keeps the run out of the large halting range, and what does not.** Each step changes P = x + F_(k+1) by a fixed
+amount: +1 for pay and refill, 0 for touch, y + 2 for pop. So P is at least the sum of all entries used up, and at x = 0 it
+equals F_(k+1). An ordinary new top is at most 3 times the sum of everything pushed before it, plus terms that P covers,
+so at x = 0 an ordinary next entry is at most about 3F_(k+1). A halt needs 2F_(k+2) - 4, about 3.236 F_(k+1). An oversized
+entry is 7 times the sum before it (28s after s, s and 2s). For it the bound fails: **if an oversized entry is read while k
+is low, the machine halts.** An earlier version of this section missed the oversized entries and gave the chance of a halt
+as below 10^-5000. That was wrong. See "Oversized entries" below.
 
-**What is left is a coincidence**: x = 0 at the moment the next entry is exactly F_k - 1 or F_(k+2) - 2. The map alone can be
-followed far (`far`: entries exact, the climbs of x in one jump). In the first 12,000 entries of each of the three runs
-(k about 26,000, about 2^18000 epochs) x = 0 met a large entry 54, 505 and 380 times (in the order `A`, `E`, `C` of the
-start states), with y/F_k at most 3.71 (5.24 needed), and no coincidence. Large entries come in clusters: entries grow by
-a factor 8 per two entries, and k grows by 2 or 8/3 per entry over long stretches, depending on the parity of the entries,
-against log 8 / (2 log 1.618) = 2.16 needed to keep up. A coincidence has chance about 1/F_k at each meeting, so the chance
-that any of the three ever halts is below 10^-5000 (heuristic). Excluding it for good needs a proof that a number built
-from powers of 8 never equals a Fibonacci number minus 1 or 2 at such a moment. No congruence mod 2, 3, 4, 5, 7, 8 or 9
-rules it out: the differences take the residue 0 for each of these moduli.
+**The coincidences.** The exact values y = F_k - 1 and F_(k+2) - 2 can also halt. In the first 12,000 entries of each of the
+three runs x = 0 met a large entry 54, 505 and 380 times (in the order `A`, `E`, `C` of the start states), with y/F_k at
+most 3.71, and no coincidence. A later one has chance about 1/F_k at each meeting, below 10^-5000 in all (heuristic).
 
     python3 holdouts/1RB1LC_1LA1LD_1LD0LC_0LE0RD_1RA1LF_1RC---/py/stackmap.py rules 1 20      # random tapes, whole tape compared, k = 3..8
     python3 holdouts/1RB1LC_1LA1LD_1LD0LC_0LE0RD_1RA1LF_1RC---/py/stackmap.py real            # the three real runs, about 15 s
@@ -87,16 +86,56 @@ rules it out: the differences take the residue 0 for each of these moduli.
     python3 holdouts/1RB1LC_1LA1LD_1LD0LC_0LE0RD_1RA1LF_1RC---/py/stackmap.py large 4 90      # x = 0 under every y up to the halting range
     python3 holdouts/1RB1LC_1LA1LD_1LD0LC_0LE0RD_1RA1LF_1RC---/py/stackmap.py far 12000       # the map alone, 4 s
 
+## Oversized entries: two of the three machines halt, if the map is right (25 December 2026)
+
+This is a computation on top of the epoch map (`py/oversized.py`; its docstring gives the method). The map is only partly
+proved, so nothing here is a proof.
+
+| start | machine | oversized entries read | read near the bound | result |
+|---|---|---|---|---|
+| A | this one | 12, up to entry 5.2·10^249 | 5 | no halt; the next one is pushed after 10^8 entries are read |
+| C | `1RB0RA_0RC0LB_1LD1RF_1LE1RA_1RD1RB_1LA---` | 10 | 2 | **halts reading entry 2.87·10^250** (pushed while entry 561 was read), y = 1.138 times the bound |
+| E | `1RB1LF_1RC1LD_1LB1LE_1LE0LD_0LA0RE_1RD---` | 24 | 10 | **halts reading entry 1.42·10^3890** (pushed while entry 8,622 was read), y = 1.571 times the bound |
+
+The machine would make about 10^(2.6·10^250) steps from state C and about 10^(1.3·10^3890) from state E.
+
+How the entry can be computed without running that far: the first few hundred (for E, 9,000) entries, as exact integers,
+fix where the oversized entries are pushed. Between two events the pushed tops are alternately 3 and 1 times the sum so far
+with one parity, so the logarithm of entry 10^250 is known to hundreds of digits. When the level k is far above the entry
+read, reading is periodic and can be jumped over. When the entry has caught up with k, the state depends only on
+log_phi(entry) mod 6 and on one choice made when it caught up; the last 2,100 entries before each oversized one are then
+read one by one.
+
+What it rests on:
+
+- the epoch map, including the two- and three-epoch cases. `py/epoch_map.py test 150` compares whole tapes on random
+  states, the 6s and 28s tops included;
+- that the "one choice" is kept through a long phase. This was seen over 60,000 entries, not proved. The script stops if
+  the reading of the choice is not clear-cut;
+- 60-bit comparisons. No comparison with the halting bound was closer than 10^-9, and the script would stop at one;
+- that no coincidence happens on the way (not looked for beyond the first entries; chance negligible).
+
+Checks: level and parity agree with a direct run of the map (`c/far_map.cpp`, rounded sizes, exact parities) at 21, 23 and 23
+random entries up to number 790,000,000 for A, C and E, of which 0, 10 and 1 were near the bound. The direct run also reads
+C's first oversized entry, number 1,344,249,414, far below the bound, as computed. The results do not change with the number
+of entries taken as exact integers (700 and 2,500 for A, 700 to 2,300 for C, 9,000 and 9,500 for E).
+
+    python3 holdouts/1RB1LC_1LA1LD_1LD0LC_0LE0RD_1RA1LF_1RC---/py/epoch_map.py test 150
+    python3 holdouts/1RB1LC_1LA1LD_1LD0LC_0LE0RD_1RA1LF_1RC---/py/oversized.py run C 700       # 2 s;   run A 2500 takes 11 s, run E 9000 takes 45 s
+    g++ -O2 -o far holdouts/1RB1LC_1LA1LD_1LD0LC_0LE0RD_1RA1LF_1RC---/c/far_map.cpp && ./far C 100000000 7000000 | grep '^[0-9]' > pts && python3 holdouts/1RB1LC_1LA1LD_1LD0LC_0LE0RD_1RA1LF_1RC---/py/oversized.py probe C pts
+
 ## Does it halt?
 
 The halting transition is F1. F is entered only from E1 (`1LF`), so a halt needs E on a 1 with a 1 to its left. A
 round never does that, so a halt could only come at the end of an epoch. By the epoch
-map it needs an exact coincidence between a stack entry and a Fibonacci number. Open.
+map it needs an oversized entry read while the level is low (or a coincidence). This run passes its first 12 oversized
+entries; later ones are not known. Open.
 
 ## For later
 
 - Prove the four rules of the epoch map for all sizes (Lean). The induction is on the levels E(k).
-- The coincidence question above is the whole of the halting question, if the map is right.
+- Prove the hard rounds (y >= F_k), which push the 6s and 28s tops, and the halt for y >= 2F_(k+2) - 4. With them, and a
+  proof that the "one choice" is kept, the halts from states C and E would become theorems.
 - `bbtools.cycles` with block size 5 accelerates the run (3·10^9 steps in under 100 s). Its cycle rules are about
   120 KB of Lean each, so none are kept here.
 
@@ -104,6 +143,8 @@ map it needs an exact coincidence between a stack entry and a Fibonacci number. 
 
 - `lean/Rules.lean`: `round`, generated by `py/gen_rules.py` (`bbtools.symtm`).
 - `c/tok.c`: prints the tape at events (here: state D at the left end), tokenized into the words p, q, S, r.
+- `py/epoch_map.py`: the map with the exact tops of all cases; `py/oversized.py`: the computation above;
+  `c/far_map.cpp`: the map followed entry by entry.
 - `c/epoch.cpp`, `py/stackmap.py`: one epoch by direct simulation, and the epoch map with its checks.
 
 ## The ordinary rounds are proved (25 December 2026)
