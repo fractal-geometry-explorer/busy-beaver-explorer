@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-25",
+ "prs": [],
+ "kind": "analysis",
+ "title": "1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LF---_0RD1LB: several collisions have not produced the three breaks a halt needs",
+ "text": "For 1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LF---_0RD1LB, three units halt only behind a rhythm with at least three breaks. Searching backwards from the halts: with exactly three breaks, two colliding pairs in a row never lead to a halt (complete). With four breaks two pairs can turn one incoming break into the last three, but no pair behind an ordinary row sends a rhythm with at most two breaks that starts this route. Halts with five or more breaks, and routes with more incoming breaks, are open, as is the machine.",
+ "rests": "computation",
+ "machines": [
+  "1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LF---_0RD1LB"
+ ]
+}

@@ -51,8 +51,8 @@ touches another front. Later (24 December): no minimum gap seems to be needed. E
 1, 3, 4, each 4 directly after a 1, is safe, and the run from blank tape is in this set at its first trip; proving the
 set safe would decide the machine. See the last section of [decode/FRONTS-PUSHDOWN.md](decode/FRONTS-PUSHDOWN.md).
 The rule about the 4s is needed: without it some words halt (`5 4134314434444414` in trip 295; 25 December). A halt needs `2 2` in the word at some
-earlier time (proved in `lean/HaltNeeds22.lean`), which the run from blank tape has not shown in 320,767 trips.
-Words made only of the pairs `1 3` and `1 4`, where the run starts, avoid it up to 16 pairs, but some with 25 pairs or more reach it. See "What a halt needs" in [decode/STACK.md](decode/STACK.md).
+earlier time (proved in `lean/HaltNeeds22.lean`), which the run from blank tape has not shown in 300 million trips (`decode/oneway/jump.cpp`).
+Words made only of the pairs `1 3` and `1 4`, where the run starts, avoid it up to 16 pairs, but some with 25 pairs or more reach it. See "What a halt needs", "From birth to birth" and "A second front" in [decode/STACK.md](decode/STACK.md).
 
 ## For later
 
