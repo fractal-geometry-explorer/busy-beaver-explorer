@@ -2,3 +2,4 @@ Zone.lean
 Moves.lean
 RegMoves.lean
 ColMoves.lean
+GapMoves.lean

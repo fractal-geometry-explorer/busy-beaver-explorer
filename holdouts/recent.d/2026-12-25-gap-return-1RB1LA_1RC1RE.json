@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-25",
+ "prs": [],
+ "kind": "progress",
+ "title": "1RB1LA_1RC1RE_1RD0RD_1LA1RC_1RF0LE_1RA---: even or odd decides how a collapse ends",
+ "text": "After a stopped collapse this machine builds a new counter in the gap. Lean now proves, for every gap length, how the head comes back over the string that stopped the collapse: an even distance gives a normal return, an odd one a second erasing sweep, as long as the left part of the tape answers its packets. How long it does is open, and a later collapse could change even to odd, so a normal return for every long block is not proved and may be false. The machine stays open.",
+ "rests": "Lean kernel (lean/Gap.lean); exact runs for blocks up to 20,000 words and a jump run up to about 2*10^10 words (py/gap.py)",
+ "machines": [
+  "1RB1LA_1RC1RE_1RD0RD_1LA1RC_1RF0LE_1RA---"
+ ]
+}
