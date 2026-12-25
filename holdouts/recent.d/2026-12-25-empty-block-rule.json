@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-25",
+ "prs": [],
+ "kind": "structure",
+ "title": "What a counter does when a block runs out: 1RB1LF_1RC0RA_0RD1RA_1RE1LA_0LA---_1RF0LD",
+ "text": "1RB1LF_1RC0RA_0RD1RA_1RE1LA_0LA---_1RF0LD is a binary counter whose bits sit between blocks, and what happens when a block is empty was the open part. The walls model of its relative 1RB0RE_0RC1RE_1RD1LE_0LE---_1RA1LF_1RF0LC (same table, another start), completed for short gaps, gives the rule. It equals the machine on 60,000 random tapes and at all 17,902 visits of the run up to 3*10^8 steps. Followed for 10^300 visits there is no halt, and the chance of a later one is about 10^-5. The rule is observed, not proved, and the machine stays open.",
+ "rests": "computation (observed rules); the odds are heuristic",
+ "machines": [
+  "1RB1LF_1RC0RA_0RD1RA_1RE1LA_0LA---_1RF0LD",
+  "1RB0RE_0RC1RE_1RD1LE_0LE---_1RA1LF_1RF0LC"
+ ]
+}
