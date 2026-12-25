@@ -6533,7 +6533,7 @@
      "pr": [],
      "map": false,
      "dm": "",
-     "route": "decode",
+     "route": "proof",
      "tier": "orbit",
      "threads": [
       "Decode the hole-wandering block triple"
