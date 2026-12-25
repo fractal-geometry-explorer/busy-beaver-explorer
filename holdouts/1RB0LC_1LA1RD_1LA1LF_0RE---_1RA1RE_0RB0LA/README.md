@@ -192,7 +192,30 @@ once the lengths of the runs are ignored.
 - Each end by itself does come back: in 10<sup>10</sup> to 10<sup>11</sup> steps (b = 41) the last 240 runs at the right end, and the first
   120 at the left, agree (run lengths ignored) with those of a tape at a quarter of the steps or earlier, but both ends
   together only for 60 runs.
-- A later return is not excluded. The next question is how the right end writes the fixed part of a round from the one before.
+- A later return is not excluded.
+
+**How one round's list makes the next** (`py/round_rule.py`, `c/wordmap.cpp`, measured). Time is counted in arrivals at the
+left end. With both ends at rest everything moves at a constant speed, in cells a visit:
+
+| left end | tokens | walls (groups of cuts `11`) | right end |
+|---|---|---|---|
+| &minus;7/3 | &minus;6 | +16 | +5, writing one t<sub>5</sub> a visit |
+
+- So a word written at visit t is eaten at about 3t. The left end turns it into walls, which reach the right end at about 5t
+  and write a new word there. This is where the factor 5 between rounds comes from: a long run t<sub>5</sub><sup>n</sup> between two
+  words becomes one of about 5n.
+- *One word alone.* On the tape S t<sub>5</sub><sup>N</sup> word t<sub>5</sub><sup>M</sup> R the new word does not depend on N and M (16 words, 2 rest
+  states at each end, 4 pairs N, M: no exception in 64 cases). While the left end stays in its usual rest state the new
+  word ends at visit 5t + c exactly, with c fixed by the word and the state of the right end. With a, b, c, d =
+  t<sub>2</sub>, t<sub>5</sub>, t<sub>8</sub>, t<sub>11</sub>: a &rarr; aaa c a c aaa, aa &rarr; nothing, ababa &rarr; aaa c a c a c aaa. Each end has only two rest
+  states in all these tests.
+- *With words behind it.* The walls cross all later words before they reach the right end, and this changes what they
+  write: a with one a behind it gives ababacabaa, with two, three or four of them ababacababa. So the rule is a map of a
+  word and all that lies behind it, not of the word alone.
+- *Not closed so far.* Cut at runs of 20 or more t<sub>5</sub>, the simplest tapes of rounds 3, 4 and 5 (b = 41) have 27, 48 and 98
+  different words, of which only 1, 7 and 10 were on such a tape before. The longest word has 114, 125 and 125 runs.
+- *Next.* List the groups of walls and what crossing each word does to them. A proof needs a set of groups and words that
+  this leaves closed.
 
 **Control** (`end_table.py control`, 5&middot;10<sup>8</sup> steps). Matching visits alone prove little: eight unrelated token
 tapes also spend most visits in these cycles (56% to 77% at the left, 73% to 85% at the right). But the longest stretch

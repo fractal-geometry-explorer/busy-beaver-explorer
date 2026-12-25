@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-25",
+ "prs": [],
+ "kind": "structure",
+ "title": "Why the rounds of the token queue grow by a factor 5",
+ "text": "1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA and 1RB1LC_1LA0RE_0LD---_1LB1LD_1RB1RF_0LA0RB are one tape with 66 or 41 copies of a token. Its rounds follow a simple rule of moving parts: a word that the right end writes at visit t is eaten by the left end at about visit 3t, and the walls it turns into write a new word at about visit 5t. One word on an empty tape always gives the same new word. With other words behind it the walls change on the way, and new words keep appearing, so this is no proof yet. Both machines stay open.",
+ "rests": "Python and C++ experiments (round_rule.py, wordmap.cpp), measured",
+ "machines": [
+  "1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA",
+  "1RB1LC_1LA0RE_0LD---_1LB1LD_1RB1RF_0LA0RB"
+ ]
+}

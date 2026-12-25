@@ -30,6 +30,13 @@ int q = 0;
 bool facing_left = false;
 ll steps = 0;
 
+void read_table() {
+  for (int i = 0; i < 6; i++) for (int a = 0; a < 2; a++) {
+    const char *p = TABLE + 7 * i + 3 * a;
+    to[i][a] = *p == '-' ? -1 : p[2] - 'A';
+    wr[i][a] = p[0] - '0'; right_[i][a] = p[1] == 'R';
+  }
+}
 void push(Side &s, int form, int j, ll n) {
   if (n == 0) return;
   if (form > 1 && !s.empty() && s.back().form == form && s.back().j == j) s.back().n += n;
@@ -102,6 +109,20 @@ bool move() {
   return true;
 }
 
+// a block among the last k items of the left side: the head is not at the left end
+bool block_near(size_t k) {
+  for (size_t i = l.size() > k ? l.size() - k : 0; i < l.size(); i++) if (l[i].form > 1) return true;
+  return false;
+}
+
+// after a move: is this an arrival at the left end?  `away`: the head has left the end since the last one
+bool arrival(bool &away) {
+  if (!away) { away = l.size() > 14 || block_near(15); return false; }
+  if (l.size() >= 6 || block_near(6)) return false;
+  away = false;
+  return true;
+}
+
 // the tape as runs of equal pieces; l holds cells only here
 vector<Run> pieces() {
   vector<Run> out;
@@ -127,30 +148,21 @@ vector<Run> pieces() {
   return out;
 }
 
+#ifndef NO_MAIN
 int main(int argc, char **argv) {
   if (argc < 3) { fprintf(stderr, "usage: returns B STEPS [ARRIVAL]\n"); return 1; }
   ll b = atoll(argv[1]), show = argc > 3 ? atoll(argv[3]) : 0;
   double limit = atof(argv[2]), next = 1e6;
-  for (int i = 0; i < 6; i++) for (int a = 0; a < 2; a++) {
-    const char *p = TABLE + 7 * i + 3 * a;
-    to[i][a] = *p == '-' ? -1 : p[2] - 'A';
-    wr[i][a] = p[0] - '0'; right_[i][a] = p[1] == 'R';
-  }
+  read_table();
   for (const char *p = "10111110111110101010101010111011"; *p; p++) cell(l, *p - '0');
   push(r, T, 0, 1); push(r, T, 1, b); push(r, T, 0, 3); push(r, T, 2, 1); push(r, T, 0, 6);
 
   unordered_map<uint64_t, ll> last;           // form -> its last arrival
   ll arrivals = 0, seen = 0, wait = 0, fewest = 0, at = 0;
   bool away = true;
-  auto block_near = [&](size_t k) {
-    for (size_t i = l.size() > k ? l.size() - k : 0; i < l.size(); i++) if (l[i].form > 1) return true;
-    return false;
-  };
   while (steps < limit) {
     if (!move()) { printf("HALT after %lld steps\n", steps); return 0; }
-    if (!away) { away = l.size() > 14 || block_near(15); continue; }
-    if (l.size() >= 6 || block_near(6)) continue;
-    away = false;
+    if (!arrival(away)) continue;
     arrivals++;
     vector<Run> tape = pieces();
     if (arrivals == show) { for (Run &x : tape) printf("%d %d %lld\n", x.len, x.cut, x.n); return 0; }
@@ -171,3 +183,4 @@ int main(int argc, char **argv) {
   printf("b = %lld, %.3g steps, %lld arrivals: forms seen before %lld, longest wait %lld arrivals\n", b,
          (double)steps, arrivals, seen, wait);
 }
+#endif
