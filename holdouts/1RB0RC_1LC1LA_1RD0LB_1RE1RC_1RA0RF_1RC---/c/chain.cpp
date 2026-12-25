@@ -3,8 +3,9 @@
 //   /tmp/chain check                     same lists as the rule-by-rule game, 3e7 rules from each start
 //   /tmp/chain run 1e12                  from the four starts; about 20 minutes on 4 cores
 //   /tmp/chain random 20000000 5000 60 21   random starting gap lists: tapes, rules, longest list in words, seed
+//   /tmp/chain force 200000 60000 4 4 5 6   real positions with blocks put under the head
 // Counted: a block 2 on a bare 4 (a 4 on something other than a 6 or the end) growing to 6, a larger block there growing
-// (6 to 10), a block 4 directly on a block 4 that is not the farthest one, the event of lean/OneStop.lean, a stop.
+// (6 to 10), a block 4 directly on a block 4 that is not the farthest one, the event of lean/OneStop.lean, the gate of lean/Gate.lean, a stop.
 #include <bits/stdc++.h>
 using namespace std;
 typedef long long ll;
@@ -51,12 +52,13 @@ struct Game {
   }
 };
 struct Count {
-  ll grow2 = 0, grow6 = 0, pair44 = 0, event = 0, stop = 0;
+  ll grow2 = 0, grow6 = 0, pair44 = 0, event = 0, gate = 0, stop = 0;
   void look(const Game& g) {
     size_t z = g.G.size();
     if (g.m == 'R' && g.L.back().v % 3 == 0 && g.block(2) == 4 && g.block(3) && g.block(3) != 6)
       (g.block(1) == 2 ? grow2 : grow6) += g.block(1) != 4;
     pair44 += g.block(0) == 4 && g.block(1) == 4 && g.block(2);
+    gate += g.m == 'R' && g.L.back().v == 4 && z > 2 && g.G[z - 1].v == 1 && g.G[z - 2].v == 2 && g.G[z - 2].n == 1 && g.G[z - 3].v == 1;
     event += g.m == 'C' && !g.o && z > 2 && g.G[z - 1].v == 1 && g.G[z - 2].v == 2 && g.G[z - 2].n == 1 && g.G[z - 3].v == 1;
   }
 };
@@ -90,13 +92,13 @@ int main(int argc, char** argv) {
       Game g = start(q); Count c;
       while (g.t < T && !c.stop) { c.look(g); c.stop = !g.step(); }
       #pragma omp critical
-      printf("start %c: %.4g rules, 2 to 6: %lld, 6 to 10: %lld, 4 on 4: %lld, event: %lld, stop: %lld\n",
-             "ABCE"[q], (double)g.t, c.grow2, c.grow6, c.pair44, c.event, c.stop);
+      printf("start %c: %.4g rules, 2 to 6: %lld, 6 to 10: %lld, 4 on 4: %lld, event: %lld, gate: %lld, stop: %lld\n",
+             "ABCE"[q], (double)g.t, c.grow2, c.grow6, c.pair44, c.event, c.gate, c.stop);
     }
   } else if (cmd == "random" && argc == 6) {
     // words S = 1, P = 2 2, Q = 4 2 (nearest gap first), a P behind every S, no S nearest to the head: then lean's Trip.Neat holds
-    ll N = atoll(argv[2]), T = atof(argv[3]), sg2 = 0, sg6 = 0, t6 = 0, t44 = 0, tev = 0, tst = 0; int len = atoi(argv[4]), seed = atoi(argv[5]);
-    #pragma omp parallel for schedule(dynamic) reduction(+ : sg2, sg6, t6, t44, tev, tst)
+    ll N = atoll(argv[2]), T = atof(argv[3]), sg2 = 0, sg6 = 0, t6 = 0, t44 = 0, tev = 0, tga = 0, tst = 0; int len = atoi(argv[4]), seed = atoi(argv[5]);
+    #pragma omp parallel for schedule(dynamic) reduction(+ : sg2, sg6, t6, t44, tev, tga, tst)
     for (ll i = 0; i < N; i++) {
       mt19937_64 r(seed * 1000003ull + i); int n = r() % len + 1, w = r() % 4 + 1; char last = 0; Game g; g.L = {{4, 1}};
       for (int k = 0; k <= n; k++) {
@@ -107,9 +109,26 @@ int main(int argc, char** argv) {
         else push(g.G, 2, 2), last = 'P';
       }
       Count c; while (g.t < T && !c.stop) { c.look(g); c.stop = !g.step(); }
-      sg2 += c.grow2; sg6 += c.grow6; t6 += c.grow6 > 0; t44 += c.pair44 > 0; tev += c.event > 0; tst += c.stop;
+      sg2 += c.grow2; sg6 += c.grow6; t6 += c.grow6 > 0; t44 += c.pair44 > 0; tev += c.event > 0; tga += c.gate > 0; tst += c.stop;
     }
-    printf("%lld tapes, %lld rules each: 2 to 6: %lld times; 6 to 10: %lld times, on %lld tapes; tapes with 4 on 4: %lld, event: %lld, stop: %lld\n",
-           N, T, sg2, sg6, t6, t44, tev, tst);
-  } else return puts("check | run RULES | random TAPES RULES WORDS SEED"), 1;
+    printf("%lld tapes, %lld rules each: 2 to 6: %lld times; 6 to 10: %lld times, on %lld tapes; tapes with 4 on 4: %lld, event: %lld, gate: %lld, stop: %lld\n",
+           N, T, sg2, sg6, t6, t44, tev, tga, tst);
+  } else if (cmd == "force" && argc > 4) {
+    // blocks (farthest first) put under the head in real return positions; those that lean's Trip.Neat excludes are skipped
+    ll N = atoll(argv[2]), T = atof(argv[3]), used = 0, tga = 0, tst = 0, alone = 0; vector<int> end; vector<Game> pos; mt19937_64 r(5);
+    for (int i = 4; i < argc; i++) end.push_back(atoi(argv[i]));
+    for (int q = 0; q < 4; q++) for (Game g = start(q); g.t < 300000000; g.step())
+      if (g.t > 1000 && r() % 300 == 0 && g.m == 'R' && g.L.back().v == 5 && !g.G.empty()) pos.push_back(g);
+    #pragma omp parallel for schedule(dynamic) reduction(+ : used, tga, tst, alone)
+    for (ll i = 0; i < N; i++) {
+      mt19937_64 q(i * 77 + 1); Game g = pos[q() % pos.size()];
+      if (end.back() == 4 && g.G.back().v > 2) continue;
+      for (int b : end) push(g.L, b);
+      Count c; ll last = g.t + T;
+      while (g.t < last && !c.stop) { c.look(g); c.stop = !g.step(); }
+      used++; tga += c.gate > 0; tst += c.stop; alone += c.stop && !c.gate;
+    }
+    printf("%lld positions with the blocks", used); for (int b : end) printf(" %d", b);
+    printf(" added: gate in %lld, stop in %lld, stop without the gate in %lld (%lld rules each)\n", tga, tst, alone, T);
+  } else return puts("check | run RULES | random TAPES RULES WORDS SEED | force TRIALS RULES BLOCK..."), 1;
 }

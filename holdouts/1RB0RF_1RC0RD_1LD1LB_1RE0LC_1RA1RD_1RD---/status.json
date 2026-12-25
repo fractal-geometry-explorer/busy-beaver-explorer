@@ -136,6 +136,12 @@
    "where": "<code>neat_next</code>, <code>not_halts_of_no_meet</code>, <code>four_of_no_meet</code>, <code>holdouts/1RB0RC_1LC1LA_1RD0LB_1RE1RC_1RA0RF_1RC---/lean/OneStop.lean</code>"
   },
   {
+   "level": "kernel",
+   "title": "The gate: two blocks 4 in a row with a gap 1 beside them",
+   "text": "A sharper condition than the event above. Any stop of the game needs the head, on its way back, to read two blocks 4 in a row with a gap 1 beside them. The other form of the event, over a block 6, is proved harmless. If this gate never comes from the four starting positions, none of the four machines with this table halts. Whether it can come is open.",
+   "where": "<code>tidy_next</code>, <code>gate_before</code>, <code>four_of_no_gate</code>, <code>holdouts/1RB0RC_1LC1LA_1RD0LB_1RE1RC_1RA0RF_1RC---/lean/Gate.lean</code>"
+  },
+  {
    "level": "trusted",
    "title": "The game ran 10<sup>10</sup> rules without a stop",
    "text": "From each of the four starting positions, 10<sup>10</sup> rules, about 6.3&middot;10<sup>10</sup> machine steps. The lists agree with the machine's own tape in 1,612 places.",
@@ -227,7 +233,7 @@
     "eyebrow": "Next",
     "heading": "What to try next",
     "html": [
-     "<p><b>Shared work (25 December 2026).</b> Four open machines run one transition table from different start states, this one included. Lean now reduces all four to one short game on two lists of numbers: if the game never stops, none of them halts. See <a href=\"../1RB0RC_1LC1LA_1RD0LB_1RE1RC_1RA0RF_1RC---/explainer.html#trip-game\">The whole machine as a game on two lists</a>. Any stop needs one particular rare event first (Lean); it has not been seen, and nobody has shown that it cannot happen.</p>",
+     "<p><b>Shared work (25 December 2026).</b> Four open machines run one transition table from different start states, this one included. Lean now reduces all four to one short game on two lists of numbers: if the game never stops, none of them halts. See <a href=\"../1RB0RC_1LC1LA_1RD0LB_1RE1RC_1RA0RF_1RC---/explainer.html#trip-game\">The whole machine as a game on two lists</a>. Any stop needs one particular event first (Lean): two blocks of four 1s in a row, crossed with a gap 1 beside them. It has not been seen, and nobody has shown that it cannot happen.</p>",
      "<p><b>Next step (5 December 2026).</b> It has the same table as 1RB0RC_1LC1LA_1RD0LB_1RE1RC_1RA0RF_1RC--- with a different start, and the same defect picture, so build the defect collision table once (defect kinds and speeds from the run, then symbolic runs of each meeting and each end) and apply it to both starts. The random-tape screen is unusually quiet here (single and triple flips never halt, uniform random tapes halt only 6 of 50 times), which makes a local invariant plausible.</p>"
     ]
    },

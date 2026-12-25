@@ -236,6 +236,46 @@ g++ -O3 -march=native -fopenmp -std=c++17 -o /tmp/chain c/chain.cpp
 /tmp/chain random 20000000 5000 60 21     # about 2 minutes
 ```
 
+## The gate: a sharper condition (25 December 2026)
+
+The event of `lean/OneStop.lean` does happen from ordinary starting lists, but only in a harmless form. `lean/Gate.lean`
+(kernel) removes that form.
+
+**The gate:** the head, on its way back, comes onto a block 4 while the gaps next to it are `1 2 1`. The head leaves those
+gaps when it has just crossed another block 4 with a gap 1 next to it (`gate_before`). So two blocks 4 in a row must be read
+with a gap 1 beside them.
+
+**Proved.** If the gate never comes from the four starting positions, none of the four holdouts halts (`four_of_no_gate`).
+On the way (`tidy_next`):
+
+- a gap 3 is always used up at once: the block behind it is a 3 or a 6, a wall, and then state F or C with an open block 3 reads it;
+- so state C with an empty open block has just closed a 4 or a 6. Over a 6 the event is harmless: eight rules later the
+  position is an ordinary one again;
+- over a 4 the event needs the gaps `4 1 2 1`, and those can only come from the gate.
+
+**Observed.** In 10^12 rules from each of the four starts (`c/chain.cpp`) the gate never came.
+
+- About 400 million more starting lists of the words `1`, `2 2`, `4 2` were played, most of them bred from the lists that had
+  got furthest. None stopped. In two of the searches 69 separate families reached the event; in the lists looked at in detail
+  it was always over a 6. About 210 million of the lists were watched for the gate, and it never came.
+- What is missing is the step from the pair to the gate. The block right above the pair has to grow twice, for example 5 to 9
+  to 13. The first growth was found in 18 families, the second in none.
+- With blocks put by hand into real positions the gate does lead to stops, and no stop came without it:
+
+| blocks added (farthest first) | positions | gate | stop within 60,000 rules |
+|---|---|---|---|
+| `4 4` | 104,799 | 104,742 | 231 |
+| `4 4 10` | 200,000 | 200,000 | 440 |
+| `4 4 5 6` | 200,000 | 257 | 26 |
+| `4 4 5 9` | 200,000 | 0 | 0 |
+
+So no stop has been seen from any list that was not altered by hand, and the machines stay open. The most promising
+question left is whether a second wall can stand right above the grown block on a pair of blocks 4.
+
+```sh
+/tmp/chain force 200000 60000 4 4 5 6     # c/chain.cpp; a few seconds
+```
+
 <!-- related machines: written by holdouts/related.py -->
 
 ## Related machines

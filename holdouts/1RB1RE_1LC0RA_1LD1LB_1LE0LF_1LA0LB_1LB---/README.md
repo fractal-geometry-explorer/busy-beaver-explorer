@@ -104,6 +104,9 @@ One event must come before any stop of that game: state C with an empty open blo
 ([`lean/OneStop.lean`](../1RB0RC_1LC1LA_1RD0LB_1RE1RC_1RA0RF_1RC---/lean/OneStop.lean), kernel). If it never comes, this machine never halts. It has not been
 seen in 10^12 rules, and it is not known whether it can happen.
 
+A sharper form ([`lean/Gate.lean`](../1RB0RC_1LC1LA_1RD0LB_1RE1RC_1RA0RF_1RC---/lean/Gate.lean), kernel): any stop needs the head to cross two blocks 4 in a
+row with a gap 1 beside them. If that never happens, this machine never halts.
+
 <!-- related machines: written by holdouts/related.py -->
 
 ## Related machines
