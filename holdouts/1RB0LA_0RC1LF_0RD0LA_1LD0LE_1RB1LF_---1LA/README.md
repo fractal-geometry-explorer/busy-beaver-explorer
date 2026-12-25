@@ -34,11 +34,18 @@ arrival at the blank right end the machine applies h to the list in front of the
 `Phi(L) 3^(2n+2) K`, where `Phi` applies `s s s h s h` in that order. The run has this form from step 16,063 on, with
 L = 3 5 6 6 4 3 3 6 6 6. Nothing comes back from the left, so iterating `Phi` on this list decides the machine.
 
-**The left list.** Its settled right part repeats every 32 rounds and grows; an unsettled part is left at the left end
-(2,318 of 23,310 blocks after 55,104 rounds). Deep in the list the moves are almost all s, with single h moves that
-travel left through the blocks 5, 6 and 2 3. At the leftmost block, a 3, a lone h adds a block 5. After round 2,048 the h
-moves arrive there about 74 moves apart, never with fewer than 5 between them. A halt seems to need several of them bunched
-together; this is an observation, not a proof.
+**The settled part and its signal.** At round 80 the left list begins, next to the lattice, with 41 blocks `P` that come
+back after every 32 rounds. Those rounds add a stretch of about 12 blocks left of `P` and hand one word of moves to the
+rest `L` of the list. Stretch and word depend only on the previous stretch and word, and from the 76th on they repeat with
+period 160. So every 5,120 rounds the settled part grows by the same 1,950 blocks and sends the same 10,072 moves: 9,932
+times s and 140 times a lone h, with 67 to 74 s between two h. What remains is the list `L1` of 59 blocks (round 80)
+under this signal.
+
+**The rest of the list.** A lone h passes a block 5, a block 6 or a pair 2 3 and moves on, and at the leftmost block, a
+3, it adds a block 5. Each block passed changes the distance between two h by at most one, so the distances wander and
+groups form: `h s h s h h` arrived near round 77,776 and `h s h s h h s h s h` near round 1,012,144. So "two h never meet
+at the leftmost block" is false. No word of fewer than 21 moves s and h ends badly at a leftmost 3 (all tried); the first
+bad one has 14 h and makes the machine run left for ever.
 
 The machine halts only when F reads a 0. F is entered from B or E reading a 1 and moving left, so `0 B> 1` and
 `0 E> 1` halt at once, and `0 1 1 D> 0` after three steps.
@@ -54,19 +61,24 @@ The machine halts only when F reads a 0. F is entered from B or E reading a 1 an
   the kernel (`rounds_ok`), 2,000 by `native_decide` (`rounds_ok_native`).
 - `c/leftlist.cpp` (trusted, our code): the left list alone, 65,536 rounds without a halt, exactly 453,825,411,361
   machine steps. The first 1,500 rounds agree with the machine, tape and step count.
+- `lean/Signal.lean` (kernel, but the two sizes by `native_decide`): the settled part runs by itself (`signal_step`), the
+  signal has period 160 words (`sig_periodic`), and the 59 blocks under the signal decide the machine
+  (`not_halts_of_signal`, `halts_of_signal_break`).
+- `c/signal.cpp` (trusted, our code): the 59 blocks under the signal, 1,280,080 rounds without a halt, exactly 172,196,097,477,637
+  machine steps. The step count at round 65,552 is that of `leftlist.cpp`.
 - `c/visits.c` (trusted, our code): in the first 2·10⁸ steps the machine is in state F 9,297,309 times, always on a 1.
 
 ## What is open, next steps
 
-Whether `s s s h s h` can be applied to 3 5 6 6 4 3 3 6 6 6 for ever. A third outcome besides "for ever" and "halt" is a
+Whether the signal can be applied to `L1` for ever. A third outcome besides "for ever" and "halt" is a
 turn that runs left for ever; it has not occurred and would also mean no halt.
 
 Searches for a finite set of local situations without a halt all failed (25 December 2026): windows of 2 to 8 blocks,
 the last moves seen by a block (up to 42 letters, or up to 4 h moves with their gaps), and combinations. The words near
 the right end are crowded with h and those at the left end are not, so a proof needs something that tells the two apart.
 
-**Next step.** The settled part of the left list sends about one h to the left for every 32 rounds. Describe that signal, then
-show that two h moves never meet at the leftmost block. NGramCPS (n ≤ 10) and window CTL (K ≤ 7) leave the machine open.
+**Next step.** Find how the distances between the h moves change on their way through the blocks, which decides how large
+the groups at the leftmost block can get. NGramCPS (n ≤ 10) and window CTL (K ≤ 7) leave the machine open.
 
 ## Deciders tried (F11, 13 November 2026)
 
@@ -88,6 +100,7 @@ of: D with 0 two left, 1 left, 1 under the head.
 ```sh
 . /etc/profile.d/lean.sh && holdouts/1RB0LA_0RC1LF_0RD0LA_1LD0LE_1RB1LF_---1LA/lean/check.sh
 g++ -O2 -o leftlist holdouts/1RB0LA_0RC1LF_0RD0LA_1LD0LE_1RB1LF_---1LA/c/leftlist.cpp && ./leftlist 1500 check && ./leftlist 65536
+g++ -O2 -std=c++17 -o signal holdouts/1RB0LA_0RC1LF_0RD0LA_1LD0LE_1RB1LF_---1LA/c/signal.cpp && ./signal 8192
 python3 holdouts/1RB0LA_0RC1LF_0RD0LA_1LD0LE_1RB1LF_---1LA/py/rules.py     # rewrites lean/Rules.lean
 python3 holdouts/1RB0LA_0RC1LF_0RD0LA_1LD0LE_1RB1LF_---1LA/py/turns.py 3e6 50
 ```

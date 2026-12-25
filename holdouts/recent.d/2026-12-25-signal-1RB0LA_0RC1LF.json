@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-25",
+ "prs": [],
+ "kind": "structure",
+ "title": "1RB0LA_0RC1LF: the settled part sends a signal that repeats every 5,120 rounds",
+ "text": "In the list picture of 1RB0LA_0RC1LF_0RD0LA_1LD0LE_1RB1LF_---1LA, most of the tape settles into an exact repeat. Lean now proves that this settled part grows by the same 1,950 blocks every 5,120 rounds and sends the same row of moves to the left, whatever lies there. The signal is a long row of one move with a lone second move about every 72. So a list of 59 blocks under a fixed repeating signal decides whether the machine halts. Run that way it reaches 1.7 times 10^14 steps without a halt. The lone moves do not stay apart, though: up to seven of them have reached the left end almost together, so the hope that they never meet is wrong. The machine is still open.",
+ "rests": "Lean kernel (lean/Signal.lean); the long run is our own C++ (c/signal.cpp), with step counts equal to the full list run up to round 65,552",
+ "machines": [
+  "1RB0LA_0RC1LF_0RD0LA_1LD0LE_1RB1LF_---1LA"
+ ]
+}

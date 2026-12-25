@@ -13,23 +13,47 @@
  "asof": "Status as of 25 December 2026.",
  "verdict": [
   "<b>The question is open, but the machine is now decoded.</b> The tape is a list of blocks of 1s, and every turn of the head is one of two moves on that list, computed block by block. Lean's kernel proves these rules for every list.",
-  "<b>The right end can be split off.</b> From step 16,063 on, four turns at the right end bring the same 16 blocks back, add two blocks of 3, and apply a fixed word of six moves to the blocks further left. If that word can be applied for ever to the ten blocks the run starts with, the machine never halts; if it breaks with a halt, the machine halts. Both directions are proved (kernel).",
-  "<b>Where a halt would come from.</b> Only from the leftmost block, when it is a 1 at the wrong moment. Running the left list alone finds no halt in 65,536 rounds, which is 4.54&middot;10<sup>11</sup> machine steps. Whenever a move got as far as the leftmost block, that block was a 3, a 7 or (three times, before round 512) a 10."
+  "<b>The right part splits off, and its signal is known.</b> From step 16,063 on the right end repeats every four turns. The blocks next to it settle too: they grow by the same stretch every 5,120 rounds and send the same row of moves to the left, 10,072 moves with 140 lone h moves in it, 67 to 74 moves apart. Lean's kernel proves this for any list further left. What is left is a list of 59 blocks under that signal: if the signal can be applied to it for ever, the machine never halts, and if a move ends in a halt, the machine halts.",
+  "<b>Where a halt would come from.</b> Only from the leftmost block, when it is a 1 at the wrong moment. Running the left list under the signal finds no halt in 1.72&middot;10<sup>14</sup> machine steps. The h moves do not stay apart on their way to the left: up to seven of them have arrived there almost together. No word of fewer than 21 moves can do harm there, but nothing is known that keeps such groups small."
  ],
  "halting_odds": {
   "asof": "25 December 2026",
   "log10_p_ever": null,
-  "p_ever": "small, not quantified",
+  "p_ever": "not quantified: groups of h do arrive together",
   "p_hunt": "unknown",
-  "outlook": "unlikely",
-  "route": "proof",
+  "outlook": "unknown",
+  "route": "decode",
   "target": "unknown",
-  "model": "The run is an exact list recursion. Moves reach the leftmost block as a long row of s moves with single h moves about 74 apart. A lone h there is harmless; a halt seems to need several h close together at the left end.",
-  "proof": "Halt or not is reduced (Lean, kernel) to iterating one word of six moves on a list of ten blocks; no invariant yet.",
-  "basis": "left list run alone for 65,536 rounds (4.54*10^11 steps): a move that reaches the leftmost block only ever finds 3, 7 or 10 there, the last 10 before round 512",
+  "model": "Exact list recursion. The settled part sends lone h moves 67 to 74 apart; on the way left their distances spread out, and small groups of h arrive together at the leftmost block. A halt needs a long bad word there, of 21 moves or more.",
+  "proof": "Lean (kernel): halting is reduced to a repeating signal (period 5,120 rounds) acting on a list of 59 blocks. No bound on the size of the groups yet.",
+  "basis": "left list under the signal for 1,280,080 rounds (1.72*10^14 steps): groups of up to seven h at the leftmost block, no halt",
   "confidence": "medium"
  },
  "claims": [
+  {
+   "level": "kernel",
+   "title": "The settled part and its repeating signal",
+   "text": "At round 80 the left list begins, next to the right end, with 41 blocks that come back after every 32 rounds. Those 32 rounds also add a stretch of blocks on their left and hand one word of moves to the rest of the list. Each stretch and word follows from the one before, whatever lies further left. From the 76th on they repeat with period 160. So every 5,120 rounds the settled part grows by the same 1,950 blocks and sends the same 10,072 moves (the two counts are checked by <code>native_decide</code>).",
+   "where": "<code>signal_step</code>, <code>sig_periodic</code>, <code>signal_size</code>, <code>lean/Signal.lean</code>"
+  },
+  {
+   "level": "kernel",
+   "title": "The signal and 59 blocks decide the question",
+   "text": "If the words of the signal can be applied one after another for ever to the 59 blocks left over at round 80, the machine never halts. If one of them ends in a halt, the machine halts.",
+   "where": "<code>not_halts_of_signal</code>, <code>halts_of_signal_break</code>, <code>lean/Signal.lean</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "What the signal looks like",
+   "text": "In one period the 10,072 moves are 9,932 times s and 140 times h, and nothing else. Between two h there are 67 to 74 moves s, 71 on average.",
+   "where": "<code>c/signal.cpp</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "No halt in the first 1.72&middot;10<sup>14</sup> steps",
+   "text": "The list left of the settled part, run under the signal for 1,280,080 rounds, does not halt: exactly 172,196,097,477,637 machine steps. Up to round 65,552 the step count agrees with the run of the whole left list (<code>c/leftlist.cpp</code>), which was compared with the machine itself.",
+   "where": "<code>c/signal.cpp</code>"
+  },
   {
    "level": "kernel",
    "title": "The machine is a recursion on the list of block lengths",
@@ -62,9 +86,9 @@
   },
   {
    "level": "heuristic",
-   "title": "Why a halt looks unlikely",
-   "text": "Deep in the left list almost every move is an <b>s</b>, with single <b>h</b> moves in between. A block 5, a block 6 and a pair 2, 3 let s through, and one h followed by a few s passes each of them and moves on (those steps are proved: <code>medium_s</code>, <code>medium_h</code>, <code>left_end</code>). At the leftmost block, a 3, a lone h only adds a new block 5. After round 2,048 an h arrives there about once in 74 moves, and the closest two had only 5 moves between them. Blocks of 1 are made only at the left end, so as far as we can see a halt needs several h bunched together there. Random words of moves on short pieces of the list do reach such halts, so the general rules do not exclude one.",
-   "where": "<code>c/leftlist.cpp</code>; theorems in <code>lean/ListRec.lean</code>"
+   "title": "What reaches the leftmost block",
+   "text": "Deep in the left list almost every move is an <b>s</b>, with single <b>h</b> moves in between. A block 5, a block 6 and a pair 2, 3 let s through, and one h followed by a few s passes each of them and moves on (those steps are proved: <code>medium_s</code>, <code>medium_h</code>, <code>left_end</code>). At the leftmost block, a 3, a lone h only adds a new block 5. Passing a block changes the distance between two h by at most one, so the distances wander, and groups do form: near round 77,776 four h arrived with one or no s between them, and near round 1,012,144 seven. No word of fewer than 21 moves s and h ends badly at a leftmost block 3 (all of them were tried); the first bad one has 14 h, and there the machine runs left for ever without halting.",
+   "where": "<code>c/signal.cpp</code>; theorems in <code>lean/ListRec.lean</code>"
   },
   {
    "level": "trusted",
@@ -160,18 +184,19 @@
    "level": "open",
    "title": "Does it halt from blank tape?",
    "where": "",
-   "text": "Not known. What is left is one question about lists: can <code>s s s h s h</code> be applied to 3 5 6 6 4 3 3 6 6 6 for ever? <b>Next step (25 December 2026).</b> The list left of the right end settles too: every 32 rounds, all but its left part repeats, and the settled part grows. The next step is to describe what that settled part sends to the left, about one h for every 32 rounds, and to prove that two h moves can never meet at the leftmost block."
+   "text": "Not known. What is left is a repeating signal, a lone h about every 72 moves, that passes through a growing list of blocks 5, 6 and 2, 3 and acts on the leftmost block. <b>Next step (25 December 2026).</b> Find how the distances between the h moves change on the way: every block adds or removes at most one s. That decides how large the groups at the leftmost block can get, and whether one of them can halt the machine."
   }
  ],
  "check": [
   ". /etc/profile.d/lean.sh      # after scripts/setup-lean.sh",
   "holdouts/1RB0LA_0RC1LF_0RD0LA_1LD0LE_1RB1LF_---1LA/lean/check.sh",
   "g++ -O2 -o leftlist holdouts/1RB0LA_0RC1LF_0RD0LA_1LD0LE_1RB1LF_---1LA/c/leftlist.cpp && ./leftlist 1500 check && ./leftlist 65536   # about 40 s",
+  "g++ -O2 -std=c++17 -o signal holdouts/1RB0LA_0RC1LF_0RD0LA_1LD0LE_1RB1LF_---1LA/c/signal.cpp && ./signal 8192   # about 20 s; ./signal 40000 takes about 6 minutes",
   "gcc -O2 -o triage tools/c/triage.c && ./triage 1RB0LA_0RC1LF_0RD0LA_1LD0LE_1RB1LF_---1LA 1000000000",
   "python3 holdouts/1RB0LA_0RC1LF_0RD0LA_1LD0LE_1RB1LF_---1LA/py/route.py        # rewrites lean/Route.lean"
  ],
  "explainer": {
-  "lede": "Nobody knows. The tape is a list of short blocks of 1s, and every turn of the head follows one short rule on that list. The right end repeats exactly and only feeds a fixed word of moves to the left, so the left part alone decides whether the machine halts.",
+  "lede": "Nobody knows. The tape is a list of short blocks of 1s, and every turn of the head follows one short rule on that list. The right part settles into an exact repeat and sends a steady signal to the left, so the left part alone decides whether the machine halts.",
   "facts": [
    {
     "level": "kernel",
@@ -179,9 +204,14 @@
     "text": "Four turns at the right end apply the same six moves to the left list each time (Lean, for every list)."
    },
    {
+    "level": "kernel",
+    "value": "5,120 rounds",
+    "text": "The settled part repeats after this many rounds and sends the same signal to the left each time."
+   },
+   {
     "level": "trusted",
-    "value": "4.53&middot;10<sup>11</sup> steps",
-    "text": "No halt when the left list is run alone, with exact step counts."
+    "value": "1.72&middot;10<sup>14</sup> steps",
+    "text": "No halt when the left list is run under the repeating signal, with exact step counts."
    },
    {
     "level": "trusted",
@@ -227,8 +257,21 @@
      "<p>Read the tape as a list of block lengths. The head always works at the right end of what it is changing, and it knows two moves. <b>h</b> is a turn with a block of 3 in front, <b>s</b> a turn after the last block has grown by one. Write <code>L&thinsp;n</code> for a list whose last block is <code>n</code>, and <code>L+k</code> for the list with its last block grown by <code>k</code>:</p>",
      "<div style=\"overflow-x:auto\"><table class=\"tbl\"><thead><tr><th>last block</th><th>h</th><th>s</th></tr></thead><tbody><tr><td>1</td><td><code>L+4</code></td><td>halt</td></tr><tr><td>2</td><td><code>(L+1) 3</code></td><td><code>h(L)</code></td></tr><tr><td>3</td><td><code>s(L) 6</code></td><td><code>L+3</code></td></tr><tr><td>4</td><td><code>s(L) 3 3</code></td><td><code>(L+1) 2</code></td></tr><tr><td>5</td><td><code>h(s(L)) 6</code></td><td><code>s(L) 5</code></td></tr><tr><td>6</td><td><code>h(s(L)) 3 3</code></td><td><code>s(L) 3 2</code></td></tr><tr><td>7</td><td><code>h(h(s(L))) 6</code></td><td><code>h(s(L)) 5</code></td></tr></tbody></table></div>",
      "<p>Longer blocks go on in the same way, one more h for every two cells. When the list has only one block left, a few extra rules apply, and these are the only ones that make a block of 1. (Lean: <code>ev_sound</code> and <code>run_sound</code>, for every list.)</p>",
-     "<p>At each arrival at the blank right end the machine applies h. From step 16,063 on the right end is always the same 16 blocks, with a growing row of 3s on their left. Four arrivals bring the 16 blocks back, add two 3s, and hand the word <code>s s s h s h</code> to the rest of the list, which begins as 3 5 6 6 4 3 3 6 6 6. Nothing ever comes back from the left, so this short list alone decides whether the machine halts (<code>split</code>, <code>not_halts_of_orbit</code>, <code>halts_of_break</code>).</p>",
-     "<p>Further left the moves thin out to a long row of s with a lone h now and then. A lone h travels left through the blocks and, at the leftmost block, a 3, adds one new block 5. A halt seems to need several h arriving there almost together. In 65,536 rounds the closest two after round 2,048 had 5 moves between them.</p>"
+     "<p>At each arrival at the blank right end the machine applies h. From step 16,063 on the right end is always the same 16 blocks, with a growing row of 3s on their left. Four arrivals bring the 16 blocks back, add two 3s, and hand the word <code>s s s h s h</code> to the rest of the list, which begins as 3 5 6 6 4 3 3 6 6 6. Nothing ever comes back from the left, so this short list alone decides whether the machine halts (<code>split</code>, <code>not_halts_of_orbit</code>, <code>halts_of_break</code>).</p>"
+    ]
+   },
+   {
+    "id": "signal",
+    "eyebrow": "The settled part",
+    "heading": "A signal that repeats",
+    "html": [
+     "<p>The list left of the 16 blocks settles too, from the right. At round 80 its first 41 blocks come back after every 32 rounds, and those rounds add about 12 more blocks on their left and hand one word of moves to the rest. The next stretch of blocks and the next word depend only on the last ones. From the 76th on they repeat with period 160 (<code>sig_periodic</code>), so every 5,120 rounds the settled part grows by the same 1,950 blocks and sends the same signal.</p>",
+     "<p>The signal is a long row of s with a lone h in it now and then, 140 in one period, always 67 to 74 moves apart:</p>",
+     "<pre>&hellip; h s^72 h s^70 h s^70 h s^72 h s^70 h s^72 h s^73 h s^68 h &hellip;</pre>",
+     "<p>All that remains of the machine is a list of 59 blocks that receives this signal (<code>not_halts_of_signal</code>, <code>halts_of_signal_break</code>).</p>",
+     "<p>A lone h travels left through the blocks and, at the leftmost block, a 3, adds one new block 5. Each block it passes can change its distance to the next h by one, so on a long list the distances wander and some h catch up with others. Near round 1,012,144 seven arrived at the leftmost block almost together:</p>",
+     "<pre>s^63 h s h s h h s h s h s^54</pre>",
+     "<p>That did no harm. No word of fewer than 21 moves can, and the first one that does has 14 h and makes the machine run left for ever, which is no halt either. Whether a larger group ever arrives is the open question.</p>"
     ]
    },
    {
@@ -246,8 +289,7 @@
     "eyebrow": "Next",
     "heading": "What to try next",
     "html": [
-     "<p>What is left is one question about lists: can <code>s s s h s h</code> be applied to 3 5 6 6 4 3 3 6 6 6 for ever?</p>",
-     "<p><b>Next step (25 December 2026).</b> Every 32 rounds all but the left part of this list repeats, and the part that repeats grows. It sends about one h to the left for every 32 rounds. A proof would have to show that two of these never meet at the leftmost block.</p>"
+     "<p><b>Next step (25 December 2026).</b> Find how the distances between the h moves change on their way through the blocks. That decides how large the groups at the leftmost block can get, and whether one of them can halt the machine.</p>"
     ]
    },
    {
@@ -275,7 +317,7 @@
    }
   ]
  },
- "summary": "The tape is a list of short blocks of 1s, and the whole run is a short recursion on that list. Four turns at the right end repeat exactly and apply one fixed word of moves to the list left of it, so that list alone decides whether the machine halts. Open. No halt in 4.5e11 steps.",
+ "summary": "The tape is a list of short blocks of 1s, and the run is a short recursion on that list. The right part settles into an exact repeat and sends the left part a signal that repeats every 5,120 rounds: a long row of one move with a lone second move about every 72. The left part alone decides whether the machine halts. Open. No halt in 1.7e14 steps.",
  "family": "chaotic two-sided bouncer, short runs",
  "decision": "open"
 }
