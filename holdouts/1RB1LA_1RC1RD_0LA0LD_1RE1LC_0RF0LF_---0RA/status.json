@@ -12,7 +12,7 @@
  ],
  "asof": "Status as of 25 December 2026.",
  "verdict": [
-  "<b>The question is open.</b> The right part of the tape repeats <code>11100</code> and acts as a wall with five modes and one counter, its length D. The slow left part is irregular. A closed set of 4,657 local situations (computed, not in Lean) shows that the machine can halt only if D first falls below about 20 cells; in the run D is about 35,000 after 3&middot;10<sup>9</sup> steps and has never been more than 2 below its record.",
+  "<b>The question is open.</b> The right part of the tape repeats <code>11100</code> and acts as a wall with five modes and one counter, its length D. The slow left part is irregular. Lean proves that the machine can halt only after this regular part has run out near the right end; in the run D is about 35,000 after 3&middot;10<sup>9</sup> steps and has never been more than 2 below its record.",
   "Lean proves no halt in the first 10<sup>7</sup> steps (the first 10,000 by the kernel alone), 8 shift rules of the sweeps; the rest of the description below is observation of the run, marked as such."
  ],
  "halting_odds": {
@@ -74,8 +74,8 @@
   {
    "level": "kernel",
    "title": "8 shift rules of the sweeps",
-   "text": "For every n and every tape around: A, C and D cross rotations of <code>11100</code> leftward, rewriting them (e.g. D: <code>11100</code> → <code>01010</code>). Each is a theorem <code>steps (s·n) … = some …</code> found and proved by <code>tools/py/bbtools/symtm.py</code>.",
-   "where": "<code>lean/Sweeps.lean</code> (<code>sweep_lD_11100_1</code>, <code>sweep_lD_01110_1</code>, <code>sweep_lC_00111_0</code>, <code>sweep_lC_00111_1</code>, …)"
+   "text": "For every n and every tape around: A, C and D cross rotations of <code>11100</code> leftward, rewriting them (e.g. D: <code>11100</code> \u2192 <code>01010</code>). Each is a theorem <code>steps (s\u00b7n) \u2026 = some \u2026</code> found and proved by <code>tools/py/bbtools/symtm.py</code>.",
+   "where": "<code>lean/Sweeps.lean</code> (<code>sweep_lD_11100_1</code>, <code>sweep_lD_01110_1</code>, <code>sweep_lC_00111_0</code>, <code>sweep_lC_00111_1</code>, \u2026)"
   },
   {
    "level": "trusted",
@@ -86,14 +86,14 @@
   {
    "level": "heuristic",
    "title": "Macro structure: bouncer over a 11100 background, chaotic slow side",
-   "text": "The right part of the tape is the word <code>11100</code> repeated (right end at step 2.7·10<sup>8</sup>: <code>3 : 3 : 3 : … 3 : 2 .</code> in run notation), growing like √t: a bouncer whose leftward passes rewrite each copy (eight proved shift rules) and whose rightward passes restore it.",
+   "text": "The right part of the tape is the word <code>11100</code> repeated (right end at step 2.7\u00b710<sup>8</sup>: <code>3 : 3 : 3 : \u2026 3 : 2 .</code> in run notation), growing like \u221at: a bouncer whose leftward passes rewrite each copy (eight proved shift rules) and whose rightward passes restore it.",
    "where": "README; <code>tmrun</code>, <code>tokrun</code> runs"
   },
   {
    "level": "kernel",
    "title": "8 shift rules of the sweeps",
-   "text": "For every n and every tape around: A, C and D cross rotations of <code>11100</code> leftward, rewriting them (e.g. D: <code>11100</code> → <code>01010</code>). Each is a theorem <code>steps (s·n) … = some …</code> found and proved by <code>tools/py/bbtools/symtm.py</code>.",
-   "where": "<code>lean/Sweeps.lean</code> (<code>sweep_lD_11100_1</code>, <code>sweep_lD_01110_1</code>, <code>sweep_lC_00111_0</code>, <code>sweep_lC_00111_1</code>, …)"
+   "text": "For every n and every tape around: A, C and D cross rotations of <code>11100</code> leftward, rewriting them (e.g. D: <code>11100</code> \u2192 <code>01010</code>). Each is a theorem <code>steps (s\u00b7n) \u2026 = some \u2026</code> found and proved by <code>tools/py/bbtools/symtm.py</code>.",
+   "where": "<code>lean/Sweeps.lean</code> (<code>sweep_lD_11100_1</code>, <code>sweep_lD_01110_1</code>, <code>sweep_lC_00111_0</code>, <code>sweep_lC_00111_1</code>, \u2026)"
   },
   {
    "level": "trusted",
@@ -104,7 +104,7 @@
   {
    "level": "heuristic",
    "title": "Macro structure: bouncer over a 11100 background, chaotic slow side",
-   "text": "The right part of the tape is the word <code>11100</code> repeated (right end at step 2.7·10<sup>8</sup>: <code>3 : 3 : 3 : … 3 : 2 .</code> in run notation), growing like √t: a bouncer whose leftward passes rewrite each copy (eight proved shift rules) and whose rightward passes restore it.",
+   "text": "The right part of the tape is the word <code>11100</code> repeated (right end at step 2.7\u00b710<sup>8</sup>: <code>3 : 3 : 3 : \u2026 3 : 2 .</code> in run notation), growing like \u221at: a bouncer whose leftward passes rewrite each copy (eight proved shift rules) and whose rightward passes restore it.",
    "where": "README; <code>tmrun</code>, <code>tokrun</code> runs"
   },
   {
@@ -122,7 +122,7 @@
   {
    "level": "heuristic",
    "title": "Draft rule table (batch decode pass, 2026-12-21): no-words",
-   "text": "32% of the tape is not covered by repeated words of up to 12 cells, so the word view itself does not fit: the structure, if any, is in longer or irregular words. A visit often changes the tape far from the end the head came from (87% of visits change a word in the far half; median 3 words changed, 90th percentile 152): the interior is rewritten all the time, as in a gas of moving defects, not only at the ends. The number of words on the tape keeps growing (1144 → 5986 over the window), so a rule table needs list-level rules, not a fixed set of registers. The accelerated run (rleaccel_rec, setting 5b) reached about 10^7 steps. Commonest kinds: R-end visits B→B (1699 times): z0 → 2; z1 → 3, rewriting 0 f^* to 0100 b^* 0 b^* at M | R-end visits B→B (1481 times): x0 at M → x0 − 2; z0 → 4, rewriting 0 to b^* 00 at M | R-end visits B→B (700 times): x0 at M → x0 + 1; z0 → 2, rewriting c^* b^* to f^* at M.",
+   "text": "32% of the tape is not covered by repeated words of up to 12 cells, so the word view itself does not fit: the structure, if any, is in longer or irregular words. A visit often changes the tape far from the end the head came from (87% of visits change a word in the far half; median 3 words changed, 90th percentile 152): the interior is rewritten all the time, as in a gas of moving defects, not only at the ends. The number of words on the tape keeps growing (1144 \u2192 5986 over the window), so a rule table needs list-level rules, not a fixed set of registers. The accelerated run (rleaccel_rec, setting 5b) reached about 10^7 steps. Commonest kinds: R-end visits B\u2192B (1699 times): z0 \u2192 2; z1 \u2192 3, rewriting 0 f^* to 0100 b^* 0 b^* at M | R-end visits B\u2192B (1481 times): x0 at M \u2192 x0 \u2212 2; z0 \u2192 4, rewriting 0 to b^* 00 at M | R-end visits B\u2192B (700 times): x0 at M \u2192 x0 + 1; z0 \u2192 2, rewriting c^* b^* to f^* at M.",
    "where": "<code>holdouts/1RB1LA_1RC1RD_0LA0LD_1RE1LC_0RF0LF_---0RA/DRAFT_RULES.md</code>, <code>tools/ruledraft/</code>"
   },
   {
@@ -140,8 +140,14 @@
   {
    "level": "trusted",
    "title": "A halt needs the regular right part to shrink below about 20 cells",
-   "text": "The n-gram closure of the wall model with 5 cells on each side of the head, started from visit 200 of the run and ignoring D, closes at 4,657 local situations without a halt. So as long as the regular part has at least three copies of its word, the machine does not halt. Our Python code, not a Lean proof.",
+   "text": "The n-gram closure of the wall model with 5 cells on each side of the head, started from visit 200 of the run and ignoring D, closes at 4,657 local situations without a halt. So as long as the regular part has at least three copies of its word, the machine does not halt. Our Python code; a similar closed set is checked in Lean, see the next entry.",
    "where": "<code>py/wall.py closure 5</code>"
+  },
+  {
+   "level": "native",
+   "title": "A halt needs the regular right part to run out first",
+   "text": "If the machine halts from blank tape, then at some time after step 18,334 the head has at most 9 written cells to its right and the situation is not one of 46 listed turns, each of which happens at the end of at least 10 regular cells. The certificate is two automata of 70 and 93 states whose closed set of 13,046 situations has no halt outside its 107 exits; compiled code checks it. The run is in no other situation that close to the end from step 3,503 to step 3&middot;10<sup>9</sup> (C++ count).",
+   "where": "<code>halts_needs_short_end</code>, <code>lean/WallProof.lean</code> (written by <code>py/exits.py</code>); <code>tools/lean/TM/DfaPairExit.lean</code>"
   },
   {
    "level": "heuristic",
@@ -152,7 +158,7 @@
   {
    "level": "open",
    "title": "Does it halt from blank tape?",
-   "text": "Not known. <b>Next step (25 December 2026).</b> The machine can halt only if its regular right part runs down to about 20 cells. Prove that a left part of n cells can destroy at most a fixed multiple of n cells of it, with a description of the left part finer than groups of 10 cells. Then put the wall and the closed set into Lean.",
+   "text": "Not known. <b>Next step (25 December 2026).</b> The machine can halt only if its regular right part runs down to about 20 cells. Prove that a left part of n cells can destroy at most a fixed multiple of n cells of it, with a description of the left part finer than groups of 10 cells.",
    "where": ""
   }
  ],
@@ -205,8 +211,8 @@
     "eyebrow": "Macro structure",
     "heading": "What the machine does: bouncer over a 11100 background, chaotic slow side",
     "html": [
-     "<p>The right part of the tape is the word <code>11100</code> repeated (right end at step 2.7·10<sup>8</sup>: <code>3 : 3 : 3 : … 3 : 2 .</code> in run notation), growing like √t: a bouncer whose leftward passes rewrite each copy (eight proved shift rules) and whose rightward passes restore it.</p>",
-     "<p>The left side (3,507 cells after 10<sup>9</sup> steps, exponent about 0.16) is different: runs of one to six 1s with gaps of one or two 0s and no visible order, e.g. <code>. 3 . 1 . 1 . 1 . 1 . 1 . 1 . 1 . 2 . 1 . 1 . 1 . 1 . 2 . 1 …</code>. Between 5.80·10<sup>8</sup> and 5.80·10<sup>8</sup>+70,000 steps the left wall advances 120 cells in a burst, and only 30 more in the next 4.5·10<sup>7</sup> steps: the slow side grows in bursts.</p>"
+     "<p>The right part of the tape is the word <code>11100</code> repeated (right end at step 2.7\u00b710<sup>8</sup>: <code>3 : 3 : 3 : \u2026 3 : 2 .</code> in run notation), growing like \u221at: a bouncer whose leftward passes rewrite each copy (eight proved shift rules) and whose rightward passes restore it.</p>",
+     "<p>The left side (3,507 cells after 10<sup>9</sup> steps, exponent about 0.16) is different: runs of one to six 1s with gaps of one or two 0s and no visible order, e.g. <code>. 3 . 1 . 1 . 1 . 1 . 1 . 1 . 1 . 2 . 1 . 1 . 1 . 1 . 2 . 1 \u2026</code>. Between 5.80\u00b710<sup>8</sup> and 5.80\u00b710<sup>8</sup>+70,000 steps the left wall advances 120 cells in a burst, and only 30 more in the next 4.5\u00b710<sup>7</sup> steps: the slow side grows in bursts.</p>"
     ]
    },
    {
@@ -215,7 +221,7 @@
     "heading": "The right part is a wall with a counter",
     "html": [
      "<p>The irregular left part looks like the hard half of the machine. The regular right half is simple. Each time the head has crossed it to the left, it repeats one of five words. When the head comes back, the word, the state and the few cells next to it decide what happens next. Its length D does not matter as long as there are three copies of the word.</p>",
-     "<p>So the whole machine is a head that works on the left part, a wall with five modes, and the number D. If D is ignored, the head only ever sees 4,657 different local situations, and none of them halts. <b>The machine can therefore halt only if D runs down to about 20 cells.</b> This is computed by our own code, not proved in Lean.</p>",
+     "<p>So the whole machine is a head that works on the left part, a wall with five modes, and the number D. If D is ignored, the head only ever sees 4,657 different local situations, and none of them halts. <b>The machine can therefore halt only if D runs down to about 20 cells.</b> Lean proves a version of this: after step 18,334 a halt must be preceded by a moment when the head is within 9 cells of the right end and no regular stretch of 10 cells ends at its left. In the run that does not happen.</p>",
      "<p>In the run D goes the other way: it gains 5 cells in 6 visits to the right end and reaches about 35,000 cells after 3&middot;10<sup>9</sup> steps. The left part would have to destroy all of it. In the tests a left part never destroyed more than about 1.3 cells for each of its own cells, and D is already several times as long as the left part. What is missing is a proof of such a bound.</p>"
     ]
    },
@@ -232,7 +238,7 @@
     "eyebrow": "Lean",
     "heading": "What is proved, and what is not",
     "html": [
-     "<ul><li><b>Sweeps</b> (<code>lean/Sweeps.lean</code>, kernel): A, C and D cross rotations of <code>11100</code> leftward, rewriting them (e.g. D: <code>11100</code> → <code>01010</code>); for every number of copies and every tape around.</li><li><b>Bounded run</b> (<code>lean/Blank.lean</code>): no halt in 10<sup>7</sup> steps (native), 10,000 (kernel); the halting transition is the only way to stop.</li></ul>",
+     "<ul><li><b>Sweeps</b> (<code>lean/Sweeps.lean</code>, kernel): A, C and D cross rotations of <code>11100</code> leftward, rewriting them (e.g. D: <code>11100</code> \u2192 <code>01010</code>); for every number of copies and every tape around.</li><li><b>Bounded run</b> (<code>lean/Blank.lean</code>): no halt in 10<sup>7</sup> steps (native), 10,000 (kernel); the halting transition is the only way to stop.</li></ul>",
      "<p>Everything else on this page is observation of the simulated run (heuristic). Nothing here decides halting.</p>"
     ]
    },
@@ -241,7 +247,7 @@
     "eyebrow": "Next",
     "heading": "What would move it forward",
     "html": [
-     "<p>A bound on what the left part can destroy, and the wall in Lean.</p>"
+     "<p>A bound on what the left part can destroy.</p>"
     ]
    },
    {
@@ -249,7 +255,7 @@
     "eyebrow": "Next",
     "heading": "What to try next",
     "html": [
-     "<p><b>Next step (25 December 2026).</b> The machine can halt only if its regular right part runs down to about 20 cells. Prove that a left part of n cells can destroy at most a fixed multiple of n cells of it, with a description of the left part finer than groups of 10 cells. Then put the wall and the closed set into Lean.</p>"
+     "<p><b>Next step (25 December 2026).</b> The machine can halt only if its regular right part runs down to about 20 cells. Prove that a left part of n cells can destroy at most a fixed multiple of n cells of it, with a description of the left part finer than groups of 10 cells.</p>"
     ]
    },
    {
@@ -270,9 +276,9 @@
     "heading": "Draft rule table",
     "html": [
      "<p>Batch decode pass of 2026-12-21: the tape at each visit of the head to an end cell, read as words, and the change from one visit to the next at the same end, grouped into kinds. Observed on bounded runs, not proved (except the visit rules marked as Lean theorems). Full table: <code>holdouts/1RB1LA_1RC1RD_0LA0LD_1RE1LC_0RF0LF_---0RA/DRAFT_RULES.md</code>.</p>",
-     "<p>32% of the tape is not covered by repeated words of up to 12 cells, so the word view itself does not fit: the structure, if any, is in longer or irregular words. A visit often changes the tape far from the end the head came from (87% of visits change a word in the far half; median 3 words changed, 90th percentile 152): the interior is rewritten all the time, as in a gas of moving defects, not only at the ends. The number of words on the tape keeps growing (1144 → 5986 over the window), so a rule table needs list-level rules, not a fixed set of registers. The accelerated run (rleaccel_rec, setting 5b) reached about 10<sup>7</sup> steps.</p>",
+     "<p>32% of the tape is not covered by repeated words of up to 12 cells, so the word view itself does not fit: the structure, if any, is in longer or irregular words. A visit often changes the tape far from the end the head came from (87% of visits change a word in the far half; median 3 words changed, 90th percentile 152): the interior is rewritten all the time, as in a gas of moving defects, not only at the ends. The number of words on the tape keeps growing (1144 \u2192 5986 over the window), so a rule table needs list-level rules, not a fixed set of registers. The accelerated run (rleaccel_rec, setting 5b) reached about 10<sup>7</sup> steps.</p>",
      "<p>Words: <code>a = 10011</code>, <code>b = 1</code>, <code>c = 10</code>, <code>d = 11101</code>, <code>e = 1001110</code>, <code>f = 0111</code>, <code>g = 1100111011</code>, <code>h = 111010101</code>, <code>i = 1110101</code>, <code>j = 100111010</code>. Commonest kinds of change at 10<sup>9</sup> steps (<code>N</code><i>j</i>: the <i>j</i>-th word from the end the head is at, <code>F</code><i>j</i> from the other end, <code>M</code> inside):</p>",
-     "<div style=\"overflow-x:auto\"><table class=\"tbl\"><thead><tr><th>visits</th><th>end, states</th><th>exponents moved</th><th>words rewritten</th><th>laws</th></tr></thead><tbody><tr><td>1699</td><td>R B→B</td><td>none</td><td>at M: <code>0 f^*</code> &rarr; <code>0100 b^* 0 b^*</code></td><td>z0 → 2; z1 → 3</td></tr><tr><td>1481</td><td>R B→B</td><td>M c</td><td>at M: <code>0</code> &rarr; <code>b^* 00</code></td><td>x0 at M → x0 − 2; z0 → 4</td></tr><tr><td>700</td><td>R B→B</td><td>M b</td><td>at M: <code>c^* b^*</code> &rarr; <code>f^*</code></td><td>x0 at M → x0 + 1; z0 → 2</td></tr><tr><td>608</td><td>R B→B</td><td>none</td><td>at M: <code>c^* 0</code> &rarr; <code>b^* 00</code></td><td>z0 → 4</td></tr><tr><td>483</td><td>R B→B</td><td>none</td><td>at M: <code>0 c^* 0</code> &rarr; <code>010 b^* 00</code></td><td>z0 → 4</td></tr><tr><td>374</td><td>R B→B</td><td>none</td><td>at M: <code>0 c^* b^*</code> &rarr; <code>010 b^* 0 f^*</code></td><td>z0 → 2; z1 → 2</td></tr></tbody></table></div>"
+     "<div style=\"overflow-x:auto\"><table class=\"tbl\"><thead><tr><th>visits</th><th>end, states</th><th>exponents moved</th><th>words rewritten</th><th>laws</th></tr></thead><tbody><tr><td>1699</td><td>R B\u2192B</td><td>none</td><td>at M: <code>0 f^*</code> &rarr; <code>0100 b^* 0 b^*</code></td><td>z0 \u2192 2; z1 \u2192 3</td></tr><tr><td>1481</td><td>R B\u2192B</td><td>M c</td><td>at M: <code>0</code> &rarr; <code>b^* 00</code></td><td>x0 at M \u2192 x0 \u2212 2; z0 \u2192 4</td></tr><tr><td>700</td><td>R B\u2192B</td><td>M b</td><td>at M: <code>c^* b^*</code> &rarr; <code>f^*</code></td><td>x0 at M \u2192 x0 + 1; z0 \u2192 2</td></tr><tr><td>608</td><td>R B\u2192B</td><td>none</td><td>at M: <code>c^* 0</code> &rarr; <code>b^* 00</code></td><td>z0 \u2192 4</td></tr><tr><td>483</td><td>R B\u2192B</td><td>none</td><td>at M: <code>0 c^* 0</code> &rarr; <code>010 b^* 00</code></td><td>z0 \u2192 4</td></tr><tr><td>374</td><td>R B\u2192B</td><td>none</td><td>at M: <code>0 c^* b^*</code> &rarr; <code>010 b^* 0 f^*</code></td><td>z0 \u2192 2; z1 \u2192 2</td></tr></tbody></table></div>"
     ]
    }
   ]

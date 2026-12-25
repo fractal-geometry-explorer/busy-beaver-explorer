@@ -19,7 +19,7 @@ The left side (3,507 cells after 10^9 steps, exponent about 0.16) is different: 
 
 ## The right part is a wall with a counter (25 December 2026)
 
-Computed, not proved in Lean. At a visit to a fresh right cell the tape ends in a stretch that repeats `11100`, then `110` with C on
+Computed with the wall model; the part on halting is now also a theorem in Lean (below). At a visit to a fresh right cell the tape ends in a stretch that repeats `11100`, then `110` with C on
 the last cell. Let D be the length of the regular stretch as the head finds it when it is back in the left part.
 
 - **Five modes.** When the head has left the stretch to the left, the stretch reads P P ... P with P one of `11010`, `10110`,
@@ -36,6 +36,12 @@ the last cell. Let D be the length of the regular stretch as the head finds it w
   below its record. It gains 5 cells in 6 visits. The edge of the stretch moves in six ways only in that time
   (`c/right_end.cpp`); up to 2.6·10^10 steps three more moves occur, once each, at visits 63,103 to 63,105. The left part grows
   much more slowly: 5,956 cells at visit 32,768.
+- **A halt needs a short stretch, in Lean.** `lean/WallProof.lean` (`native_decide`, written by `py/exits.py`):
+  `halts_needs_short_end`, if the machine halts from blank tape, then at some time after step 18,334 the head has at most 9 written
+  cells to its right and the situation is not one of 46 listed turns. In each of these turns 10 cells of the regular stretch lie at
+  most 3 cells to the left of the head (`turns_regular`, kernel). The certificate is two automata of 70 and 93 states, one reading
+  each side from its far end; their closed set has 13,046 situations, 107 of them exits. The run uses all 46 and is in
+  no other situation that close to the end from step 3,503 to step 3·10^9 (C++ count). General theorem: `tools/lean/TM/DfaPairExit.lean`.
 - **What a left part can destroy.** With four or more copies of `11100` to its right none of the 240,000 random left parts
   tried halts; with two copies 219 of 100,000 do, with three 19 (`c/left_parts.cpp`). The largest fall found is 127 cells for a
   left part of 98 cells, `(10)^48 10`, about 1.3 cells per cell of the left part.
@@ -54,6 +60,7 @@ Closed tape language with 5-cell windows (`python3 -m bbtools.ctl M 5`, trusted 
 ## What is proved
 
 - `lean/Blank.lean` (generated): the halting configurations (`step_none_iff`); no halt in 10,000 steps (kernel) and 10^7 steps (`native_decide`).
+- `lean/WallProof.lean`: a halt needs the regular stretch to run out first (see the section on the wall).
 - `lean/Sweeps.lean`: 8 shift rules, kernel-checked: A, C and D cross rotations of `11100` leftward, rewriting them (e.g. D: `11100` → `01010`) (`sweep_lD_11100_1`, `sweep_lD_01110_1`, `sweep_lC_00111_0`, `sweep_lC_00111_1`, `sweep_lA_10011_1`, `sweep_lD_10011_1`, `sweep_lA_11001_1`, `sweep_lC_11001_1`). Found by trying every state and direction on one copy of each background word with `bbtools.symtm` (`_one_copy_right`, `_one_copy_left`), then `symtm.prove`.
 
 Everything else here is observation of the run (heuristic) or a trusted computation, as marked in `status.json`. Nothing proved here decides halting.
@@ -68,7 +75,7 @@ python3 -m bbtools.ctl 1RB1LA_1RC1RD_0LA0LD_1RE1LC_0RF0LF_---0RA 5              
 
 ## For later
 
-Bound what the left part can destroy (see the section on the wall). In Lean: the wall's answers for every D, then the closed set.
+Bound what the left part can destroy (see the section on the wall). The closed set is in Lean; the wall's answers for every D are not.
 
 ## First look
 
@@ -106,6 +113,7 @@ of: D with 0 under the head, 0 right, 0 two right.
 ```sh
 . /etc/profile.d/lean.sh && holdouts/1RB1LA_1RC1RD_0LA0LD_1RE1LC_0RF0LF_---0RA/lean/check.sh
 python3 holdouts/1RB1LA_1RC1RD_0LA0LD_1RE1LC_0RF0LF_---0RA/py/wall.py uniform       # also: run 1200, closure 5; seconds
+python3 holdouts/1RB1LA_1RC1RD_0LA0LD_1RE1LC_0RF0LF_---0RA/py/exits.py              # writes lean/Wall.lean and lean/WallProof.lean
 g++ -O2 -o right_end holdouts/1RB1LA_1RC1RD_0LA0LD_1RE1LC_0RF0LF_---0RA/c/right_end.cpp && ./right_end 3e9
 g++ -O2 -o left_parts holdouts/1RB1LA_1RC1RD_0LA0LD_1RE1LC_0RF0LF_---0RA/c/left_parts.cpp && ./left_parts random 24 4 100000 30 4 && ./left_parts pump 7 3
 ```

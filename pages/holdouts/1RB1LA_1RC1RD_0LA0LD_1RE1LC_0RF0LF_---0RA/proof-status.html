@@ -88,7 +88,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
-      <p><b>The question is open.</b> The right part of the tape repeats <code>11100</code> and acts as a wall with five modes and one counter, its length D. The slow left part is irregular. A closed set of 4,657 local situations (computed, not in Lean) shows that the machine can halt only if D first falls below about 20 cells; in the run D is about 35,000 after 3&middot;10<sup>9</sup> steps and has never been more than 2 below its record.</p>
+      <p><b>The question is open.</b> The right part of the tape repeats <code>11100</code> and acts as a wall with five modes and one counter, its length D. The slow left part is irregular. Lean proves that the machine can halt only after this regular part has run out near the right end; in the run D is about 35,000 after 3&middot;10<sup>9</sup> steps and has never been more than 2 below its record.</p>
       <p>Lean proves no halt in the first 10<sup>7</sup> steps (the first 10,000 by the kernel alone), 8 shift rules of the sweeps; the rest of the description below is observation of the run, marked as such.</p>
     </div>
   </section>
@@ -154,6 +154,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>The same run, evaluated by compiled code.</p>
         <p class="where"><code>blank_runs_native</code>, <code>lean/Blank.lean</code></p>
       </div>
+      <div class="card">
+        <h3>A halt needs the regular right part to run out first</h3>
+        <p>If the machine halts from blank tape, then at some time after step 18,334 the head has at most 9 written cells to its right and the situation is not one of 46 listed turns, each of which happens at the end of at least 10 regular cells. The certificate is two automata of 70 and 93 states whose closed set of 13,046 situations has no halt outside its 107 exits; compiled code checks it. The run is in no other situation that close to the end from step 3,503 to step 3&middot;10<sup>9</sup> (C++ count).</p>
+        <p class="where"><code>halts_needs_short_end</code>, <code>lean/WallProof.lean</code> (written by <code>py/exits.py</code>); <code>tools/lean/TM/DfaPairExit.lean</code></p>
+      </div>
     </div>
     <h3><span class="tag t-comp">trusted</span> Computed, not proved</h3>
     <div class="cards">
@@ -194,7 +199,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
       </div>
       <div class="card">
         <h3>A halt needs the regular right part to shrink below about 20 cells</h3>
-        <p>The n-gram closure of the wall model with 5 cells on each side of the head, started from visit 200 of the run and ignoring D, closes at 4,657 local situations without a halt. So as long as the regular part has at least three copies of its word, the machine does not halt. Our Python code, not a Lean proof.</p>
+        <p>The n-gram closure of the wall model with 5 cells on each side of the head, started from visit 200 of the run and ignoring D, closes at 4,657 local situations without a halt. So as long as the regular part has at least three copies of its word, the machine does not halt. Our Python code; a similar closed set is checked in Lean, see the next entry.</p>
         <p class="where"><code>py/wall.py closure 5</code></p>
       </div>
     </div>
@@ -230,7 +235,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <div class="cards">
       <div class="card open">
         <h3>Does it halt from blank tape?</h3>
-        <p>Not known. <b>Next step (25 December 2026).</b> The machine can halt only if its regular right part runs down to about 20 cells. Prove that a left part of n cells can destroy at most a fixed multiple of n cells of it, with a description of the left part finer than groups of 10 cells. Then put the wall and the closed set into Lean.</p>
+        <p>Not known. <b>Next step (25 December 2026).</b> The machine can halt only if its regular right part runs down to about 20 cells. Prove that a left part of n cells can destroy at most a fixed multiple of n cells of it, with a description of the left part finer than groups of 10 cells.</p>
       </div>
     </div>
   </section>

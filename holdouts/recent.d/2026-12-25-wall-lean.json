@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-25",
+ "prs": [],
+ "kind": "lean",
+ "title": "Lean: a chaotic machine can halt only after its regular half has run out",
+ "text": "1RB1LA_1RC1RD_0LA0LD_1RE1LC_0RF0LF_---0RA: if it halts, then at some time after step 18,334 the head is within 9 cells of the right end without a regular stretch on its left. In the run this does not happen between step 3,503 and step 3*10^9. Proved with two small automata whose closed set has exits, a general tool in tools/lean/TM/DfaPairExit.lean. Whether the irregular left part can ever destroy the regular part is still open.",
+ "rests": "Lean (native_decide)",
+ "machines": [
+  "1RB1LA_1RC1RD_0LA0LD_1RE1LC_0RF0LF_---0RA"
+ ]
+}
