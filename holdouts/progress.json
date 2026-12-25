@@ -3239,10 +3239,10 @@
    }
   },
   {
-   "m": "1RB1LF_1RC1LD_1LB1LE_1LE0LD_0LA0RE_1RD---",
+   "m": "1RB1LC_1LA1LD_1LD0LC_0LE0RD_1RA1LF_1RC---",
    "v": "halts",
    "st": "here",
-   "p": "1RB1LF_1RC1LD_1LB1LE_1LE0LD_0LA0RE_1RD---/proof-status.html",
+   "p": "1RB1LC_1LA1LD_1LD0LC_0LE0RD_1RA1LF_1RC---/proof-status.html",
    "date": "2026-12-25",
    "who": "This repository",
    "group": "here",
@@ -3258,16 +3258,16 @@
    }
   },
   {
-   "m": "1RB1LC_1LA1LD_1LD0LC_0LE0RD_1RA1LF_1RC---",
+   "m": "1RB1LF_1RC1LD_1LB1LE_1LE0LD_0LA0RE_1RD---",
    "v": "halts",
    "st": "here",
-   "p": "1RB1LC_1LA1LD_1LD0LC_0LE0RD_1RA1LF_1RC---/proof-status.html",
-   "date": "",
-   "who": "",
+   "p": "1RB1LF_1RC1LD_1LB1LE_1LE0LD_0LA0RE_1RD---/proof-status.html",
+   "date": "2026-12-25",
+   "who": "This repository",
    "group": "here",
-   "src": "",
+   "src": "Lean here",
    "also": [],
-   "here_date": "",
+   "here_date": "2026-12-25",
    "tech": "H",
    "basis": "default",
    "up": {
