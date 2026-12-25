@@ -277,6 +277,46 @@ The random tapes above lost at most 8 copies. Built on purpose, a store can take
   forgets the debris that the drain itself writes to its left, and that debris is what takes control away from the
   opponent.
 
+### A bound that holds while the runs stay short (25 December 2026)
+
+`c/adaptive_memory.cpp` plays the same game as `window_game.cpp`, but remembers more runs only in the cases that lie on a losing
+cycle. Everything further left is hostile. If no losing cycle is left, the bound holds for every store.
+
+| runs of ones allowed | cases | runs remembered | the tail falls by at most |
+|---|---|---|---|
+| shorter than 12 | 1,013 | up to 7 | **4 copies** |
+| shorter than 15 | 57,303 | up to 19 | **7 copies** |
+| any length | not closed | | |
+
+- **What it says.** As long as no run of 12 (or 15) ones comes up, no sequence of passes takes more than 4 (or 7) copies from the tail.
+  This is an exhaustive computation, not a Lean proof.
+- **Check by direct play.** `c/drain.cpp` with a run limit, on exact tapes, finds falls of 3 and 5 copies. If it also
+  drops the 6s at the left end, which gives the passes the freedom they have in the proof, it finds 4 and 7: for that opponent the
+  bounds cannot be improved.
+- **It does not cover the machine.** Its own tape does have longer runs. In 10^10 steps the longest run among the 25 before the tail was
+  20, and it was 15 or more at 8% of the ticks.
+- **Runs of 15 to 17 change the picture.** With runs shorter than 18, direct play already takes 22 copies, and with runs shorter than 21 it
+  takes 27. So a large fall needs long runs.
+- **Long runs seem to be limited (sample, not proved).** Every pass chops a run it crosses into 2s, and only chains of short runs merge into a
+  long one. In 4 million far passes in random order, and in a search for long runs, none was longer than 21. Closing the set of
+  neighbouring runs under all passes does not prove this: with windows of 3, 4 and 5 runs, runs of 35 and more slip in.
+- **Only patterns that occur (evidence, not a proof).** `c/run_patterns.cpp` lists the windows of 5 runs seen in random play. If only these are allowed, the
+  bounds become 3 and 5, the values that direct play with F and O reaches. Without a useful limit on the runs the search does not close: 3.0 million cases
+  for runs shorter than 18, 12.5 million for shorter than 21, and 8.9 million for shorter than 24 (out of memory), with losing paths left in each.
+- **A stretch of 6s must be one symbol.** Passes cross it unchanged, so a search that counts the 6s never ends. The option SEA does this.
+
+**Do the runs stay short? (backward search, not proved)** `c/run_limit.cpp` starts from a run of 22 or more ones and lists the patterns of runs from
+which one pass can write it, then the patterns that lead to those, and so on. A list that ends would prove that the runs stay below 22.
+
+- It does not end: more than 45,000 patterns, half of them still open. Weaker limits do not help (24, 28, 34 and 40 all stay open).
+- The reason is visible in the list. Many patterns are a long run, a stretch such as `2 0 3 0 3 2 0 3` that can repeat any number of times, and another
+  run. No finite list of patterns covers these; it would take patterns with a repeating middle (a regular language).
+- The sample itself is very regular. Among 1.4 billion runs written by random passes the longest is 21, and only 171 different pairs and 976
+  different triples of neighbouring runs occur.
+
+So following whole passes works where windows of fixed length failed, but only for short runs. What is missing is a proof that runs
+stay below about 21, and an account of what each run of 15 or more can cost.
+
 So the bound, if it exists, needs an argument about how a long region scrambles the modes of the passes that cross
 it. For the machine itself a weaker statement is enough: that its own store never makes such a sequence.
 

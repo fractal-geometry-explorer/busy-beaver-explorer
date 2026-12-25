@@ -131,6 +131,12 @@
    "where": "<code>halts_needs_short_end</code>, <code>lean/WallProof.lean</code> (written by <code>tools/py/dfapair_exit.py</code>)"
   },
   {
+   "level": "trusted",
+   "title": "While all runs of ones stay short, the tail can lose only a few copies",
+   "text": "Far passes from the left may shorten the tail. If every run of ones has fewer than 12 ones, no sequence of passes takes more than 4 copies of <code>10</code> from the tail; with fewer than 15 ones, not more than 7. This holds for every irregular region with such runs, by an exhaustive search over 1,013 and 57,303 cases. It does not settle the machine: its own tape has longer runs (up to 20 near the tail in 10<sup>10</sup> steps), and with runs of up to 17 a tail can already lose 22 copies.",
+   "where": "<code>c/adaptive_memory.cpp</code>, checked against <code>c/drain.cpp</code>; README, section on short runs"
+  },
+  {
    "level": "open",
    "title": "Does it halt from blank tape?",
    "text": "Not known. The open part is the dynamics of the irregular region. <b>Next step (5 December 2026).</b> DeepMind's stack reduction (PR 57, compiled here) is the place to describe the irregular region: write the tick's rewrite of the region as an operation on that stack, and check whether the run lengths 2, 6 and 10 stay the only words. The random-tape screen says single and triple flips and block resamples never halt, so a halt needs something non-local; a closed language over the runs <code>1<sup>2</sup></code>, <code>1<sup>6</sup></code>, <code>1<sup>10</sup></code> and the tail <code>(10)<sup>n</sup></code> is the shape to try.",
