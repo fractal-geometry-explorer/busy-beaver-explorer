@@ -61,3 +61,29 @@ python3 holdouts/1RB0LB_1RC1LE_1LD0RF_---1LB_0LA0LC_1LB1RA/py/turns.py 3e6 50
 `lean/Untouched.lean` (kernel, written by `tools/haltside/lean_cert.py`): `halt_untouched`, if the run from blank tape halts, the
 head is then on a cell it has never visited, with untouched tape all the way to the left. How often the head reaches that end is in
 [HALT_SIDE.md](../HALT_SIDE.md).
+
+## The repeating left end does not settle it (25 December 2026)
+
+The left end is the only place where the machine can halt, and it repeats, so item 3 of the 25 December brainstorm
+asked for a proof that it repeats for every tape further right. **That statement is false for the first 64 cells.**
+
+- **What repeats.** The left end grows 6 cells at a time, alternately after a short trip (25 cells) and a long one.
+  In 6·10⁹ steps, 7,407 of the 7,408 long trips cross the point 28 cells from the end in the same way: out in state F,
+  back in B, out in C, back in B, out in A, back in E (`c/leftend_crossings.cpp`). The first 64 cells alternate between two words.
+- **Why that is no proof.** `lean/LeftEnd.lean` (kernel): the real run reaches the left end with each of the two words
+  (steps 6,732 and 135,958), and the same 64 cells in front of another tape halt after 7,784 and 6,706 steps
+  (`left_end_not_enough`). The tapes come from `c/leftend_search.cpp`. They are not tapes of the real run.
+- **How rare it is.** With the first D cells real and random cells beyond (`c/leftend_odds.cpp`, halts within 20 extensions):
+
+  | D | 32 | 36 | 40 | 44 | 48 | 56 | 64 |
+  |---|---|---|---|---|---|---|---|
+  | tries | 83,166 | 82,084 | 76,890 | 75,368 | 72,174 | 67,488 | 62,371 |
+  | halts | 2,519 | 812 | 246 | 55 | 4 | 0 | 0 |
+
+  In the real run the ordered part gets longer: at least 302 cells from round 609 to round 10,390, then at least 1,387 up
+  to 6.7·10⁹ steps (period 32 rounds, `c/leftend_order.cpp`). So a halt looks very unlikely, but this is a measurement.
+- **Windows with cell histories.** The frontier-window search was repeated with the last 1, 2 and 4 transitions stored
+  on each cell beyond the window (windows of 28, 40 and 64 cells). It still derives a halt or runs out of time (10 s each).
+
+**Next.** A proof needs a property of the disordered tape further right that limits how often the head is sent back
+across a cut in one long trip. On random tapes the number of crossings has a long tail; whether the real tape has a bound is not known.
