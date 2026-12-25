@@ -36,17 +36,14 @@ The only halt is C reading 0, entered from B reading 0 (B0 = 1LC): it needs the 
 blank-like cells `0 0`. In the run this never happens: the accelerated run (each jump k applications of a proved
 cycle) reaches **9·10^11 steps** without a halt (`py/cycles_run.py`).
 
-The large-scale map is not known in closed form. The growth by a non-integer factor near 4/3 suggests a
-Collatz-like map on the defect distances (like the cryptids, where a block goes to 3/2 or 4/3 of its length and the
-remainder decides the next step); if so, halting would be a question about residues of an exponentially growing
-orbit, and nothing here decides it.
+The large-scale map is now known as a tested rule on a list of numbers: [`phase/README.md`](phase/README.md). It is Collatz-like
+(the first number times 4/3 minus the second, with the case chosen by its residue mod 3). With random residues it halts about once per 2.5 million phases, so
+this machine probably halts, near 10^600,000 steps. An exact run of 401,075 phases (a tape of about 2^161,000 cells) found no halt.
 
 ## For later
 
-Stopped at: the block picture (6-cell words, defects), the proved cycle rules, the run to 9·10^11 steps. Next: (1) list
-the defect types and write one phase as a map on the block lengths (fit exactly, as for the halving machines);
-(2) find the residue that would lead to `B> 0` with a 0 on its left; (3) iterate that map far beyond what the
-accelerator reaches.
+Follow the exact run in `phase/` until it halts (a few million phases; about 14 hours of 4 cores to 2.5 million), then verify the halt
+with an independent program. A proof of the phase map would turn that run into a decision.
 
 ## Files
 

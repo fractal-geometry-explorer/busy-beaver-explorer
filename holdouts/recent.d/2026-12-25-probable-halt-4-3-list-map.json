@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-25",
+ "prs": [],
+ "kind": "decode",
+ "title": "1RB1RF_1LC0LA_---0LD_1LE1RB_0RA0LB_1RE0RE: exact phase map, and it probably halts near 10^600,000 steps",
+ "text": "The tape is a list of numbers, and one phase maps the list to the next by a Collatz-like rule: the first number times 4/3 minus the second, the others doubled minus the next one, or a 3/2 version with a carry when 3 does not divide the first. A halt needs three neighbouring small numbers to run out in the same phase. With random residues that gives 18 halts in 45.4 million phases, so a halt is expected after a few million phases. An exact engine reached 401,075 phases (a tape of about 2^161,000 cells) without one; the run goes on. The rule is tested, not proved. No machine changes status.",
+ "rests": "trusted computation (rule tested against the published token rules; exact run with checksums); the halting estimate is a heuristic",
+ "machines": [
+  "1RB1RF_1LC0LA_---0LD_1LE1RB_0RA0LB_1RE0RE"
+ ]
+}
