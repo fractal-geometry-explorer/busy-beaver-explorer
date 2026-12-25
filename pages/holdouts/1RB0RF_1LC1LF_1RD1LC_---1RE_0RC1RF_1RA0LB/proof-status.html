@@ -84,12 +84,12 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state machine halts from blank tape. This page records what is established about it, sorted by what each result rests on.</p>
     <p>At its core the machine is a binary counter. The number is written twice, once on each side of a fixed cell: on the right least significant bit first in 4-cell words <code>1011</code> (1) and <code>1111</code> (0), on the left most significant bit first in words <code>1111</code> (1) and <code>1010</code> (0). Each increment is one trip of the head out and back, and the two increment rules are proved in Lean for every number. The counter runs in <em>rounds</em>: from 1 to 2<sup>w</sup> - 1, then the block at the right end grows by four cells and the count restarts one bit wider, so each round takes twice as long as the one before. Slower counters on the left are driven by the carries out of the counter's left half; how they end is what decides halting, and that is not known.</p>
-    <p class="asof">Status as of 9 November 2026.</p>
+    <p class="asof">Status as of 25 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
-      <p><b>The question is open.</b> No halt in the first 10<sup>10</sup> steps (C simulator). The counter's increment rules are proved in Lean (kernel); the rounds and the slower counters that drive the rare events are seen in simulation, not proved.</p>
+      <p><b>The question is open.</b> No halt in the first 4.35&middot;10<sup>27</sup> steps (memoized simulator, checked against direct runs). The counter's increment rules and the effect of every kind of far-left visit are proved in Lean (kernel); when those visits come is measured, not proved.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -141,6 +141,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p><code>0 1^n 0 1 0 1 0 1 A&gt;0 0^inf</code> becomes <code>0 1^(n+4) 0 1 0 1 A&gt;0 0^inf</code> in 22 steps, for every n: the event at the end of each round.</p>
         <p class="where"><code>right_end</code>, <code>lean/Rules.lean</code></p>
       </div>
+      <div class="card">
+        <h3>What a visit to the left end does</h3>
+        <p>For every width k of the alternating zone <code>(10)^k</code> at the left end: an arrival in F or C keeps or lengthens the zone and sends the head back right; an arrival in B eats three 1s of the first left digit and lengthens the zone by three pairs; with two 1s or none left it fills the zone with 1s and goes right. One case halts: an arrival in B when the digit is used up and <code>0 0</code> follows the zone.</p>
+        <p class="where"><code>left_F</code>, <code>left_C</code>, <code>left_B</code>, <code>left_B_out</code>, <code>left_B_two</code>, <code>left_B_none</code>, <code>left_B_halts</code>, <code>lean/FarLeft.lean</code></p>
+      </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
     <div class="cards">
@@ -152,6 +157,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     </div>
     <h3><span class="tag t-comp">trusted</span> Computed, not proved</h3>
     <div class="cards">
+      <div class="card">
+        <h3>No halt in the first 4.35&middot;10<sup>27</sup> steps</h3>
+        <p>The memoized simulator <code>tools/c/treememo.cpp</code> runs 4,352,161,422,552,996,789,287,320,298 steps without a halt. Its tapes at every new leftmost or rightmost cell equal those of a direct run up to 5&middot;10<sup>9</sup> steps, and those of a separately written memoized simulator up to 3.2&middot;10<sup>16</sup> steps; it also gives the halting step of the five-state champion.</p>
+        <p class="where"><code>treememo 1RB0RF_1LC1LF_1RD1LC_---1RE_0RC1RF_1RA0LB 1000 1000000 3e3 3e6</code>, <code>tools/tests/test_treememo.py</code></p>
+      </div>
       <div class="card">
         <h3>No halt in the first 10<sup>10</sup> steps</h3>
         <p>The C simulator <code>tools/c/tmrun.c</code> runs 10<sup>10</sup> steps from blank tape without a halt; at the end the tape holds 204 ones.</p>
@@ -183,6 +193,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>tmrun 1RB0RF_1LC1LF_1RD1LC_---1RE_0RC1RF_1RA0LB 1000000000 at F L</code>, <code>py/far_left_check.py</code></p>
       </div>
       <div class="card">
+        <h3>The clock at the left end, and the octal pattern</h3>
+        <p>Read the counter as a clock 2<sup>w</sup> + n (round w, number n). After a visit that eats part of a left digit, the visits up to and including the next such visit come exactly a power of two of ticks later in 41 of 54 cases up to 4.35&middot;10<sup>27</sup> steps. With an eat in round w<sub>0</sub> at number n<sub>0</sub>, a visit 2<sup>m</sup> ticks later (m &gt; w<sub>0</sub>) is in round m at n<sub>0</sub> + 2<sup>w<sub>0</sub></sup> (<code>clock_visit</code>, arithmetic, proved). This gives 2<sup>14</sup>, + 2<sup>17</sup>, + 2<sup>20</sup>, and the predicted + 2<sup>23</sup> in round 26 (step 4,299,808,241), then + 2<sup>26</sup>. The 13 exceptions are visits where a left digit runs out, or that follow one, or that miss the power of two by a comparatively small number (first by 4096, at 2.7&middot;10<sup>11</sup> steps).</p>
+        <p class="where"><code>py/far_left_law.py</code>, <code>lean/FarLeft.lean</code></p>
+      </div>
+      <div class="card">
         <h3>Related holdouts</h3>
         <p>The same table as 1RB0LC_1RC0RA_1LD1LA_1RE1LD_---1RF_0RD1RA up to renaming, started in another state; no common configuration in the first 10<sup>7</sup> steps of each.</p>
         <p class="where"><code>holdouts/related.json</code>, written by <code>holdouts/related.py compute</code> (<code>tools/c/cfgmatch.c</code>, <code>tools/c/lockstep.c</code>)</p>
@@ -197,8 +212,8 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
       </div>
       <div class="card">
         <h3>Epochs</h3>
-        <p>The first 9.2&middot;10<sup>5</sup> steps are a smaller copy of the same structure, with a block <code>1^15</code> where the second epoch has <code>1^59</code> = 1^(4&middot;15 - 1). At step 920,431 the left digits have run out and the tape is rebuilt with a longer list of left digits and a wider counter. If this repeats, the second epoch ends when its last left digits are used up, at a step count far beyond direct simulation; whether it does, and whether the rebuild can ever produce the halting pattern, is not known.</p>
-        <p class="where"><code>tmrun ... records</code></p>
+        <p>The first 9.2&middot;10<sup>5</sup> steps are a smaller copy of the same structure, with a block <code>1^15</code> where the second epoch has <code>1^59</code> = 1^(4&middot;15 - 1). At step 920,431 the left digits have run out and the tape is rebuilt with a longer list of left digits and a wider counter. The memoized run shows the first left digit used up again at about 2.2&middot;10<sup>12</sup>, 9.1&middot;10<sup>18</sup>, 4.6&middot;10<sup>19</sup> and 1.94&middot;10<sup>25</sup> steps; each time the machine goes on. Whether one of these can ever produce a halting pattern is not known.</p>
+        <p class="where"><code>tools/c/treememo.cpp</code></p>
       </div>
       <div class="card">
         <h3>Draft rule table (batch decode pass, 2026-12-21): scattered</h3>
@@ -210,7 +225,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <div class="cards">
       <div class="card open">
         <h3>Does it halt from blank tape?</h3>
-        <p>Not known. A halt needs D reading a 0 (after <code>1 1 0 1</code>), which none of the counter's rules produce; it could only come from the rare events at the ends of the tape, whose rules are not yet worked out. What is missing: the rules of the left counters and of the epoch rebuild, as functions of their parameters, and a fast simulator built on them.</p>
+        <p>Not known. A halt needs D reading a 0 (after <code>1 1 0 1</code>). One way is proved: the head arrives at the left end in state B when the first left digit is used up and <code>0 0</code> follows the alternating zone. That zone and <code>0 0</code> do occur right after some visits, but so far the slower left counter has changed them before the next arrival. What is missing: the rule of the left counter between two far-left visits.</p>
       </div>
     </div>
   </section>
@@ -221,6 +236,8 @@ holdouts/1RB0RF_1LC1LF_1RD1LC_---1RE_0RC1RF_1RA0LB/lean/check.sh
 python3 holdouts/1RB0RF_1LC1LF_1RD1LC_---1RE_0RC1RF_1RA0LB/py/gen_rules.py &gt; /tmp/Rules.lean &amp;&amp; diff /tmp/Rules.lean holdouts/1RB0RF_1LC1LF_1RD1LC_---1RE_0RC1RF_1RA0LB/lean/Rules.lean
 python3 holdouts/1RB0RF_1LC1LF_1RD1LC_---1RE_0RC1RF_1RA0LB/py/counter_check.py 2e9      # the rounds, about 15 minutes
 gcc -O2 -o tmrun tools/c/tmrun.c &amp;&amp; ./tmrun 1RB0RF_1LC1LF_1RD1LC_---1RE_0RC1RF_1RA0LB 10000000000
+g++ -O3 -o treememo tools/c/treememo.cpp &amp;&amp; ./treememo 1RB0RF_1LC1LF_1RD1LC_---1RE_0RC1RF_1RA0LB 1000 1000000 3e3 3e6 &gt; run.txt      # stop it when you like
+python3 holdouts/1RB0RF_1LC1LF_1RD1LC_---1RE_0RC1RF_1RA0LB/py/far_left_law.py run.txt
 cd tools/py &amp;&amp; python3 -m bbtools.ctl 1RB0RF_1LC1LF_1RD1LC_---1RE_0RC1RF_1RA0LB 5</code></pre>
   </section>
   <footer>
