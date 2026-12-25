@@ -6,7 +6,8 @@ usage: python3 holdouts/accel_runs.py            apply holdouts/accel_runs.json 
 
 holdouts/accel_runs.json lists runs made with the generic accelerators (tools/py/bbtools/rleaccel.py and its C++
 port tools/c/rleaccel.cpp, both run-length coded block macro machines whose cycle jumps are used only after a
-symbolic proof of the one-cycle rule; and the F07 rope simulator rsim). For each one this adds (or replaces) one
+symbolic proof of the one-cycle rule; the F07 rope simulator rsim; and DeepMind's reductions, run by
+tools/outside/run_maps.py). For each one this adds (or replaces) one
 claim "No halt in the first ... steps (accelerated run, ...)", one fact on the explainer, and one closing sentence of
 the index summary. A machine's file is marked "generated": false, since it is no longer what gen.py writes.
 """
@@ -32,7 +33,14 @@ TOOLS = {
                   "python3 tools/py/blockjump/run.py {m} {tmax} log.txt --wall {seconds}"),
     "Quick_Sim": ("Shawn Ligocki's <code>Quick_Sim.py</code> (github.com/sligocki/busy-beaver, commit cc35611)",
                   "python3 Code/Quick_Sim.py -r --max-loops={macro} {m}"),
+    "dm_map": ("<code>tools/outside/run_maps.py</code>", "python3 tools/outside/run_maps.py {seconds} {m}"),
 }
+DM_TEXT = ("DeepMind's reduction of this machine (google-deepmind/cryptids, Lean; our plain copy is "
+           "<code>outside/dm_map.lean</code>), compiled and run by {tool} from its start, makes {macro:,} macro steps without "
+           "a halt, in {seconds:,} seconds. The largest number in its state then has {digits:,} digits. The tape is as wide "
+           "as that number up to a factor of 100 (compared in the first 120 states), and the head has visited every "
+           "written cell, so that is more than {depth} machine steps. The copy is tested, not proved: its first {matched} "
+           "tapes occur, in order, in the direct run. It says nothing about later steps.")
 QS_TEXT = ("{tool} with recursive rules (<code>-r</code>: a macro machine with a block size it picks itself and a back "
            "symbol, rules proved symbolically from repeated tape shapes, and rules whose proofs use earlier rules) runs "
            "{macro:,} loops from blank tape without a halt, in {seconds:,} seconds of a 2-minute screen. That is more than "
@@ -153,6 +161,9 @@ def claim_for(r):
     elif r["tool"] == "rleaccel_auto.py":
         text = AUTO_TEXT.format(tool=REC_TOOL, tool2=tool, macro=macro, seconds=r["seconds"], depth=depth,
                                 sched="; ".join(sched_words(r["schedule"])))
+    elif r["tool"] == "dm_map":
+        text = DM_TEXT.format(tool=tool, macro=macro, seconds=r["seconds"], digits=r["digits"], depth=depth,
+                              matched=r["matched"])
     elif r["tool"] == "blockjump":
         text = BJ_TEXT.format(tool=tool, jumps=r["jumps"], seconds=r["seconds"], depth=depth)
     elif r["tool"] == "rleaccel_reprobe.py":
@@ -165,7 +176,8 @@ def claim_for(r):
             f"minimums it needs; tested cell for cell against direct runs) runs {macro:,} macro steps from blank tape "
             f"without a halt, in {r['seconds']:,} seconds. That is more than {depth} machine steps. "
             f"It found no rule that repeats forever, so it does not decide the machine.")
-    what = ("Quick_Sim" if r["tool"] == "Quick_Sim" else "blockjump" if r["tool"] == "blockjump" else "block size re-probed" if r["tool"] == "rleaccel_reprobe.py"
+    what = ("Quick_Sim" if r["tool"] == "Quick_Sim" else "blockjump" if r["tool"] == "blockjump"
+            else "DeepMind's reduction" if r["tool"] == "dm_map" else "block size re-probed" if r["tool"] == "rleaccel_reprobe.py"
             else "best mode" if r["tool"] == "rleaccel_auto.py" else f"blocks of {K}" + back_what(r, " and "))
     if r.get("collatz"):
         what += ", Collatz rules"
@@ -193,6 +205,8 @@ def apply(spec, r):
                          "text": ("No halt in an accelerated run (Quick_Sim, an outside program)." if r["tool"] == "Quick_Sim"
                                   else "No halt in the block-cycle accelerator (blockjump: checked block returns, jumps over whole visit cycles)."
                                   if r["tool"] == "blockjump"
+                                  else "No halt in an accelerated run (DeepMind's reduction, run as a program)."
+                                  if r["tool"] == "dm_map"
                                   else "No halt in the run-length accelerator (proved cycle jumps, block size re-probed when the run stalls)."
                                   if r["tool"] == "rleaccel_reprobe.py"
                                   else "No halt in the run-length accelerator (proved cycle jumps, best-mode driver: "

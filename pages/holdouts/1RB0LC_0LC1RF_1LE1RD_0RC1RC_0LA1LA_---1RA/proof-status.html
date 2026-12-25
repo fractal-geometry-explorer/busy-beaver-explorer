@@ -210,6 +210,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>py/emap.py far 1000000</code></p>
       </div>
       <div class="card">
+        <h3>No halt in the first 10<sup>253,351</sup> steps (accelerated run, DeepMind's reduction)</h3>
+        <p>DeepMind's reduction of this machine (google-deepmind/cryptids, Lean; our plain copy is <code>outside/dm_map.lean</code>), compiled and run by <code>tools/outside/run_maps.py</code> from its start, makes 2,621,439 macro steps without a halt, in 200 seconds. The largest number in its state then has 253,354 digits. The tape is as wide as that number up to a factor of 100 (compared in the first 120 states), and the head has visited every written cell, so that is more than 10<sup>253,351</sup> machine steps. The copy is tested, not proved: its first 20 tapes occur, in order, in the direct run. It says nothing about later steps.</p>
+        <p class="where"><code>python3 tools/outside/run_maps.py 200 1RB0LC_0LC1RF_1LE1RD_0RC1RC_0LA1LA_---1RA</code></p>
+      </div>
+      <div class="card">
         <h3>b &minus; a is equidistributed and has no lower bound</h3>
         <p>At the even/even events of the first 10<sup>5</sup> passes, b &minus; a takes the residues 4 and &minus;2 as often as a uniform even number would, modulo every M = 2<sup>j</sup>3<sup>i</sup> tried (8 to 5,832; for example 132 hits mod 1,024 against 130 expected). It is positive at a third of these events and negative at the rest, so it has no lower bound, and the record lows of |b &minus; a|/a fall like 1/(number of passes) (10<sup>&minus;3.9</sup> by pass 98,298), as for random numbers; |b &minus; a| itself stays about as large as a. The one rigid residue fact is that a = 2 mod 3 at every U-event and a = 1 mod 3 at every V-event past the first passes (the last odd-b step fixes it), which says nothing about b. For moduli up to 30,000 the orbit meets the coincidence residues within 3&middot;10<sup>5</sup> passes, except M = 24,463.</p>
         <p class="where"><code>py/residues.py equi 100000</code>, <code>py/residues.py near 100000</code>, <code>py/residues.py hits 300000 30000</code></p>

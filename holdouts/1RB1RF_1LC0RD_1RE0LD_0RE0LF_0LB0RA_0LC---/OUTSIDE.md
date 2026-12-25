@@ -1,0 +1,89 @@
+# What others know about 1RB1RF_1LC0RD_1RE0LD_0RE0LF_0LB0RA_0LC---
+
+Collected by `tools/outside/folders.py` on 25 December 2026. These are other people's results, quoted; they are checked here only where the text says so. Our own results are in `README.md` and `status.json`.
+
+## DeepMind (google-deepmind/cryptids, Lean 4, Apache 2.0)
+
+- [M_1RB1RF_1LC0RD_1RE0LD_0RE0LF_0LB0RA_0LCHHH.lean](https://github.com/google-deepmind/cryptids/blob/b4d84c3/BusyBeaver/BB6/Accelerations/OdometerReduction/M_1RB1RF_1LC0RD_1RE0LD_0RE0LF_0LB0RA_0LCHHH.lean) (main at `b4d84c3`): reduction to an odometer (carry through a list of digits).
+- Their family name: Mixed-Radix & Base-2 Odometer-Word. Their stated simulation reach: 10^40.2 steps (7 December snapshot, method not stated).
+- No runnable copy: the file proves its rules but has no step function we could extract. The rules are quoted below.
+
+### Their description
+
+> Formal `HasOdometerReduction` proof for the 6-state, 2-symbol Busy Beaver holdout
+> `1RB1RF_1LC0RD_1RE0LD_0RE0LF_0LB0RA_0LC---`.
+
+### Their proved rules
+
+Lean statements, shortened (`[011]` is a word on the tape, `⊢⁺` means "reaches in one or more steps", `⊢*` "in any number of steps"); the names are the theorems in the file above. 1 longer or further statements are only in the file.
+
+```text
+step_init_9
+    (init []) [target_tm]⊢⁺ cfg_R [] (1 >> default)
+step_init_47
+    (init []) [target_tm]⊢⁺ cfg_R [.L0] (0 >> 1 >> 0 >> 1 >> default)
+step_init_nontrivial
+    (init []) [target_tm]⊢⁺ cfg_R [.L1, .L0] (0 >> 1 >> 0 >> 1 >> default)
+step_R_0
+    (l : List OdomTok) (r : tape) : (cfg_R l (0 >> r)) [target_tm]⊢⁺ cfg_L l (1 >> r)
+step_R_11
+    (l : List OdomTok) (r : tape) : (cfg_R l (1 >> 1 >> r)) [target_tm]⊢⁺ cfg_L l (0 >> 0 >> r)
+step_R_100
+    (l : List OdomTok) (r : tape) : (cfg_R l (1 >> 0 >> 0 >> r)) [target_tm]⊢⁺ cfg_R (.L2 :: l) r
+step_R_1010
+    (l : List OdomTok) (r : tape) : (cfg_R l (1 >> 0 >> 1 >> 0 >> r)) [target_tm]⊢⁺ cfg_R (.L0 :: l) r
+step_R_10110
+    (l : List OdomTok) (r : tape) : (cfg_R l (1 >> 0 >> 1 >> 1 >> 0 >> r)) [target_tm]⊢⁺ cfg_R (.L1 :: l) (0 >> r)
+step_R_10111_halt
+    (l : List OdomTok) (r : tape) : ∃ cfg_halt, ((cfg_R l (1 >> 0 >> 1 >> 1 >> 1 >> r)) [target_tm]⊢⁺ cfg_halt) ∧ (step target_tm cfg_halt).isNone
+step_R_blk_div
+    (l : List OdomTok) (r : tape) : (cfg_R l ([1010100] +> r)) [target_tm]⊢⁺ cfg_R (.L3 :: l) r
+step_L_nil
+    (r : tape) : (cfg_L [] r) [target_tm]⊢⁺ cfg_R [] (1 >> 0 >> r)
+step_L_L0
+    (l : List OdomTok) (r : tape) : (cfg_L (.L0 :: l) r) [target_tm]⊢⁺ cfg_R (.L1 :: l) r
+step_L_L1
+    (l : List OdomTok) (r : tape) : (cfg_L (.L1 :: l) r) [target_tm]⊢⁺ cfg_L l (1 >> 0 >> 1 >> 0 >> r)
+step_C_L2
+    (l : List OdomTok) (r : tape) : ((encOdom (.L2 :: l)) <{{2}} r) [target_tm]⊢⁺ ((encOdom l) <{{2}} (0 >> 0 >> 0 >> r))
+step_C_nil_0
+    (r : tape) : ((encOdom []) <{{2}} (0 >> r)) [target_tm]⊢⁺ cfg_R [] (0 >> r)
+step_C_L1_0
+    (l : List OdomTok) (r : tape) : ((encOdom (.L1 :: l)) <{{2}} (0 >> r)) [target_tm]⊢⁺ cfg_R l (0 >> 0 >> 0 >> r)
+step_C_L0_00
+    (l : List OdomTok) (r : tape) : ((encOdom (.L0 :: l)) <{{2}} (0 >> 0 >> r)) [target_tm]⊢⁺ cfg_R (.L1 :: l) r
+stepR1_sound
+    {N : Nat} (ih : ∀ s, s.length ≤ N → StepOneSoundAt s) : ∀ q s, q + s.length ≤ N → match stepR1With stepOne q s with | .inl res => ∀ w : tape, (cfg_R s (([0] ^ (3 * q + 1)) +> (1 >> 0 >> w))) [target_tm]⊢⁺ cfg_R res w | .inr dr => dr ≠ [] ∧ ∀ w : tape, (cfg_R s (([0] ^ (3 * q + 1)) +> (1 >> 0 >> w))) [target_tm]⊢⁺ cfg_R [] (dr +> w)
+stepR2_sound
+    {N : Nat} (ih : ∀ s, s.length ≤ N → StepOneSoundAt s) : ∀ q s, q + s.length ≤ N → match stepR2With stepOne q s with | .inl res => ∀ w : tape, (cfg_R s (([0] ^ (3 * q + 2)) +> (1 >> 0 >> w))) [target_tm]⊢⁺ cfg_R res w | .inr dr => dr ≠ [] ∧ ∀ w : tape, (cfg_R s (([0] ^ (3 * q + 2)) +> (1 >> 0 >> w))) [target_tm]⊢⁺ cfg_R [] (dr +> w)
+stepL2_sound
+    {N : Nat} (ih : ∀ s, s.length ≤ N → StepOneSoundAt s) : ∀ rest m, m + rest.length ≤ N → match stepL2With stepOne m rest with | .inl res => ∀ w : tape, ((encOdom rest) <{{2}} (([0] ^ (3 * m + 3)) +> (1 >> 0 >> w))) [target_tm]⊢⁺ cfg_R res w | .inr dr => dr ≠ [] ∧ ∀ w : tape, ((encOdom rest) <{{2}} (([0] ^ (3 * m + 3)) +> (1 >> 0 >> w))) [target_tm]⊢⁺ cfg_R [] (dr +> w)
+runHL_dec
+    (stk : List OdomTok) (w : tape) (h : cap stk ≥ 1) : (cfg_L stk w) [target_tm]⊢⁺ cfg_R (dec stk) w
+run_drain
+    (stk : List OdomTok) (w : tape) (h : cap stk = 0) : (cfg_L stk w) [target_tm]⊢⁺ cfg_R [] (drain stk +> w)
+stepL_state_sound
+    (l : List OdomTok) (w : tape) : (cfg_L l w) [target_tm]⊢⁺ cfg_R (stepL_state l w).1 (stepL_state l w).2
+nextOdom_step
+    (s : List OdomTok × tape) : match nextOdom s with | some s' => (cfg_R s.1 s.2) [target_tm]⊢⁺ cfg_R s'.1 s'.2 | none => ∃ cfg_halt, ((cfg_R s.1 s.2) [target_tm]⊢⁺ cfg_halt) ∧ (step target_tm cfg_halt).isNone
+step_R_partition
+    (l : List OdomTok) (w : tape) : (∃ t w', (cfg_R l w) [target_tm]⊢⁺ cfg_R (t :: l) w') ∨ (∃ w', (cfg_R l w) [target_tm]⊢⁺ cfg_L l w') ∨ (∃ cfg', ((cfg_R l w) [target_tm]⊢⁺ cfg') ∧ (step target_tm cfg').isNone)
+step_47_to_88
+    (cfg_R [.L0] (0 >> 1 >> 0 >> 1 >> default)) [target_tm]⊢⁺ cfg_R [.L2, .L0] (0 >> 0 >> 1 >> default)
+step_88_to_129
+    (cfg_R [.L2, .L0] (0 >> 0 >> 1 >> default)) [target_tm]⊢⁺ cfg_R [.L0] (1 >> 0 >> 1 >> 1 >> 0 >> 1 >> 0 >> 1 >> default)
+step_R_closed
+    (l : List OdomTok) (w : tape) : ∃ cfg', ((cfg_R l w) [target_tm]⊢⁺ cfg') ∧ (IsInOdomSystem cfg' ∨ (step target_tm cfg').isNone)
+```
+
+## Wiki and community tracker
+
+- Tracker class: Shift-overflow counter.
+- Newer tracker: Part of a family sharing one core: binary words between separators, where each separator triples what passes through. Conditional Rocq proofs exist; the missing piece is a bound on a cascade of carries.
+- Tracker: simulated to: 9.8e13 steps
+
+## Used here
+
+- No runnable outside map, so no simulation here uses one.
+- Deepest run in our ledger: 10^11.7 steps (trusted).
+- DeepMind states a deeper reach (10^40.2).

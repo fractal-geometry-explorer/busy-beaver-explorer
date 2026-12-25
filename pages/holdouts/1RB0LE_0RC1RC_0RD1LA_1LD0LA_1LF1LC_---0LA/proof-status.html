@@ -188,9 +188,9 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>holdouts/1RB0LE_0RC1RC_0RD1LA_1LD0LA_1LF1LC_---0LA/py/check_msim.py run 1RB0LE_0RC1RC_0RD1LA_1LD0LA_1LF1LC_---0LA 1e18</code> (macro simulator <code>c/msim.c</code> there, checked against the direct simulator at 10<sup>9</sup> steps by <code>check_msim.py check</code>)</p>
       </div>
       <div class="card">
-        <h3>No halt in the first 1.65&middot;10<sup>251</sup> steps (accelerated run, blocks of 6 and a back symbol)</h3>
-        <p>The run-length simulator <code>tools/py/bbtools/rleaccel_rec.py</code> (blocks of 6 cells with a back symbol: the head carries the block behind it, as in Quick_Sim, runs crossed in one step, cycle jumps used only after a symbolic proof of the one-cycle rule, and proofs that may themselves apply earlier rules to symbolic lengths, with exact polynomial step counts; tested cell for cell against direct runs) runs 9,830,000 macro steps from blank tape without a halt, in 205 seconds. That is more than 1.65&middot;10<sup>251</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.</p>
-        <p class="where"><code>python3 tools/py/bbtools/rleaccel_rec.py 1RB0LE_0RC1RC_0RD1LA_1LD0LA_1LF1LC_---0LA 6b --macro 9830000</code></p>
+        <h3>No halt in the first 10<sup>3,783</sup> steps (accelerated run, DeepMind's reduction)</h3>
+        <p>DeepMind's reduction of this machine (google-deepmind/cryptids, Lean; our plain copy is <code>outside/dm_map.lean</code>), compiled and run by <code>tools/outside/run_maps.py</code> from its start, makes 40,959 macro steps without a halt, in 200 seconds. The largest number in its state then has 3,786 digits. The tape is as wide as that number up to a factor of 100 (compared in the first 120 states), and the head has visited every written cell, so that is more than 10<sup>3,783</sup> machine steps. The copy is tested, not proved: its first 20 tapes occur, in order, in the direct run. It says nothing about later steps.</p>
+        <p class="where"><code>python3 tools/outside/run_maps.py 200 1RB0LE_0RC1RC_0RD1LA_1LD0LA_1LF1LC_---0LA</code></p>
       </div>
       <div class="card">
         <h3>No pushdown certificate with a DFA of at most 6 states</h3>

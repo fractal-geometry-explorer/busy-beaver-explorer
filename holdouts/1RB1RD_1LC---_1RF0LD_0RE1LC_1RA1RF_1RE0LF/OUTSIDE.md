@@ -1,0 +1,102 @@
+# What others know about 1RB1RD_1LC---_1RF0LD_0RE1LC_1RA1RF_1RE0LF
+
+Collected by `tools/outside/folders.py` on 25 December 2026. These are other people's results, quoted; they are checked here only where the text says so. Our own results are in `README.md` and `status.json`.
+
+## DeepMind (google-deepmind/cryptids, Lean 4, Apache 2.0)
+
+- [M_1RB1RD_1LCHHH_1RF0LD_0RE1LC_1RA1RF_1RE0LF.lean](https://github.com/google-deepmind/cryptids/blob/3392f63/BusyBeaver/BB6/Accelerations/OneSidedWordStackReduction/M_1RB1RD_1LCHHH_1RF0LD_0RE1LC_1RA1RF_1RE0LF.lean) (pull request 109, open at `3392f63`): reduction to two stacks of (word, repeat count) pairs.
+- Their family name: Bidirectional Multi-Bit Word-Stack Transducer.
+- **Runnable copy:** [`outside/dm_map.lean`](outside/dm_map.lean), their step function `stepStack`. The first 500 tapes it gives were found, in order, in this machine's own run from blank tape.
+
+### Their description
+
+> Standalone, self-contained kernel-verified `HasOneSidedWordStackReduction target_tm`:
+> - **3 nullary control modes (`StackMode`, `3 ≤ 6`):** `mCR` (`q = 4`), `mAL` (`q = 2`), `mBL` (`q = 5`),
+>   eliminating 3 raw TM states (`q ∈ {0, 1, 3}`, witness `q_elim = 0`).
+> - **Zero cushions (`modePfxL = []`, `modePfxR = []`).**
+> - **Nowhere-dense left word-stack alphabet (`3 ≤ 5`, `NoFactor [0, 0, 1]`):**
+>   `L1 = [1]`, `L01 = [0, 1]`, `L011 = [0, 1, 1]` (designated).
+> - **Dense right word-stack alphabet (`3 ≤ 5`):**
+>   `R0 = [0]`, `R1 = [1]`, `R01 = [0, 1]` (designated).
+> - **Trivial 1-state one-sided DFA (`ndDfaStates = 0 ≤ 47`):** purely local window/head/tail invariants.
+
+### Their proved rules
+
+Lean statements, shortened (`[011]` is a word on the tape, `⊢⁺` means "reaches in one or more steps", `⊢*` "in any number of steps"); the names are the theorems in the file above. 1 longer or further statements are only in the file.
+
+```text
+init_reaches_one_sided_word_stack_system
+    (init []) [target_tm]⊢⁺ evalStackCfg s₀
+mstep_0
+    (c : Cfg (Fin 2) (Fin 6)) : multiStep target_tm c 0 = some c
+walk_mBL_L1
+    (k : ℕ) (L R : tape) : (((([1] ^ k) +> L) <{{5}} R)) [target_tm]⊢^{k} (L <{{5}} (([0] ^ k) +> R))
+walk_mAL_11
+    (k : ℕ) (L R : tape) : (((([11] ^ k) +> L) <{{2}} R)) [target_tm]⊢^{2 * k} (L <{{2}} (([10] ^ k) +> R))
+walk_mCR_10
+    (k : ℕ) (L R : tape) : (L {{4}}> (([10] ^ k) +> R)) [target_tm]⊢^{2 * k} (((([11] ^ k) +> L) {{4}}> R))
+tm_mBL_nil
+    (R : tape) : ((blank <{{5}} R) [target_tm]⊢^{1} ((1 >> blank) {{4}}> R))
+tm_mBL_0
+    (L : tape) (R : tape) : (((0 >> L) <{{5}} R) [target_tm]⊢^{1} ((1 >> L) {{4}}> R))
+tm_mAL_nil
+    (R : tape) : ((blank <{{2}} (1 >> (0 >> R))) [target_tm]⊢^{3} (blank <{{5}} (0 >> (0 >> (0 >> R)))))
+tm_mAL_odd_nil
+    (R : tape) : (((1 >> blank) <{{2}} R) [target_tm]⊢^{2} (blank {{4}}> (0 >> R)))
+tm_mAL_odd_0
+    (L : tape) (R : tape) : (((1 >> (0 >> L)) <{{2}} R) [target_tm]⊢^{2} ((0 >> L) {{4}}> (0 >> R)))
+tm_mAL_L01_0
+    (L : tape) (R : tape) : (((0 >> (1 >> L)) <{{2}} (1 >> (0 >> R))) [target_tm]⊢^{3} ((1 >> L) <{{5}} (0 >> (0 >> (0 >> R)))))
+tm_mAL_L01_succ
+    (L : tape) (R : tape) : (((0 >> (1 >> (0 >> (1 >> L)))) <{{2}} (1 >> (0 >> R))) [target_tm]⊢^{5} ((1 >> (1 >> L)) {{4}}> (0 >> (0 >> (0 >> (0 >> R))))))
+tm_mAL_L011_0
+    (L : tape) (R : tape) : (((0 >> (1 >> (1 >> L))) <{{2}} (1 >> (0 >> R))) [target_tm]⊢^{3} ((1 >> (1 >> L)) <{{5}} (0 >> (0 >> (0 >> R)))))
+tm_mAL_L011_succ
+    (L : tape) (R : tape) : (((0 >> (1 >> (1 >> (0 >> (1 >> (1 >> L)))))) <{{2}} (1 >> (0 >> R))) [target_tm]⊢^{6} ((1 >> (1 >> (1 >> L))) {{4}}> (0 >> (0 >> (0 >> (0 >> (0 >> R)))))))
+tm_mCR_nil
+    (L : tape) : ((L {{4}}> blank) [target_tm]⊢^{5} (L <{{2}} (1 >> (0 >> (1 >> blank)))))
+tm_mCR_010
+    (L : tape) (R : tape) : ((L {{4}}> (0 >> (1 >> (0 >> R)))) [target_tm]⊢^{3} ((0 >> (1 >> (1 >> L))) {{4}}> R))
+tm_mCR_011
+    (L : tape) (R : tape) : ((L {{4}}> (0 >> (1 >> (1 >> R)))) [target_tm]⊢^{5} (L <{{2}} (1 >> (0 >> (1 >> R)))))
+tm_mCR_10
+    (L : tape) (R : tape) : ((L {{4}}> (1 >> (0 >> R))) [target_tm]⊢^{2} ((1 >> (1 >> L)) {{4}}> R))
+tm_mCR_1_nil
+    (L : tape) : ((L {{4}}> (1 >> blank)) [target_tm]⊢^{2} ((1 >> (1 >> L)) {{4}}> blank))
+tm_mCR_11
+    (L : tape) (R : tape) : ((L {{4}}> (1 >> (1 >> R))) [target_tm]⊢^{3} (L <{{5}} (0 >> (0 >> R))))
+tm_mCR_11_exit_succ
+    (L : tape) (R : tape) : ((L {{4}}> (1 >> (1 >> R))) [target_tm]⊢^{2} ((1 >> L) <{{5}} (0 >> R)))
+tm_bounce_000
+    (L : tape) (R : tape) : ((L {{4}}> (0 >> (0 >> (0 >> R)))) [target_tm]⊢^{5} (L <{{2}} (1 >> (0 >> (1 >> R)))))
+symRunB_sound
+    (n : ℕ) {dirR dirR' : Bool} {q q' : RawQ} {l r l' r' : List Bool} (h : symRunB n dirR q l r = some (dirR', q', l', r')) (R : tape) : (symCfgB dirR q l r R) [target_tm]⊢^{n} (symCfgB dirR' q' l' r' R)
+tm_mAL_L011_3_special
+    (R : tape) : ((appendB specialInitLB blank <{{2}} appendB specialInitRB R) [target_tm]⊢^{361} (blank {{4}}> appendB specialExpRB R))
+halt_mCR_001
+    (L R : tape) : ∃ cfg_h, ((L {{4}}> (0 >> 0 >> 1 >> R)) [target_tm]⊢^{2} cfg_h) ∧ (step target_tm cfg_h).isNone
+halt_mCR_0_111
+    (L R : tape) : ∃ cfg_h, (((0 >> L) {{4}}> (1 >> 1 >> 1 >> R)) [target_tm]⊢^{6} cfg_h) ∧ (step target_tm cfg_h).isNone
+one_sided_word_stack_halt_sound
+    ∀ s, evalOneSidedValid guardSpec s = true → stepStack s = none → ∃ (n_h : ℕ) (cfg_h : Cfg (Fin 2) (Fin 6)), n_h ≤ 64 ∧ ((evalStackCfg s) [target_tm]⊢^{n_h} cfg_h) ∧ (step target_tm cfg_h).isNone
+tm_mCR_R01_prefix
+    (d : ℕ) (L : List (TokL × ℕ)) (r2 : tape) : ((encGuardedHalf specL L {{4}}> (([01] ^ (d + 1)) +> (0 >> r2))) [target_tm]⊢^{2 * d + 3} (encGuardedHalf specL (lOutR01 d L) {{4}}> r2))
+one_sided_word_stack_step_sound
+    ∀ s s', evalOneSidedValid guardSpec s = true → stepStack s = some s' → evalOneSidedValid guardSpec s' = true ∧ ∃ n, UnifiedJBLU specL specR (modeIsRight s.mode) (modeIsRight s'.mode) (gsEffCushionLen specL (modePfxL s.mode) s.L) (gsEffCushionLen specR (modePfxR s.mode) s.R) (gsEffCushionLen specL (modePfxL s'.mode) s'.L) (gsEffCushionLen specR (modePfxR s'.mode) s'.R) s.L s'.L s.R s'.R n ∧ (modeIsRight s.mode = true → modeIsRight s'.mode = false → GSFinalStepDir target_tm (evalStackCfg s) n Dir.left) ∧ (modeIsRight s.mode = false → modeIsRight s'.mode = true → GSFinalStepDir target_tm (evalStackCfg s) n Dir.right) ∧ ((evalStackCfg s) [target_tm]⊢^{n} evalStackCfg s')
+```
+
+## busycoq (github.com/ccz181078/busycoq, BB6 at `2e09779`)
+
+- [verify/Eqv_v2.v](https://github.com/ccz181078/busycoq/blob/2e09779/verify/Eqv_v2.v): the same table started in another state.
+- [verify/Eqv_v3.v, line 6093](https://github.com/ccz181078/busycoq/blob/2e09779/verify/Eqv_v3.v#L6093): proved to halt together with `1RB1RC_1LA---_0RE1LD_1RF0LC_1RA1RF_1RE0LF`
+
+## Wiki and community tracker
+
+- Tracker class: Counter Class 2.
+- Newer tracker: One table, two starts. Two-stack law proved in Rocq. Real starts reach no bad merge in tests while random stacks do. Looking for why.
+- Tracker: simulated to: 7.1e12 steps
+
+## Used here
+
+- DeepMind's map ran here for 29,360,127 macro steps (10 seconds, 25 December 2026), no halt (`tools/outside/runs.json`).
+- Deepest run in our ledger: 10^12.0 steps (trusted).

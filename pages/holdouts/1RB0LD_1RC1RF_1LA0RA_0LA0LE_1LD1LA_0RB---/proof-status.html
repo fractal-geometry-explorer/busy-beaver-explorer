@@ -195,6 +195,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>python3 tools/py/bbtools/regaccel.py 1RB0LD_1RC1RF_1LA0RA_0LA0LE_1LD1LA_0RB--- 6 3600</code>; <code>holdouts/regaccel.json</code></p>
       </div>
       <div class="card">
+        <h3>No halt in the first 10<sup>327,518</sup> steps (accelerated run, DeepMind's reduction)</h3>
+        <p>DeepMind's reduction of this machine (google-deepmind/cryptids, Lean; our plain copy is <code>outside/dm_map.lean</code>), compiled and run by <code>tools/outside/run_maps.py</code> from its start, makes 2,621,439 macro steps without a halt, in 200 seconds. The largest number in its state then has 327,521 digits. The tape is as wide as that number up to a factor of 100 (compared in the first 120 states), and the head has visited every written cell, so that is more than 10<sup>327,518</sup> machine steps. The copy is tested, not proved: its first 20 tapes occur, in order, in the direct run. It says nothing about later steps.</p>
+        <p class="where"><code>python3 tools/outside/run_maps.py 200 1RB0LD_1RC1RF_1LA0RA_0LA0LE_1LD1LA_0RB---</code></p>
+      </div>
+      <div class="card">
         <h3>What the December screens found</h3>
         <p>The best-mode accelerator (<code>rleaccel_rec.py auto</code>, 120 s, every block size and back width raced) reached 10<sup>37,969</sup> steps with no halt and no proved cycle (<code>auto-sweep.tsv</code>). It finds 4 one-cycle Collatz rules (each checked against direct runs, no mismatch), which take a 30 s run from 10<sup>23,543</sup> to 10<sup>24,998</sup> steps (<code>collatz-rules.tsv</code>). No whole-tape translated cycle (<code>globcycle</code>, K = 1, K = 2). Quick_Sim's proof system leaves it undecided (stopped at its loop limit after 50,000 loops; <code>iqs-sweep.tsv</code>). The level screen does not pass (no counter with levels at a tape end; <code>holdouts/levgram.json</code>). Closed-language searches (token grammars, one-counter closed languages, weighted FAR) do not close. Random-tape screen: 98% of the 81 gaps between defects of its own tape are multiples of 2 (<code>fuzzscreen-sweep.tsv</code>; a signal, not a proof).</p>
         <p class="where"><code>holdouts/recent-proofs/followup/</code> (sweeps of 3 and 4 December, read for this machine on 5 December 2026)</p>

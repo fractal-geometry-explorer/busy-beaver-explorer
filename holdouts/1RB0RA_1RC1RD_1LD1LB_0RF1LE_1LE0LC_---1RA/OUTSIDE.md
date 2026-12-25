@@ -1,0 +1,125 @@
+# What others know about 1RB0RA_1RC1RD_1LD1LB_0RF1LE_1LE0LC_---1RA
+
+Collected by `tools/outside/folders.py` on 25 December 2026. These are other people's results, quoted; they are checked here only where the text says so. Our own results are in `README.md` and `status.json`.
+
+## DeepMind (google-deepmind/cryptids, Lean 4, Apache 2.0)
+
+- [M_1RB0RA_1RC1RD_1LD1LB_0RF1LE_1LE0LC_HHH1RA.lean](https://github.com/google-deepmind/cryptids/blob/b4d84c3/BusyBeaver/BB6/Accelerations/StackReduction/M_1RB0RA_1RC1RD_1LD1LB_0RF1LE_1LE0LC_HHH1RA.lean) (main at `b4d84c3`): reduction to a pair of stacks of numbers.
+- Their family name: Segmented Multi-Region Half-Tape. Their stated simulation reach: 10^11.3 steps (7 December snapshot, method not stated).
+- No runnable copy: the file proves its rules but has no step function we could extract. The rules are quoted below.
+
+### Their description
+
+> Formal `HasStackReduction` proof for `1RB0RA_1RC1RD_1LD1LB_0RF1LE_1LE0LC_---1RA`,
+> a 6-mode asymmetric `(3, 2)`-separator zero-digit pair-stack (`dSym = 0, sSym = 1`),
+> mirrored E1 sibling of `1RB1RE_0LC1RF_---1LD_1LE0LD_1LA1LB_1RF0RA`.
+
+### Their proved rules
+
+Lean statements, shortened (`[011]` is a word on the tape, `⊢⁺` means "reaches in one or more steps", `⊢*` "in any number of steps"); the names are the theorems in the file above.
+
+```text
+init_reaches_stack_system
+    ∃ (m_g : StackMode) (L_g R_g : List (ℕ × ℕ)), ((init []) [target_tm]⊢⁺ evalStackCfg m_g L_g R_g) ∧ 3 ≤ L_g.length + R_g.length ∧ (∃ x ∈ L_g ++ R_g, 1 ≤ x.1)
+init_reaches_validStack300
+    ∃ cfg₀, ((init []) [target_tm]⊢⁺ cfg₀) ∧ ValidStack300 cfg₀
+step_AR0_0
+    (L : List (ℕ × ℕ)) (U : List Tok) (R : List (ℕ × ℕ)) : (ModeAR0 L (.t0 :: U) R) [tm706]⊢⁺ ModeAR0 ((0, 1) :: L) U R
+step_AR0_1
+    (L : List (ℕ × ℕ)) (U : List Tok) (R : List (ℕ × ℕ)) : (ModeAR0 L (.t1 :: U) R) [tm706]⊢⁺ ModeAR1 ((0, 1) :: L) U R
+step_AR0_2
+    (L : List (ℕ × ℕ)) (U : List Tok) (R : List (ℕ × ℕ)) : (ModeAR0 L (.t2 :: U) R) [tm706]⊢⁺ ModeAR1 ((0, 2) :: L) U R
+step_AR0_3
+    (L : List (ℕ × ℕ)) (U : List Tok) (R : List (ℕ × ℕ)) : (ModeAR0 L (.t3 :: U) R) [tm706]⊢⁺ ModeAR0 ((0, 0) :: (0, 2) :: L) U R
+step_AR0_4
+    (L : List (ℕ × ℕ)) (U : List Tok) (R : List (ℕ × ℕ)) : (ModeAR0 L (.t4 :: U) R) [tm706]⊢⁺ ModeDL true false L (.t2 :: U) R
+step_AR0_5
+    (L : List (ℕ × ℕ)) (U : List Tok) (R : List (ℕ × ℕ)) : (ModeAR0 L (.t5 :: U) R) [tm706]⊢⁺ ModeDL true false L (.t3 :: U) R
+step_AR1_0
+    (L : List (ℕ × ℕ)) (U : List Tok) (R : List (ℕ × ℕ)) : (ModeAR1 L (.t0 :: U) R) [tm706]⊢⁺ ModeAR0 ((0, 0) :: (0, 0) :: L) U R
+step_AR1_1
+    (L : List (ℕ × ℕ)) (U : List Tok) (R : List (ℕ × ℕ)) : (ModeAR1 L (.t1 :: U) R) [tm706]⊢⁺ ModeAR1 ((0, 0) :: (0, 0) :: L) U R
+step_AR1_2
+    (L : List (ℕ × ℕ)) (U : List Tok) (R : List (ℕ × ℕ)) : (ModeAR1 L (.t2 :: U) R) [tm706]⊢⁺ ModeAR1 ((0, 0) :: L) (.t0 :: U) R
+step_AR1_3
+    (L : List (ℕ × ℕ)) (U : List Tok) (R : List (ℕ × ℕ)) : (ModeAR1 L (.t3 :: U) R) [tm706]⊢⁺ ModeAR1 ((0, 0) :: L) (.t1 :: U) R
+step_AR1_4
+    (L : List (ℕ × ℕ)) (U : List Tok) (R : List (ℕ × ℕ)) : (ModeAR1 L (.t4 :: U) R) [tm706]⊢⁺ ModeAR0 ((0, 0) :: L) (.t2 :: U) R
+step_AR1_5
+    (L : List (ℕ × ℕ)) (U : List Tok) (R : List (ℕ × ℕ)) : (ModeAR1 L (.t5 :: U) R) [tm706]⊢⁺ ModeAR0 ((0, 0) :: L) (.t3 :: U) R
+step_DL_nil
+    (dl : Bool) (U : List Tok) (R : List (ℕ × ℕ)) : (cfgDL dl [] U R) [tm706]⊢⁺ ModeAR dl [(0, 1)] U R
+step_DL_succ
+    (dl : Bool) (a b : ℕ) (L : List (ℕ × ℕ)) (U : List Tok) (R : List (ℕ × ℕ)) : (cfgDL dl ((a + 1, b) :: L) U R) [tm706]⊢⁺ ModeAR dl ((0, 1) :: (a, b) :: L) U R
+step_DL0_01
+    (L : List (ℕ × ℕ)) (U : List Tok) (R : List (ℕ × ℕ)) : (cfgDL false ((0, 1) :: L) U R) [tm706]⊢⁺ ModeAR1 ((0, 0) :: L) U R
+step_DL1_01
+    (L : List (ℕ × ℕ)) (U : List Tok) (R : List (ℕ × ℕ)) : (cfgDL true ((0, 1) :: L) U R) [tm706]⊢⁺ ModeAR0 ((0, 0) :: (0, 0) :: L) U R
+step_DL0_02
+    (L : List (ℕ × ℕ)) (U : List Tok) (R : List (ℕ × ℕ)) : (cfgDL false ((0, 2) :: L) U R) [tm706]⊢⁺ ModeAR1 ((0, 1) :: L) U R
+step_DL1_02
+    (L : List (ℕ × ℕ)) (U : List Tok) (R : List (ℕ × ℕ)) : (cfgDL true ((0, 2) :: L) U R) [tm706]⊢⁺ ModeAR0 ((0, 0) :: (0, 1) :: L) U R
+step_DL_00_00
+    (dl : Bool) (L : List (ℕ × ℕ)) (U : List Tok) (R : List (ℕ × ℕ)) : (cfgDL dl ((0, 0) :: (0, 0) :: L) U R) [tm706]⊢⁺ ModeDL true false L (tok01 dl :: U) R
+step_DL_00_01
+    (dl : Bool) (L : List (ℕ × ℕ)) (U : List Tok) (R : List (ℕ × ℕ)) : (cfgDL dl ((0, 0) :: (0, 1) :: L) U R) [tm706]⊢⁺ ModeDL false false L (tok23 dl :: U) R
+step_DL_00_02
+    (dl : Bool) (L : List (ℕ × ℕ)) (U : List Tok) (R : List (ℕ × ℕ)) : (cfgDL dl ((0, 0) :: (0, 2) :: L) U R) [tm706]⊢⁺ ModeDL false false L (tok45 dl :: U) R
+step_00_false
+    {c₀ : Cfg (Fin 2) (Fin 6)} {dl : Bool} {L R : List (ℕ × ℕ)} {r : List Tok} {W C Emax : ℕ} (hstep : (c₀) [tm706]⊢⁺ ModeDL dl false ((0, 0) :: L) r R) (hg : GoodExit dl false r W C Emax) : ((c₀) [tm706]⊢⁺ ModeDL dl true L r R) ∧ GoodExit dl true r (W + 2) (C + 2) (Emax + 2) ∧ bval dl + 2 * bval true + sumEU r = (bval dl + 2 * bval false + sumEU r) + 2
+step_00_true
+    {c₀ : Cfg (Fin 2) (Fin 6)} {dl : Bool} {L R : List (ℕ × ℕ)} {r : List Tok} {W C Emax : ℕ} (hstep : (c₀) [tm706]⊢⁺ ModeDL dl true ((0, 0) :: L) r R) (hg : GoodExit dl true r W C Emax) : ((c₀) [tm706]⊢⁺ ModeDL true false L (tok01 dl :: r) R) ∧ GoodExit true false (tok01 dl :: r) (W + 2) (C + 2) (Emax - 1) ∧ (bval true + 2 * bval false + sumEU (tok01 dl :: r)) + 1 = bval dl + 2 * bval true + sumEU r
+multiStep_conj_eq
+    {M' : Machine Γ Λ} {M : Machine Γ Λ} {σ : Λ → Λ} {f : Bool} (h : TableIso M' M σ f) (c : Cfg Γ Λ) (k : ℕ) : multiStep M' (conjCfg σ f c) k = (multiStep M c k).map (conjCfg σ f)
+stepPlus_conj_of_706
+    {c1 c2 : Cfg (Fin 2) (Fin 6)} (h : (c1) [tm706]⊢⁺ c2) : (conjCfg σ_CDFABE true c1) [target_tm]⊢⁺ conjCfg σ_CDFABE true c2
+stepStar_conj_of_706
+    {c1 c2 : Cfg (Fin 2) (Fin 6)} (h : (c1) [tm706]⊢* c2) : (conjCfg σ_CDFABE true c1) [target_tm]⊢* conjCfg σ_CDFABE true c2
+AR_n_n_drain_00_steps706
+    (k : ℕ) : ∀ (L R : List (ℕ × ℕ)), (cfg_AR_n_n L (List.replicate k (0, 0) ++ R)) [tm706]⊢* cfg_AR_n_n (List.replicate k (0, 1) ++ L) R
+AR_n_n_drain_00_steps
+    (k : ℕ) (L R : List (ℕ × ℕ)) : (evalStackCfg .AR_n_n (List.replicate k (0, 0) ++ L) R) [target_tm]⊢* evalStackCfg .AR_n_n L (List.replicate k (0, 1) ++ R)
+AR_n_1_drain_01_steps706
+    (k : ℕ) : ∀ (L R : List (ℕ × ℕ)), (cfg_AR_n_1 L (List.replicate k (0, 1) ++ R)) [tm706]⊢* cfg_AR_n_1 (List.replicate (2 * k) (0, 0) ++ L) R
+AR_n_1_drain_01_steps
+    (k : ℕ) (L R : List (ℕ × ℕ)) : (evalStackCfg .AR_n_1 (List.replicate k (0, 1) ++ L) R) [target_tm]⊢* evalStackCfg .AR_n_1 L (List.replicate (2 * k) (0, 0) ++ R)
+ModeAR0_drain_t0_steps706
+    (k : ℕ) : ∀ (L : List (ℕ × ℕ)) (U : List Tok) (R : List (ℕ × ℕ)), (ModeAR0 L (List.replicate k .t0 ++ U) R) [tm706]⊢* ModeAR0 (List.replicate k (0, 1) ++ L) U R
+mode_AR_n_11_nonhalting
+    (L R : List (ℕ × ℕ)) : ∃ cfg', ((evalStackCfg .AR_n_11 L R) [target_tm]⊢⁺ cfg') ∧ IsInStackSystem cfg'
+mode_AR_n_n_nonhalting
+    (L R : List (ℕ × ℕ)) : ∃ cfg', ((evalStackCfg .AR_n_n L R) [target_tm]⊢⁺ cfg') ∧ IsInStackSystem cfg'
+mode_AR_n_1_nonhalting
+    (L R : List (ℕ × ℕ)) : ∃ cfg', ((evalStackCfg .AR_n_1 L R) [target_tm]⊢⁺ cfg') ∧ IsInStackSystem cfg'
+mode_DL_n_n_nil_nonhalting
+    (L : List (ℕ × ℕ)) : ∃ cfg', ((evalStackCfg .DL_n_n L []) [target_tm]⊢⁺ cfg') ∧ IsInStackSystem cfg'
+mode_DL_n_1_nil_nonhalting
+    (L : List (ℕ × ℕ)) : ∃ cfg', ((evalStackCfg .DL_n_1 L []) [target_tm]⊢⁺ cfg') ∧ IsInStackSystem cfg'
+step_empty_to_validStack300
+    (m : StackMode) : ∃ cfg', ((evalStackCfg m [] []) [target_tm]⊢⁺ cfg') ∧ ValidStack300 cfg'
+stack_transfer
+    (∃ (m m' : StackMode) (x : ℕ × ℕ) (g : ℕ × ℕ → ℕ × ℕ) (f : List (ℕ × ℕ) → List (ℕ × ℕ)), (∀ s, s.length ≤ (f s).length) ∧ ∀ z L R, ((evalStackCfg m (x :: z :: L) R) [target_tm]⊢⁺ evalStackCfg m' (g z :: L) (f R))) ∨ (∃ (m m' : StackMode) (x : ℕ × ℕ) (g : ℕ × ℕ → ℕ × ℕ) (f : List (ℕ × ℕ) → List (ℕ × ℕ)), (∀ s, s.length ≤ (f s).length) ∧ ∀ z L R, ((evalStackCfg m L (x :: z :: R)) [target_tm]⊢⁺ evalStackCfg m' (f L) (g z :: R)))
+stack_system_closed706
+    (cfg : Cfg (Fin 2) (Fin 6)) (h : IsInStackSystem706 cfg) : ∃ cfg', ((cfg) [tm706]⊢⁺ cfg') ∧ (IsInStackSystem706 cfg' ∨ (step tm706 cfg').isNone)
+stepPlus_conj_of_706_aux
+    {c1 c2 : Cfg (Fin 2) (Fin 6)} (h : (c1) [tm706]⊢⁺ c2) : (conjCfg σ_CDFABE true c1) [target_tm]⊢⁺ conjCfg σ_CDFABE true c2
+stack_system_closed
+    (cfg : Cfg (Fin 2) (Fin 6)) (h : IsInStackSystem cfg) : ∃ cfg', (cfg [target_tm]⊢⁺ cfg') ∧ (IsInStackSystem cfg' ∨ (step target_tm cfg').isNone)
+validStack300_closed
+    (cfg : Cfg (Fin 2) (Fin 6)) (h : ValidStack300 cfg) : ∃ cfg', (cfg [target_tm]⊢⁺ cfg') ∧ (ValidStack300 cfg' ∨ (step target_tm cfg').isNone)
+```
+
+## busycoq (github.com/ccz181078/busycoq, BB6 at `2e09779`)
+
+- [verify/Eqv_v4.v, line 1071](https://github.com/ccz181078/busycoq/blob/2e09779/verify/Eqv_v4.v#L1071): proved to halt together with `1LB0LA_1LC1LD_1RD1RB_0LF1RE_1RB0RC_---1LA`
+
+## Wiki and community tracker
+
+- Tracker class: Quadratic Mess.
+- Newer tracker: One table, two starts: a recursive staircase list with a known grammar. Halting reduces exactly to an end-level counter.
+- Tracker: simulated to: 2.7e17 steps
+
+## Used here
+
+- No runnable outside map, so no simulation here uses one.
+- Deepest run in our ledger: 10^17.1 steps (trusted).

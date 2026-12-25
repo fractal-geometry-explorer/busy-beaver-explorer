@@ -1,0 +1,87 @@
+# What others know about 1RB---_0LC0LB_1RF0LD_1RE0RB_1LB0RC_0RD1RA
+
+Collected by `tools/outside/folders.py` on 25 December 2026. These are other people's results, quoted; they are checked here only where the text says so. Our own results are in `README.md` and `status.json`.
+
+## DeepMind (google-deepmind/cryptids, Lean 4, Apache 2.0)
+
+- [M_1RBHHH_0LC0LB_1RF0LD_1RE0RB_1LB0RC_0RD1RA.lean](https://github.com/google-deepmind/cryptids/blob/b4d84c3/BusyBeaver/BB6/Accelerations/SegmentedReduction/M_1RBHHH_0LC0LB_1RF0LD_1RE0RB_1LB0RC_0RD1RA.lean) (main at `b4d84c3`): reduction to a list of tape segments.
+- Their family name: Segmented Multi-Region Half-Tape. Their stated simulation reach: 10^62.1 steps (7 December snapshot, method not stated).
+- **Runnable copy:** [`outside/dm_map.lean`](outside/dm_map.lean), their step function `stepMacro`. The first 500 tapes it gives were found, in order, in this machine's own run from blank tape.
+
+### Their proved rules
+
+Lean statements, shortened (`[011]` is a word on the tape, `⊢⁺` means "reaches in one or more steps", `⊢*` "in any number of steps"); the names are the theorems in the file above.
+
+```text
+init_reaches_segmented_system
+    (init []) [target_tm]⊢⁺ evalSegCfg .mD [.L2] []
+step_mD_nil
+    (L : List TokL) : (evalSegCfg .mD L []) [target_tm]⊢⁺ evalSegCfg .mAR L []
+step_mD_0
+    (L : List TokL) (R : List ℕ) : (evalSegCfg .mD L (0 :: R)) [target_tm]⊢⁺ evalSegCfg .mAL (.L2 :: L) R
+step_mD_1_nil
+    (L : List TokL) : (evalSegCfg .mD L [1]) [target_tm]⊢⁺ evalSegCfg .mBR L []
+step_mD_1_1_nil
+    (L : List TokL) : (evalSegCfg .mD L [11]) [target_tm]⊢⁺ evalSegCfg .mAL L []
+step_mD_1_succ2
+    (k : ℕ) (L : List TokL) (R : List ℕ) : (evalSegCfg .mD L (1 :: (k + 2) :: R)) [target_tm]⊢⁺ evalSegCfg .mBR L (k :: R)
+step_mD_succ2
+    (k : ℕ) (L : List TokL) (R : List ℕ) : (evalSegCfg .mD L ((k + 2) :: R)) [target_tm]⊢⁺ evalSegCfg .mAR L (k :: R)
+step_mAR_nil
+    (L : List TokL) : (evalSegCfg .mAR L []) [target_tm]⊢⁺ evalSegCfg .mAL (.L2 :: L) [2]
+step_mAR_0
+    (L : List TokL) (R : List ℕ) : (evalSegCfg .mAR L (0 :: R)) [target_tm]⊢⁺ evalSegCfg .mCR L R
+step_mAR_1
+    (L : List TokL) (R : List ℕ) : (evalSegCfg .mAR L (1 :: R)) [target_tm]⊢⁺ evalSegCfg .mD (.L2 :: .L2 :: L) R
+step_mAR_succ2
+    (k : ℕ) (L : List TokL) (R : List ℕ) : (evalSegCfg .mAR L ((k + 2) :: R)) [target_tm]⊢⁺ evalSegCfg .mAL (.L2 :: L) (2 :: k :: R)
+step_mCR_nil
+    (L : List TokL) : (evalSegCfg .mCR L []) [target_tm]⊢⁺ evalSegCfg .mAR (.L2 :: L) []
+step_mCR_0
+    (L : List TokL) (R : List ℕ) : (evalSegCfg .mCR L (0 :: R)) [target_tm]⊢⁺ evalSegCfg .mBR L R
+step_mCR_succ
+    (k : ℕ) (L : List TokL) (R : List ℕ) : (evalSegCfg .mCR L ((k + 1) :: R)) [target_tm]⊢⁺ evalSegCfg .mAR (.L2 :: L) (k :: R)
+step_mBR_nil
+    (L : List TokL) : (evalSegCfg .mBR L []) [target_tm]⊢⁺ evalSegCfg .mAR L [2]
+step_mBR_0
+    (L : List TokL) (R : List ℕ) : (evalSegCfg .mBR L (0 :: R)) [target_tm]⊢⁺ evalSegCfg .mD (.L5 :: L) R
+step_mBR_succ
+    (k : ℕ) (L : List TokL) (R : List ℕ) : (evalSegCfg .mBR L ((k + 1) :: R)) [target_tm]⊢⁺ evalSegCfg .mAR L (2 :: k :: R)
+step_mAL_nil
+    (R : List ℕ) : (evalSegCfg .mAL [] R) [target_tm]⊢⁺ evalSegCfg .mD [.L2] R
+step_mAL_L2
+    (L : List TokL) (R : List ℕ) : (evalSegCfg .mAL (.L2 :: L) R) [target_tm]⊢⁺ evalSegCfg .mCL L R
+step_mAL_L5
+    (L : List TokL) (R : List ℕ) : (evalSegCfg .mAL (.L5 :: L) R) [target_tm]⊢⁺ evalSegCfg .mAL L (4 :: R)
+stepAL_sound
+    (L : List TokL) (R : List ℕ) : (evalSegCfg .mAL L R) [target_tm]⊢⁺ evalCfg (stepAL L R)
+step_mCL_nil
+    (R : List ℕ) : (evalSegCfg .mCL [] R) [target_tm]⊢⁺ evalSegCfg .mAL [] (2 :: 0 :: R)
+step_mCL_L2
+    (L : List TokL) (R : List ℕ) : (evalSegCfg .mCL (.L2 :: L) R) [target_tm]⊢⁺ evalSegCfg .mAL L (3 :: R)
+step_mCL_L5
+    (L : List TokL) (R : List ℕ) : (evalSegCfg .mCL (.L5 :: L) R) [target_tm]⊢⁺ evalSegCfg .mAR L (3 :: R)
+step_mD_1_0_halts
+    (L : List TokL) (R' : List ℕ) : ∃ cfg_h, ((evalSegCfg .mD L (1 :: 0 :: R')) [target_tm]⊢⁺ cfg_h) ∧ (step target_tm cfg_h).isNone
+segmented_step_sound
+    (m : SegMode) (L : List TokL) (R : List ℕ) (m' : SegMode) (L' : List TokL) (R' : List ℕ) (h : stepMacro m L R = some (m', L', R')) : (evalSegCfg m L R) [target_tm]⊢⁺ evalSegCfg m' L' R'
+step_mD_1_1_cons
+    (k : ℕ) (L : List TokL) (R : List ℕ) : (evalSegCfg .mD L (1 :: 1 :: k :: R)) [target_tm]⊢⁺ evalSegCfg .mAL L ((k + 5) :: R)
+segmented_system_closed
+    (s : SegState) (_ : ValidSeg s) : ∃ cfg', ((evalCfg s) [target_tm]⊢⁺ cfg') ∧ ((∃ s', ValidSeg s' ∧ cfg' = evalCfg s') ∨ (step target_tm cfg').isNone)
+```
+
+## busycoq (github.com/ccz181078/busycoq, BB6 at `2e09779`)
+
+- [verify/Eqv_v2.v, line 10300](https://github.com/ccz181078/busycoq/blob/2e09779/verify/Eqv_v2.v#L10300): proved to halt together with `1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA1RF_1RC---`
+
+## Wiki and community tracker
+
+- Tracker class: Skelet 1-like Class 1.
+- Newer tracker: Our experiments suggest the outcome turns on chaotic digits.
+- Tracker: simulated to: 1.0e17 steps
+
+## Used here
+
+- DeepMind's step map ran here for 18,431,672,320 macro steps (900 seconds, 7 December), no halt (`holdouts/dm_stepmaps_deep.json`).
+- Deepest run in our ledger: 10^200.1 steps (trusted).

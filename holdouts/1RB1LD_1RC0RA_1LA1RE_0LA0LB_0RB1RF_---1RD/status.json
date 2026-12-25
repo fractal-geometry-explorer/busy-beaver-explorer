@@ -107,15 +107,15 @@
   },
   {
    "level": "trusted",
-   "title": "No halt in the first 6.13&middot;10<sup>1,709</sup> steps (accelerated run, blocks of 4)",
-   "text": "The run-length simulator <code>tools/py/bbtools/rleaccel.py</code> (blocks of 4 cells, runs of a block crossed in one step, and cycle jumps, each used only after its one-cycle rule has been proved symbolically for all lengths above the minimums it needs; tested cell for cell against direct runs) runs 114,620,000 macro steps from blank tape without a halt, in 600 seconds. That is more than 6.13&middot;10<sup>1,709</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.",
-   "where": "<code>python3 tools/py/bbtools/rleaccel.py 1RB1LD_1RC0RA_1LA1RE_0LA0LB_0RB1RF_---1RD 4 114620000</code>"
-  },
-  {
-   "level": "trusted",
    "title": "No halt in the first 1.98&times;10<sup>2708</sup> steps (region-memo accelerator)",
    "text": "The region-memo accelerator <code>tools/py/bbtools/regaccel.py</code> ran with blocks of 2 cells, from blank tape for 3600 seconds and reached step 1.98&times;10<sup>2708</sup> without a halt. It keeps the tape run-length coded and, for each stretch of tape from the left end, a macro (the run until the head first leaves that stretch) computed by a symbolic run of the machine with the long runs as variables; a macro is used only when the linear inequalities its symbolic run assumed hold, otherwise the stretch is run again by the same recursion. So the run is exact, step count included. Check: 38 configurations of this run (every time the head faced blank tape on the right, up to 2&times;10<sup>9</sup> steps) agree cell for cell with a direct run (<code>tools/py/regcheck.py</code>). This is a bounded run and says nothing about later steps.",
    "where": "<code>python3 tools/py/bbtools/regaccel.py 1RB1LD_1RC0RA_1LA1RE_0LA0LB_0RB1RF_---1RD 2 3600</code>; <code>holdouts/regaccel.json</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "No halt in the first 10<sup>3,513</sup> steps (accelerated run, DeepMind's reduction)",
+   "text": "DeepMind's reduction of this machine (google-deepmind/cryptids, Lean; our plain copy is <code>outside/dm_map.lean</code>), compiled and run by <code>tools/outside/run_maps.py</code> from its start, makes 54,525,951 macro steps without a halt, in 200 seconds. The largest number in its state then has 3,516 digits. The tape is as wide as that number up to a factor of 100 (compared in the first 120 states), and the head has visited every written cell, so that is more than 10<sup>3,513</sup> machine steps. The copy is tested, not proved: its first 20 tapes occur, in order, in the direct run. It says nothing about later steps.",
+   "where": "<code>python3 tools/outside/run_maps.py 200 1RB1LD_1RC0RA_1LA1RE_0LA0LB_0RB1RF_---1RD</code>"
   },
   {
    "level": "open",
@@ -138,8 +138,8 @@
   "facts": [
    {
     "level": "trusted",
-    "value": "6.13&middot;10<sup>1,709</sup> steps",
-    "text": "No halt in the run-length accelerator (proved cycle jumps, blocks of 4)."
+    "value": "10<sup>3,513</sup> steps",
+    "text": "No halt in an accelerated run (DeepMind's reduction, run as a program)."
    },
    {
     "level": "native",
@@ -228,6 +228,6 @@
    }
   ]
  },
- "summary": "Three-counter machine: proved in Lean to halt if and only if the orbit of X(2,0,3) under a 20-rule counter map reaches Z(a,2); the map has been followed for 2,000 rounds (about 10^1511 steps) without halting. Deepest run so far: no halt in 1.98&middot;10<sup>2,708</sup> steps (region-memo accelerator).",
+ "summary": "Three-counter machine: proved in Lean to halt if and only if the orbit of X(2,0,3) under a 20-rule counter map reaches Z(a,2); the map has been followed for 2,000 rounds (about 10^1511 steps) without halting. Deepest run so far: no halt in 1.98&middot;10<sup>2,708</sup> steps (region-memo accelerator). Accelerated run: no halt in 1.00e3513 steps.",
  "decision": "open"
 }

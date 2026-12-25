@@ -135,6 +135,12 @@ a plain-Lean simulator for 75 of them: [`DEEPMIND_NEW_REDUCTIONS.md`](DEEPMIND_N
 
 ## Proofs and labels from outside
 
+**Before you simulate or analyse a machine, read its `OUTSIDE.md`.** It has the reductions and theorems other people
+published for that machine (DeepMind, busycoq, the wiki, the tracker, other repositories). For 213 machines
+`outside/dm_map.lean` is DeepMind's reduction as a program you can run. How to run it, and how to refresh these files:
+[`tools/outside/README.md`](../tools/outside/README.md). Which reductions nothing here uses yet:
+[`OUTSIDE_USAGE.md`](OUTSIDE_USAGE.md).
+
 `external.json` holds, for every machine, what is known from outside its own ledger: Rocq proofs in open pull requests
 of ccz181078/busycoq and the ones merged into its BB6 branch (84 holdouts merged by 27 November 2026, BB6 head
 70a1ffc; most were compiled here from the pull requests), the class and the cryptid label the community tracker gives

@@ -87,9 +87,9 @@
   },
   {
    "level": "trusted",
-   "title": "No halt in the first 9.16&middot;10<sup>9</sup> steps (accelerated run, blocks of 6 and a back symbol)",
-   "text": "The run-length simulator <code>tools/c/rleaccel.cpp</code> (blocks of 6 cells, with a back symbol: the head carries the block behind it, as in Quick_Sim, runs of a block crossed in one step, and cycle jumps, each used only after its one-cycle rule has been proved symbolically for all lengths above the minimums it needs; tested cell for cell against direct runs) runs 575,400,000 macro steps from blank tape without a halt, in 242 seconds. That is more than 9.16&middot;10<sup>9</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.",
-   "where": "<code>g++ -O2 -o rleaccel tools/c/rleaccel.cpp && ./rleaccel 1RB1LE_0RC0RB_1RD1RF_1LA0LE_0LD0LB_---0RD 6b 575400000</code>"
+   "title": "No halt in the first 10<sup>222</sup> steps (accelerated run, DeepMind's reduction)",
+   "text": "DeepMind's reduction of this machine (google-deepmind/cryptids, Lean; our plain copy is <code>outside/dm_map.lean</code>), compiled and run by <code>tools/outside/run_maps.py</code> from its start, makes 655,359 macro steps without a halt, in 200 seconds. The largest number in its state then has 225 digits. The tape is as wide as that number up to a factor of 100 (compared in the first 120 states), and the head has visited every written cell, so that is more than 10<sup>222</sup> machine steps. The copy is tested, not proved: its first 500 tapes occur, in order, in the direct run. It says nothing about later steps.",
+   "where": "<code>python3 tools/outside/run_maps.py 200 1RB1LE_0RC0RB_1RD1RF_1LA0LE_0LD0LB_---0RD</code>"
   },
   {
    "level": "open",
@@ -110,8 +110,8 @@
   "facts": [
    {
     "level": "trusted",
-    "value": "9.16&middot;10<sup>9</sup> steps",
-    "text": "No halt in the run-length accelerator (proved cycle jumps, blocks of 6, back symbol)."
+    "value": "10<sup>222</sup> steps",
+    "text": "No halt in an accelerated run (DeepMind's reduction, run as a program)."
    },
    {
     "level": "trusted",
@@ -192,6 +192,6 @@
   ]
  },
  "family": "chain of counters on the right",
- "summary": "A chain of counters on the right (the last one, a base-3 odometer with 4-cell digits, proved in Lean for every size) fed by an undecoded part; grows about 100 cells per tenfold time. Deepest run so far: no halt in 30,000,000,000 steps.",
+ "summary": "A chain of counters on the right (the last one, a base-3 odometer with 4-cell digits, proved in Lean for every size) fed by an undecoded part; grows about 100 cells per tenfold time. Deepest run so far: no halt in 30,000,000,000 steps. Accelerated run: no halt in 1.00e222 steps.",
  "decision": "open"
 }
