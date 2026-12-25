@@ -157,8 +157,20 @@
   {
    "level": "heuristic",
    "title": "The left end of the real tape: no halt, then a second collapse",
-   "text": "The left end meets the rest of the tape only through identical carries, so its future can be computed alone. The left end left by the first collapse (stock <code>a^762</code>) survives until that stock is used up, and then the row collapses again without a halt. What this collapse does to the counters that stand to the right of it was not followed.",
+   "text": "The left end meets the rest of the tape only through identical carries, so its future can be computed alone. The left end left by the first collapse (stock <code>a^762</code>) survives until that stock is used up, and then the row collapses again without a halt. The next claims say what the collapse does to the row.",
    "where": "<code>py/left_end.py</code> (compared with exact cell runs from 204 starting points); README section 'Left ends'"
+  },
+  {
+   "level": "kernel",
+   "title": "What a collapse does to the counters on its right",
+   "text": "When a left end is used up and all digits are 3, the head sweeps the whole row to the right, turns on the blank tape and erases the row on its way back. A block of k words leaves only a gap of 6k&minus;7 zeros, and each marker a fixed mark of 27 cells. Theorem <code>counter_collapse</code>: this holds for any number of markers and all block lengths, for every left end that lets the head out in state E. It is for rows of the first counter's form; two of the inert strings of the second counter (K and I5) turn the sweep round, so on the real tape the first of them stops it.",
+   "where": "<code>lean/Collapse.lean</code>, <code>lean/collapse_rules.py</code>; README section 'What a collapse does'"
+  },
+  {
+   "level": "heuristic",
+   "title": "After a collapse: no halt from the real left end, but some other left ends halt",
+   "text": "The tape after a collapse was written down with the rule and followed on. With the left end that the real tape has when its stock is used up: no halt on 3,000 random rows in 10<sup>7</sup> steps, and none on 48 in 10<sup>9</sup>. With 3,000 other random used-up left ends, 71 halt within 10<sup>7</sup> steps. So collapses are not always survived. The rows are random ones of the first counter's form, not the real row.",
+   "where": "<code>py/collapse.py</code>, <code>regular/life.c</code>; README section 'What a collapse does'"
   },
   {
    "level": "heuristic",

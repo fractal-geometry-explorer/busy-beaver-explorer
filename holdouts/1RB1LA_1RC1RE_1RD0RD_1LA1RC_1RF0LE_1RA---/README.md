@@ -310,9 +310,44 @@ out of reach, so this is a reason to expect that it never halts, not a proof.
 counter on this stock at 7 words per level, as at the start of the run. When the stock is used up, the whole row
 collapses again, after 962 jumps, without a halt. With shorter stocks of the same remainder modulo 7 (6 and 13 words)
 the same happens. For the other remainders: a collapse for 7, 9 and 10 words, and no collapse for 8, 11 and 12 words
-in 5,000 to 10,000 jumps. The collapse reaches the short counter that was put on the right. What it does to the
-levels and stocks that really stand there was not followed. So the next collapse of the machine starts at the
+in 5,000 to 10,000 jumps. The collapse reaches the short counter that was put on the right; what it does there is
+in the next section. So the next collapse of the machine starts at the
 left end, but only after more than 4^100 packets have arrived there.
+
+### What a collapse does (25 December 2026)
+
+A collapse starts when a left end is used up: a packet arrives, and the head comes back out in state E, just right of
+`1 0 1 1 1`, instead of in D with a word u. That packet has passed the whole row, so all digits are 3. Then:
+
+1. **The sweep.** The head goes once through the whole row to the right. Every block becomes solid ones.
+2. **The erasing.** It turns on the blank tape at the right end and goes back in E, which writes 0 over every 1.
+3. **What is left.** The cells `11111 00000 11111 00000 1111111` for each marker, `1^13 0 1^13` for the top marker,
+   and between them only zeros: 6k - 7 of them after the mark in front of a block of k words, 6n + 7 after the top
+   mark for a top block of n words, then seven ones. The left end keeps what the last packet made of it.
+
+So the counters to the right are not changed or moved on, they are gone, and only their lengths remain, as gaps. This
+is where the wide zeros after the first collapse come from. `lean/Collapse.lean` proves it for every number of
+markers of set S, a top marker of set T and all block lengths (at least 2 words, 3 at the top): `collapse` from
+the moment the head leaves the left end, **`counter_collapse`** from the arriving packet, for every left end that lets the
+head out in this way. `py/collapse.py check` compares the rule with 200 cell runs: all agree.
+
+**Not every string lets the sweep through** (`py/collapse.py strings`). Of the inert strings of the second counter, I6,
+I7, I8 and I11 are passed. K and I5, which begin in the same way, turn the head round after 25 cells. The start tape
+of the second counter has 14 such places, so there a collapse at the left end erases the row only up to the first
+one, and the counters right of it stay. What the packets that come from there meet then is not followed yet.
+
+**Is a collapse survived?** The rule gives the tape after a collapse at once, so many can be followed on.
+
+| left end | rows | steps after the collapse | halts |
+|---|---|---|---|
+| the one of the real tape when `a^762` is used up | 3,000 random (two seeds, 1,239 and 1,256 different) | 10^7 | 0 |
+| the same | 48 random | 10^9 | 0 |
+| 3,000 different random used-up left ends | one random row each | 10^7 | 71 (67 of them before step 10^5) |
+
+(`py/collapse.py tally` and `ends`; rows of 1 to 4 markers with blocks growing about 1 : 4.) So a collapse can lead to a halt,
+and a proof cannot say that every collapse is survived. It is mostly the left end that decides: of ten left ends
+that halted once, six halted with all of 60 other rows. The left end of the real tape has shown no halt. Its row was a
+random one of the first counter's form here, not the real one, which has the strings K in it.
 
 ## Synthetic stocks: 140 more runs, no halt (24 December 2026)
 
@@ -420,7 +455,7 @@ string) and the feeding on the run of w.
 
 ## Status
 
-Open. Lean: `lean/Counter.lean`, `lean/Induct.lean`, `lean/Second.lean`, `lean/Zone.lean`, `lean/Nested.lean` (the counter rule, the bottom moves and the nested counter, see above), `lean/Blank.lean` (halting configurations, no halt in 10^4 steps by the kernel, 10^7 by
+Open. Lean: `lean/Counter.lean`, `lean/Induct.lean`, `lean/Second.lean`, `lean/Zone.lean`, `lean/Nested.lean` (the counter rule, the bottom moves and the nested counter, see above), `lean/Regular.lean` (the left end that never runs out), `lean/Collapse.lean` (what a full collapse does), `lean/Blank.lean` (halting configurations, no halt in 10^4 steps by the kernel, 10^7 by
 `native_decide`), `lean/Rules.lean`. No halt in 3.07*10^19 steps (exact simulation, see above). The only halting
 transition is F reading 1: the machine halts exactly when A reads a 0 that is followed by `1 0 1`.
 
@@ -438,8 +473,9 @@ transition is F reading 1: the machine halts exactly when A reads a 0 that is fo
   They are joined in one model (`lean/Nested.lean`). Next: the top marker and the levels that are not items yet.
 * The end of a stock: the conversion step is proved (section "One nested counter"). Next: the packet that meets the
   used-up stock, the last move with fewer than three words, and the bottom forms of the 300 carries after it.
-* The left end: which left ends halt, collapse or become regular (section "Left ends"). A proof that the machine never
-  halts has to show either that a collapse is always survived, or that the regular left end is reached.
+* The left end: which left ends halt, collapse or become regular (section "Left ends"). What a full collapse does is
+  proved (section "What a collapse does"). Next: the sweep that turns at a string K, with the packets that come from
+  the counters right of it, and what the machine builds from the marks and gaps.
 
 ## Check
 
