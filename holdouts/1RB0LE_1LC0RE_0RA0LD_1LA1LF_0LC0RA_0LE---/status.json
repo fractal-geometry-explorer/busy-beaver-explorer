@@ -204,6 +204,12 @@
    "where": "<code>stage_merged</code>, <code>item_sound</code>, <code>lean/Merged.lean</code>, written by <code>py/merged_port.py</code> in 1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RA_0LB---"
   },
   {
+   "level": "trusted",
+   "title": "The layout after a return, in one rule",
+   "text": "Write N with its lowest digit first as 0^i d 2^j x and more digits, with d = 1 or 2 and x = 0 or 1. At the next full event these i + j + 2 digits are gone, the rest of N has gained 1, and i + j + 1 new words stand in front of the chain that <code>ret</code> gives. They hold k + 2 binary digits after a return in phase 1 and k + 1 after phase 2 or 3 (Z = 1^k before), and most of them are empty. If i + j is odd, every word changes its role (Q or P). The rule gives N and all word widths right at all 263 returns among the first 400 changes of era. The other changes end as ordinary events. In 3,000 random small layouts it is right in 2,840; in the failures looked at, the chain is so short that it fills again before the next full event. So the chain gains a constant number of binary digits per change, and only runs of zeros or twos at the low end of N, which add one word per digit, can use up its room.",
+   "where": "<code>py/era_rule.py</code> in 1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RA_0LB---"
+  },
+  {
    "level": "open",
    "title": "Which kind of change comes, and the new words",
    "text": "R3 makes the kind of change a bit computed word by word during the sweep back; a closed form for it, and for the new widths and values, is open, and so is whether a change of era can ever halt.",

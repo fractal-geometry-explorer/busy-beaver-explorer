@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-25",
+ "prs": [],
+ "kind": "structure",
+ "title": "Stage-layout sweepers: the next layout in one rule",
+ "text": "For 1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RA_0LB--- and 1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RA_0LE--- one short rule (<code>era_rule.py</code>) gives the left number and all word widths after a return, from the lowest digits of the left number. It is right at all 272 and 263 returns among the first 400 changes of era. The chain gains a constant number of binary digits each time; only long runs of zeros or twos in the left number could make it run out of room. No machine is decided.",
+ "rests": "direct runs",
+ "machines": [
+  "1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RA_0LB---",
+  "1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RA_0LE---"
+ ]
+}
