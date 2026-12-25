@@ -429,11 +429,28 @@ A lone front with the right parity (an even number of copies up to the untouched
 fronts behind the leading one are 5,218, 60,751 and 186,937 copies away from the untouched part. The remainders of the last section decide which fronts survive on the way, but not whether a single
 meeting is safe. The words over `1 3` and `1 4` that reach `2 2` have many touching walls, so they do not contradict this.
 
+## Separated walls: safe for 60 trips, not yet for ever
+
+**The claim, in its simplest form.** Take any word of entries 1, 3 and 4 in which each stretch between two consecutive 4s is not empty, not `1` and not `111`. The stretches before the first 4 and after the last are
+free. Let every trip arrive after a 1 (state W, `p = 2`), which is how a trip leaves two or more copies of `1 3`. Then no even pair ever appears. This contains fronts and separated walls in the middle of the word, for all gaps and phases.
+
+**Proved by an exact computation: it holds for 60 trips, for words of every length.** `oneway/separated.py` computes backwards the set `S(m)` of all words that have no even pair now and after each of the next `m` trips
+(entries limited to 0, 1, 2, 3, 4, 6, which only makes the set smaller). It is a finite automaton with 1,173 states for `m = 20`, 6,260 for 40 and 19,582 for 60, and it contains every word of the claim each time. The check takes 45 seconds.
+In more than 2 million random words no even pair came later either.
+
+**Not proved: all trips at once.** That needs one regular set that contains these words, has no even pair and is mapped into itself. None was found. What was tried, and how it failed:
+
+- Windows of 3 to 10 entries, and lists of forbidden factors with automatic repair: they always let an even pair in, or the list grows without end. Whether a factor is safe depends on whether a run of `1 3` further left is even or odd, at any distance.
+- Merging states of the exact forward set (1,170 states after 20 trips) as long as `S(m)` allows it, for `m` from 8 to 30: the merged set leaves `S(m)` after 3 to 11 rounds.
+- Learning the set of words that are safe for ever from examples (L*): still growing at 500 to 1,400 states, also with walls at least two or three copies apart. Used as a guide for the merging, the unfinished sets fail within five rounds.
+
+Touching walls do come up for a while: `4 1 4` appears in about 1 of 75,000 random words, through `1 0 3 4`, `3 6 1 4`, `3 4 1 4`, `3 2 1 4`, `3 0 1 4`. So "walls never touch" is not an invariant, and a proof has to allow for this.
+
 ## Next steps
 
 The remainders stay out of reach, but the section above says that they may not matter: a halt needs at least three fronts close together at the untouched end. In order:
 
-- Prove that words whose walls are all at least one copy apart never make an even pair, as a closed regular set (`oneway/learn.cpp`) or directly from the four ways above.
+- Prove the claim about separated walls for all trips. Automatic searches for a closed set did not finish (see above), so the next try is by hand: follow one front between two walls with the front laws, and treat the short passage through `4 1 4` as its own case.
 - Go through all meetings of two fronts at the untouched end as a finite table, for a proof instead of a search.
 - Find a bound on how close the third front can be when two meet there. This is the hard part, since remainders decide which fronts survive.
 
