@@ -47,12 +47,18 @@ Kernel only, copied from [`1RB1RF_1RC1LC_1LD0LE_---1LE_1RF0LB_0RA1RE`](../1RB1RF
 - No halt in 10^9 steps (`tools/c/triage.c`).
 - The halt-entry counts (`c/haltwatch.c`) and the word picture (`py/snapshots.py`).
 
+## The left end settles into one short list (25 December 2026)
+
+Observed, not proved: at every new leftmost cell the state and the first 24 cells form one of 223 shapes, the same 223 for all three machines with this table,
+and random tapes fall into the same list within 30 left extensions. The tapes that do halt start differently. Programs, numbers and why this is not
+yet a proof: [`attractor/`](attractor/README.md).
+
 ## Open, and next steps
 
 - List the words and how each is changed by a left-moving and a right-moving pass; if the set is finite and closed,
   a closed-language (CTL-style) argument on words rather than single cells might work where window-CTL with K <= 7
   failed.
-- Given only a first look.
+- Find the grammar behind the list of left-end shapes (it doubles about every 4 cells) and use it as the condition on the rest of the tape.
 
 <!-- related machines: written by holdouts/related.py -->
 

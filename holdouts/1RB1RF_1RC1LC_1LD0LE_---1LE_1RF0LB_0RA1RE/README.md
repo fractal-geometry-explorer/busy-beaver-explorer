@@ -80,6 +80,12 @@ Show that E never arrives on a 1 next to the leftmost 1. The left end cannot be 
 . /etc/profile.d/lean.sh && holdouts/1RB1RF_1RC1LC_1LD0LE_---1LE_1RF0LB_0RA1RE/lean/check.sh
 ```
 
+## The left end settles into one short list (25 December 2026)
+
+Observed, not proved: at every new leftmost cell the state and the first 24 cells form one of 223 shapes, the same 223 for all three machines with this table,
+and random tapes fall into the same list within 30 left extensions. The tapes that do halt start differently. Programs, numbers and why this is not
+yet a proof: [`attractor/`](../1RB0LD_0RC1RA_1RD1RB_1RE1LE_1LF0LA_---1LA/attractor/README.md).
+
 <!-- related machines: written by holdouts/related.py -->
 
 ## Related machines

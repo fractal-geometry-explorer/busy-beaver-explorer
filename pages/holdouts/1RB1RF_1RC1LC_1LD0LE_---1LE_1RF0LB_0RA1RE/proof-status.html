@@ -187,6 +187,16 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>holdouts/1RB1RF_1RC1LC_1LD0LE_---1LE_1RF0LB_0RA1RE/TRANSDUCERS.md</code>, <code>tools/sweep-transducer/</code></p>
       </div>
       <div class="card">
+        <h3>The left end uses one list of 223 shapes, whatever the start</h3>
+        <p>Each time the head reaches a new leftmost cell, the state and the first 24 cells form one of 223 shapes. The runs of <code>1RB0LD_0RC1RA_1RD1RB_1RE1LE_1LF0LA_---1LA</code>, <code>1RB1RF_1RC1LC_1LD0LE_---1LE_1RF0LB_0RA1RE</code> and <code>1RB1LB_1LC0LD_---1LD_1RE0LA_0RF1RD_1RA1RE</code> to 10<sup>10</sup> steps show exactly the same 223. Uniformly random tapes fall into the same list within 30 left extensions, with no exception in 21 million later ones. Observed, not proved.</p>
+        <p class="where"><code>holdouts/1RB0LD_0RC1RA_1RD1RB_1RE1LE_1LF0LA_---1LA/attractor/</code></p>
+      </div>
+      <div class="card">
+        <h3>Tapes that halt are rare, and the way back from a halt is short</h3>
+        <p>Of all 4&middot;10<sup>8</sup> right parts of up to 33 cells behind the 12 real shapes of 8 cells, 44 halt, after at most 4 left extensions, and none of the 44 begins like a shape of the list for more than 10 cells. Traced back from the halt with at most 36 cells of tape, there are at most 8 left extensions. A finite list closed against every possible right part does not exist by the method tried: it closes, but about a tenth of its shapes halt.</p>
+        <p class="where"><code>holdouts/1RB0LD_0RC1RA_1RD1RB_1RE1LE_1LF0LA_---1LA/attractor/</code></p>
+      </div>
+      <div class="card">
         <h3>Related holdouts</h3>
         <p>The same table as 1RB1LB_1LC0LD_---1LD_1RE0LA_0RF1RD_1RA1RE up to renaming, started in another state; no common configuration in the first 10<sup>7</sup> steps of each. The same table as 1RB0LD_0RC1RA_1RD1RB_1RE1LE_1LF0LA_---1LA up to renaming, started in another state; no common configuration in the first 10<sup>7</sup> steps of each.</p>
         <p class="where"><code>holdouts/related.json</code>, written by <code>holdouts/related.py compute</code> (<code>tools/c/cfgmatch.c</code>, <code>tools/c/lockstep.c</code>)</p>
