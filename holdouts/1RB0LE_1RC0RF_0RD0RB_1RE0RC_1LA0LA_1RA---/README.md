@@ -68,7 +68,8 @@ passes over the prefix.
 - `reach_fill_end`: 23 sweeps later, `fcfg 3 94 P5`.
 
 - `mod_four` (`lean/CycleMap.lean`): the mod 4 rule for one cycle, for every left word; `lift`, `map5`, `reach15`
-  (see "The mod 4 rule in Lean" below).
+  (see "The mod 4 rule in Lean" below);
+- `gap_trip`, `gap_law`, `stay0`, `stay2` (`lean/Walls.lean`): the same rule for long gaps inside the word (see "Long gaps are walls").
 
 **Lean, native_decide**: `blank_runs_native`, no halt in 10^7 steps (`lean/Blank.lean`).
 
@@ -91,6 +92,7 @@ gcc -O2 -o cyc17 holdouts/1RB0LE_1RC0RF_0RD0RB_1RE0RC_1LA0LA_1RA---/c/cyc17.c
 ./cyc17 2000000 12 nojump; ./cyc17 2000000 12     # same C lines
 ./cyc17 1500000000 60                            # 28 cycles, ~2 min, 1.5 GB
 python3 holdouts/1RB0LE_1RC0RF_0RD0RB_1RE0RC_1LA0LA_1RA---/py/check_map.py far 60   # the laws of the cycle map and the 209 words, 3 minutes
+python3 holdouts/1RB0LE_1RC0RF_0RD0RB_1RE0RC_1LA0LA_1RA---/py/check_walls.py   # the rule for gaps inside the word, 10 seconds
 ```
 
 ## Layout
@@ -101,6 +103,8 @@ python3 holdouts/1RB0LE_1RC0RF_0RD0RB_1RE0RC_1LA0LA_1RA---/py/check_map.py far 6
 | `lean/Gadgets.lean` | the fill sweep as the symbolic run writes it (generated) |
 | `lean/Macro.lean` | `fcfg`, `fill`, `fills`, the reach from blank tape |
 | `lean/CycleMap.lean` | one cycle as a map: the mod 4 rule, and the run from blank tape to cycle 15 by it |
+| `lean/Walls.lean` | long gaps inside the word: each part to the left goes through a cycle of its own |
+| `py/check_walls.py` | compares that rule with cell-by-cell runs and with the machine's own run |
 | `py/gen_gadgets.py` | writes `lean/Gadgets.lean` |
 | `c/cyc17.c` | simulator with the fill jump; prints every cycle start |
 | `c/cyclemap.c` | one cycle from a given P and K |
@@ -110,7 +114,7 @@ python3 holdouts/1RB0LE_1RC0RF_0RD0RB_1RE0RC_1LA0LA_1RA---/py/check_map.py far 6
 
 ## The cycle as a map on a short word (25 December 2026)
 
-Write a cycle start as `P 0^K 1 E>0`, where P now includes the last `1^3`. The first point is now proved (next section); the rest is computed or observed.
+Write a cycle start as `P 0^K 1 E>0`, where P now includes the last `1^3`. The first two points are now proved (next two sections); the rest is computed or observed.
 
 * **The long gap can be forgotten.** The next word P' depends only on P and K mod 4, and K' = 2K + c with c set by the same data. Checked for
   1,200 words P with both odd remainders and three gaps each: 2,400 of 2,400 (in one of them two cycles are counted, because the start
@@ -160,11 +164,36 @@ the words between the gaps (up to 160 cells); that was not tried, because the ta
 Case 2 is not empty: words that halt exist (0.4% of the random words of 100 or 300 cells). Case 3 seems to happen when P has too few 1s to stop the fill sweeps,
 for example for the empty word (computed, not proved).
 
+## Long gaps are walls (Lean, 25 December 2026)
+
+`lean/Walls.lean`, kernel only. Let the word end in a long gap and an island: `P = A 0^g 1^3`, with A any finite word.
+
+* **`gap_law`.** Take K = 1 or 3 mod 4 (K was odd at every start of the run that we looked at). The head fills the gap `0^g` as it fills the big one, four zeros
+  per sweep. A sweep makes three new pairs there and uses up one pair of the block to its right. When s < 4 zeros are left,
+  the head works on A **exactly as if A stood alone in front of a big gap with that remainder**. So the next start is
+
+      A' 0^(2p) 1^3 0^(2m+3) 1 E>0,   g = s + 4k + c,   p + 1 = n1 + (b + 3k - n0),   m = 2 + 4i - t - k,   K = r + 4 + 4i,
+
+  where A', n1 and t come from one finite run for A with n0 pairs, and (c, b) is (2, 2) for r = 1 and (10, 7) for r = 3. In short: A' is the word the mod 4
+  rule gives for A and remainder s, g' is about 3g/2, and K' is about 2K - g/2. The gap has to leave enough pairs for A (n0 <= b + 3k), and
+  the big gap enough for the sweeps (k + t <= 2 + 4i).
+* **Any number of gaps.** `gap_trip` has the same form in its hypothesis and its conclusion, so it can be used again for
+  `A 0^g1 1^3 0^g2 1^3 ...`: one finite run for the leftmost word A decides the shape, and the gaps follow from their lengths.
+* **K even** (`stay0`, `stay2`): the head turns in the gap, and nothing left of the last three zeros is touched. `Z 0^3 1^3` becomes
+  `Z 1^2 0^3 1^3` or `Z 1^2 0 1^3`, and the gap K' gets the remaining zeros.
+* **Check.** `py/check_walls.py`: 300 of 300 random words with one to three gaps agree with cell-by-cell runs. In the machine's own run, all 15 cycles from 10 to 24
+  have the form `A 0^g1 1^3 ... 0^gj 1^3` with gaps of 19 or more. A has 46 to 84 cells there, and running only A gives the next start, word and gap, every time.
+
+In that part of the run the word is therefore a short word A and a list of numbers. For example, cycle 24 is A (64 cells) with gaps 55, 215, 7383 and K = 49,920,115.
+
 ## For later
 
-- **The walls**: show that one cycle acts on each stretch between large gaps separately, passing a finite message to the next one. The same
-  method should give the law one level down: inside P, `(10)^a` and `0^g` can be counted instead of written out. If the
-  stretches between later gaps are finite in number as well, that is a proof that the machine never halts.
+- **When a gap is too short for its left neighbour.** Each gap grows to about 3g/2 - g_left/2, where g_left is the gap to its left. A gap more than about three times as long as the
+  one to its right uses up all of that one's pairs, and the rule does not say what comes then. In the block picture two blocks should then merge into one, but this is not proved.
+- **Islands other than `1^3`.** In a first test of 18 islands seen in the run, with K odd, the island always vanished or was replaced by `1^3`.
+  Prove this for the islands that can occur.
+- **Then the finite table**: with these two points, what is left is the leftmost word A, which took 209 values when all gap remainders were random. A closed table
+  for A without a halt, with the merging of gaps under control, would prove that the machine never halts.
 
 ## Remainder classes (family survey)
 
