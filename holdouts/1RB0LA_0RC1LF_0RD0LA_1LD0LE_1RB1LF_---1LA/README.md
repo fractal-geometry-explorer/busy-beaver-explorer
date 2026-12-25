@@ -75,6 +75,13 @@ the shortest one that ends the run has 12 h on 3 5, 11 on 3 5 5 and on 3 5 6, an
 Longer lists with random usual blocks were met by long rows of h with two to five s after each: 3 of them ended the run,
 in 1.9 billion h (`row_halt` is one of them). So the 5 does not protect against dense rows for good.
 
+**How dense a group can get.** Give each h the weight 2, each addition of k the weight k and each s the weight −1. Every
+block passes the weight on, except for the change of its own length (`balance` in `lean/Balance.lean`), so m usual blocks
+change it by at most m (`chain`, `few`). It is the only such linear count on the 816 one-block steps that were compared. In
+25,602,512 rounds the heaviest stretch in front of any block weighs 15, and at the leftmost block 5 (`./drift 5000 800076
+dense`). On 3 5 the shortest rows that end the run, of 12 h, need a stretch of weight 8 (`./groups weight 12 3 5`); longer
+rows on longer lists need less.
+
 The machine halts only when F reads a 0. F is entered from B or E reading a 1 and moving left, so `0 B> 1` and
 `0 E> 1` halt at once, and `0 1 1 D> 0` after three steps.
 
@@ -98,6 +105,7 @@ The machine halts only when F reads a 0. F is entered from B or E reading a 1 an
   (`total`), and two h in a row that halt the machine on a list of 49 usual blocks (`two_halt`).
 - `lean/LeftEnd.lean` (kernel): what a 5 next to the leftmost 3 withstands (`row_keeps`, `five_keep`, `six_lose`,
   `twelve_halt`, `row_halt`).
+- `lean/Balance.lean` (kernel): the weight that every block passes on, and the limit for dense groups.
 - `c/drift.cpp` (trusted, our code): 25,602,512 rounds without an end (about 6.9·10^16 steps by estimate). Lists equal to
   those of `signal.cpp` after 77, 1,000 and 8,192 words of the signal.
 - `c/visits.c` (trusted, our code): in the first 2·10⁸ steps the machine is in state F 9,297,309 times, always on a 1.
@@ -111,8 +119,10 @@ Searches for a finite set of local situations without a halt all failed (25 Dece
 the last moves seen by a block (up to 42 letters, or up to 4 h moves with their gaps), and combinations. The words near
 the right end are crowded with h and those at the left end are not, so a proof needs something that tells the two apart.
 
-**Next step.** Bound how many h can arrive close together at the left end. A property shared by all words that leave usual
-blocks is not enough, because dense rows of h end the run on lists with the 5 too. NGramCPS (n ≤ 10) and window CTL (K ≤ 7) leave the machine open.
+**Next step.** The proved limit on dense groups grows with the number of blocks. Show that the changes at neighbouring
+blocks cancel in this run, so that the weight stays small at the left end.
+
+NGramCPS (n ≤ 10) and window CTL (K ≤ 7) leave the machine open.
 
 ## Deciders tried (F11, 13 November 2026)
 

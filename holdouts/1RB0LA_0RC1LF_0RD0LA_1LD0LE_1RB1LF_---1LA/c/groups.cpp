@@ -5,6 +5,8 @@
 //                                   lists they make, what stands next to the leftmost 3 after many s, and all ends; about 20 s
 //   ./groups rows 1 60 12 2 3 80    seed 1, 60 s of computing: random lists of 3 5 and 12 usual blocks, on each a row of 80 h
 //                                   with 2 to 3 s after each
+//   ./groups weight 12 3 5          the least weight (2 for h, -1 for s, heaviest stretch) of a row of n h that ends the run;
+//                                   about a minute
 // The moves are the general rules of lean/ListRec.lean.
 #include <algorithm>
 #include <cstdio>
@@ -62,6 +64,26 @@ static void all(int n, const L &start) {
     puts(""); fflush(stdout); cur.swap(now);
   }
 }
+static void weights(int n, const L &start) {
+  typedef std::pair<int, int> P;  // heaviest stretch so far, heaviest stretch up to now; only the best pairs are kept
+  std::map<L, std::vector<P>> cur, now; cur[start] = {{0, 0}};
+  for (int k = 1; k <= n; k++) {
+    int least = 0; now.clear();
+    auto end = [&](int m) { if (!least || m < least) least = m; };
+    auto add = [&](const L &a, P p) {
+      auto &x = now[a]; for (P q : x) if (q.first <= p.first && q.second <= p.second) return;
+      x.erase(std::remove_if(x.begin(), x.end(), [&](P q) { return p.first <= q.first && p.second <= q.second; }), x.end());
+      x.push_back(p);
+    };
+    for (auto &e : cur) for (P p : e.second) {
+      int w = p.second + 2, m = std::max(p.first, w); L a = e.first;
+      try { h(a); for (int i = 0; i < 45; i++) { add(a, {m, w}); s(a); w = std::max(0, w - 1); } }
+      catch (Halt) { end(m); } catch (RunsLeft) { end(m); }
+    }
+    if (least) printf("%d h: least weight of an end %d\n", k, least); else printf("%d h: no end\n", k);
+    fflush(stdout); cur.swap(now);
+  }
+}
 static void rows(int seed, double sec, int d, int lo, int hi, int n) {
   std::mt19937_64 r(seed); clock_t t0 = clock(); long tries = 0, sent = 0, halts = 0, left = 0;
   while ((double)(clock() - t0) / CLOCKS_PER_SEC < sec) {
@@ -80,6 +102,9 @@ static void rows(int seed, double sec, int d, int lo, int hi, int n) {
   printf("%ld rows, %ld h: %ld halts, %ld runs to the left\n", tries, sent, halts, left);
 }
 int main(int c, char **v) {
-  if (c > 3 && !strcmp(v[1], "all")) { L a; for (int i = 3; i < c; i++) a.push_back(atoi(v[i])); all(atoi(v[2]), a); }
+  if (c > 3 && strcmp(v[1], "rows")) {
+    L a; for (int i = 3; i < c; i++) a.push_back(atoi(v[i]));
+    if (!strcmp(v[1], "all")) all(atoi(v[2]), a); else weights(atoi(v[2]), a);
+  }
   else if (c > 7) rows(atoi(v[2]), atof(v[3]), atoi(v[4]), atoi(v[5]), atoi(v[6]), atoi(v[7]));
 }

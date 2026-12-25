@@ -25,7 +25,7 @@
   "route": "proof",
   "target": "unknown",
   "model": "Groups of h close together keep reaching the left end, but the lists that make them dangerous need two such groups one right after the other, or a large one. Groups get ever further apart, so in this model the chance of any end after the 25.6 million rounds is tiny.",
-  "proof": "Lean (kernel): a repeating signal acting on 59 blocks decides the question; the drift at one block is exact; up to five h leave the 5 next to the leftmost 3 in place on the bare list 3 5. Missing: a bound on how many h arrive close together.",
+  "proof": "Lean (kernel): a repeating signal acting on 59 blocks decides the question; the drift at one block is exact; up to five h leave the 5 next to the leftmost 3 in place on the bare list 3 5. m blocks change the weight of a group of h by at most m. Missing: a limit that does not grow with the number of blocks.",
   "basis": "25,602,512 rounds without an end (c/drift.cpp); 193,540 extra groups on lists from the run and millions on random lists (c/signal.cpp probe, c/pairs.cpp)",
   "confidence": "medium"
  },
@@ -59,6 +59,12 @@
    "title": "When the 5 next to the leftmost 3 stays",
    "text": "An h with enough s after it always puts a new 5 next to the leftmost 3. So a row of h leaves a 5 there if every distance is more than twice the number of blocks plus h, whatever the usual blocks are. When a group reaches the bare list 3 5, up to five h leave the 5 in place whatever their distances are. Six h can remove it, and twelve h can halt the machine. On a longer list with the 5, a row of 27 h with at least two s after each halts it too.",
    "where": "<code>row_keeps</code>, <code>five_keep</code>, <code>six_lose</code>, <code>twelve_halt</code>, <code>row_halt</code>, <code>lean/LeftEnd.lean</code>"
+  },
+  {
+   "level": "kernel",
+   "title": "A limit for how dense a group of h can get",
+   "text": "Count 2 for each h, k for each addition of k, and take 1 off for each s. Every block passes this weight on, except for the change of its own length. A usual block (5, 6 or a pair 2, 3) therefore changes the weight by at most one between two times when it is usual, and m such blocks change it by at most m. A group with at most as many s as h that has passed m blocks has at most m more h than the weight of the moves that went in. The limit grows with the number of blocks, so by itself it does not rule out an end.",
+   "where": "<code>balance</code>, <code>chain</code>, <code>few</code>, <code>lean/Balance.lean</code>"
   },
   {
    "level": "trusted",
@@ -113,6 +119,12 @@
    "title": "What reaches the left end",
    "text": "The signal leaves the settled part with its h moves 67 to 74 apart. On the way their distances spread out, and h that meet mostly use each other up: of 280,628 h sent in 10,242,512 rounds, 86,874 reach the leftmost block. That number grows about like the 2/3 power of the time, as for random walkers that vanish in pairs when they meet. Groups of h with at most three s between neighbours still arrive: 2, 4, 10, 6, 4 and 13 groups in the last six full doublings of the arrivals, with 2, 3 or 6 h each.",
    "where": "<code>c/drift.cpp</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "How dense the groups are in the run",
+   "text": "In 25,602,512 rounds the row of moves in front of each of about 285,000 blocks was weighed, 85 billion h and additions in all. The heaviest stretch anywhere has weight 15. At the leftmost block only two stretches weigh more than 2, both 5, and the largest group there has 6 h. On the list 3 5, ending the run with 12 h, the fewest that can, takes a stretch of weight 8. Longer rows can do it with less weight on longer lists, so weight 8 is not a safe limit.",
+   "where": "<code>c/drift.cpp</code> with <code>dense</code>, <code>c/groups.cpp</code> with <code>weight</code>"
   },
   {
    "level": "heuristic",
@@ -232,7 +244,7 @@
    "level": "open",
    "title": "Does it halt from blank tape?",
    "where": "",
-   "text": "Not known, but the run looks safe. A 5 next to the leftmost 3 protects against small groups of h, but not against every group: twelve close h can halt the machine. <b>Next step (25 December 2026).</b> Bound how many h can arrive close together. The signal sends them 67 to 74 s apart and each block changes a distance by at most one, so the question is how many h can gather in one place. A proof would need such a bound for the lists of this run."
+   "text": "Not known, but the run looks safe. A 5 next to the leftmost 3 protects against small groups of h, but twelve close h can halt the machine. How dense a group can get is limited by the number of blocks it has passed (proved), and in the run the groups stay far below that limit. <b>Next step (25 December 2026).</b> The proved limit allows every block to push the same way. Show that the changes at neighbouring blocks cancel in this run, so that the weight stays small at the left end."
   }
  ],
  "check": [
@@ -240,9 +252,9 @@
   "holdouts/1RB0LA_0RC1LF_0RD0LA_1LD0LE_1RB1LF_---1LA/lean/check.sh",
   "g++ -O2 -o leftlist holdouts/1RB0LA_0RC1LF_0RD0LA_1LD0LE_1RB1LF_---1LA/c/leftlist.cpp && ./leftlist 1500 check && ./leftlist 65536   # about 40 s",
   "g++ -O2 -std=c++17 -o signal holdouts/1RB0LA_0RC1LF_0RD0LA_1LD0LE_1RB1LF_---1LA/c/signal.cpp && ./signal 8192   # about 20 s; ./signal 40000 takes about 6 minutes",
-  "g++ -O2 -std=c++17 -o drift holdouts/1RB0LA_0RC1LF_0RD0LA_1LD0LE_1RB1LF_---1LA/c/drift.cpp && ./drift 1000   # about 15 s; ./drift 5000 gives the 25,602,512 rounds in about 3 minutes",
+  "g++ -O2 -std=c++17 -o drift holdouts/1RB0LA_0RC1LF_0RD0LA_1LD0LE_1RB1LF_---1LA/c/drift.cpp && ./drift 1000   # about 15 s; ./drift 5000 gives the 25,602,512 rounds in about 3 minutes, ./drift 5000 800076 dense also the weights in about 5 minutes",
   "g++ -O2 -std=c++17 -o pairs holdouts/1RB0LA_0RC1LF_0RD0LA_1LD0LE_1RB1LF_---1LA/c/pairs.cpp && ./pairs 1 900000 && ./pairs 1 900000 5 3 && ./pairs 1 250000 grown 3   # about 3 min",
-  "g++ -O2 -std=c++17 -o groups holdouts/1RB0LA_0RC1LF_0RD0LA_1LD0LE_1RB1LF_---1LA/c/groups.cpp && ./groups all 12 3 5   # about 20 s, 0.4 GB of memory",
+  "g++ -O2 -std=c++17 -o groups holdouts/1RB0LA_0RC1LF_0RD0LA_1LD0LE_1RB1LF_---1LA/c/groups.cpp && ./groups all 12 3 5 && ./groups weight 12 3 5   # about 90 s",
   "gcc -O2 -o triage tools/c/triage.c && ./triage 1RB0LA_0RC1LF_0RD0LA_1LD0LE_1RB1LF_---1LA 1000000000",
   "python3 holdouts/1RB0LA_0RC1LF_0RD0LA_1LD0LE_1RB1LF_---1LA/py/route.py        # rewrites lean/Route.lean"
  ],
@@ -332,7 +344,8 @@
      "<p>(Lean: <code>drift</code>, for at least two s after each h.) So the distances wander like random walks, a step of at most one per block. When two h meet they mostly use each other up, so fewer and fewer of them get to the left end. But small groups still arrive.</p>",
      "<p>On some lists such a group can end the run. It can halt the machine, and two h are enough for that (<code>two_halt</code>). Or it can take the last block away, and then the head runs left for ever, which would prove that the machine never halts. On random lists a close pair does one or the other about once in 20,000 tries.</p>",
      "<p>But the lists of the real run are not random. Every lone h adds a new 5 next to the leftmost 3, and that 5 seems to protect the list. All dangerous lists that we printed have another block there. With the 5 in place, 6.6 million groups of 2 to 5 h did no harm, and neither did 193,540 groups put into lists from the run itself. In 25,602,512 rounds the run has not ended. </p>",
-     "<p>Part of this is proved. A row of h with wide distances always leaves a 5 next to the leftmost 3 (<code>row_keeps</code>). When a group reaches the bare list 3 5, up to five h leave the 5 in place at any distances (<code>five_keep</code>). But the protection has a limit: six h can remove the 5, and twelve can halt the machine (<code>twelve_halt</code>).</p>"
+     "<p>Part of this is proved. A row of h with wide distances always leaves a 5 next to the leftmost 3 (<code>row_keeps</code>). When a group reaches the bare list 3 5, up to five h leave the 5 in place at any distances (<code>five_keep</code>). But the protection has a limit: six h can remove the 5, and twelve can halt the machine (<code>twelve_halt</code>).</p>",
+     "<p>How dense can a group get? Count 2 for each h and take 1 off for each s. Each block changes this weight by at most one (<code>chain</code>), so a dense group needs many blocks to form. In 25.6 million rounds no stretch of moves weighed more than 15 anywhere, and none more than 5 at the leftmost block.</p>"
     ]
    },
    {
@@ -350,7 +363,7 @@
     "eyebrow": "Next",
     "heading": "What to try next",
     "html": [
-     "<p><b>Next step (25 December 2026).</b> Bound how many h can arrive close together at the left end. The signal sends them 67 to 74 s apart, and each block changes a distance by at most one. A small enough bound, together with the protection by the 5, would prove that the machine never halts.</p>"
+     "<p><b>Next step (25 December 2026).</b> The proved limit grows with the number of blocks, because it allows every block to push the same way. What is needed is a proof that these pushes cancel in this run, so that dense groups never get to the left end.</p>"
     ]
    },
    {

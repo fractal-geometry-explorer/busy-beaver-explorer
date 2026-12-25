@@ -5,6 +5,8 @@
 //
 //   g++ -O2 -std=c++17 -o drift drift.cpp && ./drift 1000        1,000 periods of 5,120 rounds, about 15 s
 //   ./drift 0 2048      stop after 2,048 words of 32 rounds; the last line is that of `signal 2048 list`
+//   ./drift 5000 800076 dense   also weighs the row in front of every block: 2 for each h, k for each `add k`, -1 for each
+//                       s (lean/Balance.lean).  Counts the stretches of weight 3 or more by their weight; about 5 minutes
 // Prints when the leftmost block halts the machine or lets it run left for ever; at the end, the number of h that
 // reached the leftmost block, and the groups of them (at most three s between neighbours) by size.
 #include <algorithm>
@@ -96,7 +98,21 @@ int main(int c, char **v) {
   std::vector<int> at; ll arrived = 0, since = 1 << 30, close = 0; std::map<std::pair<int, ll>, ll> groups;
   auto group_ends = [&]() { if (close > 1) { int b = 0; while ((2ll << b) <= arrived) b++; groups[{b, close}]++; } close = 0; };
   bool ended = false;
+  const bool dense = c > 3; int depth = 0; std::map<std::pair<int, int>, std::map<int, ll>> peaks;  // see `dense`
+  std::map<int, ll> tipPeaks; ll tx = 0, ttop = 0;
+  auto tipS = [&](ll k) { if (k >= tx) { if (ttop > 2) tipPeaks[ttop]++; tx = ttop = 0; } else tx -= k; };
+  auto weigh = [&]() {                     // the row after `depth` blocks: how often a stretch of it reaches which weight
+    int b = 0; while ((2 << b) <= depth) b++;
+    ll x = 0, top = 0;
+    for (ll i = 0; i <= n; i++) {
+      if (gap[i] >= x || tok[i] == END) { if (top > 2) peaks[{b, 0}][top]++; x = top = 0; } else x -= gap[i];
+      if (tok[i] == END) break;
+      x += tok[i] ? tok[i] : 2; top = std::max(top, x);
+    }
+    peaks[{b, 1}][0] += n;
+  };
   while (!ended && !todo.empty()) {
+    if (dense) { weigh(); depth++; }
     Todo d = todo.back(); todo.pop_back(); S W = d.W; ll i = d.i, rem = gap[i] - d.used;
     if (d.tip) {                             // the leftmost block, always a 3 between two events
       for (;;) {
@@ -106,13 +122,13 @@ int main(int c, char **v) {
             for (ll q = (ll)at.size() - 1; q >= 0; q--) todo.push_back({STATE[at[q]], i, used, false});
             break;
           }
-          since += rem; rem = 0;             // a 3 ignores s
+          since += rem; tipS(rem); rem = 0;             // a 3 ignores s
         }
         int a;
-        if (rem > 0) { rem--; a = 0; since++; }
+        if (rem > 0) { rem--; a = 0; since++; tipS(1); }
         else {
           if (tok[i] == END) { fin += W; ended = true; break; }
-          a = tok[i] ? 2 + tok[i] : 1; i++; rem = gap[i];
+          a = tok[i] ? 2 + tok[i] : 1; tx += tok[i] ? tok[i] : 2; ttop = std::max(ttop, tx); i++; rem = gap[i];
           if (a == 1) { if (since > 3) group_ends(); since = 0; close++; arrived++; }
         }
         S o, Y;
@@ -161,6 +177,12 @@ int main(int c, char **v) {
     if ((ll)gap.size() > n + 100000) { gap.resize(n + 1); tok.resize(n + 1); }
   }
   group_ends();
+  for (auto &x : peaks) {
+    if (x.first.second) { printf(" h and additions: %lld\n", x.second[0]); continue; }
+    printf("blocks from %d on, stretches by weight:", 1 << x.first.first);
+    for (auto &y : x.second) printf(" %d: %lld", y.first, y.second);
+  }
+  if (dense) { tipS(1 << 30); printf("leftmost block, stretches by weight:"); for (auto &y : tipPeaks) printf(" %d: %lld", y.first, y.second); puts(""); }
   printf("round %lld, no end: %lld h sent, %lld reached the leftmost block\n", 80 + 32 * K, sent, arrived);
   for (auto &x : groups) printf("  groups of %lld h among arrivals from %lld on: %lld\n", x.first.second, 1ll << x.first.first, x.second);
   unsigned long H = 0; for (char b : fin) H = H * 1000003 + b;
