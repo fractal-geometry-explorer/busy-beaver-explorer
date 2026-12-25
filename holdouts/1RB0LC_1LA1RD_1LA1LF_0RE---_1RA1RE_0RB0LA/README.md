@@ -113,6 +113,48 @@ only bound is the rule of three (at most about 6&middot;10<sup>-4</sup> per irre
 **Open.** The end-gadget states after the first regime and their transitions as rules on the token queue (the
 generator takes any end words), and a closed token grammar that the irregular events never leave.
 
+## One family with its same-table twin (25 December 2026)
+
+`1RB1LC_1LA0RE_0LD---_1LB1LD_1RB1RF_0LA0RB` is this table started in state B, in a mirror. Its run
+enters the steady regime too, with the same middle M = t2<sup>3</sup> t8 t2<sup>3</sup>: X(13, M, 2) at step 26,362. So
+(Lean, `lean/Family.lean`, kernel only):
+
+| machine | halts from blank tape if and only if this halts | theorem |
+|---|---|---|
+| `1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA` | X(0, M, 66) | `halts_iff_steady_exit` |
+| `1RB1LC_1LA0RE_0LD---_1LB1LD_1RB1RF_0LA0RB` | X(0, M, 41) | `H107251.halts_iff_family` |
+
+**Past the first regime.** `family_run`: for every token list js, `GL A> t2^3 M t5^41 js t2` reaches an explicit
+configuration `after js`, by 81,787 steps near the ends and 50 sweeps over js. js empty is the twin's run,
+js = t5<sup>25</sup> this machine's. The proof is one evaluation of a simulator that keeps js as an unknown block
+(`lean/Bulk.lean`, `bsteps_sound`).
+
+**The end states, one table** (`py/end_table.py table`, 2&middot;10<sup>9</sup> steps each; "left" and "right" as in this
+machine, the twin is mirrored). A regime is a stretch of visits in which the 60 cells at the end repeat.
+
+| end | period (visits) | the end moves out, per period | regimes / visits, this machine | regimes / visits, twin |
+|---|---|---|---|---|
+| left (eats) | 3 | 7 cells | 26 / 9,275 | 41 / 8,361 |
+| left | 4 | 7 cells | 10 / 218 | 13 / 317 |
+| left | 5 | 7 cells | 1 / 127 | 1 / 77 |
+| right (appends) | 1 | 5 cells | 42 / 9,017 | 42 / 9,042 |
+| right | 1 (another word) | 5 cells | 2 / 77 | 2 / 77 |
+| right | 7 | 23 cells | 6 / 252 | 6 / 252 |
+| right | 6 | 15 cells | 1 / 38 | 1 / 38 |
+
+These are all the regimes; the other visits (2,355 and 3,389 at the left, 1,971 and 1,967 at the right) are irregular.
+
+**The same list for every b** (`end_table.py family`, 3&middot;10<sup>9</sup> steps from X(0, M, b), b = 31 to 36, 41, 66;
+measured, not proved). Cut the visits into regimes and the irregular stretches between them. The first 97 pieces at the
+left and 99 at the right (all that b = 66 completes) are the same for all eight values, except for six lengths, with
+j = b &minus; 31: 86 + 6j, 206 + 30j, 1095 + 150j visits at the left, 34 + j, 165 + 10j, 364 + 50j at the right. The factor
+of j grows by 5 from one to the next, except for 1 to 10 at the right. For small b the list differs (b = 22 leaves it after 14 pieces at the left),
+so the two machines may still part later.
+
+**Control** (`end_table.py control`, 5&middot;10<sup>8</sup> steps). Matching visits alone prove little: eight unrelated token
+tapes also spend most visits in these cycles (56% to 77% at the left, 73% to 85% at the right). But the longest stretch
+of consecutive pieces they share with either machine is 7, against 73 (left) and 57 (right) between the two machines.
+
 <!-- related machines: written by holdouts/related.py -->
 
 ## Related machines

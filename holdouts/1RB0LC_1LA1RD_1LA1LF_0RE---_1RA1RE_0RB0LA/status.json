@@ -10,9 +10,9 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. The head sweeps over the whole tape, which is made of runs of <code>01</code>; a big repeated block at the left end grows and shrinks again and again. This page lists what has been established, sorted by what each result rests on."
  ],
- "asof": "Status as of 9 December 2026.",
+ "asof": "Status as of 25 December 2026.",
  "verdict": [
-  "<b>The question is open.</b> Decoded: the tape is a queue of tokens <code>(01)^k 0</code> (k = 2 mod 3) that every round trip of the head carries along unchanged, and the ends eat or append tokens. Lean proves the sweeps for any token list, one full cycle of the first steady regime of the ends for any middle, and that the machine halts from blank tape if and only if it halts from the configuration where that regime ends (step 215,402). What the ends do after that is observed, not proved. No halt in the first 1.72&middot;10<sup>10</sup> steps."
+  "<b>The question is open.</b> Decoded: the tape is a queue of tokens <code>(01)^k 0</code> (k = 2 mod 3) that every round trip of the head carries along unchanged, and the ends eat or append tokens. Lean proves the sweeps for any token list, one full cycle of the first steady regime of the ends for any middle, and that the machine halts from blank tape if and only if it halts from the configuration where that regime ends (step 215,402). The same-table machine <code>1RB1LC_1LA0RE_0LD---_1LB1LD_1RB1RF_0LA0RB</code> meets the same configuration with 41 instead of 66 copies of one token (Lean). What the ends do after that is observed, not proved. No halt in the first 1.72&middot;10<sup>10</sup> steps."
  ],
  "halting_odds": {
   "asof": "9 December 2026",
@@ -63,6 +63,30 @@
    "title": "From blank tape into the steady regime; halting reduced to its exit",
    "text": "After 47,003 steps from blank tape the run is at X(21, M, 3) with M = t2<sup>3</sup> t8 t2<sup>3</sup> (list simulator, kernel). So the machine halts from blank tape if and only if it halts from X(0, M, 66), the configuration (step 215,402) where the left end has eaten all of the t<sub>5</sub> block and meets M.",
    "where": "<code>start_steady</code>, <code>halts_iff_steady_exit</code>, <code>lean/Entry.lean</code>"
+  },
+  {
+   "level": "kernel",
+   "title": "Two machines, one family",
+   "text": "Write X(0, M, b) for <code>GL A&gt; t2^3 M t5^b t2</code> on blank tape, with M = t<sub>2</sub><sup>3</sup> t<sub>8</sub> t<sub>2</sub><sup>3</sup>, in the table of <code>1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA</code>. <code>1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA</code> halts from blank tape if and only if X(0, M, 66) halts; <code>1RB1LC_1LA0RE_0LD---_1LB1LD_1RB1RF_0LA0RB</code>, the same table started in state B and mirrored, halts if and only if X(0, M, 41) halts. The two questions differ only in the number of t<sub>5</sub> tokens in the middle.",
+   "where": "<code>halts_iff_steady_exit</code>, <code>holdouts/1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA/lean/Entry.lean</code>; <code>H107251.halts_iff_family</code>, <code>holdouts/1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA/lean/Family.lean</code>"
+  },
+  {
+   "level": "kernel",
+   "title": "Past the first regime, with an unknown middle",
+   "text": "For every token list js, the run from <code>GL A&gt; t2^3 M t5^41 js t2</code> reaches an explicit configuration <code>after js</code>: 81,787 steps near the two ends and 50 sweeps over js, in which js is never changed. With js empty this is the run of the second machine, with js = t<sub>5</sub><sup>25</sup> that of the first, so over this stretch both make the same moves at the ends. Each machine halts if and only if its <code>after js</code> does. (<code>py/family_lean.py check</code> compares it with direct simulation for four lists.)",
+   "where": "<code>family_run</code>, <code>halts_iff_after_A</code>, <code>H107251.halts_iff_after</code>, <code>holdouts/1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA/lean/Family.lean</code>; the simulator with an unknown token list is <code>bsteps_sound</code>, <code>holdouts/1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA/lean/Bulk.lean</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "The same list of regimes, with lengths linear in b",
+   "text": "In 3&middot;10<sup>9</sup> steps from X(0, M, b), for b = 31 to 36, 41 and 66, the regimes and the irregular stretches between them come in the same order at both ends (the first 97 and 99 pieces, all that b = 66 completes), and all lengths are equal except six: 86 + 6j, 206 + 30j, 1095 + 150j visits at the eating end and 34 + j, 165 + 10j, 364 + 50j at the appending end, j = b &minus; 31. Control: eight unrelated token tapes use mostly the same cycles, but share at most 7 consecutive pieces with either machine, against 73 of 74 at the eating end between the two machines (5&middot;10<sup>8</sup> steps). This is measured, not proved, and it fails for small b (b = 22 leaves the list after 14 pieces), so the two runs may still part later.",
+   "where": "<code>python3 holdouts/1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA/py/end_table.py family</code> and <code>control</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "The end states of both machines in one table",
+   "text": "In 2&middot;10<sup>9</sup> steps of each machine, 80% and 72% of the visits to the eating end and 83% of those to the appending end lie in regimes where the last 60 cells repeat. Only seven cycles occur, and each occurs in both machines: at the eating end periods 3, 4 and 5; at the appending end two of period 1, one of 7 and one of 6. The rest are irregular visits.",
+   "where": "<code>python3 holdouts/1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA/py/end_table.py table</code>, <code>holdouts/1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA/c/ends.cpp</code>; table in the README there"
   },
   {
    "level": "trusted",
@@ -121,7 +145,7 @@
   {
    "level": "open",
    "title": "Does it halt from blank tape?",
-   "text": "Not known. The bulk is decoded and proved: a round trip carries every list of tokens <code>(01)^k 0</code> with k = 2 mod 3 unchanged, and one regime of the end gadgets is proved for any middle. Open: what the end gadgets do when they run out of t<sub>5</sub> tokens. <b>Next step (9 December 2026).</b> List the end-gadget states (left words such as GL or <code>11011</code>, right words, wall tokens) and their transitions as rules on the token queue, generate each with <code>py/cycle_lean.py</code> (it handles any end words), and look for a closed token grammar; a halt needs <code>A&gt; 0 1 1</code> or <code>F&gt; 0 1 1</code>, which needs a token that no event has produced.",
+   "text": "Not known. The bulk is decoded and proved: a round trip carries every list of tokens <code>(01)^k 0</code> with k = 2 mod 3 unchanged, and one regime of the end gadgets is proved for any middle. Open: what the end gadgets do when they run out of t<sub>5</sub> tokens. <b>Next step (25 December 2026).</b> Seven end cycles cover three quarters of all visits; what is missing is the irregular stretches between them. Prove the regimes with a symbolic count (the simulator of <code>lean/Bulk.lean</code> runs one cycle for any middle), so that the run of X(0, M, b) is followed for all b at once, and look for a closed token grammar. A halt needs <code>A&gt; 0 1 1</code> or <code>F&gt; 0 1 1</code>.",
    "where": ""
   },
   {
@@ -139,11 +163,18 @@
   "gcc -O2 -o episodes holdouts/1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA/c/episodes.c && ./episodes 17200000000",
   "python3 holdouts/1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA/py/snapshots.py 3e7 L 60",
   "gcc -O2 -o haltwatch holdouts/1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA/c/haltwatch.c && ./haltwatch 1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA 100000000",
-  "gcc -O2 -o triage tools/c/triage.c && ./triage 1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA 1000000000"
+  "gcc -O2 -o triage tools/c/triage.c && ./triage 1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA 1000000000",
+  "python3 holdouts/1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA/py/family_lean.py   # regenerates lean/Family.lean; with \"check\": direct simulation",
+  "python3 holdouts/1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA/py/end_table.py table   # also: control, family"
  ],
  "explainer": {
   "lede": "Nobody knows, but the machine is decoded. The tape is a queue of tokens <code>(01)^k 0</code> with k = 2, 5, 8, 11, &hellip; that every round trip of the head carries along unchanged (proved in Lean for any list); the two ends eat or append <code>(01)^5 0</code> tokens. One regime of the ends is proved in full; what happens when an end runs out of tokens is only observed.",
   "facts": [
+   {
+    "level": "kernel",
+    "value": "b = 66 and b = 41",
+    "text": "This machine and its same-table twin halt exactly when one configuration, with 66 or 41 copies of one token, halts (Lean)."
+   },
    {
     "level": "kernel",
     "value": "any token list",
@@ -251,6 +282,15 @@
     }
    },
    {
+    "id": "family",
+    "eyebrow": "Two machines, one family",
+    "heading": "The same tape with 66 or 41 copies of one token",
+    "html": [
+     "<p>This machine and <code>1RB1LC_1LA0RE_0LD---_1LB1LD_1RB1RF_0LA0RB</code> have the same table, up to a mirror and the names of the states, but start in different states. Lean proves that both runs meet the same configuration, <code>GL A&gt; t2^6 t8 t2^3 t5^b t2</code> with t<sub>k</sub> = <code>(01)^k 0</code>: <code>1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA</code> with b = 66, <code>1RB1LC_1LA0RE_0LD---_1LB1LD_1RB1RF_0LA0RB</code> (in its mirror) with b = 41.</p>",
+     "<p>For the next 50 sweeps the extra tokens are only carried along (Lean). In simulation the likeness goes much further: for b = 31 to 36, 41 and 66 the two ends go through the same list of regimes for as long as each run was followed, and only six regimes have a length that depends on b, each growing in a straight line. For unrelated token tapes the list is different, so this comes from the shared configuration, not from the table alone. It is not proved that the likeness lasts, and it stops for small b.</p>"
+    ]
+   },
+   {
     "id": "halt",
     "eyebrow": "Where it could stop",
     "heading": "The one way to halt",
@@ -320,7 +360,7 @@
    }
   ]
  },
- "summary": "Queue of runs of 01: tokens (01)^k 0 with k = 2 mod 3, which every round trip of the head carries along unchanged (Lean, for any list of tokens); the two ends eat or append (01)^5 0 tokens, and one steady cycle of the ends is proved in Lean (halting reduced to the configuration where that regime ends, step 215,402); irregular events at the ends rewrite the front. No halt in 1.72e10 steps.",
+ "summary": "Queue of runs of 01: tokens (01)^k 0 with k = 2 mod 3, which every round trip of the head carries along unchanged (Lean, for any list of tokens); the two ends eat or append (01)^5 0 tokens, and one steady cycle of the ends is proved in Lean (halting reduced to the configuration where that regime ends, step 215,402); 1RB1LC_1LA0RE_0LD---_1LB1LD_1RB1RF_0LA0RB reaches the same configuration with 41 instead of 66 copies of one token (Lean); irregular events at the ends rewrite the front. No halt in 1.72e10 steps.",
  "family": "queue of 01-run tokens carried by a bouncer, with end gadgets that eat or append tokens",
  "decision": "open"
 }

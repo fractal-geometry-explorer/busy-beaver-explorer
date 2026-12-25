@@ -68,6 +68,17 @@ Describe the soup as blocks of `(01)^k` and find what one round trip does to k.
 . /etc/profile.d/lean.sh && holdouts/1RB1LC_1LA0RE_0LD---_1LB1LD_1RB1RF_0LA0RB/lean/check.sh
 ```
 
+## The soup is a queue of tokens (25 December 2026)
+
+Read in a mirror, the tape is a list of tokens t<sub>k</sub> = `(01)^k 0`, mostly with k = 2 mod 3, which round trips carry
+along unchanged, exactly as decoded for the same-table machine
+[`1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA`](../1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA/README.md). The
+period-11 background is a row of t<sub>5</sub>. The two machines are one family (Lean): this one halts from blank tape if and
+only if `GL A> t2^6 t8 t2^3 t5^41 t2` halts in that table, the other one if and only if the same configuration with
+t5<sup>66</sup> does. The proofs (`H107251.halts_iff_family`, `H107251.halts_iff_after`), the table of the end states of both
+machines, the measurements for other token counts and a control are in that folder. This answers the question under
+"For later": inside the queue a round trip does nothing to k; only the ends and the walls change tokens.
+
 <!-- related machines: written by holdouts/related.py -->
 
 ## Related machines
