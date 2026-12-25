@@ -256,6 +256,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>The token machine was followed from 4,679 random starts that obey the parity law (20 closed blocks of length 2 mod 4), 3,447 to 10<sup>10</sup> steps and 1,232 to 10<sup>11</sup>. 258 reach the law-breaking shape: 0.56% of the starts between 10<sup>5</sup> and 10<sup>6</sup> steps, rising to 1.59% between 10<sup>9</sup> and 10<sup>10</sup> and 1.91% between 10<sup>10</sup> and 10<sup>11</sup>. All 247 of them with an odd defect chain and a gap of 2 mod 4 halt; the other 11, where one more charge is present, did not within the limit. Fifteen smaller random starts that reach the shape were replayed on the Turing machine itself, with the whole tape compared, and all halt. The run from blank tape has about as many defect stops per factor of 10 as these starts. If it is typical, it halts in the end, with a median between about 10<sup>28</sup> and 10<sup>50</sup> steps.</p>
         <p class="where"><code>c/ensemble.c</code>, <code>py/start_tapes.py</code>; README "How often random starts halt"</p>
       </div>
+      <div class="card">
+        <h3>No jump over long stretches found</h3>
+        <p>The run hardly repeats itself: cut into the longest stretches seen before (loops of any count are one stretch), 16,777,216 stops of the token machine need 65,228 pieces, against 46 for a binary counter, and the number grows like n<sup>0.83</sup>. The number of different jumps of n stops grows about like n<sup>5</sup> (1.9&middot;10<sup>9</sup> for n = 1,024). So loops and tables of remembered stretches would leave about 10<sup>39</sup> pieces on the way to 10<sup>50</sup> steps. This is a measurement and an extrapolation; an arithmetic law of the whole tape is not excluded.</p>
+        <p class="where"><code>c/repeats.cpp</code>; README "Why the run cannot jump"</p>
+      </div>
     </div>
     <h3><span class="tag t-open">open</span> Open</h3>
     <div class="cards">

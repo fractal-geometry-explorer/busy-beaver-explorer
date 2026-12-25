@@ -64,6 +64,7 @@ Automata tried (none closes):
 - `py/race_counters.py` and `c/race.c`: the two-counter record of scar lives, the search for a linear potential, and the scan of every real stop at a defect (section "The race as two counters"; commands in the file headers).
 - `c/hunt.c` and `py/hunt_verify.py`: the same scan with checkpoints, `LR_CKPT=dir ./hunt 1e15`, and the checkpoint check (section "The long run").
 - `c/ensemble.c` and `py/start_tapes.py`: the halting rate from random starts, and those starts on the machine itself (section "How often random starts halt").
+- `c/repeats.cpp`: how much the token run repeats itself, `./repeats phrases 16777216`, `./repeats words 2e9`, `./repeats digits 6` (about a minute each; section "Why the run cannot jump").
 - `py/parity_ctl.py`: the closed-language explorer of "The parity law", `python3 py/parity_ctl.py WL WR`.
 - `c/far.c`: the finite-automata-reduction search, `./far M 7` and `./far M 7 m` (shared by the batch).
 - The near-miss counts come from `c/ctxcount.c` and `c/forbid.c` in
@@ -345,12 +346,33 @@ so it looks like one of these starts, a little on the quiet side.
   This treats the run from blank tape as a typical start. Starts with 4 blocks are too few to be independent (many
   become the same run), so they are used only for the tape check.
 
+## Why the run cannot jump (25 December)
+
+A halt is expected somewhere between 10^28 and 10^50 steps, so the run would have to jump over long stretches at once. Three
+measurements (`c/repeats.cpp`, started after 2·10^9 stops of the run from blank tape) say that jumps of the kinds we know do
+not get there.
+
+- **Little is repeated.** Write down which rule applies at each stop and cut that list into pieces, each the longest stretch
+  that has occurred before (a loop of any count is one piece). In 16,777,216 stops the token machine needs 65,228 pieces,
+  257 stops long on average; a binary counter needs 46. The number of pieces grows like n^0.83. Continued to 10^50 steps, that
+  is about 10^39 pieces, and each piece costs at least one jump.
+- **A table of jumps grows too fast.** One list of n rules fixes one jump that holds for all lengths. The effective number of
+  different lists is 2.5·10^6 for n = 256, 1.9·10^9 for n = 1,024 and about 6·10^10 for n = 2,048 (126 equal pairs), so it
+  grows about like n^5. A table that fits in memory (10^9 jumps) would skip about 1,000 stops at a time, which by our estimate
+  makes the run at most 10 times faster.
+- **No formula in one length.** Make one token longer in steps of 4 and count the stops until the head leaves the six tokens on
+  each side: the count follows no simple formula. One gap gives 61, 133, 285, 461, 925, 1,421, 1,957, 2,077, 3,453, 4,845 and
+  one block 136, 280, 168, 120, 120. All lengths on the tape at 10^15 steps are at most 22, so loops that count a length down
+  are short as well.
+
+This is evidence against loops, tables of remembered stretches and formulas in a single length. It does not prove that no
+shortcut exists: a hidden arithmetic law of the whole tape would be one, but nothing measured so far points to it.
+
 ## Next steps
 
 A proof of non-halting is not the likely end any more. The halt hunt
-(`c/hunt.c`) is finished at 10^15 steps; the next factor of 10 would take about two weeks on one core for a 2 to 3% chance. What would help is speed: excursions of the head almost never
-repeat (1 repeat in 44,735 windows of 8 tokens a side), so a cache of them gives nothing. A second check of the
-heuristic would be the rate at 10^12 to 10^13 steps from random starts. Thread notes and tools: project folders `parity-law/`,
+(`c/hunt.c`) is finished at 10^15 steps; the next factor of 10 would take about two weeks on one core for a 2 to 3% chance.
+A faster run by jumps was tried and does not work (section "Why the run cannot jump"). A second check of the heuristic would be the rate at 10^12 to 10^13 steps from random starts. Thread notes and tools: project folders `parity-law/`,
 `lifecycle/`, `planted-scars/` and `two-counter-race/`.
 
 ## Pages
