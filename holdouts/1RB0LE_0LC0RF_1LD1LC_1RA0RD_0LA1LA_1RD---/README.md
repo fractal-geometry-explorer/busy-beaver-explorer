@@ -81,8 +81,9 @@ behaves like a random one forever, the machine does halt, far out of reach.
 
 ## The right half is a clock (25 December 2026)
 
-The tape splits at the start cell. Everything to its right is always the word
-`0 0 0 1 0^7 (1 0 0 0)^n 1 0 1 1` followed by blank tape; only the left half is irregular. Both halves grow like
+The tape splits between cells -3 and -2 (the start cell is 0). Right of that sit a gate of five cells and the counter
+`(1 0 0 0)^n 1 0 1 1`, followed by blank tape; only the left half is irregular. (The `trip` below starts from cell -8,
+so its first six cells are the two blocks nearest the split, as they stand at that moment.) Both halves grow like
 the square root of the step count, the right one about 2.2 times as fast (at 8.4*10^9 steps: 45,069 cells left,
 100,571 right). The machine enters the right half in state F at the start cell, walks to the far end, adds one
 block and walks back in state C:
@@ -104,8 +105,19 @@ visit.
   (`Ans`), the block gives the expected answer and the stated new content: Z and P pass on the bit flipped, S passes
   it on unchanged, and a bit 1 swaps Z and S. That is c'_k = 1 + p + c_0 + ... + c_k (mod 2), 18 theorems.
 
-Together: the right half (`trip`) and every settled level (`Level.lean`) are now theorems. What is left for a proof
-is the unsettled front of 60 to 300 cells at the left end: a set of fronts closed under both tokens with no halt.
+### The whole machine is the left half fed bit 1 forever (25 December 2026)
+
+- **Kernel** (`lean/Source.lean`). Seen from the left half (cells -3 and below), the gate and the counter only ever
+  send `c d e e` and expect `D A F A` back: the signal bit 1, again and again. Four lemmas cover the gate's four
+  forms (`src0`, `src1`, `src2`, and `srcF`, which is the trip over the counter, `16 n + 49` steps). `round`: if the
+  left tape answers the four letters as a settled level does (`Ans`), one bit later the right part has the same form
+  with one more block. `start`: blank tape reaches that form after 51 steps, with left tape `1`.
+  `not_halts_of_good`: the machine never halts if some property of left tapes holds for `1` and survives every bit.
+  Axioms: propext, Quot.sound.
+
+So `trip`, `Level.lean` and `Source.lean` reduce the question, in Lean, to the left half under the all-ones signal.
+The front of 60 to 300 cells at the left end is what is left. No closed set of fronts can do it, because some signals
+make the left half halt (see above). A proof has to use the actual signal.
 
 ## Open, and next steps
 
@@ -127,6 +139,7 @@ invariant of the left half cannot work, because some signals make it halt. What 
 | `c/longrun.c` | the run from blank tape, with the tape's extent at powers of ten |
 | `c/runhist.c` | the run lengths of the tape at every moment the head reaches a new cell |
 | `c/trfreq.c` | how often each transition is used |
+| `lean/Source.lean` | the right part sends bit 1 forever; never halts if a left-tape property survives every bit (kernel) |
 | `lean/Level.lean`, `py/gen_level.py` | the settled block rule of the left half (kernel) and its generator |
 | `c/autonomy.c` | adds blocks to the counter at one trip and compares the left half at later trips |
 | `c/ctx.c` | counts the tape windows around the head each time a given state reads a given symbol |

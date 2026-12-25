@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-25",
+ "prs": [],
+ "kind": "structure",
+ "title": "One holdout reduced in Lean to its left half under a constant signal",
+ "text": "For 1RB0LE_0LC0RF_1LD1LC_1RA0RD_0LA1LA_1RD---, Lean now proves that the gate and the counter right of cell -3 only ever send the bit 1 to the left half, adding one counter block per bit. The machine never halts if some property of left tapes holds at the start and survives every bit. Together with the settled-level theorems, only the front at the left end is left. It stays open.",
+ "rests": "Lean kernel (Source.lean, Level.lean, Rules.lean)",
+ "machines": [
+  "1RB0LE_0LC0RF_1LD1LC_1RA0RD_0LA1LA_1RD---"
+ ]
+}
