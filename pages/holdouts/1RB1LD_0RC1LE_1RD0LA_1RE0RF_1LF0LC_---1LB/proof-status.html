@@ -176,6 +176,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>The best-mode accelerator (<code>rleaccel_rec.py auto</code>, 120 s, every block size and back width raced) reached 7.8&middot;10<sup>8</sup> steps with no halt and no proved cycle (<code>auto-sweep.tsv</code>). No whole-tape translated cycle (<code>globcycle</code>, K = 1, K = 2). Quick_Sim's proof system leaves it undecided (stopped at its loop limit after 50,000 loops; <code>iqs-sweep.tsv</code>). The level screen does not pass (no counter with levels at a tape end; <code>holdouts/levgram.json</code>). Closed-language searches (token grammars, one-counter closed languages, weighted FAR) do not close. Random-tape screen: defects placed on a lattice mod 3, 4, 5 never halt (off the lattice 100% halt) (<code>fuzzscreen-sweep.tsv</code>; a signal, not a proof).</p>
         <p class="where"><code>holdouts/recent-proofs/followup/</code> (sweeps of 3 and 4 December, read for this machine on 5 December 2026)</p>
       </div>
+      <div class="card">
+        <h3>No halt in more than 10<sup>5,804</sup> steps (runs of words with numbers of any size)</h3>
+        <p><code>tools/runjump/runjump.cpp</code> keeps the tape as a list of runs of words and jumps over whole rounds, after checking that every step of the round stays the same. After 15 minutes the tape holds a run of 2.4&middot;10<sup>5,804</sup> ones, so the run is longer than that. The tape never had more than 40 runs. The program was compared with a plain run on more than 60,000 tapes.</p>
+        <p class="where"><code>tools/runjump/README.md</code></p>
+      </div>
     </div>
     <h3><span class="tag t-heur">heuristic</span> Evidence only</h3>
     <div class="cards">
@@ -193,6 +198,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>Draft rule table (batch decode pass, 2026-12-21): scattered</h3>
         <p>At 10^9 steps the 19998 visits to the tape ends show 57 different kinds of change (12 of them first seen in the second half); the 10 most common cover only 90%. Changes stay near the ends (only 11% of visits reach the far half; median 3 words changed). The accelerated run (rleaccel_rec, setting 6b) reached about 10^7 steps. Commonest kinds: L-end visits A→F (6571 times): x0 at N2 → x0 + 5, rewriting 1 d^* to nothing at N0 | L-end visits F→A (3574 times): x0 at N0 → x0 − 5; x1 at N4 → x1 − 1; x2 at N6 → x2 + 10; z0 → 2, rewriting nothing to 1 d^* at N0 | L-end visits A→F (2279 times): x0 at N1 → x0 − 2; z0 → 5, rewriting 1 to a^* at N0.</p>
         <p class="where"><code>holdouts/1RB1LD_0RC1LE_1RD0LA_1RE0RF_1LF0LC_---1LB/DRAFT_RULES.md</code>, <code>tools/ruledraft/</code></p>
+      </div>
+      <div class="card">
+        <h3>A halt seems to depend only on the left end</h3>
+        <p>On real tapes, changing all the long numbers at random led to no halt in 400 tries. Changing one short run by 1 or 2 led to a halt in 25 of 600 tries, always after a change in the left part of the tape and in 24 of them at the last run or at a run of 0s. This fits the Lean theorem that a halt can only come on untouched tape at the left end. It suggests, without proving it, that the machine never halts because of something the left part of the tape keeps.</p>
+        <p class="where"><code>py/changed_tapes.py</code></p>
       </div>
     </div>
     <h3><span class="tag t-open">open</span> Open</h3>

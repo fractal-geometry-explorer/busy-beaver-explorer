@@ -15,16 +15,16 @@
   "<b>The question is open.</b> One round of a phase is proved in Lean for all sizes (<code>round</code> in <code>lean/Rules.lean</code>), and so are half a round for any left part and three shift rules. The conversions between phases go through several gadgets and are only described from simulation."
  ],
  "halting_odds": {
-  "asof": "8 December 2026",
+  "asof": "25 December 2026",
   "log10_p_ever": null,
   "p_ever": "no model yet",
   "p_hunt": "unknown",
   "outlook": "unknown",
   "route": "decode",
   "target": "unknown",
-  "model": "Rounds are proved, but the conversions between phases go through several gadgets at the left end and have not been reduced to a map; a halt (E reads 0 with a 0 to its left) could only come there, so there is no random model.",
+  "model": "Rounds are proved, but the conversions between phases go through several gadgets at the left end and have not been reduced to a map; a halt (E reads 0 with a 0 to its left) could only come there, so there is no random model. With the long numbers on real tapes changed at random, none of 400 tapes halted, so the lengths do not act like coin flips that could lead to a halt.",
   "proof": "No random model yet.",
-  "basis": "none: status claims 'One round of a phase' (Lean) and 'Phases and conversions' (observed)",
+  "basis": "none: status claims 'One round of a phase' (Lean) and 'Phases and conversions' (observed), and 'A halt seems to depend only on the left end' (observed)",
   "confidence": "low"
  },
  "claims": [
@@ -111,6 +111,18 @@
    "title": "It can only halt on untouched tape at the left end",
    "text": "Mark the cells the head has never visited. If the run from blank tape halts, then at the halt the cell under the head and every cell to its left have never been visited. The proof is a certificate of 14,466 local situations, checked by the kernel against a general theorem.",
    "where": "<code>halt_untouched</code>, <code>lean/Untouched.lean</code>, <code>tools/lean/TM/Untouched.lean</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "No halt in more than 10<sup>5,804</sup> steps (runs of words with numbers of any size)",
+   "text": "<code>tools/runjump/runjump.cpp</code> keeps the tape as a list of runs of words and jumps over whole rounds, after checking that every step of the round stays the same. After 15 minutes the tape holds a run of 2.4&middot;10<sup>5,804</sup> ones, so the run is longer than that. The tape never had more than 40 runs. The program was compared with a plain run on more than 60,000 tapes.",
+   "where": "<code>tools/runjump/README.md</code>"
+  },
+  {
+   "level": "heuristic",
+   "title": "A halt seems to depend only on the left end",
+   "text": "On real tapes, changing all the long numbers at random led to no halt in 400 tries. Changing one short run by 1 or 2 led to a halt in 25 of 600 tries, always after a change in the left part of the tape and in 24 of them at the last run or at a run of 0s. This fits the Lean theorem that a halt can only come on untouched tape at the left end. It suggests, without proving it, that the machine never halts because of something the left part of the tape keeps.",
+   "where": "<code>py/changed_tapes.py</code>"
   },
   {
    "level": "open",
