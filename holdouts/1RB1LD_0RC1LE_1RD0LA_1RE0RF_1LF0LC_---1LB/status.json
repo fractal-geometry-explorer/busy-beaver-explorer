@@ -10,9 +10,9 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 5 December 2026.",
+ "asof": "Status as of 25 December 2026.",
  "verdict": [
-  "<b>The question is open.</b> One round of a phase is proved in Lean for all sizes (<code>round</code> in <code>lean/Rules.lean</code>), and so are half a round for any left part and three shift rules. The conversions between phases go through several gadgets and are only described from simulation."
+  "<b>The question is open.</b> One round of a phase is proved in Lean for all sizes (<code>round</code> in <code>lean/Rules.lean</code>), and so are half a round for any left part and three shift rules. The whole run is known as a map on block sizes, checked against the machine but not proved here. In every run the left end stays in 26 situations from which it cannot halt directly; why it does is not proved."
  ],
  "halting_odds": {
   "asof": "25 December 2026",
@@ -22,9 +22,9 @@
   "outlook": "unknown",
   "route": "decode",
   "target": "unknown",
-  "model": "Rounds are proved, but the conversions between phases go through several gadgets at the left end and have not been reduced to a map; a halt (E reads 0 with a 0 to its left) could only come there, so there is no random model. With the long numbers on real tapes changed at random, none of 400 tapes halted, so the lengths do not act like coin flips that could lead to a halt.",
+  "model": "The tape is a map on a list of block sizes (py/list_map.py). A halt needs the last block at the left end to have one particular remainder mod 6, and in all runs the left end stays in 26 situations without that remainder, also from random large sizes. So the sizes do not act like coin flips that could lead to a halt, and there is no random model.",
   "proof": "No random model yet.",
-  "basis": "none: status claims 'One round of a phase' (Lean) and 'Phases and conversions' (observed), and 'A halt seems to depend only on the left end' (observed)",
+  "basis": "none: status claims 'The run as a map on block sizes, and the one way to halt' (computed), 'The left end is only ever in 26 situations' and 'A halt seems to depend only on the left end' (observed)",
   "confidence": "low"
  },
  "claims": [
@@ -125,9 +125,21 @@
    "where": "<code>py/changed_tapes.py</code>"
   },
   {
+   "level": "trusted",
+   "title": "The run as a map on block sizes, and the one way to halt",
+   "text": "The tape is a list of block sizes, and DeepMind's rules turn it into a map that runs as a short program. Its first 20,000 states occur in order, cell by cell, in the machine's own run. The map halts in one rule only: no block is left of the head and the last block <code>1^b</code> runs out as the head moves left. Tested for b &lt; 400, this happens exactly when b mod 6 is 2 in state F, 5 in state C with one 0 after the block, and 4 in state C with two or more 0s after it.",
+   "where": "<code>py/list_map.py</code> (<code>tape</code>, <code>halt</code>)"
+  },
+  {
+   "level": "heuristic",
+   "title": "The left end is only ever in 26 situations",
+   "text": "Whenever no block is left of the head, the run from blank tape is in one of 26 situations, none with a halting remainder (tape past 10<sup>160</sup> cells). About 550 lists of the usual form with random sizes up to 10<sup>14</sup> never left the 26 either, in about 96 million visits. Short random lists leave them in about 7% of 780,000 starts, and none halted within 6,000 list steps. This suggests, without proving it, that a finite description of the left part rules out a halt.",
+   "where": "<code>py/list_map.py far 45</code>, <code>c/list_random.cpp</code>"
+  },
+  {
    "level": "open",
    "title": "Does it halt from blank tape?",
-   "text": "Not known. The halting transition is F0, and F is entered only from E reading a 0 (<code>1LF</code>), so a halt needs E to read a 0 with a 0 to its left. A round cannot do that, so a halt could only come during a conversion. The conversions have not been reduced to a map. <b>Next step (5 December 2026).</b> Reduce the conversions between phases to a map. Rounds are proved for all sizes, so log each conversion on the run (the block length m in, the counts of b and c out) and fit the gadget at the left end as a function of m mod 6 and m mod 5. The random-tape screen says defects on a lattice of period 3, 4 or 5 never halt, which suggests the conversions only depend on residues; that is the hypothesis to test first.",
+   "text": "Not known. The halting transition is F0, and F is entered only from E reading a 0 (<code>1LF</code>), so a halt needs E to read a 0 with a 0 to its left. A round cannot do that, so a halt could only come during a conversion. In the map on block sizes a halt is one event: the last block at the left end runs out with one particular remainder mod 6. <b>Next step (25 December 2026).</b> Find a set of left parts that holds the run, is closed under the map and has no halting remainder.",
    "where": ""
   }
  ],
@@ -137,6 +149,8 @@
   "gcc -O2 -o triage tools/c/triage.c && ./triage 1RB1LD_0RC1LE_1RD0LA_1RE0RF_1LF0LC_---1LB 1000000000",
   "PYTHONPATH=tools/py python3 holdouts/1RB1LD_0RC1LE_1RD0LA_1RE0RF_1LF0LC_---1LB/py/gen_rules.py   # rewrites lean/Rules.lean",
   "gcc -O2 -o tok holdouts/1RB1LD_0RC1LE_1RD0LA_1RE0RF_1LF0LC_---1LB/c/tok.c && ./tok 1RB1LD_0RC1LE_1RD0LA_1RE0RF_1LF0LC_---1LB 100000000 at A L b=1111110,c=111110 1000000",
+  "python3 holdouts/1RB1LD_0RC1LE_1RD0LA_1RE0RF_1LF0LC_---1LB/py/list_map.py tape 20000 && python3 holdouts/1RB1LD_0RC1LE_1RD0LA_1RE0RF_1LF0LC_---1LB/py/list_map.py halt && python3 holdouts/1RB1LD_0RC1LE_1RD0LA_1RE0RF_1LF0LC_---1LB/py/list_map.py far 45",
+  "g++ -O2 -std=c++17 -o list_random holdouts/1RB1LD_0RC1LE_1RD0LA_1RE0RF_1LF0LC_---1LB/c/list_random.cpp && ./list_random phases 1 50 && ./list_random words 1 50",
   "g++ -O2 -o rleaccel tools/c/rleaccel.cpp && timeout 1800 ./rleaccel 1RB1LD_0RC1LE_1RD0LA_1RE0RF_1LF0LC_---1LB 6 1000000000000000 run.ck 300    # 30 minutes"
  ],
  "explainer": {

@@ -83,12 +83,12 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB1LD_0RC1LE_1RD0LA_1RE0RF_1LF0LC_---1LB</p>
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.</p>
-    <p class="asof">Status as of 5 December 2026.</p>
+    <p class="asof">Status as of 25 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
-      <p><b>The question is open.</b> One round of a phase is proved in Lean for all sizes (<code>round</code> in <code>lean/Rules.lean</code>), and so are half a round for any left part and three shift rules. The conversions between phases go through several gadgets and are only described from simulation.</p>
+      <p><b>The question is open.</b> One round of a phase is proved in Lean for all sizes (<code>round</code> in <code>lean/Rules.lean</code>), and so are half a round for any left part and three shift rules. The whole run is known as a map on block sizes, checked against the machine but not proved here. In every run the left end stays in 26 situations from which it cannot halt directly; why it does is not proved.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -181,6 +181,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p><code>tools/runjump/runjump.cpp</code> keeps the tape as a list of runs of words and jumps over whole rounds, after checking that every step of the round stays the same. After 15 minutes the tape holds a run of 2.4&middot;10<sup>5,804</sup> ones, so the run is longer than that. The tape never had more than 40 runs. The program was compared with a plain run on more than 60,000 tapes.</p>
         <p class="where"><code>tools/runjump/README.md</code></p>
       </div>
+      <div class="card">
+        <h3>The run as a map on block sizes, and the one way to halt</h3>
+        <p>The tape is a list of block sizes, and DeepMind's rules turn it into a map that runs as a short program. Its first 20,000 states occur in order, cell by cell, in the machine's own run. The map halts in one rule only: no block is left of the head and the last block <code>1^b</code> runs out as the head moves left. Tested for b &lt; 400, this happens exactly when b mod 6 is 2 in state F, 5 in state C with one 0 after the block, and 4 in state C with two or more 0s after it.</p>
+        <p class="where"><code>py/list_map.py</code> (<code>tape</code>, <code>halt</code>)</p>
+      </div>
     </div>
     <h3><span class="tag t-heur">heuristic</span> Evidence only</h3>
     <div class="cards">
@@ -204,12 +209,17 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>On real tapes, changing all the long numbers at random led to no halt in 400 tries. Changing one short run by 1 or 2 led to a halt in 25 of 600 tries, always after a change in the left part of the tape and in 24 of them at the last run or at a run of 0s. This fits the Lean theorem that a halt can only come on untouched tape at the left end. It suggests, without proving it, that the machine never halts because of something the left part of the tape keeps.</p>
         <p class="where"><code>py/changed_tapes.py</code></p>
       </div>
+      <div class="card">
+        <h3>The left end is only ever in 26 situations</h3>
+        <p>Whenever no block is left of the head, the run from blank tape is in one of 26 situations, none with a halting remainder (tape past 10<sup>160</sup> cells). About 550 lists of the usual form with random sizes up to 10<sup>14</sup> never left the 26 either, in about 96 million visits. Short random lists leave them in about 7% of 780,000 starts, and none halted within 6,000 list steps. This suggests, without proving it, that a finite description of the left part rules out a halt.</p>
+        <p class="where"><code>py/list_map.py far 45</code>, <code>c/list_random.cpp</code></p>
+      </div>
     </div>
     <h3><span class="tag t-open">open</span> Open</h3>
     <div class="cards">
       <div class="card open">
         <h3>Does it halt from blank tape?</h3>
-        <p>Not known. The halting transition is F0, and F is entered only from E reading a 0 (<code>1LF</code>), so a halt needs E to read a 0 with a 0 to its left. A round cannot do that, so a halt could only come during a conversion. The conversions have not been reduced to a map. <b>Next step (5 December 2026).</b> Reduce the conversions between phases to a map. Rounds are proved for all sizes, so log each conversion on the run (the block length m in, the counts of b and c out) and fit the gadget at the left end as a function of m mod 6 and m mod 5. The random-tape screen says defects on a lattice of period 3, 4 or 5 never halt, which suggests the conversions only depend on residues; that is the hypothesis to test first.</p>
+        <p>Not known. The halting transition is F0, and F is entered only from E reading a 0 (<code>1LF</code>), so a halt needs E to read a 0 with a 0 to its left. A round cannot do that, so a halt could only come during a conversion. In the map on block sizes a halt is one event: the last block at the left end runs out with one particular remainder mod 6. <b>Next step (25 December 2026).</b> Find a set of left parts that holds the run, is closed under the map and has no halting remainder.</p>
       </div>
     </div>
   </section>
@@ -220,6 +230,8 @@ holdouts/1RB1LD_0RC1LE_1RD0LA_1RE0RF_1LF0LC_---1LB/lean/check.sh
 gcc -O2 -o triage tools/c/triage.c &amp;&amp; ./triage 1RB1LD_0RC1LE_1RD0LA_1RE0RF_1LF0LC_---1LB 1000000000
 PYTHONPATH=tools/py python3 holdouts/1RB1LD_0RC1LE_1RD0LA_1RE0RF_1LF0LC_---1LB/py/gen_rules.py   # rewrites lean/Rules.lean
 gcc -O2 -o tok holdouts/1RB1LD_0RC1LE_1RD0LA_1RE0RF_1LF0LC_---1LB/c/tok.c &amp;&amp; ./tok 1RB1LD_0RC1LE_1RD0LA_1RE0RF_1LF0LC_---1LB 100000000 at A L b=1111110,c=111110 1000000
+python3 holdouts/1RB1LD_0RC1LE_1RD0LA_1RE0RF_1LF0LC_---1LB/py/list_map.py tape 20000 &amp;&amp; python3 holdouts/1RB1LD_0RC1LE_1RD0LA_1RE0RF_1LF0LC_---1LB/py/list_map.py halt &amp;&amp; python3 holdouts/1RB1LD_0RC1LE_1RD0LA_1RE0RF_1LF0LC_---1LB/py/list_map.py far 45
+g++ -O2 -std=c++17 -o list_random holdouts/1RB1LD_0RC1LE_1RD0LA_1RE0RF_1LF0LC_---1LB/c/list_random.cpp &amp;&amp; ./list_random phases 1 50 &amp;&amp; ./list_random words 1 50
 g++ -O2 -o rleaccel tools/c/rleaccel.cpp &amp;&amp; timeout 1800 ./rleaccel 1RB1LD_0RC1LE_1RD0LA_1RE0RF_1LF0LC_---1LB 6 1000000000000000 run.ck 300    # 30 minutes</code></pre>
   </section>
   <footer>
