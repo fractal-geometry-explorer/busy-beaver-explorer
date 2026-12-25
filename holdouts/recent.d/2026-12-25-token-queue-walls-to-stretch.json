@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-25",
+ "prs": [],
+ "kind": "structure",
+ "title": "Two token queue machines: far into a long gap, walls from almost any tape look alike",
+ "text": "1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA and 1RB1LC_1LA0RE_0LD---_1LB1LD_1RB1RF_0LA0RB go through rounds that a Lean proof can carry on if all walls come to a long gap in one of four ways. Tests show that this hardly depends on the tape in front: it held for 1,494 of 1,500 random and real pieces of tape. But a few tapes behave differently, and in 3,700 rounds from random tapes there was one halt. So a proof needs a property of the real tapes, and both machines stay open.",
+ "rests": "computed (walls_to_stretch.py)",
+ "machines": [
+  "1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA",
+  "1RB1LC_1LA0RE_0LD---_1LB1LD_1RB1RF_0LA0RB"
+ ]
+}

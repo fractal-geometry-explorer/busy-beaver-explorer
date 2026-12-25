@@ -382,6 +382,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>py/next_word.py</code></p>
       </div>
       <div class="card">
+        <h3>In front of a long stretch almost every word settles, but not every one</h3>
+        <p>The proof about longer stretches needs only that walls come to the stretch in one of four ways, and that the left end then comes to rest. This does not depend much on the word in front: it was so for 1,494 of 1,500 random words and pieces of a real word, once 800 tokens of the stretch were seen. The words of rounds 2 and 3 need no more than 500 and 700 tokens. But there are exceptions. Of 3,709 rounds that began with random words, one ended in a halt, 117 let the left end go through the stretch in another way, all with words under 30 tokens, and 34 gave another right end. So a proof has to use something about the real words.</p>
+        <p class="where"><code>py/walls_to_stretch.py</code></p>
+      </div>
+      <div class="card">
         <h3>No round comes back to an earlier form</h3>
         <p>Call two tapes, seen when the head arrives at the left end, of the same form if they list the same tokens in the same order once the lengths of the runs are ignored. From X(0, M, b) a form does come back, but only while a regime lasts: always at most 3 arrivals after its last visit, and never once the regime has ended. Checked for every b from 36 to 67 over 2&middot;10<sup>9</sup> steps, and over 1.2&middot;10<sup>12</sup> steps for b = 41, 50 and 66 (277,000 arrivals each). The simplest tape of each round has 79, about 290, 758, 1,361 and 2,236 runs in rounds 1 to 5, about the same for these three counts b, and the longest list of equal runs shared by two consecutive rounds is 8, 13, 56 and 75 runs. So up to there every round writes a new and longer fixed part, and an induction on the count alone has nothing to start from. Measured, not proved; a later return is not excluded.</p>
         <p class="where"><code>holdouts/1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA/c/returns.cpp</code> (<code>./returns 66 1.2e12</code>, about 10 minutes)</p>
@@ -551,6 +556,7 @@ python3 holdouts/1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA/py/odd_pieces.py 1000
 python3 holdouts/1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA/py/far_walk.py   # about 1 minute; much further out: see its first lines
 python3 holdouts/1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA/py/longer_gap.py   # about 15 seconds; with 4 also round 4, about 2 minutes
 python3 holdouts/1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA/py/next_word.py   # about 1 minute; with 4 also a sample of round 4, about 3 minutes
+python3 holdouts/1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA/py/walls_to_stretch.py   # about 3 minutes
 python3 holdouts/1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA/py/end_table.py table   # also: control, family</code></pre>
   </section>
   <footer>

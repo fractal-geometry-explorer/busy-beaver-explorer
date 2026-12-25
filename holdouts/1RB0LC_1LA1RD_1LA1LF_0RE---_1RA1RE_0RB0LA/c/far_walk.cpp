@@ -1,6 +1,7 @@
 // far_walk.cpp : the runs from blank tape far out, group by group, and every odd piece in them (see py/far_walk.py).
 //   g++ -O2 -std=c++17 -o far_walk far_walk.cpp;  ./far_walk A 1000000       so many tokens taken in the run of state A;  steps  as third word: print them
-//   ./far_walk tape FILE 4000       from the tokens in the file and number 0, until 4000 tokens 1 in a row met the number 0: print the tokens on the tape then
+//   ./far_walk tape FILE 4000       from the tokens in the file and number 0, until 4000 tokens 1 in a row met the number 0: print the tokens on the tape then,
+//                                 or in capitals why it does not come to this
 // The tape is a list of groups of walls with settled tokens between them, as in py/groups.py: a group owes the rest of the tape the visits that it has
 // passed on, and these are done when the tokens behind the group run out.  Here a group is a word of cells, and one visit to a word is done by
 // the machine itself and then looked up.  If the head has to see more, the word is taken with one token more.  A word that is cut off is always
@@ -343,7 +344,7 @@ void print_tape() {
         }
         g->tokens.insert(g->tokens.end(), g->owed, 1);
         g->owed = 0;
-        if (g->walls != none) stop("walls are left", g->walls->cells);
+        if (g->walls != none) stop(g->end ? "RIGHT END of another form" : "WALLS left", g->walls->cells);
     }
     for (Group* g = first; g; g = g->next)
         for (int x : g->tokens) printf("%d ", x);
@@ -355,8 +356,11 @@ int from_file(const char* name, long rest) {
     if (!f) return 1;
     for (int x; fscanf(f, "%d", &x) == 1;) first->tokens.push_back(x);
     fclose(f);
-    for (long j = 0, met = 0; met < rest; taken++) {
+    for (long j = 0, met = 0, before = 0, same = 0; met < rest; taken++) {
         int z = take();
+        same = j && j == before && z == 1 ? same + 1 : 0;       // the left end goes through the stretch with another number than 0
+        before = j;
+        if (same > rest / 6) stop("LEFT END with another number", none->cells);
         met = !j && z == 1 ? met + 1 : 0;
         if (j) send(j);
         if (j || z) first->owed += 2, j += z - 1;
