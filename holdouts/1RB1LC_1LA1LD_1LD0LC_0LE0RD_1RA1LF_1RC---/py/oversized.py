@@ -12,19 +12,22 @@ they cause, where the oversized entries are and the sizes of all entries up to t
   * phases(): between two events the pushed tops are alternately 3 and 1 times the sum so far, and all have one parity.
     So log2 of entry number 10^250 is known to hundreds of digits.
   * Reading a long phase, the level j rises by a periodic pattern while j is far above the entry read, and is jumped over.
-    When the entry read catches up with level j (only in phases of even entries), the pair (entry, level) moves by a
-    rotation, log_phi(8) per two entries, and forgets its past, except for one bit: the state is one of two functions
-    that differ by a shift of 3 levels (table two_ways()).  The bit is read off when the phase catches up and used again
-    at its end.  This last step is an observation from 60,000 entries, not a proof.
+    When the entry read catches up with level j (only in phases of even entries), the state before each pair of entries
+    is a function T of the size of the entry, or T shifted by 3 levels.  section.py proves this by an exact finite check.
+    So the state at the end of the phase follows from the size there and the shift.
   * The last entries before an oversized one, and that one, are read one by one.
 
-Comparisons are made on 60-bit mantissas; a comparison with the halting bound closer than 10^-9 would stop the script.
+Rounding.  Sizes are compared as 60-bit mantissas and without lower-order terms.  This is safe if no size compared is very
+close to its bound: every single comparison is asserted to be off by more than 10^-9, and for the stretches covered by T
+clear() bounds the distance from below by a continued-fraction argument (Baker-Davenport).  The same bounds rule out the
+exact sizes e = G(j), G(j)+1, G(j+2)-1, G(j+2), 2G(j+2)-1 at x = 0, for which the map has no rule.
 """
+import math
 import sys
-from collections import Counter
-from decimal import Decimal, getcontext
+from decimal import Decimal, getcontext, localcontext
 
 from epoch_map import G, START, fib, next_state
+from section import section
 
 ODD = [fib(j) & 1 for j in range(3)]            # parity of F(j) and of G(j), by j mod 3
 PHI = (1 + 5 ** .5) / 2
@@ -89,6 +92,13 @@ class Halt(Exception):
 
 
 class Tail:
+    least = 1.                                                       # the closest comparison so far, as |ratio - 1|
+
+    def off(self, r):
+        d = abs(r - 1)
+        assert d > 1e-9
+        Tail.least = min(Tail.least, d)
+
     """Level j and remainder x (as a fraction of F(j), with exact parity), just before a new entry is read."""
     def __init__(self, j, x, xp):
         self.j, self.x, self.xp, self.worst = j, x, xp, 0
@@ -96,14 +106,18 @@ class Tail:
     def read(self, d, lg, ep, limit=True):
         """Use up an entry with log2(entry) - log2(F(0)) = d and parity ep; j counts from the same zero as d."""
         while True:
-            while self.x > 1:
+            while True:
+                self.off(self.x)
+                if self.x < 1:
+                    break
                 self.x, self.xp, self.j = (self.x - 1) / PHI, self.xp ^ ODD[self.j % 3] ^ 1, self.j + 1
             self.j += 1
             if self.xp == ODD[(self.j - 1) % 3]:                     # merge
                 self.x, self.xp = pow2(d - self.j * lg), ep ^ 1
                 return
-            self.worst = r = pow2(d - (self.j + 2) * lg) / 2         # x = 0: entry against 2 F(j+2)
-            assert abs(r - 1) > 1e-9
+            self.worst = r = pow2(d - (self.j + 2) * lg) / 2         # x = 0: entry against 2 F(j+2), F(j+2) and F(j)
+            for v in (r, 2 * r, 2 * r * PHI ** 2):
+                self.off(v)
             if r > 1:
                 raise Halt(r)
             ep, self.x, self.xp = ep ^ 1, 0., 1
@@ -117,14 +131,23 @@ def pow2(d):
 class Run:
     def __init__(self, a, n):
         self.entries = exact(a, n)
-        self.a, self.P = a, 2 * n + 1200                             # the index of the last oversized entry is below 2^(2n)
+        self.a, self.P = a, 4 * n + 1200                             # entry numbers stay below about 2^(1.6 n)
         getcontext().prec = int(self.P * .302) + 60
         self.ln2, one = Decimal(2).ln(), 1 << self.P
         self.LG = int(((1 + Decimal(5).sqrt()) / 2).ln() / self.ln2 * one)
         self.F0 = 4 * self.LG - int(Decimal(5).sqrt().ln() / self.ln2 * one)   # F(j) = phi^(j+4) / sqrt 5
         self.lg = self.LG >> self.P - Q
-        self.l3, self.l7 = (int(Decimal(v).ln() / self.ln2 * (1 << Q)) for v in (3, 7))
-        self.two_ways()
+        with localcontext() as c:
+            c.prec = 300
+            self.l3, self.l7 = (int(Decimal(v).ln() / +self.ln2 * (1 << Q)) for v in (3, 7))
+        self.closest = (0, 0, 0)
+        self.prepare()
+
+    def rough(self, v):
+        """log2(v) - log2 F(0), good to about 2 Q bits: enough for a single small entry"""
+        with localcontext() as c:
+            c.prec = 300
+            return (int(Decimal(v).ln() / +self.ln2 * (1 << 2 * Q)) << self.P - 2 * Q) - self.F0
 
     def log2(self, v):
         return int(Decimal(v).ln() / self.ln2 * (1 << self.P)) - self.F0
@@ -135,38 +158,65 @@ class Run:
         t.j -= K
         return K, R - K * self.LG >> self.P - Q
 
-    def climb(self, t, d, q, n, par, rec=None):
+    def climb(self, t, d, q, n, par):
         """Read n entries of a climb, starting with its q-th; d = local log2 of the sum before entry q."""
         for i in range(q, q + n):
             if i & 1:
                 t.read(d, self.lg, par[1])
                 d += 1 << Q
             else:
-                if rec is not None:
-                    rec.append(self.key(d, t))
                 t.read(d + self.l3, self.lg, par[0])
                 d += 2 << Q
         return d
 
-    def key(self, d, t):
-        th = (d << 20) // self.lg
-        return th * 200 >> 20, round((th - (t.j << 20)) / 2 ** 18), t.xp     # (log_phi of the sum in 1/200, its offset, parity)
+    def prepare(self):
+        """T as a list (log_phi s, level, parity), sizes in units of F(0); constants and convergents for clear()."""
+        self.phi_per_bit = (1 << self.P) / self.LG
+        log = lambda r: math.log2(float(r.a) + float(r.b) * 5 ** .5) * self.phi_per_bit
+        zero = 4 - math.log2(5) / 2 * self.phi_per_bit               # log_phi F(0)
+        self.T = sorted(((log(e) - zero) % 6, j - 6 * int((log(e) - zero) // 6), xp) for e, j, xp in section())
+        a, b = 3 << self.P, self.LG                                  # 3 / log2 phi: levels per pair of entries
+        self.conv, h, k = [], (0, 1), (1, 0)
+        self.rot = (a << self.P) // b
+        while b and k[1] < 1 << self.P // 2:
+            c = a // b
+            a, b, h, k = b, a - c * b, (h[1], c * h[1] + h[0]), (k[1], c * k[1] + k[0])
+            self.conv.append(k[1])
+        two, three = (1 << 2 * self.P) // self.LG, (int(Decimal(3).ln() / self.ln2 * (1 << self.P)) << self.P) // self.LG
+        self.consts = 0, two, three, 2 * two                         # log_phi of 1, 2, 3, 4
 
-    def two_ways(self):
-        self.table, t, d, rec = {}, Tail(100, .3, 1), 100 * self.lg, []
-        d = self.climb(t, d, 0, 600, (0, 0))
-        self.climb(t, d, 0, 60000, (0, 0), rec)
-        for b, off, xp in rec:
-            self.table.setdefault(b % 1200, Counter())[off, xp] += 1
+    def at(self, d):
+        """T at local log2 d: (level, parity)"""
+        th = d / self.lg
+        n, th = int(th // 6), th % 6
+        j, xp = self.T[-1][1] - 6, self.T[-1][2]
+        for e, a, b in self.T:
+            assert abs(e - th) > 1e-9
+            if e < th:
+                j, xp = a, b
+        return j + 6 * n, xp
 
-    def way(self, rec):
-        n = [0, 0]
-        for b, off, xp in rec:
-            u, v = ((off, xp) in self.table.get((b + c) % 1200, ()) for c in (0, 600))
-            n[0] += u and not v
-            n[1] += v and not u
-        assert min(n) * 20 <= max(n) and max(n) > 40, n
-        return n[1] > n[0]
+    def clear(self, R, m, lo):
+        """No size met in a climb of m entries is near a bound: c s 8^n / F(l) stays away from 1 for n <= m/2, all levels l,
+        and c = 1/2 (x), 3, 4 (entries), 3/2, 2 (entries, halved).  Baker-Davenport: with |q rot - integer| = u,
+        |n rot + beta - integer| >= (|q beta - integer| - n u) / q for every n."""
+        one, n = 1 << self.P, m // 2 + 1
+        base = (R << self.P) // self.LG
+        dist = lambda v: min(v % one, -v % one)
+        for c, sg in ((1, -1), (2, 1), (3, 1), (4, 1), (2, 2)):
+            k = self.consts
+            beta = base + {(1, -1): -k[1], (2, 1): k[1], (3, 1): k[2], (4, 1): k[3], (2, 2): k[2] - k[1]}[c, sg]
+            for q in self.conv:
+                if q < 8 * n:
+                    continue
+                v = dist(q * beta) - n * dist(q * self.rot) - 64 * q * (lo + m)      # the last term covers rounding
+                if v > 0:
+                    bits = self.P - (v // q).bit_length() + 1
+                    break
+            else:
+                raise AssertionError("not cleared")
+            assert bits + 20 < lo                                    # lower-order terms are below 2^-lo
+            self.closest = max(self.closest, (bits / lo, bits, lo))
 
     def follow(self, stop=None):
         """Read the queue.  Yields (entry number, p, gap in bits, ratio, halted) for each oversized entry."""
@@ -188,9 +238,9 @@ class Run:
                 b[p] += 1
             x, j = new[1], new[2]
         x, j = x - G(j) - 1, j + 1
-        t = Tail(j, pow2(self.log2(x) - j * self.LG >> self.P - Q), x & 1)
+        t = Tail(j, pow2(self.rough(x) - j * self.LG >> self.P - Q), x & 1)
         for i in range(p0, first):
-            K, d = self.local(t, self.log2(self.entries[i]))
+            K, d = self.local(t, self.rough(self.entries[i]))
             t.read(d, self.lg, self.entries[i] & 1)
             t.j += K
         R = self.log2(sum(self.entries[:first]))                     # log2 of the sum of all entries so far, less log2 F(0)
@@ -214,11 +264,11 @@ class Run:
                     if r == 7:
                         yield lo + i, p, gap, t.worst, False
                 continue
-            self.phase(t, R, hi - lo, par)
+            self.phase(t, R, hi - lo, par, lo)
             R += 3 * one * ((hi - lo) // 2)
             self.end = hi, t, R
 
-    def phase(self, t, R, m, par):
+    def phase(self, t, R, m, par, lo):
         """Read one climb of m entries; R = log2 of the sum before it."""
         q, one = 0, 1 << self.P
         while q < m:                                                 # q is even here
@@ -237,27 +287,23 @@ class Run:
                 if k > 0:
                     t.j, q = t.j + k * n, q + 24 * k
             elif par == (0, 0) and m - q > 9000 and gap >> self.P <= 8:     # caught up: remember which way
-                d = self.climb(t, d, q, 1500, par)
-                rec = []
-                d = self.climb(t, d, q, 600, par, rec)
-                q += 2100
-                if t.j * self.lg - d >> Q > 8:
-                    t.j += K
+                d = self.climb(t, d, q, 200, par)
+                q += 200
+                way = None
+                for shift in (0, 3):
+                    j, xp = self.at(d - shift * self.lg)
+                    if (j + shift, xp) == (t.j, t.xp):
+                        way = shift
+                t.j += K
+                if way is None:                                      # not caught up yet
                     continue
-                c, q = self.way(rec), m - 3000
-                for xp in (0, 1):
-                    S = R + 3 * one * (q // 2)
-                    u, rec = Tail(S // self.LG, .2, xp), []
-                    K, d = self.local(u, S)
-                    d = self.climb(u, d, q, 1500, par)
-                    self.climb(u, d, q, 600, par, rec)
-                    u.j += K
-                    if self.way(rec) == c:
-                        t.j, t.x, t.xp = u.j, u.x, u.xp
-                        break
-                else:
-                    raise AssertionError("way lost")
-                q += 2100
+                self.clear(S, m - q + 200, lo)
+                q = m - 400
+                S = R + 3 * one * (q // 2)
+                K = S // self.LG // 6 * 6
+                d = S - K * self.LG >> self.P - Q
+                t.j, t.xp = self.at(d - way * self.lg)
+                t.j, t.x = t.j + K + way, pow2(d - (t.j + way) * self.lg) / 2
             else:
                 n = min(40, m - q)
                 self.climb(t, d, q, n, par)
@@ -271,7 +317,8 @@ def show(v):
 
 def run(a, n):
     far = near = 0
-    for i, p, gap, r, halted in Run(a, n).follow():
+    c = Run(a, n)
+    for i, p, gap, r, halted in c.follow():
         if halted:
             print(f"start {a}: HALT when entry {show(i)} is read (pushed while entry {p} was read): e / (2 G(j+2)) = {r:.6f}")
             break
@@ -281,6 +328,8 @@ def run(a, n):
     else:
         print(f"start {a}: no halt while the entries pushed by the first {n} are read")
     print(f"start {a}: {far} other oversized entries read far below the bound")
+    print(f"start {a}: closest single comparison {Tail.least:.2g}; in the long stretches every size is off its bounds by more than "
+          f"2^-{c.closest[1]} from entry {show(c.closest[2])} on (needed: about 2^-{show(c.closest[2])})")
 
 
 def probe(a, name):

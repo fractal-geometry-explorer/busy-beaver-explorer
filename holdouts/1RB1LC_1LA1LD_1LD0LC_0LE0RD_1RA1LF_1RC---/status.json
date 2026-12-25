@@ -127,8 +127,8 @@
   {
    "level": "heuristic",
    "title": "The first 12 oversized blocks do not halt",
-   "text": "This run reads its first 12 oversized blocks without a halt, 5 of them near the bound. The next one is written only after 10<sup>8</sup> blocks are read. Computed from the epoch map, whose rounds are proved except for five sizes, and from one regularity of the counter seen over 60,000 blocks. The computation agrees with a direct run of the map at 21 points up to block 790,000,000. Not a proof.",
-   "where": "<code>py/oversized.py</code> (<code>run A 2500</code>, <code>probe</code>), <code>c/far_map.cpp</code>"
+   "text": "This run reads its first 12 oversized blocks without a halt, 5 of them near the bound. The next one is written only after 10<sup>8</sup> blocks are read. Computed from the epoch map, whose rounds are proved in Lean except for five exact sizes, by a program that jumps over long stretches; the regularity it uses there is an exact finite check (<code>py/section.py</code>), and it bounds the distance from the five exact sizes the map leaves out. The computation agrees with a direct run of the map at 21 points up to block 790,000,000. Not a proof.",
+   "where": "<code>py/oversized.py</code> (<code>run A 700</code>, <code>probe</code>), <code>c/far_map.cpp</code>"
   },
   {
    "level": "open",
@@ -158,7 +158,7 @@
   "python3 holdouts/1RB0RA_0RC0LB_1LD1RF_1LE1RA_1RD1RB_1LA---/py/roundmap.py check",
   "python3 holdouts/1RB0RA_0RC0LB_1LD1RF_1LE1RA_1RD1RB_1LA---/py/roundmap.py hard",
   "python3 holdouts/1RB0RA_0RC0LB_1LD1RF_1LE1RA_1RD1RB_1LA---/py/roundmap.py far",
-  "python3 holdouts/1RB1LC_1LA1LD_1LD0LC_0LE0RD_1RA1LF_1RC---/py/oversized.py run A 2500"
+  "python3 holdouts/1RB1LC_1LA1LD_1LD0LC_0LE0RD_1RA1LF_1RC---/py/oversized.py run A 700"
  ],
  "explainer": {
   "lede": "Nobody knows. This machine keeps a queue of ever larger blocks on its tape and feeds the oldest ones, one at a time, to a small counter whose digits are Fibonacci numbers. It halts if a rare oversized block reaches the counter while the counter is low.",

@@ -211,8 +211,8 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
       </div>
       <div class="card">
         <h3>The first 12 oversized blocks do not halt</h3>
-        <p>This run reads its first 12 oversized blocks without a halt, 5 of them near the bound. The next one is written only after 10<sup>8</sup> blocks are read. Computed from the epoch map, whose rounds are proved except for five sizes, and from one regularity of the counter seen over 60,000 blocks. The computation agrees with a direct run of the map at 21 points up to block 790,000,000. Not a proof.</p>
-        <p class="where"><code>py/oversized.py</code> (<code>run A 2500</code>, <code>probe</code>), <code>c/far_map.cpp</code></p>
+        <p>This run reads its first 12 oversized blocks without a halt, 5 of them near the bound. The next one is written only after 10<sup>8</sup> blocks are read. Computed from the epoch map, whose rounds are proved in Lean except for five exact sizes, by a program that jumps over long stretches; the regularity it uses there is an exact finite check (<code>py/section.py</code>), and it bounds the distance from the five exact sizes the map leaves out. The computation agrees with a direct run of the map at 21 points up to block 790,000,000. Not a proof.</p>
+        <p class="where"><code>py/oversized.py</code> (<code>run A 700</code>, <code>probe</code>), <code>c/far_map.cpp</code></p>
       </div>
     </div>
     <h3><span class="tag t-open">open</span> Open</h3>
@@ -239,7 +239,7 @@ holdouts/1RB0RA_0RC0LB_1LD1RF_1LE1RA_1RD1RB_1LA---/lean/check_big.sh
 python3 holdouts/1RB0RA_0RC0LB_1LD1RF_1LE1RA_1RD1RB_1LA---/py/roundmap.py check
 python3 holdouts/1RB0RA_0RC0LB_1LD1RF_1LE1RA_1RD1RB_1LA---/py/roundmap.py hard
 python3 holdouts/1RB0RA_0RC0LB_1LD1RF_1LE1RA_1RD1RB_1LA---/py/roundmap.py far
-python3 holdouts/1RB1LC_1LA1LD_1LD0LC_0LE0RD_1RA1LF_1RC---/py/oversized.py run A 2500</code></pre>
+python3 holdouts/1RB1LC_1LA1LD_1LD0LC_0LE0RD_1RA1LF_1RC---/py/oversized.py run A 700</code></pre>
   </section>
   <footer>
     <p>Built by <code>tools/pages/build_status.py</code> from <code>holdouts/1RB1LC_1LA1LD_1LD0LC_0LE0RD_1RA1LF_1RC---/status.json</code>; edit that file and rebuild rather than editing this page.</p>

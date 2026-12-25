@@ -133,7 +133,7 @@
   {
    "level": "heuristic",
    "title": "The map leads to a halt",
-   "text": "This run then halts when it reads block number 1.42&middot;10<sup>3890</sup>, after about 10<sup>1.3&middot;10<sup>3890</sup></sup> steps. Computed from the epoch map, whose rounds are proved except for five sizes, and from one regularity of the counter seen over 60,000 blocks. The computation agrees with a direct run of the map at 23 points up to block 790,000,000. Not a proof.",
+   "text": "This run then halts when it reads block number 1.42&middot;10<sup>3890</sup>, after about 10<sup>1.3&middot;10<sup>3890</sup></sup> steps. Computed from the epoch map, whose rounds are proved in Lean except for five exact sizes, by a program that jumps over long stretches; the regularity it uses there is an exact finite check (<code>py/section.py</code>), and it bounds the distance from the five exact sizes the map leaves out. The computation agrees with a direct run of the map at 23 points up to block 790,000,000. Not a proof.",
    "where": "<code>holdouts/1RB1LC_1LA1LD_1LD0LC_0LE0RD_1RA1LF_1RC---/py/oversized.py</code> (<code>run E 9000</code>, <code>probe</code>), <code>holdouts/1RB1LC_1LA1LD_1LD0LC_0LE0RD_1RA1LF_1RC---/c/far_map.cpp</code>"
   },
   {
