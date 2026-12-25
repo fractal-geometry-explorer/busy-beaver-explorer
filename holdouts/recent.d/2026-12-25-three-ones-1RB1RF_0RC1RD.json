@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-25",
+ "prs": [],
+ "kind": "lemma",
+ "title": "1RB1RF_0RC1RD_1LC1LA_0LE1RE_1RA0RB_---0LC: a halt needs exactly three 1s in front of the head first",
+ "text": "This machine makes the same moves as the translated counter that busycoq proved non-halting, except where state E reads a 0. Lean now proves that a halt needs E on a 0 in front of exactly three 1s first. The base-4 counter runs in three phases; an accelerated run that jumps all three finds no halt on a tape of more than 10^22 cells, and never meets that configuration outside the jumps. The run does not restart cleanly: marks and old counters pile up on the right, as in its sibling 1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA, so busycoq's proof does not carry over. Some made-up tapes do halt, so the shape of the tape alone is no proof. The machine stays open.",
+ "rests": "Lean kernel (halts_needs_three, lean/ThreeOnes.lean); the long run rests on c/jumpsim3.cpp, whose jumps are tested, not proved",
+ "machines": [
+  "1RB1RF_0RC1RD_1LC1LA_0LE1RE_1RA0RB_---0LC"
+ ]
+}
