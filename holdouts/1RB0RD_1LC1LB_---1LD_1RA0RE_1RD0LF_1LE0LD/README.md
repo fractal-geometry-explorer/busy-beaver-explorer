@@ -145,8 +145,18 @@ run but mostly not strict: `0101 0101 0011` on the left had `11` on the right 64
 **No proof yet.** `c/wallclose.cpp` looks for a closed set of tapes known by the lengths of the nearest few gaps on each side, capped with their parity kept. All 24 settings tried (1 to 6
 gaps, caps 4 to 14) fail: 23 reach a halt that the real run does not show, and one ran out of room. So the rule depends on more than the nearest gaps.
 
-Next step: prove the even-gap rule. Start from the link above: find which left words fix the type of the first wall on the right with no exception, and check
-whether those words form a closed set under the moves.
+Two more ways to look for such a set also fail (computation, 25 December 2026):
+
+- Backwards from the halt (`c/backset.cpp`, with the words the real run shows from `c/seenwords.cpp`): collect every pattern the run must never meet. The list closes for
+  all 8 settings tried (3 to 6 gaps, caps 4 to 10; 1,429 to 176,581 patterns), but each list contains the blank start, so it proves nothing.
+  (A first version left the start out. It treated a written 0 and a never-visited 0 as different when stepping back, which is wrong.)
+- Forwards, with whole-side counts added (`c/sideclose.cpp`: length, walls, odd gaps, ones and an alternating sum, each modulo 2, 3 or 5): all 18 settings with counts, at 3 or 4 gaps,
+  reach a halt. Without counts, the shortest false route to a halt takes 30 steps with 2 gaps known (caps 12 to 30) and 62 with 3 (cap 8). With 4 gaps (caps 6 and 8) and 5 (cap 6)
+  the search ran out of room with none found in the first 110 to 149 steps. Knowing longer gaps hardly helps; knowing more gaps does.
+
+So a proof has to describe the whole list of gaps, not the nearest few.
+
+Next step: find a rule for the whole list of gaps at a turn, for example what one full trip of the head does to it, and look for the even-gap rule there.
 
 ## Pages
 
