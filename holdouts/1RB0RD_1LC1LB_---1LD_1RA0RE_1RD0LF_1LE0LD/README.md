@@ -216,7 +216,32 @@ Changing one cell in seven on the right makes up to one run in six halt. So what
 `c/anyleft_push.cpp` uses that: it keeps the right side exactly, however long, and only the nearest gaps on the left. No setting closes so far. 16 settings reach a halt (a false one as far as is known), the
 largest after 45 million facts; three more were stopped after up to 125 million facts without one. In the false routes that were read, a gap about 3 to 5 places to the left had been forgotten.
 
-Next step: find a rule for the right side from the seven moves (which rows `R` can be left behind by a trip), rather than a larger search.
+## Which right sides are dangerous (25 December 2026)
+
+**Backwards from the halt.** In the seven moves a `goL` always has `1 0` first on its right, so the halt row can only be reached from `goR L (01 10 001 R)`: D crosses the pairs `01` and `10` and meets `001`. (This is the word `110001` of
+`lean/HaltWord.lean`, seen from D.)
+
+**Fresh cells.** Each time the head reaches a left cell it has never read, everything to its left is still the original tape, which may be anything. So the state is only the word on the right. Call a beginning `p` *dangerous* if for some
+left tape `goR L (p …)` halts before anything beyond `p` is read. "No left tape leads to a halt" says exactly that the right side never has a dangerous beginning when `goR` stands at a fresh cell.
+
+**The shortest dangerous beginnings** (computation, `c/badright.cpp`; left words up to 17 cells):
+
+| cells | dangerous beginnings that contain no shorter one at the start |
+|---|---|
+| 3 to 5 | `001`, `1101`, `10001`, `11001` |
+| 6 | none |
+| 7 | `0000001`, `0001001`, `0110001`, `1011001`, `1110001`, `1111001` |
+| 8 to 14 | 3, 17, 13, 32, 54, 95, 181 of them |
+
+All of them end in `01`. Up to 7 cells the list is the same with left words of 17, 19, 21 and 23 cells. The longer rows may still grow. Of the 16,384 words of 14 cells 9,733 have no dangerous beginning.
+
+**No finite rule in sight.** If the dangerous beginnings followed a finite automaton, right sides would fall into finitely many kinds (same kind: the same cells put in front make them dangerous). The number of kinds among words of
+2, 3, …, 9 cells is 3, 5, 8, 12, 18, 28, 46, 67 (tested with up to 5 cells in front): it grows by about half with each cell. A smaller rule that holds only for the words the machine really makes is still possible.
+
+**Searches for one.** `c/rightclose.cpp` keeps what the trip wrote on the left exactly and knows the right side by its nearest gaps, 3 to 12 of them or as many as cover 8 to 24 cells. 25 of 26 settings reach a halt (a false one as far as is known;
+the program has not been checked by a second one), and the largest ran out of time.
+
+Next step: this looks like a counter-type rule, with lengths that have to match, and not a finite pattern. Compare the right side at two successive fresh cells as a list of gaps, and look for a quantity that the seven moves keep.
 
 ## Pages
 
