@@ -242,7 +242,15 @@ gate: never a waiting frontier on both sides of a gate of one or two words, and 
 The first is settled by a finite graph, by computation (`c/shortgraph.cpp`; notes, "Short gates as a finite
 graph"): a gate running down from three or more words between two long ones is used up without a halt, whenever the
 markers arrive. With two short neighbours the same graph does reach the halt, from nearly every start, if the markers
-arrive at the worst moments; with random arrival times 38 of 13,800 trials halted. The second depends on how the lengths of far gates come out, and nothing here controls that yet.
+arrive at the worst moments; with random arrival times 38 of 13,800 trials halted. The second depends on how the lengths of far gates come out.
+
+**The chain of used-up gates** (`py/chain.py`; notes, section of that name; computation). As long as no front gate is
+short, each one repeats exactly: gate 4 every 3 cycles, gates 5 and 6 every 6, and from there the period doubles from gate to
+gate. So whole stretches can be skipped, and the front followed from one used-up gate to the next. A used-up gate
+is not just gone: its two neighbours join into one long gate, and a new repeating pattern starts. The first five
+end at cycles 7,133,237, then 84,359,044, then 196,970,858, then 130,111,058,235, and 2,254,345,572,614. None halts, and
+in each the other gates followed have at least 8,120 words (the third gate, which does not change), so no two short
+gates met. This covers only the front gates that were followed, not those far behind, and it is not yet a reason for all time.
 
 ### In Lean: the frontier rules and the cycle
 

@@ -311,3 +311,44 @@ shows the size of the danger.
 
 **What is left** is therefore one statement about lengths: no two neighbouring gates of the real run are ever below 15 words
 together (or, if they are, the arrivals miss the bad moments).
+
+# The chain of used-up gates (25 December 2026)
+
+All computation (`py/chain.py`, on the fitted rules of `nestsim.py`); nothing here is proved.
+
+**Exact repetition.** Let w_j be the share of cycles in which the marker, crossing gate j, leaves a waiting frontier behind it
+(it does so when words + flag is odd). Such a crossing gives gate j one word and takes one from gate j + 1. So the drift
+of gate j is w_j - w_(j-1), in words per cycle. While all front gates are long the lengths repeat exactly up to a
+constant change per period. From the first start forms on (change / period, gates 2 to 19):
+
+    0/1 0/1 2/3 0/6 -1/6 0/12 0/24 0/48 0/96 ... 0/49152       (0 from gate 7 on, period doubling each time)
+
+**An event.** When a gate runs out, its two neighbours become one gate (words added, up to a few), so an event costs
+two gates. The flags and parities behind it are new, and so are the drifts. After the first event:
+
+    0/1 0/1 2/3 -2/6 0/6 4/12 -4/24 4/48 -8/96 -8/192 32/384 -48/768 ...
+
+**The first five events of the real run** (cycle of the last visit to the short gate; words of the gates 2, 3, 4, ... soon after):
+
+    7,133,237          40231 8120 4.85e6 2.57e7 4.80e7 1.18e7 4.48e9 2.16e9 ...
+    84,359,044         40231 8120 1.04e8 3.75e7 4.46e9 2.16e9 4.33e10 ...
+    196,970,858        40231 8120 4679136755 2.13e9 4.33e10 3.52e12 7.08e11 ...
+    130,111,058,235    40231 8120 4679136755 3.65e12 7.08e11 1.17e12 ...
+    2,254,345,572,614  40231 8120 4679136755 6.23e12 ...
+
+No halt in any of them, and no other followed gate below 8,120 words. The gates in front of the growing one stand
+still, and that still part has grown: gates 1 to 3 at first, gates 1 to 4 after the third event.
+
+**How far to trust it.** The skipping was tested on the first event, which the cycle-by-cycle run reaches at the same cycle. The
+short copies (words equal mod MOD) agree on all five events for K = 14 (MOD 8192, 32768), K = 16 (16384) and K = 18 (32768); K = 16 with
+65536 agrees on the first four, where it was still running. They do not agree on the last gate followed, which is
+wrong after an event, nor on deep gates when MOD is below about 2^(K-1). The K = 18 run shows a sixth event at 2.04e15, but
+there the short gate is the last one followed, so it is not claimed.
+
+**What it means.** (1) A gate can run out only by drifting for a time of about its length, and the lengths grow quickly with depth, so
+the events come from the front outwards, ever more rarely. (2) Danger needs a neighbour below 15 words in the same few cycles.
+If the lengths then are like unrelated numbers, that chance is about 15 over the neighbour's length, at an event with
+neighbours of 10^7 words or more. That is an estimate, not a proof. (3) A proof could try the doubling: if gate j comes back
+after its period with words + flag changed by an odd number, the next period is the mirror image, w_j is exactly 1/2, and gate
+j + 1 has twice the period. That gives drift 0 for all far gates in the first pattern. After an event it does not hold for every
+gate (see the second row), and that is the open part, together with the gates newly made at the far end.
