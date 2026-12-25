@@ -10,6 +10,8 @@ crossings, first one rightwards).
     trip.py list [n]          n trips of the real run, as pair lists
     trip.py halts             short walls on which a trip halts (about a minute)
     trip.py edges FILE        collect the transducer and write it for c/trips.cpp
+    trip.py edges20 FILE      the transducer of all trips that cross no border more than
+                              20 times, for c/pieces.cpp
     trip.py lean FILE         the same transducer as the Lean table lean/Table.lean
     trip.py start A|E|F FILE  the run from blank tape in that state after 10^4 steps,
                               as an input of c/trips.cpp
@@ -151,9 +153,50 @@ def collect():
     return edges
 
 
-def write_edges(path):
+def full_table(limit=20):
+    """All edges of trips that cross no cell border more than `limit` times."""
+    returns = {new for _, move, new in TABLE.values() if move < 0}
+
+    def through(left, read):
+        """Follow the head on one cell; any state may come back from the right."""
+        out, todo = set(), [(read, 1, (), left[0])]
+        while todo:
+            cell, i, right, state = todo.pop()
+            if (state, cell) not in TABLE:
+                continue
+            cell, move, state = TABLE[state, cell]
+            if move > 0:
+                if len(right) < limit:
+                    todo += [(cell, i, right + (state, r), r) for r in returns]
+            elif i < len(left) and left[i] == state:
+                if i == len(left) - 1:
+                    out.add((right, cell))
+                else:
+                    todo.append((cell, i + 2, right, left[i + 1]))
+        return out
+
+    edges, seen = set(), set(LEFT_END)
+    todo = list(LEFT_END)
+    for left in todo:
+        for read in (0, 1) if left else ():
+            for right, write in through(left, read):
+                edges.add((left, read, right, write))
+                if right not in seen:
+                    seen.add(right)
+                    todo.append(right)
+    good = {()}
+    while True:
+        more = {e[0] for e in edges if e[2] in good} - good
+        if not more:
+            return {e for e in edges if e[2] in good}
+        good |= more
+
+
+def write_edges(path, full=False):
     edges = sorted(collect())
     ids = {(): 0}
+    if full:
+        edges += sorted(full_table() - set(edges))
     for before, _, after, _ in edges:
         ids.setdefault(before, len(ids))
         ids.setdefault(after, len(ids))
@@ -232,6 +275,8 @@ def main():
             cells = trip(cells)[0]
     elif what == "edges":
         write_edges(sys.argv[2])
+    elif what == "edges20":
+        write_edges(sys.argv[2], full=True)
     elif what == "lean":
         write_lean(sys.argv[2])
     elif what == "start":

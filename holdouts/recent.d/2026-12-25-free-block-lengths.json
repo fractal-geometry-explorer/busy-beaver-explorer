@@ -1,0 +1,13 @@
+{
+ "date": "2026-12-25",
+ "prs": [],
+ "kind": "computation",
+ "title": "A block machine does not halt even when its block lengths are free",
+ "text": "The run of 1RB1RA_1LC0RE_1LE0LD_0LB1LB_1RA0LF_1LD--- was repeated with the lengths of its long blocks changed at random all the time, and the walls between the blocks were joined in any order: no halt in about 300 million trips. Tapes built from pieces of at most 50 cells of these walls do halt in the end. So a proof that it runs forever may ignore the block lengths, but it has to follow whole walls and not short windows. The machine stays open.",
+ "rests": "computation; no proof",
+ "machines": [
+  "1RB1RA_1LC0RE_1LE0LD_0LB1LB_1RA0LF_1LD---",
+  "1RB0LF_1RC1RB_1LD0RA_1LA0LE_0LC1LC_1LE---",
+  "1RB---_0RC1RC_1RD0LE_1RE0RB_1LF0RA_1LC1LF"
+ ]
+}

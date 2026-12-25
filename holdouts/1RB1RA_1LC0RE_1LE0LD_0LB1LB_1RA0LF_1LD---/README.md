@@ -102,15 +102,32 @@ neighbouring groups of the run get two small groups more often (386 of 60,000 ta
 **Where the pair comes from.** No rule that ignores the sizes of long blocks can exclude two small groups for the run from blank tape: when the long blocks and runs of 1s of its tapes are given random
 sizes between phases (the jump rule says that only residues and the order in which blocks are used up can matter), `6.1 2.1 2.1 a.b` appears,
 about once in several hundred thousand irregular trips. In all cases seen `a` was at least 6. By the trip table, a `5.b` behind two groups `2.1` can only come from `2.1 a.b` with
-`a` from 3 to 7 that the trip enters with the crossing sequence `BBEDABEF`, among the windows of 21 cells that occur. In 300,000 stretches of tape collected from such runs that
+`a` from 3 to 7 that the trip enters with the crossing sequence `BBEDABEF`, among the windows of 21 cells that occur (with the table of 125 sequences). In 300,000 stretches of tape collected from such runs that
 sequence met a group `2.1` ten times, always the second one of an existing pair, with `7.1` or `9.1` behind it, although `2.1 3.1` and `2.1 4.1` occur thousands of times. In these
 runs (more than 7 million irregular trips), and in 145,000 tapes joined at long blocks from pieces of their tapes (16 million trips), nothing halted.
 So the halts seem to be blocked by how a trip arrives at a group, not by which groups stand side by side. This is observation, not proof.
 
 **Not found: a set of tapes that is closed under trips and has no halt.** Windows of 5 to 26 cells, and windows of 1 to 3 groups with
 `a`, `b` cut off at 6 to 10 and their residues, all reach a halt. The list of groups keeps making new triples.
-A search backwards from the halts, for a finite list of forbidden stretches of at most 120 cells, does not close either, also when each stretch carries the state in which a trip
-arrives (the set of crossing sequences still possible; 247 of the 1,781 such sets occur). It meets stretches with a long block on both sides whose crossing cannot be decided from inside.
+The next section repeats this with longer windows.
+
+## If the lengths of the blocks were free
+
+A proof would be easier if it could ignore how long the blocks are. So take the larger set of runs in which the length of every long block may be changed at any time.
+Does one of those halt? None was found (`c/pieces.cpp`; long means at least 12 words):
+
+- **Lengths free.** The run from blank tape with its block lengths changed at random all the time: no halt in more than 200 million trips. (Some of these used the older table of
+  125 crossing sequences; every trip that left it was run directly and did not halt.)
+- **Order free too.** Walls of such runs, joined in any order with a block of 12 to 17 words between them, run, cut into walls again and joined again, up to about 28 times over:
+  no halt in more than 90 million trips and more than a million different walls. In these walls a pair `2.1 2.1` stands 1,047 times, always with a group of at least 6 ones behind it, and
+  `1.1 2.1` 440 times, with 6 to 9 ones behind it. A group `a.0` is only ever followed by `1.1`, `2.1`, `2.2` or `3.2`; a `0.b` or a `1.0` never stands inside.
+- **Built from short pieces.** Take only the pieces of `K` cells of these walls, build tapes from overlapping pieces, add the pieces that a trip makes, and repeat. For every `K` tried
+  this ends in a real halt, though mostly later as `K` grows: with `K = 16` in the first round of 20,000 trips, 20 in the 3rd, 24 in the 7th, 30 in the 9th, 36 in the 5th, 42 after 1.2 million trips, 50 after more than 3 million
+  (one halt in three runs, with about 8 million pieces by then). The halts have the same form, for example `2.1 2.1 6.1 5.0 1.1` and `2.1 5.0 1.1 6.1 5.0 1.1`.
+  Before any piece is added, 100,000 tapes built from the 6,270 pieces of 24 cells do not halt at all.
+
+So no rule about windows of up to 50 cells can be closed, while whole walls between long blocks show no halt. If there is a proof without block lengths, it has to
+follow whole walls, not windows. These are experiments; none of this is a proof.
 
 ## What is proved
 
@@ -150,7 +167,10 @@ Parked on 25 December 2026. Where to go on:
 - Prove that the crossing sequence `BBEDABEF` never enters `2.1 a.b` with `a <= 5`, or that `a >= 6` whenever `1.1 2.1 a.b` stands in the tape and the trip passes it. This would exclude
   nearly all known halting walls. It needs a statement about which of the two ways of crossing a long block can meet which wall.
 - The few halts without two small groups (with a `0.b` or `1.0`) and the right end need their own argument.
-- The table of 125 crossing sequences is not complete for all tapes: 5 of the 145,000 joined tapes left it (without halting).
+- A closed set of whole walls: under the two ways of crossing a block, a single wall runs through finitely many forms (957,317 forms from 475,127 walls of the run, no halt between two blocks of
+  8-cell words). What is missing is a description of the walls that can arise when two of them meet.
+- The table of 125 crossing sequences holds what the run needs. Joined tapes need a few more. `py/trip.py edges20` gives all trips that cross no border more than 20 times
+  (179 sequences, 279 edges); no trip of the experiments above that was run with it needed more.
 
 ## Reproduce
 
@@ -161,6 +181,9 @@ python3 py/trip.py list 30; python3 py/trip.py table
 g++ -O2 -std=c++17 -o /tmp/trips c/trips.cpp -lgmpxx -lgmp
 python3 py/trip.py edges /tmp/edges.txt; python3 py/trip.py start A /tmp/state.txt
 /tmp/trips /tmp/edges.txt /tmp/state.txt /tmp/log.txt 60
+g++ -O2 -std=c++17 -o /tmp/pieces c/pieces.cpp; python3 py/trip.py edges20 /tmp/edges20.txt
+python3 py/trip.py start A /tmp/state.txt; /tmp/pieces walls /tmp/edges20.txt /tmp/state.txt /tmp/walls.txt 300 1
+/tmp/pieces close /tmp/edges20.txt /tmp/walls.txt 24 60 1
 cd ../..
 python3 holdouts/1RB1RA_1LC0RE_1LE0LD_0LB1LB_1RA0LF_1LD---/py/rules.py > holdouts/1RB1RA_1LC0RE_1LE0LD_0LB1LB_1RA0LF_1LD---/lean/Rules.lean
 . /etc/profile.d/lean.sh && holdouts/1RB1RA_1LC0RE_1LE0LD_0LB1LB_1RA0LF_1LD---/lean/check.sh
