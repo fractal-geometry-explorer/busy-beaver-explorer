@@ -158,6 +158,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>The same run, evaluated by compiled code.</p>
         <p class="where"><code>blank_runs_native</code>, <code>lean/Blank.lean</code></p>
       </div>
+      <div class="card">
+        <h3>No halt before the next right-end event</h3>
+        <p>After step 48,737,243, the last visit to the right end so far, the machine does not halt before the head goes past that end again (<code>sister_edge</code>, <code>sister_halts_iff</code>). The run up to that step is evaluated by compiled code, the rest is proved in the kernel. The accelerated run finds no such event before wall visit 10<sup>8.73&middot;10<sup>146</sup></sup> (trusted). If it never comes, the machine never halts.</p>
+        <p class="where"><code>holdouts/1RB1LA_1RC1RE_1RD0RD_1LA1RC_1RF0LE_1RA---/lean/Edge.lean</code>; README section 'What it does'</p>
+      </div>
     </div>
     <h3><span class="tag t-comp">trusted</span> Computed, not proved</h3>
     <div class="cards">

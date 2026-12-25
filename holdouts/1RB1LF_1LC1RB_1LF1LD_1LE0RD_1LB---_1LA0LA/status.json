@@ -59,6 +59,12 @@
    "where": "<code>python3 -m bbtools.ctl 1RB1LF_1LC1RB_1LF1LD_1LE0RD_1LB---_1LA0LA 6   # from tools/py</code>"
   },
   {
+   "level": "native",
+   "title": "No halt before the next right-end event",
+   "text": "After step 48,737,243, the last visit to the right end so far, the machine does not halt before the head goes past that end again (<code>sister_edge</code>, <code>sister_halts_iff</code>). The run up to that step is evaluated by compiled code, the rest is proved in the kernel. The accelerated run finds no such event before wall visit 10<sup>8.73&middot;10<sup>146</sup></sup> (trusted). If it never comes, the machine never halts.",
+   "where": "<code>holdouts/1RB1LA_1RC1RE_1RD0RD_1LA1RC_1RF0LE_1RA---/lean/Edge.lean</code>; README section 'What it does'"
+  },
+  {
    "level": "trusted",
    "title": "An exact accelerated simulator",
    "text": "<code>py/blocksim.py</code> keeps the tape as runs of <code>111010</code> and crosses each run with a shift rule; at every visit of the left wall up to 2·10<sup>6</sup> steps its tape equals the C simulator's (<code>py/bscheck.py</code>).",
