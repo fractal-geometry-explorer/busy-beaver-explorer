@@ -1,0 +1,14 @@
+{
+ "date": "2026-12-25",
+ "prs": [],
+ "kind": "computation",
+ "title": "No halt found much deeper on four holdouts with one table",
+ "text": "A new program remembers what each block of the tape does, so it follows the four machines far past earlier runs from blank tape: 1RB---_1RC1RF_1LD1RE_1LB1LD_0RB0RC_1RA0LF to 10^280 steps (before 2.39·10^248), 1RB0LA_1RC---_1RD1RA_1LE1RF_1LC1LE_0RC0RD to 10^279 steps (before 6.3·10^79), 1RB1RE_1LC1RD_1LA1LC_0RA0RB_1RF0LE_1RA--- to 10^278 steps (before 1.27·10^139), 1RB1RA_1LC1LE_1RA1LD_0LB0LC_1LF0RE_1LB--- to 10^346 steps (before about 10^38). None halts. All four stay open: a later halt is still possible.",
+ "rests": "computation",
+ "machines": [
+  "1RB---_1RC1RF_1LD1RE_1LB1LD_0RB0RC_1RA0LF",
+  "1RB0LA_1RC---_1RD1RA_1LE1RF_1LC1LE_0RC0RD",
+  "1RB1RE_1LC1RD_1LA1LC_0RA0RB_1RF0LE_1RA---",
+  "1RB1RA_1LC1LE_1RA1LD_0LB0LC_1LF0RE_1LB---"
+ ]
+}

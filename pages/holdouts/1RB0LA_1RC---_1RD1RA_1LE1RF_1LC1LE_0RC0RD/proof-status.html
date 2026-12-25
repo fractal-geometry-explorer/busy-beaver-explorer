@@ -88,7 +88,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
-      <p><b>The question is open.</b> Same table as 1RB---_1RC1RF_1LD1RE_1LB1LD_0RB0RC_1RA0LF (renamed): a clock at the right end, block +4 per tick, 2^k trips of one word map P per tick; exact accelerated run past 6.30·10<sup>79</sup> steps, no halt. A halt can only come at a phase end.</p>
+      <p><b>The question is open.</b> Same table as 1RB---_1RC1RF_1LD1RE_1LB1LD_0RB0RC_1RA0LF (renamed): a clock at the right end, block +4 per tick, 2^k trips of one word map P per tick; exact accelerated run past 6.30·10<sup>79</sup> steps, no halt. A halt can only come at a phase end. A later run on an exact machine of two lists goes past step 10<sup>279</sup> without a halt.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -205,6 +205,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>The two lemmas for the word language L1 are false (25 December 2026)</h3>
         <p>The hoped-for proof needed that a trip of the head into any word of L1 never halts, and that the run after a failed tick never halts either. Both fail. The trip into the word with runs 1, 22, 1, 1, 2, 5, 2, 1, 1, 2 (47 cells) halts after 937 steps, and the clock started on blank tape with block 1<sup>14</sup> and the word 10, 1, 10, 1, 1, 2, 9, 1, 6 fails its first trip and then halts after 1,800 steps. Earlier checks stopped at 40 cells, and 47 is the shortest for a trip. No word met so far on the four real runs halts, and about 60 million runs from similar random starts gave no halt either. Nothing known keeps it that way, so a proof needs a smaller language than L1, and a very late halt is possible.</p>
         <p class="where"><code>holdouts/R02-clock-word/automata/README.md</code> (&ldquo;Halting words in L1&rdquo;), <code>two-list/l1halt.py</code>, <code>tripwords.cpp</code>, <code>evens.py</code></p>
+      </div>
+      <div class="card">
+        <h3>No halt in the first 10<sup>279</sup> steps (25 December 2026)</h3>
+        <p><code>realrun.cpp</code> runs the machine from blank tape on the exact two-list machine and remembers what each block of the stack does to the list it reads, so repeated work is done once. It followed the run past step 10<sup>279</sup> without a halt (before: 6.3·10<sup>79</sup>). Up to about 2 million steps its states and step counts equal those of the Turing machine itself, and on 400 other starts, 11 of them halting, it agrees with the plain two-list machine. This is a bounded run and says nothing about later steps.</p>
+        <p class="where"><code>holdouts/R02-clock-word/automata/two-list/realrun.cpp</code>, <code>realstart/F.txt</code>, <code>holdouts/R02-clock-word/automata/README.md</code> (&ldquo;Halt hunt&rdquo;)</p>
       </div>
       <div class="card">
         <h3>Clock run: no halt to 6.30·10<sup>79</sup> steps</h3>

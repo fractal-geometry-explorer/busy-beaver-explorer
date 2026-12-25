@@ -26,6 +26,7 @@ simulating the level below it.** The ladder, from slowest to fastest:
 | runs of blocks | `tools/c/rleaccel.cpp`, `rleaccel_rec.py` (+ `rleaccel_reprobe.py`) | 10^37 (C++, 64-bit counts) to 10^82000 (recursive rules) | sweeps over long runs; counters inside counters |
 | hub cycles | `tools/py/blockjump/` (generic since 6 Dec), `cjump.py` / `cjrun.c` (two binary counters at a hub) | 10^34 to 10^280 | a hub configuration the head keeps returning to |
 | memoised regions | `tools/c/slicememo.cpp`, `regaccel.py`, `tools/py/chain2/` | 10^29 (exact) to 10^163 | one side of the tape is reused in the same contexts again and again |
+| memoised stretches of tape | `tools/tapememo/` (any machine, no set-up) | 10^75 to 10^316 on 29 machines | the tape stays short (counters in counters); try it first, it takes seconds |
 | proved map | `tools/sweep/gmp/` (any Lean-proved map), per-map C (`f10hunt.cpp`, `hunt_fast.c`, `r3orbit.c`) | 10^10 to 10^15 map steps | a `halts_iff` reduces the machine to an orbit of an explicit map |
 
 Techniques inside the engines that transfer:

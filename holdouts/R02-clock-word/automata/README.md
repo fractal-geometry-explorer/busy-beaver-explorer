@@ -308,6 +308,36 @@ suggests that words that come from tidy states avoid them, but no reason is know
 language that is smaller than L1, holds the real words, and is kept by trips and by failed ticks. If there is none,
 the machines may halt after a very long time.
 
+## Halt hunt on the real runs (25 December 2026)
+
+Words of L1 can halt, so the four real runs were followed further, each from blank tape. **No halt.** A bounded run says
+nothing about later steps.
+
+| machine | start | no halt up to | before |
+|---|---|---|---|
+| `1RB---_1RC1RF_1LD1RE_1LB1LD_0RB0RC_1RA0LF` | `realstart/A.txt` | 10^280 | 2.39·10^248 |
+| `1RB0LA_1RC---_1RD1RA_1LE1RF_1LC1LE_0RC0RD` | `realstart/F.txt` | 10^279 | 6.3·10^79 |
+| `1RB1RE_1LC1RD_1LA1LC_0RA0RB_1RF0LE_1RA---` | `realstart/B.txt` | 10^278 | 1.27·10^139 |
+| `1RB1RA_1LC1LE_1RA1LD_0LB0LC_1LF0RE_1LB---` | `realstart/D.txt` | 10^346 | about 10^38 |
+
+**Method** (`two-list/realrun.cpp`). A block z:b pushed on the stack is later used up, and what happens until then
+depends only on the runs of the list it reads. The program stores, for each block and each list front read, the new list
+front, the way it ends and the number of steps. A clock tick of 2^k trips then costs only its new results. Lists are
+stored as shared pieces, which cut the memory about sevenfold at 10^80 steps. The run halts exactly when the two-list machine does.
+
+**Checks.** At nine moments of each run, up to 1.1 to 2.3 million steps, state and step count equal those of the Turing
+machine run cell by cell. On 400 other starts (half random, half variants of the two halting tick starts above; 11 halt)
+it agrees with `twolist.py`. Steps are exact up to 2^64 and rounded floating-point sums after that.
+
+**What limits it.** Memory. One hour with all four at once and about 2 GB each, then one more hour with 4.5 GB each for
+the last two in the table. With 2 GB one of them stood still at 10^213 for 24 minutes; with 4.5 GB it went on. Stored results
+that fill the memory are dropped, and rebuilding them takes 10 to 35 minutes, so the runs were stopped here. The states
+are kept in the longrun jobs `<machine>-two-list-hunt`.
+
+**Near the halt.** At the moments when the stack is empty, the list had two inner runs 2 mod 4 only once on each of three machines, in
+the first 40,000 steps, and never on the fourth (counted up to 10^109 steps or more). Otherwise it had at most one. The count in the section above is for the words at tick
+starts and trips, a different moment.
+
 ## Files
 
 - `c/texh.c`: every word of n cells, one trip each (returns, wrong returns, exits by state, halts).
@@ -322,4 +352,5 @@ the machines may halt after a very long time.
   `two-list/shared.cpp`: the two-list machine and the searches on it.
 - `two-list/l1halt.py`, `two-list/tripwords.cpp`, `two-list/evens.py`,
   `two-list/factors.cpp`: halting words in L1.
+- `two-list/realrun.cpp`, `two-list/realstart/`: the halt hunt and its four start states.
 - `out/`: raw results.

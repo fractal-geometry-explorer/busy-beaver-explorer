@@ -195,3 +195,8 @@ A trip into the word with runs 1, 22, 1, 1, 2, 5, 2, 1, 1, 2 of L1 (47 cells) ha
 tick on a word of L1. No word met so far on this run halts, but nothing known keeps it
 that way. A proof needs a smaller language, and a very late halt is possible. See "Halting words in L1" in
 `../R02-clock-word/automata/README.md`.
+
+## Halt hunt on the two-list machine (25 December 2026)
+
+**Computed.** No halt in the first 10^346 steps (before: about 10^38): `../R02-clock-word/automata/two-list/realrun.cpp`
+from `realstart/D.txt`. See "Halt hunt" in `../R02-clock-word/automata/README.md`.
