@@ -17,14 +17,14 @@
  "halting_odds": {
   "asof": "24 December 2026",
   "log10_p_ever": 0,
-  "p_ever": "about 1 (about 0.14 per stage; the present stage ends after roughly 10^48 to 10^56 steps)",
+  "p_ever": "about 1 (about 0.13 per stage; the present stage should end after roughly 10^49 steps, in a halt with chance about 1/8)",
   "p_hunt": "negligible",
   "outlook": "probably-halts-unreachable",
   "route": "model",
   "target": "coin",
   "model": "The run is a sequence of stages. A stage ends when the head reaches the left end: in state C it halts, in state D it writes a new stage as long as the whole tape. Of 293 finished short stages 41 halted. If long stages behave alike, a halt comes with probability 1, but each stage is exponentially longer than the last.",
   "proof": "If the model is right the machine halts, so no non-halting proof exists, and the halt is far beyond any direct computation.",
-  "basis": "c/stage.cpp (320 short stages, 10^8 visits of the present stage); it reproduces the known halts for 6 to 10, 32 and 39 pairs",
+  "basis": "c/stage.cpp (320 short stages, 2,040 stages with the present Q after 20 to 69 D's), c/pairs.c (the pair model, 2.7*10^8 visits of the present stage)",
   "confidence": "medium"
  },
  "claims": [
@@ -133,8 +133,8 @@
   {
    "level": "heuristic",
    "title": "Stages that end in a halt or in a much longer stage",
-   "text": "The left 748 cells are always entered in state F and left in state A (35,351 visits, up to step 10<sup>10</sup>), so they can be run alone. When the head reaches the left end it either halts or writes a new counter as long as the whole tape. Of 293 finished short stages 41 halted (14%). The present stage should end after roughly 10<sup>48</sup> to 10<sup>56</sup> steps.",
-   "where": "<code>c/stage.cpp</code>, <code>README.md</code>"
+   "text": "The left 748 cells are always entered in state F and left in state A (35,351 visits, up to step 10<sup>10</sup>), so they can be run alone. When the head reaches the left end it either halts or writes a new counter as long as the whole tape. Of 293 finished short stages 41 halted (14%). A pair model of the left part (same tape as direct simulation) shows that until the front of changed cells reaches the leftmost 84 cells only single D's get there; the front should arrive after about 10<sup>49</sup> steps, and the stage then ends in a halt with an estimated chance of 1 in 8.",
+   "where": "<code>c/stage.cpp</code>, <code>c/pairs.c</code>, <code>README.md</code>"
   },
   {
    "level": "open",

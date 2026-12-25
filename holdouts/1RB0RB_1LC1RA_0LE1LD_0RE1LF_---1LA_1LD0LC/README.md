@@ -145,10 +145,21 @@ The run from blank tape has had resets at widths 15, 23, 27, 39, 83 and 751. The
 **Chance of a halt per stage.** 320 short stages were run: 8 words `Q` (2 from the run, 6 written by resets of short stages) with m = 1 to 40. 293 of
 them ended within 2*10^6 visits: 252 resets and 41 halts, so about 14% halt. No stage was seen to repeat.
 
-**How long a stage lasts.** Visits that go 2 cells deeper are 15% rarer (10^8 visits of the run's stage). Carried on to the left end, this gives about
-10^27 visits for the present stage; the lengths of the short stages give about 10^24. In machine steps this is roughly 10^48 to 10^56.
-Each reset writes a tape about as long as the number of visits, so the next stage needs a number of visits exponential in that.
+**How the present stage ends** (`c/pairs.c`). Inside the left part every pair of cells is `01` or `11`, so a visit is a stream of
+states passed from pair to pair, with a small table per pair (in the file). This gives the same tape as direct simulation. The counter pairs `01`
+pass a D unchanged, so until the changed pairs reach `Q` the only thing that reaches `Q` is a single D now and then. Following `Q` alone under D's
+gives the depth records of the run exactly (cells 74, 66, 64 and 44 at the 1st, 3rd, 5th and 7th D). The 389th D would open `Q`, with a D on
+the new cell (a reset). But D's are rare: 8 in the first 3*10^5 visits, 14 by 2.7*10^8, about one more per factor e of visits. The front of changed
+pairs moves about 6 pairs per factor e (pair 115 of 332 at 2.7*10^8 visits). So the front should reach `Q` after about 10^24 visits, about 10^49
+steps, after only about 50 D's, long before the 389th.
 
-**Odds.** If every stage halts with a chance near 14%, independently of the others, the machine halts with probability 1, after about 7 stages on average. Even the present
-stage is far out of reach of direct simulation. Not proved: that the head always enters the left part in state F, that every stage ends, and that the chance does not
-shrink for long stages.
+From then on `Q` gets the general stream. To estimate the outcome, `Q` after k = 20 to 69 D's was put in front of short counters (m = 1 to 40,
+`c/stage.cpp`): of 2,040 such stages 255 halted (12.5%), with no trend in k. So the present stage should end after roughly 10^49 steps,
+in a halt with chance about 1 in 8 and otherwise in a reset to a stage about 10^24 cells long.
+
+The streams themselves cannot be skipped: written as a grammar, the period of the stream at depth k grows like its length, about 1.69^k
+(31 levels tested), so there is no shortcut of this kind to the exact outcome.
+
+**Odds.** If every stage halts with a chance near 1 in 7 or 8, independently of the others, the machine halts with probability 1, after about 7 stages on average.
+Each stage is exponentially longer than the last, so even the present one is far out of reach of direct simulation. Not proved: that the head always
+enters the left part in state F, that every stage ends, and that the chance does not shrink for long stages.
