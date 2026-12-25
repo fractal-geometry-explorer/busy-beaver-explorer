@@ -1,0 +1,171 @@
+#!/usr/bin/env python3
+"""One trip of 1RB1RA_1LC0RE_1LE0LD_0LB1LB_1RA0LF_1LD---.
+
+A trip runs from one moment "state E on a new leftmost cell" to the next.  Its
+effect on the tape is a finite letter-to-letter transducer: the states are the
+crossing sequences at a cell border (the machine states at the successive
+crossings, first one rightwards).
+
+    trip.py table             what a trip does to each pair in front of which it turns
+    trip.py list [n]          n trips of the real run, as pair lists
+    trip.py edges FILE        collect the transducer and write it for c/trips.cpp
+    trip.py start A|E|F FILE  the run from blank tape in that state after 10^4 steps,
+                              as an input of c/trips.cpp
+
+A tape is written as pairs a.b = 1^a (01)^b, separated by 00.
+"""
+import random
+import re
+import sys
+
+MACHINE = "1RB1RA_1LC0RE_1LE0LD_0LB1LB_1RA0LF_1LD---"
+E = 4
+TABLE = {}
+for state, row in enumerate(MACHINE.split("_")):
+    for bit in (0, 1):
+        cell = row[3 * bit:3 * bit + 3]
+        if cell != "---":
+            TABLE[state, bit] = (int(cell[0]), 1 if cell[1] == "R" else -1,
+                                 "ABCDEF".index(cell[2]))
+
+# How a trip starts and ends at the old left end: the crossing sequence there gives
+# the new cells on the left and the steps spent outside.
+LEFT_END = {(4, 1): ("011", 3), (4, 3): ("0110", 4), (4, 2): ("01", 2),
+            (4, 5): ("01101", 5), (4, 4): ("0", 1)}
+
+
+def tape_string(tape, lo, hi):
+    return "".join(str(tape.get(j, 0)) for j in range(lo, hi + 1)).rstrip("0")
+
+
+def trip(cells):
+    """Run one trip on a tape string.  (new tape, crossings, raw tape), or None on a halt."""
+    tape = dict(enumerate(map(int, cells)))
+    head, state, left, crossings = 0, E, 0, {}
+    while True:
+        if (state, tape.get(head, 0)) not in TABLE:
+            return None
+        write, move, state = TABLE[state, tape.get(head, 0)]
+        tape[head] = write
+        crossings.setdefault(max(head, head + move), []).append(state)
+        head += move
+        if head < left:
+            left = head
+            if state == E:
+                return tape_string(tape, left, max(tape)), crossings, tape
+
+
+def start(state, min_steps):
+    """The run from blank tape in `state`, at the first trip start after min_steps."""
+    tape, head, left, right, steps = {}, 0, 0, 0, 0
+    while True:
+        write, move, state = TABLE[state, tape.get(head, 0)]
+        tape[head] = write
+        head += move
+        steps += 1
+        right = max(right, head)
+        if head < left:
+            left = head
+            if state == E and steps >= min_steps:
+                return steps, tape_string(tape, left, right)
+
+
+def pairs(cells):
+    out = []
+    for group in cells[1:].split("00"):
+        ones, zero_ones, tail = re.fullmatch(r"(1*)((?:01)*)(.*)", group).groups()
+        out.append(f"{len(ones)}.{len(zero_ones) // 2}" + (f"+{tail}" if tail else ""))
+    return " ".join(out)
+
+
+def from_pairs(ps):
+    return "0" + "00".join("1" * a + "01" * b for a, b in ps)
+
+
+def print_table():
+    front = [(2, 1), (4, 1), (4, 1), (6, 1)]
+    for b in range(8):
+        for a in (1, 2, 3, 4, 7, 8):
+            row = []
+            for ones in (7, 8):
+                r = trip(from_pairs(front + [(a, b), (ones, 1), (5, 1), (6, 1)]))
+                row.append(pairs(r[0]) if r else "HALT")
+            print(f"2.1 4.1 4.1 6.1 {a}.{b} k.1 5.1 6.1   k=7: {row[0]}   k=8: {row[1]}")
+
+
+def trip_edges(cells):
+    r = trip(cells)
+    if r is None:
+        return None
+    new, crossings, tape = r
+    edges, border, state = set(), 0, (E,) + tuple(crossings[0])
+    while state:
+        after = tuple(crossings.get(border + 1, ()))
+        read = int(cells[border]) if border < len(cells) else 0
+        edges.add((state, read, after, tape[border]))
+        state, border = after, border + 1
+    return edges, new
+
+
+def collect():
+    """Transducer edges seen on 700 trips of the run and on 4,000 random tapes."""
+    edges = set()
+    _, cells = start(0, 3000)
+    for _ in range(700):
+        new, cells = trip_edges(cells)
+        edges |= new
+    rng = random.Random(1)
+    heads = ["011010011110100", "0110100111111", "01111", "0111101", "011010100111"]
+    words = ["11010011", "1", "10", "0111", "0", "0100", "11111", "0011"]
+    for _ in range(4000):
+        cells = rng.choice(heads) + "".join(
+            rng.choice(words) * rng.randint(1, 6) for _ in range(rng.randint(1, 12)))
+        for _ in range(6):
+            r = trip_edges(cells)
+            if r is None:
+                break
+            edges |= r[0]
+            cells = r[1]
+    return edges
+
+
+def write_edges(path):
+    edges = sorted(collect())
+    ids = {(): 0}
+    for before, _, after, _ in edges:
+        ids.setdefault(before, len(ids))
+        ids.setdefault(after, len(ids))
+    ends = [(ids[c], *v) for c, v in LEFT_END.items() if c in ids]
+    with open(path, "w") as f:
+        print(len(ids), 0, file=f)
+        print(*(len(c) for c in ids), file=f)
+        print(len(edges), file=f)
+        for before, read, after, write in edges:
+            print(ids[before], read, ids[after], write, file=f)
+        print(len(ends), file=f)
+        for row in ends:
+            print(*row, file=f)
+    print(f"{len(ids)} crossing sequences, {len(edges)} edges")
+
+
+def main():
+    what = sys.argv[1] if len(sys.argv) > 1 else ""
+    if what == "table":
+        print_table()
+    elif what == "list":
+        _, cells = start(0, 14000)
+        for _ in range(int(sys.argv[2]) if len(sys.argv) > 2 else 30):
+            print(pairs(cells))
+            cells = trip(cells)[0]
+    elif what == "edges":
+        write_edges(sys.argv[2])
+    elif what == "start":
+        steps, cells = start("ABCDEF".index(sys.argv[2]), 10_000)
+        with open(sys.argv[3], "w") as f:
+            f.write(f"{steps} 0 1\n{cells} 1\n")
+    else:
+        sys.exit(__doc__)
+
+
+if __name__ == "__main__":
+    main()

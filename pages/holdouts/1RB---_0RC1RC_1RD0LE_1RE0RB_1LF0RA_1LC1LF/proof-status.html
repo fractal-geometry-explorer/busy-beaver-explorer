@@ -83,12 +83,12 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB---_0RC1RC_1RD0LE_1RE0RB_1LF0RA_1LC1LF</p>
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.</p>
-    <p class="asof">Status as of 5 December 2026.</p>
+    <p class="asof">Status as of 25 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
-      <p><b>Open.</b> The right side is a regular bouncer (3 new cells per sweep); the left side is a sequence of blocks (0111)<sup>n</sup> and 1<sup>k</sup> that the sweeps rewrite irregularly. No macro rule has been found.</p>
+      <p><b>Open.</b> The right side is a regular bouncer (3 new cells per sweep); the left side is a sequence of blocks (0111)<sup>n</sup> and 1<sup>k</sup> that the sweeps rewrite irregularly. What one round trip does to them is proved for the shared table (<code>holdouts/1RB1RA_1LC0RE_1LE0LD_0LB1LB_1RA0LF_1LD---/lean/Trip.lean</code>); which blocks and junctions can arise in the long run is not known.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -130,6 +130,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>The list simulator of the shared library, proved to agree with the machine's semantics, runs 10,000 steps from blank tape without a halt, evaluated by Lean's kernel.</p>
         <p class="where"><code>blank_runs_kernel</code>, <code>lean/Blank.lean</code></p>
       </div>
+      <div class="card">
+        <h3>The trip rule of the shared table</h3>
+        <p>This machine is the table of 1RB1RA_1LC0RE_1LE0LD_0LB1LB_1RA0LF_1LD--- started in state F, in a mirror. The trip rule proved there holds for any tape of that table, so it applies here too: a round trip changes the list of blocks only where it turns, and it turns at the same wall until the block in front of that wall is used up. The theorems are stated for 1RB1RA_1LC0RE_1LE0LD_0LB1LB_1RA0LF_1LD---, not restated for this naming of the states.</p>
+        <p class="where"><code>holdouts/1RB1RA_1LC0RE_1LE0LD_0LB1LB_1RA0LF_1LD---/lean/Trip.lean</code></p>
+      </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
     <div class="cards">
@@ -160,6 +165,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>What the December screens found</h3>
         <p>The best-mode accelerator (<code>rleaccel_rec.py auto</code>, 120 s, every block size and back width raced) reached 5.9&middot;10<sup>14</sup> steps with no halt and no proved cycle (<code>auto-sweep.tsv</code>). No whole-tape translated cycle (<code>globcycle</code>, K = 1, K = 8b). Quick_Sim's proof system leaves it undecided (stopped at its loop limit after 50,000 loops; <code>iqs-sweep.tsv</code>). The level screen does not pass (no counter with levels at a tape end; <code>holdouts/levgram.json</code>). Closed-language searches (token grammars, one-counter closed languages, weighted FAR) do not close. Random-tape screen: tapes resampled from its own blocks never halt, while uniform random tapes halt 100% of the time (<code>fuzzscreen-sweep.tsv</code>; a signal, not a proof).</p>
         <p class="where"><code>holdouts/recent-proofs/followup/</code> (sweeps of 3 and 4 December, read for this machine on 5 December 2026)</p>
+      </div>
+      <div class="card">
+        <h3>No halt in the first 10<sup>61</sup> round trips</h3>
+        <p>The trip simulator of 1RB1RA_1LC0RE_1LE0LD_0LB1LB_1RA0LF_1LD---, started in state F, takes 10<sup>61</sup> round trips without a halt.</p>
+        <p class="where"><code>holdouts/1RB1RA_1LC0RE_1LE0LD_0LB1LB_1RA0LF_1LD---/c/trips.cpp</code>, <code>py/trip.py start F</code></p>
       </div>
       <div class="card">
         <h3>Related holdouts</h3>
