@@ -12,19 +12,19 @@
  ],
  "asof": "Status as of 25 December 2026.",
  "verdict": [
-  "<b>The question is open.</b> The tape is a row of blocks (10)<sup>n</sup> separated by <code>S = 01100</code>, with one <em>defect</em> (a single 0 or 1 in place of an S). Every time the head reaches a new cell at the right end (an <em>E-record</em>) one sweep has run left to the defect and back. Lean proves (kernel) the four generic sweep rules, for every block size and every tape left of the defect, and that the run from blank tape reaches such a record. The rare events are proved too, for zones of any length, and so is a way to halt: a cluster of old defects at the left end, which the run has not formed. A Python macro simulator built from symbolic one-sweep runs, checked tape for tape against direct simulation, runs 5.69&middot;10<sup>6</sup> sweeps (2.96&middot;10<sup>13</sup> steps) without a halt. With <code>native_decide</code>: no halt in the first 10<sup>7</sup> steps."
+  "<b>The question is open.</b> The tape is a row of blocks (10)<sup>n</sup> separated by <code>S = 01100</code>, with one <em>defect</em> (a single 0 or 1 in place of an S). Every time the head reaches a new cell at the right end (an <em>E-record</em>) one sweep has run left to the defect and back. Lean proves (kernel) the four generic sweep rules, for every block size and every tape left of the defect, and that the run from blank tape reaches such a record. The rare events are proved too, for zones of any length, and so is a way to halt: a cluster of old defects at the left end, which the run has not formed in about 10<sup>1830</sup> steps of a simulator on the block lengths. A Python macro simulator built from symbolic one-sweep runs, checked tape for tape against direct simulation, runs 5.69&middot;10<sup>6</sup> sweeps (2.96&middot;10<sup>13</sup> steps) without a halt. With <code>native_decide</code>: no halt in the first 10<sup>7</sup> steps."
  ],
  "halting_odds": {
   "asof": "25 December 2026",
-  "log10_p_ever": null,
-  "p_ever": "small (structural, not quantified)",
-  "p_hunt": "negligible",
-  "outlook": "unlikely",
+  "log10_p_ever": -1000,
+  "p_ever": "below 10^-1000 (heuristic)",
+  "p_hunt": "0",
+  "outlook": "negligible",
   "route": "proof",
   "target": "regular",
-  "model": "The tape is a counter whose digits are blocks (10)^n of sizes 4^k - 2 between separators, with one moving defect. The only way to halt found so far is a cluster 0 <0> 1 <0> 1 <0> 1 <1> 0 of old defects (cluster_halts, Lean), which takes two block sizes running out at matching moments; neither the run nor searches over small lists formed it from whole separators.",
-  "proof": "The generic rules and the rare events are in Lean; a proof needs an invariant that relates neighbouring block sizes and excludes the cluster.",
-  "basis": "status claims 'The generic sweep rules' (kernel), 'Why it does not halt soon' (none of the 891 reachable window rules halts) and the 5.69*10^6-sweep macro run (2.96*10^13 steps)",
+  "model": "The cluster 0 <0> 1 <0> 1 <0> 1 <1> 0 needed at least three run-outs of the last block close together in every random test. In the run close pairs are common, but a third close one came only once, on a tape 424 cells wide. The run is followed to a tape 10^917 cells wide, and with later places taken as random the chance of a third is of the order of one over that width.",
+  "proof": "A proof has to show that three run-outs never fall close together, a statement about the block lengths as numbers.",
+  "basis": "claims 'No cluster and no halt to about 10^1830 steps' (trusted) and 'The cluster needs three coincidences' (heuristic)",
   "confidence": "low"
  },
  "claims": [
@@ -63,6 +63,18 @@
    "title": "A halting family",
    "text": "An E-record whose left end is <code>&lt;1&gt; 0 &lt;0&gt; 1 &lt;0&gt; 1 &lt;0&gt; 1 &lt;1&gt; 0</code> halts in the next sweep, for every zone. The run from blank tape has not formed this cluster.",
    "where": "<code>cluster_halts</code>, <code>cluster_halts_single</code>, <code>lean/Sweeps.lean</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "No cluster and no halt to about 10<sup>1830</sup> steps",
+   "text": "<code>c/lists.cpp</code> runs the machine on the list of block lengths, with runs of equal blocks crossed at once. Its tapes equal the machine's at all 18,587 E-records from the 30th up to 3&middot;10<sup>8</sup> steps, and with and without the jumps the first 127 run-outs (to 10<sup>19</sup> steps) agree. It ran until the tape was 10<sup>917</sup> cells wide, through 19,582 run-outs of the last block.",
+   "where": "<code>c/lists.cpp</code>, <code>c/records.c</code>"
+  },
+  {
+   "level": "heuristic",
+   "title": "The cluster needs three coincidences",
+   "text": "In about 10,000 random small lists with the last block forced to run out at chosen moments, the cluster never appeared with fewer than three run-outs close together. In the real run close pairs are common, but a third close one happened once in the first 11,547 run-outs, on a tape 424 cells wide. If later places were random, a third would have a chance of the order of one over the width of the tape. The run is not random, so this is not a proof.",
+   "where": "<code>c/coincidences.cpp</code>, <code>c/lists.cpp</code>"
   },
   {
    "level": "trusted",
@@ -141,6 +153,11 @@
     "level": "kernel",
     "value": "4 sweep rules",
     "text": "The generic sweeps, for every block size and every tape (Lean, kernel)."
+   },
+   {
+    "level": "trusted",
+    "value": "about 10<sup>1830</sup> steps",
+    "text": "No halt, followed on the list of block lengths (checked tape for tape to 3&middot;10<sup>8</sup> steps)."
    },
    {
     "level": "trusted",
