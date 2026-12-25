@@ -445,7 +445,23 @@ cut `<4>' <2> a` as one place. The wall runs over the places in pairs (first, se
   next tape was compared piece by piece, without the first 16 pieces and the last token: none of 337,363 was wrong. Not compared: 4,587 arrivals where the
   visit is mixed up with the right end, 42 with a bad meeting in front of G or H, and 8 for want of a next arrival or because the left end made too many visits. The left end makes the head go back once between most arrivals, and 0, 2 or 3 times between some.
   99.98 % of the rows of touching walls have one of the forms in the table.
-- *Next.* The right end, where the tokens are made; then `trip` as one theorem, and the loss of the gap over a round.
+
+**The right end** (`lean/RightEnd.lean`, proved in the kernel; `py/right_end.py`, `c/tails.cpp`, the comparison with the runs).
+
+- *Set-up.* E is the last token 0 with the blank tape behind it, and b = 1. One visit turns E into `1` E (`next_end`), so b<sup>k</sup> E is the sequence of rests
+  that `walk_visits` asks for (`next_ones`).
+- *One wall.* `arrive_some`: `wall x y` b<sup>k</sup> E becomes `x y+1 (0 2)`<sup>k+1</sup>` 0 0 0 1` E in k + 5 visits. `arrive_none`: `ahead w` b<sup>k</sup> E becomes
+  `0 w (0 2)`<sup>k</sup>` 0 0 0 1` E in k + 4 visits. `arrive` puts any word without a bad meeting in front: n pairs of tokens, one more token and b<sup>k</sup> E take
+  2n + k + 5 visits. This is the measured rule that each wall writes `a a a` (a = 0), with the charges c = 2 in front of it.
+- *The next wall.* `later`: an end with a wall in it is the start of a sequence of rests as well. `second`: so a wall with enough tokens in front of it finds
+  the finished word of the wall before, and the tokens b made since.
+- *Walls close together.* The rules for walls (section before) need the pieces behind a wall. Where the tape ends there is a table instead: 112 endings for one
+  visit (`visits`) and 21 for an ending right behind a wall that is ahead (`fronts`). `runEnd` runs the machine on the cells of an ending with blank tape behind;
+  `runEnd_sound` makes each row a `Next` or `Front`.
+- *Test* (b = 41 and 66, 171,000 arrivals each). The last 200 cells changed 21,538 times from one arrival to the next. Rules and table give the new last 120 cells
+  in all but 19 cases, and only the last 40 there; what changed further to the left is not followed in these. It took 0 to 7 visits, as the head can go back early at the left end.
+- *Not closed.* The runs up to arrival 20,000 need 79 endings, those up to 171,000 need 133. The longest has 159 cells: bad meetings pass on what they need from far behind.
+- *Next.* The rules for G, H and J in Lean, so that `trip` is one theorem; then the loss of the gap over a round.
 
 **Control** (`end_table.py control`, 5&middot;10<sup>8</sup> steps). Matching visits alone prove little: eight unrelated token
 tapes also spend most visits in these cycles (56% to 77% at the left, 73% to 85% at the right). But the longest stretch
