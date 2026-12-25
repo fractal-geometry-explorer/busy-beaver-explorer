@@ -48,6 +48,7 @@ The programs themselves are tested against the Turing machines, not proved (see 
 
 - Where the state is a list of unrelated run lengths, one jump passes one run. That is no more than a run-length
   simulator does, so these machines gain a constant factor only.
+  For 29 of them [`tools/tapememo`](../../tapememo/README.md) goes much further.
 - Without jumps the tool is somewhat slower than the plain Lean program, because it watches for cycles and folds lists.
 - Two runs ended early because one move used more memory than the tool allows (last column of `RESULTS.md`).
 - A rule with multiplication cannot be used inside another cycle.

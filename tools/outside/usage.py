@@ -76,6 +76,8 @@ def table(rs):
 def main():
     D = folders.data()
     D["jump"] = {m: run.score(r) for m, r in folders.load(folders.HERE, "jump", "results.json").items()}
+    for m, r in folders.load(os.path.dirname(HERE), "tapememo", "results.json").items():
+        D["jump"][m] = max(D["jump"].get(m, 0), r.get("log10_steps", 0))
     R = list(rows(D))
     ignored = sorted((r for r in R if not (r["cites"] or r["own"] or r["ran"] != "no")), key=lambda r: -r["gap"])
     read_only = [r for r in R if r["ran"] == "no" and not r["own"] and r["cites"]]
