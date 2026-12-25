@@ -83,12 +83,12 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB0LF_1LC1RA_0RD1LB_0LA0RE_1RC1RB_---0LD</p>
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.</p>
-    <p class="asof">Status as of 7 December 2026.</p>
+    <p class="asof">Status as of 25 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
-      <p><b>The question is open.</b> The tape is a row of digits (runs of <code>1 0^5</code>) separated by two kinds of separators; Lean proves (kernel) one phase of the run, the bounce <code>C (n+1) m &rarr; C n (m+2)</code> for all n and m, and that blank tape enters it. The C simulator finds no halt in the first 10<sup>10</sup> steps, and the run-length accelerator with proved cycle rules none in the first 2.37&middot;10<sup>611</sup>. DeepMind's one-sided word-stack reduction is compiled here but decides nothing. The full digit rule, needed for a reduction like the other machines of this group, is not yet written down.</p>
+      <p><b>The question is open.</b> The tape is a row of digits (runs of <code>1 0^5</code>) separated by two kinds of separators; Lean proves (kernel) one phase of the run, the bounce <code>C (n+1) m &rarr; C n (m+2)</code> for all n and m, and that blank tape enters it. The C simulator finds no halt in the first 10<sup>10</sup> steps, and the run-length accelerator with proved cycle rules none in the first 2.37&middot;10<sup>611</sup>. DeepMind's one-sided word-stack reduction is compiled here but decides nothing. The full map on the list of run lengths is now found and checked by program (not proved): given it, the machine can halt only after one rare coincidence, which has not happened up to a tape of about 10<sup>448</sup> cells.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -165,9 +165,9 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <h3><span class="tag t-heur">heuristic</span> Evidence only</h3>
     <div class="cards">
       <div class="card">
-        <h3>Digits</h3>
-        <p>Nearly every run of <code>1 0^5</code> has a length divisible by 3; runs of <code>1 0^2</code> are turned two for one into runs of <code>1 0^5</code> (same length) and runs of <code>1 0^5</code> are fed back as three units: a counter whose digits and carries are not yet described exactly.</p>
-        <p class="where"><code>README.md</code></p>
+        <h3>The map on lists, and what a halt needs</h3>
+        <p>Between two visits to its marker the machine counts down, pushes a number on a list to the left, or pops one and writes a new run whose length is half of an old number, with the separator given by a parity. The map agrees with the machine cell by cell on 17,246 random steps. It keeps a normal form of remainders mod 3 (994,200 random and 1,317,648 small states), and in that form only one case is left open: n = -1 with a single run of length 1 or 2 left on the right. So, given the map, a halt can only come after that case. The real run is in the normal form from step 5328 on; followed with the map to a tape of about 10<sup>448</sup> cells it never met the case. 300,000 random tapes in the normal form and 120,000 started at the rare case did not halt. The map is checked by program, not proved for all lengths.</p>
+        <p class="where"><code>py/list_map.py</code>, <code>py/list_map_out.txt</code>, <code>c/random_lists.cpp</code>, <code>c/rare_starts.c</code></p>
       </div>
       <div class="card">
         <h3>Draft rule table (batch decode pass, 2026-12-21): mostly</h3>
@@ -179,7 +179,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <div class="cards">
       <div class="card open">
         <h3>Does it halt from blank tape?</h3>
-        <p>Open. It halts exactly when A reads a 1 with a 0 on its left (<code>0 A&gt;1</code>, then F reads 0); whether the digit dynamics ever produce that is not known.</p>
+        <p>Open. It halts exactly when A reads a 1 with a 0 on its left (<code>0 A&gt;1</code>, then F reads 0). Given the checked map on lists this needs a rare coincidence first; that it never comes up is not proved.</p>
       </div>
     </div>
   </section>
@@ -189,7 +189,8 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
 holdouts/1RB0LF_1LC1RA_0RD1LB_0LA0RE_1RC1RB_---0LD/lean/check.sh
 /home/user/w/tmrun 1RB0LF_1LC1RA_0RD1LB_0LA0RE_1RC1RB_---0LD 10000000000 at C L 1000000 | python3 holdouts/1RB0LF_1LC1RA_0RD1LB_0LA0RE_1RC1RB_---0LD/py/digits.py
 g++ -O2 -o rleaccel tools/c/rleaccel.cpp &amp;&amp; timeout 1800 ./rleaccel 1RB0LF_1LC1RA_0RD1LB_0LA0RE_1RC1RB_---0LD 6 1000000000000000 run.ck 300    # 30 minutes
-python3 holdouts/1RB0LF_1LC1RA_0RD1LB_0LA0RE_1RC1RB_---0LD/py/bigrun.py 1500    # 25 minutes, to 2.37e611 steps</code></pre>
+python3 holdouts/1RB0LF_1LC1RA_0RD1LB_0LA0RE_1RC1RB_---0LD/py/bigrun.py 1500    # 25 minutes, to 2.37e611 steps
+python3 holdouts/1RB0LF_1LC1RA_0RD1LB_0LA0RE_1RC1RB_---0LD/py/list_map.py cells 6000 1    # the map against the machine; also: normal 1000000 1, orbit 540</code></pre>
   </section>
   <footer>
     <p>Built by <code>tools/pages/build_status.py</code> from <code>holdouts/1RB0LF_1LC1RA_0RD1LB_0LA0RE_1RC1RB_---0LD/status.json</code>; edit that file and rebuild rather than editing this page.</p>
