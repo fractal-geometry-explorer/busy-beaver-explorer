@@ -87,6 +87,7 @@ python3 holdouts/1RB0LE_1RC0RF_0RD0RB_1RE0RC_1LA0LA_1RA---/py/gen_gadgets.py
 gcc -O2 -o cyc17 holdouts/1RB0LE_1RC0RF_0RD0RB_1RE0RC_1LA0LA_1RA---/c/cyc17.c
 ./cyc17 2000000 12 nojump; ./cyc17 2000000 12     # same C lines
 ./cyc17 1500000000 60                            # 28 cycles, ~2 min, 1.5 GB
+python3 holdouts/1RB0LE_1RC0RF_0RD0RB_1RE0RC_1LA0LA_1RA---/py/check_map.py far 60   # the laws of the cycle map and the 209 words, 3 minutes
 ```
 
 ## Layout
@@ -98,14 +99,43 @@ gcc -O2 -o cyc17 holdouts/1RB0LE_1RC0RF_0RD0RB_1RE0RC_1LA0LA_1RA---/c/cyc17.c
 | `lean/Macro.lean` | `fcfg`, `fill`, `fills`, the reach from blank tape |
 | `py/gen_gadgets.py` | writes `lean/Gadgets.lean` |
 | `c/cyc17.c` | simulator with the fill jump; prints every cycle start |
+| `c/cyclemap.c` | one cycle from a given P and K |
+| `c/freegaps.c` | many cycles with random gap remainders; counts halts and different words |
+| `py/check_map.py` | checks the laws of the cycle map |
+
+## The cycle as a map on a short word (25 December 2026)
+
+Write a cycle start as `P 0^K 1 E>0`, where P now includes the last `1^3`. Everything here is computed or observed, not proved.
+
+* **The long gap can be forgotten.** The next word P' depends only on P and K mod 4, and K' = 2K + c with c set by the same data. Checked for
+  1,200 words P with both odd remainders and three gaps each: 2,400 of 2,400 (in one of them two cycles are counted, because the start
+  between them has no `1^3` before the gap). K has to be long compared with P: the gaps tried are 2|P| + 160 and more. From blank tape, 16 cycles predicted
+  this way with a short gap all agree with `c/cyc17.c`.
+* **The same one level down.** Let P = `A 0^g 1^3` with g large (65 to 103 tried). The next word before that gap depends only on A, K mod 4 and g mod 8, and
+  the gap becomes 3g/2 + c: 1,392 of 1,392 cases. So the inner gaps grow by 3/2 per cycle, and their remainders come from a 3/2 map, like the bits of a coin.
+* **Few islands.** Read P after its first 5 cells in pairs of cells: only `11`, `10`, `00` occur at cycle starts. In about 210,000 cycle starts the stretches
+  without `00` were of about 18 kinds (`1110`, `11101110`, `1011111011101110`, ...), and no new ones came.
+* **A finite left end.** `c/freegaps.c` runs cycles and gives every gap of 33 or more zeros a new random odd length each time. In 5.9 million cycles
+  there was **no halt**, and the word before the first large gap took only **209 values**, nearly all of them seen in the first few thousand cycles.
+  Another 2.7 million cycles with new lengths for gaps of 17 or more had no halt either.
+  In the machine's own run (accelerated, 2,042 cycles, 10^1233 steps) every cycle after the fifth has one of these words there.
+* The words between later large gaps are not known to be finite in number: 806 different ones after 512,000 cycles, and still about a quarter more with each doubling.
+* **Other starting tapes** do halt: about 1% of random tapes of 30 cells (within 10^5 steps), and up to 1% of tapes made by joining two real words P at a
+  random cell. Joined at large gaps, none of about 23,000 halted.
+
+**What this suggests.** The machine probably never halts, and the reason would be a finite table: large gaps act as walls, and what stands between
+two walls moves through a table that does not depend on the lengths. This is a heuristic.
+
+**Tried and failed.** A closure with the tape right of the head kept exactly (as a pushdown stack) and the tape left of it cut at the
+last gap of G or more zeros, with counts of `10` capped, reaches a halt for G = 6 to 41. The abstract paths leave a long gap or a long run of `10` after
+far fewer cells than were put there. With K short compared with P the laws above fail too, so the caps would have to be longer than
+the words between the gaps (up to 160 cells); that was not tried, because the table would be far larger.
 
 ## For later
 
-- **The passes as a map.** Prove the two passes over the prefix with `symtm.prove`, for prefixes given as words over
-  `1^3 0^a`, `1 0`, `1^5`. That gives an exact cycle map `(P, K) -> (P', 2K − c)` and a cycle-level simulator
-  needing only O(|P|) work per cycle.
-- **Then the prefix.** Study it as a map of its own. Its gaps look like a nested bouncer: each gap fills at its own
-  rate. A non-halting proof would need a description of the reachable prefixes that keeps `B>1 1` away.
+- **Prove the first law**: P' and c from P and K mod 4, for a given P and every long K. For one P this is a symbolic run (`fills` for the gap, then one pass).
+- **Then the walls**: show that one cycle acts on each stretch between large gaps separately, passing a finite message to the next one. If the
+  stretches between later gaps are finite in number as well, that is a proof that the machine never halts.
 
 ## Remainder classes (family survey)
 
