@@ -145,6 +145,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>In state F the head reads any list of the gap words P (gaps 2 2) and Q (gaps 4 2), turns at a gap 1 or at blank tape, and comes back onto the block it left. P stays P and Q becomes a gap 1 followed by P. If it turned at a gap 1, that gap and the gap <code>g</code> after it become one gap <code>g + 2</code>; if it turned at blank tape, a new P is written there. This is a theorem about the table shared by four holdouts, so it holds for all four.</p>
         <p class="where"><code>f_turn</code>, <code>f_turn_last</code>, <code>f_end_run</code>, <code>holdouts/1RB0RC_1LC1LA_1RD0LB_1RE1RC_1RA0RF_1RC---/lean/Reader.lean</code>, carried here by <code>halts_iff</code> and <code>steps_tw</code> of <code>lean/Twin.lean</code></p>
       </div>
+      <div class="card">
+        <h3>The machine as a short game on two lists</h3>
+        <p>About a dozen rules on two lists of numbers (blocks behind the head, gaps ahead) replace the table shared by four holdouts, state C included. Every rule is a run of the machine. The game stops only at three patterns of gaps: 1 3 or 1 4 read in F, and 4 4 read in C. If it never stops from its four starting positions, none of the four machines halts. The converse is not claimed.</p>
+        <p class="where"><code>next_sound</code>, <code>good_next</code>, <code>not_halts_of_no_bad</code>, <code>four</code>, <code>c_read</code>, <code>holdouts/1RB0RC_1LC1LA_1RD0LB_1RE1RC_1RA0RF_1RC---/lean/Trips.lean</code></p>
+      </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
     <div class="cards">
@@ -175,6 +180,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>What the December screens found</h3>
         <p>The best-mode accelerator (<code>rleaccel_rec.py auto</code>, 120 s, every block size and back width raced) reached 9.9&middot;10<sup>7</sup> steps with no halt and no proved cycle (<code>auto-sweep.tsv</code>). No whole-tape translated cycle (<code>globcycle</code>, K = 1, K = 2). Quick_Sim's proof system leaves it undecided (timed out after 42,807 loops; <code>iqs-sweep.tsv</code>). The level screen does not pass (no counter with levels at a tape end; <code>holdouts/levgram.json</code>). Closed-language searches (token grammars, one-counter closed languages, weighted FAR) do not close.</p>
         <p class="where"><code>holdouts/recent-proofs/followup/</code> (sweeps of 3 and 4 December, read for this machine on 5 December 2026)</p>
+      </div>
+      <div class="card">
+        <h3>The game ran 10<sup>10</sup> rules without a stop</h3>
+        <p>From each of the four starting positions, 10<sup>10</sup> rules, about 6.3&middot;10<sup>10</sup> machine steps. The lists agree with the machine's own tape in 1,612 places.</p>
+        <p class="where"><code>holdouts/1RB0RC_1LC1LA_1RD0LB_1RE1RC_1RA0RF_1RC---/c/trips.cpp</code>, <code>holdouts/1RB0RC_1LC1LA_1RD0LB_1RE1RC_1RA0RF_1RC---/py/trips_check.py</code></p>
       </div>
       <div class="card">
         <h3>Related holdouts</h3>
