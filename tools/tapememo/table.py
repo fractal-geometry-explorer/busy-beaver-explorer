@@ -26,7 +26,8 @@ def main():
     lows = [x for x in rows if x[1] in low]
     out = ["# How far the tape-memo simulator gets", "",
            "Made by `table.py` from `results.json`. The step counts are exact, from blank tape.", "",
-           f"- {len(rows)} machines: {len(lows)} on which the jump finder gained little (60 seconds each), and {len(rows) - len(lows)} other open machines (20 seconds each).",
+           f"- {len(rows)} machines: {len(lows)} on which the jump finder gained little (60 seconds each), and {len(rows) - len(lows)} other open machines (20 seconds each). "
+           f"The {sum(x[2].get('asked', 0) >= 500 for x in rows)} that it helps then ran for 500 seconds.",
            f"- Machines that halt or were found to loop: {', '.join(ended) if ended else 'none'}.",
            f"- Deeper than every earlier run here in steps: {len(new)}, of them {sum(x[1] in low for x in new)} low-gain machines. "
            f"By more than a factor 10^10: {sum(x[0] > x[4] + 10 for x in new)}.",

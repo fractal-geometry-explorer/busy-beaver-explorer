@@ -2,12 +2,12 @@
 
 Made by `tools/outside/usage.py`. It covers the machines that are open here and have a DeepMind reduction. What each outside source says about one machine is in that machine's `OUTSIDE.md`.
 
-- 457 open machines have a DeepMind reduction.
+- 456 open machines have a DeepMind reduction.
 - 304 of them have a program that matches the direct run: `outside/dm_map.lean` in their folder, or for 16 one in `tools/outside/counters/`.
-- 84 reductions had long runs here before, 222 were run for the first time on 25 December 2026 (10 to 400 seconds each).
+- 83 reductions had long runs here before, 222 were run for the first time on 25 December 2026 (10 to 400 seconds each).
 - 41 machines have a map we proved ourselves, which our analyses use instead.
 - 96 reductions are neither run, nor replaced by a map of ours, nor cited in our own notes; 49 more are cited but not run. For most of them the named rules leave out cases that are only inside the proofs, so they do not make a program.
-- On 57 machines DeepMind's stated reach is more than ten times ours. They do not say how it was reached.
+- On 56 machines DeepMind's stated reach is more than ten times ours. They do not say how it was reached.
 - A gap in steps does not always mean that DeepMind got further. Some of our models run far past the step count in the table, but our notes count those runs in rounds, overflows and the like, or mark them as heuristic. The column "not in the ledger" gives such a run: from `tools/outside/our_depths.json`, checked by hand and counted in the comparison, or else the largest number of rounds found by a text search of the machine's page, which is not counted. Read the page before starting on a machine.
 - A machine that does not cite DeepMind is not a neglected one. The six marked "studied in" have a folder at the top level of the repository, and most of our work on them is there.
 
@@ -177,13 +177,13 @@ Ordered by how much further DeepMind says it got. On the first 6 that is more th
 | `1RB0LE_0RC0RA_1LD0LC_1LA0LB_1RA1LF_---0LC` | yes | short | no | 10^17.4 | - | 10^1,796,808 |
 | `1RB1LC_1RC0LD_1LA0RB_1LB1LE_1RF0LA_---0RE` | yes | short | yes | 10^30,105 | 1,000,000 rounds | 10^108,738 |
 | `1RB1RE_1LC0RA_1RD0LB_1LB1RC_1LF0RD_---0LE` | yes | short | yes | 10^4,117 | - | 10^40,749 |
-| `1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RC---` | yes | deep | no | 10^162.4 | - | 10^8,368 |
-| `1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_0RB---` | yes | deep | no | 10^162.4 | - | 10^6,229 |
-| `1RB1RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RC---` | yes | deep | no | 10^162.3 | - | 10^4,996 |
+| `1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RC---` | yes | deep | no | 10^165.6 | - | 10^8,368 |
+| `1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_0RB---` | yes | deep | no | 10^166.3 | - | 10^6,229 |
+| `1RB1RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RC---` | yes | deep | no | 10^165.8 | - | 10^4,996 |
 | `1RB---_0RC0RD_1LD0RF_0LE0LC_1RA0LC_1RC0RA` | no | no | no | 10^11,595 | - | 10^15,627 |
 | `1RB0RC_1RC1RA_1LD0RA_0LE1RA_---1LF_1RB0LF` | yes | deep | no | 10^36.0 | - | 10^2,028 |
 | `1RB---_1RC0LD_0LB0RE_1LB1LC_1RD1RF_1RD1RA` | no | no | no | 10^21.8 | 10^649 cells of tape | 10^2,469 |
-| `1RB0LD_1LC1RE_1LF0RA_1LA1LD_1RC0RE_---1LC` | yes | short | no | 10^280.8 | - | 10^1,582 |
+| `1RB0LD_1LC1RE_1LF0RA_1LA1LD_1RC0RE_---1LC` | yes | short | no | 10^298.1 | - | 10^1,582 |
 | `1RB1LD_0RC1LE_1RD0LA_1RE0RF_1LF0LC_---1LB` | yes | short | no | 10^17.6 | - | 10^1,242 |
 | `1RB1RF_1LC0RE_1RD0LC_0LB0RA_1LD1RD_1RB---` | yes | short | no | 10^124.1 | 10^292 bounces | 10^1,081 |
 | `1RB---_1LC1RE_0LD0LC_1RD0RB_1RF0RB_0LF1RA` | yes | deep | no | 10^219.0 | - | 10^906.2 |
@@ -191,23 +191,21 @@ Ordered by how much further DeepMind says it got. On the first 6 that is more th
 | `1RB1RA_1LC0RB_1LE0LD_0LB1LD_0RA0LF_---0RE` | yes | short | no | 10^15.2 | 14,082 turns | 10^549.1 |
 | `1RB0LA_1RC0RE_0LD0RF_1LA1LD_0RA1RE_---0LC` | yes | short | no | 10^12.4 | - | 10^533.9 |
 | `1RB1LA_1RC1RE_1RD0RD_1LA1RC_1RF0LE_1RA---` | yes | short | no | 10^19.5 | - | 10^500.4 |
-| `1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_0LC---` | yes | deep | no | 10^141.0 | - | 10^573.6 |
+| `1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_0LC---` | yes | deep | no | 10^147.3 | - | 10^573.6 |
 | `1RB0RE_0LC0RF_1LD1LC_1RA0LD_0RD1RE_---0LB` | yes | short | no | 10^15.7 | 15,515 turns | 10^441.9 |
-| `1RB1RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RE---` | yes | deep | no | 10^139.4 | - | 10^438.7 |
 | `1RB0LC_1LA0RD_0LD1LF_0RE0RA_1LB1RE_0LB---` | no | no | no | 10^13.8 | - | 10^308.6 |
+| `1RB1RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RE---` | yes | deep | no | 10^144.2 | - | 10^438.7 |
 | `1RB0LC_1LA0RE_0LD0LB_1RA1LD_0RC1RF_0RA---` | yes | short | no | 10^15.2 | - | 10^254.3 |
 | `1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_0RB---` | yes | deep | no | 10^251.1 | 253,768 sweeps | 10^434.5 |
 | `1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA1RF_0RE---` | yes | deep | no | 10^248.2 | - | 10^428.4 |
 | `1RB1LA_1RC0LD_1LB0RE_0LA0LC_0RD1RF_0RB---` | yes | short | no | 10^12.5 | 10^73 steps | 10^249.0 |
-| `1RB1LC_1LA1LD_1LD0LC_0LE0RD_1RA1LF_1RC---` | no | deep | no | 10^78.0 | 20,000,000 rounds | 10^246.0 |
 | `1RB0RF_1LC1LF_1RD1LC_---1RE_0RC1RF_1RA0LB` | yes | short | no | 10^103.9 | - | 10^265.6 |
 | `1RB0LC_0RC0RB_1LD0RE_0LE1LF_1LA0LB_0LD---` | yes | deep | no | 10^242.8 | 253,757 sweeps | 10^384.0 |
 | `1RB0LB_1RC0LA_1RD---_0RE1LD_1LF0RF_1LA1RB` | yes | short | no | 10^19.9 | - | 10^102.5 |
-| `1RB1LC_1LA1RE_0RD0LA_---1LB_1LD0RF_0RE1RB` | yes | deep | no | 10^266.5 | 10^347 steps | 10^425.3 |
-| `1RB1RF_1LC0RB_1RD0LC_1LE1RA_0RC1LB_---1RE` | yes | short | no | 10^74.9 | 2,500 rounds | 10^152.3 |
+| `1RB1LC_1LA1RE_0RD0LA_---1LB_1LD0RF_0RE1RB` | yes | deep | no | 10^320.4 | 10^347 steps | 10^425.3 |
 | `1RB---_1LC0LC_1RD1LB_1LE1RD_0LA1LF_1LD0RF` | yes | short | no | 10^15.4 | 150,000 rounds | 10^92.2 |
 | `1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA` | yes | deep | no | 10^10.0 | - | 10^86.2 |
-| `1RB0LC_1RC0RA_1LD1LA_1RE1LD_---1RF_0RD1RA` | yes | short | no | 10^112.3 | - | 10^188.3 |
+| `1RB0LC_1RC0RA_1LD1LA_1RE1LD_---1RF_0RD1RA` | yes | short | no | 10^117.4 | - | 10^188.3 |
 | `1RB0LB_1RC1LD_1LD0RD_1LE0RC_1LF---_0LA1RF` | no | no | no | 10^19.7 | - | 10^90.6 |
 | `1RB0RA_1LC0RA_0LF0LD_1LE---_0LC0LB_1LA0RE` | no | no | no | 10^13.3 | 226,517 sweeps | 10^79.0 |
 | `1RB0LC_1RC1RA_0RD1LE_1RE1RF_1LC0RB_---1RD` | yes | short | no | 10^15.4 | - | 10^75.8 |
@@ -216,6 +214,7 @@ Ordered by how much further DeepMind says it got. On the first 6 that is more th
 | `1RB0LF_1RC1RB_1LD0RA_1LA0LE_0LC1LC_1LE---` | yes | deep | no | 10^15.0 | - | 10^56.4 |
 | `1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RD---_0RC0LA` | yes | short | no | 10^13.3 | - | 10^38.5 |
 | `1RB0LD_0RC1RA_1RD1RF_1LA0LE_0RA0LC_0RA---` | yes | short | no | 10^13.4 | 16,598 turns | 10^38.4 |
+| `1RB1RF_1LC0RB_1RD0LC_1LE1RA_0RC1LB_---1RE` | yes | short | no | 10^130.2 | 2,500 rounds | 10^152.3 |
 | `1RB0RE_1LC0RA_0LD1LB_1LA1LF_0LB0RD_0LB---` | yes | short | no | 10^13.3 | 13,903 turns | 10^33.3 |
 | `1RB---_0RC1RA_1RD1RF_1LE0LF_1RB0LD_0RE0LC` | yes | short | no | 10^13.5 | 16,598 turns | 10^32.1 |
 | `1RB1RA_1RC0RE_0RD1LE_0LE---_1LF0LC_0RA1LC` | no | no | no | 10^14.2 | - | 10^31.7 |
@@ -223,11 +222,11 @@ Ordered by how much further DeepMind says it got. On the first 6 that is more th
 | `1RB1RE_1LC1LA_1RA0LD_1LC0LE_0LF0RA_---1RC` | yes | short | no | 10^16.0 | 2,000,000 sweeps | 10^32.4 |
 | `1RB1LB_1LC0RE_0LE0LD_0LC---_1LA0RF_1RE1LC` | yes | short | no | 10^22.9 | - | 10^38.8 |
 | `1RB0RA_1LC0RE_0LD0LB_1LA1LF_1RA0LF_1LC---` | yes | short | no | 10^15.1 | - | 10^30.7 |
-| `1RB0RB_1LC1RA_0LF0LD_1LE1RB_1RA1LC_---1LA` | yes | deep | no | 10^15.9 | - | 10^29.1 |
 | `1RB0LE_0RC0RA_1RD1RF_1LA0LD_1LD0RF_1RB---` | yes | short | no | 10^17.1 | 30,932 turns | 10^28.5 |
 | `1RB0LF_1RC0RB_1LD0RA_0LE0LC_1LB1LF_1LD---` | yes | short | no | 10^17.1 | - | 10^28.5 |
 | `1RB0LF_0LC1LB_0RD1LA_1RE0RA_---1RD_1RC1LF` | no | no | no | 10^13.3 | 23,762 laps | 10^23.8 |
 | `1RB0LA_1RC---_0LD1RD_0RB0RE_0RF0LD_1LF0LA` | yes | short | no | 10^10.0 | - | 10^19.6 |
+| `1RB0RB_1LC1RA_0LF0LD_1LE1RB_1RA1LC_---1LA` | yes | deep | no | 10^20.0 | - | 10^29.1 |
 | `1RB---_1LC0RF_1LD0LC_0RE0LF_0RD1LA_1RB0LE` | no | no | no | 10^14.0 | 29,299 sweeps | 10^22.0 |
 | `1RB1RF_0RC1RD_1LC1LA_0LE1RE_1RA0RB_---0LC` | yes | short | no | 10^10.2 | - | 10^15.9 |
 | `1RB1RD_1LC0LC_1RD1LB_1RF0RE_0RA1RE_---1RB` | yes | deep | no | 10^15.9 | 1,000,000 sweeps | 10^17.0 |
