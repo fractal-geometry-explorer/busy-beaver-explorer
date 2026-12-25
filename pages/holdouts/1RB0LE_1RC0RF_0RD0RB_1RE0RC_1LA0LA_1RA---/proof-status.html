@@ -227,6 +227,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>py/no_cut_works.py</code></p>
       </div>
       <div class="card">
+        <h3>Complete lists of left parts up to a gap of 10,000 zeros, no halt</h3>
+        <p>Take the part of the tape left of the first gap of at least B zeros, at cycle starts, from cycle 13 of the machine's own run, with both odd remainders of that gap allowed in every cycle. For B = 13, 100, 1,000, 3,000 and 10,000 the list of these parts is finite (83, 979, 117,687, 693,470 and 5,146,772 words). None halts, and the head never crosses a gap on its way back to the right. So a halt needs the head to come back over a gap of at least 10,000 zeros within one cycle. That is not excluded.</p>
+        <p class="where"><code>c/leftparts.cpp</code></p>
+      </div>
+      <div class="card">
         <h3>The left end takes 209 words</h3>
         <p>In 5.9 million cycles in which every gap of 33 or more zeros got a new random odd length, there was no halt, and the word before the first such gap took 209 values. In the machine's own run (accelerated, 2,042 cycles, 10<sup>1,233</sup> steps) every cycle after the fifth has one of these words there. The claim 'The leftmost word has a closed table of 83 words' has since proved a sharper statement.</p>
         <p class="where"><code>c/freegaps.c</code>, <code>py/check_map.py far 60</code></p>
@@ -269,6 +274,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
 holdouts/1RB0LE_1RC0RF_0RD0RB_1RE0RC_1LA0LA_1RA---/lean/check.sh
 holdouts/1RB0LE_1RC0RF_0RD0RB_1RE0RC_1LA0LA_1RA---/lean/check_table.sh      # the closed table of the leftmost word, 3 minutes
 python3 holdouts/1RB0LE_1RC0RF_0RD0RB_1RE0RC_1LA0LA_1RA---/py/no_cut_works.py 65 67 5 3 5 1 5 3 3 1 7 1 7 7 3 5 3 1 5      # why parities are not enough, 15 seconds
+g++ -O2 -pthread -o leftparts holdouts/1RB0LE_1RC0RF_0RD0RB_1RE0RC_1LA0LA_1RA---/c/leftparts.cpp &amp;&amp; ./leftparts test &amp;&amp; ./leftparts 3000      # complete list of left parts, 10 seconds
 python3 holdouts/1RB0LE_1RC0RF_0RD0RB_1RE0RC_1LA0LA_1RA---/py/gen_gadgets.py      # rewrites lean/Gadgets.lean
 gcc -O2 -o cyc17 holdouts/1RB0LE_1RC0RF_0RD0RB_1RE0RC_1LA0LA_1RA---/c/cyc17.c &amp;&amp; ./cyc17 2000000 12 nojump &amp;&amp; ./cyc17 2000000 12
 ./cyc17 1500000000 60      # 28 cycles, about 2 minutes, 1.5 GB

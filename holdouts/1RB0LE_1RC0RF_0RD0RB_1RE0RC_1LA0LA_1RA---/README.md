@@ -94,6 +94,7 @@ gcc -O2 -o cyc17 holdouts/1RB0LE_1RC0RF_0RD0RB_1RE0RC_1LA0LA_1RA---/c/cyc17.c
 ./cyc17 1500000000 60                            # 28 cycles, ~2 min, 1.5 GB
 python3 holdouts/1RB0LE_1RC0RF_0RD0RB_1RE0RC_1LA0LA_1RA---/py/check_map.py far 60   # the laws of the cycle map and the 209 words, 3 minutes
 python3 holdouts/1RB0LE_1RC0RF_0RD0RB_1RE0RC_1LA0LA_1RA---/py/check_walls.py   # the rule for gaps inside the word, 10 seconds
+g++ -O2 -pthread -o leftparts holdouts/1RB0LE_1RC0RF_0RD0RB_1RE0RC_1LA0LA_1RA---/c/leftparts.cpp && ./leftparts test && ./leftparts 3000   # 693,470 left parts, no halt, 10 seconds
 python3 holdouts/1RB0LE_1RC0RF_0RD0RB_1RE0RC_1LA0LA_1RA---/py/no_cut_works.py 65 67 5 3 5 1 5 3 3 1 7 1 7 7 3 5 3 1 5   # no table with cut 65, 15 seconds
 holdouts/1RB0LE_1RC0RF_0RD0RB_1RE0RC_1LA0LA_1RA---/lean/check_table.sh          # the 83 words, 3 minutes
 g++ -O2 -o exactcycles holdouts/1RB0LE_1RC0RF_0RD0RB_1RE0RC_1LA0LA_1RA---/c/exactcycles.cpp -lgmpxx -lgmp && ./exactcycles 125000 5000   # 10 minutes
@@ -116,6 +117,8 @@ g++ -O2 -o exactcycles holdouts/1RB0LE_1RC0RF_0RD0RB_1RE0RC_1LA0LA_1RA---/c/exac
 | `c/capclosure.cpp` | search for a closed table of whole tapes, long gaps and blocks known only by parity |
 | `c/chains.cpp` | one cycle on random chains of islands behind a long gap; counts halts |
 | `py/no_cut_works.py` | builds the tape that shows why such a table must contain a halt |
+| `c/leftparts.cpp` | complete lists of the left parts of the tape up to the first gap of B zeros |
+| `c/wayback.cpp` | the way back over random blocks behind two long gaps; counts halts |
 | `py/check_walls.py` | compares that rule with cell-by-cell runs and with the machine's own run |
 | `py/gen_gadgets.py` | writes `lean/Gadgets.lean` |
 | `c/cyc17.c` | simulator with the fill jump; prints every cycle start |
@@ -237,13 +240,39 @@ the machine's own words contains a tape that halts**, so it cannot prove that th
 * **What seems safe** (`c/chains.cpp`, random words with a first gap of 61 to 459 zeros and up to 40 islands). Only islands `111` with odd gaps of 3 or more: no halt in 1.2 million words.
   With gaps of 1 allowed: 40 halts in 600,000. With islands `1110111` or `10111110111` as well: 37 to 543 halts in 600,000. All need a chain that the first gap cannot swallow.
 
+## One visit per cycle: complete lists up to a gap of B zeros (25 December 2026)
+
+This section uses the sizes of the gaps. Computed, not proved in Lean.
+
+* **How the sizes move.** Up to small constants, a gap g with left neighbour h becomes (3g - h)/2, and the first gap becomes 3g/2. A gap that runs out is swallowed.
+* **Where halts come from.** In a cycle the head first goes left over all gaps to the first word, then runs back to the right. When it meets a block of exactly 0 pairs on the way
+  back, it turns left for a moment. As long as it does not come back to the first word, no halt was seen: none in more than 10 million random stretches of blocks (`c/wayback.cpp`),
+  and in 300,000 random tapes of chains (`leftparts random`) all 161 halts came after a second visit to the first word (5,377 other tapes with a second visit did not halt).
+  So the rule wanted is: **the head visits the first word only once per cycle.**
+* **A gap of B or more zeros protects itself.** While all gaps to its left are shorter than B, it only grows, because (3g - h)/2 > g for h < g. So the part of the tape left of
+  the first gap of at least B zeros depends only on itself and on the remainders of that gap, unless the head comes back over that gap from the right.
+* **The lists are complete** (`c/leftparts.cpp`). Start with the machine's own word at cycle 13, keep all smaller gaps exactly, and try both odd remainders in every cycle:
+
+  | B | left parts | halts | second visits | cycles with an empty block |
+  |---|---|---|---|---|
+  | 13 | 83 | 0 | 0 | 30 |
+  | 100 | 979 | 0 | 0 | 212 |
+  | 1,000 | 117,687 | 0 | 0 | 14,643 |
+  | 3,000 | 693,470 | 0 | 0 | 93,349 |
+  | 10,000 | 5,146,772 | 0 | 0 | 690,093 |
+
+  Every list ends, so it covers all remainders, not only those of the real run. All gaps of B or more were odd. In none of the 690,093 cases did the head cross even one gap on the way back. It went at most
+  10 zeros deep. With the halting tape of `py/no_cut_works.py` the same program does see the second visit, four crossed gaps and the halt.
+* **What is missing.** The rule for all B. A halt would now need the head to come back over a gap of 10,000 or more zeros. For that, several neighbouring blocks have to be used up almost exactly in the same cycle,
+  each gap being about three times the next. Sizes alone do not forbid this, so a proof would have to use which numbers can occur.
+  Heuristic: the number of left parts grows like B^1.7, while each such coincidence should have a chance of order 1/B. So three or more at once should become rarer and rarer, and
+  probably never happen. This is a guess, not a proof.
+
 ## For later
 
-- **Sizes instead of parities**: look for an invariant that says that a stretch of short gaps is always short compared with the gap to its left (or belongs to the first word), so that it is
-  swallowed whole in the next cycle. Together with the table of 83 words this could prove that the machine never halts. Good to know: for two neighbouring gaps the ratio right/left drops by
-  about 1/3 per cycle (from g' = 3g/2 - left/2), until the right one is swallowed.
-- **The last gap**: show that K always pays for the sweeps of a cycle. K' is about 2K minus half of the gap before it, and that gap only grows by 3/2, so this
-  should follow by induction on the length of the word.
+- **Which coincidences happen?** Count single, double and triple coincidences in the lists as B grows. If triples never occur,
+  look for the reason in the numbers modulo powers of 3: the gaps follow g' = (3g - h)/2 plus a constant from a short list.
+- **In Lean**: the rule "one visit, no halt" for the way back over any blocks. The random tests suggest that it holds without conditions on the block sizes.
 
 ## Remainder classes (family survey)
 
