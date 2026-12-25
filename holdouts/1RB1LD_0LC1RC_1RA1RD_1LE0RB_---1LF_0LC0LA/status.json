@@ -125,10 +125,10 @@
    "where": "<code>holdouts/1RB1LD_0LC1RC_1RA1RD_1LE0RB_---1LF_0LC0LA/c/closed_set.cpp</code>"
   },
   {
-   "level": "trusted",
+   "level": "kernel",
    "title": "Two rolled-up fives become one block of eleven, whatever follows",
    "text": "With F = 0 1<sup>5</sup> 0 1<sup>11</sup> 0 1<sup>9</sup> 0 1<sup>5</sup> 0 1<sup>9</sup> 0 1<sup>5</sup> 0 1<sup>4</sup>, for every left tape X and right tape Y the machine goes in 346 steps from X 110111010110 [A&gt;1] F Y to X [A&gt;1] F 111011111111 Y. The run stays inside the cells shown, so one run proves it. That the head always reaches this pattern is only tested (1,500 random runs).",
-   "where": "<code>holdouts/1RB1LD_0LC1RC_1RA1RD_1LE0RB_---1LF_0LC0LA/py/eleven_rule.py</code>"
+   "where": "<code>holdouts/1RB1LD_0LC1RC_1RA1RD_1LE0RB_---1LF_0LC0LA/lean/Eleven.lean</code> (<code>eleven_one</code>, <code>eleven_many</code>), <code>py/eleven_rule.py</code>"
   },
   {
    "level": "open",
