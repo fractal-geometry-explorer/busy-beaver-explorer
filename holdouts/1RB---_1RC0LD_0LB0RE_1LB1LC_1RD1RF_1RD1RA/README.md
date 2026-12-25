@@ -387,16 +387,21 @@ which the counts are free again (below 4 they stay exact) and their relations ar
 the same way. For `a^x 0 a b^y 0 a b^c 1`, all x, y, c >= 0, the list ends: 1,473 shapes, about 100 seconds on 4
 cores, and no piece halts or creates three 1s away from the left end. Every pass is a chain of such pieces, so this
 pattern is safe for one pass, whatever the counts. It rests on the program and on Z3 like the table. A plain simulator
-that shares no code with it started from random members of all the shapes: each reached the end of the pass or another
-shape of the list (7,860 members, none wrong). As a control, the pattern with a known unsafe birth is flagged.
+that shares no code with it started from random members of all the shapes: each reached the end of the pass safely
+(7,850 members). As a control, the pattern with a known unsafe birth is flagged.
 
-**One ordinary block in between is not settled.** For `a^x 0 a b^y 0 a b^w a^z 0 a b^c 1` the list did not end: with pieces of
-at most 120 steps 13,424 were done without a danger and 1,272 were waiting; with at most 500 steps 14,456 were done, 1,120 were
-waiting, and 90 dangers were reported. Those come after chains of about a dozen cuts, where the relations between the
-counts are lost. They are probably not real: 150,000 random tapes of exactly this form all end the pass safely. But they
-show that a proof here has to keep some of these relations.
+**A merge into one ordinary block is safe too (25 December).** For `a^x 0 a b^y 0 a b^w a^z 0 a b^c 1`, all counts >=
+0, the list also ends, with finer shapes: 69,581 of them (the number varies a little with the order of the work), and
+no piece halts or creates three 1s away from the left end. Counts below 6 had to stay exact (`-e 6`). With the limit 4
+the program reported 90 dangers. One of them, followed back, needs exactly five copies of `01` where the piece before
+always leaves four; "exactly 4" had become "4 or more". Away from the head, only the three-cell words may be blurred,
+from two copies on (`-f 2`); blurring `10` and `01` there as well gives false dangers again. The run took about 2.5
+hours on 4 cores (`tools/longrun`, job `1RB---_1RC0LD_0LB0RE_1LB1LC_1RD1RF_1RD1RA-cut-closure-w3`, which keeps the
+finished pieces). Checks: every cut of the 65,958 finished pieces leads to a finished shape; 313,420 random members of
+the shapes, a part of them with counts above 100, all end the pass safely in a plain simulator; so do 1,200,000 random
+tapes of the form itself, with counts up to 1,000.
 
-**What is still open for one pass** is a merge with any number of blocks behind it. Every merge leaves another layer on the
+**What is still open for one pass** is a merge with two or more ordinary blocks behind it. Every merge leaves another layer on the
 left side, so with an unlimited rest of the tape the list of shapes keeps growing (824 shapes after 70 seconds, 702 of
 them waiting, no danger among them); it needs a description of the left side as a stack of repeated layers. A direct
 search found no danger: 480,000 random tapes with one to six blocks behind the merge all end the pass safely.
@@ -412,6 +417,7 @@ g++ -O2 -o one_pass one_pass.cpp
 python3 sympass.py check "a:x 0 a b:y a:z 0 a R" "x%2==1" "z>=1" 40     # about 10 seconds
 python3 sections.py sweep; python3 sections.py return                   # about a minute
 python3 cut_closure.py "a:x 0 a b:y 0 a b:c 1" -n 3                       # the merge into the tail, about two minutes on 4 cores
+python3 cut_closure.py "a:x 0 a b:y 0 a b:w a:z 0 a b:c 1" -s 500 -e 6 -f 2 -t 20000 -c pieces.pkl     # one ordinary block: hours
 ```
 
 ## Later
