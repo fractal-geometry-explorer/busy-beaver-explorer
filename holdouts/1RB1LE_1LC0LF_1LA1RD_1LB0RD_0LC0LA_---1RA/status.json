@@ -13,21 +13,21 @@
  ],
  "asof": "Status as of 25 December 2026.",
  "verdict": [
-  "<b>The question is open.</b> The exact halting condition is proved in Lean, with a token model that covers every case. No halt in the first 2<sup>83</sup> steps by the kernel alone, in the first 2<sup>455</sup> with <code>native_decide</code>, and in the first 2<sup>4211</sup> in C++.",
+  "<b>The question is open.</b> The exact halting condition is proved in Lean, with a token model that covers every case. No halt in the first 2<sup>83</sup> steps by the kernel alone, in the first 2<sup>455</sup> with <code>native_decide</code>, and in the first 2<sup>25036</sup> in C++.",
   "<b>Where a halt would come from.</b> State E meets a gap of exactly one 0 with another 0 behind the next 1. The digits of the counter forbid this. The odd block made each time the right end is used up does no harm by itself, which is now proved: a halt needs an irregular list of gaps at such a time, later than step 2<sup>83</sup>.",
-  "<b>What a proof needs.</b> A measured law says when the odd block disappears in time: always, unless a small number at the right end has counted down to 1. The law holds only for lists with a long right end, and it is not proved. Half of it is: once the tape holds only digits right of the head and no nonzero gap left of it, the next list is regular. What is missing is that a long right end always leads to such a moment. The number 1 is not harmless in general: short lists exist that halt after it."
+  "<b>What a proof needs.</b> A measured law says when the odd block disappears in time: always, unless a small number m at the right end has counted down to 1. The law holds only for lists with a long right end, and it is not proved. Half of it is: once the tape holds only digits right of the head and no nonzero gap left of it, the next list is regular. What is missing is that a long right end always leads to such a moment. After m = 1 the list is irregular, and short lists exist that halt then, but with the right end of the real run none of 935,523 random visits halted. So everything rests on one statement: a long right end is enough."
  ],
  "halting_odds": {
   "asof": "25 December 2026",
   "log10_p_ever": null,
-  "p_ever": "below about 1 in 10,000 if the bits are fair coins",
-  "p_hunt": "negligible: the right end is far from its weak point at 2^4211 steps",
+  "p_ever": "below about 1 in a million",
+  "p_hunt": "negligible: the list has 151,257 gaps at 2^25036 steps, and halts were seen only with short right ends",
   "outlook": "unlikely",
   "route": "proof",
   "target": "walk",
-  "model": "At each reset the right end is in a state A(m) or B(m), and a bit moves it: A(m) to B(m) or A(m - 1), B(m) to A(m + 2) or itself. The odd block of a reset disappears before the next one unless the state is A(1). With fair bits m drifts up and falls to 1 with chance about 6% from the last reset seen; about 4,900 random visits to A(1) with the real right end gave no halt, so a halt there has a chance below about 1 in 1,600 (rule of three; short random lists). With a shorter right end halts do occur: 1,055 of 3,922 visits with 4 gaps 0 at the right end, 1 of 3,856 with 32, none of 3,959 with 36 as in the real run.",
-  "proof": "The law of the resets as a theorem (what is missing: a digit moment is always reached from a long right end), and then either that the bits never lead to A(1) again or that A(1) is harmless with the right ends that occur.",
-  "basis": "py/resets.py: the real run and random lists",
+  "model": "At each reset the right end is in a state A(m) or B(m), and a bit moves it: A(m) to B(m) or A(m - 1), B(m) to A(m + 2) or itself. The bit behaves like a fair coin, so m drifts up and falls to 1 with chance about 6% from the last reset seen. Only the list after A(1) is irregular. In 935,523 random visits to A(1) with two or three runs of the real right end there was no halt (6 in 693,855 with one run), so a halt after such a visit has a chance below 1 in 300,000 (rule of three), and the real list is far longer than the random ones.",
+  "proof": "That a reset with a long right end, regular or as after A(1), always reaches a digit moment before two irregularities meet.",
+  "basis": "py/resets.py and c/tokens.cpp recover: the real run and random lists",
   "confidence": "low"
  },
  "claims": [
@@ -63,8 +63,8 @@
   },
   {
    "level": "trusted",
-   "title": "No halt in the first 2<sup>4211</sup> steps",
-   "text": "The token simulator with the jumps, in C++, three minutes. Its rules agree with the raw machine on 6,000 random frames (178 of them halting) and its jumps with the rules on 3,437 random frames (<code>py/tokens.py test</code>). The step count is a lower bound.",
+   "title": "No halt in the first 2<sup>25036</sup> steps",
+   "text": "The token simulator with the jumps, in C++, 16 minutes. All 22 resets are listed; since 2<sup>13</sup> steps each follows the law and has digit moments before it. Its rules agree with the raw machine on 6,000 random frames (178 of them halting) and its jumps with the rules on 3,437 random frames (<code>py/tokens.py test</code>). The step count is a lower bound.",
    "where": "<code>c/tokens.cpp</code>, <code>py/tokens.py</code>"
   },
   {
@@ -88,8 +88,20 @@
   {
    "level": "heuristic",
    "title": "The law of the resets",
-   "text": "Write A(m) for a reset with p = 4m + 3 ones and B(m) for one with p = 9 and 4m gaps 0 next to the head. For a regular list with m &ge; 2 the next list is regular again, and the bit 0 leads from A(m) to B(m) and from B(m) to A(m + 2), the bit 1 from A(m) to A(m &minus; 1) and from B(m) to itself. This holds at all 12 steps of the real run since 2<sup>13</sup> steps and at 6,342 of 6,342 random ones with the real right end. It is not true of every regular list: with 4z gaps 0 before the last gap it failed at 1,831 of 3,088 random steps for z = 1 and at 1 of 3,159 for z = 9, the value in the real run since about step 2<sup>22</sup>. With two more gaps of the real right end it held for all 24,880 lists tried, each with a digit moment on the way. After A(1) the list is irregular. About 4,900 random visits there with the real right end gave no halt, but with z = 1 the machine halted within two resets in 1,055 of 3,922.",
+   "text": "Write A(m) for a reset with p = 4m + 3 ones and B(m) for one with p = 9 and 4m gaps 0 next to the head. For a regular list with m &ge; 2 the next list is regular again, and the bit 0 leads from A(m) to B(m) and from B(m) to A(m + 2), the bit 1 from A(m) to A(m &minus; 1) and from B(m) to itself. This holds at all 15 steps of the real run since 2<sup>13</sup> steps and at 6,342 of 6,342 random ones with the real right end. It is not true of every regular list: with 4z gaps 0 before the last gap it failed at 1,831 of 3,088 random steps for z = 1 and at 1 of 3,159 for z = 9, the value in the real run since about step 2<sup>22</sup>. With two more gaps of the real right end it held for all 24,880 lists tried, each with a digit moment on the way. After A(1) the list is irregular.",
    "where": "<code>py/resets.py</code>"
+  },
+  {
+   "level": "heuristic",
+   "title": "The counter and the list separate",
+   "text": "Fix a list with a long right end and vary only the bit b, the kind (A or B) and m from 1 to 6. Then the list alone decides whether the bit changes, and the next list is one word that depends only on the list and on b, after a short prefix that depends only on b and the next m. This held at all 244,908 resets tried, from 13,606 random lists. The changes of the bit look like fair coin tosses (3,735 random runs of four resets), so nothing in sight keeps m from falling to 1.",
+   "where": "<code>py/resets.py split</code>, <code>c/tokens.cpp bits</code>"
+  },
+  {
+   "level": "heuristic",
+   "title": "A long right end recovers from A(1)",
+   "text": "After A(1) the list is irregular and two irregularities can meet. With only 4 gaps 0 before the last gap the machine halted within two resets in 1,055 of 3,922 random visits. With the last run of gaps 0 of the real run it halted in 6 of 693,855 visits, and with the last two or three runs in none of 935,523: the list was regular again at the second reset after A(1) in all but 492 of them. 1,149 visits were cut off after 300,000 moves.",
+   "where": "<code>c/tokens.cpp recover</code>, <code>py/resets.py ends</code>"
   },
   {
    "level": "kernel",
@@ -178,7 +190,7 @@
   {
    "level": "open",
    "title": "Does it halt from blank tape?",
-   "text": "Not known. The machine halts exactly when E meets a gap 1 with a gap of at least 1 behind it, and before that it must pass a reset with an irregular list of gaps. The measured law of the resets gives a regular list each time, except after a reset A(1), which comes only after enough bits 1. For the regular list it is enough to reach a digit moment before the next reset, which every trial with a long right end did. Neither the law nor the way the bits behave is proved, and A(1) is dangerous when the right end is short.",
+   "text": "Not known. The machine halts exactly when E meets a gap 1 with a gap of at least 1 behind it, and before that it must pass a reset with an irregular list of gaps. The measured law of the resets gives a regular list each time, except after a reset A(1), which comes only after enough bits 1. For the regular list it is enough to reach a digit moment before the next reset, which every trial with a long right end did. Neither the law nor the way the bits behave is proved, and A(1) is dangerous when the right end is short; with a long one no trial halted.",
    "where": ""
   }
  ],
@@ -202,7 +214,7 @@
    },
    {
     "level": "trusted",
-    "value": "2<sup>4211</sup> steps",
+    "value": "2<sup>25036</sup> steps",
     "text": "No halt in the token simulator."
    },
    {
@@ -245,8 +257,8 @@
     "heading": "Gaps and digits",
     "html": [
      "<p>Read the tape left of the head as gaps (some 0s, then a 1) and right of it as blocks of 1s. A block of 4d + 1 ones is a digit d. Each trip of the head over the digits changes them by one fixed map, whatever stands on the left: <code>d 0 e</code> becomes <code>0&hellip;0 (e+1)</code>, with 2d zeros. After 2<sup>d</sup> trips the three digits have merged into the single digit d + e + 1.</p>",
-     "<p>So the head's work can be skipped in powers of two. A simulator that does this passes 2<sup>4211</sup> steps in three minutes, a number with more than 1,200 digits. The rules and the jumps are proved in Lean for every tape.</p>",
-     "<p>The digits run out at about 2<sup>50</sup>, 2<sup>86</sup>, 2<sup>156</sup>, 2<sup>235</sup>, 2<sup>458</sup>, 2<sup>738</sup>, 2<sup>912</sup>, 2<sup>1932</sup>, 2<sup>3022</sup> and 2<sup>4211</sup> steps. Each time a block that is no digit appears at the right end, with 2, 6, 10, &hellip; ones. Those blocks are the only way to a halt, and so far each one has passed without harm.</p>"
+     "<p>So the head's work can be skipped in powers of two. A simulator that does this passes 2<sup>25036</sup> steps in 16 minutes, a number with more than 7,500 digits. The rules and the jumps are proved in Lean for every tape.</p>",
+     "<p>The digits run out at about 2<sup>50</sup>, 2<sup>86</sup>, 2<sup>156</sup>, 2<sup>235</sup>, 2<sup>458</sup>, 2<sup>738</sup>, 2<sup>912</sup>, 2<sup>1932</sup>, 2<sup>3022</sup>, 2<sup>4211</sup>, 2<sup>9638</sup>, 2<sup>15828</sup> and 2<sup>25036</sup> steps. Each time a block that is no digit appears at the right end, with 2, 6, 10, &hellip; ones. Those blocks are the only way to a halt, and so far each one has passed without harm.</p>"
     ]
    },
    {
@@ -340,6 +352,6 @@
   ]
  },
  "family": "binary counter with epochs",
- "summary": "A binary counter in epochs with a complete token model proved in Lean: it halts exactly when state E meets a gap 1 with a gap of at least 1 behind it. Digits 1^(4d+1) merge in 2^d trips, which gives exponential jumps. No halt in 2^83 steps (kernel), 2^455 (native), 2^4211 (C++).",
+ "summary": "A binary counter in epochs with a complete token model proved in Lean: it halts exactly when state E meets a gap 1 with a gap of at least 1 behind it. Digits 1^(4d+1) merge in 2^d trips, which gives exponential jumps. No halt in 2^83 steps (kernel), 2^455 (native), 2^25036 (C++).",
  "decision": "open"
 }

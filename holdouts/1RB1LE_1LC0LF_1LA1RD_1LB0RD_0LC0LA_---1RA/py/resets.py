@@ -22,6 +22,7 @@ usage: resets.py run SECONDS          the resets from blank tape against the law
        resets.py moments SECONDS      random clean lists with right ends of any length: digit moments against the next list
        resets.py words SECONDS        random clean lists left of random digit words, not only gaps 0: the next list, by the
                                       number of digits
+       resets.py split SECONDS [SEED] how the next list depends on m, on the kind and on the bit (see test_split)
        resets.py frozen SECONDS       the run from A(6) at the real right end: how much of the right end stays from reset to
                                       reset
 
@@ -253,6 +254,41 @@ def test_moments(seconds):
                                              "clean" if regular else "not clean", n))
 
 
+def test_split(seconds, seed=7):
+    """Take a list with a long right end and vary only the bit b, the kind and m.  Expected: the next bit is b or 1 - b for
+    all of them, and the next list is a word W_b, which does not depend on the kind or on m, after
+    nothing for e = 2 and 3^(e - 3) 7 for e >= 3 (far to near), where e = b + the next m."""
+    random.seed(seed)
+    deadline = time.time() + seconds
+    lists = right = wrong = flips = 0
+    while time.time() < deadline:
+        body = random_clean(random.randint(0, 5))
+        if body[:1] == [0]:
+            body = body[1:]
+        body += [3] + [0] * 8 + [3] + [0] * 36 + [3]
+        change, word = None, {}
+        lists += 1
+        for b, m, kind in itertools.product((0, 1), (2, 1, 3, 4, 6), "AB"):
+            if (kind, m) == ("A", 1):
+                continue
+            L, p = start(kind, m, [0] * b + body)
+            p = next_reset(L, p, [], deadline + 60)
+            new = name(L, p)
+            L = L[:len(L) - 4 * new[1]] if new[0] == "B" else L
+            e = b + new[1]
+            far = [3] * (e - 3) + [7] if e > 2 else []
+            if change is None:
+                change = b ^ bit(L)
+                flips += change
+            now, L = bit(L), L[bit(L):]
+            word.setdefault(b, L)                       # from A(2), the first one
+            if new == law((kind, m), b) and now == b ^ change and L == far + word[b]:
+                right += 1
+            else:
+                wrong += 1
+    print("%d lists, %d of them change the bit; next resets as expected: %d, others: %d" % (lists, flips, right, wrong))
+
+
 def test_words(seconds):
     random.seed(6)
     deadline = time.time() + seconds
@@ -289,8 +325,8 @@ def frozen(seconds):
 
 
 if __name__ == "__main__":
-    modes = {"tails": test_tails, "moments": test_moments, "words": test_words, "frozen": frozen,
+    modes = {"tails": test_tails, "moments": test_moments, "split": test_split, "words": test_words, "frozen": frozen,
              "ends": test_ends, "run": run, "clean": test_clean, "law": test_law}
-    if len(sys.argv) != 3 or sys.argv[1] not in modes:
+    if len(sys.argv) < 3 or sys.argv[1] not in modes:
         sys.exit(__doc__)
-    modes[sys.argv[1]](float(sys.argv[2]))
+    modes[sys.argv[1]](float(sys.argv[2]), *map(int, sys.argv[3:]))
