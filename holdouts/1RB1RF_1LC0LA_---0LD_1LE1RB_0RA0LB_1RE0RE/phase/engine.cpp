@@ -101,9 +101,11 @@ static vector<u64> kpv; static size_t kpn=0;      // kpv[i] = k_i mod 2^61-1, ca
 static u64 inv2P(u64 x){return x&1?(x+P)>>1:x>>1;}
 // maximal run [i,e) of large regular blocks whose new value is clearly positive
 static size_t bulkEnd(size_t i,size_t n){ int ea; double x=top(B[i].k,ea); size_t e=i; while(e+2<n&&B[e].k.size()>=LIM&&regular(B[e])){ int eb; double y=top(B[e+1].k,eb); double v=S[e].m=='H'?1.5*x-0.5*ldexp(y,max(-1000,min(1000,eb-ea))):2*x-ldexp(y,max(-1000,min(1000,eb-ea))); if(v<1e-5)break; x=y;ea=eb;e++; } return e; }
-static void bulk(size_t a,size_t b){ size_t ke=min(b,kpn); u64 kb=ke<kpn?kpv[ke]:modP(B[ke].k); vector<Big> nb(NT); size_t n=b-a; for(int w=0;w<NT;w++)nb[w]=B[a+n*(w+1)/NT].k;
+// borders of NT ranges of a..b-1 with about equal total length (the front blocks are the longest)
+static vector<size_t> shares(size_t a,size_t b,int W){ vector<size_t> c(W+1,b); c[0]=a; size_t tot=0,s=0; for(size_t i=a;i<b;i++)tot+=B[i].k.size()+4; int w=1; for(size_t i=a;i<b&&w<W;i++){ s+=B[i].k.size()+4; while(w<W&&s*W>=tot*w)c[w++]=i+1; } return c; }
+static void bulk(size_t a,size_t b){ size_t ke=min(b,kpn); u64 kb=ke<kpn?kpv[ke]:modP(B[ke].k); vector<Big> nb(NT); vector<size_t> cu_=shares(a,b,NT); for(int w=0;w<NT;w++)nb[w]=B[cu_[w+1]].k;
  vector<int> lowbit; St last=S[b]; if(last.m=='H')last.e=(int)((B[b].k[0]+last.e)&1); // state leaving block b
- auto f=[&](int w){ Big out; size_t p=a+n*w/NT,q=a+n*(w+1)/NT; for(size_t i=p;i<q;i++){ const Big&nx=i+1<q?B[i+1].k:nb[w]; bool H=S[i].m=='H'; i128 d=0; if(H){ int e0=S[i].e,e1=S[i+1].e,e2=i+1<b?S[i+2].e:last.e; d=3*(e0-e1)-(e1-e2); }
+ auto f=[&](int w){ Big out; size_t p=cu_[w],q=cu_[w+1]; for(size_t i=p;i<q;i++){ const Big&nx=i+1<q?B[i+1].k:nb[w]; bool H=S[i].m=='H'; i128 d=0; if(H){ int e0=S[i].e,e1=S[i+1].e,e2=i+1<b?S[i+2].e:last.e; d=3*(e0-e1)-(e1-e2); }
    Term t[2]={{B[i].k.data(),B[i].k.size(),H?3:2},{nx.data(),nx.size(),-1}}; if(!kernel(out,t,2,d,H?1:0)){fprintf(stderr,"FATAL bulk negative\n");exit(3);} B[i].k.swap(out); } };
  vector<thread> th;for(int w=0;w<NT;w++)th.emplace_back(f,w);
  if(S[a].m=='H'){ auto cc=[&](size_t i,u64 k){int e0=S[i].e,e1=i<b?(i+1<=b?(i+1==b+0?S[b].e:S[i+1].e):0):0; if(i==b)e1=last.e; return inv2P(redP((u128)k+e0+P-e1));}; if(a<ke){u64 cu=cc(a,kpv[a]);for(size_t i=a;i<ke;i++){u64 cn=cc(i+1,i+1<ke?kpv[i+1]:kb);kpv[i]=redP((u128)3*cu+P-cn);cu=cn;}} }
@@ -167,7 +169,7 @@ static void openTile(){ size_t n=B.size(); m0=0;tt=0; size_t q=n; while(q>0&&B[q
  vector<int> ex(m0+1); for(size_t i=0;i<=m0;i++){lo_[i]=B[i].k[0];ap[i]=top(B[i].k,ex[i]);} for(size_t i=0;i<m0;i++)ff[i]=ldexp(1.0,max(-1000,min(1000,ex[i+1]-ex[i])));
  md.resize(T+3); for(int i=0;i<=T+1&&i<(int)m0;i++)md[i]=modsmall(B[i].k,M3);
  hh=0; memset(co,0,sizeof co);co[0]=1; memset(hc,0,sizeof hc);hc[0]=1;hd=0; }
-static void par(size_t n,void(*f)(size_t,size_t,int)){ if(n<2000){f(0,n,0);return;} vector<thread> th;for(int w=0;w<NT;w++)th.emplace_back(f,n*w/NT,n*(w+1)/NT,w);for(auto&t:th)t.join(); }
+static void par(const vector<size_t>&c,void(*f)(size_t,size_t,int)){ vector<thread> th;for(int w=0;w<NT;w++)th.emplace_back(f,c[w],c[w+1],w);for(auto&t:th)t.join(); }
 static vector<vector<Big>> bc;
 static u64 rot=0;
 static void tileRange(size_t a,size_t b,int w){ vector<Big>&nx=bc[w]; static thread_local vector<K52::V> ring(T+1); static thread_local K52::V dg; vector<K52::V>&rg=ring; vector<size_t> nd(T+1); int c=tt+1;
@@ -181,9 +183,9 @@ static i64 nSingle=0;  static double T1=0,T2=0,T3=0;
 static void closeTile(){ if(!m0){return;} if(!tt){m0=0;return;} nTiles++; double tq=nowt();
  // head first (needs old values), stored aside
  Big hnew; { HT t[2*T+2]; int nt=0; for(int j=0;j<=tt;j++){u128 a=hc[j]<0?-hc[j]:hc[j]; t[nt++]={B[j].k.data(),B[j].k.size(),(u64)a,hc[j]<0,0}; if(a>>64)t[nt++]={B[j].k.data(),B[j].k.size(),(u64)(a>>64),hc[j]<0,1};} u64 d=1;for(int q=0;q<tt;q++)d*=3; if(!kernelHeadT(hnew,t,nt,hd,hh,d)){fprintf(stderr,"FATAL negative head\n");exit(3);} }
- bc.assign(NT,{}); size_t n=m0; int W=n<2000?1:NT; for(int w=0;w<W;w++){ size_t b=n*(w+1)/W; for(int j=0;j<=tt;j++){size_t q=b+j; bc[w].push_back(q<m0?B[q].k:S0[q-m0]);} }
+ bc.assign(NT,{}); size_t n=m0; int W=n<2000?1:NT; vector<size_t> cut=shares(0,n,W); for(int w=0;w<W;w++){ size_t b=cut[w+1]; for(int j=0;j<=tt;j++){size_t q=b+j; bc[w].push_back(q<m0?B[q].k:S0[q-m0]);} }
  // each range needs, past its end, the old values of the next range: copied in bc before any thread writes
- if(W==1)tileRange(0,n,0);else par(n,tileRange);
+ if(W==1)tileRange(0,n,0);else par(cut,tileRange);
  B[0].k.swap(hnew);
  if(rot%8==0&&modP(B[0].k)!=kpv[0]){fprintf(stderr,"FATAL checksum mismatch at the first block\n");exit(3);} rot++;
  T1+=nowt()-tq;
@@ -234,29 +236,36 @@ static bool tilePhase(){ double z0=nowt(),z1;
  else for(size_t i=m0;i<m0+T+2&&i+1<B.size();i++)if(!regular(B[i])){closeTile();break;}
  return true; }
 // ---------- files
-static void wr(FILE*f,const void*p,size_t n){if(fwrite(p,1,n,f)!=n){fprintf(stderr,"write error\n");exit(3);}}
-static void rd(FILE*f,void*p,size_t n){if(fread(p,1,n,f)!=n){fprintf(stderr,"read error\n");exit(3);}}
-static void save(const char*fn){ string t=string(fn)+".tmp";FILE*f=fopen(t.c_str(),"wb");if(!f){perror(fn);exit(3);} u64 h[8]={0x4337454E47303031ULL,(u64)phase,B.size(),tail_.size(),(u64)nEvents,(u64)nHead,(u64)nStray,(u64)nTiles};wr(f,h,64); u64 ck=0;
- for(auto&b:B){u64 x[4]={b.k.size(),(u64)b.b,(u64)(b.b>>64),b.wide?b.bb.size()+1:0};wr(f,x,32);wr(f,b.k.data(),8*b.k.size());if(b.wide)wr(f,b.bb.data(),8*b.bb.size());ck=redP((u128)ck*1000003+modP(b.k));}
- for(auto&q:tail_){u64 x[3]={(u64)q.first,(u64)q.second,(u64)(q.second>>64)};wr(f,x,24);} wr(f,&ck,8);fflush(f);fsync(fileno(f));fclose(f);rename(t.c_str(),fn); }
-static bool load(const char*fn){ FILE*f=fopen(fn,"rb");if(!f)return false;u64 h[8];rd(f,h,64);if(h[0]!=0x4337454E47303031ULL)DIE("bad file");phase=h[1];B.assign(h[2],{});tail_.clear();nEvents=h[4];nHead=h[5];nStray=h[6];nTiles=h[7];u64 ck=0;
- for(auto&b:B){u64 x[4];rd(f,x,32);b.k.resize(x[0]);b.b=(i128)(((u128)x[2]<<64)|x[1]);rd(f,b.k.data(),8*x[0]);if(x[3]){b.wide=true;b.bb.resize(x[3]-1);rd(f,b.bb.data(),8*b.bb.size());}ck=redP((u128)ck*1000003+modP(b.k));}
- for(u64 i=0;i<h[3];i++){u64 x[3];rd(f,x,24);tail_.push_back({(char)x[0],(i128)(((u128)x[2]<<64)|x[1])});} u64 c2;rd(f,&c2,8);if(c2!=ck)DIE("checksum of the state file");fclose(f);return true; }
+// A state is a set of files <name>.000, <name>.001, ... of at most PART bytes (the project folder refuses very large files).
+static const size_t PART=128u<<20;
+struct Out{string base;int i=0;size_t n=0;FILE*f=0; string nm(int j){char z[8];snprintf(z,8,".%03d",j);return base+z;}
+ void open1(){string t=nm(i)+".tmp";f=fopen(t.c_str(),"wb");if(!f){perror(t.c_str());exit(3);}n=0;}
+ void shut(){if(!f)return;if(fflush(f)||fsync(fileno(f))||fclose(f)){fprintf(stderr,"write error\n");exit(3);}f=0;i++;}
+ void put(const void*p,size_t m){const char*q=(const char*)p;while(m){if(!f)open1();size_t k=min(m,PART-n);if(fwrite(q,1,k,f)!=k){fprintf(stderr,"write error\n");exit(3);}n+=k;q+=k;m-=k;if(n==PART)shut();}}
+ void done(){shut();for(int j=0;j<i;j++){string a=nm(j);if(rename((a+".tmp").c_str(),a.c_str())){perror("rename");exit(3);}}for(int j=i;!unlink(nm(j).c_str());j++);} };
+struct In{string base;int i=0;FILE*f=0; bool next(){if(f)fclose(f);char z[8];snprintf(z,8,".%03d",i++);f=fopen((base+z).c_str(),"rb");return f;}
+ void get(void*p,size_t m){char*q=(char*)p;while(m){size_t k=fread(q,1,m,f);q+=k;m-=k;if(m&&!next()){fprintf(stderr,"read error\n");exit(3);}}} };
+static void save(const char*fn){ Out f;f.base=fn; u64 h[8]={0x4337454E47303031ULL,(u64)phase,B.size(),tail_.size(),(u64)nEvents,(u64)nHead,(u64)nStray,(u64)nTiles};f.put(h,64); u64 ck=0;
+ for(auto&b:B){u64 x[4]={b.k.size(),(u64)b.b,(u64)(b.b>>64),b.wide?b.bb.size()+1:0};f.put(x,32);f.put(b.k.data(),8*b.k.size());if(b.wide)f.put(b.bb.data(),8*b.bb.size());ck=redP((u128)ck*1000003+modP(b.k));}
+ for(auto&q:tail_){u64 x[3]={(u64)q.first,(u64)q.second,(u64)(q.second>>64)};f.put(x,24);} f.put(&ck,8);f.done(); }
+static bool load(const char*fn){ In f;f.base=fn;if(!f.next())return false;u64 h[8];f.get(h,64);if(h[0]!=0x4337454E47303031ULL)DIE("bad file");phase=h[1];B.assign(h[2],{});tail_.clear();nEvents=h[4];nHead=h[5];nStray=h[6];nTiles=h[7];u64 ck=0;
+ for(auto&b:B){u64 x[4];f.get(x,32);b.k.resize(x[0]);b.b=(i128)(((u128)x[2]<<64)|x[1]);f.get(b.k.data(),8*x[0]);if(x[3]){b.wide=true;b.bb.resize(x[3]-1);f.get(b.bb.data(),8*b.bb.size());}ck=redP((u128)ck*1000003+modP(b.k));}
+ for(u64 i=0;i<h[3];i++){u64 x[3];f.get(x,24);tail_.push_back({(char)x[0],(i128)(((u128)x[2]<<64)|x[1])});} u64 c2;f.get(&c2,8);if(c2!=ck)DIE("checksum of the state file");fclose(f.f);return true; }
 // text state: line "phase n", then n lines "hex b", then the tail words
 static void loadText(const char*fn){ FILE*f=fopen(fn,"r");long long p;size_t n;if(!f||fscanf(f,"%lld %zu",&p,&n)!=2)DIE("text");phase=p; static char s[1<<22]; for(size_t i=0;i<n;i++){long long b;if(fscanf(f,"%s %lld",s,&b)!=2)DIE("t");Block q;q.b=b;size_t L=strlen(s);for(size_t e=L;e>0;){size_t a=e>16?e-16:0;string z(s+a,e-a);q.k.push_back(strtoull(z.c_str(),0,16));e=a;}norm(q.k);B.push_back(q);}
  while(fscanf(f,"%s",s)==1)tail_.push_back({s[0],(i128)atoll(s+1)});fclose(f); }
 static void dump(){ printf("%lld %zu\n",(long long)phase,B.size());for(auto&b:B){ bool z=true;for(size_t i=b.k.size();i--;){if(z){printf("%llx",(unsigned long long)b.k[i]);z=false;}else printf("%016llx",(unsigned long long)b.k[i]);} if(b.wide){printf(" w");for(size_t i=b.bb.size();i--;)printf(i+1==b.bb.size()?"%llx":"%016llx",(unsigned long long)b.bb[i]);printf("\n");}else printf(" %lld\n",(long long)b.b);}printf("%s\n",wstr(tail_).c_str()); }
 static volatile sig_atomic_t term=0; static void onterm(int){term=1;}
 int main(int c,char**v){ // engine start.txt target [dump]   |  with LR_CKPT set: checkpoints there
- signal(SIGTERM,onterm); const char*ck=getenv("LR_CKPT");const char*dl=getenv("LR_DEADLINE"); i64 target=atoll(v[2]); bool dmp=c>3&&!strcmp(v[3],"dump"); if(getenv("NT"))NT=atoi(getenv("NT")); if(getenv("MINQ"))MINQ=atoi(getenv("MINQ")); if(getenv("LIM"))LIM=atoi(getenv("LIM")); double every=getenv("CKSEC")?atof(getenv("CKSEC")):600;
- string cf=ck?string(ck)+"/state.bin":""; if(!ck||!load(cf.c_str()))loadText(v[1]); rebalance();
+ signal(SIGTERM,onterm); const char*ck=getenv("LR_CKPT");i64 target=atoll(v[2]); bool dmp=c>3&&!strcmp(v[3],"dump"); if(getenv("NT"))NT=atoi(getenv("NT")); if(getenv("MINQ"))MINQ=atoi(getenv("MINQ")); if(getenv("LIM"))LIM=atoi(getenv("LIM")); double every=getenv("CKSEC")?atof(getenv("CKSEC")):600;
+ string cf=ck?string(ck)+"/state":""; if(!ck||!load(cf.c_str()))loadText(v[1]); rebalance();
  auto now=[]{timespec t;clock_gettime(CLOCK_REALTIME,&t);return t.tv_sec+1e-9*t.tv_nsec;}; double t0=now(),ts=t0,tp=t0;i64 p0=phase; i64 rep=0;
  auto progress=[&](const char*w){ size_t L=0;for(auto&b:B)L+=b.k.size(); char s[600];snprintf(s,600,"phase %lld, %zu blocks, first block %zu bits, %zu MB, %lld blocks vanished, %lld first blocks replaced, %lld stray 2s, %.0f phases/s %s",(long long)phase,B.size(),bits(B[0].k),L*8>>20,(long long)nEvents,(long long)nHead,(long long)nStray,(phase-p0)/max(1e-9,now()-t0),w);
-   printf("%s\n",s);fflush(stdout); if(ck){string f=string(ck)+"/PROGRESS",t=f+".tmp";FILE*g=fopen(t.c_str(),"w");fprintf(g,"%s\n",s);fclose(g);rename(t.c_str(),f.c_str());} };
+   printf("%s\n",s);fflush(stdout); if(ck&&*w){string f=string(ck)+"/PROGRESS",t=f+".tmp";FILE*g=fopen(t.c_str(),"w");fprintf(g,"%s\n",s);fclose(g);rename(t.c_str(),f.c_str()); usleep(20000); f=string(ck)+"/COMMIT";t=f+".tmp";g=fopen(t.c_str(),"w");fprintf(g,"%lld\n",(long long)phase);fclose(g);rename(t.c_str(),f.c_str());} };
  bool fresh=true;
  while(phase<target&&stop.empty()){
   if(!m0){ rebalance(); 
-    if((rep++&(B.size()<4000?255:0))==0||term){ double t=now(); if(ck&&(t-ts>every||term||(dl&&t>atof(dl)-60))){save(cf.c_str());ts=now();progress("(saved)");if(term||(dl&&t>atof(dl)-60)){return 5;}} else if(t-tp>60){tp=t;progress("");} }
+    if((rep++&(B.size()<4000?255:0))==0||term){ double t=now(); if(ck&&(t-ts>every||term)){save(cf.c_str());ts=now();progress("(saved)");if(term){return 5;}} else if(t-tp>60){tp=t;progress("");} }
     double o0=nowt(); openTile(); if(m0){ size_t old=0; (void)old; kpv.resize(m0+1); // checksums start only for blocks that have none yet
       for(size_t i=kpn;i<m0;i++)kpv[i]=modP(B[i].k); kpn=m0; TT[4]+=nowt()-o0; } }
   if(m0){ if(!tilePhase()){ closeTile(); i64 d=0; nFull++; double tq=nowt(); int ev=slowPhase(0,St{'D',0},d); T2+=nowt()-tq; if(ev==-2)break; phase++; continue; } if(stop.size())break; phase++; 
@@ -264,6 +273,6 @@ int main(int c,char**v){ // engine start.txt target [dump]   |  with LR_CKPT set
     if(m0)rebalance(); if(m0&&B.size()<m0+T+4)closeTile(); }
   else { i64 d=0; nSingle++; double tq=nowt(); int ev=slowPhase(0,St{'D',0},d); T2+=nowt()-tq; if(ev==-2)break; phase++; }
  }
- if(stop.size()){ if(m0&&tt){string s=stop;closeTile();} printf("STOP %s at phase %lld (phases completed); tail %s\n",stop.c_str(),(long long)phase,wstr(tail_).c_str()); if(ck){save((string(ck)+"/final.bin").c_str());FILE*g=fopen((string(ck)+"/RESULT").c_str(),"w");fprintf(g,"%s after %lld phases; tail %s\n",stop.c_str(),(long long)phase,wstr(tail_).c_str());fclose(g);} progress("(stopped)"); }
+ if(stop.size()){ if(m0&&tt){string s=stop;closeTile();} printf("STOP %s at phase %lld (phases completed); tail %s\n",stop.c_str(),(long long)phase,wstr(tail_).c_str()); if(ck){save((string(ck)+"/final").c_str());FILE*g=fopen((string(ck)+"/RESULT").c_str(),"w");fprintf(g,"%s after %lld phases; tail %s\n",stop.c_str(),(long long)phase,wstr(tail_).c_str());fclose(g);} progress("(stopped)"); }
  else { if(m0)closeTile(); rebalance(); if(ck)save(cf.c_str()); if(dmp)dump();else progress("(target)"); }
  fprintf(stderr,"approx+carries %.2f slow %.2f (tail %.2f) small data %.2f open %.2f\n",TT[0],TT[1],TT[3],TT[2],TT[4]); fprintf(stderr,"tiles %lld full %lld single %lld | tile s %.1f single s %.1f total %.1f\n",(long long)nTiles,(long long)nFull,(long long)nSingle,T1,T2,now()-t0); return 0; }

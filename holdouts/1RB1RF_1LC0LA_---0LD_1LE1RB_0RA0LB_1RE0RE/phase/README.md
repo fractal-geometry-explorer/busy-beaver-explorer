@@ -64,10 +64,12 @@ smaller ones phase by phase, and the tail through the token rules (`tokens.h`). 
 each big number is compared with its own recurrence modulo 2^61 - 1.
 
 Checked: identical states to `macro.py` (which agrees with the published rules applied one at a time) at phases 1,000, 2,000 and 3,000;
-two versions with different tile lengths and kernels agree at phases 30,000 and 60,000.
+two versions with different tile lengths and kernels agree at phases 30,000 and 60,000. At phase 401,075 of the real run, `check_end.py` ran five more phases by the token rules alone and got the engine's list, number by number
+(6,367 blocks, first number 161,257 bits).
 
-**401,075 phases without a halt** (the first number has 161,255 bits, so the tape has about 2^161,000 cells; no stray 2 so far). The run goes on as the
-long job `1RB1RF_1LC0LA_---0LD_1LE1RB_0RA0LB_1RE0RE-phase-engine-v2`. The accelerated runs before this reached 10^1,047 steps.
+**2,500,622 phases without a halt** (the first number has 1,010,530 bits, so the tape has about 2^1,010,000 cells). The warning sign, a stray 2 in the tail, appeared once,
+after phase 797,047, and was absorbed two phases later. A run this long has a chance of about 40 to 50% of passing without a halt, so the estimate stands. The run is the
+long job `1RB1RF_1LC0LA_---0LD_1LE1RB_0RA0LB_1RE0RE-phase-engine-v3` (about 28 phases a second at the end, 4 cores; the cost per phase grows with the square of the phase number). The accelerated runs before this reached 10^1,047 steps.
 
 ## Files
 
@@ -80,5 +82,6 @@ long job `1RB1RF_1LC0LA_---0LD_1LE1RB_0RA0LB_1RE0RE-phase-engine-v2`. The accele
 | `oracle.c` | the published token rules, one at a time |
 | `tail.cpp`, `ask.py` | the same acceleration in 64 bits; `tail walk SEED SECONDS BLOCKS` is the random model |
 | `engine.cpp`, `k52.h`, `tokens.h`, `start300.txt` | the exact run: `g++ -O3 -march=native -pthread -w -o engine engine.cpp; ./engine start300.txt 100000` (17 s) |
+| `check_end.py` | the last phases before a halt (or any few phases) by the token rules instead of the phase rule, about 2 s a phase at phase 400,000 |
 | `test_k52.cpp` | the kernel against schoolbook arithmetic, 60,000 cases |
 | `make_states.py`, `compare_state.py` | reference states: `python3 make_states.py st 3000; ./engine start300.txt 3000 dump \| python3 compare_state.py st3000.txt` |

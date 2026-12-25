@@ -88,7 +88,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
-      <p><b>The question is open.</b> Read in blocks of 6 cells, the tape is a periodic word with a few phase defects; the head moves them, and the largest block grows by a factor near 4/3 per phase, which suggests a Collatz-like map on the block lengths. The 50 sweep rules used in the first 10<sup>9</sup> steps are proved in Lean; the accelerated run reaches 9&middot;10<sup>11</sup> steps without a halt. The phase-to-phase map is now known as an exact tested rule on a list of numbers (<code>phase/README.md</code>). With random residues it halts about once per 2.5 million phases, so the machine probably halts, near 10<sup>600,000</sup> steps; an exact run of 401,075 phases found no halt.</p>
+      <p><b>The question is open.</b> Read in blocks of 6 cells, the tape is a periodic word with a few phase defects; the head moves them, and the largest block grows by a factor near 4/3 per phase, which suggests a Collatz-like map on the block lengths. The 50 sweep rules used in the first 10<sup>9</sup> steps are proved in Lean; the accelerated run reaches 9&middot;10<sup>11</sup> steps without a halt. The phase-to-phase map is now known as an exact tested rule on a list of numbers (<code>phase/README.md</code>). With random residues it halts about once per 2.5 million phases, so the machine probably halts, near 10<sup>600,000</sup> steps; an exact run of 2,500,622 phases found no halt.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -167,8 +167,8 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>python3 tools/py/bbtools/rleaccel_reprobe.py 1RB1RF_1LC0LA_---0LD_1LE1RB_0RA0LB_1RE0RE --replay '6b@0,12b@8385000' --macro 13835000</code></p>
       </div>
       <div class="card">
-        <h3>The phase map and an exact run of 401,075 phases</h3>
-        <p>The rule from one phase to the next on the list of block lengths, tested on random lists against the published token rules, and an exact multi-precision run by it: no halt in 401,075 phases, when the first number has 161,255 bits (the tape has about 2<sup>161,000</sup> cells).</p>
+        <h3>The phase map and an exact run of 2,500,622 phases</h3>
+        <p>The rule from one phase to the next on the list of block lengths, tested on random lists against the published token rules, and an exact multi-precision run by it: no halt in 2,500,622 phases, when the first number has 1,010,530 bits (the tape has about 2<sup>1,010,000</sup> cells).</p>
         <p class="where"><code>phase/README.md</code>, <code>phase/law.py</code>, <code>phase/engine.cpp</code></p>
       </div>
     </div>

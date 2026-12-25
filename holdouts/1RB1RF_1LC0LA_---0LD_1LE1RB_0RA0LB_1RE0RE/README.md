@@ -38,7 +38,7 @@ cycle) reaches **9·10^11 steps** without a halt (`py/cycles_run.py`).
 
 The large-scale map is now known as a tested rule on a list of numbers: [`phase/README.md`](phase/README.md). It is Collatz-like
 (the first number times 4/3 minus the second, with the case chosen by its residue mod 3). With random residues it halts about once per 2.5 million phases, so
-this machine probably halts, near 10^600,000 steps. An exact run of 401,075 phases (a tape of about 2^161,000 cells) found no halt.
+this machine probably halts, near 10^600,000 steps. An exact run of 2,500,622 phases (a tape of about 2^1,010,000 cells) found no halt.
 
 ## Independent check on the machine itself (25 December 2026)
 
