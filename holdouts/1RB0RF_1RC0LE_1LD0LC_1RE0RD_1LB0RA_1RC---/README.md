@@ -175,6 +175,32 @@ Not known: why no dangerous word turns up. Such words do follow a `1110` at othe
 the two sides of the tape: what is stored just before the head and what comes after the `1110`. Rules about short words alone do not explain it: a search that keeps track of
 which words of up to 14 cells occur on each side, but not of where, still reaches a halt.
 
+## Where a dangerous fork can come from (25 December 2026)
+
+Proved in `lean/Source.lean` (kernel). Following a dangerous fork back, almost every way into a fork turns out to be harmless:
+the head has written the start of the word itself just before, and what it writes there is never dangerous. Four **sources**
+remain. In each the head is on its way out into the stored side, and a short word is stored right before it (read towards
+the head; cells from the head's cell on are read away from the stored side):
+
+| state | stored just before the head | from the head's cell on |
+|---|---|---|
+| C | `11010010` or `10000010` | `01101` |
+| D | `11010010` or `10000010` | `10010` |
+
+- A halt needs a source (`halt_needs_source`); a run without one never halts (`never_halts_of_no_source`).
+- A source can lead to a halt: with `110100101` stored and `0110100` from the head's cell on, in state C, the machine is at
+  a source after 3 steps and halts after 107, whatever else is on the tape (`source_can_halt`).
+
+This is what ties the `110` before a fork to the word after it: the head carries the word from the stored side to the
+other side while it moves out, and a dangerous word next to `110` can only come from one of these stored words.
+
+Measured in 10^9 steps (`c/sources.cpp` in the folder of `1RB0LE_1LC0RA_1RD0RC_1LA0LD_1LB0LF_1LC---`, start state 4): no source. The head was in state C at `01101` 45,031,456 times
+and in state D at `10010` 24,198,853 times, and never with one of the two stored words before it. In state C the two words are
+not there with `0110` either, whatever the next cell is.
+
+Not known: why. The question is now about the stored side alone: does the head, in these two positions, ever meet
+`11010010` or `10000010`? Longer lists of short forbidden words (up to 12 cells) did not settle it.
+
 ## Halting
 
 Proved (kernel, `lean/Halt.lean`): F1 is the halting transition and F is entered only by A1 (0RF), so one step before any
@@ -221,6 +247,7 @@ that each follow a few counters.
 | `lean/Gates.lean` | how gates are made, and the cycle of walls and gates (kernel, hand-written) |
 | `lean/Fork.lean` | a halt needs an unsafe fork (kernel, hand-written) |
 | `lean/Both.lean` | both sides stay clean, and the five dangerous words (kernel, hand-written) |
+| `lean/Source.lean` | the four sources of a dangerous fork (kernel, hand-written) |
 | `lean/Halt.lean` | the halting pattern `A>1 1` (kernel, hand-written) |
 | `py/rules.py` | writes `lean/Rules.lean` with `tools/py/bbtools/symtm.py` |
 | `py/observe.py` | turn tapes, block lists, shifted comparisons, head path, pre-halt counts |

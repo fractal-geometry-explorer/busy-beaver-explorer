@@ -31,6 +31,7 @@ The machine halts only when F reads a 1; F is entered from E reading a 1, so `1 
 - `lean/Gates.lean` (kernel, hand-written): how gates are made, and the cycle of walls and gates.
 - `lean/Fork.lean` (kernel, hand-written): a halt needs an unsafe fork.
 - `lean/Both.lean` (kernel, hand-written): both sides stay clean, and the five dangerous words.
+- `lean/Source.lean` (kernel, hand-written): the four sources of a dangerous fork.
 - `c/visits.c` (trusted, our code): in the first 2·10⁸ steps the machine is in state F 111,044 times, always on a 0.
 
 ## The settled zone at the left end (25 December 2026)
@@ -163,6 +164,32 @@ Not known: why no dangerous word turns up. Such words do follow a `1110` at othe
 `1101` in the first 2 * 10^7 steps from start state 0), only never when `110` stands before the head. So the missing fact links
 the two sides of the tape: what is stored just before the head and what comes after the `1110`. Rules about short words alone do not explain it: a search that keeps track of
 which words of up to 14 cells occur on each side, but not of where, still reaches a halt.
+
+## Where a dangerous fork can come from (25 December 2026)
+
+Proved in `lean/Source.lean` (kernel). Following a dangerous fork back, almost every way into a fork turns out to be harmless:
+the head has written the start of the word itself just before, and what it writes there is never dangerous. Four **sources**
+remain. In each the head is on its way out into the stored side, and a short word is stored right before it (read towards
+the head; cells from the head's cell on are read away from the stored side):
+
+| state | stored just before the head | from the head's cell on |
+|---|---|---|
+| C | `11010010` or `10000010` | `01101` |
+| D | `11010010` or `10000010` | `10010` |
+
+- A halt needs a source (`halt_needs_source`); a run without one never halts (`never_halts_of_no_source`).
+- A source can lead to a halt: with `110100101` stored and `0110100` from the head's cell on, in state C, the machine is at
+  a source after 3 steps and halts after 107, whatever else is on the tape (`source_can_halt`).
+
+This is what ties the `110` before a fork to the word after it: the head carries the word from the stored side to the
+other side while it moves out, and a dangerous word next to `110` can only come from one of these stored words.
+
+Measured in 10^9 steps (`c/sources.cpp` in the folder of `1RB0LE_1LC0RA_1RD0RC_1LA0LD_1LB0LF_1LC---`, start state 0): no source. The head was in state C at `01101` 45,389,239 times
+and in state D at `10010` 23,717,421 times, and never with one of the two stored words before it. In state C the two words are
+not there with `0110` either, whatever the next cell is.
+
+Not known: why. The question is now about the stored side alone: does the head, in these two positions, ever meet
+`11010010` or `10000010`? Longer lists of short forbidden words (up to 12 cells) did not settle it.
 
 ## What is open, next steps
 
