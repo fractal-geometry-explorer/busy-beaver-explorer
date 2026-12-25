@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-26",
+ "prs": [],
+ "kind": "reduction",
+ "title": "One machine turned into a map on a single number, and a billion steps of it",
+ "text": "1RB0RF_1RC1LB_1LD1RE_1LB0LD_1RF0RC_1RA--- is now proved in Lean to be a map on one number, for all sizes: it reads the base-4 digits of the number up to the first 2 or 3 and builds the next one. It can halt only if a number comes with only the digits 0 and 1. None came in 1,000,000,000 rounds of the map, more than 10^2,570,000,000 steps; the old run stopped after 3,792 rounds. From a made-up number of this kind the machine does halt, after 10,412,063,876 steps, so the question stays open, but a halt from blank tape is very unlikely.",
+ "rests": "Lean's kernel for the map and for what a halt needs; native_decide for 2^850,000 steps; a C++ program for the billion rounds",
+ "machines": [
+  "1RB0RF_1RC1LB_1LD1RE_1LB0LD_1RF0RC_1RA---"
+ ]
+}
