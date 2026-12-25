@@ -89,7 +89,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
-      <p><b>The question is open.</b> The machine can halt only from <code>C&gt; 1 0</code> (proved in Lean); in 20,000,000,000 steps that never happens, and in the first 10<sup>9</sup> steps C never even reads a 1 followed by a 0. A model of the whole run, measured but not proved, goes on for 8,900 doubling rounds (more than 10<sup>2680</sup> steps) without a halt; the same model with other starting numbers sometimes halts.</p>
+      <p><b>The question is open.</b> The machine can halt only from <code>C&gt; 1 0</code> (proved in Lean); in 20,000,000,000 steps that never happens, and in the first 10<sup>9</sup> steps C never even reads a 1 followed by a 0. The left end is a clock that doubles its rounds for ever (proved in Lean), so the question is about the rest of the tape alone. A model of the whole run, measured but not proved, goes on for 8,900 doubling rounds (more than 10<sup>2680</sup> steps) without a halt; the same model with other starting numbers sometimes halts.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -147,6 +147,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>lean/Events.lean</code>, <code>py/mined.txt</code></p>
       </div>
       <div class="card">
+        <h3>The left end is a doubling clock, for every round</h3>
+        <p>Cut the tape before cell 1. The left half is a binary counter. For every k it sends the head out 3&middot;2<sup>k</sup> times in state C, then 3&middot;2<sup>k</sup> times in state B, and then starts the same with k + 1, whatever stands on the right, as long as each visit there comes back in D or A. Its own share of the round is 120&middot;2<sup>k</sup> &minus; 56 steps. The machine is at the start of round k = 1 after 289 steps and halts exactly if it halts from there; if the right half answers every visit, it never halts. That the right half does so is not proved. The same holds for the two other holdouts with this table.</p>
+        <p class="where"><code>round</code>, <code>never_halts</code>, <code>machine1</code>, <code>tools/trio/lean/Clock.lean</code> (states named as in <code>1RB1RF_1LC0LB_1RE1LD_1RE0LB_1RA0RE_---0RC</code>)</p>
+      </div>
+      <div class="card">
         <h3>A full block of any length acts like a short one</h3>
         <p>A block of <code>m</code> base-3 digits showing <code>v</code> shows <code>(v + K) mod 3<sup>m</sup></code> after <code>K</code> visits, and the tape behind it has then had exactly <code>floor((v + K) / 3<sup>m</sup>)</code> visits. For any <code>m</code>, in both alphabets, for the common table of the three machines; the renaming of the states is proved too.</p>
         <p class="where"><code>nblock</code>, <code>pblock</code>, <code>nblock_scale</code>, <code>pblock_scale</code>, <code>tools/trio/lean/FullBlock.lean</code></p>
@@ -198,8 +203,8 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where">sweeps of 13 November 2026 (family F11); the tagged and run-length deciders are not in the repository yet</p>
       </div>
       <div class="card">
-        <h3>The left half is a clock</h3>
-        <p>Cut the tape between cells 9 and 10. From step 150,000 on the head always comes back over the cut in state D and is sent out again in state B or E: 256&middot;2<sup>j</sup> times B, then 768&middot;2<sup>j</sup> times E, for j = 0, 1, 2, &hellip; Seen on the machine for 2.4&middot;10<sup>10</sup> steps and on the left half alone for 2&middot;10<sup>8</sup> signals; not proved for all j.</p>
+        <h3>The clock seen nine cells further right</h3>
+        <p>Cut the tape between cells 9 and 10. From step 150,000 on the head always comes back over the cut in state D and is sent out again in state B or E: 256&middot;2<sup>j</sup> times B, then 768&middot;2<sup>j</sup> times E, for j = 0, 1, 2, &hellip; Seen on the machine for 2.4&middot;10<sup>10</sup> steps and on the left half alone for 2&middot;10<sup>8</sup> signals; this form is measured.</p>
         <p class="where"><code>c/direct.cpp</code></p>
       </div>
       <div class="card">
@@ -209,7 +214,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
       </div>
       <div class="card">
         <h3>No halt in 8,900 rounds of the reduced game (more than 10<sup>2680</sup> steps)</h3>
-        <p>This rests on the clock rule and on skipped periods, which are measured and not proved. At round 47 the old run has turned into a second fixed block of about 1.33&middot;10<sup>15</sup> words; the small counter behind it has four digits, three from round 109 and two from round 240, and the form has not changed since.</p>
+        <p>This rests on the reduced game's clock and on skipped periods, which are measured and not proved. At round 47 the old run has turned into a second fixed block of about 1.33&middot;10<sup>15</sup> words; the small counter behind it has four digits, three from round 109 and two from round 240, and the form has not changed since.</p>
         <p class="where"><code>c/game.cpp</code></p>
       </div>
       <div class="card">
@@ -262,7 +267,8 @@ gcc -O2 -o tmrun tools/c/tmrun.c &amp;&amp; ./tmrun 1RB0LD_1RC0RB_1RD1RF_1LE0LD_
 gcc -O2 -o ctxcount holdouts/1RB---_1LC1RF_0LE0RD_0RB0LC_1RD0LD_0RC0RA/c/ctxcount.c &amp;&amp; ./ctxcount 1RB0LD_1RC0RB_1RD1RF_1LE0LD_1RB1LA_---0RE 1e9 C 3
 python3 holdouts/1RB0LD_1RC0RB_1RD1RF_1LE0LD_1RB1LA_---0RE/py/route.py        # rewrites lean/Route.lean
 cd holdouts/1RB0LD_1RC0RB_1RD1RF_1LE0LD_1RB1LA_---0RE/c &amp;&amp; g++ -O2 -o game game.cpp &amp;&amp; ./game 1RB0LD_1RC0RB_1RD1RF_1LE0LD_1RB1LA_---0RE 600
-g++ -O2 -o trio tools/trio/trio.cpp -lgmpxx -lgmp &amp;&amp; ./trio 1RB0LD_1RC0RB_1RD1RF_1LE0LD_1RB1LA_---0RE 500</code></pre>
+g++ -O2 -o trio tools/trio/trio.cpp -lgmpxx -lgmp &amp;&amp; ./trio 1RB0LD_1RC0RB_1RD1RF_1LE0LD_1RB1LA_---0RE 500
+tools/trio/lean/check.sh       # the clock and the full block</code></pre>
   </section>
   <footer>
     <p>Built by <code>tools/pages/build_status.py</code> from <code>holdouts/1RB0LD_1RC0RB_1RD1RF_1LE0LD_1RB1LA_---0RE/status.json</code>; edit that file and rebuild rather than editing this page.</p>

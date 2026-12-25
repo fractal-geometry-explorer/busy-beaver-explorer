@@ -1,0 +1,13 @@
+{
+ "date": "2026-12-25",
+ "prs": [],
+ "kind": "lean",
+ "title": "The clock behind three holdouts is proved for every round",
+ "text": "Three holdouts share one transition table and differ only in the start state. Left of a fixed cell each of them is a binary counter that sends the head to the right 3*2^k times in one state, then 3*2^k times in another, then starts again with k + 1. This is now proved for every k, with the exact number of steps, and each machine is shown to enter this schedule within 289 steps of blank tape. So each question is reduced to the right half of the tape: if it answers every visit, the machine never halts. That part stays open.",
+ "rests": "Lean, kernel only: tools/trio/lean/Clock.lean",
+ "machines": [
+  "1RB0LD_1RC0RB_1RD1RF_1LE0LD_1RB1LA_---0RE",
+  "1RB0RA_1RC1RF_1LD0LC_1RA1LE_1RA0LC_---0RD",
+  "1RB1RF_1LC0LB_1RE1LD_1RE0LB_1RA0RE_---0RC"
+ ]
+}

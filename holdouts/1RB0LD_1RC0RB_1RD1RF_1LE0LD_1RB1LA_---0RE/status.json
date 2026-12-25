@@ -13,7 +13,7 @@
  ],
  "asof": "Status as of 25 December 2026.",
  "verdict": [
-  "<b>The question is open.</b> The machine can halt only from <code>C&gt; 1 0</code> (proved in Lean); in 20,000,000,000 steps that never happens, and in the first 10<sup>9</sup> steps C never even reads a 1 followed by a 0. A model of the whole run, measured but not proved, goes on for 8,900 doubling rounds (more than 10<sup>2680</sup> steps) without a halt; the same model with other starting numbers sometimes halts."
+  "<b>The question is open.</b> The machine can halt only from <code>C&gt; 1 0</code> (proved in Lean); in 20,000,000,000 steps that never happens, and in the first 10<sup>9</sup> steps C never even reads a 1 followed by a 0. The left end is a clock that doubles its rounds for ever (proved in Lean), so the question is about the rest of the tape alone. A model of the whole run, measured but not proved, goes on for 8,900 doubling rounds (more than 10<sup>2680</sup> steps) without a halt; the same model with other starting numbers sometimes halts."
  ],
  "halting_odds": {
   "asof": "25 December 2026",
@@ -126,9 +126,15 @@
    "where": "sweeps of 13 November 2026 (family F11); the tagged and run-length deciders are not in the repository yet"
   },
   {
+   "level": "kernel",
+   "title": "The left end is a doubling clock, for every round",
+   "text": "Cut the tape before cell 1. The left half is a binary counter. For every k it sends the head out 3&middot;2<sup>k</sup> times in state C, then 3&middot;2<sup>k</sup> times in state B, and then starts the same with k + 1, whatever stands on the right, as long as each visit there comes back in D or A. Its own share of the round is 120&middot;2<sup>k</sup> &minus; 56 steps. The machine is at the start of round k = 1 after 289 steps and halts exactly if it halts from there; if the right half answers every visit, it never halts. That the right half does so is not proved. The same holds for the two other holdouts with this table.",
+   "where": "<code>round</code>, <code>never_halts</code>, <code>machine1</code>, <code>tools/trio/lean/Clock.lean</code> (states named as in <code>1RB1RF_1LC0LB_1RE1LD_1RE0LB_1RA0RE_---0RC</code>)"
+  },
+  {
    "level": "trusted",
-   "title": "The left half is a clock",
-   "text": "Cut the tape between cells 9 and 10. From step 150,000 on the head always comes back over the cut in state D and is sent out again in state B or E: 256&middot;2<sup>j</sup> times B, then 768&middot;2<sup>j</sup> times E, for j = 0, 1, 2, &hellip; Seen on the machine for 2.4&middot;10<sup>10</sup> steps and on the left half alone for 2&middot;10<sup>8</sup> signals; not proved for all j.",
+   "title": "The clock seen nine cells further right",
+   "text": "Cut the tape between cells 9 and 10. From step 150,000 on the head always comes back over the cut in state D and is sent out again in state B or E: 256&middot;2<sup>j</sup> times B, then 768&middot;2<sup>j</sup> times E, for j = 0, 1, 2, &hellip; Seen on the machine for 2.4&middot;10<sup>10</sup> steps and on the left half alone for 2&middot;10<sup>8</sup> signals; this form is measured.",
    "where": "<code>c/direct.cpp</code>"
   },
   {
@@ -140,7 +146,7 @@
   {
    "level": "trusted",
    "title": "No halt in 8,900 rounds of the reduced game (more than 10<sup>2680</sup> steps)",
-   "text": "This rests on the clock rule and on skipped periods, which are measured and not proved. At round 47 the old run has turned into a second fixed block of about 1.33&middot;10<sup>15</sup> words; the small counter behind it has four digits, three from round 109 and two from round 240, and the form has not changed since.",
+   "text": "This rests on the reduced game's clock and on skipped periods, which are measured and not proved. At round 47 the old run has turned into a second fixed block of about 1.33&middot;10<sup>15</sup> words; the small counter behind it has four digits, three from round 109 and two from round 240, and the form has not changed since.",
    "where": "<code>c/game.cpp</code>"
   },
   {
@@ -187,7 +193,8 @@
   "gcc -O2 -o ctxcount holdouts/1RB---_1LC1RF_0LE0RD_0RB0LC_1RD0LD_0RC0RA/c/ctxcount.c && ./ctxcount 1RB0LD_1RC0RB_1RD1RF_1LE0LD_1RB1LA_---0RE 1e9 C 3",
   "python3 holdouts/1RB0LD_1RC0RB_1RD1RF_1LE0LD_1RB1LA_---0RE/py/route.py        # rewrites lean/Route.lean",
   "cd holdouts/1RB0LD_1RC0RB_1RD1RF_1LE0LD_1RB1LA_---0RE/c && g++ -O2 -o game game.cpp && ./game 1RB0LD_1RC0RB_1RD1RF_1LE0LD_1RB1LA_---0RE 600",
-  "g++ -O2 -o trio tools/trio/trio.cpp -lgmpxx -lgmp && ./trio 1RB0LD_1RC0RB_1RD1RF_1LE0LD_1RB1LA_---0RE 500"
+  "g++ -O2 -o trio tools/trio/trio.cpp -lgmpxx -lgmp && ./trio 1RB0LD_1RC0RB_1RD1RF_1LE0LD_1RB1LA_---0RE 500",
+  "tools/trio/lean/check.sh       # the clock and the full block"
  ],
  "explainer": {
   "lede": "Nobody knows. The left end of the tape works as a clock that keeps doubling its rounds, and the rest of the tape answers by counting in base 3. In 8,900 rounds, far beyond 10<sup>2680</sup> steps, it never stops, but the same game with other starting numbers sometimes does.",
@@ -259,7 +266,7 @@
     "eyebrow": "The rule",
     "heading": "A binary clock against base-3 counters",
     "html": [
-     "<p>Cut the tape between cells 9 and 10. From step 150,000 on the head always comes back over the cut in state D, and the left half sends it out again in state B or in state E. The left half is a clock: in round j it sends B 256&middot;2<sup>j</sup> times and then E three times as often.</p>",
+     "<p>Cut the tape between cells 9 and 10. From step 150,000 on the head always comes back over the cut in state D, and the left half sends it out again in state B or in state E. The left half is a clock: in round j it sends B 256&middot;2<sup>j</sup> times and then E three times as often. That the left end is such a doubling clock in every round is proved in Lean, for a cut nine cells further left, where it is a plain binary counter.</p>",
      "<p>The right half is a row of four-cell words. Its first 31 words are the digits of a number in base 3 (<code>0011</code>, <code>0001</code>, <code>0111</code> for 0, 1, 2, lowest digit first): each B adds 1, and the long stretch of E wipes the digits again. Behind them sits a small counter of four digits, and behind that the long run, which grows by two words for every 81 signals E.</p>",
      "<div style=\"overflow-x:auto\"><table class=\"tbl\"><thead><tr><th>rounds</th><th>what happens</th></tr></thead><tbody><tr><td>0 to 45</td><td>the form above; the run doubles every round</td></tr><tr><td>46, 47</td><td>the block of 31 digits has overflowed (from round 42 on); a few words are left inside the long run, travel to its end and turn it into a second block of fixed length, about 1.33&middot;10<sup>15</sup> words, with a new small counter and a new run behind it</td></tr><tr><td>109 and 240</td><td>the new small counter loses a digit each time and keeps two</td></tr><tr><td>240 to 8,899</td><td>nothing changes any more, and the machine does not halt</td></tr></tbody></table></div>",
      "<p>All this is measured, not proved; it agrees with the machine word for word after each of the first 11 rounds. With other starting numbers the same game does halt: with 16 digits and rounds of 1000&middot;2<sup>j</sup> it stops in round 15. So the digits decide, not the shape.</p>"
@@ -281,7 +288,7 @@
     "eyebrow": "What is left",
     "heading": "What a proof would need",
     "html": [
-     "<p>The clock and the counting rules above have to be proved, and then one has to know what happens each time the base-3 digits of 2<sup>j</sup> fill a block. That has happened once (rounds 42 to 47) and left a second block of about 1.33&middot;10<sup>15</sup> words, which will be full near round 2&middot;10<sup>15</sup>. The run itself cannot be followed that far; the collision would have to be computed from the leading digits of a power of 2.</p>"
+     "<p>The clock is proved, and so is the counting of a full block. What is missing is the rule for wiping a partly filled block, and then one has to know what happens each time the base-3 digits of 2<sup>j</sup> fill a block. That has happened once (rounds 42 to 47) and left a second block of about 1.33&middot;10<sup>15</sup> words, which will be full near round 2&middot;10<sup>15</sup>. The run itself cannot be followed that far; the collision would have to be computed from the leading digits of a power of 2.</p>"
     ]
    },
    {

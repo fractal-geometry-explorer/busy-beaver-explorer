@@ -84,8 +84,15 @@ words after it are hit by B again, and a third block may form. That collision ha
 **Checks.** `c/direct.cpp` runs the machine itself: over 2.4 * 10^10 steps the clock is as stated, and the right half
 after each of the rounds 0 to 10 is word for word the one of `c/game.cpp`. The left half alone, always entered in
 state D, keeps the rule for 2 * 10^8 signals (N up to 33,554,432). The rule for K carries was compared with K single
-signals for 200 random cases with K up to 1,500. The clock's rule for all j and the skipping of whole periods are
+signals for 200 random cases with K up to 1,500. The skipping of whole periods is
 not proved.
+
+**The clock is proved in Lean for every round** ([`tools/trio/lean/Clock.lean`](../../tools/trio/lean/Clock.lean), `round`), with
+the cut nine cells further left, before cell 1. There the left half is a plain binary counter, and it sends the head out
+3 * 2^k times in state C, then 3 * 2^k times in state B, then the same with k + 1, whatever the right half is, as long as each
+visit comes back in D or A. It takes 120 * 2^k - 56 steps of its own for that. The machine reaches the start of round
+k = 1 after 289 steps (so there is no irregular start at this cut) and halts exactly if it halts from there. The 256 * 2^j
+and 768 * 2^j signals above are the same clock seen nine cells further right; that form is measured.
 
 ```sh
 cd holdouts/1RB0LD_1RC0RB_1RD1RF_1LE0LD_1RB1LA_---0RE/c
@@ -105,9 +112,9 @@ g++ -O2 -o game game.cpp && g++ -O2 -o direct direct.cpp
 
 ## Next steps
 
-Prove the clock (the left half is a plain binary counter) and the digit rules of the block in Lean. Then compute the
-collision near round 2 * 10^15, when the second block is full: it needs the leading base-3 digits of a power of 2 and
-the phases of the small counters, not the whole run.
+The clock and the counting of a full block of any length are proved (`tools/trio/lean`). What remains is the right half
+alone: show that it answers every visit of the clock's schedule. The missing rules are how the second kind of visit
+wipes a partly filled block, and what every later filling leaves behind.
 
 
 `lean/Route.lean` (kernel, written by `py/route.py`): `halt_route`, two steps before any halt the machine is in one

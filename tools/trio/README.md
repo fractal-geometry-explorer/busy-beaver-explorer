@@ -6,8 +6,8 @@ only in the state they start in. `trio.cpp` is one simulator for all three; a ma
 where to cut the tape, when to read the tape in).
 
 It is an exact simulator, not a reduced game: it keeps the whole tape and the exact number of steps. The leaps are
-checked by comparison with the machine and argued below. The only part proved in Lean is the rule for a full block of any
-length (`lean/FullBlock.lean`).
+checked by comparison with the machine and argued below. Proved in Lean: the counter left of the seam for every width
+(`lean/Clock.lean`) and the rule for a full block of any length (`lean/FullBlock.lean`).
 
 ## Result (25 December 2026)
 
@@ -34,7 +34,11 @@ Cut the tape at the seam (cell 1, 4 or 6 right of the start cell).
 
 - **Left of the seam: a binary counter**, the same one for all three machines. The head always enters it in B or D (names
   of the third machine) and comes back in A for 3·2^w visits, then in E for 3·2^w visits, then the width w grows by one. Its
-  steps have a closed form, so it is never simulated.
+  steps have a closed form, so it is never simulated. **Proved in Lean for every w**
+  ([`lean/Clock.lean`](lean/Clock.lean), `round`), whatever stands right of the seam, as long as every visit there comes back
+  in B or D: the left side takes `120 * 2^w - 56` steps in width w. The three machines are at the start of width 1 after 289, 92 and 40
+  steps, and each halts exactly if it halts from there (`machine1`, `machine2`, `machine3`). So a machine never halts if
+  its right side answers every visit of this schedule (`never_halts`), and that is what stays open.
 - **Right of the seam**: cells, runs of a 4-cell word, and base-3 numbers in two alphabets (`1001 1000 1011` and
   `0110 0010 1110`, lowest digit first). Entering a number in E (first alphabet) or A (second) adds 1. The program checks
   the finitely many cases of this rule in the table when it starts.
