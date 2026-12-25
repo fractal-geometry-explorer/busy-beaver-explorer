@@ -1,7 +1,7 @@
 # 1RB0RF_1LC0RC_0LD1LC_1RE1LB_1RF---_1LE1RA
 
-bbchallenge id 49956, a BB(6) holdout (group G06). **Family: sweeping transducer on a block word, with a doubling chain at the
-left end (proved); the rest of the word is not decoded.**
+bbchallenge id 49956, a BB(6) holdout (group G06). **It never halts (Lean, 25 December
+2026).** Family: sweeping transducer on a block word, with a wall at the far end and a doubling chain at the near end.
 
 | state | read 0 | read 1 |
 |---|---|---|
@@ -11,6 +11,41 @@ left end (proved); the rest of the word is not decoded.**
 | D | 1RE | 1LB |
 | E | 1RF | --- |
 | F | 1LE | 1RA |
+
+## It never halts (Lean, 25 December 2026)
+
+Theorem `never_halts` in `lean/Never.lean`; `native_decide` for one finite check, the rest by the kernel.
+
+Take the tape each time the head is in C at the left end of the written cells. Every second cell is 1 and the
+others spell a word over 0 and 1, read here from the far end of the tape towards the head. Write `ps(b, w)` for the
+running parities of w, started with b, with the last one written twice.
+
+* Crossing (`cross_word`), for a word that ends in 0: `w -> 1 1 ps(1, w)`.
+* Round (`round_word`), for a word that ends in 1: `U 1 0^(2k+1) 1 N -> U 0^(2k+3) ps(0, N)`, where N has no odd run
+  of 0s between two 1s. Several rounds with N = 1 are taken together (`drain_word`).
+* The far end of the word is a wall `(110)^n`. The machine halts only if a round finds no odd run of 0s, and the wall
+  has one in each block.
+
+`Cert.lean` proves: if an automaton passes a finite check (the rules lead from accepted words to accepted words, and
+each accepted word starts with a block of the wall), the machine runs for ever from every accepted word. `WallData.lean`
+holds an automaton of 156,979 states that passes; it accepts the word of the run at step 22,047.
+
+The same table started in state F, in a mirror, is the holdout `1RB1LC_1LA---_1LD0LA_1RE0LE_0RF1RE_1LB1RD`; the automaton also accepts its
+word at step 10,804, so that machine never halts either (`never_halts'`).
+
+### How the automaton was found (`cert/run.sh`, a minute and a half)
+
+Every word behind ten blocks of wall is allowed. From these the search follows all the words that can be left with
+fewer blocks, as exact regular sets, one crossing after the other. Three things keep it small:
+
+* words already seen are taken out, and so are the words that are back behind ten blocks within three crossings
+  (computed backwards beforehand, `back.cpp`);
+* a set of more than 10,000 states is replaced by a larger, simpler one (`rgram` in `reg.hpp`), but only if no word of
+  a long test list that needs too many crossings to come back gets in;
+* the sets are kept apart by the number of blocks lost.
+
+After 16 crossings nothing is left; at most eight of the ten blocks were lost. The test list is random, so another run
+can end with another automaton. None of this has to be trusted, because Lean checks the result.
 
 ## What it does
 
@@ -42,7 +77,7 @@ rules have not been extracted. The machine halts only from the head in D on a 0 
 
 ## Status
 
-Open. Proved in Lean: the transfer and the doubling chain, for all parameters. Trusted: no halt to 7.3e12 steps
+Decided: it never halts (above). Also proved in Lean: the transfer and the doubling chain, for all parameters. Trusted: no halt to 7.3e12 steps
 (`c/transfer.c`, which applies the transfer in closed form; checked against the plain machine by
 `py/check_transfer.py`). Others report simulations to 2.4e14 steps. Trusted, 4 December 2026: `tools/c/rleaccel.cpp`
 (4b, 20 minutes) reaches 192,033,068,474,630 steps with no halt (7,232,200,000 macro steps, 258 proved cycle rules,
@@ -69,6 +104,7 @@ rules; the doubling chain above is the only closed-form era known.
 gcc -O2 -o sweeps holdouts/1RB0RF_1LC0RC_0LD1LC_1RE1LB_1RF---_1LE1RA/c/sweeps.c && ./sweeps 3000000000 1000
 gcc -O2 -o transfer holdouts/1RB0RF_1LC0RC_0LD1LC_1RE1LB_1RF---_1LE1RA/c/transfer.c && ./transfer 10000000000000 150 1000
 python3 holdouts/1RB0RF_1LC0RC_0LD1LC_1RE1LB_1RF---_1LE1RA/py/check_transfer.py
+holdouts/1RB0RF_1LC0RC_0LD1LC_1RE1LB_1RF---_1LE1RA/cert/run.sh      # finds the automaton again
 ```
 
 <!-- related machines: written by holdouts/related.py -->
@@ -82,3 +118,21 @@ Other holdouts of the list of 608 that are tied to this one. The comparison of t
 - [`1RB1LC_1LA---_1LD0LA_1RE0LE_0RF1RE_1LB1RD`](../1RB1LC_1LA---_1LD0LA_1RE0LE_0RF1RE_1LB1RD/README.md): rename A→C, B→D, C→E, D→F, E→B, F→A and exchange left and right; it is this table started in state F, in a mirror
 
 <!-- end of related machines -->
+
+## A halt needs the regular stretch to run out (25 December 2026)
+
+`lean/Shield.lean` and `lean/ShieldProof.lean` (`native_decide`), found by the screen in [WALL_SCREEN.md](../WALL_SCREEN.md): `halts_needs_short_end`. If the
+machine halts from blank tape, then at some step from 1,000,000 on
+
+- the head is at most 24 cells from the blank tape on the right;
+- none of the listed regular stretches of 24 cells (period 6) lies between;
+- the situation is none of 60 listed turns. In each of these, 22 cells of period 6 lie on the left of the head, at most 1 cells away.
+
+The proof is a closed set of 2,655 situations, 92 of them exits. It is written by
+
+    python3 tools/py/shield_exit.py 1RB0RF_1LC0RC_0LD1LC_1RE1LB_1RF---_1LE1RA R 6 6 4 24 16 40 1e6 4e6 holdouts/1RB0RF_1LC0RC_0LD1LC_1RE1LB_1RF---_1LE1RA/lean
+
+A separate direct count (`c/shield_count.cpp` in the folder of `1RB0LB_1RC1LC_1LD1RE_---0LA_1LE0RF_1RA0LF`, with left and right exchanged) finds 7,560 situations near that end without
+a block from step 10^6 to 1.5·10^10, all of them listed turns. So the run has not come to an exit. The machine stays open.
+The same table started in another state is `1RB1LC_1LA---_1LD0LA_1RE0LE_0RF1RE_1LB1RD` (left and right exchanged), which has the same kind of theorem for its own run.
+Whether the stretch can run out is open.

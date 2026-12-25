@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-25",
+ "prs": [],
+ "kind": "lemma",
+ "title": "Two machines can halt only after their regular blocks run out",
+ "text": "1RB0LB_1RC1LC_1LD1RE_---0LA_1RE0RF_1RA0LF and its sister are decoded: every long trip of the head is an exact finite transducer, and a halt is possible only at the blank left end, which a regular block protects. Lean proves that a halt needs these blocks to run out first. That has not happened in 22 billion steps. Both machines stay open.",
+ "rests": "native",
+ "machines": [
+  "1RB0LB_1RC1LC_1LD1RE_---0LA_1RE0RF_1RA0LF",
+  "1RB0LB_1RC1LC_1LD1RE_---0LA_1LE0RF_1RA0LF"
+ ]
+}

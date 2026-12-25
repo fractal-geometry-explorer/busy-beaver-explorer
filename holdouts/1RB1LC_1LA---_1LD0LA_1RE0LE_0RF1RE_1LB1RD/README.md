@@ -1,7 +1,7 @@
 # 1RB1LC_1LA---_1LD0LA_1RE0LE_0RF1RE_1LB1RD
 
-bbchallenge id 147121, a BB(6) holdout (group G06). Family: **doubling phases on a growing junk tape**. Open; a
-provable loop at the right end, steered by an irregular tape further left.
+bbchallenge id 147121, a BB(6) holdout (group G06). Family: **doubling phases on a growing junk tape**.
+**It never halts (Lean, 25 December 2026).**
 
 | state | read 0 | read 1 |
 |---|---|---|
@@ -11,6 +11,28 @@ provable loop at the right end, steered by an irregular tape further left.
 | D | 1RE | 0LE |
 | E | 0RF | 1RE |
 | F | 1LB | 1RD |
+## It never halts (Lean, 25 December 2026)
+
+Theorem `never_halts'` in `../1RB0RF_1LC0RC_0LD1LC_1RE1LB_1RF---_1LE1RA/lean/Never.lean`; `native_decide` for one finite check, the rest by the kernel.
+
+Take the tape each time the head is in C at the left end of the written cells of the mirrored machine, that is, at the right end here in
+state E. Every second cell is 1 and the
+others spell a word over 0 and 1, read here from the far end of the tape towards the head. Write `ps(b, w)` for the
+running parities of w, started with b, with the last one written twice.
+
+* Crossing (`cross_word`), for a word that ends in 0: `w -> 1 1 ps(1, w)`.
+* Round (`round_word`), for a word that ends in 1: `U 1 0^(2k+1) 1 N -> U 0^(2k+3) ps(0, N)`, where N has no odd run
+  of 0s between two 1s. Several rounds with N = 1 are taken together (`drain_word`).
+* The far end of the word is a wall `(110)^n`. The machine halts only if a round finds no odd run of 0s, and the wall
+  has one in each block.
+
+`Cert.lean`, in the same folder, proves: if an automaton passes a finite check (the rules lead from accepted words to accepted words, and
+each accepted word starts with a block of the wall), the machine runs for ever from every accepted word. `WallData.lean`
+holds an automaton of 156,979 states that passes; it accepts the word of the run at step 10,804.
+
+This machine is the table of `1RB0RF_1LC0RC_0LD1LC_1RE1LB_1RF---_1LE1RA` started in state F, in a mirror. One automaton settles both
+machines. How it was found is in that folder's README.
+
 ## What it does
 
 The left end of the tape stays put; the action is at the right end. A **phase** starts when the head, in state E,
@@ -79,7 +101,7 @@ Consequences:
   it, turns at the blank tape (`c_00`) and the right sweep restores it, one word longer. `c/leftend.c` measured
   3·10^10 steps: 181 left sweeps reached the left end, all safely; the region has n = 112 words at the end; and of
   the 172,806 other turns of left sweeps after the first 10^5 steps, none came nearer to the region than 318 cells.
-  So the open question is whether a left sweep of the wrong parity can ever cross the whole irregular tape between
+  So the question was whether a left sweep of the wrong parity can ever cross the whole irregular tape between
   the block and this region.
 
 `python3 py/sweeps.py check` runs the sweep rules and the machine side by side (3,000 turns = 800,174 steps, all
@@ -109,7 +131,7 @@ phases 15 and 19).
 `lean/WallProof.lean` (`native_decide`): `halts_needs_short_end`, if the machine halts from blank tape, then at some time after step
 300,000 the head has at most 16 written cells to its left and the situation is not one of 42 listed turns. In each of these turns
 12 cells of the regular stretch (period 6) lie at most 4 cells to the right of the head (`turns_regular`, kernel). So the left end cannot give a halt as long as its first words are intact, for whatever comes from the irregular tape: the argument about the parity of the left sweeps, made by hand until now, is covered by a theorem.
-The machine stays open: nothing here says that the stretch cannot run out.
+That the stretch cannot run out is the proof above.
 
 The certificate is two automata of 85 and 102 states, one reading each half of the tape from its far end; their closed set has 13,751
 situations, 62 of them exits. In the run all 42 turns occur, and no other situation that close to the end occurs from step
@@ -118,7 +140,7 @@ situations, 62 of them exits. In the run all 42 turns occur, and no other situat
 
 ## Status
 
-Open.
+Decided: it never halts (above).
 
 * Lean: `lean/Blank.lean` (halting configurations, no halt in 10^4 steps by the kernel, 10^7 by `native_decide`),
   `lean/Rules.lean`, `lean/Rounds.lean` (above), `lean/Sweeps.lean` (the sweep rules, and: it halts only at
@@ -133,8 +155,6 @@ Open.
 
 * Prove the doubling phase end `Y 1^7 0 1^5 0 (10)^2 | 1^P -> Y 1^5 0 (10)^2 | 1^(2P+11)` in Lean from the sweep
   rules (symtm still stops with `NeedSplit` on `(1111)^q`; chaining `e_odd`, `c_1010` crossings by hand should work).
-* An invariant for the tape between the block and the `(111110)^n` region that keeps a stopper for the wrong parity
-  in it: that would prove the machine never halts.
 
 ## Check
 

@@ -83,12 +83,12 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB0LB_1RC1LC_1LD1RE_---0LA_1RE0RF_1RA0LF</p>
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.</p>
-    <p class="asof">Status as of 4 December 2026.</p>
+    <p class="asof">Status as of 25 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
-      <p><b>The question is open.</b> Lean proves no halt in the first 10,000 steps by the kernel alone and in the first 10<sup>7</sup> with <code>native_decide</code>; the C simulator finds no halt in the first 10<sup>9</sup> steps. An exact block macro run (validated against the direct simulator) finds no halt in the first 1.04&middot;10<sup>18</sup> steps; the irregular zone collapses at tape widths growing by a factor about 2.671.</p>
+      <p><b>The question is open.</b> Lean proves no halt in the first 10,000 steps by the kernel alone and in the first 10<sup>7</sup> with <code>native_decide</code>; the C simulator finds no halt in the first 10<sup>9</sup> steps. An exact block macro run (validated against the direct simulator) finds no halt in the first 1.04&middot;10<sup>18</sup> steps; the irregular zone collapses at tape widths growing by a factor about 2.671. Lean proves that a halt needs the regular blocks at the left end of the tape to run out first; this has not happened in the first 2.2&middot;10<sup>10</sup> steps.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -138,6 +138,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>The same run, evaluated by compiled code.</p>
         <p class="where"><code>blank_runs_native</code>, <code>lean/Blank.lean</code></p>
       </div>
+      <div class="card">
+        <h3>A halt needs the regular blocks at the left end to run out first</h3>
+        <p>If the machine halts from blank tape, then at some step from 300,000 on the head is at most 84 cells from the blank tape on the left, no listed regular stretch of 24 cells lies between, and the situation is none of 5,105 listed turns, each of which has a regular stretch close behind it on the right. The proof is a closed set of 142,035 situations with exits, checked by compiled evaluation.</p>
+        <p class="where"><code>halts_needs_short_end</code>, <code>turns_shielded</code>, <code>lean/ShieldProof.lean</code>, <code>tools/py/shield_exit.py</code></p>
+      </div>
     </div>
     <h3><span class="tag t-comp">trusted</span> Computed, not proved</h3>
     <div class="cards">
@@ -161,6 +166,21 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>The macro simulator <code>msim_ca.c</code> (the exact block simulator <code>msim.c</code> of <code>holdouts/1RB0LE_0RC1RC_0RD1LA_1LD0LA_1LF1LC_---0LA</code>, blocks of 8 cells, runs of equal blocks crossed in one go when the crossing is a steady state, every macro step a run of the machine counted step for step) gives the same state, head position and tape as the direct simulator <code>tools/c/tmrun.c</code> after about 10<sup>10</sup> steps (<code>check_msim_ca.py check 1e10</code>). From blank tape it ran 1,038,592,697,103,377,208 steps without a halt (about 8 minutes), when one sweep produced more runs than the 2<sup>25</sup> the program holds (a sweep whose blocks alternate is not compressed by this simulator). This is a bounded run and says nothing about later steps.</p>
         <p class="where"><code>holdouts/1RB0LB_1RC1LC_1LD1RE_---0LA_1LE0RF_1RA0LF/c/msim_ca.c</code>, <code>holdouts/1RB0LB_1RC1LC_1LD1RE_---0LA_1LE0RF_1RA0LF/py/check_msim_ca.py</code>; <code>python3 holdouts/1RB0LB_1RC1LC_1LD1RE_---0LA_1LE0RF_1RA0LF/py/check_msim_ca.py deep 1RB0LB_1RC1LC_1LD1RE_---0LA_1RE0RF_1RA0LF 1e22 33554432</code></p>
       </div>
+      <div class="card">
+        <h3>The run has not come to such a place in 2.2&middot;10<sup>10</sup> steps</h3>
+        <p>A direct simulation looks up every situation near the left end without a regular block: 17,692,233 of them from step 3&middot;10<sup>5</sup> on, all among the listed turns.</p>
+        <p class="where"><code>c/shield_count.cpp</code>, <code>py/shield_words.py</code> in the folder of <code>1RB0LB_1RC1LC_1LD1RE_---0LA_1LE0RF_1RA0LF</code></p>
+      </div>
+      <div class="card">
+        <h3>Each long trip of the head is an exact finite transducer</h3>
+        <p>Trips to the right have 45 fronts (15 states when minimal), trips to the left 24 (20). The set is closed under every next cell, so it holds on every tape the run can meet. A halt needs <code>00</code> on a trip left, which trips right never leave behind, so it is possible only at the blank left end.</p>
+        <p class="where"><code>py/trips.py</code> in the folder of <code>1RB0LB_1RC1LC_1LD1RE_---0LA_1LE0RF_1RA0LF</code></p>
+      </div>
+      <div class="card">
+        <h3>Blocks are replaced in one fixed way</h3>
+        <p>From time to time the block (10110101)^n at the left end becomes (11111110)^n and a new block starts in front of it: 10 times in 3&middot;10<sup>10</sup> steps, with 195, 469, 1,093, 3,309, 903, 10,579, 100, 28,401 and 409 visits to the left end between them. Each time the first 40 cells of the tape run through the same seven words. Nothing shows yet that the next replacement always comes late enough.</p>
+        <p class="where"><code>c/births.c</code> in the folder of <code>1RB0LB_1RC1LC_1LD1RE_---0LA_1LE0RF_1RA0LF</code></p>
+      </div>
     </div>
     <h3><span class="tag t-heur">heuristic</span> Evidence only</h3>
     <div class="cards">
@@ -171,7 +191,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
       </div>
       <div class="card">
         <h3>Macro structure (observed)</h3>
-        <p>A left-growing bouncer: next to the left end a block (10101001)^n grows by about 50 copies per long cycle, behind it a long irregular but slowly changing stretch of 10-based words; this machine and its twin (E0 = 1LE or 1RE) behave alike.</p>
+        <p>A left-growing bouncer: next to the left end a block (10101001)^n grows by one copy every few visits; from time to time a new block starts in front of it, behind it a long irregular but slowly changing stretch of 10-based words; this machine and its twin (E0 = 1LE or 1RE) behave alike.</p>
         <p class="where">README</p>
       </div>
       <div class="card">

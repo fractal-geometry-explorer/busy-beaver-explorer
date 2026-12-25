@@ -6,12 +6,12 @@ Every open holdout whose halting question is reduced to **one stated condition**
 
 | tier | what it means | entries | machines |
 |---|---|---|---|
-| [Structural lemmas](#structural-lemmas) | A structural lemma. Lean (or Coq) proves that the machine never halts if one statement about its run holds; the statement is an invariant of tapes or rounds, believed true, and no number theory is in the way. These are the cheapest wins. | 20 | 48 |
+| [Structural lemmas](#structural-lemmas) | A structural lemma. Lean (or Coq) proves that the machine never halts if one statement about its run holds; the statement is an invariant of tapes or rounds, believed true, and no number theory is in the way. These are the cheapest wins. | 20 | 47 |
 | [Conditions that merge two questions](#conditions-that-merge-two-questions) | One condition makes two open questions one. Proving it does not decide either machine, but halves the work. | 3 | 24 |
 | [Halts-iff arithmetic orbits](#halts-iff-arithmetic-orbits) | A proved halts-iff for an explicit arithmetic orbit, or a condition that runs have shown to be a global question about the whole run (entries moved here from the other tiers say so in their note). The condition is one sentence, but it is a Collatz-like question: only a halt found by computation, or a new number-theoretic idea, settles it. | 68 | 190 |
 | [One named piece missing](#one-named-piece-missing) | One named missing piece, but not yet a precise statement with a proved reduction. Writing the statement down (and proving the reduction) would move the entry up to the lemma tier. | 11 | 20 |
 
-In all, 260 of the <!-- n:undecided -->459<!-- /n --> undecided holdouts appear on the board. The cheapest wins are at the top of the first tier; orbit entries are listed for completeness, since one sentence there is a Collatz-like problem, not a lemma.
+In all, 259 of the <!-- n:undecided -->457<!-- /n --> undecided holdouts appear on the board. The cheapest wins are at the top of the first tier; orbit entries are listed for completeness, since one sentence there is a Collatz-like problem, not a lemma.
 
 **Lemma odds.** The class column says how close each condition comes to failing when the lemma's own model is perturbed ([LEMMA_ODDS.md](LEMMA_ODDS.md)); a dot means not measured.
 
@@ -57,7 +57,7 @@ A structural lemma. Lean (or Coq) proves that the machine never halts if one sta
 | [No turn at the left end faces a dead word](#no-turn-at-the-left-end-faces-a-dead-word) | 2 | · |
 | [Every round of the two-word sweepers leaves a clean word](#every-round-of-the-two-word-sweepers-leaves-a-clean-word) | 1 | · |
 | [The stack is never emptied on a word that begins 011](#the-stack-is-never-emptied-on-a-word-that-begins-011) | 2 | · |
-| [The regular stretch is never used up](#the-regular-stretch-is-never-used-up) | 4 | · |
+| [The regular stretch is never used up](#the-regular-stretch-is-never-used-up) | 3 | · |
 | [The stack of the sweep never runs empty](#the-stack-of-the-sweep-never-runs-empty) | 1 | · |
 | [The token queue map never gets stuck](#the-token-queue-map-never-gets-stuck) | 2 | · |
 
@@ -331,18 +331,17 @@ A structural lemma. Lean (or Coq) proves that the machine never halts if one sta
 
 **Condition.** After step 18,334 (first machine) or 300,000 (the others), the head never comes near the regular end of the tape without a regular stretch of the tape next to it.
 
-**Machines (4).**
+**Machines (3).**
 
 - [1RB1LA_1RC1RD_0LA0LD_1RE1LC_0RF0LF_---0RA](1RB1LA_1RC1RD_0LA0LD_1RE1LC_0RF0LF_---0RA/)
 - [1RB1LD_0LC0RA_1RA1LC_1RE0LC_---1RF_0RD0RB](1RB1LD_0LC0RA_1RA1LC_1RE0LC_---1RF_0RD0RB/)
 - [1RB0RD_0LC1LD_1RA1LA_1RE1LB_---0RF_1RA1RF](1RB0RD_0LC1LD_1RA1LA_1RE1LB_---0RF_1RA1RF/)
-- [1RB1LC_1LA---_1LD0LA_1RE0LE_0RF1RE_1LB1RD](1RB1LC_1LA---_1LD0LA_1RE0LE_0RF1RE_1LB1RD/)
 
 **Proved.** halts_needs_short_end (lean/WallProof.lean in each folder, native_decide): a halt needs this to fail. 25 December.
 
-**Evidence.** It holds to step 3·10^9 in all four runs.
+**Evidence.** It holds to step 3·10^9 in all three runs.
 
-**Note.** Added 25 December (evening). Whether the irregular part can ever use up the stretch is open. For 1RB1LD_0LC0RA_1RA1LC_1RE0LC_---1RF_0RD0RB no finite list of forbidden patterns bounds the runs of 1s, and for 1RB1LA_1RC1RD_0LA0LD_1RE1LC_0RF0LF_---0RA counting local patterns cannot settle it. 1RB0RE_1RC1RE_1LD1LC_0RB0LC_1RF0RB_---1RA has the same theorem and its own entry in the orbit tier. No class measured.
+**Note.** Added 25 December (evening). Whether the irregular part can ever use up the stretch is open. For 1RB1LC_1LA---_1LD0LA_1RE0LE_0RF1RE_1LB1RD, which was in this entry, Lean now proves that it cannot, so that machine never halts. For 1RB1LD_0LC0RA_1RA1LC_1RE0LC_---1RF_0RD0RB no finite list of forbidden patterns bounds the runs of 1s, and for 1RB1LA_1RC1RD_0LA0LD_1RE1LC_0RF0LF_---0RA counting local patterns cannot settle it. 1RB0RE_1RC1RE_1LD1LC_0RB0LC_1RF0RB_---1RA has the same theorem and its own entry in the orbit tier. No class measured.
 
 ### The stack of the sweep never runs empty
 
@@ -1944,7 +1943,6 @@ One named missing piece, but not yet a precise statement with a proved reduction
 | [1RB1LB_0RC0LD_1LD1RE_1RC0LA_1RD1RF_0RD---](1RB1LB_0RC0LD_1LD1RE_1RC0LA_1RD1RF_0RD---/) | No level of the 4/3 stack runs out (orbit) | · |
 | [1RB1LB_1LC0RD_0LE1LA_0RF1RA_1LE0LA_---0RB](1RB1LB_1LC0RD_0LE1LA_0RF1RA_1LE0LA_---0RB/) | No lone 1 is born in the rule-102 bulk (orbit) | V |
 | [1RB1LC_0RC0RB_1LD0LA_1LE---_1LF0LA_1LA0LB](1RB1LC_0RC0RB_1LD0LA_1LE---_1LF0LA_1LA0LB/) | The up/down counters' rebuild walk always stops below the top (orbit) | V |
-| [1RB1LC_1LA---_1LD0LA_1RE0LE_0RF1RE_1LB1RD](1RB1LC_1LA---_1LD0LA_1RE0LE_0RF1RE_1LB1RD/) | The regular stretch is never used up (lemma) | · |
 | [1RB1LC_1LA0RD_0LB1LF_1RE1LC_1LC0RB_0LA---](1RB1LC_1LA0RD_0LB1LF_1RE1LC_1LC0RB_0LA---/) | No level of the 3/2 stack runs out (orbit) | · |
 | [1RB1LC_1LA0RD_1LB1LF_1LE1RE_0LA0RB_0LB---](1RB1LC_1LA0RD_1LB1LF_1LE1RE_0LA0RB_0LB---/) | No level of the 4/3 stack runs out (orbit) | · |
 | [1RB1LC_1LA0RE_0LD---_1LB1LD_1RB1RF_0LA0RB](1RB1LC_1LA0RE_0LD---_1LB1LD_1RB1RF_0LA0RB/) | The token queue map never gets stuck (lemma) | · |

@@ -83,12 +83,12 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB0RC_1LC0RB_1RE1LD_0LB0LF_---0RA_1LB1LD</p>
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.</p>
-    <p class="asof">Status as of 4 December 2026.</p>
+    <p class="asof">Status as of 25 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
-      <p><b>The question is open.</b> Sweeps back and forth over a period-7 background (0101101 and its rightward form 1010100); a clean zone of it at the left end grows steadily, the rest is a soup of (10)^k, 010, 1 1 0 pieces; a halt needs E to read 1100. Lean proves the sweep rules over the background words and the only local pattern that leads to a halt; no halt in 10<sup>9</sup> steps (direct simulator) and in 3.23&middot;10<sup>12</sup> steps (exact block macro run).</p>
+      <p><b>The question is open.</b> Sweeps back and forth over a period-7 background (0101101 and its rightward form 1010100); a clean zone of it at the left end grows steadily, the rest is a soup of (10)^k, 010, 1 1 0 pieces. It can only halt at the right end. There the tape is a second clean zone <code>(101)<sup>n</sup></code> and a fixed end word, and Lean proves that a visit of the head crosses the zone, adds five cells and one copy, and comes back without halting, for every n. Lean (compiled evaluation) proves that a halt needs this stretch to run out, and every visit in 3&middot;10<sup>10</sup> steps was such a trip, so a halt needs the soup to eat the whole zone. The soup front stays at about 0.83 of the way to the end, from 21,000 cells out to 3 million. Lean proves the sweep rules and the only local pattern that leads to a halt; no halt in 10<sup>13</sup> steps.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -145,6 +145,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>Mark the cells the head has never visited. If the run from blank tape halts, then at the halt the cell under the head and every cell to its right have never been visited. The proof is a certificate of 165 local situations, checked by the kernel against a general theorem.</p>
         <p class="where"><code>halt_untouched</code>, <code>lean/Untouched.lean</code>, <code>tools/lean/TM/Untouched.lean</code></p>
       </div>
+      <div class="card">
+        <h3>The trip to the right end</h3>
+        <p>Right of the soup the tape is a clean zone <code>(101)<sup>n</sup></code>, the end word <code>T = 01101010101101</code> and blank tape. For every n, every cell x and every tape L: <code>L x A&gt; (101)<sup>n</sup> T</code> becomes <code>L B&gt; x 01 (101)<sup>n+1</sup> T</code> in 6n+151 steps, and no step of it halts. The zone gains one copy and the tape grows by five cells.</p>
+        <p class="where"><code>trip</code>, <code>trip_no_halt</code>, <code>lean/EndTrip.lean</code></p>
+      </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
     <div class="cards">
@@ -152,6 +157,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>No halt in the first 10<sup>7</sup> steps</h3>
         <p>The same run, evaluated by compiled code.</p>
         <p class="where"><code>blank_runs_native</code>, <code>lean/Blank.lean</code></p>
+      </div>
+      <div class="card">
+        <h3>A halt needs the regular stretch at the right end to run out first</h3>
+        <p>If the machine halts from blank tape, then at some step from 300,000 on the head is at most 37 cells from the blank tape on the right, no listed regular stretch of 24 cells (period 3) lies between, and the situation is none of 194 listed turns, each of which has a regular stretch close by on the left. The proof is a closed set of 5,360 situations with exits, checked by compiled evaluation. A separate direct run finds no such situation up to step 1.5&middot;10<sup>10</sup> (trusted).</p>
+        <p class="where"><code>halts_needs_short_end</code>, <code>lean/ShieldProof.lean</code>, <code>tools/py/shield_exit.py</code></p>
       </div>
     </div>
     <h3><span class="tag t-comp">trusted</span> Computed, not proved</h3>
@@ -176,6 +186,16 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>Cut into sweeps (turn = the head moves back more than 8 cells), every sweep in the first 3&middot;10<sup>7</sup> steps is a run of a one-way transducer whose states are crossing sequences: 19 states for rightward sweeps, 18 for leftward ones. All 50 transitions pass an exact cell-by-cell check against the table, so the transducers describe a sweep exactly on every tape they accept. Busiest rewrites that change the tape: rightward <code>101</code> &rarr; <code>010</code>, leftward <code>01</code> &rarr; <code>10</code> (tape order). A run of 3&middot;10<sup>8</sup> steps needs no new state. Where a sweep stops: rightward turns are decided by the arriving state and 4 cells on each side (6 walls); leftward turns are decided by the arriving state and 8 cells on each side (16 walls) (3&middot;10<sup>7</sup> steps).</p>
         <p class="where"><code>holdouts/1RB0RC_1LC0RB_1RE1LD_0LB0LF_---0RA_1LB1LD/TRANSDUCERS.md</code>, <code>tools/sweep-transducer/</code></p>
       </div>
+      <div class="card">
+        <h3>Every visit to the end is a trip</h3>
+        <p>From step 10<sup>6</sup> to 3&middot;10<sup>10</sup>, the head stepped to 40 cells from the right end 34,364 times. Each time the state was A, and the tape from there on was the zone followed by T. So in this stretch the end is only reached by trips, and a halt would need the soup to eat the whole zone first. This agrees with the native-checked closed set above (<code>halts_needs_short_end</code>), which proves that a halt needs the regular stretch at the right end to run out.</p>
+        <p class="where"><code>c/endtrips.c</code> (<code>./endtrips 3e10 4000</code>, 3 minutes)</p>
+      </div>
+      <div class="card">
+        <h3>A conservation law inside the tape</h3>
+        <p>Away from the two ends, a weighted count of short words is the same before and after every step: 11 once, 1001 and 10101 twice each on the left of the head, every 1 on its right, and a term given by the 10 cells on each side. Checked for all 7,068 surroundings seen in 3&middot;10<sup>6</sup> steps, and in a second program at 10,721 arrivals at the right end. The law does not stop the stretch at the right end from running out.</p>
+        <p class="where"><code>py/step_law.py</code>, <code>c/right_end.c</code></p>
+      </div>
     </div>
     <h3><span class="tag t-heur">heuristic</span> Evidence only</h3>
     <div class="cards">
@@ -194,12 +214,17 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>At 10^9 steps the 10492 visits to the tape ends show 3897 different kinds of change (1865 of them first seen in the second half); the 10 most common cover only 53%. Changes stay near the ends (only 5% of visits reach the far half; median 10 words changed). The number of words on the tape keeps growing (815 → 5200 over the window), so a rule table needs list-level rules, not a fixed set of registers. The accelerated run (rleaccel_rec, setting 6b) reached about 10^6 steps. Commonest kinds: R-end visits B→E (3171 times): z0 → 2; z1 → 2, rewriting d^* to 0 i^* 0 c^* 0 at N1 | R-end visits E→B (727 times): z0 → 2; z1 → 2; z2 → y2 + 2; z3 → 2; z4 → 2, rewriting 0 d^* i^* 0 d^* e^* 0 i^* 0 c^* 0 to 00 i^* 0 c^* d^* e^* d^* at M | R-end visits E→B (486 times): z0 → 2; z1 → 2; z2 → y2 + 2; z3 → 2; z4 → 2, rewriting d^* i^* 0 d^* e^* 0 i^* 0 c^* 0 to 0100 i^* 0 c^* d^* e^* d^* at M.</p>
         <p class="where"><code>holdouts/1RB0RC_1LC0RB_1RE1LD_0LB0LF_---0RA_1LB1LD/DRAFT_RULES.md</code>, <code>tools/ruledraft/</code></p>
       </div>
+      <div class="card">
+        <h3>The soup stays behind</h3>
+        <p>Per trip the zone length changes by +3 or +1, or by &minus;1 to &minus;8 when the soup eats (never less). The mean is +0.276 copies, about 5/18, so the zone holds about a sixth of the right side: 3n/(right end) is 0.173 at 21,036 cells, 0.166 at 161,036, and 0.168 at 3,085,261 on the tape of the 10<sup>13</sup> run. After the first 100 trips it was never below 0.155. As a random walk with drift 0.28 and long-run variance about 2 per trip, the chance of reaching 0 from n is about e<sup>&minus;0.28n</sup>, below 10<sup>&minus;140</sup> at n = 1,212 (step 4.5&middot;10<sup>8</sup>).</p>
+        <p class="where"><code>c/endtrips.c</code>; <code>py/endtrip.py ckpt</code> on the checkpoint in <code>jobs/_archive/1RB0RC_1LC0RB_1RE1LD_0LB0LF_---0RA_1LB1LD-chunkrun-1e13.tar.gz</code></p>
+      </div>
     </div>
     <h3><span class="tag t-open">open</span> Open</h3>
     <div class="cards">
       <div class="card open">
         <h3>Does it halt from blank tape?</h3>
-        <p>Not known. No invariant forbidding <code>1 1 0 0</code> under E is known.</p>
+        <p>Not known. A halt needs the soup to eat the whole clean zone at the right end; no bound on how fast the soup eats it is known.</p>
       </div>
     </div>
   </section>
@@ -209,7 +234,9 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
 holdouts/1RB0RC_1LC0RB_1RE1LD_0LB0LF_---0RA_1LB1LD/lean/check.sh
 python3 holdouts/1RB0RC_1LC0RB_1RE1LD_0LB0LF_---0RA_1LB1LD/py/rules.py       # regenerates lean/Rules.lean and lean/Halt.lean
 python3 holdouts/1RB0RC_1LC0RB_1RE1LD_0LB0LF_---0RA_1LB1LD/py/passes.py blocks 2   # how each state handles two cells
-gcc -O2 -o triage tools/c/triage.c &amp;&amp; ./triage 1RB0RC_1LC0RB_1RE1LD_0LB0LF_---0RA_1LB1LD 1000000000</code></pre>
+gcc -O2 -o triage tools/c/triage.c &amp;&amp; ./triage 1RB0RC_1LC0RB_1RE1LD_0LB0LF_---0RA_1LB1LD 1000000000
+python3 holdouts/1RB0RC_1LC0RB_1RE1LD_0LB0LF_---0RA_1LB1LD/py/endtrip.py check 40   # the trip rule against simulation
+gcc -O2 -o endtrips holdouts/1RB0RC_1LC0RB_1RE1LD_0LB0LF_---0RA_1LB1LD/c/endtrips.c &amp;&amp; ./endtrips 3e10 4000   # every visit to the end, 3 minutes</code></pre>
   </section>
   <footer>
     <p>Built by <code>tools/pages/build_status.py</code> from <code>holdouts/1RB0RC_1LC0RB_1RE1LD_0LB0LF_---0RA_1LB1LD/status.json</code>; edit that file and rebuild rather than editing this page.</p>

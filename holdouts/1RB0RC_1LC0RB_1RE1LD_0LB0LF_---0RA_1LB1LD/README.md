@@ -52,14 +52,59 @@ No invariant forbidding `1 1 0 0` under E is known.
 
 Open. Proved in Lean, kernel only: the halting configurations (`step_none_iff`, `lean/Blank.lean`), no halt in 10,000 steps, the 16 sweep rules (`lean/Rules.lean`), and that every halt from blank tape passes through the pattern above (`halt_needs_pattern`, `lean/Halt.lean`). With `native_decide`: no halt in 10,000,000 steps. C: no halt in 1,000,000,000 steps.
 
+## The right end: a clean zone and a race (25 December 2026)
+
+The machine can only halt on untouched tape at the right end (`lean/Untouched.lean`). The right end is simple: right
+of the soup the tape is a **clean zone** `(101)^n`, then the end word `T = 01101010101101`, then blank tape.
+
+**The trip** (Lean, kernel, `lean/EndTrip.lean`, `trip`). For every `n`, every cell `x` and every tape `L` left of it:
+
+    L x A> (101)^n T 0^inf   ->   L B> x 01 (101)^(n+1) T 0^inf        in 6n + 151 steps, no halt on the way
+
+A crosses the zone (`101 -> 010`), the end word adds five cells, and B comes back (`010 -> 011`). The zone gains one
+copy, and `01` is left in front of it. `py/endtrip.py check 40` compares the rule with plain simulation for n = 0..40.
+
+**Every visit to the end is a trip** (computed). From step 10^6 to 3·10^10, the head stepped to 40 cells from the end
+34,364 times. Every time, the state was A, and the tape was a zone with `T` behind it
+(`c/endtrips.c`, no other entries). Between two trips the soup eats some of the zone from the left. So a halt needs
+the soup to eat the whole zone and reach `T`. The closed set of `lean/ShieldProof.lean` (`halts_needs_short_end`,
+native) proves the same need for every run: a halt needs the regular stretch at the right end to run out first. The
+trip lemma says what each visit does to that stretch.
+
+**The race** (computed). The end moves 5 cells per trip. The zone length `n` changes by +3 or +1 (the trip's copy, and
+sometimes two more copies rebuilt from the soup's edge), or by −1 to −8 when the soup eats. It never changed by less
+than −8. Over the 34,364 trips the mean change is +0.276 copies a trip, about 5/18. So the zone holds about a sixth
+of the right side, and the soup front stays at about 0.83 of the way to the end:
+
+| steps | right end (cells) | zone n | 3n / right end |
+|---|---|---|---|
+| 4.5·10^8 | 21,036 | 1,212 | 0.173 |
+| 3.8·10^9 | 61,036 | 3,560 | 0.175 |
+| 1.0·10^10 | 101,036 | 5,801 | 0.172 |
+| 2.6·10^10 | 161,036 | 8,916 | 0.166 |
+| 9.58·10^12 | 3,085,261 | 172,597 | 0.168 |
+
+The last row is the tape of the archived 10^13 run (`py/endtrip.py ckpt` on its checkpoint). After the first 100
+trips the smallest ratio was 0.155. The changes are strongly anticorrelated: the variance of a sum over 1,000 trips is
+about 1.4 per trip, against 10 for single trips. If the zone length were a random walk with drift 0.28 and variance 2
+per trip, the chance of ever reaching 0 from n would be about e^(−0.28 n). That is below 10^−140 at n = 1,212, already
+passed at step 4.5·10^8, so the heuristic odds of a halt are negligible. This is a model, not a proof. A proof needs a
+bound on how fast the soup can eat the zone, which is a statement about the soup.
+
+    python3 holdouts/1RB0RC_1LC0RB_1RE1LD_0LB0LF_---0RA_1LB1LD/py/endtrip.py check 40
+    gcc -O2 -o endtrips holdouts/1RB0RC_1LC0RB_1RE1LD_0LB0LF_---0RA_1LB1LD/c/endtrips.c && ./endtrips 3e10 4000     # 3 minutes
+
 ## For later
 
-Find the block structure of the soup and the round-trip map on it.
+Find the block structure of the soup and the round-trip map on it. At the right end the question is only how fast the soup eats
+the clean zone (see above): a bound below one copy per trip, on average over long stretches, would settle it.
 
 ## Scripts
 
 - `py/passes.py blocks K | cross | back D | tape STEPS N`: two-cell behaviour of every state, the words crossed whole, the way back from a halt, run-length tapes.
 - `py/rules.py`: writes `lean/Rules.lean` and `lean/Halt.lean`.
+- `py/endtrip.py check | ckpt`: the trip rule against simulation; the zone on a chunkrun checkpoint.
+- `c/endtrips.c`: every entry into the zone, the zone length at each trip and its changes.
 
 ## Pages
 
@@ -91,3 +136,44 @@ simulator it is the machine at block level. The exact run below uses the block m
 `lean/Untouched.lean` (kernel, written by `tools/haltside/lean_cert.py`): `halt_untouched`, if the run from blank tape halts, the
 head is then on a cell it has never visited, with untouched tape all the way to the right. How often the head reaches that end is in
 [HALT_SIDE.md](../HALT_SIDE.md).
+
+## A halt needs the regular stretch to run out (25 December 2026)
+
+`lean/Shield.lean` and `lean/ShieldProof.lean` (`native_decide`), found by the screen in [WALL_SCREEN.md](../WALL_SCREEN.md): `halts_needs_short_end`. If the
+machine halts from blank tape, then at some step from 300,000 on
+
+- the head is at most 37 cells from the blank tape on the right;
+- none of the listed regular stretches of 24 cells (period 3) lies between;
+- the situation is none of 194 listed turns. In each of these, 19 cells of period 3 lie on the left of the head, at most 18 cells away.
+
+The proof is a closed set of 5,360 situations, 230 of them exits. It is written by
+
+    python3 tools/py/shield_exit.py 1RB0RC_1LC0RB_1RE1LD_0LB0LF_---0RA_1LB1LD R 3 4 4 24 16 40 3e5 3e6 holdouts/1RB0RC_1LC0RB_1RE1LD_0LB0LF_---0RA_1LB1LD/lean
+
+A separate direct count (`c/shield_count.cpp` in the folder of `1RB0LB_1RC1LC_1LD1RE_---0LA_1LE0RF_1RA0LF`, with left and right exchanged) finds 8,558,016 situations near that end without
+a block from step 3·10^5 to 1.5·10^10, all of them listed turns. So the run has not come to an exit. The machine stays open.
+This adds to what was known: `halt_untouched` says that a halt can only happen at the blank right end, and the regular stretch of period 3 there protects it. The
+soup in the middle is still not decoded, so nothing here says whether the stretch can run out.
+
+## A conservation law inside the soup (25 December 2026)
+
+Computed and observed, not proved in Lean. The machine stays open. `c/right_end.c` looks at the tape each time the head comes back to the right end from far away;
+D is the number of cells of the clean zone, written as `(001)^*` left of the head.
+
+**A conservation law.** Write n(w) for the number of places where the word w is on the tape. At each of these arrivals, with R arrivals and L visits to
+new cells at the left end so far,
+
+    n(11) + 2 n(1001) + 2 n(10101)  =  180 + 4 R + L          cells from the first to the last 1  =  305 + 5 R + 3 L
+
+Both hold at all 10,721 arrivals tested. The first is not a matter of counting cells. It holds step by step (`py/step_law.py`): away from the ends the sum
+
+    left of the head  n(11) + 2 n(1001) + 2 n(10101),   right of the head  n(1),   plus a term given by the state and the 10 cells on each side
+
+is the same before and after every step, for all 7,068 surroundings seen in 3·10^6 steps. With one weight changed the test fails, and so it does with only 8
+cells on each side. So the soup is not free: the head only moves this quantity around, and new amounts come in only at the two ends.
+
+**It does not bound the stretch.** The soup can hold as much of the quantity per cell as the stretch does (`(10)^*` holds 1 per cell, `(001)^*` only 2/3), so
+the law allows the stretch to be turned into soup. Weights on groups of up to 10 neighbouring cells do not help either: `tools/py/wall_weights.py` (K = 5, 7, 9, right end,
+period 3, from step 3·10^5) leaves 6 cells per visit unpaid. And the largest fall of D below its maximum so far keeps growing, slowly: 46 cells at step 1.8·10^6,
+64 at 4.7·10^7, 82 at 1.0·10^10, 91 at 2.0·10^10, and none larger up to 6·10^10 steps, when D is 40,870. That looks like a random walk with upward drift, for which no fixed bound exists.
+

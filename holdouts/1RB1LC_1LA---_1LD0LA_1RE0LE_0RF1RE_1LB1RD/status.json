@@ -8,25 +8,12 @@
  "home": "../index.html",
  "source": "holdouts/1RB1LC_1LA---_1LD0LA_1RE0LE_0RF1RE_1LB1RD/status.json",
  "intro": [
-  "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
+  "This six-state, two-symbol Turing machine was one of the holdouts left open by the bbchallenge project; Lean proves here that it never halts when started on a blank tape. This page lists what has been established about it, sorted by what each result rests on."
  ],
  "asof": "Status as of 25 December 2026.",
  "verdict": [
-  "<b>The question is open, and it is now a question about one end of the tape.</b> Every move of the machine belongs to one of two <em>sweeps</em> that rewrite the tape a few cells at a time (Lean, for every tape): a left sweep in state C turns <code>b 1</code> into <code>1 &not;b</code> and <code>1010</code> into <code>1111</code> and turns back at <code>1 1 0</code>; a right sweep in state E turns <code>0 1^k 0</code> (k odd) into <code>0 (10)^((k-1)/2) 1 1</code> and turns back at an even run. Lean proves that the run from blank tape can halt only at the pattern <code>0 0 1 C&gt;0</code>. Since no rule writes two zeros side by side, that needs the left end of the tape, which is <code>(111110)^n</code>: its first word stops the one parity of left sweep that could halt there. In 3&middot;10<sup>10</sup> steps every left sweep that reached the end was of the safe parity, and none of the others came within 318 cells of it. At the right end the rounds (P, Q) &rarr; (P &minus; 2, Q + 2) are proved in Lean; a phase end is a walk of sweeps into the tape left of the block that stops at the first <em>stopper</em> (a word <code>1^k 0</code>, k &ge; 2, whose 0 has the sweep's parity): a near stopper gives P&prime; = 2P + c (the chain 37, 85, ..., 3,145,717 eats one word <code>1^7 0</code> per doubling), no stopper sends the sweeps across the whole tape and P&prime; restarts small. Lean proves that it can halt only after the regular stretch at the left end of the tape has run out: the region (111110)^n at the left end has to be broken first."
+  "<b>It never halts</b>, proved in Lean with <code>native_decide</code> for one finite check. At the right end the tape reads as a word that two simple rules rewrite, and a halt needs the wall of equal blocks at the far end of the tape to be used up. An automaton with 156,979 states describes a set of words that both rules keep, that all start with a block of the wall, and that contains the word of the run after 10,804 steps. Theorem <code>never_halts'</code> in <code>holdouts/1RB0RF_1LC0RC_0LD1LC_1RE1LB_1RF---_1LE1RA/lean/Never.lean</code>. The same proof settles 1RB0RF_1LC0RC_0LD1LC_1RE1LB_1RF---_1LE1RA, which has the same table and another start."
  ],
- "halting_odds": {
-  "asof": "8 December 2026",
-  "log10_p_ever": null,
-  "p_ever": "about 0 for structural reasons (observed, not proved)",
-  "p_hunt": "negligible",
-  "outlook": "unlikely",
-  "route": "proof",
-  "target": "regular",
-  "model": "Lean proves the run can halt only at 0 0 1 C>0, which needs a left sweep of the wrong parity to reach the left end (111110)^n. Every one of the 181 left sweeps that reached the end in 3*10^10 steps had the safe parity; under a fair-coin model that would have chance 2^-181, so the parity is almost certainly kept by a structural invariant rather than by luck.",
-  "proof": "The decoded run has no random element: the halting configuration is excluded by the shape of the run, so a proof needs the shape as an invariant (a closed set or an induction on the decoded rules).",
-  "basis": "digest claims 'The left end of the tape is (111110)^n and is reached only safely' (181 of 181 safe, no other turn within 318 cells) and the random-tape screen (all gaps between defects even); the 2^-181 is my own calculation",
-  "confidence": "medium"
- },
  "claims": [
   {
    "level": "kernel",
@@ -113,9 +100,33 @@
    "where": "<code>python3 py/sweeps.py walk 30</code> (10 minutes)"
   },
   {
+   "level": "kernel",
+   "title": "The word rules",
+   "text": "At the left end of the tape in state C, the tape is a word over 0 and 1 (every second cell is 1), read from the far end. A word that ends in 0 becomes <code>11</code> followed by its running parities (<code>cross_word</code>); in a word that ends in 1, the last odd run <code>1 0^(2k+1) 1 N</code> becomes <code>0^(2k+3)</code> followed by the running parities of N (<code>round_word</code>). For every word. Stated for the same table in the names and the direction of the other holdout.",
+   "where": "<code>holdouts/1RB0RF_1LC0RC_0LD1LC_1RE1LB_1RF---_1LE1RA/</code>: <code>lean/Sweeps.lean</code>, <code>lean/Words.lean</code>"
+  },
+  {
+   "level": "kernel",
+   "title": "A closed automaton means no halt",
+   "text": "If an automaton passes a finite check (<code>closed</code>: both rules lead from accepted words to accepted words, and every accepted word starts with a block of the wall), the machine runs for ever from every accepted word.",
+   "where": "<code>holdouts/1RB0RF_1LC0RC_0LD1LC_1RE1LB_1RF---_1LE1RA/</code>: <code>Dfa.runs</code>, <code>lean/Cert.lean</code>"
+  },
+  {
+   "level": "native",
+   "title": "The machine never halts from blank tape",
+   "text": "An automaton with 156,979 states passes that check and accepts the word on the tape after 10,804 steps. It rests on Lean's kernel and on compiled evaluation (<code>native_decide</code>) for one fact, <code>wall_ok</code>: the automaton passes the check and accepts the start words. The theorem is proved for the other holdout with this table, started in state F, and carried over by renaming the states and exchanging left and right (<code>TM.halts_mirror</code>).",
+   "where": "<code>holdouts/1RB0RF_1LC0RC_0LD1LC_1RE1LB_1RF---_1LE1RA/</code>: <code>never_halts'</code>, <code>lean/Never.lean</code>, <code>lean/WallData.lean</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "How the automaton was found",
+   "text": "Start from all words behind ten blocks of wall. Take the exact regular set of words with fewer blocks that can come out, crossing by crossing, always leaving out words already seen; a set of more than 10,000 states is replaced by a simpler larger one that adds no word from a large test list that takes too long to get back. After 16 crossings nothing is left. The program needs about a minute and its result is not trusted: Lean checks the automaton.",
+   "where": "<code>holdouts/1RB0RF_1LC0RC_0LD1LC_1RE1LB_1RF---_1LE1RA/</code>: <code>cert/run.sh</code>"
+  },
+  {
    "level": "heuristic",
-   "title": "Why it is hard",
-   "text": "What the next phase does depends on the first stopper in the tape left of the block, and the long ends rewrite that whole tape with the sweep rules each time; nothing regular has been found in what they leave, so whether a left sweep of the wrong parity can ever cross all of it to the <code>(111110)^n</code> end is not known.",
+   "title": "Why it looked hard",
+   "text": "What the next phase does depends on the first stopper in the tape left of the block, and the long ends rewrite that whole tape with the sweep rules each time; nothing regular has been found in what they leave, so whether a left sweep of the wrong parity can ever cross all of it to the <code>(111110)^n</code> end is not known. The proof does not need to know: it follows every word that can be left in front of the wall, not the ones that occur.",
    "where": ""
   },
   {
@@ -143,12 +154,6 @@
    "where": "<code>tools/c/run_growth.cpp</code>, <code>holdouts/WALL_SCREEN.md</code>"
   },
   {
-   "level": "open",
-   "title": "Does it halt from blank tape?",
-   "text": "Equivalent to: does a left sweep ever reach <code>0 0 1 C&gt;0</code>, that is, cross the whole tape to its left end with the wrong parity? <b>Next step (5 December 2026).</b> Prove that the left end stays <code>(111110)<sup>n</sup></code> and that every left sweep reaching it has the safe parity, as <code>c/leftend.c</code> sees for 3&middot;10<sup>10</sup> steps; with <code>run_halts_only_at_pattern</code> that would prove the machine never halts.",
-   "where": ""
-  },
-  {
    "level": "trusted",
    "title": "Related holdouts",
    "text": "The same table as 1RB0RF_1LC0RC_0LD1LC_1RE1LB_1RF---_1LE1RA up to renaming and mirroring, started in another state; no common configuration in the first 10<sup>7</sup> steps of each.",
@@ -159,11 +164,17 @@
   ". /etc/profile.d/lean.sh",
   "holdouts/1RB1LC_1LA---_1LD0LA_1RE0LE_0RF1RE_1LB1RD/lean/check.sh",
   "python3 holdouts/1RB1LC_1LA---_1LD0LA_1RE0LE_0RF1RE_1LB1RD/py/phases.py 156 1     # phase, P, bits of P, stack entries, tape left of the block",
-  "python3 holdouts/1RB1LC_1LA---_1LD0LA_1RE0LE_0RF1RE_1LB1RD/py/phase_ends.py 36   # depth of each phase end, 20 minutes"
+  "python3 holdouts/1RB1LC_1LA---_1LD0LA_1RE0LE_0RF1RE_1LB1RD/py/phase_ends.py 36   # depth of each phase end, 20 minutes",
+  "holdouts/1RB0RF_1LC0RC_0LD1LC_1RE1LB_1RF---_1LE1RA/cert/run.sh      # finds the automaton again, about a minute and a half"
  ],
  "explainer": {
-  "lede": "Nobody knows. The machine only ever sweeps: left sweeps and right sweeps that rewrite the tape a couple of cells at a time. At the right end they make a simple, provable loop that trades a block of ones for pairs <code>10</code>; between blocks they walk into the jumble left of the block. It could only halt if a left sweep of the wrong parity crossed all of that jumble to the far end.",
+  "lede": "No, it runs for ever. The machine only ever sweeps: left sweeps and right sweeps that rewrite the tape a couple of cells at a time. It could halt only if the wall <code>111110 111110 ...</code> at the left end were used up. Lean proves that this never happens: a finite automaton describes every tape that can follow, and the wall is still there in each of them.",
   "facts": [
+   {
+    "level": "native",
+    "value": "never halts",
+    "text": "Proved in Lean (kernel and one <code>native_decide</code> check of an automaton with 156,979 states)."
+   },
    {
     "level": "kernel",
     "value": "1 pattern",
@@ -200,11 +211,15 @@
   },
   "sections": [
    {
-    "id": "next",
-    "eyebrow": "Next",
-    "heading": "What to try next",
+    "id": "proof",
+    "eyebrow": "The proof",
+    "heading": "Why it never halts: the wall is never used up",
     "html": [
-     "<p><b>Next step (5 December 2026).</b> Prove that the left end stays <code>(111110)<sup>n</sup></code> and that every left sweep reaching it has the safe parity, as <code>c/leftend.c</code> sees for 3&middot;10<sup>10</sup> steps; with <code>run_halts_only_at_pattern</code> that would prove the machine never halts.</p>"
+     "<p>The proof is written for the other holdout with this table, in which left and right are exchanged, so here the wall <code>(111110)^n</code> stands at the left end and the head comes back to the right end. Look at the tape each time the head comes to the right end of the written cells, in state E. Every second cell is then a 1, and the cells between them spell a word of 0s and 1s. We read this word from the far end of the tape towards the head. Two rules, proved in Lean for every word, say how it changes:</p>",
+     "<ul><li><b>Crossing</b> (the word ends in 0). The head crosses the whole tape and comes back. Each letter becomes the running parity of the 1s read so far, and the word gets longer.</li><li><b>Round</b> (the word ends in 1). The head turns at the last odd run of 0s, <code>1 0^(2k+1) 1</code>, and turns the 1s on both sides of it into 0s, so the run is two longer. Only the end of the word near the head changes.</li></ul>",
+     "<p>The far end of the word is a <em>wall</em> of equal blocks, <code>110 110 110 ...</code>. The machine can halt only when a round has no odd run of 0s to turn at. Each block of the wall has one, so a halt needs the wall to be used up first.</p>",
+     "<p>A few rounds can eat blocks of the wall, but a crossing usually gives one back. The question is whether the machine can ever eat all of them. The answer is a finite list of patterns: an automaton with 156,979 states that reads a word and accepts it or not. Lean checks three things about it. Every accepted word starts with a block of the wall. The rules lead from every accepted word to another accepted word. And the run from blank tape is at an accepted word after 10,804 steps. So the wall is never used up, and the machine never halts.</p>",
+     "<p>The automaton allows any word behind ten blocks. A search then followed, crossing by crossing, all the words that can be left when blocks are lost. In that search at most eight of the ten were lost, and after sixteen crossings every word was back behind ten blocks. How the automaton was found does not matter for the proof, because Lean checks the finished automaton.</p>"
     ]
    },
    {
@@ -278,6 +293,6 @@
   ]
  },
  "family": "doubling phases on a growing junk tape",
- "summary": "Two sweeps that rewrite a couple of cells at a time (proved in Lean); it can halt only where a left sweep of the wrong parity reaches the left end, which is (111110)^n. Phases at the right end double P or restart it, depending on the first stopper in the irregular tape left of the block. Open. Accelerated run: no halt in 1.84e14 steps.",
- "decision": "open"
+ "summary": "Never halts (Lean, with native_decide): a halt needs the wall (111110)^n at the left end to be used up, and a regular set of words (156,979 states), closed under the two rewriting rules, keeps at least one block. Same proof as for 1RB0RF_1LC0RC_0LD1LC_1RE1LB_1RF---_1LE1RA. Phases at the right end double P or restart it.",
+ "decision": "nonhalting"
 }

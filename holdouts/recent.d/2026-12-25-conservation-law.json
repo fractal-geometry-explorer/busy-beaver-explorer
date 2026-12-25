@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-25",
+ "prs": [],
+ "kind": "structure",
+ "title": "A conservation law in a holdout that was not decoded",
+ "text": "In 1RB0RC_1LC0RB_1RE1LD_0LB0LF_---0RA_1LB1LD a weighted count of short words stays the same at every step away from the ends of the tape. The irregular middle is therefore not free. The law does not prove that the regular stretch at the right end never runs out, so the machine stays open.",
+ "rests": "computation",
+ "machines": [
+  "1RB0RC_1LC0RB_1RE1LD_0LB0LF_---0RA_1LB1LD"
+ ]
+}

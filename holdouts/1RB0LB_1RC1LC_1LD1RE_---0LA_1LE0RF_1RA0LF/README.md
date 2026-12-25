@@ -21,8 +21,8 @@ decision. Lean (`lean/Blank.lean`): no halt in 10^7 steps; C (`tools/c/triage.c`
 The two machines `1RB0LB_1RC1LC_1LD1RE_---0LA_1LE0RF_1RA0LF` and `1RB0LB_1RC1LC_1LD1RE_---0LA_1RE0RF_1RA0LF` differ only
 in E0 (1LE or 1RE) and look alike. Next to the left end the tape is `(01)^4 (10101001)^n` followed by a long stretch
 built from the words `10`, `01`, `0110`, `1001` (e.g. `(10)^10 010110100101 (10)^3 01100101100110 (1001)^3 ...`). The
-block count n grows in long cycles, by about 50 per cycle (16, 65, 33, 82, 133, 183, ... at successive samples: it
-also drops when a cycle restructures the boundary), and the stretch behind it changes only near its left end. The
+block count n grows by one every few visits to the left end. It does not drop: from time to time a new block starts at the
+left end in front of the old one (see [What a halt needs](#what-a-halt-needs-25-december-2026)). The stretch behind it changes only near its left end. The
 halt is D0, reached only if the head reads a 0 in state D, which has not happened in 10^9 steps.
 
 ## Decode (14 December 2026)
@@ -31,8 +31,8 @@ See [the decode notes](../1RB0LB_1RC1LC_1LD1RE_---0LA_1LE0RF_1RA0LF/decode/NOTES
 
 ## For later
 
-Find the cycle: what one long cycle does to n and to the boundary words; then whether the stretch behind is a
-counter that can feed D a 0.
+Prove that a new block starts only after the last one has become long; see the end of
+[What a halt needs](#what-a-halt-needs-25-december-2026).
 
 ## First look
 
@@ -99,3 +99,51 @@ DeepMind's `HasStackReduction` file for this machine (cryptids PR 58, `StackRedu
 `lean/Untouched.lean` (kernel, written by `tools/haltside/lean_cert.py`): `halt_untouched`, if the run from blank tape halts, the
 head is then on a cell it has never visited, with untouched tape all the way to the left. How often the head reaches that end is in
 [HALT_SIDE.md](../HALT_SIDE.md).
+
+## What a halt needs (25 December 2026)
+
+The machine and its sister `1RB0LB_1RC1LC_1LD1RE_---0LA_1RE0RF_1RA0LF` were decoded together. Both stay open.
+
+**One trip of the head (`py/trips.py`; computed, not in Lean).** Call a trip the way of the head from a turning place near one end of
+the tape to the next turning place, with steps back of at most 9 cells. What a trip writes is an exact finite transducer. It is closed under
+both values of every next cell, so it holds on every tape the run can meet and is not read off a sample: 49 fronts for trips right
+(20 states when minimal) and 24 for trips left (20 when minimal). The head halts only if it reads `00` on a trip left. Trips right
+never leave `00` behind. So a halt is possible only at the blank left end, when the head arrives there in the wrong state. This agrees with
+`halt_untouched` above.
+
+**The block is a shield (observed).** A regular block `(10110101)^n` lies at the left end. A trip left either turns within a few cells of
+the right edge of the block, or runs through the block and arrives in the good state. A trip of one kind leaves the block as it is. A trip of
+the other kind turns the whole block into `(11111110)^n`, and a new block of `10110101` starts in front of it. This happened at steps
+626,709; 2,083,976; 6,979,601; 27,379,324; 172,182,467; 1,052,044,836; 1,073,590,933 and 6,123,066,282 within the first 3·10^10 steps (`c/births.c`), with
+171, 346, 815, 2,320, 5,778, 78 and 13,952 visits to the left end between them. From the first of these steps on, the first 40 cells of the tape take only
+seven values, and all 8 replacements go through them in the same order:
+
+  1. `1011111110110111111101111111011111110111`
+  2. `1011010110110101101111011010110111111011`
+  3. `1011010110110101101111111110110111111011`
+  4. `1011010110110101101101011011010110101101`
+  5. `1011010110110101101101011011010110110111`
+  6. `1011010110110101101101011011010110111111`
+  7. `1011010110110101101101011011010110110101`
+
+While the new block is short, there are entries from the right that would halt on it, but the old block keeps them out.
+
+**Lean (`lean/Shield.lean`, `lean/ShieldProof.lean`; `native_decide`).** `halts_needs_short_end`: if the machine halts from blank tape, then at
+some step from 1,300,000 on the shield has run out. That means:
+
+- the head is at most 88 cells from the blank tape on the left;
+- none of the listed regular stretches of 24 cells (period 8) lies between;
+- the situation is none of 4,635 listed turns. In each of these, 24 cells of period 8 lie close behind on the right
+  (`turns_shielded`).
+
+The proof is a closed set of 105,218 situations given by two automata (2,513 and 848 states), with exits. It is written by
+
+    python3 tools/py/shield_exit.py 1RB0LB_1RC1LC_1LD1RE_---0LA_1LE0RF_1RA0LF L 8 8 4 24 16 100 1.3e6 2.6e6 holdouts/1RB0LB_1RC1LC_1LD1RE_---0LA_1LE0RF_1RA0LF/lean
+
+**Independent count.** `c/shield_count.cpp` runs the machine directly and looks up every situation near the left end without a block. In the
+first 2.2·10^10 steps there are 16,346,742 of them from step 1.3·10^6 on, and all are listed turns. So the run has never come to
+an exit. With only the first 200 turns listed the count reports unlisted ones, as it should.
+
+**What is missing.** A proof that a new block never starts while the last ones are still short. The shortest gap so far is 78 visits. The
+visits between two replacements are set by the irregular stretch on the right, for which no rule is known. If the gaps keep
+growing on the whole, as they do so far, the machine never halts. That is an expectation, not a result.

@@ -1,7 +1,7 @@
 {
  "_source": "holdouts/regroup.py, 9 December 2026. Families of the undecided holdouts (standing open, cryptid or pr on the index) that one proof technique could settle together; ranked R01 first. 'set' is the table set (single-linkage at table distance <= 1 up to renaming and mirror; T1 is the largest, and table_sets names each by its smallest member); 'old' is the 13 November family; 'pending' are the machines whose only proof is an uncompiled outside pull request.",
  "asof": "9 December 2026",
- "undecided": 459,
+ "undecided": 457,
  "families": [
   {
    "id": "R01",
@@ -4490,7 +4490,7 @@
      "pr": [],
      "map": false,
      "dm": "",
-     "route": "decode",
+     "route": "proof",
      "tier": "",
      "threads": []
     },
@@ -4593,22 +4593,6 @@
      "threads": []
     },
     {
-     "m": "1RB0RF_1LC0RC_0LD1LC_1RE1LB_1RF---_1LE1RA",
-     "id": 49956,
-     "st": "open",
-     "tc": "Chaotic Ack-like Bell",
-     "old": "F01",
-     "set": "T113",
-     "set_size": 2,
-     "folder": "holdouts/1RB0RF_1LC0RC_0LD1LC_1RE1LB_1RF---_1LE1RA",
-     "pr": [],
-     "map": false,
-     "dm": "",
-     "route": "decode",
-     "tier": "",
-     "threads": []
-    },
-    {
      "m": "1RB0RF_1RC0RD_1LD1LB_1RE0LC_1RA1RD_1RD---",
      "id": 92022,
      "st": "open",
@@ -4638,22 +4622,6 @@
      "dm": "",
      "route": "decode",
      "tier": "",
-     "threads": []
-    },
-    {
-     "m": "1RB1LC_1LA---_1LD0LA_1RE0LE_0RF1RE_1LB1RD",
-     "id": 147121,
-     "st": "open",
-     "tc": "Chaotic Ack-like Bell",
-     "old": "F01",
-     "set": "T113",
-     "set_size": 2,
-     "folder": "holdouts/1RB1LC_1LA---_1LD0LA_1RE0LE_0RF1RE_1LB1RD",
-     "pr": [],
-     "map": false,
-     "dm": "",
-     "route": "proof",
-     "tier": "lemma",
      "threads": []
     },
     {
@@ -6363,7 +6331,7 @@
      "pr": [],
      "map": false,
      "dm": "",
-     "route": "decode",
+     "route": "proof",
      "tier": "",
      "threads": []
     },
@@ -6379,7 +6347,7 @@
      "pr": [],
      "map": false,
      "dm": "",
-     "route": "decode",
+     "route": "proof",
      "tier": "",
      "threads": []
     },
@@ -8014,6 +7982,12 @@
    "folder": "holdouts/1RB0RF_1LC---_1RD0LC_0RE0RD_1LF1LC_1LE1RA"
   },
   {
+   "m": "1RB0RF_1LC0RC_0LD1LC_1RE1LB_1RF---_1LE1RA",
+   "family": "F01",
+   "st": "here",
+   "folder": "holdouts/1RB0RF_1LC0RC_0LD1LC_1RE1LB_1RF---_1LE1RA"
+  },
+  {
    "m": "1RB0RF_1RC1RE_0LD---_1LE1LD_1RF0RF_0RA0LB",
    "family": "F11",
    "st": "here",
@@ -8024,6 +7998,12 @@
    "family": "F02",
    "st": "outside",
    "folder": "holdouts/1RB1LB_1RC1LE_1RD0LF_0LA0RD_---1LD_0LD1LF"
+  },
+  {
+   "m": "1RB1LC_1LA---_1LD0LA_1RE0LE_0RF1RE_1LB1RD",
+   "family": "F01",
+   "st": "here",
+   "folder": "holdouts/1RB1LC_1LA---_1LD0LA_1RE0LE_0RF1RE_1LB1RD"
   },
   {
    "m": "1RB1LC_1LA1LD_1LD0LC_0LE0RD_1RA1LF_1RC---",
@@ -8410,7 +8390,6 @@
   "1RB0RF_1LC---_1LF1LD_1RE0LD_0RC0RE_1LC1RA": "R15",
   "1RB0RF_1LC0RA_0LD0LB_1RD1LE_0RC0RA_1RA---": "F06",
   "1RB0RF_1LC0RA_1LD1LB_0LE---_1LA0LA_1RE1LD": "F01",
-  "1RB0RF_1LC0RC_0LD1LC_1RE1LB_1RF---_1LE1RA": "F01",
   "1RB0RF_1LC0RD_1LA0LD_1LE0RA_0LB---_0LB1RB": "F07",
   "1RB0RF_1LC1LF_1RD1LC_---1RE_0RC1RF_1RA0LB": "F02",
   "1RB0RF_1LC1RD_1LA1LC_1RA1RE_0RB0LD_---0LC": "F11",
@@ -8448,7 +8427,6 @@
   "1RB1LB_1RC1LD_1LA1RE_1RD0LA_0RB0RF_0RA---": "R15",
   "1RB1LC_0LC---_1RE1LD_1RD0LA_1RF0RC_0RA1RC": "F06",
   "1RB1LC_0RC0RB_1LD0LA_1LE---_1LF0LA_1LA0LB": "R07",
-  "1RB1LC_1LA---_1LD0LA_1RE0LE_0RF1RE_1LB1RD": "F01",
   "1RB1LC_1LA0RD_0LB1LF_1RE1LC_1LC0RB_0LA---": "R15",
   "1RB1LC_1LA0RD_1LB1LF_1LE1RE_0LA0RB_0LB---": "R15",
   "1RB1LC_1LA0RE_0LD---_1LB1LD_1RB1RF_0LA0RB": "F01",

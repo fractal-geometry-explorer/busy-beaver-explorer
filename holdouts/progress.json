@@ -4,13 +4,13 @@
  "counts": {
   "total": 608,
   "list": 515,
-  "decided": 149,
-  "undecided": 459,
-  "undecided_on_list": 458,
-  "decided_here": 26,
+  "decided": 151,
+  "undecided": 457,
+  "undecided_on_list": 456,
+  "decided_here": 28,
   "decided_outside": 123,
   "halts": 53,
-  "nonhalting": 96
+  "nonhalting": 98
  },
  "groups": {
   "here": "This repository",
@@ -3220,6 +3220,25 @@
    }
   },
   {
+   "m": "1RB0RF_1LC0RC_0LD1LC_1RE1LB_1RF---_1LE1RA",
+   "v": "nonhalting",
+   "st": "here",
+   "p": "1RB0RF_1LC0RC_0LD1LC_1RE1LB_1RF---_1LE1RA/proof-status.html",
+   "date": "2026-12-25",
+   "who": "This repository",
+   "group": "here",
+   "src": "Lean here",
+   "also": [],
+   "here_date": "2026-12-25",
+   "tech": "N",
+   "basis": "default",
+   "up": {
+    "merged": "",
+    "pr": null,
+    "off_list": false
+   }
+  },
+  {
    "m": "1RB0RF_1RC1RE_0LD---_1LE1LD_1RF0RF_0RA0LB",
    "v": "halts",
    "st": "here",
@@ -3231,6 +3250,25 @@
    "also": [],
    "here_date": "2026-12-25",
    "tech": "H",
+   "basis": "default",
+   "up": {
+    "merged": "",
+    "pr": null,
+    "off_list": false
+   }
+  },
+  {
+   "m": "1RB1LC_1LA---_1LD0LA_1RE0LE_0RF1RE_1LB1RD",
+   "v": "nonhalting",
+   "st": "here",
+   "p": "1RB1LC_1LA---_1LD0LA_1RE0LE_0RF1RE_1LB1RD/proof-status.html",
+   "date": "2026-12-25",
+   "who": "This repository",
+   "group": "here",
+   "src": "Lean here",
+   "also": [],
+   "here_date": "2026-12-25",
+   "tech": "N",
    "basis": "default",
    "up": {
     "merged": "",

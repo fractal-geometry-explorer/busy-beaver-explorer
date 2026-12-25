@@ -387,6 +387,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>py/longer_gap.py</code></p>
       </div>
       <div class="card">
+        <h3>The tape of one round gives the next one, but no simple rule for it was found</h3>
+        <p>One round can be computed from its word alone, and gives exactly the next word (rounds 2, 3 and 4). Long runs of equal tokens in the word mostly follow a simple rule: with 2 tokens more in the run, one run of the next word has 10 more, and nothing else changes. This held for 48 of the 51 runs of 20 and more tokens that were tested. The short pieces do not follow it: most changes of a single token run give a next word made of other pieces, often from its left end on. So no short list of pieces was found that a proof for all rounds could work with. These are tests, not a proof that there is no such list.</p>
+        <p class="where"><code>py/next_word.py</code></p>
+      </div>
+      <div class="card">
         <h3>No round comes back to an earlier form</h3>
         <p>Call two tapes, seen when the head arrives at the left end, of the same form if they list the same tokens in the same order once the lengths of the runs are ignored. From X(0, M, b) a form does come back, but only while a regime lasts: always at most 3 arrivals after its last visit, and never once the regime has ended. Checked for every b from 36 to 67 over 2&middot;10<sup>9</sup> steps, and over 1.2&middot;10<sup>12</sup> steps for b = 41, 50 and 66 (277,000 arrivals each). The simplest tape of each round has 79, about 290, 758, 1,361 and 2,236 runs in rounds 1 to 5, about the same for these three counts b, and the longest list of equal runs shared by two consecutive rounds is 8, 13, 56 and 75 runs. So up to there every round writes a new and longer fixed part, and an induction on the count alone has nothing to start from. Measured, not proved; a later return is not excluded.</p>
         <p class="where"><code>holdouts/1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA/c/returns.cpp</code> (<code>./returns 66 1.2e12</code>, about 10 minutes)</p>
@@ -533,6 +538,7 @@ python3 holdouts/1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA/py/open_place.py 4000
 python3 holdouts/1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA/py/odd_pieces.py 100000   # about 8 minutes
 python3 holdouts/1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA/py/far_walk.py   # about 1 minute; much further out: see its first lines
 python3 holdouts/1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA/py/longer_gap.py   # about 15 seconds; with 4 also round 4, about 2 minutes
+python3 holdouts/1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA/py/next_word.py   # about 1 minute; with 4 also a sample of round 4, about 3 minutes
 python3 holdouts/1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA/py/end_table.py table   # also: control, family</code></pre>
   </section>
   <footer>

@@ -10,22 +10,22 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 4 December 2026.",
+ "asof": "Status as of 25 December 2026.",
  "verdict": [
-  "<b>The question is open.</b> Lean proves no halt in the first 10,000 steps by the kernel alone and in the first 10<sup>7</sup> with <code>native_decide</code>; the C simulator finds no halt in the first 10<sup>9</sup> steps. An exact block macro run (validated against the direct simulator) finds no halt in the first 3.43&middot;10<sup>18</sup> steps; the irregular zone collapses at tape widths growing by a factor 2.400."
+  "<b>The question is open.</b> Lean proves no halt in the first 10,000 steps by the kernel alone and in the first 10<sup>7</sup> with <code>native_decide</code>; the C simulator finds no halt in the first 10<sup>9</sup> steps. An exact block macro run (validated against the direct simulator) finds no halt in the first 3.43&middot;10<sup>18</sup> steps; the irregular zone collapses at tape widths growing by a factor 2.400. Lean proves that a halt needs the regular blocks at the left end of the tape to run out first; this has not happened in the first 2.2&middot;10<sup>10</sup> steps."
  ],
  "halting_odds": {
-  "asof": "8 December 2026",
+  "asof": "25 December 2026",
   "log10_p_ever": null,
   "p_ever": "no model yet",
   "p_hunt": "not estimated",
-  "outlook": "unknown",
-  "route": "decode",
+  "outlook": "unlikely",
+  "route": "proof",
   "target": "unknown",
-  "model": "A left-growing bouncer with an irregular zone that collapses at widths growing by a fixed factor; the rule for one collapse round and the route to the halting transition D0 are not known.",
-  "proof": "No random model yet.",
-  "basis": "status claims 'The zone collapses' and the open item",
-  "confidence": "medium"
+  "model": "A regular block at the left end protects the only place where the machine can halt. Now and then it is replaced by a new block, always in the same way. A halt needs a new block to start while the last ones are still short.",
+  "proof": "Show that a new block starts only after the last one has become long.",
+  "basis": "status claims 'A halt needs the regular blocks at the left end to run out first' and 'Blocks are replaced in one fixed way'",
+  "confidence": "low"
  },
  "claims": [
   {
@@ -67,7 +67,7 @@
   {
    "level": "heuristic",
    "title": "Macro structure (observed)",
-   "text": "A left-growing bouncer: next to the left end a block (10101001)^n grows by about 50 copies per long cycle, behind it a long irregular but slowly changing stretch of 10-based words; this machine and its twin (E0 = 1LE or 1RE) behave alike.",
+   "text": "A left-growing bouncer: next to the left end a block (10101001)^n grows by one copy every few visits; from time to time a new block starts in front of it, behind it a long irregular but slowly changing stretch of 10-based words; this machine and its twin (E0 = 1LE or 1RE) behave alike.",
    "where": "README"
   },
   {
@@ -105,6 +105,30 @@
    "title": "It can only halt on untouched tape at the left end",
    "text": "Mark the cells the head has never visited. If the run from blank tape halts, then at the halt the cell under the head and every cell to its left have never been visited. The proof is a certificate of 150 local situations, checked by the kernel against a general theorem.",
    "where": "<code>halt_untouched</code>, <code>lean/Untouched.lean</code>, <code>tools/lean/TM/Untouched.lean</code>"
+  },
+  {
+   "level": "native",
+   "title": "A halt needs the regular blocks at the left end to run out first",
+   "text": "If the machine halts from blank tape, then at some step from 1,300,000 on the head is at most 88 cells from the blank tape on the left, no listed regular stretch of 24 cells lies between, and the situation is none of 4,635 listed turns, each of which has a regular stretch close behind it on the right. The proof is a closed set of 105,218 situations with exits, checked by compiled evaluation.",
+   "where": "<code>halts_needs_short_end</code>, <code>turns_shielded</code>, <code>lean/ShieldProof.lean</code>, <code>tools/py/shield_exit.py</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "The run has not come to such a place in 2.2&middot;10<sup>10</sup> steps",
+   "text": "A direct simulation looks up every situation near the left end without a regular block: 16,346,742 of them from step 1.3&middot;10<sup>6</sup> on, all among the listed turns.",
+   "where": "<code>c/shield_count.cpp</code>, <code>py/shield_words.py</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "Each long trip of the head is an exact finite transducer",
+   "text": "Trips to the right have 49 fronts (20 states when minimal), trips to the left 24 (20). The set is closed under every next cell, so it holds on every tape the run can meet. A halt needs <code>00</code> on a trip left, which trips right never leave behind, so it is possible only at the blank left end.",
+   "where": "<code>py/trips.py</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "Blocks are replaced in one fixed way",
+   "text": "From time to time the block (10110101)^n at the left end becomes (11111110)^n and a new block starts in front of it: 8 times in 3&middot;10<sup>10</sup> steps, with 171, 346, 815, 2,320, 5,778, 78 and 13,952 visits to the left end between them. Each time the first 40 cells of the tape run through the same seven words. Nothing shows yet that the next replacement always comes late enough.",
+   "where": "<code>c/births.c</code>"
   },
   {
    "level": "open",
@@ -156,8 +180,8 @@
     "eyebrow": "Macro structure (observed)",
     "heading": "A growing block and its wake",
     "html": [
-     "<p>Next to the left end the tape is a block <code>(10101001)^n</code>; behind it a long stretch made of the words <code>10</code>, <code>01</code>, <code>0110</code> and <code>1001</code> that changes only near its left end. The block grows by about 50 copies per long cycle of the head. This machine and its twin, which differs only in what state E does on a 0, behave alike.</p>",
-     "<p>This is read off long runs, not yet proved: the next step is to state these patterns as rules, prove them with <code>tools/py/bbtools/symtm.py</code>, and see whether the counters can ever reach the configuration that halts.</p>"
+     "<p>Next to the left end the tape is a block <code>(10101001)^n</code>; behind it a long stretch made of the words <code>10</code>, <code>01</code>, <code>0110</code> and <code>1001</code> that changes only near its left end. The block grows by one copy every few visits of the head, and from time to time a new block starts in front of it. This machine and its twin, which differs only in what state E does on a 0, behave alike.</p>",
+     "<p>The machine can halt only when the head reaches the blank left end in the wrong state. The block prevents that: every trip of the head that runs through it arrives in the right state. When a new block starts, the old one, now <code>(11111110)^n</code>, protects it while it is short. Lean proves that a halt needs these blocks to run out first. What is missing is a proof that they never do.</p>"
     ]
    },
    {

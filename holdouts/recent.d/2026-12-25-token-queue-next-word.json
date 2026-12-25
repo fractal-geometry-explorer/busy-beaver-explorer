@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-25",
+ "prs": [],
+ "kind": "negative",
+ "title": "Two token queue machines: no simple rule found from one round to the next",
+ "text": "1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA and 1RB1LC_1LA0RE_0LD---_1LB1LD_1RB1RF_0LA0RB go through rounds, and the tape of one round decides the next. Long runs of equal tokens follow a simple rule: 2 tokens more give 10 more in the next round, and nothing else changes, for 48 of the 51 long runs tested. The short pieces between them do not: a small change there often changes the next tape almost from its left end on. So no short list of pieces was found that a proof for all rounds could work with. Both machines stay open.",
+ "rests": "computed (next_word.py)",
+ "machines": [
+  "1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA",
+  "1RB1LC_1LA0RE_0LD---_1LB1LD_1RB1RF_0LA0RB"
+ ]
+}

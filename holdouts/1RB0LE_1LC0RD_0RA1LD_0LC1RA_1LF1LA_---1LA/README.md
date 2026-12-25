@@ -123,3 +123,20 @@ The macro simulator `c/msim.c` (a copy of the one in holdouts/1RB0LB_1RC0LA_1LB0
 `lean/Untouched.lean` (kernel, written by `tools/haltside/lean_cert.py`): `halt_untouched`, if the run from blank tape halts, the
 head is then on a cell it has never visited, with untouched tape all the way to the left. How often the head reaches that end is in
 [HALT_SIDE.md](../HALT_SIDE.md).
+
+## A halt needs the regular stretch to run out (25 December 2026)
+
+`lean/Shield.lean` and `lean/ShieldProof.lean` (`native_decide`), found by the screen in [WALL_SCREEN.md](../WALL_SCREEN.md): `halts_needs_short_end`. If the
+machine halts from blank tape, then at some step from 20,000 on
+
+- the head is at most 25 cells from the blank tape on the left;
+- none of the listed regular stretches of 24 cells (period 3) lies between;
+- the situation is none of 588 listed turns. In each of these, 19 cells of period 3 lie on the right of the head, at most 20 cells away.
+
+The proof is a closed set of 4,996 situations, 281 of them exits. It is written by
+
+    python3 tools/py/shield_exit.py 1RB0LE_1LC0RD_0RA1LD_0LC1RA_1LF1LA_---1LA L 3 4 4 24 16 40 2e4 2e5 holdouts/1RB0LE_1LC0RD_0RA1LD_0LC1RA_1LF1LA_---1LA/lean
+
+A separate direct count (`c/shield_count.cpp` in the folder of `1RB0LB_1RC1LC_1LD1RE_---0LA_1LE0RF_1RA0LF`) finds 4,709,544 situations near that end without
+a block from step 2·10^4 to 1.5·10^10, all of them listed turns. So the run has not come to an exit. The machine stays open.
+The round map above says more about this machine than the theorem does, but the map is not proved in Lean and the theorem is.
