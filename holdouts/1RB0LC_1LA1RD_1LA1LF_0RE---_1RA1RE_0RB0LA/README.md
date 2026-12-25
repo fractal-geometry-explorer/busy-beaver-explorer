@@ -484,10 +484,34 @@ cut `<4>' <2> a` as one place. The wall runs over the places in pairs (first, se
 
 - *A visit to a row that turns the head back*: `next_token`, `next_J`, `next_wall_crash`, and `next_crash` for the bad meeting itself. There b walls grow over the
   token b and act on what stands behind, one after the other.
-- *One theorem.* `trip` computes a visit for a list of pieces, with a rest X 0, X 1, ... behind it; `trip_sound` says that the machine does the same.
+- *One theorem.* `trip` computes a visit for a list of pieces, with a rest behind it (`Ending`; in `unknown` it is any sequence X 0, X 1, ... of visits);
+  `trip_sound` says that the machine does the same.
   `trip_lean.py` compares `trip` with the module `trip_rules.py` on 10,000 rows. So the test on the whole tapes above is a test of these rules, too.
 - *Left out:* a bad meeting right in front of G, H or J (42 times in 342,000 arrivals), and rows that end too early.
-- *Next.* Join `trip` with the table for the right end, so that one step of the whole tape is one theorem; then the loss of the gap over a round.
+
+**The whole tape** (`lean/Whole.lean`, proved in the kernel; `py/trip_lean.py`).
+
+- *The end.* `blankEnd` is the rest that is blank tape behind some last cells. If a rule needs more tape than there is, or a bad meeting stands in front of G, H
+  or J, `runEnd` runs the machine on the cells from there to the end. `parse` cuts the result into pieces; `cut` compares the cells, so `parse` needs no proof.
+- *Theorem.* `whole_visit`: if `visitRow` turns the row a into b, one visit turns the tape right of the head from a into b, whatever is on the left.
+  `whole_visits`: the same for k visits. The table of `RightEnd.lean` is not used, so it need not be complete.
+- *Not proved:* that `visitRow` always gives an answer. That would be a proof that these visits never halt.
+- *Test.* All 3,236 different changes of the last 200 cells up to arrival 30,000 (b = 41 and 66), followed by the Lean program: it always gives an answer.
+  In 3,225 of them the last 120 cells come out as in the run, in the other 11 the last 40.
+
+**The whole machine as a map** (`lean/QueueMap.lean`, proved in the kernel; `py/queue_map.py`).
+
+- *The left end* is a number j (`some j`: the tape reads `1 (011111)^j 011` left of the row) or one special state (`none`: `11 011`).
+- *Rules.* One visit turns the row into a token z and a rest Z. From `none` the next state is z with the row Z. From `some j` the j walls act on Z one after the
+  other, which gives V (`Fronts j Z V`); z + j = 0 gives `none` with V, and z + j = x + 1 gives `some 0` with the row 0 x V (`move_none`, `move_some`).
+  After `some 0` with 0 x V the next visit gives `none`, and the one after it takes the token that x has become. So one token is eaten every three visits,
+  or two if z + j = 0.
+- *Theorem.* `move` computes this for a state and `move_sound` says that the machine does the same, in at least one step.
+- *From blank tape.* `halts_iff_start_A`: this machine halts iff it halts from the number 0 with the row 0 1 0 (step 288). `halts_iff_start_B`: the same for state B, so for
+  1RB1LC_1LA0RE_0LD---_1LB1LD_1RB1RF_0LA0RB, with the row 0 0 (step 95).
+- *Not proved:* that `move` can always go on. `runs_forever` (one for each machine) says that this would settle the machines: neither would halt.
+- *Test.* 1,000 moves from both rows and from the two rows after the steady regime (b = 41 and 66), 15 to 19 million steps each: after every move the machine has the same whole tape.
+- *Next.* State the loss of the gap for this map: which rows bring two walls together, and what the row looks like one round later.
 
 **Control** (`end_table.py control`, 5&middot;10<sup>8</sup> steps). Matching visits alone prove little: eight unrelated token
 tapes also spend most visits in these cycles (56% to 77% at the left, 73% to 85% at the right). But the longest stretch

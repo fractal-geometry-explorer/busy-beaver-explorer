@@ -14,7 +14,8 @@ ways to come back.
 * `Turn R F`: the head comes back early; it leaves `F`, and a wall in front of `R` can take this up.
 
 `reg_...` and `turn_...` have one rule for each kind of wall, `next_...` a visit to a row that turns the head back.
-`trip` and `front` compute one visit for any row of tokens and walls, with an unknown rest behind; `trip_sound` is the proof.
+`trip` computes one visit for any row of tokens and walls, and asks the rest behind it (`Ending`) only where these rules need
+more of the tape; `trip_sound` is the proof.  In `unknown` the rest may be any tape; `Whole.lean` has the blank tape there.
 -/
 
 namespace H124153
@@ -316,10 +317,21 @@ def Row.on : Row → Tape → Tape
   | [], R => R
   | p :: ps, R => p.on (Row.on ps R)
 
-/-- How a row takes the head: `reg y Z` and `turn F` as in `Reg` and `Turn`; the number counts the visits to the rest. -/
-inductive Info
-  | reg (y : Nat) (Z : Row) (j : Nat)
-  | turn (F : Row) (j : Nat)
+/-- What is known of the tape behind a row: its states, and what a visit does to a row in front of it (or `Front`), if the
+rules for tokens and walls do not say it. -/
+structure Ending (S : Type) where
+  tape : S → Tape
+  visit : Row → S → Option (Row × S)
+  behind : Row → S → Option (Row × S)
+
+structure Ending.Sound {S : Type} (X : Ending S) : Prop where
+  visit : ∀ {R i a}, X.visit R i = some a → Next (R.on (X.tape i)) (a.1.on (X.tape a.2))
+  behind : ∀ {R i a}, X.behind R i = some a → Front (R.on (X.tape i)) (a.1.on (X.tape a.2))
+
+/-- How a row takes the head: `reg y Z` and `turn F` as in `Reg` and `Turn`, with the state of the rest. -/
+inductive Info (S : Type)
+  | reg (y : Nat) (Z : Row) (j : S)
+  | turn (F : Row) (j : S)
 
 /-- `010 V` becomes `010110 V`. -/
 def bump : Row → Option Row
@@ -328,14 +340,18 @@ def bump : Row → Option Row
   | N a :: R => some (J a :: R)
   | _ => none
 
-def Info.front : Info → Row × Nat
+def Info.front {S : Type} : Info S → Row × S
   | .reg y Z j => (N y :: Z, j)
   | .turn F j => (F, j)
 
+/-- What the row makes of itself behind a wall that is ahead: `g` is `info`. -/
+def follows {S : Type} (X : Ending S) (g : Row → S → Option (Info S)) (R : Row) (i : S) : Option (Row × S) :=
+  ((g R i).map Info.front).or (X.behind R i)
+
 /-- What `m` walls in a row make of the row behind them, one after the other. -/
-def fronts (g : Row → Nat → Option Info) : Nat → Row → Nat → Option (Row × Nat)
+def frontsOf {S : Type} (X : Ending S) (g : Row → S → Option (Info S)) : Nat → Row → S → Option (Row × S)
   | 0, R, i => some (R, i)
-  | m + 1, R, i => (g R i).bind fun a => fronts g m a.front.1 a.front.2
+  | m + 1, R, i => (follows X g R i).bind fun a => frontsOf X g m a.1 a.2
 
 /-- The walls `U` in front, and the rest. -/
 def walls : Row → Nat × Row
@@ -344,68 +360,77 @@ def walls : Row → Nat × Row
 
 mutual
 
-def info : Nat → Row → Nat → Option Info
+def info {S : Type} (X : Ending S) : Nat → Row → S → Option (Info S)
   | 0, _, _ => none
   | f + 1, R, i =>
     match R with
-    | tok 0 :: R => (trip f R i).bind fun a => match a with
+    | tok 0 :: R => (trip X f R i).bind fun a => match a with
       | (tok y :: Z, j) => some (.reg y Z j)
       | _ => none
     | tok (x + 1) :: R => some (.turn (U :: tok x :: R) i)
-    | U :: R => (info f R i).bind fun a => match a with
-      | .reg y Z j => (info f Z j).map fun b => .reg (y + 1) b.front.1 b.front.2
+    | U :: R => (info X f R i).bind fun a => match a with
+      | .reg y Z j => (follows X (info X f) Z j).map fun b => .reg (y + 1) b.1 b.2
       | .turn F j => some (.turn (U :: F) j)
-    | N 0 :: R => (info f R i).map fun a => match a with
+    | N 0 :: R => (info X f R i).map fun a => match a with
       | .reg y Z j => .turn (G y :: Z) j
       | .turn F j => .reg 0 F j
-    | N (w + 1) :: R => (info f R i).map fun a => .reg (w + 1) a.front.1 a.front.2
+    | N (w + 1) :: R => (follows X (info X f) R i).map fun a => .reg (w + 1) a.1 a.2
     | G w :: R => some (.reg 0 (N w :: R) i)
     | H :: R => some (.reg 0 (tok 0 :: R) i)
     | J 0 :: R => (bump R).map fun Z => .reg 0 Z i
     | J (w + 1) :: R => some (.turn (U :: J w :: R) i)
     | [] => none
 
-/-- One visit: the row afterwards, and the number of visits that the rest has had. -/
-def trip : Nat → Row → Nat → Option (Row × Nat)
+/-- One visit: the row afterwards, and the state of the rest. -/
+def trip {S : Type} (X : Ending S) : Nat → Row → S → Option (Row × S)
   | 0, _, _ => none
   | f + 1, R, i =>
-    match walls R with
-    | (0, []) => some ([], i + 1)
-    | (0, tok x :: R) => (trip f R i).map fun a => (tok x :: a.1, a.2)
-    | (m, S) => (info f R i).bind fun a => match a, m, S with
+    (show Option (Row × S) from match walls R with
+    | (0, []) => none
+    | (0, tok x :: R) => (trip X f R i).map fun a => (tok x :: a.1, a.2)
+    | (m, S) => (info X f R i).bind fun a => match a, m, S with
       | .reg y Z j, _, _ => some (tok 0 :: tok y :: Z, j)
-      | .turn _ _, m, tok x :: R => (trip f R i).bind fun a => match a with
-        | (tok z :: Z, j) => (fronts (info f) m Z j).map fun a => (tok x :: tok (z + m) :: a.1, a.2)
+      | .turn _ _, m, tok x :: R => (trip X f R i).bind fun a => match a with
+        | (tok z :: Z, j) => (frontsOf X (info X f) m Z j).map fun a => (tok x :: tok (z + m) :: a.1, a.2)
         | _ => none
       | .turn _ _, m, J w :: R => (bump R).bind fun Z =>
-        (fronts (info f) m Z i).map fun a => (tok w :: tok m :: a.1, a.2)
-      | .turn _ _, m, N 0 :: R => (info f R i).bind fun a => match a, m with
-        | .reg b Z j, 0 => (bump Z).bind fun Z => (fronts (info f) b Z j).map fun a => (tok (b + 1) :: a.1, a.2)
-        | .reg b Z j, m + 1 => (fronts (info f) m (N b :: Z) j).map fun a => (tok 1 :: tok m :: a.1, a.2)
+        (frontsOf X (info X f) m Z i).map fun a => (tok w :: tok m :: a.1, a.2)
+      | .turn _ _, m, N 0 :: R => (info X f R i).bind fun a => match a, m with
+        | .reg b Z j, 0 => (bump Z).bind fun Z => (frontsOf X (info X f) b Z j).map fun a => (tok (b + 1) :: a.1, a.2)
+        | .reg b Z j, m + 1 => (frontsOf X (info X f) m (N b :: Z) j).map fun a => (tok 1 :: tok m :: a.1, a.2)
         | _, _ => none
-      | _, _, _ => none
+      | _, _, _ => none).or (X.visit R i)
 
 end
 
-/-- What `info` says is right, if the rest is `X i` after `i` visits. -/
-def Info.Holds (X : Nat → Tape) (R : Tape) : Info → Prop
-  | .reg y Z j => Reg R y (Z.on (X j))
-  | .turn F j => Turn R (F.on (X j))
+/-- What `info` says is right, for the rest `X`. -/
+def Info.Holds {S : Type} (X : Ending S) (R : Tape) : Info S → Prop
+  | .reg y Z j => Reg R y (Z.on (X.tape j))
+  | .turn F j => Turn R (F.on (X.tape j))
 
-theorem Info.Holds.front {X : Nat → Tape} {R : Tape} {a : Info} (h : a.Holds X R) : Front R (a.front.1.on (X a.front.2)) := by
+theorem Info.Holds.front {S : Type} {X : Ending S} {R : Tape} {a : Info S} (h : a.Holds X R) :
+    Front R (a.front.1.on (X.tape a.front.2)) := by
   cases a with
   | reg y Z j => exact Reg.front h
   | turn F j => exact Turn.front h
 
-theorem fronts_sound {X : Nat → Tape} {g : Row → Nat → Option Info}
-    (hg : ∀ R i a, g R i = some a → a.Holds X (Row.on R (X i))) (m : Nat) : ∀ (R : Row) (i : Nat) (a : Row × Nat),
-    fronts g m R i = some a → Fronts m (R.on (X i)) (a.1.on (X a.2)) := by
+theorem follows_sound {S : Type} {X : Ending S} (hX : X.Sound) {g : Row → S → Option (Info S)}
+    (hg : ∀ R i a, g R i = some a → a.Holds X (Row.on R (X.tape i))) {R : Row} {i : S} {a : Row × S}
+    (h : follows X g R i = some a) : Front (R.on (X.tape i)) (a.1.on (X.tape a.2)) := by
+  rcases Option.or_eq_some_iff.mp h with h | ⟨_, h⟩
+  · obtain ⟨b, hb, rfl⟩ := Option.map_eq_some_iff.mp h
+    exact (hg _ _ _ hb).front
+  · exact hX.behind h
+
+theorem frontsOf_sound {S : Type} {X : Ending S} (hX : X.Sound) {g : Row → S → Option (Info S)}
+    (hg : ∀ R i a, g R i = some a → a.Holds X (Row.on R (X.tape i))) (m : Nat) : ∀ (R : Row) (i : S) (a : Row × S),
+    frontsOf X g m R i = some a → Fronts m (R.on (X.tape i)) (a.1.on (X.tape a.2)) := by
   induction m with
   | zero => intro R i a h; cases h; exact .zero _
   | succ m ih =>
     intro R i a h
     obtain ⟨b, hb, h⟩ := Option.bind_eq_some_iff.mp h
-    exact .succ (hg _ _ _ hb).front (ih _ _ _ h)
+    exact .succ (follows_sound hX hg hb) (ih _ _ _ h)
 
 theorem walls_on (R : Row) (T : Tape) : R.on T = rep (walls R).1 wall ((walls R).2.on T) := by
   induction R with
@@ -425,14 +450,14 @@ theorem bump_on {R Z : Row} (h : bump R = some Z) (T : Tape) : ∃ V, R.on T = a
     show app wall (rep a w6 (app [false] _)) = _
     rw [← rep_six, ← rep_rotate a [false] [true, false, true, false, true, false] w6 rfl]
 
-theorem sound {X : Nat → Tape} (hX : ∀ i, Next (X i) (X (i + 1))) (f : Nat) :
-    (∀ R i a, info f R i = some a → a.Holds X (Row.on R (X i))) ∧
-    (∀ R i a, trip f R i = some a → Next (Row.on R (X i)) (Row.on a.1 (X a.2))) := by
+theorem sound {S : Type} {X : Ending S} (hX : X.Sound) (f : Nat) :
+    (∀ R i a, info X f R i = some a → a.Holds X (Row.on R (X.tape i))) ∧
+    (∀ R i a, trip X f R i = some a → Next (Row.on R (X.tape i)) (Row.on a.1 (X.tape a.2))) := by
   induction f with
   | zero => exact ⟨fun _ _ _ h => by simp [info] at h, fun _ _ _ h => by simp [trip] at h⟩
   | succ f ih =>
     obtain ⟨ih1, ih2⟩ := ih
-    have first : ∀ R i a, info (f + 1) R i = some a → a.Holds X (Row.on R (X i)) := by
+    have first : ∀ R i a, info X (f + 1) R i = some a → a.Holds X (Row.on R (X.tape i)) := by
       intro R i a h
       rw [info.eq_def] at h
       dsimp only at h
@@ -442,7 +467,7 @@ theorem sound {X : Nat → Tape} (hX : ∀ i, Next (X i) (X (i + 1))) (f : Nat) 
         exact reg_token (ih2 _ _ _ hb)
       · cases h
         rename_i x R
-        have e : app (tk (x + 1)) (Row.on R (X i)) = app w6 (app (tk x) (Row.on R (X i))) := by
+        have e : app (tk (x + 1)) (Row.on R (X.tape i)) = app w6 (app (tk x) (Row.on R (X.tape i))) := by
           simp only [tk, pw, List.append_assoc, app_app]
         show Turn (app (tk (x + 1)) _) _
         rw [e]
@@ -451,7 +476,7 @@ theorem sound {X : Nat → Tape} (hX : ∀ i, Next (X i) (X (i + 1))) (f : Nat) 
         split at h
         · obtain ⟨c, hc, h⟩ := Option.map_eq_some_iff.mp h
           cases h
-          exact reg_wall (ih1 _ _ _ hb) (ih1 _ _ _ hc).front
+          exact reg_wall (ih1 _ _ _ hb) (follows_sound hX ih1 hc)
         · cases h
           exact turn_wall (ih1 _ _ _ hb)
       · obtain ⟨b, hb, h⟩ := Option.map_eq_some_iff.mp h
@@ -460,12 +485,12 @@ theorem sound {X : Nat → Tape} (hX : ∀ i, Next (X i) (X (i + 1))) (f : Nat) 
         · exact reg_ahead_zero (ih1 _ _ _ hb)
       · obtain ⟨b, hb, h⟩ := Option.map_eq_some_iff.mp h
         cases h
-        exact reg_ahead _ (ih1 _ _ _ hb).front
+        exact reg_ahead _ (follows_sound hX ih1 hb)
       · cases h; exact reg_mirrored _ _
       · cases h; exact reg_H _
       · obtain ⟨Z, hZ, h⟩ := Option.map_eq_some_iff.mp h
         cases h
-        obtain ⟨V, e1, e2⟩ := bump_on hZ (X i)
+        obtain ⟨V, e1, e2⟩ := bump_on hZ (X.tape i)
         show Reg (wallJ 0 _) 0 _
         rw [e1, e2]
         exact reg_J V
@@ -475,12 +500,11 @@ theorem sound {X : Nat → Tape} (hX : ∀ i, Next (X i) (X (i + 1))) (f : Nat) 
     intro R i a h
     rw [trip.eq_def] at h
     dsimp only at h
-    have hw := walls_on R (X i)
+    rcases Option.or_eq_some_iff.mp h with h | ⟨_, h⟩
+    case inr => exact hX.visit h
+    have hw := walls_on R (X.tape i)
     split at h
-    · rename_i e
-      cases h
-      rw [hw, e]
-      exact hX i
+    · cases h
     · rename_i x S e
       obtain ⟨b, hb, h⟩ := Option.map_eq_some_iff.mp h
       cases h
@@ -501,13 +525,13 @@ theorem sound {X : Nat → Tape} (hX : ∀ i, Next (X i) (X (i + 1))) (f : Nat) 
         · obtain ⟨d, hd, h⟩ := Option.map_eq_some_iff.mp h
           cases h
           rw [hw]
-          exact next_token _ _ _ (ih2 _ _ _ hc) (fronts_sound ih1 _ _ _ _ hd)
+          exact next_token _ _ _ (ih2 _ _ _ hc) (frontsOf_sound hX ih1 _ _ _ _ hd)
         · cases h
       · obtain ⟨Z, hZ, h⟩ := Option.bind_eq_some_iff.mp h
         obtain ⟨d, hd, h⟩ := Option.map_eq_some_iff.mp h
         cases h
-        obtain ⟨V, e1, e2⟩ := bump_on hZ (X i)
-        have hd := fronts_sound ih1 _ _ _ _ hd
+        obtain ⟨V, e1, e2⟩ := bump_on hZ (X.tape i)
+        have hd := frontsOf_sound hX ih1 _ _ _ _ hd
         rw [e2] at hd
         rw [hw]
         show Next (rep _ wall (wallJ _ _)) _
@@ -519,8 +543,8 @@ theorem sound {X : Nat → Tape} (hX : ∀ i, Next (X i) (X (i + 1))) (f : Nat) 
         · obtain ⟨Z, hZ, h⟩ := Option.bind_eq_some_iff.mp h
           obtain ⟨d, hd, h⟩ := Option.map_eq_some_iff.mp h
           cases h
-          obtain ⟨V, e1, e2⟩ := bump_on hZ (X _)
-          have hd := fronts_sound ih1 _ _ _ _ hd
+          obtain ⟨V, e1, e2⟩ := bump_on hZ (X.tape _)
+          have hd := frontsOf_sound hX ih1 _ _ _ _ hd
           rw [e2] at hd
           have hc : Reg _ _ _ := hc
           rw [e1] at hc
@@ -529,14 +553,30 @@ theorem sound {X : Nat → Tape} (hX : ∀ i, Next (X i) (X (i + 1))) (f : Nat) 
         · obtain ⟨d, hd, h⟩ := Option.map_eq_some_iff.mp h
           cases h
           rw [hw]
-          exact next_wall_crash _ hc (fronts_sound ih1 _ _ _ _ hd)
+          exact next_wall_crash _ hc (frontsOf_sound hX ih1 _ _ _ _ hd)
         · cases h
       · cases h
 
-/-- **One visit to any row of tokens and walls**, with a rest `X 0, X 1, ...` behind it. -/
-theorem trip_sound {X : Nat → Tape} (hX : ∀ i, Next (X i) (X (i + 1))) {f i j : Nat} {R R' : Row}
-    (h : trip f R i = some (R', j)) : Next (R.on (X i)) (R'.on (X j)) :=
+/-- **One visit to any row of tokens and walls**, with a rest behind it. -/
+theorem trip_sound {S : Type} {X : Ending S} (hX : X.Sound) {f : Nat} {i j : S} {R R' : Row}
+    (h : trip X f R i = some (R', j)) : Next (R.on (X.tape i)) (R'.on (X.tape j)) :=
   (sound hX f).2 R i _ h
+
+/-- A rest of which nothing is known but its sequence `Y 0, Y 1, ...` of visits. -/
+def unknown (Y : Nat → Tape) : Ending Nat where
+  tape := Y
+  visit R i := match R with
+    | [] => some ([], i + 1)
+    | _ => none
+  behind _ _ := none
+
+theorem unknown_sound {Y : Nat → Tape} (hY : ∀ i, Next (Y i) (Y (i + 1))) : (unknown Y).Sound where
+  visit := by
+    intro R i a h
+    cases R with
+    | nil => cases h; exact hY i
+    | cons p R => cases h
+  behind h := by cases h
 
 #print axioms trip_sound
 

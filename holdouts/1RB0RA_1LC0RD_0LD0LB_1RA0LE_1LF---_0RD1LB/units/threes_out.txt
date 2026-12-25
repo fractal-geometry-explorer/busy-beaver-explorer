@@ -1,0 +1,13 @@
+2 units, lengths known below 12, any rhythm: 392 states to begin with, 1621 in all (1014 with the head on the left), 0 halt, long runs used up 0; at most 72 moves for one visit, free cells near >= 8, far >= 11
+2 units or one-shot units, lengths known below 12, any rhythm: 512 states to begin with, 2668 in all (1696 with the head on the left), 0 halt, long runs used up 0; at most 72 moves for one visit, free cells near >= 8, far >= 11
+3 units, lengths known below 12, any rhythm: 10976 states to begin with, 97131 in all (73794 with the head on the left), 49 halt, long runs used up 0; at most 141 moves for one visit, free cells near >= 7, far >= 10
+73468 of the forms with the head on the left can halt; from the start it takes at least 18 trips
+3 units, lengths known below 16, any rhythm: 23328 states to begin with, 309869 in all (238450 with the head on the left), 119 halt, long runs used up 0; at most 141 moves for one visit, free cells near >= 7, far >= 10
+3 units or one-shot units, lengths known below 12, any rhythm: 16384 states to begin with, 167343 in all (129180 with the head on the left), 91 halt, long runs used up 0; at most 141 moves for one visit, free cells near >= 7, far >= 10
+3 units or one-shot units, lengths known below 12, rhythms of the set: 32768 states to begin with, 451535 in all (339887 with the head on the left), 0 halt, long runs used up 0; at most 139 moves for one visit, free cells near >= 8, far >= 11
+3 units, lengths known below 12, rhythms of the set: 21952 states to begin with, 292927 in all (224293 with the head on the left), 0 halt, long runs used up 0; at most 139 moves for one visit, free cells near >= 8, far >= 11
+3 units, lengths known below 16, rhythms of the set: 46656 states to begin with, 485656 in all (387975 with the head on the left), 0 halt, long runs used up 0; at most 136 moves for one visit, free cells near >= 8, far >= 11
+4 units, lengths known below 16, rhythms of the set: 1679616 states to begin with, 14874149 in all (13227862 with the head on the left), 0 halt, long runs used up 0; at most 239 moves for one visit, free cells near >= 8, far >= 11
+4 units or one-shot units, lengths known below 12, rhythms of the set: 1048576 states to begin with, 12324898 in all (10424608 with the head on the left), 0 halt, long runs used up 20; at most 239 moves for one visit, free cells near >= 8, far >= 11
+300 random threes, 60 trips with a random rhythm: 0 halt, the first at trip None
+300 listed rhythms: 300 halt at their last trip

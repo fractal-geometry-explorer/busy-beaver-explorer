@@ -1,0 +1,12 @@
+65536 threes, 1460845 rhythms that make one of them halt; by trips: 18: 2 19: 3 20: 28 21: 51 22: 230 23: 461 24: 1454 25: 3035 26: 7878 27: 16617 28: 38643 29: 81089 30: 176821 31: 366508 32: 768025
+2366 groups of one or two units
+behind 0 groups: 2 rhythms, all groups behind them: 202674 visits, at most 18 trips as in a halting rhythm, halts 0
+level 1: 9464 rhythms, 151 different
+behind 1 groups: 151 rhythms, all groups behind them: 3608992 visits, at most 25 trips as in a halting rhythm, halts 0
+level 2: 714532 rhythms, 6631 different
+behind 2 groups: 6631 rhythms, all groups behind them: 26066540 visits, at most 26 trips as in a halting rhythm, halts 0
+level 3: 1589295 rhythms, 53914 different
+behind 3 groups: 53914 rhythms, all groups behind them: 118701420 visits, at most 27 trips as in a halting rhythm, halts 0
+level 4: 1516509 rhythms, 90405 different
+behind 4 groups: 90405 rhythms, all groups behind them: 209284079 visits, at most 27 trips as in a halting rhythm, halts 0
+behind 5 groups: 74051 rhythms, all groups behind them: 222815333 visits, at most 27 trips as in a halting rhythm, halts 0

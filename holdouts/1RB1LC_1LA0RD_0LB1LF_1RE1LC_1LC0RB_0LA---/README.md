@@ -203,8 +203,45 @@ freedom of their own, they are fixed by the number of climbs since the last drop
   per branch climb against 0.18 digits for M, so about 40,000 odd remainders in a row: about 2^-40,000, or 10^-12,000, if the
   parities behave like coin flips.
 
-A proof of non-halting would need the map in Lean (each rung is a finite computation with M free, but the ladder
+A proof of non-halting would need the map in Lean (done in the next section, but the ladder
 has infinitely many rungs) and a bound on runs of odd values under a 3/2 map, which is a problem of the Mahler kind. Not decided.
+
+## The map proved: one stage for every word (25 December 2026)
+
+`lean/Stage.lean` and `lean/Ladder.lean`; `py/stage32.py` writes the numbers of the first rungs and tests the condition below. Lean's
+kernel checks everything except five of the twelve rung computations, named at the end.
+
+**What happens.** Read from the head to the left, the tape is a run of blocks `001` up to the left end, which has two forms;
+right of the head is a word Y. The trip to the left end and back only flips the form and puts a 0 in front of Y (`sweep`). So while
+there are blocks enough, the run is a map on Y alone. Each visit to Y uses a fixed number of blocks and never reads beyond them. When a
+visit ends with the head on a block in the other phase (a *knee*, `Knee m t X`), the head turns all m blocks into 1s, starts a
+new run of blocks at the left end, and every trip then turns two of these 1s into one block (`eat`).
+
+**Proved in Lean**, for every tape X right of the head and every m:
+
+- `knee_run` (m ≥ 3): the m blocks become (3m + 3 - j)/2 blocks, where j is 1 for even m and 2 for odd m, and only `0 1^j X` is left right of
+  the head. This is where the 3/2 comes from, and why only the parity of m reaches the prefix.
+- `climb_run`, `stage_run`: the visits from `0 1^j X` to the next knee are a finite object (`Climb`) about X and j. They lead to the
+  same next word for every m large enough, and change the number of blocks by a constant.
+- `not_halts_of_safe`: take a graph of words in which every stage from one word ends at another. If at every stage of the orbit the
+  main block has the blocks that the visits need (`Graph.Safe`), the machine never halts.
+- `not_halts_blank`, `not_halts_sister1`, `not_halts_sister2`: the same from blank tape for this machine (word 1, m = 23, after
+  3,825 steps), for `1RB1LC_1LC0RF_0LF1LD_0LE---_1RF1LC_1LE0RA` (word 1, m = 5, after 140 steps) and for `1RB0LC_1LA1RE_1LD1RE_1RE0LA_0RA1RF_0RB---` (word 1, m = 6, after
+  186 steps). The conditions are three different ones, since the runs do not merge.
+- `drop0` to `drop5`, `up0` to `up5`: the stages of the first six words, 1, 1011 and `10 (111)^k 11011` for k = 2, 8, 119, 410. These are the
+  branch rungs Q_0, Q_1, Q_3, Q_5, Q_11, Q_15 above, with the same constants (the forced rungs in between are part of a stage here).
+  `up3`, `drop4`, `up4`, `drop5`, `up5` use `native_decide`.
+
+**Computed:** the condition holds at 30,000 stages of each of the three runs, by the map (`stage32.py safe`; the length needed by
+words above 5 is an estimate with a margin). The closest are the first stages, with 4 to 17.5 times the blocks needed.
+
+**What is still open.** The two hypotheses: that the graph goes on forever without a halting visit, and that the main block stays
+long enough, which is a question about runs of odd values under a 3/2 map. This is a reduction, not a decision.
+
+**A lead: the ladder obeys the same map** (computed on rungs 4 to 689, fitted, not proved). Write A(k) for the rung `T^k 1` and B(k) for `1 0 T^k 1 0`.
+Then A(k) goes to A(3k/2 + 1) for even k and to B((3k + 1)/2) for odd k (209 cases), and climbing from B(k) leads to A(3k/2 + 2) for even k (44 cases)
+and, three rungs later, to A((9k + 21)/4) for k = 3 mod 4 (32 cases), without an exception. For k = 1 mod 4 (26 cases) the climb takes 5 to 25 rungs
+through longer words. Proving these rules would replace the first hypothesis by arithmetic, except for that last case, which nests again.
 
 <!-- related machines: written by holdouts/related.py -->
 

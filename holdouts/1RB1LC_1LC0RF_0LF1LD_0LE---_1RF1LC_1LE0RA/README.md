@@ -126,6 +126,10 @@ map failed only for M below 0.65 times the longest block of the prefix, so a hal
 a row from here (heuristic odds about 10^-12,000). The run does not merge with those of the two sister machines
 within 20,000 stages. Not decided.
 
+**The map is now proved in Lean** (25 December 2026, for every prefix; `lean/Stage.lean` and `lean/Ladder.lean` in
+[`holdouts/1RB1LC_1LA0RD_0LB1LF_1RE1LC_1LC0RB_0LA---/`](../1RB1LC_1LA0RD_0LB1LF_1RE1LC_1LC0RB_0LA---/README.md)), and with it that this machine never halts if the main block is at every stage as long
+as the visits to the prefix need: `not_halts_sister1`, from the word 1 with 5 blocks, reached after 140 steps. The condition itself, and that the ladder goes on forever, are open.
+
 <!-- related machines: written by holdouts/related.py -->
 
 ## Related machines

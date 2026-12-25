@@ -194,6 +194,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>With random residues the phase map halts about once per 2.5 million phases (18 halts in 45.4 million phases). The real residues are not random, so this is an estimate only.</p>
         <p class="where"><code>phase/README.md</code>, <code>phase/tail.cpp</code></p>
       </div>
+      <div class="card">
+        <h3>The halting rate, measured on the machine itself</h3>
+        <p>Of 144,000 random tapes of the same form run to 10<sup>60</sup> steps (about 67,000 distinct runs), four distinct ones halt after more than 10<sup>18</sup> steps: about one per 3.6 million phases (95% range 1.4 to 13 million), in line with the random model. In all 19 halts found the head had first left the word <code>00100</code> behind it; the run from blank tape has not done so up to 10<sup>324</sup> steps.</p>
+        <p class="where"><code>c/random_starts.cpp</code>, <code>c/direct.c</code>, <code>py/halt_sign.py</code></p>
+      </div>
     </div>
     <h3><span class="tag t-open">open</span> Open</h3>
     <div class="cards">
