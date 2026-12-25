@@ -167,6 +167,52 @@ theorem tripling (nx : Next g h) {P : Nat} (rp : Repeats g P) (h3 : P % 3 ≠ 0)
   rw [show i + 3 * P = i + P + P + P by omega]
   omega
 
+/-- **Speed limits.** If the gate behind does not already repeat with period `P`, then of any three crossings in a row
+exactly two differ from the crossing `P` later.  So these six bits have between two and four ones, and the share of
+ones over the period `2 P` is between 1/3 and 2/3. -/
+theorem two_of_three (nx : Next g h) {P : Nat} (rp : Repeats g P) (hno : ¬ Repeats h P) (i : Nat) :
+    let s := h.a i + h.a (i + 1) + h.a (i + 2) + h.a (i + P) + h.a (i + 1 + P) + h.a (i + 2 + P)
+    2 ≤ s ∧ s ≤ 4 := by
+  have hd : ¬ (diff h P i = 0 ∧ diff h P (i + 1) = 0) := by
+    rintro ⟨d0, d1⟩
+    have all : ∀ k, diff h P (i + k) = 0 ∧ diff h P (i + k + 1) = 0 := by
+      intro k
+      induction k with
+      | zero => exact ⟨d0, d1⟩
+      | succ k ih =>
+        have f := diff_fib nx rp (i + k)
+        refine ⟨ih.2, ?_⟩
+        rw [show i + (k + 1) + 1 = i + k + 2 by omega, f, ih.1, ih.2]; rfl
+    refine hno (repeats_of_bits nx rp fun k => ?_)
+    have e := diff_mul nx rp k i
+    have z := (all (k + 2 * i)).1
+    rw [show i + (k + 2 * i) = k + 3 * i by omega, e] at z
+    have b0 := nx.bit k; have b1 := nx.bit (k + P)
+    unfold diff at z; omega
+  have f := diff_fib nx rp i
+  have b0 := nx.bit i; have b1 := nx.bit (i + 1); have b2 := nx.bit (i + 2)
+  have c0 := nx.bit (i + P); have c1 := nx.bit (i + 1 + P); have c2 := nx.bit (i + 2 + P)
+  unfold diff at hd f
+  rcases b0 with b0 | b0 <;> rcases b1 with b1 | b1 <;> rcases b2 with b2 | b2 <;> rcases c0 with c0 | c0 <;>
+    rcases c1 with c1 | c1 <;> rcases c2 with c2 | c2 <;> rw [b0, b1, c0, c1] at hd <;> rw [b0, b1, b2, c0, c1, c2] at f <;>
+    simp only [b0, b1, b2, c0, c1, c2] <;> revert hd f <;> decide
+
+/-- The length of a gate changes by the ones of its own bits minus the ones of the gate in front. -/
+theorem words_sum (nx : Next g h) (k : Nat) :
+    h.n k + (List.range k).foldr (fun i s => g.a (i + 1) + s) 0 = h.n 0 + (List.range k).foldr (fun i s => h.a i + s) 0 := by
+  have gen : ∀ (f : Nat → Int) (l : List Nat) (z : Int), l.foldr (fun i s => f i + s) z = l.foldr (fun i s => f i + s) 0 + z := by
+    intro f l z
+    induction l with
+    | nil => simp
+    | cons x l ih => simp only [List.foldr_cons]; rw [ih]; omega
+  induction k with
+  | zero => simp
+  | succ k ih =>
+    have w := nx.words k
+    simp only [List.range_succ, List.foldr_append, List.foldr_cons, List.foldr_nil, Int.add_zero]
+    rw [gen (fun i => g.a (i + 1)), gen h.a]
+    omega
+
 /-- Behind a gate with period 1, the `j`-th gate repeats with period `3 * 2 ^ j`. -/
 theorem all_gates (G : Nat → Gate) (nx : ∀ j, Next (G j) (G (j + 1))) (h0 : Repeats (G 0) 1) (j : Nat) :
     Repeats (G j) (3 * 2 ^ j) := by
@@ -191,5 +237,7 @@ end H104920.Doubling
 
 #print axioms H104920.Doubling.visits_next
 #print axioms H104920.Doubling.tripling
+#print axioms H104920.Doubling.two_of_three
+#print axioms H104920.Doubling.words_sum
 #print axioms H104920.Doubling.all_gates
 #print axioms H104920.Doubling.after_periods

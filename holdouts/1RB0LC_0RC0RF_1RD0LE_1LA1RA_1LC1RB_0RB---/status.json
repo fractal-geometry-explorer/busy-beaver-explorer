@@ -133,6 +133,12 @@
   },
   {
    "level": "trusted",
+   "title": "Which gates shrink, and how fast (from the gate recurrence)",
+   "text": "Patterns come in two kinds, fixed by the first few gates. In one all far gates have speed exactly 0; in the other they drift with typical speed 1/&radic;period, and 34 to 50% of them shrink. 8,400 random starts gave no exception. The first pattern of the real run is of the first kind (checked down to gate 29), the next four of the second. Some gate shrinks in every one of 6,400 starts tested, so gates keep running out for ever unless the machine halts, and no last, stable pattern is to be expected. Proved in Lean for the recurrence: where the period doubles, the share of crossings that leave a waiting frontier lies between 1/3 and 2/3.",
+   "where": "<code>c/drifts.cpp</code>, <code>py/front_values.txt</code>, <code>two_of_three</code> and <code>words_sum</code> in <code>lean/Doubling.lean</code>; <code>decode/NOTES.md</code>, last section"
+  },
+  {
+   "level": "trusted",
    "title": "No halt in the first 7.72&middot;10<sup>469</sup> steps (run by rounds with the frontier rules)",
    "text": "The parts behind the gates are a frontier that moves through the nest: as a marker <code>001010</code> in front of a gate it turns the gate's block into a bar, runs it against everything behind, and puts it back as a longer gate; at the counter it runs the 7/5 loop and, for two of five residues, leaves a new gate and a new counter. With these rules the run is one cycle repeated: 94 visits by the bar of 189 words at the left end, then a fixed stretch of 10,218 steps. 200,000 moves reach a step count of 470 digits without a halt. The rules were read off direct runs on small tapes and are not Lean theorems. Tests: 46,000 jumps on random small tapes equal direct runs; the real run equals the run without these rules at every jump up to 10<sup>72</sup> steps. The same table started in D (the partner's run) stands at 6.76&middot;10<sup>489</sup> after 200,000 moves, no halt.",
    "where": "<code>python3 py/nestsim.py 200000</code> (5 minutes; <code>py/nestsim_frontier_2e5.txt</code>), <code>--selftest</code>, <code>--check-frontier</code>; rules in <code>decode/NOTES.md</code>, section \"The frontier\""

@@ -257,7 +257,14 @@ from those of the gate in front by a short recurrence. For that recurrence it is
 twice the period of the gate in front (three times, at the first step), so the j-th with period 3·2ʲ, its length up
 to a constant change. This is true from any starting lengths, so in every new pattern too. That the machine follows the recurrence is
 checked against the simulator's rules (`py/doubling_check.py`, 22 gates, 6,000 cycles) and not yet derived from the tape in
-Lean. The theorem does not say which gates shrink.
+Lean.
+
+**Which gates shrink** (`c/drifts.cpp`; notes, last section; counted, not proved, except the limits on the speed). There are two kinds
+of pattern, and the first few gates decide which one it is. In the *still* kind all far gates have speed exactly 0. In the
+*drifting* kind they keep drifting, with typical speed 1/√period, so 1.4 times slower from gate to gate, and 34 to 50% of them
+shrink. The first pattern of the real run is still, the next four are drifting. In all 6,400 random starts tested some
+gate shrinks, so the front never comes to rest and gates keep running out. Two neighbours short together would then be a
+coincidence: roughly one chance in 10¹¹ for the whole future, if the lengths behave like unrelated numbers. That is an estimate, not a proof.
 
 ### In Lean: the frontier rules and the cycle
 

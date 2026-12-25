@@ -383,3 +383,37 @@ real front, 6,000 cycles: no mismatch.
 **What it does not say.** Over a doubled period two of every three bits are flipped, not all of them, so the drift need not
 be 0, and after an event it often is not. A gate loses at most one word per cycle, so one of L words lasts at least about L
 cycles. Two neighbours running out together is not excluded by this.
+
+# Which gates shrink, and how fast (25 December 2026)
+
+`c/drifts.cpp` runs the recurrence alone: on the real front (`real py/front_values.txt K`) and from random starts (`random`).
+Only the first point is proved; the rest is counting.
+
+**Speed.** Over a period the length of gate j changes by the ones among its own bits b minus the ones among the bits a of the gate
+in front (`words_sum`). So its speed is w_j - w_(j-1), w the share of ones. When the period doubles, exactly two of any three
+crossings in a row flip over the old period, so among each such six there are 2 to 4 ones (`two_of_three`) and w lies between
+1/3 and 2/3. Such a gate behind another such gate therefore changes by at most 1/3 word per cycle.
+
+**Two kinds of pattern.** From the first gate of period 12 on, look at the one crossing in three that does not flip over half a
+period. Shifted by a quarter of the period, either all of these flip or none does.
+
+- *Still*: all flip. Then w = 1/2, and all later gates are of the same kind, so their speed is exactly 0.
+- *Drifting*: none flips. All later gates are of this kind too, and their speeds look random, with root mean square
+  1 / sqrt(period): gate by gate smaller by a factor 1.4. Depending on the gate 34 to 50% shrink, 4 to 32% have speed 0.
+
+Which kind it is, is fixed in front: still when the visits of the last gate of period at most 6 change by an odd number over its period,
+drifting when by an even number. 8,400 random starts, about half of each kind; more than 60,000 pairs of neighbours; no exception. In the
+real run the first pattern is of the still kind (speed 0 from gate 7 to gate 29, as far as it was run), and the
+four after it are of the drifting kind (after the fifth event too few gates are known to tell).
+
+**Some gate always shrinks.** All 6,400 random starts tested for it have a shrinking gate, mostly within the first few. A reason: the
+first gate that is not constant has w = 1/3 or 2/3. With 1/3 the constant part in front has w = 1 and that gate shrinks at once; with
+2/3 the shares behind it cannot go higher and go down towards 1/2 somewhere, and there a gate shrinks. So the front never comes to
+rest: events go on for ever, unless the machine halts. A proof of non-halting by a last, stable pattern is ruled out as far as
+this goes.
+
+**How rare are two short neighbours?** (estimate) A shrinking gate of L words and period p lasts about L sqrt(p) cycles, so with lengths that grow
+about fivefold per gate the events come from the front outwards. After the fifth event the moving gates have 6e12 words or
+more. If a neighbour's length at an event is like a random number below its size, it is under 15 with chance about
+15 / 6e12 = 2.5e-12, and the chances of the later events fall about as fast as the lengths grow. The sum is of the order of
+1e-11. This takes for granted that the gates newly made at the far end keep growing as they have so far.
