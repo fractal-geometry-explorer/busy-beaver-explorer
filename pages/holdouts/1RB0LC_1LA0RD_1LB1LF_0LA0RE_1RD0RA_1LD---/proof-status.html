@@ -163,6 +163,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>A run in Lean that jumps over whole counter units with the proved rule <code>round</code> and counts steps exactly, evaluated by compiled code. The statement is about the table of 1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC started in state C, which is this machine in a mirror.</p>
         <p class="where"><code>no_halt_C</code>, <code>holdouts/1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC/lean/RoundBlank.lean</code></p>
       </div>
+      <div class="card">
+        <h3>No halt in the first 10<sup>25</sup> steps (whole cycles jumped)</h3>
+        <p>A run in Lean that does one whole cycle of the machine at a time with the proved rule for the next counter (<code>cycle_rule</code>) and counts steps from below: 1,000,000 cycles, evaluated by compiled code. The statement is about the table of 1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC started in state C, which is this machine in a mirror.</p>
+        <p class="where"><code>far_C</code>, <code>holdouts/1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC/lean/QueueBlank.lean</code></p>
+      </div>
     </div>
     <h3><span class="tag t-comp">trusted</span> Computed, not proved</h3>
     <div class="cards">

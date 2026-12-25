@@ -402,8 +402,20 @@ follows the whole chain: N = 419, end piece `01`, and 200 blocks, nearest first 
 48 50 46 44 44 46 40 40 38 42 34 36 32 32 32 and then 160 blocks of size 2. It halts in the 21st cycle, after 338,117,287 steps, run cell by cell.
 The front blocks were chosen so that A + 4B + 13 gives the counters of the chain. So a proof needs more: which lists of block sizes the far end can make.
 
-**A run to about 10^31 steps** (observed; `c/queue_run.cpp run`). If the rule N' = A + 4B + 13 and "+2 for every block away from the end" are taken as
-given, a cycle needs only the last 14 or so blocks and two numbers from the front, about 15 microseconds. The rule is not proved in Lean. Against the run of the whole tape it is exact in every cycle
+**The counter rule proved, and 10^25 steps inside Lean** (25 December 2026; `lean/Cycle.lean`, `lean/Queue.lean`, `lean/QueueRun.lean`). `cycle_rule` (axioms
+propext, Quot.sound) is one theorem for a whole cycle and a list of any length. Before the cycle the row is A, B, a middle part, and a few last blocks with an end piece. After it:
+the counter is A + 4B + 13, every block of the middle part is larger by 2, and what stands behind it is found by a run that sees only the last blocks (`tailRun`). That run stops
+with no answer if it would have to look further, so its result holds for every middle part. The counter must be odd and the blocks even and not 0, A at least 4, and enough of the counter must be left when the
+last blocks are reached; the run in Lean checks all this in each cycle. The pieces: the start-up (`start_bound`), one block going over to the right for two units of
+the counter (`conv`, by `round` twice), the round that uses up the counter (`round_zero`), the pass back (`finishC`).
+
+`QueueRun.lean` repeats the rule on a queue, touching only its two ends, and counts steps from below (`runQ_spec`, `countQ_spec`); this gives about half of the true number.
+By compiled evaluation none of the three machines with this table halts in the first 10^25 steps (`far_A`, `far_C`, `far_D` in `lean/QueueBlank.lean`): 1,000,000 cycles each,
+about 80 seconds each. The counters at the end (6,000,193, 6,000,201 and 6,000,183 for the start states A, C and D) are those of `c/queue_run.cpp`.
+The rule says nothing about whether the machine halts: that is decided at the end of the row, and the start above that halts by itself obeys it too.
+
+**A run to about 10^31 steps** (exact by the rule above, but the C++ program itself is not proved; `c/queue_run.cpp run`). With the rule N' = A + 4B + 13 and "+2 for every block away from the end",
+a cycle needs only the last 14 or so blocks and two numbers from the front, about 15 microseconds. Against the run of the whole tape it is exact in every cycle
 compared: the complete list, counter and end piece in cycles 61 to 700 for the start states A, C and D, and N, the number of blocks and the last 14 blocks up to 10^15 steps (7,637 cycles).
 Run this way for 30 million cycles from each of the three start states (about 1.8·10^31 steps each, by steps ≈ 21.7 × cycles^4), the machine does not halt.
 
@@ -441,6 +453,7 @@ g++ -O3 -march=native -o queue_run holdouts/1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1
 ./queue_run halt                # the start that halts by itself, a second
 ./queue_run check A 700         # queue against the whole tape, 20 seconds
 ./queue_run run A 30000000      # 8 minutes
+holdouts/1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC/lean/check_big.sh    # 10^25 steps in Lean for each start state, 4 minutes and a minute to compile
 ```
 
 ## Pages

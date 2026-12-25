@@ -2,8 +2,9 @@
 //
 // A cycle start is: state B on the 0 of `0 1 (001)^N` with nothing after it, and on the left (nearest cell first)
 // 1 1 1, blocks (011)^k 0111, and an end piece.  Its reach is d = (N - 1) / 2 - (number of blocks).
-// Rule used (observed, not proved in Lean): from one cycle start to the next the two nearest blocks, of sizes A and
-// B, leave, the next counter is A + 4 B + 13, every block far from the end grows by 2, and the change at the end
+// Rule used (proved in lean/Queue.lean, cycle_rule; this program is not proved): from one cycle start to the next
+// the two nearest blocks, of sizes A and B, leave, the next counter is A + 4 B + 13, every block far from the end
+// grows by 2, and the change at the end
 // depends only on d and on what stands near the end.  So a cycle is run on the last blocks only, with two blocks of
 // size 2 in front of them, and accepted when the first four of them have grown by 2 and the counter came out as the
 // rule says; otherwise it is run again with more blocks.
