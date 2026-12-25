@@ -96,7 +96,31 @@ at periods 1, 3, 5 and 7 times powers of 2 over 10^9 steps: no period, already f
 **What a halt needs** (`c/near.c`). The machine halts exactly when A reads a 0, the next cell is 1, and the tape to the left of A ends in
 `0 0 1^k`, k ≥ 0. In 3·10^9 steps A read a 0 followed by a 1 55,976,146 times, always with `101` or `1011` on its left (9 different 8-cell contexts).
 
-Next step: explain why only those contexts occur. That is a local question about the active zone, and it decides halting without needing a seal.
+The next section explains why.
+
+## The exact halting condition (25 December 2026)
+
+**The machine halts from blank tape exactly when A at some step stands on the first cell of `1 1 0 0 0 1`** (Lean, `halts_iff` in
+`lean/HaltWord.lean`, kernel). The halt comes 10 steps later, whatever the rest of the tape is.
+
+**Why the turns always show `101` or `1011`** (Lean, `turn_context`). At a turn A reads 0 and the next cell is 1. A is entered only from D writing a 1.
+Going back through D, E and A, the last moves can only have written `101`, `1011` or `0011`, and `0011` is written only by A crossing `11000`.
+So the first two are the only contexts of a run that goes on, and the third is the halt.
+
+**How close the run comes** (observed, `c/hunt.c`). In four runs of 10^11 steps (the real one, and three with one cell changed at step 10^8)
+A met `1100` 23,036 times after the first steps. The next cell was a 1 every time; a halt needs `01` there. So `11000`, let alone `110001`, was never met.
+
+**Is the word impossible?** Probably not for a local reason (observed).
+
+- Changing one random cell among the last 3,000 (`c/pert.c`, 60,000 trials, 10^6 steps each): 1,849 changes wrote `110001` themselves, and 524 of those led to a halt.
+  Of the other 58,151 changes only 2 did. So the word is hard to reach, but a tape that does not contain it can still make it.
+- n-gram closures (left and right halves known by their words of n cells) reach a halt for n = 4, 6, 8, 10, 12 and 14; n = 16 ran out of room.
+
+A proof of non-halting needs a property of the run's own tape that a single changed cell can break. If there is none, the active zone looks
+statistically steady, and a halt would be a matter of time: no meeting in 4·10^11 steps means a rate below about 10^-11 per step.
+
+Next step: a long run of `c/hunt.c` (10^13 steps take about 5 hours on one core), or an exact map of how the single extra cells between runs of `10` move and
+merge, since `110001` needs two of them within five cells.
 
 ## Pages
 
