@@ -89,6 +89,14 @@ the ones that halt do so within two round trips. If that holds for all of them, 
 The tail then does not matter, which is why the search over tails above found no halting class. Numbers and program:
 [the twin's README](../1RB1LD_0LC1RC_1RA1RD_1LE0RB_---1LF_0LC0LA/README.md), "A class of tapes the machine stays in".
 
+## Exactly five halting lists up to 72 cells (25 December 2026)
+
+At the visits to the left end in which the head is in F (state names of the other machine) the tape is a list of odd blocks of
+at least 5 with one even block at the end, and every list of at most 72 cells, 1,243,523 of them, leads to another such list, except
+five that halt and that no list leads to. If that holds for all lengths, this machine never halts. The details, the programs
+and what is missing are on the page of `1RB1LD_0LC1RC_1RA1RD_1LE0RB_---1LF_0LC0LA`, which has the same table.
+Followed phase by phase, this machine's own run makes 10,000,000 phases without a halt (M about 10^1,249,374 at the end).
+
 ## For later
 
 Done since: the counter cycle (above). Still missing: the rebuild when the c's run out as a rule on run lists (the
