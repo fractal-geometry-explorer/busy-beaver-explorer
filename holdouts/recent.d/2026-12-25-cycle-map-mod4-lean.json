@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-25",
+ "prs": [],
+ "kind": "structure",
+ "title": "The mod 4 rule for one cycle, proved in Lean",
+ "text": "One cycle of 1RB0LE_1RC0RF_0RD0RB_1RE0RC_1LA0LA_1RA--- starts at a word P, a gap of K zeros and a 1. Lean now proves, for every word P and every long gap, that the next word depends only on P and K mod 4 and that the next gap is 2K plus a constant, unless the machine halts or stays in the cycle for ever longer times. Ten uses of the rule follow the run from blank tape to cycle 15, past 1.59 billion steps, in Lean's kernel. What the map does when it is repeated is still open, and so is the machine.",
+ "rests": "Lean kernel (propext, Classical.choice, Quot.sound)",
+ "machines": [
+  "1RB0LE_1RC0RF_0RD0RB_1RE0RC_1LA0LA_1RA---"
+ ]
+}
