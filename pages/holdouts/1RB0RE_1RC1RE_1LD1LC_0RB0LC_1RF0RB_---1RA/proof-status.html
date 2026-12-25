@@ -196,6 +196,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>Keep only the K word bits that end at the zone front and let an adversary choose the state that enters them each lap: for every K from 1 to 16 the adversary drives the front 6 bits a lap for ever (exact value iteration over all 4&middot;2<sup>K</sup> window states), against 2 bits a lap of word growth, so no potential on a bounded window at the boundary can bound the front. With a heated window of 256 bits the speed is 0.83 for every input tried (constant, random, greedy adversary): the front is a self-sustaining wave. But one flipped bit 1,000 places behind the front reaches it within 128 laps, so the wave depends on the whole zone.</p>
         <p class="where"><code>c/window.c</code>, <code>c/damage.c</code>, README section "The zone front"</p>
       </div>
+      <div class="card">
+        <h3>Do the runs of ones have a limit? No limit from short pieces</h3>
+        <p>The longest inner run of ones in the real tape is 19, 29, 39, 53 and 53 in the decades ending at step 10<sup>6</sup> to 10<sup>10</sup>. A left part <code>(1110)^m (10)^m</code> beside the wall turns into one long run: 62, 120 and 240 ones for halves of 60, 120 and 240 cells. So no list of forbidden short pieces can limit the runs unless it forbids such rows.</p>
+        <p class="where"><code>tools/c/run_growth.cpp</code>, <code>holdouts/WALL_SCREEN.md</code></p>
+      </div>
     </div>
     <h3><span class="tag t-heur">heuristic</span> Evidence only</h3>
     <div class="cards">

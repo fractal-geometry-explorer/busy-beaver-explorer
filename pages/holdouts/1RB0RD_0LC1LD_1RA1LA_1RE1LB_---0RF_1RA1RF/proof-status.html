@@ -200,6 +200,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>Cut into sweeps (turn = the head moves back more than 8 cells), every sweep in the first 3&middot;10<sup>7</sup> steps is a run of a one-way transducer whose states are crossing sequences: 19 states for rightward sweeps, 22 for leftward ones. All 59 transitions pass an exact cell-by-cell check against the table. Busiest rewrites that change the tape: rightward <code>1010</code> &rarr; <code>0101</code>, leftward <code>11</code> &rarr; <code>10</code> (tape order). A run of 3&middot;10<sup>8</sup> steps meets no new crossing sequence.</p>
         <p class="where"><code>holdouts/1RB0RD_0LC1LD_1RA1LA_1RE1LB_---0RF_1RA1RF/TRANSDUCERS.md</code>, <code>tools/sweep-transducer/</code></p>
       </div>
+      <div class="card">
+        <h3>Do the runs of ones have a limit? Open</h3>
+        <p>The longest inner run of ones in the real tape is 27, 24, 30, 35 and 37 in the decades ending at step 10<sup>6</sup> to 10<sup>10</sup>. Bad left parts, found by a hill climb, give at most 47 with 240 cells, and no pair of repeated words of up to 6 cells gives growing runs. No limit is proved.</p>
+        <p class="where"><code>tools/c/run_growth.cpp</code>, <code>holdouts/WALL_SCREEN.md</code></p>
+      </div>
     </div>
     <h3><span class="tag t-heur">heuristic</span> Evidence only</h3>
     <div class="cards">

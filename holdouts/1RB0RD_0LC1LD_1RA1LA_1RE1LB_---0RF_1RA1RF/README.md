@@ -328,3 +328,8 @@ never shrunk.
 `lean/Untouched.lean` (kernel, written by `tools/haltside/lean_cert.py`): `halt_untouched`, if the run from blank tape halts, the
 head is then on a cell it has never visited, with untouched tape all the way to the right. How often the head reaches that end is in
 [HALT_SIDE.md](../HALT_SIDE.md).
+
+## Do the runs of ones have a limit? (25 December 2026): open
+
+The longest inner run of ones in the real tape is 27, 24, 30, 35 and 37 in the decades ending at step 10^6 to 10^10. Bad left parts, found by a hill climb, give at most 47 with 240 cells, and no pair of repeated words of up to 6 cells gives growing runs. No limit is proved.
+Computed with `tools/c/run_growth.cpp`; details in [WALL_SCREEN.md](../WALL_SCREEN.md).

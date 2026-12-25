@@ -168,6 +168,12 @@
    "where": "<code>py/weights.py</code> (needs scipy)"
   },
   {
+   "level": "trusted",
+   "title": "Do the runs of ones have a limit? Open",
+   "text": "The longest inner run of ones in the real tape is 11, 13, 14, 14 and 17 in the decades ending at step 10<sup>6</sup> to 10<sup>10</sup>. Bad left parts, found by a hill climb, give at most 37 with 240 cells. Among pairs of repeated words of up to 5 cells only those with <code>100</code> give growing runs. No limit is proved.",
+   "where": "<code>tools/c/run_growth.cpp</code>, <code>holdouts/WALL_SCREEN.md</code>"
+  },
+  {
    "level": "open",
    "title": "Does it halt from blank tape?",
    "text": "Not known. <b>Next step (25 December 2026).</b> The machine can halt only if its regular right part runs down to about 20 cells. Prove that a left part of n cells can destroy at most a fixed multiple of n cells of it. Weights on groups of up to 10 neighbouring cells cannot do it, so follow what one whole excursion of the head does to a stretch of the left part, starting with the worst one, <code>1010...10</code>.",

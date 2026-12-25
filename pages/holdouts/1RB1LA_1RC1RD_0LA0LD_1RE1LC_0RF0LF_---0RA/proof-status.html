@@ -207,6 +207,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>A linear program looks for non-negative weights of all groups of k+1 neighbouring cells that pay for every loss of the regular part. For every k from 5 to 8 the best weights leave a loss of 2.5 cells per entry into the wall unpaid, which is the full speed of the worst left part (without weights: 3). So this kind of proof fails for groups of up to 9 cells; a proof has to follow whole excursions of the head.</p>
         <p class="where"><code>py/weights.py</code> (needs scipy)</p>
       </div>
+      <div class="card">
+        <h3>Do the runs of ones have a limit? Open</h3>
+        <p>The longest inner run of ones in the real tape is 11, 13, 14, 14 and 17 in the decades ending at step 10<sup>6</sup> to 10<sup>10</sup>. Bad left parts, found by a hill climb, give at most 37 with 240 cells. Among pairs of repeated words of up to 5 cells only those with <code>100</code> give growing runs. No limit is proved.</p>
+        <p class="where"><code>tools/c/run_growth.cpp</code>, <code>holdouts/WALL_SCREEN.md</code></p>
+      </div>
     </div>
     <h3><span class="tag t-heur">heuristic</span> Evidence only</h3>
     <div class="cards">
