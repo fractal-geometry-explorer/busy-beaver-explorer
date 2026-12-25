@@ -13,10 +13,32 @@ bbchallenge id 45336, group G08. Whether it halts from blank tape is **open**.
 
 ## What it does
 
-The tape is a list of short blocks of 1s (lengths 2 to 7) separated by single 0s, with some runs of the words
-`0111` and `1110`. The head does not simply sweep: it zig-zags, for example moving left 8 cells every 44 steps while
-it rewrites the blocks it passes, and the right end advances 8 cells at a time (both ends grow like the square root
-of the step count). The block lengths look random.
+The tape is a list of short blocks of 1s separated by single 0s, and the whole run is a short recursion on the list of
+block lengths. The head makes two moves on the list, always at its right end: `h`, a turn with a block 3 in front, and
+`s`, a turn after the last block grew by one. With `L n` a list ending in `n` and `L+k` the list with its last block
+grown by `k`:
+
+| last block | h | s |
+|---|---|---|
+| 1 | `L+4` | halt |
+| 2 | `(L+1) 3` | `h(L)` |
+| n = 3 + z (for h) | `h^(z/2)(s(L))`, then 6 if z is even, 3 3 if odd | |
+| 3 | | `L+3` |
+| 4 | | `(L+1) 2` |
+| n = 5 + z (for s) | | `h^(z/2)(s(L))`, then 5 if z is even, 3 2 if odd |
+
+A list of one block has its own rules (`runA` in `lean/ListRec.lean`), the only ones that make a block of 1. At each
+arrival at the blank right end the machine applies h to the list in front of the last 3.
+
+**The right end splits off.** With `K` = 6 5 7 4 6 3 2 3 3 2 3 2 4 3 9 6, four arrivals turn `L 3^(2n) K` into
+`Phi(L) 3^(2n+2) K`, where `Phi` applies `s s s h s h` in that order. The run has this form from step 16,063 on, with
+L = 3 5 6 6 4 3 3 6 6 6. Nothing comes back from the left, so iterating `Phi` on this list decides the machine.
+
+**The left list.** Its settled right part repeats every 32 rounds and grows; an unsettled part is left at the left end
+(2,318 of 23,310 blocks after 55,104 rounds). Deep in the list the moves are almost all s, with single h moves that
+travel left through the blocks 5, 6 and 2 3. At the leftmost block, a 3, a lone h adds a block 5. After round 2,048 the h
+moves arrive there about 74 moves apart, never with fewer than 5 between them. A halt seems to need several of them bunched
+together; this is an observation, not a proof.
 
 The machine halts only when F reads a 0. F is entered from B or E reading a 1 and moving left, so `0 B> 1` and
 `0 E> 1` halt at once, and `0 1 1 D> 0` after three steps.
@@ -26,13 +48,25 @@ The machine halts only when F reads a 0. F is entered from B or E reading a 1 an
 - `lean/Blank.lean` (generated): the halting configurations; no halt in 10⁴ steps (kernel) and 10⁷ (`native_decide`).
 - `lean/Rules.lean` (kernel, written by `py/rules.py`): C carrying a 0 through a block of 1s (`walk_ones`), C on
   runs of `0111` (`shift_0111`), and the halting situations (`halt_B`, `halt_E`, `halt_D`).
+- `lean/ListRec.lean` (kernel unless noted): the recursion for every list (`ev_sound`, `run_sound`), the split (`split`,
+  `split_halts`), the start (`settled`), and the reduction: the machine never halts if `Phi` can be iterated for ever on
+  the ten blocks (`not_halts_of_orbit`) and halts if an application breaks with a halt (`halts_of_break`). 100 rounds by
+  the kernel (`rounds_ok`), 2,000 by `native_decide` (`rounds_ok_native`).
+- `c/leftlist.cpp` (trusted, our code): the left list alone, 65,536 rounds without a halt, exactly 453,825,411,361
+  machine steps. The first 1,500 rounds agree with the machine, tape and step count.
 - `c/visits.c` (trusted, our code): in the first 2·10⁸ steps the machine is in state F 9,297,309 times, always on a 1.
 
 ## What is open, next steps
 
-The question itself; no macro structure is known. NGramCPS (n ≤ 10) and window CTL (K ≤ 7) leave it open.
+Whether `s s s h s h` can be applied to 3 5 6 6 4 3 3 6 6 6 for ever. A third outcome besides "for ever" and "halt" is a
+turn that runs left for ever; it has not occurred and would also mean no halt.
 
-**Later**: set aside after the first pass.
+Searches for a finite set of local situations without a halt all failed (25 December 2026): windows of 2 to 8 blocks,
+the last moves seen by a block (up to 42 letters, or up to 4 h moves with their gaps), and combinations. The words near
+the right end are crowded with h and those at the left end are not, so a proof needs something that tells the two apart.
+
+**Next step.** The settled part of the left list sends about one h to the left for every 32 rounds. Describe that signal, then
+show that two h moves never meet at the leftmost block. NGramCPS (n ≤ 10) and window CTL (K ≤ 7) leave the machine open.
 
 ## Deciders tried (F11, 13 November 2026)
 
@@ -53,6 +87,7 @@ of: D with 0 two left, 1 left, 1 under the head.
 
 ```sh
 . /etc/profile.d/lean.sh && holdouts/1RB0LA_0RC1LF_0RD0LA_1LD0LE_1RB1LF_---1LA/lean/check.sh
+g++ -O2 -o leftlist holdouts/1RB0LA_0RC1LF_0RD0LA_1LD0LE_1RB1LF_---1LA/c/leftlist.cpp && ./leftlist 1500 check && ./leftlist 65536
 python3 holdouts/1RB0LA_0RC1LF_0RD0LA_1LD0LE_1RB1LF_---1LA/py/rules.py     # rewrites lean/Rules.lean
 python3 holdouts/1RB0LA_0RC1LF_0RD0LA_1LD0LE_1RB1LF_---1LA/py/turns.py 3e6 50
 ```

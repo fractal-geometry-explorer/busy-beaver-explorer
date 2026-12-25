@@ -83,14 +83,14 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB0LA_0RC1LF_0RD0LA_1LD0LE_1RB1LF_---1LA</p>
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.</p>
-    <p class="asof">Status as of 5 December 2026.</p>
+    <p class="asof">Status as of 25 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
-      <p><b>The question is open.</b> Lean proves two of the shift rules the run uses and the situations that lead to a halt (kernel), and no halt in the first 10<sup>7</sup> steps (<code>native_decide</code>); the C simulator finds no halt in 10<sup>9</sup> steps.</p>
-      <p><b>What it does.</b> The tape is a list of short blocks of 1s (lengths 2 to 7) separated by single 0s, with a few runs of the words <code>0111</code> and <code>1110</code>. The head does not sweep the whole tape in one go: it travels in zig-zags, for example leftwards 8 cells every 44 steps, rewriting the blocks it passes, and the right end advances 8 cells at a time. The list of block lengths has no visible order.</p>
-      <p><b>Where a halt would come from.</b> Only F reading a 0 halts. F is entered from B or E reading a 1, so <code>0 B&gt;1</code> and <code>0 E&gt;1</code> halt at once. In 2&middot;10<sup>8</sup> steps F always reads a 1.</p>
+      <p><b>The question is open, but the machine is now decoded.</b> The tape is a list of blocks of 1s, and every turn of the head is one of two moves on that list, computed block by block. Lean's kernel proves these rules for every list.</p>
+      <p><b>The right end can be split off.</b> From step 16,063 on, four turns at the right end bring the same 16 blocks back, add two blocks of 3, and apply a fixed word of six moves to the blocks further left. If that word can be applied for ever to the ten blocks the run starts with, the machine never halts; if it breaks with a halt, the machine halts. Both directions are proved (kernel).</p>
+      <p><b>Where a halt would come from.</b> Only from the leftmost block, when it is a 1 at the wrong moment. Running the left list alone finds no halt in 65,536 rounds, which is 4.54&middot;10<sup>11</sup> machine steps. Whenever a move got as far as the leftmost block, that block was a 3, a 7 or (three times, before round 512) a 10.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -117,6 +117,26 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     </div>
     <h3><span class="tag t-kernel">kernel</span> Proved in Lean, kernel-checked</h3>
     <div class="cards">
+      <div class="card">
+        <h3>The machine is a recursion on the list of block lengths</h3>
+        <p>Write the tape as a list of block lengths. Between two turns the head only makes two kinds of move on the list: <b>s</b> (a turn after the nearest block has grown by one) and <b>h</b> (a turn with a block of 3 in front). Each block takes a move, changes, and hands a short word of moves to the block on its left; nothing ever comes back to it. The theorem covers every list, with anything further left. With the rules for the leftmost block added, both moves are a program on finite lists that is proved to do what the machine does.</p>
+        <p class="where"><code>ev_sound</code>, <code>run_sound</code>, <code>lean/ListRec.lean</code></p>
+      </div>
+      <div class="card">
+        <h3>The right end splits off</h3>
+        <p>With the 16 blocks 6 5 7 4 6 3 2 3 3 2 3 2 4 3 9 6 at the right end, any even number of 3s left of them, and any nonempty list further left, four turns give the same 16 blocks and two more 3s, and apply the word <code>s s s h s h</code> to the list further left. The run from blank tape has this form from step 16,063 on, with the ten blocks 3 5 6 6 4 3 3 6 6 6 at the left.</p>
+        <p class="where"><code>split</code>, <code>split_halts</code>, <code>settled</code>, <code>lean/ListRec.lean</code></p>
+      </div>
+      <div class="card">
+        <h3>The left list alone decides the question</h3>
+        <p>If the word <code>s s s h s h</code> can be applied to the ten blocks again and again for ever, the machine never halts. If some application ends in a halt, the machine halts.</p>
+        <p class="where"><code>not_halts_of_orbit</code>, <code>halts_of_break</code>, <code>lean/ListRec.lean</code></p>
+      </div>
+      <div class="card">
+        <h3>The first 100 rounds succeed</h3>
+        <p>The word can be applied 100 times in a row to the ten blocks, evaluated by Lean's kernel. By compiled evaluation (<code>native_decide</code>) it can be applied 2,000 times.</p>
+        <p class="where"><code>rounds_ok</code>, <code>rounds_ok_native</code>, <code>lean/ListRec.lean</code></p>
+      </div>
       <div class="card">
         <h3>The halting configurations</h3>
         <p>The machine stops exactly when it reads the symbol of a halting transition (F0); the generated statement covers every configuration.</p>
@@ -159,6 +179,16 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <h3><span class="tag t-comp">trusted</span> Computed, not proved</h3>
     <div class="cards">
       <div class="card">
+        <h3>No halt in the first 4.53&middot;10<sup>11</sup> steps</h3>
+        <p>The left list run alone for 65,536 rounds does not halt. Every rule has a fixed step count, so the machine steps are counted exactly: 453,825,411,361. The first 1,500 rounds (262,141,875 steps) were compared with the machine itself, tape and step count, after every round.</p>
+        <p class="where"><code>c/leftlist.cpp</code></p>
+      </div>
+      <div class="card">
+        <h3>No simple closed set of local situations was found</h3>
+        <p>Searches for a finite set of local situations that contains the run and no halt all failed: windows of 2 to 8 neighbouring blocks, the last moves seen by a block (up to 42 letters, or up to 4 h moves with the gaps between them), and combinations. The words near the right end are crowded with h moves and the words at the left end are not, and none of these sets can tell the two apart.</p>
+        <p class="where">searches of 25 December 2026, not kept in the repository</p>
+      </div>
+      <div class="card">
         <h3>No halt in the first 10<sup>9</sup> steps</h3>
         <p>The C simulator <code>tools/c/triage.c</code> runs 10<sup>9</sup> steps without a halt; at the end 31,638 cells have been visited and 24,079 of them hold a 1.</p>
         <p class="where"><code>holdouts/triage.json</code></p>
@@ -187,6 +217,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <h3><span class="tag t-heur">heuristic</span> Evidence only</h3>
     <div class="cards">
       <div class="card">
+        <h3>Why a halt looks unlikely</h3>
+        <p>Deep in the left list almost every move is an <b>s</b>, with single <b>h</b> moves in between. A block 5, a block 6 and a pair 2, 3 let s through, and one h followed by a few s passes each of them and moves on (those steps are proved: <code>medium_s</code>, <code>medium_h</code>, <code>left_end</code>). At the leftmost block, a 3, a lone h only adds a new block 5. After round 2,048 an h arrives there about once in 74 moves, and the closest two had only 5 moves between them. Blocks of 1 are made only at the left end, so as far as we can see a halt needs several h bunched together there. Random words of moves on short pieces of the list do reach such halts, so the general rules do not exclude one.</p>
+        <p class="where"><code>c/leftlist.cpp</code>; theorems in <code>lean/ListRec.lean</code></p>
+      </div>
+      <div class="card">
         <h3>Growth shape: sqrt/sqrt</h3>
         <p>Left of the start, the visited part of the tape grows like the square root of the step count, the signature of a head sweeping back and forth across the whole tape and adding a cell or a few at the end of each sweep (a <em>bouncer</em>-like shape) (fitted exponent 0.423). Right of the start it grows like the square root of the step count, the signature of a head sweeping back and forth across the whole tape and adding a cell or a few at the end of each sweep (a <em>bouncer</em>-like shape) (fitted exponent 0.515).</p>
         <p class="where"><code>tools/py/bbtools/triage.py</code></p>
@@ -201,7 +236,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <div class="cards">
       <div class="card open">
         <h3>Does it halt from blank tape?</h3>
-        <p>Not known. No macro structure is known: the tape content looks random and the decider pipeline (including NGramCPS with n &le; 10 here) leaves it open. <b>Next step (5 December 2026).</b> No macro structure is known, and none of the generic tools sees one. The next step is a crossing-sequence study of the zig-zags (<code>SPAGHETTI_CROSSINGS.md</code> lists its counts): if the zig-zag that moves 8 cells left every 44 steps is a fixed transducer over blocks, the tape is a 1D automaton and the halting situation (F reading 0) is a local pattern whose absence can be tested over many random block lists.</p>
+        <p>Not known. What is left is one question about lists: can <code>s s s h s h</code> be applied to 3 5 6 6 4 3 3 6 6 6 for ever? <b>Next step (25 December 2026).</b> The list left of the right end settles too: every 32 rounds, all but its left part repeats, and the settled part grows. The next step is to describe what that settled part sends to the left, about one h for every 32 rounds, and to prove that two h moves can never meet at the leftmost block.</p>
       </div>
     </div>
   </section>
@@ -209,6 +244,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <h2 id="h-check">Check it yourself</h2>
     <pre><code>. /etc/profile.d/lean.sh      # after scripts/setup-lean.sh
 holdouts/1RB0LA_0RC1LF_0RD0LA_1LD0LE_1RB1LF_---1LA/lean/check.sh
+g++ -O2 -o leftlist holdouts/1RB0LA_0RC1LF_0RD0LA_1LD0LE_1RB1LF_---1LA/c/leftlist.cpp &amp;&amp; ./leftlist 1500 check &amp;&amp; ./leftlist 65536   # about 40 s
 gcc -O2 -o triage tools/c/triage.c &amp;&amp; ./triage 1RB0LA_0RC1LF_0RD0LA_1LD0LE_1RB1LF_---1LA 1000000000
 python3 holdouts/1RB0LA_0RC1LF_0RD0LA_1LD0LE_1RB1LF_---1LA/py/route.py        # rewrites lean/Route.lean</code></pre>
   </section>
