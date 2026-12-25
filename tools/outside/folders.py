@@ -207,6 +207,11 @@ def page(m, D, src):
     return "\n".join(out)
 
 
+# A studied machine without a status.json has no cards to read a depth from.  bb6-holdout follows the run to width 2^43
+# (bb6-holdout/blankrun/README.md), and its steps grow like 0.0224 width^3 (bb6-holdout/README.md, "The depth in steps").
+NO_CLAIMS_REACH = {"1RB0RE_1LC0RA_1LA1LD_1LA---_0RF0LB_0LD1RE": (37.2, "estimated from a tape width of 2^43")}
+
+
 def use(m, D):
     u = []
     ours = D["reach"].get(m)
@@ -258,6 +263,8 @@ def data():
         r = build_pages.deepest_run(spec)
         if r:
             D["reach"][m] = r
+    for m, r in NO_CLAIMS_REACH.items():
+        D["reach"].setdefault(m, r)
     for m, d in gen.STUDIED.items():        # studied machines without a claims file
         if m not in D["dir"]:
             D["dir"][m] = os.path.join(REPO, d)

@@ -76,6 +76,12 @@
     },
     {
       "level": "trusted",
+      "title": "No halt in the first 9.79&middot;10<sup>26</sup> steps",
+      "text": "The number of steps in a pass is an exact quadratic formula in the block lengths (<code>py/stepcount.py</code>). Summed over the first 10<sup>9</sup> passes of the closed form it gives 979,079,091,658,169,152,505,944,987 steps, with no halt. The total settles at 0.97908 n<sup>3</sup> after n passes, so the longer pass ranges on this page are deeper still: 1.4&middot;10<sup>22</sup> passes would be about 10<sup>66</sup> steps (extrapolated). The formula was fitted, not proved; the test compares it with the machine on more than 1,000 random lists and on the first 150 passes from blank tape.",
+      "where": "<code>c/stepcount.c</code>, <code>py/stepcount.py</code>, <code>tests/test_stepcount.py</code>"
+    },
+    {
+      "level": "trusted",
       "title": "No halt in the first 10<sup>11</sup> steps",
       "text": "The shared C simulator runs 10<sup>11</sup> steps from blank tape without a halt (15,234 ones at the end; 3,641 at 10<sup>9</sup> steps). It agrees with the Python reference simulator on the first 80 records of the run (a test).",
       "where": "<code>tools/c/tmrun.c</code>, <code>tests/test_machine.py</code>"
