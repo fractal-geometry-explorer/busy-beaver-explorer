@@ -157,13 +157,24 @@ about 1,500 to 2,100 pieces, and the run is 2.5 (Y) to about 5 (X, Z) times fast
 Checked against `c/hunt.cpp`: same step, state, tape and events in 27 runs of 10^3 to 10^11 steps, and again cell by
 cell over 6.7·10^14 to 3.8·10^15 steps at the current depth of each machine (`c/cmpstate.cpp`). Three longrun jobs
 (`<machine>-halt-chain-hunt2` under `/mnt/project-files/jobs/`) run it towards 10^20 steps, logging S1, S2, S3, the
-safe fourth visit (V4) and a halt. On 24 December 2026, 21:30 UTC: no halt.
+safe fourth visit (V4) and a halt. On 25 December 2026: no halt.
 
 | | steps | S1 | S2 | S3 |
 |---|---|---|---|---|
-| X | 6.4·10^16 | 60 | 18 | 0 |
-| Y | 2.6·10^17 | 35 | 9 | 3 (the third at step 895,574,799,011,560) |
-| Z | 4.9·10^16 | 16 | 1 | 0 |
+| X | 4.8·10^18 | 60 (the last at 6.2·10^16) | 18 (the last at 716,358,187,012) | 0 |
+| Y | 7.1·10^18 | 38 | 9 | 3 (the third at step 895,574,799,011,560) |
+| Z | 5.1·10^18 | 18 | 1 (at 12,547,727) | 0 |
+
+The stages are getting rarer, at least in X: 18 of its 46 visits 1 up to 10^13 steps led to S2, and none of the 14 since. So
+running on is unlikely to settle a machine: in 18 factors of 10 Y came to S3 three times, X and Z never. This is an
+impression from a few events, not a law.
+
+*Correction (25 December 2026).* Until then `c/hunt2.cpp` could leave a stage out of its log: for a run crossed
+leftward it filled in the cells behind the head with copies of the run's word, though they are other cells. Halts and
+step counts never depended on that check. It is fixed (such a stretch is now stepped cell by cell or tried with more
+context), and the whole range from 4.9·10^16 (X), 2.3·10^17 (Y) and 3.7·10^16 (Z) steps was run again with the fixed
+program: the same events, and the same state and tape at the end cell by cell (2.3 to 2.4·10^9 cells). Nothing had been
+missed.
 
 ## 6. The driver of the first two blocks, proved for every tape beyond (24 December 2026)
 
