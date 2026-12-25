@@ -318,6 +318,18 @@
   },
   {
    "level": "kernel",
+   "title": "A longer stretch of equal tokens only makes the next stretch five times as much longer",
+   "text": "In each round the left end works on a word and sends walls into a long stretch of tokens 1; then it eats that stretch. Lean proves: if a round runs in this way for one length, it does so for every greater length. With d tokens more, the next round has the same word and the same number at the left end, and its stretch has exactly 5d tokens more. The walls may have reached the right end long before; that makes no difference. So if the rounds go on for ever for one length, the machine halts for no greater length either. That every round has this form is a condition, not proved.",
+   "where": "<code>Round.longer</code>, <code>Rounds.longer</code>, <code>never_halts</code>, <code>lean/LongerGap.lean</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "Rounds 2, 3 and 4 have the form that this proof asks for",
+   "text": "The left end takes all steps of these rounds again while the tape behind the first part of the stretch is hidden. Each of the 273, 436 and 871 times that walls come to the hidden part, they stand in one of the four ways that the proof knows. A little after the start of these rounds both runs from blank tape have the same number and the same word, and stretches that differ by 625, 3,125 and 15,625 tokens, each time five times as much.",
+   "where": "<code>py/longer_gap.py</code>"
+  },
+  {
+   "level": "kernel",
    "title": "A token that is one pair too long is taken in by the wall behind it",
    "text": "Most odd pieces in the runs are a token with one pair 01 too many. Lean proves what becomes of it, for tokens of every size. Each visit makes it a good token and the next one long, so the odd place moves on by one token. A wall in step moves on by two, so it comes nearer with each visit, and when one token is left between them it takes the long one in and nothing odd remains. This holds for any number of tokens between the two, if none of them from the third on is empty. A wall doubled by a second bad meeting turns into a long token in one visit.",
    "where": "<code>next_long</code>, <code>heals</code>, <code>catches</code>, <code>next_twice</code>, <code>lean/LongToken.lean</code>"
@@ -492,6 +504,7 @@
   "python3 holdouts/1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA/py/open_place.py 40000   # about 90 seconds",
   "python3 holdouts/1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA/py/odd_pieces.py 100000   # about 8 minutes",
   "python3 holdouts/1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA/py/far_walk.py   # about 1 minute; much further out: see its first lines",
+  "python3 holdouts/1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA/py/longer_gap.py   # about 15 seconds; with 4 also round 4, about 2 minutes",
   "python3 holdouts/1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA/py/end_table.py table   # also: control, family"
  ],
  "explainer": {
@@ -582,7 +595,8 @@
      "<p><b>The place left open.</b> For one wall and for two, the list of moves has the same gap: a certain wall in front of an empty token and one that is not empty. If the second token there is even, and the third is not empty, the trouble is over after two visits, and some more walls have been made. In the commonest case in the runs the wall simply disappears. Rules for tokens of every size are proved for these cases and some more. They cover about four of five times that a wall comes to this place in the runs; the others are still open.</p>",
      "<p><b>The only way to a halt.</b> Away from the right end, a visit can halt only after two accidents in the same spot: a bad meeting right in front of what an earlier one has left. This can break the rhythm of the tape and leave an odd piece, which is neither token nor wall. In the first 100,000 tokens it came up 19 times in each run, and each time the odd piece disappeared within six visits. But it can end in a halt: there is a row of 24 small tokens on which a single wall halts the machine, and this is proved. In random rows chosen to provoke it, one odd piece in tens of thousands did. So whether the two machines halt depends on which rows of tokens they make.</p>",
      "<p><b>Why the odd pieces disappear.</b> Most of them are a token that is one pair 01 too long. With each visit the odd place moves on by one token, while the wall behind it moves on by two. So the wall catches up, takes the long token in, and all is regular again. This is proved for tokens of every size. A halt needs something else, for example the piece 010 110 110 110 110: a wall that comes to one token before it halts the machine at once. In the runs there has been one with 110 three times, but none with four.</p>",
-     "<p><b>Much further out.</b> Until 3,000,000 tokens are taken, the two runs go through the same steps, round after round. Only one long rest in each round is longer in one run than in the other. So they meet the same odd pieces in the same order: 78 in one run, and these and 23 more in the other. One of them, a token that is too long, had no wall near it. It moved on alone for 403 visits until a wall came from behind and took it in. Nothing so far has come close to a halt. This is measured, not proved.</p>"
+     "<p><b>Much further out.</b> Until 3,000,000 tokens are taken, the two runs go through the same steps, round after round. Only one long rest in each round is longer in one run than in the other. So they meet the same odd pieces in the same order: 78 in one run, and these and 23 more in the other. One of them, a token that is too long, had no wall near it. It moved on alone for 403 visits until a wall came from behind and took it in. Nothing so far has come close to a halt. This is measured, not proved.</p>",
+     "<p><b>Why the length of the rest does not matter.</b> A wall crosses a long stretch of equal tokens in a fixed way, two tokens at each visit. So a longer stretch only delays everything behind it. This is now proved for whole rounds: with d tokens more in the stretch the next round starts with the same word, and with 5d tokens more in its stretch. The condition is that walls come to the stretch in one of four ways. In rounds 2, 3 and 4 they all do. If all rounds go on in this way, neither machine ever halts.</p>"
     ]
    },
    {

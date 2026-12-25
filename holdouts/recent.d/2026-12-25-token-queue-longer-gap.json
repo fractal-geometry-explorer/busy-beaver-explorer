@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-25",
+ "prs": [],
+ "kind": "lean",
+ "title": "Two token queue machines: a longer gap changes nothing but the next gap",
+ "text": "1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA and 1RB1LC_1LA0RE_0LD---_1LB1LD_1RB1RF_0LA0RB go through the same rounds on their tapes, with a gap of another length in each round. Lean now proves why: if a round runs in a certain form, then with d tokens more in the gap it leaves the same tape, and exactly 5d tokens more in the next gap. If the rounds go on for ever in this form for the shorter gap, neither machine halts. Rounds 2 to 4 have been checked to have the form; that all rounds have it is open, and so are both machines.",
+ "rests": "Lean kernel (LongerGap.lean); computed (longer_gap.py)",
+ "machines": [
+  "1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA",
+  "1RB1LC_1LA0RE_0LD---_1LB1LD_1RB1RF_0LA0RB"
+ ]
+}
