@@ -83,12 +83,12 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB0RD_0LC1LD_1RA1LA_1RE1LB_---0RF_1RA1RF</p>
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state machine halts from blank tape. This page describes what its run looks like at the level of words and counters, what a halt would need, and what is still missing. The description comes from simulation (first look, about an hour of study); nothing beyond the bounded runs is proved.</p>
-    <p class="asof">Status as of 24 December 2026.</p>
+    <p class="asof">Status as of 25 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
-      <p><b>The question is open.</b> Lean proves no halt in the first 10<sup>7</sup> steps, the C simulator none in 1.5&middot;10<sup>11</sup>. The macro structure described below is observed in the simulation, not proved.</p>
+      <p><b>The question is open.</b> Lean proves no halt in the first 10<sup>7</sup> steps, the C simulator none in 1.5&middot;10<sup>11</sup>. The macro structure described below is observed in the simulation, not proved. Lean proves that it can halt only after the regular stretch at the right end of the tape has run out: the block at the right end has to be used up.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -166,6 +166,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>No halt in the first 10<sup>7</sup> steps</h3>
         <p>The same run, evaluated by compiled code.</p>
         <p class="where"><code>blank_runs_native</code>, <code>lean/Blank.lean</code></p>
+      </div>
+      <div class="card">
+        <h3>A halt needs the regular stretch at the right end to run out first</h3>
+        <p>If the machine halts from blank tape, then at some time after step 300,000 the head has at most 15 written cells to its right and the situation is not one of 69 listed turns, each of which has 6 cells of the regular stretch (period 1) next to the head. So the statement that a halt needs the block of 1s at the right end to be used up, argued by hand until now, is a theorem. The certificate is a closed set of 13,523 situations given by two small automata, checked by compiled code. In the run no other situation that close to the end occurs from step 12,044 to step 3&middot;10<sup>9</sup> (direct count).</p>
+        <p class="where"><code>halts_needs_short_end</code>, <code>lean/WallProof.lean</code> (written by <code>tools/py/dfapair_exit.py</code>)</p>
       </div>
     </div>
     <h3><span class="tag t-comp">trusted</span> Computed, not proved</h3>

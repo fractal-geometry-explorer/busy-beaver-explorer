@@ -26,6 +26,18 @@ The machine halts when it reads a 0 in state E (E0 is the halting transition). E
 `lean/Rules.lean` (`py/gen_rules.py`, symtm) proves two shift rules for every n: A over `(1010)^n` leaves `(0101)^n`,
 F over `(0101)^n` leaves `(1010)^n`. No exact sweep map was found.
 
+## A halt needs the regular stretch to run out, in Lean (25 December 2026)
+
+`lean/WallProof.lean` (`native_decide`): `halts_needs_short_end`, if the machine halts from blank tape, then at some time after step
+300,000 the head has at most 15 written cells to its right and the situation is not one of 69 listed turns. In each of these turns
+6 cells of the regular stretch (period 1) lie at most 10 cells to the left of the head (`turns_regular`, kernel). So the statement that a halt needs the block of 1s at the right end to be used up, argued by hand until now, is a theorem.
+The machine stays open: nothing here says that the stretch cannot run out.
+
+The certificate is two automata of 143 and 57 states, one reading each half of the tape from its far end; their closed set has 13,523
+situations, 234 of them exits. In the run all 69 turns occur, and no other situation that close to the end occurs from step
+12,044 to step 3·10^9 (`tools/c/short_end.cpp`, a direct count). Both Lean files are written by
+`python3 tools/py/dfapair_exit.py 1RB0RD_0LC1LD_1RA1LA_1RE1LB_---0RF_1RA1RF R 1 6 8 5 10 3e5 2e7 holdouts/1RB0RD_0LC1LD_1RA1LA_1RE1LB_---0RF_1RA1RF/lean`.
+
 ## Status
 
 Open. Lean (`lean/Blank.lean`): the halting configurations, no halt in 10^4 steps (kernel) and 10^7 (`native_decide`). C: no halt in 10^9 steps. Lean (`lean/Rules.lean`, kernel): the shift rules `shiftA` (A over `(1010)^n` leaves `(0101)^n`) and `shiftF` (F over `(0101)^n` leaves `(1010)^n`), for every n and any surrounding tapes. The sweep map is observed, not proved.
