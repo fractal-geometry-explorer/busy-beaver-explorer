@@ -45,7 +45,16 @@ def visd : Nat → Nat → Nat → List Bool → Res
     | true :: false :: true :: true :: s => visd f e (c + 1) (false :: false :: false :: true :: s)
     | true :: true :: true :: true :: _ => .halt
     | true :: true :: true :: false :: true :: s => visd f e (c + 1) (true :: false :: true :: false :: true :: s)
-    | true :: true :: true :: false :: false :: _ => .stuck
+    | true :: true :: true :: false :: false :: false :: false :: false :: false :: s => visd f e (c + 1) (false :: false :: false :: false :: false :: false :: true :: false :: true :: s)
+    | true :: true :: true :: false :: false :: true :: _ => .stuck
+    | true :: true :: true :: false :: false :: false :: true :: _ => .stuck
+    | true :: true :: true :: false :: false :: false :: false :: true :: false :: false :: false :: false :: false :: s => visd f e (c + 1) (false :: false :: false :: true :: false :: true :: false :: true :: false :: false :: true :: false :: true :: s)
+    | true :: true :: true :: false :: false :: false :: false :: true :: true :: _ => .stuck
+    | true :: true :: true :: false :: false :: false :: false :: true :: false :: true :: _ => .stuck
+    | true :: true :: true :: false :: false :: false :: false :: true :: false :: false :: true :: _ => .stuck
+    | true :: true :: true :: false :: false :: false :: false :: true :: false :: false :: false :: true :: _ => .stuck
+    | true :: true :: true :: false :: false :: false :: false :: true :: false :: false :: false :: false :: true :: _ => .stuck
+    | true :: true :: true :: false :: false :: false :: false :: false :: true :: _ => .stuck
     | w => visd f e c (w ++ [false])
 
 /-- The digit rule in deficit form: `n + 1 = 2 ^ e - c` visits to a digit block write `bit n` and pass on
@@ -141,7 +150,36 @@ theorem visd_eq : ∀ (f e c : Nat) (w : List Bool), c ≤ 2 ^ e → visd f e c 
         show (if c = 2 ^ e then Res.ok _ else visd f e (c + 1) (true :: false :: true :: false :: true :: s)) =
           visc f n (true :: false :: true :: false :: true :: s)
         simp only [h0, ↓reduceIte]; rw [visd_eq f e (c + 1) _ hlt, hn1]
-      | true :: true :: true :: false :: false :: s =>
+      | true :: true :: true :: false :: false :: false :: false :: false :: false :: s =>
+        show (if c = 2 ^ e then Res.ok _ else visd f e (c + 1) (false :: false :: false :: false :: false :: false :: true :: false :: true :: s)) =
+          visc f n (false :: false :: false :: false :: false :: false :: true :: false :: true :: s)
+        simp only [h0, ↓reduceIte]; rw [visd_eq f e (c + 1) _ hlt, hn1]
+      | true :: true :: true :: false :: false :: true :: s =>
+        show (if c = 2 ^ e then Res.ok _ else Res.stuck) = Res.stuck
+        simp only [h0, ↓reduceIte]
+      | true :: true :: true :: false :: false :: false :: true :: s =>
+        show (if c = 2 ^ e then Res.ok _ else Res.stuck) = Res.stuck
+        simp only [h0, ↓reduceIte]
+      | true :: true :: true :: false :: false :: false :: false :: true :: false :: false :: false :: false :: false :: s =>
+        show (if c = 2 ^ e then Res.ok _ else visd f e (c + 1) (false :: false :: false :: true :: false :: true :: false :: true :: false :: false :: true :: false :: true :: s)) =
+          visc f n (false :: false :: false :: true :: false :: true :: false :: true :: false :: false :: true :: false :: true :: s)
+        simp only [h0, ↓reduceIte]; rw [visd_eq f e (c + 1) _ hlt, hn1]
+      | true :: true :: true :: false :: false :: false :: false :: true :: true :: s =>
+        show (if c = 2 ^ e then Res.ok _ else Res.stuck) = Res.stuck
+        simp only [h0, ↓reduceIte]
+      | true :: true :: true :: false :: false :: false :: false :: true :: false :: true :: s =>
+        show (if c = 2 ^ e then Res.ok _ else Res.stuck) = Res.stuck
+        simp only [h0, ↓reduceIte]
+      | true :: true :: true :: false :: false :: false :: false :: true :: false :: false :: true :: s =>
+        show (if c = 2 ^ e then Res.ok _ else Res.stuck) = Res.stuck
+        simp only [h0, ↓reduceIte]
+      | true :: true :: true :: false :: false :: false :: false :: true :: false :: false :: false :: true :: s =>
+        show (if c = 2 ^ e then Res.ok _ else Res.stuck) = Res.stuck
+        simp only [h0, ↓reduceIte]
+      | true :: true :: true :: false :: false :: false :: false :: true :: false :: false :: false :: false :: true :: s =>
+        show (if c = 2 ^ e then Res.ok _ else Res.stuck) = Res.stuck
+        simp only [h0, ↓reduceIte]
+      | true :: true :: true :: false :: false :: false :: false :: false :: true :: s =>
         show (if c = 2 ^ e then Res.ok _ else Res.stuck) = Res.stuck
         simp only [h0, ↓reduceIte]
       | [] =>
@@ -169,6 +207,42 @@ theorem visd_eq : ∀ (f e c : Nat) (w : List Bool), c ≤ 2 ^ e → visd f e c 
       | [true, true, true, false] =>
         show (if c = 2 ^ e then Res.ok _ else visd f e c ([true, true, true, false] ++ [false])) =
           visc f (n + 1) ([true, true, true, false] ++ [false])
+        simp only [h0, ↓reduceIte]; rw [hv]
+      | [true, true, true, false, false] =>
+        show (if c = 2 ^ e then Res.ok _ else visd f e c ([true, true, true, false, false] ++ [false])) =
+          visc f (n + 1) ([true, true, true, false, false] ++ [false])
+        simp only [h0, ↓reduceIte]; rw [hv]
+      | [true, true, true, false, false, false] =>
+        show (if c = 2 ^ e then Res.ok _ else visd f e c ([true, true, true, false, false, false] ++ [false])) =
+          visc f (n + 1) ([true, true, true, false, false, false] ++ [false])
+        simp only [h0, ↓reduceIte]; rw [hv]
+      | [true, true, true, false, false, false, false] =>
+        show (if c = 2 ^ e then Res.ok _ else visd f e c ([true, true, true, false, false, false, false] ++ [false])) =
+          visc f (n + 1) ([true, true, true, false, false, false, false] ++ [false])
+        simp only [h0, ↓reduceIte]; rw [hv]
+      | [true, true, true, false, false, false, false, false] =>
+        show (if c = 2 ^ e then Res.ok _ else visd f e c ([true, true, true, false, false, false, false, false] ++ [false])) =
+          visc f (n + 1) ([true, true, true, false, false, false, false, false] ++ [false])
+        simp only [h0, ↓reduceIte]; rw [hv]
+      | [true, true, true, false, false, false, false, true] =>
+        show (if c = 2 ^ e then Res.ok _ else visd f e c ([true, true, true, false, false, false, false, true] ++ [false])) =
+          visc f (n + 1) ([true, true, true, false, false, false, false, true] ++ [false])
+        simp only [h0, ↓reduceIte]; rw [hv]
+      | [true, true, true, false, false, false, false, true, false] =>
+        show (if c = 2 ^ e then Res.ok _ else visd f e c ([true, true, true, false, false, false, false, true, false] ++ [false])) =
+          visc f (n + 1) ([true, true, true, false, false, false, false, true, false] ++ [false])
+        simp only [h0, ↓reduceIte]; rw [hv]
+      | [true, true, true, false, false, false, false, true, false, false] =>
+        show (if c = 2 ^ e then Res.ok _ else visd f e c ([true, true, true, false, false, false, false, true, false, false] ++ [false])) =
+          visc f (n + 1) ([true, true, true, false, false, false, false, true, false, false] ++ [false])
+        simp only [h0, ↓reduceIte]; rw [hv]
+      | [true, true, true, false, false, false, false, true, false, false, false] =>
+        show (if c = 2 ^ e then Res.ok _ else visd f e c ([true, true, true, false, false, false, false, true, false, false, false] ++ [false])) =
+          visc f (n + 1) ([true, true, true, false, false, false, false, true, false, false, false] ++ [false])
+        simp only [h0, ↓reduceIte]; rw [hv]
+      | [true, true, true, false, false, false, false, true, false, false, false, false] =>
+        show (if c = 2 ^ e then Res.ok _ else visd f e c ([true, true, true, false, false, false, false, true, false, false, false, false] ++ [false])) =
+          visc f (n + 1) ([true, true, true, false, false, false, false, true, false, false, false, false] ++ [false])
         simp only [h0, ↓reduceIte]; rw [hv]
 
 /-- A round is the deficit pass from level `0`, deficit `0` (count `1`). -/
