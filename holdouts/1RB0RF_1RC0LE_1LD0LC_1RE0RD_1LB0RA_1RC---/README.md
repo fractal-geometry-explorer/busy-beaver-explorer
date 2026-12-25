@@ -110,7 +110,26 @@ Measured in 10^8 steps (`c/births.cpp` in the folder of `1RB0LE_1LC0RA_1RD0RC_1L
 letter behind it, and 19,113 of those gave a wall on the next way in. In all, 28,279 walls were written from an extra `101`,
 and the head met a wall 31,449 times (so at least 3,170 come about in some other way).
 
-Not known: where the other extra `101`s come from, and how the gates themselves are made.
+## How gates are made, and the cycle (25 December 2026)
+
+Proved in `lean/Gates.lean` (kernel). A wall that has sent the head back is a `101`. When the head next passes it on its
+way out, it leaves a gate `0101100` there, whatever lies beyond (`used_wall_leaves_gate`; two used walls and a `u` leave
+two gates, `two_gates`). So the pieces form a loop:
+
+    wall -> used wall 101 -> gate 0101100 -> letter v and an extra 101 -> wall
+
+`cycle` proves one whole round in a case where nothing else comes between: a used wall, any number of letters `u` (at
+least one) and a `v`. After 274 + 120 j steps (j + 1 letters `u`) the head is back at the wall it has just used.
+
+Extra `101`s come from three moves: the gate (`birth`), a gate met just after another `101` (`gate_behind_101`), and a
+letter `u` passed while a `1` follows the header (`extra_from_header`).
+
+Measured in 10^8 steps (`c/gates.cpp` in the folder of `1RB0LE_1LC0RA_1RD0RC_1LA0LD_1LB0LF_1LC---`, start state 4; a piece counts for the rule that wrote its
+last cell): 27,972 of 28,467 gates used (98.3%) were left by a used wall. 27,960 of 28,279 extra `101`s written as walls (98.9%) come
+from the three moves (19,113, 7,758 and 1,089).
+
+Not known: an order in which these moves follow each other, which is what a proof about halting would need. The loop is
+about single pieces; how many are on the tape at once, and where, is not described.
 
 ## Halting
 
@@ -155,6 +174,7 @@ that each follow a few counters.
 | `lean/Zone.lean` | the settled zone at the right end (kernel, hand-written) |
 | `lean/Opening.lean` | opening the stored text, and the walls (kernel, hand-written) |
 | `lean/Walls.lean` | how new letters and new walls are made (kernel, hand-written) |
+| `lean/Gates.lean` | how gates are made, and the cycle of walls and gates (kernel, hand-written) |
 | `lean/Halt.lean` | the halting pattern `A>1 1` (kernel, hand-written) |
 | `py/rules.py` | writes `lean/Rules.lean` with `tools/py/bbtools/symtm.py` |
 | `py/observe.py` | turn tapes, block lists, shifted comparisons, head path, pre-halt counts |

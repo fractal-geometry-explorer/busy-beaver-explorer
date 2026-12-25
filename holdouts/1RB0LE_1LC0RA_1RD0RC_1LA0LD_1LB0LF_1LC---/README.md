@@ -28,6 +28,7 @@ The machine halts only when F reads a 1; F is entered from E reading a 1, so `1 
 - `lean/Zone.lean` (kernel, hand-written): the settled zone at the left end, below.
 - `lean/Opening.lean` (kernel, hand-written): how the stored text is opened, and the walls.
 - `lean/Walls.lean` (kernel, hand-written): how new letters and new walls are made.
+- `lean/Gates.lean` (kernel, hand-written): how gates are made, and the cycle of walls and gates.
 - `c/visits.c` (trusted, our code): in the first 2·10⁸ steps the machine is in state F 111,044 times, always on a 0.
 
 ## The settled zone at the left end (25 December 2026)
@@ -96,7 +97,26 @@ Measured in 10^8 steps (`c/births.cpp` in the folder of `1RB0LE_1LC0RA_1RD0RC_1L
 letter behind it, and 33,220 of those gave a wall on the next way in. In all, 48,483 walls were written from an extra `101`,
 and the head met a wall 47,515 times (the two counts are close, but single walls were not traced).
 
-Not known: where the other extra `101`s come from, and how the gates themselves are made.
+## How gates are made, and the cycle (25 December 2026)
+
+Proved in `lean/Gates.lean` (kernel). A wall that has sent the head back is a `101`. When the head next passes it on its
+way out, it leaves a gate `0101100` there, whatever lies beyond (`used_wall_leaves_gate`; two used walls and a `u` leave
+two gates, `two_gates`). So the pieces form a loop:
+
+    wall -> used wall 101 -> gate 0101100 -> letter v and an extra 101 -> wall
+
+`cycle` proves one whole round in a case where nothing else comes between: a used wall, any number of letters `u` (at
+least one) and a `v`. After 274 + 120 j steps (j + 1 letters `u`) the head is back at the wall it has just used.
+
+Extra `101`s come from three moves: the gate (`birth`), a gate met just after another `101` (`gate_behind_101`), and a
+letter `u` passed while a `1` follows the header (`extra_from_header`).
+
+Measured in 10^8 steps (`c/gates.cpp` in the folder of `1RB0LE_1LC0RA_1RD0RC_1LA0LD_1LB0LF_1LC---`, start state 0; a piece counts for the rule that wrote its
+last cell): 47,527 of 48,145 gates used (98.7%) were left by a used wall. 48,159 of 48,483 extra `101`s written as walls (99.3%) come
+from the three moves (33,220, 13,597 and 1,342).
+
+Not known: an order in which these moves follow each other, which is what a proof about halting would need. The loop is
+about single pieces; how many are on the tape at once, and where, is not described.
 
 ## What is open, next steps
 

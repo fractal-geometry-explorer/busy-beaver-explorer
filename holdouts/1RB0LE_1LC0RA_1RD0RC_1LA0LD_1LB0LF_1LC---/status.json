@@ -154,8 +154,20 @@
   {
    "level": "trusted",
    "title": "How often the gate makes a wall",
-   "text": "In the first 10<sup>8</sup> steps the gate was used 48,145 times, 33,220 of them with a letter behind it, and 33,220 of those gave a wall on the next way in. In all 48,483 walls were written from an extra <code>101</code>, and the head met a wall 47,515 times (the two counts are close, but single walls were not traced). Where the other extra <code>101</code>s come from, and how gates are made, is not known.",
+   "text": "In the first 10<sup>8</sup> steps the gate was used 48,145 times, 33,220 of them with a letter behind it, and 33,220 of those gave a wall on the next way in. In all 48,483 walls were written from an extra <code>101</code>, and the head met a wall 47,515 times (the two counts are close, but single walls were not traced).",
    "where": "<code>holdouts/1RB0LE_1LC0RA_1RD0RC_1LA0LD_1LB0LF_1LC---/c/births.cpp</code> (start state 0)"
+  },
+  {
+   "level": "kernel",
+   "title": "Walls, gates and letters form a loop",
+   "text": "A wall that has sent the head back is a <code>101</code>. When the head next passes it on its way out, it leaves a gate <code>0101100</code>, whatever lies beyond. The gate gives a letter and an extra <code>101</code>, and that gives the next wall. One whole round is proved for a used wall followed by any number of letters <code>101100</code> (at least one) and a <code>0101101</code>. Two further moves that leave an extra <code>101</code> are proved too.",
+   "where": "<code>used_wall_leaves_gate</code>, <code>two_gates</code>, <code>gate_behind_101</code>, <code>extra_from_header</code>, <code>cycle</code>, <code>lean/Gates.lean</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "The loop accounts for nearly all gates and walls of this kind",
+   "text": "In the first 10<sup>8</sup> steps 47,527 of 48,145 gates used (98.7%) were left by a used wall, and 48,159 of 48,483 extra <code>101</code>s written as walls (99.3%) come from the three proved moves. The order in which the moves follow each other is not known.",
+   "where": "<code>holdouts/1RB0LE_1LC0RA_1RD0RC_1LA0LD_1LB0LF_1LC---/c/gates.cpp</code> (start state 0)"
   },
   {
    "level": "open",
@@ -230,7 +242,8 @@
      "<p>Now and then the head goes past the inner edge and starts to rewrite the stored text. The large openings came near steps 4.3&middot;10<sup>6</sup>, 7.07&middot;10<sup>7</sup> and about 2.5&middot;10<sup>9</sup>. After each one a new zone starts from nothing.</p>",
      "<p>What the head does on its way out depends on one number: how many cells lie before the next <code>00</code>, counted mod 6. With 0 the text is put back. With 4 it is opened: every word keeps its place but is spelled differently, <code>001011</code> and <code>0001001</code>. With 2 the head meets a wall that sends it back once and is then used up. Lean proves all three for texts of any length.</p>",
      "<p>The end of the tape and the walls account for 70% of the head's outer turning points in the first 10<sup>8</sup> steps. The other turning points are not understood.</p>",
-     "<p>Walls are made at a gate, the seven cells <code>0101100</code>. When the head meets it on the way in, it leaves the stored word <code>0101101</code> and an extra <code>101</code>, and turns back. On its next way in, that extra <code>101</code> becomes a wall if a stored word follows it. Lean proves both steps. How the gates are made is not known, so whether the machine halts stays open.</p>"
+     "<p>Walls are made at a gate, the seven cells <code>0101100</code>. When the head meets it on the way in, it leaves the stored word <code>0101101</code> and an extra <code>101</code>, and turns back. On its next way in, that extra <code>101</code> becomes a wall if a stored word follows it. Lean proves both steps.</p>",
+     "<p>The gates come from the walls. A wall that has sent the head back once is left as <code>101</code>, and when the head next passes it on the way out, it leaves a gate there. So the pieces go round in a loop: wall, used wall, gate, new word with an extra <code>101</code>, wall. In the first 10<sup>8</sup> steps 98.7% of the gates came about in this way. The order in which the pieces meet is not known, so whether the machine halts stays open.</p>"
     ]
    },
    {
