@@ -150,6 +150,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>After 94,777 steps from blank tape (sweep 128) the machine is at the start of the cycle with 14 pairs. So the first two blocks go round for ever or the head is lost beyond them, and if the machine halts, the head has first been lost there. These steps too are evaluated by the kernel.</p>
         <p class="where"><code>run_from_blank</code>, <code>lost_of_haltsFromBlank</code>, <code>lean/FromBlank.lean</code></p>
       </div>
+      <div class="card">
+        <h3>One core in nine machines</h3>
+        <p>This table contains a core of seven transitions that eight other holdouts share. From any tape the machine follows the core, and it halts exactly when the core runs into <code>0001</code>, as long as it never runs into <code>0000</code>, the only place where the nine tables differ. From blank tape that place is met at the far end of the tape, so this does not decide the machine.</p>
+        <p class="where"><code>follow</code>, <code>halts_iff</code>, <code>holdouts/halving-cascade/lean/Core.lean</code>; the table in <code>Nine.lean</code></p>
+      </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
     <div class="cards">

@@ -161,6 +161,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>The two machines have one table with the states renamed, and start in different states. After 1,005 steps of <a href="../1RB0RA_1RC0RF_1RD1LE_1RE---_1LF1LE_1RA0LE/explainer.html"><code>1RB0RA_1RC0RF_1RD1LE_1RE---_1LF1LE_1RA0LE</code></a> and 3,095 steps of <a href="../1RB1LC_1RC---_1LD1LC_1RE0LC_1RF0RE_1RA0RD/explainer.html"><code>1RB1LC_1RC---_1LD1LC_1RE0LC_1RF0RE_1RA0RD</code></a> the two tapes are the same except at the left end, where the second has longer stretches of alternating cells (36 and 16 cells more). Lean follows the nine ways the two left ends can differ: whatever the head brings from the right, both runs send it back in the same state, and the cells the ends come to share are handed to the common part. So the two holdouts are one question. Kernel only, no <code>native_decide</code>.</p>
         <p class="where"><code>RayPair.halts_iff</code>, <code>holdouts/ray-pair/lean/Pair.lean</code></p>
       </div>
+      <div class="card">
+        <h3>One core in nine machines</h3>
+        <p>This table contains a core of seven transitions that eight other holdouts share. From any tape the machine follows the core, and it halts exactly when the core runs into <code>0001</code>, as long as it never runs into <code>0000</code>, the only place where the nine tables differ. From blank tape that place is met at the far end of the tape, so this does not decide the machine.</p>
+        <p class="where"><code>follow</code>, <code>halts_iff</code>, <code>holdouts/halving-cascade/lean/Core.lean</code>; the table in <code>Nine.lean</code></p>
+      </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
     <div class="cards">

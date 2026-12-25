@@ -91,6 +91,14 @@ only at the left end, in a way that never shows in how the head comes back.
 
 In that machine's folder the run is decoded (a ray among walls) and run to 2.4·10^14 steps without a halt; both now apply here.
 
+## One core in nine machines (25 December 2026)
+
+Seven transitions of this table, with what the machine does on `0 1` and `0 0 1`, are the same in nine holdouts up to the
+names of the states and left/right. Lean (kernel) proves that each follows that core from any tape and halts exactly when
+a sweep runs into `0 0 0 1`, as long as it never runs into `0 0 0 0`, the only place where the nine differ. The core, the
+list of the nine, and the rules for one doubled cell on alternating ground are in section 7 of
+[`../halving-cascade/README.md`](../halving-cascade/README.md).
+
 ## Open
 
 Halting. No rule for the blocks is known; the halving sizes suggest a binary counter but this is not established.

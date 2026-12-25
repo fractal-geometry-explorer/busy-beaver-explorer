@@ -18,7 +18,8 @@ tape (sizes about B, B/4, B/4, B/8, B/16) repeat the same shape every 64 sweeps 
 4 cells per 64 sweeps, in all three machines, through 10^10 steps (about 42,000 to 51,000 sweeps each). The sweep
 that the driver sends past its last block follows one 16-sweep pattern, the same in all three: 13 of every 16 sweeps
 turn back inside the driver, 3 go on into the rest of the tape. What those 3 do there differs from machine to machine,
-so the three machines are not one run in disguise and a decode of one does not transfer. The halting question lives
+so the three runs are different. (Section 7: they are nevertheless runs of one core table, which six more holdouts
+share; only the far end of the tape differs.) The halting question lives
 entirely in that rest of the tape (the "irregular end"): each machine can halt only when a rightward sweep enters a run
 of at least three 0s from its left end, and in 10^10 steps no sweep ever does.
 
@@ -205,6 +206,66 @@ The proof has three parts, the same as for [`1RB1LD_1LC---_1RE0LD_1LC1LD_1RF0RE_
 Nothing of this is about the irregular end. It says that the end sees nothing of the rest of the machine but the state of
 the head at each arrival.
 
+## 7. One core in nine machines (25 December 2026)
+
+The trio is one machine, and six more holdouts contain it. Call X's states B, C, A, F `b, c, a, f`. Then the seven
+transitions
+
+| | reads 0 | reads 1 |
+|---|---|---|
+| `b` | 1 R `c` | 0 R `b` |
+| `c` | (below) | 0 R `a` |
+| `a` | 1 R `b` | 0 L `f` |
+| `f` | 1 L `a` | 1 L `f` |
+
+are in the tables of the nine holdouts below, up to the names of the states and left/right. (In Y, `a` on a 1 goes to C,
+which does the same as `f` with a detour of two steps.) When `c` reads a 0, all nine turn `0 1` into `1 1` and go back
+left in `f`, and **all nine halt on `0 0 1`**. They differ only on `0 0 0`.
+
+| machine | `b c a f` | on `c> 0 0 0` the head |
+|---|---|---|
+| `1RB0LF_1RC0RB_0RD0RA_1RE1LE_1RF---_1LA1LF` (X) | B C A F | leaves right in `f`, wrote 011 |
+| `1RB1RA_1LC0RA_1LD0LC_0LE0LB_1LF1RF_1LA---` (mirror image) | C D B A | leaves right in `f`, wrote 011 |
+| `1RB0RA_1RC0RF_1RD1LE_1RE---_1LF1LE_1RA0LE` (Z) | A B F E | leaves right in `f`, wrote 111 |
+| `1RB1LC_1RC---_1LD1LC_1RE0LC_1RF0RE_1RA0RD` | E F D C | leaves right in `f`, wrote 111 |
+| `1RB1LD_1LC---_1RE0LD_1LC1LD_1RF0RE_1RA0RC` | E F C D | leaves left in `f`, wrote 101 |
+| `1RB0RD_1RC1LE_1LD---_1RF0LE_1LD1LE_1RA0RF` | F A D E | leaves left in `f`, wrote 101 |
+| `1RB---_1RC1RB_1LD0RB_1LE0LD_0LF0LC_1LA1RA` (mirror image) | D E C B | leaves left in `a`, wrote 111 |
+| `1RB0LF_1RC0RB_0RD0RA_1RE0LD_1LF---_1LA1LF` | B C A F | leaves left in `a`, wrote 111 |
+| `1RB0RA_1RC0RF_0RD1LE_0LE---_1LF1LE_1RA0LC` (Y) | A B F E | leaves left in C (as `f`), wrote 010 |
+
+(`py/core_search.py` finds the nine among all 602 folders.) Some of these links were known: Z and
+`1RB1LC_1RC---_1LD1LC_1RE0LC_1RF0RE_1RA0RD` halt together ([`../ray-pair/`](../ray-pair/README.md)), and the two with 101
+have the same table.
+
+**In Lean, kernel only** (`lean/Core.lean`, `lean/Nine.lean`, `lean/check.sh`): each of the nine follows the core move by
+move from any tape (`follow`), it halts if the core comes to `c> 0 0 1` (`halts_of_hits`), and as long as the core does
+not come to `c> 0 0 0` it halts only then (`halts_iff`). So any two of the nine, started on one tape, halt together or not
+at all unless the core first comes to `c> 0 0 0` (`halt_together`). From blank tape that does happen, at the far end of
+the tape, where only 0s follow: this is where the nine runs part. In between, the irregular ends of section 4 obey
+one rule; what differs is the list of defects that each machine's far end has put there.
+
+**What the core does.** A sweep right flips every cell. The sweep back in `f` shifts the tape left by one cell, turning
+round at every `00`. Alternating ground is unchanged by the two together (`ground_right`, `ground_left`), so everything
+is in the doubled cells. The states `b c a b` repeat every 4 cells, so a sweep meets a doubled cell in one of two phases
+(`lean/Particle.lean`, for any length of ground):
+
+| doubled cell | one phase | the other phase |
+|---|---|---|
+| `11` | passed (`pass11`); the sweep back turns round on it, so that two sweeps go on to the right for one | turned back; becomes a `00` one cell to the right (`turn`) |
+| `00` | passed (`pass00`); becomes `11` one cell to the left | turned back; becomes `1111`, three doubled cells (`burst`) |
+
+**One doubled cell never halts, whatever sweeps arrive.** Feed one doubled cell on clean ground with sweeps in any order
+of phases: it has just three shapes, `11`, `00` and `1111`, and the table of what each does with each phase closes
+(`py/particle.py`; an exact finite computation, not yet one Lean theorem). It is the same for X, Y and Z, which explains
+why they share the driver of section 3. So a halt needs two of these particles to meet.
+
+**Two of them can halt.** For two doubled cells up to 14 cells apart, a search through every order of phases finds a halt
+for each distance except two touching `11`, which vanish (`c/pairs.cpp`). The halting chain of section 5 needs four
+sweeps in a row that alternate between the two phases (3 changes). One particle can send that out: if at most 2 changes
+in a row come in, at most 3 go out, and if 3 come in there is no bound. So distances
+and local patterns alone cannot exclude a halt. What is missing is a law for the order of phases that arrives.
+
 ## Files
 
 * `c/cascade.c`: plain simulator with three outputs (defect lists per sweep, depth per sweep, wall entries).
@@ -217,4 +278,6 @@ the head at each arrival.
   and the cell-by-cell comparison of two saved states of either simulator.
 * `py/cascade.py`: runs it for the three machines and prints and saves the checks above
   (`python3 holdouts/halving-cascade/py/cascade.py 1e10` takes about 15 minutes; `py/cascade-1e10.json` is its output).
+* `py/core_search.py`, `py/particle.py` (`--diff`: the smallest patterns the trio answers differently), `c/pairs.cpp`,
+  `lean/`: section 7. `py/nine.py` writes `lean/Nine.lean`.
 * Lean: `holdouts/<machine>/lean/Rules.lean` (regenerate with each folder's `py/rules.py`, check with `lean/check.sh`).

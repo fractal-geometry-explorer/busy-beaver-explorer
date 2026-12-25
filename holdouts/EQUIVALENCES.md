@@ -43,6 +43,10 @@ starts. The tapes become equal except at the left end, and nine pairs of words c
 to share are handed to the common part (`tools/lean/TM/MovingShield.lean`). The pair was found by the shadowing screen of
 `tools/endscreen`.
 
+**Update (25 December 2026).** Nine holdouts contain one core of seven transitions, halt on the same pattern, and differ only
+when a sweep runs into four 0s ([`halving-cascade/README.md`](halving-cascade/README.md), section 7; Lean `Core.halt_together`).
+This is not an equivalence from blank tape: the runs part at the far end of the tape.
+
 ## Method
 
 **Re-sync bisimulation (`tools/lean/TM/Sync.lean`, `tools/py/syncpair.py`).** X and Y run on one tape. A *pair* (p, q)
