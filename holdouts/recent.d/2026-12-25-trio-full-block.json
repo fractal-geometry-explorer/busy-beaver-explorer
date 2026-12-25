@@ -3,7 +3,7 @@
  "prs": [],
  "kind": "structure",
  "title": "Filling the long block does not stop the three machines that share a table, as far as short blocks can tell",
- "text": "In 1RB0LD_1RC0RB_1RD1RF_1LE0LD_1RB1LA_---0RE, 1RB0RA_1RC1RF_1LD0LC_1RA1LE_1RA0LC_---0RD and 1RB1RF_1LC0LB_1RE1LD_1RE0LB_1RA0RE_---0RC the next thing that can happen is that a very long block of base-3 digits fills up, far beyond any run. It is now proved in Lean that a full block of any length acts on the tape behind it like a short one. So the filling was computed with short blocks: 1,174 cases, among them every state of the small counters, and no halt. The full block stays and a new, far longer one starts behind it, which is the old form one level up. This does not settle the later fillings, and the three machines stay open.",
+ "text": "In 1RB0LD_1RC0RB_1RD1RF_1LE0LD_1RB1LA_---0RE, 1RB0RA_1RC1RF_1LD0LC_1RA1LE_1RA0LC_---0RD and 1RB1RF_1LC0LB_1RE1LD_1RE0LB_1RA0RE_---0RC the next thing that can happen is that a very long block of base-3 digits fills up, far beyond any run. It is now proved in Lean that a full block of any length acts on the tape behind it like a short one. So the filling was computed with short blocks: 1,174 cases, among them every state of the small counters, and no halt. The full block stays and a new, far longer one starts behind it, which is the old form one level up. Corrected the same day: with other leading digits a filling can halt, so the later fillings may. The three machines stay open.",
  "rests": "Lean for the rule of a full block; computation on shortened tapes for the rest (the state of the real tape at the filling is not known, only its leading digits)",
  "machines": [
   "1RB0LD_1RC0RB_1RD1RF_1LE0LD_1RB1LA_---0RE",

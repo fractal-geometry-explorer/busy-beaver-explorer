@@ -241,9 +241,9 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>c/game.cpp</code> with a block length and a first number</p>
       </div>
       <div class="card">
-        <h3>Filling the long block does not halt the machine, as tested on short blocks</h3>
-        <p>The long block (1,334,399,889,591,204 words) fills up near width 2.11&middot;10<sup>15</sup>. On short blocks with nearly the same leading digits, none of 729 states of the small counters and none of 66 random variants halts: a new, far longer block forms behind the full one. This is no proof for the real tape, and it says nothing about later fillings.</p>
-        <p class="where"><code>tools/trio/fill.py</code>, <code>tools/trio/fills.txt</code></p>
+        <h3>The next filling of the long block does not halt the machine, as tested on short blocks; later ones may</h3>
+        <p>The long block (1,334,399,889,591,204 words) fills up near width 2.11&middot;10<sup>15</sup>. On short blocks with nearly the same leading digits, none of 729 states of the small counters and none of 66 random variants halts: a new, far longer block forms behind the full one. This is no proof for the real tape. With other leading digits a filling can halt: 1 of 657 made-up fillings of 1RB0RA_1RC1RF_1LD0LC_1RA1LE_1RA0LC_---0RD does, 0 of 201 and 0 of 150 for the other two machines with this table. So later fillings may halt.</p>
+        <p class="where"><code>tools/trio/fill.py</code>, <code>tools/trio/fills.txt</code>, <code>tools/trio/fill_halt.txt</code></p>
       </div>
     </div>
     <h3><span class="tag t-open">open</span> Open</h3>
