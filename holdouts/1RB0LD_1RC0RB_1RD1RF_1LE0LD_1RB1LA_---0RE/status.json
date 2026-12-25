@@ -150,6 +150,12 @@
    "where": "<code>c/game.cpp</code> with a block length and a first number"
   },
   {
+   "level": "trusted",
+   "title": "No halt to counter width 3,962 (10<sup>2,383</sup> steps), whole tape",
+   "text": "One simulator for the three holdouts with this table keeps the whole tape and the exact step count, and leaps over repeating stretches. The forms it goes through are those of the reduced game: a second block of 1,334,399,889,591,204 words from width 54, a shorter small counter from widths 116 and 247 (round j is width j + 7). Compared with the machine itself on this run and on 6,200 random tapes, 2,485 of which halt: no difference. The leaps are checked and argued, not proved.",
+   "where": "<code>tools/trio/trio.cpp</code>, <code>tools/trio/README.md</code>"
+  },
+  {
    "level": "open",
    "title": "Does it halt from blank tape?",
    "text": "Not known. The run is a game between a binary clock and base-3 counters; the open part is what happens each time the base-3 digits of a power of 2 fill a block, next near round 2&middot;10<sup>15</sup>.",
@@ -168,7 +174,8 @@
   "gcc -O2 -o tmrun tools/c/tmrun.c && ./tmrun 1RB0LD_1RC0RB_1RD1RF_1LE0LD_1RB1LA_---0RE 20000000000",
   "gcc -O2 -o ctxcount holdouts/1RB---_1LC1RF_0LE0RD_0RB0LC_1RD0LD_0RC0RA/c/ctxcount.c && ./ctxcount 1RB0LD_1RC0RB_1RD1RF_1LE0LD_1RB1LA_---0RE 1e9 C 3",
   "python3 holdouts/1RB0LD_1RC0RB_1RD1RF_1LE0LD_1RB1LA_---0RE/py/route.py        # rewrites lean/Route.lean",
-  "cd holdouts/1RB0LD_1RC0RB_1RD1RF_1LE0LD_1RB1LA_---0RE/c && g++ -O2 -o game game.cpp && ./game 1RB0LD_1RC0RB_1RD1RF_1LE0LD_1RB1LA_---0RE 600"
+  "cd holdouts/1RB0LD_1RC0RB_1RD1RF_1LE0LD_1RB1LA_---0RE/c && g++ -O2 -o game game.cpp && ./game 1RB0LD_1RC0RB_1RD1RF_1LE0LD_1RB1LA_---0RE 600",
+  "g++ -O2 -o trio tools/trio/trio.cpp -lgmpxx -lgmp && ./trio 1RB0LD_1RC0RB_1RD1RF_1LE0LD_1RB1LA_---0RE 500"
  ],
  "explainer": {
   "lede": "Nobody knows. The left end of the tape works as a clock that keeps doubling its rounds, and the rest of the tape answers by counting in base 3. In 8,900 rounds, far beyond 10<sup>2680</sup> steps, it never stops, but the same game with other starting numbers sometimes does.",

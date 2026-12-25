@@ -584,6 +584,14 @@ None closes. Each reaches a halting configuration in its abstraction, which says
 `lean/Route.lean` (kernel, written by `py/route.py`): `halt_route`, two steps before any halt the machine is in one
 of: E with 0 under the head, 1 right, 0 two right.
 
+## One simulator for the three machines with this table (25 December 2026)
+
+[`tools/trio/`](../../tools/trio/README.md) runs this machine and the other two holdouts with the same table with one
+program that keeps the whole tape and the exact number of steps. **No halt up to counter width 6,000, 10^3,611 steps**
+(measured, not proved).
+It meets the same changes of form as `py/rlmodel.py`, at the same widths (36, 74, 317), and none after 317. Its 16 flip steps up to 101,213,336,369,863,186 are those of `c/odo.c`.
+Its tapes and step counts were compared with the machine itself, on this run and on 6,200 random tapes, 2,485 of which halt.
+
 ## Pages
 
 - [`pages/holdouts/1RB1RF_1LC0LB_1RE1LD_1RE0LB_1RA0RE_---0RC/explainer.html`](../../pages/holdouts/1RB1RF_1LC0LB_1RE1LD_1RE0LB_1RA0RE_---0RC/explainer.html)

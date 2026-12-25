@@ -113,6 +113,14 @@ the phases of the small counters, not the whole run.
 `lean/Route.lean` (kernel, written by `py/route.py`): `halt_route`, two steps before any halt the machine is in one
 of: B with 0 under the head, 1 right, 0 two right.
 
+## One simulator for the three machines with this table (25 December 2026)
+
+[`tools/trio/`](../../tools/trio/README.md) runs this machine and the other two holdouts with the same table with one
+program that keeps the whole tape and the exact number of steps. **No halt up to counter width 3,962, 10^2,383 steps**
+(measured, not proved).
+The forms it goes through are those of the reduced game (`c/game.cpp`): a second block of 1,334,399,889,591,204 words from width 54, and a shorter small counter from widths 116 and 247 (round j is width j + 7). By the exact step counts, round 8,899 of the game is near 10^5,360 steps.
+Its tapes and step counts were compared with the machine itself, on this run and on 6,200 random tapes, 2,485 of which halt.
+
 ## Pages
 
 - [`pages/holdouts/1RB0LD_1RC0RB_1RD1RF_1LE0LD_1RB1LA_---0RE/explainer.html`](../../pages/holdouts/1RB0LD_1RC0RB_1RD1RF_1LE0LD_1RB1LA_---0RE/explainer.html)

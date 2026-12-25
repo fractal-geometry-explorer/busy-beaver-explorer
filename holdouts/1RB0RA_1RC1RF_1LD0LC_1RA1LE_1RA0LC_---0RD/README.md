@@ -544,6 +544,14 @@ None closes. Each reaches a halting configuration in its abstraction, which says
 `lean/Route.lean` (kernel, written by `py/route.py`): `halt_route`, two steps before any halt the machine is in one
 of: A with 0 under the head, 1 right, 0 two right.
 
+## One simulator for the three machines with this table (25 December 2026)
+
+[`tools/trio/`](../../tools/trio/README.md) runs this machine and the other two holdouts with the same table with one
+program that keeps the whole tape and the exact number of steps. **No halt up to counter width 6,000, 10^3,612 steps**
+(measured, not proved).
+It meets the same changes of form as `py/counter/hybrid3.py`, at the same widths (14, 41, 246, 325, 756), and none after 756.
+Its tapes and step counts were compared with the machine itself, on this run and on 6,200 random tapes, 2,485 of which halt.
+
 ## Pages
 
 - [`pages/holdouts/1RB0RA_1RC1RF_1LD0LC_1RA1LE_1RA0LC_---0RD/explainer.html`](../../pages/holdouts/1RB0RA_1RC1RF_1LD0LC_1RA1LE_1RA0LC_---0RD/explainer.html)
