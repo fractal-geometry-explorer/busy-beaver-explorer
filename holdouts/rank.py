@@ -24,7 +24,7 @@ sys.path.insert(0, HERE)
 import build_pages  # noqa: E402
 import build_overview  # noqa: E402
 
-ASOF = "24 December 2026"
+ASOF = "25 December 2026"
 
 # The ladder: what is left before the machine is decided. Base scores are on a 0-100 scale.
 STAGES = {
