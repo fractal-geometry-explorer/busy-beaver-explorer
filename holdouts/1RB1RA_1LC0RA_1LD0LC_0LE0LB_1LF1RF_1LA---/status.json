@@ -16,16 +16,16 @@
   "Lean proves that it halts if and only if a head meets <code>000</code> in state C (kernel), the 18 collisions of the head with single defects, no halt in the first 10<sup>7</sup> steps and 8 shift rules of the sweeps; the census of collisions and the rest of the description are observation of the run, marked as such. Since 24 December Lean also proves that the regular low part at the fast end goes round for ever, for every tape beyond it, unless the head is lost out there; so a halt can only come from the defects of the slow side."
  ],
  "halting_odds": {
-  "asof": "8 December 2026",
-  "log10_p_ever": null,
-  "p_ever": "no model yet",
-  "p_hunt": "unknown",
-  "outlook": "unknown",
-  "route": "decode",
-  "target": "unknown",
-  "model": "A bouncer over a 10 background with a gas of defects. Lean: it halts iff a head moving left meets 000 in state C; the gas dynamics are not decoded, so there is no model of how often that happens. In 10^10 steps the dangerous block was met only in the safe phase.",
-  "proof": "No random model yet.",
-  "basis": "Claims 'Where a halt can happen (closed tape language, 5-cell windows)' and 'Macro structure'; Markov resamples of its own tape almost never halt while i.i.d. ones do (random-tape screen).",
+  "asof": "25 December 2026",
+  "log10_p_ever": -1.5,
+  "p_ever": "a few percent if the halt chain's stages keep getting rarer at the measured pace; near 1 if their rate levels off",
+  "p_hunt": "about 0.01 for 100 times the compute",
+  "outlook": "unlikely",
+  "route": "proof",
+  "target": "word",
+  "model": "A halt needs four visits of rightward sweeps to one place with the arrival state alternating. Pooled over eight of the nine machines with the same core (runs to between 1.5*10^15 and 7*10^18 steps): stage 1 came 385 times, stage 2 88 times, stage 3 12 times, a halt never. Beyond 10^12 steps stage 2 follows stage 1 in 7% of the cases (48% before 10^9), and stage 3 came once in about 43 factors of 10.",
+  "proof": "Stage 2 never came when the head turned back before the place where the last head had turned (440 of 440), but on some tapes with 111 it can, so a proof needs a statement about the runs of 1s at the far end of the tape.",
+  "basis": "holdouts/halving-cascade/README.md, section 7; an extrapolation from few events",
   "confidence": "low"
  },
  "claims": [

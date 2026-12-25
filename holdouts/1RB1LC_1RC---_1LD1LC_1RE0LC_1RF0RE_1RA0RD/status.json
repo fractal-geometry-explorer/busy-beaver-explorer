@@ -16,16 +16,16 @@
   "<b>It is the same question as <a href=\"../1RB0RA_1RC0RF_1RD1LE_1RE---_1LF1LE_1RA0LE/explainer.html\"><code>1RB0RA_1RC0RF_1RD1LE_1RE---_1LF1LE_1RA0LE</code></a></b> (Lean, 25 December 2026): from blank tape, one halts exactly when the other does. Neither is decided."
  ],
  "halting_odds": {
-  "asof": "9 December 2026",
-  "log10_p_ever": -0.5,
-  "p_ever": "about 0.3 (the random model diverges, but very slowly, and the growing regular part may stop it)",
-  "p_hunt": "about 0.02 for 100 times the compute of the 2.4*10^14-step run (3 more doublings of the sweeps)",
-  "outlook": "probably-halts-unreachable",
-  "route": "neither",
+  "asof": "25 December 2026",
+  "log10_p_ever": -1.5,
+  "p_ever": "a few percent if the halt chain's stages keep getting rarer at the measured pace; near 1 if their rate levels off",
+  "p_hunt": "about 0.01 for 100 times the compute",
+  "outlook": "unlikely",
+  "route": "proof",
   "target": "word",
-  "model": "A halt is a rightward ray reading 0001 with E on the first 0 (or 00001 with D). In the related table such a run arises only when the ray turns back on 1100 and the returning ray reads it in E. Here: 0 turns on 1100 in 2.4*10^14 steps; reflections at distance 2 from a 00 come about once per doubling of the sweeps; with the related run's ratio of distance-0 to distance-2 turns (about 1 to 50) and a 38% chance of return in E, about 0.007 halts per doubling of the sweep count, some 100 doublings away.",
-  "proof": "A non-halting proof would need an invariant keeping turns on 1100 (or any 000 met in phase E) away; the run shows a lead (the distance from a reflection to the next 00 is never 1, 3, 5, 7 or 9 here, unlike in the sister run) but no proof.",
-  "basis": "Claims 'The ray rules' (Lean), 'Halting needs a 000 met in phase E' (Lean), 'No turn on 1100' (c/raysim.cpp to 2.4*10^14 steps, stats mode to 10^13) and 'The random model' (heuristic).",
+  "model": "A halt needs four visits of rightward sweeps to one place with the arrival state alternating. Pooled over eight of the nine machines with the same core (runs to between 1.5*10^15 and 7*10^18 steps): stage 1 came 385 times, stage 2 88 times, stage 3 12 times, a halt never. Beyond 10^12 steps stage 2 follows stage 1 in 7% of the cases (48% before 10^9), and stage 3 came once in about 43 factors of 10.",
+  "proof": "Stage 2 never came when the head turned back before the place where the last head had turned (440 of 440), but on some tapes with 111 it can, so a proof needs a statement about the runs of 1s at the far end of the tape.",
+  "basis": "holdouts/halving-cascade/README.md, section 7; an extrapolation from few events",
   "confidence": "low"
  },
  "claims": [

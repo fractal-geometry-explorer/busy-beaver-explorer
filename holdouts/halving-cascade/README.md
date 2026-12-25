@@ -266,6 +266,64 @@ sweeps in a row that alternate between the two phases (3 changes). One particle 
 in a row come in, at most 3 go out, and if 3 come in there is no bound. So distances
 and local patterns alone cannot exclude a halt. What is missing is a law for the order of phases that arrives.
 
+**All nine reach the same stages** (`c/hunt2.cpp` now runs all nine; its tapes equal those of a plain run cell by cell at
+10^6, 1.2·10^8 and 2·10^9 steps for each machine). To 2·10^10 steps the nine together come to stage 1 of the halt chain 138
+times, to stage 2 47 times and to stage 3 nine times (six of the nine machines), without a halt. X itself has
+never been at stage 3, but `1RB1RA_1LC0RA_1LD0LC_0LE0LB_1LF1RF_1LA---` has, and it has the same table with another start.
+So no law of the table forbids stage 3.
+
+**The stages die out with depth.** Eight of the nine were run on (`1RB1LC_1RC---_1LD1LC_1RE0LC_1RF0RE_1RA0RD` halts together
+with Z), four of them for the first time this way (longrun jobs `<machine>-halt-chain-hunt2`, stopped at the steps below on
+25 December 2026). No halt.
+
+| machine | steps | stage 1 | stage 2 | stage 3 (at step) |
+|---|---|---|---|---|
+| `1RB1LD_1LC---_1RE0LD_1LC1LD_1RF0RE_1RA0RC` | 1.5·10^15 | 76 | 14 (last at 6.7·10^11) | 3 (13,330, 95,614, 33,700,501,053) |
+| `1RB0RD_1RC1LE_1LD---_1RF0LE_1LD1LE_1RA0RF` | 1.2·10^17 | 77 | 15 (last at 1.9·10^14) | 2 (40,324, 2,414,132,409) |
+| `1RB0RA_1RC0RF_1RD1LE_1RE---_1LF1LE_1RA0LE` | 5.1·10^18 | 18 | 1 (last at 1.2·10^7) | 0 |
+| `1RB1RA_1LC0RA_1LD0LC_0LE0LB_1LF1RF_1LA---` | 1.3·10^17 | 95 | 22 (last at 2.1·10^14) | 1 (102,826,936) |
+| `1RB0LF_1RC0RB_0RD0RA_1RE1LE_1RF---_1LA1LF` | 4.8·10^18 | 60 | 18 (last at 7.1·10^11) | 0 |
+| `1RB---_1RC1RB_1LD0RB_1LE0LD_0LF0LC_1LA1RA` | 2.5·10^16 | 9 | 3 (last at 3.7·10^15) | 1 (681,374,783) |
+| `1RB0LF_1RC0RB_0RD0RA_1RE0LD_1LF---_1LA1LF` | 1.3·10^17 | 12 | 6 (last at 1.1·10^15) | 2 (57,806, 186,774) |
+| `1RB0RA_1RC0RF_0RD1LE_0LE---_1LF1LE_1RA0LC` | 7.1·10^18 | 38 | 9 (last at 8.9·10^14) | 3 (237,808, 12,617,745,441, 895,574,799,011,560) |
+
+(The first machine's run is a ten-minute one without a longrun job. This program logs a few stages close to the end of the
+tape that the count above leaves out.)
+
+Summed over the eight:
+
+| steps | stage 1 | stage 2 | stage 3 |
+|---|---|---|---|
+| 10^3 to 10^9 | 91 | 44 | 8 |
+| 10^9 to 10^12 | 143 | 34 | 3 |
+| beyond 10^12 | 151 | 10 | 1 |
+
+Stage 2 follows stage 1 in 48%, 24% and 7% of the cases. Each of the 12 stage-3 events ended in the safe state. So a run of a few
+more factors of 10 has little chance to halt (roughly 1% a machine), and if the stages keep getting rarer at this pace, the
+chance that one of these machines ever halts is a few percent. That is an extrapolation from few events, not a
+result; if the rate stops falling, each of them halts in the end.
+
+**All stage-1 events lie at the far end of the tape.** In runs of a minute or less for each machine (at most 10^13 steps,
+234 events, the last at step 5.2·10^12) every event after step 10^8 lies in the last 7% of the tape, and every one after 10^11
+in the last 2%.
+
+**What decides stage 2.** After stage 1 the tape has `1 1 1 0 0` there, and the next head to arrive either erases the 1s
+(coming in `b`) or makes stage 2 (coming in `a`). In plain runs of all nine to 4·10^9 steps (`c/origins.c`; unlike
+`c/chain.c` it also counts the patterns right at the end of the tape, where nothing but 0s follows):
+
+| the tape is visited, before the next head arrives, | erased | stage 2 |
+|---|---|---|
+| only right of the place where the last head had turned | 440 | 0 |
+| further left than that | 276 | 489 |
+
+This is the retrace law of
+[`1RB1RA_1LC0RA_1LD0LC_0LE0LB_1LF1RF_1LA---`](../1RB1RA_1LC0RA_1LD0LC_0LE0LB_1LF1RF_1LA---/README.md) (14 December), seen at
+stage 1. **It is not a law of the table for every tape.** `c/return_rule.c` tries every word between the turning place and the
+pattern: with no three equal cells in a row there is no exception up to 48 cells (about 1.4 million words), but with `111` in the
+word the first exception has 36 cells (`010110101110101110101110101110100100`), and with `1111` 29 cells. Of all words of 32 cells
+755 of 85,626 are exceptions. So a proof that a halt needs three trips past the last turning place would have to
+control where runs of 1s can be, which is again a statement about the far end of the tape.
+
 ## Files
 
 * `c/cascade.c`: plain simulator with three outputs (defect lists per sweep, depth per sweep, wall entries).
@@ -274,7 +332,8 @@ and local patterns alone cannot exclude a halt. What is missing is a law for the
 * `c/hunt.cpp`, `c/verify.py`: the exact run-length simulator of the halt hunt (two stacks of cells and runs
   `(ab)^n`; a run is crossed in one go only by a rule checked by direct simulation; 128-bit step count) and its
   checkpoint check. `LR_CKPT=dir ./hunt MACHINE 13` runs to 10^13 steps and writes `dir/events.txt`.
-* `c/hunt2.cpp`, `c/verify2.py`, `c/cmpstate.cpp`: the faster simulator with runs of long words, its checkpoint check,
+* `c/origins.c`, `c/return_rule.c`: how the next head arrives after stage 1, in a run and on every word (section 7).
+* `c/hunt2.cpp`, `c/verify2.py`, `c/cmpstate.cpp`: the faster simulator with runs of long words (all nine machines), its checkpoint check,
   and the cell-by-cell comparison of two saved states of either simulator.
 * `py/cascade.py`: runs it for the three machines and prints and saves the checks above
   (`python3 holdouts/halving-cascade/py/cascade.py 1e10` takes about 15 minutes; `py/cascade-1e10.json` is its output).
