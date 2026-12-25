@@ -461,6 +461,14 @@ from the head on to the right is blank. From there the machine does not halt bef
 the second, and none of the later ones. A halt can only come after a visit to the left edge and before the head next stands on blank tape at the right end, that is, inside a collapse
 and the way back from it. The question whether this machine halts is now: is every collapse survived?
 
+**How far every collapse is survived** (`lean/Collapses.lean`, kernel). `first_visit_safe`: after a return to the blank right end, no halt comes before the **second** visit to the left edge, whatever the row
+looks like. The reason: until the first visit, a 0 at an odd height right of the head is always followed by a 0, and the visit turns odd heights into even ones. `long_sweep_safe`: if the head stands in state E at the edge in front of
+ten zeros and a tape without `01` at even heights, no halt comes during the next four visits (58 steps) and the long sweep after them.
+
+In 160 rows with the real left end and the strings K and I5, each run to 6*10^7 steps, 75 collapses were seen, and all begin alike: the head comes to the edge in A, 5 steps later in E, and 97 steps later in E in
+the position of `long_sweep_safe`. So in all of them the long first sweep is safe by proof. Only the 97 steps before it depend on the left end alone, and they were survived each time. What can halt is
+what follows when that sweep has been stopped and the head has come back to the edge.
+
 **A row on the grid is always crossed** (`cross_any` in `lean/AnyRow.lean`). The new counter in the gap moves its right end by four cells per answered packet.
 When it meets an untouched row whose zeros are at even heights, the head reaches the first free cell in state C and runs over the whole row. This is
 proved for every length of the gap and every row, not only for K and I5, as long as the left part answers the packets needed. If the zeros of
@@ -623,7 +631,7 @@ string) and the feeding on the run of w.
 
 ## Status
 
-Open. Lean: `lean/Counter.lean`, `lean/Induct.lean`, `lean/Second.lean`, `lean/Zone.lean`, `lean/Nested.lean` (the counter rule, the bottom moves and the nested counter, see above), `lean/Regular.lean` (the left end that never runs out), `lean/Collapse.lean` (what a collapse does), `lean/Gap.lean` (the way back over a string that stopped it), `lean/Parity.lean` and `lean/Inside.lean` (the parity set at the left edge, no halt away from it), `lean/Front.lean` (what a halt needs), `lean/Edge.lean` and `lean/Return.lean` (no halt before the next visit to the left edge, from any return to the right end), `lean/AnyRow.lean` (any row on the grid is crossed), `lean/Blank.lean` (halting configurations, no halt in 10^4 steps by the kernel, 10^7 by
+Open. Lean: `lean/Counter.lean`, `lean/Induct.lean`, `lean/Second.lean`, `lean/Zone.lean`, `lean/Nested.lean` (the counter rule, the bottom moves and the nested counter, see above), `lean/Regular.lean` (the left end that never runs out), `lean/Collapse.lean` (what a collapse does), `lean/Gap.lean` (the way back over a string that stopped it), `lean/Parity.lean` and `lean/Inside.lean` (the parity set at the left edge, no halt away from it), `lean/Front.lean` (what a halt needs), `lean/Edge.lean` and `lean/Return.lean` (no halt before the next visit to the left edge, from any return to the right end), `lean/Collapses.lean` (the first sweep of a collapse is survived), `lean/AnyRow.lean` (any row on the grid is crossed), `lean/Blank.lean` (halting configurations, no halt in 10^4 steps by the kernel, 10^7 by
 `native_decide`), `lean/Rules.lean`. No halt in 3.07*10^19 steps (exact simulation, see above). The only halting
 transition is F reading 1: the machine halts exactly when A reads a 0 that is followed by `1 0 1`.
 
