@@ -56,6 +56,47 @@ What a trip into the stream brings back depends mostly on the cells near the win
 in and the 28 cells X−8 .. X+19 for all but one of the 779 different such windows (`c/returns.c`, `py/returns.py`).
 With fewer cells it is not (9 of 225 windows of 16 cells come back in two ways).
 
+## The stream decoded (25 December 2026)
+
+**The stream is a word of short runs.** As a trip right finds it, the stream (the part right of the window that each
+trip carries two cells further) has no `00`: it is a word of runs of one to four 1s, each followed by a single 0. At the 0
+in front of each run the head is in one of seven *phases*, state C or E and the cells just behind it, and the phase
+decides which runs may come next and what the trip writes:
+
+| phase | run 1 | run 2 | run 3 | run 4 |
+|---|---|---|---|---|
+| C after `0001` or `1001` | | E after `1100` | C after `1010` | E after `0100` |
+| C after `0110` | E after `0100` | | | |
+| C after `1010` | E after `0100` (a carry, below) | | | |
+| E after `0010` | C after `1001` | | | |
+| E after `0100` | | E after `0010` | C after `0110` | E after `1100` |
+| E after `1100` | C after `0001` | E after `0010` | C after `0110` | E after `1100` |
+
+So a run of 2 or 3 is always followed by a single 1, and two single 1s never meet. The empty entries are never met.
+
+**Lean** (kernel, `lean/StreamRules.lean`, written by `py/stream_rules.py` with `bbtools.symtm`): all 17 rules, for any
+tape left and right. In each one the head starts on the 0 in front of a run and stops when it first reaches the 0 after
+it, so it never reads further right. Sixteen look at most eight cells back. The seventeenth, phase C after `1010` with a
+run of one 1, runs back left over a stretch `(00111)^j`: `L 0010111 (00111)^j 010 C> 0 1 0 R` reaches
+`L 111 (00111)^(j+1) 0100 E> 0 R` in 18j + 40 steps, for every j.
+
+**Checks** (`c/stream_dump.c` with `py/stream.py`): the trip right follows these rules over the whole stream, run by run,
+with no other phase, at steps 10^7, 10^8, 10^9 and 3·10^9 (streams of 1,500 to 20,000 cells, 420 to 5,718 runs).
+
+**The right end never changes.** All 51,382 arrivals of the head on new cells at the right end between steps 10^6 and
+3·10^9 (two per trip) are the same: state C, and the same last 100 cells for each of the two (`c/right_end.c`). A halt
+needs the head to reach new cells in state E or F (lean/Untouched.lean: it can only halt there), so it needs a trip
+that arrives at the right end differently.
+
+**The stream pulls every trip into step** (`py/sync.py`). Started at a random cell of the stream in a random state, the
+machine halts within 2 cells, turns back within 26 cells, or reaches the right end exactly as the real trip does (same
+state, same last 300 cells): 2,000 starts each at steps 10^8, 10^9 and 3·10^9, with no other outcome. (Halts so close to
+the start need a state the window cannot hand over there, such as F on a 0.)
+
+**What a halt needs.** By these results a halt needs the stream itself to change: a trip that turns back inside it, or a
+stream that has become short. In 3·10^9 steps neither happens; the turning point stays at about 0.4 of the tape's width.
+The window that writes the new stream cells is not decoded, so this is not a proof.
+
 ## Lean
 
 `lean/Blank.lean` (generated): the halting configurations and no halt in 10^7 steps. `lean/Rules.lean` (kernel,
@@ -67,10 +108,13 @@ holdouts do not apply directly.
 ## Status
 
 **Open.** No halt in 2·10^10 steps (`c/activezone.c`, direct simulation). The machine halts only when a rightward run meets two 0s
-(`E> 0 0`). Everything rests on the active window, whose rules are unknown.
+(`E> 0 0`), and only on new cells at the right end. The stream is decoded (above): its rules are proved, and it brings every trip
+to the right end in the same way. Everything rests on the active window, whose rules are unknown.
 
 ## For later
 
+- (25 December 2026) With the stream decoded, a proof needs a closed description of what the window writes: words of the
+  stream grammar above, handed over in step. The stream's 17 rules can be used for everything right of the window.
 - The window as a system of its own: its input is the archive cell it moves onto and what the stream sends back,
   its output the cells it leaves to the archive and to the stream. If what the stream sends back depends only on a
   bounded number of cells next to the window (the observation above), the stream can be cut short as in
@@ -89,6 +133,10 @@ cd holdouts/1RB1LD_1RC0RC_1LD0RE_0LB0LA_0RF1LA_---1RC && gcc -O2 -o /tmp/arrival
 gcc -O3 -o /tmp/activezone c/activezone.c && /tmp/activezone 20000000000 20      # step, width, turning point, z, window
 gcc -O3 -o /tmp/returns c/returns.c && /tmp/returns 400000000 100000000 4500 20 | python3 py/returns.py
 python3 py/rules.py                                                               # rewrites lean/Rules.lean
+python3 py/stream_rules.py > lean/StreamRules.lean                                # the 17 crossing rules
+gcc -O2 -o /tmp/stream_dump c/stream_dump.c && /tmp/stream_dump 1RB1LD_1RC0RC_1LD0RE_0LB0LA_0RF1LA_---1RC 1e9 12000 | python3 py/stream.py
+/tmp/stream_dump 1RB1LD_1RC0RC_1LD0RE_0LB0LA_0RF1LA_---1RC 1e9 12000 | python3 py/sync.py 2000
+gcc -O2 -o /tmp/right_end c/right_end.c && /tmp/right_end 1RB1LD_1RC0RC_1LD0RE_0LB0LA_0RF1LA_---1RC 3e9 1e6 100
 ```
 
 ## Pages
