@@ -241,7 +241,7 @@ up to 14 entries (`trips words 134 14 120`, 120 trips each). We asked whether th
 `5 4134314434444414` halts in trip 295 and `2 411131143144344441141333113` in trip 290, whatever stands to their right. `5 3141444341434343114444141`
 halts in trip 404, and the raw machine started on that tape halts after 185,735 steps. Such words are rare (about one in 200,000 to 1,700,000 random
 words of 10 to 40 entries). This says nothing against the machine itself: its own run is not known to pass through such a word. The set where each 4 stands directly after a 1
-(FRONTS-PUSHDOWN.md) contains none of these words and is not refuted. See "What a halt needs" below for smaller sets.
+(FRONTS-PUSHDOWN.md) contains none of these words, but "What a halt needs" below shows words of that set reaching the first stage of a halt.
 
 **Looking for a closed set around it.** None found:
 
@@ -320,20 +320,25 @@ no longer rests on the external stack reduction.
 | The blank-tape run | 320,767 trips | never | 0 |
 
 Every word in the first four rows is followed until it halts or is used up; all of them were used up or halted. The blank-tape run starts with a pair word (`2`, `1 3`), so
-**if `2 2` never appears from a pair word, the machine never halts.** In the blank-tape run even two even neighbours of any kind appear only
-twice, the last time in trip 91. These are observations; why the pair words avoid `2 2` is open.
+`2 2` never appearing from a pair word would have been enough. **It does appear** (next paragraph), only not in words as short as those checked here. In the blank-tape
+run even two even neighbours of any kind appear only twice, the last time in trip 91.
 
-**Do pair words avoid `2 2`, or is it only rare?** The counts above are weaker than they look, because the step before `2 2` is rare too. Pair words do make `6 2`
-(a trip crosses `1 0` and stops on a `4`), and a stop on that 6 would lead on to `2 2`. So we searched for exactly that:
+**Longer pair words do reach `2 2` (25 December 2026).** `3 1313131413131313141313141413141414131313131413141413` (26 pairs) has its first `2 2` in trip 569, checked with
+`oneway/stages.cpp` and with both maps of `py/stack.py`; the shortest one found has 25 pairs. How it was found:
 
-- In the looser family (each 4 directly after a 1) 25 of 50,706 sampled words went on to `2 2`, and 25 times `6 2` was written as `1 3 6 2`. The one we followed trip by trip shows that shape. It needs `1 1 1 0 4` before the trip. The 6
-  is then where a trip stops.
-- In 14,681 pair words with a `6 2` it was always written as `3 1 6 2`. There the 6 is the second entry of a pair, and the next trip that got there walked past it.
-- A search that keeps mutating the words with the rarest surroundings of `0 4` and `2 4` found `2 2` in 2,631 of 187,727 words of the looser family, and never a stop on
-  `6 2` in 1.66 million tries with pair words (up to 32 pairs). The surroundings seen in pair words (8 entries) levelled off at about 60, against 235 in the looser family.
+- Call an arrival irregular if it is not the usual one (a `1` just read, pending value 2). In 6,415 words with each 4 directly after a 1 that get to a stop on `6 2`, every one has a trip that has just
+  crossed `1 0`, with another irregular arrival at the same place **on the very next trip**.
+- Random pair words up to 16 pairs never showed that. Of 108,530 words with up to 40 pairs (800 trips each), two did, with 25 and 28 pairs. Continuing these two by every choice of
+  up to 9 more pairs gives 2,046 words, and 2,044 of them reach `2 2`.
+- An earlier targeted search (1.66 million tries, up to 32 pairs) had missed them. It started from random words, and the coincidence needs about 25 pairs.
 
-This points to a rule rather than luck, but the rule is not found: with longer surroundings (12 or 16 entries) new ones still turn up slowly. The question is now
-**why a pair word never makes `1 1 1 0 4`**, that is, why two more stops never follow so soon after the two that turn `4 4` into `0 4`. The search scripts are not included.
+So the avoidance was rarity, not a rule. None of the pair words found goes further than `0 2`, and no pair word is known to halt. In the family with each 4 directly after a 1, the first stage of a halt
+(`6 0`) is reached, for example by `2 3131141111414141141413` in trip 215. No halt was found there either, in 715,000 tries around that word, but nothing
+now suggests that either family is safe. The Lean theorem is about the blank-tape run itself and is not affected.
+
+**What this means for a proof.** A set of words chosen only by which entries may stand next to each other is probably too large. A proof has to use how the
+blank-tape run spaces its fronts. Trips that cross `1 0`, the start of every route to `2 2` seen, happen only 4 times in its first 432,896 trips, the last in trip
+24,037, while its runs keep growing. That suggests such coincidences get rarer with time, but does not exclude them. The search scripts are not included.
 
 **Reading it by letters.** Each entry can also be read as a small machine that takes in the arrivals from its left and passes some on. Over
 45,000 random words only 23 kinds of arrival occurred, but what a single entry turns into has no bound (over 2,000 entries seen). A rule on
