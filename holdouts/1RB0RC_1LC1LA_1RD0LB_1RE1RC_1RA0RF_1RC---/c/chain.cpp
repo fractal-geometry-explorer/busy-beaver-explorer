@@ -3,6 +3,8 @@
 //   /tmp/chain check                     same lists as the rule-by-rule game, 3e7 rules from each start
 //   /tmp/chain run 1e12                  from the four starts; about 20 minutes on 4 cores
 //   /tmp/chain random 20000000 5000 60 21   random starting gap lists: tapes, rules, longest list in words, seed
+//   /tmp/chain firsts 1e10               first growths from the four starts, and whether the gaps ahead are fair (lean/Growth.lean)
+//   /tmp/chain aged 500000 100000 20 1   the same in short games from random fair lists, by age: games, rules, words, seed
 //   /tmp/chain list 100000 4 5 5 / 4 1 2 2  one position: state F, blocks farthest first, gaps nearest first
 //   /tmp/chain force 200000 60000 4 4 5 6   real positions with blocks put under the head
 // Counted: a block 2 on a bare 4 (a 4 on something other than a 6 or the end) growing to 6, a larger block there growing
@@ -68,6 +70,28 @@ static Game start(int q) {  // A B C E
   if (q == 0 || q == 3) g.m = 'R', g.L = {{q ? 2 : 1, 1}}; else g.m = 'C', g.o = q == 1 ? 2 : 0;
   return g;
 }
+static bool fair(const Game& g, ll add) {  // words 2 2, 4 2 and 1 2 2 only, with `add` gaps 2 put in front
+  int mark = 0; ll r = add;
+  auto bad = [&] { return mark == 4 ? r % 2 == 0 : r % 2 != 0; };
+  for (size_t k = g.G.size(); k-- > 0;) {
+    if (g.G[k].v == 2) { r += g.G[k].n; continue; }
+    for (ll j = 0; j < g.G[k].n; j++) { if (bad()) return false; mark = g.G[k].v; r = 0; }
+  }
+  return !bad();
+}
+struct Firsts {  // by age of the game, powers of ten
+  ll first[20] = {}, unfair[20] = {}, second[20] = {};
+  void look(const Game& g) {
+    if (g.m != 'R' || g.L.back().v % 3 || g.block(2) != 4 || !g.block(3) || g.block(3) == 6) return;
+    int d = log10(g.t + 1.0);
+    if (g.block(1) == 2) first[d]++, unfair[d] += !fair(g, g.L.back().v / 3 - 1); else if (g.block(1) == 6) second[d]++;
+  }
+  void add(const Firsts& o) { for (int d = 0; d < 20; d++) first[d] += o.first[d], unfair[d] += o.unfair[d], second[d] += o.second[d]; }
+  void print() const {
+    for (int d = 0; d < 20; d++) if (first[d] || second[d])
+      printf("  rules 1e%d to 1e%d: first growths %lld, gaps ahead not fair %lld, second growths %lld\n", d, d + 1, first[d], unfair[d], second[d]);
+  }
+};
 static vector<int> flat(const vector<Run>& s) { vector<int> r; for (auto& x : s) r.insert(r.end(), x.n, x.v); return r; }
 int main(int argc, char** argv) {
   string cmd = argc > 1 ? argv[1] : "";
@@ -131,6 +155,34 @@ int main(int argc, char** argv) {
     }
     printf("%lld positions with the blocks", used); for (int b : end) printf(" %d", b);
     printf(" added: gate in %lld, stop in %lld, stop without the gate in %lld (%lld rules each)\n", tga, tst, alone, T);
+  } else if (cmd == "firsts" && argc == 3) {
+    ll T = atof(argv[2]);
+    #pragma omp parallel for
+    for (int q = 0; q < 4; q++) {
+      Game g = start(q); Firsts f; bool go = true;
+      while (go && g.t < T) { f.look(g); go = g.step(); }
+      #pragma omp critical
+      { printf("start %c%s\n", "ABCE"[q], go ? "" : ": STOP"); f.print(); }
+    }
+  } else if (cmd == "aged" && argc == 6) {
+    ll N = atoll(argv[2]), T = atof(argv[3]), stops = 0; int len = atoi(argv[4]), seed = atoi(argv[5]); Firsts all;
+    #pragma omp parallel
+    {
+      Firsts f;
+      #pragma omp for schedule(dynamic, 100) reduction(+ : stops)
+      for (ll i = 0; i < N; i++) {
+        mt19937_64 r(seed * 1000003ull + i); Game g; g.L = {{4, 1}};
+        for (int n = r() % len + 1; n > 0; n--) {
+          int c = r() % 3;
+          if (c == 0) push(g.G, 2, 2), push(g.G, 1); else if (c == 1) push(g.G, 2), push(g.G, 4); else push(g.G, 2, 2);
+        }
+        bool go = true; while (go && g.t < T) { f.look(g); go = g.step(); }
+        stops += !go;
+      }
+      #pragma omp critical
+      all.add(f);
+    }
+    printf("%lld games, %lld stop\n", N, stops); all.print();
   } else if (cmd == "list" && argc > 4) {
     ll T = atof(argv[2]); Game g; vector<int> gaps; int i = 3;
     for (; i < argc && string(argv[i]) != "/"; i++) push(g.L, atoi(argv[i]));
@@ -144,5 +196,5 @@ int main(int argc, char** argv) {
       c.stop = !g.step();
     }
     printf(c.stop ? "stop at rule %lld\n" : "no stop in %lld rules\n", g.t);
-  } else return puts("check | run RULES | random TAPES RULES WORDS SEED | force TRIALS RULES BLOCK... | list RULES BLOCK... / GAP..."), 1;
+  } else return puts("check | run RULES | random TAPES RULES WORDS SEED | force TRIALS RULES BLOCK... | firsts RULES | aged GAMES RULES WORDS SEED | list RULES BLOCK... / GAP..."), 1;
 }

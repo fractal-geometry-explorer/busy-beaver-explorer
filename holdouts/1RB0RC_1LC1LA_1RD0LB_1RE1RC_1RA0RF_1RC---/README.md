@@ -302,6 +302,42 @@ Two positions with the gate were varied far from the head: 727,000 of 1.1 millio
 /tmp/chain list 100000 4 5 5 / 4 1 2 2 ...    # c/chain.cpp; the gaps are those of spot in lean/Crossing.lean
 ```
 
+## The second growth: an earlier condition, and how rare it is (25 December 2026)
+
+Call a block 4 *bare* when it stands on something other than a 6 and is not the farthest block. It is made with a 2 on top. When the
+head comes back onto a wall right above that 2, the 2 becomes a 6 (the first growth). If a wall then stands right above the 6, the 6
+becomes a 10 (the second growth).
+
+**Proved** (`lean/Growth.lean`, kernel).
+
+- If the second growth never comes from the four starting positions, none of the four holdouts halts (`four_of_no_second`). This
+  comes before the pair of blocks 4 and the gate, and the invariant is simpler: after a gap 1 two gaps 2, after a gap 4 one,
+  and a bare 4 carries a 2 or a 6 (`safe_next`).
+- Call the gaps ahead *fair* when they are made of the words `2 2`, `4 2` and `1 2 2`. After a first growth with fair gaps ahead
+  the head goes out, comes back onto the 6, and the 4 becomes an 8 (`fair_growth`). No second growth comes from it.
+
+**Measured.**
+
+| games | first growths | gaps ahead not fair | second growths |
+|---|---|---|---|
+| the four real runs, 10^12 rules each | 263 | 0 | 0 |
+| short games from random fair lists, rules 10^4 to 10^6 | 225,685 | about 0.5 percent | 0 |
+| the same games with lists of up to 20 words, first 10^4 rules | 93,598 | 2,689 | 31 |
+
+So in the real runs every first growth so far was one that Lean shows to be harmless. In the short games the second growth came
+only while the head was still working on the random list it had been given. Once a game had run 10^4 rules it never came. In the samples looked at,
+the unfair cases of old games were all one and the same list, `2^24 1 2^4 4 2^3 1 2^4 4 2` with a wall 12.
+
+**A rough estimate, not a proof.** Zero in 225,685 puts the chance of a second growth at less than about 1 in 75,000 per first growth, if
+the short games are a fair model of the real run. A real run has about 66 first growths in 10^12 rules, and the count grew roughly like the
+number of rules to the power 0.44. Then a second growth is not to be expected before about 10^19 rules, and the steps after it
+(pair, gate, stop) are rare again. It may also be that it never comes: that would settle all four machines.
+
+```sh
+/tmp/chain firsts 1e10                 # c/chain.cpp; about 17 seconds
+/tmp/chain aged 500000 100000 20 1     # about 30 seconds
+```
+
 <!-- related machines: written by holdouts/related.py -->
 
 ## Related machines

@@ -155,6 +155,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>The invariant used above does not exclude the gate: from one position that satisfies it, the gate comes after 6,020 rules of the game. So a proof that the gate never comes must use which positions a run from blank tape reaches. It is not known whether such a run reaches this one.</p>
         <p class="where"><code>spot_tidy</code>, <code>gate_from_spot</code>, <code>lean/Crossing.lean</code></p>
       </div>
+      <div class="card">
+        <h3>Any stop needs a second growth first</h3>
+        <p>An earlier and simpler condition than the gate. A block 4 that does not stand on a 6 is made with a 2 on top. Any stop of the game needs that 2 to grow twice, to 6 and then to 10. If this second growth never comes from the four starting positions, none of the four machines with this table halts. A first growth is harmless when the gaps ahead are made of the words 2 2, 4 2 and 1 2 2 only.</p>
+        <p class="where"><code>safe_next</code>, <code>fair_growth</code>, <code>four_of_no_second</code>, <code>lean/Growth.lean</code></p>
+      </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
     <div class="cards">
@@ -210,6 +215,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>The gate has not been seen in the four runs</h3>
         <p>In 10^12 rules from each of the four starts the gate never came. It did not come either in about 210 million starting lists, most of them bred from the ones that got furthest. Where two blocks 4 are put into real positions by hand, the gate comes and some of those games stop (231 of 104,799); no stop came without it.</p>
         <p class="where"><code>c/chain.cpp</code></p>
+      </div>
+      <div class="card">
+        <h3>All 263 first growths in the real runs were harmless</h3>
+        <p>In 10^12 rules from each of the four starts the first growth came 263 times, each time with the harmless kind of gaps ahead, and the second growth never came. It did not come either after 225,685 first growths in short games that had run for 10^4 rules or more.</p>
+        <p class="where"><code>c/chain.cpp</code> (<code>firsts</code>, <code>aged</code>)</p>
       </div>
       <div class="card">
         <h3>The game ran 10<sup>10</sup> rules without a stop</h3>
