@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-25",
+ "prs": [],
+ "kind": "structure",
+ "title": "Two left-end halters run the same tape, up to the right end",
+ "text": "1RB1RF_1RC1LC_1LD0LE_---1LE_1RF0LB_0RA1RE and 1RB1LB_1LC0LD_---1LD_1RE0LA_0RF1RD_1RA1RE share a table and start in different states. From a common point on, their tapes, heads and states agree except for the last cells at the right end, which go through a fixed cycle of six pairs. Lean proves that they halt together if the first one always enters its right end in the expected state. That condition held for 2·10^10 steps but is not proved, so both machines stay open, as two questions.",
+ "rests": "kernel",
+ "machines": [
+  "1RB1RF_1RC1LC_1LD0LE_---1LE_1RF0LB_0RA1RE",
+  "1RB1LB_1LC0LD_---1LD_1RE0LA_0RF1RD_1RA1RE"
+ ]
+}
