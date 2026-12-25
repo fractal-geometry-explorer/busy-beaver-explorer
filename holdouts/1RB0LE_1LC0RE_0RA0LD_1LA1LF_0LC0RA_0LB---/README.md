@@ -431,8 +431,29 @@ back out over that 0 in state E. The run gets there at step 8 with y = `1`. **Th
 round's visit ends (`not_halts_of_rounds`), and halts if one of them halts (`halts_of_round`).** This replaces no open
 question: whether the visits always end depends on what comes up from deep in the word.
 
-In this table a visit can also end in another state inside the word, so the fast follower (`tools/py/bbtools/push.py`),
-which needs every inner visit to end in the same state, is not used here.
+`tools/py/bbtools/push.py` follows the rounds with many visits at once: 8,000 rounds, more than 10^4752 steps, no halt
+(trusted; `python3 -m bbtools.push check` compares it with the plain machine).  In this table a visit can also end in
+another state inside the word; the program keeps track of that.
+
+## A halt needs a word that is not whole digits and separators (25 December 2026)
+
+Call the word y of a round *clean* if it is made of the digits `010`, `110`, `100` (0, 1, 2) and the separator `1010`,
+with blank tape behind. `lean/Front.lean` proves (kernel only; written by `tools/py/bbtools/front.py`, general part in
+`tools/lean/TM/Front.lean`):
+
+- **A round that starts from a clean word always ends** (`round_ends`).
+- **If every round leaves a clean word, the machine never halts** (`not_halts_of_clean_rounds`).
+
+A visit adds 1 to a digit, passes one visit on when 2 becomes 0, and two through a separator. The new `10` in front moves
+through 0s and separators unchanged and is used up at the first other digit; that can leave a single cell out of step, and a
+few more visits put it right again. So a halt needs two rare things: a round that ends before that is put right, and a later
+front that runs into the place.
+
+In 8,000 rounds from the start every word was clean (trusted, `bbtools.push run`). From round 7 on, up to round
+1,500, more than nine visits still reach the place where the front stops (in round 1,500 more than 2^750), and cells stay out
+of step only when few are left. What is open is
+whether that holds for ever. It can fail only if the visits run out on the way in, so it depends on long runs of equal digits,
+as in the change-of-era rules of this family; no proof of that is known.
 
 ## Scripts
 

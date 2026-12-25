@@ -10,7 +10,7 @@
  "intro": [
   "Nobody knows whether this six-state machine halts from blank tape. It belongs to a family of six holdouts with almost the same table (a relabelled relative (its F plays E's part)). Their tapes are made of the words 10 and 110, grouped in sections split by 000, and they grow slowly to the left. This page lists what has been established, sorted by what each result rests on."
  ],
- "asof": "Status as of 24 December 2026.",
+ "asof": "Status as of 25 December 2026.",
  "verdict": [
   "<b>The question is open.</b> The engine is decoded and proved in Lean for every size: a base-3 counter N on the left gets 1 per event, and the right side is a binary counter Z followed by a <i>chain</i> of items, each a pair of binary words Q and P. When Z wraps it sends one unit into the chain; a unit adds 3 to an item's Q, every wrap of Q adds 3 to its P, and every wrap of P sends a unit into the next item. This one <b>layer law</b> covers every layout the run has shown (the plain cascade is one item, the late layout <code>Z2 d c a d c a X14 d C2 R13</code> is three) and is proved in Lean for every number of items and every width (<code>lean/Layers.lean</code>); all 1,169,737 consecutive full events of a 3·10<sup>8</sup>-step run that stay in one layout follow it. No event can halt. A halt can only come at an <i>overflow of R</i>, a carry leaving the last word: 7 in that run, each rebuilding the chain (and sometimes taking digits of N). What an overflow hands on is the open part."
  ],
@@ -177,6 +177,18 @@
    "title": "One round of the run is one map on a word",
    "text": "Between rounds the tape is a word on the left of the head, the cells 0, 0, 1 in the direction away from it (the head on the second, in state A) and blank beyond. One round puts 10 in front of the word and visits it once: a visit starts in state D on the 0 next to the word and ends in state F when the head leaves that 0 on the other side. The run gets there at step 6 with the word 1. If every round's visit ends, the machine never halts; if one halts, so does the machine. Every machine with the same six table entries (up to names and mirror) has this form, 13 open ones here.",
    "where": "<code>not_halts_of_rounds</code>, <code>halts_of_round</code>, <code>lean/Push.lean</code>; the general theorem is <code>tools/lean/TM/Push.lean</code>"
+  },
+  {
+   "level": "kernel",
+   "title": "A halt needs a round that leaves a word that is not made of whole digits and separators",
+   "text": "Call the word of a round clean if it is made of the digits 010, 110, 100 and the separator 1010, with blank tape behind. A round that starts from a clean word always ends, so the machine cannot halt in it. If every round leaves a clean word, the machine never halts. A round can leave one cell out of step, and only a later round that runs into it can halt.",
+   "where": "<code>round_ends</code>, <code>not_halts_of_clean_rounds</code>, <code>lean/Front.lean</code>; the general theorem is <code>tools/lean/TM/Front.lean</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "8,000 rounds, more than 10<sup>4751</sup> steps, no halt",
+   "text": "The rounds followed with many visits at once to the common digits and everything else cell by cell. The program agrees with the plain machine on 20,000 random words and on the first rounds of the run. Every word on the way is made of whole digits and separators.",
+   "where": "<code>cd tools/py &amp;&amp; python3 -m bbtools.push run 1RB---_1LC0RF_0RA0LD_1LE1LA_1RF0LF_0LC0RA 8000</code> (minutes), <code>python3 -m bbtools.push check</code> (seconds)"
   },
   {
    "level": "trusted",

@@ -192,7 +192,7 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
 <div class="wrap">
 <header class="hero">
   <p class="crumb"><a href="../index.html">Busy Beaver Explorer</a> / holdouts / 1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RA_0LE--- / explained</p>
-  <span class="eyebrow">A 6-state Busy Beaver machine · Status as of 24 December 2026.</span>
+  <span class="eyebrow">A 6-state Busy Beaver machine · Status as of 25 December 2026.</span>
   <h1>Does this machine ever halt?</h1>
   <p class="machine-id">1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RA_0LE---</p>
   <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
@@ -200,7 +200,7 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
   <div class="facts">
     <div class="fact"><span class="ev c">Computed</span><b>3.94&middot;10<sup>9</sup> steps</b><span class="small">No halt in the run-length accelerator (proved cycle jumps, blocks of 1, a back symbol).</span></div>
     <div class="fact"><span class="ev k">Kernel</span><b>every layout</b><span class="small">The chain law (each wrap sends 3 to the next word), in Lean.</span></div>
-    <div class="fact"><span class="ev c">Computed</span><b>1.3·10<sup>112</sup></b><span class="small">Events of the run (200 eras followed), no halt.</span></div>
+    <div class="fact"><span class="ev c">Computed</span><b>10<sup>4,750</sup> steps</b><span class="small">No halt; the deepest run in the ledger below.</span></div>
     <div class="fact"><span class="ev k">Kernel</span><b>54 rules</b><span class="small">The event rule (N+1, M+1, R+3 on a wrap) for every size, in Lean.</span></div>
     <div class="fact"><span class="ev c">Computed</span><b>11,087</b><span class="small">Events by the rule in 3·10<sup>6</sup> steps.</span></div>
     <div class="fact"><span class="ev k">Kernel</span><b>162 rules</b><span class="small">The cascade rule of the later layout for every size, in Lean.</span></div>
@@ -531,7 +531,7 @@ load(PRE.length - 1);
 <section id="ledger">
   <span class="eyebrow">What is known</span>
   <h2>Every result, by what it rests on</h2>
-  <div class="col"><p>Status as of 24 December 2026. The same list as the <a href="proof-status.html">proof-status page</a>, built from the same file.</p></div>
+  <div class="col"><p>Status as of 25 December 2026. The same list as the <a href="proof-status.html">proof-status page</a>, built from the same file.</p></div>
   <div class="lfilter" role="group" aria-label="Filter by evidence level">
     <button type="button" data-f="all" aria-pressed="true">All</button>
     <button type="button" data-f="kernel" aria-pressed="false">Kernel</button>
@@ -577,6 +577,8 @@ load(PRE.length - 1);
     <div class="litem" data-level="trusted"><div><span class="ev c">Computed</span><div class="w"><code>erachange.py rewrite OUT.json</code></div></div><div><b>What an era change writes into the words</b><p>A word met by the wave in mode 1 has its start moved by half a digit (2 cells right if its phase a = 1, 2 left otherwise) and reads a − 1; in mode 2 it stays and reads 3 − a; then the chain law's carries. This matches 25,101 of 25,472 words with non-empty neighbours in 1000 changes of era (24,635 of 25,043 for the 0LE sibling). The new Z, the last word and words next to empty words are not yet in closed form.</p></div></div>
     <div class="litem" data-level="trusted"><div><span class="ev c">Computed</span><div class="w"><code>erachange.py fentries MACHINE 400</code></div></div><div><b>Every entry into F at an era change reads 0</b><p>In 400 changes of era F is entered 2,417 times (2,386 for the 0LE sibling), always at the end of a leftward sweep A E C D A E C D … over cells 1010 1010 … that stops where D reads a 1; F reads a 0 every time, with 1 0 0 0 1 0 on its right. The halting sibling 1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RA_1LB--- (F0 = 1LB, proved to halt in busycoq PR_SOMDC23Halt.v) writes a 1 there instead of a 0, which is the context in which a later sweep would put F on a 1.</p></div></div>
     <div class="litem" data-level="kernel"><div><span class="ev k">Kernel</span><div class="w"><code>not_halts_of_rounds</code>, <code>halts_of_round</code>, <code>lean/Push.lean</code>; the general theorem is <code>tools/lean/TM/Push.lean</code></div></div><div><b>One round of the run is one map on a word</b><p>Between rounds the tape is a word on the left of the head, the cells 0, 0, 1 in the direction away from it (the head on the second, in state A) and blank beyond. One round puts 10 in front of the word and visits it once: a visit starts in state D on the 0 next to the word and ends in state E when the head leaves that 0 on the other side. The run gets there at step 8 with the word 1. If every round's visit ends, the machine never halts; if one halts, so does the machine. Every machine with the same six table entries (up to names and mirror) has this form, 13 open ones here.</p></div></div>
+    <div class="litem" data-level="kernel"><div><span class="ev k">Kernel</span><div class="w"><code>round_ends</code>, <code>not_halts_of_clean_rounds</code>, <code>lean/Front.lean</code>; the general theorem is <code>tools/lean/TM/Front.lean</code></div></div><div><b>A halt needs a round that leaves a word that is not made of whole digits and separators</b><p>Call the word of a round clean if it is made of the digits 010, 110, 100 and the separator 1010, with blank tape behind. A round that starts from a clean word always ends, so the machine cannot halt in it. If every round leaves a clean word, the machine never halts. A round can leave one cell out of step, and only a later round that runs into it can halt.</p></div></div>
+    <div class="litem" data-level="trusted"><div><span class="ev c">Computed</span><div class="w"><code>cd tools/py &amp;&amp; python3 -m bbtools.push run 1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RA_0LE--- 8000</code> (minutes), <code>python3 -m bbtools.push check</code> (seconds)</div></div><div><b>8,000 rounds, more than 10<sup>4750</sup> steps, no halt</b><p>The rounds followed with many visits at once to the common digits and everything else cell by cell. The program agrees with the plain machine on 20,000 random words and on the first rounds of the run. Every word on the way is made of whole digits and separators.</p></div></div>
 </section>
 <section id="check">
   <span class="eyebrow">Check it yourself</span>

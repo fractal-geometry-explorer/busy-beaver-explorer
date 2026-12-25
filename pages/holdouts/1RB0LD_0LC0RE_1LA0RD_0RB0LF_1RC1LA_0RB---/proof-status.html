@@ -178,6 +178,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>Between rounds the tape is a word on the right of the head, the cells 0, 0, 1 in the direction away from it (the head on the second, in state C) and blank beyond. One round puts 10 in front of the word and visits it once: a visit starts in state E on the 0 next to the word and ends in state D when the head leaves that 0 on the other side. The run gets there at step 13 with the word 1. If every round's visit ends, the machine never halts; if one halts, so does the machine. Every machine with the same six table entries (up to names and mirror) has this form, 13 open ones here.</p>
         <p class="where"><code>not_halts_of_rounds</code>, <code>halts_of_round</code>, <code>lean/Push.lean</code>; the general theorem is <code>tools/lean/TM/Push.lean</code></p>
       </div>
+      <div class="card">
+        <h3>A halt needs a round that leaves a word that is not made of whole digits and separators</h3>
+        <p>Call the word of a round clean if it is made of the digits 010, 110, 100 and the separator 1010, with blank tape behind. A round that starts from a clean word always ends, so the machine cannot halt in it. If every round leaves a clean word, the machine never halts. A round can leave one cell out of step, and only a later round that runs into it can halt.</p>
+        <p class="where"><code>round_ends</code>, <code>not_halts_of_clean_rounds</code>, <code>lean/Front.lean</code>; the general theorem is <code>tools/lean/TM/Front.lean</code></p>
+      </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
     <div class="cards">
@@ -246,7 +251,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
       </div>
       <div class="card">
         <h3>8,000 rounds, more than 10<sup>4794</sup> steps, no halt</h3>
-        <p>The rounds followed with many visits at once to the common digits and everything else cell by cell. The program agrees with the plain machine on 20,000 random words and on the first rounds of the run.</p>
+        <p>The rounds followed with many visits at once to the common digits and everything else cell by cell. The program agrees with the plain machine on 20,000 random words and on the first rounds of the run. Every word on the way is made of whole digits and separators.</p>
         <p class="where"><code>cd tools/py &amp;&amp; python3 -m bbtools.push run 1RB0LD_0LC0RE_1LA0RD_0RB0LF_1RC1LA_0RB--- 8000</code> (minutes), <code>python3 -m bbtools.push check</code> (seconds)</p>
       </div>
       <div class="card">

@@ -113,6 +113,9 @@ build "$HERE" TM/Push.lean
 # TM.SameTable (the same table with the states renamed, or in a mirror, started in another state) is imported directly too.
 echo "== tools/lean/TM/SameTable.lean"
 build "$HERE" TM/SameTable.lean
+# TM.Front (what a round of TM.Push does to a word of whole digits and separators) is imported directly too.
+echo "== tools/lean/TM/Front.lean"
+build "$HERE" TM/Front.lean
 if [ $# -eq 0 ]; then
   mkdir -p "$HERE/out/Test"
   for f in BB2 BB4 Loop2 Loop2Cert Examples ListFrame Sync Cycle PdsBB4 Cover; do
