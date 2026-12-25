@@ -127,6 +127,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>halts_iff</code>, <code>lean/HaltTurn.lean</code></p>
       </div>
       <div class="card">
+        <h3>What happens at three 0s in a row</h3>
+        <p>Reaching three 0s on the right in state C, D or E halts; in state F, A or B the head fills three, two or one of them. When <code>1 0 F&gt; 1 0 0</code> makes three 0s behind a single 1 (a 0 further left), they are filled nine steps later, whatever else is on the tape. In the run from blank tape the run of 1s behind such three 0s is a single 1 or has at least four 1s.</p>
+        <p class="where"><code>wall_halts</code>, <code>wall_F</code>, <code>wall_A</code>, <code>wall_B</code>, <code>wall_run_one</code>, <code>wall_run</code>, <code>lean/Wall.lean</code></p>
+      </div>
+      <div class="card">
         <h3>No halt in the first 10,000 steps</h3>
         <p>The list simulator of the shared library, proved to agree with the machine's semantics, runs 10,000 steps from blank tape without a halt, evaluated by Lean's kernel.</p>
         <p class="where"><code>blank_runs_kernel</code>, <code>lean/Blank.lean</code></p>
@@ -234,12 +239,17 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>At 10^9 steps the 128 visits to the tape ends show 62 different kinds of change (18 of them first seen in the second half); the 10 most common cover only 58%. A visit often changes the tape far from the end the head came from (42% of visits change a word in the far half; median 4 words changed, 90th percentile 12): the interior is rewritten all the time, as in a gas of moving defects, not only at the ends. The accelerated run (setting 6b, about 10^6 steps) gave too few end visits to compare. Commonest kinds: R-end visits F→F (41 times): x0 at N3 → x0 + 4, rewriting 0 b^* 0 to 0100 at N2 | R-end visits F→F (10 times): x0 at N4 → x0 − 2; x1 at N3 → x1 + 4; z0 → 2, rewriting 0100 to 0 b^* 0 at N0 | L-end visits F→B (4 times): x0 at N5 → ? (Δ 10..30), rewriting a^* 0 b^* a^* 0 to nothing at N0.</p>
         <p class="where"><code>holdouts/1RB0RF_1LC1LF_1RD1LC_---1RE_0RC1RF_1RA0LB/DRAFT_RULES.md</code>, <code>tools/ruledraft/</code></p>
       </div>
+      <div class="card">
+        <h3>Three 0s behind a long run are filled</h3>
+        <p>Tests, not a proof. If three 0s are made behind a run of four or more 1s, the head reached them in a state that fills them for all 1,346,268 left sides of up to 32 cells, though in 98,931 cases it first turned at the left end. The same held after a turn with <code>1 1</code> directly before the three 0s, for all 29,249,424 right sides of up to 29 cells. Behind a run of two or three 1s some tapes do halt (5,410 of 2,178,309), but <code>wall_run</code> excludes those runs.</p>
+        <p class="where"><code>c/wall_test.c</code></p>
+      </div>
     </div>
     <h3><span class="tag t-open">open</span> Open</h3>
     <div class="cards">
       <div class="card open">
         <h3>Does it halt from blank tape?</h3>
-        <p>Not known. By <code>halts_iff</code> it halts only if, at a turn at the left end, three 0s in a row stand in the tape with no <code>1 1</code> before them. In the sampled stretches of the run three 0s inside the tape were always filled at once or within the same visit, but there is no proof that this always happens.</p>
+        <p>Not known. By <code>halts_iff</code> it halts only if, at a turn at the left end, three 0s in a row stand in the tape with no <code>1 1</code> before them. Three 0s inside the tape can stand for a long time (917,500 steps in one case), so what is missing is a proof that the head always reaches them in state A, B or F. The blank right end needs its own argument.</p>
       </div>
     </div>
   </section>
@@ -252,6 +262,7 @@ python3 holdouts/1RB0RF_1LC1LF_1RD1LC_---1RE_0RC1RF_1RA0LB/py/counter_check.py 2
 gcc -O2 -o tmrun tools/c/tmrun.c &amp;&amp; ./tmrun 1RB0RF_1LC1LF_1RD1LC_---1RE_0RC1RF_1RA0LB 10000000000
 g++ -O3 -o treememo tools/c/treememo.cpp &amp;&amp; ./treememo 1RB0RF_1LC1LF_1RD1LC_---1RE_0RC1RF_1RA0LB 1000 1000000 3e3 3e6 &gt; run.txt      # stop it when you like
 python3 holdouts/1RB0RF_1LC1LF_1RD1LC_---1RE_0RC1RF_1RA0LB/py/far_left_law.py run.txt
+gcc -O2 -o wall_test holdouts/1RB0RF_1LC1LF_1RD1LC_---1RE_0RC1RF_1RA0LB/c/wall_test.c &amp;&amp; ./wall_test left 32 &amp;&amp; ./wall_test turn 29      # about a minute
 cd tools/py &amp;&amp; python3 -m bbtools.ctl 1RB0RF_1LC1LF_1RD1LC_---1RE_0RC1RF_1RA0LB 5</code></pre>
   </section>
   <footer>

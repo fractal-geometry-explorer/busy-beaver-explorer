@@ -43,6 +43,12 @@
   },
   {
    "level": "kernel",
+   "title": "What happens at three 0s in a row",
+   "text": "Reaching three 0s on the right in state C, D or E halts; in state F, A or B the head fills three, two or one of them. When <code>1 0 F&gt; 1 0 0</code> makes three 0s behind a single 1 (a 0 further left), they are filled nine steps later, whatever else is on the tape. In the run from blank tape the run of 1s behind such three 0s is a single 1 or has at least four 1s.",
+   "where": "<code>wall_halts</code>, <code>wall_F</code>, <code>wall_A</code>, <code>wall_B</code>, <code>wall_run_one</code>, <code>wall_run</code>, <code>lean/Wall.lean</code>"
+  },
+  {
+   "level": "kernel",
    "title": "No halt in the first 10,000 steps",
    "text": "The list simulator of the shared library, proved to agree with the machine's semantics, runs 10,000 steps from blank tape without a halt, evaluated by Lean's kernel.",
    "where": "<code>blank_runs_kernel</code>, <code>lean/Blank.lean</code>"
@@ -156,9 +162,15 @@
    "where": "<code>holdouts/1RB0RF_1LC1LF_1RD1LC_---1RE_0RC1RF_1RA0LB/DRAFT_RULES.md</code>, <code>tools/ruledraft/</code>"
   },
   {
+   "level": "heuristic",
+   "title": "Three 0s behind a long run are filled",
+   "text": "Tests, not a proof. If three 0s are made behind a run of four or more 1s, the head reached them in a state that fills them for all 1,346,268 left sides of up to 32 cells, though in 98,931 cases it first turned at the left end. The same held after a turn with <code>1 1</code> directly before the three 0s, for all 29,249,424 right sides of up to 29 cells. Behind a run of two or three 1s some tapes do halt (5,410 of 2,178,309), but <code>wall_run</code> excludes those runs.",
+   "where": "<code>c/wall_test.c</code>"
+  },
+  {
    "level": "open",
    "title": "Does it halt from blank tape?",
-   "text": "Not known. By <code>halts_iff</code> it halts only if, at a turn at the left end, three 0s in a row stand in the tape with no <code>1 1</code> before them. In the sampled stretches of the run three 0s inside the tape were always filled at once or within the same visit, but there is no proof that this always happens.",
+   "text": "Not known. By <code>halts_iff</code> it halts only if, at a turn at the left end, three 0s in a row stand in the tape with no <code>1 1</code> before them. Three 0s inside the tape can stand for a long time (917,500 steps in one case), so what is missing is a proof that the head always reaches them in state A, B or F. The blank right end needs its own argument.",
    "where": ""
   },
   {
@@ -176,6 +188,7 @@
   "gcc -O2 -o tmrun tools/c/tmrun.c && ./tmrun 1RB0RF_1LC1LF_1RD1LC_---1RE_0RC1RF_1RA0LB 10000000000",
   "g++ -O3 -o treememo tools/c/treememo.cpp && ./treememo 1RB0RF_1LC1LF_1RD1LC_---1RE_0RC1RF_1RA0LB 1000 1000000 3e3 3e6 > run.txt      # stop it when you like",
   "python3 holdouts/1RB0RF_1LC1LF_1RD1LC_---1RE_0RC1RF_1RA0LB/py/far_left_law.py run.txt",
+  "gcc -O2 -o wall_test holdouts/1RB0RF_1LC1LF_1RD1LC_---1RE_0RC1RF_1RA0LB/c/wall_test.c && ./wall_test left 32 && ./wall_test turn 29      # about a minute",
   "cd tools/py && python3 -m bbtools.ctl 1RB0RF_1LC1LF_1RD1LC_---1RE_0RC1RF_1RA0LB 5"
  ],
  "explainer": {
@@ -262,7 +275,8 @@
     "html": [
      "<p>The machine stops when D reads a 0. Lean proves exactly when that happens: the head must turn at the very left end of the tape, and from there on the tape must consist of pairs <code>1 0</code> and single extra 0s until three 0s come in a row, with no <code>1 1</code> before them.</p>",
      "<p>The reason is short. The machine writes a 0 while moving right only just behind a 1, so to the left of the head there are never two 0s in a row except in blank tape. A halt needs a turn with two 0s on its left, so that turn is at the left end.</p>",
-     "<p>The head has made this turn 36 times between steps 1,000 and 4.35&middot;10<sup>27</sup>, and each time it met a <code>1 1</code> first. The closest case came at step 9.08&middot;10<sup>18</sup>: 250 of the 483 cells were clear, and the right-hand number stopped it. What is missing is a proof that three 0s in a row never survive until such a turn. That would show that the machine never halts.</p>"
+     "<p>The head has made this turn 36 times between steps 1,000 and 4.35&middot;10<sup>27</sup>, and each time it met a <code>1 1</code> first. The closest case came at step 9.08&middot;10<sup>18</sup>: 250 of the 483 cells were clear, and the right-hand number stopped it. The word before the blank right end must never become clear all the way.</p>",
+     "<p>Three 0s in a row also appear inside the tape, and some of them stand for hundreds of thousands of steps. Whether they are dangerous depends on the state in which the head reaches them: in C, D or E it halts, in A, B or F it fills them. In tests with millions of short tapes the head could turn several times while the three 0s stood, but behind a run of four or more 1s it always arrived in a state that fills them. A proof of that, and of the same for the blank right end, would show that the machine never halts.</p>"
     ]
    },
    {
