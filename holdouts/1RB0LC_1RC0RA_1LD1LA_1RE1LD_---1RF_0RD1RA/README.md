@@ -305,6 +305,31 @@ configurations). The false halts are all of one kind: a short left part and a sh
 together into a small tape that really halts. So an invariant has to tie the block at the left end to the tail at the
 right end exactly, which a product of two side languages does not do.
 
+## A trip past a block of any length (Lean, 25 December 2026)
+
+`lean/Chain.lean` proves the carry through a separator of 4m+5 cells with a last block of 4n+1 cells. `lean/Device.lean`
+does it for a block of every length u >= 2 and a last block of every odd length 2j+1, and lets the word on the left
+answer C as well as B. All of it is checked by the kernel (`lean/check.sh`).
+
+- A descent past a block of u cells leaves the clock `1 0 1 0 1^(u-2) 0 (10)^j`: floor((u-2)/4) digits `1111` and a
+  remainder of (u-2) mod 4 ones (`descend_r1`, `descend_r2`, `descend_r3`, `descend_r0` in `lean/DeviceRules.lean`,
+  written by `lean/device_rules.py`, and `descend_two` of `TripRules.lean`).
+- `Run P st Q`: the word `P 1`, entered in A on its last cell, lets the head out on its right in state st as `Q`.
+  `Rets P Q`: it answers B after any number of answers C; an answer C bounces off the clock's first cell and the word
+  is tried again (`c_bounce`, `rets_run`).
+- `count`: a clock of m digits counts 2^m answers B (from `clk_step`).
+- The overflow rules `over_r1`, `over_r3`, `over_r0`, `over_r0_end`, `over_r2`, `over_r2_end` let a full clock out, one for
+  each remainder (and for an even remainder, whether the last block had one cell or more).
+- The trips: `trip_u3` (u = 4m+3: the block comes back as 4m+1, the rest as single 1s), `trip_u5` (4m+5: restored),
+  `trip_u4` (4m+4 and a last block of 3 or more: the block falls apart into single 1s and the word on the left gets one
+  cell more), `trip_u4_end` (4m+4 and a last block of 1: the head leaves in C, the block is 4m+5), `trip_u6` (4m+6:
+  restored), `trip_u6_end` (4m+6 and a last block of 1: C, the block is 4m+5), `trip_u2`, `trip_u2_end` (u = 2).
+
+So every trip that does not reach the blank left end is now proved for every block list, given the trips of the word
+on the left: with `trip_even'` and `trip_turn'` (last block even, or the block before it a single 1) these are all
+cases. The left end is the next step: there the word on the left is one block with blank tape before it, it answers D
+for an odd length, and an answer D starts the walk of F through the clocks (`walk_into_clock`).
+
 ## Files
 
 - `py/tripmap.py` (the rule `trip_model`, the arithmetic `cap`/`adv`, the driver `run`), `py/test_tripmap.py`, and the tools they call: `c/trip.c` (one trip, or any run up to the next new cell on the right, from a given configuration), `c/resync.c` (run from a configuration until the tape is again word | clock), `c/visits.c` (tapes at the visits of the right end). `for f in trip resync visits; do gcc -O2 -o c/$f c/$f.c; done; cd py && python3 test_tripmap.py` prints `TRIPMAP_OK` (about a minute); `python3 tripmap.py 100` prints the phases up to tick 90.
@@ -318,6 +343,7 @@ right end exactly, which a product of two side languages does not do.
   [`../1RB---_1LC1RF_0LE0RD_0RB0LC_1RD0LD_0RC0RA/c`](../1RB---_1LC1RF_0LE0RD_0RB0LC_1RD0LD_0RC0RA/c).
 - `lean/TripRules.lean` (written by `lean/trip_rules.py`) and `lean/Chain.lean`: the carry through a separator, kernel
   checked by `lean/check.sh`.
+- `lean/DeviceRules.lean` (written by `lean/device_rules.py`) and `lean/Device.lean`: a trip past a block of any length.
 - `c/visitclass.c`: the closure test for the class V of right-end visits.
 - `c/entries.c`, `py/tick_blackbox.py`, `py/solid_word.py`, `py/tick_two_phase.py`, `c/tick_finish.c`: the tested
   steps of the proof plan for x >= 4.
