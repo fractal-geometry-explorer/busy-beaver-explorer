@@ -32,9 +32,28 @@ crosses the zone always arrived in the right state in these tests, so only the z
 * Keeping only the last e cells left of the zone: for e = 8, 12, 14, 15 every one of the 205·2^e edge states is reachable or was allowed, and the adversary
   eats about 2 clean cells per visit without limit (exhaustive value iteration, 160 visits).
 * Beam search for larger e (not exhaustive, 480 visits): losses keep growing for e up to 40, slowly at e = 60 (46 cells), and stop at 30 cells for e = 100.
-  So the zone seems safe against every left part, but the proof has to remember about 50 cells or more.
+  So the proof has to remember about 50 cells or more (but see the next section).
 * For e = 6 to 12 no two edge states behave alike (bisimulation quotient = all states), so merging states does not shrink the list.
 * Window closures (left 4 to 12, right 4 to 16 cells) and a pushdown closure with the right part exact and a left window of 2 to 10
   cells all reach a wrong arrival.
 
-What a proof needs is a restriction on which arrivals the left part can send, not a longer window.
+
+## Which signals can the left part send? (trusted computation)
+
+Cut the tape at a fixed cell. A *signal* is a pair (state in which the head leaves over the cut, state in which it comes back).
+
+* **The signals form a small regular language.** Take d cells with any content, and let anything happen further left. The signal sequences seen
+  at the right edge of these d cells are accepted by a minimal automaton that is the same for d = 3 and every larger d: 5 states, 75 edges
+  (`signals.cpp`; each step uses only the previous automaton, so two equal ones in a row settle all larger d).
+* **This language alone cannot protect the zone.** A beam search with full memory right of the cut finds allowed sequences that lead to a wrong arrival:
+  50 signals for a clean zone of 50 cells, 266 for 60, 2,629 for 80, 4,899 for 100. So a proof that treats the left part as "any allowed signals" is impossible at least up to 100 clean cells,
+  and longer zones only took longer. This replaces the edge argument above: it does not fail for lack of memory alone.
+* **Those sequences are expensive to send.** Pushing the sequence for 60 (or 80) cells one cell further left, with the fewest visits for that cell, multiplies the number
+  of signals needed by 1.43 to 1.54 at each of 12 cells. The greedy layer-by-layer construction of a real tape therefore ran away (from 50 signals to 4.7 million after 29 cells).
+  No real left tape that sends one was found.
+* **Real left tapes did little harm in the searches.** With the left cells chosen when first read and nothing free, beam searches took at most 37 cells from a zone of 60 and 28 from a zone of 90.
+  A zone of 40 was broken, by a left part with many 0s in a row, which X's run never has. These searches are not exhaustive and often got stuck early.
+* **A linear weight does not capture the cost.** A linear program over the 75 letters (signal and automaton state) looked for weights whose sum grows by a factor of 1.0 to 1.5 per cell to the left,
+  up to a bounded potential. It gives the sequence for 80 cells no positive weight beyond its first letters.
+
+What is left: a proof has to use that the left part is a finite tape that must pay for its signals. Longer letters (several signals at once) in the linear program are the natural next try.
