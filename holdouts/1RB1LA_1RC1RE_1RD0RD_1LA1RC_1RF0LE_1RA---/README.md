@@ -386,8 +386,22 @@ when its right end is 2,395 cells out, and this is the step from 399 to 400 word
 the distance may be odd again, and then the longer blocks would get a second sweep.
 
 `py/gap.py jump` follows the run by jumps and keeps track of the parity. The first 692 checkpoints were compared
-with plain cell steps, and all agree. After trip 596 the parity does not change up to trip 3.2*10^10, and there is no halt. That covers single blocks of 400 to about
-2*10^10 words. The blocks of the real tape at its next collapse have about 4^100 words or more, which is far beyond this.
+with plain cell steps, and all agree. That run was followed to trip 3.2*10^10.
+
+**The next collapse of that run** (`py/follow.py next`) comes when its right end is 2,312,371,742,700,196,623 cells out
+(2.3*10^18, near trip 5.78*10^17). The row then has 27 blocks with 385,395,290,450,031,910 words, 289,046,467,837,524,269 of them
+in the last. Up to there the parity stays even and there is no halt. So a single block of 400 to about 3.85*10^17
+words gets an ordinary return.
+
+This rests on jumps, not on a proof. `py/follow.py` treats each string between two blocks as a small machine that
+answers packets, finds its answers cell by cell, and jumps when they repeat. Checks: 59 of 59 tapes after jumps of random
+length agree with a plain run (`check`); 58 of 58 small rows with the strings of the used-up row, through the collapse and part of the way
+back, agree with plain runs, and 2 more did not finish in time (`rows`); a separately written follower gave the same 27 blocks and strings.
+
+After this collapse the parity can change again, and where it goes is not known. The way back was followed only a little: in the second
+large gap the head goes over a run of about 10^8 words again and again, moving its ends by a few words each time, and that needs
+a further kind of jump. The blocks of the real tape at its next collapse have about 4^100 (10^60) words or more, so the
+single run has to be followed past this collapse, and probably more, before it says anything about them.
 
 *Correction.* An earlier version of this page said that the new left ends last longer than the old one, because they were followed for more than
 22,000 jumps and the old one for 962. The jumps are not comparable: those of the old one grow exponentially, those of the new
@@ -532,8 +546,9 @@ transition is F reading 1: the machine halts exactly when A reads a 0 that is fo
   used-up stock, the last move with fewer than three words, and the bottom forms of the 300 carries after it.
 * The left end: which left ends halt, collapse or become regular (section "Left ends"). What a full collapse does is
   proved (section "What a collapse does"), also where a string K stops it. The way back over that
-  string is proved for all lengths as long as the left part answers (section "The way back over the string"). Next: how
-  many packets the new left part answers, up to its own next collapse, compared with the blocks of the real tape.
+  string is proved for all lengths as long as the left part answers (section "The way back over the string"). The run on
+  blank tape was followed to its next collapse, for blocks up to about 3.85*10^17 words (`py/follow.py`). Next: a jump over sweeps
+  that move both ends of a long run by a fixed amount, to get past that collapse and see whether the distance becomes odd.
 
 ## Check
 
