@@ -4,7 +4,7 @@
 # ExhaustD.v (this machine's 18 tape rules), the relative's general files (busycoq/parametric; adapt() drops the rule
 # arguments that Coq 8.20 no longer asks for and puts this machine's left end PB in place of blank tape), then
 # TailH.v, ../../higher/round/NearEnd.v, Fill.v, Emerge.v, Clean.v and Grow.v, HoldRound.v, and the
-# absorptions: Return.v, Count.v, Remains.v, Join.v, Marks.v, Open.v, Absorbed.v.  About 5 minutes, 80 s when TCGenD.vo is there.
+# absorptions: Return.v, Count.v, Remains.v, Join.v, Marks.v, Open.v, Absorbed.v; the halting distance: Halt.v.  About 5 minutes, 80 s when TCGenD.vo is there.
 # Expect only "Closed under the global context" lines after the headings.
 V=${1:?give the path of a busycoq checkout}/verify
 HERE=$(cd "$(dirname "$0")" && pwd)
@@ -27,5 +27,5 @@ for f in RPXr RPX RPXE IncXr IncX IncX2 TC_Borrow BorXr OddX OddX2 Climb MarkX B
 done
 cp "$HERE/TailH.v" "$HERE/HoldRound.v" "$HERE/../../higher/round/NearEnd.v" "$HERE/../../higher/round/Fill.v" "$HERE/../../higher/round/Emerge.v" \
   "$HERE/../../higher/round/Clean.v" "$HERE/../../higher/round/Grow.v" .
-cp "$HERE/Return.v" "$HERE/Count.v" "$HERE/Remains.v" "$HERE/Join.v" "$HERE/Marks.v" "$HERE/Open.v" "$HERE/Absorbed.v" .
-for f in TailH NearEnd Fill Emerge Clean Grow HoldRound Return Count Remains Join Marks Open Absorbed; do one $f; done
+cp "$HERE/Return.v" "$HERE/Count.v" "$HERE/Remains.v" "$HERE/Join.v" "$HERE/Marks.v" "$HERE/Open.v" "$HERE/Absorbed.v" "$HERE/Halt.v" .
+for f in TailH NearEnd Fill Emerge Clean Grow HoldRound Return Count Remains Join Marks Open Absorbed Halt; do one $f; done

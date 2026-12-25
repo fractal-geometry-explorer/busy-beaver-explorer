@@ -216,8 +216,11 @@ statements, commands and limits).
   rounds later it is one period longer. This holds for all rounds from 160 to 3,943 (5*10^10 steps).
 * At edge visits the tape is a chain of runs of three periodic words with a fixed list of joints; the machine works like
   a counter with several levels.
-* Regular invariants with a visit memory of fixed size do not close. The likely reason is that a cut inside a long run has
-  to compare two unbounded counts.
+* Regular invariants with a visit memory of fixed size do not close so far. With only the tape pieces that occur at edge
+  visits, 28 short forbidden visit words would make the edge safe, but seven of
+  them do occur on a tape made of such pieces (409 and 458 cells, checked with a plain simulator). Repairing the list
+  did not close either.
+  That these pieces are closed from one round to the next is not shown either.
 
 Status: still open.
 

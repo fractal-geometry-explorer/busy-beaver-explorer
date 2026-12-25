@@ -11,6 +11,11 @@ sys.set_int_max_str_digits(0)
 p4 = lambda k: 1 << (2 * k)
 Z2 = lambda n: 12 + (2 * p4(n + 1) - 32) // 3
 INF = float('inf'); LOG = [0, 9e9, 9e9, 0, 0]      # marks, bits of the least J // n and K // n, small overflows, odd marks
+BEST = {}
+def near(n, d):
+    """d = blanks beyond the one distance that halts (../../busycoq/round/Halt.v); keeps the least |d|/4^n by level"""
+    s = abs(d); e = s.bit_length() - 2 * n; q = (s << 40 >> 2 * n) if e < 8 else 1 << 60
+    if q < BEST.get(n, 1 << 61): BEST[n] = q
 class Fail(Exception): pass
 def req(c, m):
     if not c: raise Fail(m)
@@ -44,6 +49,7 @@ def walk(T, w, n, z, t):
             if v % 4 == 0: req(3 * (v // 4) + p4(n) != 1 and 6 * (v // 4) != p4(n) + 2, 'odd v0')
             if v % 4 == 3: req(6 * (v // 4) != p4(n) - 4, 'odd v3')
             T += 11 + 2 * K; w = 4 * w + 13 - K; n += 1; z = x if x == INF else x - 4 - 2 * K; continue
+        near(n, z - (2 * w + Z2(n) + 4))
         if z >= 2 * w + Z2(n) + 9:
             return ks + [T + 2 * w - 4 * n + 1], n, z - 2 * w - Z2(n) - 9, t
         J = min(h - w, p4(n)); req(J >= 5, 'over J'); LOG[1] = min(LOG[1], (J // n).bit_length()); LOG[3] += J < 2 * n + 5
@@ -137,3 +143,4 @@ if __name__ == '__main__':
     top = int(sys.argv[1]); cap = int(sys.argv[2]) if len(sys.argv) > 2 else 10**9
     c, t = pure(); print('pure run: restart', c, 'has', words(t), 'behind the front part')
     run(top, t, Level(13, 8684, 57667301), (lambda v, d, st, t: print(v, d, st, '|', words(t)[:700])) if len(sys.argv) > 3 else None, cap, c)
+    q = sorted((v, n) for n, v in BEST.items()); print('distance to a halt, least |d|/4^n (level):', ', '.join('%.5f (%d)' % (v / 2**40, n) for v, n in q[:8]))

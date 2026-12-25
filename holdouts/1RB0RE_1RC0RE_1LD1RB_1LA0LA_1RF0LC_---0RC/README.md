@@ -28,12 +28,12 @@ No exact pass map was found.
 
 ## Status
 
-Open. Lean (`lean/Blank.lean`): the halting configurations, no halt in 10^4 steps (kernel) and 10^7 (`native_decide`). C: no halt in 10^9 steps. Lean (`lean/Rules.lean`, kernel): the shift rules `shiftB` (B over `(01)^n`) and `shiftC` (C over `(10)^n`), each leaving `(11)^n`, for every n and any surrounding tapes. The pass map is observed, not proved.
+Open. Lean (`lean/Blank.lean`): the halting configurations, no halt in 10^4 steps (kernel) and 10^7 (`native_decide`). C: no halt in 2.5*10^10 steps (`c/trips.c`). Lean (`lean/Untouched.lean`, kernel): a halt is only possible on untouched tape at the right end. Lean (`lean/Rules.lean`, kernel): the shift rules `shiftB` (B over `(01)^n`) and `shiftC` (C over `(10)^n`), each leaving `(11)^n`, for every n and any surrounding tapes. The pass map is observed, not proved.
 
 ## Later
 
 1. Done on 24 December: the two encodings are two spellings of one list of numbers (see "The tape is one list of numbers").
-   Next: a rule for the unsettled numbers in the zone.
+   Next: a proof that trips back to the right stay short compared with the tape (see "The only place it can halt").
 2. Sample at the A-left events, write the tape as a list of numbers and look for a pass map, as for the 1RB0LA_1RC--- family.
 3. Check whether the map is a counter (growth exponent below 1 suggests passes of growing length).
 
@@ -112,3 +112,29 @@ packet round and get rewritten. Some periods have one turn there, others more th
 the packet gets out, it leaves settled numbers behind on the right. No rule was found for how many turns a period
 needs, so the machine is not decided. A halt could only happen in the zone or at the ends of the tape, as long as the list right of
 the zone is settled.
+
+## The only place it can halt, and the way back there (24 December 2026, night)
+
+**A halt needs untouched tape** (`lean/Untouched.lean`, written by `py/untouched.py`, kernel, axioms `propext` and
+`Quot.sound`). Mark every cell that the head has not visited yet. `halt_from_blank`: if the run from blank tape halts, then at
+the halt the cell under the head and all cells to its right have never been visited. So the head must come back to the right end of
+the visited tape. The proof is a closed set of 932 local situations (state, head cell, 4 cells on each side) plus one
+condition farther out: going away from the head, a visited 0 is always followed by a visited 1. Earlier n-gram deciders missed this because
+they do not tell a visited 0 from a cell that was never visited.
+
+**The end that halts** (`c/ends.cpp`, measured). Random lists of 3, 4 and 8 numbers from 1 to 12 were put in front of blank tape.
+The only one of the 144 endings that ever halts is `2 1`, and lists ending in `2 1` halt in 58 to 73% of the cases.
+
+**The head no longer goes there** (`c/trips.c`, 2.5*10^10 steps). The last new cell on the right was touched at step 26,891,824.
+Since then the left end moves left by about 0.00032 cells per step. At step 2.5*10^10 the right end is 7,952,690 cells from the left end,
+and the deepest trip back after step 5*10^7 is 9,298 cells.
+
+Trips between two new left cells have an exponential tail. Beyond 3,000 cells the mean excess is 708 +- 9 cells, and 731 +- 19, 683 +- 18
+and 709 +- 13 in the three parts of the run, so it does not grow with time.
+
+**Estimate.** With that tail (a factor e every 700 cells), a trip over the whole tape after step 2.5*10^10 has probability
+about e^(-7,950,000/700), or 10^-4,900. This assumes the tail goes on as measured far beyond the deepest trip seen.
+It is not a proof.
+
+This replaces the picture above for later times. The 158 turns of the section above are all from the first 5*10^6 steps, when the head still
+reached the right end once per period.

@@ -179,7 +179,7 @@ class Path:
             side.pop()
         if not side: return 0
         w, e = side[-1]
-        if w in 'RL': raise Open(w)
+        if w in 'RLQ': raise Open(w)
         side[-1][1] = add(e, -1)
         if isint(side[-1][1]) and side[-1][1] == 0: side.pop()
         for c in reversed(w[1:]): s.push_raw(side, c)
@@ -192,7 +192,7 @@ class Path:
         if r is None: return False
         q, F, V, Wd, last, need = r
         near = s.lit(other, need) if need else ''
-        if need and (near is None or 'R' in near or near == '1' * need): return False      # the first cells could complete a birth
+        if need and (near is None or 'R' in near or 'Q' in near or near == '1' * need): return False      # the first cells could complete a birth
         if not s.decide(e >= 4 + last): return False
         side.pop()
         if last: side.append([w, 1]); e = add(e, -1)                             # the last copy may see what follows the block
@@ -304,7 +304,8 @@ def try_loop(p, maxbody=400):
     return True
 
 def run(right, cons, maxsteps=20000, maxpaths=20000, verbose=False, state=None, left=()):
-    """right: blocks (word, exponent) from the cell after the head outwards; returns the outcomes [(kind, constraints, image, log)]"""
+    """right: blocks (word, exponent) from the cell after the head outwards; returns the outcomes [(kind, constraints, image, log)];
+    the image is the next left-end tape, or (state, left, right) where an OPEN path stopped"""
     start = Path(1, [], [[w, e] for w, e in reversed(right)], cons)
     if state is None: start.push(start.right, '0')            # the cell under the head
     else: start.state = state; start.left = [[w, e] for w, e in left]; start.nsteps = 1
@@ -319,7 +320,7 @@ def run(right, cons, maxsteps=20000, maxpaths=20000, verbose=False, state=None, 
             try:
                 r = p.step()
             except Open as o:
-                out.append(('OPEN', p.cons, None, p.log + ['open ' + 'ABCDEF'[save[0]] + ' ' + show(save[2], save[1])]) if o.args[0] == 'R' else ('LEFT-' + 'ABCDEF'[p.state], p.cons, [list(i) for i in p.right], p.log)); break
+                out.append(('OPEN', p.cons, (save[0], save[1], save[2]), p.log) if o.args[0] != 'L' else ('LEFT-' + 'ABCDEF'[p.state], p.cons, [list(i) for i in p.right], p.log)); break
             except Branch as b:
                 for c in (b.cond, z3.Not(b.cond)): stack.append(p.fork(save, c))
                 if PROGRESS: print('  fork at step', p.nsteps, 'on', str(b.cond).replace(chr(10), ' ')[:80], 'stack', len(stack), file=sys.stderr, flush=True)
@@ -381,7 +382,7 @@ def validate(text,extra=(),N=40,lo=0,hi=40,seed=1):
         for kind,pc,img,log in outs:
             s=z3.Solver(); s.add(*pc); s.add(*[vs[k]==val[k] for k in names])
             if s.check()==z3.sat:
-                hits.append(kind if img is None else concrete([(w,x) for w,x in reversed(img)],s.model()).replace('R',rest).rstrip('0'))
+                hits.append(kind if img is None or kind == 'OPEN' else concrete([(w,x) for w,x in reversed(img)],s.model()).replace('R',rest).rstrip('0'))
         tested+=1
         if hits==['OPEN']: nopen+=1; continue
         if hits!=[ecells]:
@@ -397,4 +398,4 @@ if __name__ == '__main__':
     for c in sys.argv[2:]:
         if c not in ('-v', '-p'): cons.append(eval(c, {'z3': z3}, vs))
     for kind, pc, img, log in run(blocks, cons, verbose='-v' in sys.argv):
-        print(kind, show(img) if img is not None else '', '\n    if', z3.simplify(z3.And(*pc)) if pc else True)
+        print(kind, '' if img is None else show(img) if kind != 'OPEN' else 'ABCDEF'[img[0]] + ' ' + show(img[2], img[1]), '\n    if', z3.simplify(z3.And(*pc)) if pc else True)
