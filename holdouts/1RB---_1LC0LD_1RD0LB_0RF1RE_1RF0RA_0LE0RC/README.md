@@ -21,6 +21,59 @@ end is one step of an explicit map, and the machine never halts if the map stays
 with about 30,600 digits (`py/train_map.py` there). Some words of the same shape do halt, so the question stays open; the chance of
 a halt is below 10^-1000 in a simple model. This replaces the observed map further down.
 
+## Whole runs at a time (25 December 2026)
+
+This is a second account of the exact map in the folder of the sister
+([`1RB0LF_0RC1RD_0LD0RA_1RC0RE_1RF---_1LA0LB`](../1RB0LF_0RC1RD_0LD0RA_1RC0RE_1RF---_1LA0LB/README.md#the-exact-map-25-december-2026), `lean/Trains.lean`), found separately. That map gives
+one trip of the head per step, for any word of trains and rows. The rules here give a whole run at once, on a smaller set of words. A run `(0111)^n` is a train
+of n cars `1110` read one cell later; the markers a, b, c here are `s^6 a`, `s^6 b` and `m` there; the list of runs of `01` is the list of plain
+rows right of the last train. From both starting words, the first 64 stages of these rules with the head at the right end are met by the map of trains, trip by trip (`py/stack.py trains 64`;
+20,853 trips here, 30,554 for the sister).
+
+What the rules here add: the number of runs never goes down (`size_ok`), so the state is a real stack; and the second way to
+fail, a stack without any marker b, which is not about short rows. What the map of trains adds: it covers words in any order, and it
+proves that some of them halt (`bad_halts`).
+
+The tape is a list of runs `(0111)^n`, each followed by a marker, and at the right end a list of runs of `01`:
+
+    a = (01)^7 101111     b = (01)^7 1010     c = 011011          (0111)^x (01)^y 1011 (01)^b1 1011 (01)^b2 ...
+
+Every round trip of the head turns one `0111` of the last run into `01 01` and adds one `01` at the right end. When the run is used up
+(x round trips), the marker before it decides:
+
+| marker | what happens |
+|---|---|
+| a | the marker goes; y + 2x + 1 becomes the first entry of the list, and the head works on the run before it, with y = 7 |
+| c | the same with y + 2x and y = 1 |
+| b | the marker becomes a and the head goes back to the right, over the whole list |
+
+(when the list is empty: y + 3x + 2 at a, y + 3x at b and c). On the way back every entry of the list is halved into a new run, and the
+remainder picks its marker. The first entry loses 2; then e = 2k gives the run k with marker c and takes 1 from the next entry, and e = 2k + 1 gives the
+run k - 2 with marker b and takes 2 from the next one. The last entry becomes the new last run: x = k + 1, y = 2 for e = 2k + 1, and x = k - 1,
+y = 3 with the list 1 for e = 2k.
+
+So the head works on each run of the stack by the same rule as on the last one, as in the two earlier stacks of counters
+([3/2](../1RB1LC_1LA0RD_0LB1LF_1RE1LC_1LC0RB_0LA---/README.md), [4/3](../1RB1RF_1RC0LD_1LB1RA_1RE1LE_0RC0LB_0RB---/README.md)), but here
+the levels are used up and rebuilt together, by halving.
+
+- **Lean, kernel** (`lean/Stack.lean`): `rule_ok`, every rule for all lengths and any tape left of the levels. `size_ok`: a rule never
+  makes the number of runs smaller, so the levels cannot run out as long as the head meets a marker b on its way left.
+  `not_halts_of_rules`: the machine never halts if the rules always have an answer.
+- **Lean, kernel** (`lean/Runs.lean`): the first stages of this machine and of its sister, 21,931 and 14,025 steps from blank tape, and
+  `not_halts_blank_rules`, `not_halts_sister_rules`: each of the two never halts if the rules always have an answer from there.
+- **When a rule has no answer:** no marker b is left in the whole stack, or an entry is too small to be halved (a run k below 2 where 2 is
+  taken off, or an entry below 2). That does not always mean a halt: of 300 random small states without an answer, 44 halt within
+  2·10^5 steps.
+- **Computed** (`py/stack.py`; `run 45` follows each run for 45 seconds): 2,888 random states agree with the machine cell by cell. Followed by the rules alone, the run from blank tape goes
+  through 442,712 ways back and that of the sister through 440,581, always with an answer. The stacks then have 221,205 and 220,693 levels and
+  the last runs have more than 110,000 binary digits, so both go beyond 10^33,000 steps. No new run was below 7 after way back 16 (sister: 19).
+- **Why it probably never halts** (heuristic): the stack grows by about one level every two ways back, a third of the markers are b, and
+  from way back 100 on no way left passed more than 24 levels before it met one. Running out would need a way left past more than
+  220,000 levels.
+
+DeepMind's file for this table (see `OUTSIDE.md`) proves the machine equivalent to a pair of stacks of small tokens, one local move at a time. The
+rules here are the sums of those moves over whole runs; they were found and proved separately.
+
 **7 December 2026.** One round trip of the steady phase is now a kernel-checked rule (`lean/Rules.lean`), and the walk-back phase is described below as an observed map (`py/runs.py`). The machine is still open.
 
 **Open.** Long runs of 4-cell and 2-cell words, converted run by run; at the end one 1011 becomes three 10 every five visits, and the runs left behind have nearly doubling lengths (991, 1981, 3966, 7939): a binary-like hierarchy, not decoded.
@@ -85,7 +138,7 @@ Observed up to 2.9·10^11 steps (61,627 is still in place there); only the round
 . /etc/profile.d/lean.sh && holdouts/1RB---_1LC0LD_1RD0LB_0RF1RE_1RF0RA_0LE0RC/lean/check.sh
 ```
 
-The rules in `lean/Rules.lean` are written by `python3 holdouts/1RB---_1LC0LD_1RD0LB_0RF1RE_1RF0RA_0LE0RC/py/rules.py`.
+`lean/Stack.lean` and `lean/Runs.lean` are written by hand; `python3 py/stack.py check 3000`, `start`, `trains 64`, `none 300` and `run 45` in this folder repeat the computations. The rules in `lean/Rules.lean` are written by `python3 holdouts/1RB---_1LC0LD_1RD0LB_0RF1RE_1RF0RA_0LE0RC/py/rules.py`.
 
 <!-- related machines: written by holdouts/related.py -->
 
