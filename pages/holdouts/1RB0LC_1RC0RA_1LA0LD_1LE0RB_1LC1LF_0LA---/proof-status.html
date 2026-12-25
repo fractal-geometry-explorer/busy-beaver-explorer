@@ -182,6 +182,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>holdouts/recent-proofs/followup/</code> (sweeps of 3 and 4 December, read for this machine on 5 December 2026)</p>
       </div>
       <div class="card">
+        <h3>No halt in more than 10<sup>2091</sup> steps</h3>
+        <p>Whole runs of the list, and whole periodic stretches of runs, are crossed in one operation: 19,710 births of a cursor, more than 10<sup>1046</sup> rounds, no halt. Births and collisions are run round by round near the cursor; where the head passes a long periodic stretch in such a round, the result is extended from 5, 6 and 7 copies (not proved). The same tape as the round-by-round simulator after each operation that ends within the first 6,000 rounds.</p>
+        <p class="where"><code>holdouts/1RB0LE_1RC1RF_1RD0RA_1LE0RC_1LC0LD_0RD---/py/births.py run 1RB0LC_1RC0RA_1LA0LD_1LE0RB_1LC1LF_0LA--- 300</code></p>
+      </div>
+      <div class="card">
         <h3>Cursor core: exact block-list hunt</h3>
         <p>The token simulator of the core runs 2.6·10<sup>13</sup> steps from blank tape without a halt. The tape held <code>1111</code> at two round starts only, rounds 76 and 807 (<code>| 1 &quot;1110&quot; 3</code> and <code>| 1 &quot;1110&quot; 9</code>, a 1110 that walked on, not followed by a separator); the only cell words seen directly before a separator are <code>&quot;1&quot;</code> and <code>&quot;0&quot;</code>. At step 3,765,234,912 the simulator's tape equals a plain C simulation cell for cell.</p>
         <p class="where"><code>README.md</code> (The cursor core)</p>

@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-25",
+ "prs": [],
+ "kind": "structure",
+ "title": "Two machines that turn at the same places share one number",
+ "text": "1RB1LD_1LC0RD_0LA0RB_0LE1LF_1RF0LC_0RB--- and 1RB0LD_0RC---_1LD0RF_0LE0RA_0RA1LF_0LA1LB have different tables, but their tapes grow left and right in the same order in all 6,376 turns run. Lean proves that they count with the same mixed base-3 and base-2 digits and differ in one digit move. In the runs a single number, built from powers of 2 and 3, decides every turn of both. That the turns always agree, and that the machines halt together, is not proved.",
+ "rests": "Lean kernel for the digit rules; computation for the turns; whether either machine halts stays open",
+ "machines": [
+  "1RB1LD_1LC0RD_0LA0RB_0LE1LF_1RF0LC_0RB---",
+  "1RB0LD_0RC---_1LD0RF_0LE0RA_0RA1LF_0LA1LB"
+ ]
+}

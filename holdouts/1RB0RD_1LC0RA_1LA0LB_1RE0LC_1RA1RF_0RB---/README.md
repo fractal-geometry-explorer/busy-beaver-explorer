@@ -57,6 +57,19 @@ Halting. The rebuild phase (how the middle part turns into the next right block)
 - Follow one rebuild phase at the level of the middle hierarchy and find the map from one active phase's start
   configuration to the next.
 
+## Whole runs in one operation (25 December 2026)
+
+**No halt in more than 10^2279 steps** (10,289 births of a cursor, 1,421 phases without one, more than 10^1139 rounds;
+computed, not proved). This table is one of the cursor-core tables, up to renaming and mirroring. The law of a whole
+crossing (a run n becomes 3n, 3n+4 or 3n+8, for n+1 to n+3 rounds) is proved in Lean for lists of any length in the
+folder of [`1RB0LE_1RC1RF_1RD0RA_1LE0RC_1LC0LD_0RD---`](../1RB0LE_1RC1RF_1RD0RA_1LE0RC_1LC0LD_0RD---/README.md), on that machine's table; `py/births.py` there applies it to whole periodic stretches
+of the list at once (300 seconds for this run; the step count is a lower bound). For this machine it gives the same
+tape as the round-by-round simulator after each operation that ends within the first 6,000 rounds (`py/births.py check`). `1111` stood
+at 39 round starts, and the only words directly before a separator were `"1"`, `"0"`, `"11"`, `"10"`, `"00"`; every known halt needs `"110"` or `"1110"`
+there. The machine stays **open**.
+
+    python3 holdouts/1RB0LE_1RC1RF_1RD0RA_1LE0RC_1LC0LD_0RD---/py/births.py run 1RB0RD_1LC0RA_1LA0LB_1RE0LC_1RA1RF_0RB--- 300
+
 ## Reproduce
 
 ```sh

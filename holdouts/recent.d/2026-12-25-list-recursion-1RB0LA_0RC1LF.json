@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-25",
+ "prs": [],
+ "kind": "structure",
+ "title": "1RB0LA_0RC1LF: the machine is a short rule on a list, and its right end splits off",
+ "text": "The tape of 1RB0LA_0RC1LF_0RD0LA_1LD0LE_1RB1LF_---1LA is a list of short blocks of 1s that looked random. Lean now proves that every turn of the head follows one short rule on that list. From step 16,063 on the right end repeats exactly: four turns add two blocks of 3 and apply the same six moves to the blocks further left, and nothing comes back. So a list that starts with ten blocks decides alone whether the machine halts. Run by itself it reaches 4.5 times 10^11 machine steps without a halt, twelve times further than before. The machine is still open.",
+ "rests": "Lean kernel (lean/ListRec.lean); the long run is our own C++ (c/leftlist.cpp), checked against the machine for 262 million steps",
+ "machines": [
+  "1RB0LA_0RC1LF_0RD0LA_1LD0LE_1RB1LF_---1LA"
+ ]
+}

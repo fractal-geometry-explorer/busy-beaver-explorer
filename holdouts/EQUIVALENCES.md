@@ -700,3 +700,11 @@ python3 tools/py/shield.py 1RB0RA_0RC0RE_1LD1LF_1LE0LC_1RA0LD_0RA--- L 260 2e7 3
 gcc -O2 -o items_pair holdouts/1RB0LD_1RC1RE_1LA0LD_1LB1LC_0RA1RF_1RA---/c/items_pair.c && ./items_pair 1e11
 python3 holdouts/1RB1RD_0LC1RA_1LA1LC_1RA1LE_1RF0LD_---0RE/py/partner.py check 14
 ```
+
+## Two token counters, linked up to one condition (25 December 2026)
+
+`1RB0RC_1LC0RE_0LD0LB_1RA1LE_1LB1RF_---0RD` and `1RB1LE_1RC0RD_1LD0RE_0LA0LC_1LC1RF_---0RA` share a table (up to renaming) and, after fewer
+than 200 steps, a tape up to two extra 1s at the right end. They halt together unless some arrival at the right end is bad
+(`halts_iff_of_never_bad`, kernel only, in the first machine's `lean/Link.lean`). The first 26 arrivals are good (`native_decide`; 14 by
+the kernel). For other left words bad arrivals exist and the runs part, so this is not yet an equivalence; see the first
+machine's README, "The link".

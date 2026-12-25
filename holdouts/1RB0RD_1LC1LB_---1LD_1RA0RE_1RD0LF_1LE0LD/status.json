@@ -124,10 +124,22 @@
    "where": "<code>c/tail.c</code>, README"
   },
   {
+   "level": "kernel",
+   "title": "The machine halts exactly when A meets 110001",
+   "text": "The machine halts from blank tape if and only if at some step the head is in state A on the first cell of 1 1 0 0 0 1; the halt comes 10 steps later. Until then, whenever A reads a 0 with a 1 after it, the tape to its left ends in 101 or 1011.",
+   "where": "<code>halts_iff</code>, <code>turn_context</code>, <code>lean/HaltWord.lean</code>"
+  },
+  {
    "level": "trusted",
    "title": "How close the run comes to a halt",
-   "text": "A halt needs A on a 0 with a 1 after it and 0 0 1<sup>k</sup> before it. In 3&middot;10<sup>9</sup> steps A stood on a 0 followed by a 1 55,976,146 times, always with 101 or 1011 before it.",
-   "where": "<code>c/near.c</code>"
+   "text": "In 10<sup>11</sup> steps from blank tape, and in three runs of that length with one cell changed, A met 1100 23,036 times after the first steps, and the next cell was a 1 every time. A halt needs 01 there.",
+   "where": "<code>c/hunt.c</code>"
+  },
+  {
+   "level": "heuristic",
+   "title": "The halting word is rare, not visibly forbidden",
+   "text": "Of 60,000 single-cell changes near the right end, 1,849 wrote 110001 themselves and 524 of those led to a halt within 10<sup>6</sup> steps. Of the other 58,151, 2 did. So a tape without the word can make it, and a proof of non-halting would need a property special to the run's own tape.",
+   "where": "<code>c/pert.c</code>"
   },
   {
    "level": "open",

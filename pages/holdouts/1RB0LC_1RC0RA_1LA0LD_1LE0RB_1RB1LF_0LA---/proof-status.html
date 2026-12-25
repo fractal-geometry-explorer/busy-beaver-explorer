@@ -192,6 +192,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>python3 py/laws.py</code></p>
       </div>
       <div class="card">
+        <h3>No halt in more than 10<sup>2376</sup> steps</h3>
+        <p>Whole runs of the list, and whole periodic stretches of runs, are crossed in one operation: 10,408 births of a cursor, more than 10<sup>1188</sup> rounds, no halt. Births and collisions are run round by round near the cursor; where the head passes a long periodic stretch in such a round, the result is extended from 5, 6 and 7 copies (not proved). The same tape as the round-by-round simulator after each operation that ends within the first 6,000 rounds.</p>
+        <p class="where"><code>holdouts/1RB0LE_1RC1RF_1RD0RA_1LE0RC_1LC0LD_0RD---/py/births.py run 1RB0LC_1RC0RA_1LA0LD_1LE0RB_1RB1LF_0LA--- 300</code></p>
+      </div>
+      <div class="card">
         <h3>Which tapes can halt in one round</h3>
         <p>On 573,370 event tapes built from runs, separators and short cell words, every round that halts starts from a tape that contains 001111 or begins with 000111. So a halt needs four 1s in a row at a round start.</p>
         <p class="where"><code>python3 py/scan.py halts</code></p>

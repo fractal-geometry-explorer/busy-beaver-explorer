@@ -84,14 +84,14 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.</p>
     <p>This machine is <code>1RB0RC_1LC0RE_0LD0LB_1RA1LE_1LB1RF_---0RD</code> with its states renamed (A here is D there, B is A, C is B, D is C) and so a different start state. Both runs settle into the same binary counter: digits written as <code>00</code> and <code>11</code>, an overflow at the left end whose time doubles each time, and a marker on the right whose arrival at the end of its track restarts the counter in a new epoch. The twin's page has the full description.</p>
-    <p class="asof">Status as of 16 November 2026.</p>
+    <p class="asof">Status as of 25 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
-      <p><b>The question is open.</b> Lean proves no halt in the first 2&middot;10<sup>9</sup> steps (<code>native_decide</code> on a checked accelerated simulator) and the reduction <code>halts_iff</code> to that simulator.</p>
+      <p><b>The question is open.</b> Lean proves no halt in the first 2<sup>1527</sup> (about 10<sup>459</sup>) steps with <code>native_decide</code>, and in the first 2<sup>112</sup> steps by the kernel alone, by jumping over whole epochs.</p>
       <p><b>Where a halt would come from.</b> The machine halts only in state F reading 0; F is entered only from E reading 1 and stepping right. In the first 10<sup>8</sup> steps F is entered 9,523,774 times and always reads a 1. Inside the token rules a halt is impossible (they are proved), so it could only come from a reset.</p>
-      <p><b>The twin.</b> Its token frames are those of <code>1RB0RC_1LC0RE_0LD0LB_1RA1LE_1LB1RF_---0RD</code> with the right end shortened, at every frame checked; a proof of that correspondence (local for the rules, for every left word at the resets) would make the two halting questions one. It has not been done, so a proof for one machine does not yet transfer.</p>
+      <p><b>The twin.</b> Lean proves that this machine and <code>1RB0RC_1LC0RE_0LD0LB_1RA1LE_1LB1RF_---0RD</code> halt together unless the run ever reaches the right end of the tape in a bad way. None of the first 26 arrivals is bad. For some left words the next arrival would be bad and the two runs would part, so what is missing is a statement about the left words that occur.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -139,6 +139,26 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>lean/Sim.lean</code></p>
       </div>
       <div class="card">
+        <h3>The twin halts with it, unless an end visit is bad</h3>
+        <p>From step 177 of <code>1RB0RC_1LC0RE_0LD0LB_1RA1LE_1LB1RF_---0RD</code> and step 160 of <code>1RB1LE_1RC0RD_1LD0RE_0LA0LC_1LC1RF_---0RA</code> on, the two tapes are equal up to two extra 1s at the right end, as long as the head always arrives there in state D (in the first machine's names) with <code>11010</code> on the left. If no arrival is ever of another kind, one machine halts if and only if the other does; with no assumption, either that holds or some arrival is bad (<code>linked_or_bad</code>).</p>
+        <p class="where"><code>halts_iff_of_never_bad</code>, <code>holdouts/1RB0RC_1LC0RE_0LD0LB_1RA1LE_1LB1RF_---0RD/lean/Link.lean</code></p>
+      </div>
+      <div class="card">
+        <h3>The right word evolves on its own</h3>
+        <p>While the top of the left word is a binary number, each carry adds 1 to it and replaces the right word <code>0 s</code> by <code>0 &sigma;(s)</code>, where &sigma; does not depend on the left word: &sigma;(01r) = 00r, &sigma;(000r) = 011r, &sigma;(001u) = 010&sigma;(u), &sigma;(001<sup>d</sup>u) = 01<sup>d+1</sup>&sigma;<sup>2^(d&minus;2)</sup>(u). Powers of &sigma; can be computed for exponents with hundreds of digits, which jumps over whole epochs.</p>
+        <p class="where"><code>It.sound</code>, <code>jump_it</code>, <code>holdouts/1RB0RC_1LC0RE_0LD0LB_1RA1LE_1LB1RF_---0RD/lean/Jump.lean</code></p>
+      </div>
+      <div class="card">
+        <h3>Linked, and no halt, for 2<sup>112</sup> steps</h3>
+        <p>The joint run of the two machines passes 14 arrivals at the right end, all good, and neither machine halts in its first 2<sup>112</sup> (about 5&middot;10<sup>33</sup>) steps.</p>
+        <p class="where"><code>no_halt_kernel</code>, <code>holdouts/1RB0RC_1LC0RE_0LD0LB_1RA1LE_1LB1RF_---0RD/lean/Linked.lean</code></p>
+      </div>
+      <div class="card">
+        <h3>The link is not automatic</h3>
+        <p>For another left word (the frame <code>1 0 0 X | 1 1 0</code>), after a good arrival the next one is bad. The two tapes then part: the second machine's halts after 2,394 steps, the first one's is still running after 20,000. So a proof of the link has to use which left words occur.</p>
+        <p class="where"><code>bad_possible</code>, <code>can_part</code>, <code>holdouts/1RB0RC_1LC0RE_0LD0LB_1RA1LE_1LB1RF_---0RD/lean/Linked.lean</code></p>
+      </div>
+      <div class="card">
         <h3>A run-length frame map, every case proved</h3>
         <p>At every head turn write the tape as two lists of runs (blocks of equal cells), left and right of the head: a frame with list parameters. A table of 68 cases, each a pattern on the first few runs of both sides (lengths exact or at least 4, the rest of each side any list), sends each frame to the frame of the next head turn; every case is proved for all values of its parameters and all lists by one symbolic run (<code>RLCase.sound</code>), so the frame map <code>next = rlNext cases</code> is sound (<code>rlNext_sound</code>). Between two head turns this machine crosses only a few run boundaries, which is why a finite table covers a tape whose number of runs grows without bound.</p>
         <p class="where"><code>cases</code>, <code>lean/Cases.lean</code>; the runs in <code>lean/Pieces.lean</code>; generated by <code>py/frames.py lean</code> with <code>tools/py/bbtools/listframe.py</code>; library <code>tools/lean/TM/ListFrame.lean</code></p>
@@ -150,6 +170,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>No halt in the first 10<sup>7</sup> steps</h3>
         <p>The same run, evaluated by compiled code.</p>
         <p class="where"><code>blank_runs_native</code>, <code>lean/Blank.lean</code></p>
+      </div>
+      <div class="card">
+        <h3>Linked, and no halt, for 2<sup>1527</sup> steps</h3>
+        <p>The same through 26 arrivals: no halt of either machine in its first 2<sup>1527</sup> (about 10<sup>459</sup>) steps, evaluated by compiled code.</p>
+        <p class="where"><code>no_halt_native</code>, <code>holdouts/1RB0RC_1LC0RE_0LD0LB_1RA1LE_1LB1RF_---0RD/lean/Linked.lean</code></p>
       </div>
       <div class="card">
         <h3>No halt in the first 2&middot;10<sup>9</sup> steps</h3>
@@ -208,6 +233,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <h3><span class="tag t-heur">heuristic</span> Evidence only</h3>
     <div class="cards">
       <div class="card">
+        <h3>The right end settles</h3>
+        <p>From about the tenth reset on, the right word ends in the same word every time, single 1s between runs of 0s of lengths divisible by 3, and this part grows. Random words in front of such a tail can still wear it down over several resets (4 of 189 trials with 8 runs, most trials cut short after a few resets), so the tail alone does not prove the link.</p>
+        <p class="where"><code>holdouts/1RB0RC_1LC0RE_0LD0LB_1RA1LE_1LB1RF_---0RD/py/linkprog.py</code>, README, &ldquo;The link&rdquo;</p>
+      </div>
+      <div class="card">
         <h3>The next reset</h3>
         <p>The twin's epoch extrapolation, run on this machine, predicts the end of the epoch from step 81,579,887 at step 3,219,517,448,110, 87 steps before the twin's.</p>
         <p class="where"><code>holdouts/1RB0RC_1LC0RE_0LD0LB_1RA1LE_1LB1RF_---0RD/py/epochs.py run 2 twin</code></p>
@@ -232,7 +262,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <div class="cards">
       <div class="card open">
         <h3>Does it halt from blank tape?</h3>
-        <p>Not known. Missing, as for the twin: the resets for every left word that occurs and the overflow law as theorems; and, to transfer a proof between the two, the correspondence of their frames.</p>
+        <p>Not known. What is missing: that no arrival at the right end is ever bad (this would also make the twin's question the same one), and a law from epoch to epoch.</p>
       </div>
     </div>
   </section>

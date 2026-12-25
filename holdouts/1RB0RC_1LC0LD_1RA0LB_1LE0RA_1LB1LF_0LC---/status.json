@@ -101,6 +101,12 @@
    "where": "<code>holdouts/recent-proofs/followup/</code> (sweeps of 3 and 4 December, read for this machine on 5 December 2026)"
   },
   {
+   "level": "trusted",
+   "title": "No halt in more than 10<sup>2602</sup> steps",
+   "text": "Whole runs of the list, and whole periodic stretches of runs, are crossed in one operation: 9,435 births of a cursor, more than 10<sup>1301</sup> rounds, no halt. Births and collisions are run round by round near the cursor; where the head passes a long periodic stretch in such a round, the result is extended from 5, 6 and 7 copies (not proved). The same tape as the round-by-round simulator after each operation that ends within the first 6,000 rounds.",
+   "where": "<code>holdouts/1RB0LE_1RC1RF_1RD0RA_1LE0RC_1LC0LD_0RD---/py/births.py run 1RB0RC_1LC0LD_1RA0LB_1LE0RA_1LB1LF_0LC--- 300</code>"
+  },
+  {
    "level": "open",
    "title": "Does it halt?",
    "text": "Not known; the rule by which the first blocks trade units, and the rare phases that reach the right end, are not decoded. <b>Next step (5 December 2026).</b> It is a member of family R03 (blocks of 10s split by 01100, one table core with cursors that triple blocks; <code>FAMILIES.md</code>), whose plan is one generated Lean library of the shared rules, then an exact block-list map run far for each member. Build that map for this machine on top of DeepMind's stack reduction (PR 58, compiled here) and run it into the rare phases that reach the right end, where a halt (F on a 1) would happen. The three machines with the same table (1RB0LE_1RC1RF_1RD0RA_1LE0RC_1LC0LD_0RD---, 1RB0LC_1RC0RA_1LA0LD_1LE0RB_1LC1LF_0LA---, 1RB0RD_1LC0RA_1LA0LB_1RE0LC_1RA1RF_0RB---) get the map for free.",

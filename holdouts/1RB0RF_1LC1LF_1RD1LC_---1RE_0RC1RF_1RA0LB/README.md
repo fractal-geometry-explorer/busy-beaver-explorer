@@ -95,10 +95,48 @@ the left copy W (`1111` for 1, `1010` for 0). The odd blocks between its digits 
 carries pass, and the visit comes when all digits are 1. This was read off the 256 carries between steps 9.2·10^6 and 6.8·10^7. When a
 visit leaves an extra 0 behind, later carries move or absorb it; that part has no rule yet.
 
-**What remains.** Can three 0s in a row, with no `1 1` before them, stand to the right of the head at such a turn? In the
-sampled stretches three 0s inside the tape appeared only next to the head and were filled at once, or were made during a
-far-left visit and filled by the same visit. A search for a finite set of local patterns that proves this did not succeed: the
-pattern sets tried (up to 10 cells on each side) still allow the three 0s.
+**What remains.** Can three 0s in a row, with no `1 1` before them, stand to the right of the head at such a turn? The next section
+looks at that.
+
+## Three 0s to the right of the head: a wall (25 December 2026)
+
+Call three 0s in a row to the right of the head a *wall*. The blank right end of the tape is one too.
+
+**Correction.** An earlier version of this page said that walls inside the tape were always filled at once or by the same visit. That is
+wrong. Up to step 1.9·10^25 the head met an inner wall eight times while going right. Two of the walls came from a far-left visit and were filled by
+it 108 and 164 steps later. Four others stood for about 1,450, 114,700, 917,500 and 876 steps (met at steps 1,919, 920,259, 2.199·10^12 and
+4.596·10^19). The origin of the last two (9.079·10^18 and 1.937·10^25) was not traced. No turn at the left end fell into the lifetimes of the walls met at 920,259 and 2.199·10^12.
+
+**At the wall** (`lean/Wall.lean`, kernel only). Reaching a wall in state C, D or E halts (`wall_halts`). In state F, A or B the head
+fills three, two or one of its 0s (`wall_F`, `wall_A`, `wall_B`). A halt is always such an arrival in C, D or E, by `halts_iff`.
+
+**How walls are made.** A new wall needs F reading a 1 with two 0s to its right. In the four long-lived cases the tape was
+`1^r 0 F> 1 0 0`, with r = 13, 13, 61 and 21. For r = 1 the wall is filled nine steps later, whatever else is on the tape (`wall_run_one`).
+In the run from blank tape r is always 1 or at least 4 (`wall_run`): the head has just written those 1s in states F, or C, D, E, F.
+
+**"No wall survives until a turn" is false for tapes in general.** `c/wall_test.c` starts right after the wall is made, with every left side X of
+up to 32 cells that starts and ends with 1 and has no `0 0`, and stops when the head reaches the wall:
+
+| r, the last run of 1s in X | starts | reaches the wall in | halts | a turn while the wall stood |
+|---|---|---|---|---|
+| 1 | 2,178,309 | F | 0 | 0 |
+| 2 | 1,346,269 | A, C | 3,083 | 40,133 |
+| 3 | 832,040 | E, F | 2,327 | 26,874 |
+| 4 or more | 1,346,268 | A, B, F | 0 | 98,931 |
+
+So the head can turn up to four times in front of a standing wall, and for r = 2 and 3 it could also halt there; `wall_run` excludes these two.
+What the tests support is weaker:
+
+- *Conjecture 1.* A wall made behind a run of four or more 1s is reached in A, B or F.
+- *Conjecture 2.* If, at a turn at the left end, a `1 1` stands directly before the first wall, the wall is reached in A, B or F, however
+  many turns come first. It holds for all 29,249,424 right sides of up to 29 cells (no inner wall, not starting with `0 0`); in 15,272,738
+  of them the head turns again first, up to ten times.
+
+Neither is proved. Pushdown reachability with one side of the tape kept exact and the other cut to a finite automaton did not close:
+windows of up to 8 cells, some with a parity flag, and automata learned from the tests, all still allow a halt at the wall.
+
+**What a proof that it never halts would still need**, beyond Conjecture 1: walls made by F with a 1 on its left (seen only in visits that
+eat a left digit), and the blank right end, which is always there and has `0 1 0 1` before it, not `1 1`.
 
 ## What is established
 
@@ -136,8 +174,9 @@ two epochs and the rebuild at 920,431 steps.
 
 ## For later
 
-Show that three 0s in a row never survive to the right of the head until the next turn at the left end; by `halts_iff` that would prove
-that the machine never halts. The hard case is a left digit that has run out, where a visit works on more than one stretch `(10)^k`.
+Prove Conjecture 1 or 2 of the section on walls. By `halts_iff` the machine never halts if every wall, the blank right end included,
+is reached in A, B or F. The hard part is that the head can turn several times in front of a standing wall, so the left and the right side
+have to be followed together.
 A Lean theorem tying `inc_odd`/`inc_even` into "the
 counter goes from 1 to 2^w - 1" needs the encodings W and V as Lean functions and an induction on n.
 
@@ -150,6 +189,7 @@ python3 holdouts/1RB0RF_1LC1LF_1RD1LC_---1RE_0RC1RF_1RA0LB/py/gen_far_left.py | 
 g++ -O3 -o /tmp/treememo tools/c/treememo.cpp && timeout 1200 /tmp/treememo 1RB0RF_1LC1LF_1RD1LC_---1RE_0RC1RF_1RA0LB 1000 1000000 3e3 3e6 > /tmp/run.txt   # 20 minutes, up to 10 GB; the first 50 s reach 3e23 steps
 python3 holdouts/1RB0RF_1LC1LF_1RD1LC_---1RE_0RC1RF_1RA0LB/py/far_left_law.py /tmp/run.txt
 python3 holdouts/1RB0RF_1LC1LF_1RD1LC_---1RE_0RC1RF_1RA0LB/py/counter_check.py 2e9          # about 15 minutes, one core
+gcc -O2 -o /tmp/wall_test holdouts/1RB0RF_1LC1LF_1RD1LC_---1RE_0RC1RF_1RA0LB/c/wall_test.c && /tmp/wall_test left 32 && /tmp/wall_test turn 29   # about a minute
 gcc -O2 -o /tmp/tmrun tools/c/tmrun.c && /tmp/tmrun 1RB0RF_1LC1LF_1RD1LC_---1RE_0RC1RF_1RA0LB 10000000000
 cd tools/py && python3 -m bbtools.ctl 1RB0RF_1LC1LF_1RD1LC_---1RE_0RC1RF_1RA0LB 5
 ```

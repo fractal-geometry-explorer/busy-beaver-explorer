@@ -107,6 +107,12 @@
    "where": "<code>holdouts/1RB0LC_1RC1RA_1LD0RE_1LA1LD_0RA1RF_0LC---/py/rsim.py</code>, <code>holdouts/1RB0LC_1RC1RA_1LD0RE_1LA1LD_0RA1RF_0LC---/py/rsim_screen.py</code>, <code>holdouts/1RB0LC_1RC1RA_1LD0RE_1LA1LD_0RA1RF_0LC---/data/rsim_screen.json</code>"
   },
   {
+   "level": "trusted",
+   "title": "No halt in more than 10<sup>2376</sup> steps",
+   "text": "Whole runs of the list, and whole periodic stretches of runs, are crossed in one operation: 10,408 births of a cursor, more than 10<sup>1188</sup> rounds, no halt. Births and collisions are run round by round near the cursor; where the head passes a long periodic stretch in such a round, the result is extended from 5, 6 and 7 copies (not proved). The same tape as the round-by-round simulator after each operation that ends within the first 6,000 rounds.",
+   "where": "<code>holdouts/1RB0LE_1RC1RF_1RD0RA_1LE0RC_1LC0LD_0RD---/py/births.py run 1RB0LC_1RC0RA_1LA0LD_1LE0RB_1RB1LF_0LA--- 300</code>"
+  },
+  {
    "level": "open",
    "title": "Does it halt?",
    "text": "Unknown. A halt needs the pattern 1101 A&gt;1, which a single cursor among long runs never makes; it could only come from a collision of cursors with short runs, and which collisions happen depends on the exact run lengths and budgets.",

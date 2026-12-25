@@ -106,6 +106,9 @@ Open.
 - What is left is the collisions. Every halt known for this table comes from a cursor that meets an old one with short
   runs around it. A finished table of those meetings, by the words of both cursors, the
   parity of the gap and what follows, would turn the machine into a map on lists with no simulation in it.
+- The table may not be finite. Counting the short stretches of tape on which a round is run explicitly (runs of 8 or
+  more kept only by parity), 1,092 different ones occur in the first 1,600 births, 1,328 in 3,200 and 1,595 in 6,400:
+  still about 250 new ones per doubling.
 - That map alone will not prove the machine runs forever: whether a cursor stops just before a separator depends on the
   sizes of the budgets, not on their residues.
 

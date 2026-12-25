@@ -177,6 +177,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>gcc -O2 -o chunkrun holdouts/1RB1LE_0LC0RF_1RD0LB_1RE1RD_1RA0RC_1LB---/c/chunkrun.c &amp;&amp; ./chunkrun 1RB0RC_1LC0LD_1RA0LB_1LE0RA_1RD1LF_0LC--- 1e13</code>; longrun job <code>1RB0RC_1LC0LD_1RA0LB_1LE0RA_1RD1LF_0LC----chunkrun-1e13</code> (final checkpoint 00000012-1a632756)</p>
       </div>
       <div class="card">
+        <h3>No halt in more than 10<sup>2356</sup> steps</h3>
+        <p>Whole runs of the list, and whole periodic stretches of runs, are crossed in one operation: 8,704 births of a cursor, more than 10<sup>1178</sup> rounds, no halt. Births and collisions are run round by round near the cursor; where the head passes a long periodic stretch in such a round, the result is extended from 5, 6 and 7 copies (not proved). The same tape as the round-by-round simulator after each operation that ends within the first 6,000 rounds.</p>
+        <p class="where"><code>holdouts/1RB0LE_1RC1RF_1RD0RA_1LE0RC_1LC0LD_0RD---/py/births.py run 1RB0RC_1LC0LD_1RA0LB_1LE0RA_1RD1LF_0LC--- 300</code></p>
+      </div>
+      <div class="card">
         <h3>Cursor core: exact block-list hunt</h3>
         <p>The token simulator of the core runs 2.0·10<sup>13</sup> steps from blank tape without a halt. No round start held <code>1111</code>; the cell words seen directly before a separator are <code>&quot;1&quot;</code>, <code>&quot;0&quot;</code>, <code>&quot;10&quot;</code> and <code>&quot;00&quot;</code>. At step 3,515,472,776 the simulator's tape equals a plain C simulation cell for cell.</p>
         <p class="where"><code>README.md</code> (The cursor core)</p>

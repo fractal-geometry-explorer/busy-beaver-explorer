@@ -23,9 +23,14 @@ Open. Proved in Lean:
   length; `lean/Tokens.lean`);
 - a **checked accelerated simulator** `stepH` (token rules where they apply, single machine steps elsewhere) with
   `halts_iff`: the machine halts from blank tape iff some iterate of `stepH` is undefined (`lean/Sim.lean`), and
-  `no_halt_2e9`: no halt in the first 2·10^9 steps (`lean/Run.lean`, `native_decide`).
+  `no_halt_2e9`: no halt in the first 2·10^9 steps (`lean/Run.lean`, `native_decide`);
+- the **link to the twin** (25 December 2026, see "The link" below): this machine and
+  `1RB1LE_1RC0RD_1LD0RE_0LA0LC_1LC1RF_---0RA` halt together, unless the run ever reaches the right end in a *bad* way
+  (`halts_iff_of_never_bad`, `lean/Link.lean`, kernel only); the **jump theorem** for the right word (`It.sound`,
+  `lean/Jump.lean`, kernel only); and with it no bad arrival, and no halt of either machine, in the first 2^112 steps
+  (kernel only) and 2^1527 steps (`native_decide`), `lean/Linked.lean`.
 
-Not proved: the reset (what the machine does when the right word is used up), and so anything about epochs.
+Not proved: that no arrival is ever bad, and any law from epoch to epoch.
 Observed: no halt in 4.83·10^11 steps of the token model (`c/toksim.c`, exact step counts), and the epoch laws below.
 
 ## What it does
@@ -82,6 +87,36 @@ third epoch's frame in the table. For the third epoch the laws only become regul
 longer than 27 cost too much to simulate, so the fit uses three points (21, 24, 27) and is not checked: it predicts
 17 overflows and the end at step 61,748,746,406,452 (2^45.8), weaker evidence than the first two rows.
 
+**The link.** From step 177 of this machine and step 160 of the twin on, the two tapes are the same, except that this one has two
+more 1s at the right end, as long as each arrival at the right end is *good*: state D with `1 1 0 1 0` on the left. Then both rewrite those cells to
+`1 0 1 0` with the head on `1 1 0 1`, this machine in 27 steps and the twin in 17, and the extra `1 1` is there again behind
+three new cells (`endT`, `endU`). So the joint run J (`lean/Link.lean`) is one run of the table with one extra rule, and if no
+arrival is bad, one machine halts if and only if the other does.
+
+Good arrivals are not automatic. After a good arrival from the frame `1 0 0 X | 1 1 0`, the next one is bad, and then the two
+runs part: the twin's tape halts after 2,394 steps while this one is still running after 20,000 (`bad_possible`, `can_part`,
+`lean/Linked.lean`; 300,000 in `py/linkprog.py words`). So the correspondence does not commute with the reset for every left word, and what is
+missing is a statement about the left words that do occur.
+
+**The right word on its own.** Write the right word at a carry as `0 s`. While the top of the left word is a plain binary
+number, the machine adds 1 to it and replaces s by σ(s), whatever the left word is (d >= 2; u starts with 0):
+
+```
+σ(0 1 r) = 0 0 r     σ(0 0 0 r) = 0 1 1 r     σ(0 0 1 u) = 0 1 0 σ(u)     σ(0 0 1^d u) = 0 1^(d+1) σ^(2^(d-2))(u)
+```
+
+So a suffix u behind a block of 1s evolves by itself, and σ^n(s) can be computed for n with hundreds of digits (`jump`,
+proved sound; `py/linkprog.py`). The first six left words this gives at the right end are those of the cell-by-cell run. It reproduces
+the frame that the epoch extrapolation below only predicted weakly (the last row of its table), and runs through 30 arrivals,
+all good.
+
+**What the late epochs look like** (observed). From about the tenth on, the right word ends in the same word after every
+reset: single 1s between runs of 0s whose lengths are multiples of 3, `... 1 0^9 1 0^57 1 0^60 1 0^3 1 0`, and this part gets longer.
+A run of 0s of length 3j becomes the marks `1 0 X (1 X)^(j-1)` and then a run of length 3j again. An unlucky word further left can
+damage the outermost of these runs, and repeated damage can work its way to the end: in tests with random words in front of a
+tail with 8 such runs, 4 of 189 trials (most of them cut short after a few resets) ended in a bad arrival. So no fixed tail is safe for every word in front of it, and a
+proof has to control the middle of the tape too.
+
 **Twin.** `1RB1LE_1RC0RD_1LD0RE_0LA0LC_1LC1RF_---0RA` is this table with states renamed (A->D, B->A, C->B, D->C),
 started in another state. Its token model is the same (same rules, `py/rules.py twin`); from step 22.7·10^6 on its
 frames are this machine's frames with the last tokens `1 0` of the right word replaced by `0` (its resets happen at
@@ -94,6 +129,8 @@ a 1. Inside the token rules this cannot happen (they are proved); a halt could o
 
 ## How far it was run
 
+- Lean, joint run with jumps: at least 2^112 steps (kernel only) and 2^1527, about 10^459, steps (`native_decide`), 14 and 26
+  arrivals at the right end (`lean/Linked.lean`). `py/linkprog.py show 30`: 30 arrivals, at least 2^3822 steps.
 - Lean: 10^7 steps (`native_decide`, list simulator), 2·10^9 (`no_halt_2e9`, the checked token simulator).
 - C, cell by cell (`tools/c/tmrun.c`): 2·10^10 steps.
 - C token model (`c/toksim.c`, the rules of `Rules.lean` with exact step counts, resets cell by cell):
@@ -105,6 +142,8 @@ a 1. Inside the token rules this cannot happen (they are proved); a halt could o
 
 ## Open questions
 
+- Prove that no arrival at the right end is bad: this links the two machines for good (`halts_iff_of_never_bad`). It cannot be done from the end
+  of the tape alone (see "The link").
 - Prove the reset: for every left word L of the shape that occurs, the sweep from `L | 1 1 0` to the next frame. The
   sweep is not a finite transducer on the cell pairs (a carry runs back into the part already written: a search
   for a closed set of (state, buffer) pairs, buffers of 12 to 32 cells, did not close), so it needs a description of the left word at the end of an epoch (`(1 0)^i` and

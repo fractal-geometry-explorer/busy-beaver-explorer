@@ -89,9 +89,15 @@
    "where": "<code>family_run</code>, <code>halts_iff_after_A</code>, <code>H107251.halts_iff_after</code>, <code>holdouts/1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA/lean/Family.lean</code>; the simulator with an unknown token list is <code>bsteps_sound</code>, <code>holdouts/1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA/lean/Bulk.lean</code>"
   },
   {
+   "level": "native",
+   "title": "The first two rounds, for every number of copies",
+   "text": "For every b &ge; 36 the run from X(0, M, b) reaches one fixed tape F with a block of 5b &minus; 175 tokens t<sub>5</sub>, and for every b &ge; 41 it goes on to another fixed tape G with a block of 25b &minus; 988 tokens; everything else on the two tapes is the same for all b. So for every b &ge; 41, X(0, M, b) halts if and only if G(25b &minus; 988) halts. This machine halts from blank tape if and only if G(662) halts, the second machine if and only if G(37) halts. Large b (from 133 and 142) are followed all at once, with a symbolic count, in three classes mod 3; the smaller ones one by one. The simulator is proved correct in Lean's kernel; its runs (about 1.5&middot;10<sup>9</sup> moves in all) are evaluated by compiled code (<code>native_decide</code>).",
+   "where": "<code>first_round</code>, <code>second_round</code>, <code>halts_iff_G</code>, <code>halts_iff_G_A</code>, <code>H107251.halts_iff_G</code>, <code>holdouts/1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA/lean/RoundsBig.lean</code> (about 5 minutes, <code>check_big.sh</code>); the first round for b &ge; 133, 66 and 41 is in <code>lean/Rounds.lean</code>; the simulator is <code>check_sound</code>, <code>lean/Sym.lean</code>"
+  },
+  {
    "level": "trusted",
    "title": "The same list of regimes, with lengths linear in b",
-   "text": "In 3&middot;10<sup>9</sup> steps from X(0, M, b), for b = 31 to 36, 41 and 66, the regimes and the irregular stretches between them come in the same order at both ends (the first 97 and 99 pieces, all that b = 66 completes), and all lengths are equal except six: 86 + 6j, 206 + 30j, 1095 + 150j visits at the eating end and 34 + j, 165 + 10j, 364 + 50j at the appending end, j = b &minus; 31. Control: eight unrelated token tapes use mostly the same cycles, but share at most 7 consecutive pieces with either machine, against 73 of 74 at the eating end between the two machines (5&middot;10<sup>8</sup> steps). This is measured, not proved, and it fails for small b (b = 22 leaves the list after 14 pieces), so the two runs may still part later.",
+   "text": "In 3&middot;10<sup>9</sup> steps from X(0, M, b), for b = 31 to 36, 41 and 66, the regimes and the irregular stretches between them come in the same order at both ends (the first 97 and 99 pieces, all that b = 66 completes), and all lengths are equal except six: 86 + 6j, 206 + 30j, 1095 + 150j visits at the eating end and 34 + j, 165 + 10j, 364 + 50j at the appending end, j = b &minus; 31. Control: eight unrelated token tapes use mostly the same cycles, but share at most 7 consecutive pieces with either machine, against 73 of 74 at the eating end between the two machines (5&middot;10<sup>8</sup> steps). The two shorter regimes at the eating end lie inside the two rounds that Lean proves for every b &ge; 41; what comes later is measured, not proved. It fails for small b (b = 22 leaves the list after 14 pieces), so the two runs may still part later.",
    "where": "<code>python3 holdouts/1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA/py/end_table.py family</code> and <code>control</code>"
   },
   {
@@ -133,7 +139,7 @@
   {
    "level": "open",
    "title": "Does it halt from blank tape?",
-   "text": "Not known. In 10<sup>9</sup> steps B read a 0 with a 1 on its left about 4.2·10<sup>7</sup> times, and every time the cell before that 1 was a 0; nothing known rules out a second 1 there. The question is that of X(0, M, 41) in the family shared with <code>1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA</code>. <b>Next step (25 December 2026).</b> Work on the family there: prove the end regimes with a symbolic count, then look for a closed token grammar, which would settle both machines.",
+   "text": "Not known. In 10<sup>9</sup> steps B read a 0 with a 1 on its left about 4.2·10<sup>7</sup> times, and every time the cell before that 1 was a 0; nothing known rules out a second 1 there. The question is that of X(0, M, 41) in the family shared with <code>1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA</code>. <b>Next step (25 December 2026).</b> Work on the family there: its first two rounds are proved for every count; look for a round that returns to an earlier form with a larger count, or for a closed token grammar.",
    "where": ""
   },
   {
@@ -151,6 +157,8 @@
   "python3 holdouts/1RB1LC_1LA0RE_0LD---_1LB1LD_1RB1RF_0LA0RB/py/passes.py blocks 2   # how each state handles two cells",
   "gcc -O2 -o triage tools/c/triage.c && ./triage 1RB1LC_1LA0RE_0LD---_1LB1LD_1RB1RF_0LA0RB 1000000000",
   "python3 holdouts/1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA/py/family_lean.py   # regenerates lean/Family.lean; with \"check\": direct simulation",
+  "python3 holdouts/1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA/py/rounds_lean.py   # regenerates lean/Rounds.lean and lean/RoundsBig.lean",
+  "holdouts/1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA/lean/check_big.sh   # two rounds for every b, about 5 minutes",
   "python3 holdouts/1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA/py/end_table.py table   # also: control, family"
  ],
  "explainer": {
@@ -160,6 +168,11 @@
     "level": "kernel",
     "value": "b = 66 and b = 41",
     "text": "This machine and its same-table twin halt exactly when one configuration, with 66 or 41 copies of one token, halts (Lean)."
+   },
+   {
+    "level": "native",
+    "value": "every b &ge; 41",
+    "text": "The first two rounds of the ends are proved for any number b of copies: the tape grows to 25b &minus; 988 copies, with the rest fixed (Lean, compiled code)."
    },
    {
     "level": "trusted",
@@ -207,7 +220,8 @@
     "heading": "The same tape with 66 or 41 copies of one token",
     "html": [
      "<p>This machine and <code>1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA</code> have the same table, up to a mirror and the names of the states, but start in different states. Lean proves that both runs meet the same configuration, <code>GL A&gt; t2^6 t8 t2^3 t5^b t2</code> with t<sub>k</sub> = <code>(01)^k 0</code>: <code>1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA</code> with b = 66, <code>1RB1LC_1LA0RE_0LD---_1LB1LD_1RB1RF_0LA0RB</code> (in its mirror) with b = 41.</p>",
-     "<p>For the next 50 sweeps the extra tokens are only carried along (Lean). In simulation the likeness goes much further: for b = 31 to 36, 41 and 66 the two ends go through the same list of regimes for as long as each run was followed, and only six regimes have a length that depends on b, each growing in a straight line. For unrelated token tapes the list is different, so this comes from the shared configuration, not from the table alone. It is not proved that the likeness lasts, and it stops for small b.</p>"
+     "<p>For the next 50 sweeps the extra tokens are only carried along (Lean). In simulation the likeness goes much further: for b = 31 to 36, 41 and 66 the two ends go through the same list of regimes for as long as each run was followed, and only six regimes have a length that depends on b, each growing in a straight line. For unrelated token tapes the list is different, so this comes from the shared configuration, not from the table alone. It is proved for the first two rounds only, and it stops for small b.</p>",
+     "<p><b>Two rounds for every b.</b> Lean follows the family for all b at once: from X(0, M, b) the run reaches a fixed tape F with a block of 5b &minus; 175 tokens t<sub>5</sub> (b &ge; 36), then a fixed tape G with a block of 25b &minus; 988 (b &ge; 41). For the two machines the block of G has 662 and 37 tokens, about 1.07&middot;10<sup>8</sup> and 4.5&middot;10<sup>7</sup> steps after X. Each question is now the one tape G with a different count. This moves both questions forward along the run; it does not answer them.</p>"
     ]
    },
    {
