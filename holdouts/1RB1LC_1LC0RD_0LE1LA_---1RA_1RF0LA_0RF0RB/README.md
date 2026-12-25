@@ -12,10 +12,10 @@ bbchallenge id 96840. One of the six-state holdouts whose halting from blank tap
 | F | 0RF | 0RB |
 
 Blocks of 1s separated by gaps of one or two 0s. A single 0 (a *hole*) travels right through a block, the head comes
-back, and what happens next depends on the parity of the block it crossed. The machine halts exactly when the head
-meets a block of one 1 (in state A) or of two 1s (in state F); from blank tape that has not happened in 10^2000 steps
-of an exact accelerated simulation. The event model below is complete enough to simulate with, but only part of it is
-in Lean, and no proof either way is known.
+back, and what happens next depends on the parity of the block it crossed. The machine is an exact map with ten cases on
+lists of block lengths, and it halts if and only if the orbit of the empty list ends (Lean). A halt can only be prepared
+in a round that starts with a first block of 1, 3 or 5 (Lean). From blank tape the last such round among the first
+499,245 is round 5, and by then the tape has about 10^26371 cells. No proof either way is known.
 
 ## What it does
 
@@ -53,6 +53,54 @@ on residues mod 2 and mod 4 of the block lengths.
 The left side of the tape holds the blocks and grows with them (a round of block size n costs about n^2 steps: the
 sqrt side). The right end moves two cells each time a hole reaches it (the log side).
 
+## The block map (Lean, `lean/BlockMap.lean`)
+
+Write `[a, b, c, ...]` for the tape `1^a 0 1^b 0 1^c 0 ...` read away from the head, so a gap `00` is an empty block. A
+frame is a state and the lists `L`, `R` on the two sides; in A, C and E the head is on a 0 between them, in F on the first
+cell of `R`. Missing blocks count as 0, and `land v` is state A if v is even and C if v is odd.
+
+| frame | next frame |
+|---|---|
+| `A l::L, 0::w::R` | `land l`: `L`, `(l+2+w)::R` |
+| `A L, 1::R` | **halt** |
+| `A l::L, r::s::R`, r >= 2, s >= 1 | `A 1::(l+r-1)::L, s::R` |
+| `A l::L, r::0::t::R`, r >= 2 | `C (l+r-1)::L, (t+3)::R` |
+| `C 0::L, R` | `E L, 0::R` |
+| `C l::L, R`, l >= 1 | `land (l-1)`: `L`, `(l-1)::0::R` |
+| `E l::L, R` | `F (l+1)::L, R` |
+| `F L, 0::R` | `F 0::L, R` |
+| `F L, 1::s::R` | `C L, (s+1)::R` |
+| `F L, 2::R` | **halt** |
+| `F L, 3::R` | `A 1::0::L, R` |
+| `F L, r::R`, r >= 4 | `A 0::L, (r-2)::R` |
+
+`next_sound` proves each case for all lists, and `halts_iff` says that the machine halts from blank tape if and only if
+the orbit of `A [], []` ends. With two jumps (all sweeps over an odd block, the whole transfer at the left end;
+`lean/FastMap.lean`) the kernel follows 2^124 steps and compiled code 10^8000 steps without a halt (`runs_kernel`,
+`runs_native`). `py/blocks.py check` compares every move with a plain simulator on random frames: 94,912 moves on 6,000
+frames agree, 1,667 halts included.
+
+## A halt needs a round with a small first block (Lean, `lean/SmallStart.lean`)
+
+A round starts at the left end of the tape in front of an odd block. Call a list *regular* if its blocks are not empty,
+and all its gaps are `00` except that it may end in a single 0 and a block of six 1s.
+
+**Theorem (`small_before`).** From a round start with a regular list and a first block of at least 7, the machine cannot
+halt before it has passed a round start with a first block of 1, 3 or 5. (Each later round start is regular again.)
+
+So a run that halts passes such a small round start after every regular one (`halts_small`). The 18th round of the real
+run starts with the blocks 97, 140, 9, so a halt needs a small first block after it (`halts_small_blank`). In a run of
+the map with the two jumps (`py/blocks.py run`, 499,245 rounds, a tape of about 10^26371 cells, not a Lean result) the
+last round with such a first block is round 5; a round start has at most 9 blocks, and the tape has the single gap at
+round 2 only.
+
+Why this does not finish the proof: a large first block can shrink again. Random lists with first block 16 to 64 halt in
+39 of 300,000 cases (blocks up to 1,000), with first block 64 or more in 0 of 600,000, but some lists with short later
+blocks do come down round by round, for example `[43, 2, 3, 8, 23] -> [17, 26, 17, 23] -> [15, 11, 53, 12] -> [3, 5, 17, 59, 9] -> halt`. A
+table of the first two blocks that can lead to a halt when the rest is free keeps growing, also when one of the other
+blocks has to be longer than 10^6. More than 20 searches for a closed set of lists (n-grams of blocks with exact lengths
+up to 64 and residues above) found none.
+
 ## Does it halt?
 
 The only undefined transition is D0, and D is entered only by B reading a 1. Two local patterns lead there, both
@@ -67,25 +115,24 @@ So the machine halts when a hole or a sweep meets a block of length 1 or 2 with 
 do appear at the right end (every new block starts as `111` and grows by threes), so the question is whether one of
 them is ever met at exactly the wrong size. Started from `A> 000 1^n 00 1^m` with small n, m the machine does halt
 for some values (n = 1, n = 2, (n, m) = (17, 5), (18, 2), …), so a proof of non-halting has to use what the real run
-keeps. From blank tape `py/accel.py` finds no halt in 10^2000 steps.
+keeps. The total number of 1s grows in every round seen. In random runs the chance to come down from size N to a small
+first block falls roughly like N^-2.4, so at the size already reached a halt is extremely unlikely. That is an
+estimate, not a proof.
 
 ## For later
 
-- Lean has the hole, the odd sweep, the two ends of a sweep run and the halting patterns, but not the even-block
-  return (`0 0 1^(2k) A> 0 1 1 0 0 -> 0 A> 0 1^(2k) 0 0 1 1 1`), the merge and the leftward pass of item 4: symtm
-  needs the block once as `1^n` (hole going right) and once as `(11)^k` (head coming back), so these have to be
-  proved in two halves and joined with `TM.rep_rotate`. With them the event model can be written as a Lean function
-  on lists of block lengths and `HaltsFromBlank <-> the orbit meets a block of 1 or 2` stated as for the other
-  reduced machines.
-- Write the event model as a map on block lists (py) and check it against `py/accel.py` record by record; then look
-  for an invariant of the real run (for example on the residues of the small right-hand blocks, which are 3, 6, 9,
-  12, … when created) that excludes the halting patterns.
+- Exclude small first blocks: show that a round start of the real run never comes down to a first block 1, 3 or 5. This
+  is a question about a Collatz-like map on short lists (at most 9 blocks seen), and needs either a quantity that keeps
+  the first block large or a finite description of the lists that come down.
 
 ## Files
 
 - `lean/Rules.lean`: `left`, `sweep`, `end3`, `walk`, `e_g2`, `e_one`, `e_three`, `g2_odd`, `halt_start`, `halt_a`,
   `halt_f`, for all values of their counts and any tape outside the pattern, generated by `py/gen_rules.py`
   (`bbtools.symtm`).
+- `lean/BlockMap.lean`, `lean/FastMap.lean`, `lean/FastRun.lean`, `lean/SmallStart.lean`: the block map, its jumps, the
+  compiled run and the theorem on small first blocks (hand-written).
+- `py/blocks.py`: the block map in Python; `check` compares it with a plain simulator, `run` follows the real run.
 - `py/accel.py`: exact accelerated simulator on a run-length tape (hole walks, A/C runs and F runs in one move, and
   jumps over repeated sweeps and transfers). `--rounds` prints the round starts.
 - `c/rounds.c`: plain simulator printing the round starts, to check `py/accel.py` (identical for 6·10^10 steps; with
@@ -94,10 +141,10 @@ keeps. From blank tape `py/accel.py` finds no halt in 10^2000 steps.
 
 ## Status
 
-Open. Lean: `step_none_iff`, no halt in 10,000 steps by the kernel and in 10^7 by `native_decide` (`lean/Blank.lean`),
-and the eleven rules above (`lean/Rules.lean`, kernel). C (`tools/c/triage.c`): no halt in 10^9 steps. Accelerated
-simulator (`py/accel.py`, jumps not proved, checked against the plain machine for 6·10^10 steps): no halt in 10^2000
-steps.
+Open. Lean: the block map and `HaltsFromBlank` if and only if its orbit ends (kernel), a halt needs a later round start
+with a first block 1, 3 or 5 (kernel), no halt in 2^124 steps by the kernel and in 10^8000 by `native_decide`, and the
+rules of `lean/Rules.lean` (kernel). Python: no halt until the tape has about 10^26371 cells (`py/blocks.py run 40`, the
+jumps are the ones proved in Lean, the program is not).
 
 ## Pages
 
@@ -110,5 +157,7 @@ steps.
 . /etc/profile.d/lean.sh && holdouts/1RB1LC_1LC0RD_0LE1LA_---1RA_1RF0LA_0RF0RB/lean/check.sh
 PYTHONPATH=tools/py python3 holdouts/1RB1LC_1LC0RD_0LE1LA_---1RA_1RF0LA_0RF0RB/py/gen_rules.py
 python3 holdouts/1RB1LC_1LC0RD_0LE1LA_---1RA_1RF0LA_0RF0RB/py/accel.py 1e2000 --rounds | tail -3
+python3 holdouts/1RB1LC_1LC0RD_0LE1LA_---1RA_1RF0LA_0RF0RB/py/blocks.py check
+python3 holdouts/1RB1LC_1LC0RD_0LE1LA_---1RA_1RF0LA_0RF0RB/py/blocks.py run 40
 gcc -O2 -o rounds holdouts/1RB1LC_1LC0RD_0LE1LA_---1RA_1RF0LA_0RF0RB/c/rounds.c && ./rounds 1RB1LC_1LC0RD_0LE1LA_---1RA_1RF0LA_0RF0RB 3000000000
 ```
