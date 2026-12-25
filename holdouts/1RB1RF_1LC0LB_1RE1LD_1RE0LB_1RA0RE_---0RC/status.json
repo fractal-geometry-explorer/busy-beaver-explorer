@@ -251,9 +251,9 @@
   },
   {
    "level": "heuristic",
-   "title": "Filling the long block does not halt the machine, as tested on short blocks",
-   "text": "The long block (40,722,649,898 words) fills up near width 6.45&middot;10<sup>10</sup>. On short blocks with nearly the same leading digits, none of 162 states of the small counters and none of 30 random variants halts: a new, far longer block forms behind the full one. This is no proof for the real tape, and it says nothing about later fillings.",
-   "where": "<code>tools/trio/fill.py</code>, <code>tools/trio/fills.txt</code>"
+   "title": "The next filling of the long block does not halt the machine, as tested on short blocks; later ones may",
+   "text": "The long block (40,722,649,898 words) fills up near width 6.45&middot;10<sup>10</sup>. On short blocks with nearly the same leading digits, none of 162 states of the small counters and none of 30 random variants halts: a new, far longer block forms behind the full one. This is no proof for the real tape. With other leading digits a filling can halt: 1 of 657 made-up fillings of 1RB0RA_1RC1RF_1LD0LC_1RA1LE_1RA0LC_---0RD does, 0 of 201 and 0 of 150 for the other two machines with this table. So later fillings may halt.",
+   "where": "<code>tools/trio/fill.py</code>, <code>tools/trio/fills.txt</code>, <code>tools/trio/fill_halt.txt</code>"
   },
   {
    "level": "open",

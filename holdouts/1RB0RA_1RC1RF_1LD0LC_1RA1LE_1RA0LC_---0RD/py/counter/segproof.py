@@ -28,7 +28,17 @@ def tcycle(w,q,d):
     if ((d>0 and pos==4) or (d<0 and pos==-1)) and st==q: r=''.join(t)
     _TC[k]=r; return r
 class Fail(Exception): pass
+PEELING=False
 END=1
+PEEL=[0]
+def peel(segs,si):
+    """make the lowest digit of number block segs[si] literal (it joins the literal on its left)"""
+    s=segs[si]
+    if s[0]=='run': tok={0:'1001',1:'1000',2:'1011'}[s[1]%3]
+    elif s[0]=='plain': tok={0:'0110',1:'0010',2:'1110'}[s[1]%3]
+    else: raise Fail('cannot peel '+s[0])
+    if s[2]<=1: raise Fail('peeled a whole number')
+    s[1]//=3; s[2]-=1; segs[si-1][1].extend(tok); PEEL[0]+=1
 def step_block(s,side,st):
     """head enters block s from side ('L'/'R') in state st: returns (exit side, state)"""
     if s[0]=='run':
@@ -63,6 +73,24 @@ def step_block(s,side,st):
             if s[1]+1>=2**s[2]: raise Fail('binary counter full')
             s[1]+=1; return 'R','D'
         raise Fail('binary counter entered from %s in %s'%(side,st))
+def forward(segs,si,side,st):
+    """a full number hit from the left passes the hit on to the next segment and becomes 0 (run law: probe in D, then
+    hit in A, back in D; plain: hit in B, back in C or E, then back in C). Returns (exit side, state) or None."""
+    s=segs[si]
+    if side!='L' or si+1>=len(segs) or segs[si+1][0]!='lit': return None
+    def sub(q):
+        a,b,q2=run(segs[si+1:],0,0,q,lambda *x:False)
+        if a>=0: raise Fail('a carry out of a number ran to the right end')
+        return q2
+    if s[0]=='run' and st=='A' and s[1]==3**s[2]-1:
+        if sub('D')!='E': raise Fail('carry out of a run: probe not answered in E')
+        if sub('A')!='D': raise Fail('carry out of a run: hit not answered in D')
+        s[1]=0; return 'L','D'
+    if s[0]=='plain' and st=='B' and s[1]==3**s[2]-1:
+        q=sub('B')
+        if q not in ('C','E'): raise Fail('carry out of a plain number answered in '+q)
+        s[1]=0; return 'L','C'
+    return None
 def run(segs,si,pos,st,stop,maxsteps=10**7):
     """head on cell pos of literal segment si in state st; run until stop(si,pos,st) holds after a move, or the head
     leaves the tape segments (returns si = -1 or len(segs))"""
@@ -79,7 +107,15 @@ def run(segs,si,pos,st,stop,maxsteps=10**7):
             si+=1 if go=='R' else -1
             if si<0 or si>=len(segs): return si,None,st
             if segs[si][0]!='lit':
-                go,st=step_block(segs[si],'L' if go=='R' else 'R',st)
+                full=forward(segs,si,'L' if go=='R' else 'R',st)
+                if full is not None:
+                    go,st=full; si+=1 if go=='R' else -1
+                    if si<0 or si>=len(segs): return si,None,st
+                    pos=0 if go=='R' else len(segs[si][1])-1; continue
+                try: go,st=step_block(segs[si],'L' if go=='R' else 'R',st)
+                except Fail:
+                    if not (PEELING and go=='R' and segs[si][0] in ('run','plain')): raise
+                    peel(segs,si); si-=1; pos=len(segs[si][1])-4; continue
                 si+=1 if go=='R' else -1
                 if si<0 or si>=len(segs): return si,None,st
                 if segs[si][0]!='lit': raise Fail('two blocks side by side')

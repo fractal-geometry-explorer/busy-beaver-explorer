@@ -297,25 +297,41 @@ cycle. Everything further left is hostile. If no losing cycle is left, the bound
   20, and it was 15 or more at 8% of the ticks.
 - **Runs of 15 to 17 change the picture.** With runs shorter than 18, direct play already takes 22 copies, and with runs shorter than 21 it
   takes 27. So a large fall needs long runs.
-- **Long runs seem to be limited (sample, not proved).** Every pass chops a run it crosses into 2s, and only chains of short runs merge into a
-  long one. In 4 million far passes in random order, and in a search for long runs, none was longer than 21. Closing the set of
-  neighbouring runs under all passes does not prove this: with windows of 3, 4 and 5 runs, runs of 35 and more slip in.
+- **Long runs are limited.** Every pass chops a run it crosses into 2s, and only chains of short runs merge into a long one. None reaches 22, see
+  the next section. Windows of 3, 4 or 5 runs that are closed under all passes do not show this: runs of 35 and more slip in.
 - **Only patterns that occur (evidence, not a proof).** `c/run_patterns.cpp` lists the windows of 5 runs seen in random play. If only these are allowed, the
   bounds become 3 and 5, the values that direct play with F and O reaches. Without a useful limit on the runs the search does not close: 3.0 million cases
   for runs shorter than 18, 12.5 million for shorter than 21, and 8.9 million for shorter than 24 (out of memory), with losing paths left in each.
 - **A stretch of 6s must be one symbol.** Passes cross it unchanged, so a search that counts the 6s never ends. The option SEA does this.
 
-**Do the runs stay short? (backward search, not proved)** `c/run_limit.cpp` starts from a run of 22 or more ones and lists the patterns of runs from
-which one pass can write it, then the patterns that lead to those, and so on. A list that ends would prove that the runs stay below 22.
+So following whole passes works where windows of fixed length failed, but only for short runs. What is missing is an account of what each
+run of 15 to 21 ones can cost.
 
-- It does not end: more than 45,000 patterns, half of them still open. Weaker limits do not help (24, 28, 34 and 40 all stay open).
-- The reason is visible in the list. Many patterns are a long run, a stretch such as `2 0 3 0 3 2 0 3` that can repeat any number of times, and another
-  run. No finite list of patterns covers these; it would take patterns with a repeating middle (a regular language).
-- The sample itself is very regular. Among 1.4 billion runs written by random passes the longest is 21, and only 171 different pairs and 976
-  different triples of neighbouring runs occur.
+### The runs stay below 22 (25 December 2026)
 
-So following whole passes works where windows of fixed length failed, but only for short runs. What is missing is a proof that runs
-stay below about 21, and an account of what each run of 15 or more can cost.
+**From tick 3,000 on, no run of 22 or more ones is ever written, as long as the tail lasts.** An exhaustive computation shows this for whole passes.
+A form of it for single head moves is a Lean theorem, see "No run of 22 ones, in Lean" below.
+
+`run_limit_22.txt` lists 347 patterns of 2 to 4 neighbouring runs. If a tape has none of them and no run of 22 or more, then no pass
+can write one of them or such a run, in whatever way the pass enters. The tape at tick 3,000 has none, with the blank cells on its left counted as empty runs.
+
+- **Checks.** `c/run_limit_check.cpp` follows every pass over every tape that avoids the list (53,811 search states). It was written apart from
+  the search, and it rejects the list if a needed pattern is taken out. `py/run_rule.py` compares the pass rule with the raw machine: they agree at 9,163 of
+  9,167 ticks. The four others are ticks 3, 4, 8 and 9, when there is no tail yet.
+- **The limit is sharp for this method.** A pass can write a run of 21, for example from `2 2 4 3 2 4 1`, and random passes do. The longest run seen in
+  the machine's own tape is 20.
+- **How the list was found.** `c/run_limit.cpp` goes backwards from a run of 22. Whatever leads to a listed pattern must be excluded too, by its shortest
+  piece that never occurs in random play. A guess that turns out to be reachable is taken back for good. With pieces of at most 4 runs it
+  ends after 30 rounds, in one second.
+- **Correction.** An earlier version of this section said that no finite list can work. That was wrong. That search did not end because it
+  used patterns of any length.
+- **What it does not give.** It does not bound the tail. With runs of up to 17 the tail can already lose 22 copies, so the machine stays open.
+- **The tail search with this list gives no bound.** `c/adaptive_memory.cpp` with only the 91,745 windows of 4 runs that the list allows did not close:
+  falls of 28, 32 and 40 copies were still open after 2.2, 0.8 and 2.5 million cases (memory of up to 36, 23 and 28 runs), falls of 34 copies after more than
+  1.4 million (25 runs), when memory ran out at 13 GB. Splitting the losing cycles only gave 0.26 million cases with one still left. This does not
+  say that there is no bound.
+- **A bound may still exist (evidence).** In direct play (`c/drain.cpp`, 70 passes, runs shorter than 22) the largest fall found is 24, 26, 27 and 28 copies
+  with 2,000, 20,000, 100,000 and 200,000 tapes kept. It grows slowly, and more passes (150) do not add to it.
 
 So the bound, if it exists, needs an argument about how a long region scrambles the modes of the passes that cross
 it. For the machine itself a weaker statement is enough: that its own store never makes such a sequence.
@@ -338,6 +354,23 @@ The certificate is two automata of 30 and 38 states, one reading each half of th
 situations, 49 of them exits. In the run all 41 turns occur, and no other situation that close to the end occurs from step
 9,643 to step 3·10^9 (`tools/c/short_end.cpp`, a direct count). Both Lean files are written by
 `python3 tools/py/dfapair_exit.py 1RB1LD_0LC0RA_1RA1LC_1RE0LC_---1RF_0RD0RB R 2 5 5 5 4 3e5 1e6 holdouts/1RB1LD_0LC0RA_1RA1LC_1RE0LC_---1RF_0RD0RB/lean`.
+
+## No run of 22 ones, in Lean (25 December 2026)
+
+`lean/RunLimitProof.lean` (`native_decide`), for every step from 300,000 on: either the regular stretch at the right end has run out before
+(the same short end as in the section above), or
+
+- `runs_below_22`: if the machine is in state C, there are no 22 ones in a row anywhere on the tape;
+- `runs_below_41`: in any state, there are no 41 ones in a row.
+
+**Why two numbers.** In state C the machine goes back to the left, and every run is a finished one. In between, a pass eats a run on
+its right while it writes one on its left. When the two touch at the head they count as one row: 37 ones in the real run at step
+1,535,163.
+
+**The certificate.** Two automata of 2,422 and 1,805 states follow the 347 patterns of `run_limit_22.txt`, forwards on the left half of the tape and
+backwards on the right half, together with the regular stretch. Their closed set has 2,387,598 situations. 1,218 of them are exits, and
+each exit is a short end. The general theorem is `tools/lean/TM/DfaPairRuns.lean`. `python3 py/run_limit_lean.py` writes both Lean files; checking them
+takes about 80 seconds.
 
 ## Status
 

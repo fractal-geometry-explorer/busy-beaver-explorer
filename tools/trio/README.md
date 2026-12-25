@@ -61,7 +61,9 @@ width j + 7; `py/counter/hybrid3.py` of the second; `py/rlmodel.py` of the third
 
 ## When the long block fills up
 
-**The filling does not halt any of the three machines, as far as we can test it.** It leaves the full block where it is and
+**A filling can halt these machines, but the next one of each real tape does not seem to.** (Corrected on 25 December 2026: the
+first version of this section left out a halt that a side test had found.) On short blocks with nearly the leading digits of the
+real block no case halts. The filling then leaves the full block where it is and
 starts a new, far longer one behind it, with a new small counter at the end. That is the same form as before, one level
 up. This is a computation on shortened tapes, resting on one proved rule. It is not a proof for the real tapes.
 
@@ -95,9 +97,33 @@ Between the old and the new block there is a joint that does not change any more
 block is then one word shorter; there are ten others, such as `11` and `1100110001`. In 2 of the 1,174 cases a short block of 50
 words came first and the long one behind it. Counts of every form: `fills.txt`.
 
-**What this does not settle.** The new block fills up too, near width 2^(2·10^15) on the first machine, and so on. Each level
-is a new filling with other leading digits, and these runs say nothing about those. A proof that the machines never halt would have to
-treat all levels at once.
+Runs stopped 25 to 45 widths behind the filling. The two cases with the block of 50 words were run on until that block had
+filled too and a new long block stood behind it: no halt up to width 931.
+
+**A filling that halts.** With other leading digits it can happen. On a made-up tape of
+`1RB0RA_1RC1RF_1LD0LC_1RA1LE_1RA0LC_---0RD` (blocks of 150 and 47 words, last run about 0.97 times 2 to the width) a short
+block of 14 words forms behind the full one, with the joint `0111` behind it. When the short block fills, 11 widths after the
+first filling, the machine halts (`fill_halt.txt`). The leading digits matter more than the rest: of 129 tapes with the same
+block lengths, other counters and up to 128 more words in the last run, 10 halt at the same width. The mechanism was checked on
+the machine itself, step by step: small tapes with a short block and the joint `0111` behind it can halt, for all three
+machines (for example after 43,010, 12,908 and 249,857 steps).
+
+How often: fillings with arbitrary leading digits, followed for at least 14 widths (`fill.py MACHINE survey`, and earlier runs
+of the same kind).
+
+| machine | finished | halts |
+|---|---|---|
+| `1RB0LD_1RC0RB_1RD1RF_1LE0LD_1RB1LA_---0RE` | 201 | 0 |
+| `1RB0RA_1RC1RF_1LD0LC_1RA1LE_1RA0LC_---0RD` | 657 | 1 |
+| `1RB1RF_1LC0LB_1RE1LD_1RE0LB_1RA0RE_---0RC` | 150 | 0 |
+
+About 55 more runs hit a time limit, and at least 22 of the finished ones end with a further short block that is not full yet,
+so a later halt would not be seen. The counts are rough lower bounds.
+
+**What this means.** The new block fills up too, near width 2^(2·10^15) on the first machine, and so on. Each level is a new
+filling with other leading digits. If those digits behave like random ones, every level has a small chance to halt, and there
+are infinitely many levels. Then a proof that the machine never halts would have to know how 2^w compares with 3^B at every level;
+the form of the tape alone is not enough. This is a guess from about a thousand runs, not a result about the real tapes.
 
 An older experiment (`cut`, table in `cuts.txt`) cut the long block at an early width and ran on: 98 lengths, no halt. Most of
 those runs stopped at a time limit before anything could be said about the new block, and on the first machine
@@ -127,6 +153,7 @@ g++ -O2 -o trio trio.cpp -lgmpxx -lgmp            # needs GMP (libgmp-dev)
 ./trio nested 4 1 24                              # number, seed, width
 ./trio from 146E 40 'TAPE'                        # go on from a tape as printed at the end of a stretch
 python3 fill.py 3                                 # short blocks that behave like the real one
+python3 fill.py 2 survey 100 1                    # fillings with arbitrary leading digits
 python3 fill.py 3 99 10 25 8                      # 8 of the 162 fillings, about a minute
 ```
 

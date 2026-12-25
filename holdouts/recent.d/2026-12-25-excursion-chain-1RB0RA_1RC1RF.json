@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-25",
+ "prs": [],
+ "kind": "structure",
+ "title": "1RB0RA_1RC1RF_1LD0LC_1RA1LE_1RA0LC_---0RD: overflows computed from proved steps (excursion as a chain of counters)",
+ "text": "For 1RB0RA_1RC1RF_1LD0LC_1RA1LE_1RA0LC_---0RD the right part during an overflow is a chain of runs joined by short connectors. A full number passes a carry on and resets (this follows from the proved counter steps), and a number's low digits are read only when the head needs them. With these, the right part is fed carry by carry, jumping whole periods. On 24 overflows from 18 sampled stalls, at their real carry counts (up to about 2.2 billion), 20 agree exactly with the zone rule, which had only been checked against reflections. The other 4 involve a plain base-3 number in a connector that the steps do not cover yet. So stalls can now be followed through stage, overflow and next stage from proved steps for samples; a statement for every value is still open.",
+ "rests": "computation",
+ "machines": [
+  "1RB0RA_1RC1RF_1LD0LC_1RA1LE_1RA0LC_---0RD"
+ ]
+}

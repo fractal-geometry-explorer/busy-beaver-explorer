@@ -2,8 +2,8 @@
  "date": "2026-12-25",
  "prs": [],
  "kind": "negative",
- "title": "1RB1LD_0LC0RA_1RA1LC_1RE0LC_---1RF_0RD0RB: a finite list of forbidden patterns does not bound the runs of ones",
- "text": "The bound on the tail holds only while the runs of ones stay short. In 1.4 billion runs written by random passes none is longer than 21, but a backward search from a run of 22 finds more and more patterns that would have to be excluded (over 45,000), many with a middle part that can repeat any number of times. Weaker limits up to 40 do not close either. The run limit is not proved, and the machine stays open.",
+ "title": "1RB1LD_0LC0RA_1RA1LC_1RE0LC_---1RF_0RD0RB: first search for a limit on the runs of ones (did not end, superseded)",
+ "text": "A backward search from a run of 22 ones, with forbidden patterns of any length, passed 45,000 patterns without an end. The first version of this entry concluded that no finite list can work. That was wrong: the same day a list of 347 short patterns was found that proves the limit.",
  "rests": "computer search (C++), not finished",
  "machines": [
   "1RB1LD_0LC0RA_1RA1LC_1RE0LC_---1RF_0RD0RB"

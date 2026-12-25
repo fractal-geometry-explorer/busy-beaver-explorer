@@ -113,6 +113,7 @@ python3 holdouts/1RB0RA_0LC0RF_0LB1RD_1LE---_1RA0LF_1LE0RC/py/gen_rules.py      
 | `py/countdown.py`, `c/ticks.c` | the countdown of the next rebuild: block side and wall side followed separately through two rounds, then the machine run on from the exact tape |
 | `py/streams.py`, `c/streams.cpp` | carry streams in compressed form; run alone it tests itself against the plain class |
 | `py/rounds.py` | the countdown followed round after round, each set up by one rule; can be stopped and continued |
+| `py/laststage.py`, `c/laststage.c` | the end of the countdown: exact walls with the binary number cut short, stand-in blocks, near misses counted |
 | `py/overflow.py` | the next overflow of the counter: exact carry streams, and a replay with the machine of every sweep in which a carry reaches the end |
 
 ## Family screen (F09, 13 November 2026)
@@ -574,11 +575,29 @@ none after the growth ends. Ordinary counting stays two cells away from the patt
 growth steps, and each of them is run by the machine itself.
 
 The block words in use stay near log2 of the longest round, so the block, with 5.8·10^19 words, will not run out
-for any time that can be followed. All this is observed, not proved. Later rounds are being followed.
+for any time that can be followed. All this is observed, not proved.
+
+**If the countdown does end** (`py/laststage.py`, `c/laststage.c`, 25 December 2026). Take the exact tape after one
+of rounds 1, 5, 9, 13, 17, 21 and 24, cut the binary number to 0, 1, 2, 4 or 8 words, as if short rounds had eaten
+the rest, put a stand-in block of 300 words in front, and run the machine for 3·10^8 steps (35 tapes). No halt.
+No near miss caused by the cut: the only ones, 2 or 3 per tape, come after round 17 with every length of the number,
+so they belong to that wall. In most cases the countdown just goes on and takes a few block words. In 4 cases, all
+with 1 or 2 words left, it really ends. The whole block is turned into fresh 25-cell digits (`10110 0110 1110 0110
+0110 1110`). A new counter then starts with a new block of `10110` words that grows by one word per sweep: the
+start of the next counter. No near miss in that last stage.
+
+Run again with the tape after round 5, 2 words left and blocks of 60 to 64, 100, 150, ..., 500 and 300 to 304 words,
+for 10^9 steps each: the same in all 16 cases. After 10^9 steps the tapes for B and B + 240 words (60 and 300, 61 and
+301, ..., 64 and 304) differ only in the length of the new block: the run depends on B only through B mod 5. That
+is what a uniform rewrite of the block, one stretch of words at a time, would give. If it holds for the real block of
+5.8·10^19 words (not proved), the last stage cannot halt either, and the question moves on to the counter after it:
+about 1.16·10^19 fresh digits, whose state at its own overflow depends on the 8/3-type map of the section "The next
+overflow".
 
 Reproduce:
 
     python3 holdouts/1RB0RA_0LC0RF_0LB1RD_1LE---_1RA0LF_1LE0RC/py/rounds.py 50       # about an hour and a half, needs numpy; state is kept, so it can be stopped and continued
+    python3 holdouts/1RB0RA_0LC0RF_0LB1RD_1LE---_1RA0LF_1LE0RC/py/laststage.py       # the end of the countdown with stand-in blocks, about 12 minutes
 
 ## Pages
 

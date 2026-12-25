@@ -282,28 +282,44 @@ Observed, not proved. Write the right side at a fresh left cell as walls (`00` o
 3. **`00001`** never occurs.
 4. The last `11` before a `0001` is not the end of `1111`.
 5. **`11100`**: if there is a wall before the `111`, it is a `11` and the gap from it is 5, 9, 13, …
+6. **`00111`** occurs only right after a stretch between two `11`s with exactly one `00` in it, at a distance divisible by 4 from the first `11`.
 
 **Why they matter.** The halt needs `0110001` under the head: a `11`, a gap of 2, then `0001`. Rule 2 forbids that gap. The rules speak about the moments when the head meets a new left cell, not about the moment of the halt, so they do not exclude it by themselves.
 
-**Test on reachable right sides** (`c/gaplaw.cpp steer`): random left tapes, steered toward right sides with pieces not seen before. All five rules held at 99,667,772 fresh cells, with 7,466,066 `0001`s judged, and no halt came. Rules 1 to 3 also held at 152,795,422 others.
+**Test on reachable right sides** (`c/gaplaw.cpp steer`): random left tapes, steered toward right sides with pieces not seen before. Rules 1 to 5 held at 99,667,772 fresh cells, with 7,466,066 `0001`s judged, and no halt came. With rule 6 added, all six held at 58,321,857 more, with 6,734,978 `0001`s.
 
-**Do the rules keep themselves true?** (`c/gaplaw.cpp step`): start from a random right side that obeys the rules, reachable or not, and run to the next fresh cell. No rule was ever broken there, but a few starts halt on the way:
+**Do the rules keep themselves true? No.** (`c/gaplaw.cpp step`): start from a random right side that obeys the rules, reachable or not, and run to the next fresh cell. With all six rules, 9,853,194 starts gave no halt. Of the 8,886,230 that got to a fresh cell, 742,243 (8.4%) broke a rule there: the front rule 400,050 times, rule 2 45,435, rule 3 26, rule 4 851, rule 5 112,521, rule 6 183,360. The smallest example is the right side `10111` (then blank) in the row `goL`, with `1 1` to its left: one move makes it `0010111`, where the wall before `11100` is a `00`, against rule 5.
 
-| rules used | starts that got to the next fresh cell | rules broken | halts |
+> **Correction (25 December 2026).** An earlier version of this section said that no rule was ever broken in this test. That was wrong: the program looked only at the cells the head had read, not at the whole right side. The program now checks all of it. The halt counts and the test on reachable right sides were not affected.
+
+How the halts went away as rules were added:
+
+| rules used | starts that got to the next fresh cell | halts on the way |
+|---|---|---|
+| 1 to 3 (row `goL` only) | 8,978,659 | 27 |
+| 1 to 4 | 12,986,465 | 5 |
+| 1 to 5 | 13,381,082 | 1 |
+| 1 to 6 | 8,886,230 | 0 |
+
+Rules 4 to 6 were found from the starts that halt: most of them share a pattern that no reachable right side showed.
+
+**A finite machine instead of a list of rules.** Since the breaks have ever longer causes, the list of forbidden patterns keeps growing (12,698 when stopped). So we also fitted finite machines that read the gaps from the front, with gaps above 12 kept only as odd or even. Each was fitted to accept sampled reachable right sides and to refuse beginnings from which some left tape leads to a halt. None is closed under one step:
+
+| fitted by | states | reachable right sides refused | one-step tries that leave it |
 |---|---|---|---|
-| 1 to 3 (row `goL` only) | 8,978,659 | 0 | 27 |
-| 1 to 4 | 12,986,465 | 0 | 5 |
-| 1 to 5 | 13,381,082 | 0 | 1 |
+| merging states, first fit | 9 | 0 of 300,001 | 2% of 4,057,509, no halt |
+| the same, after feeding those cases back four times | 93 | 2,235 of 300,001 | 12% of 1,261,370, no halt |
+| learning states from questions | 102 | 0 of 300,001 | about 0.1% |
+| the same, with exact lengths at the front | 367 | 0 of 300,001 | about 0.05% |
 
-The rules were found from the starts that halt: most of them share a pattern that no reachable right side showed. The one left ends in `1110101010111 00 111 010001`, a longer pattern than rules 1 to 5 describe. So more rules are needed, and it is open whether
-finitely many are enough.
+Repairing the leaks case by case made every machine grow, and it did not reach an end. This does not show that a closed finite machine is impossible. The fitting programs were scratch work and are not kept here.
 
 **Why earlier searches missed this.** Rules on pieces of fixed length cannot say "divisible by 4". Sets built by the computer from pieces of 8 to 23 cells, or from 3 to 5 neighbouring gaps known modulo 4, all grew until they contained a false halt. Two larger kinds (26 cells; whole stretches between changes of wall type) were still growing when stopped.
 
-Next step: find the rules for what stands before `11100`, and look for one rule that covers the whole chain. If the list closes, prove it with the list moves in `lean/Moves.lean`.
+Open: a description of the right side that keeps itself true. It needs exact lengths at the front, and lengths modulo 4 in the middle. If one is found, prove it with the list moves in `lean/Moves.lean`.
 
 ```sh
-g++ -O2 -o /tmp/gaplaw c/gaplaw.cpp && /tmp/gaplaw steer 22 85 301 && /tmp/gaplaw step 85 5
+g++ -O2 -o /tmp/gaplaw c/gaplaw.cpp && /tmp/gaplaw steer 22 80 311 && /tmp/gaplaw step 80 5
 ```
 
 ## Pages

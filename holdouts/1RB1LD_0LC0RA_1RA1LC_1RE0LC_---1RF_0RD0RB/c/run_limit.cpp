@@ -1,63 +1,67 @@
-// Can a run of LIMIT ones ever be written? Backward search, for 1RB1LD_0LC0RA_1RA1LC_1RE0LC_---1RF_0RD0RB. It did not end for any limit tried
-// (README, "Do the runs stay short?").
-// Start with the patterns "one run of LIMIT or more". For each pattern list every stretch of runs from which one pass writes it (the pass
-// enters from the left in any mode, or starts at an empty run). Forbid that stretch, or a shorter piece of it that never occurs although
-// chance would give it at least TH times (environment, default 1000). A guess that turns out to be reachable is taken back. If the list
-// ends (CLOSED), no pass writes a forbidden pattern on a tape that has none. The starting tape must then be checked against the list OUT.
-//   g++ -O2 -o run_patterns run_patterns.cpp && ./run_patterns 400000 1 ct counts
-//   g++ -O2 -o run_limit run_limit.cpp && ./run_limit 22 1 60000 ct out.txt      (CONTEXT: runs of extra left context; V=1 shows progress)
+// Finds a list of forbidden run patterns that no pass can write, starting from "a run of LIMIT or more ones", for
+// 1RB1LD_0LC0RA_1RA1LC_1RE0LC_---1RF_0RD0RB (README, "The runs stay below 22"). run_limit_check.cpp checks a list on its own.
+//
+// Each round takes every pattern on the list and looks for all stretches of runs that avoid the list and from which one pass writes it. Such a
+// stretch has to be excluded as well. Its shortest piece that never occurs, although chance would give it at least 100 times, is put on
+// the list. If there is no such piece the pattern can be written after all: it is withdrawn for good. The pieces have at most LEN
+// runs, so the search ends.
+//   g++ -O2 -o run_patterns run_patterns.cpp && ./run_patterns 400000 1 ct counts        (about one minute)
+//   ./snap 8000000 3000 | cut -d' ' -f3- > tape.txt                                      (c/snap.c; one tape of the machine itself)
+//   g++ -O2 -o run_limit run_limit.cpp && ./run_limit 22 4 ct tape.txt list.txt
 #include <cstdio>
 #include <cstdlib>
 #include <string>
 #include <vector>
 #include <set>
-#include <unordered_set>
 #include <map>
 #include <unordered_map>
-#include <deque>
+#include <unordered_set>
 #include <fstream>
 #include <sstream>
 #include <algorithm>
-using namespace std; typedef vector<int> V;
-static int LIM,MLEN; static const int UNK=1000; static unordered_map<string,double> smp[7]; static double TH=1000,NT=0;
-static double cnt(const string&w){ if(w.empty()) return NT; auto it=smp[w.size()].find(w); return it==smp[w.size()].end()?0:it->second; }
-static bool insample(const V&u){ string s(u.begin(),u.end()); if(s.size()<2) s=s; int m=min<int>(6,s.size()); if(m<2) return true; for(size_t i=0;i+m<=s.size();i++) if(!smp[m].count(s.substr(i,m))) return false; return true; }
-struct St{ V in; V out; vector<int> birth; int p,e,pb; };
-static set<V> res; static V W; static int D; static bool SEED;
-static set<V> P; static int maxlen=1; static unordered_set<string> PS; static V tmpv;
-static bool forbsuf(const V&u){ string t(u.begin(),u.end()); for(size_t l=1;l<=t.size()&&l<=(size_t)maxlen;l++) if(PS.count(t.substr(t.size()-l))) return true; return false; }
-static bool forb(const V&v){ string t(v.begin(),v.end()); for(size_t i=0;i<t.size();i++) for(size_t l=1;l<=t.size()-i&&l<=(size_t)maxlen;l++) if(PS.count(t.substr(i,l))) return true; return false; }
-static long nodes=0;
-// is there an alignment start j with birth==D (or in a copied prefix) such that outputs agree with W so far; full if W covered
-static int fit(const St&s,int at){ // at: index of next run to read
- int best=0; int n=s.out.size(); for(int j=0;j<n;j++) if(s.birth[j]==D||s.birth[j]==-1&&j==0){ bool ok=true; int l=0; for(;l<(int)W.size()&&j+l<n;l++) if(s.out[j+l]!=W[l]){ok=false;break;} if(!ok) continue; if(l==(int)W.size()) return 2; best=1; }
- if(s.pb==D) best=max(best,1); if(at<=D) best=1; return best; }
-static void ended(const St&s,int used){ // out complete incl p; the rest of the tape is copied
- int n=s.out.size(); for(int j=0;j<n;j++) if(s.birth[j]==D||s.birth[j]==-1&&j==0){ bool ok=true; int l=0; for(;l<(int)W.size()&&j+l<n;l++) if(s.out[j+l]!=W[l]){ok=false;break;} if(!ok) continue; V u=s.in; for(;l<(int)W.size();l++) u.push_back(W[l]); res.insert(u); } }
-static void rec(const St&s,int idx){ nodes++; for(int r=1;r<LIM;r++){ St t=s; t.in.push_back(r); int k=r-s.e; t.e=0; bool dead=false,end=false;
-  auto pu=[&](int v,int nb){ t.out.push_back(v>=UNK?-1:v); t.birth.push_back(t.pb); t.pb=nb; };
-  // pop is delayed: keep the pushed value until known
-  while(k>=3){ int v=t.p>=UNK?UNK:t.p+2; k-=3; if(k==0){ // last chunk pushed then popped: p=v+2, birth kept
-      t.p=v>=UNK?UNK:v+2; if(false){} k=-1; break; } pu(v,idx); t.p=0; }
-  if(k==-1){} else if(k==0){ // only possible when no chunk was read: e=1,r=1
-     if(t.p==0) dead=true; else { pu(t.p,idx); end=true; } }
-  else if(k==1){ pu(t.p,idx); t.p=1; } else if(k==2){ t.p= t.p>=UNK?UNK:t.p+4; t.e=1; }
-  if(dead) continue; if(end){ ended(t,0); continue; }
-  if(t.p<UNK&&t.p>=LIM+10) continue;
-  int f=fit(t,idx+1); if(f==2){ res.insert(t.in); continue; } if(f==0) continue; if(forbsuf(t.in)) continue; if(t.in.size()>40){ puts("long"); continue; }
-  rec(t,idx+1); } }
-static void pre(const V&w,int d){ W=w; res.clear(); // pass comes from further left
- D=d; for(int e=0;e<2;e++){ St s; s.p=UNK;s.e=e;s.pb=-5; rec(s,0); }
- // pass starts at "a 0" after a copied prefix w[0..i)
- for(int i=0;i<(int)w.size();i++) for(int a=0;a<LIM;a++){ St s; for(int j=0;j<i;j++){ s.in.push_back(w[j]); s.out.push_back(w[j]); s.birth.push_back(-1);} s.in.push_back(a); s.in.push_back(0); s.p=a+2; s.e=0; s.pb= i==0? D:-7; if(i==0){ s.pb=-1; } D=-9; rec(s,0); D=d; } }
-int main(int c,char**v){ if(c<6){ puts("usage: run_limit LIMIT CONTEXT PATTERNS COUNTS OUT"); return 1; } LIM=atoi(v[1]); if(getenv("TH")) TH=atof(getenv("TH")); int MD=atoi(v[2]); size_t MP=atol(v[3]); for(int m=1;m<=6;m++){ ifstream f(string(v[4])+to_string(m)); string l; while(getline(f,l)){ istringstream q(l); int z; double n; q>>n; string w; while(q>>z) w+=(char)z; smp[m][w]=n; if(m==1) NT+=n;} }
- set<V> allowed; MLEN=c>5?atoi(v[5]):6;
- auto small=[&](const V&u){ for(int l=2;l<=(int)u.size();l++) for(size_t i=0;i+l<=u.size();i++){ V f(u.begin()+i,u.begin()+i+l); if(l>6||allowed.count(f)) continue; string g(f.begin(),f.end()); if(cnt(g)>0) continue; double den=cnt(g.substr(1,l-2)); if(den>0&&cnt(g.substr(0,l-1))*cnt(g.substr(1))/den>=TH) return f; } if(insample(u)||allowed.count(u)) return V(); return u; };
- auto ins=[&](const V&u){ P.insert(u); PS.insert(string(u.begin(),u.end())); maxlen=max(maxlen,(int)u.size()); };
- for(int x=LIM;x<LIM+14;x++) ins({x}); map<int,int> usedD; long tot=0;
- for(int pass=1;;pass++){ deque<V> Q(P.begin(),P.end()); long changes=0; usedD.clear();
-  while(!Q.empty()){ V w=Q.front();Q.pop_front(); if(!P.count(w)) continue; tot++; bool okd=false; vector<V> add; V hit; int d=0; for(;d<=MD;d++){ pre(w,d); add.clear(); bool bad=false; for(auto&u:res) if(!forb(u)){ V f=small(u); if(f.empty()){ bad=true; hit=u; break; } add.push_back(f);} if(!bad){okd=true;break;} }
-   if(!okd){ if(w.size()==1){ printf("letter %d reachable from",w[0]); for(int x:hit)printf(" %d",x); puts(""); return 0; } allowed.insert(w); P.erase(w); PS.erase(string(w.begin(),w.end())); changes++; if(allowed.size()%200==1){ printf(" allow %zu:",allowed.size()); for(int x:w)printf(" %d",x); printf("  from"); for(int x:hit)printf(" %d",x); printf(" | patterns %zu open %zu\n",P.size(),Q.size()); fflush(stdout);} continue; }
-   usedD[d]++; if(getenv("V")&&add.size()&&w.size()>4&&tot%50==0){ printf("  w"); for(int x:w)printf(" %d",x); printf(" <-"); for(int x:add[0])printf(" %d",x); printf(" of %zu | P %zu Q %zu allowed %zu\n",add.size(),P.size(),Q.size(),allowed.size()); fflush(stdout);} sort(add.begin(),add.end(),[](const V&a,const V&b){return a.size()<b.size();}); for(auto&u:add) if(!forb(u)){ ins(u); Q.push_back(u); changes++; } if(P.size()>MP){ puts("too many"); return 0; } }
-  map<int,int> L; for(auto&u:P)L[u.size()]++; printf("pass %d: changes %ld patterns %zu, allowed %zu, by length:",pass,changes,P.size(),allowed.size()); for(auto&x:L)printf(" %d:%d",x.first,x.second); printf("; left context:"); for(auto&x:usedD)printf(" %d:%d",x.first,x.second); puts(""); fflush(stdout);
-  if(!changes){ puts("CLOSED"); FILE*f=fopen(c>5?v[5]:"closed.txt","w"); for(auto&u:P){ for(int x:u)fprintf(f,"%d ",x); fputs("\n",f);} return 0; } } }
+using namespace std; typedef string S; // a stretch of runs, one char for the length of each run
+static const double CHANCE=100; static int LIM,LEN;
+static unordered_map<S,double> seen[7]; static double total=0; static set<S> withdrawn, listed; static size_t longest=1;
+static double count(const S&w){ if(w.empty()) return total; auto i=seen[w.size()].find(w); return i==seen[w.size()].end()?0:i->second; }
+static bool ends_forbidden(const S&u){ for(size_t l=1;l<=u.size()&&l<=longest;l++) if(listed.count(u.substr(u.size()-l))) return true; return false; }
+// the piece of u to forbid; if none is significant, the least expected one that never occurs; empty if every piece occurs or is withdrawn
+static S piece(const S&u){ S best; double most=-1;
+ for(int l=2;l<=LEN;l++) for(size_t i=0;i+l<=u.size();i++){ S w=u.substr(i,l); if(count(w)>0||withdrawn.count(w)) continue;
+  double middle=count(w.substr(1,l-2)), expect= middle>0? count(w.substr(0,l-1))*count(w.substr(1))/middle : 0;
+  if(expect>=CHANCE) return w; if(expect>most){ most=expect; best=w; } }
+ return best; }
+// mode COPY: left of the pass; START: the pass starts at "a 0"; PASS: p ones pending (-1 unknown), e = 1 if the first one of the next run is used;
+// REST: the pass has ended and the rest is copied. fresh: the pending run may be the first run of W. m: how much of W is written (bit set)
+enum {COPY,START,PASS,REST};
+struct State{ int from,run,mode,p,e; bool fresh; int m; };
+// all ways to write W; false (and the stretch in "how") if one of them has to be admitted
+static bool search(const S&W,set<S>&add,S&how){ int n=W.size(),ALL=1<<n; vector<State> q; unordered_set<S> known; vector<S> fresh_add;
+ auto path=[&](int i){ S u; for(;i>=0;i=q[i].from) if(q[i].run>=0) u+=(char)q[i].run; reverse(u.begin(),u.end()); return u; };
+ auto push=[&](int from,int run,int mode,int p,int e,bool fresh,int m){ q.push_back({from,run,mode,p,e,fresh,m}); S u=path(q.size()-1); if(run>=0&&ends_forbidden(u)){ q.pop_back(); return; }
+  S k{(char)mode,(char)p,(char)e,(char)fresh,(char)m}; k+= u.size()>longest-1? u.substr(u.size()-(longest-1)) : "|"+u; if(!known.insert(k).second) q.pop_back(); };
+ auto write=[&](int m,int run,bool first){ int r=0; for(int j=1;j<n;j++) if(m>>j&1&&W[j]==run) r|=2<<j; if(first&&W[0]==run) r|=2; return r; };
+ bool ok=true; auto written=[&](int from,int run){ S u=path(from)+(char)run; if(ends_forbidden(u)) return; for(auto&w:fresh_add) if(u.find(w)!=S::npos) return;
+  S w=piece(u); if(w.empty()){ ok=false; how=u; } else fresh_add.push_back(w); };
+ for(int e=0;e<2;e++) push(-1,-1,PASS,-1,e,false,0);
+ push(-1,-1,COPY,0,0,true,0);
+ for(size_t h=0;h<q.size()&&ok;h++){ State x=q[h];
+  if(x.mode==START){ push(h,0,PASS,x.p,0,x.fresh,x.m); continue; }
+  for(int r= x.mode==COPY?0:1; r<LIM&&ok; r++){
+   if(x.mode!=PASS){ if(x.mode==COPY) push(h,r,START,r+2,0,x.fresh,x.m); int m=write(x.m,r,x.fresh); if(m&ALL) written(h,r); else if(m) push(h,r,x.mode,0,0,false,m); continue; }
+   int k=r-x.e,p=x.p,m=x.m,e=0; bool fresh=x.fresh,done=false,end=false; bool first= x.from<0; // the run in which the first run of W starts
+   auto out=[&](int y){ m=write(m,y,fresh); fresh=first; if(m&ALL) done=true; };
+   for(;k>3&&!done;k-=3){ out(p<0?-1:p+2); p=0; }
+   if(!done){ if(k==3) p= p<0?-1:p+4; else if(k==2){ p= p<0?-1:p+4; e=1; } else if(k==1){ out(p); p=1; } else { if(p==0) continue; out(p); end=true; } }
+   if(done){ written(h,r); continue; } if(!m&&(end||!fresh)) continue;
+   if(end) push(h,r,REST,0,0,false,m); else push(h,r,PASS,min(p,60),e,fresh,m); } }
+ if(ok) add.insert(fresh_add.begin(),fresh_add.end()); return ok; }
+int main(int c,char**v){ if(c<6){ puts("usage: run_limit LIMIT LEN COUNTS TAPE OUT"); return 1; } LIM=atoi(v[1]); LEN=min(6,atoi(v[2]));
+ for(int l=1;l<=6;l++){ ifstream f(S(v[3])+to_string(l)); S line; while(getline(f,line)){ istringstream q(line); double n; int x; q>>n; S w; while(q>>x) w+=(char)x; seen[l][w]=n; if(l==1) total+=n; } if(seen[l].empty()){ puts("no counts"); return 1; } }
+ { ifstream f(v[4]); S line; while(getline(f,line)){ istringstream q(line); S x,t(8,0); while(q>>x) t+=(char)(x=="."?0:atoi(x.c_str())); t+=S(8,1); // blank cells on the left are empty runs, on the right the tail
+   for(int l=1;l<=6;l++) for(size_t i=0;i+l<=t.size();i++) seen[l][t.substr(i,l)]+=1; } }
+ for(int x=LIM;x<=62;x++) listed.insert(S(1,(char)x));
+ for(int round=1;;round++){ longest=1; for(auto&w:listed) longest=max(longest,w.size()); set<S> add; vector<S> drop; S how;
+  for(auto&w:listed) if(!search(w,add,how)){ if(w.size()==1){ printf("a run of %d can be written from",w[0]); for(char x:how) printf(" %d",x); puts(""); return 1; } drop.push_back(w); }
+  for(auto&w:drop){ withdrawn.insert(w); listed.erase(w); } size_t before=listed.size(); for(auto&w:add) if(!withdrawn.count(w)) listed.insert(w);
+  if(round%10==1) printf("round %d: %zu patterns, %zu withdrawn so far\n",round,listed.size(),withdrawn.size());
+  if(drop.empty()&&listed.size()==before&&add.empty()){ FILE*f=fopen(v[5],"w"); for(auto&w:listed) if(w.size()>1){ for(size_t i=0;i<w.size();i++) fprintf(f,i?" %d":"%d",w[i]); fputs("\n",f); } fclose(f); printf("closed after %d rounds: %zu patterns\n",round,listed.size()-(63-LIM)); return 0; } } }

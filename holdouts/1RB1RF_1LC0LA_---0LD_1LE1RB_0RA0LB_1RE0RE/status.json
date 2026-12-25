@@ -12,19 +12,19 @@
  ],
  "asof": "Status as of 25 December 2026.",
  "verdict": [
-  "<b>The question is open.</b> Read in blocks of 6 cells, the tape is a periodic word with a few phase defects; the head moves them, and the largest block grows by a factor near 4/3 per phase, which suggests a Collatz-like map on the block lengths. The 50 sweep rules used in the first 10<sup>9</sup> steps are proved in Lean; the accelerated run reaches 9&middot;10<sup>11</sup> steps without a halt. The phase-to-phase map is now known as an exact tested rule on a list of numbers (<code>phase/README.md</code>). With random residues it halts about once per 2.5 million phases, so the machine probably halts, near 10<sup>600,000</sup> steps; an exact run of 401,075 phases found no halt."
+  "<b>The question is open.</b> Read in blocks of 6 cells, the tape is a periodic word with a few phase defects; the head moves them, and the largest block grows by a factor near 4/3 per phase, which suggests a Collatz-like map on the block lengths. The 50 sweep rules used in the first 10<sup>9</sup> steps are proved in Lean; the accelerated run reaches 9&middot;10<sup>11</sup> steps without a halt. The phase-to-phase map is now known as an exact tested rule on a list of numbers (<code>phase/README.md</code>). With random residues it halts about once per 2.5 million phases, so the machine probably halts, near 10<sup>600,000</sup> steps; an exact run of 2,500,622 phases found no halt."
  ],
  "halting_odds": {
   "asof": "25 December 2026",
   "log10_p_ever": 0,
   "p_ever": "about 1 in the random model (about 1 halt per 2.5 million phases)",
-  "p_hunt": "about 0.6 up to 2.5 million phases (estimated 14 hours on 4 cores)",
+  "p_hunt": "about 0.3 from 2.5 to 3.5 million phases (estimated 16 hours on 4 cores)",
   "outlook": "probably-halts-reachable",
   "route": "hunt",
   "target": "word",
   "model": "The tape is a list of numbers with an exact tested phase map. A halt needs three neighbouring numbers at the young end of the list to run out in the same phase; that leaves a token 2 in the tail, and a later phase meets it. With the first number replaced by a random one after each phase this happened 18 times in 45.4 million phases.",
   "proof": "None expected: tapes of the same shape do halt.",
-  "basis": "phase/README.md, phase/tail.cpp (random model), phase/engine.cpp (exact run, 401,075 phases, no halt and no stray token 2 so far)",
+  "basis": "phase/README.md, phase/tail.cpp (random model), phase/engine.cpp (exact run, 2,500,622 phases, no halt; one stray token 2, absorbed after two phases)",
   "confidence": "medium"
  },
  "claims": [
@@ -102,8 +102,8 @@
   },
   {
    "level": "trusted",
-   "title": "The phase map and an exact run of 401,075 phases",
-   "text": "The rule from one phase to the next on the list of block lengths, tested on random lists against the published token rules, and an exact multi-precision run by it: no halt in 401,075 phases, when the first number has 161,255 bits (the tape has about 2<sup>161,000</sup> cells).",
+   "title": "The phase map and an exact run of 2,500,622 phases",
+   "text": "The rule from one phase to the next on the list of block lengths, tested on random lists against the published token rules, and an exact multi-precision run by it: no halt in 2,500,622 phases, when the first number has 1,010,530 bits (the tape has about 2<sup>1,010,000</sup> cells).",
    "where": "<code>phase/README.md</code>, <code>phase/law.py</code>, <code>phase/engine.cpp</code>"
   },
   {

@@ -137,6 +137,18 @@
    "where": "<code>c/adaptive_memory.cpp</code>, checked against <code>c/drain.cpp</code>; README, section on short runs"
   },
   {
+   "level": "trusted",
+   "title": "No run of 22 or more ones is ever written while the tail lasts",
+   "text": "From tick 3,000 on. A list of 347 patterns of 2 to 4 neighbouring runs is closed: a tape without them, and without a run of 22 or more ones, stays so under every pass. The tape at tick 3,000 has none of them. The check is exhaustive and independent of the search that found the list. A run of 21 can be written, so 22 is the best limit for this method. It does not bound what the tail can lose.",
+   "where": "<code>run_limit_22.txt</code>, <code>c/run_limit_check.cpp</code>, <code>py/run_rule.py</code>; README, section \"The runs stay below 22\""
+  },
+  {
+   "level": "native",
+   "title": "No 22 ones in a row, at the level of single steps",
+   "text": "For every step from 300,000 on: either the regular stretch at the right end has run out before, or the tape has no 22 ones in a row whenever the machine is in state C, and no 41 ones in a row in any state. While a pass eats one run and writes another, the two can touch at the head, so the second number has to be larger. The certificate is a closed set of 2,387,598 situations given by two automata that follow the 347 patterns, checked by compiled code. It does not bound what the tail can lose.",
+   "where": "<code>runs_below_22</code>, <code>runs_below_41</code>, <code>lean/RunLimitProof.lean</code>, <code>tools/lean/TM/DfaPairRuns.lean</code>"
+  },
+  {
    "level": "open",
    "title": "Does it halt from blank tape?",
    "text": "Not known. The open part is the dynamics of the irregular region. <b>Next step (5 December 2026).</b> DeepMind's stack reduction (PR 57, compiled here) is the place to describe the irregular region: write the tick's rewrite of the region as an operation on that stack, and check whether the run lengths 2, 6 and 10 stay the only words. The random-tape screen says single and triple flips and block resamples never halt, so a halt needs something non-local; a closed language over the runs <code>1<sup>2</sup></code>, <code>1<sup>6</sup></code>, <code>1<sup>10</sup></code> and the tail <code>(10)<sup>n</sup></code> is the shape to try.",

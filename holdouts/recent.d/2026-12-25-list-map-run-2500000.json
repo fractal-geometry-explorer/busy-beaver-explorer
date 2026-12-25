@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-25",
+ "prs": [],
+ "kind": "run",
+ "title": "1RB1RF_1LC0LA_---0LD_1LE1RB_0RA0LB_1RE0RE: exact run to 2,500,622 phases, no halt",
+ "text": "The exact engine followed the list map of this machine for 2,500,622 phases (a tape of about 2^1,010,000 cells) without a halt. The warning sign of a halt, a stray token 2, appeared once, after phase 797,047, and was absorbed two phases later. With about one halt per 2.5 to 3.6 million phases a run this long passes without a halt 40 to 50% of the time, so the machine still probably halts. No machine changes status.",
+ "rests": "trusted computation (tested phase rule, exact arithmetic with checksums)",
+ "machines": [
+  "1RB1RF_1LC0LA_---0LD_1LE1RB_0RA0LB_1RE0RE"
+ ]
+}
