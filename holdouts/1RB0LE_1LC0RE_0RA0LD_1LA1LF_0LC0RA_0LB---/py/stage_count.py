@@ -4,12 +4,14 @@ usage (from this folder): python3 stage_count.py MACHINE [START [CHANGES]]
 
 Follows the run with stagerun.py from step START (2*10^7) through CHANGES (100) changes of stage and sorts each by the
 first theorem that covers it: wide (`stage_wide` or `change_absorbed_event`), narrow (`stage_narrow`), stage_z (Z not
-empty, StageZ.lean), short (`stage_short`, `stage_short0`, Short.lean) or none.  Changes at a chain that does not end in a
+empty, StageZ.lean), short (`stage_short`, `stage_short0`, Short.lean), merged
+(`stage_merged`, Merged.lean) or none.  Changes at a chain that does not end in a
 closed R (an open last item or a half-digit item) count as none.  For 1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RA_0LE--- and
 _0LB---, where Z is never empty, the run is followed from blank tape with wordchain.py and START is not used."""
 import sys
 from collections import Counter
 
+import merged_port
 import narrow_port
 import short_port
 import stage_change
@@ -35,7 +37,9 @@ def shape(machine, items, z):
         return 'wide'       # change_absorbed_event, for every Z of ones
     if narrow_port.covered(items, full, nz, z):
         return 'stage_z' if z else 'wide' if wide else 'narrow'
-    return 'short' if short_port.returned(machine, items, z) else 'none'
+    if short_port.returned(machine, items, z):
+        return 'short'
+    return 'merged' if machine in merged_port.T and merged_port.Fn(machine).ok(z, tuple(items), nz) else 'none'
 
 
 def kind(machine, ev):

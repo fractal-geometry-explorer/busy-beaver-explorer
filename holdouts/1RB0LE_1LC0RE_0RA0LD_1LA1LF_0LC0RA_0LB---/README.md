@@ -508,6 +508,22 @@ Of the first 400 changes of era from blank tape, 233 have a covered shape; the t
 `1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RA_0LB---/py/short_port.py` writes the file. Its `check` compares with direct runs. In 2,000 random covered chains direct runs always reach an event, and in the 1,000 of them with Z not empty the tape after the return is the computed one.
 Not covered: an empty Q above a P that fails at its second or third increment, and an empty P before an item that fails in phase a = 2 or 3. Chains with defects and left words with a junction cell are open too.
 
+**Every clean chain** (`stage_merged`, `item_sound`, `lean/Merged.lean`, kernel only). With an empty word next to the place where a
+unit fails, an item merges with the word before it, and the chain stays clean. `item` computes a unit into the chain with these cases
+too: an ordinary unit, the return, or an item that became digits of Z. `okM` says when that leads to another event, and it does for
+Z = 1^k and any left words of digits and separators. An increment of Q takes one visit, or two when Q is empty; from the 0 on
+its left both are the same run, so one rule serves for both. Of the first 400 changes of era from blank tape, 400 are covered (233 before;
+`stage_count.py`). In 6,000 random changes direct runs always reach an event and the computed chain is the
+one on the tape (`merged_port.py check 6000`). Left out are only a chain that the unit uses up whole, Z empty when the first Q after the return begins with fewer than two
+zero digits; none of these occurs in the 400 changes.
+
+**The layout itself is not an invariant** (`py/layout_halts.py`). Some clean layouts do halt: Z = 1, the chain (1, ∅) (∅, ∅) (∅, 1)
+(words Q, P) and N with the digits 0 1 2 1 (lowest first), that is `1011001011010 A>0 1010 11 0101 01 10 11 01 10 11 01 1010`, halt after
+294 steps. Of 40,000 random small layouts 168 halt, 135 of them with N = 0…0 1 2…2 1 at its low end; the more digits the chain has, the fewer
+halt. The real run moves away from this: the room in the chain (its binary digits less log2(3) times its words) grows from 4 to about 700
+in 400 changes. This is evidence, not a proof: a run of zeros at the low end of N makes many empty words and uses room up, and
+nothing here bounds such runs.
+
 The files are written by `1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RA_0LB---/py/wave_port.py` from those of `1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_1LE---`. Its
 `check` compares the law with direct runs: 1,500 random chains, no mismatch. Narrower
 words and the lemma `StageChanges` are still open.
