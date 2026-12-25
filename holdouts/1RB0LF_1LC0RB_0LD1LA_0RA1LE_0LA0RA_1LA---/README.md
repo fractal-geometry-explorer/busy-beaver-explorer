@@ -137,6 +137,20 @@ Open.
   the constants and the short runs at the right end. Tails of the same shapes with other short lengths do halt.
   The mirror machine `1RB0LA_0RC1RD_0LD1RE_1LA0RF_0RD0LD_1RD---` has the same table from another start state, so
   the same analysis applies to it.
+- **The large-run model never came closer to a halt than a factor of 2, and the inequalities that would prove it are
+  not closed yet** (25 December 2026, `py/group_model.py`; computed, not proved). In the model lengths are real
+  numbers and every parity is free, so it allows more than the machine does (constants are still ignored). Its state
+  is a list of groups, and a halt needs a group with d < V, where V is the longest life of what lies behind it. An
+  opponent that picks all outcomes and keeps the tapes closest to a halt found no halt; d/V came down to 2.05, and to
+  2.000 when it was steered by nearly preserved inequalities, never below 2.
+  **Attempt at a proof**: finitely many linear inequalities on windows of up to 6 neighbouring groups, preserved by
+  every stage at every depth. Adjusting about 270 of them together (sequential linear programming) leaves a largest
+  error of 0.0005, relative to the length behind the window, down from 0.005; it has to be 0. It levels off there. Three
+  suspected causes were tested and are not it: inequalities false on some reachable tape (7 of 287 were; repaired,
+  same level), the margin kept on the data, and missing facts about single groups (up to 360 facets of the
+  observed hull added as free assumptions, same level).
+  What helped: starting from d >= 1.5 V instead of d >= V, minimising the largest error instead of the sum, and
+  replacing the inequalities a critical check uses by their combination on the whole window.
 - **The run is the orbit of one integer under a first-return map** (24 December 2026, `py/return_map.py`; trusted,
   same replay and jump heuristic as `py/fast_rounds.py`). The tail of the round start keeps coming back to the
   short tail: 346 of the first 2,000 round starts are `A> 1 (01)^4 1 (01)^N 0 (01)^13`. Such a tape is the single
@@ -200,6 +214,7 @@ gcc -O2 -o tok holdouts/1RB0LF_1LC0RB_0LD1LA_0RA1LE_0LA0RA_1LA---/c/tok.c && ./t
 gcc -O2 -o nbhd holdouts/1RB0LF_1LC0RB_0LD1LA_0RA1LE_0LA0RA_1LA---/c/nbhd.c && ./nbhd 1RB0LF_1LC0RB_0LD1LA_0RA1LE_0LA0RA_1LA--- 1000000000 A 1
 python3 holdouts/1RB0LF_1LC0RB_0LD1LA_0RA1LE_0LA0RA_1LA---/py/sweeps.py table; python3 holdouts/1RB0LF_1LC0RB_0LD1LA_0RA1LE_0LA0RA_1LA---/py/sweeps.py events 2e12   # the transducers; round starts (2 minutes)
 g++ -O2 -o pass_check holdouts/1RB0LF_1LC0RB_0LD1LA_0RA1LE_0LA0RA_1LA---/c/pass_check.cpp && ./pass_check 25; python3 holdouts/1RB0LF_1LC0RB_0LD1LA_0RA1LE_0LA0RA_1LA---/py/margins.py 400 1   # what a halt needs; the adversary test
+python3 holdouts/1RB0LF_1LC0RB_0LD1LA_0RA1LE_0LA0RA_1LA---/py/group_model.py 12   # the large-run model and the opponent (30 seconds)
 python3 holdouts/1RB0LF_1LC0RB_0LD1LA_0RA1LE_0LA0RA_1LA---/py/return_map.py orbit 345; python3 holdouts/1RB0LF_1LC0RB_0LD1LA_0RA1LE_0LA0RA_1LA---/py/return_map.py 8 10008   # the first-return map (4 minutes; 25 minutes on one core)
 python3 holdouts/1RB0LF_1LC0RB_0LD1LA_0RA1LE_0LA0RA_1LA---/py/fast_rounds.py 2000 --tails   # 2,000 rounds and the pieces of the tails (1 minute)
 python3 holdouts/1RB0LF_1LC0RB_0LD1LA_0RA1LE_0LA0RA_1LA---/py/closure_gaps.py   # the closure test; --lean writes lean/Closure.lean

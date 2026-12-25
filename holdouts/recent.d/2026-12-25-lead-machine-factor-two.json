@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-25",
+ "prs": [],
+ "kind": "computation",
+ "title": "1RB0LF_1LC0RB_0LD1LA_0RA1LE_0LA0RA_1LA---: in the large-run model an opponent never gets closer to a halt than a factor of 2",
+ "text": "In the large-run model of this machine lengths are real numbers and every parity is free. A halt needs a group whose length d is below V, the longest life of the groups behind it. py/group_model.py lets an opponent choose all outcomes and keep the tapes closest to a halt: no halt, and d/V never fell below 2 (2.05 in the script, 2.000 in a steered search). A proof would follow from finitely many linear inequalities that every stage preserves, plus the constants. About 270 inequalities adjusted together leave a largest error of 0.0005, where 0 is needed, and the method levels off there. Nothing is proved and the machine stays open.",
+ "rests": "computation in a model, not proved",
+ "machines": [
+  "1RB0LF_1LC0RB_0LD1LA_0RA1LE_0LA0RA_1LA---"
+ ]
+}
