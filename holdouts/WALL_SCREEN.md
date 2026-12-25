@@ -152,3 +152,86 @@ an exact map whose orbit decides the halt, so no Lean file was written.
 | fewer than 10 turns | 1 |
 
 These say only that this method fails, not that a halt is possible there.
+
+## How far the stretch ever falls back (25 December 2026)
+
+The method that settled `1RB0RF_1LC0RC_0LD1LC_1RE1LB_1RF---_1LE1RA` follows every loss of the regular stretch until none is left. It can only work if
+the stretch, once built, never loses much. `tools/c/setback_screen.c` measures that for the 453 open machines at both ends: the setback
+is the largest drop of the stretch below its longest length so far, over 2·10^8 steps. Three machines, whose
+stretch is measured anew over its full length each time and so takes much longer, were run for 2·10^7 steps only:
+`1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA`, `1RB0LA_1RC---_0LD1RD_0RB0RE_0RF0LD_1LF0LA` and
+`1RB0LA_1RC---_1RD1RA_1LE1RF_1LC1LE_0RC0RD`. The second of them also has a growing stretch with a small setback (right end, period 1,
+97,822 cells, setback 1); it is not in the table, because its README already shows that this wall collapses later.
+
+**63 cases** have a stretch that keeps growing (periods up to 12) with a setback below 150 cells. "46, then 64" gives the setback after a sixteenth of the run and at its end. The last column is the outcome of the second
+screen above at that end; the stretch protects the machine only where the set closes.
+
+| machine | end | period | stretch at the end | setback | second screen |
+|---|---|---|---|---|---|
+| `1RB0RC_1LC0RB_1RE1LD_0LB0LF_---0RA_1LB1LD` | right | 3 | 2,182 | 46, then 64 | closes |
+| `1RB0RD_0LC1LD_1RA1LA_1RE1LB_---0RF_1RA1RF` | right | 1 | 4,992 | 9 | closes |
+| `1RB0RE_1RC1RE_1LD1LC_0RB0LC_1RF0RB_---1RA` | right | 8 | 15,778 | 42, then 124 | closes |
+| `1RB1LA_1RC1RD_0LA0LD_1RE1LC_0RF0LF_---0RA` | right | 5 | 8,321 | 2 | closes |
+| `1RB1LD_0LC0RA_1RA1LC_1RE0LC_---1RF_0RD0RB` | right | 2 | 5,366 | 9 | closes |
+| `1RB1RA_0LC0RF_1LD1LC_1RE1LB_---0RA_1RF0RD` | right | 1 | 13,640 | 22, then 24 | closes |
+| `1RB1RA_1LC1RE_---0LD_1LE1LD_0RA0LF_1LF0LB` | left | 1 | 13,641 | 22, then 24 | closes |
+| `1RB---_0RC1RD_1LD1LF_1LE0RB_1RF1LD_1LA0LC` | right | 1 | 3,956 | 10 | too large |
+| `1RB---_1LC0RF_1RF0LD_0LE1LC_0RC0LC_1RB0RA` | right | 2 | 6,134 | 5 | too large |
+| `1RB0LD_1RC0RB_1RD1RF_1LE0LD_1RB1LA_---0RE` | right | 4 | 22,294 | 87 | too large |
+| `1RB0LE_0LC0RF_1LD1LC_1RA0RD_0LA1LA_1RD---` | right | 4 | 15,574 | 0 | too large |
+| `1RB0LE_0RC0RA_1RD1RB_0LA0RB_1LF---_1LD1LF` | right | 2 | 933 | 41, then 48 | too large |
+| `1RB0LE_1LC0RA_1RD0RC_1LA0LD_1LB0LF_1LC---` | right | 2 | 3,046 | 14 | too large |
+| `1RB0LE_1RC0LB_1RD1RF_1RE0RB_1LA0RD_0RE---` | left | 9 | 18,918 | 9 | too large |
+| `1RB0LF_1RC0RB_0RD0RA_1RE0LD_1LF---_1LA1LF` | left | 2 | 7,070 | 3 | too large |
+| `1RB0RA_1RC0RF_1RD1LE_1RE---_1LF1LE_1RA0LE` | left | 2 | 7,469 | 3 | too large |
+| `1RB0RB_0LC0RA_1LE1LD_0LE---_1LF0LC_1RA1LB` | right | 2 | 2,580 | 0 | too large |
+| `1RB0RC_1LC0LD_1RA0LB_1LE0RA_1RA1LF_0LC---` | right | 7 | 17,550 | 63 | too large |
+| `1RB0RE_1LC1RD_1LD0LD_0RE0LC_1RA1RF_0RA---` | left | 2 | 2,538 | 0 | too large |
+| `1RB0RF_1RC0LE_1LD0LC_1RE0RD_1LB0RA_1RC---` | left | 2 | 2,998 | 5 | too large |
+| `1RB1RC_1LC0RE_1LD0LB_1RA1LC_1RA0RF_---0RC` | left | 1 | 16,219 | 0 | too large |
+| `1RB1RC_1LC0RE_1LD0LB_1RA1LC_1RA0RF_---1RE` | left | 1 | 16,235 | 0 | too large |
+| `1RB1RE_1RC0RF_0LD---_1LE1LD_1RA0LB_0RE1LC` | right | 1 | 1,143 | 8 | too large |
+| `1RB1RF_1LC0LB_1RE1LD_1RE0LB_1RA0RE_---0RC` | right | 4 | 27,922 | 2 | too large |
+| `1RB1RF_1RC0RA_1LD1RE_1LE0LE_0RA0LD_0RB---` | left | 2 | 2,558 | 0 | too large |
+| `1RB---_0RC0RF_0RD0RA_1RE0LB_1LF0LE_1RC0LE` | left | 2 | 19,106 | 0 | reaches a halt |
+| `1RB---_1RC1RB_1LD0RB_1LE0LD_0LF0LC_1LA1RA` | right | 2 | 7,405 | 3 | reaches a halt |
+| `1RB0LA_0RC1LF_0RD0LA_1LD0LE_1RB1LF_---1LA` | right | 4 | 10,451 | 0 | reaches a halt |
+| `1RB0LB_1RC1LE_1LD0RF_---1LB_0LA0LC_1LB1RA` | right | 2 | 7,659 | 0 | reaches a halt |
+| `1RB0LE_0RC0RA_1LD0LC_1LA0LB_1RA1LF_---0LC` | right | 6 | 17,243 | 34 | reaches a halt |
+| `1RB0LE_0RC0RA_1RD1RF_1LA0LD_1LD0RF_1RB---` | right | 2 | 18,080 | 1 | reaches a halt |
+| `1RB0LF_1RC0RB_0RD0RA_1RE1LE_1RF---_1LA1LF` | left | 2 | 7,451 | 3 | reaches a halt |
+| `1RB0LF_1RC0RB_1LD0RA_0LE0LC_1LB1LF_1LD---` | left | 2 | 18,079 | 1 | reaches a halt |
+| `1RB0RA_1LC0RA_0LF0LD_1LE---_0LC0LB_1LA0RE` | right | 2 | 19,122 | 0 | reaches a halt |
+| `1RB0RA_1LC0RC_1LF0RD_1RA1LE_0LC---_1LD0LA` | left | 3 | 16,689 | 0 | reaches a halt |
+| `1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LF---_0RD1LB` | left | 2 | 4,886 | 62 | reaches a halt |
+| `1RB0RA_1LC0RE_0LD0LB_1LA1LF_1RA0LF_1LC---` | left | 2 | 18,077 | 1 | reaches a halt |
+| `1RB0RA_1RC0RF_0RD1LE_0LE---_1LF1LE_1RA0LC` | left | 2 | 6,043 | 4 | reaches a halt |
+| `1RB0RB_1LC1RA_0LF0LD_1LE1RB_1RA1LC_---1LA` | right | 6 | 14,066 | 0 | reaches a halt |
+| `1RB0RB_1RC1RA_0LD1LC_0RA1LE_1LF0LC_---1LA` | right | 6 | 19,923 | 0 | reaches a halt |
+| `1RB0RC_1LC0RB_1RE1LD_0LB0LF_---0RA_1LB1LD` | left | 7 | 7,841 | 4 | reaches a halt |
+| `1RB0RC_1RC1RA_1LD0RA_0LE1RA_---1LF_1RB0LF` | left | 11 | 30,570 | 0 | reaches a halt |
+| `1RB0RD_1LC0RA_1LF1LD_0RE0LC_---1LB_1RB1RC` | left | 2 | 16,251 | 0 | reaches a halt |
+| `1RB0RD_1RC1LE_1LD---_1RF0LE_1LD1LE_1RA0RF` | left | 2 | 7,253 | 3 | reaches a halt |
+| `1RB0RE_1LC0RA_0LD1LB_1LA1LF_0LB0RD_0LB---` | left | 8 | 11,171 | 104 | reaches a halt |
+| `1RB0RF_1LC1RD_1LA1LC_1RA1RE_1RB0RB_---0LC` | right | 9 | 14,073 | 18 | reaches a halt |
+| `1RB1LA_1RC1RE_1RD0RD_1LA1RC_1RF0LE_1RA---` | right | 6 | 16,008 | 0 | reaches a halt |
+| `1RB1LC_1RC---_1LD1LC_1RE0LC_1RF0RE_1RA0RD` | left | 2 | 7,484 | 3 | reaches a halt |
+| `1RB1LD_1LC---_1RE0LD_1LC1LD_1RF0RE_1RA0RC` | left | 2 | 7,261 | 3 | reaches a halt |
+| `1RB1LD_1RC0RC_1LD1RB_1LF0LE_0LA1LE_---1LB` | left | 6 | 19,970 | 0 | reaches a halt |
+| `1RB1LD_1RC0RC_1LD1RB_1LF0LE_0LA1LE_---1LB` | right | 6 | 19,918 | 0 | reaches a halt |
+| `1RB1LF_1LC1RB_1LE1LD_1LB0RD_1LF---_1LA0LA` | left | 6 | 16,008 | 0 | reaches a halt |
+| `1RB1RA_1LC0LF_1RA1LD_1LB1LE_1LC0LC_---0RA` | left | 9 | 11,925 | 28 | reaches a halt |
+| `1RB1RA_1LC0RA_1LD0LC_0LE0LB_1LF1RF_1LA---` | right | 2 | 7,279 | 4 | reaches a halt |
+| `1RB1RD_1LC0LC_1RD1LB_1RF0RE_0RA1RE_---1RB` | right | 6 | 16,622 | 0 | reaches a halt |
+| `1RB1RD_1LC0RD_0LE1RD_1RA0RB_---1LF_1RA0LF` | left | 11 | 30,438 | 0 | reaches a halt |
+| `1RB1RD_1LC1RA_---1LD_1LE0RA_1LF0LE_0RB0LB` | right | 8 | 17,791 | 0 | reaches a halt |
+| `1RB1RE_1LC1LA_1RA0LD_1LC0LE_0LF0RA_---1RC` | right | 2 | 16,253 | 0 | reaches a halt |
+| `1RB1RE_1RC0LD_1LB---_1RA1LD_1RA0RF_1RE0LC` | right | 8 | 10,169 | 26 | reaches a halt |
+| `1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RD---_0RC0LA` | right | 8 | 11,171 | 104 | reaches a halt |
+| `1RB---_1LC0LC_1RD1LB_1LE1RD_0LA1LF_1LD0RF` | left | 6 | 15,341 | 6 | no stretch or word found |
+| `1RB0LC_1RC1RA_1RD0RF_0LE---_1LA1LE_0RA1LD` | right | 1 | 727 | 51 | no stretch or word found |
+| `1RB0RD_1LC0RA_1LA0LB_1RE0LC_1LD1RF_0RB---` | left | 7 | 8,226 | 0, then 50 | no stretch or word found |
+
+**No new candidate.** Where the set closes, the machines are the ones already known from the first two screens. In `1RB0RC_1LC0RB_1RE1LD_0LB0LF_---0RA_1LB1LD`
+and `1RB0RE_1RC1RE_1LD1LC_0RB0LC_1RF0RB_---1RA` the setback still grows with the run (91 cells for the first after 6·10^10 steps), so a bound is not in
+sight. In all other cases the stretch is safe but a halt inside the tape is not excluded.

@@ -13,7 +13,7 @@
  "asof": "Status as of 25 December 2026.",
  "verdict": [
   "<b>The question is open.</b> Lean proves two crossings the run uses and the situations that lead to a halt (kernel), and no halt in the first 10<sup>7</sup> steps (<code>native_decide</code>); the C simulator finds no halt in 10<sup>9</sup> steps.",
-  "<b>What it does.</b> The head sweeps the whole tape. The background is the alternating word <code>1010&hellip;</code>, broken every few cells by a defect (<code>00</code>, <code>11</code>, <code>111</code>, &hellip;). The sweeps move the background past the head unchanged in shape (A carrying a 1 turns <code>01</code> into <code>10</code>; B turns <code>0101</code> into <code>1010</code>) and rearrange the defects; their pattern has no visible order.",
+  "<b>What it does.</b> The head moves back and forth between the two ends, but turns back many times at irregular places in between. The background is the alternating word <code>1010&hellip;</code>, broken every few cells by a defect (<code>00</code>, <code>11</code>, <code>111</code>, &hellip;). The sweeps move the background past the head unchanged in shape (A carrying a 1 turns <code>01</code> into <code>10</code>; B turns <code>0101</code> into <code>1010</code>) and rearrange the defects; their pattern has no visible order.",
   "<b>Where a halt would come from.</b> Only D reading a 0 halts; D is entered from C reading a 0, so <code>0 C&gt;0</code> halts. In 2&middot;10<sup>8</sup> steps D always reads a 1.",
   "<b>The left end repeats, but that is not a proof.</b> A halt can only happen at the left end, where the first 64 cells alternate between two words. Lean proves that both words can still lead to a halt with another tape behind them, so the cells near the end do not decide the machine (<code>lean/LeftEnd.lean</code>)."
  ],
@@ -66,6 +66,12 @@
    "title": "No halt in the first 5.30&middot;10<sup>9</sup> steps (accelerated run, blocks of 6 and a back symbol)",
    "text": "The run-length simulator <code>tools/c/rleaccel.cpp</code> (blocks of 6 cells, with a back symbol: the head carries the block behind it, as in Quick_Sim, runs of a block crossed in one step, and cycle jumps, each used only after its one-cycle rule has been proved symbolically for all lengths above the minimums it needs; tested cell for cell against direct runs) runs 218,600,000 macro steps from blank tape without a halt, in 240 seconds. That is more than 5.30&middot;10<sup>9</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.",
    "where": "<code>g++ -O2 -o rleaccel tools/c/rleaccel.cpp && ./rleaccel 1RB0LB_1RC1LE_1LD0RF_---1LB_0LA0LC_1LB1RA 6b 218600000</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "How much of the ordered left end a random tape can destroy",
+   "text": "The first D cells of a real left end were put in front of random cells and followed for 60 rounds. With D = 400 (6,816 trials) the first 64 cells never took a new form, but in 7 percent of the trials fewer than 160 cells still agreed with the real run at some round. With D = 60 the ordered part was nearly always broken. No trial halted. So a longer ordered part protects better, but no depth was found at which the loss stops.",
+   "where": "<code>c/tail_loss.cpp</code>"
   },
   {
    "level": "heuristic",
