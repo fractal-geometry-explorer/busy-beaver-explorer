@@ -231,7 +231,7 @@ def use(m, D):
         if r["digits"] > 15:
             t += f". The largest number in its state then had {r['digits']:,} digits"
         u.append(t + " (`tools/outside/runs.json`).")
-    if not (r or m in D["deep"]["machines"] or m in D["wordrun"]):
+    if not (r or m in D["deep"]["machines"] or m in D["wordrun"] or m in D["counters"]):
         u.append("No simulation here has used an outside map." if m in D["maps"] else
                  "No runnable outside map, so no simulation here uses one.")
     if ours:

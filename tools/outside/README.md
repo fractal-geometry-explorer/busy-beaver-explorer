@@ -6,7 +6,7 @@ Everything other people have published about a holdout, next to the machine it i
 |---|---|
 | `OUTSIDE.md` | DeepMind's reduction (their description and proved rules), busycoq theorems, other repositories, wiki, tracker, and what was used here. All 608 machines. |
 | `outside/dm_map.lean` | DeepMind's reduction as a plain Lean 4 program, without Mathlib. 290 machines. |
-| `counters/` (here) | 11 more reductions whose step rules are only inside the proofs, written out by hand as programs: two maps on pairs of binary counters (5 machines) and one odometer (6 machines). |
+| `counters/` (here) | 13 more reductions whose step rules are only inside the proofs, written out by hand as programs: two maps on pairs of binary counters (5 machines), one odometer (6 machines), and one odometer whose digits also multiply (2 machines, `multiplier.py`, with our own jump and exact step counts). |
 | `halt_shapes/` (here) | Tapes that DeepMind proves halting, as short shapes, for 321 machines, and how close each run comes to them. Compared with our near misses in [`holdouts/HALT_SHAPES.md`](../../holdouts/HALT_SHAPES.md). |
 
 Which reductions are still not run or used: [`holdouts/OUTSIDE_USAGE.md`](../../holdouts/OUTSIDE_USAGE.md).
@@ -25,7 +25,7 @@ missing; in one made from their step function it means the machine halts. No run
 
 ```sh
 python3 tools/outside/counters/run.py check             # every rule against direct runs, about 10 seconds
-python3 tools/outside/counters/run.py run 60 MACHINE    # uses gmpy2 if it is installed (much faster for the counters)
+python3 tools/outside/counters/run.py run 60 MACHINE    # uses gmpy2 if it is installed (much faster for the pairs of counters)
 ```
 
 ## What does not run yet, and why

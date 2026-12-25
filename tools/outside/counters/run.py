@@ -19,6 +19,7 @@ from concurrent.futures import ThreadPoolExecutor
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
+import multiplier  # noqa: E402
 import needle3  # noqa: E402
 import needle5  # noqa: E402
 import odometer  # noqa: E402
@@ -34,10 +35,12 @@ NEEDLES = {
     "1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RB0RF_1RC---": (needle3, (0, 0, 2, 1), 1, False),
     "1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RB0RF_0RB---": (needle3, (0, 0, 2, 1), 1, False),
 }
-MACHINES = list(NEEDLES) + list(odometer.MACHINES)
+MACHINES = list(NEEDLES) + list(odometer.MACHINES) + multiplier.MACHINES
 
 
 def file_of(m):
+    if m in multiplier.MACHINES:
+        return "multiplier.py"
     return NEEDLES[m][0].__name__ + ".py" if m in NEEDLES else "odometer.py"
 
 
@@ -93,6 +96,8 @@ class Odo:
 
 
 def machine(m):
+    if m in multiplier.MACHINES:
+        return multiplier.Multiplier(m)
     return Needle(m) if m in NEEDLES else Odo(m)
 
 
@@ -119,7 +124,8 @@ def check(ms):
                 bound.append(n)
             r = [int(x) for x in subprocess.run([reach, m, "3e8"], input="\n".join(lines) + "\n", text=True,
                                                 capture_output=True).stdout.split()]
-            bad = sum(x < n for x, n in zip(r, bound)) + len(lines) - len(r)
+            exact = m in multiplier.MACHINES        # its step counts are exact; a halt is counted as 0
+            bad = sum(x < n or exact and n > 0 and x != n for x, n in zip(r, bound)) + len(lines) - len(r)
             return m, f, len(T), len(lines), halts, bad
 
         failed = 0
@@ -148,6 +154,17 @@ def rules_text(m):
 
 
 def long_run(m, seconds, exe):
+    if m in multiplier.MACHINES:
+        M, s, steps, n, last, t0 = machine(m), None, 47, 0, 47, time.time()
+        s = M.start
+        while time.time() - t0 < seconds:
+            near, k = M.near, M.step(s)
+            n, steps = n + 1, steps + k
+            if M.near > near:
+                last = steps
+            if not k:
+                return {"macro": n, "log10": len(str(steps)) - 1, "end": "HALT"}
+        return {"macro": n, "log10": len(str(steps)) - 1, "end": "ran", "near": M.near, "near_last_log10": len(str(last)) - 1}
     if m not in NEEDLES:
         text, K = rules_text(m)
         o = subprocess.run([exe, str(seconds), str(K)], input=text, text=True, capture_output=True).stdout.split()

@@ -75,5 +75,23 @@
   "macro": 1654400,
   "map": "needle5.py",
   "seconds": 400
+ },
+ "1RB1RD_1LC0RD_1RE0LD_0RE0LF_0LB0RA_0LC---": {
+  "end": "ran",
+  "log10": 100,
+  "macro": 76384,
+  "map": "multiplier.py",
+  "near": 846,
+  "near_last_log10": 99,
+  "seconds": 400
+ },
+ "1RB1RF_1LC0RD_1RE0LD_0RE0LF_0LB0RA_0LC---": {
+  "end": "ran",
+  "log10": 99,
+  "macro": 75383,
+  "map": "multiplier.py",
+  "near": 878,
+  "near_last_log10": 99,
+  "seconds": 400
  }
 }
