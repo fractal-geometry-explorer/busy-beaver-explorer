@@ -94,7 +94,7 @@ over 4,000 T on the tape after 6,376 turns the chance is below 10^-300. Heuristi
 
 **Why this is not a proof.** Whether a defect passes a T depends on how often that T was visited modulo 3, that is, on digits of
 numbers like 36^k / 3^n. A proof must exclude that these digits ever line up along the whole tape, which looks like the open questions
-on the digits of powers of 2 in base 3. The halts outside this one (outer modes of the stack reduction) are not covered.
+on the digits of powers of 2 in base 3. The halts outside this one (outer modes of the stack reduction) are not covered by this argument, but `halts_iff` (next section) puts every halt after a counter overflow.
 
 **Jump simulator.** `py/digit_jump.py` does each clean stretch in one jump, step count included. Checked against the
 plain machine at 1,656 configurations up to step 2,878,177 (`check`); an earlier version, equal to it over 20,000 outer moves, was
@@ -104,6 +104,56 @@ misses up to 10^11 steps. No halt in 10^283 steps.
 `c/digit_jump.cpp` is the same program in C++. After each of the first 400,000 outer moves, up to 10^101.9 steps, it agrees with
 `py/digit_jump.py` in step count, mode and both stacks (`py/digit_compare.py`). In 28 minutes it made 64,128,000 outer moves:
 no halt in 10^1,271 steps, 25,134 cells on the tape at the end.
+
+## A stack counter, and a halt only after an overflow (25 December 2026)
+
+With its states renamed (E, F, B, C, A, D to A, B, C, D, E, F) this machine is `1RB0LD_0RC---_1LD0RF_0LE0RC_1RC1LF_0LA1LB`.
+The odometer tokens of [`1RB0LD_0RC---_1LD0RF_0LE0RA_0RA1LF_0LA1LB`](../1RB0LD_0RC---_1LD0RF_0LE0RA_0RA1LF_0LA1LB/README.md) (L0 = `0010`, L1 = `1010`, L2 = `110` right of the head, a stream
+of bits left of it) work here too. The rules on the stack (state B here) are the same as there; only the rules on the
+stream (state E here) differ:
+
+| stream | rule | steps |
+|---|---|---|
+| `0` | a call on the stack, the 0 becomes 1 | 6 |
+| `100` | push L2 | 13 |
+| `110` | becomes `000` | 12 |
+| `1010` | push L0 | 4 |
+| `1110` | push L1 | 6 |
+| `10110` | push L1, a 0 stays | 16 |
+| `11110` | becomes `00100` | 16 |
+| `10111`, `11111` | halt | 4, 6 |
+
+`python3 py/tokens.py --lean` finds these rules with the other machine's rule finder and writes `lean/Tokens.lean` (each
+rule proved by evaluation for every stack and stream, kernel; also the 11 steps from blank tape to the first reading
+position). So the stack is the same counter: a call turns L0 into L1; it turns L1 into L0 and passes one call down; L2
+passes three calls down; on the empty stack the call overflows.
+
+**In Lean.** `lean/Overflow.lean` is the other machine's `lean/Overflow.lean` carried over to these stream rules. The
+stack's room `cap` (L0 `2c+1`, L1 `2c`, L2 `c/3`) is all that matters between overflows (`call`), and
+
+    halts_iff : HaltsFromBlank ↔ ∃ n X, steps n init = some (Cl [] X) ∧ Dies 0 (cons true (cons false X))
+
+(kernel; axioms propext, Classical.choice, Quot.sound). The machine halts from blank tape exactly when, at some overflow
+(state B on the empty stack, stream `X`), the number-and-stream system `Dies` started with no room on `10X` meets a
+halting word before a call finds no room. Both files are in `lean/check.sh`.
+
+**Run from overflow to overflow.** `py/overflow.py` does the calls that stay above the bottom by arithmetic, with exact
+step counts. `python3 py/overflow.py check` compares it with the rule-by-rule run on the first 20 overflows and checks
+on the machine that they are overflows (state B on a 1, blank tape to the right). A direct run confirms overflows 23 to
+26 too (steps 92,834,315, 226,897,531, 435,247,331 and 1,645,555,861). `py/overflow_240.txt` (3 minutes): no halt in the
+first 240 overflows, about 10^133.7 steps. This is a check independent of `py/digit_jump.py` (10^283 steps), built on
+different rules.
+
+**The link with the other machine.** At each of the first 240 overflows the stream has exactly the same length in both
+machines (1, 8, 15, 22, 29, 31, ..., 2,757 bits; compare the two `py/overflow_240.txt`). The streams are equal up to
+overflow 11 and differ in the middle after that. An overflow here is a move of the left end, so this is the
+same-turns relation at the level of the counter. Each machine's open question is now a statement about its own
+overflow streams: that `Dies 0 (10X)` fails for each of them.
+
+**What this covers.** `halts_iff` is about every halt, the outer modes of the stack reduction included: any halting
+run from blank tape passes an overflow after which `Dies` holds. So the halts that the section above leaves out (outer
+modes) are not a separate case. They too need a halting word to line up after an overflow before the stack runs out of
+room.
 
 ## Same turns as `1RB0LD_0RC---_1LD0RF_0LE0RA_0RA1LF_0LA1LB`
 
@@ -182,6 +232,9 @@ the words `10`, `110`, `1000`, `11000` above; the token loop is the base-2/base-
 
 | path | what it is |
 |---|---|
+| `lean/Tokens.lean`, `py/tokens.py` | the token rules on the stack and the stream (generated) |
+| `lean/Overflow.lean` | the stack counter and `halts_iff`: a halt only after an overflow (by hand) |
+| `py/overflow.py`, `py/overflow_240.txt` | overflow-to-overflow run with exact step counts, and its first 240 overflows |
 | `lean/Machine.lean`, `lean/Blank.lean` | the machine, the halting configurations and bounded runs (generated) |
 | `lean/Digits.lean` | the digit rule, the exchange rule and one way to halt |
 | `py/digit_jump.py` | the jump simulator and its check |

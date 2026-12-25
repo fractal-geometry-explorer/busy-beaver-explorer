@@ -78,7 +78,7 @@ over 4,000 T on the tape after 6,376 turns the chance is below 10^-300. Heuristi
 
 **Why this is not a proof.** Whether a defect passes a T depends on how often that T was visited modulo 3, that is, on digits of
 numbers like 36^k / 3^n. A proof must exclude that these digits ever line up along the whole tape, which looks like the open questions
-on the digits of powers of 2 in base 3. The halts outside this one (outer modes of the stack reduction) are not covered.
+on the digits of powers of 2 in base 3. The halts outside this one (outer modes of the stack reduction) are not covered by this argument, but `halts_iff` in `lean/Overflow.lean` puts every halt after a counter overflow, so they too need a halting word to line up there.
 
 ## The odometer law and the six D1 variants (5 December 2026)
 
