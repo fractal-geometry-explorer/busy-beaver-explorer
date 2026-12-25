@@ -48,10 +48,18 @@
 //   25 Dec 2026: inner blocks (LBI), the same jump once more inside the window; about 3 times the pace at a zone of
 //   9*10^9 letters (LB2=18 LBI=10).  Checked: `test` 4*10^5 steps from A, D, E with LBI 8 and 9; the 2*10^8-step run
 //   again (LB=17 LB2=16 LBI=11), and 3*10^6 steps from list step 13,914,306,040 with LBI 11, 12 and off: identical.
+//   Later that day: advance() works in place (no second copy of the list, which cost more than the work itself at
+//   LB=19) and divides by 1 + y^Q in all threads: 2.1 times the pace in the plain phase at a zone of 1.7*10^10 letters.
+//   Checked: `test` 6*10^4 steps from A, D, E; 1.6*10^7 steps from list step 34,472,267,709 (LB=19, 18, 17) and the
+//   2*10^8-step run again (LB=15 LBI=10): identical.
+//   Memory: large lists grow by 1/16, unused buffers are given back (startlist.cpp: ensure, clear, tighten), and the
+//   packed form is freed before an exact bounce.  Peak 9.2 GB at a zone of 2.9*10^10 letters (3.6 GB); before, the
+//   run was killed there with 15 GB.  The `test` runs and the 2*10^8-step run again: identical.
 #define main startlist_main   // reuse the bit-parallel list machine of startlist.cpp as is
 #include "startlist.cpp"
 #undef main
 #include <immintrin.h>
+#include <omp.h>
 typedef vector<u64> W64;
 static inline int gb(const W64&v,size_t i){ return (v[i>>6]>>(i&63))&1; }
 static inline void sbit(W64&v,size_t i,int b){ if(b) v[i>>6]|=1ULL<<(i&63); else v[i>>6]&=~(1ULL<<(i&63)); }
@@ -92,7 +100,7 @@ struct Bulk { size_t a=0,m=0,Q=0,mw=0,qw=0; int LB=0, k=-1; bool valid=false; W6
       #pragma omp parallel for schedule(static) reduction(+:bad) if(big())
       for(size_t i=i0;i<i1;i++) if(Z.get64(i*64)&EV) bad++;
       if(bad){ badclass++; return false; }
-      size_t w0=i0/2; U.resize((m_+63)/64); if(i0&1){ U[w0]|=_pext_u64(Z.get64(i0*64),OD)<<32; w0++; }
+      size_t w0=i0/2; size_t un=(m_+63)/64; if(un>U.capacity()&&un>BV::BIGW) U.reserve(un+un/16); U.resize(un); if(i0&1){ U[w0]|=_pext_u64(Z.get64(i0*64),OD)<<32; w0++; }
       #pragma omp parallel for schedule(static) if(big())
       for(size_t w=w0;w<(i1+1)/2;w++){ u64 u=_pext_u64(Z.get64(2*w*64),OD); if(2*w+1<i1) u|=_pext_u64(Z.get64((2*w+1)*64),OD)<<32; U[w]=u; } }
     a=a_; m=m_; mw=(m+63)/64; U.resize(mw); if(m&63) U[mw-1]&=msk(m&63); valid=true; k=k_; LB=LB_; Q=Q_; qw=Q/64;
@@ -111,14 +119,18 @@ struct Bulk { size_t a=0,m=0,Q=0,mw=0,qw=0; int LB=0, k=-1; bool valid=false; W6
   int S()const{ long long J=b.size(); int s=F[Q-1-J]; for(size_t d:subs){ if((long long)d>J) break; s^=b[J-d]; } return s; }
   // U after the J bounces of b: y^J (1+y)^(Q-J) U / (1+y^Q) + the periodic part
   void advance(){ size_t J=b.size(); if(!J) return; size_t ex=Q-J;
-    { // y^J (1+y)^ex U in chunks; each chunk also reads the H words below it as they were
-      const size_t CH=16384, H=2*qw+2, nch=(mw+CH-1)/CH; W64 HL(nch*H,0);
-      for(size_t c=1;c<nch;c++){ size_t s0=c*CH; for(size_t h=0;h<H;h++){ if(s0+h>=H) HL[c*H+h]=U[s0+h-H]; } }
-      size_t jw=J>>6; int jb=J&63;
-      #pragma omp parallel if(big())
-      { W64 buf(H+CH);
-        #pragma omp for schedule(dynamic,4)
-        for(size_t c=0;c<nch;c++){ size_t s0=c*CH, len=min(CH,mw-s0), tot=H+len; memcpy(&buf[0],&HL[c*H],H*8); memcpy(&buf[H],&U[s0],len*8);
+    { // y^J (1+y)^ex U in place: every thread goes through its own range from the top down in chunks, so the H words a chunk
+      // reads below itself are still the old ones; only the H words below each range are copied first
+      const size_t H=2*qw+2, CH=max<size_t>(16384,8*qw); size_t jw=J>>6; int jb=J&63; int T=big()?omp_get_max_threads():1;
+      vector<size_t> R(T+1); vector<W64> HL(T); for(int t=0;t<=T;t++) R[t]=mw/T*t+(t==T?mw%T:0);
+      for(int t=0;t<T;t++){ HL[t].assign(H,0); size_t r=R[t]; for(size_t h=0;h<H;h++) if(r+h>=H) HL[t][h]=U[r+h-H]; }
+      #pragma omp parallel for schedule(static,1) num_threads(T) if(T>1)
+      for(int th=0;th<T;th++){ size_t r0=R[th]; W64 buf(H+min(CH,R[th+1]-r0));
+        for(size_t hi=R[th+1];hi>r0;){ size_t s0=hi-r0>CH?hi-CH:r0, len=hi-s0, tot=H+len; hi=s0;
+          // buf[i] = old U[s0-H+i]
+          size_t fromHL = s0-r0>=H ? 0 : H-(s0-r0);      // that many words come from below the range
+          if(fromHL) memcpy(&buf[0],&HL[th][H-fromHL],fromHL*8);
+          memcpy(&buf[fromHL],&U[s0+fromHL-H],(tot-fromHL)*8);
           for(int t=0;t<LB;t++) if((ex>>t)&1){ size_t sh=(size_t)1<<t, ws=sh>>6; int bs=sh&63;
             if(bs){ for(size_t i=tot;i-->0;){ u64 x=buf[i]<<bs; if(i>=1) x|=buf[i-1]>>(64-bs); buf[i]^=x; } }
             else { for(size_t i=tot;i-->ws;) buf[i]^=buf[i-ws]; } }
@@ -131,12 +143,17 @@ struct Bulk { size_t a=0,m=0,Q=0,mw=0,qw=0; int LB=0, k=-1; bool valid=false; W6
       for(int t=0;t<6&&t<LB;t++) for(size_t w=0;w<qw;w++) C[w]^=(C[w]&MK[t])<<(1<<t);
       for(int t=6;t<LB;t++){ size_t bw=(size_t)1<<(t-6); for(size_t w=0;w<qw;w++) if(w&bw) C[w]^=C[w^bw]; } }
     for(size_t w=0;w<qw&&w<mw;w++) U[w]^=C[w];
-    for(size_t w=qw;w<mw;w++) U[w]^=U[w-qw];
+    // division by 1 + y^Q: the qw word columns do not depend on each other
+    if(!big()||qw<64){ for(size_t w=qw;w<mw;w++) U[w]^=U[w-qw]; }
+    else {
+      #pragma omp parallel
+      { size_t T=omp_get_num_threads(), t=omp_get_thread_num(), x0=qw/8*t/T*8, x1=t+1==T?qw:qw/8*(t+1)/T*8;
+        for(size_t r=qw;r<mw;r+=qw){ size_t e=min(r+x1,mw); for(size_t w=r+x0;w<e;w++) U[w]^=U[w-qw]; } } }
     if(m&63) U[mw-1]&=msk(m&63); }
   // the list's letters from a on become Wd
   void top(BV&Z,const BV&Wd)const{ Z.pop_back(Z.n-a); Z.appendRange(Wd,0,Wd.n); }
   void sync(BS&st)const{ if(valid) put(k==1?st.O:st.w,0,a); }
-  void drop(BS&st){ sync(st); valid=false; }
+  void drop(BS&st){ sync(st); valid=false; if(U.size()>BV::BIGW) W64().swap(U); }   // an exact bounce needs the room
 };
 static Bulk CB, CI;
 // the cut is a multiple of 4096 for the larger blocks, so that S() has few terms (m mod Q is a multiple of Q/16 for LB >= 15)
@@ -171,7 +188,7 @@ static long long blockT(BS&st,int LB,long long Jmax,Ctr&c){
     applyRest(st,cls,where,true); swap(WIN,NW); int P=S^pw; p^=1^P; B.b.push_back(1^P); J++; emit(P); zmax=max(zmax,a+WIN.n);
   }
   ciClose(WIN); if(J==0) return 0;
-  B.advance(); B.top(st.w,WIN); st.p=p; c.kinds[0]+=J; c.zmax=zmax; jumps++; jumped+=J; return J;
+  B.advance(); B.top(st.w,WIN); st.s.tighten(); st.p=p; c.kinds[0]+=J; c.zmax=zmax; jumps++; jumped+=J; return J;
 }
 // Block of crossing bounces (T2 -> T2, near end 1 or blank): the far part O is the bulk, its near end (positions >= a) and the
 // near part N run the exact bit-parallel bounce.
@@ -209,7 +226,7 @@ static long long blockT2(BS&st,int LB,long long Jmax,Ctr&c){
     if(!st.r){ if(c.k>=0) c.k++; c.tot++; if(!witnessTop(st.s)){ c.nw++; NWEV.push_back({J-1,c.k,(long long)st.s.n}); } }
   }
   ciClose(WO); if(J==0){ c=c0; NWEV.clear(); return 0; }
-  B.advance(); B.top(st.O,WO); swap(st.w,WN); st.p=p; if(emptied||WO.n<64) B.drop(st); canon(st);
+  B.advance(); B.top(st.O,WO); st.O.tighten(); swap(st.w,WN); st.p=p; if(emptied||WO.n<64) B.drop(st); canon(st);
   if(emptied&&st.k==1&&!st.r){ if(c.k>=0) c.k++; c.tot++; if(!witnessTop(st.s)){ c.nw++; NWEV.push_back({J-1,c.k,(long long)st.s.n}); } }
   c.zmax=zmax; jumps2++; jumped2+=J; return J;
 }
