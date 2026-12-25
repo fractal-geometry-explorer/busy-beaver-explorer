@@ -150,6 +150,12 @@
    "where": "<code>follow</code>, <code>halts_iff</code>, <code>holdouts/halving-cascade/lean/Core.lean</code>; the table in <code>Nine.lean</code>"
   },
   {
+   "level": "kernel",
+   "title": "The only way to halt: a chain of four visits",
+   "text": "If this machine halts from blank tape, its run comes through four fixed configurations in this order, each with the same tape R behind, where R contains a 1: <code>c&gt; 0 1 0 0 R</code>, <code>a&gt; 1 1 1 0 0 R</code>, <code>a&gt; 1 0 0 R</code>, <code>c&gt; 0 0 R</code> (a and c are the core's names of two states). This says what a halt needs; it does not decide the machine.",
+   "where": "<code>H5380_chain</code>, <code>holdouts/halving-cascade/lean/NineChain.lean</code>; <code>Core.chain</code> in <code>Chain.lean</code>"
+  },
+  {
    "level": "trusted",
    "title": "Related holdouts",
    "text": "The same table as 1RB0RD_1RC1LE_1LD---_1RF0LE_1LD1LE_1RA0RF up to renaming, started in another state; no common configuration in the first 10<sup>7</sup> steps of each.",
