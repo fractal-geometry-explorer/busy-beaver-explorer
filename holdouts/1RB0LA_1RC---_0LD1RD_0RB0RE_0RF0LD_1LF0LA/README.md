@@ -299,8 +299,16 @@ the climb's exact counter arithmetic.
 - **Real run:** in rounds 1 to 4,000 a walker reaches its maximum in an odd gap 2,988 times. `d` is always a multiple of 3, which would exclude
   `d = -5` and `13` (observed, not proved); `d = 3` is not excluded by any remainder tried. In rounds 1 to 1,500 `d` stays at least `0.49 * 4^n` away from 3, in rounds
   1 to 4,000 at least `0.19 * 4^n`. The small margins at small overflows `J = 2n + 17` listed above are all in even gaps.
-- **What this leaves:** if even gaps can be proved harmless, only the odd gaps count, and there the only cases to exclude are `d = 3` and
-  `J = 2`. Neither step is proved.
+- **Even gaps are not harmless over several rounds.** From the restart, the stack `0^6782 1^6` (one marker, one even gap) halts in the
+  second round, 8,082,669 steps after the restart (plain simulation, `halt_law_check.py`). The first round meets no near miss, but it writes a
+  first gap of 21,351 blanks, and that is exactly the halting distance `d = 3` for the walker of the next round. So "all gaps
+  even" is no invariant: the machine writes odd gaps itself. By the block formula of `Round.v` (`T + 2c - 4n + 1`) a block is odd exactly
+  when `T` is even. `T` starts at 70, becomes odd at an odd marker or an overflow, and changes parity at an old tail. So the first block of a round is
+  odd unless an odd marker came before it, or a tail did.
+- **Near misses in even gaps can also add up.** They leave damaged tails: `0^6 1^15 0 1^7`, `0^6 1^9 0 1^3 0 1^3 0 1^7`, `0^6 1^9 0 1^13` (`d` = 2 and 4, 6, 8), or a
+  clean tail with a gap of 2 or 4 behind it. In 45,000 sampled runs of a second small walker into such a tail, only `0^6 1^9 0 1^13` halts it: at `d = 0` for a marker
+  right in front, at `d = -6` with one gap of 30 between (example in `halt_law_check.py`). With two or more stairs in front no run halted.
+- **What this leaves:** non-halting still needs the exact value of `d` in every odd gap where a walker reaches its maximum.
 
 ## Pages
 
