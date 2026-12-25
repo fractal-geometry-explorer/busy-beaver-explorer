@@ -1,9 +1,11 @@
 // Which lists of plain groups 1^a 01 (a >= 2, separated by 00) can the trips of
-// 1RB1RA_1LC0RE_1LE0LD_0LB1LB_1RA0LF_1LD--- make? Two experiments, no proofs.
+// 1RB1RA_1LC0RE_1LE0LD_0LB1LB_1RA0LF_1LD--- make? Experiments, no proofs.
 //
 //   g++ -O3 -std=c++17 -o groups groups.cpp
 //   ./groups close K MEMORY SECONDS SEED
 //   ./groups aim WALLS.txt SECONDS SEED          (WALLS.txt: from "pieces walls")
+//   ./groups refine K SECONDS SEED [BAD.txt]     (BAD.txt: read at the start, rewritten at the end)
+//   ./groups tails SECONDS SEED LIST...          (each list is one argument, as in "2 2 3 2")
 //
 // close: collects, for each context, the groups that may follow it. The context is the last K-1
 //        groups; if MEMORY >= 0 it is everything since the last "2 2" or "a 2" with a = 1 mod 4,
@@ -12,8 +14,15 @@
 //        plain, the list is added to the collection. Runs of 1s longer than 17 count mod 8.
 // aim:   joins walls of the collection with blocks of 12 to 19 words between them, prefers walls
 //        close to a known halting list, runs 150 trips and adds new walls of that kind.
+// refine: as close, with the memory chosen by the halts. When a list halts, or makes a known bad
+//        list, it is cut to a bad ending: as short as it can be while it still does so with six
+//        random plain lists in front. From then on everything since the start of a bad ending is
+//        remembered while it agrees with that ending, and the collection starts anew. 6s right
+//        behind "2 2" are skipped, since bad endings come with any number of them.
+// tails: halts of "4 4 4 ... LIST 4^k ENDING" for random endings and several k.
 // All tapes are run cell by cell with the machine's own table, so every halt is a real one.
 #include <algorithm>
+#include <array>
 #include <chrono>
 #include <cstdio>
 #include <cstdlib>
@@ -21,6 +30,7 @@
 #include <fstream>
 #include <map>
 #include <random>
+#include <sstream>
 #include <string>
 #include <unordered_map>
 #include <unordered_set>
@@ -118,7 +128,30 @@ int value(int t) { return t <= END ? 0 : plain(name[t]); }
 int width, memory;
 bool marker(int a, int b) { return value(b) == 2 && (value(a) == 2 || value(a) % 4 == 1); }
 
+unordered_set<List, ListHash> beginnings;  // of the bad endings; only used by refine
+size_t longest = 0;
+
+List skip_sixes(const List& h) {
+  List out;
+  for (int t : h) {
+    int n = out.size();
+    if (value(t) == 6 && n >= 2 && value(out[n - 1]) == 2 && value(out[n - 2]) == 2) continue;
+    out.push_back(t);
+  }
+  return out;
+}
+
+List refined_context(const List& h) {
+  for (int k = min(h.size(), longest); k >= width; k--) {
+    List c(h.end() - k, h.end());
+    if (beginnings.count(c)) return c;
+  }
+  return List(h.end() - min(int(h.size()), width - 1), h.end());
+}
+
+bool refining = false;
 List context(const List& h) {
+  if (refining) return refined_context(skip_sixes(h));
   int n = h.size(), keep = min(n, width - 1);
   for (int i = n - 2; memory >= 0 && i >= max(0, n - 14); i--)
     if (marker(h[i], h[i + 1])) {
@@ -132,7 +165,7 @@ List context(const List& h) {
 
 struct Context {
   int round;       // rounds of adding lists before it first appeared
-  bool two_twos;   // contains 2 2
+  bool aimed;      // contains 2 2, or is the beginning of a bad ending
   List path;       // one list that ends in it
   List next;       // groups that may follow
   vector<pair<List, int>> before;
@@ -143,9 +176,9 @@ long links = 0;
 
 void add_context(const List& c, int round, const List& path) {
   if (contexts.count(c)) return;
-  bool twos = false;
-  for (size_t i = 0; i + 1 < c.size(); i++) twos |= value(c[i]) == 2 && value(c[i + 1]) == 2;
-  contexts[c] = {round, twos, path, {}, {}};
+  bool aimed = refining && int(c.size()) >= width;
+  for (size_t i = 0; i + 1 < c.size(); i++) aimed |= value(c[i]) == 2 && value(c[i + 1]) == 2;
+  contexts[c] = {round, aimed, path, {}, {}};
   order.push_back(c);
 }
 
@@ -221,7 +254,7 @@ void close(double seconds) {
     } else {
       c = any(order);
       if (rng() % 4)
-        for (int i = 0; i < 300 && !contexts[c].two_twos; i++) c = any(order);
+        for (int i = 0; i < 300 && !contexts[c].aimed; i++) c = any(order);
     }
     int round = contexts[c].round;
     List full = random_list(c);
@@ -246,6 +279,188 @@ void close(double seconds) {
   }
   printf("contexts %zu, links %ld, lists %ld, trips %ld, halts %ld\n", order.size(), links, lists,
          trips, halts);
+}
+
+// ---- refine ---------------------------------------------------------------
+
+List list_on_tape() {  // empty unless every group but the last is plain
+  List full{BEGIN};
+  auto gs = groups_on_tape();
+  for (size_t i = 0; i < gs.size(); i++) {
+    if (i + 1 < gs.size() && !plain(gs[i])) return {};
+    full.push_back(id(gs[i]));
+  }
+  full.push_back(END);
+  return full;
+}
+
+string cells_of(const List& full) {
+  string cells = "0";
+  for (int t : full) {
+    if (t <= END) continue;
+    if (ones(name[t]) >= 10) cells += string(8 * (rng() % 2), '1');
+    cells += name[t] + "00";
+  }
+  return cells;
+}
+
+string text_of(const List& l) {
+  string s;
+  for (int t : l) {
+    if (t <= END) {
+      s += " " + name[t];
+    } else {
+      s += " " + to_string(ones(name[t]));
+      if (!plain(name[t])) s += "[" + name[t].substr(ones(name[t])) + "]";
+    }
+  }
+  return s;
+}
+
+List list_of(const string& text) {
+  istringstream words(text);
+  List l;
+  for (string w; words >> w;) {
+    size_t b = w.find('[');
+    if (w == "^" || w == "$") l.push_back(w == "^" ? BEGIN : END);
+    else l.push_back(id(string(stoi(w), '1') + (b == string::npos ? "01" : w.substr(b + 1, w.size() - b - 2))));
+  }
+  return l;
+}
+
+int number(int a) { return id(string(a, '1') + "01"); }
+
+vector<List> bad;
+void add_bad(const List& ending) {
+  List b = skip_sixes(ending);
+  if (find(bad.begin(), bad.end(), b) != bad.end()) return;
+  bad.push_back(b);
+  for (size_t k = 1; k < b.size(); k++) beginnings.insert(List(b.begin(), b.begin() + k));
+  longest = max(longest, b.size());
+}
+
+bool has_bad(const List& full) {
+  List f = skip_sixes(full);
+  for (auto& b : bad)
+    if (search(f.begin(), f.end(), b.begin(), b.end()) != f.end()) return true;
+  return false;
+}
+
+// Does the list halt or make a bad ending within n trips? Otherwise learn(list) is called.
+template <class F>
+bool goes_bad(const List& full, int n, F learn) {
+  bool hit = false;
+  load(cells_of(full));
+  long at = run(4000000, [&](long t) {
+    List now_there = list_on_tape();
+    if (!now_there.empty()) {
+      hit = has_bad(now_there);
+      if (!hit) learn(now_there);
+    }
+    return !hit && t < n && rightmost - leftmost < 12000;
+  });
+  return hit || at >= 0;
+}
+
+List shortest_ending(const List& full) {
+  for (int i = full.size() - 2; i >= 1; i--) {
+    bool ok = true;
+    for (int r = 0; r < 6 && ok; r++) {
+      List x{BEGIN, number(2)};
+      x.insert(x.end(), 8 + rng() % 4, number(4));
+      for (int k = rng() % 4; k--;) x.push_back(number(3 + rng() % 13));
+      x.insert(x.end(), full.begin() + i, full.end());
+      ok = goes_bad(x, 60, [](const List&) {});
+    }
+    if (ok) return List(full.begin() + i, full.end());
+  }
+  return full;
+}
+
+void refine(double seconds, const char* file) {
+  refining = true;
+  id("^");
+  id("$");
+  if (file) {
+    ifstream in(file);
+    for (string line; getline(in, line);)
+      if (!line.empty()) add_bad(list_of(line));
+  }
+  double stop = now() + seconds;
+  for (int turn = 1; now() < stop; turn++) {
+    contexts.clear();
+    order.clear();
+    links = 0;
+    bool from_run = false;
+    load("0");
+    run(4000000000L, [&](long t) {
+      List l = list_on_tape();
+      if (!l.empty()) from_run |= has_bad(l), add_list(l, 0);
+      return t < 3000;
+    });
+    if (from_run) {
+      puts("the run itself makes a bad ending");
+      break;
+    }
+    size_t untested = 0;
+    long lists = 0;
+    List found;
+    int round = 0;
+    for (; found.empty() && now() < stop; lists++) {
+      List c;
+      if (untested < order.size() && rng() % 2) {
+        c = order[untested++];
+      } else {
+        c = any(order);
+        if (rng() % 4)
+          for (int i = 0; i < 300 && !contexts[c].aimed; i++) c = any(order);
+      }
+      round = contexts[c].round;
+      List full = random_list(c);
+      if (full.empty()) continue;
+      if (goes_bad(full, rng() % 4 ? 12 : 40, [&](const List& l) { add_list(l, round + 1); })) found = full;
+    }
+    printf("turn %d: contexts %zu, links %ld, lists %ld", turn, order.size(), links, lists);
+    if (found.empty()) {
+      puts(", nothing bad");
+    } else {
+      List b = shortest_ending(found);
+      printf(", bad in round %d:%s\n", round, text_of(b).c_str());
+      add_bad(b);
+    }
+  }
+  printf("bad endings %zu, longest %zu\n", bad.size(), longest);
+  if (file) {
+    ofstream out(file);
+    for (auto& b : bad) out << text_of(b) << "\n";
+  }
+}
+
+// ---- tails ----------------------------------------------------------------
+
+void tails(double seconds, vector<List> fronts) {
+  const vector<int> gaps{0, 1, 2, 4, 12};
+  vector<string> last{"1", "11111", "111111", "1111111", "11111111", "111101101", "11111101101"};
+  vector<vector<array<long, 2>>> count(fronts.size(), vector<array<long, 2>>(gaps.size()));
+  for (double stop = now() + seconds; now() < stop;) {
+    int f = rng() % fronts.size(), g = rng() % gaps.size();
+    List l{2};
+    l.insert(l.end(), 9, 4);
+    l.insert(l.end(), fronts[f].begin(), fronts[f].end());
+    l.insert(l.end(), gaps[g], 4);
+    for (int k = rng() % 6; k--;) l.push_back(2 + rng() % (rng() % 2 ? 7 : 16));
+    string cells = "0";
+    for (int a : l) cells += string(a, '1') + "0100";
+    load(cells + any(last));
+    count[f][g][0]++;
+    count[f][g][1] += run(2000000, [&](long t) { return t < 60; }) >= 0;
+  }
+  puts("halts / tapes for 0, 1, 2, 4, 12 fours in between");
+  for (size_t f = 0; f < fronts.size(); f++) {
+    for (auto& c : count[f]) printf("%5ld/%-6ld", c[1], c[0]);
+    for (int a : fronts[f]) printf(" %d", a);
+    puts("");
+  }
 }
 
 // ---- aim ------------------------------------------------------------------
@@ -370,8 +585,21 @@ int main(int argc, char** argv) {
   } else if (argc == 5 && !strcmp(argv[1], "aim")) {
     rng.seed(atoi(argv[4]));
     aim(argv[2], atof(argv[3]));
+  } else if (argc >= 5 && !strcmp(argv[1], "refine")) {
+    width = atoi(argv[2]);
+    rng.seed(atoi(argv[4]));
+    refine(atof(argv[3]), argc > 5 ? argv[5] : nullptr);
+  } else if (argc >= 5 && !strcmp(argv[1], "tails")) {
+    rng.seed(atoi(argv[3]));
+    vector<List> fronts;
+    for (int i = 4; i < argc; i++) {
+      istringstream in(argv[i]);
+      fronts.emplace_back();
+      for (int a; in >> a;) fronts.back().push_back(a);
+    }
+    tails(atof(argv[2]), fronts);
   } else {
-    puts("groups close K MEMORY SECONDS SEED | groups aim WALLS.txt SECONDS SEED");
+    puts("groups close | aim | refine | tails, see the top of groups.cpp");
     return 1;
   }
 }

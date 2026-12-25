@@ -1,0 +1,13 @@
+{
+ "date": "2026-12-25",
+ "prs": [],
+ "kind": "computation",
+ "title": "What a halt of a block machine would need: two short forms",
+ "text": "For 1RB1RA_1LC0RE_1LE0LD_0LB1LB_1RA0LF_1LD--- a search looked for the shortest number lists that lead to a halt. It found 50, all at the right end of the tape and nearly all with 2 2 near the front, and one form that also halts inside the tape: 2 2 6 ... 6 3 2 x with x = 4 mod 8. The walls of the machine come within one number of that form but did not reach it in 3.5 million aimed trips. No proof; the machine stays open.",
+ "rests": "computation; no proof",
+ "machines": [
+  "1RB1RA_1LC0RE_1LE0LD_0LB1LB_1RA0LF_1LD---",
+  "1RB0LF_1RC1RB_1LD0RA_1LA0LE_0LC1LC_1LE---",
+  "1RB---_0RC1RC_1RD0LE_1RE0RB_1LF0RA_1LC1LF"
+ ]
+}
