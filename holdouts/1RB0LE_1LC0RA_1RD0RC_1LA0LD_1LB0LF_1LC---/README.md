@@ -34,6 +34,7 @@ The machine halts only when F reads a 1; F is entered from E reading a 1, so `1 
 - `lean/Source.lean` (kernel, hand-written): the four sources of a dangerous fork.
 - `lean/Gaps.lean` (kernel, hand-written): the stored side as a list of gaps, and the one stored word a halt needs.
 - `lean/Period.lean` (kernel, hand-written): dangerous stored words come in families with period 3.
+- `lean/Flip.lean` (kernel, hand-written): every move flips the cell it reads.
 - `c/visits.c` (trusted, our code): in the first 2·10⁸ steps the machine is in state F 111,044 times, always on a 0.
 
 ## The settled zone at the left end (25 December 2026)
@@ -236,6 +237,25 @@ This is why lists of short forbidden words cannot settle the question: they do n
 A description that does count modulo 3 was tried as well (`c/closure.cpp`, up to 6 runs on each side). It still allows a
 halt, so more is needed. The real run looks simple in these terms: with two runs kept on each side it uses about 300 classes
 on one side and 250 to 270 on the other in 8 * 10^7 steps, and few new ones towards the end.
+
+## A description learnt from the run (25 December 2026)
+
+To prove that the machine never halts it would be enough to have a finite description of the tape: every text on each side of the head
+gets one of finitely many states, and no halt is reachable from them. We tried to learn one from the run itself
+(`c/complete.cpp` in the folder of `1RB0LE_1LC0RA_1RD0RC_1LA0LD_1LB0LF_1LC---`; our code, trusted). Two texts get the same state when their last M runs of equal
+gaps agree, with run lengths counted modulo 3.
+
+- With M = 2 the run uses about 300 states on one side and 250 to 270 on the other, and with only the transitions seen in the run no halt is reachable.
+  But about 100 transitions that the description needs are never seen in the run, so it is not closed.
+- **These transitions cannot be filled in.** Even if each of them leads to a new state of its own, which is the most careful choice, a
+  halt becomes reachable. This was found for M = 8, so it holds for every smaller M too: no description that
+  treats two texts alike when their last 8 runs agree can work, whatever it does elsewhere. (The transitions come from 3 * 10^8 steps.)
+- **A conserved parity.** Every move flips the cell it reads (`flips`, `lean/Flip.lean`, kernel), so a cell holds a 1 exactly when the
+  head has left it an odd number of times, and the parities of the 1s at even and at odd places follow the number of steps modulo 4.
+  Letting the states know these parities and the length modulo 6 does not help: for M = 1, 2 and 3 a halt is still reachable.
+
+This says nothing about whether the machine halts. It says that what keeps the run away from a halt is not visible in the last few
+runs before the head, so a description has to remember something from further away, and we do not know what.
 
 ## What is open, next steps
 
