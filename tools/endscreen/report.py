@@ -3,7 +3,8 @@
 usage: python3 tools/endscreen/report.py REPEAT.jsonl SHADOW.jsonl > holdouts/END_SCREENS.md
 
 Repeating end: a stretch of visits up to the last one in which state and cells next to the end have period P, at least 3 periods and 32
-visits long, and at least a quarter of all logged visits. Trivial: the period is 1 (every visit sees the same cells).
+visits long, and at least a quarter of all logged visits. Trivial: the period is 1 (every visit sees the same cells);
+these are listed only where the machine can halt at that end and nowhere else.
 Shadowing pair: at some width of 64 cells or more the two runs agree in at least 80% of the later half of the compared visits, and
 neither the best control run nor either run against itself comes within 20 points of that.
 """
@@ -47,6 +48,15 @@ def shadows(rec, margin=0.2, least=0.8):
     return [(p, max(p["self"], p["control"]) < p["late"] - margin) for p in pairs.values()]
 
 
+def control(p):
+    return f"{p['control']:.1%}" if p.get("control_run") else "no control"
+
+
+def power(n):
+    e = len(str(int(n))) - 1
+    return f"10^{e}" if n == 10 ** e else f"{n:,}"
+
+
 def name(rec, state):
     return " and ".join(f"`{m}`" for m, _ in rec["members"][state])
 
@@ -58,13 +68,15 @@ def row(m, end, w, all_w, e, side):
 
 def main():
     rep, sha, sides = load(sys.argv[1]), load(sys.argv[2]), halt_sides()
-    trivial, rows = [], []
+    trivial, same, rows = 0, [], []
     for r in rep:
         for end, w, all_w, e in repeats(r):
+            here = sides.get(r["machine"]) == [end]
             if max(x["period"] for x in all_w) == 1:
-                trivial.append((r["machine"], end))
+                trivial += 1
+                if here:
+                    same.append((-w["cells"], f"| `{r['machine']}` | {end} | {w['cells']} | {w['held']:,} of {e['visits']:,} | {w['since']:.1e} |"))
             else:
-                here = r["machine"] in sides and end in sides[r["machine"]]
                 rows.append((not here, -w["cells"], r["machine"], row(r["machine"], end, w, all_w, e, "**yes**" if here else "")))
     rows.sort()
     hits, alike, npairs = [], 0, 0
@@ -74,14 +86,14 @@ def main():
         for p, hit in shadows(r):
             if hit:
                 hits.append(f"| {name(r, p['a'])} | {name(r, p['b'])} | {p['end']} | {p['cells']} | {p['late']:.1%} | {p['overlap']:,} "
-                            f"| {p['self']:.1%} | {p['control']:.1%} |")
+                            f"| {p['self']:.1%} | {control(p)} |")
             else:
                 alike += 1
     text = open(os.path.join(HERE, "report.md.in")).read()
     for k, v in {
-        "OPEN": len(rep), "REPSTEPS": f"{min(r['steps'] for r in rep):.0e}", "REPEATS": len(rows), "REPMACH": len({r[2] for r in rows}),
-        "TRIVIAL": len(trivial), "HALTEND": sum(not r[0] for r in rows), "ROWS": "\n".join(r[3] for r in rows),
-        "SETS": len(sha), "MEMBERS": sum(len(r["members"]) for r in sha), "SHASTEPS": f"{sha[0]['steps']:.0e}", "PAIRS": npairs,
+        "OPEN": len(rep), "REPSTEPS": power(min(r["steps"] for r in rep)), "REPEATS": len(rows), "REPMACH": len({r[2] for r in rows}),
+        "TRIVIAL": trivial, "SAME": len(same), "SAMEROWS": "\n".join(x for _, x in sorted(same)), "HALTEND": sum(not r[0] for r in rows), "ROWS": "\n".join(r[3] for r in rows),
+        "SETS": len(sha), "MEMBERS": sum(len(r["members"]) for r in sha), "SHASTEPS": power(sha[0]["steps"]), "PAIRS": npairs,
         "HITS": len(hits), "ALIKE": alike, "HITROWS": "\n".join(hits),
     }.items():
         text = text.replace(f"@{k}@", str(v))

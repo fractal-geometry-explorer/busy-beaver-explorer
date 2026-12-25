@@ -19,6 +19,17 @@ a control does so too, or the visits just repeat: the agreement belongs to the t
 
 The ends L and R are those of the renamed table that `run.py` prints, not always those of the machine.
 
+What is known about these pairs:
+
+- `1RB0RA_1RC0RF_1RD1LE_1RE---_1LF1LE_1RA0LE` and `1RB1LC_1RC---_1LD1LC_1RE0LC_1RF0RE_1RA0RD`: **proved** in Lean to halt together ([ray-pair](ray-pair/README.md)).
+- `1RB0LC_1LC0RB_0LE1LD_1LB1LA_0RA1LF_0LA---` and `1RB0LA_0RC1RF_0LD1RE_1LA0RB_0RD---_1RA1RD`: the tapes differ by one stretch of 7 cells in the middle, and both sides
+  of it grow alike. `tailpair.cpp` cannot use that, because the difference is not at an end. Unproved.
+- `1RB0LE_0RC0RA_1LC1RD_0LB0LE_1LA0LF_1LE---` and `1RB---_1RC0RA_1LD0RB_0LE0LC_1RE1LF_0RD0RB`: they agree only in about 270 cells at one end. Weak.
+- `1RB1RA_0LC0RF_1LD1LC_1RE1LB_---0RA_1RF0RD` and `1RB1RA_1LC1RE_---0LD_1LE1LD_0RA0LF_1LF0LB`: already known; the tapes differ by one more 1 in a run.
+- The other three were found by the smaller screens of 25 December. None is proved.
+
+`tailpair.cpp` was run on all 298 pairs of the 608 holdouts that share a table. It closes for two: the ray pair, and the F09 pair that was already proved.
+
 ## Ends that repeat
 
 All @OPEN@ open holdouts, @REPSTEPS@ steps. An end repeats if the state and the cells next to it have been the same as P visits earlier for at least a quarter of the logged visits, up
@@ -32,3 +43,14 @@ the only place where their machine can halt** ([HALT_SIDE.md](HALT_SIDE.md)); th
 | machine | end | halts here | cells: period | held | different | trips | since |
 |---|---|---|---|---|---|---|---|
 @ROWS@
+
+### Same at every visit, and the only place where the machine can halt
+
+At @SAME@ more ends the machine finds the same state and cells at every visit since the step given, and it can halt nowhere else.
+
+| machine | end | cells | held | since |
+|---|---|---|---|---|
+@SAMEROWS@
+
+**No end here is a proof.** In every row some trip of each period leaves the cells compared, so something further in could still change what comes back. A row
+with 0 trips at a halting end would be the place to start a proof that the machine never halts, and there is none.
