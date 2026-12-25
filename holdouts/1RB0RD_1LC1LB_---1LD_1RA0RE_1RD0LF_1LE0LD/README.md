@@ -68,6 +68,36 @@ So the description is not bounded and the tape is not a list that is swept: it i
 
 Next step: Describe the working zone: the tape within 50,000 cells of the right end at successive records, compressed, to see whether it is a counter of slowly growing length that is carried along.
 
+## Is the left end sealed? (25 December 2026)
+
+The last visit to the left end is near step 4.4·10^7. The question was whether the tape left behind stops the head from coming back.
+
+**No stretch of tape is a wall** (Lean, `lean/NoSeal.lean`, kernel; no `native_decide`). Call a *visit* of a word w an entry from the right in state
+D, E or F that ends with the head leaving on the right. For every word w: some finite list of visits turns w into any
+other word of the same length (`rewrite_any`), and some finite list of visits followed by one more entry carries the head across w to the
+left (`no_wall`). The theorem lets us choose the entry states freely; it does not say which tapes on the right produce them. So a seal cannot be
+proved from the frozen tape alone. A proof would have to use what the active zone does.
+
+**What keeps the head away is distance** (observed, `c/tail.c`). Count the trips back from the right end by depth, a trip being
+what happens between two new rightmost cells. From step 10^8 to 2.4·10^10 (9,778,046 new cells):
+
+| depth at least | 1,000 | 5,000 | 10,000 | 20,000 | 30,000 | 40,000 | 50,000 |
+|---|---|---|---|---|---|---|---|
+| trips | 779,386 | 140,764 | 28,213 | 1,753 | 114 | 5 | 1 |
+
+Beyond 5,000 cells the count falls by a factor 10 about every 8,000 cells. The counts for steps 10^8 to 6·10^9 and for 6·10^9 to 1.2·10^10 agree
+(7,255 and 7,239 trips beyond 10,000 cells), so the zone looks statistically steady. The right end moves 0.4 cells per 1,000 steps
+and was 9.8 million cells away at the end. If the law goes on, the chance of ever seeing the left end again is below 10^-1000.
+This is an extrapolation, not a proof.
+
+**The active zone does not repeat** (observed). At the right end, the tape next to the end was compared between visits
+at periods 1, 3, 5 and 7 times powers of 2 over 10^9 steps: no period, already for the last 64 cells.
+
+**What a halt needs** (`c/near.c`). The machine halts exactly when A reads a 0, the next cell is 1, and the tape to the left of A ends in
+`0 0 1^k`, k ≥ 0. In 3·10^9 steps A read a 0 followed by a 1 55,976,146 times, always with `101` or `1011` on its left (9 different 8-cell contexts).
+
+Next step: explain why only those contexts occur. That is a local question about the active zone, and it decides halting without needing a seal.
+
 ## Pages
 
 - [`pages/holdouts/1RB0RD_1LC1LB_---1LD_1RA0RE_1RD0LF_1LE0LD/explainer.html`](../../pages/holdouts/1RB0RD_1LC1LB_---1LD_1RA0RE_1RD0LF_1LE0LD/explainer.html)

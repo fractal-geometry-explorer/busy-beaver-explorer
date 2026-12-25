@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-25",
+ "prs": [],
+ "kind": "structure",
+ "title": "A proved wall counter carries over to its mirror twin, and some crowded walls halt",
+ "text": "1RB1RD_1LC0RF_0LA0RA_1LE1RA_---1LB_0RA0LD is the table of 1RB0LF_0RC0LC_1LA1LD_1RE1LC_---1RA_0LC0RD in a mirror, and the Lean theorem that one sweep is one step of a counter of ten-state walls now covers it too; the model matches its run exactly at 22,056 visits up to 4*10^8 steps. The map cannot settle either machine alone: Lean also shows made-up wall lists that halt, with four walls touching at a birth or ten touching elsewhere. In both runs the walls stay far apart. Both machines stay open.",
+ "rests": "Lean kernel (Sibling.lean); the match with the run and the random wall lists are computation",
+ "machines": [
+  "1RB1RD_1LC0RF_0LA0RA_1LE1RA_---1LB_0RA0LD",
+  "1RB0LF_0RC0LC_1LA1LD_1RE1LC_---1RA_0LC0RD"
+ ]
+}

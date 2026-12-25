@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-25",
+ "prs": [],
+ "kind": "structure",
+ "title": "Exactly when two counter holdouts halt",
+ "text": "For 1RB0RF_1LC1LF_1RD1LC_---1RE_0RC1RF_1RA0LB and its table twin 1RB0LC_1RC0RA_1LD1LA_1RE1LD_---1RF_0RD1RA, Lean now proves an exact halting condition: the head turns at the very left end of the tape, and from there only pairs 1 0 and single extra 0s stand before the first three 0s in a row. The first machine has made that turn 36 times between steps 1,000 and 4.35*10^27, and each time a 1 1 came first. Both machines stay open.",
+ "rests": "proved in Lean (kernel); the count of turns is computed",
+ "machines": [
+  "1RB0RF_1LC1LF_1RD1LC_---1RE_0RC1RF_1RA0LB",
+  "1RB0LC_1RC0RA_1LD1LA_1RE1LD_---1RF_0RD1RA"
+ ]
+}

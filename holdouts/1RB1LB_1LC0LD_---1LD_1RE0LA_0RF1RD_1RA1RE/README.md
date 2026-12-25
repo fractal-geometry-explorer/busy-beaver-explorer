@@ -48,6 +48,8 @@ The shallow near miss (D on a 1 with `1 0 1` on its left) happens tens of millio
 
 **Twin.** [`1RB1RF_1RC1LC_1LD0LE_---1LE_1RF0LB_0RA1RE`](../1RB1RF_1RC1LC_1LD0LE_---1LE_1RF0LB_0RA1RE/README.md) is this table with the states renamed (A→B, B→C, C→D, D→E, E→F, F→A); it starts in the state this machine calls F. The two runs from blank tape are different (no common configuration at the left end in their first 300,000 steps), but they use the same sweeps, words and halting pattern, and every rule here holds there after renaming.
 
+**The twin runs meet (25 December 2026).** From a common point on, both runs have the same head, state and tape except for the last cells at the right end, which go through a fixed cycle of six pairs (joint run of 2·10^10 steps). Lean proves that the two machines halt together **if** `1RB1RF_1RC1LC_1LD0LE_---1LE_1RF0LB_0RA1RE` always enters its right end in the expected state (`halts_iff_of_good`, `lean/Twin.lean` in that folder). That condition is open. Details, a control and what failed: [`twin/`](../1RB1RF_1RC1LC_1LD0LE_---1LE_1RF0LB_0RA1RE/twin/README.md).
+
 ## Status
 
 Open. Proved in Lean, kernel only: the halting configurations (`step_none_iff`, `lean/Blank.lean`), no halt in 10,000 steps, the 12 sweep rules (`lean/Rules.lean`), and that every halt from blank tape passes through the pattern above (`halt_needs_pattern`, `lean/Halt.lean`), and that this can only happen at the far left end (`halt_at_left_end`, `lean/LeftEnd.lean`). With `native_decide`: no halt in 10,000,000 steps. C: no halt in 1,000,000,000 steps.

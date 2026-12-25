@@ -83,12 +83,13 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB0RF_1LC1RD_1LA1LC_1RA1RE_1RB0RB_---0LC</p>
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.</p>
-    <p class="asof">Status as of 5 December 2026.</p>
+    <p class="asof">Status as of 25 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
-      <p><b>The question is open, but the bulk of the run is now an exact, proved map.</b> Read the tape as a list of numbers (blocks <code>1^(3k+2) 0</code>). Each round trip of the head from the right end applies a recursive map W: if the last number is 0, add 2 to the one before it; if it is m &ge; 1, erase it, recurse on the list two shorter, then repeat the whole round trip m&minus;1 more times. The left-end code <code>1^(3a+1) 0^(3b+2)</code> is the call stack of this recursion written on the tape. Lean proves every round trip covered by the map, with its exact step count, and the map never halts. A halt can only come from the left end of the tape, where the recursion bottoms out. That part is not decoded.</p>
+      <p><b>The question is open, but the bulk of the run is now an exact, proved map.</b> Read the tape as a list of numbers (blocks <code>1^(3k+2) 0</code>). Each round trip of the head from the right end applies a recursive map W: if the last number is 0, add 2 to the one before it; if it is m &ge; 1, erase it, recurse on the list two shorter, then repeat the whole round trip m&minus;1 more times. The left-end code <code>1^(3a+1) 0^(3b+2)</code> is the call stack of this recursion written on the tape. Lean proves every round trip covered by the map, with its exact step count, and the map never halts. A halt can only come from the left end of the tape, where the recursion bottoms out. That end is decoded along the cycle described next, not in general.</p>
+      <p><b>The end where a halt must happen repeats, but the repetition does not settle the question.</b> Every 436 visits the left end grows by 1,065 cells and shows the same 499 cells again. Lean proves that this end word always runs through the whole cycle without a halt, whatever is on the rest of the tape. Lean also proves that a suitable tape beyond it makes the next arrival differ, so the cycle alone cannot show that the machine never halts. In 10<sup>11</sup> steps the cycle has not broken since step 1,135,278.</p>
       <p>Lean proves no halt in the first 10<sup>7</sup> steps (10,000 by the kernel alone); the C simulator finds none in 10<sup>9</sup>.</p>
     </div>
   </section>
@@ -148,6 +149,16 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>For every list S, tail j and result S&prime; related by the recursive map (<code>Wrel</code>: W(Q, x, 0 | j) = Q, x+2, 0<sup>j</sup> in 21+6j steps; W(Q, x, m | j) = S<sub>m&minus;1</sub>, 1, 0<sup>j</sup> with S<sub>0</sub> = W(Q | x+1), S<sub>i+1</sub> = W(S<sub>i</sub> | 0), in the inner steps plus 21+9m+6j), the machine goes from <code>L blocks(S) 1^(3j+1) D&gt;000 R</code> to <code>L blocks(S&prime;) 1 D&gt;R</code> in exactly that many steps, for all tapes L and R. The proof is by induction on the recursion, with no <code>native_decide</code>. So no round trip that stays in the bulk can halt.</p>
         <p class="where"><code>round_trip</code>, <code>lean/Sweep.lean</code></p>
       </div>
+      <div class="card">
+        <h3>The cycle at the left end</h3>
+        <p>From the end word (499 cells) the machine runs 381,453 steps without a halt and without looking further along the tape, and leaves a fixed list of 265 numbers at that end; this holds for every tape beyond the word. If every departure from that list comes back to the end word, the machine never halts (<code>never_halts_of_returns</code>).</p>
+        <p class="where"><code>cycle</code>, <code>lean/Cycle.lean</code></p>
+      </div>
+      <div class="card">
+        <h3>The cycle can be left</h3>
+        <p>There is a tape that starts with the end word and whose next arrival at that end has another word, different from the fifth frame on. So a proof that the machine never halts must also use what the run writes further along the tape.</p>
+        <p class="where"><code>escape</code>, <code>lean/Cycle.lean</code></p>
+      </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
     <div class="cards">
@@ -190,6 +201,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>python3 holdouts/1RB0RF_1LC1RD_1LA1LC_1RA1RE_0RB0LD_---0LC/py/sweepmap.py test 1RB0RF_1LC1RD_1LA1LC_1RA1RE_1RB0RB_---0LC</code>, <code>validate 1RB0RF_1LC1RD_1LA1LC_1RA1RE_1RB0RB_---0LC 2e6</code></p>
       </div>
       <div class="card">
+        <h3>No halt in the first 10<sup>11</sup> steps, and the cycle never broke</h3>
+        <p>The end word first appears at step 1,135,278. Since then it has come back 260 times with all 499 cells, always after 436 visits or a multiple of it (a few returns had only 421 or 446 of the cells, which is enough for the same visits).</p>
+        <p class="where"><code>gcc -O2 -o endcycle holdouts/1RB0RF_1LC1RD_1LA1LC_1RA1RE_1RB0RB_---0LC/c/endcycle.c && ./endcycle 1RB0RF_1LC1RD_1LA1LC_1RA1RE_1RB0RB_---0LC L 1e11 A</code></p>
+      </div>
+      <div class="card">
         <h3>Related holdouts</h3>
         <p>The same table as 1RB1RA_1LC0LF_1RA1LD_1LB1LE_1LC0LC_---0RA up to renaming and mirroring, started in another state; no common configuration in the first 10<sup>7</sup> steps of each. The same table as 1RB1RE_1RC0RF_1LD1RA_1LB1LD_1RC0RC_---0LD up to renaming, started in another state; no common configuration in the first 10<sup>7</sup> steps of each.</p>
         <p class="where"><code>holdouts/related.json</code>, written by <code>holdouts/related.py compute</code> (<code>tools/c/cfgmatch.c</code>, <code>tools/c/lockstep.c</code>)</p>
@@ -217,6 +233,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>At 10^9 steps the 8290 visits to the tape ends show 586 different kinds of change (182 of them first seen in the second half); the 10 most common cover only 45%. Changes stay near the ends (only 22% of visits reach the far half; median 5 words changed). The accelerated run (rleaccel_rec, setting 3b) reached about 10^6 steps. Commonest kinds: L-end visits A→C (728 times): x0 at N0 → x0 + 3; x1 at N1 → x1 − 2 | L-end visits C→C (728 times): x0 at N0 → x0 + 6; x1 at N1 → x1 − 4 | R-end visits B→B (575 times): x0 at M → x0 − 3; x1 at M → x1 + 3; z0 → 2; z1 → 3, rewriting nothing to f^* b^* at N0.</p>
         <p class="where"><code>holdouts/1RB0RF_1LC1RD_1LA1LC_1RA1RE_1RB0RB_---0LC/DRAFT_RULES.md</code>, <code>tools/ruledraft/</code></p>
       </div>
+      <div class="card">
+        <h3>Random tapes rarely break the cycle</h3>
+        <p>With random blocks beyond the cycle's end, 6 of 5.9 million samples left the cycle (samples that grew too long, 74% of all, were dropped); none halted in the next 3&middot;10<sup>6</sup> steps. Random bulk tapes fall into the cycle: 46,668 of 47,179 did within the step limit, and none halted.</p>
+        <p class="where"><code>1RB0RF_1LC1RD_1LA1LC_1RA1RE_1RB0RB_---0LC/c/escape.cpp</code>, <code>c/lockin.c</code></p>
+      </div>
     </div>
     <h3><span class="tag t-open">open</span> Open</h3>
     <div class="cards">
@@ -233,7 +254,8 @@ python3 holdouts/1RB0RF_1LC1RD_1LA1LC_1RA1RE_1RB0RB_---0LC/py/rules.py &gt; hold
 python3 holdouts/1RB0RF_1LC1RD_1LA1LC_1RA1RE_0RB0LD_---0LC/py/sweepmap.py test 1RB0RF_1LC1RD_1LA1LC_1RA1RE_1RB0RB_---0LC &amp;&amp; python3 holdouts/1RB0RF_1LC1RD_1LA1LC_1RA1RE_0RB0LD_---0LC/py/sweepmap.py validate 1RB0RF_1LC1RD_1LA1LC_1RA1RE_1RB0RB_---0LC 2e6
 holdouts/1RB0RF_1LC1RD_1LA1LC_1RA1RE_1RB0RB_---0LC/lean/check.sh
 gcc -O2 -o triage tools/c/triage.c &amp;&amp; ./triage 1RB0RF_1LC1RD_1LA1LC_1RA1RE_1RB0RB_---0LC 1000000000
-python3 holdouts/1RB0RF_1LC1RD_1LA1LC_1RA1RE_1RB0RB_---0LC/py/route.py        # rewrites lean/Route.lean</code></pre>
+python3 holdouts/1RB0RF_1LC1RD_1LA1LC_1RA1RE_1RB0RB_---0LC/py/route.py        # rewrites lean/Route.lean
+python3 holdouts/1RB0RF_1LC1RD_1LA1LC_1RA1RE_1RB0RB_---0LC/py/endcycle.py check</code></pre>
   </section>
   <footer>
     <p>Built by <code>tools/pages/build_status.py</code> from <code>holdouts/1RB0RF_1LC1RD_1LA1LC_1RA1RE_1RB0RB_---0LC/status.json</code>; edit that file and rebuild rather than editing this page.</p>

@@ -83,7 +83,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB0LB_1RC1LE_1LD0RF_---1LB_0LA0LC_1LB1RA</p>
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.</p>
-    <p class="asof">Status as of 5 December 2026.</p>
+    <p class="asof">Status as of 25 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
@@ -91,6 +91,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
       <p><b>The question is open.</b> Lean proves two crossings the run uses and the situations that lead to a halt (kernel), and no halt in the first 10<sup>7</sup> steps (<code>native_decide</code>); the C simulator finds no halt in 10<sup>9</sup> steps.</p>
       <p><b>What it does.</b> The head sweeps the whole tape. The background is the alternating word <code>1010&hellip;</code>, broken every few cells by a defect (<code>00</code>, <code>11</code>, <code>111</code>, &hellip;). The sweeps move the background past the head unchanged in shape (A carrying a 1 turns <code>01</code> into <code>10</code>; B turns <code>0101</code> into <code>1010</code>) and rearrange the defects; their pattern has no visible order.</p>
       <p><b>Where a halt would come from.</b> Only D reading a 0 halts; D is entered from C reading a 0, so <code>0 C&gt;0</code> halts. In 2&middot;10<sup>8</sup> steps D always reads a 1.</p>
+      <p><b>The left end repeats, but that is not a proof.</b> A halt can only happen at the left end, where the first 64 cells alternate between two words. Lean proves that both words can still lead to a halt with another tape behind them, so the cells near the end do not decide the machine (<code>lean/LeftEnd.lean</code>).</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -147,6 +148,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>Mark the cells the head has never visited. If the run from blank tape halts, then at the halt the cell under the head and every cell to its left have never been visited. The proof is a certificate of 143 local situations, checked by the kernel against a general theorem.</p>
         <p class="where"><code>halt_untouched</code>, <code>lean/Untouched.lean</code>, <code>tools/lean/TM/Untouched.lean</code></p>
       </div>
+      <div class="card">
+        <h3>The first 64 cells at the left end do not exclude a halt</h3>
+        <p>In the run the first 64 cells at the left end alternate between two words, and a halt can only happen at that end. That does not settle the machine. For each of the two words Lean proves that the run from blank tape reaches the left end with it (after 6,732 and 135,958 steps), and that the same 64 cells followed by another tape, in the same state, halt (after 7,784 and 6,706 steps). So a proof has to use something about the tape further right. Nothing follows about the run from blank tape itself.</p>
+        <p class="where"><code>real_visit&#8321;</code>, <code>halts_beyond_W&#8321;</code>, <code>left_end_not_enough</code>, <code>lean/LeftEnd.lean</code>; tapes found by <code>c/leftend_search.cpp</code></p>
+      </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
     <div class="cards">
@@ -195,6 +201,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>Draft rule table (batch decode pass, 2026-12-21): open-ended</h3>
         <p>At 10^9 steps the 15710 visits to the tape ends show 2319 different kinds of change (1099 of them first seen in the second half); the 10 most common cover only 80%. Changes stay near the ends (only 2% of visits reach the far half; median 2 words changed). The number of words on the tape keeps growing (479 → 3744 over the window), so a rule table needs list-level rules, not a fixed set of registers. The accelerated run (rleaccel_rec, setting 6b) reached about 10^7 steps. Commonest kinds: L-end visits B→B (4302 times): no exponent moves, rewriting d^* 0 to 100100 at N0 | L-end visits B→C (2152 times): z0 → 3; z1 → 2, rewriting 100100 d^* to 10 d^* b^* at N0 | L-end visits B→C (2151 times): x0 at N2 → x0 + 2, rewriting 100100 to 10 at N0.</p>
         <p class="where"><code>holdouts/1RB0LB_1RC1LE_1LD0RF_---1LB_0LA0LC_1LB1RA/DRAFT_RULES.md</code>, <code>tools/ruledraft/</code></p>
+      </div>
+      <div class="card">
+        <h3>Why a halt looks unlikely</h3>
+        <p>Keep the first D cells at the left end as in the run and make the rest random (no <code>000</code>). A halt within the next 20 extensions of the left end then has frequency 3.0&middot;10<sup>-2</sup> for D = 32, 9.9&middot;10<sup>-3</sup> for 36, 3.2&middot;10<sup>-3</sup> for 40, 7.3&middot;10<sup>-4</sup> for 44 and 5.5&middot;10<sup>-5</sup> for 48 (4 halts), and none was seen for 56 and 64 in more than 60,000 tries each. In the real run the ordered part grows: between rounds 609 and 10,390 (12 new cells each) at least the first 302 cells repeat with period 32 rounds, and from there to 6.7&middot;10<sup>9</sup> steps at least the first 1,387. This is a measurement on random tapes, not a bound for the machine.</p>
+        <p class="where"><code>c/leftend_odds.cpp</code>, <code>c/leftend_order.cpp</code></p>
       </div>
     </div>
     <h3><span class="tag t-open">open</span> Open</h3>

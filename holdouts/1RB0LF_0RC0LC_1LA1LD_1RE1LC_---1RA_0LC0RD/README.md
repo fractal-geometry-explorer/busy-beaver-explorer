@@ -89,12 +89,28 @@ hybrid run is not faster than the existing deep run (blocks of 7, 1.5x10^19 step
 neighbour is 0. None of the proved rules does this, so a halt can only come from an event outside the tables: a
 merge of walls or a birth. A birth is a fixed finite sequence (the left end, the converted walls 0/3/5 in C-mode, the
 right end), seen hundreds of times without a halt. Merges come in finitely many local kinds (two digits and a short
-run), each resolved in a few visits. A halt would need a configuration of walls never seen yet, e.g. three walls
-meeting at once or a merge during a birth.
+run), each resolved in a few visits. In the experiments a halt needs a crowd of walls (next section).
+
+### Crowded walls (25 December 2026)
+
+`c/crowds.c` starts the table from made-up records whose walls stand close together:
+
+| start | lists tried | halt |
+|---|---|---|
+| birth (`Λ = 111111`), 3 walls, gaps 0 or 1 | all 4,000 | 0 (3·10^5 steps each) |
+| birth, 4 touching walls | all 10,000 | 24 |
+| `Λ` = 1101 or 111101111, 4 touching walls | all 10,000 each | 0 (10^5 steps each) |
+| birth, 4 walls, gaps up to 8 | 700,000 random | 70 (gaps add up to 10 at most) |
+| no left end in reach, 26 touching walls | 200,000 random | 16 |
+
+`lean/Sibling.lean` proves one of each kind: `birth_crowd_halts` (walls 8, 2, 5, 0; 3,572 steps) and `crowd_halts` (ten
+touching walls; 6,851 steps). So no argument that treats all wall lists alike can prove non-halting. The run from blank
+tape stays far from this: at its 24 births up to 1.4·10^10 steps four neighbouring walls span at least 75 blocks, and
+the runs keep growing. The same file carries the map over to `1RB1RD_1LC0RF_0LA0RA_1LE1RA_---1LB_0RA0LD`, the same table in a mirror (28 births, at least 104 blocks).
 
 **Open.** A proof of non-halting needs (1) the merge catalogue: every pair (s, s', short run) and its resolution,
-proved like the wall events, and (2) an argument that compound situations stay in that catalogue (no three-wall
-meetings, no merge inside a birth), or a closed set of compound words. The C-mode passes of a birth are not yet
+proved like the wall events, and (2) a lower bound on the gaps between walls along the run, so that compound situations stay in that
+catalogue; a closed set of compound words that ignores the gaps cannot exist, since crowds halt. The C-mode passes of a birth are not yet
 rules.
 
 ## Reproduce
@@ -105,6 +121,7 @@ rules.
 # the wall model (run from the machine's folder)
 gcc -O2 -o /tmp/m09dump c/dump.c && /tmp/m09dump 200000000 0 50 > /tmp/dump.txt
 python3 py/verify.py /tmp/dump.txt 50            # model vs direct simulation, 252 checkpoints
+gcc -O2 -o /tmp/crowds c/crowds.c && /tmp/crowds 1 4 0 20000 0 10 12     # crowded walls; usage in the file
 python3 py/hybrid.py 199879429 60 /tmp/dump.txt  # C fast passes + symbolic births/merges, checked
 python3 py/rules.py > lean/Walls.lean            # regenerate the rules; py/reach.py 178 104 > lean/Reach.lean
 ```

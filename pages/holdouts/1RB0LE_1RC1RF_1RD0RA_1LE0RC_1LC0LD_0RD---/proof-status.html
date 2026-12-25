@@ -83,12 +83,12 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB0LE_1RC1RF_1RD0RA_1LE0RC_1LC0LD_0RD---</p>
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.</p>
-    <p class="asof">Status as of 5 December 2026.</p>
+    <p class="asof">Status as of 25 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
-      <p><b>The question is open.</b> Sampled with the head in C at the left end, the tape is <code>a^n S b^k</code> (a = 1101010, b = 10) and each sweep takes n &rarr; n+1, k &rarr; k&minus;1; when k runs out a long reorganization rebuilds S and k (observed between steps 7.5&middot;10<sup>4</sup> and 8.2&middot;10<sup>6</sup>, and between 1.97&middot;10<sup>7</sup> and 6.48&middot;10<sup>8</sup>). The machine halts only from <code>C&gt; 1 0 1 1</code> (Lean); in 10<sup>9</sup> steps A always read a 0 followed by <code>1 0</code>, never by <code>1 1</code>.</p>
+      <p><b>The question is open.</b> The tape is a list of numbers, written as runs of <code>10</code>. In the counting phase each sweep takes one unit off the end run. When it is used up, a <em>cursor</em> starts there and walks through the list, turning each number n into 3n, 3n+4 or 3n+8 at a cost of n+1 to n+3 rounds; this is proved in Lean for every list. With these rules the run was followed past 10<sup>2573</sup> steps without a halt (computed, not proved). What no rule covers yet is what happens when two cursors meet, and every halt known for this table is of that kind.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -135,6 +135,21 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>From <code>C&gt; 1 0 1 1</code> the machine reaches F on a 1 in 3 steps and halts on the next. By reading the table (not formalized): F is entered only from B on a 1, B with a 1 ahead only from A on a 0, and A only from C on a 1, so every halt comes this way.</p>
         <p class="where"><code>halt_shape</code>, <code>halt_after_shape</code>, <code>lean/Rules.lean</code></p>
       </div>
+      <div class="card">
+        <h3>How the list is rebuilt</h3>
+        <p>With runs n = (01)<sup>n</sup> and separators | = 00110 (the frame of the sister machine <code>1RB0LC_1RC0RA_1LA0LD_1LE0RB_1LC1LF_0LA---</code>, mirrored), a cursor that enters a run n leaves 3n, 3n+4 or 3n+8, depending on its mode and the parity of n, and spends n+1, n+2 or n+3 rounds; the next mode is determined too. For every n, any chain of runs of at least 2 behind it, any tape after the next separator, and by induction for any number of runs.</p>
+        <p class="where"><code>cross_run</code>, <code>cross_list</code>, <code>lean/Crossing.lean</code></p>
+      </div>
+      <div class="card">
+        <h3>The start of every reorganization</h3>
+        <p>From any list without a cursor (runs of at least 2, then K units | 1): the first run M is used up and M units | 1 are appended, a cursor is born, eats the next run x, and has 2x+2 (x even) or 2x+5 (x odd) rounds, with which it crosses the runs that follow by the rule above.</p>
+        <p class="where"><code>end_rounds</code>, <code>birth_sep</code>, <code>first_run</code>, <code>reorganisation</code>, <code>lean/Crossing.lean</code></p>
+      </div>
+      <div class="card">
+        <h3>The same table as a decoded sister</h3>
+        <p>The machine halts from blank tape exactly when the table of <code>1RB0LC_1RC0RA_1LA0LD_1LE0RB_1LC1LF_0LA---</code>, started in its state D, does, and exactly when that table halts from the list <code>1 "11"</code>.</p>
+        <p class="where"><code>halts_iff_core</code>, <code>halts_iff_first</code>, <code>lean/Crossing.lean</code></p>
+      </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
     <div class="cards">
@@ -162,6 +177,16 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>c/nbhd.c</code> (<code>./nbhd M 1000000000 A 0</code>)</p>
       </div>
       <div class="card">
+        <h3>No halt in more than 10<sup>2573</sup> steps</h3>
+        <p>A simulator that crosses whole runs, and whole periodic stretches of runs, in one operation: 24,671 births of a cursor, 3,734 counting phases, more than 10<sup>1287</sup> rounds, 500 seconds. Collisions are run round by round near the cursor; where the head passes a long periodic stretch in such a round, the result is extended from 5, 6 and 7 copies (not proved). It gives the same tape as the round-by-round simulator after each of 358 operations and as the December simulator at 10 tapes up to step 55,005,041,791.</p>
+        <p class="where"><code>py/births.py run</code>, <code>check</code>, <code>check6</code></p>
+      </div>
+      <div class="card">
+        <h3>A sister run that agrees for 10<sup>13</sup> rounds</h3>
+        <p>The run of <code>1RB0LC_1RC0RA_1LA0LD_1LE0RB_1LC1LF_0LA---</code> eats the same run at each of the first 102 births; the two differ only in the number of units | 1 at the far end. They part at birth 103, near round 1.4&middot;10<sup>13</sup>.</p>
+        <p class="where"><code>py/births.py shadow</code></p>
+      </div>
+      <div class="card">
         <h3>What the December screens found</h3>
         <p>The best-mode accelerator (<code>rleaccel_rec.py auto</code>, 120 s, every block size and back width raced) reached 5.6&middot;10<sup>10</sup> steps with no halt and no proved cycle (<code>auto-sweep.tsv</code>). No whole-tape translated cycle (<code>globcycle</code>, K = 1, K = 6b). Quick_Sim's proof system leaves it undecided (timed out after 43,263 loops; <code>iqs-sweep.tsv</code>). The level screen does not pass (no counter with levels at a tape end; <code>holdouts/levgram.json</code>). Closed-language searches (token grammars, one-counter closed languages, weighted FAR) do not close. Random-tape screen: Markov resamples of its blocks never halt, i.i.d. ones do (58%), so the order of the blocks matters (<code>fuzzscreen-sweep.tsv</code>; a signal, not a proof). Reduced systems: DeepMind's Lean files, compiled here, give a stack reduction (PR 58).</p>
         <p class="where"><code>holdouts/recent-proofs/followup/</code> (sweeps of 3 and 4 December, read for this machine on 5 December 2026)</p>
@@ -179,17 +204,12 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>Left of the start, the visited part of the tape grows like the logarithm of the step count: each new cell costs a roughly constant factor more time, the signature of a <em>counter</em> or of a Collatz-like map whose values are written on the tape (fitted exponent 0.04). Right of the start it grows like the square root of the step count, the signature of a head sweeping back and forth across the whole tape and adding a cell or a few at the end of each sweep (a <em>bouncer</em>-like shape) (fitted exponent 0.553).</p>
         <p class="where"><code>tools/py/bbtools/triage.py</code></p>
       </div>
-      <div class="card">
-        <h3>The counter and its reorganizations</h3>
-        <p>At the samples (C at the left end) the tape reads <code>a^n b^2 a b^10 (a b^2 a b^10)^m ... a b^x a b^y ... a b^k</code>: a pile of n blocks a = 1101010, then a list of numbers written as runs of 10 separated by single a's (pairs like 2, 10 / 16, 32 / 160, 320 / 538, 914 repeat many times), ending with a run b<sup>k</sup>. Every sweep moves one <code>10</code> from the end into a new block a: n+1, k&minus;1, width +5. When k is used up the head stops visiting the left end, works on the right part as an expanding bouncer and rebuilds it with larger numbers; plain counting resumed at steps 8.2&middot;10<sup>6</sup> (width 5,254) and 6.48&middot;10<sup>8</sup> (width 49,385).</p>
-        <p class="where"><code>c/samples.c</code>, head-position traces</p>
-      </div>
     </div>
     <h3><span class="tag t-open">open</span> Open</h3>
     <div class="cards">
       <div class="card open">
         <h3>Does it halt from blank tape?</h3>
-        <p>Not known. Halting needs A to read a 0 followed by <code>1 1</code>, which needs a <code>0 1 1</code> where the sweeps keep <code>0 1 0</code>. Whether some reorganization ever produces it depends on the exact nested numbers, for which no closed rule has been found. <b>Next step (5 December 2026).</b> Write the reorganization as a map on the nested numbers, so that one regime plus one reorganization is one step. The family R03 (12 machines) and the same-table machines 1RB0LC_1RC0RA_1LA0LD_1LE0RB_1LC1LF_0LA---, 1RB0RD_1LC0RA_1LA0LB_1RE0LC_1RA1RF_0RB--- and 1RB0RC_1LC0LD_1RA0LB_1LE0RA_1LB1LF_0LC--- share the core; DeepMind's stack reduction (PR 58, compiled here) gives a Lean-proved system to write the map in. The random-tape screen finds that Markov resamples of its blocks never halt while i.i.d. ones do, so the order of the blocks is what keeps <code>0 1 1</code> away.</p>
+        <p>Not known. <b>Next step.</b> Make the table of meetings of two cursors (their words, the parity of the gap, what follows). Every known halt needs a cursor word <code>110</code> or <code>1110</code> directly before a separator, which the run has not shown.</p>
       </div>
     </div>
   </section>
@@ -198,7 +218,8 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <pre><code>. /etc/profile.d/lean.sh      # after scripts/setup-lean.sh
 holdouts/1RB0LE_1RC1RF_1RD0RA_1LE0RC_1LC0LD_0RD---/lean/check.sh
 gcc -O2 -o triage tools/c/triage.c &amp;&amp; ./triage 1RB0LE_1RC1RF_1RD0RA_1LE0RC_1LC0LD_0RD--- 1000000000
-gcc -O2 -o nbhd holdouts/1RB0LE_1RC1RF_1RD0RA_1LE0RC_1LC0LD_0RD---/c/nbhd.c &amp;&amp; ./nbhd 1RB0LE_1RC1RF_1RD0RA_1LE0RC_1LC0LD_0RD--- 1000000000 A 0</code></pre>
+gcc -O2 -o nbhd holdouts/1RB0LE_1RC1RF_1RD0RA_1LE0RC_1LC0LD_0RD---/c/nbhd.c &amp;&amp; ./nbhd 1RB0LE_1RC1RF_1RD0RA_1LE0RC_1LC0LD_0RD--- 1000000000 A 0
+python3 holdouts/1RB0LE_1RC1RF_1RD0RA_1LE0RC_1LC0LD_0RD---/py/births.py check</code></pre>
   </section>
   <footer>
     <p>Built by <code>tools/pages/build_status.py</code> from <code>holdouts/1RB0LE_1RC1RF_1RD0RA_1LE0RC_1LC0LD_0RD---/status.json</code>; edit that file and rebuild rather than editing this page.</p>

@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-25",
+ "prs": [],
+ "kind": "structure",
+ "title": "A powers-of-two counter decoded, and a machine that may halt",
+ "text": "The tape of 1RB1LE_0RC0RA_0RD1RF_1LD1LA_0LA0LE_0LB---, described as showing no order, is a stack of number pairs read against a word in two letters. Three rules and a parity law, proved in Lean, show that the regular part can never halt. Irregular blocks from the left end can: random starting tapes keep halting, about one in five per tenfold of steps. A rule simulator finds no halt from blank tape in 2.19·10^12 steps. The machine stays open.",
+ "rests": "lean",
+ "machines": [
+  "1RB1LE_0RC0RA_0RD1RF_1LD1LA_0LA0LE_0LB---"
+ ]
+}

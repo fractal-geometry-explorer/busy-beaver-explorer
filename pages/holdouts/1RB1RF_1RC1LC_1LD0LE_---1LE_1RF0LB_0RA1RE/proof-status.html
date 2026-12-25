@@ -83,7 +83,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB1RF_1RC1LC_1LD0LE_---1LE_1RF0LB_0RA1RE</p>
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.</p>
-    <p class="asof">Status as of 26 November 2026.</p>
+    <p class="asof">Status as of 25 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
@@ -141,6 +141,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>reachable_nogap</code>, <code>halt_at_left_end</code>, <code>lean/LeftEnd.lean</code></p>
       </div>
       <div class="card">
+        <h3>Tied to its twin, up to one condition</h3>
+        <p>From a common point on (step 1,598 of <code>1RB1RF_1RC1LC_1LD0LE_---1LE_1RF0LB_0RA1RE</code>, step 447 of <code>1RB1LB_1LC0LD_---1LD_1RE0LA_0RF1RD_1RA1RE</code>) the two runs have the same head, state and tape except for the last cells at the right end, where the two tapes go through a fixed cycle of six pairs. If the first of these machines always enters its right end in the expected state, one halts from blank tape if and only if the other does. The condition is not proved, so the two are not yet known to be one question.</p>
+        <p class="where"><code>halts_iff_of_good</code>, <code>halts_iff_or_bad</code>, <code>lean/Twin.lean</code></p>
+      </div>
+      <div class="card">
         <h3>The sweep transducers are exact</h3>
         <p>Lean checks each of the 20 rightward and 12 leftward transitions learned from the first 3&middot;10<sup>8</sup> steps against the table (<code>sweepR_ok</code>, <code>sweepL_ok</code>) and proves that every path of either transducer is the machine's run across the word it reads, in every tape around it: the head crosses the two ends of the word in the states the path's first and last crossing sequences list, and the word ends as the path's output (<code>sweepR_run</code>, <code>sweepL_run</code>). 13 cycles are stated as block rewrites <code>u<sup>k</sup></code> &rarr; <code>v<sup>k</sup></code> for every k, for example <code>10</code> &rarr; <code>10</code> (rightward, <code>rewriteR_1</code>); <code>10101</code> &rarr; <code>00101</code> (leftward, <code>rewriteL_1</code>). The turns are exact as well: 3 turn tiles for sweeps arriving rightwards and 1 for sweeps arriving leftwards cover all 77,106 turns between two long sweeps in that run (<code>turnR_ok</code>, <code>turnL_ok</code>), and a sweep, a turn tile and the sweep back are proved to be one run of the machine that never passes the turning cell (<code>excursionR_run</code>, <code>excursionL_run</code>). Not proved: that the run from blank tape only makes sweeps and turns of these tables. A proof of that would show the machine never halts, because no table entry contains the halting instruction.</p>
         <p class="where"><code>lean/Transducers.lean</code> (written by <code>tools/sweep-transducer/leangen.py</code>), <code>tools/lean/TM/Tiling.lean</code></p>
@@ -170,6 +175,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>Same table as its twin</h3>
         <p>This is the table of <code>1RB1LB_1LC0LD_---1LD_1RE0LA_0RF1RD_1RA1RE</code> with the states renamed (A→B, B→C, C→D, D→E, E→F, F→A); this machine starts in the state that one calls F. The two runs from blank tape are different (no common configuration at the left end in their first 300,000 steps), but they use the same sweeps, words and halting pattern, and every rule there holds here after renaming.</p>
         <p class="where"><code>README.md</code></p>
+      </div>
+      <div class="card">
+        <h3>The condition holds for 2&middot;10<sup>10</sup> steps</h3>
+        <p>One joint run of both machines: no halt, and all 55,860 arrivals at the right end are in the expected state.</p>
+        <p class="where"><code>twin/joint.cpp</code></p>
       </div>
       <div class="card">
         <h3>Every sweep is a small transducer, and most turns are local walls</h3>

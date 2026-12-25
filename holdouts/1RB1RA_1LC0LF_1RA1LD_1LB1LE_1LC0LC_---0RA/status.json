@@ -10,9 +10,10 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 5 December 2026.",
+ "asof": "Status as of 25 December 2026.",
  "verdict": [
-  "<b>Open.</b> The tape is made of a periodic 9-cell pattern with many defects; the first stretch of the pattern grows steadily, the defects behind it look random. No macro structure has been found."
+  "<b>Open.</b> The tape is made of a periodic 9-cell pattern with many defects; the first stretch of the pattern grows steadily, the defects behind it look random. No macro structure has been found.",
+  "<b>The end where a halt must happen repeats, but the repetition does not settle the question.</b> Every 436 visits the right end grows by 1,065 cells and shows the same 499 cells again. Lean proves that this end word always runs through the whole cycle without a halt, whatever is on the rest of the tape. Lean also proves that a suitable tape beyond it makes the next arrival differ, so the cycle alone cannot show that the machine never halts. In 10<sup>11</sup> steps the cycle has not broken since step 2,152,784."
  ],
  "halting_odds": {
   "asof": "8 December 2026",
@@ -102,6 +103,30 @@
    "where": ""
   },
   {
+   "level": "kernel",
+   "title": "The cycle at the right end",
+   "text": "From the end word (499 cells) the machine runs 381,453 steps without a halt and without looking further along the tape, and leaves a fixed list of 265 numbers at that end; this holds for every tape beyond the word. If every departure from that list comes back to the end word, the machine never halts (proved for the table of 1RB0RF_1LC1RD_1LA1LC_1RA1RE_1RB0RB_---0LC).",
+   "where": "<code>cycle_C</code>, <code>1RB0RF_1LC1RD_1LA1LC_1RA1RE_1RB0RB_---0LC/lean/CycleTwins.lean</code>"
+  },
+  {
+   "level": "kernel",
+   "title": "The cycle can be left",
+   "text": "There is a tape that starts with the end word and whose next arrival at that end has another word, different from the fifth frame on. So a proof that the machine never halts must also use what the run writes further along the tape.",
+   "where": "<code>escape_C</code>, <code>1RB0RF_1LC1RD_1LA1LC_1RA1RE_1RB0RB_---0LC/lean/CycleTwins.lean</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "No halt in the first 10<sup>11</sup> steps, and the cycle never broke",
+   "text": "The end word first appears at step 2,152,784. Since then it has come back 365 times with all 499 cells, always after 436 visits or a multiple of it (a few returns had only 421 or 446 of the cells, which is enough for the same visits).",
+   "where": "<code>gcc -O2 -o endcycle holdouts/1RB0RF_1LC1RD_1LA1LC_1RA1RE_1RB0RB_---0LC/c/endcycle.c && ./endcycle 1RB1RA_1LC0LF_1RA1LD_1LB1LE_1LC0LC_---0RA R 1e11 B</code>"
+  },
+  {
+   "level": "heuristic",
+   "title": "Random tapes rarely break the cycle",
+   "text": "With random blocks beyond the cycle's end, 6 of 5.9 million samples left the cycle (samples that grew too long, 74% of all, were dropped); none halted in the next 3&middot;10<sup>6</sup> steps. Random bulk tapes fall into the cycle: 46,668 of 47,179 did within the step limit, and none halted.",
+   "where": "<code>1RB0RF_1LC1RD_1LA1LC_1RA1RE_1RB0RB_---0LC/c/escape.cpp</code>, <code>c/lockin.c</code>"
+  },
+  {
    "level": "trusted",
    "title": "Related holdouts",
    "text": "The same table as 1RB0RF_1LC1RD_1LA1LC_1RA1RE_1RB0RB_---0LC up to renaming and mirroring, started in another state; no common configuration in the first 10<sup>7</sup> steps of each. The same table as 1RB1RE_1RC0RF_1LD1RA_1LB1LD_1RC0RC_---0LD up to renaming and mirroring, started in another state; no common configuration in the first 10<sup>7</sup> steps of each.",
@@ -161,7 +186,17 @@
     "eyebrow": "Halting",
     "heading": "Where it could halt",
     "html": [
-     "<p>The only halting transition is F reading 0. A closed tape language with windows of 6 cells (<code>bbtools.ctl</code>) covers the run but still allows halts, with only a local constraint near the head: the head cell and the cells to its right read 001101 or 001111. Nothing confines a halt to an edge.</p>"
+     "<p>The only halting transition is F reading 0. A closed tape language with windows of 6 cells (<code>bbtools.ctl</code>) covers the run but still allows halts, with only a local constraint near the head: the head cell and the cells to its right read 001101 or 001111. The table is that of 1RB0RF_1LC1RD_1LA1LC_1RA1RE_1RB0RB_---0LC in a mirror, though, and the sweep map proved there shows that no halt happens away from the end: it needs a visit to the right end.</p>"
+    ]
+   },
+   {
+    "id": "end-cycle",
+    "eyebrow": "The end that matters",
+    "heading": "A 436-visit cycle that can be broken",
+    "html": [
+     "<p>A halt can only come from a visit to the right end. There the machine repeats itself: 436 visits, 1,065 new cells, and the 499 cells next to the end are back. The same cycle appears in the three machines with this table.</p>",
+     "<p>Lean proves the cycle: whatever lies further along the tape, these 499 cells are worked off without a halt, and the end is left in one fixed state. What comes back next does depend on the rest of the tape. Almost always it is the same 499 cells, but Lean also proves that a specially chosen tape brings different ones.</p>",
+     "<p>In 10<sup>11</sup> steps of this machine's own run the cycle has not broken: all 499 cells came back 365 times. With random tapes beyond the end about one return in a million breaks it, and those runs went on without a halt as far as they were followed. Whether the machine ever halts is still open.</p>"
     ]
    },
    {
@@ -169,6 +204,7 @@
     "eyebrow": "Next",
     "heading": "What to try next",
     "html": [
+     "<p><b>Next step (25 December 2026).</b> Find a property of the blocks that the run itself writes which excludes the tapes that leave the cycle at the end, or show that every such run falls back into the cycle without a halt.</p>",
      "<p><b>Next step (5 December 2026).</b> The random-tape screen says defects placed on a lattice of period 3, 4 or 5 in the background never halt, which fits the 9-cell blocks (<code>011111011</code>, <code>111111100</code>). Use that: rewrite the tape in 9-cell (or 3-cell) words and search for a closed language over those words and the defects at the head, which the plain cell-level searches did not find. Its same-table partners 1RB0RF_1LC1RD_1LA1LC_1RA1RE_1RB0RB_---0LC and 1RB1RE_1RC0RF_1LD1RA_1LB1LD_1RC0RC_---0LD are spaghetti machines of the same kind and should be tried with the same alphabet.</p>"
     ]
    },
@@ -206,7 +242,7 @@
    }
   ]
  },
- "summary": "Both ends grow; the tape is long stretches of a 9-cell block (011111011 near the left, 111111100 near the right) interrupted by many short defects whose arrangement changes irregularly from sweep to sweep. Accelerated run: no halt in 1.43e10 steps.",
+ "summary": "Both ends grow; the tape is long stretches of a 9-cell block (011111011 near the left, 111111100 near the right) interrupted by many short defects whose arrangement changes irregularly from sweep to sweep. Accelerated run: no halt in 1.43e10 steps. The halting end repeats every 436 visits (proved in Lean for any tape beyond it), but some tapes leave the cycle, so it does not decide the machine.",
  "family": "bouncer over 9-cell blocks with irregular defects (chaotic)",
  "decision": "open"
 }

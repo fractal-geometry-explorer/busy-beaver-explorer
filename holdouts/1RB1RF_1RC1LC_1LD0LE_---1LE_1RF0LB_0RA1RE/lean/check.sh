@@ -2,4 +2,4 @@
 # Check this machine's Lean files with the shared library (tools/lean). LEAN, LEANLIB as for tools/lean/check.sh.
 set -e
 cd "$(dirname "$0")"
-../../../tools/lean/check.sh . Machine.lean Blank.lean Rules.lean Halt.lean LeftEnd.lean Transducers.lean
+../../../tools/lean/check.sh . Machine.lean Blank.lean Rules.lean Halt.lean LeftEnd.lean Transducers.lean M127908.lean Twin.lean

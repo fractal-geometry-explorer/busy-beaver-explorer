@@ -10,7 +10,7 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 26 November 2026.",
+ "asof": "Status as of 25 December 2026.",
  "verdict": [
   "<b>The question is open.</b> Sweeps back and forth, rewriting period-5 words (00101, 10110 and their phases) and runs of 1s on every sweep; the tape is a soup of these pieces; a halt needs a leftward sweep to meet 0 0 1 just before a 1. Lean proves the sweep rules over the background words, the only local pattern that leads to a halt, and that the tape left of the head never holds two 0s in a row, so a halt can only happen at the far left end of the tape; no halt in 10<sup>9</sup> steps."
  ],
@@ -87,6 +87,18 @@
    "title": "Same table as its twin",
    "text": "This is the table of <code>1RB1LB_1LC0LD_---1LD_1RE0LA_0RF1RD_1RA1RE</code> with the states renamed (A→B, B→C, C→D, D→E, E→F, F→A); this machine starts in the state that one calls F. The two runs from blank tape are different (no common configuration at the left end in their first 300,000 steps), but they use the same sweeps, words and halting pattern, and every rule there holds here after renaming.",
    "where": "<code>README.md</code>"
+  },
+  {
+   "level": "kernel",
+   "title": "Tied to its twin, up to one condition",
+   "text": "From a common point on (step 1,598 of <code>1RB1RF_1RC1LC_1LD0LE_---1LE_1RF0LB_0RA1RE</code>, step 447 of <code>1RB1LB_1LC0LD_---1LD_1RE0LA_0RF1RD_1RA1RE</code>) the two runs have the same head, state and tape except for the last cells at the right end, where the two tapes go through a fixed cycle of six pairs. If the first of these machines always enters its right end in the expected state, one halts from blank tape if and only if the other does. The condition is not proved, so the two are not yet known to be one question.",
+   "where": "<code>halts_iff_of_good</code>, <code>halts_iff_or_bad</code>, <code>lean/Twin.lean</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "The condition holds for 2&middot;10<sup>10</sup> steps",
+   "text": "One joint run of both machines: no halt, and all 55,860 arrivals at the right end are in the expected state.",
+   "where": "<code>twin/joint.cpp</code>"
   },
   {
    "level": "heuristic",

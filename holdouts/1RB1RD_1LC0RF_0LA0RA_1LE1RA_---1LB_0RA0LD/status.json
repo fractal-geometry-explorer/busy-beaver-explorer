@@ -10,21 +10,21 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 5 December 2026.",
+ "asof": "Status as of 25 December 2026.",
  "verdict": [
-  "<b>The question is open.</b> With <code>p = 0111110</code>, at the right extensions the tape is a list of blocks <code>p^x</code> separated by short separators <code>0 1^9 0</code>, <code>0 1^3 0</code> or <code>q = 0 1^7 0</code>, which behave like digits. The sweeps over 7-cell words are proved in Lean. The blocks grow, shrink and split irregularly; the width grows like 2&middot;&radic;t. The rule is not known."
+  "<b>The question is open, and the machine is decoded.</b> In a mirror it has the table of <a href=\"../1RB0LF_0RC0LC_1LA1LD_1RE1LC_---1RA_0LC0RD/explainer.html\"><code>1RB0LF_0RC0LC_1LA1LD_1RE1LC_---1RA_0LC0RD</code></a>, and the proved map of that machine carries over: runs of the word <code>0111110</code> are separated by <em>walls</em>, ten short words that act as the digits of a counter. Each sweep advances the digits the head reaches; a carry out of the top adds a wall, and walls merge. Lean proves that one sweep is one step of this map, for every list of walls. The map alone cannot decide the machine: some made-up lists with many walls crowded together do halt. The run from blank tape has come nowhere near such a crowd."
  ],
  "halting_odds": {
-  "asof": "8 December 2026",
-  "log10_p_ever": null,
-  "p_ever": "no model yet",
-  "p_hunt": "unknown",
-  "outlook": "unknown",
-  "route": "decode",
-  "target": "unknown",
-  "model": "Blocks of 0111110 separated by three kinds of separator digits change irregularly; the rule is not known and the halt (E reading 0) has no located mechanism.",
-  "proof": "No random model yet.",
-  "basis": "none: no map or random element in the repo yet",
+  "asof": "25 December 2026",
+  "log10_p_ever": -12,
+  "p_ever": "below 10^-10 (heuristic)",
+  "p_hunt": "negligible",
+  "outlook": "negligible",
+  "route": "proof",
+  "target": "blocked",
+  "model": "Walls between runs of 0101111 are ten-state digits of a counter (carry on 3 of 10 states); a carry out of the top starts a birth, which adds a wall. Sweeps of the proved map never halt. In experiments a halt needs a crowd: at least four walls within about a dozen blocks when a birth starts (about 0.2% of touching quadruples halt), or some ten or more touching walls without a birth.",
+  "proof": "At the births up to 1.4x10^10 steps the closest four walls span 104 blocks or more. After 10^19 steps the runs are of order 10^8 blocks or longer; one short gap is normal (walls merge), but two more gaps of at most a dozen blocks at a birth have chance about (12/10^8)^2, about 10^-14, if gaps are spread out independently, and births come only a few per doubling of the step count, with ever longer runs.",
+  "basis": "c/crowds.c, c/dump.c, py/model.py and lean/Sibling.lean of 1RB0LF_0RC0LC_1LA1LD_1RE1LC_---1RA_0LC0RD; the independence of the gaps is assumed, not checked",
   "confidence": "low"
  },
  "claims": [
@@ -95,9 +95,39 @@
    "where": "<code>holdouts/1RB1RD_1LC0RF_0LA0RA_1LE1RA_---1LB_0RA0LD/DRAFT_RULES.md</code>, <code>tools/ruledraft/</code>"
   },
   {
+   "level": "kernel",
+   "title": "One sweep is one step of the wall map",
+   "text": "Mirrored and renamed (A&rarr;B, B&rarr;C, C&rarr;A, D, E, F unchanged), this table is that of <a href=\"../1RB0LF_0RC0LC_1LA1LD_1RE1LC_---1RA_0LC0RD/explainer.html\"><code>1RB0LF_0RC0LC_1LA1LD_1RE1LC_---1RA_0LC0RD</code></a>. Its theorem <code>pass_spec</code> holds for every list of walls, so it holds here: if <code>pass lam n0 ws = some (lam', n0', ws', S)</code>, this machine goes from <code>record lam n0 ws</code> to <code>record lam' n0' ws'</code> in exactly S steps.",
+   "where": "<code>H175040.pass_spec</code>, <code>H175040.steps_mirror</code>, <code>holdouts/1RB0LF_0RC0LC_1LA1LD_1RE1LC_---1RA_0LC0RD/lean/Sibling.lean</code>"
+  },
+  {
+   "level": "kernel",
+   "title": "No halt in the first 181,367 steps, through the wall map",
+   "text": "Blank tape reaches a record with three walls after 81,671 steps (list simulation); 99 steps of the wall map then reach <code>record 1 72 [(0,7),(3,14),(9,0)]</code>. There a wall has no block left beside it and the map stops. The machine halts from blank tape exactly when the table of the partner machine halts from that record.",
+   "where": "<code>H175040.reach_total</code>, <code>H175040.halts_iff</code>, <code>holdouts/1RB0LF_0RC0LC_1LA1LD_1RE1LC_---1RA_0LC0RD/lean/Sibling.lean</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "The map against the run",
+   "text": "The wall model, with symbolic runs where the map does not apply (births and merges), gives the exact step and tape at all 22,056 visits to the growing end from step 2,191 to step 399,962,649. 21,117 of these sweeps (95.7%) are steps of the proved map.",
+   "where": "<code>holdouts/1RB0LF_0RC0LC_1LA1LD_1RE1LC_---1RA_0LC0RD/py/verify.py</code>, <code>c/dump.c</code> (start state 2)"
+  },
+  {
+   "level": "kernel",
+   "title": "Some crowds of walls do halt",
+   "text": "Lean exhibits wall lists that halt: four touching walls (digits 8, 2, 5, 0 from the left) when a birth starts halt after 3,572 steps, and ten touching walls halt after 6,851 steps without a birth. So <em>no wall list halts</em> is false, and a proof that the machine runs forever has to use the distances between walls. These lists are made up; neither occurs in the run from blank tape as far as it has been followed.",
+   "where": "<code>H66058.birth_crowd_halts</code>, <code>H66058.crowd_halts</code>, <code>holdouts/1RB0LF_0RC0LC_1LA1LD_1RE1LC_---1RA_0LC0RD/lean/Sibling.lean</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "How crowded the walls must be",
+   "text": "Started from made-up records: with three walls and gaps of 0 or 1 block none of the 4,000 lists halts in 300,000 steps when a birth starts (10 blocks left of them, 12 right); of the 10,000 lists of four touching walls 24 halt, all when a birth starts, none with the other two left ends (10<sup>5</sup> steps). Among 700,000 random quadruples with gaps up to 8 blocks 70 halt, the widest with gaps adding up to 10. Without a left end in reach, 16 of 200,000 random lists of 26 touching walls halt. In the run itself, at the births up to 1.4&middot;10<sup>10</sup> steps, four neighbouring walls are never closer than 104 blocks (28 births).",
+   "where": "<code>holdouts/1RB0LF_0RC0LC_1LA1LD_1RE1LC_---1RA_0LC0RD/c/crowds.c</code>, <code>holdouts/1RB0LF_0RC0LC_1LA1LD_1RE1LC_---1RA_0LC0RD/c/dump.c</code>"
+  },
+  {
    "level": "open",
    "title": "Does it halt from blank tape?",
-   "text": "Not known. The decider pipeline of bbchallenge left it open; no proof either way is recorded here yet. <b>Next step (5 December 2026).</b> DeepMind's one-sided word-stack reduction (PR 68, compiled here on 5 December) is new for this machine: read the blocks <code>p<sup>x</sup></code> (with <code>p = 0111110</code>) and the three separator digits as stack entries, and fit how one sweep pair changes the list. The random-tape screen says defects on a lattice of period 2, 3 or 5 never halt and block resamples in order never halt, so a closed language over <code>p</code> and the separators is the shape to search.",
+   "text": "Not known. The sweeps of the proved map never halt, so a halt can only come from a merge of walls or a birth, and the experiments say only from a crowd of them. <b>Next step (25 December 2026).</b> Prove the merges of two walls and the sweeps of a birth as rules. Then show that the walls stay apart: in the experiments a halt needs at least four walls within about a dozen blocks at a birth, or many more elsewhere, so a proof needs a lower bound on the gaps along the run from blank tape. No invariant of that kind is known.",
    "where": ""
   },
   {
@@ -153,7 +183,9 @@
     "eyebrow": "The rule",
     "heading": "How the list changes",
     "html": [
-     "<p>The separators act like digits of a counter whose blocks keep growing, but how a round trip changes the separators and the blocks is not known. A halt (E reading 0) has not occurred in 6&middot;10<sup>9</sup> steps.</p>"
+     "<p>The separators are the ten walls of the partner machine <a href=\"../1RB0LF_0RC0LC_1LA1LD_1RE1LC_---1RA_0LC0RD/explainer.html\"><code>1RB0LF_0RC0LC_1LA1LD_1RE1LC_---1RA_0LC0RD</code></a>, seen in a mirror, and a sweep changes them by the same proved map: the head passes walls with digit 0, 3 or 5 and turns at any other, and every wall it reaches goes to the next digit. That page has the table of walls.</p>",
+     "<p>The model gives the exact tape at all 22,056 visits to the growing end up to step 4&middot;10<sup>8</sup>.</p>",
+     "<p>Lean exhibits wall lists that halt: four touching walls (digits 8, 2, 5, 0 from the left) when a birth starts halt after 3,572 steps, and ten touching walls halt after 6,851 steps without a birth. So <em>no wall list halts</em> is false, and a proof that the machine runs forever has to use the distances between walls. In the run, at the 28 births up to 1.4&middot;10<sup>10</sup> steps, four neighbouring walls are never closer than 104 blocks.</p>"
     ]
    },
    {
@@ -161,7 +193,7 @@
     "eyebrow": "Next",
     "heading": "What to try next",
     "html": [
-     "<p><b>Next step (5 December 2026).</b> DeepMind's one-sided word-stack reduction (PR 68, compiled here on 5 December) is new for this machine: read the blocks <code>p<sup>x</sup></code> (with <code>p = 0111110</code>) and the three separator digits as stack entries, and fit how one sweep pair changes the list. The random-tape screen says defects on a lattice of period 2, 3 or 5 never halt and block resamples in order never halt, so a closed language over <code>p</code> and the separators is the shape to search.</p>"
+     "<p><b>Next step (25 December 2026).</b> Prove the merges of two walls and the sweeps of a birth as rules. Then show that the walls stay apart: in the experiments a halt needs at least four walls within about a dozen blocks at a birth, or many more elsewhere, so a proof needs a lower bound on the gaps along the run from blank tape. No invariant of that kind is known.</p>"
     ]
    },
    {
@@ -198,7 +230,7 @@
    }
   ]
  },
- "summary": "A list of blocks of 0111110 separated by digits 0 1^9 0, 0 1^3 0 or 0 1^7 0, rewritten by 7-cell sweeps; block sizes change irregularly (7782, 3734, 4744, 2189, 27, 1381, 993, 150 at step 5.6*10^9) and the width grows like 2*sqrt(t). Counter-like with several digit kinds; halting open.",
- "family": "block counter with several separator digits",
+ "summary": "Mirrored, the same counter of ten-state walls as 1RB0LF_0RC0LC_1LA1LD_1RE1LC_---1RA_0LC0RD: runs of 0111110 separated by walls, one sweep is one step of a proved map. Some crowded wall lists halt, so a proof has to bound the distances between walls.",
+ "family": "counter of ten-state walls in a periodic word (with births and merges)",
  "decision": "open"
 }

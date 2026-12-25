@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-25",
+ "prs": [],
+ "kind": "structure",
+ "title": "An octal counter prediction holds, and is explained",
+ "text": "The rare visits to the left end of 1RB0RF_1LC1LF_1RD1LC_---1RE_0RC1RF_1RA0LB came at 2^14, then 2^14 + 2^17, then with 2^20 added; the predicted 2^23 appears in round 26, at step 4,299,808,241. The reason is a clock: after a visit that uses up part of a left digit, the head comes back a power of two of counter ticks later. This is exact for 41 of 54 visits up to 4.35*10^27 steps; the rest are at or after the moments when a left digit runs out, or miss by a comparatively small number. Lean proves what each kind of visit does, for every width, and shows one way to halt: the digit is used up and two 0s follow the alternating zone. The machine stays open, with no halt in 4.35*10^27 steps.",
+ "rests": "the visit rules are proved in Lean (kernel); the timing law and the run are computed",
+ "machines": [
+  "1RB0RF_1LC1LF_1RD1LC_---1RE_0RC1RF_1RA0LB"
+ ]
+}

@@ -145,6 +145,12 @@
    "where": "<code>holdouts/1RB0LC_1RC0RA_1LD1LA_1RE1LD_---1RF_0RD1RA/DRAFT_RULES.md</code>, <code>tools/ruledraft/</code>"
   },
   {
+   "level": "kernel",
+   "title": "A halt starts at the left end",
+   "text": "This is the table of <code>1RB0RF_1LC1LF_1RD1LC_---1RE_0RC1RF_1RA0LB</code> started in its state F. For that table Lean proves an exact condition: in this machine's own states, it halts if and only if its run reaches <code>0^inf A&gt; 1 x</code>, where <code>0 x</code> is made of blocks <code>0 1</code> and <code>0 0 1</code> followed by <code>0 0 0</code>.",
+   "where": "<code>halts_iff_from_F</code>, <code>holdouts/1RB0RF_1LC1LF_1RD1LC_---1RE_0RC1RF_1RA0LB/lean/HaltTurn.lean</code>"
+  },
+  {
    "level": "open",
    "title": "Does it halt from blank tape?",
    "text": "What exactly does one period do to the list (the doubling says it runs through all the values of a counter of growing length), and can the left end ever give F three 0s? The near misses become rarer (steps 257, 11,457, 16,839,809, 2,371,684,619).",
