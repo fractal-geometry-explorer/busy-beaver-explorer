@@ -221,6 +221,10 @@ statements, commands and limits).
   them do occur on a tape made of such pieces (409 and 458 cells, checked with a plain simulator). Repairing the list
   did not close either.
   That these pieces are closed from one round to the next is not shown either.
+* The 23-cell lattice at the edge works like a counter: in 68 million random rounds on completed piece lists no chain of
+  rounds takes away more than 28 of its cells in total, and in rounds 30 to 1,000 of the real run the largest total loss is 9.
+  The edge is only in danger with fewer than two periods (46 cells). This is an observation. The proof search for one
+  round does not close: short memories lose track of one period, long ones grow without end in sight.
 
 Status: still open.
 
