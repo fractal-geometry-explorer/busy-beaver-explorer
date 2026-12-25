@@ -484,10 +484,21 @@ cut `<4>' <2> a` as one place. The wall runs over the places in pairs (first, se
 
 - *A visit to a row that turns the head back*: `next_token`, `next_J`, `next_wall_crash`, and `next_crash` for the bad meeting itself. There b walls grow over the
   token b and act on what stands behind, one after the other.
-- *One theorem.* `trip` computes a visit for a list of pieces, with a rest X 0, X 1, ... behind it; `trip_sound` says that the machine does the same.
+- *One theorem.* `trip` computes a visit for a list of pieces, with a rest behind it (`Ending`; in `unknown` it is any sequence X 0, X 1, ... of visits);
+  `trip_sound` says that the machine does the same.
   `trip_lean.py` compares `trip` with the module `trip_rules.py` on 10,000 rows. So the test on the whole tapes above is a test of these rules, too.
 - *Left out:* a bad meeting right in front of G, H or J (42 times in 342,000 arrivals), and rows that end too early.
-- *Next.* Join `trip` with the table for the right end, so that one step of the whole tape is one theorem; then the loss of the gap over a round.
+
+**The whole tape** (`lean/Whole.lean`, proved in the kernel; `py/trip_lean.py`).
+
+- *The end.* `blankEnd` is the rest that is blank tape behind some last cells. If a rule needs more tape than there is, or a bad meeting stands in front of G, H
+  or J, `runEnd` runs the machine on the cells from there to the end. `parse` cuts the result into pieces; `cut` compares the cells, so `parse` needs no proof.
+- *Theorem.* `whole_visit`: if `visitRow` turns the row a into b, one visit turns the tape right of the head from a into b, whatever is on the left.
+  `whole_visits`: the same for k visits. The table of `RightEnd.lean` is not used, so it need not be complete.
+- *Not proved:* that `visitRow` always gives an answer. That would be a proof that these visits never halt.
+- *Test.* All 3,236 different changes of the last 200 cells up to arrival 30,000 (b = 41 and 66), followed by the Lean program: it always gives an answer.
+  In 3,225 of them the last 120 cells come out as in the run, in the other 11 the last 40.
+- *Next.* The left end, which eats the tokens and sends the walls, in the same form; then the machine is a map on rows, and the loss of the gap can be stated for it.
 
 **Control** (`end_table.py control`, 5&middot;10<sup>8</sup> steps). Matching visits alone prove little: eight unrelated token
 tapes also spend most visits in these cycles (56% to 77% at the left, 73% to 85% at the right). But the longest stretch
