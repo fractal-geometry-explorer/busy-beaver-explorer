@@ -241,6 +241,13 @@ No halt in the first 2.11x10^19 steps: the macro simulator `holdouts/1RB0LB_1RC0
 from blank tape to step 21,152,114,940,677,496,051. It is exact, and at this block size it agrees with the
 direct simulator after 2,000,014,521 steps (`python3 holdouts/1RB0LB_1RC0LA_1LB0RD_1RE1RD_1RB1RF_1LA---/py/deep.py run 240`, then `verify`).
 
+## Halts exactly when a map does (25 December 2026)
+
+`drain_halts_iff` (Lean, `lean/FourRuns.lean` in the folder of [`1RB1RC_1LC1LE_1RD0RA_1LB0RA_0LD1LF_1LD---`](../1RB1RC_1LC1LE_1RD0RA_1LB0RA_0LD1LF_1LD---/README.md)): this
+machine halts from blank tape exactly when the complete counter-list map of that machine, rebuilds and halt included, reaches its halt
+from the list with the single counter 4 (step 22). The same map serves all four holdouts with this table. A halt needs a rebuild at an empty
+counter whose neighbour is exactly 1 with a separator 1 behind it (`no_halt_of_no_trigger`, `lean/Trigger.lean` there).
+
 ## Pages
 
 - [`pages/holdouts/1RB0RE_1LC0RE_1LA1LD_0LB1LF_1RC1RA_1LB---/explainer.html`](../../pages/holdouts/1RB0RE_1LC0RE_1LA1LD_0LB1LF_1RC1RA_1LB---/explainer.html)

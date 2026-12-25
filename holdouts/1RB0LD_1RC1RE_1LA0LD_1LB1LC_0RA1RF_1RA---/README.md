@@ -114,6 +114,13 @@ are regenerated with its generator (`py/macro.py` there) and copied, with its `M
 `W 2 [(0, 6), (1, 3), (1, 1)]` after 161 steps. Of the first 263 sweep starts, 252 are ordinary; the rebuilds are not
 covered (as in the other machine's file), so this does not decide the machine.
 
+## Halts exactly when a map does (25 December 2026)
+
+`sweep_halts_iff` (Lean, `lean/FourRuns.lean` in the folder of [`1RB1RC_1LC1LE_1RD0RA_1LB0RA_0LD1LF_1LD---`](../1RB1RC_1LC1LE_1RD0RA_1LB0RA_0LD1LF_1LD---/README.md)): this
+machine halts from blank tape exactly when the complete counter-list map of that machine, rebuilds and halt included, reaches its halt
+from the list with the single counter 2 (step 15). The same map serves all four holdouts with this table. A halt needs a rebuild at an empty
+counter whose neighbour is exactly 1 with a separator 1 behind it (`no_halt_of_no_trigger`, `lean/Trigger.lean` there).
+
 ## Pages
 
 - [`pages/holdouts/1RB0LD_1RC1RE_1LA0LD_1LB1LC_0RA1RF_1RA---/explainer.html`](../../pages/holdouts/1RB0LD_1RC1RE_1LA0LD_1LB1LC_0RA1RF_1RA---/explainer.html)

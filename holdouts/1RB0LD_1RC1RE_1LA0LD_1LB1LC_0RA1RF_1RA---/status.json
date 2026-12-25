@@ -41,6 +41,18 @@
    "where": "<code>halt_case</code>, <code>lean/Halt.lean</code>"
   },
   {
+   "level": "kernel",
+   "title": "Halts exactly when a map on counter lists does",
+   "text": "The complete visit map, rebuilds included, holds for every counter list, and the machine halts from blank tape if and only if the map, started from the single counter 2, reaches its halting pattern: the carry with an odd counter behind it at a separator 1, then an empty counter, then another separator 1. One map serves the four holdouts with this table.",
+   "where": "<code>sweep_halts_iff</code>, <code>holdouts/1RB1RC_1LC1LE_1RD0RA_1LB0RA_0LD1LF_1LD---/lean/FourRuns.lean</code>; <code>visit_ok</code>, <code>halts_iff</code>, <code>holdouts/1RB1RC_1LC1LE_1RD0RA_1LB0RA_0LD1LF_1LD---/lean/Rebuild.lean</code>"
+  },
+  {
+   "level": "kernel",
+   "title": "What must happen before a halt",
+   "text": "Before a halt some visited list must have an empty counter whose neighbour (away from the last counter) is exactly 1 and has a separator 1 behind it. If that never shows, the machine never halts. The converse is false: such a list need not lead to a halt.",
+   "where": "<code>no_halt_of_no_trigger</code>, <code>holdouts/1RB1RC_1LC1LE_1RD0RA_1LB0RA_0LD1LF_1LD---/lean/Trigger.lean</code>"
+  },
+  {
    "level": "trusted",
    "title": "The item model is exact",
    "text": "The parity-signal rule, the four special sweeps (reset, merge, end-decrement, end-reset) and their exact step counts agree with cell-by-cell sweeps on 37,000 random item lists and with every sweep start of a direct run from blank tape (1,201 sweeps, 3·10<sup>6</sup> steps; the C version also matches all 3,494 sweep starts of the first 3·10<sup>7</sup> steps).",
