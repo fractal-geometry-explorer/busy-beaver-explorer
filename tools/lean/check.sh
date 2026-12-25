@@ -122,6 +122,9 @@ build "$HERE" TM/SameTable.lean
 # TM.Front (what a round of TM.Push does to a word of whole digits and separators) is imported directly too.
 echo "== tools/lean/TM/Front.lean"
 build "$HERE" TM/Front.lean
+# TM.FrontRun (the rounds on whole digits and separators as a program) is imported directly too.
+echo "== tools/lean/TM/FrontRun.lean"
+build "$HERE" TM/FrontRun.lean
 # TM.DfaPair (closed sets given by two deterministic automata, for large certificates) is imported directly too.
 echo "== tools/lean/TM/DfaPair.lean"
 build "$HERE" TM/DfaPair.lean

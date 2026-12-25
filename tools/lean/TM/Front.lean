@@ -281,26 +281,36 @@ section Machine
 
 variable {Q : Type} (δ : Q → Bool → Option (Bool × Dir × Q))
 
-/-- `c` leads to `c'`. -/
-def Rch (c c' : Cfg Q) : Prop := ∃ t, steps δ t c = some c'
-
-theorem Rch.of {c c' : Cfg Q} (t : Nat) (h : steps δ t c = some c') : Rch δ c c' := ⟨t, h⟩
+/-- `c` leads to `c'` in at least `k` steps. -/
+def Rch (k : Nat) (c c' : Cfg Q) : Prop := ∃ t, k ≤ t ∧ steps δ t c = some c'
 
 variable {δ} in
-theorem Rch.trans {c c' c'' : Cfg Q} : Rch δ c c' → Rch δ c' c'' → Rch δ c c'' :=
-  fun ⟨_, h⟩ ⟨_, h'⟩ => ⟨_, steps_seq δ h h'⟩
-
-/-- One visit from state D that ends in state E or X. -/
-def Visit (D E X : Q) (y y' : Tape) : Prop :=
-  ∃ q, (q = E ∨ q = X) ∧ ∀ R, Rch δ ⟨y, cons false R, D⟩ ⟨cons false y', R, q⟩
+theorem Rch.trans {j k : Nat} {c c' c'' : Cfg Q} : Rch δ j c c' → Rch δ k c' c'' → Rch δ (j + k) c c'' :=
+  fun ⟨_, l, h⟩ ⟨_, l', h'⟩ => ⟨_, Nat.add_le_add l l', steps_seq δ h h'⟩
 
 variable {δ} in
-theorem Visit.e {D E : Q} {y y' : Tape} (v : Visit δ D E E y y') (R : Tape) :
-    Rch δ ⟨y, cons false R, D⟩ ⟨cons false y', R, E⟩ := by
+theorem Rch.le {j k : Nat} {c c' : Cfg Q} (h : Rch δ k c c') (e : j ≤ k) : Rch δ j c c' :=
+  let ⟨t, l, h⟩ := h; ⟨t, Nat.le_trans e l, h⟩
+
+/-- One visit from state D that ends in state E or X, in at least `k` steps. -/
+def Visit (D E X : Q) (k : Nat) (y y' : Tape) : Prop :=
+  ∃ q, (q = E ∨ q = X) ∧ ∀ R, Rch δ k ⟨y, cons false R, D⟩ ⟨cons false y', R, q⟩
+
+variable {δ} in
+theorem Visit.le {D E X : Q} {j k : Nat} {y y' : Tape} (v : Visit δ D E X k y y') (e : j ≤ k) : Visit δ D E X j y y' :=
+  let ⟨q, h, r⟩ := v; ⟨q, h, fun R => (r R).le e⟩
+
+variable {δ} in
+theorem Visit.e {D E : Q} {k : Nat} {y y' : Tape} (v : Visit δ D E E k y y') (R : Tape) :
+    Rch δ k ⟨y, cons false R, D⟩ ⟨cons false y', R, E⟩ := by
   obtain ⟨q, rfl | rfl, h⟩ := v <;> exact h R
 
-/-- A run into `u` from state `F` that comes back in state `q` over a cell `b`. -/
-def Pass (F q : Q) (b : Bool) (u r : Tape) : Prop := ∀ R, Rch δ ⟨u, cons false R, F⟩ ⟨cons b r, R, q⟩
+/-- A run into `u` from state `F` that comes back in state `q` over a cell `b`, in at least `k` steps. -/
+def Pass (F q : Q) (b : Bool) (k : Nat) (u r : Tape) : Prop := ∀ R, Rch δ k ⟨u, cons false R, F⟩ ⟨cons b r, R, q⟩
+
+variable {δ} in
+theorem Pass.le {F q : Q} {b : Bool} {j k : Nat} {u r : Tape} (v : Pass δ F q b k u r) (e : j ≤ k) : Pass δ F q b j u r :=
+  fun R => (v R).le e
 
 /-- `k` rounds lead from `y₀` to `y`. -/
 inductive Rounds (V : Tape → Tape → Prop) (y₀ : Tape) : Nat → Tape → Prop
@@ -310,25 +320,26 @@ inductive Rounds (V : Tape → Tape → Prop) (y₀ : Tape) : Nat → Tape → P
 variable {A B C D E X : Q}
 
 theorem round (h : Rows δ A B C D E) (hX : X = A ∨ δ X false = some (false, .L, C)) {y y' : Tape}
-    (v : Visit δ D E X (a y) y') : ∃ t, steps δ (t + 1) (cfg A y) = some (cfg A y') := by
+    {k : Nat} (v : Visit δ D E X k (a y) y') :
+    ∃ t, k ≤ t ∧ steps δ (t + 1) (cfg A y) = some (cfg A y') := by
   obtain ⟨q, hq, v⟩ := v
-  obtain ⟨t, ht⟩ := v (cons false (cons true blank))
+  obtain ⟨t, hk, ht⟩ := v (cons false (cons true blank))
   have hq : q = A ∨ δ q false = some (false, .L, C) := by
     rcases hq with rfl | rfl
     · exact .inr h.e0
     · exact hX
   rcases hq with rfl | hq
-  · exact ⟨6 + t, steps_congr δ (by omega) (steps_seq δ (to_visit h y) ht)⟩
+  · exact ⟨6 + t, by omega, steps_congr δ (by omega) (steps_seq δ (to_visit h y) ht)⟩
   · have e : steps δ 2 ⟨cons false y', cons false (cons true blank), q⟩ = some (cfg A y') := by
       simp [steps, step, hq, h.c0, cfg]
-    exact ⟨6 + (t + 2), steps_congr δ (by omega) (steps_seq δ (to_visit h y) (steps_seq δ ht e))⟩
+    exact ⟨6 + (t + 2), by omega, steps_congr δ (by omega) (steps_seq δ (to_visit h y) (steps_seq δ ht e))⟩
 
 /-- **The machine never halts if every round leaves a clean word.** -/
 theorem not_halts_of_clean (h : Rows δ A B C D E) (hX : X = A ∨ δ X false = some (false, .L, C))
-    (B' : Base (Visit δ D E X))
-    (H : A1 (Visit δ D E X)) {l₀ : List Tok} {n : Nat} {c : Cfg Q} (hs : steps δ n c = some (cfg A (word l₀)))
-    (hc : ∀ k y, Rounds (Visit δ D E X) (word l₀) k y → ∃ l, y = word l) : ¬ Halts δ c := by
-  have R : ∀ k, ∃ y, Rounds (Visit δ D E X) (word l₀) k y ∧ ∃ t, k ≤ t ∧ steps δ t c = some (cfg A y) := by
+    (B' : Base (Visit δ D E X 0))
+    (H : A1 (Visit δ D E X 0)) {l₀ : List Tok} {n : Nat} {c : Cfg Q} (hs : steps δ n c = some (cfg A (word l₀)))
+    (hc : ∀ k y, Rounds (Visit δ D E X 0) (word l₀) k y → ∃ l, y = word l) : ¬ Halts δ c := by
+  have R : ∀ k, ∃ y, Rounds (Visit δ D E X 0) (word l₀) k y ∧ ∃ t, k ≤ t ∧ steps δ t c = some (cfg A y) := by
     intro k
     induction k with
     | zero => exact ⟨_, .zero, n, Nat.zero_le _, hs⟩
@@ -336,7 +347,7 @@ theorem not_halts_of_clean (h : Rows δ A B C D E) (hX : X = A ∨ δ X false = 
       obtain ⟨y, r, t, hk, ht⟩ := ih
       obtain ⟨l, rfl⟩ := hc k y r
       obtain ⟨y', v, _⟩ := (front B' H l).next
-      obtain ⟨s, e⟩ := round δ h hX v
+      obtain ⟨s, _, e⟩ := round δ h hX v
       exact ⟨y', .succ r v, t + (s + 1), by omega, steps_seq δ ht e⟩
   refine not_halts_of_forall δ fun m => ?_
   obtain ⟨y, _, t, hk, ht⟩ := R m
