@@ -14,19 +14,19 @@
  "verdict": [
   "<b>The question is open, but the machine is now decoded.</b> The tape is a list of blocks of 1s, and every turn of the head is one of two moves on that list, computed block by block. Lean's kernel proves these rules for every list.",
   "<b>The right part splits off, and its signal is known.</b> From step 16,063 on the right end repeats every four turns. The blocks next to it settle too: they grow by the same stretch every 5,120 rounds and send the same row of moves to the left, 10,072 moves with 140 lone h moves in it, 67 to 74 moves apart. Lean's kernel proves this for any list further left. What is left is a list of 59 blocks under that signal: if the signal can be applied to it for ever, the machine never halts, and if a move ends in a halt, the machine halts.",
-  "<b>Where an end would come from.</b> On their way left the lone h moves drift: each block changes the distance to the next one by at most one (proved). Some meet and use each other up, and sometimes a few reach the left end close together. Two that arrive close together can already halt the machine, or make it run left for ever, which would settle the question the other way. In random tests that happens about once in 20,000 tries. Nothing of the kind happens in 25,602,512 rounds."
+  "<b>Where an end would come from.</b> On their way left the lone h moves drift: each block changes the distance to the next one by at most one (proved). Sometimes a few reach the left end close together. On some lists two of them can already halt the machine, or make it run left for ever, which would settle the question the other way. But these lists do not seem to occur: in the run there is always a 5 next to the leftmost 3, and with that 5 no group ended the run in millions of tries. Nothing ends in 25,602,512 rounds either. A proof is missing."
  ],
  "halting_odds": {
   "asof": "25 December 2026",
   "log10_p_ever": null,
-  "p_ever": "open even in the model: an end comes sooner or later if groups keep coming at this rate, but only after thousands of doublings, and it is a halt or a run to the left with similar chances",
+  "p_ever": "tiny in the model, not quantified further",
   "p_hunt": "unknown",
-  "outlook": "unknown",
-  "route": "decode",
+  "outlook": "unlikely",
+  "route": "proof",
   "target": "unknown",
-  "model": "Lone h moves drift like random walks and use each other up when they meet. Groups of h close together keep reaching the left end, 4 to 13 per doubling of the arrivals so far. In random lists of 20 blocks or more, a close pair halts the machine in about 2 of 100,000 tries and makes it run left for ever in about 3 of 100,000.",
-  "proof": "Lean (kernel): a repeating signal acting on 59 blocks decides the question; the drift at one block is exact. Either ending would decide the machine; no proof that neither comes.",
-  "basis": "25,602,512 rounds without an end (c/drift.cpp); 2.7 million random pairs (c/pairs.cpp)",
+  "model": "Groups of h close together keep reaching the left end, but the lists that make them dangerous need two such groups one right after the other, or a very large one. Groups get ever further apart, so in this model the chance of any end after the 25.6 million rounds is tiny.",
+  "proof": "Lean (kernel): a repeating signal acting on 59 blocks decides the question; the drift at one block is exact. Missing: a proof that the 5 next to the leftmost 3 protects against every group that can arrive.",
+  "basis": "25,602,512 rounds without an end (c/drift.cpp); 193,540 extra groups on lists from the run and millions on random lists (c/signal.cpp probe, c/pairs.cpp)",
   "confidence": "medium"
  },
  "claims": [
@@ -110,9 +110,21 @@
   },
   {
    "level": "heuristic",
-   "title": "How dangerous a close pair is",
-   "text": "Random lists with 1 to 60 blocks of the usual kind, hit by two h with 0 to 3 s between them. In 2.7 million tries, 34 end in a halt and 50 in a run to the left for ever, almost all on lists of 20 blocks or more. If close pairs keep coming at the present rate, one of them ends the run sooner or later, but only after thousands of further doublings. This is a model, not a proof, and it does not say which ending comes.",
-   "where": "<code>c/pairs.cpp</code>, seeds 1 to 3"
+   "title": "The dangerous lists do not seem to occur",
+   "text": "On random lists of usual blocks two h with 0 to 3 s between them end the run in 84 of 2.7 million tries. Every one of the dangerous lists we printed has a 6 or a pair 2, 3 next to the leftmost 3. With a 5 there, 4.5 million pairs and 2.1 million groups of 3, 4 or 5 h never ended the run, and neither did any group of up to 12 h on the lists 3 5, 3 5 6 and 3 5 3 2 (all of them tried). In the real run, from round 6,480 to round 1,152,080, all 17,379 h that found the last 40 pieces of the list settled met a 5 next to the leftmost 3. Putting 193,540 extra groups of 2 or 3 h into those lists, up to round 524,368, never ended the run and never removed the 5.",
+   "where": "<code>c/pairs.cpp</code>, <code>c/signal.cpp</code> with <code>probe</code>"
+  },
+  {
+   "level": "heuristic",
+   "title": "Why the left end is protected",
+   "text": "The blocks near the left end are all young: each lone h that arrives adds a new 5 there. The younger blocks can then form only few patterns: about 200 for the first eight blocks, where 6,561 are possible. On lists built this way, 500,000 groups of 2 or 3 h never ended the run and removed the 5 once. With groups of 5 h the 5 is lost about once in 5,000 tries, still without an end, and the next lone h puts it back. So an end needs a very large group, or two groups with no lone h between them.",
+   "where": "<code>c/pairs.cpp</code> with <code>grown</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "The protection has no simple proof yet",
+   "text": "One close pair can grow on its way through usual blocks into a group of 19 h and more, so the groups that can arrive are not a finite list. Among 400,000 different such words, with distances cut off at 3, 5, 8 or 12, none ends the run on the list 3 5, while 12,000 to 15,000 do on the list 3 3 2. Searches for a finite closed set of situations, starting from lists with the 5, do not close.",
+   "where": "searches of 25 December 2026, not kept in the repository"
   },
   {
    "level": "trusted",
@@ -208,7 +220,7 @@
    "level": "open",
    "title": "Does it halt from blank tape?",
    "where": "",
-   "text": "Not known. What is left is a row of drifting h moves that reaches the left end of a growing list. Two of them close together can halt the machine or make it run left for ever, but rarely. <b>Next step (25 December 2026).</b> Work out which states of the last blocks are dangerous for a close pair, and whether the states that really occur there avoid them. If they do, that is a proof that the machine never halts. If not, the run may only be decided by an event far out of reach."
+   "text": "Not known, but the run now looks safe. What is missing is a proof that the 5 next to the leftmost 3 protects against every group of h that can arrive. <b>Next step (25 December 2026).</b> Find what the words that grow out of a close pair have in common. All 400,000 that were tried leave the list 3 5 alive, so they should share a property that every usual block keeps. Such a property, together with a bound on how groups can follow each other, would prove that the machine never halts."
   }
  ],
  "check": [
@@ -217,7 +229,7 @@
   "g++ -O2 -o leftlist holdouts/1RB0LA_0RC1LF_0RD0LA_1LD0LE_1RB1LF_---1LA/c/leftlist.cpp && ./leftlist 1500 check && ./leftlist 65536   # about 40 s",
   "g++ -O2 -std=c++17 -o signal holdouts/1RB0LA_0RC1LF_0RD0LA_1LD0LE_1RB1LF_---1LA/c/signal.cpp && ./signal 8192   # about 20 s; ./signal 40000 takes about 6 minutes",
   "g++ -O2 -std=c++17 -o drift holdouts/1RB0LA_0RC1LF_0RD0LA_1LD0LE_1RB1LF_---1LA/c/drift.cpp && ./drift 1000   # about 15 s; ./drift 5000 gives the 25,602,512 rounds in about 3 minutes",
-  "g++ -O2 -std=c++17 -o pairs holdouts/1RB0LA_0RC1LF_0RD0LA_1LD0LE_1RB1LF_---1LA/c/pairs.cpp && ./pairs 1 900000   # about 60 s",
+  "g++ -O2 -std=c++17 -o pairs holdouts/1RB0LA_0RC1LF_0RD0LA_1LD0LE_1RB1LF_---1LA/c/pairs.cpp && ./pairs 1 900000 && ./pairs 1 900000 5 3 && ./pairs 1 250000 grown 3   # about 3 min",
   "gcc -O2 -o triage tools/c/triage.c && ./triage 1RB0LA_0RC1LF_0RD0LA_1LD0LE_1RB1LF_---1LA 1000000000",
   "python3 holdouts/1RB0LA_0RC1LF_0RD0LA_1LD0LE_1RB1LF_---1LA/py/route.py        # rewrites lean/Route.lean"
  ],
@@ -305,7 +317,8 @@
      "<p>A lone h passes through the blocks one after another. Each block is in one of three states, and the state decides how the number of s after the h changes:</p>",
      "<div style=\"overflow-x:auto\"><table class=\"tbl\"><thead><tr><th>block when h arrives</th><th>s after it</th><th>block when the next h arrives</th></tr></thead><tbody><tr><td>5</td><td>one more</td><td>6 if the old number is even, 2 3 if odd</td></tr><tr><td>6</td><td>the same</td><td>2 3 if even, 6 if odd</td></tr><tr><td>2 3</td><td>one less</td><td>5</td></tr></tbody></table></div>",
      "<p>(Lean: <code>drift</code>, for at least two s after each h.) So the distances wander like random walks, a step of at most one per block. When two h meet they mostly use each other up, so fewer and fewer of them get to the left end. But small groups still arrive.</p>",
-     "<p>Such a group can end the run in two ways. It can halt the machine, and two h are enough for that (<code>two_halt</code>). Or it can take the last block away, and then the head runs left for ever, which would prove that the machine never halts. On random lists of 20 blocks or more a close pair does the first in about 2 of 100,000 tries and the second in about 3. In 25,602,512 rounds neither has happened.</p>"
+     "<p>On some lists such a group can end the run. It can halt the machine, and two h are enough for that (<code>two_halt</code>). Or it can take the last block away, and then the head runs left for ever, which would prove that the machine never halts. On random lists a close pair does one or the other about once in 20,000 tries.</p>",
+     "<p>But the lists of the real run are not random. Every lone h adds a new 5 next to the leftmost 3, and that 5 seems to protect the list. All dangerous lists that we printed have another block there. With the 5 in place, 6.6 million groups of 2 to 5 h did no harm, and neither did 193,540 groups put into lists from the run itself. In 25,602,512 rounds the run has not ended. Why the 5 protects is not proved.</p>"
     ]
    },
    {
@@ -323,7 +336,7 @@
     "eyebrow": "Next",
     "heading": "What to try next",
     "html": [
-     "<p><b>Next step (25 December 2026).</b> Work out which states of the last blocks are dangerous for two h that arrive close together, and whether the states that really occur there avoid them. If they do, that is a proof that the machine never halts.</p>"
+     "<p><b>Next step (25 December 2026).</b> Find what the groups that grow out of a close pair have in common, and why none of them harms a list that begins with 3 5. Together with a bound on how groups can follow each other, that would prove that the machine never halts.</p>"
     ]
    },
    {
@@ -351,7 +364,7 @@
    }
   ]
  },
- "summary": "The tape is a list of short blocks of 1s, and the run is a short recursion on that list. The right part settles into an exact repeat and sends the left part a repeating signal: a long row of one move with a lone second move about every 72. Two such lone moves arriving close together can halt the machine or make it run left for ever, but rarely. Open. No end in 25.6 million rounds.",
+ "summary": "The tape is a list of short blocks of 1s, and the run is a short recursion on that list. The right part settles into an exact repeat and sends the left part a repeating signal: a long row of one move with a lone second move about every 72. Lone moves that arrive close together could end the run, but the lists of the real run seem protected against that. Open. No end in 25.6 million rounds.",
  "family": "chaotic two-sided bouncer, short runs",
  "decision": "open"
 }

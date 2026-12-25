@@ -54,13 +54,19 @@ The changes at one block cancel up to one. From block to block the distances wan
 mostly use each other up: of 280,628 h sent in 10,242,512 rounds, 86,874 reach the leftmost block, a number that grows
 about like the 2/3 power of the time. At the leftmost block, a 3, a lone h adds a block 5.
 
-**How the run could end.** Two h that reach the last blocks close together can halt the machine or take the last block
-away; then the head runs left for ever and the machine never halts. On random lists of 20 blocks or more, two h with 0 to 3
-s between them halt in about 2 of 100,000 tries and run left in about 3 (`c/pairs.cpp`). In the run, groups with at most
-three s between neighbours keep reaching the leftmost block: 2, 4, 10, 6, 4 and 13 groups in the last six full doublings of the
-arrivals. If that goes on, one of them ends the run sooner or later, but only after thousands of doublings. That is a
-model, not a proof. An earlier version of this page said that no word of fewer than 21 moves does harm; that holds only
-for a list that is the single block 3.
+**How the run could end.** Two h that reach the last blocks close together can, on some lists, halt the machine or take
+the last block away; then the head runs left for ever and the machine never halts. On random lists of 20 blocks or more this
+happens about once in 20,000 tries. Groups with at most three s between neighbours do keep reaching the leftmost block: 2,
+4, 10, 6, 4 and 13 of them in the last six full doublings of the arrivals.
+
+**Why it has not happened.** The dangerous lists do not seem to occur. Each lone h adds a new 5 next to the leftmost 3, and
+with that 5 in place 6.6 million random groups of 2 to 5 h never ended the run (`c/pairs.cpp`). In the run, all 17,379 h
+that found the last 40 pieces settled (rounds 6,480 to 1,152,080) met that 5, and 193,540 extra groups of 2 or 3 h put into
+those lists never ended the run or removed the 5 (`./signal N probe`). The blocks near the left end are young and form only
+about 200 patterns of eight blocks out of 6,561. Larger groups can remove the 5, and the next lone h puts it back, so an end
+needs a very large group or two groups with no lone h between them. This is an observation, not a proof: a close pair can
+grow into 19 h and more on its way, and searches for a finite closed set starting from the 5 do not close. An earlier version
+of this page said that no word of fewer than 21 moves does harm; that holds only for a list that is the single block 3.
 
 The machine halts only when F reads a 0. F is entered from B or E reading a 1 and moving left, so `0 B> 1` and
 `0 E> 1` halt at once, and `0 1 1 D> 0` after three steps.
@@ -90,14 +96,14 @@ The machine halts only when F reads a 0. F is entered from B or E reading a 1 an
 ## What is open, next steps
 
 Whether the signal can be applied to `L1` for ever. A third outcome besides "for ever" and "halt" is a
-turn that runs left for ever; it would also mean no halt, and it is about as likely as a halt.
+turn that runs left for ever; it would also mean no halt.
 
 Searches for a finite set of local situations without a halt all failed (25 December 2026): windows of 2 to 8 blocks,
 the last moves seen by a block (up to 42 letters, or up to 4 h moves with their gaps), and combinations. The words near
 the right end are crowded with h and those at the left end are not, so a proof needs something that tells the two apart.
 
-**Next step.** Work out which states of the last blocks are dangerous for a close pair of h, and whether the states that
-really occur there avoid them. NGramCPS (n ≤ 10) and window CTL (K ≤ 7) leave the machine open.
+**Next step.** Find what the words that grow out of a close pair have in common: 400,000 of them leave the list 3 5 alive,
+so they should share a property that every usual block keeps. NGramCPS (n ≤ 10) and window CTL (K ≤ 7) leave the machine open.
 
 ## Deciders tried (F11, 13 November 2026)
 

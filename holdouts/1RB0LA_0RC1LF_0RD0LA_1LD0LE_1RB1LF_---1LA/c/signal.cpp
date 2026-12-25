@@ -4,12 +4,15 @@
 // block does with a word is worked out once and remembered.  Step counts are exact, as in leftlist.cpp.
 //
 //   g++ -O2 -std=c++17 -o signal signal.cpp && ./signal 8192     8,192 x 32 rounds, about 20 s
+//   ./signal 16384 probe    also looks at the last 40 pieces of the list, move by move: the block next to the leftmost
+// 3 each time an h arrives, and what extra groups of 2 or 3 h (0 to 3 s between them) would do there; about 5 min
 // Prints, at powers of two, the round, the exact step, and how the h moves arrive at the leftmost block; `close` lines
 // show the words that bring two h with no s between them (or an added cell) to the leftmost block.
 #include <algorithm>
 #include <cstdint>
 #include <cstdio>
 #include <cstdlib>
+#include <map>
 #include <string>
 #include <unordered_map>
 #include <vector>
@@ -99,7 +102,33 @@ static void show(const S &w) {
   if (r) printf("s^%d", r);
   puts("");
 }
+
+// ---- the probe
+static std::map<S, ll> next_block; static ll tried, ended, lost;
+static bool settled_list(const S &x) {       // 5, 6 and 2 3, then the leftmost 3
+  if (x.size() < 2 || x.back() != 3) return false;
+  for (size_t i = 0; i + 1 < x.size();) {
+    if (x[i] == 5 || x[i] == 6) i++; else if (x[i] == 2 && x[i + 1] == 3 && i + 2 < x.size()) i += 2; else return false;
+  }
+  return true;
+}
+static void probe(S W, const S &w) {
+  if (settled_list(W)) for (int g = 0; g < 4; g++) for (int e = -1; e < 4; e++) {
+    S t(1, 1), o, X; t += S(g, 0) + blk(1); if (e >= 0) t += S(e, 0) + blk(1);
+    t += S(150, 0); tried++;
+    try { word(t, W, o, X, true); if (settled_list(X) && X[X.size() - 2] != 5) lost++; } catch (Halt) { ended++; } catch (RunsLeft) { ended++; }
+  }
+  for (char a : w) {
+    if (a == 1) {
+      S t = settled_list(W) ? "settled," : "unsettled,";
+      if (W.size() > 1) t += " leftmost " + std::to_string((int)W.back()) + " then " + std::to_string((int)W[W.size() - 2]);
+      next_block[t]++;
+    }
+    S o, Y; mv(a, W, o, Y, true); W = Y;
+  }
+}
 int main(int c, char **v) {
+  bool probing = c > 2 && S(v[2]) == "probe", listing = c > 2 && S(v[2]) == "list";
   ll N = c > 1 ? atoll(v[1]) : 2048;
   const S Phi("\0\0\0\1\0\1", 6), K("\6\11\3\4\2\3\2\3\3\2\3\6\4\7\5\6"); S L("\6\6\6\3\3\4\6\6\5\3"), out, X;
   ll b[2], steps = 16063, round = 0;         // the four turns outside the left list cost b[0] + b[1] n steps
@@ -131,16 +160,22 @@ int main(int c, char **v) {
         fflush(stdout); next *= 2;
       }
       if (k == N) {
-        if (c > 2) {                         // the list itself, to compare with drift.cpp
+        if (listing) {                       // the list itself, to compare with drift.cpp
           S f; for (int a : cur) f += pieces[a];
           unsigned long H = 0; for (char x : f) H = H * 1000003 + x;
           printf("list of %zu blocks, hash %lx\n", f.size(), H);
         }
+        for (auto &x : next_block) printf("h arrives, %s: %lld\n", x.first.c_str(), x.second);
+        if (probing) printf("extra groups tried %lld, ended the run %lld, lost the 5 %lld\n", tried, ended, lost);
         break;
       }
       int kk = k < 236 ? k : 76 + (k - 76) % 160, wd = sig[kk]; ll st = settled; settled += sc[kk]; nxt.clear();
       for (size_t i = 0; i < cur.size(); i++) {
         bool tip = i + 1 == cur.size();
+        if (probing && k >= 200 && i == (cur.size() > 40 ? cur.size() - 40 : 0)) {
+          S W; for (size_t j = i; j < cur.size(); j++) W += pieces[cur[j]];
+          probe(W, words[wd]);
+        }
         if (tip) {
           const S &q = words[wd]; bool close = false;
           for (char a : q) { if (!a) gap++; else { close |= gap == 0 || a > 1; gap = 0; } }
