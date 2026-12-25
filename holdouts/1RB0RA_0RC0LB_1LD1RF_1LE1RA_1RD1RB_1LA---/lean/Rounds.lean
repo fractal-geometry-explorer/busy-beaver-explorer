@@ -231,24 +231,22 @@ theorem cross {W W' : Tape} (n : Nat) (h : Trip W W') (L : Tape) :
       (cast (of (g_cr_out (app [f,t,f] (El n (app [f,f] (Ml L)))) Z)) (by nf) (by nf) (by nf) (by nf)))
 
 /-- the pass over the finished levels -/
-theorem pass : ∀ (m x y : Nat), v m + 1 ≤ x → y + 2 * v (m+1) = x + v (m+2) → ∀ {U U' : Tape}, Trip U (P 1 U') →
+theorem pass' : ∀ (m x y : Nat), v m + 1 ≤ x → y + 2 * v (m+1) + 1 = x + v (m+2) → ∀ {U U' : Tape}, Trip U U' →
     R (LT (rest (m+1)) (P x U)) (S11 (Dl (v m + 1) (rest m)) (P y U'))
   | 0, x, y, hx, hy, U, U', h => by
-    obtain rfl : y = x + 1 := by simp [v] at hy; omega
-    obtain ⟨⟨Z, hZ⟩, h⟩ := trip_P x h
-    rw [P_add] at hZ h
+    obtain rfl : y = x := by simp [v] at hy; omega
+    obtain ⟨⟨Z, hZ⟩, h⟩ := trip_P y h
     rw [hZ] at h ⊢
-    exact (cast (of (g_Q_in (P x U))) (by simp only [rest]; nf) (by nf) (by nf) rfl).trans
+    exact (cast (of (g_Q_in (P y U))) (by simp only [rest]; nf) (by nf) (by nf) rfl).trans
       ((h (app [f,t,f,f,f,f,t,f,f,f,t,f,t,t] blank)).trans
         (cast (of (g_Q_out Z)) (by nf) (by nf) (by simp only [rest, v]; nf) (by nf)))
   | 1, x, y, hx, hy, U, U', h => by
     obtain ⟨x, rfl⟩ : ∃ k, x = 1 + k := ⟨x - 1, by omega⟩
-    obtain rfl : y = x + 1 := by simp [v] at hy; omega
-    obtain ⟨⟨Z, hZ⟩, h⟩ := trip_P x h
-    rw [P_add] at hZ h
+    obtain rfl : y = x := by simp [v] at hy; omega
+    obtain ⟨⟨Z, hZ⟩, h⟩ := trip_P y h
     rw [hZ] at h ⊢
-    rw [← P_add 1 x]
-    exact (cast (of (g_P_in2 (P x U))) (by simp only [rest, v]; nf) (by nf) (by nf) rfl).trans
+    rw [← P_add 1 y]
+    exact (cast (of (g_P_in2 (P y U))) (by simp only [rest, v]; nf) (by nf) (by nf) rfl).trans
       ((h (app [f,t,f,f,f,f,t,f,f,f,f,t,f,f,f,t,f,t,t,t,f,t,t] blank)).trans
         (cast (of (g_P_out2 Z)) (by nf) (by nf) (by simp only [rest, v]; nf) (by nf)))
   | m + 2, x, y, hx, hy, U, U', h => by
@@ -256,16 +254,31 @@ theorem pass : ∀ (m x y : Nat), v m + 1 ≤ x → y + 2 * v (m+1) = x + v (m+2
     have e2 : v (m+3) = v (m+2) + v (m+1) + 2 := rfl
     have e3 : v (m+4) = v (m+3) + v (m+2) + 2 := rfl
     have e4 := v_le m
-    change y + 2 * v (m+3) = x + v (m+4) at hy
+    change y + 2 * v (m+3) + 1 = x + v (m+4) at hy
     change v (m+2) + 1 ≤ x at hx
     obtain ⟨x, rfl⟩ : ∃ k, x = k + 1 + v (m+1) := ⟨x - v (m+1) - 1, by omega⟩
-    obtain rfl : y = x + 1 := by omega
-    have h1 := mark (Dl (v (m+1)) (rest (m+1))) (P (x + 1 + v (m+1)) U)
-    have h2 := zigT (v (m+1)) 1 (x+1) (rest (m+1)) U
-    have h3 := pass m (1+2*v (m+1)) (v (m+2) + 1) (by omega) (by omega) (trip_T x U)
-    have h4 := cross (v (m+2)) (trip_P x h) (Dl (v m) (rest m))
-    rw [P_add] at h4
+    obtain rfl : y = x := by omega
+    have h1 := mark (Dl (v (m+1)) (rest (m+1))) (P (y + 1 + v (m+1)) U)
+    have h2 := zigT (v (m+1)) 1 (y+1) (rest (m+1)) U
+    have h3 := pass' m (1+2*v (m+1)) (v (m+2)) (by omega) (by omega) (trip_T y U)
+    have h4 := cross (v (m+2)) (trip_P y h) (Dl (v m) (rest m))
+    rw [P_add] at h3
     exact h1.toR.trans (h2.trans (h3.trans (cast h4 (by nf) rfl (by simp only [rest]) rfl)))
+
+theorem pass (m x y : Nat) (hx : v m + 1 ≤ x) (hy : y + 2 * v (m+1) = x + v (m+2)) {U U' : Tape}
+    (h : Trip U (P 1 U')) : R (LT (rest (m+1)) (P x U)) (S11 (Dl (v m + 1) (rest m)) (P y U')) := by
+  obtain ⟨y, rfl⟩ : ∃ k, y = k + 1 := by
+    refine ⟨y - 1, ?_⟩
+    cases m with
+    | zero => simp [v] at hy; omega
+    | succ m =>
+      have e1 : v (m+3) = v (m+2) + v (m+1) + 2 := rfl
+      have e2 : v (m+2) = v (m+1) + v m + 2 := rfl
+      have e3 := v_le m
+      change y + 2 * v (m+2) = x + v (m+3) at hy
+      omega
+  have h1 := pass' m x y hx (by omega) h
+  rwa [P_add] at h1
 
 /-- from the start of a round to the end of the pass, when the counter is used up behind the marker -/
 theorem down_pass (m : Nat) {U U' : Tape} (h : Trip (T U) (P 1 U')) :

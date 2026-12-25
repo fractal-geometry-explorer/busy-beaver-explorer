@@ -1,10 +1,11 @@
-import SameTable
+import AllRounds
 
 /-!
 # The three runs reach their round starts
 
 By evaluation in compiled code (`native_decide`) of the list simulator of `TM/Fin.lean`.  With `SameTable.lean`: each of
-the three machines halts from blank tape only if rounds of `Next` lead from its start to a hard round.
+the three machines halts from blank tape only if rounds of `Next` lead from its start to a hard round.  With
+`AllRounds.lean`: it halts if rounds, ordinary or hard, lead from there to a first block that is `Fatal`.
 -/
 
 namespace H97509
@@ -94,8 +95,19 @@ theorem main1 (h : Halts trans1 (blankCfg .A)) : ∃ s, Nexts start1 s ∧ Good 
 /-- **1RB1LC_1LA1LD_1LD0LC_0LE0RD_1RA1LF_1RC--- halts from blank tape only at a hard round.** -/
 theorem main2 (h : Halts trans2 (blankCfg .A)) : ∃ s, Nexts start2 s ∧ Good s ∧ Hard s := halts2 good2 reach2 h
 
+/-- **A run of rounds from the start to a fatal block is a proof that the machine halts from blank tape.** -/
+theorem halt0 {t : Nums} (h : Rounds start0 t) (hf : Fatal t) : Halts H97509.trans (blankCfg .A) :=
+  fatal_halts good0 reach0 h hf
+theorem halt1 {t : Nums} (h : Rounds start1 t) (hf : Fatal t) : Halts trans1 (blankCfg .A) :=
+  fatal_halts1 good1 reach1 h hf
+theorem halt2 {t : Nums} (h : Rounds start2 t) (hf : Fatal t) : Halts trans2 (blankCfg .A) :=
+  fatal_halts2 good2 reach2 h hf
+
 #print axioms main0
 #print axioms main1
 #print axioms main2
+#print axioms halt0
+#print axioms halt1
+#print axioms halt2
 
 end H97509

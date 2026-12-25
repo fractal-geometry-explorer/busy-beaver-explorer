@@ -88,7 +88,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
-      <p><b>The question is open, but a halt is computed.</b> A queue of growing blocks feeds a counter with Fibonacci levels. The ordinary rounds are proved in Lean for all sizes. In the other rounds, known from simulation, the machine halts if an oversized block meets a low counter. This run then halts when it reads block number 2.87&middot;10<sup>250</sup>, after about 10<sup>2.6&middot;10<sup>250</sup></sup> steps. This is a computation, not a proof.</p>
+      <p><b>The question is open, but a halt is computed.</b> A queue of growing blocks feeds a counter with Fibonacci levels. Its rounds are proved in Lean for all sizes but five, and so is the halt when an oversized block meets a low counter. This run then halts when it reads block number 2.87&middot;10<sup>250</sup>, after about 10<sup>2.6&middot;10<sup>250</sup></sup> steps. That the run gets there is a computation, not a proof.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -139,6 +139,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>The ordinary rounds of the epoch map, for all sizes</h3>
         <p>With v = 0, 1, 3, 6, 11, 19, ..., level m, counter j, blocks n<sub>1</sub>, ..., n<sub>k</sub> and last block N, five rules give the next round start for every level, every counter and every list of blocks: j &ge; v<sub>m</sub> + 2 (one level up, a new block), j &le; v<sub>m</sub> - 2 (two levels down), j = v<sub>m</sub> - 1 (both together), j = v<sub>m</sub> (the first block joins the counter) and j = v<sub>m</sub> + 1 with n<sub>1</sub> &le; v<sub>m+1</sub> - 2 (the first block grows by one). The only round starts they leave out are the hard ones: j = v<sub>m</sub> + 1 and n<sub>1</sub> &gt; v<sub>m+1</sub> - 2. So from a round start all three machines with this table halt only after a hard round.</p>
         <p class="where"><code>Good.run</code>, <code>halts_hard</code>, <code>lean/Rounds.lean</code>; <code>halts0</code>, <code>lean/SameTable.lean</code></p>
+      </div>
+      <div class="card">
+        <h3>The hard rounds and the halt, except for five sizes</h3>
+        <p>In a hard round a used-up counter at level m meets a first block a &gt; v<sub>m+1</sub> - 2. For a = v<sub>m+1</sub> - 1, for v<sub>m+1</sub> + 2 &le; a &le; v<sub>m+3</sub> - 2 and for v<sub>m+3</sub> + 1 &le; a &le; 2v<sub>m+3</sub> - 2 the next round start is proved, for every level and every list of blocks. For a &ge; 2v<sub>m+3</sub> (and m &ge; 1) the table halts. Not covered: a = v<sub>m+1</sub>, v<sub>m+1</sub> + 1, v<sub>m+3</sub> - 1, v<sub>m+3</sub> and 2v<sub>m+3</sub> - 1. So a run of rounds from the start to such a large block would prove a halt.</p>
+        <p class="where"><code>HardNext</code>, <code>Fatal</code>, <code>Exact</code>, <code>halts_of_rounds</code>, <code>lean/AllRounds.lean</code>; <code>hard_halts</code>, <code>lean/Hard.lean</code></p>
       </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
@@ -193,7 +198,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
       </div>
       <div class="card">
         <h3>How far the proved rules carry</h3>
-        <p>The first hard round of this run comes after 1,423,529 ordinary rounds, when the last block has about 439,000 digits.</p>
+        <p>The first hard round of this run comes after 1,423,529 ordinary rounds, when the last block has about 439,000 digits. In the first 20,000,000 rounds there is one more, after 9,074,627. Neither block is large enough for a halt.</p>
         <p class="where"><code>py/roundmap.py far</code> (follows the rule proved in Lean on numbers; Python is trusted)</p>
       </div>
       <div class="card">
@@ -231,7 +236,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
       </div>
       <div class="card">
         <h3>The epoch map: a counter with Fibonacci levels</h3>
-        <p>With q = <code>10000</code>, r = <code>1000</code>, S = <code>1011</code>, p = <code>10110</code>, F = 2, 3, 5, 8, 13, ... and E(k) = <code>S q^(F_k-2) r</code> E(k-2), an epoch starts at a top block q^N, a queue of blocks, a last block q^x and E(k). Four rules give the next start: pay (x &ge; F_k - 1: x loses F_k - 1, k goes up), pop (x = F_k - 2: the oldest block y is used up, x = y + F_k), refill (0 &lt; x &lt; F_k - 2: x gains F_(k-1) + 1, k goes down), touch (x = 0: y gains 1). The new top is the sum of the whole queue, or 3 times it, plus known terms. Observed, not proved: exact on 3,463 random tapes (k = 3 to 8, whole tape compared), on this machine's real epoch starts and on 300 further steps of its tail.</p>
+        <p>With q = <code>10000</code>, r = <code>1000</code>, S = <code>1011</code>, p = <code>10110</code>, F = 2, 3, 5, 8, 13, ... and E(k) = <code>S q^(F_k-2) r</code> E(k-2), an epoch starts at a top block q^N, a queue of blocks, a last block q^x and E(k). Four rules give the next start: pay (x &ge; F_k - 1: x loses F_k - 1, k goes up), pop (x = F_k - 2: the oldest block y is used up, x = y + F_k), refill (0 &lt; x &lt; F_k - 2: x gains F_(k-1) + 1, k goes down), touch (x = 0: y gains 1). The new top is the sum of the whole queue, or 3 times it, plus known terms. The rules are proved in the form of the two claims on rounds. This form is checked: exact on 3,463 random tapes (k = 3 to 8, whole tape compared), on this machine's real epoch starts and on 300 further steps of its tail.</p>
         <p class="where"><code>holdouts/1RB1LC_1LA1LD_1LD0LC_0LE0RD_1RA1LF_1RC---/py/stackmap.py</code> (<code>rules</code>, <code>real</code>, <code>tail</code>)</p>
       </div>
       <div class="card">
@@ -241,7 +246,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
       </div>
       <div class="card">
         <h3>The map leads to a halt</h3>
-        <p>This run then halts when it reads block number 2.87&middot;10<sup>250</sup>, after about 10<sup>2.6&middot;10<sup>250</sup></sup> steps. Computed from the epoch map, which is observed for the rounds that matter, and from one regularity of the counter seen over 60,000 blocks. The computation agrees with a direct run of the map at 23 points up to block 790,000,000. Not a proof.</p>
+        <p>This run then halts when it reads block number 2.87&middot;10<sup>250</sup>, after about 10<sup>2.6&middot;10<sup>250</sup></sup> steps. Computed from the epoch map, whose rounds are proved except for five sizes, and from one regularity of the counter seen over 60,000 blocks. The computation agrees with a direct run of the map at 23 points up to block 790,000,000. Not a proof.</p>
         <p class="where"><code>holdouts/1RB1LC_1LA1LD_1LD0LC_0LE0RD_1RA1LF_1RC---/py/oversized.py</code> (<code>run C 700</code>, <code>probe</code>), <code>holdouts/1RB1LC_1LA1LD_1LD0LC_0LE0RD_1RA1LF_1RC---/c/far_map.cpp</code></p>
       </div>
     </div>
@@ -249,7 +254,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <div class="cards">
       <div class="card open">
         <h3>Does it halt?</h3>
-        <p>Not proved either way. If the epoch map is right, yes: see the claim above. A proof needs the hard rounds for all sizes and the state of the counter at that far block.</p>
+        <p>Not proved either way. By the computation above, yes. A proof still needs the state of the counter at that far block, and that none of the five uncovered sizes comes up before it.</p>
       </div>
     </div>
   </section>
@@ -264,6 +269,7 @@ python3 holdouts/1RB1LC_1LA1LD_1LD0LC_0LE0RD_1RA1LF_1RC---/py/stackmap.py rules 
 python3 holdouts/1RB1LC_1LA1LD_1LD0LC_0LE0RD_1RA1LF_1RC---/py/stackmap.py real
 python3 holdouts/1RB1LC_1LA1LD_1LD0LC_0LE0RD_1RA1LF_1RC---/py/stackmap.py far 12000
 python3 holdouts/1RB0RA_0RC0LB_1LD1RF_1LE1RA_1RD1RB_1LA---/py/roundmap.py check
+python3 holdouts/1RB0RA_0RC0LB_1LD1RF_1LE1RA_1RD1RB_1LA---/py/roundmap.py hard
 python3 holdouts/1RB0RA_0RC0LB_1LD1RF_1LE1RA_1RD1RB_1LA---/py/roundmap.py far
 python3 holdouts/1RB1LC_1LA1LD_1LD0LC_0LE0RD_1RA1LF_1RC---/py/oversized.py run C 700</code></pre>
   </section>

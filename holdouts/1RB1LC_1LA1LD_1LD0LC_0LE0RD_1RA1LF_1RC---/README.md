@@ -31,7 +31,7 @@ Write p = `10110`, q = `10000`, S = `1011`, r = `1000`.
 Each epoch about doubles the tape and costs about four times as many steps, so the tape grows like the square root
 of the step count on the left. The right end hardly moves.
 
-## The epoch map (observed, exact on every tape tried)
+## The epoch map (exact on every tape tried; proved in another form, see below)
 
 `py/stackmap.py` (with `c/epoch.cpp`) finds, states and checks the map from one r-type epoch start to the next. It holds
 for the shared table, so it covers `1RB1LF_1RC1LD_1LB1LE_1LE0LD_0LA0RE_1RD---` and
@@ -86,10 +86,11 @@ most 3.71, and no coincidence. A later one has chance about 1/F_k at each meetin
     python3 holdouts/1RB1LC_1LA1LD_1LD0LC_0LE0RD_1RA1LF_1RC---/py/stackmap.py large 4 90      # x = 0 under every y up to the halting range
     python3 holdouts/1RB1LC_1LA1LD_1LD0LC_0LE0RD_1RA1LF_1RC---/py/stackmap.py far 12000       # the map alone, 4 s
 
-## Oversized entries: two of the three machines halt, if the map is right (25 December 2026)
+## Oversized entries: by computation, two of the three machines halt (25 December 2026)
 
-This is a computation on top of the epoch map (`py/oversized.py`; its docstring gives the method). The map is only partly
-proved, so nothing here is a proof.
+This is a computation on top of the epoch map (`py/oversized.py`; its docstring gives the method). The rounds of the map
+are proved in Lean, except for five exact sizes, but how the counter moves over so many of them is not. So nothing here is
+a proof.
 
 | start | machine | oversized entries read | read near the bound | result |
 |---|---|---|---|---|
@@ -133,9 +134,8 @@ entries; later ones are not known. Open.
 
 ## For later
 
-- Prove the four rules of the epoch map for all sizes (Lean). The induction is on the levels E(k).
-- Prove the hard rounds (y >= F_k), which push the 6s and 28s tops, and the halt for y >= 2F_(k+2) - 4. With them, and a
-  proof that the "one choice" is kept, the halts from states C and E would become theorems.
+- The rules of the epoch map, the hard rounds and the halt for y >= 2F_(k+2) - 4 are proved (see below), except for five
+  exact sizes. With a proof that the "one choice" is kept, the halts from states C and E would become theorems.
 - `bbtools.cycles` with block size 5 accelerates the run (3·10^9 steps in under 100 s). Its cycle rules are about
   120 KB of Lean each, so none are kept here.
 
@@ -153,7 +153,11 @@ The five ordinary kinds of round are proved in Lean for every level, counter and
 are proved" in [`lean/` of `1RB0RA_0RC0LB_1LD1RF_1LE1RA_1RD1RB_1LA---`](../1RB0RA_0RC0LB_1LD1RF_1LE1RA_1RD1RB_1LA---/README.md), whose table is this one in a mirror. From blank tape this machine can halt only after a hard round, a
 used-up counter in front of a first block that is too large (`main2`, with `native_decide` for the 735,198,450 steps to the
 first round start). This run has no hard round in its first 20,000,000 rounds, by which time the last block has about
-6.2 million digits (`py/roundmap.py far` there, Python). What a hard round does is observed, not proved.
+6.2 million digits (`py/roundmap.py far` there, Python).
+
+The hard rounds and the halt are proved too, except for five exact sizes of the first block: see "The hard rounds and the
+halt are proved" there. So a run of rounds from the start to a block that is too large would be a proof of a halt from
+blank tape (`halt2` in `Reach.lean`). No such run is proved.
 
 ## Status
 

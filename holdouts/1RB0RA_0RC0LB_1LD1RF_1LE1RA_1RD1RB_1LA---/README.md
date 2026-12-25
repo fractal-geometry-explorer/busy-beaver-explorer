@@ -40,8 +40,8 @@ from one epoch to the next is now known for that table (observed, exact on every
 Fibonacci levels, fed by the oldest stack entries. See "The epoch map" in
 [that folder's README](../1RB1LC_1LA1LD_1LD0LC_0LE0RD_1RA1LF_1RC---/README.md) and `py/stackmap.py` there.
 The machine halts if an oversized stack entry (7 times the sum of all earlier ones) is read while the counter is low.
-This run then **halts when it reads block number 2.87·10^250**, after about 10^(2.6·10^250) steps. This is computed from the map, whose rounds with
-large entries are not proved, so it is not a proof. See "Oversized entries" in that folder's README and `py/oversized.py`.
+This run then **halts when it reads block number 2.87·10^250**, after about 10^(2.6·10^250) steps. The rules of the map are now
+proved (below), but the count of the rounds is a computation, not a proof. See "Oversized entries" in that folder's README and `py/oversized.py`.
 
 ## The ordinary rounds are proved (25 December 2026)
 
@@ -76,14 +76,46 @@ induction over the level (`pass`), the conversions of the stack are inductions o
 
 Following the rule on numbers (`py/roundmap.py far`, Python): the first hard round of this machine's run comes after
 1,423,529 rounds. The other two runs have none in 20,000,000 rounds, by which time the last block has about 6.2 million
-digits. Not proved: what happens in a hard round. That is where the halt would happen.
+digits.
+
+## The hard rounds and the halt are proved, except for five sizes (25 December 2026)
+
+Lean, kernel (`lean/HardRules.lean`, `lean/Hard.lean`, `lean/AllRounds.lean`). A hard round starts at
+X(m, v(m) + 1, [a, n2, .., nk, N]) with a > v(m+1) - 2. Write w = v(m+1), b = v(m+3), s = n2 + .. + nk, A = N + a + s and let
+D be the sum of all blocks written between a + 1 and the last two. For all m and k, all blocks at least 1 and N at least 3:
+
+| first block a | next level | next counter | next blocks |
+|---|---|---|---|
+| w - 1 | m | v(m) + 2 | a + 1, n2, .., nk, N + 1, L, L + D + a + v(m) + 2 with L = 2A + 1 + D |
+| w + 2 to b - 3 | m | v(m) + 2 | a + 1, n2, .., nk, N + 1, A + 1, 6N + 6s + 4a + v(m) + 4 |
+| b - 2 | m + 1 | 1 | a + 1, n2, .., nk, N + 1, A + 1, L, L + D + a + 1 |
+| b + 1 to 2b - 2 | m + 1 | 1 | a + 1, n2, .., nk, N + 1, A + 1, B + 1, last (about 28 times the sum) |
+| 2b and more, m >= 1 | | | **the machine halts** (`hard_halts`) |
+
+The exact values of L, B and the last block are in `HardNext` (`AllRounds.lean`) and in `hard` of `py/roundmap.py`. Not
+covered: a = w, w + 1, b - 1, b and 2b - 1 (`Exact`), where the first block merges with the next one or the outcome depends
+on it, and a >= 2b at level 0.
+
+So a halting proof is now a matter of numbers alone (`halts_of_rounds`): if rounds, ordinary or hard, lead from the start
+to a block a >= 2b (`Fatal`), the machine halts. `Reach.lean` states this from blank tape for each of the three machines
+(`halt0`, `halt1`, `halt2`). In the other direction, a run that halts comes to such a block or to one of the exact sizes
+(`rounds_of_halts`).
+
+How the proof goes: in a hard round the counter runs down a block that is too large for it, so the pass over the levels is
+repeated, each time with one more finished block on the right. If the block is still not used up after three repeats, the
+head comes back to it in state F and reads a 1.
+
+Checks and numbers (Python): `py/roundmap.py hard` compares the table with direct simulation on 60 random hard rounds, halts
+included. On 20,000 random hard rounds the table also agrees with `next_state` in `epoch_map.py`, the form of the map used by
+`oversized.py`, the five sizes and the halt included. In its first 20,000,000 rounds this run has two hard rounds (after 1,423,529 and 9,074,627 rounds), both of the
+second kind. That it later comes to a halting block is computed (`oversized.py`, see "The epoch map" above), not proved.
 
 ## Status
 
 Open. The only halt is F reading a 1. F is entered after C reads a 1, about once per 50 steps; in the first 2·10^8
 steps (4,004,892 visits) it always had `0101` to its left and a 0 under the head. The block cycle never puts F on
 a 1; a halt could only come from the irregular moments (the turn at the left end, merging blocks), which the
-epoch map above describes (observed). By that map this machine halts (computed, not proved).
+epoch map above describes. By that map this machine halts (computed, not proved).
 
 - Lean, kernel: the halting configurations, 10^4 steps from blank (`lean/Blank.lean`); the block cycle for all
   counts (`lean/Rules.lean`). `native_decide`: 10^7 steps.
@@ -93,8 +125,9 @@ epoch map above describes (observed). By that map this machine halts (computed, 
 
 ## Notes for later
 
-- The exact round map, including the left-end gadget (the levels E(k)) and the merging of blocks, is the epoch map above.
-- Next: prove its four rules for all sizes in Lean, from `sweep` and a few transitions, by induction on the level k.
+- The exact round map is proved, except for five sizes of the first block (`Exact`).
+- Next: prove `Rounds start0 t` with `Fatal t`. That is arithmetic only: the counter has to be followed over about 10^250
+  blocks, so it needs a statement about whole phases, and a proof that none of the five sizes comes up on the way.
 
 ## Round map for the whole block list (observed)
 
