@@ -30,6 +30,7 @@ The machine halts only when F reads a 1; F is entered from E reading a 1, so `1 
 - `lean/Walls.lean` (kernel, hand-written): how new letters and new walls are made.
 - `lean/Gates.lean` (kernel, hand-written): how gates are made, and the cycle of walls and gates.
 - `lean/Fork.lean` (kernel, hand-written): a halt needs an unsafe fork.
+- `lean/Both.lean` (kernel, hand-written): both sides stay clean, and the five dangerous words.
 - `c/visits.c` (trusted, our code): in the first 2·10⁸ steps the machine is in state F 111,044 times, always on a 0.
 
 ## The settled zone at the left end (25 December 2026)
@@ -139,6 +140,29 @@ Measured in 10^9 steps (`c/forks.cpp` in the folder of `1RB0LE_1LC0RA_1RD0RC_1LA
 
 Not known: why every fork is safe. An unsafe fork does not have to lead to a halt, so finding one would not decide the
 machine either. But a proof that the right side never offers another word at a fork would prove that the machine never halts.
+
+## The words offered at a fork (25 December 2026)
+
+Proved in `lean/Both.lean` (kernel), sharpening the theorem above. The unread side stays clean as well: read from the head
+outward it never has `111` or `0011` (apart from the `111` of a mark `1110`). With both sides clean, only five beginnings
+of the word after the `1110` are **dangerous**:
+
+    10001   100101   10101   101101   1101
+
+- A halt needs a fork with a dangerous word (`halt_needs_danger`); a run without one never halts
+  (`never_halts_of_no_danger`).
+- The danger is real: at a fork with the word `100010100` the machine halts after 99 steps, and with `110101100` after 83,
+  whatever else is on the tape (`danger_can_halt`).
+
+Measured in 10^9 steps (`c/words.cpp` in the folder of `1RB0LE_1LC0RA_1RD0RC_1LA0LD_1LB0LF_1LC---`, start state 0): of 2,637,269 forks none is dangerous. The
+words begin with `0`, `1100` or `10100` only. Looking at 24 cells there are 684 different words, and the number keeps
+growing with the length, so they are not a short list. 99.87% of the forks are reached by one short move: the head stands
+on `0110` with `100` before it and turns that into `1110` with `110` before it, and leaves the word as it was.
+
+Not known: why no dangerous word turns up. Such words do follow a `1110` at other marks (`10001`, `100101`, `10101` and
+`1101` in the first 2 * 10^7 steps from start state 0), only never when `110` stands before the head. So the missing fact links
+the two sides of the tape: what is stored just before the head and what comes after the `1110`. Rules about short words alone do not explain it: a search that keeps track of
+which words of up to 14 cells occur on each side, but not of where, still reaches a halt.
 
 ## What is open, next steps
 
