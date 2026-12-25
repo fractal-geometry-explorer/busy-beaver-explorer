@@ -185,6 +185,27 @@ statements, commands and limits).
 
 Status: still open.
 
+## The twins do not share a run (25 December 2026)
+
+This is about this machine and its twin `1RB1RE_0LC1RF_---1LD_1LE0LD_1LA1LB_1RF0RA`; everything is written for the twin's table, with the slow edge on the left (start A: the twin, start D: this machine).
+At the slow edge the two runs agree for 1,297 visits in a row (up to 2·10^9 steps, depths cut at 200 cells; 1,276 have exactly the same
+depth). That is not a link between the two runs:
+
+* **The tapes agree only on the lattice.** At matched visits the common part is the 23-cell lattice next to the edge
+  (264 cells at step 8.6·10^8). Right behind it the block counts differ.
+* **Made-up tapes agree just as well.** Three tapes `L^4 1011 (1011101100)^a 1011101110110010110 (1011)^b 10` with (a, b) = (700, 40), (333, 777),
+  (1500, 3) have the same visits as each twin, at one shift for each, in every one of the 1,110 to 1,284 visits compared. So the schedule at the edge
+  belongs to the table and hardly depends on the block counts.
+* **No coincidence later.** If the tapes behind the lattice were ever equal, up to the lattice length, one could hope to
+  carry a halt over. A fast run (3.9·10^15 steps for start A, 4.7·10^15 for start D) compared state, lattice length modulo 23, cells
+  and ones behind the lattice at all turns at the edge from step 10^7 on (237,803 and 222,940 different values): none in common.
+* **No simple invariant either.** Cells or ones behind the lattice, each taken modulo 2 to 40, do not keep the two runs apart, so there is no
+  proof that they never meet.
+
+So that they halt together is not shown, and the shared visits give no reason for it. The two are two starting points of one
+map on block counts. A proof that the edge schedule holds for all block counts would settle both at once. All of this is
+measured with `tools/crossgame/` (section "Do the twins share a run?"); the fast run's tape was checked against a plain simulator once for each start.
+
 ## Pages
 
 - [`pages/holdouts/1RB0RA_1RC1RD_1LD1LB_0RF1LE_1LE0LC_---1RA/explainer.html`](../../pages/holdouts/1RB0RA_1RC1RD_1LD1LB_0RF1LE_1LE0LC_---1RA/explainer.html)

@@ -160,3 +160,17 @@ random rest failed, with one period 1,514 of 3,449 did.
   The completed lists of 13, 20, 28 and 41 cells
   give such cycles too, also with lattice periods counted exactly up to 5 (not tried for 41). So the law stands as an
   observation, and what is missing is a finite description of the rest of the tape that keeps the lattice phase.
+
+## Do the twins share a run? (25 December 2026)
+
+```sh
+g++ -O2 -o twinrun twinrun.cpp; gcc -O2 -o edgedepth edgedepth.c
+./twinrun A 50 rA; ./twinrun D 50 rD; python3 twin_compare.py merge rA rD      # same tape behind the lattice at some edge turn?
+./edgedepth A 2e9 dA; ./edgedepth D 2e9 dD; python3 twin_compare.py depth dA dD 320    # visits that agree
+python3 twin_compare.py tape t0 4 700 40; ./edgedepth C 1e9 d0 t0; python3 twin_compare.py depth d0 dA    # control: a made-up tape
+AT=1500000000 ./twinrun A 60 tape              # whole tape at a turn, to check against a plain simulator
+```
+
+`twinrun` makes about 4*10^15 steps in 50 seconds. The answer is no: the visits agree because the lattice at the edge has the same
+schedule for every tape tried, and behind the lattice the two runs never had the same tape. The comparison uses the number of cells and
+ones, so a common value would only be a candidate; there was none.
