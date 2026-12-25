@@ -116,6 +116,12 @@
    "where": "<code>holdouts/R02-clock-word/py/cwmodel.py</code>, <code>orbitcheck.py</code>"
   },
   {
+   "level": "trusted",
+   "title": "An exact machine on two lists, and no halt found from its tidy states (25 December 2026)",
+   "text": "Seen at one kind of moment (up to renaming states and mirroring: state D on a 0 with a 1 on its left), the whole run is an exact machine on two lists of numbers: a stack of blocks (zeros, ones) on one side and a list of runs of 1s on the other. It covers the halt too, and is the same for the four holdouts of this table. Its <em>tidy</em> states (block and run lengths in fixed classes mod 4) led to tidy states again until the list of runs was used up, in all 300,000 random ones tried (not proved). After that no halt was found: 26,000,000 random starts and 51,000,000 cases listed systematically. A search for a finite automaton that covers every state reachable from the tidy ones ran out of memory after 450,000,000 configurations without a halt, so this is evidence and not a proof.",
+   "where": "<code>holdouts/R02-clock-word/automata/README.md</code> (&ldquo;The two-list machine&rdquo;), <code>two-list/twolist.py</code>, <code>randstart.cpp</code>, <code>lazyleft.cpp</code>, <code>closure.cpp</code>"
+  },
+  {
    "level": "open",
    "title": "The restructure, and the question itself",
    "text": "Not known: the restructure as a map (which word <code>W</code> it writes, how long the next epoch is) and whether some restructure can write <code>1 0 B&gt;1</code>. <b>Next step (9 December 2026).</b> Look for a closed tape language around the invariant &ldquo;B on a 1 has a 1 on its left&rdquo; and the counter words, checked in Lean; or decode the restructure from the four epochs run and close the argument with the tick theorems.",
