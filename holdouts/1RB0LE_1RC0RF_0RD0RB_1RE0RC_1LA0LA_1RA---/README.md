@@ -71,6 +71,7 @@ passes over the prefix.
   (see "The mod 4 rule in Lean" below);
 - `gap_trip`, `gap_law`, `stay0`, `stay2` (`lean/Walls.lean`): the same rule for long gaps inside the word (see "Long gaps are walls");
 - `way_back`, `after_trip`, `never_halts` (`lean/WayBack.lean`): only a trip into the first word can halt (see "The way back cannot halt");
+- `far_back` (`lean/GapBound.lean`): a long gap is safe from a short stretch behind it (see "How far the head can come back");
 - `turn_join`, `sweep_join`, `sweeps_join` (`lean/Short.lean`) and `left_table` (`lean/LeftTable.lean`): see "A gap that is too short".
 
 **Lean, native_decide**: `blank_runs_native`, no halt in 10^7 steps (`lean/Blank.lean`).
@@ -96,6 +97,7 @@ gcc -O2 -o cyc17 holdouts/1RB0LE_1RC0RF_0RD0RB_1RE0RC_1LA0LA_1RA---/c/cyc17.c
 python3 holdouts/1RB0LE_1RC0RF_0RD0RB_1RE0RC_1LA0LA_1RA---/py/check_map.py far 60   # the laws of the cycle map and the 209 words, 3 minutes
 python3 holdouts/1RB0LE_1RC0RF_0RD0RB_1RE0RC_1LA0LA_1RA---/py/check_walls.py   # the rule for gaps inside the word, 10 seconds
 python3 holdouts/1RB0LE_1RC0RF_0RD0RB_1RE0RC_1LA0LA_1RA---/py/way_back.py   # the 374 cases of the way back, 2 seconds
+python3 holdouts/1RB0LE_1RC0RF_0RD0RB_1RE0RC_1LA0LA_1RA---/py/gap_bound.py   # the 834 weighted cases behind the bound for returns, 1 second
 g++ -O2 -pthread -o leftparts holdouts/1RB0LE_1RC0RF_0RD0RB_1RE0RC_1LA0LA_1RA---/c/leftparts.cpp && ./leftparts test && ./leftparts 3000   # 693,470 left parts, no halt, 10 seconds
 python3 holdouts/1RB0LE_1RC0RF_0RD0RB_1RE0RC_1LA0LA_1RA---/py/no_cut_works.py 65 67 5 3 5 1 5 3 3 1 7 1 7 7 3 5 3 1 5   # no table with cut 65, 15 seconds
 holdouts/1RB0LE_1RC0RF_0RD0RB_1RE0RC_1LA0LA_1RA---/lean/check_table.sh          # the 83 words, 3 minutes
@@ -114,6 +116,8 @@ g++ -O2 -o exactcycles holdouts/1RB0LE_1RC0RF_0RD0RB_1RE0RC_1LA0LA_1RA---/c/exac
 | `lean/Short.lean` | a gap too short for its left neighbour: three blocks join into one |
 | `lean/WayBack.lean` | the way back over any blocks: closed list of 374 cases without a halt |
 | `py/way_back.py` | finds that list, compares it with the Lean file and tests it on random runs |
+| `lean/GapBound.lean` | how far the head can come back into a gap: closed list of 834 cases with weights |
+| `py/gap_bound.py` | finds that list, compares it with the Lean file and tests the bound on rows of blocks |
 | `lean/LeftTable.lean`, `lean/check_table.sh` | the closed table of 83 words for the leftmost word (3 minutes) |
 | `py/left_words.py` | finds the 83 words |
 | `c/exactcycles.cpp` | the run cycle by cycle, exact, gaps as big numbers |
@@ -298,10 +302,36 @@ the complete lists of the section before (computed; empty when the way back star
 The number of parts grows sevenfold from B = 3,000 to 10,000, but no new case with three empty blocks came, and three in a row never occurred. This supports the guess that
 such coincidences stop, but it does not prove it.
 
+## How far the head can come back (26 December 2026)
+
+A halt needs the head to come back to the first word, so it has to cross the first gap from the right. This section bounds such returns. Lengths are in pairs of cells.
+
+* **The theorem** (`far_back` in `lean/GapBound.lean`, kernel only). Let the head stand in state D behind a gap of G + 2 pairs `00`, with any tape before the gap and any pairs `10` and `00`
+  to the right. If the machine halts from there, the head first used up the whole gap, and before that it touched T pairs on its right with **2G <= 7T + 15**.
+  So a gap of 10,000 zeros can only be crossed after the head has touched more than 1,400 pairs behind it. What happens in a shorter stretch cannot hurt.
+* **Why it holds.** `py/gap_bound.py` gives each pair a label (gap, first two pairs behind it, the unbroken `10`s after them, the rest) and a weight, and each of 834 cases a height. In every step the
+  sum of the weights and the height does not go down. A pair of the gap counts 2, touched pairs right of the head at most 0, untouched ones at least -7. With wider windows (4 pairs on each
+  side, 4,183 cases) the same method gives about 3T instead of 3.5T. In all tests the true factor was at most 2.
+* **How many blocks must run out?** (computed) The deepest returns found behind rows of k blocks, before a long block:
+
+  | k | deepest return | blocks |
+  |---|---|---|
+  | 1 | 2 | 0 |
+  | 2 | 8 | 0, 3 |
+  | 3 | 26 | 7, 0, 3 |
+  | 4 | 78 | 25, 7, 0, 3 |
+  | 5 | 234 | 77, 25, 7, 0, 3 |
+  | 6 | 702 | 233, 77, 25, 7, 0, 3 |
+
+  So each further block allows about three times as much. All blocks up to size 12 were tried for k <= 5; the larger ones come from a search that builds longer rows from shorter ones. In that search a block
+  at least as long as the return from behind it always stopped the head at once. If this pattern goes on, a gap of 10,000 zeros (5,000 pairs) needs at least eight blocks behind it,
+  each fitted to the ones after it. In the complete lists up to that size at most two neighbouring blocks run out together, and the head went back at most 5 pairs.
+* **What is left.** The theorem allows a return when the stretch behind the gap is long, and in the real run it is. It has to be combined with the way the gaps change from cycle to cycle.
+
 ## For later
 
-- **A second visit needs how many empty blocks?** Find the least chain of blocks after which the head comes back to the first word, for any sizes of the other blocks. If it takes three empty blocks in a row,
-  it is enough to exclude those.
+- **The bound by the number of blocks.** Prove that a block at least as long as the return from behind it stops the head, and that k blocks allow at most 3^k - 1 pairs. `far_back` alone is not enough, because the
+  head may touch a part of a long block.
 - **Which numbers can occur?** The gaps follow g' = (3g - h)/2 plus a constant from a short list. Look for a reason modulo powers of 3 why three neighbouring gaps never run out together.
 
 ## Remainder classes (family survey)

@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-26",
+ "prs": [],
+ "kind": "structure",
+ "title": "A bound for returns through a long gap",
+ "text": "For 1RB0LE_1RC0RF_0RD0RB_1RE0RC_1LA0LA_1RA--- a halt needs the head to come back to the first word of the tape. Lean now proves that a return through a gap of G pairs of cells needs T touched pairs behind the gap, with 2G at most 7T + 15. In a search over rows of up to six blocks the deepest return grew only about three times with each block. So a very long gap seems to need many neighbouring blocks with fitting sizes. That part is computed, and the machine is still open.",
+ "rests": "Lean kernel for the bound, a computer search (trusted) for the number of blocks",
+ "machines": [
+  "1RB0LE_1RC0RF_0RD0RB_1RE0RC_1LA0LA_1RA---"
+ ]
+}
