@@ -41,12 +41,12 @@ Each family now also shows three things read from today's files:
 | - | **[F07](#f07-chaotic-bells-over-block-lists-rest-22-machines)** Chaotic bells over block lists (rest) | 22 | model 1 · proof 10 · decode 11 | orbit 2 · nearly 2 | 1 on 1 | no shared technique found | |
 | - | **[F08](#f08-counter-beside-a-chaotic-edge-or-wall-rest-27-machines)** Counter beside a chaotic edge or wall (rest) | 27 | hunt 1 · neither 4 · model 3 · proof 15 · decode 3 | lemma 5 · orbit 2 · nearly 3 | 3 on 6 | no shared technique found | |
 | - | **[F09](#f09-bouncers-over-lists-of-counters-rest-10-machines)** Bouncers over lists of counters (rest) | 10 | proof 2 · decode 8 | lemma 1 · nearly 1 | 1 on 1 | no shared technique found | |
-| - | **[F10](#f10-block-splitting-mess-machines-rest-39-machines)** Block-splitting 'mess' machines (rest) | 39 | hunt 2 · neither 8 · model 3 · proof 18 · decode 5 | orbit 23 | 5 on 11 | no shared technique found | |
+| - | **[F10](#f10-block-splitting-mess-machines-rest-39-machines)** Block-splitting 'mess' machines (rest) | 39 | hunt 2 · neither 8 · model 2 · proof 20 · decode 4 | orbit 23 | 5 on 11 | no shared technique found | |
 | - | **[F11](#f11-defect-gases-particle-seas-and-cellular-automaton-zones-rest-38-machines)** Defect gases, particle seas and cellular-automaton zones (rest) | 38 | hunt 1 · neither 4 · model 5 · proof 9 · decode 19 | lemma 9 · orbit 4 · nearly 1 | 2 on 2 | no shared technique found | |
 
 R00, the outside proofs awaiting compilation, is empty: Compiled on 21 and 22 November 2026 (`tools/coq/busycoq/prs-43-68`): every machine proof in PRs 43 to 68 compiles, including PR 60's 836 native_compute jobs, and all 34 machines moved to decided.
 
-In all: routes hunt 13 · neither 44 · model 44 · proof 258 · decode 93 · none 5; on the board 246 (lemma 47 · pair 22 · orbit 157 · nearly 20); 84 machines have a thread.
+In all: routes hunt 13 · neither 44 · model 43 · proof 260 · decode 92 · none 5; on the board 246 (lemma 47 · pair 22 · orbit 157 · nearly 20); 84 machines have a thread.
 
 ## Recommended next attacks
 
@@ -56,7 +56,7 @@ Read from the columns above (9 December 2026); these point at gaps, they are not
 - **Cheap machines with no thread:** 57 machines are on the `lemma` or `pair` tier of the board or on route `verify` or `hunt` and have no thread (F01 6, F02 1, F03 4, F09 1, F10 2, F11 10, R01 20, R05 3, R12 3, R15 7); they are listed in the next section.
 - **Halt hunts:** 13 machines are on route `verify` or `hunt`; 5 of them have a thread.
 - **Structural lemmas:** 47 machines are on the `lemma` tier; 20 of them have a thread.
-- **Decode first:** 93 machines have no random model yet (route `decode`), 25 of them with a thread; the residual F families hold most of them.
+- **Decode first:** 92 machines have no random model yet (route `decode`), 25 of them with a thread; the residual F families hold most of them.
 
 ## Cheap machines with no thread
 
@@ -784,7 +784,7 @@ No technique shared by several of these is in sight; they are listed so that eve
 
 ### F10 Block-splitting 'mess' machines (rest) (39 machines)
 
-**Now (9 December 2026).** Routes: hunt 2 · neither 8 · model 3 · proof 18 · decode 5. Board: orbit 23. Threads: Hunt the four block-halving maps; Decode the hole-wandering block triple; Extend the F10 list-map hunt; Resume the G two-way hunt; Run the 2^44 event map for 1RB1LD_0RC0RF.
+**Now (9 December 2026).** Routes: hunt 2 · neither 8 · model 2 · proof 20 · decode 4. Board: orbit 23. Threads: Hunt the four block-halving maps; Decode the hole-wandering block triple; Extend the F10 list-map hunt; Resume the G two-way hunt; Run the 2^44 event map for 1RB1LD_0RC0RF.
 
 | machine | standing | community class | table set | 13 Nov family | route | board | notes |
 |---|---|---|---|---|---|---|---|
@@ -797,7 +797,7 @@ No technique shared by several of these is in sight; they are listed so that eve
 | [`1RB0RA_1RC1RD_1LD1LB_0RF1LE_1LE0LC_---1RA`](1RB0RA_1RC1RD_1LD1LB_0RF1LE_1LE0LC_---1RA/README.md) | open | Quadratic Mess | T104 (2) | F10 | decode | - |  |
 | [`1RB1RE_0LC1RF_---1LD_1LE0LD_1LA1LB_1RF0RA`](1RB1RE_0LC1RF_---1LD_1LE0LD_1LA1LB_1RF0RA/README.md) | open | Quadratic Mess | T104 (2) | F10 | decode | - |  |
 | [`1RB0RE_1LC0RA_1LA1LD_1LA---_0RF0LB_0LD1RE`](../bb6-holdout/README.md) | open | Cubic Mess | T110 (2) | F10 | - | - |  |
-| [`1RB1RD_1LC0LE_1RA0LB_1RB---_0LF0RC_0RA1LE`](1RB1RD_1LC0LE_1RA0LB_1RB---_0LF0RC_0RA1LE/README.md) | open | Cubic Mess | T110 (2) | F10 | model | orbit |  |
+| [`1RB1RD_1LC0LE_1RA0LB_1RB---_0LF0RC_0RA1LE`](1RB1RD_1LC0LE_1RA0LB_1RB---_0LF0RC_0RA1LE/README.md) | open | Cubic Mess | T110 (2) | F10 | proof | orbit |  |
 | [`1RB1LA_1LC0RE_---0LD_1LA0LF_1RA1RE_1LA0LB`](1RB1LA_1LC0RE_---0LD_1LA0LF_1RA1RE_1LA0LB/README.md) | open | Cubic Mess | T118 (2) | F10 | neither | orbit | thread: Hunt the four block-halving maps |
 | [`1RB1LA_1LC0RE_---0LD_1RE0LF_1RA1RE_1LA0LB`](1RB1LA_1LC0RE_---0LD_1RE0LF_1RA1RE_1LA0LB/README.md) | open | Cubic Mess | T118 (2) | F10 | neither | orbit | DeepMind: acceleration; thread: Hunt the four block-halving maps |
 | [`1RB---_0RC0LD_1LB1RC_0LE0LF_1RD1LE_1RF1RA`](1RB---_0RC0LD_1LB1RC_0LE0LF_1RD1LE_1RF1RA/README.md) | open | Cubic Mess | - | F10 | model | - | DeepMind: acceleration |
@@ -806,7 +806,7 @@ No technique shared by several of these is in sight; they are listed so that eve
 | [`1RB0LA_0RC---_0RD0RF_1LD0LE_0LA1LE_1RA0RE`](1RB0LA_0RC---_0RD0RF_1LD0LE_0LA1LE_1RA0RE/README.md) | open | Cubic Mess | - | F10 | proof | orbit | thread: Decode the hole-wandering block triple |
 | [`1RB0LA_0RC0RF_0RD0RA_1LD0LE_0LA1LE_---1LB`](1RB0LA_0RC0RF_0RD0RA_1LD0LE_0LA1LE_---1LB/README.md) | open | Cubic Mess | - | F10 | proof | orbit | thread: Decode the hole-wandering block triple |
 | [`1RB0LC_1LC0RE_1LD1LC_1LA1RD_---0RF_0LB0RD`](1RB0LC_1LC0RE_1LD1LC_1LA1RD_---0RF_0LB0RD/README.md) | open | Cubic Mess | - | F10 | proof | orbit | DeepMind: reduction |
-| [`1RB0LC_1RC0RF_1LA0LD_0LE0RA_0RB1LD_0LA---`](1RB0LC_1RC0RF_1LA0LD_0LE0RA_0RB1LD_0LA---/README.md) | open | Cubic Mess | - | F10 | decode | - |  |
+| [`1RB0LC_1RC0RF_1LA0LD_0LE0RA_0RB1LD_0LA---`](1RB0LC_1RC0RF_1LA0LD_0LE0RA_0RB1LD_0LA---/README.md) | open | Cubic Mess | - | F10 | proof | - |  |
 | [`1RB0LD_1LC1RD_0LE1LA_0RB1RD_---0LF_1RA1LF`](1RB0LD_1LC1RD_0LE1LA_0RB1RD_---0LF_1RA1LF/README.md) | open | Cubic Mess | - | F10 | proof | orbit | DeepMind: acceleration |
 | [`1RB0LE_0RC0RD_1LC0RB_0RE1RD_1LF1LE_0LA---`](1RB0LE_0RC0RD_1LC0RB_0RE1RD_1LF1LE_0LA---/README.md) | open | Cubic Mess | - | F10 | model | orbit |  |
 | [`1RB0LE_1LB1RC_0RF0RD_1RE0LA_1LA1RE_---0RB`](1RB0LE_1LB1RC_0RF0RD_1RE0LA_1LA1RE_---0RB/README.md) | open | Quadratic Mess | - | F10 | proof | orbit | DeepMind: acceleration; thread: Resume the G two-way hunt |
