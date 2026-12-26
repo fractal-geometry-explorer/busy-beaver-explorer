@@ -1,17 +1,21 @@
 """Write lean/Signal.lean of a machine: the word of the cut next to the start cell is eventually periodic.
 
-usage: python3 gen_signal.py MACHINE NAMESPACE DRIVEN CUT SKIP > Signal.lean
+usage: python3 gen_signal.py MACHINE NAMESPACE DRIVEN CUT SKIP [PERIOD [K [HIST]]] > Signal.lean
   DRIVEN  the irregular side, R or L; the other side sends the signal
   CUT     the cut between the cells CUT-1 and CUT
   SKIP    how many periods after the lead-in the general proof takes over
-The two uses: 1RB0RF_1RC0LE_1LD0LC_1RE0RD_1LB0RA_1RC--- H112382 R 0 2  and
-              1RB0LE_1LC0RA_1RD0RC_1LA0LD_1LB0LF_1LC--- H69718 L 1 2
+  PERIOD  crossings in a period (default 102; 0: found from the run)
+  K, HIST window of K cells, histories of HIST crossings (default 3 and 3)
+The uses: 1RB0RF_1RC0LE_1LD0LC_1RE0RD_1LB0RA_1RC--- H112382 R 0 2
+          1RB0LE_1LC0RA_1RD0RC_1LA0LD_1LB0LF_1LC--- H69718 L 1 2
+          1RB---_0RC0RF_0RD0RA_1RE0LB_1LF0LE_1RC0LE H21494 R 0 2 4 1 2
+          1RB0RA_1LC0RA_0LF0LD_1LE---_0LC0LB_1LA0RE H142609 L 0 2 4 1 2
 The file rests on TM.Signal; everything found here (tables of crossing histories, sweeps) is checked by Lean.
 """
 import sys
 
 M, NS, DD, CUT, SKIP = sys.argv[1], sys.argv[2], sys.argv[3], int(sys.argv[4]), int(sys.argv[5])
-P, K, HIST = 102, 3, 3
+P, K, HIST = (int(sys.argv[i]) if len(sys.argv) > i else d for i, d in ((6, 102), (7, 3), (8, 3)))
 OD = "L" if DD == "R" else "R"
 T = {}
 for s, r in enumerate(M.split("_")):
@@ -25,10 +29,10 @@ def push(c, e):
 
 
 # ---- the run: events at the cut, histories of the cuts on the driven side (upper case: into the driven side)
-def run(limit_events):
+def run(limit_events, limit_steps=10**9):
     t, x, s, hist, ev, i = {}, 0, "A", {}, [], 0
     lo = hi = 0
-    while len(ev) < limit_events:
+    while len(ev) < limit_events and i < limit_steps:
         w, d, q = T[s, t.get(x, 0)]
         t[x] = w
         c = x + 1 if d == "R" else x      # the cut crossed
@@ -42,7 +46,11 @@ def run(limit_events):
     return ev, i, t, x, s, hist, lo, hi
 
 
-ev = run(204 + 247 + 102 * 6)[0]
+ev = run(4000, 4 * 10**6)[0]
+if P == 0:
+    P = next((p for p in range(2, len(ev) // 6, 2) if all(ev[i] == ev[i + p] for i in range(len(ev) // 2, len(ev) - p))), 0)
+    if P == 0:
+        raise SystemExit("no period")
 N0 = len(ev) - P
 while N0 > 0 and ev[N0 - 1] == ev[N0 - 1 + P]:
     N0 -= 1
@@ -107,6 +115,8 @@ while True:
         else:
             assert q == st[c], ("wrong answer", c, q)
             win.add(((c + 2) % P, (), (w,) + r[1:], d, st[(c + 1) % P]))
+    if len(on) + len(win) > 20000:
+        raise SystemExit("tables too large")
     if n == (len(on), len(win), sum(map(len, inn.values())), sum(map(len, out.values()))):
         break
 # note: a window row (c, ..) has c = the next crossing (out of the driven side)
@@ -126,6 +136,9 @@ def grow():
             a.pop()
         return a
     return side(I1), side(I1 + P), side(I1 + 2 * P)
+
+
+ERR = set()
 
 
 class Stuck(Exception):
@@ -261,7 +274,7 @@ def build():
             return build1(least)
         except Stuck as e:
             last = e
-    raise SystemExit(f"no symbolic run: {last}")
+    raise SystemExit(f"no symbolic run: {last} ALL {sorted(ERR)[:12]}")
 
 
 def build1(least):
@@ -290,6 +303,7 @@ def build1(least):
                         return cu + cv, res, form, f, z
                 except Stuck as e:
                     last = e
+                    ERR.add(str(e)[:90])
     raise last
 
 

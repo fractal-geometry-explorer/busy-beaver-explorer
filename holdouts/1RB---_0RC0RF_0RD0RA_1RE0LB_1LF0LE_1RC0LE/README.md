@@ -81,6 +81,32 @@ start, 426 right), 22,110 ones.
 - left, step 970,092,477: `E>0 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 `
 - left, step 985,770,725: `E>0 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 `
 
+## The growing side only sends a fixed signal, and periods double with depth (26 December 2026)
+
+**Proved** (`lean/Signal.lean`, kernel, written by `tools/signal/gen_signal.py`): list the head's crossings of the gap between the cells -1 and 0,
+each with its direction and state. After at most one crossing the list repeats the same 4 crossings for as long as the head keeps coming back.
+The left side is a repeated word `0101` with fixed ends, and it gains one copy in each period. So the whole question lies in the right side,
+which gets a known input. This does not decide halting.
+
+**Computed.** `tools/signal/half.cpp` therefore simulates one side alone. The long run was made for the partner (10^11 steps on the irregular side, 72,214,711
+crossings, no halt; about 3·10^15 steps of the full run, estimated). The two machines halt together, so it covers this one too. For this machine
+itself it ran 10^10 such steps, 8,117,118 crossings, without a halt.
+
+**Measured** (`tools/signal/depth.cpp`, 2·10^8 steps on the irregular side). The crossings of every deeper gap become periodic too, at every depth
+down to about 310 cells, and the period doubles again and again. For `1RB0RA_1LC0RA_0LF0LD_1LE---_0LC0LB_1LA0RE`, depth in cells from the start gap:
+
+| depth | 8 | 41 | 92 | 118 | 137 | 160 | 171 | 245 | 268 | 309 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| period | 16 | 32 | 64 | 256 | 512 | 1,024 | 2,048 | 8,192 | 16,384 | 131,072 |
+
+This is the binary counter of the sweeps seen from a fixed place. Once a gap is periodic, the cells next to it repeat their behaviour, so a
+halt can only come from the part that has not settled yet, at the far end. The depths at which the period doubles follow no pattern found so far.
+
+**Not enough for a proof.** Closed sets of crossing histories (all cells treated alike) reach a halt for histories of 8 to 48 crossings and run
+out of room at 64. What is missing is a rule for one level: how a part with period p answers so that the next part gets period 2p, whatever
+the block lengths, and what happens at the far end when a new level starts. `1RB0RA_1LC0RA_0LF0LD_1LE---_0LC0LB_1LA0RE`
+has the same picture.
+
 ## Deciders tried (F11, 13 November 2026)
 
 None closes. Each reaches a halting configuration in its abstraction, which says nothing about halting.
