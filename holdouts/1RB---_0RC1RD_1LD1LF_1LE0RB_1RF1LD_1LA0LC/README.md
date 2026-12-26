@@ -74,6 +74,15 @@ row of single 1s at the right end, `T` of them, is the **reserve**. One full swe
 - **Heuristic**: large dips are rare (10 of these sweeps dip by 8 or more), while the reserve keeps growing. If that
   goes on, the chance of a halt later on is below 10^-1000. This is a model, not a proof.
 
+## Is there a fixed limit on the blocks? (26 December 2026)
+
+No limit shows. The Lean proof for `1RB1LD_0LC0RA_1RA1LC_1RE0LC_---1RF_0RD0RB` works by a finite search over what
+stands next to the stack, and that search needs a fixed limit on the lengths there. Here the block map was run for
+32,000 sweeps (`c/block_growth.cpp`, trusted C): the largest block reaches 21, 55, 87, 157, 209, 247 and 285 at sweeps
+1, 7, 56, 351, 3,057, 13,829 and 26,122, and rows of blocks 1 reach length 22. So that search cannot finish here as it stands.
+In the same run the deepest dip of the stack was 7 and the reserve grew like half the number of sweeps, so a halt
+looks unlikely (measured, not proved).
+
 ## Files
 
 | path | what it is |
