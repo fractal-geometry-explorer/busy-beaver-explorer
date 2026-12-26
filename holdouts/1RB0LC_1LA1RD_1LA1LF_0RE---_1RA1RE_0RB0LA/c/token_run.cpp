@@ -7,6 +7,7 @@
 //                         was sent, token at which the group behind it was sent, how many visits, its walls at the end  (see py/ladder_births.py)
 //   long  as third word: print each group of which only a long token (01)^(3w+3) 0 is left when the next group comes: token at which it was sent, the same
 //                         for the group behind it, and what it was before, five words or fewer, the newest first  (see py/stuck_walls.py)
+//   sent  as third word: like arrivals, with the token at which the walls were sent in front  (see py/row_source.py)
 //   With LR_CKPT=DIR the state is saved there every EVERY seconds (300), and the program goes on from it when it is started again.
 //
 // The tape is a list of groups of walls with settled tokens between them, as in c/far_walk.cpp, and a visit to a word is done by the machine itself and then
@@ -215,7 +216,7 @@ struct Place {
     long clock, times;
 };
 std::deque<Place> places;
-bool show_arrivals = false, at_place = false;
+bool show_arrivals = false, show_sent = false, at_place = false;
 long arrived = 0;
 const string PLACE = "1001001001001001";
 bool is_place(const Word* w) { return w->cells.size() >= PLACE.size() && !w->cells.compare(w->cells.size() - PLACE.size(), PLACE.size(), PLACE); }
@@ -227,6 +228,7 @@ void see_place(const Group* g) {
 void arrival(const Group* g, const Group* end) {
     long times = 0;
     for (auto& p : places) times += p.times;
+    if (show_sent) printf("%ld ", g->sent);
     printf("%ld %ld %ld %s", taken, end->clock - arrived, times, g->w->cells.c_str());
     for (int x : g->buf) printf(" %d", x);
     printf(" %s\n", end->w->cells.c_str());
@@ -900,7 +902,8 @@ void settle() {
 int go(int argc, char** argv) {
     none = word("");
     long n = atol(argv[2]), j = 0, rest = 0;
-    show = argc > 3 && !strcmp(argv[3], "steps"), show_arrivals = argc > 3 && argv[3][0] == 'a', show_stuck = argc > 3 && !strcmp(argv[3], "stuck"),
+    show = argc > 3 && !strcmp(argv[3], "steps"), show_sent = argc > 3 && !strcmp(argv[3], "sent"),
+    show_arrivals = show_sent || argc > 3 && argv[3][0] == 'a', show_stuck = argc > 3 && !strcmp(argv[3], "stuck"),
     show_long = argc > 3 && !strcmp(argv[3], "long");
     if (getenv("LR_CKPT")) dir = getenv("LR_CKPT");
     double every = getenv("EVERY") ? atof(getenv("EVERY")) : 300;

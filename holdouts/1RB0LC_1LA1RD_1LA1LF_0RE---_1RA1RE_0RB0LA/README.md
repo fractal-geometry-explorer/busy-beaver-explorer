@@ -988,7 +988,19 @@ again, about every 3 visits, and the right end grows without a rest.
   2 or 4 tokens later in 66, and 84 tokens later in the one that makes the ladder of 385. Up to token
   58,500,000 of the run of state B (16 minutes) it happens 241 times, 209 of them from the row above. The next group was sent 2 to 4 tokens later in 239, and 84 and 2,372 tokens later in the two that
   make the ladders of 385 and 11,832. The last one took another way: there the last two walls of the bunch, sent one right after the other, had joined just before.
-- *Open:* where the row 1 3 0 0 0 3 0 0 3 0 0 0 0 0 comes from, and so when the last wall of a bunch meets it.
+- *Open:* why the right end gets the arrival below, and the other way that made the ladder of 11,832.
+
+**Where that row comes from** (`py/row_source.py`, computed). A *bunch* is what the left end does between two rests; written as number.token, the plain bunch P is
+0.0 1.0 0.0 2.0 1.0 0.0 1.0 0.0 1.0, five walls. It is the commonest one: 2,075 of 5,161 in 25,000,000 tokens of the run of state A.
+
+- *Recipe.* It starts with one arrival at the right end, `01000101001010101010101010010110` with 0 1 behind it and the end at rest, `0101`, from the walls of a P. If the next bunch is P too, and a
+  single wall comes after its first arrival, the walls leave 1 3 0 0 0 3 0 0 3 0 0 0 0 0 to the first wall of the bunch after that, whatever the rest before it. In 25,000,000 tokens this is so in
+  88 of 101 cases where that bunch begins with a single wall (0.0 1.0), and it explains 89 of the 100 long tokens that come from this row.
+- *Mostly harmless.* Bunches that begin with a single wall always have one more wall right behind, which takes the long token in.
+- *Two walls next to each other* (0.2 1.1 1.0) are the exception: both are used up. On test tapes with P, P and P, a rest of g, these two walls and a rest of n (n odd), the long token stays alone if g is
+  even, and nothing happens if g is odd. The next ladder has 5 n - 31 tokens, but at most 5 g / 2 - 18, for g from 26 to 326 and n from 19 to 159.
+  (With n even the next bunch, also two walls on these tapes, can make a ladder too, so there are ladders for odd g as well.)
+- *In the run* this came up twice after the recipe up to token 25,000,000: with g = 143 nothing happened, with g = 1,022 and n = 79 it made the ladder of 385 tokens (5 n - 10, as another bunch comes next).
 
 **Control** (`end_table.py control`, 5&middot;10<sup>8</sup> steps). Matching visits alone prove little: eight unrelated token
 tapes also spend most visits in these cycles (56% to 77% at the left, 73% to 85% at the right). But the longest stretch
