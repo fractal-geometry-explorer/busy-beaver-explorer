@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-26",
+ "prs": [],
+ "kind": "run",
+ "title": "Lists of tapes that hold a nested counter's run also let halts in",
+ "text": "1RB1LD_0RC1LE_1RD0LA_1RE0RF_1LF0LC_---1LB keeps its tape, at the left end, inside a list of 1,880 short pieces with free numbers between them. Every such start of the run from the fourth on fits, up to start 56,473. But the list is not a proof: a fast test finds tapes in it that halt, the shortest after 2,113 moves. Eleven rules that only look at windows of 3 to 5 neighbouring blocks fail in the same way. The machine stays open.",
+ "rests": "finite tests",
+ "machines": [
+  "1RB1LD_0RC1LE_1RD0LA_1RE0RF_1LF0LC_---1LB"
+ ]
+}

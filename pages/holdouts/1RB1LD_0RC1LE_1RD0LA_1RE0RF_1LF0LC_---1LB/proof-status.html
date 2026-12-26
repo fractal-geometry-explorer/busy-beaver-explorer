@@ -229,6 +229,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>Take the two numbers k and m of the narrow shape together as V = m + 10k. The remainder of V by 12 and the end fix the next step: V goes to (5V + b)/4, with 36 rules in all. Of the shapes in between, those that hold no further large number close up at 43, and none of 14,580 random starts from them halts. In the run from blank tape all 701 steps compared, up to a V of 137 digits, went as predicted. Other steps put a second large number away for later, and for these no finite list of shapes is known. The rules are tested, not proved.</p>
         <p class="where"><code>py/arrivals.py</code>, README</p>
       </div>
+      <div class="card">
+        <h3>A list of pieces holds the run, but lets halting tapes in</h3>
+        <p>At the left end the tape is a chain of short pieces with numbers between them. A list of 1,880 fronts and pieces holds every start at the left end of the real run from the fourth on, up to start 56,473. But the list is too loose to be a proof. A fast test of about 11 million chains finds some that halt, the shortest after 2,113 moves, when a number is 0. Stricter rules were tried too: 23 other limits for the numbers, and rules that allow a tape when every window of 3 to 5 neighbouring blocks is known. All eleven sets of windows let in a halting tape, the largest only at 186,140 windows. So a proof probably needs a rule that ties the numbers to each other.</p>
+        <p class="where"><code>py/pieces.py</code>, <code>py/windows.py</code>, README</p>
+      </div>
     </div>
     <h3><span class="tag t-open">open</span> Open</h3>
     <div class="cards">

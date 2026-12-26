@@ -130,10 +130,53 @@ appear at the left end. That has not been seen, and it is not excluded.
 So the return is a map like the Collatz map: remainders choose among a few growing factors, plus a stack. No remainder tried leads to a halt. That is no proof, because fronts with
 side counts are only covered by random runs, and because the rules are tested, not proved.
 
+## A list of pieces that holds the run (26 December 2026)
+
+`py/pieces.py`, list in `py/pieces.txt`. At a start at the left end the tape is a word: front, number, piece, number, ..., end. A number is the length of a row of equal pairs (0.c or 2.c), or
+a long block 0.c or 2.c of which only c mod 5 counts. Every number may be anything from 0 up.
+
+- **With large numbers the list is short.** Grown from the narrow shape with numbers above 1000 only: 262 fronts and 149 pieces. In 102,360 words built from the
+  list in any order that fits, no start showed anything new after word 78,360, and none halted.
+- **With all numbers it is longer.** When a number runs down to 0 its two neighbours join, which gives new pieces. Growing the list with small and large numbers mixed gives
+  1,880 entries. In the last 18,000 words 4 still led out of it, so it is not closed.
+- **The real run stays in it.** Of the first 56,473 starts at the left end, all but the first three are words of the list (`real 40`).
+
+**But the list is too loose to be a proof.** The more than 200,000 words run while the list grew did not halt. A faster tester (`c/word_test.cpp`, `windows.py list 45`: the shortest words and
+random longer ones, about 11 million in all) finds more than 20 that do. The 20 shortest all start with `1^11` 0.2 0.1 0.3 2.0. The shortest is `1^11` 0.2 0.1 0.3 2.0 2.0 2.0 2.2 2.0, which halts after 2,113 moves without
+another start at the left end. The number 0 in 2.\*0, a block of only three 1s, is what lets these in. So no longer version of this list can be closed and free of halts as it stands.
+
+## Which rules let a halt in (26 December 2026)
+
+Two ways to make the rule stricter were tried. Both start from the tapes of the real run (from its 17th start at the left end on) and add everything that a tape of the rule leads to. A finite automaton
+builds the tapes and `c/word_test.cpp` runs them until the next start at the left end.
+
+- **Lists with other limits.** 23 settings for what counts as a number (blocks above 3, 7 or 12, rows above 1, 2 or 3) and for its smallest value. 17 of them let in a halting tape. The other 6 grew
+  without a sign of an end, one to 23,800 entries.
+- **Windows of neighbouring blocks** (`windows.py close C N K SEC`). A tape is allowed when every K neighbours on it have been seen. Blocks above C count mod 5 only, rows above N count as "many", so
+  this kind of rule is finite and must close in the end. Every window added is forced. So when a tape halts, no rule with that C, N, K can both hold the run from there on and keep halts out.
+
+| C | N | K | windows when a tape halted |
+|---|---|---|---|
+| 3 | 0 | 4 | 1,511 |
+| 3 | 0 | 5 | 11,646 |
+| 3 | 1 | 4 | 9,084 |
+| 5 | 1 | 4 | 9,775 |
+| 7 | 0 | 4 | 3,714 |
+| 7 | 0 | 5 | 7,329 |
+| 7 | 1 | 3 | 1,548 |
+| 7 | 1 | 4 | 21,852 |
+| 12 | 1 | 4 | 44,793 |
+| 12 | 2 | 4 | 87,514 |
+| 7 | 1 | 5 | 186,140 |
+
+The count depends on the order in which tapes are tried, the halt does not. Two of the halting tapes were run again with a separate simulator: `1^10` 0.2 0.1 0.2 2.5 0.2 0.1 0.2 0.8 0.3 2.2 (4,023 moves) and
+the one for 12, 2, 4 (4,049 moves). None of this says that the real run comes near them. It says that these rules are too weak, and that windows of three to
+five blocks failed at every setting tried. A better rule probably has to tie the numbers to each other, as the rules by remainders above do.
+
 ## For later
 
-- Do the same for the fronts with side counts: treat each side count as a stack entry and list the steps that put one away and take one back. If those pieces close up as the 43 fronts do,
-  the machine is a finite list of rules with a stack, and the question becomes whether any rule can reach the bad blocks 0.1 0.3 0.5 0.5.
+- Look for a rule that ties numbers to each other (V = m + 10k and its remainders) instead of one that only lists neighbours: windows of up to five blocks let halting tapes in (see above).
+- Prove V -> (5V + b)/4 from the narrow shape in Lean, for all sizes.
 
 - List the gadgets at the left end and prove each conversion (1^M into c's, c's into b's and 1s) with symtm, for all
   sizes. This gives a map on the counts and the gadget, which can then be iterated with exact integers to look for
@@ -153,6 +196,8 @@ side counts are only covered by random runs, and because the rules are tested, n
 - `c/word_tapes.cpp`: tapes made of the words b and c behind a left end, all of them or at random, and how many halt.
 - `py/narrow_shape.py`: three halting tapes with a usual left end, and the returns to the narrow shape from random k and m.
 - `py/arrivals.py`: the step from one arrival to the next, the 36 rules, the 43 fronts, and the comparison with the run.
+- `py/pieces.py`, `py/pieces.txt`: the list of fronts and pieces, how it was grown, and the comparison with the run.
+- `py/windows.py`, `c/word_test.cpp`: test of the list, and the closure of windows of neighbouring blocks.
 - `py/changed_tapes.py`: changes the numbers on real tapes at random and counts halts (needs `tools/runjump`).
 - `lean/Rules.lean`: `round`, `zig`, `cR1`, `cR2`, `dL`, generated by `py/gen_rules.py` (`bbtools.symtm`).
 - `c/tok.c`: prints the tape at events (here: state A at the left end), tokenized into the words b and c.
