@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-26",
+ "prs": [],
+ "kind": "lemma",
+ "title": "A nested counter: the step from one return to the next is proved",
+ "text": "1RB1LD_0RC1LE_1RD0LA_1RE0RF_1LF0LC_---1LB comes back again and again to a narrow shape with two numbers k and m. Lean now proves, for every k and m with V = m + 10k at least 132, what comes next: one of 36 shapes, chosen by the end and the remainder of V by 12, with V grown to about 5V/4. The steps from the other shapes are only tested, so the machine stays open.",
+ "rests": "kernel",
+ "machines": [
+  "1RB1LD_0RC1LE_1RD0LA_1RE0RF_1LF0LC_---1LB"
+ ]
+}

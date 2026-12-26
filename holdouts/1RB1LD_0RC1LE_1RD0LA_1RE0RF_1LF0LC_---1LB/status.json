@@ -149,9 +149,15 @@
    "where": "<code>py/narrow_shape.py</code>"
   },
   {
+   "level": "kernel",
+   "title": "From one return to the next, for all sizes",
+   "text": "Start from the narrow shape with any two numbers k and m, and put V = m + 10k. If V is at least 132, the machine reaches the next shape that a table of 36 rows gives for the end and the remainder of V by 12, and V grows to about 5V/4. The proof has three loops, each for any number of rounds, and finite runs between them that Lean's kernel evaluates with unknown counts. It covers the step from this one shape only, so the machine stays open.",
+   "where": "<code>v_rule</code>, <code>v_growth</code>, <code>lean/VRule.lean</code>"
+  },
+  {
    "level": "heuristic",
    "title": "The return follows rules by remainders",
-   "text": "Take the two numbers k and m of the narrow shape together as V = m + 10k. The remainder of V by 12 and the end fix the next step: V goes to (5V + b)/4, with 36 rules in all. Of the shapes in between, those that hold no further large number close up at 43, and none of 14,580 random starts from them halts. In the run from blank tape all 701 steps compared, up to a V of 137 digits, went as predicted. Other steps put a second large number away for later, and for these no finite list of shapes is known. The rules are tested, not proved.",
+   "text": "Take the two numbers k and m of the narrow shape together as V = m + 10k. The remainder of V by 12 and the end fix the next step: V goes to (5V + b)/4, with 36 rules in all. Of the shapes in between, those that hold no further large number close up at 43, and none of 14,580 random starts from them halts. In the run from blank tape all 701 steps compared, up to a V of 137 digits, went as predicted. Other steps put a second large number away for later, and for these no finite list of shapes is known. The rules from the narrow shape are proved (above), the others are tested.",
    "where": "<code>py/arrivals.py</code>, README"
   },
   {

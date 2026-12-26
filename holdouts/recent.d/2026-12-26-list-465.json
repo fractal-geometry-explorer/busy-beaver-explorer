@@ -1,0 +1,9 @@
+{
+ "date": "2026-12-26",
+ "prs": [],
+ "kind": "report",
+ "title": "bbchallenge's list of BB(6) holdouts is down to 465",
+ "text": "The newest official list drops 50 of the 515 machines of 30 November. 42 of them now have a proof in busycoq's BB6 branch (33 never halt, 9 halt). The other 8 are duplicates: busycoq proves that each halts exactly when a machine still on the list does, so their question is still open.",
+ "rests": "busycoq's BB6 branch at 28c2687, checked machine by machine against this repository's records",
+ "machines": []
+}

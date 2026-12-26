@@ -42,6 +42,11 @@ def specs():
 _EXTERNAL = None
 
 
+def off_list(e):
+    """Why a machine left bbchallenge's list (external.json entry): off_465 (list of 26 December) or off_515, or None."""
+    return e.get("off_465") or e.get("off_515")
+
+
 def external():
     global _EXTERNAL
     if _EXTERNAL is None:
@@ -423,9 +428,9 @@ def elsewhere(M, decision="open"):
                             f"{html.escape(x['run_check'])}. Independently, this repository's Lean proves the same "
                             f"implication from its own model ({html.escape(x['lean_here'])}). The computation of the bit "
                             "itself was not repeated here."})
-    u = e.get("off_515")
+    u = off_list(e)
     if u:
-        ul = ext["upstream_list"]
+        ul = ext["upstream_list_465" if e.get("off_465") else "upstream_list"]
         if u.get("claim"):
             out.append({"kind": "report", "title": f"Resolved upstream: it {CLAIM[u['claim']]}",
                         "text": f"bbchallenge's newer list of {ul['count']} BB(6) holdouts (received {ul['received']}) "
@@ -458,7 +463,7 @@ def elsewhere(M, decision="open"):
                     "text": f"<a href=\"{ext['busycoq']}/pull/{pp['pr']}\">busycoq pull request {pp['pr']}</a>"
                             + (" (a draft)" if pp.get("draft") else "") +
                             f" proves that this machine {CLAIM[pp['claim']]}. It is not merged yet, so the machine is "
-                            f"still on bbchallenge's list of {ext['upstream_list']['count']} holdouts."})
+                            f"still on bbchallenge's list of {ext['upstream_list_465']['count']} holdouts."})
     c = ext["coq_here"].get(M)
     if c:
         stmt = c.get("statement", "~ halts tm c0")
@@ -1051,7 +1056,7 @@ def index_rows(triage, known, spec_by):
             "ob": outside_by(M, rows[-1]["dec"]),
             "ws": e["wiki_solved"]["claim"] if e.get("wiki_solved") else "",
             "fm": families()["machine"].get(M, ""),
-            "up": ([e["off_515"].get("claim") or "dup"] if e.get("off_515") else []),
+            "up": ([off_list(e).get("claim") or "dup"] if off_list(e) else []),
             "pp": ([e["pending_pr"]["pr"], e["pending_pr"]["claim"]] + ([1] if e["pending_pr"].get("draft") else [])
                    if e.get("pending_pr") else []),
         })
@@ -1143,10 +1148,9 @@ td.fm{white-space:nowrap;font-family:var(--mono);font-size:.75rem}
  <p>The list is a moving target. Since it was drawn up, proofs for some of these machines have appeared here and
  elsewhere; the bar below sorts the machines by where each one stands, and keeps what this repository checked apart
  from what others report (__ASOF__).</p>
- <p>bbchallenge has since published a shorter list of <b>515</b> holdouts (received 30 November 2026). The 93 machines
- it dropped stay on this map, marked <i>off the 515 list</i> with the verdict upstream (92 were proved in busycoq's BB6
- branch; one was dropped as the duplicate of an equivalent machine). Nine machines still on it are solved by busycoq
- pull requests that are not merged yet. The <i>Lean results</i> chips filter both.</p>
+ <p>bbchallenge has since published a shorter list of <b>465</b> holdouts (received 26 December 2026; the one before had 515). The 143
+ machines dropped since October stay on this map, marked <i>off the 465 list</i> with the verdict upstream (134 were
+ proved in busycoq's BB6 branch; nine were dropped as duplicates of an equivalent machine that is still listed). The <i>Lean results</i> chips filter both.</p>
  <p><b>New:</b> the <a href="recent.html">latest results</a>, newest first, and the
  <a href="families.html">families of the undecided machines</a>, each family with its mechanism, what is known and the
  technique that could settle it, the <a href="ranking.html">machines closest to being solved</a>, and
@@ -1275,8 +1279,8 @@ function visible(r){
 }
 function standingText(r){ return standingBase(r) + upText(r); }
 function upText(r){
-  if (r.up.length) return r.up[0] === "dup" ? "; <i>off the 515 list (a duplicate)</i>" : `; <i>off the 515 list: ${WORD[r.up[0]]} upstream</i>`;
-  if (r.pp.length) return `; <i>pending PR ${r.pp[0]}${r.pp[2] ? " (draft)" : ""}` + (r.pr.some(p => p[0] === r.pp[0]) ? "" : `: ${WORD[r.pp[1]]}`) + ", still on the 515 list</i>";
+  if (r.up.length) return r.up[0] === "dup" ? "; <i>off the 465 list (a duplicate)</i>" : `; <i>off the 465 list: ${WORD[r.up[0]]} upstream</i>`;
+  if (r.pp.length) return `; <i>pending PR ${r.pp[0]}${r.pp[2] ? " (draft)" : ""}` + (r.pr.some(p => p[0] === r.pp[0]) ? "" : `: ${WORD[r.pp[1]]}`) + ", still on the 465 list</i>";
   return "";
 }
 function standingBase(r){
@@ -1299,7 +1303,7 @@ function stats(){
   for (const b of $("bar").querySelectorAll("button")) b.onclick = () => { const k = b.dataset.s; activeS.has(k) ? activeS.delete(k) : activeS.add(k); render(); };
   const named = rows.filter(r => r.n).length, coq = rows.filter(r => r.coq).length;
   const halts = rows.filter(r => r.st === "pr" && r.pr.some(p => p[1] === "halts")).length;
-  $("stats").innerHTML = [[rows.length, "holdouts on the list of 30 October 2026"], [rows.filter(r => !r.up.length).length, "still on bbchallenge's newer list of 515"], [coq, "proved here in both Lean and Coq"],
+  $("stats").innerHTML = [[rows.length, "holdouts on the list of 30 October 2026"], [rows.filter(r => !r.up.length).length, "still on bbchallenge's newest list of 465"], [coq, "proved here in both Lean and Coq"],
     [halts, "of the outside proofs awaiting review say the machine halts"], [named, "with a community name"]]
     .map(([v, t]) => `<div class="stat"><b>${v}</b><span>${t}</span></div>`).join("");
 }
@@ -1344,9 +1348,9 @@ const RF = [
   ["dmm", "map only in DeepMind's Lean", r => r.dm && r.dm.k === "map" && r.dm.h !== "iff", "google-deepmind/cryptids proves a halts-iff map that this repository has only with a condition, or not at all; all of them compiled here"],
   ["ws", "solved on the wiki (reported)", r => !!r.ws, "the bbchallenge wiki lists the machine as solved; not compiled here"],
   ["big", "Lean no-halt bound past 10<sup>100</sup>", r => (r.bl ?? 0) >= 100, "Lean proves no halt for at least 10^100 steps from blank tape"],
-  ["off", "off the 515 list", r => r.up.length > 0, "not on bbchallenge's newer list of 515 holdouts: resolved upstream, or dropped as a duplicate"],
-  ["on", "on the 515 list", r => r.up.length === 0, "still on bbchallenge's newer list of 515 holdouts"],
-  ["pp", "solved by a pending busycoq PR", r => r.pp.length > 0, "still on the 515 list, but an open busycoq pull request solves it"]];
+  ["off", "off the 465 list", r => r.up.length > 0, "not on bbchallenge's newest list of 465 holdouts: resolved upstream, or dropped as a duplicate"],
+  ["on", "on the 465 list", r => r.up.length === 0, "still on bbchallenge's newest list of 465 holdouts"],
+  ["pp", "solved by a pending busycoq PR", r => r.pp.length > 0, "still on the 465 list, but an open busycoq pull request solves it"]];
 let activeR = new Set();
 function rvisible(r){ for (const [k, , f] of RF) if (activeR.has(k) && !f(r)) return false; return true; }
 function pow10(x){ if (x == null) return ""; if (x < 6) return Math.round(10 ** x).toLocaleString("en-US");

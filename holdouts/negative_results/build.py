@@ -49,7 +49,7 @@ def lg(x):
 
 
 def machines():
-    ms = [l.split()[-1] for l in open(os.path.join(HOLD, "..", "holdouts", "BB6_holdouts_515.txt")) if l.strip()]
+    ms = [l.split()[-1] for l in open(os.path.join(HOLD, "..", "holdouts", "BB6_holdouts_465.txt")) if l.strip()]
     p608 = "/mnt/project-files/BB6_holdouts_608.txt"
     src = os.path.join(HERE, "BB6_holdouts_608.txt")
     if os.path.exists(p608):
@@ -61,8 +61,8 @@ def machines():
         d = json.load(open(p))
         m = d.get("machine") or os.path.basename(os.path.dirname(p))
         status[m] = d.get("decision") or "open"
-    in515 = set(ms)
-    return {m: {"status": status.get(m, "open"), "in515": m in in515} for m in ms608}
+    on_list = set(ms)
+    return {m: {"status": status.get(m, "open"), "on_list": m in on_list} for m in ms608}
 
 
 def extract(name):

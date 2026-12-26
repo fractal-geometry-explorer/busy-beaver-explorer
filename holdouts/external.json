@@ -1,6 +1,6 @@
 {
  "_source": "Proofs and labels from outside this repository, as read on 19 November 2026; pull requests #43 to #68 compiled here on 21 November 2026 (pull requests up to #109; #98, #99 and #101 were closed unmerged: #98 and #99 were valu42 resubmitting of our own Coq proofs of 1RB0LC_1RC1RA_1LD0RE_1LA1LD_0RA0RF_0LD--- and 1RB1RA_1LC0RD_1LD1LB_1LE0LF_0RA---_0LB0LE, which we submitted ourselves as #108 and #109, and #101 is an earlier copy of #100). 'prs': pull requests open (not merged, not reviewed by the maintainer) on github.com/ccz181078/busycoq that contain a Rocq proof about the machine; none was compiled here unless the entry has 'compiled' (Coq version, busycoq BB6 commit it was built on, date, seconds, theorem, and the axioms Print Assumptions reports; [] means closed under the global context; 'note' says when the audit file bridges a second instance of busycoq's TM functor). 'merged': proved in busycoq's BB6 branch ('pr' names the merged pull request; on 26 November 2026 the maintainer merged 25 pull requests, #43 to #114, into BB6 at 9c078ca, covering 37 machines, every merged file byte-identical to the copy compiled here). 'tracker': the class the community's BB(6) tracker spreadsheet gives the machine and whether its 3 November 2026 edition lists it as a cryptid; heuristic labels, not results. 'deepmind': the machine's Lean file in google-deepmind/cryptids (BusyBeaver/BB6, commit 3647718, 12 November 2026), not compiled here; kind 'halts' or 'nonhalting' (a proof of the verdict), 'map' (a halts-iff theorem for an explicit map; 'here' says whether this repository proves one too: 'iff', 'conditional' or 'none'), 'reduction' (a structural stack, odometer or transducer reduction), 'acceleration' (a proved acceleration, halting left open) or 'cryptid' (classed as a hard cryptid); 'compiled': the file was built here (Lean version, module, theorem, axioms, seconds, date). 'rocq_pr' is the open busycoq pull request with a Rocq proof of the same verdict; 'rocq_relation' is 'same' when DeepMind's Alex Havrilla submitted it as a Rocq version of DeepMind's own Lean proof (pull requests 47-53, opened 3 November, before the Lean appeared in cryptids on 6 November) and 'different' when it is someone else's independent proof by another method (pull request 44, Alk). Merge status rechecked with git on 17 November 2026: busycoq's BB6 branch has not moved since 3 November, so none of these pull requests is merged. 'wiki_solved': the bbchallenge wiki export of 17 November 2026 lists the machine as solved. 'coq_here': Coq proofs in this repository, on busycoq's definitions. Edit by hand, then run python3 holdouts/build_pages.py. Pull requests #110 to #112 compiled here on 24 November 2026. DeepMind's open cryptids pull request 37 (Tom Zahavy, 21 November 2026, head ee4318b, 21 single-file BB(6) proofs) compiled here on 24 November 2026; entries from it carry 'pr' and 'commit', and 'earlier' keeps the main-branch entry it replaces. Pull requests #113 to #119 compiled here on 25 November 2026. DeepMind's open cryptids pull request 42 (Tom Zahavy, 26 November 2026, head 84c3ef8, 13 single-file BB(6) proofs) compiled here on 27 November 2026. On 27 November 2026 the maintainer merged 40 more pull requests into BB6 (head 70a1ffc): #47, #54, #56, #58, #61 to #63, #65, #69 to #80, #83 to #85, #87 to #89, #91, #93 to #96, #104, #105, #107, #111 and #115 to #119, covering 46 holdouts that were already decided here plus the #77 equivalence (#65 is about the champion, not a holdout). Except for #61 to #63, the maintainer rewrote each proof before merging (shared libraries, certificates computed instead of stored), so those 'merged' entries carry 'revised': true and 'files' (the files in BB6 that now hold the proof); the 'compiled' entries are the pull requests' own versions; 'rechecked' (28 November 2026) says the merged, revised version was rebuilt here at 70a1ffc with Coq 8.20.1 (all 51 files the merges added compile), with the theorem and the axioms Print Assumptions reports. 'native': true means the merged version uses native_cast_no_check, so it also trusts Coq's native compiler. 'merged_equivalence': a merged halts-iff theorem between two open holdouts; it decides neither. Pull request #121 (Alk) compiled here on 28 November 2026 at BB6 70a1ffc. On 28 November 2026 the maintainer merged #108 and #109 (ours; rewritten to reuse the checked #100 accelerator through PR100RunShared.v) and #121 (unchanged) into BB6 (head 44c84f5). DeepMind merged cryptids pull requests 37 (26 November 2026, d1d231a) and 42 (27 November 2026, a63a9e0) into their main branch; 'main' on those entries gives the main commit rebuilt here (745c4e2, 29 November 2026, all 34 files), the merge commit, and 'identical' (whether the merged file is byte-identical to the pull-request version compiled earlier). On 30 November 2026 bbchallenge's new list of 515 holdouts replaced the 608 list here as the upstream reference: 'upstream_list' describes it and 'off_515' marks the 93 machines no longer on it; 'pending_pr' marks the nine machines still on it that open busycoq pull requests solve. Pull requests #122 to #125 compiled here on 30 November 2026 at BB6 b89dd09 with Coq 8.20.1 (all closed or primitive-integer axioms only). On 30 November 2026 the maintainer merged #122 (visvirial: Alk's pushdown-saturation proof of 1RB0LD_0RC1RD_1LA1RA_1LE0LE_1RF0LA_0RA---, with the stored 11,253-state automaton replaced by one generated in Gallina) unchanged (head b89dd09). #123 to #125 (Alex Havrilla, Rocq translations of Lean proofs) are open. On 1 December 2026 (01:25 UTC) the maintainer merged #123 into BB6 (a72b759) after rewriting it as a generated FAR certificate on the mirrored machine (1LB0RD_1RC0LE_---1RD_1RE1RA_1LA0RF_1RC1LE); the merged file compiles here with Coq 8.20.1 (23 s, native compiler off) and rests only on the PrimInt63/Uint63 and PArray primitives. On 1 December 2026 the maintainer replaced the merged #112 proof in BB6 with a raw FAR certificate (011f8d6); it compiles here and rests only on the PrimInt63/Uint63 and PArray primitives, so that entry now carries 'revised' and 'rechecked'. 'reductions': open busycoq pull requests that prove a halts-iff reduction to an abstract machine (no verdict), compiled here: #127 (Vis Virial, 1 December 2026) for 1RB1RE_0RC---_1RD0RD_1LE0LF_1RA0LD_1LC1RB and its state-renamed twin 1RB0RB_1LC0LF_1RD0LB_1RE1RC_0RA---_1LA1RE. On 2 December 2026 the maintainer merged #124 (eaeea70) and #125 (1e5969c), both rewritten into much shorter proofs, and proved the holdout 1RB0RA_1LC0RD_---0LD_1LE1LF_1RA1LB_1RC0LD never halts directly in BB6 (69c20cb, verify/SpaghettiS16FAR.v, a generated finite-automata reduction stated for the mirror image); a 'merged' entry without 'pr' but with 'rechecked' is such a maintainer proof compiled here. 'dm_stack': a 2nd-order digit-stack reduction (HasStackReduction, no verdict) from DeepMind's open cryptids pull requests 55 to 58 (Tom Zahavy, 2-3 December 2026; 116 new files, plus 8 earlier is_stack_cryptid files upgraded in 56), all built here on 3 December 2026 with Lean v4.35.0-rc4 at the stacked head 84769e6 (1479 s for the build), on the standard axioms only, every transition table matching. On 4 December 2026 busycoq's BB6 branch (head 69c20cb) and every open busycoq pull request were scanned for equivalences (3,590 halts-iff pairs in Eqv*.v and other files, matched up to state renaming and mirroring): no holdout is equivalent to a decided machine beyond what is recorded here. The maintainer's verify/FIBv7.v (33209bc, 3 November 2026), the merged proof that 1RB0LE_1RC1RE_0RD1RC_1LA0LB_1LF0RB_---1LD never halts, was compiled here at 69c20cb (Coq 8.20.1, 133 s; Print Assumptions: functional_extensionality_dep only). The merged pull requests #55 and #59 (merge commits 765f97f and 1ff6eba, 26 November 2026; #59's file was shortened by the maintainer in 6724ec2 on 29 November) now carry 'merged' entries for the five holdouts they decide. All five were rebuilt here at 69c20cb on 4 December 2026 with Coq 8.20.1 and are closed under the global context (#59's rewritten file needs PR72_73Check.v, 871 s).",
- "asof": "24 December 2026",
+ "asof": "26 December 2026",
  "busycoq": "https://github.com/ccz181078/busycoq",
  "prs": {
   "43": {
@@ -633,6 +633,11 @@
      "table_checked": true
     },
     "second": true
+   },
+   "off_465": {
+    "claim": "nonhalting",
+    "basis": "busycoq pull request 155, merged into the BB6 branch",
+    "pr": 155
    }
   },
   "1RB---_0LC0RB_1RA1LD_1LE1LF_1LB0LF_0RC0LA": {
@@ -732,6 +737,11 @@
      "table_checked": true
     },
     "second": true
+   },
+   "off_465": {
+    "claim": "nonhalting",
+    "basis": "busycoq pull request 154, merged into the BB6 branch",
+    "pr": 154
    }
   },
   "1RB---_0RC0LA_1LD0RB_1LE0LB_1LF0LC_1LB1RE": {
@@ -841,6 +851,11 @@
      "axioms": [],
      "coqchk": true
     }
+   },
+   "off_465": {
+    "claim": "nonhalting",
+    "basis": "busycoq pull request 157, merged into the BB6 branch",
+    "pr": 157
    }
   },
   "1RB---_0RC0LA_1LD0RB_1LE1LD_1LF0LC_1LB1RE": {
@@ -2091,6 +2106,11 @@
     "note": "The maintainer adapted Alex Havrilla's proof: left digit pairs tracked by insertion time and earliest deadline, terminal computation checked with the local carry rules (2,377 lines in place of 8,287).",
     "head": "b1156ea",
     "not_rechecked": "its last step is native_check_eq on 1,200,000,000 fuel; without the native compiler the VM fallback ran over 45 minutes here without finishing"
+   },
+   "off_465": {
+    "claim": "halts",
+    "basis": "busycoq pull request 144, merged into the BB6 branch",
+    "pr": 144
    }
   },
   "1RB0LA_0RC---_0RD0RF_1LD0LE_0LA1LE_0RA0LA": {
@@ -2752,6 +2772,11 @@
      "theorem": "PR143_145BEC.TM143.nonhalt",
      "axioms": []
     }
+   },
+   "off_465": {
+    "claim": "nonhalting",
+    "basis": "busycoq pull request 143, merged into the BB6 branch",
+    "pr": 143
    }
   },
   "1RB0LA_1RC---_1RD1RA_1LE1RF_1LC1LE_0RC0RD": {
@@ -3275,6 +3300,11 @@
     "note": "The maintainer adapted the six proofs into one shared development (2,697 lines): common carry rules and a five-gap invariant, with a binary clock for the separate entry checks; its entry checks end with native_check_eq.",
     "head": "00d1ef0",
     "not_rechecked": "its entry checks are native_check_eq; without the native compiler the VM fallback did not finish here"
+   },
+   "off_465": {
+    "claim": "nonhalting",
+    "basis": "busycoq pull request 151, merged into the BB6 branch",
+    "pr": 151
    }
   },
   "1RB0LB_1RC0LA_1LB0RD_1RE1RD_1RB1RF_1LA---": {
@@ -3424,6 +3454,11 @@
      "theorem": "PR143_145BEC.TM145.nonhalt",
      "axioms": []
     }
+   },
+   "off_465": {
+    "claim": "nonhalting",
+    "basis": "busycoq pull request 145, merged into the BB6 branch",
+    "pr": 145
    }
   },
   "1RB0LB_1RC1LC_1LD1RE_---0LA_1LE0RF_1RA0LF": {
@@ -5154,6 +5189,11 @@
      "axioms": [],
      "coqchk_note": "coqchk -norec ran out of memory in this container after 54 s; not a failure of the proof"
     }
+   },
+   "off_465": {
+    "claim": "halts",
+    "basis": "busycoq pull request 137, merged into the BB6 branch",
+    "pr": 137
    }
   },
   "1RB0LC_1LC0RE_1LD1LC_1LA1RD_---0RF_0LB0RD": {
@@ -5936,6 +5976,11 @@
      "axioms": [],
      "coqchk": true
     }
+   },
+   "off_465": {
+    "claim": "nonhalting",
+    "basis": "busycoq pull request 157, merged into the BB6 branch",
+    "pr": 157
    }
   },
   "1RB0LC_1RC1RF_1LD0RA_1LE0LD_1RC0LA_0LA---": {
@@ -6296,6 +6341,11 @@
      "axioms": [],
      "coqchk_note": "coqchk not run (it ran out of memory on the previous merged file in this container)"
     }
+   },
+   "off_465": {
+    "claim": "halts",
+    "basis": "busycoq pull request 106, merged into the BB6 branch",
+    "pr": 106
    }
   },
   "1RB0LD_0RC0RF_1LD0RB_1LE---_0LA0LB_0LE0RA": {
@@ -6365,6 +6415,11 @@
      "theorem": "TM1.nonhalt",
      "axioms": []
     }
+   },
+   "off_465": {
+    "claim": "nonhalting",
+    "basis": "busycoq pull request 124, merged into the BB6 branch",
+    "pr": 124
    }
   },
   "1RB0LD_0RC1RA_1RD1RB_1RE1LE_1LF0LA_---1LA": {
@@ -6617,6 +6672,11 @@
      "date": "7 December 2026",
      "why": "already decided (listed under Lifts in their SegmentedReduction README)"
     }
+   },
+   "off_465": {
+    "claim": "nonhalting",
+    "basis": "busycoq pull request 122, merged into the BB6 branch",
+    "pr": 122
    }
   },
   "1RB0LD_1LC0RA_1RA1LB_1LA1LE_1RF0LC_---0RE": {
@@ -6844,6 +6904,11 @@
      "date": "7 December 2026",
      "why": "already decided (listed under Lifts in their SegmentedReduction README)"
     }
+   },
+   "off_465": {
+    "claim": "nonhalting",
+    "basis": "busycoq pull request 123, merged into the BB6 branch",
+    "pr": 123
    }
   },
   "1RB0LD_1LC1RD_0LE1LA_0RB1RD_---0LF_1RA1LF": {
@@ -6880,6 +6945,11 @@
      "path": "Accelerations/StackReduction/M_1RB0LD_1LC1RD_0LE1LA_0RB1RD_HHH0LF_1RA1LF.lean",
      "date": "13 December 2026"
     }
+   },
+   "off_465": {
+    "claim": null,
+    "partner": "1RB1RC_1LC0LE_1RD1RC_1LB0RA_---0LF_1RD1LF",
+    "basis": "dropped as a duplicate: busycoq's BB6 branch (verify/Eqv_CarryWaveShort.v) proves it halts exactly when 1RB1RC_1LC0LE_1RD1RC_1LB0RA_---0LF_1RD1LF does, and that machine stays on the list"
    }
   },
   "1RB0LD_1LC1RE_1LA1RC_1RA0LC_0RF---_0LD1RB": {
@@ -6927,9 +6997,24 @@
      }
     }
    ],
-   "pending_pr": {
+   "merged": {
+    "where": "busycoq, BB6 branch",
+    "commit": "28c2687",
+    "merge": "28c2687",
+    "date": "2026-12-25",
+    "claim": "halts",
     "pr": 160,
-    "claim": "halts"
+    "files": [
+     "verify/Sk1_106.v"
+    ],
+    "revised": true,
+    "native": false,
+    "note": "The maintainer merged pull request 160 (Alex Gu) and adapted its 4,932-line proof into a 3,422-line one on the mirror image. The merged version was not rebuilt here; the pull request's own version was."
+   },
+   "off_465": {
+    "claim": "halts",
+    "basis": "busycoq pull request 160, merged into the BB6 branch",
+    "pr": 160
    }
   },
   "1RB0LD_1LC1RE_1LF0RA_1LA1LD_1RC0RE_---1LC": {
@@ -7415,6 +7500,11 @@
      "theorem": "SOC199.TM132.nonhalt",
      "axioms": []
     }
+   },
+   "off_465": {
+    "claim": "nonhalting",
+    "basis": "busycoq pull request 132, merged into the BB6 branch",
+    "pr": 132
    }
   },
   "1RB0LE_0LC0RF_1LD1LC_1RA0RD_0LA1LA_1RD---": {
@@ -8686,6 +8776,11 @@
      "axioms": [],
      "coqchk": true
     }
+   },
+   "off_465": {
+    "claim": "nonhalting",
+    "basis": "busycoq pull request 157, merged into the BB6 branch",
+    "pr": 157
    }
   },
   "1RB0LE_1RC0RE_1RD0RA_1RE1LC_0LA0RF_1LE---": {
@@ -8854,6 +8949,11 @@
     "revised": true,
     "native": false,
     "note": "The maintainer merged pull request 102 (valu42) on 20 December 2026 and reused the pull request 100 accelerator with shifted scan costs (PR100RunShared.v), cutting the proof from 5,734 to 308 lines. Not rebuilt here: the merged file imports the pull request 100 proof (M_1RB1RD_1LC0RE_1LD1LC_1RA0LB_0RD0RF_0LCHHH.v), which took 4.3 hours to compile here in November."
+   },
+   "off_465": {
+    "claim": "halts",
+    "basis": "busycoq pull request 102, merged into the BB6 branch",
+    "pr": 102
    }
   },
   "1RB0LE_1RC1RB_1LD0RA_1LA1LC_0LC1LF_0RA---": {
@@ -9208,6 +9308,11 @@
      "axioms": [],
      "coqchk_note": "coqchk -norec stopped at a 25-minute limit without a verdict (default checker; the file's header asks for -bytecode-compiler yes); not a failure"
     }
+   },
+   "off_465": {
+    "claim": "halts",
+    "basis": "busycoq pull request 159, merged into the BB6 branch",
+    "pr": 159
    }
   },
   "1RB0LF_0RC1RD_0LD0RA_1RC0RE_1RF---_1LA0LB": {
@@ -9785,6 +9890,11 @@
      "theorem": "Eqv_Long45.TM108.eqv",
      "axioms": []
     }
+   },
+   "off_465": {
+    "claim": null,
+    "partner": "1RB0LE_0LC0RA_1LE0RD_0RB---_0LF0LD_1LA0LF",
+    "basis": "dropped as a duplicate: busycoq's BB6 branch (verify/Eqv_Long45.v) proves it halts exactly when 1RB0LE_0LC0RA_1LE0RD_0RB---_0LF0LD_1LA0LF does, and that machine stays on the list"
    }
   },
   "1RB0LF_1LC1RF_---1LD_0LE0LB_0RA0LA_0RA1RB": {
@@ -10508,6 +10618,11 @@
      "axioms": [],
      "coqchk_note": "coqchk not run (it ran out of memory on the previous merged file in this container)"
     }
+   },
+   "off_465": {
+    "claim": "nonhalting",
+    "basis": "busycoq pull request 53, merged into the BB6 branch",
+    "pr": 53
    }
   },
   "1RB0RA_0RC0RE_1LD1LF_1LE0LC_1RA0LD_0RA---": {
@@ -10679,6 +10794,11 @@
      "theorem": "PR130_138_NestedBouncer.TM1.nonhalt",
      "axioms": []
     }
+   },
+   "off_465": {
+    "claim": "nonhalting",
+    "basis": "busycoq pull request 130, merged into the BB6 branch",
+    "pr": 130
    }
   },
   "1RB0RA_1LC0RA_0LD0LC_1RD1RE_1LF0LE_---0LB": {
@@ -10753,6 +10873,11 @@
       ]
      }
     }
+   },
+   "off_465": {
+    "claim": null,
+    "partner": "1RB---_0RC0RF_0RD0RA_1RE0LB_1LF0LE_1RC0LE",
+    "basis": "dropped as a duplicate: busycoq's BB6 branch (verify/Eqv_F11ShieldShort.v) proves it halts exactly when 1RB---_0RC0RF_0RD0RA_1RE0LB_1LF0LE_1RC0LE does, and that machine stays on the list"
    }
   },
   "1RB0RA_1LC0RC_1LF0RD_1RA1LE_0LC---_1LD0LA": {
@@ -10817,6 +10942,10 @@
       "PArray (primitive arrays)"
      ]
     }
+   },
+   "off_465": {
+    "claim": "nonhalting",
+    "basis": "proved by the maintainer in busycoq's BB6 branch (commit 69c20cb)"
    }
   },
   "1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LF---_0RA1LB": {
@@ -11005,6 +11134,11 @@
      "axioms": [],
      "coqchk": true
     }
+   },
+   "off_465": {
+    "claim": "nonhalting",
+    "basis": "busycoq pull request 158, merged into the BB6 branch",
+    "pr": 158
    }
   },
   "1RB0RA_1RC0LC_0LD1RF_1RA1LE_1LD0LB_0RE---": {
@@ -11418,10 +11552,6 @@
      }
     }
    },
-   "pending_pr": {
-    "pr": 64,
-    "claim": "halts"
-   },
    "merged": {
     "where": "busycoq, BB6 branch",
     "commit": "fe00850",
@@ -11443,6 +11573,11 @@
      "theorem": "PR64Counter.TM1.halt",
      "axioms": []
     }
+   },
+   "off_465": {
+    "claim": "halts",
+    "basis": "busycoq pull request 64, merged into the BB6 branch",
+    "pr": 64
    }
   },
   "1RB0RB_1LB0LC_1RD1LC_1RE0RA_0RF1RA_---1LB": {
@@ -12799,6 +12934,10 @@
      "theorem": "Long49.nonhalt : ~ halts tm c0",
      "axioms": []
     }
+   },
+   "off_465": {
+    "claim": "nonhalting",
+    "basis": "proved by the maintainer in busycoq's BB6 branch (commit b9846f0)"
    }
   },
   "1RB0RC_1LC1RE_1RA1LD_0LC0LA_1RF1RD_---0RD": {
@@ -13464,6 +13603,11 @@
      "theorem": "SOC93.TM93.nonhalt",
      "axioms": "primitive integers and arrays only (Coq's primitive 63-bit integers and arrays (PrimInt63, Uint63, PArray), as all busycoq FAR certificates do)"
     }
+   },
+   "off_465": {
+    "claim": "nonhalting",
+    "basis": "busycoq pull request 156, merged into the BB6 branch",
+    "pr": 156
    }
   },
   "1RB0RD_1LC1RE_1LD0LC_0LE0LC_0RA0RF_1RA---": {
@@ -13512,6 +13656,10 @@
      "theorem": "SOC20.nonhalt : ~ halts tm c0",
      "axioms": []
     }
+   },
+   "off_465": {
+    "claim": "nonhalting",
+    "basis": "proved by the maintainer in busycoq's BB6 branch (commit 38e75fb)"
    }
   },
   "1RB0RD_1RC0LF_0LA0RB_1RE---_1LB1RA_0LE0LF": {
@@ -14074,6 +14222,11 @@
      "axioms": [],
      "coqchk_note": "coqchk not run (it ran out of memory on the previous merged file in this container)"
     }
+   },
+   "off_465": {
+    "claim": "nonhalting",
+    "basis": "busycoq pull request 92, merged into the BB6 branch",
+    "pr": 92
    }
   },
   "1RB0RE_1LC0LE_---1LD_1LE1LB_1RA0LF_0RD1LA": {
@@ -14788,6 +14941,11 @@
      "theorem": "PR130_138_NestedBouncer.TM2.nonhalt",
      "axioms": []
     }
+   },
+   "off_465": {
+    "claim": "nonhalting",
+    "basis": "busycoq pull request 138, merged into the BB6 branch",
+    "pr": 138
    }
   },
   "1RB0RE_1LC1RD_1LD0LD_0RE0LC_1RA1RF_0RA---": {
@@ -15609,6 +15767,11 @@
       ]
      }
     }
+   },
+   "off_465": {
+    "claim": null,
+    "partner": "1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RC---",
+    "basis": "dropped as a duplicate: busycoq's BB6 branch (verify/Eqv_SOC23PairsShort.v) proves it halts exactly when 1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RC--- does, and that machine stays on the list"
    }
   },
   "1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RC---": {
@@ -16077,6 +16240,11 @@
      "path": "Accelerations/StackReduction/M_1RB1LA_1LA0RC_1RD1RC_1LE0RC_HHH0LF_1LE0LA.lean",
      "date": "13 December 2026"
     }
+   },
+   "off_465": {
+    "claim": null,
+    "partner": "1RB0RB_1RC0LE_1LD1LA_---0LC_1RF1LE_1RA0RA",
+    "basis": "dropped as a duplicate: busycoq's BB6 branch (verify/Eqv_DoublingShort.v) proves it halts exactly when 1RB0RB_1RC0LE_1LD1LA_---0LC_1RF1LE_1RA0RA does, and that machine stays on the list"
    }
   },
   "1RB1LA_1LA1RC_1RD0RB_1LE1LD_---1LF_1RA0LF": {
@@ -16397,6 +16565,11 @@
       ]
      }
     }
+   },
+   "off_465": {
+    "claim": null,
+    "partner": "1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RB0RF_0RB---",
+    "basis": "dropped as a duplicate: busycoq's BB6 branch (verify/Eqv_SOC23PairsShort.v) proves it halts exactly when 1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RB0RF_0RB--- does, and that machine stays on the list"
    }
   },
   "1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RF0LE_1RA---": {
@@ -16813,6 +16986,11 @@
      "axioms": [],
      "coqchk_note": "coqchk not run (it ran out of memory on the previous merged file in this container)"
     }
+   },
+   "off_465": {
+    "claim": "halts",
+    "basis": "busycoq pull request 66, merged into the BB6 branch",
+    "pr": 66
    }
   },
   "1RB1LB_1RC1LD_1LA1RE_1RD0LA_0RB0RF_0RA---": {
@@ -16891,6 +17069,11 @@
      "theorem": "SOC199.TM133.nonhalt",
      "axioms": []
     }
+   },
+   "off_465": {
+    "claim": "nonhalting",
+    "basis": "busycoq pull request 133, merged into the BB6 branch",
+    "pr": 133
    }
   },
   "1RB1LC_0LC---_1RE1LD_1RD0LA_1RF0RC_0RA1RC": {
@@ -17657,6 +17840,11 @@
      "theorem": "SOC199.TM135.nonhalt",
      "axioms": []
     }
+   },
+   "off_465": {
+    "claim": "nonhalting",
+    "basis": "busycoq pull request 135, merged into the BB6 branch",
+    "pr": 135
    }
   },
   "1RB1LC_1RC0RF_1RD0LB_1RE0LD_1LF---_0RA1LA": {
@@ -18069,6 +18257,11 @@
      "theorem": "PR136Radix.TM136.halt",
      "axioms": []
     }
+   },
+   "off_465": {
+    "claim": "halts",
+    "basis": "busycoq pull request 136, merged into the BB6 branch",
+    "pr": 136
    }
   },
   "1RB1LD_1LC0RF_0RD0LB_1LB0LE_1LA---_0RA0RF": {
@@ -18601,6 +18794,11 @@
     "note": "The maintainer adapted the six proofs into one shared development (2,697 lines): common carry rules and a five-gap invariant, with a binary clock for the separate entry checks; its entry checks end with native_check_eq.",
     "head": "00d1ef0",
     "not_rechecked": "its entry checks are native_check_eq; without the native compiler the VM fallback did not finish here"
+   },
+   "off_465": {
+    "claim": "nonhalting",
+    "basis": "busycoq pull request 150, merged into the BB6 branch",
+    "pr": 150
    }
   },
   "1RB1LD_1RC1RE_1LA0RA_1RC0LB_0LA1RF_---1RD": {
@@ -18660,6 +18858,11 @@
     "note": "The maintainer adapted the six proofs into one shared development (2,697 lines): common carry rules and a five-gap invariant, with a binary clock for the separate entry checks; its entry checks end with native_check_eq.",
     "head": "00d1ef0",
     "not_rechecked": "its entry checks are native_check_eq; without the native compiler the VM fallback did not finish here"
+   },
+   "off_465": {
+    "claim": "nonhalting",
+    "basis": "busycoq pull request 146, merged into the BB6 branch",
+    "pr": 146
    }
   },
   "1RB1LD_1RC1RF_1LA1RD_1RE0LB_---0RA_0LA1RC": {
@@ -18718,6 +18921,11 @@
     "note": "The maintainer adapted the six proofs into one shared development (2,697 lines): common carry rules and a five-gap invariant, with a binary clock for the separate entry checks; its entry checks end with native_check_eq.",
     "head": "00d1ef0",
     "not_rechecked": "its entry checks are native_check_eq; without the native compiler the VM fallback did not finish here"
+   },
+   "off_465": {
+    "claim": "nonhalting",
+    "basis": "busycoq pull request 147, merged into the BB6 branch",
+    "pr": 147
    }
   },
   "1RB1LE_0LC0LB_1RD1LC_1RD1RA_1RF0LA_---1RE": {
@@ -19069,6 +19277,11 @@
      "axioms": [],
      "coqchk": true
     }
+   },
+   "off_465": {
+    "claim": "nonhalting",
+    "basis": "busycoq pull request 158, merged into the BB6 branch",
+    "pr": 158
    }
   },
   "1RB1LE_1LB1LC_1RD0LE_---0RB_1RF1LA_0RA0RD": {
@@ -19463,6 +19676,11 @@
      "theorem": "SOC199.TM134.nonhalt",
      "axioms": []
     }
+   },
+   "off_465": {
+    "claim": "nonhalting",
+    "basis": "busycoq pull request 134, merged into the BB6 branch",
+    "pr": 134
    }
   },
   "1RB1LE_1RC1LF_0RD1RD_1LE0RE_0LA0LB_---1LE": {
@@ -20713,6 +20931,11 @@
      "date": "4 December 2026",
      "identical": true
     }
+   },
+   "off_465": {
+    "claim": null,
+    "partner": "1RB1RC_1LC0LE_1RD1RC_1LB0RA_---0LF_1RD1LF",
+    "basis": "dropped as a duplicate: busycoq's BB6 branch (verify/Eqv_CarryWaveShort.v) proves it halts exactly when 1RB1RC_1LC0LE_1RD1RC_1LB0RA_---0LF_1RD1LF does, and that machine stays on the list"
    }
   },
   "1RB1RA_1LC0RD_1LD1LB_1LE0LF_0RA---_0LB0LE": {
@@ -23229,6 +23452,11 @@
     "note": "The maintainer adapted the six proofs into one shared development (2,697 lines): common carry rules and a five-gap invariant, with a binary clock for the separate entry checks; its entry checks end with native_check_eq.",
     "head": "00d1ef0",
     "not_rechecked": "its entry checks are native_check_eq; without the native compiler the VM fallback did not finish here"
+   },
+   "off_465": {
+    "claim": "nonhalting",
+    "basis": "busycoq pull request 148, merged into the BB6 branch",
+    "pr": 148
    }
   },
   "1RB1RE_1LC0RF_1LA0LD_1LE1LC_0RA0LC_1RA---": {
@@ -23257,6 +23485,11 @@
      "date": "4 December 2026",
      "identical": true
     }
+   },
+   "off_465": {
+    "claim": null,
+    "partner": "1RB---_1RC1RF_1LD1RA_1LB0LE_1LF1LF_0RB0LD",
+    "basis": "dropped as a duplicate: busycoq's BB6 branch (verify/Eqv_R04Short.v) proves it halts exactly when 1RB---_1RC1RF_1LD1RA_1LB0LE_1LF1LF_0RB0LD does, and that machine stays on the list"
    }
   },
   "1RB1RE_1LC1LA_1RA0LD_1LC0LE_0LF0RA_---1RC": {
@@ -23418,6 +23651,11 @@
      "theorem": "TM1.nonhalt",
      "axioms": []
     }
+   },
+   "off_465": {
+    "claim": "nonhalting",
+    "basis": "busycoq pull request 125, merged into the BB6 branch",
+    "pr": 125
    }
   },
   "1RB1RE_1LC1RD_1LA1LC_0RA0RB_1RF0LE_1RA---": {
@@ -24457,6 +24695,11 @@
     "note": "The maintainer adapted the six proofs into one shared development (2,697 lines): common carry rules and a five-gap invariant, with a binary clock for the separate entry checks; its entry checks end with native_check_eq.",
     "head": "00d1ef0",
     "not_rechecked": "its entry checks are native_check_eq; without the native compiler the VM fallback did not finish here"
+   },
+   "off_465": {
+    "claim": "nonhalting",
+    "basis": "busycoq pull request 149, merged into the BB6 branch",
+    "pr": 149
    }
   },
   "1RB1RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RA---": {
@@ -24797,6 +25040,11 @@
      "table_checked": true
     },
     "second": true
+   },
+   "off_465": {
+    "claim": "nonhalting",
+    "basis": "busycoq pull request 152, merged into the BB6 branch",
+    "pr": 152
    }
   },
   "1RB1RF_1RC0RF_0RD0LC_1LE1RA_1LC---_1RB0RE": {
@@ -24896,6 +25144,11 @@
      "table_checked": true
     },
     "second": true
+   },
+   "off_465": {
+    "claim": "nonhalting",
+    "basis": "busycoq pull request 153, merged into the BB6 branch",
+    "pr": 153
    }
   },
   "1RB1RF_1RC1LC_1LD0LE_---1LE_1RF0LB_0RA1RE": {
@@ -25080,5 +25333,14 @@
   "received": "30 November 2026",
   "bb6_head": "df2715b",
   "note": "bbchallenge's newer list of BB(6) holdouts, 515 machines, a strict subset of the 608 of 30 October 2026. 'off_515' on a machine: it is on the 608 list but not on the 515 one; 'claim' is the verdict upstream (null when it was dropped as the duplicate of an equivalent machine), 'basis' says where. All 93 were checked against busycoq's BB6 branch at df2715b. 'pending_pr': the user's list (30 November 2026) of machines still on the 515 list that an open busycoq pull request solves; 'draft' marks a draft pull request."
+ },
+ "upstream_list_465": {
+  "file": "holdouts/BB6_holdouts_465.txt",
+  "count": 465,
+  "previous": 515,
+  "removed": 50,
+  "received": "26 December 2026",
+  "bb6_head": "28c2687",
+  "note": "bbchallenge's list of BB(6) holdouts after the busycoq pull requests accepted up to #160, 465 machines, a strict subset of the 515. 'off_465' on a machine: on the 515 list but not on the 465 one, same fields as 'off_515'. Of the 50, 42 have a proof in busycoq's BB6 branch and 8 are duplicates: BB6 proves each halts exactly when a machine still on the list does. The two marks never stand on one machine."
  }
 }

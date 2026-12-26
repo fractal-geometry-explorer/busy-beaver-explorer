@@ -120,6 +120,7 @@ appear at the left end. That has not been seen, and it is not excluded.
 - **The end moves in a circle**, 1 to 2 to 3 to 1, one place per step. Only fronts with a side count (below) sometimes skip a place.
 - **From the narrow shape V mod 12 fixes the whole step**: V goes to (5V + b)/4 with b and the next front read off a table of 36 rules (`table`, each on
   24 random starts). In the 4 of 12 remainders with front 3.2, 1.3 or 1.3 0.1 0.2 the next arrival leads straight back to the narrow shape. So a third of the returns are one step long.
+- **This step is proved** (26 December, see below): in Lean, for every k and m with V of at least 132. The steps from the other fronts are still only tested.
 - **Without a side count there are 43 fronts.** Starting from the narrow shape and following every front, end and value of m - 5k (from -83 to 40) with 60 random k each, no
   other front without a side count appears. All 14,580 starts arrived, none halted (`fronts 60`). V grows by 5/4 or 35/24.
 - **Or a number is put away.** In the other steps V takes the factor 5/6 and a second number, V/36 or V/18 or so, stays in the front as a side count until later steps
@@ -128,7 +129,7 @@ appear at the left end. That has not been seen, and it is not excluded.
   and end that the same remainders give for a different k, and all 526 of them that also end without one had exactly the predicted k and m (`real 60`).
 
 So the return is a map like the Collatz map: remainders choose among a few growing factors, plus a stack. No remainder tried leads to a halt. That is no proof, because fronts with
-side counts are only covered by random runs, and because the rules are tested, not proved.
+side counts are only covered by random runs, and because the rules from all fronts but the narrow one are tested, not proved.
 
 ## A list of pieces that holds the run (26 December 2026)
 
@@ -173,10 +174,22 @@ The count depends on the order in which tapes are tried, the halt does not. Two 
 the one for 12, 2, 4 (4,049 moves). None of this says that the real run comes near them. It says that these rules are too weak, and that windows of three to
 five blocks failed at every setting tried. A better rule probably has to tie the numbers to each other, as the rules by remainders above do.
 
+## The step from the narrow shape, proved (26 December 2026)
+
+`lean/VRule.lean`, kernel only. **`v_rule`: from the narrow shape with any numbers k and m, V = m + 10k at least 132, the machine reaches the front, k' and m' of the
+table of 36 rows, with the next end.** Only V counts, not k and m on their own. `v_growth`: 5V - 25 <= 4V' <= 5V + 213, so V always grows. The theorem says that this tape is reached. It does
+not say that it is the first arrival on the way, which `arrivals.py` tests.
+
+- **The way there is short to describe**: three loops, and a few thousand moves between them that are the same for every size. The first loop puts the k words 0.3 into the long block, ten 1s for each. The
+  second cuts 12 ones of the long block into two words 0.2. The third makes one 0.3 and five more 1s out of two words. So 12n ones become n words 0.3 and 5n ones, which is 15n in V and explains the factor 5/4.
+- **How it is checked**: `lean/CrossRun.lean` is a small simulator for tapes with words repeated an unknown number of times, with a proof that what it reaches, the machine reaches. The kernel
+  runs it on the 36 cases (about 2 minutes). `py/v_rule.py lean` writes the table, and `py/v_rule.py check` runs the machine cell by cell on two sizes of each case.
+- **What this does not say**: nothing yet about the way from the other fronts, so it does not decide the machine.
+
 ## For later
 
 - Look for a rule that ties numbers to each other (V = m + 10k and its remainders) instead of one that only lists neighbours: windows of up to five blocks let halting tapes in (see above).
-- Prove V -> (5V + b)/4 from the narrow shape in Lean, for all sizes.
+- Prove the steps from the other 42 fronts without a side count in the same way (`lean/CrossRun.lean`), then those that put a number away.
 
 - List the gadgets at the left end and prove each conversion (1^M into c's, c's into b's and 1s) with symtm, for all
   sizes. This gives a map on the counts and the gadget, which can then be iterated with exact integers to look for
@@ -196,6 +209,7 @@ five blocks failed at every setting tried. A better rule probably has to tie the
 - `c/word_tapes.cpp`: tapes made of the words b and c behind a left end, all of them or at random, and how many halt.
 - `py/narrow_shape.py`: three halting tapes with a usual left end, and the returns to the narrow shape from random k and m.
 - `py/arrivals.py`: the step from one arrival to the next, the 36 rules, the 43 fronts, and the comparison with the run.
+- `lean/CrossRun.lean`, `lean/VRule.lean`, `py/v_rule.py`: the proved step from the narrow shape, for all sizes, and the numbers in it.
 - `py/pieces.py`, `py/pieces.txt`: the list of fronts and pieces, how it was grown, and the comparison with the run.
 - `py/windows.py`, `c/word_test.cpp`: test of the list, and the closure of windows of neighbouring blocks.
 - `py/changed_tapes.py`: changes the numbers on real tapes at random and counts halts (needs `tools/runjump`).
@@ -205,7 +219,7 @@ five blocks failed at every setting tried. A better rule probably has to tie the
 ## Status
 
 Open. Lean: `step_none_iff`, no halt in 10,000 steps by the kernel and in 10^7 by `native_decide` (`lean/Blank.lean`),
-and the rules above (`lean/Rules.lean`, kernel). C (`tools/c/triage.c`): no halt in 10^9 steps.
+and the rules above (`lean/Rules.lean`, kernel), and the step from the narrow shape to the next return for all sizes (`lean/VRule.lean`, kernel). C (`tools/c/triage.c`): no halt in 10^9 steps.
 
 ## Pages
 

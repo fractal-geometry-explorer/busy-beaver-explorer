@@ -20,11 +20,11 @@ class TestHoldouts(unittest.TestCase):
     def test_list_complete(self):
         rows = gen.load_triage()
         self.assertEqual(len(rows), 608)
-        with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "BB6_holdouts_515.txt")) as f:
+        with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "BB6_holdouts_465.txt")) as f:
             new = f.read().split()
-        self.assertEqual(len(new), 515)
+        self.assertEqual(len(new), 465)
         self.assertTrue(set(new) <= {r["machine"] for r in rows})
-        off = {m for m, v in build_pages.external()["machines"].items() if "off_515" in v}
+        off = {m for m, v in build_pages.external()["machines"].items() if build_pages.off_list(v)}
         self.assertEqual(off, {r["machine"] for r in rows} - set(new))
         folders = {n for n, _ in build_pages.specs()}
         for r in rows:
