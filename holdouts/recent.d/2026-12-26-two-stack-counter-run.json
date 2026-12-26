@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-26",
+ "prs": [],
+ "kind": "bound",
+ "title": "No halt in 1.5 quadrillion steps for the two-stack counter",
+ "text": "The rule simulator ran 1RB1LE_0RC0RA_0RD1RF_1LD1LA_0LA0LE_0LB--- from blank tape to 1.5·10^15 steps without a halt. Real tapes with one block changed halt at about 3 percent per tenfold of steps, far below the one in five of random tapes, so the run was stopped there. The machine stays open.",
+ "rests": "trusted",
+ "machines": [
+  "1RB1LE_0RC0RA_0RD1RF_1LD1LA_0LA0LE_0LB---"
+ ]
+}

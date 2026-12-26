@@ -1,6 +1,6 @@
 # 1RB1LE_0RC0RA_0RD1RF_1LD1LA_0LA0LE_0LB---
 
-bbchallenge id 103399. The tape is a stack of number pairs (a, m) = 00 (10)^a 1^m left of the head and a word right of it. On the regular part of the tape three rules and a parity law, proved in Lean, keep the machine from halting; irregular blocks born at the left end can cause a halt, and random starting tapes keep halting at a steady rate. No halt in 2.19e12 steps.
+bbchallenge id 103399. The tape is a stack of number pairs (a, m) = 00 (10)^a 1^m left of the head and a word right of it. On the regular part of the tape three rules and a parity law, proved in Lean, keep the machine from halting; irregular blocks born at the left end can cause a halt, and random starting tapes keep halting at a steady rate. No halt in 1.5e15 steps.
 
 | state | read 0 | read 1 |
 |---|---|---|
@@ -33,12 +33,12 @@ The left end breaks the pattern: when the stack runs out the machine writes bloc
 
 The halt is B on `0 1 1`. Only `1^5` starts with two 1s. It is written when an open block `(a, m)` reads `0 0 0`, behind a
 gap of `m - 2` zeros (`m - 1` if `a = 0`), and gaps are used up four zeros at a time, so a halt needs a gap of 1 mod 4.
-From blank tape to step 2,195,720,613,379 the gaps mod 4 were 0, 1, 2, 3 in 99, 0, 180,548, 599 cases.
+From blank tape to step 1,501,846,608,286,163 the gaps mod 4 were 0, 1, 2, 3 in 209, 0, 4,740,207, 1,161 cases.
 
 This is no law. Of 1,000 random short words around the head, 441 were still running at 10^4 steps, 291 at 10^6, 183 at 10^8 and 141 at 10^9: about one in five of the survivors halts per tenfold of steps. (`rulesim --survive 2 1000 1e9`.)
 Starting tapes shuffled from this run's own blocks halt as well, even when the order of neighbouring blocks is kept four
 deep (282 of 3,000 halted within 10^6 rule steps; scratch test, script not kept). So a closed set of local patterns is not to be expected, which fits the failed deciders below. The blank-tape run has
-fewer irregular blocks than the random ones, so its own rate is probably lower.
+fewer irregular blocks than the random ones, so its own rate is lower (next section).
 
 A memoised simulation (hash-consed tape tiles) does not help: the number of distinct tiles grows about like the step count.
 
@@ -46,16 +46,23 @@ A memoised simulation (hash-consed tape tiles) does not help: the number of dist
 
 - Lean, kernel only (`lean/Blank.lean`, generated): the halting configurations (`step_none_iff`) and no halt in the first 10,000 steps; with `native_decide`, none in the first 10<sup>7</sup>.
 - Lean, kernel only (`lean/Counter.lean`): all the rules above for every count and every surrounding tape, with step counts; the parity law; and that each regular rule leaves the halting question unchanged (`regular`).
-- C++ (`c/rulesim.cpp`, trusted): no halt in the first 2.19·10<sup>12</sup> steps. Its tape equals a direct run cell for cell at step 1,000,051,193.
+- C++ (`c/rulesim.cpp`, trusted): no halt in the first 1.5·10<sup>15</sup> steps. Its tape equals a direct run cell for cell at step 1,000,051,193.
 - Lean, kernel only (`lean/Rules.lean`, written by `py/rules.py`): the shift rules by which the sweeps cross `(10)^n` and `(01)^n` blocks (states A, B, E), each one flipping the phase of the block (`shift_l_A_10`, `shift_r_B_10`, `shift_l_E_01`).
 - C (`tools/c/triage.c`, trusted): no halt in the first 10<sup>9</sup> steps.
 
 Everything else above is measured on runs (heuristic), not proved.
 
+## How likely is a halt?
+
+`c/perturb.cpp` takes the real tape at 10^6, 10^7 and 10^8 steps, changes one block in one of five ways and runs each tape
+30 times longer. Of 5,000, 5,000 and 750 tapes, 167, 305 and 36 halted: 2.3, 4.2 and 3.3 percent per tenfold of steps (rough: many changed tapes halt together, so the counts are not independent).
+That is far less than the 20 percent of random short words. If the real run behaves like its neighbours, the chance of a halt
+is about 3 percent per tenfold. This is an estimate from nearby tapes, not a theorem.
+
 ## Open
 
-Whether it halts. The direct way is to run on (about 7·10<sup>14</sup> steps a day). Not done: a proof in Lean that gaps
-before `1^5` keep their length mod 4, and an estimate of the halting rate for this run rather than for random tapes.
+Whether it halts. The run was stopped at 1.5·10^15 steps because each further tenfold costs ten times as much for the same
+small chance. Not done: a proof in Lean that gaps before `1^5` keep their length mod 4.
 
 ## Reproduce
 
@@ -68,6 +75,8 @@ python3 holdouts/1RB1LE_0RC0RA_0RD1RF_1LD1LA_0LA0LE_0LB---/py/observe.py 1e7 B 6
 ```sh
 g++ -O3 -march=native -o rulesim holdouts/1RB1LE_0RC0RA_0RD1RF_1LD1LA_0LA0LE_0LB---/c/rulesim.cpp
 ./rulesim 1e9 state && ./rulesim --tape state   # steps, cells left of the head, tape
+g++ -O3 -march=native -o perturb holdouts/1RB1LE_0RC0RA_0RD1RF_1LD1LA_0LA0LE_0LB---/c/perturb.cpp
+./rulesim 1e7 st1e7 && ./perturb st1e7 0 1 1000 30   # kinds 0 to 4, seed 1; at 1e8 with 150 tapes
 ```
 
 ## Deciders tried (F11, 13 November 2026)

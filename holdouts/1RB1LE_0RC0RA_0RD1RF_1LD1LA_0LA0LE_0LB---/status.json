@@ -10,21 +10,21 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 25 December 2026.",
+ "asof": "Status as of 26 December 2026.",
  "verdict": [
-  "<b>The question is open, and this machine may well halt.</b> Left of the head the tape is a stack of blocks <code>00 (10)^a 1^m</code>; right of it is a word made of <code>G = 10101011</code> and <code>Z = 0000</code>. On this regular tape three rules and a parity law (proved in Lean) mean that no halt can happen. The left end produces irregular blocks that do not obey the law. A halt needs the word <code>1^5</code> written behind a gap of length 1 mod 4. That has not happened in 2.19&middot;10<sup>12</sup> steps (181,000 such words), but random starting tapes do halt, at a steady rate per tenfold of time."
+  "<b>The question is open, and a halt looks possible but not likely soon.</b> Left of the head the tape is a stack of blocks <code>00 (10)^a 1^m</code>; right of it is a word made of <code>G = 10101011</code> and <code>Z = 0000</code>. On this regular tape three rules and a parity law (proved in Lean) mean that no halt can happen. The left end produces irregular blocks that do not obey the law. A halt needs the word <code>1^5</code> written behind a gap of length 1 mod 4. That has not happened in 1.5&middot;10<sup>15</sup> steps (4,741,577 such words). Tapes that differ from the real one in a single block do halt, about 3 percent of them per tenfold of steps."
  ],
  "halting_odds": {
-  "asof": "25 December 2026",
+  "asof": "26 December 2026",
   "log10_p_ever": null,
-  "p_ever": "perhaps likely; the blank-tape rate is not calibrated",
-  "p_hunt": "low to medium per tenfold of steps: about 1 in 5 for random starting tapes, probably less for blank tape, whose run has fewer irregular blocks",
+  "p_ever": "unknown; about 3 percent per tenfold of steps if the rate of nearby tapes holds",
+  "p_hunt": "low: about 3 percent per tenfold of steps, measured on the real tape with one block changed; the run stopped at 1.5e15 steps",
   "outlook": "unknown",
   "route": "hunt",
   "target": "word",
   "model": "A halt needs 1^5 written behind a gap of 1 mod 4. The gap depends on irregular blocks born at the left end; random starts halt at a roughly constant rate per tenfold of steps from 10^2 to 10^9.",
   "proof": "No local invariant is expected: tapes shuffled from this run's own blocks do reach the halt.",
-  "basis": "c/rulesim.cpp --survive; run from blank tape to 2.19e12 steps",
+  "basis": "c/rulesim.cpp --survive; c/perturb.cpp; run from blank tape to 1.5e15 steps",
   "confidence": "low"
  },
  "claims": [
@@ -90,21 +90,21 @@
   },
   {
    "level": "trusted",
-   "title": "No halt in the first 2.19&middot;10<sup>12</sup> steps",
-   "text": "The simulator <code>c/rulesim.cpp</code> applies the rules above (about 8&middot;10<sup>9</sup> machine steps per second). Its tape equals the tape of a direct simulation cell for cell at step 1,000,051,193. At step 2,195,720,613,379 the tape has 2,179,254 cells. A longer run is in progress.",
+   "title": "No halt in the first 1.5&middot;10<sup>15</sup> steps",
+   "text": "The simulator <code>c/rulesim.cpp</code> applies the rules above (about 8&middot;10<sup>9</sup> machine steps per second). Its tape equals the tape of a direct simulation cell for cell at step 1,000,051,193. At step 1,501,846,608,286,163 the tape has 56,897,382 cells. The run was stopped there.",
    "where": "<code>c/rulesim.cpp</code>"
   },
   {
    "level": "trusted",
    "title": "What a halt needs",
-   "text": "The halt is B on <code>011</code>. The only word starting with two 1s that the rules write is <code>1^5</code>, written when an open block <code>(a, m)</code> reads <code>000</code>, behind a gap of m &minus; 2 zeros (m &minus; 1 if a = 0). The rules only use up gaps four zeros at a time, so a halt needs a gap of 1 mod 4. Up to 2.19&middot;10<sup>12</sup> steps the gaps mod 4 were 0, 1, 2, 3 in 99, 0, 180,548 and 599 cases. (The four-at-a-time argument is by hand, not in Lean.)",
+   "text": "The halt is B on <code>011</code>. The only word starting with two 1s that the rules write is <code>1^5</code>, written when an open block <code>(a, m)</code> reads <code>000</code>, behind a gap of m &minus; 2 zeros (m &minus; 1 if a = 0). The rules only use up gaps four zeros at a time, so a halt needs a gap of 1 mod 4. Up to 1.5&middot;10<sup>15</sup> steps the gaps mod 4 were 0, 1, 2, 3 in 209, 0, 4,740,207 and 1,161 cases. (The four-at-a-time argument is by hand, not in Lean.)",
    "where": "<code>c/rulesim.cpp</code>"
   },
   {
    "level": "heuristic",
    "title": "Random starting tapes keep halting",
-   "text": "Of 1,000 random short words around the head, 441 were still running at 10<sup>4</sup> steps, 291 at 10<sup>6</sup>, 183 at 10<sup>8</sup> and 141 at 10<sup>9</sup>: about one in five of the survivors halts per tenfold of steps. In the blank-tape run the irregular blocks that lead there are rarer than in those runs, so its own rate is probably lower.",
-   "where": "<code>./rulesim --survive 2 1000 1e9</code>"
+   "text": "Of 1,000 random short words around the head, 441 were still running at 10<sup>4</sup> steps, 291 at 10<sup>6</sup>, 183 at 10<sup>8</sup> and 141 at 10<sup>9</sup>: about one in five of the survivors halts per tenfold of steps. In the blank-tape run the irregular blocks that lead there are rarer than in those runs, so its own rate is lower: with one block of the real tape changed at 10<sup>6</sup>, 10<sup>7</sup> or 10<sup>8</sup> steps, 167 of 5,000, 305 of 5,000 and 36 of 750 tapes halted within 30 times as many steps, about 3 percent per tenfold.",
+   "where": "<code>./rulesim --survive 2 1000 1e9</code>, <code>c/perturb.cpp</code>"
   },
   {
    "level": "heuristic",
@@ -133,7 +133,7 @@
   {
    "level": "open",
    "title": "Does it halt from blank tape?",
-   "text": "Not known. The regular tape is understood; what is left is the irregular part near the left end. Since similar tapes do halt, a proof of non-halting would need a property of this one run, and running further is the direct way to a decision. <b>Next step (25 December 2026).</b> Continue the run of <code>c/rulesim.cpp</code>, and estimate the rate at which gaps of 1 mod 4 should appear in this run.",
+   "text": "Not known. The regular tape is understood; what is left is the irregular part near the left end. Since similar tapes do halt, a proof of non-halting would need a property of this one run, and running further has only about a 3 percent chance per tenfold of steps. <b>Next step (26 December 2026).</b> Study the irregular blocks born at the left end of this run, and prove in Lean that gaps before <code>1^5</code> keep their length mod 4.",
    "where": ""
   }
  ],
@@ -147,11 +147,11 @@
   "g++ -O3 -march=native -o rulesim holdouts/1RB1LE_0RC0RA_0RD1RF_1LD1LA_0LA0LE_0LB---/c/rulesim.cpp && ./rulesim 1e9 state && ./rulesim --tape state      # rule simulator; compare the line with a direct run"
  ],
  "explainer": {
-  "lede": "Nobody knows, but it may well halt. This machine is a counter built from a stack of number pairs. Its regular part can never halt, and that is proved. The irregular blocks that keep appearing at the left end can.",
+  "lede": "Nobody knows. This machine is a counter built from a stack of number pairs. Its regular part can never halt, and that is proved. The irregular blocks that keep appearing at the left end can.",
   "facts": [
    {
     "level": "trusted",
-    "value": "2.19&middot;10<sup>12</sup> steps",
+    "value": "1.5&middot;10<sup>15</sup> steps",
     "text": "No halt in the rule simulator, whose tape was checked cell for cell against a direct run at 10<sup>9</sup> steps."
    },
    {
@@ -166,8 +166,8 @@
    },
    {
     "level": "heuristic",
-    "value": "about 1 in 5",
-    "text": "of random starting tapes still running halt per tenfold of steps."
+    "value": "about 3 percent",
+    "text": "of tapes one block away from the real one halt per tenfold of steps."
    }
   ],
   "presets": [
@@ -196,8 +196,8 @@
     "heading": "What a halt would need",
     "html": [
      "<p>The machine halts when B reads <code>011</code>. The regular tape never offers this. Near the left end the stack runs out, and the machine writes blocks and words that break the pattern, such as <code>1010111</code> and <code>1^5</code>. A halt needs <code>1^5</code> behind a gap of 1, 5, 9, … zeros.</p>",
-     "<p>In 2.19&middot;10<sup>12</sup> steps <code>1^5</code> was written 181,246 times. The gap was 2 mod 4 in 180,548 cases, 3 mod 4 in 599, 0 mod 4 in 99, and never 1 mod 4.</p>",
-     "<p>That is not a law. Of 1,000 random short words around the head, 441 were still running at 10<sup>4</sup> steps, 291 at 10<sup>6</sup>, 183 at 10<sup>8</sup> and 141 at 10<sup>9</sup>: about one in five of the survivors halts per tenfold of steps. Tapes shuffled from this run's own blocks halt too. So the blank tape has probably just not met the bad gap yet.</p>"
+     "<p>In 1.5&middot;10<sup>15</sup> steps <code>1^5</code> was written 4,741,577 times. The gap was 2 mod 4 in 4,740,207 cases, 3 mod 4 in 1,161, 0 mod 4 in 209, and never 1 mod 4.</p>",
+     "<p>That is not a law. Of 1,000 random short words around the head, 441 were still running at 10<sup>4</sup> steps, 291 at 10<sup>6</sup>, 183 at 10<sup>8</sup> and 141 at 10<sup>9</sup>: about one in five of the survivors halts per tenfold of steps. The real tape is calmer. With one block of it changed, about 3 percent of the tapes halt per tenfold of steps. So a halt from blank tape is possible, but there is no sign that it is close.</p>"
     ]
    },
    {
@@ -205,7 +205,7 @@
     "eyebrow": "Next",
     "heading": "What to try next",
     "html": [
-     "<p>Run on. The rule simulator covers about 7&middot;10<sup>14</sup> steps a day, and a halt found that way can be checked by replaying it. A proof that it never halts would need a property special to this one run.</p>"
+     "<p>The run was stopped at 1.5&middot;10<sup>15</sup> steps, because each further tenfold costs ten times as much for the same small chance. A proof that it never halts would need a property special to this one run, so the irregular blocks born at the left end are the thing to study.</p>"
     ]
    },
    {
@@ -235,5 +235,5 @@
  },
  "family": "two-stack counter: a stack of number pairs, a word in G = 10101011 and Z = 0000, irregular blocks from the left end",
  "decision": "open",
- "summary": "The tape is a stack of number pairs (a, m) = 00 (10)^a 1^m left of the head and a word right of it. On the regular part of the tape three rules and a parity law, proved in Lean, keep the machine from halting; irregular blocks born at the left end can cause a halt, and random starting tapes keep halting at a steady rate. No halt in 2.19e12 steps."
+ "summary": "The tape is a stack of number pairs (a, m) = 00 (10)^a 1^m left of the head and a word right of it. On the regular part of the tape three rules and a parity law, proved in Lean, keep the machine from halting; irregular blocks born at the left end can cause a halt, and random starting tapes keep halting at a steady rate. No halt in 1.5e15 steps."
 }
