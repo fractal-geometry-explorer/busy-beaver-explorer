@@ -23,7 +23,7 @@
 //                                             EVENTS, PROGRESS, COMMIT, RESULT, on a failure fail.bin.000 ...
 //   START=X ./jump ckload 0 [out.bin [name]]  check a longrun checkpoint, and write it as one file
 //   ./jump tm H state.bin                     rebuild the tape of a saved list state and run the Pascal table
-//   LBI=n                                     block size exponent of the inner blocks (default 12, 0 = none)
+//   LBM=n LBI=n                               block size exponents of the middle and inner blocks (default 15, 12; 0 = none)
 //   HINT=file with `run`: also write one bit per list step done, the parity of the far list (w, or O in an even
 //                                             crossing bounce) swept in that step, 0 if none: the hints c/pv.cpp checks
 //   Checked (21 Dec 2026): state for state against startlist.cpp for 10^6 list steps from A, D and E; identical
@@ -55,6 +55,22 @@
 //   Memory: large lists grow by 1/16, unused buffers are given back (startlist.cpp: ensure, clear, tighten), and the
 //   packed form is freed before an exact bounce.  Peak 9.2 GB at a zone of 2.9*10^10 letters (3.6 GB); before, the
 //   run was killed there with 15 GB.  The `test` runs and the 2*10^8-step run again: identical.
+//   Later that day: advance() works in place (no second copy of the list, which cost more than the work itself at
+//   LB=19) and divides by 1 + y^Q in all threads: 2.1 times the pace in the plain phase at a zone of 1.7*10^10 letters.
+//   Checked: `test` 6*10^4 steps from A, D, E; 1.6*10^7 steps from list step 34,472,267,709 (LB=19, 18, 17) and the
+//   2*10^8-step run again (LB=15 LBI=10): identical.
+//   Memory: large lists grow by 1/16, unused buffers are given back (startlist.cpp: ensure, clear, tighten), and the
+//   packed form is freed before an exact bounce.  Peak 9.2 GB at a zone of 2.9*10^10 letters (3.6 GB); before, the
+//   run was killed there with 15 GB.  The `test` runs and the 2*10^8-step run again: identical.
+//   For the tenth epoch: nested blocks also in crossings with a blank near end (r = 0; every turn is counted and checked
+//   for its witness as before), a third level (struct Nest, LBM), large lists that grow in place in reserved address
+//   space (startlist.cpp: grow, relax), no hint bits unless HINT is set, and scans of small lists outside any parallel
+//   region (startlist.cpp: part1, part2).  About 270 million crossing turns a minute at a far part of 2.6*10^10 letters
+//   (LB2=22 LBM=16 LBI=10), 5 to 8 times the two-level pace.  Checked: `test` 6*10^4 steps from A, D, E (LB=11 LBM=9
+//   LBI=7); the 2*10^8-step run (LB=16 LBM=13 LBI=9), whose first crossing has 8*10^7 turns with a blank near end; 1.6*10^7
+//   steps from list step 39,900,203,400 against the two-level build; hint files of 3*10^6 steps: identical.
+//   Lists too short for the block size get a smaller one.  Checked: `test` 6*10^4 steps from A, D, E (LB=13, MIN=3000), and
+//   the 2*10^8-step run with LB=22 LBM=14 LBI=9: identical.  Peak about 13 GB at a zone of 5.1*10^10 letters (6.4 GB).
 #define main startlist_main   // reuse the bit-parallel list machine of startlist.cpp as is
 #include "startlist.cpp"
 #undef main
@@ -72,7 +88,7 @@ static void shl(W64&v,size_t nbits,size_t sh){ if(!sh) return; size_t nw=v.size(
   for(size_t i=nw;i-->0;){ u64 x=0; if(i>=ws){ x=v[i-ws]<<bs; if(bs&&i>=ws+1) x|=v[i-ws-1]>>(64-bs); } v[i]=x; }
   if(nbits&63) v[nw-1]&=msk(nbits&63); }
 static const u64 EV=0x5555555555555555ULL, OD=0xAAAAAAAAAAAAAAAAULL;
-static vector<u64> HB; static size_t HN=0; static inline void emit(int b){ if((HN&63)==0) HB.push_back(0); if(b) HB.back()|=1ULL<<(HN&63); HN++; }
+static vector<u64> HB; static size_t HN=0; static const bool HINTS=getenv("HINT")!=nullptr; static inline void emit(int b){ if(!HINTS) return; if((HN&63)==0) HB.push_back(0); if(b) HB.back()|=1ULL<<(HN&63); HN++; }
 long long jumps=0, jumped=0, aborts=0, badclass=0, jumps2=0, jumped2=0;
 static size_t MARGIN=1024;
 // The part of a zone below an even cut a (a multiple of 64) whose even class is zero: its odd class U evolves by
@@ -155,80 +171,78 @@ struct Bulk { size_t a=0,m=0,Q=0,mw=0,qw=0; int LB=0, k=-1; bool valid=false; W6
   void sync(BS&st)const{ if(valid) put(k==1?st.O:st.w,0,a); }
   void drop(BS&st){ sync(st); valid=false; if(U.size()>BV::BIGW) W64().swap(U); }   // an exact bounce needs the room
 };
-static Bulk CB, CI;
+static Bulk CB;
 // the cut is a multiple of 4096 for the larger blocks, so that S() has few terms (m mod Q is a multiple of Q/16 for LB >= 15)
 static inline size_t cutMask(int LB){ size_t q=((size_t)1<<LB)/8; return max<size_t>(q?q-1:0,LB>=13?4095:63); }
 static void bvFromBytes(BV&o,const vector<uint8_t>&v){ o.clear(); for(uint8_t x:v) o.push_back(x); }
 // Block of plain bounces (T -> T).  The window (positions >= a) runs the exact bit-parallel sweep: inside it
 // t[k] = 1 ^ P ^ pre_k = 1 ^ parity(window) ^ (prefix inside the window), so S only enters P.
-static BV WIN, WO, WN, W2;
-// The same trick once more, inside the window (25 Dec 2026).  The window of a block is itself a zone: its next value
-// depends on the window alone (S only enters P), so it can be split at an inner even cut, with an inner bulk CI of block
-// size 2^LBI and an inner window W2 that the scans run over.  Per bounce the inner block gives the parity of the whole
-// window; the outer block then does with it what it does after a plain scan.  A bounce that the inner block cannot do
-// is left to the plain scan of the whole window.  LBI=0 turns this off.
-static int LBI=getenv("LBI")?atoi(getenv("LBI")):12;
-static void ciClose(BV&W){ if(CI.valid){ CI.put(W,0,CI.a); CI.valid=false; } }
-static bool ciOpen(BV&W,int k,size_t margin){ size_t n=W.n; if(n<margin+((size_t)4<<LBI)+cutMask(LBI)+64) return false;
-  if(!CI.open(W,k,(n-margin)&~cutMask(LBI),LBI)) return false; W2.clear(); W2.appendRange(W,CI.a,n); return true; }
+static vector<array<long long,3>> NWEV;
+static BV WN;
+// The same trick again inside the window (25 Dec 2026).  The window of a block is itself a zone: its next value depends on
+// the window alone (S only enters P), so it can be split at an inner even cut, with an inner bulk and a smaller window that
+// the scans run over; and that window once more.  Level 0 is the list itself: bulk LV[0] = CB with block size 2^LB, window
+// WS[0]; level 1 splits WS[0] (2^LBM, only if LB > LBM > LBI), the last level has block size 2^LBI.  Per bounce the scan
+// gives the parity of the last window, each level adds S() of its bulk and records the bit, and level 0 gives P.  A bounce
+// that a level cannot do is left to the plain scan of the window above it.  LBI=0 turns all of this off, LBM=0 the middle.
+static int LBI=getenv("LBI")?atoi(getenv("LBI")):12, LBM=getenv("LBM")?atoi(getenv("LBM")):15;
+static Bulk CI1, CI2; static Bulk*const LV[3]={&CB,&CI1,&CI2}; static BV WS[3];
+struct Nest { int lb[3]; int top; bool far; BS&st; Ctr&c; long long Jmax, J=0, retry[3]={0,0,0}; int p; size_t zmax; bool emptied=false; size_t off=0;
+  Nest(BS&st_,Ctr&c_,int LB,long long Jm,bool far_):far(far_),st(st_),c(c_),Jmax(Jm),p(st_.p),zmax(c_.zmax){ lb[0]=LB; top=0; if(LBM&&LBI&&LB>LBM&&LBM>LBI) lb[++top]=LBM; if(LBI&&lb[top]>LBI) lb[++top]=LBI; CI1.valid=CI2.valid=false; }
+  bool can(int d)const{ if(J>=Jmax) return false; for(int i=0;i<=d;i++) if(LV[i]->full()) return false; return true; }
+  void close(int d){ if(LV[d]->valid){ LV[d]->put(WS[d-1],0,LV[d]->a); LV[d]->valid=false; } }
+  bool open(int d){ BV&W=WS[d-1]; int L=lb[d]; size_t margin=far?(size_t)6<<L:MARGIN; if(J<retry[d]||W.n<margin+((size_t)4<<L)+cutMask(L)+64) return false;
+    if(!LV[d]->open(W,far?1:0,(W.n-margin)&~cutMask(L),L)) return false; WS[d].clear(); WS[d].appendRange(W,LV[d]->a,W.n); return true; }
+  // with a blank end (r = 0): count the turn and look for its witness, once the zeros at the near end are gone
+  void turn(){ if(!st.r){ if(c.k>=0) c.k++; c.tot++; if(!witnessTop(st.s)){ c.nw++; NWEV.push_back({J-1,c.k,(long long)st.s.n}); } } }
+  size_t base(int d)const{ size_t x=0; for(int i=0;i<=d;i++) x+=LV[i]->a; return x; }
+  void strip(BV&W){ size_t z=tz_back(W); for(size_t j=0;j<z;j++) WN.push_front(0); W.pop_back(z); }
+  // one bounce with the scan over the window of level d; false: not plain -> plain (or crossing -> crossing) there
+  bool bounce(int d){ BV&W=WS[d]; size_t where=0; int pw,e=0;
+    if(!far){ startOut(NW,true); int cls=scanW(W,1,NW,true,st.s,where,pw,e); if(!cls) return false;
+      applyRest(st,cls,where,true); swap(W,NW); int pin=pw; for(int i=d;i>=0;i--){ pin^=LV[i]->S(); LV[i]->b.push_back(1^pin); }
+      p^=1^pin; J++; emit(pin); zmax=max(zmax,base(d)+W.n); return true; }
+    int q=1^WN.parity(), po=0;
+    if(q){ if(W.n==0||!W.back()) return false; } else { startOut(NO,true); size_t wh; int e1=0; int c1=scanW(W,0,NO,false,st.s,wh,po,e1); if(c1||e1) return false; }
+    startOut(NW,false); int cls=scanW(WN,1,NW,true,st.s,where,pw,e); if(!cls) return false;
+    if(q){ W.set(W.n-1,0); emit(0); } else { swap(W,NO); int pin=po; for(int i=d;i>=0;i--){ pin^=LV[i]->S(); LV[i]->b.push_back(pin); } p^=pin; emit(pin); }
+    applyRest(st,cls,where,true); swap(WN,NW); J++; c.kinds[1]++; strip(W); zmax=max(zmax,base(d)+W.n+WN.n);
+    if(W.n) turn(); else if(d==0) emptied=true; return true; }
+  // bounces with the scans over the window of level d or deeper, until a block above is full, the window is used up or a
+  // bounce cannot be done; the bulks below level d are closed again at the end
+  void run(int d){
+    while(can(d)&&!emptied&&(!far||WS[d].n>=(d?128:1))){
+      if(d<top&&open(d+1)){ long long J0=J; run(d+1);
+        if(J>J0){ LV[d+1]->advance(); LV[d+1]->top(WS[d],WS[d+1]);
+          if(far&&WS[d+1].n==0){ close(d+1); strip(WS[d]); if(WS[d].n) turn(); else if(d==0) emptied=true; }   // the zeros at the near end may go on below the inner cut
+          continue; }
+        retry[d+1]=J+((long long)1<<(lb[d+1]>12?lb[d+1]-5:8)); }
+      if(d<top) close(d+1);
+      if(!bounce(d)){ if(d==0) aborts++; break; } }
+    if(d<top) close(d+1); }
+};
 static long long blockT(BS&st,int LB,long long Jmax,Ctr&c){
   if(st.k!=0) return 0; size_t n=st.w.n; if(n<MARGIN+256) return 0;
-  Bulk&B=CB; if(!B.open(st.w,0,(n-MARGIN)&~cutMask(LB),LB)) return 0; size_t a=B.a;
-  WIN.clear(); WIN.appendRange(st.w,a,n);
-  int p=st.p; long long J=0; size_t zmax=c.zmax;
-  CI.valid=false; long long retry=0;
-  while(J<Jmax&&!B.full()){
-    if(LBI&&LB>LBI&&J>=retry&&ciOpen(WIN,0,MARGIN)){ long long J2=0;
-      while(J<Jmax&&!B.full()&&!CI.full()){ startOut(NW,true); size_t where=0; int pw,e=0; int cls=scanW(W2,1,NW,true,st.s,where,pw,e); if(!cls) break;
-        applyRest(st,cls,where,true); swap(W2,NW); int pin=CI.S()^pw; CI.b.push_back(1^pin); int P=B.S()^pin; p^=1^P; B.b.push_back(1^P); J++; J2++; emit(P); zmax=max(zmax,a+CI.a+W2.n); }
-      if(J2){ CI.advance(); CI.top(WIN,W2); continue; } retry=J+256; }
-    ciClose(WIN);
-    int S=B.S(); startOut(NW,true); size_t where=0; int pw,e=0; int cls=scanW(WIN,1,NW,true,st.s,where,pw,e);
-    if(!cls){ aborts++; break; }
-    applyRest(st,cls,where,true); swap(WIN,NW); int P=S^pw; p^=1^P; B.b.push_back(1^P); J++; emit(P); zmax=max(zmax,a+WIN.n);
-  }
-  ciClose(WIN); if(J==0) return 0;
-  B.advance(); B.top(st.w,WIN); st.s.tighten(); st.p=p; c.kinds[0]+=J; c.zmax=zmax; jumps++; jumped+=J; return J;
+  while(LB>9&&n<MARGIN+((size_t)5<<LB)) LB--;   // a list too short for this block size gets a smaller one
+  Bulk&B=CB; relax(); if(!B.open(st.w,0,(n-MARGIN)&~cutMask(LB),LB)) return 0; size_t a=B.a;
+  WS[0].clear(); WS[0].appendRange(st.w,a,n);
+  Nest N(st,c,LB,Jmax,false); N.run(0); long long J=N.J; if(J==0) return 0;
+  B.advance(); B.top(st.w,WS[0]); st.s.tighten(); st.p=N.p; c.kinds[0]+=J; c.zmax=N.zmax; jumps++; jumped+=J; return J;
 }
 // Block of crossing bounces (T2 -> T2, near end 1 or blank): the far part O is the bulk, its near end (positions >= a) and the
 // near part N run the exact bit-parallel bounce.
 // With r = 0 (blank end) every turn of the block is a blank-end crossing turn: the block counts them and checks the
 // witness after each one as the exact loop does (no-witness events go to NWEV as {turn index in block, c.k, |s|}).
-static vector<array<long long,3>> NWEV;
 static long long blockT2(BS&st,int LB,long long Jmax,Ctr&c){
   NWEV.clear(); if(st.k!=1) return 0; Ctr c0=c; size_t n=st.O.n;
+  while(LB>9&&n<((size_t)12<<LB)) LB--;
   size_t M2=max(MARGIN,(size_t)((getenv("W2")?atof(getenv("W2")):6.0)*((size_t)1<<LB))); if(n<M2+256) return 0;
-  Bulk&B=CB; if(!B.open(st.O,1,(n-M2)&~cutMask(LB),LB)) return 0; size_t a=B.a;
-  WO.clear(); WO.appendRange(st.O,a,n); WN.clear(); WN.appendRange(st.w,0,st.w.n);
-  int p=st.p; long long J=0; size_t zmax=c.zmax; bool emptied=false;
-  CI.valid=false; long long retry=0;
-  while(J<Jmax&&!B.full()){
-    if(LBI&&LB>LBI&&st.r&&J>=retry&&ciOpen(WO,1,(size_t)6<<LBI)){ long long J2=0;
-      while(J<Jmax&&!B.full()&&!CI.full()&&W2.n>=128){ int q=1^WN.parity(), po=0;
-        if(q){ if(!W2.back()) break; } else { startOut(NO,true); size_t wh; int e1=0; int c1=scanW(W2,0,NO,false,st.s,wh,po,e1); if(c1||e1) break; }
-        startOut(NW,false); size_t where=0; int pw,e=0; int cls=scanW(WN,1,NW,true,st.s,where,pw,e); if(!cls) break;
-        if(q){ W2.set(W2.n-1,0); emit(0); } else { swap(W2,NO); int pin=CI.S()^po; CI.b.push_back(pin); int P=B.S()^pin; p^=P; B.b.push_back(P); emit(P); }
-        applyRest(st,cls,where,true); swap(WN,NW); J++; J2++; c.kinds[1]++;
-        size_t z=tz_back(W2); for(size_t j=0;j<z;j++) WN.push_front(0); W2.pop_back(z); zmax=max(zmax,a+CI.a+W2.n+WN.n); }
-      if(J2){ CI.advance(); CI.top(WO,W2); if(W2.n==0){ ciClose(WO);   // the zeros at the near end may go on below the inner cut
-          size_t z=tz_back(WO); for(size_t j=0;j<z;j++) WN.push_front(0); WO.pop_back(z); if(WO.n==0){ emptied=true; break; } } continue; } retry=J+256; }
-    ciClose(WO);
-    int q=1^WN.parity(); int S=0, po=0;
-    if(q){ if(WO.n==0||!WO.back()){ aborts++; break; } }
-    else { S=B.S(); startOut(NO,true); size_t wh; int e1=0; int c1=scanW(WO,0,NO,false,st.s,wh,po,e1); if(c1||e1){ aborts++; break; } }
-    startOut(NW,false); size_t where=0; int pw,e=0; int cls=scanW(WN,1,NW,true,st.s,where,pw,e);
-    if(!cls){ aborts++; break; }
-    if(q){ WO.set(WO.n-1,0); emit(0); } else { swap(WO,NO); int P=S^po; p^=P; B.b.push_back(P); emit(P); }
-    applyRest(st,cls,where,true); swap(WN,NW); J++; c.kinds[1]++;
-    size_t z=tz_back(WO); for(size_t j=0;j<z;j++) WN.push_front(0); WO.pop_back(z);
-    zmax=max(zmax,a+WO.n+WN.n);
-    if(WO.n==0){ emptied=true; break; }
-    if(!st.r){ if(c.k>=0) c.k++; c.tot++; if(!witnessTop(st.s)){ c.nw++; NWEV.push_back({J-1,c.k,(long long)st.s.n}); } }
-  }
-  ciClose(WO); if(J==0){ c=c0; NWEV.clear(); return 0; }
-  B.advance(); B.top(st.O,WO); st.O.tighten(); swap(st.w,WN); st.p=p; if(emptied||WO.n<64) B.drop(st); canon(st);
+  Bulk&B=CB; relax(); if(!B.open(st.O,1,(n-M2)&~cutMask(LB),LB)) return 0; size_t a=B.a;
+  WS[0].clear(); WS[0].appendRange(st.O,a,n); WN.clear(); WN.appendRange(st.w,0,st.w.n);
+  Nest N(st,c,LB,Jmax,true); N.run(0); long long J=N.J; bool emptied=N.emptied; if(J==0){ c=c0; NWEV.clear(); return 0; }
+  B.advance(); B.top(st.O,WS[0]); st.O.tighten(); swap(st.w,WN); st.p=N.p; if(emptied||WS[0].n<64) B.drop(st); canon(st);
   if(emptied&&st.k==1&&!st.r){ if(c.k>=0) c.k++; c.tot++; if(!witnessTop(st.s)){ c.nw++; NWEV.push_back({J-1,c.k,(long long)st.s.n}); } }
-  c.zmax=zmax; jumps2++; jumped2+=J; return J;
+  c.zmax=N.zmax; jumps2++; jumped2+=J; return J;
 }
 
 // A longrun checkpoint in parts (24 Dec 2026: project storage takes no file over 512 MB).  The state file `pre` of

@@ -44,7 +44,11 @@ So a block 6m+5 merges into its left neighbour in exactly 2^m calls (`x, 6m+5 �
 
 **Checks.** `check` and `checkfile`: all 142 rounds of the direct run to 1.3·10^11 steps are reproduced, with about 8,000 simulated cell steps in total. `selftest`: 23,724 random lists agree with direct simulation, 5,588 of them halting. `rules`: the two rules agree with rule-free window simulation for blocks up to 209.
 
-**The run.** From the round tape `9 2 2 1` at step 124 the simulator ran 1,651 rounds in ten minutes with no halt (`py/blocksim-collapses.tsv`). A round done by the rules alone on a list ending in k blocks of 2 takes more than 2^k steps, and the largest such k was 244: the run covers more than 2^244 ≈ 2.8·10^73 steps. The list then has 811 blocks.
+**The run.** From the round tape `9 2 2 1` at step 124 the simulator ran 13,591 rounds in 25 minutes with no halt (`py/blocksim-collapses.tsv`). A round done by the rules alone on a list ending in k blocks of 2 takes more than 2^k steps, and the largest such k was 1732: the run covers more than 2^1732 (about 10^521) steps. The list then has 6,573 blocks.
+
+**One pass per round** (26 December 2026). N calls on a block 6m+2 are 2·ceil(N/2^m) calls on the list left of it, and what becomes of the block depends only on N mod 2^m. Lean: `even_bulk` in `lean/Twin.lean`. So a round goes through the list once from right to left, where the first version of the program split the N calls again and again. The new version gives the same lists as the old one (700 rounds of this machine, 906 of the next one) and passes `check` (59 rounds), `selftest` (28,657 random lists, 6,725 of them halting) and `rules`.
+
+**The other machine with this table.** `1RB---_1RC0LF_1RD1RD_1RE1RA_1LF0RC_1LC1LB` halts from blank tape if and only if this table halts from the round tape `3 2 1` (`twin_halts`, `lean/Twin.lean`, kernel only). Its run on lists of blocks is in [its own folder](../1RB---_1RC0LF_1RD1RD_1RE1RA_1LF0RC_1LC1LB/README.md).
 
 **The rebuild.** It takes two rounds. In the first the walker reaches the head: `6 2 6 11 … → 6 2 12 5 …`. In the second the head absorbs the blocks behind it, 12 → 18 → 24 → 30, until nothing is left between it and the stack; the bare head `6 2 30` then unfolds (`6 2 30`, `6 2`, `6`, `3 5`, `9 2`, `9`), the list is written again as `6 2 6 5 5 5 5 8 …`, and a block of odd length 0 mod 3 (9, 15, …, 45) travels right through it. In all 33 rounds with a bare head after the first two, the head reached exactly 30.
 
@@ -73,6 +77,8 @@ So each rebuild is a real chance to halt. In the run the frames nearest the head
 | `round` | one round of the run is one call on the list, and appends a block of 2 |
 | `odd_merge` | 2^m calls merge a block 6m+5 into the block on its left |
 | `even_period` | 2^m calls on a block 6m+2 make two calls on the tape left of it and leave the block as it was |
+| `even_bulk` (`lean/Twin.lean`) | q·2^m + r calls (1 ≤ r ≤ 2^m) on a block 6m+2 make 2q + 2 calls on the tape left of it, and what they leave right of that depends only on m and r |
+| `fixed_part_halts'` (`lean/FixedPart.lean`, `native_decide`) | a list that begins with 20 blocks of the fixed part and ends in 23 blocks of 2 halts after 2,461,508 steps |
 | `head_fills` | fifteen calls turn the head `6 2 6 5 5 5 5` into `6 2 30` |
 | `head_collapse` | the sixteenth call, made while the 8 behind the head is in its second call and the block behind that in its first, with four blank cells left of the head: 278 steps later the head is `6 2 6 5 5 5 5` again, four cells further left, followed by `8 2 9`; no halt |
 
@@ -92,6 +98,12 @@ So the list is a counter in which blocks 6m+2 are digits with period 2^m and blo
 In the run from step 124, no round among the first 1,230 has a second bare-head call. The likely reason is capacity: the head is called again only after the blocks behind it have absorbed a fixed number of calls, and that number is large and settles as the part freezes: 2^22.8 calls for the first 28 blocks, 2^31.8 for 60, 2^55.8 for 100, 2^134.8 for 200 (`blocksim.py capacity`). A halt would need one round to send that many extra calls to the left after a collapse. So the odds of a halt fall quickly from one rebuild to the next, but this is a statistical argument: a proof needs a bound on the calls a round makes after its collapse, against a list that keeps growing.
 
 **Not understood.** Blocks of even length 0 mod 3 (6, 12) also appear away from the head. They are pushed on the stack like the 6m+2 blocks and then turn into a four-cell token `1011` that walks right through the frames. On made-up lists such a walk can halt (`6 2 6 5 5 11 5 6 2 2 2 2`); in the run it never does, and why is not decoded. The head `6 2 6` followed by two or more blocks of 2 does not end its round at all (the tokens pile up on the right); the run never gets there.
+
+**The table above depends on the blocks of 2 at the end** (26 December 2026). Its lists start with 6 to 30 blocks of 2, more than the run can build up before a rebuild, and that surplus causes the halts: 20 blocks of the fixed part of `1RB---_1RC0LF_1RD1RD_1RE1RA_1LF0RC_1LC1LB` followed by 23 blocks of 2 halt after 2,461,508
+steps (`lean/FixedPart.lean`, `native_decide`), and so do 60 of its blocks followed by 75 or more blocks of 2 (`blocksim.py`, first round). So the fixed part is not an invariant that excludes a halt, whatever its length. [The other folder](../1RB---_1RC0LF_1RD1RD_1RE1RA_1LF0RC_1LC1LB/README.md) shows what
+protects the run instead: the number of calls the list takes before the head is reached stays far from 0 after every rebuild.
+
+**Odds** (rough, not a proof). By that measure, worked out on the other machine's run on the same rules, a halt is well below 10^-20.
 
 ## What is established
 

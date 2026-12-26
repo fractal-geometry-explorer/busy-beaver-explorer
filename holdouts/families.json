@@ -1481,7 +1481,7 @@
      "pr": [],
      "map": false,
      "dm": "",
-     "route": "model",
+     "route": "proof",
      "tier": "",
      "threads": [
       "Fit and prove the Sierpinski sweep pair"
@@ -4880,11 +4880,9 @@
      "pr": [],
      "map": false,
      "dm": "",
-     "route": "decode",
+     "route": "proof",
      "tier": "",
-     "threads": [
-      "Decode deep tapes of G11 and G12 machines"
-     ]
+     "threads": []
     },
     {
      "m": "1RB0LA_0RC---_1RD0LE_0LC0RE_1RF0RB_1LA1RD",
@@ -5063,11 +5061,9 @@
      "pr": [],
      "map": false,
      "dm": "",
-     "route": "decode",
+     "route": "proof",
      "tier": "",
-     "threads": [
-      "Decode deep tapes of G11 and G12 machines"
-     ]
+     "threads": []
     }
    ]
   },
@@ -5087,7 +5083,7 @@
      "pr": [],
      "map": false,
      "dm": "",
-     "route": "decode",
+     "route": "proof",
      "tier": "pair",
      "threads": []
     },
@@ -5169,7 +5165,7 @@
      "pr": [],
      "map": false,
      "dm": "",
-     "route": "decode",
+     "route": "proof",
      "tier": "pair",
      "threads": []
     },

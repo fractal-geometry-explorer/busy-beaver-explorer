@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-26",
+ "prs": [],
+ "kind": "structure",
+ "title": "Two token queue machines: the long series of walls follow a rule with the number 5",
+ "text": "1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA and 1RB1LC_1LA0RE_0LD---_1LB1LD_1RB1RF_0LA0RB: the longest series of walls that reach the right end are always the same one, only longer in later rounds. A pair of walls comes every 3 visits, and pair n one visit late exactly if 2n + 1 has an odd number of factors 5. Read off from 397 arrivals, the rule gives the end of the tape exactly up to arrival 4,872 in the latest round, 100,533 cells, and it leads to no halt up to arrival 30,000. Computed, not proved; both machines stay open.",
+ "rests": "computed (long_series.py)",
+ "machines": [
+  "1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA",
+  "1RB1LC_1LA0RE_0LD---_1LB1LD_1RB1RF_0LA0RB"
+ ]
+}

@@ -333,3 +333,12 @@ head is then on a cell it has never visited, with untouched tape all the way to 
 
 The longest inner run of ones in the real tape is 27, 24, 30, 35 and 37 in the decades ending at step 10^6 to 10^10. Bad left parts, found by a hill climb, give at most 47 with 240 cells, and no pair of repeated words of up to 6 cells gives growing runs. No limit is proved.
 Computed with `tools/c/run_growth.cpp`; details in [WALL_SCREEN.md](../WALL_SCREEN.md).
+
+## The block can lose any number of cells to a bad left part (26 December 2026)
+
+`py/rows_lose.py` puts a row of `111101011` to the left of the block, at a visit to the right end. The block then loses 9, 22, 48, 100 and 204
+cells for rows of 13, 26, 52, 104 and 208 copies (blocks of 401 and 403 cells; with 400 and 402 it loses nothing). In all five cases that is the number of copies minus 4.
+
+So, as far as these rows show, no argument can work that allows every left part or long rows of this word. This is why the method that decided
+[`1RB0RF_1LC0RC_0LD1LC_1RE1LB_1RF---_1LE1RA`](../1RB0RF_1LC0RC_0LD1LC_1RE1LB_1RF---_1LE1RA/) does not carry over as it stands. A proof must first show that the machine's own left part
+has no such rows, or that a row costs its own length to build.

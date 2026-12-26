@@ -55,7 +55,10 @@ Random starts halt at 60 to 85% of that rate (3,112 of 20,000 against 3,739; 514
 powers of two. The sum grows without bound, like the logarithm of the number of digits, so the machine probably halts, but maybe very late.
 
 **Run.** [`hunt/hunt.cpp`](hunt/hunt.cpp): 3·10^9 moves (about 10^26 steps) without a halt, same state as a slow program with the plain rules. The older
-run of 1.94·10^22 steps ends near 1.5·10^8 moves. A long job to 10^13 moves is running (`longrun`, about 15 hours, chance of a halt about 20%).
+run of 1.94·10^22 steps ends near 1.5·10^8 moves. The same program then ran as a long job
+to 10,000,000,000,035 moves (finished 26 December 2026; about 5·10^36 steps by the 0.005 n³ estimate) without a halt. The pointer met a lone left block 233,080,563,755 times. At the end
+the list is `[419484250139, 3081343737145, 2661859487005, 2145448839097, 1951596043556, 145945400761, 985820967 | 0, 83264]` (lengths minus 1, nearest the head
+last on the left and first on the right). The state after 3·10^9 moves was compared with the slow program, the end state was not. The next factor 10 (about 6 days on one core) has a chance of 5 to 7%, so the hunt stops here.
 
 ## Halting
 
@@ -69,7 +72,7 @@ with widths 2..6, plain and with `-H 2`, `-H 3`, `-U`.
 
 ## For later
 
-- Follow the long job; if it halts, compute the exact step count and certify the run.
+- `hunt 1e14` goes on from the end state above (about 6 days on one core). If it halts, compute the exact step count and certify the run.
 - `cert_closed` (3,984 abstract configurations) runs out of memory under `decide +kernel` here; a smaller
   language or a kernel-friendlier check would make the left-end result kernel-only.
 

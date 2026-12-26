@@ -10,7 +10,7 @@
  "intro": [
   "Nobody knows whether this six-state machine halts from blank tape. This page describes what its run looks like at the level of words and counters, what a halt would need, and what is still missing. The description comes from simulation (first look, about an hour of study); nothing beyond the bounded runs is proved."
  ],
- "asof": "Status as of 25 December 2026.",
+ "asof": "Status as of 26 December 2026.",
  "verdict": [
   "<b>The question is open.</b> Lean proves no halt in the first 10<sup>7</sup> steps, the C simulator none in 1.5&middot;10<sup>11</sup>. The macro structure described below is observed in the simulation, not proved. Lean proves that it can halt only after the regular stretch at the right end of the tape has run out: the block at the right end has to be used up."
  ],
@@ -172,6 +172,12 @@
    "title": "Do the runs of ones have a limit? Open",
    "text": "The longest inner run of ones in the real tape is 27, 24, 30, 35 and 37 in the decades ending at step 10<sup>6</sup> to 10<sup>10</sup>. Bad left parts, found by a hill climb, give at most 47 with 240 cells, and no pair of repeated words of up to 6 cells gives growing runs. No limit is proved.",
    "where": "<code>tools/c/run_growth.cpp</code>, <code>holdouts/WALL_SCREEN.md</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "A bad left part can take very many cells from the block",
+   "text": "Rows of <code>111101011</code> to the left of the block take 9, 22, 48, 100 and 204 cells from it for 13, 26, 52, 104 and 208 copies: the number of copies minus 4 in each case. So a proof that the block lasts has to use what the machine's own left part looks like.",
+   "where": "<code>py/rows_lose.py</code>, README"
   },
   {
    "level": "open",

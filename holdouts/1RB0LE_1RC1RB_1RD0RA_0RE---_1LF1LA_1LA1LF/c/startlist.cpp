@@ -34,6 +34,7 @@
 //   NT=3 ./bitlist run 100000000 ck.bin [resume.bin] run; checkpoint to ck.bin every 10 minutes; on a failure of
 //                                                    astep the state before it goes to ck.bin.fail
 //   ./bitlist tm 1000000000 ck.bin.fail              rebuild the tape of a saved state, run the machine up to H steps
+#include <sys/mman.h>
 #include <bits/stdc++.h>
 using namespace std;
 // The byte version (as in listmachine.cpp and perturb.cpp), for `verify` and for rebuilding the tape (`tm`).
@@ -140,11 +141,13 @@ static inline __m512i carryv(__m512i top,int&carry){ unsigned t=_mm512_movepi64_
 struct BV {
   vector<u64> a; size_t base=0, n=0;
   BV(){ a.assign(64,0); base=16*64; }
-  // large lists (over BIGW words, 8 MB) grow by 1/16 instead of doubling, and clear() gives their memory back
-  static const size_t BIGW=(size_t)1<<20;
-  void ensure(size_t bits){ size_t need=(base+bits+128)/64+1; if(base+bits+128>a.size()*64){ if(need>BIGW){ a.reserve(need+need/16); a.resize(need+need/16,0); } else a.resize(max(a.size()*2,need),0); } }
-  // give back the unused top of a large list
-  void tighten(){ size_t need=(base+n+128)/64+1; if(a.size()>BIGW&&need<a.size()/4*3){ a.resize(need+need/16); a.shrink_to_fit(); } }
+  // Large lists (over BIGW words, 8 MB) reserve RESW words of address space once and grow in place, touching 1/64 more
+  // than they need: no doubling and no copy.  clear() gives the memory back, tighten() the unused top.
+  static const size_t BIGW=(size_t)1<<20, RESW=(size_t)1100000000;
+  static void grow(vector<u64>&a,size_t need){ if(need>a.capacity()) a.reserve(max(need+need/16,RESW)); a.resize(need); }
+  void ensure(size_t bits){ size_t need=(base+bits+128)/64+1; if(base+bits+128>a.size()*64){ if(need>BIGW) grow(a,need+need/64); else a.resize(max(a.size()*2,need),0); } }
+  void tighten(){ size_t need=(base+n+128)/64+1; if(a.size()>BIGW&&need<a.size()/8*7){ size_t old=a.size(); a.resize(need+need/64);
+      size_t p=((size_t)(a.data()+a.size())+4095)&~(size_t)4095, q=(size_t)(a.data()+old)&~(size_t)4095; if(q>p) madvise((void*)p,q-p,MADV_DONTNEED); } }
   int get(size_t i)const{ size_t g=base+i; return (a[g>>6]>>(g&63))&1; }
   void set(size_t i,int b){ size_t g=base+i; if(b) a[g>>6]|=1ULL<<(g&63); else a[g>>6]&=~(1ULL<<(g&63)); }
   u64 get64(size_t i)const{ size_t g=base+i, w=g>>6; int o=g&63; u64 lo=a[w]>>o; if(o) lo|=a[w+1]<<(64-o); return lo; }
@@ -154,7 +157,7 @@ struct BV {
   void push_back(int b){ append64(b,1); }
   int back()const{ return get(n-1); }
   void pop_back(size_t k){ n-=k; }
-  void push_front(int b){ if(base==0){ size_t used=(n+63)/64+2, hw=used>BIGW?used/16:used/2+16; if(a.size()<used+2*hw){ if(used>BIGW) a.reserve(used+2*hw); a.resize(used+2*hw,0); }
+  void push_front(int b){ if(base==0){ size_t used=(n+63)/64+2, hw=used>BIGW?used/16:used/2+16; if(a.size()<used+2*hw){ if(used>BIGW) grow(a,used+2*hw); else a.resize(used+2*hw,0); }
       memmove(&a[hw],&a[0],used*8); memset(&a[0],0,hw*8); base=hw*64; } base--; n++; set(0,b); }
   int parity()const{ int q=0; size_t i=0; for(;i+64<=n;i+=64) q^=__builtin_parityll(get64(i)); if(i<n) q^=__builtin_parityll(get64(i)&msk(n-i)); return q; }
   void appendRange(const BV&s,size_t from,size_t to){ for(size_t i=from;i<to;i+=64){ int m=min<size_t>(64,to-i); append64(s.get64(i),m);} }
@@ -172,6 +175,7 @@ struct Scan { BV*out; int e; bool stopped=false; size_t pos=0;
     out->append64(y,m); pos+=m; e=(y>>(m-1))&1; return false; } };
 
 static BV AT, NW, NO; // scratch
+static void relax(){ for(BV*b:{&AT,&NW,&NO}) if(b->a.size()>BV::BIGW) b->clear(); }   // before a block: no old list in the scratch
 static int NT=1; static size_t TH=4096;
 // One bounce of the swept part w, fused: A = exclusive running XOR of w from c = cfix ^ parity(w), then the rswL scan of
 // A from e = 0 (and of the tail 1 :: s when hasTail).  out must end on a word boundary.  Returns the class (0 no stop,
@@ -182,8 +186,8 @@ static int scanW(const BV&w,int cfix,BV&out,bool hasTail,const BV&s,size_t&where
   size_t n=w.n, nwd=(n+63)/64; assert((out.base+out.n)%64==0); out.ensure(out.n+n+128); size_t ob=(out.base+out.n)/64;
   int T = nwd>TH ? NT : 1; Bpx.assign(T,0); Bpa.assign(T,0); Bw0.resize(T); Bw1.resize(T); Bcc.resize(T+1); Bee.resize(T+1); Bhit.assign(T,-1); Bhcc.assign(T,0);
   for(int b=0;b<T;b++){ Bw0[b]=nwd*b/T; Bw1[b]=nwd*(b+1)/T; }
-  #pragma omp parallel for num_threads(T) schedule(static,1) if(T>1)
-  for(int b=0;b<T;b++){ size_t L=min(n,Bw1[b]*64)-Bw0[b]*64; u64 am=(L&1)?0xAAAAAAAAAAAAAAAAULL:0x5555555555555555ULL; int px=0,pa=0;
+  // small lists run without entering a parallel region: its cost alone would be several times the scan's
+  auto part1=[&](int b){ size_t L=min(n,Bw1[b]*64)-Bw0[b]*64; u64 am=(L&1)?0xAAAAAAAAAAAAAAAAULL:0x5555555555555555ULL; int px=0,pa=0;
     size_t i=Bw0[b];
 #ifdef __AVX512DQ__
     if(T==1){ size_t nf=n/64&~(size_t)7; int o=w.base&63; const u64*wp=w.a.data()+(w.base>>6);   // the XOR of the first nf words of w from one pass over the stored words
@@ -192,12 +196,14 @@ static int scanW(const BV&w,int cfix,BV&out,bool hasTail,const BV&s,size_t&where
         px^=__builtin_parityll(X); pa^=__builtin_parityll(X&am); i=nf; } }
 #endif
     for(;i<Bw1[b];i++){ int m=min<size_t>(64,n-i*64); u64 x=w.get64(i*64)&msk(m); px^=__builtin_parityll(x); pa^=__builtin_parityll(x&am); }
-    Bpx[b]=px; Bpa[b]=pa; }
+    Bpx[b]=px; Bpa[b]=pa; };
+  if(T==1) part1(0); else {
+    #pragma omp parallel for num_threads(T) schedule(static,1)
+    for(int b=0;b<T;b++) part1(b); }
   pw=0; for(int b=0;b<T;b++) pw^=Bpx[b];
   int c=cfix^pw; Bcc[0]=c; Bee[0]=0;
   for(int b=0;b<T;b++){ size_t L=min(n,Bw1[b]*64)-Bw0[b]*64; Bcc[b+1]=Bcc[b]^Bpx[b]; Bee[b+1]=Bee[b]^Bpa[b]^(Bcc[b]&(int)(L&1)); }
-  #pragma omp parallel for num_threads(T) schedule(static,1) if(T>1)
-  for(int b=0;b<T;b++){ u64 ccm=Bcc[b]?~0ULL:0, eem=Bee[b]?~0ULL:0;
+  auto part2=[&](int b){ u64 ccm=Bcc[b]?~0ULL:0, eem=Bee[b]?~0ULL:0;
     size_t i=Bw0[b];
 #ifdef __AVX512DQ__
     if(T==1){ size_t nf=n/64; int o=w.base&63; int cin=ccm?1:0, ein=eem?1:0; const u64*wp=w.a.data()+(w.base>>6); u64*op=out.a.data()+ob;
@@ -208,7 +214,10 @@ static int scanW(const BV&w,int cfix,BV&out,bool hasTail,const BV&s,size_t&where
 #endif
     for(;i<Bw1[b];i++){ int m=min<size_t>(64,n-i*64); u64 mm=msk(m); u64 x=w.get64(i*64)&mm; u64 Q=pfx(x)^ccm; u64 a=(Q^x)&mm; u64 y=(pfx(a)^eem)&mm;
       out.a[ob+i]=y; u64 hit=y&~a&mm; if(hit){ Bhit[b]=(long)(i*64+__builtin_ctzll(hit)); Bhcc[b]=ccm; break; }
-      ccm=((Q>>(m-1))&1)?~0ULL:0; eem=((y>>(m-1))&1)?~0ULL:0; } }
+      ccm=((Q>>(m-1))&1)?~0ULL:0; eem=((y>>(m-1))&1)?~0ULL:0; } };
+  if(T==1) part2(0); else {
+    #pragma omp parallel for num_threads(T) schedule(static,1)
+    for(int b=0;b<T;b++) part2(b); }
   for(int b=0;b<T;b++) if(Bhit[b]>=0){ size_t iA=Bhit[b]; out.n+=iA; where=iA;
       // A from the stop word on
       AT.clear(); size_t i0=iA/64; u64 ccm=Bhcc[b];

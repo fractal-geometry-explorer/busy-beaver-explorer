@@ -879,6 +879,60 @@ For rounds 2, 3 and 4 this gives exactly the next word of the run. A run is a lo
 
   Place 1 came up twice, places 2 and 3 never. If one visit in 400 leads to a halt, as on the random words, the run had about one chance in five to halt by now, and
   the last round added about 7 in 100. The number of chances grows slowly and the cost grows fast, so following the run may well not reach a halt even if there is one.
+- *One round more*, without the check of owed visits: 1,436,446,296 tokens for A and 826,094,734 for B, and no halt was found. The search stopped there.
+
+**What it takes to come near a halt** (`py/arrivals.py`, computed). Alone the right end goes round in a cycle. It leaves the cycle only when the next group of walls
+meets it: an arrival. The kind of an arrival is the walls that come, the tokens right behind them and the cells of the end at that moment.
+
+| run of state A, up to | 3,975 | 19,086 | 93,410 | 462,490 | 2,304,519 | 11,504,089 | 57,480,676 | 287,327,133 |
+|---|---|---|---|---|---|---|---|---|
+| arrivals since the column before | 76 | 145 | 285 | 475 | 1,267 | 2,675 | 5,861 | 12,108 |
+| of these `010110` with tokens 0 1 at the end `0101` | 40 | 91 | 193 | 289 | 937 | 1,935 | 4,165 | 8,609 |
+| kinds that were not there before | 27 | 33 | 36 | 76 | 109 | 105 | 148 | 566 |
+
+- *Few chances.* In five times as many tokens there are only about twice as many arrivals, 7 in 10 of them of one kind: 22,915 arrivals and 1,111 kinds up to
+  287,327,133 tokens.
+- *Similar tapes.* 20,000 random words, each followed for 20,000 tokens: 1,636,797 arrivals after a round has made the word, and 50 halts.
+  1,405,859 of the arrivals are of kinds that the run has too, but only one of the 50 halts had such a kind as its last arrival. Many of these tapes grow alike:
+  the 50 halts have 40 different last arrivals.
+- *So* a halt mostly needs a new kind of arrival, and about one new kind in 4,700 was followed by a halt on the random words. With 566 new kinds the last counted
+  round had a chance of about one in ten; the next section has a better count, one in 30. This is a guess: nothing shows that the new kinds of the run are like those
+  of random words, and nothing was found that keeps the bad ones away from the run.
+
+**What the right end can meet in a round** (`py/series.py`, `c/end_series.cpp`, computed). Which kinds of arrival are possible, and can the bad ones be ruled out?
+
+- *Rest.* Left alone, the right end comes to rest: at `0101`, `01010101001` or `010001011001001`, which stay as they are and give tokens at each visit, or it halts.
+  So it was for all 81,000 kinds of arrival that were tried, the 1,276 of the run and those of random words. The kinds of the run never halt when nothing else follows.
+- *Series.* So the arrivals fall into series, each from one rest to the next, and what happens in a series depends on nothing before it.
+
+| run of state A, up to | 93,410 | 462,490 | 2,304,519 | 11,504,089 | 57,480,676 | 287,327,133 |
+|---|---|---|---|---|---|---|
+| series since the column before | 224 | 355 | 1,038 | 2,162 | 4,589 | 9,439 |
+| of these with one arrival | 198 | 310 | 962 | 1,997 | 4,244 | 8,715 |
+| series that were not there before | 19 | 41 | 45 | 62 | 76 | 101 |
+| arrivals in the longest | 9 | 13 | 18 | 54 | 133 | 397 |
+
+- *Few of them are new:* 384 different ones among 17,988. But each round brings more new ones than the one before, and one very long series, in which the walls come
+  every few visits and the end grows to thousands of cells. No finite list of series is in sight.
+- *The chance of a halt,* better than above: 18,160 random words had 1,113,091 series, about 130,000 of them not in the run, and 44 halts. That is one halt in about 3,000
+  new series, so with 101 new ones the last counted round had a chance of about one in 30, and all rounds together about one in eight. The estimate from kinds of
+  arrival was too high: 389 of the 566 new kinds belong to the one series of 397 arrivals.
+- *The pieces do not rule a halt out.* The groups of walls that arrive in the run, with the tokens behind them, halt the machine when they come in another order or at other times:
+  from the end `0101`, `0100` with tokens 0 4 0 0, one visit, `010110010110` with 2 0 0 1, two visits, `0100` with 0 4 0 0, and the sixth visit halts. Single walls `010110`
+  alone can do it too; the shortest such series found has five of them. So a proof has to use the order and the times in which a round sends its walls.
+
+**The long series follow a rule with the number 5** (`py/long_series.py`, `c/end_series.cpp`, computed). In the longest series pairs of walls `010110010110` come again and
+again, about every 3 visits, and the right end grows without a rest.
+
+- *The rule.* Count the arrivals from the first pair with the tokens 0 0 1 0 0 as n = 0. From n = 6 on the next pair comes after 3 visits, or after 4 if 2n + 1 has an
+  odd number of factors 5 (n is the pair that comes). A pair that comes after 4 visits has the tokens 1 0 1 0 0 behind it, the one before that 0 0 1 2, all others 0 0 1 0 0.
+- *Found in one round, right in the later ones.* It was read off from a series of 397 arrivals, where the walls, the tokens and all cells of the end are right from n = 6 to 381.
+  In the latest round nine saved states of both runs, at arrivals 1,277 to 4,872, have an end of up to 100,533 cells that is right to the last cell.
+  So these series are always the same one, and only its length is different: 22, 130, 397 and more than 4,872 arrivals so far.
+- *No halt while it lasts.* By the rule alone the end goes on up to arrival 30,000 without a halt; it has then about 619,000 cells. Up to arrival 4,000 its last 320 cells
+  have only 100 forms, and no new one after arrival 251. So a halt would have to come when the series stops, or somewhere else.
+- *The times matter.* With the extra visits 5 or 10 arrivals apart at random, 4 of 200 series halt before arrival 400.
+- *Open:* a proof for all n. The rule repeats itself on a scale five times as large, as the rounds do, so an induction over powers of 5 may work.
 
 **Control** (`end_table.py control`, 5&middot;10<sup>8</sup> steps). Matching visits alone prove little: eight unrelated token
 tapes also spend most visits in these cycles (56% to 77% at the left, 73% to 85% at the right). But the longest stretch

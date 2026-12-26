@@ -402,6 +402,21 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>py/token_run.py</code>, <code>c/token_run.cpp</code></p>
       </div>
       <div class="card">
+        <h3>Something new comes to the right end only rarely, and halts on similar tapes mostly need something new</h3>
+        <p>Alone the right end goes round in a cycle, and only a group of walls that meets it can change this. In the run of state A this happens 22,915 times before 287,327,133 tokens are taken, with only 1,111 different kinds of meeting, and 7 in 10 are of one kind. On 20,000 similar tapes there were 50 halts in 1,636,797 meetings, and before 49 of these the last meeting was of a kind that the run has not had so far. No reason was found why the run could not have such a meeting later.</p>
+        <p class="where"><code>py/arrivals.py</code></p>
+      </div>
+      <div class="card">
+        <h3>The walls of the run could halt the machine in another order, so only their order and times can rule a halt out</h3>
+        <p>Left alone, the right end comes to rest in one of three forms, or it halts. Between two rests it meets a series of arriving groups of walls. The run of state A has 17,988 series before 287,327,133 tokens are taken, 384 different ones, and each round brings more new ones: 101 in the last one. On similar tapes about one in 3,000 new series halts. Three groups of walls that do arrive in the run halt the machine when they come in another order, and five single walls can do it too.</p>
+        <p class="where"><code>py/series.py</code>, <code>c/end_series.cpp</code></p>
+      </div>
+      <div class="card">
+        <h3>The longest series of walls at the right end follow a rule with the number 5</h3>
+        <p>In the longest series a pair of walls comes every 3 visits, with one visit more before pair n exactly if 2n + 1 has an odd number of factors 5. The rule was read off from a series of 397 arrivals. In the latest round it gives the cells of the right end exactly in nine saved states of both runs, up to 4,872 arrivals and 100,533 cells. By the rule there is no halt up to arrival 30,000. A proof for all n is open, and so is what happens when a series stops.</p>
+        <p class="where"><code>py/long_series.py</code>, <code>c/end_series.cpp</code></p>
+      </div>
+      <div class="card">
         <h3>No round comes back to an earlier form</h3>
         <p>Call two tapes, seen when the head arrives at the left end, of the same form if they list the same tokens in the same order once the lengths of the runs are ignored. From X(0, M, b) a form does come back, but only while a regime lasts: always at most 3 arrivals after its last visit, and never once the regime has ended. Checked for every b from 36 to 67 over 2&middot;10<sup>9</sup> steps, and over 1.2&middot;10<sup>12</sup> steps for b = 41, 50 and 66 (277,000 arrivals each). The simplest tape of each round has 79, about 290, 758, 1,361 and 2,236 runs in rounds 1 to 5, about the same for these three counts b, and the longest list of equal runs shared by two consecutive rounds is 8, 13, 56 and 75 runs. So up to there every round writes a new and longer fixed part, and an induction on the count alone has nothing to start from. Measured, not proved; a later return is not excluded.</p>
         <p class="where"><code>holdouts/1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA/c/returns.cpp</code> (<code>./returns 66 1.2e12</code>, about 10 minutes)</p>
@@ -574,6 +589,9 @@ python3 holdouts/1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA/py/next_word.py   # a
 python3 holdouts/1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA/py/walls_to_stretch.py   # about 3 minutes
 python3 holdouts/1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA/py/end_halts.py   # about 1 minute; with 12000 5 the numbers of the README, about 7 minutes
 python3 holdouts/1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA/py/token_run.py   # about 2 minutes: 3,000,000 tokens in both runs
+python3 holdouts/1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA/py/arrivals.py   # about 2 minutes; with 287400000 20000 the numbers of the README, about an hour
+python3 holdouts/1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA/py/series.py   # about 2 minutes; with 287400000 20000 the numbers of the README, about an hour
+python3 holdouts/1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA/py/long_series.py   # about 8 minutes
 python3 holdouts/1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA/py/end_table.py table   # also: control, family</code></pre>
   </section>
   <footer>

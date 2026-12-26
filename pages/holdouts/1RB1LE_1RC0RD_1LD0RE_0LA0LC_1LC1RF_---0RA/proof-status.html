@@ -84,12 +84,12 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.</p>
     <p>This machine is <code>1RB0RC_1LC0RE_0LD0LB_1RA1LE_1LB1RF_---0RD</code> with its states renamed (A here is D there, B is A, C is B, D is C) and so a different start state. Both runs settle into the same binary counter: digits written as <code>00</code> and <code>11</code>, an overflow at the left end whose time doubles each time, and a marker on the right whose arrival at the end of its track restarts the counter in a new epoch. The twin's page has the full description.</p>
-    <p class="asof">Status as of 25 December 2026.</p>
+    <p class="asof">Status as of 26 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
-      <p><b>The question is open.</b> Lean proves no halt in the first 2<sup>26037</sup> (about 10<sup>7838</sup>) steps with <code>native_decide</code>, and in the first 2<sup>857</sup> steps by the kernel alone, by jumping over whole epochs.</p>
+      <p><b>The question is open, but a halt looks very unlikely.</b> A C++ run of the map that Lean proves passes 60 epochs, more than 2<sup>1935692</sup> (about 10<sup>582,000</sup>) steps, without a halt. Lean itself checks the first 2<sup>26037</sup> (about 10<sup>7838</sup>) steps with <code>native_decide</code>, and the first 2<sup>857</sup> steps by the kernel alone.</p>
       <p><b>Where a halt would come from.</b> The machine halts only in state F reading 0, and F is entered only from E reading 1 and moving right. Lean proves that this cannot happen as long as the epoch map, an explicit map from the right word at the start of an epoch to the next, can be applied.</p>
       <p><b>The twin.</b> This machine and <code>1RB0RC_1LC0RE_0LD0LB_1RA1LE_1LB1RF_---0RD</code> follow the same epoch map from the same first word, so a proof that it can always be applied settles both. For other words it does become undefined and the two runs can part.</p>
     </div>
@@ -220,6 +220,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>holdouts/triage.json</code></p>
       </div>
       <div class="card">
+        <h3>No halt for 2<sup>1935692</sup> steps</h3>
+        <p>60 epochs of the proved map, for both machines: about 10<sup>582,000</sup> steps. The C++ program gives the same words as the Python version for the first 34 epochs.</p>
+        <p class="where"><code>holdouts/1RB0RC_1LC0RE_0LD0LB_1RA1LE_1LB1RF_---0RD/c/epochs.cpp</code></p>
+      </div>
+      <div class="card">
         <h3>No halt in the first 9.50&middot;10<sup>9</sup> steps (accelerated run, blocks of 2 and a back symbol)</h3>
         <p>The run-length simulator <code>tools/c/rleaccel.cpp</code> (blocks of 2 cells, with a back symbol: the head carries the block behind it, as in Quick_Sim, runs of a block crossed in one step, and cycle jumps, each used only after its one-cycle rule has been proved symbolically for all lengths above the minimums it needs; tested cell for cell against direct runs) runs 2,177,600,000 macro steps from blank tape without a halt, in 240 seconds. That is more than 9.50&middot;10<sup>9</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.</p>
         <p class="where"><code>g++ -O2 -o rleaccel tools/c/rleaccel.cpp && ./rleaccel 1RB1LE_1RC0RD_1LD0RE_0LA0LC_1LC1RF_---0RA 2b 2177600000</code></p>
@@ -266,6 +271,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>The right end is damaged slowly and grows fast</h3>
         <p>The ordered end of the right word (blocks 0<sup>3j</sup>1) is about a third of a word that grows by a quarter per epoch; before epoch 33 it holds 493 ones. In 119,892 epochs with random words in front of a short ordered end, all but 89 cost it at most two ones. The map becomes undefined when the damage reaches the end of the word, and nothing proved here excludes a long unlucky streak.</p>
         <p class="where"><code>holdouts/1RB0RC_1LC0RE_0LD0LB_1RA1LE_1LB1RF_---0RD/py/epochmap.py</code></p>
+      </div>
+      <div class="card">
+        <h3>The word keeps one profile, and the reset stops at 58% of it</h3>
+        <p>From epoch 43 to epoch 60 the reset reads 57.5 to 57.7% of the word and then turns round; the map becomes undefined only if it reads all of it. The share of 1s in each tenth of the word stays the same while the word grows from 206,413 to 9,973,063 letters, and long blocks of 1s get about 30 times rarer for every 60 more ones (longest 241, more than the fit expects). If that goes on, the chance of a halt is far below 10<sup>&minus;1,000</sup>.</p>
+        <p class="where"><code>holdouts/1RB0RC_1LC0RE_0LD0LB_1RA1LE_1LB1RF_---0RD/c/epochs.cpp</code></p>
       </div>
       <div class="card">
         <h3>The next reset</h3>

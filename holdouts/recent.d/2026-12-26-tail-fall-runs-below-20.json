@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-26",
+ "prs": [],
+ "kind": "bound",
+ "title": "1RB1LD_0LC0RA_1RA1LC_1RE0LC_---1RF_0RD0RB: the tail loses at most 34 copies while all runs of ones are shorter than 20",
+ "text": "The machine can halt only after the regular tail of its tape has run out. An exhaustive search over 6.2 million cases shows that the tail loses at most 34 copies while every run of ones is shorter than 20; until now this was known only for runs shorter than 15. The machine stays open: its own tape can have runs of 20 and 21, and with those the search did not end after 344 million cases. The deepest losses do die out, so a limit probably exists. For 1RB0RD_0LC1LD_1RA1LA_1RE1LB_---0RF_1RA1RF, which needs the same kind of argument, a row of n copies of one word took n - 4 cells from its regular block for n up to 208, so there the argument has to use more about the machine's own tape.",
+ "rests": "exhaustive search (C++), checked against the machine on random tapes",
+ "machines": [
+  "1RB1LD_0LC0RA_1RA1LC_1RE0LC_---1RF_0RD0RB",
+  "1RB0RD_0LC1LD_1RA1LA_1RE1LB_---0RF_1RA1RF"
+ ]
+}

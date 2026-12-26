@@ -1,6 +1,8 @@
 // token_run.cpp : the runs from blank tape very far out, many equal visits at once (see py/token_run.py).
 //   g++ -O3 -std=c++17 -o token_run token_run.cpp;  ./token_run A 10000000       so many tokens taken in the run of state A (or B), or until it halts;
 //   steps  as third word: print them, as  number token how_often;  a file name instead of A: start from the tokens in it and number 0
+//   arrivals  as third word: print each arrival at the right end (walls of the next group meet the end): tokens taken, visits to the end since the last one,
+//                            how often it came to place 0 of the way to a halt (WAY in py/end_halts.py) since then | the walls, the tokens behind them, the end
 //   With LR_CKPT=DIR the state is saved there every EVERY seconds (300), and the program goes on from it when it is started again.
 //
 // The tape is a list of groups of walls with settled tokens between them, as in c/far_walk.cpp, and a visit to a word is done by the machine itself and then
@@ -28,8 +30,8 @@ using std::vector;
 const int WRITE[6][2] = {{1, 0}, {1, 1}, {1, 1}, {0, 0}, {1, 1}, {0, 0}}, MOVE[6][2] = {{1, -1}, {-1, 1}, {-1, -1}, {1, 0}, {1, 1}, {1, -1}},
           NEXT[6][2] = {{1, 2}, {0, 3}, {0, 5}, {4, 0}, {0, 4}, {1, 0}};
 const string WALL = "0100101010", LEFT_BY_IT = "0101001010101010";
-const size_t BLANK = 400, MANY = 6000000;     // blank cells shown behind the end; words that are remembered
-const long LIM = 1L << 56;                    // no limit
+const size_t BLANK = 400, MANY = 800000;     // blank cells shown behind the end; words that are remembered
+const long LIM = 1L << 56;                   // no limit
 // a visit: more cells needed, done, the machine halts, the end of the tape is not enough
 enum { MORE = 1, KNOWN = 2, HALT = 3, STUCK = 4 };
 // one visit to a word; through: how often the head visited the rest
@@ -105,9 +107,11 @@ struct Word {
 };     // a visit, a new wall in front, at the right end
 std::unordered_map<string, Word*> words;
 Word* none;
+size_t cell_count = 0;     // in all words; the end gets very long at times
+const size_t MANY_CELLS = 400000000;
 Word* word(const string& t) {
     Word*& w = words[t];
-    if (!w) w = new Word{t, {}, {}};
+    if (!w) w = new Word{t, {}, {}}, cell_count += t.size();
     return w;
 }
 const Answer& ask(Word* w, bool front, bool at_end) {
@@ -175,6 +179,9 @@ struct Snap {
 };
 // clock: visits so far.  T: visits passed on to the right.  cur: next token to take from the stream on the right.  out: the own stream, up to end_out.
 // cp: an earlier state to compare with.  A dead group has no walls: it only hands tokens on, with other numbers and times (pass_).
+// a group that cannot go on waits for one group; its stamp changes when that one is changed from outside
+vector<long> stamps;
+long new_id() { return stamps.push_back(0), stamps.size() - 1; }
 struct Group {
     Word* w;
     vector<int> buf;
@@ -188,7 +195,7 @@ struct Group {
     long steps = 0, cap = 2, slack = LIM;
     size_t hint = 0;
     long want = 1;
-    long blocked = -1;
+    long id = new_id(), waits_for = 0, since = -1;
     Group* b_asked = nullptr;
     int b_request = 0;
 };
@@ -196,6 +203,29 @@ Group* L;
 Group* asked;
 int request;
 long taken = 0, live_groups = 0, visits = 0, jumps = 0, merges = 0, snaps_made = 0;
+
+// what the right end does since the last arrival: it was at place 0 so many times, up to this visit to it
+struct Place {
+    long clock, times;
+};
+std::deque<Place> places;
+bool show_arrivals = false, at_place = false;
+long arrived = 0;
+const string PLACE = "1001001001001001";
+bool is_place(const Word* w) { return w->cells.size() >= PLACE.size() && !w->cells.compare(w->cells.size() - PLACE.size(), PLACE.size(), PLACE); }
+void see_place(const Group* g) {
+    bool now = is_place(g->w);
+    if (now && !at_place) places.push_back({g->clock, 1});
+    at_place = now;
+}
+void arrival(const Group* g, const Group* end) {
+    long times = 0;
+    for (auto& p : places) times += p.times;
+    printf("%ld %ld %ld %s", taken, end->clock - arrived, times, g->w->cells.c_str());
+    for (int x : g->buf) printf(" %d", x);
+    printf(" %s\n", end->w->cells.c_str());
+    places.clear(), arrived = g->clock;
+}
 
 // the run with token i
 const Run& at(Group* h, long i) {
@@ -320,7 +350,6 @@ void restart(Group* g) {
     g->cp = {g->clock, g->T, g->cur, g->end_out, g->w, g->buf};
     g->steps = 0, g->slack = LIM;
 }
-long epoch = 0;
 int ask_for(Group* g, int what) {
     asked = g, request = what;
     return what;
@@ -374,15 +403,16 @@ void die(Group* g) {
 }
 int advance(Group* g, long limit);
 int produce(Group* g, long limit) {
-    if (g->blocked == epoch) {
+    if (g->since == stamps[g->waits_for]) {
         asked = g->b_asked, request = g->b_request;
         return request;
     }
     int r = advance(g, limit);
-    if (r) g->blocked = epoch, g->b_asked = asked, g->b_request = request;
+    if (r) g->waits_for = asked->id, g->since = stamps[asked->id], g->b_asked = asked, g->b_request = request;
     return r;
 }
 // the next visit to g, or many at once; not further than limit.  0, or what is in the way: then asked and request say where
+bool look_ahead = false;
 int advance(Group* g, long limit) {
     if (g->dead) {
         Group* h = g->next;
@@ -432,6 +462,7 @@ int advance(Group* g, long limit) {
     visits++;
     g->clock++;
     g->steps++;
+    if (g->end) see_place(g);
     for (int x : a->left) emit(g, x, g->clock);
     if (g->w == none && !g->end) {
         die(g);
@@ -443,7 +474,7 @@ int advance(Group* g, long limit) {
         bool ok = true;
         if (di) {
             Group* h = g->next;
-            if (limit == LIM) {     // look ahead, whether it will be so or not: further and further
+            if (limit == LIM || look_ahead) {     // look ahead, whether it will be so or not: further and further
                 for (long i = 0; i < 2 * g->want + 40 && h->end_out < g->cur + di * g->want; i++) {
                     if (produce(h)) break;
                     if (g->cur < h->end_out && h->end_out >= g->cur + di) {
@@ -451,7 +482,7 @@ int advance(Group* g, long limit) {
                         if (q.start + q.len < h->end_out) break;
                     }
                 }
-                g->want = std::min(2 * g->want, 1L << 40);
+                g->want = std::min(2 * g->want, 1L << 20);
             }
             if (g->cur >= h->end_out)
                 ok = false;
@@ -469,6 +500,11 @@ int advance(Group* g, long limit) {
         }
         if (ok && r > 0) {
             snap(g);
+            if (g->end) {
+                long times = 0;
+                for (auto& x : places) times += x.clock > c.clock ? x.times : 0;
+                if (times) places.push_back({g->clock + r * p, times * r});
+            }
             if (m) emit_cycles(g, m, p, r);
             g->clock += r * p, g->T += r * dT, g->cur += r * di;
             jumps++;
@@ -491,8 +527,8 @@ void fail(const char* s) {
     exit(3);
 }
 // g as it was after t visits
-void roll_back(Group* g, long t) {
-    epoch++;
+void rewind_to(Group* g, long t) {
+    stamps[g->id]++, g->since = -1;
     while (!g->snaps.empty() && g->snaps.back().clock > t) g->snaps.pop_back();
     if (g->snaps.empty()) fail("no snapshot");
     Snap& s = g->snaps.back();
@@ -501,6 +537,13 @@ void roll_back(Group* g, long t) {
     truncate(g, s.out);
     g->cap = 2;
     restart(g);
+    if (g->end) {
+        while (!places.empty() && places.back().clock > g->clock) places.pop_back();
+        at_place = is_place(g->w);
+    }
+}
+void roll_back(Group* g, long t) {
+    rewind_to(g, t);
     while (g->clock < t)
         if (produce(g, t)) fail("no way back");
 }
@@ -511,7 +554,7 @@ void splice(Group* g, Group* z) {
 }
 void merge(Group* g) {     // g is certain to need what the next group is at this moment
     Group* h = g->next;
-    merges++, epoch++;
+    merges++, stamps[g->id]++, stamps[h->id]++, g->since = -1;
     if (h->dead && g->T >= h->pass_clock) {
         if (g->cur < h->pass_start) fail("splice");
         splice(g, h);
@@ -526,6 +569,7 @@ void merge(Group* g) {     // g is certain to need what the next group is at thi
     if (h->clock > g->T) roll_back(h, g->T);
     if (g == L) fail("a wall at the left end");
     if (h->clock != g->T || g->cur != h->end_out) fail("clocks");
+    if (h->end && show_arrivals) arrival(g, h);
     string t = g->w->cells;
     for (int x : g->buf) t += cells(x);
     g->w = word(t + h->w->cells);
@@ -583,8 +627,9 @@ long sweep(Group* from) {     // what cannot be needed any more is forgotten; th
             splice(y, z);
             cur += z->pass_cur - z->pass_start, T += z->pass_T - z->pass_clock;
             y->next = z->next;
+            long z_id = z->id;
             delete z;
-            live_groups--, epoch++;
+            live_groups--, stamps[y->id]++, stamps[z_id]++, y->since = -1;
             y->cap = 2;
             if (y != L) restart(y);
             continue;
@@ -616,30 +661,12 @@ void forget() {
         } else
             delete w;
     words.swap(w2);
+    cell_count = 0;
+    for (auto& [t, w] : words) cell_count += t.size();
 }
 
 // All visits that are owed so far are done: a halt that the left end has not met yet comes up here.  The groups lose what they know of later visits.
-void settle() {
-    long t = L->T, next = 0;
-    for (Group* g = L->next; g; g = g->next) {
-        if (g->dead && t >= g->pass_clock) {
-            t += g->pass_T - g->pass_clock;
-            continue;
-        }
-        if (g->clock > t) roll_back(g, t);
-        while (g->clock < t) {
-            if (produce(g, t)) serve();
-            if (snaps_made + visits / 8 > next) {
-                snap(g), restart(g), g->hint = 0;
-                g->snaps.erase(g->snaps.begin(), g->snaps.end() - 1);     // nobody reads this stream any more
-                while (g->out.size() > 1) g->out.pop_front();
-                next = snaps_made + visits / 8 + sweep(g) + 1000;
-                if (words.size() > MANY) forget();
-            }
-        }
-        t = g->dead ? g->pass_T + t - g->pass_clock : g->T;
-    }
-}
+void settle();
 
 // the whole state as text
 void save(const string& name, long j, long rest, const vector<std::pair<long, long>>& rests) {
@@ -794,10 +821,44 @@ void finish(const string& how) {
     }
     _exit(0);
 }
+void settle() {
+    long t = L->T, next = 0, count = 0;
+    time_t saved = time(nullptr);
+    for (Group* g = L->next; g; g = g->next) {
+        L->next = g, L->T = t, count++;     // what is on the left is done: the state can start here
+        if (g->dead && t >= g->pass_clock) {
+            t += g->pass_T - g->pass_clock;
+            continue;
+        }
+        if (g->clock > t) rewind_to(g, t);
+        while (g->clock < t) {
+            look_ahead = true;
+            int r = produce(g, t);
+            look_ahead = false;
+            if (r) serve();
+            if (snaps_made + visits / 8 > next || cell_count > MANY_CELLS) {
+                snap(g), restart(g), g->hint = 0;
+                g->snaps.erase(g->snaps.begin(), g->snaps.end() - 1);     // nobody reads this stream any more
+                while (g->out.size() > 1) g->out.pop_front();
+                next = snaps_made + visits / 8 + sweep(g) + 1000;
+                if (words.size() > MANY || cell_count > MANY_CELLS) forget();
+                if (!dir.empty() && time(nullptr) - saved >= (getenv("EVERY") ? atof(getenv("EVERY")) : 240)) {
+                    long left = 0;
+                    for (Group* x = g; x; x = x->next) left++;
+                    save(dir + "/state", 0, 0, rests), saved = time(nullptr);
+                    write_file(dir + "/PROGRESS",
+                               std::to_string(left) + " groups to do, visit " + std::to_string(g->clock) + " of " + std::to_string(t) + "\n");
+                }
+            }
+        }
+        t = g->dead ? g->pass_T + t - g->pass_clock : g->T;
+    }
+}
+
 int go(int argc, char** argv) {
     none = word("");
     long n = atol(argv[2]), j = 0, rest = 0;
-    show = argc > 3;
+    show = argc > 3 && argv[3][0] == 's', show_arrivals = argc > 3 && argv[3][0] == 'a';
     if (getenv("LR_CKPT")) dir = getenv("LR_CKPT");
     double every = getenv("EVERY") ? atof(getenv("EVERY")) : 300;
     if (dir.empty() || !load(dir + "/state", j, rest, rests)) {
@@ -861,10 +922,10 @@ int go(int argc, char** argv) {
             }
             rest = 0;
         }
-        if (snaps_made + visits / 8 > next_sweep) {
+        if (snaps_made + visits / 8 > next_sweep || cell_count > MANY_CELLS) {
             long s = sweep(L);
             next_sweep = snaps_made + visits / 8 + s + 1000;
-            if (words.size() > MANY) forget();
+            if (words.size() > MANY || cell_count > MANY_CELLS) forget();
             if (!dir.empty() && time(nullptr) - saved >= every) {
                 save(dir + "/state", j, rest, rests);
                 saved = time(nullptr);

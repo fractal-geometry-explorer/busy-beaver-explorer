@@ -61,6 +61,7 @@ Halting: only F0; F is entered only from E1 (`1RF`), 9,523,774 times in 10^8 ste
 - Lean, joint run with the twin: at least 2^112 steps (kernel only) and 2^1527 steps (`native_decide`).
 - Lean: 10^7 steps (`native_decide`), 2·10^9 (`no_halt_2e9`, checked token simulator).
 - C, cell by cell: 10^9 steps; C token model (`../1RB0RC_1LC0RE_0LD0LB_1RA1LE_1LB1RF_---0RD/c/toksim.c twin`): 10^11 steps without a halt, every overflow gap of the epoch from 81,579,887 following the twin's law.
+- C++, whole epochs (`../1RB0RC_1LC0RE_0LD0LB_1RA1LE_1LB1RF_---0RD/c/epochs.cpp 60`): 2^1935692, about 10^582,000, steps (60 epochs of the map that both machines follow), never undefined; a halt looks very unlikely (odds in the twin's README).
 - Epoch extrapolation (heuristic): to step 3.2·10^12, the end of the second long epoch, in step with the twin.
 
 ## Open questions
