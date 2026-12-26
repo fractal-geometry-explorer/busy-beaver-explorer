@@ -83,6 +83,18 @@ falls below an earlier length, whatever W is.
 
       g++ -O3 -march=native -o worst_word c/worst_word.cpp && ./worst_word all 15 300 && ./worst_word rows 10 && ./worst_word climb 80 1 30 5000 1    # 3 minutes
 
+## W looks random, with a long memory (26 December 2026)
+
+Computed with `c/word_entropy.cpp` on W after 3·10^7 visits (1,177,696 cells); nothing here is proved.
+
+- W contains 5,760 different pieces of 16 cells and 466,907 of 32 cells, and new ones keep coming, so it does not follow a simple pattern.
+- A cell carries 0.80 bits when the 3 cells before it are known, 0.67 with 7, 0.58 with 11 and 0.53 with 15. The number still falls at 15, so no short piece
+  of W tells all there is to know about the next cell. A general compressor (lzma) needs 0.64 bits per cell.
+
+This fits the failures so far: arguments that look at a fixed small number of neighbouring cells miss part of what decides how much W eats.
+
+      g++ -O3 -march=native -o word_entropy c/word_entropy.cpp && ./word_entropy 3e7      # 1.5 minutes
+
 ## Status
 
 * **Lean (kernel)**: `lean/Edge.lean`, `halts_iff_edge`: the machine halts from blank tape iff E reaches the blank

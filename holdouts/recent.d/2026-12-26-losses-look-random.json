@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-26",
+ "prs": [],
+ "kind": "analysis",
+ "title": "Two protected machines whose losses look random",
+ "text": "In 1RB0RC_1LC0RB_1RE1LD_0LB0LF_---0RA_1LB1LD the clean zone that prevents a halt loses copies like a random walk with upward drift: over 11,457 random tapes each further copy lost is about a quarter rarer, whatever the length of the tape, so a fixed limit is unlikely. The irregular word of 1RB1RA_0LC0RF_1LD1LC_1RE1LB_---0RA_1RF0RD holds about half a bit per cell, with a long memory. Both almost certainly never halt; both stay open.",
+ "rests": "computation",
+ "machines": [
+  "1RB0RC_1LC0RB_1RE1LD_0LB0LF_---0RA_1LB1LD",
+  "1RB1RA_0LC0RF_1LD1LC_1RE1LB_---0RA_1RF0RD"
+ ]
+}
