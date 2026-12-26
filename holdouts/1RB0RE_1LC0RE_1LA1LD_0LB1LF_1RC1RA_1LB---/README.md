@@ -103,7 +103,7 @@ first even block, or at an odd block behind a separator 1. Eight rules cover eve
 All eight rules are proved in Lean (`lean/Drain.lean`; the crossed odd blocks with at least 3 copies and the even
 stop block with at least 2). The three drains hold for any number of crossed blocks, also none. The other five
 (`overflow`, `rebuild_left`, `rebuild`, `unwall`, `merge`) are proved for a list whose last block is odd, so the
-head crosses at least one block before it turns; the same five trips with an even last block are not written out.
+head crosses at least one block before it turns. With an even last block the head turns in that block; overflow cannot happen then, and the other four are `rebuild_left_e`, `rebuild_e`, `unwall_e` and `merge_e`, each one symbolic run (26 December 2026). So every trip of the table is proved for every list it applies to.
 Overflow and the two rebuilds share `trip1_of_turn` (a way right that puts a separator 1 in front of every block and
 appends the new block of two copies), unwall and merge share `trip_of_turn` with the drains. The separators 1 are a second kind of marker: overflow and rebuild set them, and each is cleared the first time
 the counter reaches it, at the price of two copies instead of one. Checks:
@@ -200,8 +200,7 @@ meeting, and a proof would have to control it. All of this is measured, not prov
 ## Status
 
 Open. Lean: the halting configurations and no halt in 10^7 steps (`lean/Blank.lean`), the three sweep rules
-(`lean/Rules.lean`), and all eight trip rules of the list of blocks (`lean/Drain.lean`; five of them for a list whose
-last block is odd). C: no halt in 4*10^9 steps. The eight rules cover every trip of the run, and followed alone they
+(`lean/Rules.lean`), and all eight trip rules of the list of blocks (`lean/Drain.lean`, for every list they apply to). C: no halt in 4*10^9 steps. The eight rules cover every trip of the run, and followed alone they
 run 10^400 trips (`py/far.py`, closed-form jumps). One shape of the list halts. It is only reached after a rebuild
 next to a block that is empty or nearly empty; none of the 879 rebuilds of the first 10^100 trips is such, the
 closest had 6 and 9 copies there, and nothing proves it stays so. No invariant was found, and the drain rates say
@@ -209,8 +208,6 @@ why none is expected: a bad rebuild is a coincidence between two block sizes, ra
 
 ## For later
 
-- Overflow, the two rebuilds, unwall and merge with an even last block (the head turns in the last block itself):
-  the turn lemmas are there (`wallO`, `wallE`, `turnR`, `turnU`, `turnM`), the statements are not written out.
 - A halt needs a bad rebuild first (README, "No invariant, but one event to watch"). A lower bound on the block two
   places left of every rebuild, as a function of the trip number, would decide the machine; the drain rates are
   exact (block i from the right loses one copy every 2^i trips), the refills by rebuild are what is not bounded.
