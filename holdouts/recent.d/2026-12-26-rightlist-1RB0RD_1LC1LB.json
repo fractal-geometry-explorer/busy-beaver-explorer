@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-26",
+ "prs": [],
+ "kind": "computation",
+ "title": "A complete list of right sides, and none halts",
+ "text": "For 1RB0RD_1LC1LB_---1LD_1RA0RE_1RD0LF_1LE0LD, the tape to the right of a new left cell never got shorter in any trip computed. So all right sides of up to 38 cells can be listed, over all left tapes: 6,194,794, and none halts before the next new cell. We looked for a finite automaton that covers the list and keeps itself true. With a memory of one or two gaps it runs into false halts, and with three it does not close. The machine stays open.",
+ "rests": "C++ enumeration (c/rightlist.cpp)",
+ "machines": [
+  "1RB0RD_1LC1LB_---1LD_1RA0RE_1RD0LF_1LE0LD"
+ ]
+}

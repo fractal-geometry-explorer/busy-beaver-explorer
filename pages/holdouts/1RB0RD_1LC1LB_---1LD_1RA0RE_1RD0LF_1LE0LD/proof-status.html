@@ -243,6 +243,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>Whenever the head meets a left cell for the first time, the tape to its right seems to obey six rules about distances. The main one: from the last 11 to a 0001 there is one gap divisible by 4, or a gap of 10, 14, 18, &hellip; and then a gap of 3. The halting pattern has a gap of 2 there. The first five rules held at 99,667,772 such moments, and all six at 58,321,857 more. They are not proved, and they do not keep themselves true: of 8,886,230 random right sides that obey them, none halted before the next new cell, but 742,243 broke a rule there. An earlier version of this page wrongly said that none did.</p>
         <p class="where">README, <code>c/gaplaw.cpp</code></p>
       </div>
+      <div class="card">
+        <h3>No listed right side of up to 38 cells halts</h3>
+        <p>In every trip computed, the tape to the right of a new left cell never got shorter. That allows a complete list instead of samples: 6,194,794 right sides of up to 38 cells, over all left tapes, and none halts before the next new cell. The list is complete only if longer right sides never shrink back, which is not proved. Automata that group the list by the next 6 cells and the last 1 or 2 gaps run into false halts; with 3 gaps none came up to 34 cells, but the set does not close.</p>
+        <p class="where">README, <code>c/rightlist.cpp</code></p>
+      </div>
     </div>
     <h3><span class="tag t-open">open</span> Open</h3>
     <div class="cards">

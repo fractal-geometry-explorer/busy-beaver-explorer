@@ -322,6 +322,32 @@ Open: a description of the right side that keeps itself true. It needs exact len
 g++ -O2 -o /tmp/gaplaw c/gaplaw.cpp && /tmp/gaplaw steer 22 80 311 && /tmp/gaplaw step 80 5
 ```
 
+## The complete list of right sides (26 December 2026)
+
+Computed, not a proof. Take the right side at each fresh left cell, for every left tape. In all trips from one fresh left cell to the next that we computed, the right side never got shorter (measured to its last `1`). So the right sides that can be reached with up to a given length can be listed completely by taking both values of each new left cell, instead of sampling left tapes.
+
+- **6,194,794 right sides have up to 38 cells, and none of them halts** before the next fresh cell. The number grows by a factor of about 1.57 per cell. That the list is complete rests on the observation that no trip shortens a right side. It was checked for every trip from a listed right side, and is not proved for longer ones that could come back.
+- **Any beginning shows up almost at once.** Every beginning of 12 to 26 cells that occurs in the list of up to 32 cells already occurs in a right side with at most 2 cells more. So the beginnings of a given length are known too: 659 of 18 cells in the row `goL`, 392 in the row `goR`.
+- **No exact finite rule shows.** Put two beginnings in one kind when the same cells can follow them. Looking only 2 cells ahead there are 7 kinds, 4 cells 19. Looking ahead as far as the list goes, their number roughly doubles with every 2 cells of length: 10, 19, 36, 65, 118 (beginnings of up to 6, 8, 10, 12 and 14 cells).
+
+**Can a coarser set close?** `rightlist group` groups the beginnings by what can follow in the next 6 cells and by the last `H` gaps (exact up to a limit, then modulo 4), and reads the groups as an automaton. It tries every word of up to `LEN` cells that the automaton accepts for one trip, adds the results the automaton refuses, and repeats.
+
+| gaps remembered | beginnings up to | words up to | rounds | result |
+|---|---|---|---|---|
+| 1 | 28 | 30 | 6 | false halt |
+| 2 | 28 | 26 | 5 | nothing new, but 14% of the words still leak |
+| 2 | 32 | 32 | 18 | nothing new, but 7% of the words still leak |
+| 2 | 34 | 34 | 9 | false halt |
+| 3 | 34 | 34 | 17 | nothing new, but 15% of the words still leak |
+
+A false halt is a halt from a word that the automaton accepts but that is not reachable as far as the list shows. The leaks that remain sit deeper than the beginnings used. Remembering one more gap only moves the false halt to longer words, so 3 gaps are not a hopeful sign either. This speaks against a finite automaton of this kind, but does not exclude other finite descriptions.
+
+**What this leaves.** The rules of the section above must come from a relation between the gaps that no bounded memory holds. The complete list is the place to look for it, because it shows what is impossible and not only what was not seen.
+
+```sh
+g++ -O2 -o /tmp/rightlist c/rightlist.cpp && /tmp/rightlist list 38 && /tmp/rightlist group 36 34 6 34 2 12
+```
+
 ## Pages
 
 - [`pages/holdouts/1RB0RD_1LC1LB_---1LD_1RA0RE_1RD0LF_1LE0LD/explainer.html`](../../pages/holdouts/1RB0RD_1LC1LB_---1LD_1RA0RE_1RD0LF_1LE0LD/explainer.html)
