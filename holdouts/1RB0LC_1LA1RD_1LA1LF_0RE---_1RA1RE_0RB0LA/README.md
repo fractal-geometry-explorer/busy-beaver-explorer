@@ -896,8 +896,30 @@ meets it: an arrival. The kind of an arrival is the walls that come, the tokens 
   1,405,859 of the arrivals are of kinds that the run has too, but only one of the 50 halts had such a kind as its last arrival. Many of these tapes grow alike:
   the 50 halts have 40 different last arrivals.
 - *So* a halt mostly needs a new kind of arrival, and about one new kind in 4,700 was followed by a halt on the random words. With 566 new kinds the last counted
-  round had a chance of about one in ten, and all rounds together about one in five. This is a guess: nothing shows that the new kinds of the run are like those
+  round had a chance of about one in ten; the next section has a better count, one in 30. This is a guess: nothing shows that the new kinds of the run are like those
   of random words, and nothing was found that keeps the bad ones away from the run.
+
+**What the right end can meet in a round** (`py/series.py`, `c/end_series.cpp`, computed). Which kinds of arrival are possible, and can the bad ones be ruled out?
+
+- *Rest.* Left alone, the right end comes to rest: at `0101`, `01010101001` or `010001011001001`, which stay as they are and give tokens at each visit, or it halts.
+  So it was for all 81,000 kinds of arrival that were tried, the 1,276 of the run and those of random words. The kinds of the run never halt when nothing else follows.
+- *Series.* So the arrivals fall into series, each from one rest to the next, and what happens in a series depends on nothing before it.
+
+| run of state A, up to | 93,410 | 462,490 | 2,304,519 | 11,504,089 | 57,480,676 | 287,327,133 |
+|---|---|---|---|---|---|---|
+| series since the column before | 224 | 355 | 1,038 | 2,162 | 4,589 | 9,439 |
+| of these with one arrival | 198 | 310 | 962 | 1,997 | 4,244 | 8,715 |
+| series that were not there before | 19 | 41 | 45 | 62 | 76 | 101 |
+| arrivals in the longest | 9 | 13 | 18 | 54 | 133 | 397 |
+
+- *Few of them are new:* 384 different ones among 17,988. But each round brings more new ones than the one before, and one very long series, in which the walls come
+  every few visits and the end grows to thousands of cells. No finite list of series is in sight.
+- *The chance of a halt,* better than above: 18,160 random words had 1,113,091 series, about 130,000 of them not in the run, and 44 halts. That is one halt in about 3,000
+  new series, so with 101 new ones the last counted round had a chance of about one in 30, and all rounds together about one in eight. The estimate from kinds of
+  arrival was too high: 389 of the 566 new kinds belong to the one series of 397 arrivals.
+- *The pieces do not rule a halt out.* The groups of walls that arrive in the run, with the tokens behind them, halt the machine when they come in another order or at other times:
+  from the end `0101`, `0100` with tokens 0 4 0 0, one visit, `010110010110` with 2 0 0 1, two visits, `0100` with 0 4 0 0, and the sixth visit halts. Single walls `010110`
+  alone can do it too; the shortest such series found has five of them. So a proof has to use the order and the times in which a round sends its walls.
 
 **Control** (`end_table.py control`, 5&middot;10<sup>8</sup> steps). Matching visits alone prove little: eight unrelated token
 tapes also spend most visits in these cycles (56% to 77% at the left, 73% to 85% at the right). But the longest stretch

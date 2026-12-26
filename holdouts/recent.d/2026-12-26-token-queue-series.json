@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-26",
+ "prs": [],
+ "kind": "negative",
+ "title": "Two token queue machines: the walls alone do not rule a halt out",
+ "text": "1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA and 1RB1LC_1LA0RE_0LD---_1LB1LD_1RB1RF_0LA0RB: the right end of the tape meets walls in series, from one rest to the next. In 287,327,133 tokens the first machine has shown 384 different series, all harmless, and each round adds more. The same walls in another order can halt the machine, three groups are enough, so a proof must use the order and the times in which a round sends them. The chance that the last counted round ended in a halt was about one in 30 by a rough count. Both machines stay open.",
+ "rests": "computed (series.py)",
+ "machines": [
+  "1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA",
+  "1RB1LC_1LA0RE_0LD---_1LB1LD_1RB1RF_0LA0RB"
+ ]
+}

@@ -329,6 +329,12 @@
    "where": "<code>py/arrivals.py</code>"
   },
   {
+   "level": "trusted",
+   "title": "The walls of the run could halt the machine in another order, so only their order and times can rule a halt out",
+   "text": "Left alone, the right end comes to rest in one of three forms, or it halts. Between two rests it meets a series of arriving groups of walls. The run of state A has 17,988 series before 287,327,133 tokens are taken, 384 different ones, and each round brings more new ones: 101 in the last one. On similar tapes about one in 3,000 new series halts. Three groups of walls that do arrive in the run halt the machine when they come in another order, and five single walls can do it too.",
+   "where": "<code>py/series.py</code>, <code>c/end_series.cpp</code>"
+  },
+  {
    "level": "kernel",
    "title": "A token that is one pair too long is taken in by the wall behind it",
    "text": "Most odd pieces in the runs are a token with one pair 01 too many. Lean proves what becomes of it, for tokens of every size. Each visit makes it a good token and the next one long, so the odd place moves on by one token. A wall in step moves on by two, so it comes nearer with each visit, and when one token is left between them it takes the long one in and nothing odd remains. This holds for any number of tokens between the two, if none of them from the third on is empty. A wall doubled by a second bad meeting turns into a long token in one visit.",
@@ -560,6 +566,7 @@
   "python3 holdouts/1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA/py/end_halts.py   # about 1 minute; with 12000 5 the numbers of the README, about 7 minutes",
   "python3 holdouts/1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA/py/token_run.py   # about 2 minutes: 3,000,000 tokens in both runs",
   "python3 holdouts/1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA/py/arrivals.py   # about 2 minutes; with 287400000 20000 the numbers of the README, about an hour",
+  "python3 holdouts/1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA/py/series.py   # about 2 minutes; with 287400000 20000 the numbers of the README, about an hour",
   "python3 holdouts/1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA/py/end_table.py table   # also: control, family"
  ],
  "explainer": {
@@ -722,7 +729,8 @@
      "<p><b>What if only the walls matter?</b> The proof about longer stretches does not need the whole tape, only the walls that arrive at the stretch. These turn out to be nearly the same for any tape in front: a few hundred tokens into the stretch, almost all of them move in one of the four known ways. But a few tapes behave differently, and in one of about 3,700 test rounds the machine even halted. So the real tapes must have some property that keeps them safe, or the machines halt one day. Which of the two is true is open.</p>",
      "<p><b>How close is a halt?</b> When similar tapes are tried, about one round in 500 ends in a halt, nearly always at the right end of the tape. Nearly half of these halts go the same way: the end of the tape runs through four fixed patterns, and after the last one the halt is certain if no wall comes in between. The real run has shown the first pattern 18 times in rounds 2 to 5 and the second one once. Each time it got away. No rule is known that must save it the next time.</p>",
      "<p><b>A search for the halt.</b> A faster program treats many equal visits to a group of walls as one, and so it follows both runs a hundred times further than before: 302,916,994 and 180,898,381 tokens, and no halt. Each round costs about four to five times as much work as the one before. The right end comes to the first pattern on the way to a halt only a few dozen times in a round, so even now the run has had few chances: 96 so far, where about one in 400 led to a halt on similar tapes.</p>",
-     "<p><b>Why a halt is so rare.</b> Left alone, the right end of the tape goes round in a cycle. It is disturbed only when a wall arrives there, and nearly always the same kind of wall meets the same kind of end: 1,111 kinds in 22,915 arrivals. On similar tapes that do halt, the last arrival before the halt was nearly always of a kind that the real run has not had so far. Each round brings about twice as many arrivals as the one before, but only a few hundred new kinds. By a rough count the last round had a chance of about one in ten to end in a halt.</p>"
+     "<p><b>Why a halt is so rare.</b> Left alone, the right end of the tape goes round in a cycle. It is disturbed only when a wall arrives there, and nearly always the same kind of wall meets the same kind of end: 1,111 kinds in 22,915 arrivals. On similar tapes that do halt, the last arrival before the halt was nearly always of a kind that the real run has not had so far. Each round brings about twice as many arrivals as the one before, but only a few hundred new kinds. By a rough count the last round had a chance of about one in 30 to end in a halt.</p>",
+     "<p><b>Can a halt be ruled out?</b> Not by looking at the walls one by one. Between two rests the right end meets a series of walls. The run has shown 384 different series, all harmless, but every round adds new ones. And the same walls, sent in another order or at other times, can halt the machine: three groups are enough. So a proof would have to show that a round never sends its walls in such an order.</p>"
     ]
    },
    {

@@ -3,7 +3,7 @@
  "prs": [],
  "kind": "structure",
  "title": "Two token queue machines: why the way to a halt opens so rarely",
- "text": "1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA and 1RB1LC_1LA0RE_0LD---_1LB1LD_1RB1RF_0LA0RB: alone, the right end of the tape goes round in a cycle, and only an arriving wall can change that. The run of the first machine has 22,915 arrivals of only 1,111 kinds before 287,327,133 tokens are taken. On similar tapes 49 of 50 halts came after an arrival of a kind that the run had not had. By a rough count the last round had a chance of about one in ten to halt. The two runs were followed to 1,436,446,296 and 826,094,734 tokens, and no halt was found. Computed, not proved; both machines stay open.",
+ "text": "1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA and 1RB1LC_1LA0RE_0LD---_1LB1LD_1RB1RF_0LA0RB: alone, the right end of the tape goes round in a cycle, and only an arriving wall can change that. The run of the first machine has 22,915 arrivals of only 1,111 kinds before 287,327,133 tokens are taken. On similar tapes 49 of 50 halts came after an arrival of a kind that the run had not had. The two runs were followed to 1,436,446,296 and 826,094,734 tokens, and no halt was found. Computed, not proved; both machines stay open.",
  "rests": "computed (arrivals.py)",
  "machines": [
   "1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA",
