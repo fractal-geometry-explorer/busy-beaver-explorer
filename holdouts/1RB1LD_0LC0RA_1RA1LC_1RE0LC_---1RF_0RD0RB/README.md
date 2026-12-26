@@ -1,8 +1,11 @@
 # 1RB1LD_0LC0RA_1RA1LC_1RE0LC_---1RF_0RD0RB
 
-bbchallenge id 726. **It never halts, by computation; not yet a formal proof** (26 December 2026). It can halt only after the regular tail
-`(10)^n` of its tape has run out. Two complete searches, by two programs that share no code, show that the tail never loses more than 47 copies; at step
-1,001,193 it has 202. See [the argument](#it-never-halts-the-tail-loses-at-most-45-copies-26-december-2026).
+<!-- decision note: written by holdouts/decision_banner.py -->
+> **Decided: it never halts**, by a Lean proof that uses native_decide. Text below may date from before the decision and call the machine open. The details are in [`status.json`](status.json).
+
+bbchallenge id 726. **It never halts, proved in Lean** (`never_halts`, `lean/TailNever.lean`, with `native_decide`; 26 December 2026). It can halt only
+after the regular tail `(10)^n` of its tape has run out, and the tail never loses more than 62 copies. See
+[the proof](#the-lean-proof-26-december-2026). The same day two complete searches by C++ programs had shown it first.
 
 | state | read 0 | read 1 |
 |---|---|---|
@@ -13,9 +16,49 @@ bbchallenge id 726. **It never halts, by computation; not yet a formal proof** (
 | E | --- | 1RF |
 | F | 0RD | 0RB |
 
-## It never halts: the tail loses at most 45 copies (26 December 2026)
+## The Lean proof (26 December 2026)
 
-This is a computed result, not a Lean proof. The sections above and below describe the way to it; where they call the machine open, that was before this section.
+Theorem `H726.never_halts : ¬ HaltsFromBlank` in `lean/TailNever.lean`.
+
+**The argument.** Every half tape is a row of runs of ones with single 0s between them. On the right the row ends with the regular tail, `n` runs of length 1.
+
+1. As long as the tail is not used up, no run has 22 or more ones when the machine is in state C (`runs_below_22`, `RunLimitProof.lean`, known before, from
+   step 300,000 on). The proof shows that the machine goes on for ever, so it does not need `halts_needs_short_end`.
+2. One pass of the head, from an empty run to the right and back, is the function `rd` on run lengths. With `p` ones already written and not closed, the
+   next run is read like this: `0` ends the pass; `1` closes `p` and starts again with 1; `3` adds 4 to `p`; `2` adds 4 to `p` and takes one cell
+   from the run after it; `r + 4` closes `p + 2` and leaves `r + 1`. `rd_leads` (`TailPass.lean`) proves this for every row, with the turn at the
+   right end, and that nothing on the way looks like a used-up tail as long as 23 copies are left.
+3. A **claim** `(M, r1 ... rm, loss)` says: read from the tail to the left, the runs are `r1 ... rm`, then one with its length in the set `M`, then
+   *anything*, and the tail has lost at most `loss` copies. All that is used about the unknown part is that its runs are shorter than 22. When a pass
+   comes out of the unknown part it has 1 to 21 ones pending, or 4 to 21 and one cell taken from the next run (`unknown_leads`). Each case is
+   followed until the head leaves the known part again (`settle_ok`, `TailSettle.lean`).
+4. The search (`TailSearch.lean`) starts with the claim that says nothing. Every new claim that no claim in its table covers is followed too. Long
+   claims are cut, which makes them weaker. If the search ends, the claims it has followed are a set that no pass leaves (`search_closed`, `TailClosed.lean`), each with a
+   loss of at most 62.
+5. At step 300,389 the tail has at least 90 copies (`TailStart.lean`). So it never runs out.
+
+The search ends after **93,629,375 claims**. It needs neither the 14,521 pieces nor the hash of the C++ programs: claims are compared exactly, the hash only
+says where to look. `c/run_claims.cpp` is the same search in C++ (four minutes on 4 cores; at most 49 copies lost, claims of up to 44 runs).
+
+| file | what it proves | checked by |
+|---|---|---|
+| `TailRules.lean`, `TailPass.lean` | the moves and the whole pass on rows of runs | kernel; one corner of 75 steps by `native_decide` |
+| `TailSettle.lean`, `TailClosed.lean` | the search is right | kernel |
+| `TailStart.lean` | the tail at step 300,389 | `native_decide`, a second |
+| `TailNever.lean` | the search ends; the machine never halts | `native_decide`, 37 minutes on 4 cores, 4 GB |
+
+```sh
+holdouts/1RB1LD_0LC0RA_1RA1LC_1RE0LC_---1RF_0RD0RB/lean/check.sh         # everything but the last file
+holdouts/1RB1LD_0LC0RA_1RA1LC_1RE0LC_---1RF_0RD0RB/lean/check_never.sh   # the last file, with compiled code loaded
+g++ -O3 -march=native -std=c++17 -pthread -o /tmp/run_claims holdouts/1RB1LD_0LC0RA_1RA1LC_1RE0LC_---1RF_0RD0RB/c/run_claims.cpp
+/tmp/run_claims 22 40 5 4 600 27                                          # the search in C++
+```
+
+`#print axioms never_halts`: `propext`, `Classical.choice`, `Quot.sound` and four `native_decide` evaluations (the run limit, the corner, the start, the search).
+
+## The first searches: the tail loses at most 45 copies (26 December 2026)
+
+This was a computed result, before the Lean proof above, which does not use it. The sections below describe the way to it; where they call the machine open, that was before.
 
 **The argument.**
 
@@ -48,7 +91,7 @@ the first counts a copy that is only half written as lost, and both numbers are 
 
 **What could still be wrong.** The search compares words by a 64-bit hash, so a wrong match is possible in principle but very unlikely (less than 1 in 10^6 for the whole run). An error in
 the program itself is the larger risk. `runs_fall test` compares its steps with passes on random tapes and finds none missing (593 steps).
-A Lean proof would have to follow the cases again; in the smaller searches only about 2% of the cases ever cover another one, so a checker needs to hold only these.
+The Lean proof above removes both doubts.
 
 ```sh
 g++ -O3 -march=native -std=c++17 -o /tmp/tagged_pieces holdouts/1RB1LD_0LC0RA_1RA1LC_1RE0LC_---1RF_0RD0RB/c/tagged_pieces.cpp
