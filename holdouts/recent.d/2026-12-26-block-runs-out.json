@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-26",
+ "prs": [],
+ "kind": "reduction",
+ "title": "One open condition instead of two: the block must run out",
+ "text": "Lean proves that this machine halts from blank tape only if the block at the right end of the tape runs out. The second open condition, that the head never walks back to the far left end, is gone: every trip there comes back safely. The plan to finish by showing that no tape can make the block fall more than 4 words fails, because a tape of 184 pairs makes it fall 5 rounds in a row. The machine stays open.",
+ "rests": "kernel",
+ "machines": [
+  "1RB1RE_1RC0LD_1LB---_1RA1LD_1RA0RF_1RE0LC"
+ ]
+}

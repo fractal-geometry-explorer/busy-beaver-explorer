@@ -15,6 +15,7 @@ The explainer section "The region, round by round" is built from `section.html` 
 - `blockloss.py`: k' >= k - 1 for every region (below).
 - `streak4.py`: follows the known end of the region across rounds (below); does not close.
 - `streak.c`: `batch.c` that also reports the longest run of losing rounds and the numbers of losses and gains.
+- `falls.py`, `fallsearch.cpp`: regions on which the block falls 4 and 5 rounds in a row (26 Dec, see the main README).
 - `pert.py`: single-pair flips and random suffixes of the real region; `mkjson.py`: the explainer data.
 
 ```sh
@@ -64,6 +65,8 @@ At every round start (rounds 1,000 to 200,000) the region ends in `001` or `111`
 ending in `111`, the block has just gained a word (91,578 of 91,578). After `001` the change is -1, 0 or +1, and the
 last 10 pairs written decide which. In 199,000 rounds only one 9-pair ending (`111101001`) is followed by two
 different changes.
+
+*26 December: the second event is proved harmless (`lean/LeftEnd.lean`).*
 
 So a halt needs one of two global events: the block is empty at the start of a round, or a round reads back to the
 left end of the region (the start-up word). Both are unproved.
@@ -216,6 +219,8 @@ thinner than a normal one (w = 50: min -1, which is 4.1 sd, in 3·10^7 windows).
 - From the real fall of 4 after round 1,498,283: the 392 bits the excursion has read force the next six rounds
   (G L G G G L) whatever lies below (`beam.c` with a seed), and 800,000 mutations of the last 700 bits at the peak
   give falls of 0 to 4, never 5.
+
+*26 December: the statement below is false for D = 4, and so is the remark that `LLLL` never occurs; see the main README.*
 
 So fact 1 would follow from a statement about the round map alone: **for every region, the block never falls more
 than D words below any earlier value** (D = 4 fits everything above; the orbit has k ≥ 131 from round 400). Then

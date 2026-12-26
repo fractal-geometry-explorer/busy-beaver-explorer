@@ -920,17 +920,17 @@
    "odds": "H"
   },
   {
-   "tier": "nearly",
-   "title": "Two global events",
+   "tier": "lemma",
+   "title": "The block of the bit-rewriting system never runs out",
    "lead": [],
    "machines": [
     "1RB1RE_1RC0LD_1LB---_1RA1LD_1RA0RF_1RE0LC"
    ],
-   "condition": "Missing: a proof that the block of the bit-rewriting system never runs out and that the head never walks back to the start-up word (two conditions, both growth facts). Inside every round a halt is ruled out (computer check, trusted).",
-   "proved": "Every macro move and both sweeps (Lean).",
+   "condition": "Every round end after step 3,313 has the block word 0011 (cells 01011111) at the right end of the tape.",
+   "proved": "halts_block_empty (lean/LeftEnd.lean, kernel, 26 December): if the machine halts from blank tape, some round end after step 3,313 lacks that word. The second event of the earlier entry, the head walking back to the start-up word, is proved harmless.",
    "odds": "S",
-   "evidence": "23 December: after start-up the machine is a toppling process on a row of digits 0, 1, 2 with a token; over 3·10^7 rounds the block falls 4 words 68 times and never 5, and exhaustive, periodic, annealing and beam searches over regions find none that loses more than 4.",
-   "note": "23 December: the first fact would follow from a bounded-fall statement about the round map alone (not proved; its potential is not local)."
+   "evidence": "Over 3·10^7 rounds the block grows by 0.29 words a round to 8.7 million words, and is never more than 4 words below an earlier value. Random regions behave the same way.",
+   "note": "26 December: a bound on the fall of 4 words for every region, the plan of 23 December, is false. A region of 184 pairs makes the block fall 5 rounds in a row, and Lean has a tape with the right left end and a block of 4 words that halts. A proof has to use what the run itself writes."
   },
   {
    "tier": "lemma",
