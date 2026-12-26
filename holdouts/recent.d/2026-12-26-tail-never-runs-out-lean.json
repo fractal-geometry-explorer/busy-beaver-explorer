@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-26",
+ "prs": [],
+ "kind": "nonhalting",
+ "title": "1RB1LD_0LC0RA_1RA1LC_1RE0LC_---1RF_0RD0RB never halts, now proved in Lean",
+ "text": "The machine can halt only after the regular tail of its tape has run out. Lean now proves that this never happens. The proof keeps only the runs of ones next to the tail and allows anything further left with runs shorter than 22, which was proved before. A search written and proved right in Lean follows every way in which the tail can lose copies; it ends after 93,629,375 cases, with never more than 62 copies lost, and the tail has at least 90 at step 300,389. This replaces the computation over 1.38 billion cases found earlier the same day.",
+ "rests": "native",
+ "machines": [
+  "1RB1LD_0LC0RA_1RA1LC_1RE0LC_---1RF_0RD0RB"
+ ]
+}

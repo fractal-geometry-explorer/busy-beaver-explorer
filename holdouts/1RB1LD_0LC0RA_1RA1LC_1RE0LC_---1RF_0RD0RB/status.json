@@ -8,11 +8,11 @@
  "home": "../index.html",
  "source": "holdouts/1RB1LD_0LC0RA_1RA1LC_1RE0LC_---1RF_0RD0RB/status.json",
  "intro": [
-  "This six-state, two-symbol Turing machine is one of the holdouts left open by the bbchallenge project. A complete computer search shows that it never halts when started on a blank tape; the search is not a formal proof. This page lists what has been established about it, sorted by what each result rests on."
+  "This six-state, two-symbol Turing machine was one of the holdouts left open by the bbchallenge project; Lean proves here that it never halts when started on a blank tape. This page lists what has been established about it, sorted by what each result rests on."
  ],
  "asof": "Status as of 26 December 2026.",
  "verdict": [
-  "<b>Never halts, by computation; not yet a formal proof.</b> The tape is an irregular region of runs of ones separated by single 0s, then a tail <code>(10)^n</code>. Lean proves that the machine can halt only after this tail has run out. A complete search over all tapes made of the 14,521 pieces that can ever occur ends after 1,383,838,809 cases: the tail never loses more than 45 copies, and it has 202 at step 1,001,193. A separately written program with another method gives 47 copies."
+  "<b>It never halts</b>, proved in Lean with <code>native_decide</code> for the long finite check. The tape is an irregular region of runs of ones separated by single 0s, then a tail <code>(10)^n</code>. A halt needs this tail to be used up. Lean follows all possible losses of the tail, whatever stands on the left, until none is left: 93,629,375 claims about the runs next to the tail are closed under every pass of the head, and none has lost more than 62 copies, while the tail has at least 90 at step 300,389. Theorem <code>never_halts</code> in <code>lean/TailNever.lean</code>."
  ],
  "claims": [
   {
@@ -38,6 +38,18 @@
    "title": "No halt in the first 10<sup>7</sup> steps",
    "text": "The same run, evaluated by compiled code.",
    "where": "<code>blank_runs_native</code>, <code>lean/Blank.lean</code>"
+  },
+  {
+   "level": "native",
+   "title": "Never halts",
+   "text": "The machine never halts from blank tape. The last step is a search over 93,629,375 claims about the runs next to the tail, run by compiled code; that the search is right, that its table compares claims exactly, and that every pass of the machine follows the rule it uses is proved.",
+   "where": "<code>never_halts</code>, <code>lean/TailNever.lean</code>, <code>lean/check_never.sh</code>"
+  },
+  {
+   "level": "native",
+   "title": "The rule for a pass, for every tape",
+   "text": "One pass of the head over the runs of ones, out to the right end and back, follows a short rule on run lengths, for every row of runs with at least 23 copies of the tail. It loses at most one copy.",
+   "where": "<code>rd_leads</code>, <code>lean/TailPass.lean</code>"
   },
   {
    "level": "trusted",
@@ -96,7 +108,7 @@
   {
    "level": "heuristic",
    "title": "Why it is hard",
-   "text": "The machine halts only when D reads 0 with a 0 to its right (E reading 0 is its only undefined transition). The irregular region looks like the output of a process with long-range signals rather than a counter, and passes can shorten the tail many times in a row. That is why the usual deciders fail and the search that settles it needs more than a billion cases.",
+   "text": "The machine halts only when D reads 0 with a 0 to its right (E reading 0 is its only undefined transition). The irregular region looks like the output of a process with long-range signals rather than a counter, and passes can shorten the tail many times in a row. That is why the usual deciders fail and the search that settles it needs tens of millions of cases.",
    "where": ""
   },
   {
@@ -158,28 +170,23 @@
    "title": "No 22 ones in a row, at the level of single steps",
    "text": "For every step from 300,000 on: either the regular stretch at the right end has run out before, or the tape has no 22 ones in a row whenever the machine is in state C, and no 41 ones in a row in any state. While a pass eats one run and writes another, the two can touch at the head, so the second number has to be larger. The certificate is a closed set of 2,387,598 situations given by two automata that follow the 347 patterns, checked by compiled code. It does not bound what the tail can lose.",
    "where": "<code>runs_below_22</code>, <code>runs_below_41</code>, <code>lean/RunLimitProof.lean</code>, <code>tools/lean/TM/DfaPairRuns.lean</code>"
-  },
-  {
-   "level": "open",
-   "title": "A formal proof",
-   "text": "The machine never halts by computation. A proof checked by Lean or Coq would have to follow the cases again, or find a shorter reason why the tail cannot run out.",
-   "where": ""
   }
  ],
  "check": [
   ". /etc/profile.d/lean.sh      # after scripts/setup-lean.sh",
   "holdouts/1RB1LD_0LC0RA_1RA1LC_1RE0LC_---1RF_0RD0RB/lean/check.sh",
+  "holdouts/1RB1LD_0LC0RA_1RA1LC_1RE0LC_---1RF_0RD0RB/lean/check_never.sh   # the long last step of the proof, about 40 minutes on 4 cores, 4 GB",
   "gcc -O2 -o turns holdouts/1RB1LD_1LC0RE_1LA0LD_0LB0LE_0RB0LF_1RE---/c/turns.c && ./turns 1RB1LD_0LC0RA_1RA1LC_1RE0LC_---1RF_0RD0RB 1000000000 100000 0",
   "python3 holdouts/1RB1LD_0LC0RA_1RA1LC_1RE0LC_---1RF_0RD0RB/py/route.py        # rewrites lean/Route.lean",
   "g++ -O3 -march=native -std=c++17 -pthread -o runs_fall holdouts/1RB1LD_0LC0RA_1RA1LC_1RE0LC_---1RF_0RD0RB/c/runs_fall.cpp && ./runs_fall rule   # the rule for a pass; README, first section, for the full search (2.5 hours, 12 GB)"
  ],
  "explainer": {
-  "lede": "No, by computation. This machine builds an irregular sequence of runs of ones, mostly 2, 6 or 10 long, next to a tail of 10s. It can halt only when the tail has run out. A complete search over all sequences that can occur shows that the tail never loses more than 45 copies of 10, and it soon has hundreds. This page runs the real machine in your browser and shows what is known.",
+  "lede": "No, it runs for ever. This machine builds an irregular sequence of runs of ones, mostly 2, 6 or 10 long, next to a tail of 10s. It can halt only when the tail has run out. Lean follows every way in which the tail can get shorter, whatever the sequence is, and proves that it never loses more than 62 copies of 10; it soon has hundreds. This page runs the real machine in your browser and shows what is known.",
   "facts": [
    {
-    "level": "trusted",
-    "value": "45 copies",
-    "text": "The most the tail can ever lose, by a complete search over 1.38 billion cases; it has 202 at step 1,001,193."
+    "level": "native",
+    "value": "never halts",
+    "text": "Proved in Lean (kernel and <code>native_decide</code> for a search over 93,629,375 claims)."
    },
    {
     "level": "trusted",
@@ -254,7 +261,7 @@
     "eyebrow": "Where it gets hard",
     "heading": "Why it never halts",
     "html": [
-     "<p>The machine halts only when D reads 0 with a 0 to its right, and Lean proves that this needs the tail of <code>10</code>s to have run out. Passes of the head from the left can shorten the tail. A complete search followed every tape made of the 14,521 pieces that can ever occur, 1.38 billion cases, whatever stands on the left: the tail never falls more than 45 copies below an earlier value. At step 1,001,193 it has 202 copies, so it never runs out. A second program with another method gives 47 copies. This is a computation, not a formal proof.</p>"
+     "<p>The machine halts only when D reads 0 with a 0 to its right, and this needs the tail of <code>10</code>s to have run out. Passes of the head from the left can shorten the tail, by one copy at a time. Lean follows all of them: it keeps only the runs next to the tail, allows anything further left, and drops a case when an older one covers it. After 93,629,375 cases no new one is left, and none has lost more than 62 copies. At step 300,389 the tail has at least 90, so it never runs out. The first searches, by C++ programs over more than a billion cases, had given the same answer.</p>"
     ]
    },
    {
@@ -262,7 +269,7 @@
     "eyebrow": "Next",
     "heading": "What to try next",
     "html": [
-     "<p><b>Next step.</b> A formal proof: either a checker in Lean that follows the 1.38 billion cases again, or a shorter reason why the tail cannot run out.</p>"
+     "<p><b>Next step.</b> The machine is settled. Two others have a tail of the same kind, <code>1RB1LA_1RC1RD_0LA0LD_1RE1LC_0RF0LF_---0RA</code> and <code>1RB0RD_0LC1LD_1RA1LA_1RE1LB_---0RF_1RA1RF</code>, but there the loss has no fixed limit, so they need another idea.</p>"
     ]
    },
    {
@@ -278,8 +285,8 @@
    }
   ]
  },
- "summary": "An irregular region of runs of ones (mostly 2, 6 and 10 long) beside a tail of 10s. A halt needs the tail to run out (Lean); a complete search over 1.38 billion cases shows that it never loses more than 45 copies, and it has 202 at step 1,001,193: never halts, by computation.",
- "family": "irregular region beside a tail that never runs out (never halts, by computation)",
+ "summary": "Never halts (Lean, with native_decide): an irregular region of runs of ones (mostly 2, 6 and 10 long) beside a tail of 10s. A halt needs the tail to run out; a checked search over all losses of the tail ends, and it never loses more than 62 copies.",
+ "family": "irregular region beside a tail that never runs out (never halts, Lean)",
  "decision": "nonhalting",
- "decision_level": "trusted"
+ "decision_level": "native"
 }

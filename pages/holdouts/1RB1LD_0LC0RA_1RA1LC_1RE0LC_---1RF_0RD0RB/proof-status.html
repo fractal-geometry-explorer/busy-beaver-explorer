@@ -81,14 +81,14 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="crumb"><a href="../index.html">Busy Beaver Explorer</a> / holdouts / 1RB1LD_0LC0RA_1RA1LC_1RE0LC_---1RF_0RD0RB</p>
     <h1>What is known about 1RB1LD_0LC0RA_1RA1LC_1RE0LC_---1RF_0RD0RB</h1>
     <p class="machine">1RB1LD_0LC0RA_1RA1LC_1RE0LC_---1RF_0RD0RB</p>
-    <p class="stand computed"><b>Computed, not proved: it never halts</b><span>An exact accelerated computation in this repository finds this. It is not a Lean proof of the whole run; the ledger below says what each part rests on.</span></p>
-    <p>This six-state, two-symbol Turing machine is one of the holdouts left open by the bbchallenge project. A complete computer search shows that it never halts when started on a blank tape; the search is not a formal proof. This page lists what has been established about it, sorted by what each result rests on.</p>
+    <p class="stand here"><b>Decided: it never halts</b><span>Proved in this repository, checked by Lean. The ledger below says what each part rests on.</span></p>
+    <p>This six-state, two-symbol Turing machine was one of the holdouts left open by the bbchallenge project; Lean proves here that it never halts when started on a blank tape. This page lists what has been established about it, sorted by what each result rests on.</p>
     <p class="asof">Status as of 26 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
-      <p><b>Never halts, by computation; not yet a formal proof.</b> The tape is an irregular region of runs of ones separated by single 0s, then a tail <code>(10)^n</code>. Lean proves that the machine can halt only after this tail has run out. A complete search over all tapes made of the 14,521 pieces that can ever occur ends after 1,383,838,809 cases: the tail never loses more than 45 copies, and it has 202 at step 1,001,193. A separately written program with another method gives 47 copies.</p>
+      <p><b>It never halts</b>, proved in Lean with <code>native_decide</code> for the long finite check. The tape is an irregular region of runs of ones separated by single 0s, then a tail <code>(10)^n</code>. A halt needs this tail to be used up. Lean follows all possible losses of the tail, whatever stands on the left, until none is left: 93,629,375 claims about the runs next to the tail are closed under every pass of the head, and none has lost more than 62 copies, while the tail has at least 90 at step 300,389. Theorem <code>never_halts</code> in <code>lean/TailNever.lean</code>.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -147,6 +147,16 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>No halt in the first 10<sup>7</sup> steps</h3>
         <p>The same run, evaluated by compiled code.</p>
         <p class="where"><code>blank_runs_native</code>, <code>lean/Blank.lean</code></p>
+      </div>
+      <div class="card">
+        <h3>Never halts</h3>
+        <p>The machine never halts from blank tape. The last step is a search over 93,629,375 claims about the runs next to the tail, run by compiled code; that the search is right, that its table compares claims exactly, and that every pass of the machine follows the rule it uses is proved.</p>
+        <p class="where"><code>never_halts</code>, <code>lean/TailNever.lean</code>, <code>lean/check_never.sh</code></p>
+      </div>
+      <div class="card">
+        <h3>The rule for a pass, for every tape</h3>
+        <p>One pass of the head over the runs of ones, out to the right end and back, follows a short rule on run lengths, for every row of runs with at least 23 copies of the tail. It loses at most one copy.</p>
+        <p class="where"><code>rd_leads</code>, <code>lean/TailPass.lean</code></p>
       </div>
       <div class="card">
         <h3>A halt needs the regular stretch at the right end to run out first</h3>
@@ -231,7 +241,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
       </div>
       <div class="card">
         <h3>Why it is hard</h3>
-        <p>The machine halts only when D reads 0 with a 0 to its right (E reading 0 is its only undefined transition). The irregular region looks like the output of a process with long-range signals rather than a counter, and passes can shorten the tail many times in a row. That is why the usual deciders fail and the search that settles it needs more than a billion cases.</p>
+        <p>The machine halts only when D reads 0 with a 0 to its right (E reading 0 is its only undefined transition). The irregular region looks like the output of a process with long-range signals rather than a counter, and passes can shorten the tail many times in a row. That is why the usual deciders fail and the search that settles it needs tens of millions of cases.</p>
       </div>
       <div class="card">
         <h3>Draft rule table (batch decode pass, 2026-12-21): open-ended</h3>
@@ -245,17 +255,13 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
       </div>
     </div>
     <h3><span class="tag t-open">open</span> Open</h3>
-    <div class="cards">
-      <div class="card open">
-        <h3>A formal proof</h3>
-        <p>The machine never halts by computation. A proof checked by Lean or Coq would have to follow the cases again, or find a shorter reason why the tail cannot run out.</p>
-      </div>
-    </div>
+    <p class="empty">Nothing yet.</p>
   </section>
   <section aria-labelledby="h-check">
     <h2 id="h-check">Check it yourself</h2>
     <pre><code>. /etc/profile.d/lean.sh      # after scripts/setup-lean.sh
 holdouts/1RB1LD_0LC0RA_1RA1LC_1RE0LC_---1RF_0RD0RB/lean/check.sh
+holdouts/1RB1LD_0LC0RA_1RA1LC_1RE0LC_---1RF_0RD0RB/lean/check_never.sh   # the long last step of the proof, about 40 minutes on 4 cores, 4 GB
 gcc -O2 -o turns holdouts/1RB1LD_1LC0RE_1LA0LD_0LB0LE_0RB0LF_1RE---/c/turns.c &amp;&amp; ./turns 1RB1LD_0LC0RA_1RA1LC_1RE0LC_---1RF_0RD0RB 1000000000 100000 0
 python3 holdouts/1RB1LD_0LC0RA_1RA1LC_1RE0LC_---1RF_0RD0RB/py/route.py        # rewrites lean/Route.lean
 g++ -O3 -march=native -std=c++17 -pthread -o runs_fall holdouts/1RB1LD_0LC0RA_1RA1LC_1RE0LC_---1RF_0RD0RB/c/runs_fall.cpp &amp;&amp; ./runs_fall rule   # the rule for a pass; README, first section, for the full search (2.5 hours, 12 GB)</code></pre>

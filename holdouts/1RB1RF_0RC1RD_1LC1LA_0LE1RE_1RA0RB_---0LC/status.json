@@ -8,25 +8,13 @@
  "home": "../index.html",
  "source": "holdouts/1RB1RF_0RC1RD_1LC1LA_0LE1RE_1RA0RB_---0LC/status.json",
  "intro": [
-  "Nobody knows whether this six-state machine halts from blank tape. It is one of three G13 holdouts with the same behaviour (the others are <code>1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA</code> and <code>1RB0LA_1RC---_0LD1RD_0RB0RE_0RF0LD_1LF0LA</code>): a solid wall of 1s that grows to the right by 3 cells every time the head comes back to it, and in front of it a short list of blocks of 1s that the head rewrites on every pass, following a recursive rule found from the simulation and checked on more than a million passes. This page says what that rule is, what is checked, and what is still open."
+  "This six-state, two-symbol Turing machine was one of the holdouts left open by the bbchallenge project. A Coq proof by Eric Marion, published on 26 December 2026 and rebuilt here from source, shows that it never halts when started on a blank tape. Two holdouts with the same pass rule, <code>1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA</code> and <code>1RB0LA_1RC---_0LD1RD_0RB0RE_0RF0LD_1LF0LA</code>, are still open. This page lists what has been established, sorted by what each result rests on."
  ],
- "asof": "Status as of 25 December 2026.",
+ "asof": "Status as of 26 December 2026.",
  "verdict": [
-  "<b>The question is open.</b> The run is understood at the level of passes: between two visits of the head to the wall the list of blocks changes by a short recursive rule, and every one of the 1,901,400 wall visits in the first 10<sup>9</sup> steps follows it (C simulator plus <code>py/passmap.py</code>, not a proof). The rule itself never halts; what is not understood is the rare pass in which the list reaches the wall, where in the sibling machine <code>1RB0LA_1RC---_0LD1RD_0RB0RE_0RF0LD_1LF0LA</code> the whole structure collapses and restarts. Lean proves the bounded runs and that the machine halts if and only if the run reaches <code>E&gt;0 1 0</code>, and that this needs <code>E&gt;0 1 1 1 0</code> first. An accelerated run past 10<sup>22</sup> cells (jumps tested, not proved) finds no halt; the counter restarts again and again and leaves marks behind. The pattern cannot be excluded by the shape of the tape: changing one block length in the real tape of move 5,150 (12 to 25, 29, ... or 49) makes it occur, though none of those tapes halts."
+  "<b>Decided by an outside Rocq proof: it never halts.</b> <a href=\"https://github.com/emmarion/bb6-175438\">Eric Marion's proof</a> (26 December 2026, written by AI agents under Marion's direction) was rebuilt here from source with Coq 8.20.1: all 8,749 files compile, and it uses no axioms (<code>Print Assumptions</code>). A second statement of the machine, written here independently, follows from it. In outline: the run builds deeper and deeper stacks of counters, one level after another; the blank tape reaches level 18, and every level from 18 on leads to the next one, by four cases that depend on the level modulo 4. Everything else on this page is what this repository found on its own, which by itself does not settle the question.",
+  "<b>Before the outside proof: what this repository found.</b> The run is understood at the level of passes: between two visits of the head to the wall the list of blocks changes by a short recursive rule, and every one of the 1,901,400 wall visits in the first 10<sup>9</sup> steps follows it (C simulator plus <code>py/passmap.py</code>, not a proof). The rule itself never halts; what is not understood is the rare pass in which the list reaches the wall, where in the sibling machine <code>1RB0LA_1RC---_0LD1RD_0RB0RE_0RF0LD_1LF0LA</code> the whole structure collapses and restarts. Lean proves the bounded runs and that the machine halts if and only if the run reaches <code>E&gt;0 1 0</code>, and that this needs <code>E&gt;0 1 1 1 0</code> first. An accelerated run past 10<sup>22</sup> cells (jumps tested, not proved) finds no halt; the counter restarts again and again and leaves marks behind. The pattern cannot be excluded by the shape of the tape: changing one block length in the real tape of move 5,150 (12 to 25, 29, ... or 49) makes it occur, though none of those tapes halts."
  ],
- "halting_odds": {
-  "asof": "8 December 2026",
-  "log10_p_ever": null,
-  "p_ever": "small: near misses died out early",
-  "p_hunt": "negligible",
-  "outlook": "unlikely",
-  "route": "proof",
-  "target": "receding",
-  "model": "The same pass map as two G13 siblings; the only halting pattern E> 0 1 0 needs E on a 0, which happened 73 times in 10^9 steps, the last at step 459,739, and never with 1 0 next; what the rare wall passes do is not proved.",
-  "proof": "Approaches to the halting configuration die out as the numbers grow; a size or monotonicity lemma is the natural route.",
-  "basis": "status claims 'State E reads a 0 only 73 times in 10^9 steps' and 'The only way to halt' (kernel)",
-  "confidence": "medium"
- },
  "claims": [
   {
    "level": "kernel",
@@ -121,8 +109,8 @@
   },
   {
    "level": "open",
-   "title": "Does it halt from blank tape?",
-   "text": "Not known. Lean reduces the question to one pattern: the machine halts if and only if the run reaches <code>E&gt;0 1 0</code> (<code>halts_iff_crit</code>). Missing for a non-halting proof: Lean proofs of the pass rules for every list (they are recursive, so they need an induction on the list), and above all a rule for the passes that reach the wall, where the wall is erased, the structure restarts from the left end of the tape and later absorbs its own debris. Only a few such restarts have been seen, so their rule has to be derived from the machine, not fitted to data.",
+   "title": "A proof of our own",
+   "text": "The outside proof settles the machine. This repository's own results reduce a halt to one pattern (<code>halts_iff_crit</code>) but do not exclude it. A much shorter proof should be possible; the outside one has about 753,000 lines.",
    "where": "",
    "hand": true
   }
@@ -132,10 +120,11 @@
   "holdouts/1RB1RF_0RC1RD_1LC1LA_0LE1RE_1RA0RB_---0LC/lean/check.sh",
   "gcc -O2 -o triage tools/c/triage.c && ./triage 1RB1RF_0RC1RD_1LC1LA_0LE1RE_1RA0RB_---0LC 1000000000",
   "python3 holdouts/1RB1RF_0RC1RD_1LC1LA_0LE1RE_1RA0RB_---0LC/py/passmap.py 1RB1RF_0RC1RD_1LC1LA_0LE1RE_1RA0RB_---0LC 1000000000",
-  "gcc -O2 -o /tmp/crit holdouts/1RB1RF_0RC1RD_1LC1LA_0LE1RE_1RA0RB_---0LC/c/crit.c && /tmp/crit 1RB1RF_0RC1RD_1LC1LA_0LE1RE_1RA0RB_---0LC 1000000000 E"
+  "gcc -O2 -o /tmp/crit holdouts/1RB1RF_0RC1RD_1LC1LA_0LE1RE_1RA0RB_---0LC/c/crit.c && /tmp/crit 1RB1RF_0RC1RD_1LC1LA_0LE1RE_1RA0RB_---0LC 1000000000 E",
+  "holdouts/1RB1RF_0RC1RD_1LC1LA_0LE1RE_1RA0RB_---0LC/coq/check.sh      # the outside proof and our own statement of it: Coq 8.20.1, about 12 CPU hours"
  ],
  "explainer": {
-  "lede": "Nobody knows yet. The machine builds a solid wall of 1s that grows by 3 cells per pass, and in front of it the head shuttles over a short list of blocks that changes like a counter whose digits are counters. This page shows the rule and how far it has been checked.",
+  "lede": "It never halts: Eric Marion's Coq proof of 26 December 2026, rebuilt here from source, shows it. The machine builds a solid wall of 1s that grows by 3 cells per pass, and in front of it the head shuttles over a short list of blocks that changes like a counter whose digits are counters. This page shows the rule and how far this repository had checked it.",
   "facts": [
    {
     "level": "trusted",
@@ -194,11 +183,11 @@
    },
    {
     "id": "collapse",
-    "eyebrow": "The open part",
+    "eyebrow": "The hard part",
     "heading": "When the list reaches the wall",
     "html": [
      "<p>The rule needs a number left of the first empty block. When the empty block is the first entry, or when <code>a 1 0</code> has the wall itself as a, the wall takes part in the pass. In the sibling machine <code>1RB0LA_1RC---_0LD1RD_0RB0RE_0RF0LD_1LF0LA</code> this led, at step 1,858,969, to a <b>collapse</b>: the list became <code>1 T0</code>, the tail swallowed the wall, and the head swept left over a stack of older walls of lengths 8192, 2048, 512, 128, 32 (each a quarter of the one before), erasing them, before a new wall started growing. So the machine has epochs, and walls of sizes 2&middot;4<sup>k</sup> point to a regular structure in them.</p>",
-     "<p>For this machine, 0 of the passes in the first 10<sup>9</sup> steps reached the wall. A proof that the machine never halts would need the pass rules proved for every list (an induction on the list in Lean) and a description of what happens at the wall, including the collapses. Neither is done yet.</p>"
+     "<p>For this machine, 0 of the passes in the first 10<sup>9</sup> steps reached the wall. What happens there, for ever larger counters, is the part this repository did not settle.</p><p><a href=\"https://github.com/emmarion/bb6-175438\">Eric Marion's Coq proof</a> settles it another way. It cuts the run into levels, each a deeper stack of counters than the one before. It shows that the blank tape reaches level 18, and that every level from 18 on leads to the next. So the run never ends. We compiled all of it here; it uses no axioms.</p>"
     ]
    },
    {
@@ -209,7 +198,7 @@
     "html": [
      "<p>Lean now proves where a halt has to come from: the run from blank tape halts if and only if it reaches <code>E&gt;0 1 0</code>. F is entered only by A1 = 1RF; A is entered by C1 = 1LA, which leaves a 1 right of the head, and by E0 = 1RA. So the halt is <code>E&gt;0 1 0</code>, <code>1 A&gt;1 0</code>, <code>1 1 F&gt;0</code>; every other way into the halting transition is ruled out by a small invariant (while no such configuration has occurred, A on a 1 has a 1 on its right and F reads a 1), checked transition by transition.</p>",
      "<p>In the first 10<sup>9</sup> steps the head is in state E on a 0 exactly 73 times: 69 times with <code>0 0 0</code> to its right (last at step 459,739), once with <code>0 0 1</code> (step 2,506) and 3 times with <code>0 1 1</code> (last at step 241,338); a 1 never follows directly, so the critical <code>1 0</code> did not occur. (C simulator, <code>c/crit.c</code>; a count, not a proof.)</p>",
-     "<p>So the open question is exactly whether a restart of the structure can ever put that pattern under the head.</p>"
+     "<p>So a halt would need a restart of the structure to put that pattern under the head. By the outside proof this never happens.</p>"
     ]
    },
    {
@@ -226,7 +215,8 @@
    }
   ]
  },
- "family": "recursive counter riding a growing wall",
- "summary": "A solid block grows to the right at one cell per pass; in front of it the head shuttles over a short list of blocks 1^(3k) that changes like a recursive counter, the same pass map as two other G13 machines. Accelerated run: no halt in 1.71e10 steps.",
- "decision": "open"
+ "family": "recursive counter riding a growing wall (never halts, proved outside)",
+ "summary": "A solid block grows to the right at one cell per pass; in front of it the head shuttles over a short list of blocks 1^(3k) that changes like a recursive counter, the same pass map as two other G13 machines. Decided outside: Eric Marion's Coq proof (emmarion/bb6-175438, 26 December 2026) shows that it never halts (rebuilt here, no axioms).",
+ "decision": "nonhalting",
+ "decision_level": "outside"
 }
