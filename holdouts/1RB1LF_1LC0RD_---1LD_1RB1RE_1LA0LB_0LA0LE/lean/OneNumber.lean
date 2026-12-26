@@ -17,7 +17,7 @@ On the way (`turn` by `turn`): the single `100` becomes a mark `110` left of the
 old run `100` by `100` (2b+1 turns), each time adding 3 to the gap behind it; then the head passes the mark, turns round at the
 left end, and on its way back leaves a single `100` in the place of the mark.
 
-What this does not say: how the big block sends the head in again.
+How the right end sends the head in again: `RightEnd.lean`.
 -/
 
 namespace H34042

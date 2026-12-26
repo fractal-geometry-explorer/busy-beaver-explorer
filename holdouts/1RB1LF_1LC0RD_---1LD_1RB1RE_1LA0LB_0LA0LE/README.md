@@ -99,7 +99,21 @@ with N the long block. For example at step 547,364,700: `1^1 [19] 1^19 [13] 1^25
   and only its first gap changes: it grows by 2. A gap `(10)^(n+1)` here is the number n of the list, a run `(100)^(2r)` the number `[6r+1]`,
   the single `100` the mark `[2]`, which gives the rule above (this reading is not part of the theorem). The first turn makes a mark `110` and a new run, each of the next 2b+1 turns moves
   one `100` from the old run into the gap, and only the last turn reaches the left end. The parts are proved by `py/number_rules.py` (`lean/NumberRules.lean`). The theorem
-  does not say how the big block sends the head in again, so it does not decide the machine.
+  does not say how the big block sends the head in again; the next point does.
+- **The right end is proved too, up to one case (26 December 2026).** `lean/RightEnd.lean`: the head leaves the row in B (`1 B>`) or E (`101 E>`)
+  and comes back as `A> 1010`, and what stands to the right changes by a small table, for all sizes:
+
+  | right end | after B | after E |
+  |---|---|---|
+  | block, first form: `1^(6m+11) 011` | second form | second form |
+  | block, second form: `1^(6m+14)` | first form | a round ends |
+  | last gap `(10)^n 11` | one `10` fewer | gap with a flaw |
+  | gap with a flaw, `(10)^n 11 01010 1011` or `(10)^n 111 01010 11` | the other flaw (one `10` fewer every second time) | a round ends |
+
+  So the block keeps its length for as long as numbers of the row are rewritten (`number_with_block`, whole tapes with blank on both sides).
+  `lean/RoundEnd.lean`, theorem `round_end`, is the case "second form, E" with a last gap of at least 3: the 6m+14 ones become a last gap `(10)^(4m+10)`, with a
+  single `100` in front of it. The parts are proved by `py/number_rules.py end`; `py/check_right_end.py` compares the theorems with the plain machine.
+  Not done: the other round end, where a gap with a flaw turns into the next block, and rows with more than one mark.
 - **Small numbers matter exactly (heuristic).** `c/redraw.cpp` redraws all long stretches `1^n`, `(10)^n`, `(100)^n` on the
   tape again and again during a run, keeping remainders (mod 6, 6 and 2). With numbers kept exactly only below 7, 6 and 3,
   45 runs halt in 8.9·10^10 steps. Below 13, 12 and 6: none in 8.5·10^10 steps (one run in five or six was stopped
@@ -122,7 +136,7 @@ with N the long block. For example at step 547,364,700: `1^1 [19] 1^19 [13] 1^25
   a few continuations that all seem safe. A proof would have to show this for all sizes of the numbers.
 
 What is left: exact rules for the steps of this table (they depend on where in the list the marks are when the block is used
-up), and how the big block sends the head back into the list.
+up), the round end at which the last gap turns into the next block, and rows with several marks.
 
 ## A fast exact simulator, and no late halt (26 December 2026)
 
