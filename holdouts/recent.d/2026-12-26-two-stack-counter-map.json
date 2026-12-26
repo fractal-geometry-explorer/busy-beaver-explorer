@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-26",
+ "prs": [],
+ "kind": "structure",
+ "title": "The two-stack counter is one map on words",
+ "text": "1RB1LE_0RC0RA_0RD1RF_1LD1LA_0LA0LE_0LB--- iterates one letter-by-letter map from the blank word; the regular part has a closed form, proved in Lean. Real words with a piece cut out, all of whose 81-bit windows are genuine, can halt, so short patterns cannot rule a halt out. The machine stays open.",
+ "rests": "heuristic",
+ "machines": [
+  "1RB1LE_0RC0RA_0RD1RF_1LD1LA_0LA0LE_0LB---"
+ ]
+}

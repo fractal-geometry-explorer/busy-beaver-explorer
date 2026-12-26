@@ -326,4 +326,45 @@ theorem regular (k q : Nat) (s : List (Nat × Nat)) (a : Tok) (t : List Tok) (L 
         obtain ⟨d, hd⟩ := e2
         exact halts_of_meet (e.trans hd) hd
 
+/-! ### The regular counter as one map on words
+
+`Pow n t t'` says that `t'` is `t` after `n` applications of the map `τ (G^a Z t) = Z^a G τ^a(t)`. -/
+
+inductive Pow : Nat → List Tok → List Tok → Prop
+  | zero (t : List Tok) : Pow 0 t t
+  | succ {n a : Nat} {t t' u : List Tok} : Pow a t t' → Pow n (List.replicate a .z ++ .g :: t') u →
+      Pow (n + 1) (List.replicate a .g ++ .z :: t) u
+
+theorem halts_gs (a k q : Nat) (s : List (Nat × Nat)) (t : List Tok) (L w : Tape) :
+    Halts trans (reg k q s (List.replicate a .g ++ t) L w) ↔ Halts trans (reg (k + a) (q + 2 * a) s t L w) := by
+  induction a generalizing k q with
+  | zero => exact Iff.rfl
+  | succ a ih =>
+    have h : steps (24 * k + 40) (reg k q s (List.replicate (a + 1) .g ++ t) L w) =
+        some (reg (k + 1) (q + 2) s (List.replicate a .g ++ t) L w) := by
+      rw [List.replicate_succ, List.cons_append]; exact reg_g k q s _ L w
+    have h0 := halts_of_meet h (n := 0) (c' := reg (k + 1) (q + 2) s (List.replicate a .g ++ t) L w) rfl
+    rw [h0, ih, show k + 1 + a = k + (a + 1) by omega, show q + 2 + 2 * a = q + 2 * (a + 1) by omega]
+
+theorem halts_carry (i y q : Nat) (s : List (Nat × Nat)) (t : List Tok) (L w : Tape) :
+    Halts trans (reg 0 (4 * i + 3) ((y, q) :: s) (.z :: t) L w) ↔
+      Halts trans (reg y (q + 1) s (List.replicate (i + 1) .z ++ .g :: t) L w) := by
+  have e2 : ∃ d, steps 2 (reg y (q + 1) s (List.replicate (i + 1) .z ++ .g :: t) L w) = some d := by
+    unfold reg T; rw [word_zs, ← rep_zero_cells]
+    exact ⟨_, read_10 _ _ _⟩
+  obtain ⟨d, hd⟩ := e2
+  exact halts_of_meet ((reg_carry i y q s t L w).trans hd) hd
+
+/-- Counting `n` down to 0 on the letter `Z` applies `τ` to the rest of the word `n` times and makes the open run
+`2 n` longer; every nested counter that is pushed and popped on the way is accounted for. -/
+theorem halts_pow {n : Nat} {t u : List Tok} (h : Pow n t u) (q : Nat) (s : List (Nat × Nat)) (L w : Tape) :
+    Halts trans (reg n q s (.z :: t) L w) ↔ Halts trans (reg 0 (q + 2 * n) s (.z :: u) L w) := by
+  induction h generalizing q s with
+  | zero t => exact Iff.rfl
+  | @succ n a t t' u _ _ ih1 ih2 =>
+    refine (halts_of_meet (n := 0) (reg_z n q s _ L w) rfl).trans ?_
+    rw [halts_gs, Nat.zero_add, ih1, show 3 + 2 * a + 2 * a = 4 * a + 3 by omega, halts_carry]
+    refine (ih2 (q + 1 + 1) s).trans ?_
+    rw [show q + 1 + 1 + 2 * n = q + 2 * (n + 1) by omega]
+
 end H103399
