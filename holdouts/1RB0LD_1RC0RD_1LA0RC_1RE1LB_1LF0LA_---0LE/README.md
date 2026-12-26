@@ -110,3 +110,27 @@ start, 228 right), 17,521 ones.
 `lean/Untouched.lean` (kernel, written by `tools/haltside/lean_cert.py`): `halt_untouched`, if the run from blank tape halts, the
 head is then on a cell it has never visited, with untouched tape all the way to the left. How often the head reaches that end is in
 [HALT_SIDE.md](../HALT_SIDE.md).
+
+
+## The left end decides (26 December 2026)
+
+A halt can only happen at the left end of the tape (`halt_untouched` above), so what the head meets there is the whole
+question.
+
+- **Every lap meets the left end the same way (computed).** From step 1,614 to 2&middot;10<sup>9</sup>, all 8,280
+  arrivals at a new leftmost cell are B stepping onto blank tape with `1 0 0 0 1 0 0 1 0 0` on its right (60 cells
+  checked to 10<sup>9</sup>: identical too). This is the copying of the tape seen from the left: the left sweep always
+  reaches the end in its state `L2` (B). The only other arrival is the first one, at step 664 (A).
+- **That turn is safe (Lean, kernel, `lean/LeftEnd.lean`).** `left_turn`: from `0^inf B> 0 1 0 0 0 1 0 0 1 0 0` and
+  any tape to the right, 137 steps go 4 cells further left and leave rightward in C,
+  `0^inf 1 1 1 0 1 1 0 1 1 0 1 1 1 1 0 C>`, without halting and without reading past the word. So, with
+  `halt_untouched`: **if the machine halts, some arrival at a new leftmost cell is not of this form.**
+- **One phase off it halts at once (Lean, kernel).** The same left end met by D (`L0`) reaches F on a 0, the halting
+  configuration, in 7 steps (`left_halt_D`); met by A (`L1`), in 8 (`left_halt_A`).
+
+So the machine survives because the left sweep arrives at the left end in the same one of its three phases every lap.
+The left sweep counts blocks `1^(2k) 0` mod 3 (`lean/LeftPass.lean`) and the body it crosses is the same every lap,
+so this is a mod-3 invariant of what the zone at the right end hands over each lap. Proving it is the open step: a
+conserved residue of the zone's token word under one lap, or the body copy (point 3 above) together with the phase
+in which the left sweep leaves the zone. (`py/left_end.py` writes the Lean file; the arrival count is from a direct
+C simulation.)
