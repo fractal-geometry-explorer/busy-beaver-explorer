@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-26",
+ "prs": [],
+ "kind": "lean",
+ "title": "Blocks machine: a whole stretch of drain trips in one Lean theorem",
+ "text": "For 1RB0RE_1LC0RE_1LA1LD_0LB1LF_1RC1RA_1LB--- the parities of the blocks are proved to encode a binary number that goes up by one per drain trip, with the trip stopping at its number of trailing ones. So any number of drain trips in a row has a closed form: the last block gains three copies per trip and each other block loses one copy per trip that stops just below it. This covers every drain of one wrap of the counter. The machine stays open.",
+ "rests": "Lean kernel",
+ "machines": [
+  "1RB0RE_1LC0RE_1LA1LD_0LB1LF_1RC1RA_1LB---"
+ ]
+}
