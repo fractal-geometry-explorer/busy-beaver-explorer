@@ -10,22 +10,22 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 24 December 2026.",
+ "asof": "Status as of 26 December 2026.",
  "verdict": [
-  "<b>The question is open.</b> A two-level counter, now decoded as calls on a list of blocks. The two call rules are proved in Lean for all sizes, and so is the head cycle: fifteen calls fill the head <code>6 2 6 5 5 5 5</code> to <code>6 2 30</code>, and the sixteenth rebuilds it without a halt when the two pending blocks behind it are an 8 and a longer block. A block-list simulator follows 1,651 rounds, more than 2<sup>244</sup> steps, with no halt. In tests on made-up lists that begin like the run's, every halt came in a round where the head collapsed twice; that has not happened in the run and gets less likely as the frozen left part grows. Missing for a proof: a bound on the calls a round makes after its collapse."
+  "<b>The question is open.</b> A two-level counter, now decoded as calls on a list of blocks. The two call rules are proved in Lean for all sizes, and so is the head cycle: fifteen calls fill the head <code>6 2 6 5 5 5 5</code> to <code>6 2 30</code>, and the sixteenth rebuilds it without a halt when the two pending blocks behind it are an 8 and a longer block. A block-list simulator follows 13,591 rounds, more than 2<sup>1732</sup> steps, with no halt. In tests on made-up lists that begin like the run's, every halt came in a round where the head collapsed twice; that has not happened in the run. The frozen left part alone does not exclude it (Lean checks a list that begins with 20 blocks of such a part and halts). Missing for a proof: a bound on the calls a round makes after its collapse."
  ],
  "halting_odds": {
-  "asof": "24 December 2026",
-  "log10_p_ever": null,
-  "p_ever": "no model yet",
-  "p_hunt": "not estimated (no model)",
-  "outlook": "unknown",
-  "route": "decode",
-  "target": "unknown",
-  "model": "A two-level counter whose list of blocks is rebuilt when its head collapses. In tests on made-up lists that begin like the run's, halts came only in rounds with a second collapse; the chance of one falls quickly with the length of the frozen left part (0.33 of the collapse rounds with 9 blocks kept, 0.04 with 20, none in 3,445 with 48). In the run the frozen part has more than 250 blocks and grows, so a halt looks very unlikely; no figure is fitted.",
-  "proof": "No random model yet.",
-  "basis": "status claims 'The two call rules' and 'The head cycle' (kernel), 'The rebuild, decoded' and 'A halt needs a second head collapse' (observed); no halt in more than 2^244 steps of the block-list simulator",
-  "confidence": "medium"
+  "asof": "26 December 2026",
+  "log10_p_ever": -20.0,
+  "p_ever": "below 10^-20 (rough)",
+  "p_hunt": "none: no halt in reach",
+  "outlook": "negligible",
+  "route": "proof",
+  "target": "word",
+  "model": "Exact map on lists of blocks (rules proved in Lean). Every halt seen needs a second call on the head in one round. That comes only if the number of calls the rebuilt list takes before the head is reached (as a power of 2) falls to 0 along the list; after every rebuild of the first machine it falls from about 0.45 to about 0.33 per block, with a spread that shrinks as the list grows.",
+  "proof": "Bound how far that number can fall along the new blocks at the end of the list. That the fixed left part is rebuilt is not enough (counterexample in Lean).",
+  "basis": "1RB---_1RC0LF_1RD1RD_1RE1RA_1LF0RC_1LC1LB/py/block_run.py capacity, settled, surplus; 1RB1RF_1LC0RE_1LE1LD_1RE0LC_1RA1RA_1RD---/lean/FixedPart.lean; no halt in more than 2^1732 steps",
+  "confidence": "low"
  },
  "claims": [
   {
@@ -95,10 +95,34 @@
    "where": "<code>README.md</code>"
   },
   {
+   "level": "trusted",
+   "title": "No halt for 2<sup>1732</sup> steps, on lists of blocks",
+   "text": "13,591 rounds of the block-list simulator, about 10<sup>521</sup> steps. Its two rules are proved in Lean for all block sizes; the rest is cell-by-cell simulation in a window; the program is checked against the machine, not proved.",
+   "where": "<code>holdouts/1RB1RF_1LC0RE_1LE1LD_1RE0LC_1RA1RA_1RD---/py/blocksim.py</code>"
+  },
+  {
+   "level": "kernel",
+   "title": "Two machines, one table",
+   "text": "<code>1RB---_1RC0LF_1RD1RD_1RE1RA_1LF0RC_1LC1LB</code> halts from blank tape if and only if the table of <code>1RB1RF_1LC0RE_1LE1LD_1RE0LC_1RA1RA_1RD---</code> halts from the tape of blocks 3, 2, 1. So the rules for calls hold for both machines.",
+   "where": "<code>twin_halts</code>, <code>holdouts/1RB1RF_1LC0RE_1LE1LD_1RE0LC_1RA1RA_1RD---/lean/Twin.lean</code>"
+  },
+  {
+   "level": "kernel",
+   "title": "Calls in bulk",
+   "text": "q&middot;2<sup>m</sup> + r calls on a block of length 6m+2 are 2q + 2 calls on the tape left of it, and what they leave depends only on m and r.",
+   "where": "<code>even_bulk</code>, <code>holdouts/1RB1RF_1LC0RE_1LE1LD_1RE0LC_1RA1RA_1RD---/lean/Twin.lean</code>"
+  },
+  {
+   "level": "native",
+   "title": "The fixed left part alone does not prevent a halt",
+   "text": "From a list that begins with 20 blocks of the part that the first machine rebuilds every time, and ends in 23 blocks of 2, the machine halts after 2,461,508 steps. So a proof cannot rest on that part alone.",
+   "where": "<code>fixed_part_halts'</code>, <code>holdouts/1RB1RF_1LC0RE_1LE1LD_1RE0LC_1RA1RA_1RD---/lean/FixedPart.lean</code>"
+  },
+  {
    "level": "heuristic",
-   "title": "Block-list simulator: 1,651 rounds, more than 2<sup>244</sup> steps, no halt",
-   "text": "A simulator that works on the list of blocks instead of the tape (<code>py/blocksim.py</code>). A round is one call on the list; a call on a list that ends in a block of length 6m+5 turns <code>x, 6m+5</code> into <code>x+6, 5^m</code>, and a call on a list that ends in a block of length 6m+2 makes two calls on the list without it and then appends <code>2, 5^m</code>; so 6m+5 merges into its left neighbour in exactly 2<sup>m</sup> calls and 6m+2 passes two calls to the left every 2<sup>m</sup> calls, and N calls are done in bulk. Everything else (the head <code>6 2 6+3h</code>, blocks of length 0 mod 3, the returns from pending calls) is simulated cell by cell in a small window of the tape and memoised; a window result is used only when the head never left the window, so that part is exact. The two rules are now proved in Lean (<code>lean/Calls.lean</code>); the program that applies them is tested, not verified: the simulator reproduces all 142 rounds of the direct run to 1.3&middot;10<sup>11</sup> steps (with about 8,000 simulated cell steps), agrees with direct simulation on 23,724 random lists of which 5,588 halt, and the rules agree with rule-free window simulation for blocks up to 209. From the round tape at step 124 it ran 1,651 rounds in ten minutes with no halt. A round done by the rules alone on a list ending in k blocks of 2 makes 2<sup>k</sup> calls, and the largest such k was 244, so the run covers more than 2<sup>244</sup> (about 2.8&middot;10<sup>73</sup>) steps. The list then has 811 blocks.",
-   "where": "<code>python3 py/blocksim.py check</code>, <code>checkfile</code>, <code>selftest</code>, <code>rules</code>, <code>run 600</code>; <code>py/blocksim-collapses.tsv</code>"
+   "title": "What keeps the run away from a halt",
+   "text": "Lists that start without surplus blocks of 2 halted in 0 of 6,478 tests with 12 to 30 fixed blocks kept (40,606 rebuilds). After each rebuild the number of calls that the list takes before its head is reached stays far from 1: about 2<sup>995</sup> at its lowest for 2,896 blocks.",
+   "where": "<code>holdouts/1RB---_1RC0LF_1RD1RD_1RE1RA_1LF0RC_1LC1LB/py/block_run.py</code>"
   },
   {
    "level": "heuristic",
@@ -108,8 +132,8 @@
   },
   {
    "level": "heuristic",
-   "title": "A halt needs a second head collapse in the same round; the frozen part makes that ever less likely",
-   "text": "The frozen left part is not an invariant by itself: with only its first K blocks kept and a random list after them, some rounds halt. In these tests every halt is in a round that calls the bare head a second time: with one bare-head call 0 halts in 16,951 rounds for K = 9, 10,863 for K = 20, 3,445 for K = 48 and 2,046 for K = 60; with two or more, 5,608 halts in 8,477 rounds for K = 9, 219 in 490 for K = 20, and no such round at all for K = 48 and 60. In the run no round among the first 1,230 after step 124 has a second one. The blocks behind the head must first absorb 2<sup>22.8</sup> calls (first 28 blocks), 2<sup>31.8</sup> (60), 2<sup>55.8</sup> (100), 2<sup>134.8</sup> (200), and these numbers have settled. Measured on samples, not proved; no bound is known on the calls a round makes after its collapse.",
+   "title": "In tests, a halt needs a second head collapse in the same round",
+   "text": "The frozen left part is not an invariant by itself: with only its first K blocks kept and a random list after them, some rounds halt. In these tests every halt is in a round that calls the bare head a second time: with one bare-head call 0 halts in 16,951 rounds for K = 9, 10,863 for K = 20, 3,445 for K = 48 and 2,046 for K = 60; with two or more, 5,608 halts in 8,477 rounds for K = 9, 219 in 490 for K = 20, and no such round at all for K = 48 and 60. In the run no round among the first 1,230 after step 124 has a second one. The blocks behind the head must first absorb 2<sup>22.8</sup> calls (first 28 blocks), 2<sup>31.8</sup> (60), 2<sup>55.8</sup> (100), 2<sup>134.8</sup> (200), and these numbers have settled. Measured on samples, not proved; no bound is known on the calls a round makes after its collapse. (26 December: the lists in this test start with 6 to 30 blocks of 2, more than the run can build up, so the shares are not those of the run.)",
    "where": "<code>py/blocksim.py nested K</code>, <code>capacity</code>"
   },
   {
@@ -141,8 +165,8 @@
   "facts": [
    {
     "level": "heuristic",
-    "value": "2<sup>244</sup> steps",
-    "text": "No halt in 1,651 rounds of the block-list simulator (rules tested against direct simulation, not proved)."
+    "value": "2<sup>1732</sup> steps",
+    "text": "No halt in 13,591 rounds of the block-list simulator (rules tested against direct simulation, not proved)."
    },
    {
     "level": "kernel",
@@ -231,6 +255,6 @@
   ]
  },
  "family": "two-level block counter (fast tail of 2s, walker in a list of 5s, rebuilds)",
- "summary": "A two-level counter decoded as calls on a list of blocks. Proved in Lean for all sizes: the two call rules, their bulk forms, and the head cycle (15 calls fill 6 2 6 5^4 to 6 2 30; the 16th rebuilds it without a halt when an 8 and a longer block are pending). Block-list simulator: 1,651 rounds, more than 2^244 steps, no halt; open. Accelerated run: no halt in 1.27e10 steps.",
+ "summary": "A two-level counter decoded as calls on a list of blocks. Proved in Lean for all sizes: the two call rules, their bulk forms, and the head cycle (15 calls fill 6 2 6 5^4 to 6 2 30; the 16th rebuilds it without a halt when an 8 and a longer block are pending). Block-list simulator: 13,591 rounds, more than 2^1732 steps, no halt; open. Accelerated run: no halt in 1.27e10 steps.",
  "decision": "open"
 }

@@ -102,6 +102,8 @@ STAT = dict(sims=0, simsteps=0, abn=0, G=0)
 MEMO = {}
 BUDGET = 3*10**6      # cell steps in one window simulation
 GLIMIT = 10**8        # window lookups in one round
+WATCH = ()            # depths K: applyP notes in ARRIVED how many calls first reach the list cut to K blocks
+ARRIVED = {}
 HLOG = []             # (third block of the head, cells right of it) at each bare-head call
 
 
@@ -178,18 +180,22 @@ def simulate(mode, suf, Lw, Rp, Rw):
     raise Budget('cell steps')
 
 
-def G(mode, L, Rs, rfix=False):
-    """advance the configuration (mode, L, Rs) to its next event by window simulation.
-    With rfix the right window is the given Rs and may not grow (returns None if it must)."""
+def step(mode, L, Q, rfix=False, part=False):
+    """advance the configuration (mode, L, Rs) to its next event by window simulation; returns the event's kind.
+    Q is Rs with its first cell at the end.  L and Q are changed in place, at their ends only.
+    With rfix the right window is all of Rs and may not grow (returns None if it must); with part the first
+    entry of L only says that there is more, and the window may not reach it (None again)."""
     STAT['G'] += 1
     j = 1
     r = 4
     while True:
         j = min(j, len(L))
         Lw = (j == len(L))
-        r = min(r, len(Rs))
-        Rw = (r == len(Rs)) and not rfix
-        key = (mode, tuple(L[-j:]), Lw, tuple(Rs[:r]), Rw)
+        if Lw and part:
+            return None
+        r = min(r, len(Q))
+        Rw = (r == len(Q)) and not rfix
+        key = (mode, tuple(L[-j:]), Lw, tuple(Q[:-r-1:-1]), Rw)
         res = MEMO.get(key)
         if res is None:
             res = simulate(*key)
@@ -205,57 +211,68 @@ def G(mode, L, Rs, rfix=False):
         if res[0] == 'halt':
             raise Halt(res[1])
         kind, nb, nR = res
-        return kind, L[:-j] + nb, nR + Rs[r:]
+        L[-j:] = nb
+        Q[-r:] = nR[::-1]
+        return kind
 
 
 def local_call(L, p):
-    """one call on L under a frame in phase p, if it ends normally having read nothing
-    right of that frame's three cells: the new list, else None"""
-    Rs = [0, 0, 1, p]
-    want = [0, 0, 0, p]
+    """one call on L (in place) under a frame in phase p; False, and L as before, unless it ends normally having read
+    nothing right of that frame's three cells"""
+    want = [p, 0, 0, 0]
+    n = max(0, len(L)-40)
+    Q = [p, 1, 0, 0]
     mode = 'call'
+    W = L[n:]
+    if n:
+        W = [0] + W
     try:
         for _ in range(40):
-            res = G(mode, L, Rs, rfix=True)
-            if res is None:
-                return None
-            mode, L, Rs = res
-            if mode == 'ret' and Rs == want:
-                return L
+            mode = step(mode, W, Q, True, n > 0)
             if mode != 'ret':
-                return None
+                return False
+            if Q == want:
+                L[n:] = W[1:] if n else W
+                return True
     except (Halt, Budget):
-        return None
-    return None
+        return False
+    return False
+
+
+def rest(m, r):
+    """what a digit block 6m+2 looks like after r calls, 0 <= r < 2^m, once its two calls to the left are done:
+    r-1 calls on [2, 5^m], which never reach the 2"""
+    if r == 0:
+        return [6*m+2]
+    X = [2] + [5]*m
+    n = r-1
+    while n:
+        a = (X[-1]-5)//6
+        if n >= 1 << a:
+            X[-2:] = [X[-2]+6*a+6]
+            n -= 1 << a
+        else:
+            X[-2:] = [X[-2]+6] + [5]*a
+            n -= 1
+    return X
 
 
 def applyP(L, N, p0):
     """N calls in a row on L, the first under phase p0; raises Abn at a call the rules do not cover.
-    The recursion of the even-digit rule is kept on an explicit stack of
-    (kind, digit block, m, count, calls wanted, calls done before, phase)."""
-    L = list(L)
+    N calls on [w, 6m+2] are 2*ceil(N/2^m) calls on w, and then the block is as after N mod 2^m calls, so
+    the list is gone through once from right to left.  L is changed in place.  The stack holds (kind, m, count, calls wanted, phase)."""
     done = 0
     stack = []
     while True:
         if N == 0:
-            if not stack:
-                return L
-            kind, d, m, cnt, N0, done0, p0 = stack.pop()
-            if kind == 0:                    # cnt zero digits: all N0 calls are done
-                L.extend([2]*cnt)
-                done = done0 + N0
-            elif kind == 1:                  # cnt whole periods of the digit d
-                L.append(d)
-                N = N0 - (cnt << m)
-                done = done0 + (cnt << m)
-            else:                            # one call on the digit d
-                L.append(2)
-                L.extend([5]*m)
-                N = N0 - 1
-                done = done0 + 1
-            continue
+            for kind, m, cnt, N0, p0 in reversed(stack):
+                L.extend([2]*cnt if kind == 0 else rest(m, N0 & ((1 << m)-1)))
+            return L
         d = L[-1]
         n = len(L)
+        for k in WATCH:
+            if n <= k and k not in ARRIVED:
+                ARRIVED[k] = N
         if d % 6 == 5 and n >= 2 and L[-2] % 3 == 2:             # odd digit after a digit
             m = (d-5)//6
             t = 1 << m
@@ -267,46 +284,35 @@ def applyP(L, N, p0):
                 L[-2:] = [L[-2]+6] + [5]*m
                 N -= 1
                 done += 1
-        elif d == 2 and n >= 2:                                  # t zero digits: N*2^t calls pass through
-            t = 1
-            while t < n-1 and L[-1-t] == 2:
+        elif d % 6 == 2 and n >= 2:
+            t = 0
+            while d == 2 and t < n-1 and L[-1-t] == 2:           # t zero digits: N*2^t calls pass through
                 t += 1
-            del L[-t:]
-            stack.append((0, 2, 0, t, N, done, p0))
-            N <<= t
-            done = 0
-            p0 = 0
-        elif d % 6 == 2 and n >= 2:                              # even digit 6m+2
-            m = (d-2)//6
-            q = N >> m
-            L.pop()
-            if q > 0:      # q whole periods: each passes two calls to the left and restores the digit
-                stack.append((1, d, m, q, N, done, p0))
-                N = 2*q
-            else:          # one call: two calls to the left, then the digit becomes 2, 5^m
-                stack.append((2, d, m, 0, N, done, p0))
-                N = 2
+            if t:
+                del L[-t:]
+                stack.append((0, 0, t, N, done))
+                N <<= t
+            else:                                               # even digit 6m+2
+                m = (d-2)//6
+                L.pop()
+                stack.append((1, m, 1, N, done))
+                N = 2*((N + (1 << m) - 1) >> m)
             done = 0
             p0 = 0
         else:
-            r = local_call(L, (p0+done) % 2)
-            if r is None:
+            if not local_call(L, (p0+done) % 2):
                 e = Abn(L, done)
                 ed = done
-                for kind, d, m, cnt, N0, done0, _p in reversed(stack):
+                for kind, m, cnt, N0, done0 in reversed(stack):
                     if kind == 0:
                         for i in range(cnt):
                             e.frames.append((0, (ed >> i) & 1))
                         ed = done0 + (ed >> cnt)
-                    elif kind == 1:
+                    else:
                         e.frames.append((m, ed % 2))
                         ed = done0 + ((ed//2) << m)
-                    else:
-                        e.frames.append((m, ed))
-                        ed = done0
                 e.done = ed
                 raise e
-            L = r
             N -= 1
             done += 1
 
@@ -343,28 +349,27 @@ def parse_frames(Rs):
 def run_cfg(mode, L, Rs, rules=True):
     """run a configuration to the end of its round; returns the next round's list (without the final 1)"""
     L = list(L)
-    Rs = list(Rs)
+    Q = list(Rs)[::-1]
     g0 = STAT['G']
     while True:
         if STAT['G'] - g0 > GLIMIT:
             raise Budget('window lookups')
         if mode == 'call' and rules:
             try:
-                L = applyP(L, 1, Rs[3])
+                L = applyP(L, 1, Q[-4])
                 mode = 'ret'
-                Rs = Rs[:2] + [0] + Rs[3:]
+                Q[-3] = 0
                 continue
             except Abn as e:
                 STAT['abn'] += 1
                 if e.frames:
-                    Rs = [0] + frame_cells(e.frames) + [1, 0, Rs[3]] + Rs[4:]
+                    Q[-3:] = ([0] + frame_cells(e.frames) + [1, 0])[::-1]
                 L = e.w0
                 if len(L) == 3:
-                    HLOG.append((L[2], list(Rs)))
-        kind, L, Rs = G(mode, L, Rs)
-        if kind == 'end':
+                    HLOG.append((L[2], Q[::-1]))
+        mode = step(mode, L, Q)
+        if mode == 'end':
             return L[:-1]
-        mode = kind
 
 
 def round_(L, rules=True):
