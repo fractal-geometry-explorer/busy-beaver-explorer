@@ -83,7 +83,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB0LC_1RC0RA_1LA0LD_1LE0RB_1LC1LF_0LA---</p>
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.</p>
-    <p class="asof">Status as of 5 December 2026.</p>
+    <p class="asof">Status as of 26 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
@@ -213,6 +213,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>Growing phases, no sign of a halt</h3>
         <p>Each right phase is longer than the last (its first block is built from the whole list in the left phase), and the list behind it is periodic in large stretches (<code>[19,35]&times;15</code>, <code>[541,917]&times;11</code>, <code>[5,13]&times;13</code>), the signature of a deterministic hierarchical counter rather than a random walk.</p>
         <p class="where">README.md</p>
+      </div>
+      <div class="card">
+        <h3>Halting odds: about 10<sup>-8</sup> or less</h3>
+        <p>The known way to halt needs two exact stops of a cursor. The sizes in the list are linked by tripling, so a cursor does sometimes stop a few pairs from the end of a run with 25 digits, but this thins out like 1/log(round): about 0.004/L per birth at round 2<sup>L</sup>. Two at once, over all births still to come, give about 4&middot;10<sup>-9</sup> if they are independent. With the first stop put in by hand, small lists do halt: 82 of 10,000 with numbers from 8 to 15.</p>
+        <p class="where"><code>holdouts/1RB0LE_1RC1RF_1RD0RA_1LE0RC_1LC0LD_0RD---/c/births.cpp</code> (<code>plant</code>, <code>hazard</code>)</p>
       </div>
     </div>
     <h3><span class="tag t-open">open</span> Open</h3>

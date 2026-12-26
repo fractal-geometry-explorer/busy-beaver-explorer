@@ -84,7 +84,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.</p>
     <p>It is one of a pair, <code>1RB0RD_1LC0RA_1LA0LB_1RE0LC_1L?1RF_0RB---</code>, that differ only in E0 (here <code>1LD</code>, there <code>1LC</code>). The outer sweeps never read E0, so the two machines share them; the inner phases differ.</p>
-    <p class="asof">Status as of 24 November 2026.</p>
+    <p class="asof">Status as of 26 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
@@ -209,6 +209,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>Blocks inside blocks</h3>
         <p>The repeated words that the inner phases build have 2 + 4&middot;3<sup><i>j</i>+2</sup> cells at level <i>j</i> (38, 110, 326, 974, ... 236198), each two <code>c</code>s in a sea of <code>a</code>s with 6&middot;3<sup><i>j</i>+1</sup> &minus; 6 <code>a</code>s in all. Observed in the run, not proved.</p>
         <p class="where"><code>holdouts/1RB0RD_1LC0RA_1LA0LB_1RE0LC_1LC1RF_0RB---/py/trio.py</code> (its group items)</p>
+      </div>
+      <div class="card">
+        <h3>Halting odds: about 10<sup>-8</sup> or less</h3>
+        <p>The known way to halt needs two exact stops of a cursor. The sizes in the list are linked by tripling, so a cursor does sometimes stop a few pairs from the end of a run with 25 digits, but this thins out like 1/log(round): about 0.004/L per birth at round 2<sup>L</sup>. Two at once, over all births still to come, give about 4&middot;10<sup>-9</sup> if they are independent. With the first stop put in by hand, small lists do halt: 82 of 10,000 with numbers from 8 to 15.</p>
+        <p class="where"><code>holdouts/1RB0LE_1RC1RF_1RD0RA_1LE0RC_1LC0LD_0RD---/c/births.cpp</code> (<code>plant</code>, <code>hazard</code>)</p>
       </div>
     </div>
     <h3><span class="tag t-open">open</span> Open</h3>

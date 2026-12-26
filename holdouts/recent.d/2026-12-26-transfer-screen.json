@@ -1,0 +1,13 @@
+{
+ "date": "2026-12-26",
+ "prs": [],
+ "kind": "structure",
+ "title": "Which other machines could be decided like the word-queue machine?",
+ "text": "1RB1RF_1LC0LA_---0LD_1LE1RB_0RA0LB_1RE0RE was decided by running its exact map until it halted. That works only if a halt stays equally likely as the tape grows. A screen of the 465 listed machines could measure 86 and found no new one like it. It is not sensitive enough to rule out every one: the pair 1RB1LF_1LC0RD_---1LD_1RB1RE_1LA0LB_0LA0LE and 1RB0RC_1LC1RF_1RE0LD_1LC1LA_---1RD_0RB0RA is the best candidate left. For 1RB1LC_1LC0RD_0LE1LA_0RF1RA_1LA0LA_---0RB a later halt is now estimated as far less likely than 10^-100,000.",
+ "rests": "heuristic",
+ "machines": [
+  "1RB1LC_1LC0RD_0LE1LA_0RF1RA_1LA0LA_---0RB",
+  "1RB1LF_1LC0RD_---1LD_1RB1RE_1LA0LB_0LA0LE",
+  "1RB0RC_1LC1RF_1RE0LD_1LC1LA_---1RD_0RB0RA"
+ ]
+}

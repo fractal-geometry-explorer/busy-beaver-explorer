@@ -2,9 +2,9 @@
 
 Made by `tools/outside/usage.py`. It covers the machines that are open here and have a DeepMind reduction. What each outside source says about one machine is in that machine's `OUTSIDE.md`.
 
-- 454 open machines have a DeepMind reduction.
-- 302 of them have a program that matches the direct run: `outside/dm_map.lean` in their folder, or for 16 one in `tools/outside/counters/`.
-- 83 reductions had long runs here before, 220 were run for the first time on 25 December 2026 (10 to 400 seconds each).
+- 453 open machines have a DeepMind reduction.
+- 301 of them have a program that matches the direct run: `outside/dm_map.lean` in their folder, or for 16 one in `tools/outside/counters/`.
+- 83 reductions had long runs here before, 219 were run for the first time on 25 December 2026 (10 to 400 seconds each).
 - 41 machines have a map we proved ourselves, which our analyses use instead.
 - 96 reductions are neither run, nor replaced by a map of ours, nor cited in our own notes; 49 more are cited but not run. For most of them the named rules leave out cases that are only inside the proofs, so they do not make a program.
 - On 54 machines DeepMind's stated reach is more than ten times ours. They do not say how it was reached.
@@ -131,7 +131,7 @@ Ordered by how much further DeepMind says it got. On the first 6 that is more th
 | `1RB0LC_1LC0RE_1LD1LC_1LA1RD_1RF1RB_---0RB` | no | no | no | 10^59.8 | - | 10^13.8 |
 | `1RB0LC_1LC0RF_1LD1RC_1LA0RE_1LB1RD_---0RD` | no | no | no | 10^13.0 | - | 10^1.6 |
 | `1RB0LC_1RC0RA_1LA0LD_1LE0RB_1LC1LF_0LA---` | no | no | no | 10^2,091 | 6,000 rounds | 10^78.4 |
-| `1RB0LC_1RC0RF_1LA0LD_0LE0RA_0RB1LD_0LA---` | no | no | no | 10^22.0 | - | 10^10.2 |
+| `1RB0LC_1RC0RF_1LA0LD_0LE0RA_0RB1LD_0LA---` | no | no | no | 10^57.0 | 77,075,018,636 rounds | 10^10.2 |
 | `1RB0LD_0RC0RF_1LD0RB_1LE---_0LA0LB_0LE0RA` | no | no | no | 10^25,469 | - | 10^13,855 |
 | `1RB0LE_0RC---_1RD0LA_1RE0RA_1LC0LF_0RC1LC` | no | no | no | 10^15.8 | - | 10^8.3 |
 | `1RB0LE_0RC0RA_1RD1RB_0LA0RB_1LF---_1LD1LF` | no | no | no | 10^10.5 | 11,250 rounds | 10^3.0 |
@@ -161,7 +161,7 @@ Ordered by how much further DeepMind says it got. On the first 6 that is more th
 | `1RB1RC_1LC0RE_1LD0LB_1RA1LC_1RA0RF_---0RC` | no | no | no | 10^15.4 | 19,000 sweeps | 10^4.9 |
 | `1RB1RC_1LC0RE_1LD0LB_1RA1LC_1RA0RF_---1RE` | no | no | no | 10^18.9 | - | 10^5.2 |
 | `1RB1RC_1LC0RE_1LD0LB_1RA1LC_1RA1RF_---1RD` | no | no | no | 10^73.4 | - | 10^57.6 |
-| `1RB1RD_1LC0LE_1RA0LB_1RB---_0LF0RC_0RA1LE` | no | no | no | 10^22.0 | - | 10^9.2 |
+| `1RB1RD_1LC0LE_1RA0LB_1RB---_0LF0RC_0RA1LE` | no | no | no | 10^57.0 | 77,075,018,896 rounds | 10^9.2 |
 | `1RB1RE_0LC0LF_0LA0LD_1LE1LC_1RA0LB_---0RE` | no | no | no | 10^9,153 | - | 10^359.0 |
 | `1RB1RE_0LC1RF_---1LD_1LE0LD_1LA1LB_1RF0RA` | no | no | no | 10^16.0 | - | 10^11.8 |
 | `1RB1RE_1LC0LD_1RA0LD_1LA1LB_0RC1RF_1RC---` | no | no | no | 10^177.7 | 3,199 rebuilds | 10^140.6 |

@@ -10,22 +10,22 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 25 December 2026.",
+ "asof": "Status as of 26 December 2026.",
  "verdict": [
   "<b>The question is open.</b> Left of the start the tape is a list of blocks of <code>a = 10</code> separated by <code>s = 01100</code>, with one junction cell j somewhere. Lean proves three kinds of rounds, each for all block lengths: the junction in the first block moves a word over (two more on the left, one fewer on the right); the junction in a later block makes the first block pay one word, the block before the junction gain three and the block after it lose one, the blocks in between being crossed unchanged (proved with up to two blocks between); and with no junction, the first block pays one word into a run of <code>1001100</code> words at the right end. The second kind is the tripling: a block of c words that the junction passes comes back as 3c plus a few. Jumping over these rounds, the run is followed exactly (checked against the machine to 10<sup>11</sup> steps) to 10<sup>12</sup> steps without a halt. The junction meeting a separator and the first block running out are instances of three junction rules, now proved for lists of any length. But some lists of the same form halt: Lean checks one with seven blocks, which stops after 31,746 steps. So a proof that the machine runs for ever has to use more than the form of the tape. A simulator on the block lengths runs to about 10<sup>20</sup> steps without a halt."
  ],
  "halting_odds": {
-  "asof": "25 December 2026",
-  "log10_p_ever": -13,
-  "p_ever": "about 10^-13 (heuristic)",
-  "p_hunt": "negligible",
+  "asof": "26 December 2026",
+  "log10_p_ever": -8,
+  "p_ever": "about 10^-8 or less (heuristic)",
+  "p_hunt": "negligible: the remaining chance falls only like 1/log(round)",
   "outlook": "negligible",
   "route": "proof",
-  "target": "unknown",
-  "model": "The cluster 0 <0> 1 <0> 1 <0> 1 <1> 0 at the junction needed at least three run-outs of the first block close together in every random test. In the run two came within 300 cells only once, on a tape 2,106 cells wide; the tape is now 2*10^10 cells wide. With the places taken as random, the sum over all later run-outs is about 10^-13.",
-  "proof": "A proof has to show that the run-outs never fall close together three times, a statement about the block lengths as numbers.",
-  "basis": "claims 'No cluster to 10^20 steps' (trusted) and 'The cluster needs three coincidences' (heuristic)",
-  "confidence": "medium"
+  "target": "receding",
+  "model": "The known way to halt needs two exact stops of a cursor: one directly before a separator as \"110\", then one in a single given round. Sizes are linked by tripling, so near misses are far more frequent than for unrelated numbers: about 0.004/L per birth at round 2^L, measured from 2^55 to 2^1000. With 3 births per doubling and two independent stops, the sum over all births beyond the runs made (L about 12,400) is about 4*10^-9.",
+  "proof": "A proof has to exclude two exact stops for the numbers of this run; residues do not do it, because the sizes of the budgets decide.",
+  "basis": "c/births.cpp plant and hazard in the folder of 1RB0LE_1RC1RF_1RD0RA_1LE0RC_1LC0LD_0RD--- (26 December): 360,000 lists with the first stop put in, 4.7 million stops in random lists, 250,000 births of the 12 real runs; independence of the two stops is assumed",
+  "confidence": "low"
  },
  "claims": [
   {
@@ -141,6 +141,12 @@
    "title": "No halt in more than 10<sup>3780</sup> rounds",
    "text": "The same operations in C++ with exact big integers: 32,311 births of a cursor in 8 minutes, no halt, and never a <code>110</code> or <code>1110</code> directly before a separator, which every known halt needs. The program has the same tapes as the Python simulator at seven checkpoints up to 2,500 births. Every round takes at least one step, so the step count is larger.",
    "where": "<code>holdouts/1RB0LE_1RC1RF_1RD0RA_1LE0RC_1LC0LD_0RD---/c/births.cpp</code>, <code>run 1RD E 480</code>"
+  },
+  {
+   "level": "heuristic",
+   "title": "Halting odds: about 10<sup>-8</sup> or less",
+   "text": "The known way to halt needs two exact stops of a cursor. The sizes in the list are linked by tripling, so a cursor does sometimes stop a few pairs from the end of a run with 25 digits, but this thins out like 1/log(round): about 0.004/L per birth at round 2<sup>L</sup>. Two at once, over all births still to come, give about 4&middot;10<sup>-9</sup> if they are independent. With the first stop put in by hand, small lists do halt: 82 of 10,000 with numbers from 8 to 15.",
+   "where": "<code>holdouts/1RB0LE_1RC1RF_1RD0RA_1LE0RC_1LC0LD_0RD---/c/births.cpp</code> (<code>plant</code>, <code>hazard</code>)"
   },
   {
    "level": "open",

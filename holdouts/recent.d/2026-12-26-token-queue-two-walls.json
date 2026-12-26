@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-26",
+ "prs": [],
+ "kind": "structure",
+ "title": "Two token queue machines: how the ladder of 11,832 tokens began",
+ "text": "1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA and 1RB1LC_1LA0RE_0LD---_1LB1LD_1RB1RF_0LA0RB: a bunch of three walls, an even rest and two walls next to each other can leave a long token alone, which makes a long ladder. On test tapes this works for each even rest tried and for no odd one. In 82 million tokens of the run of state B it worked in 3 of 6 cases with an even rest, two of them named before they were looked at. Another long token, expected at token 81,463,301 by the way found before, did not come. Computed, not proved; both machines stay open.",
+ "rests": "computed (two_walls.py)",
+ "machines": [
+  "1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA",
+  "1RB1LC_1LA0RE_0LD---_1LB1LD_1RB1RF_0LA0RB"
+ ]
+}

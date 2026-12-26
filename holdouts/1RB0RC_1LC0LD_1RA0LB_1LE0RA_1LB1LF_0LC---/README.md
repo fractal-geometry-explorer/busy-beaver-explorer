@@ -131,6 +131,13 @@ there. The machine stays **open**.
 (`c/births.cpp` in the same folder, `run 1LC B 480`). Its random lists say why a halt is unlikely: the word appears
 only when the numbers near the front are small (a heuristic, see there).
 
+## Halting odds (26 December 2026)
+
+**About 10^-8 or less** (heuristic). The known way to halt needs two exact stops of a cursor. The sizes are linked by tripling, so near
+misses do happen between numbers of 25 digits, but they thin out like 1/log(round), and a halt needs two at once. The measurements, for all 12
+machines on these tables together, are in the folder of
+[`1RB0LE_1RC1RF_1RD0RA_1LE0RC_1LC0LD_0RD---`](../1RB0LE_1RC1RF_1RD0RA_1LE0RC_1LC0LD_0RD---/README.md) (`c/births.cpp plant`, `hazard`).
+
 ## Pages
 
 - [`pages/holdouts/1RB0RC_1LC0LD_1RA0LB_1LE0RA_1LB1LF_0LC---/explainer.html`](../../pages/holdouts/1RB0RC_1LC0LD_1RA0LB_1LE0RA_1LB1LF_0LC---/explainer.html)

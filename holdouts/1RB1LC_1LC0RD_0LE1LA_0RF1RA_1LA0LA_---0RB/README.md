@@ -57,6 +57,19 @@ gcc -O2 -o evmap c/evmap.c /lib/x86_64-linux-gnu/libgmp.so.10   # no gmp.h neede
 ./evmap 1440 ckdir          # 24 minutes, checkpoints in ckdir
 ```
 
+## How likely is a halt? (26 December 2026)
+
+`c/foldrounds.cpp` runs the event map from one fold `1 C> 0 1^N Z` to the next with 64-bit lengths (`py/check_foldrounds.py`
+compares it with `py/evmap.py` on 1,857 rounds).
+
+- Every N from 6 to 32,000,005 with 8 short right sides Z, 3 rounds each: 256 million starts, no uncovered anchor. Of N = 1 to 5
+  some stop.
+- 30 million random N near 2^49: the smallest block left by a `zero` event is at most N/2^k with chance 0.44, 0.12, 0.017, 0.0039,
+  5.3*10^-4, 1.2*10^-4, 3.0*10^-5, 3.7*10^-6, 7*10^-7, 7*10^-8 for k = 1 to 10, about 2^(-2.3k). The last two rest on 21 and 2 rounds.
+
+A halt needs a tiny block, so if the power law goes on, the chance of one beyond the 10^1000003 steps already run is far below 10^-100,000
+(heuristic). The machine needs a proof, not a longer run; see [`TRANSFER_SCREEN.md`](../TRANSFER_SCREEN.md).
+
 ## What it does
 
 At the moments the head, in A, extends the tape to the right, the tape is two long blocks of 1s with a gap `000`
