@@ -169,6 +169,12 @@
    "where": "<code>lean/LeftEnd.lean</code>, written by <code>py/leftend.py</code>"
   },
   {
+   "level": "kernel",
+   "title": "The whole machine, three cells at a time",
+   "text": "The machine halts from blank tape if and only if a short map on runs of ones, which always reads the next three cells, some time finds the cells 0 1 0. The lengths of the runs left of the head are known mod 3 all along the run (<code>orbit_shape</code>).",
+   "where": "<code>holdouts/1RB0RF_1LC1RD_1LA1LC_1RA1RE_1RB0RB_---0LC/lean/Three.lean</code>, <code>halts_iff</code>"
+  },
+  {
    "level": "heuristic",
    "title": "Leaving the cycle: no halt found",
    "text": "Of 434 million random starts just before the end is reached, 93,863 left the cycle. 82,888 of them came back and made one whole long trip, 10,975 hit the step or tape limit, none halted. Whether each start can really occur was not checked. Coming back alone is no protection: the halting tape above first comes back to the cycle's visits and halts on the long trip after them.",

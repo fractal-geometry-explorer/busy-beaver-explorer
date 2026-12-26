@@ -169,6 +169,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>Every visit to the left end over a gap of at least 12 blanks follows one of 16 rules, for every length of the first block, the list, the tail and every tape further right.</p>
         <p class="where"><code>lean/LeftEnd.lean</code>, written by <code>py/leftend.py</code></p>
       </div>
+      <div class="card">
+        <h3>The whole machine, three cells at a time</h3>
+        <p>The machine halts from blank tape if and only if a short map on runs of ones, which always reads the next three cells, some time finds the cells 0 1 0. The lengths of the runs left of the head are known mod 3 all along the run (<code>orbit_shape</code>).</p>
+        <p class="where"><code>holdouts/1RB0RF_1LC1RD_1LA1LC_1RA1RE_1RB0RB_---0LC/lean/Three.lean</code>, <code>halts_iff</code></p>
+      </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
     <div class="cards">

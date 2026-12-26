@@ -83,7 +83,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB1RA_1LC0LF_1RA1LD_1LB1LE_1LC0LC_---0RA</p>
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.</p>
-    <p class="asof">Status as of 25 December 2026.</p>
+    <p class="asof">Status as of 26 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
@@ -145,6 +145,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>A tape of the cycle's form halts</h3>
         <p>The tape the cycle starts from has a first block <code>1^9</code>, an empty list, tail 1 and regular frames. With gap 1 instead of 6 and six other frames the machine halts after 231,116 steps, whatever is on the rest of the tape. So these features alone cannot show that the machine never halts.</p>
         <p class="where"><code>form_can_halt_C</code>, <code>1RB0RF_1LC1RD_1LA1LC_1RA1RE_1RB0RB_---0LC/lean/CycleHalt.lean</code></p>
+      </div>
+      <div class="card">
+        <h3>The whole machine, three cells at a time</h3>
+        <p>The machine halts from blank tape if and only if a short map on runs of ones, which always reads the next three cells, some time finds the cells 0 1 0. (Stated for the table of 1RB0RF_1LC1RD_1LA1LC_1RA1RE_1RB0RB_---0LC, which is this one with the states renamed and mirrored.)</p>
+        <p class="where"><code>holdouts/1RB0RF_1LC1RD_1LA1LC_1RA1RE_1RB0RB_---0LC/lean/Three.lean</code>, <code>halts_iff_C</code></p>
       </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>

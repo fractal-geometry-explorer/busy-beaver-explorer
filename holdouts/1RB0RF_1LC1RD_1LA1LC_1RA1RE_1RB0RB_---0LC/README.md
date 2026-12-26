@@ -147,13 +147,48 @@ third time on (step 5,280,358) everything right of it, up to the end of the tape
 them leave the cycle (`escape`), but none of the samples halted. If one exists and the frames in the real run behave like random ones, one
 expects the machine to halt after a very long time.
 
+## Three cells at a time: the whole machine (26 December 2026)
+
+The sweep map, the stack rules and the 16 rules of the left end are all pieces of one much shorter description, which holds for
+**every** gap and both ends (`lean/Three.lean`, kernel). Between moves the head is in state D. Left of it stand l ones, a blank, a run of k ones, a blank and
+so on; past the last run the tape is blank, which counts as runs of length 0. The next three cells decide:
+
+| next cells | the machine | steps |
+|---|---|---|
+| `000`, `100` | eats the last two runs: `0 1^k 0 1^l` and the three cells become `1 1`, then the head, `0^k 1^(l+3)` | 3k + l + 8 |
+| `011` | eats the last run: `0 1^l` and the three cells become `1 1`, then the head, `0^(l+2)` | 3l + 9 |
+| `110` | eats the last run: the same, with `0^(l+1) 1` | 3l + 9 |
+| `001`, `101` | turns the three cells into `111` and goes on right | 3 |
+| `111` | turns them into `101` and goes on right | 3 |
+| `010` | **halts** | |
+
+`halts_iff` (kernel): the machine halts from blank tape if and only if this map, started at step 21, some time finds `010`.
+`halts_iff_C` and `halts_iff_D` say the same for its table started in state C and D, which are 1RB1RA_1LC0LF_1RA1LD_1LB1LE_1LC0LC_---0RA (mirrored)
+and 1RB1RE_1RC0RF_1LD1RA_1LB1LD_1RC0RC_---0LD. 1RB0RF_1LC1RD_1LA1LC_1RA1RE_0RB0LD_---0LC has its own version with `100` and `101` changed.
+
+**The lengths mod 3 are fixed.** `orbit_shape` (kernel): all along the run, the leftmost run is 0 mod 3, every other run left of the last one is
+2 mod 3, and the last run is 1 mod 3 (or 2 mod 3 when it is itself the leftmost). So the move `110` leaves a gap l + 1 that is 2 mod 3, or 0 mod 3 at the
+left end, and never 1 mod 3. That move makes nearly all single 1s, and a halt needs a single 1 behind a gap of 1.
+What is not excluded: a later pass can change the gap in front of a single 1 to another class mod 3, and `0 111 0` read by the leftmost run gives a single 1 behind a gap of
+1 mod 3 (that has not been seen). Ruling out both would prove that the machine never halts.
+
+**In the real runs** (`c/three.cpp`, trusted, compared move by move with the plain machine) single 1s are common and always harmless:
+
+| started in | machine steps | moves `110` | single 1 met right after the last run (no gap) | single 1 met behind a gap of 1 (halt) |
+|---|---|---|---|---|
+| A (this machine) | 9.4·10^11 | 744,166 | 400,073 | 0 |
+| C | 9.4·10^11 | 409,161 | 219,955 | 0 |
+| D | 1.0·10^12 | 658,427 | 353,902 | 0 |
+
+In shorter runs (25 seconds each) every single 1 came from the move `110`, and it was met behind a gap of 2 or of 0, never 1.
+
 ## The left end as rules (26 December 2026)
 
 The left end is now decoded in general. Write [e; S; t; g] for the tape `1^(3e) 0`, then `1^(3k+2) 0` for each k in the
 list S, then `1^(3t+1)`, with the head in state D on the first of g blanks. A frame (n, g) is `1^n 0^g`; a new frame is put
 right of the head's gap. In every run looked at, the first block has e = 1, 3, 5, 7, …: 3, 9, 15, 21, … ones. The bulk rules
 work while S has two numbers. With fewer, one of these 16 rules applies (`lean/LeftEnd.lean`, kernel, for all e, t, k, any tape
-further right and a gap g ≥ 12; new cells on the left come from blank tape):
+further right and a gap g ≥ 12; the section above covers every gap; new cells on the left come from blank tape):
 
 | e | S | t | becomes | new frame |
 |---|---|---|---|---|
@@ -175,7 +210,7 @@ further right and a gap g ≥ 12; new cells on the left come from blank tape):
 | ≥ 3 | k ≥ 2 | t | [1; 0^(e-1); 2; 3k-2] | (3t+4, g-3) |
 
 By test (`c/leftend.cpp check`, trusted) they already hold from g = 10 on, for e ≤ 21, k ≤ 12, t ≤ 12. Smaller gaps, where the
-head meets the next frame, are not written as rules yet. So the decode is complete for wide gaps only.
+head meets the next frame, follow from the rules read three cells at a time.
 
 **What a halt needs.** Exactly this: the head in D on a gap of **one** blank, followed by a single 1 and a blank (`halt_route`
 in `lean/Route.lean`, `lone_one` in `lean/LeftEnd.lean`, kernel). Ordinary frames have 3j+4 ones, so a lone 1 has to be made
@@ -185,14 +220,11 @@ first, and then the gap before it has to end up at one blank.
 near the head about 3,800 times. 762 times it was the next thing right of the gap: the gap was 2 blanks in 750 cases, 0 in 12, and
 never 1. A lone 1 is mostly made with a gap of 8 or 11 before it, and the stack rules take 3 at a time, which leads to 2;
 a halt needs a second disturbance of that one gap. The known halting tape needs a start gap the runs have not shown.
-From tapes that begin with the first 8, 15 or all 36 frames of the end word, 2.8·10^8 visits made **no** lone 1 at all.
-
-So near the cycle a halt needs two rare accidents, and not even the first was seen. That is evidence, not a proof. A proof could try to show that
-no tape made of the end word and regular frames ever makes a lone 1.
+These counts only see a 1 that is still there when the head is back at a turn; the section above counts all of them.
 
 ## For later
 
-Find a tape that starts with the end word, goes on with regular frames and halts, or show that no excursion from the cycle leaves a lone `1` on the right. Now also possible: work with the rules of the left end above instead of cells, and write the rules for gaps below 12. Older plan (done for wide gaps): decode the left end in general, the base cases of the recursion, where the leftmost block `1^(3e)` is consumed and rebuilt and
+Find a tape that starts with the end word, goes on with regular frames and halts, or show that no excursion from the cycle leaves a lone `1` on the right. Best start now: the map of `lean/Three.lean`; show that the head never meets a single 1 behind a gap of 1 mod 3. Older plan (done): decode the left end in general, the base cases of the recursion, where the leftmost block `1^(3e)` is consumed and rebuilt and
 the cell alignment of the round trip shifts by one or two. A halt can only come from there. Useful starting points:
 `py/sweepmap.py run` (in 1RB0RF_1LC1RD_1LA1LC_1RA1RE_0RB0LD_---0LC) steps the machine only in those places, and the
 base calls seen in the first 10^7 steps have e ∈ {1, 3, 5, …, 11} and at most one block between the leftmost block
@@ -214,6 +246,8 @@ and the call. Then prove the base cases in Lean the way `lean/Sweep.lean` proves
 | `c/endcycle.c` | counts the returns of the cycle in a long run |
 | `c/escape.cpp`, `c/lockin.c` | random tapes: how often the cycle breaks, how often a run falls into it |
 | `c/rightside.c` | the real run: is the tape right of the end word regular |
+| `lean/Three.lean` | the whole machine as a map on the next three cells, `halts_iff`, `orbit_shape` (kernel), written by `py/three.py` and `py/three_tail.lean` |
+| `c/three.cpp` | the same map as a fast program, checked against the plain machine |
 | `lean/LeftEnd.lean` | the 16 rules of the left end for gaps of at least 12, and the halt (kernel), generated by `py/leftend.py` |
 | `c/leftend.cpp` | fast exact simulator with the stack rules; checks of the 16 rules; how often a lone 1 appears |
 | `c/fallback.cpp` | where runs go that leave the cycle, with halts |
