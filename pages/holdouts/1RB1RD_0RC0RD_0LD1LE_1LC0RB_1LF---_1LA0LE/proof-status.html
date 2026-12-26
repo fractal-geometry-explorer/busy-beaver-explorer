@@ -135,6 +135,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>From the event (10)<sup>x</sup> 0<sup>2q</sup> with x &minus; 4 = 2<sup>j</sup> u (u odd) and j &le; q + 1, put T = u + q + 2 &minus; j = 2<sup>r</sup> w (w odd). The next event has q&prime; = (w + 5)/2 and x&prime; + q&prime; = x + q + 2 + r, and the pass uses exactly three 0s to the left.</p>
         <p class="where"><code>pass</code>, <code>lean/Pass.lean</code></p>
       </div>
+      <div class="card">
+        <h3>A restart with a buffer of 2 mod 3 zeros halts</h3>
+        <p>From blank tape the run takes the cells left of everything it has visited three at a time, always in state E (a closed set of 7,466 situations, <code>lean/ThirdsCert.lean</code>). A restart starts the same run again in front of a wall, so if its buffer holds 3m &minus; 1 zeros and the run has needed more than 3m new cells by then, the copy reads the wall's last 1 in state E and halts. <code>last_restart_halts</code>: if the run from (11, 3) reaches the event (2270368501379637188, 3) (x, q; y = 6) having taken more than 47,299,343,778,742,437 such groups of three, the machine halts. Whether the run reaches that event is not proved: following it takes about 9&middot;10<sup>17</sup> passes.</p>
+        <p class="where"><code>restart_halts</code>, <code>last_restart_halts</code>, <code>lean/Halt.lean</code>; <code>copy_halts</code>, <code>lean/Thirds.lean</code></p>
+      </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
     <div class="cards">

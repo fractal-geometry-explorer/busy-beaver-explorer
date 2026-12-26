@@ -134,4 +134,10 @@ theorem sweep (n x : Nat) (L : Tape) :
   have h6 : steps 6 ⟨cons true (cons false (cons false (cons false (L)))), cons false (rep (x + 1) [false, true] (cons true (cons true (cons false (cons true (rep (n) [false, true] (cons false (blank)))))))), .E⟩ = some ⟨cons false (cons true (L)), cons true (cons false (cons true (rep (x + 1) [false, true] (cons true (cons true (cons false (cons true (rep (n) [false, true] (cons false (blank)))))))))), .D⟩ := rfl
   exact steps_congr trans (a := 1 + (0 + ((n) * 2 + (4 + (0 + ((x + 1) * 2 + (6))))))) (by omega) (steps_seq trans h0 (steps_seq trans h1 (steps_seq trans h2 (steps_seq trans h3 (steps_seq trans h4 (steps_seq trans h5 (h6)))))))
 
+/-- One pair left before a separator with nothing behind it: a new run starts, at the event (1, 2), behind 2m + 1 zeros. -/
+theorem restart (m : Nat) (L : Tape) :
+    steps (11) ⟨rep (m + 1) [false, false] (cons false (cons true (L))), cons true (cons false (cons true (cons true (blank)))), .D⟩ = some ⟨cons false (cons false (cons false (cons false (cons false (cons true (cons false (rep (m) [false, false] (cons false (cons true (L)))))))))), blank, .C⟩ := by
+  have h0 : steps 11 ⟨rep (m + 1) [false, false] (cons false (cons true (L))), cons true (cons false (cons true (cons true (blank)))), .D⟩ = some ⟨cons false (cons false (cons false (cons false (cons false (cons true (cons false (rep (m) [false, false] (cons false (cons true (L)))))))))), blank, .C⟩ := rfl
+  exact steps_congr trans (a := 11) (by omega) (h0)
+
 end H161169

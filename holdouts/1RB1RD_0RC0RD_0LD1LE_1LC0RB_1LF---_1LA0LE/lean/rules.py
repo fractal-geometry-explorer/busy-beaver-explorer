@@ -34,6 +34,8 @@ RULES = [
      "One pair left at the right end: the pass is over."),
     ("sweep", "L 0 0 0 (10)^x+3 (00)^n+1 C> 0^inf", "L 1 0 D> (10)^x+2 1 1 (10)^n+2 0^inf",
      "The whole sweep back to the left end, over any three 0s: it ends as a new front of one pair."),
+    ("restart", "L 1 0 (00)^m+1 D> 1 0 1 1 0^inf", "L 1 0 0 (00)^m 1 0 0 0 0 0 C> 0^inf",
+     "One pair left before a separator with nothing behind it: a new run starts, at the event (1, 2), behind 2m + 1 zeros."),
 ]
 
 
