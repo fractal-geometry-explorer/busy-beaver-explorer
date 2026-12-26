@@ -1154,13 +1154,39 @@ with the same notation as before. The present `levels.cpp` gives this row also w
 
 **What this means.** Counting units and gaps cannot rule out a halt, not even with the smallest gap of every kind. The real run forms close groups of three all the time, and each of them could halt. What saves it is the rhythm that reaches them. A proof has to follow those rhythms, not only the rows.
 
-**What is left.** (1) The rhythms that actually reach the close groups of the real run: a closed set of them that leaves out the halting ones. The sets of the sixth and twentieth passes hold only while the units stay apart. (2) Show that two lone pieces do not meet. (3) The right end, when a long stretch wakes completely.
+**What is left.** See the twenty-fourth pass. (1) The rhythms that actually reach the close groups of the real run: a closed set of them that leaves out the halting ones. The sets of the sixth and twentieth passes hold only while the units stay apart. (2) Show that two lone pieces do not meet. (3) The right end, when a long stretch wakes completely.
 
 ```sh
 cd holdouts/1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LF---_0RD1LB/units; python3 tenunits.py                  # both rows, a second
 g++ -O2 -std=c++17 -o /tmp/levels levels.cpp; /tmp/levels 2 4                                     # 6 minutes; levels_out.txt
 g++ -O3 -march=native -std=c++17 -o /tmp/fastrows fastrows.cpp; /tmp/fastrows 1e14 groups > /tmp/groups.txt
 g++ -O2 -std=c++17 -o /tmp/threes threes.cpp; /tmp/threes 3 12 0 any /tmp/dist.txt; python3 realtriples.py /tmp/dist.txt /tmp/groups.txt
+```
+
+## What stands in front of the close groups of the real run (26 December 2026, twenty-fourth pass)
+
+The complete search of the twenty-second pass says that three close units halt only behind at least four groups, and the two rows that halt (`units/tenunits.py`) have, in front of their three close units, two close pairs (10 and 12 free cells) and two more groups that are not close by the measure below. So the question is how often the real run puts close pairs in front of a close group of three.
+
+**Census (observation).** The new mode `fastrows STEPS front` does the same as `groups`, and for each group of three or more whole units with fewer than 14 free cells between neighbours it counts what stands in front of it (between it and the left end): close groups (two or more whole units with fewer than 14 free cells between neighbours), pieces that are no whole unit, and whole units. Up to 10^14 steps, at every visit of the left end after 10^6 steps (`units/front_out.txt`):
+
+| close groups in front | pieces in front | times | last at step |
+|---|---|---|---|
+| 0 | 0 or 1 | 120,205 | 49,603,274,968,091 |
+| 1 | 0 or 1 | 16,903 | 3,375,110,407,447 |
+| 2 | 0 or 1 | 2,908 | 637,576,431,197 |
+| 3 | 0 | 644 | 1,711,460,143 |
+| 4 | 0 | 2 | 1,790,211 |
+
+The close groups in front are far apart, often thousands of cells, which the search of the twenty-second pass allows (its groups are far apart). In front there are always at least 9 whole units; in most cases 20 to 50 or more. The two moments with four close pairs in front come at 1.8 million steps, when the row has only 13 units.
+
+**What this means.** (1) Counting groups cannot rule out a halt: early in the run there are close groups of three with two, three and even four close pairs in front, as many as the halting rows have. That those moments did not halt is a matter of the rhythm, again. (2) The close groups in front come only early. After step 3,375,110,407,447 (about 3.4·10^12) every close group of three of the real run, up to 10^14 steps, has no close pair in front of it: the units in front are all apart from each other. That is the case of the twentieth and twenty-first passes (three or four units behind units that stay apart never halt), as long as the units in front also stay apart during the life of the group.
+
+**What is left.** (1) Show that from some step on, the units in front of a close group stay apart while the group lives, or find the rhythms that a few close pairs in front can send, starting from the closed set RL8 instead of the left end. (2) and (3) as in the twenty-third pass.
+
+```sh
+cd holdouts/1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LF---_0RD1LB/units
+g++ -O3 -march=native -std=c++17 -o /tmp/fastrows fastrows.cpp; /tmp/fastrows 1e14 front > /tmp/front.txt   # 12 minutes
+sed -n '/in front of a group/,$p' /tmp/front.txt                                                          # front_out.txt
 ```
 
 ## Evidence and how to reproduce
