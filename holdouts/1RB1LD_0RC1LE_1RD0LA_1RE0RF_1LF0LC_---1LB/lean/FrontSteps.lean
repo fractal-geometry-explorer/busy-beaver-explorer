@@ -13,7 +13,7 @@ as long as no number is put away (`py/arrivals.py`).  Here all 42 others, for ev
 * `like_twelve`: 9 fronts become `(0,2) (2,12) (0,3)^r (2,M)` with `r < 4`, where four words (0,3) give 50 ones.  Its 144 cases
   (`FrontRows0` to `FrontRows3`) give the next arrival;
 * `put_away`: 16 fronts become `P (0,3)^j Q (0,3)^r (2,M)` with a number `j` of about k/2 or 3k/5 that stays in the front.
-  This is the beginning of the step only: the way from there to the next arrival is not proved.
+  The way from there to the next arrival is in `StackSteps`.
 
 `closed`: every arrival that the first two theorems and `v_rule` lead to has one of the 43 fronts again.  Kernel only.
 The lists are written by `py/front_steps.py lean`.
@@ -292,7 +292,7 @@ theorem toStack_ok : ∀ x ∈ toStack, okS x = true :=
 /-- **Sixteen fronts put a number away**: the words (0,3) in front of the long block run out (up to a rest `r < l.d`), and
 `l.i' - l.i` new ones for every `l.d` of them stand further left.  Whatever stands behind the long block. -/
 theorem put_away {x : Move × Nat × Nat} (hx : x ∈ toStack) {k : Nat} (hk : x.1.d ≤ k) (m : Nat) (R : Tape) :
-    ∃ l ∈ loops, l.i ≤ x.2.2 ∧ ∀ q r, k - x.1.d + x.1.a = l.d * q + r →
+    ∃ l, loops[x.2.1]? = some l ∧ l.i ≤ x.2.2 ∧ ∀ q r, k - x.1.d + x.1.a = l.d * q + r →
       Reach (shape x.1.f x.1.ps k m R) (stack l.ps (x.2.2 + (l.i' - l.i) * q) l.qs r (m + x.1.c + l.c * q) R) := by
   have h := toStack_ok x hx
   simp only [okS, Bool.and_eq_true, beq_iff_eq] at h
@@ -302,11 +302,10 @@ theorem put_away {x : Move × Nat × Nat} (hx : x ∈ toStack) {k : Nat} (hk : x
   case h_1 l hl =>
   simp only [Bool.and_eq_true, beq_iff_eq, decide_eq_true_eq] at h2
   obtain ⟨hi, hp⟩ := h2
-  have hl := List.mem_of_getElem? hl
   refine ⟨l, hl, hi, fun q r hq => ?_⟩
   have g := Move.ok h (k - x.1.d) m R
   rw [hf, hp, Nat.sub_add_cancel hk, hq] at g
-  have g2 := Loop.all hl R q (x.2.2 - l.i) r (m + x.1.c)
+  have g2 := Loop.all (List.mem_of_getElem? hl) R q (x.2.2 - l.i) r (m + x.1.c)
   rw [Nat.sub_add_cancel hi, show x.2.2 - l.i + (l.i' - l.i) * q + l.i = x.2.2 + (l.i' - l.i) * q by omega] at g2
   refine .trans ?_ g2
   have e : ∀ s, app (word (l.ps ++ List.replicate x.2.2 (0, 3) ++ l.qs)) s = app (word l.ps) (rep x.2.2 V (app (word l.qs) s)) := fun s => by
