@@ -409,8 +409,14 @@
   {
    "level": "trusted",
    "title": "The second way works when its three walls come to the right end as if they were alone",
-   "text": "Whether three walls, an even rest and two walls next to each other leave a long token alone depends on what is left of the walls before them. If the three walls come to the right end in the plain form, as on an empty tape, it works; if they meet leftovers, it nearly always fails. On test tapes with 401 beginnings picked at random all 181 with plain arrivals make a long ladder, and 2 of the other 220 do. This fits the six cases in the run of state B up to token 82,074,788: two that worked were seen to be plain, the third is plain on a test tape with the same bunches, two that failed were not plain, and in the last one the rest was only 4 tokens. It also named one case beforehand: a long token alone at token 167,738,541, which a run of 285,000,000 tokens then showed.",
+   "text": "Whether three walls, an even rest and two walls next to each other leave a long token alone depends on what is left of the walls before them. If the three walls come to the right end in the plain form, as on an empty tape, it works; if they meet leftovers, it nearly always fails. On test tapes with 401 beginnings picked at random all 181 with plain arrivals make a long ladder, and 2 of the other 220 do. This fits the six cases in the run of state B up to token 82,074,788: the three that worked were seen to be plain, two that failed were not plain, and in the last one the rest was only 4 tokens. It also named one case beforehand: a long token alone at token 167,738,541, which a run of 285,000,000 tokens then showed.",
    "where": "<code>py/plain_walls.py</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "Simple bunches of walls clean the right end, and then three walls come plain",
+   "text": "Call a bunch of walls simple if the left end sends only single walls, or walls next to each other with number 1 (after an odd rest if it starts with 0.2). In the run of state B up to token 46,000,000 the three walls 0.0 1.0 0.0 2.0 1.0 come plain in 49 of 49 cases after five or more simple bunches, and in 15 of 316 after none. The next 36 million tokens, looked at only after this was written down, give 21 of 21 and 5 of 84. There a simple bunch whose walls all reach the end at rest was followed by another of this kind 712 of 712 times. On 300 random test tapes the trend is the same but weaker: 43 of 51 and 36 of 288.",
+   "where": "<code>py/clean_walls.py</code>"
   },
   {
    "level": "kernel",
@@ -602,6 +608,7 @@
   "python3 holdouts/1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA/py/row_source.py   # about 4 minutes",
   "python3 holdouts/1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA/py/two_walls.py   # about 2 minutes",
   "python3 holdouts/1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA/py/plain_walls.py   # about 1 minute",
+  "python3 holdouts/1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA/py/clean_walls.py   # about 1 minute",
   "python3 holdouts/1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA/py/end_table.py table   # also: control, family"
  ],
  "explainer": {
@@ -706,7 +713,8 @@
      "<p><b>Why walls get stuck.</b> Walls get stuck when they turn into a token that is a little too long. This happens when a wall meets one special row of tokens. Most of the time it does no harm: the next wall is right behind, takes the long token in, and all is well again. Only when the last wall of a bunch meets this row is there nobody behind to help. Then the long token walks on alone until the next bunch comes.</p>",
      "<p><b>Where the special row comes from.</b> The left end likes to send the same bunch of five walls again and again. Now and then three of these bunches in a row leave the special row behind them. The next wall then turns into the token that is too long. If a second wall follows it, nothing happens. But sometimes the next bunch is only two walls side by side. Then both are used up, and the long token is alone.</p>",
      "<p><b>A second way.</b> The longest ladder so far, with 11,832 tokens, began differently. The left end sent a shorter bunch of three walls, waited for an even number of tokens and then sent two walls side by side. That also leaves the long token alone. The same order of walls comes up again later in the run, and two more long tokens were found where it said they could be. It does not always work, though.</p>",
-     "<p><b>When the second way works.</b> The three walls must find a clean tape. If they reach the right end as if no other walls had gone before them, the long token appears. If they run into something that earlier walls left behind, it almost never does. The long token itself is such a leftover: the next three walls that came after the record one ran into it, and so the same trick failed right afterwards. The rule was also used to say in advance that a long token would appear at token 167,738,541, and a longer run found it there.</p>"
+     "<p><b>When the second way works.</b> The three walls must find a clean tape. If they reach the right end as if no other walls had gone before them, the long token appears. If they run into something that earlier walls left behind, it almost never does. The long token itself is such a leftover: the next three walls that came after the record one ran into it, and so the same trick failed right afterwards. The rule was also used to say in advance that a long token would appear at token 167,738,541, and a longer run found it there.</p>",
+     "<p><b>How the tape gets clean.</b> The left end sends its walls in bunches. Some bunches are simple, and they tidy up what is left at the right end. Others leave something behind. After five simple bunches in a row the three walls found a clean tape every time in the run, 70 times out of 70. Right after a bunch that is not simple they found one in only 20 of 400 cases.</p>"
     ]
    },
    {
