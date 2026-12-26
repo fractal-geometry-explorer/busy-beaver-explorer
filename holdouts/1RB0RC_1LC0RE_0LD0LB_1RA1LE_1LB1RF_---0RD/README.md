@@ -149,6 +149,30 @@ epoch 30 to epoch 35 at least. What damages the ordered end is a block of ones r
 Before epoch 31 the largest block has 112 ones and the ordered end 4,886 cells, more than ten times the cost. But the blocks come from the
 middle, whose content is not described by any rule found here, so their size is not bounded, and that bound is what a proof still needs.
 
+**60 epochs, and a profile that repeats itself** (26 December 2026, observed, `c/epochs.cpp`). The same map written in place on one array, with the number of
+applications of σ kept as binary digits, gives the words of `epochmap.py` for the first 34 epochs and then runs on: 60 epochs, more than 2^1935692, about 10^582,000, steps of both machines, and never undefined.
+
+| epoch | right word | ordered end | cells of it lost in the epoch | how deep the reset reads (share of the new word) | carries |
+|---|---|---|---|---|---|
+| 20 | 1,403 | 670 | 7 | 0.014 | 2^337 |
+| 30 | 12,538 | 4,321 | 7 | 0.515 | 2^3062 |
+| 40 | 108,883 | 37,510 | 22 | 0.579 | 2^26037 |
+| 45 | 317,298 | 88,685 | 73 | 0.577 | 2^76027 |
+| 50 | 930,183 | 245,661 | 61 | 0.576 | 2^223647 |
+| 55 | 2,734,218 | 664,599 | 76 | 0.575 | 2^657482 |
+| 58 | 5,222,033 | 1,174,488 | 31 | 0.576 | 2^1256632 |
+| 59 | 6,478,668 | 1,761,832 | 46 | 0.576 | 2^1558697 |
+| 60 | 8,037,368 | 1,896,604 | 28 | 0.576 | 2^1935692 |
+
+- The share of 1s in each tenth of the word before epoch 61 is 0.87, 0.849, 0.616, 0.487, 0.344, 0.209, 0.062, 0.059, 0.059, 0.059. Before epoch 49 it was 0.872, 0.848, 0.62, 0.484, 0.347, 0.217, 0.06, 0.06, 0.059, 0.058: the word is a longer and longer copy of one profile.
+- The reset has always turned round at 0.575 to 0.577 of the word since epoch 43. The map is undefined only if it reads to the end, at 1.
+- Large blocks of 1s, which damage the ordered end, are rare. In the word before epoch 61, 7,336 blocks have at least 40 ones, 2,211 at least 60, 689 at least 80, 219 at least 100, and the longest has 241. The largest loss in one epoch since epoch 30 was 124 cells, while the ordered end has grown to 2,325,518.
+
+**Odds** (rough, not a proof). A block of d ones costs the ordered end about 3d cells, so using it up takes a block of about 775,000 ones, or several that add up to it. Blocks get about 30 times rarer for every 60 more ones, which puts
+the chance far below 10^-1,000, and it falls with every epoch. This assumes that the tail stays exponential. The counts fit that up to about 160 ones (7,336 blocks of at least 40, 689 of 80, 79 of 120, 3 of 160), but the longest
+block, 241 ones, is an outlier: the fit gives about 0.1 blocks of that length. So a heavier tail is not excluded, and the figure has low confidence. For other words the map does become undefined easily (`epochmap.py damage`); it is the profile that keeps this run away from it.
+So what a proof needs is a bound on how far the reset reads, as a share of the word, for words near this profile.
+
 **The right word on its own.** Write the right word at a carry as `0 s`. While the top of the left word is a plain binary
 number, the machine adds 1 to it and replaces s by σ(s), whatever the left word is (d >= 2; u starts with 0):
 
@@ -182,6 +206,7 @@ a 1. Inside the token rules this cannot happen (they are proved), nor inside a r
 
 - Lean, whole epochs (`lean/Epochs.lean`): 2^857 steps (24 epochs, kernel only) and 2^26037, about 10^7838, steps (40 epochs, `native_decide`), both
   machines. `lean --run` followed the map through 42 epochs.
+- C++, whole epochs (`c/epochs.cpp 60`, 12 minutes): 2^1935692, about 10^582,000, steps (60 epochs), both machines.
 - Lean, joint run with jumps: at least 2^112 steps (kernel only) and 2^1527, about 10^459, steps (`native_decide`), 14 and 26
   arrivals at the right end (`lean/Linked.lean`). `py/linkprog.py show 30`: 30 arrivals, at least 2^3822 steps.
 - Lean: 10^7 steps (`native_decide`, list simulator), 2·10^9 (`no_halt_2e9`, the checked token simulator).

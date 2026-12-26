@@ -11,24 +11,24 @@
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.",
   "It is a binary counter in disguise. At the times the head is in state D on a pair <code>00</code>, the tape reads as two words of pairs of cells: left of the head a binary number (<code>11</code> = 1, <code>00</code> = 0, plus a mark <code>0101</code>), right of the head a word of <code>11</code> and <code>10</code>. Eight rewriting rules on these words, proved in Lean for words of every length, describe the run between two resets: they count, and each overflow takes twice as long as the last. A marker walks along a run of 0s in the right word; when it reaches the end, the word is used up, the machine sweeps the whole tape once (a reset) and a new, much longer epoch starts."
  ],
- "asof": "Status as of 25 December 2026.",
+ "asof": "Status as of 26 December 2026.",
  "verdict": [
-  "<b>The question is open.</b> Lean proves no halt in the first 2<sup>26037</sup> (about 10<sup>7838</sup>) steps with <code>native_decide</code>, and in the first 2<sup>857</sup> steps by the kernel alone, by jumping over whole epochs.",
+  "<b>The question is open, but a halt looks very unlikely.</b> A C++ run of the map that Lean proves passes 60 epochs, more than 2<sup>1935692</sup> (about 10<sup>582,000</sup>) steps, without a halt. Lean itself checks the first 2<sup>26037</sup> (about 10<sup>7838</sup>) steps with <code>native_decide</code>, and the first 2<sup>857</sup> steps by the kernel alone.",
   "<b>Where a halt would come from.</b> The machine halts only in state F reading 0, and F is entered only from E reading 1 and moving right. Lean proves that this cannot happen as long as the epoch map, an explicit map from the right word at the start of an epoch to the next, can be applied.",
   "<b>What a proof needs.</b> That the epoch map never becomes undefined. In tests it does when the ordered end of the right word is used up, which takes many unlucky epochs in a row; the damage comes from the middle of the word, for which no law is known.",
   "<b>The twin.</b> This machine and <code>1RB1LE_1RC0RD_1LD0RE_0LA0LC_1LC1RF_---0RA</code> follow the same epoch map from the same first word, so a proof that it can always be applied settles both. For other words it does become undefined and the two runs can part."
  ],
  "halting_odds": {
-  "asof": "8 December 2026",
-  "log10_p_ever": null,
-  "p_ever": "no model yet",
-  "p_hunt": "unknown",
-  "outlook": "unknown",
-  "route": "decode",
-  "target": "unknown",
-  "model": "An explicit deterministic map from epoch to epoch, proved in Lean; a halt can only come after it has become undefined. No random model of the middle of the word has been fitted.",
-  "proof": "No random model yet.",
-  "basis": "the epoch map (lean/Reset.lean of 1RB0RC_1LC0RE_0LD0LB_1RA1LE_1LB1RF_---0RD); no random element fitted yet",
+  "asof": "26 December 2026",
+  "log10_p_ever": -1000.0,
+  "p_ever": "below 10^-1,000 (heuristic)",
+  "p_hunt": "none: a halt in reach would need a block of 1s thousands of times longer than any seen",
+  "outlook": "negligible",
+  "route": "proof",
+  "target": "word",
+  "model": "Explicit map from epoch to epoch, proved in Lean; a halt can only come after it has become undefined, when the ordered end of the word (2,325,518 cells after 60 epochs) is used up. A block of d ones costs that end about 3d cells; blocks get about 30 times rarer per 60 ones, the longest so far has 241.",
+  "proof": "Bound how far the reset reads as a share of the word (0.575 to 0.577 since epoch 43; undefined only at 1).",
+  "basis": "the epoch map (lean/Reset.lean of 1RB0RC_1LC0RE_0LD0LB_1RA1LE_1LB1RF_---0RD), run through 60 epochs by c/epochs.cpp; the exponential tail of the blocks of 1s is extrapolated (it fits up to about 160 ones; the longest block, 241, is an outlier)",
   "confidence": "low"
  },
  "claims": [
@@ -111,6 +111,12 @@
    "where": "<code>no_halt_epochs_native</code>, <code>holdouts/1RB0RC_1LC0RE_0LD0LB_1RA1LE_1LB1RF_---0RD/lean/Epochs.lean</code>"
   },
   {
+   "level": "trusted",
+   "title": "No halt for 2<sup>1935692</sup> steps",
+   "text": "60 epochs of the proved map, for both machines: about 10<sup>582,000</sup> steps. The C++ program gives the same words as the Python version for the first 34 epochs.",
+   "where": "<code>holdouts/1RB0RC_1LC0RE_0LD0LB_1RA1LE_1LB1RF_---0RD/c/epochs.cpp</code>"
+  },
+  {
    "level": "kernel",
    "title": "Linked, and no halt, for 2<sup>112</sup> steps",
    "text": "The joint run of the two machines passes 14 arrivals at the right end, all good, and neither machine halts in its first 2<sup>112</sup> (about 5&middot;10<sup>33</sup>) steps.",
@@ -139,6 +145,12 @@
    "title": "The right end is damaged slowly and grows fast",
    "text": "The ordered end of the right word (blocks 0<sup>3j</sup>1) is about a third of a word that grows by a quarter per epoch; before epoch 33 it holds 493 ones. In 119,892 epochs with random words in front of a short ordered end, all but 89 cost it at most two ones. The map becomes undefined when the damage reaches the end of the word, and nothing proved here excludes a long unlucky streak.",
    "where": "<code>holdouts/1RB0RC_1LC0RE_0LD0LB_1RA1LE_1LB1RF_---0RD/py/epochmap.py</code>"
+  },
+  {
+   "level": "heuristic",
+   "title": "The word keeps one profile, and the reset stops at 58% of it",
+   "text": "From epoch 43 to epoch 60 the reset reads 57.5 to 57.7% of the word and then turns round; the map becomes undefined only if it reads all of it. The share of 1s in each tenth of the word stays the same while the word grows from 206,413 to 9,973,063 letters, and long blocks of 1s get about 30 times rarer for every 60 more ones (longest 241, more than the fit expects). If that goes on, the chance of a halt is far below 10<sup>&minus;1,000</sup>.",
+   "where": "<code>holdouts/1RB0RC_1LC0RE_0LD0LB_1RA1LE_1LB1RF_---0RD/c/epochs.cpp</code>"
   },
   {
    "level": "native",
@@ -269,6 +281,11 @@
     "text": "No halt, proved in Lean by jumping over whole epochs (2<sup>857</sup> by the kernel alone)."
    },
    {
+    "level": "trusted",
+    "value": "2<sup>1935692</sup> steps",
+    "text": "No halt, in C++: 60 epochs of the map proved in Lean."
+   },
+   {
     "level": "kernel",
     "value": "8 rules",
     "text": "The token model, proved for words of every length."
@@ -375,7 +392,8 @@
     "eyebrow": "The halting question",
     "heading": "What a halt would need",
     "html": [
-     "<p>The only halting transition is F reading a 0. F is entered only from E reading a 1 and stepping right. In the first 10<sup>8</sup> steps F is entered 9,523,781 times, always onto a 1. Inside the eight token rules a halt is impossible, since each rule is a proved run of the machine; and the same holds for the reset at the end of an epoch. Together they give an explicit map from one epoch's word to the next, and the machine cannot halt as long as that map can be applied. It has been applied 40 times, about 10<sup>7838</sup> steps; that it can always be applied is not proved.</p>"
+     "<p>The only halting transition is F reading a 0. F is entered only from E reading a 1 and stepping right. In the first 10<sup>8</sup> steps F is entered 9,523,781 times, always onto a 1. Inside the eight token rules a halt is impossible, since each rule is a proved run of the machine; and the same holds for the reset at the end of an epoch. Together they give an explicit map from one epoch's word to the next, and the machine cannot halt as long as that map can be applied. It has been applied 40 times, about 10<sup>7838</sup> steps; that it can always be applied is not proved.</p>",
+     "<p>A C++ program has applied it 60 times, about 10<sup>582,000</sup> steps. The word on the right then has 9,973,063 letters, and it is a longer and longer copy of the same picture: dense at the start, thin at the end. The reset reads 58% of it and turns round, every time. A halt can only come if it reads to the very end, and for that the word would need a block of 1s thousands of times longer than any that has appeared. That makes a halt very unlikely, but it is not a proof.</p>"
     ]
    },
    {
@@ -423,6 +441,6 @@
   ]
  },
  "family": "binary counter with a walking marker, in epochs",
- "summary": "A binary counter in the left word of a proved token model; Lean gives an explicit partial map from epoch to epoch that both twins follow, and neither halts if it can always be applied; that is open. No halt in 2^26037 steps (Lean, native_decide).",
+ "summary": "A binary counter in the left word of a proved token model; Lean gives an explicit partial map from epoch to epoch that both twins follow, and neither halts if it can always be applied; that is open. No halt in 2^26037 steps (Lean, native_decide) and 2^1935692 (C++).",
  "decision": "open"
 }
