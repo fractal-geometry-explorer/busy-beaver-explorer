@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-26",
+ "prs": [],
+ "kind": "bound",
+ "title": "1RB0LE_0RC1RA_1RD0RF_0LE1LD_1RA1LC_---0RE runs past 10^185 steps",
+ "text": "This holdout is the table of 1RB1LD_1RC0LA_0RD1RB_1RE0RF_0LA1LE_---0RA started in another state. A Lean theorem already said it halts exactly when that folder's macro engine stops from state B; its page now says so, and the engine ran 6 million moves from there without stopping, to a tape of 2^616 cells.",
+ "rests": "trusted",
+ "machines": [
+  "1RB0LE_0RC1RA_1RD0RF_0LE1LD_1RA1LC_---0RE"
+ ]
+}

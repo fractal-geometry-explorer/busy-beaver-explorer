@@ -135,6 +135,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>This machine is the table of 1RB1LD_1RC0LA_0RD1RB_1RE0RF_0LA1LE_---0RA with the states renamed, and its run from blank tape is that table's run from blank tape in state B. That machine's macro engine (cell steps on a run-length tape plus proved run rules for sweeping, pairing and returning the blocks of the counter) is proved for every tape and every state, so this machine halts from blank tape if and only if the engine, started on the empty tape in state B, stops. No hypothesis; axioms <code>propext</code> and <code>Quot.sound</code>. In Lean's interpreter the engine makes 300,000 moves from that start without stopping, to a tape of about 5.9·10^32 cells (2^108). The question itself stays open.</p>
         <p class="where"><code>H160345Sib.halts_iff</code>, <code>holdouts/1RB1LD_1RC0LA_0RD1RB_1RE0RF_0LA1LE_---0RA/lean/Siblings.lean</code></p>
       </div>
+      <div class="card">
+        <h3>Halts if and only if the macro engine stops from state B</h3>
+        <p>This table is that of 1RB1LD_1RC0LA_0RD1RB_1RE0RF_0LA1LE_---0RA started in its state B. The macro engine of that folder is proved for every tape and state, so this machine halts from blank tape if and only if the engine, started on the empty tape in state B, stops (H160345Sib.halts_iff, axioms propext and Quot.sound).</p>
+        <p class="where"><code>lean/Siblings.lean</code> in the folder of <code>1RB1LD_1RC0LA_0RD1RB_1RE0RF_0LA1LE_---0RA</code></p>
+      </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
     <div class="cards">
@@ -160,6 +165,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>No halt in the first 10<sup>185</sup> steps</h3>
         <p>The macro engine that Lean proves to follow this machine, compiled to a native program, makes 6,000,000 moves from the empty tape in state B without stopping. Its tape is then about 2<sup>616</sup> cells long, and a tape of N cells takes at least N steps. The engine's rules are kernel-checked; the run itself is a computation (25 December 2026).</p>
         <p class="where"><code>holdouts/1RB1LD_1RC0LA_0RD1RB_1RE0RF_0LA1LE_---0RA/lean/BigRun.lean</code></p>
+      </div>
+      <div class="card">
+        <h3>No halt in the first 10^185 steps</h3>
+        <p>The native engine makes 6,000,000 moves from the empty tape in state B without stopping; the tape is then 2^616 cells long, and every cell takes at least one step.</p>
+        <p class="where"><code>lean/bigrun.sh</code>, <code>lean/BigRun.lean</code> in the folder of <code>1RB1LD_1RC0LA_0RD1RB_1RE0RF_0LA1LE_---0RA</code></p>
       </div>
       <div class="card">
         <h3>Related holdouts</h3>
