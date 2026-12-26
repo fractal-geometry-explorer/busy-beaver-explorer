@@ -1317,13 +1317,12 @@
    "lead": [],
    "machines": [
     "1RB1LA_1RC1RD_0LA0LD_1RE1LC_0RF0LF_---0RA",
-    "1RB1LD_0LC0RA_1RA1LC_1RE0LC_---1RF_0RD0RB",
     "1RB0RD_0LC1LD_1RA1LA_1RE1LB_---0RF_1RA1RF"
    ],
-   "condition": "After step 18,334 (first machine) or 300,000 (the others), the head never comes near the regular end of the tape without a regular stretch of the tape next to it.",
+   "condition": "After step 18,334 (first machine) or 300,000 (the other), the head never comes near the regular end of the tape without a regular stretch of the tape next to it.",
    "proved": "halts_needs_short_end (lean/WallProof.lean in each folder, native_decide): a halt needs this to fail. 25 December.",
-   "evidence": "It holds to step 3·10^9 in all three runs.",
-   "note": "Added 25 December (evening). Whether the irregular part can ever use up the stretch is open. For 1RB1LC_1LA---_1LD0LA_1RE0LE_0RF1RE_1LB1RD, which was in this entry, Lean now proves that it cannot, so that machine never halts. For 1RB1LD_0LC0RA_1RA1LC_1RE0LC_---1RF_0RD0RB an exhaustive search shows that it loses at most 34 copies while all runs of 1s are shorter than 20; with runs of 20 and 21, which can occur, the search did not end. With only the pieces of tape seen in 400,000 passes, and all others with runs shorter than 17, it ends at 20 copies; what is missing is a reason why most pieces with longer runs never appear. For 1RB0RD_0LC1LD_1RA1LA_1RE1LB_---0RF_1RA1RF a row of n copies of 111101011 takes n - 4 cells from the stretch (n = 13 to 208), so not every left part is harmless, and for 1RB1LA_1RC1RD_0LA0LD_1RE1LC_0RF0LF_---0RA counting local patterns cannot settle it. 1RB0RE_1RC1RE_1LD1LC_0RB0LC_1RF0RB_---1RA has the same theorem and its own entry in the orbit tier. No class measured."
+   "evidence": "It holds to step 3·10^9 in both runs.",
+   "note": "Added 25 December (evening). Whether the irregular part can ever use up the stretch is open. For 1RB1LC_1LA---_1LD0LA_1RE0LE_0RF1RE_1LB1RD, which was in this entry, Lean now proves that it cannot, so that machine never halts. For 1RB1LD_0LC0RA_1RA1LC_1RE0LC_---1RF_0RD0RB, which was in this entry too, a complete search over 1.38 billion cases shows that it cannot (26 December, by computation, not in Lean), so that machine never halts. For 1RB0RD_0LC1LD_1RA1LA_1RE1LB_---0RF_1RA1RF a row of n copies of 111101011 takes n - 4 cells from the stretch (n = 13 to 208), so not every left part is harmless, and for 1RB1LA_1RC1RD_0LA0LD_1RE1LC_0RF0LF_---0RA counting local patterns cannot settle it. 1RB0RE_1RC1RE_1LD1LC_0RB0LC_1RF0RB_---1RA has the same theorem and its own entry in the orbit tier. No class measured."
   },
   {
    "tier": "lemma",

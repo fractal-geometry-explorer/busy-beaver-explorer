@@ -134,6 +134,9 @@ build "$HERE" TM/DfaPairExit.lean
 # TM.DfaPairRuns (no long run of 1s before an exit) is imported directly too.
 echo "== tools/lean/TM/DfaPairRuns.lean"
 build "$HERE" TM/DfaPairRuns.lean
+# TM.Signal (the crossings of one cut follow an eventually periodic word) is imported directly too.
+echo "== tools/lean/TM/Signal.lean"
+build "$HERE" TM/Signal.lean
 if [ $# -eq 0 ]; then
   mkdir -p "$HERE/out/Test"
   for f in BB2 BB4 Loop2 Loop2Cert Examples ListFrame Sync Cycle PdsBB4 Cover DfaPair; do

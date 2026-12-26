@@ -213,6 +213,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>A front <code>0 u</code> that has only letters <code>u</code> between itself and a single <code>101</code> turns that <code>101</code> into two letters <code>v</code> and one more front: <code>0 u u<sup>i+2</sup> 101 u</code> becomes <code>v v u<sup>i</sup> 0 u 0 u</code> in two trips, for every i.</p>
         <p class="where"><code>meeting</code>, <code>lean/Meet.lean</code></p>
       </div>
+      <div class="card">
+        <h3>One side only sends a fixed periodic signal</h3>
+        <p>List the head's crossings of the gap between the cells 0 and 1, each with its direction and state. After the first 248 the list repeats the same 102 crossings for as long as the head keeps coming back. The right side is a fixed end, one word of six cells repeated n times and a fixed rest, and n grows by 1 in each period. So only the left side is irregular, and its input is known. This does not decide halting.</p>
+        <p class="where"><code>lean/Signal.lean</code> (<code>signal</code>, <code>signal_period</code>, <code>again</code>), general part <code>tools/lean/TM/Signal.lean</code></p>
+      </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
     <div class="cards">

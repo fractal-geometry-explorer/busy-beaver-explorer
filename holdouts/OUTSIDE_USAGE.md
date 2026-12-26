@@ -2,11 +2,11 @@
 
 Made by `tools/outside/usage.py`. It covers the machines that are open here and have a DeepMind reduction. What each outside source says about one machine is in that machine's `OUTSIDE.md`.
 
-- 453 open machines have a DeepMind reduction.
+- 452 open machines have a DeepMind reduction.
 - 301 of them have a program that matches the direct run: `outside/dm_map.lean` in their folder, or for 16 one in `tools/outside/counters/`.
 - 83 reductions had long runs here before, 219 were run for the first time on 25 December 2026 (10 to 400 seconds each).
 - 41 machines have a map we proved ourselves, which our analyses use instead.
-- 96 reductions are neither run, nor replaced by a map of ours, nor cited in our own notes; 49 more are cited but not run. For most of them the named rules leave out cases that are only inside the proofs, so they do not make a program.
+- 96 reductions are neither run, nor replaced by a map of ours, nor cited in our own notes; 48 more are cited but not run. For most of them the named rules leave out cases that are only inside the proofs, so they do not make a program.
 - On 54 machines DeepMind's stated reach is more than ten times ours. They do not say how it was reached.
 - A gap in steps does not always mean that DeepMind got further. Some of our models run far past the step count in the table, but our notes count those runs in rounds, overflows and the like, or mark them as heuristic. The column "not in the ledger" gives such a run: from `tools/outside/our_depths.json`, checked by hand and counted in the comparison, or else the largest number of rounds found by a text search of the machine's page, which is not counted. Read the page before starting on a machine.
 - A machine that does not cite DeepMind is not a neglected one. The six marked "studied in" have a folder at the top level of the repository, and most of our work on them is there.
@@ -152,7 +152,6 @@ Ordered by how much further DeepMind says it got. On the first 6 that is more th
 | `1RB1LB_1LC0RD_0LE1LA_0RF1RA_1LE0LA_---0RB` | no | no | no | 10^13.7 | - | 10^1.9 |
 | `1RB1LC_0LC---_1RE1LD_1RD0LA_1RF0RC_0RA1RC` | no | no | no | 10^999.0 | - | 10^547.5 |
 | `1RB1LC_1RC0RF_1RD0LB_1RE0LD_1LF---_0RA1LA` | no | no | no | 10^186,095 | 3,000 rounds | 10^15,070 |
-| `1RB1LD_0LC0RA_1RA1LC_1RE0LC_---1RF_0RD0RB` | no | no | no | 10^11.1 | - | 10^10.0 |
 | `1RB1LD_1LC0RD_0LA0RB_0LE1LF_1RF0LC_0RB---` | no | no | no | 10^1,271 | 6,376 turns | 10^1,068 |
 | `1RB1LD_1RC0LE_1LA1RE_0LF1LA_1RB0RB_---0LB` | no | no | no | 10^16.8 | 100,000,000 turns | 10^8.2 |
 | `1RB1RA_1LC0RC_---0LD_0LE0RF_1RE0RA_0LF1LB` | no | no | no | 10^21.5 | - | 10^9.8 |

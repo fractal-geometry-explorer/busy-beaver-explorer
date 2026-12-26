@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-26",
+ "prs": [],
+ "kind": "structure",
+ "title": "A fast simulator for a doubling list, and no late halt",
+ "text": "1RB1LF_1LC0RD_---1LD_1RB1RE_1LA0LB_0LA0LE and 1RB0RC_1LC1RF_1RE0LD_1LC1LA_---1RD_0RB0RA share one table: a row of numbers shifts and doubles beside a block that grows by 4/3 per round. A new exact simulator, about ten times as fast as the general one, followed their tapes with the big numbers drawn again for 7.4 million decades of steps and saw no halt. The machine that was just shown to halt would have halted about 12 times. Random tapes halt while still short or were not seen to halt. Both machines stay open.",
+ "rests": "heuristic",
+ "machines": [
+  "1RB1LF_1LC0RD_---1LD_1RB1RE_1LA0LB_0LA0LE",
+  "1RB0RC_1LC1RF_1RE0LD_1LC1LA_---1RD_0RB0RA"
+ ]
+}

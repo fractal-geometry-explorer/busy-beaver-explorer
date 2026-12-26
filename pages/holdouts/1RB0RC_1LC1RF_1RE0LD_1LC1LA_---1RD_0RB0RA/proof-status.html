@@ -239,6 +239,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>At 2,781 round ends of both runs of this table (to step 10<sup>1,630</sup>) the last two numbers before the big block show 25 patterns (exact below 12, mod 6 above). Starting made-up lists from every pattern found gives 40 patterns, new ones being rare at the end, and 0 halts in 114,205 round ends. This suggests that every way the 4/3 growth can turn out is safe; it is a random test, not a proof.</p>
         <p class="where"><code>holdouts/1RB1LF_1LC0RD_---1LD_1RB1RE_1LA0LB_0LA0LE/c/endtable.cpp</code></p>
       </div>
+      <div class="card">
+        <h3>No late halt in 7.4 million decades on re-drawn tapes</h3>
+        <p>An exact simulator made for this table takes the tapes of both runs of the table, draws their big counts again and runs each to about 10<sup>68</sup> steps. In 7.42&middot;10<sup>6</sup> decades of steps none of 147,371 runs halted. At the rate at which <code>1RB1RF_1LC0LA_---0LD_1LE1RB_0RA0LB_1RE0RE</code> halted (about 1.7&middot;10<sup>&minus;6</sup> per decade) about 12 halts would be expected. Of 10,086 random small tapes 5,238 halted, all while shorter than 10<sup>4</sup> cells; 4,495 grew to 10<sup>20</sup> cells and 353 were cut off. Evidence for non-halting, not a proof.</p>
+        <p class="where"><code>holdouts/1RB1LF_1LC0RD_---1LD_1RB1RE_1LA0LB_0LA0LE/c/trips.cpp</code></p>
+      </div>
     </div>
     <h3><span class="tag t-open">open</span> Open</h3>
     <div class="cards">

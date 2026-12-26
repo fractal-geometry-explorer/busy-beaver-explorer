@@ -289,6 +289,12 @@
    "where": "<code>meeting</code>, <code>lean/Meet.lean</code>"
   },
   {
+   "level": "kernel",
+   "title": "One side only sends a fixed periodic signal",
+   "text": "List the head's crossings of the gap between the cells &minus;1 and 0, each with its direction and state. After the first 204 the list repeats the same 102 crossings for as long as the head keeps coming back. The left side is a fixed end, one word of six cells repeated n times and a fixed rest, and n grows by 1 in each period. So only the right side is irregular, and its input is known. This does not decide halting.",
+   "where": "<code>lean/Signal.lean</code> (<code>signal</code>, <code>signal_period</code>, <code>again</code>), general part <code>tools/lean/TM/Signal.lean</code>"
+  },
+  {
    "level": "trusted",
    "title": "Allowed pieces of up to 30 cells cannot exclude a halt",
    "text": "Every set of tapes that is described only by its allowed pieces of up to 30 cells, contains the real tapes and is closed under the run also contains a tape that halts. This holds even if the last 60 cells of the tape are kept exactly.",

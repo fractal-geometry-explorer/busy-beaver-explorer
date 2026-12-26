@@ -1021,7 +1021,9 @@ again, about every 3 visits, and the right end grows without a rest.
 - *A short rest* spoils it too: the ladder has at most about 5 g / 2 tokens, 9 for g = 4.
 - *The six cases in the run of state B.* Plain: 34,364,581 and 45,960,977, which leave a long token alone. For 80,958,279 the arrivals were not kept; the same bunches on a test tape give plain arrivals and a
   ladder. Not plain: 660,093, and 34,753,861, where the three walls come right behind the long token of 34,364,581 and take it in. At 377,566 the rest is only g = 4, and the three walls do not come by themselves.
-- *Expected, not looked at:* the next case with even g is at token 167,738,541 (g = 4,258, n = 5), after the same bunches as 45,960,977. It should leave a long token alone too, with a ladder of about 30 tokens.
+- *A prediction that came true.* The next case with even g is at token 167,738,541 (g = 4,258, n = 5), after nearly the same bunches as 45,960,977, so it was expected to leave a long token alone. A run of state B to
+  285,000,000 tokens shows it: the three walls come plain, the long token is sent at 167,738,544, and the next walls are 7 tokens behind. Its ladder, about 30 tokens, would come later than this run.
+- *Up to token 170,772,858* there are five long tokens with the next walls more than 4 tokens behind: 1,405,302, 34,364,584, 45,960,980, 80,958,282 and 167,738,544. The first way made the first one, the second way the others.
 - *Open:* a rule for the left end that says which bunches before the three walls give plain arrivals.
 
 **Control** (`end_table.py control`, 5&middot;10<sup>8</sup> steps). Matching visits alone prove little: eight unrelated token
