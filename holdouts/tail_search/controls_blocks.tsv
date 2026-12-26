@@ -1,0 +1,80 @@
+machine	end	P	E	outcome	per_window
+1RB---_0RC0LA_1LD0RB_1LE0RF_1LF1LC_1LB0LD	L	010001		halt	1:haltr0 2:haltr0 3:haltr0 4:haltr0 5:haltr0 6:haltr0
+1RB0LA_0RC0LE_0RD1RC_1LD1RE_1LA1RF_---0RB	R	010	1	halt	1:haltr0 2:haltr0 3:haltr0 4:haltr0 5:haltr0 6:haltr0
+1RB0LA_1LC1RF_---1LD_1RE0LA_1RA0RB_1RE0RF	L	101		halt	1:haltr0 2:bigr0 3:haltr0 4:bigr0 5:haltr0 6:haltr0
+1RB0LB_1LC1RE_1LA1LD_0RB1LF_1LA0RC_---1LC	L	011101	111	budget	1:haltr0 2:time 3:time 4:time 5:time 6:time
+1RB0LB_1LC1RE_1LA1LD_0RB1LF_1LA0RC_---1LC	R	110111		halt	1:haltr0 2:haltr0 3:haltr0 4:haltr0 5:haltr0 6:haltr0
+1RB0LC_1LC0RB_0LE0LD_1LC---_0RA1LF_1LA1LF	L	01	101	halt	1:haltr0 2:haltr0 3:haltr0 4:haltr0 5:haltr0 6:haltr0
+1RB0LC_1LC0RE_1RA1LD_1LA1LC_1RF0RA_---0LA	R	0110111101	1	budget	1:time 2:time 3:bigr0 4:bigr0 5:bigr0 6:bigr0
+1RB0LC_1RC1RE_1RD0RA_0LE0RF_1RA0LD_1LD---	R	010001		halt	1:haltr0 2:haltr0 3:haltr0 4:haltr0 5:haltr0 6:haltr0
+1RB0LC_1RC1RF_1LD0RA_1LE0LD_1RC0LA_0LA---	L	101		halt	1:haltr0 2:haltr0 3:haltr0 4:haltr0 5:haltr0 6:haltr0
+1RB0LC_1RC1RF_1LD0RA_1LE0LD_1RC0LA_0LA---	R	001		halt	1:haltr0 2:haltr0 3:haltr0 4:haltr0 5:haltr0 6:bigr0
+1RB0LD_0RC---_0RD0RF_1LE0LA_1LF1LE_1RA0RD	R	11100011		halt	1:haltr0 2:haltr0 3:haltr0 4:haltr0 5:haltr0 6:haltr0
+1RB0LD_0RC1RD_1LA1RA_1LE0LE_1RF0LA_0RA---	L	101		budget	1:time 2:bigr0 3:bigr0 4:bigr1 5:bigr1 6:bigr1
+1RB0LD_0RC1RD_1LA1RA_1LE0LE_1RF0LA_0RA---	R	01	10101	halt	1:haltr0 2:haltr0 3:haltr0 4:haltr0 5:bigr0 6:bigr0
+1RB0LD_1LC0RD_1LA0LC_1RE0LB_1RB1RF_0LD---	L	101		budget	1:halts0 long1 big0 left0 2:halts0 long1 big0 left0 3:halts0 long1 big0 left0 4:halts0 long1 big0 left0 5:halts0 long1 big0 left0 6:halts0 long1 big0 left0
+1RB0LD_1LC0RD_1LA0LC_1RE0LB_1RB1RF_0LD---	R	001		halt	1:haltr0 2:haltr0 3:haltr0 4:haltr0 5:haltr0 6:haltr0
+1RB0LE_1LC1RD_1LA0RB_1RC1RB_1LF0LC_---0RC	L	0110111101	1	budget	1:time 2:time 3:bigr0 4:bigr0 5:bigr0 6:bigr0
+1RB0LE_1RC---_1RD1RE_1LA0RF_0RC0LA_0LC0RB	L	0111		halt	1:haltr0 2:haltr0 3:haltr0 4:haltr0 5:haltr0 6:haltr0
+1RB0LE_1RC---_1RD1RE_1LA0RF_0RC0LA_0LC0RB	R	00001000001000	101	halt	1:haltr0 2:haltr0 3:haltr0 4:haltr0 5:haltr0 6:haltr0
+1RB0LE_1RC0LB_1RD0RC_1LA1RC_---1LF_1LB1LD	L	1001		halt	1:haltr0 2:haltr0 3:bigr0 4:haltr0 5:haltr0 6:bigr0
+1RB0LE_1RC0LB_1RD0RC_1LA1RC_---1LF_1LB1LD	R	1101		halt	1:haltr0 2:haltr0 3:haltr0 4:bigr0 5:haltr0 6:bigr0
+1RB0LE_1RC0LD_1RD1RA_1RE0RB_0LA0RF_1LE---	R	010001		halt	1:haltr0 2:haltr0 3:haltr0 4:haltr0 5:haltr0 6:haltr0
+1RB0LE_1RC1RE_0RD1RC_1LA0LB_1LF0RB_---1LD	R	1		halt	1:haltr0 2:haltr0 3:haltr0 4:haltr0 5:bigr0 6:bigr0
+1RB0LF_1LC0LA_---1RD_1RF1RE_1LF1RD_1LB0RE	L	0110111101	11	budget	1:time 2:time 3:bigr0 4:bigr0 5:bigr1 6:bigr1
+1RB0LF_1LC0LA_1RA0RD_---1RE_1LA1RC_0LB0RC	L	001101		halt	1:haltr0 2:haltr0 3:haltr0 4:haltr0 5:haltr0 6:haltr0
+1RB0LF_1LC0LD_1RD1LB_---1RE_0RA1RE_1LA0LE	L	1		loss	1:loss>300 2:loss>300 3:bigr0 4:bigr0 5:bigr0 6:bigr0
+1RB0LF_1LC0LD_1RD1LB_---1RE_0RA1RE_1LA0LE	R	1		halt	1:haltr0 2:haltr0 3:haltr0 4:haltr0 5:haltr0 6:haltr0
+1RB0LF_1RC0RA_1LD0RB_0LE0LC_0LA0LC_0LB---	L	10	01001	halt	1:haltr0 2:haltr0 3:haltr0 4:haltr0 5:haltr0 6:bigr0
+1RB0LF_1RC0RA_1LD0RB_0LE0LC_0LA0LC_0LB---	R	01		halt	1:haltr0 2:bigr0 3:haltr0 4:haltr0 5:bigr0 6:haltr0
+1RB0LF_1RC0RB_0RD1LE_0LE0RA_1LC1LA_0LD---	L	0011		halt	1:haltr0 2:haltr0 3:haltr0 4:haltr0 5:bigr0 6:haltr0
+1RB0RA_0RC1LD_0LD0RE_1LB1LE_1RA0LF_0LC---	L	0011		halt	1:haltr0 2:haltr0 3:haltr0 4:haltr0 5:haltr0 6:bigr0
+1RB0RA_1LC0RD_---0LD_1LE1LF_1RA1LB_1RC0LD	L	101		halt	1:haltr1 2:haltr1 3:haltr1 4:bigr1 5:bigr1 6:haltr1
+1RB0RA_1LC1RA_0LD1LD_0LE0LC_1LA0LF_---1LC	L	1		budget	1:halts2 long0 big37 left0 2:halts2 long0 big37 left0 3:halts2 long0 big37 left0 4:halts2 long0 big37 left0 5:halts2 long0 big37 left0 6:halts2 long0 big37 left0
+1RB0RA_1RC0RD_1RD0LC_1LE1RA_---1LF_1RB0LC	L	101		halt	1:haltr0 2:bigr0 3:bigr0 4:bigr0 5:haltr0 6:haltr0
+1RB0RC_0LC0LE_1RA0RD_1LB1RF_1LC1LB_0RA---	R	01		halt	1:haltr0 2:haltr0 3:haltr0 4:haltr0 5:haltr0 6:haltr1
+1RB0RC_0RC1RC_0LD0RA_1LE0LF_0LA1LC_---1LA	L	1011001		halt	1:haltr0 2:haltr0 3:haltr0 4:haltr0 5:haltr0 6:bigr0
+1RB0RC_0RC1RC_0LD0RA_1LE0LF_0LA1LC_---1LA	R	011		halt	1:haltr0 2:haltr0 3:haltr0 4:haltr0 5:haltr0 6:bigr0
+1RB0RC_1RC---_1LD1RE_1LE0LD_1RA0LF_0RC0RB	L	1		halt	1:haltr0 2:haltr0 3:haltr0 4:haltr0 5:bigr0 6:bigr0
+1RB0RC_1RC---_1LD1RE_1LE0LD_1RA0LF_0RC0RB	R	1		budget	1:halts0 long80 big2 left0 2:bigr0 3:bigr0 4:bigr0 5:bigr0 6:bigr0
+1RB0RD_1LC0LE_0RA0LB_1RC1RF_1LB1RD_0RC---	R	101		loss	1:haltr0 2:haltr0 3:haltr0 4:haltr0 5:loss>300 6:loss>300
+1RB0RD_1RC0LF_1LA0LB_---1RE_1LB1RA_0LC0RA	L	001101		halt	1:haltr0 2:haltr0 3:haltr0 4:haltr0 5:haltr0 6:haltr0
+1RB0RD_1RC0RA_0LA0LE_1LC1RF_1LA1LC_0RB---	R	01		halt	1:haltr0 2:haltr0 3:haltr0 4:haltr0 5:haltr0 6:haltr0
+1RB0RD_1RC1RB_1LD0LA_1LE0RA_0LF---_0LA0LC	L	11100011		halt	1:haltr0 2:haltr0 3:haltr0 4:haltr0 5:haltr0 6:haltr0
+1RB0RE_1LC0LB_1RD0LB_1RF0LA_1RC---_0RA0LD	R	0001000101		halt	1:haltr0 2:haltr0 3:haltr0 4:haltr0 5:haltr0 6:haltr0
+1RB0RE_1LC0RA_1RF0RD_---1LE_0LB1LE_1LE1RC	L	1		halt	1:haltr0 2:haltr0 3:haltr0 4:haltr0 5:haltr0 6:haltr0
+1RB0RE_1LC0RA_1RF0RD_---1LE_0LB1LE_1LE1RC	R	01		loss	1:loss>300 2:loss>300 3:bigr2 4:bigr2 5:bigr2 6:bigr2
+1RB0RE_1LC1LF_1RA0LD_1LB1LA_1RB1RC_---0LA	L	101		halt	1:haltr0 2:haltr0 3:haltr0 4:haltr0 5:bigr0 6:haltr0
+1RB0RE_1RC0LE_0RD---_0RE0RA_1LF0LB_1LA1LF	R	11100011		halt	1:haltr0 2:haltr0 3:haltr1 4:haltr1 5:haltr1 6:bigr1
+1RB0RF_1LC0RC_0LD1LC_1RE1LB_1RF---_1LE1RA	L	1	010111	halt	1:haltr0 2:haltr0 3:haltr0 4:haltr0 5:bigr0 6:haltr0
+1RB0RF_1LC0RC_0LD1LC_1RE1LB_1RF---_1LE1RA	R	011111		loss	1:loss>300 2:loss>300 3:bigr0 4:bigr0 5:bigr0 6:bigr0
+1RB0RF_1LC1RA_0RD0LC_1LB1RE_---0RA_1RC1RA	L	01		halt	1:haltr0 2:haltr0 3:bigr0 4:haltr0 5:haltr0 6:haltr0
+1RB0RF_1RC0LD_1RD0RA_1LB1LE_0LB0RE_0RD---	L	101		halt	1:haltr0 2:haltr0 3:haltr0 4:haltr0 5:bigr0 6:haltr0
+1RB1LC_1LA---_1LD0LA_1RE0LE_0RF1RE_1LB1RD	L	011111		budget	1:time 2:time 3:bigr0 4:bigr0 5:bigr0 6:bigr0
+1RB1LC_1LA---_1LD0LA_1RE0LE_0RF1RE_1LB1RD	R	1	0111	halt	1:haltr0 2:haltr0 3:haltr0 4:haltr0 5:bigr0 6:haltr0
+1RB1LC_1LA1RF_0RD1RD_0RA0LE_1LA0LE_0RC---	L	011		halt	1:haltr0 2:haltr0 3:haltr0 4:bigr0 5:haltr0 6:bigr0
+1RB1LD_0LC0RA_1RA1LC_1RE0LC_---1RF_0RD0RB	R	01		budget	1:time 2:time 3:bigr0 4:bigr0 5:bigr0 6:bigr0
+1RB1LD_1RC0LA_1LA0RE_1LB1LA_1RF0RB_---0LB	R	0110111101	1	budget	1:time 2:time 3:bigr0 4:bigr0 5:bigr0 6:bigr0
+1RB1LD_1RC1RE_1LA0RA_1RC0LB_0LA1RF_---1RB	L	110111		halt	1:haltr1 2:haltr1 3:haltr1 4:haltr1 5:haltr1 6:haltr1
+1RB1LD_1RC1RE_1LA0RA_1RC0LB_0LA1RF_---1RD	L	110111		halt	1:haltr0 2:haltr0 3:haltr0 4:haltr0 5:haltr0 6:haltr0
+1RB1LD_1RC1RE_1LA0RA_1RC0LB_0LA1RF_---1RD	R	011101	111	budget	1:haltr0 2:time 3:time 4:time 5:time 6:time
+1RB1LD_1RC1RF_1LA1RD_1RE0LB_---0RA_0LA1RC	L	110111		halt	1:haltr0 2:haltr0 3:haltr0 4:haltr0 5:haltr0 6:haltr0
+1RB1LD_1RC1RF_1LA1RD_1RE0LB_---0RA_0LA1RC	R	011101	111	halt	1:haltr0 2:haltr0 3:haltr0 4:haltr0 5:haltr0 6:haltr0
+1RB1LE_0RC1RC_0RD0RB_1RE0RF_1LA0LE_---1RB	R	1		halt	1:haltr0 2:haltr0 3:haltr0 4:haltr0 5:haltr0 6:bigr0
+1RB1LE_1RC1RF_0RD0LB_1LD0RA_0LA0LE_0RC---	L	110110110111110111110110	011	halt	1:haltr0 2:haltr0 3:bigr0 4:haltr0 5:haltr0 6:haltr0
+1RB1LE_1RC1RF_0RD0LB_1LD0RA_0LA0LE_0RC---	R	01001011	11010111	halt	1:haltr0 2:haltr0 3:bigr0 4:haltr0 5:haltr0 6:haltr0
+1RB1LF_0LC0RE_1LA1RD_0LB1LB_1RC1RD_0LD---	R	011		halt	1:haltr0 2:haltr0 3:haltr0 4:haltr0 5:bigr0 6:haltr0
+1RB1LF_0RC0RB_0LD1RB_1LE0LB_0LA1LC_0LB---	R	011		halt	1:haltr0 2:haltr0 3:haltr0 4:haltr0 5:haltr0 6:haltr0
+1RB1LF_1RC1RB_1RD0RB_0LE0LF_---1LD_0LE1LA	L	01	11	loss	1:loss>300 2:bigr0 3:bigr0 4:bigr0 5:bigr0 6:bigr0
+1RB1RA_0LC0RA_1RC1LD_0LB1LE_1LF0RC_---0LD	R	011		halt	1:haltr0 2:haltr0 3:haltr0 4:bigr0 5:haltr0 6:haltr0
+1RB1RB_0LC0LD_0LE1LD_1LB0RE_1RA0RF_1RD---	R	10101101		loss	1:loss>300 2:loss>300 3:loss>300 4:haltr1 5:haltr1 6:haltr1
+1RB1RC_0LC1RE_1RA0LD_1LB0RD_0RF---_0RA0RF	R	01		halt	1:haltr0 2:haltr0 3:haltr0 4:haltr0 5:haltr0 6:haltr0
+1RB1RD_1LC0LE_1LD0LB_0RB0RA_1RD1LF_0LC---	L	01		halt	1:haltr0 2:haltr0 3:haltr0 4:haltr0 5:haltr0 6:haltr0
+1RB1RD_1LC0LE_1LD0LB_0RB0RA_1RD1LF_0LC---	R	1001		halt	1:haltr0 2:haltr0 3:haltr0 4:haltr0 5:haltr0 6:haltr0
+1RB1RE_1LC0RA_1LA0LD_1LB0LF_0RB0LE_0LA---	R	101		halt	1:haltr0 2:haltr0 3:haltr0 4:haltr0 5:bigr0 6:haltr0
+1RB1RE_1LC0RC_1RA1LD_1RB0LA_0LC1RF_---1RD	L	110111		halt	1:haltr0 2:haltr0 3:haltr1 4:haltr1 5:haltr1 6:haltr1
+1RB1RE_1LC0RC_1RA1LD_1RB0LA_0LC1RF_---1RD	R	011101	111	halt	1:haltr0 2:haltr0 3:haltr0 4:haltr0 5:haltr0 6:haltr0
+1RB1RF_0RC0LB_1LD1RE_1LB1RF_---0RF_1RD0RA	L	01		halt	1:haltr0 2:haltr0 3:haltr0 4:bigr0 5:bigr0 6:haltr0
+1RB1RF_1LC0RF_1LE0LD_1RC0LB_---1RA_1LB1RA	L	0110111101	11	budget	1:time 2:time 3:bigr0 4:bigr0 5:bigr1 6:bigr1
+1RB1RF_1LC1RD_1RA1LD_1RE0LA_---0RC_0LC1RB	L	110111		halt	1:haltr0 2:haltr0 3:haltr1 4:haltr1 5:haltr1 6:haltr1
+1RB1RF_1LC1RD_1RA1LD_1RE0LA_---0RC_0LC1RB	R	011101	111	budget	1:haltr0 2:haltr0 3:time 4:time 5:time 6:time
