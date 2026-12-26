@@ -27,6 +27,23 @@ RULES = [
 CARRY = ("L 0 0 1 0 1 1 1 (00111)^j 0 1 0 C> 0 1 0 R", "L 1 1 1 (00111)^j 0 0 1 1 1 0 1 0 0 E> 0 R")
 CARRY_RE = r"0010111(00111)*010$"
 
+# The trip back, from the right end to the window: the head is in state D each time it first reaches the first cell of
+# the next word (read from right to left).
+BACK = [
+    ("back_0101", "L 1 1 0 1 D> 0 R", "L D> 1 1 0 1 1 R"),
+    ("back_11", "L 0 1 D> 1 R", "L D> 0 1 0 R"),
+    ("back_01100", "L 0 0 0 1 1 D> 0 1 0 R", "L D> 0 1 0 1 0 1 1 1 R"),
+    ("back_001", "L 1 1 0 D> 0 R", "L D> 1 1 0 1 R"),
+    ("back_0100", "L 0 0 0 1 D> 0 (10101)^j 1 0 1 0 1 1 1 0 R", "L D> 0 1 0 1 0 (11010)^j 1 1 0 1 0 1 1 1 R"),
+]
+
+
+def back_pattern(lhs):
+    """(cells left of the head, regular expression for the cells from the head on) of a rule back."""
+    left, right = lhs[2:-2].split(" D> ")
+    return left.replace(" ", ""), right.replace(" ", "").replace(")^j", ")*")
+
+
 if __name__ == "__main__":
     thms = []
     for s, w, k, s2, out in RULES:
@@ -35,6 +52,8 @@ if __name__ == "__main__":
         thms.append(prove(M, f"cross_{s}{w}_{k}", lhs, rhs, doc=f"phase {s} after {w}, a run of {k} ones")[0])
     thms.append(prove(M, "cross_carry", *CARRY, doc="phase C after 0010111 (00111)^j 010, a run of one 1: a carry back over the j words",
                       rotate=True, max_seg=30)[0])
+    for name, lhs, rhs in BACK:
+        thms.append(prove(M, name, lhs, rhs, doc=f"the trip back over the word of {name[5:]}", rotate=True, max_seg=30)[0])
     print(rules_file("Machine", "H106785", thms,
                      f"# {M}: a trip right across the stream\n\nWritten by `py/stream_rules.py` (`bbtools.symtm.prove`). "
                      "In each rule the head starts on the 0 in front of a run of 1s and stops when it first reaches the 0 after it; "

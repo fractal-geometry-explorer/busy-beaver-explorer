@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-26",
+ "prs": [],
+ "kind": "lean",
+ "title": "The window machine's trip back is decoded too",
+ "text": "<code>1RB1LD_1RC0RC_1LD0RE_0LB0LA_0RF1LA_---1RC</code>: the trip back reads the tape as five kinds of words, proved in Lean, and turns where the tape stops fitting them; after the turn the trip right is out of step for at most about 140 cells and then follows the 17 stream rules. A halt needs that short window to eat the whole stream, more than 18,000 cells, while it falls behind by about 1.2 cells per trip. The machine stays open.",
+ "rests": "Lean 4 kernel (standard axioms); the rest: programs",
+ "machines": [
+  "1RB1LD_1RC0RC_1LD0RE_0LB0LA_0RF1LA_---1RC"
+ ]
+}

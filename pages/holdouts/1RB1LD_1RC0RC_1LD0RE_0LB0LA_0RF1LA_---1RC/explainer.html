@@ -192,11 +192,11 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
 <div class="wrap">
 <header class="hero">
   <p class="crumb"><a href="../index.html">Busy Beaver Explorer</a> / holdouts / 1RB1LD_1RC0RC_1LD0RE_0LB0LA_0RF1LA_---1RC / explained</p>
-  <span class="eyebrow">A 6-state Busy Beaver machine · Status as of 25 December 2026.</span>
+  <span class="eyebrow">A 6-state Busy Beaver machine · Status as of 26 December 2026.</span>
   <h1>Does this machine ever halt?</h1>
   <p class="machine-id">1RB1LD_1RC0RC_1LD0RE_0LB0LA_0RF1LA_---1RC</p>
   <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
-  <div class="col"><p class="lede">Nobody knows. This machine only ever rewrites a few dozen cells at a time, at one wandering spot; left of it the tape lies untouched, right of it everything slides two cells per round trip. This page runs it in your browser. The stream that it carries away is now decoded, and it brings the head to the right end the same way every time.</p></div>
+  <div class="col"><p class="lede">Nobody knows. This machine only ever rewrites a few dozen cells at a time, at one wandering spot; left of it the tape lies untouched, right of it everything slides two cells per round trip. This page runs it in your browser. The stream that it carries away is now decoded, and it brings the head to the right end the same way every time. Since 26 December the trip back is decoded too, and the window is a short out-of-step stretch that keeps falling behind.</p></div>
   <div class="facts">
     <div class="fact"><span class="ev k">Kernel</span><b>17 rules</b><span class="small">A trip across the stream, run by run (lean/StreamRules.lean).</span></div>
     <div class="fact"><span class="ev c">Computed</span><b>6.77&middot;10<sup>9</sup> steps</b><span class="small">No halt in the run-length accelerator (proved cycle jumps, blocks of 6, a back symbol).</span></div>
@@ -219,7 +219,7 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
     <div><span class="ev h">Heuristic</span> evidence and estimates</div>
     <div><span class="ev o">Open</span> not known</div>
   </div>
-  <nav class="toc" aria-label="Sections"><a href="#machine">The machine</a><a href="#run">Watch it run</a><a href="#glance">The run at a glance</a><a href="#shape">The shape of the run</a><a href="#stream">A generator and a conveyor</a><a href="#window">A small window between an archive and a stream</a><a href="#stream-rules">The stream and its rules</a><a href="#growth">Both parts grow</a><a href="#open">What would decide it</a><a href="#draft-rules">Draft rule table</a><a href="#ledger">What is known</a><a href="#check">Check it</a></nav>
+  <nav class="toc" aria-label="Sections"><a href="#machine">The machine</a><a href="#run">Watch it run</a><a href="#glance">The run at a glance</a><a href="#shape">The shape of the run</a><a href="#stream">A generator and a conveyor</a><a href="#window">A small window between an archive and a stream</a><a href="#stream-rules">The stream and its rules</a><a href="#trip-back">The trip back, and why the window cannot win</a><a href="#growth">Both parts grow</a><a href="#open">What would decide it</a><a href="#draft-rules">Draft rule table</a><a href="#ledger">What is known</a><a href="#check">Check it</a></nav>
 </header>
 <section id="machine">
   <span class="eyebrow">The machine</span>
@@ -332,6 +332,12 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
 <p>The stream does more than carry: it pulls every trip into step. In tests the machine was started at a random cell of the stream in a random state. Each time it halted within 2 cells, turned back within 26, or reached the right end exactly as the real trip does. The right end is the only place where the machine can halt. In 3&middot;10<sup>9</sup> steps the head arrived there 51,382 times, always in the same way.</p>
 <p>So a halt needs the stream itself to change, by a trip that turns back inside it. What the window writes into the stream is the open part.</p>
 </section>
+<section id="trip-back">
+  <span class="eyebrow">Decoded 26 December 2026</span>
+  <h2>The trip back, and why the window cannot win</h2>
+<p>The trip back is just as simple. From the right end it reads the tape as five kinds of words, right to left, and Lean proves all five rules. It turns at the first place where the tape no longer fits these words. After the turn, the trip right is out of step for a few dozen cells, at most 141 in the trips checked, and then follows the stream's rules to the right end. That short out-of-step stretch is the whole of the mysterious window.</p>
+<p>For a halt the window would have to eat its way through the whole stream to the right end. But measured from the right end the window falls back by about 1.2 cells per trip, and since step 10<sup>8</sup> it has never gained more than 109 cells, against a stream of more than 18,000 cells that keeps growing. A halt is very unlikely. A proof would need the window's end of the stream as a regular set.</p>
+</section>
 <section id="growth">
   <span class="eyebrow">Measurements</span>
   <h2>Both parts grow</h2>
@@ -346,7 +352,7 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
 <section id="open">
   <span class="eyebrow">Where it gets hard</span>
   <h2>What would decide it</h2>
-<p>The conveyor is harmless: the stream is only copied. Everything rests on the generator, and the machine halts only when E reads 0 with a 0 to its right. A next step would be the transducer of one sweep across the stream, as rules on short words, proved in Lean. Then one could study the generator as a map from one round trip to the next.</p>
+<p><b>Next step (26 December 2026).</b> Both trips are decoded. What is missing is a closed set with exits: anything on the left, a stretch read by the 22 rules, then the fixed right end. The rules are proved; the stretch's left end, where the window works, still has to be written as a regular set.</p>
 </section>
 <section id="draft-rules">
   <span class="eyebrow">Batch decode pass</span>
@@ -359,7 +365,7 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
 <section id="ledger">
   <span class="eyebrow">What is known</span>
   <h2>Every result, by what it rests on</h2>
-  <div class="col"><p>Status as of 25 December 2026. The same list as the <a href="proof-status.html">proof-status page</a>, built from the same file.</p></div>
+  <div class="col"><p>Status as of 26 December 2026. The same list as the <a href="proof-status.html">proof-status page</a>, built from the same file.</p></div>
   <div class="lfilter" role="group" aria-label="Filter by evidence level">
     <button type="button" data-f="all" aria-pressed="true">All</button>
     <button type="button" data-f="kernel" aria-pressed="false">Kernel</button>
@@ -385,7 +391,10 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
     <div class="litem" data-level="trusted"><div><span class="ev c">Computed</span><div class="w"><code>c/stream_dump.c</code>, <code>py/stream.py</code></div></div><div><b>The trip follows the rules</b><p>At steps 10<sup>7</sup>, 10<sup>8</sup>, 10<sup>9</sup> and 3&middot;10<sup>9</sup> the stream has no <code>00</code> and the trip right crosses it run by run by these 17 rules and no other phase (420 to 5,718 runs).</p></div></div>
     <div class="litem" data-level="trusted"><div><span class="ev c">Computed</span><div class="w"><code>c/right_end.c</code></div></div><div><b>The right end never changes</b><p>All 51,382 arrivals of the head on new cells at the right end from step 10<sup>6</sup> to 3&middot;10<sup>9</sup> are the same: state C and the same last 100 cells. The machine can halt only there, and only if it arrives in state E or F.</p></div></div>
     <div class="litem" data-level="heuristic"><div><span class="ev h">Heuristic</span><div class="w"><code>py/sync.py</code></div></div><div><b>The stream pulls a trip into step</b><p>Started at a random cell of the stream in a random state, the machine halts within 2 cells, turns back within 26, or reaches the right end exactly as the real trip does: 2,000 starts at each of three times, no other outcome. So a halt needs the stream itself to change, by a trip that turns back inside it.</p></div></div>
-    <div class="litem" data-level="open"><div><span class="ev o">Open</span></div><div><b>Does it halt from blank tape?</b><p>Not known. The stream is decoded and protects the right end, the only place where the machine can halt. <b>Next step (25 December 2026).</b> Describe what the window writes into the stream as words of the stream's grammar, handed over in step; with the 17 crossing rules that would give a closed set for everything right of the window.</p></div></div>
+    <div class="litem" data-level="kernel"><div><span class="ev k">Kernel</span><div class="w"><code>lean/StreamRules.lean</code> (<code>back_*</code>, written by <code>py/stream_rules.py</code>)</div></div><div><b>The trip back</b><p>From the right end to its turning point the trip back reads the tape as five kinds of words, right to left, in state D at the first cell of each. All five rules are proved for any tape on either side, one of them for every length of a stretch <code>(10101)<sup>j</sup></code>.</p></div></div>
+    <div class="litem" data-level="trusted"><div><span class="ev c">Computed</span><div class="w"><code>c/end_dump.c</code>, <code>py/stream_back.py</code>, <code>py/stream_lock.py</code></div></div><div><b>The trip back follows its rules to the turn</b><p>At steps 10<sup>7</sup>, 10<sup>8</sup>, 10<sup>9</sup> and 3&middot;10<sup>9</sup> the five rules carry the trip back over the whole stream and window (460 to 9,086 words); it turns within 11 to 59 cells of where the tape stops fitting them. After the turn the trip right fits the 17 stream rules from at most 141 cells on, up to the right end (12 trips from 10<sup>8</sup> to 3.2&middot;10<sup>9</sup> steps).</p></div></div>
+    <div class="litem" data-level="trusted"><div><span class="ev c">Computed</span><div class="w"><code>c/activezone.c</code></div></div><div><b>The window falls behind</b><p>Over every trip to 3&middot;10<sup>9</sup> steps the stream right of the window never gets shorter than 310, 1,596, 5,967 and 18,152 cells in the four decades from 10<sup>6</sup>; measured from the right end the window moves by &minus;1.19 cells per trip on average, at most +48 in one trip, and has gained at most 109 cells over any stretch of trips since 10<sup>8</sup> steps.</p></div></div>
+    <div class="litem" data-level="open"><div><span class="ev o">Open</span></div><div><b>Does it halt from blank tape?</b><p>Not known. Both trips are decoded and the stream protects the right end, the only place where the machine can halt; a halt needs the window to eat the whole stream, which it falls further behind. <b>Next step (26 December 2026).</b> A closed set with exits: anything on the left, a stretch read by the 22 trip rules, then the fixed right end. The rules are proved; what is missing is a regular description of the stretch's left end, where the window works.</p></div></div>
 </section>
 <section id="check">
   <span class="eyebrow">Check it yourself</span>
@@ -395,7 +404,8 @@ holdouts/1RB1LD_1RC0RC_1LD0RE_0LB0LA_0RF1LA_---1RC/lean/check.sh
 gcc -O2 -o arrivals holdouts/1RB1LD_1RC0RC_1LD0RE_0LB0LA_0RF1LA_---1RC/c/arrivals.c &amp;&amp; ./arrivals 1RB1LD_1RC0RC_1LD0RE_0LB0LA_0RF1LA_---1RC 120000000 1000 -1000 100000000 | python3 holdouts/1RB1LD_1RC0RC_1LD0RE_0LB0LA_0RF1LA_---1RC/py/check_translation.py
 python3 holdouts/1RB1LD_1RC0RC_1LD0RE_0LB0LA_0RF1LA_---1RC/py/stream_rules.py &gt; holdouts/1RB1LD_1RC0RC_1LD0RE_0LB0LA_0RF1LA_---1RC/lean/StreamRules.lean
 gcc -O2 -o stream_dump holdouts/1RB1LD_1RC0RC_1LD0RE_0LB0LA_0RF1LA_---1RC/c/stream_dump.c &amp;&amp; ./stream_dump 1RB1LD_1RC0RC_1LD0RE_0LB0LA_0RF1LA_---1RC 1e9 12000 | python3 holdouts/1RB1LD_1RC0RC_1LD0RE_0LB0LA_0RF1LA_---1RC/py/stream.py
-gcc -O2 -o right_end holdouts/1RB1LD_1RC0RC_1LD0RE_0LB0LA_0RF1LA_---1RC/c/right_end.c &amp;&amp; ./right_end 1RB1LD_1RC0RC_1LD0RE_0LB0LA_0RF1LA_---1RC 3e9 1e6 100</code></pre>
+gcc -O2 -o right_end holdouts/1RB1LD_1RC0RC_1LD0RE_0LB0LA_0RF1LA_---1RC/c/right_end.c &amp;&amp; ./right_end 1RB1LD_1RC0RC_1LD0RE_0LB0LA_0RF1LA_---1RC 3e9 1e6 100
+gcc -O2 -o end_dump holdouts/1RB1LD_1RC0RC_1LD0RE_0LB0LA_0RF1LA_---1RC/c/end_dump.c &amp;&amp; ./end_dump 1RB1LD_1RC0RC_1LD0RE_0LB0LA_0RF1LA_---1RC 1e9 | python3 holdouts/1RB1LD_1RC0RC_1LD0RE_0LB0LA_0RF1LA_---1RC/py/stream_back.py &amp;&amp; ./end_dump 1RB1LD_1RC0RC_1LD0RE_0LB0LA_0RF1LA_---1RC 1e9 | python3 holdouts/1RB1LD_1RC0RC_1LD0RE_0LB0LA_0RF1LA_---1RC/py/stream_lock.py</code></pre>
 </section>
 <footer class="foot">
   <p>Built by <code>tools/pages/build_explainer.py</code> from <code>holdouts/1RB1LD_1RC0RC_1LD0RE_0LB0LA_0RF1LA_---1RC/status.json</code>; edit that file and rebuild rather than editing this page.</p>
