@@ -167,6 +167,18 @@
    "where": "<code>whole_step</code>, <code>stack_step</code>, <code>lean/StackSteps.lean</code>, <code>py/stack_steps.py</code>"
   },
   {
+   "level": "native",
+   "title": "A held number flows back in more than half of the cases",
+   "text": "From the shape that the last claim reaches, the machine runs on until one of the 43 plain shapes is back, with no number held in front, in 2,949 of the 5,616 cases (654 at once), for numbers of any size. The held number has then gone into k and m. In the other cases another number is put away first, or the run was cut off.",
+   "where": "<code>back_ok</code>, <code>tally_all</code>, <code>lean/StackBack.lean</code>"
+  },
+  {
+   "level": "heuristic",
+   "title": "Large numbers alone do not give a proof",
+   "text": "With large numbers the tape at the left end is a stack of held numbers over a list that looks finite: 515 fronts and 481 pieces in a million starts from random shapes. In 2.6 million random starts no held number was more than about 300 times smaller than the largest one. But a search that picks the remainders on purpose got one 10<sup>14</sup> times smaller, and it kept shrinking. So a proof cannot rest on all numbers staying large. The remainders decide, much as in the Collatz problem. No tape in these tests halted.",
+   "where": "<code>py/held_numbers.py</code>, README"
+  },
+  {
    "level": "heuristic",
    "title": "The return follows rules by remainders",
    "text": "Take the two numbers k and m of the narrow shape together as V = m + 10k. The remainder of V by 12 and the end fix the next step: V goes to (5V + b)/4, with 36 rules in all. Of the shapes in between, those that hold no further large number close up at 43, and none of 14,580 random starts from them halts. In the run from blank tape all 701 steps compared, up to a V of 137 digits, went as predicted. Other steps put a second large number away for later, and for these no finite list of shapes is known. The steps from the 43 shapes are proved (above) for large numbers. The steps from shapes that hold a number are not.",

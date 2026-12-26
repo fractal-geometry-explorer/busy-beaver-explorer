@@ -217,10 +217,24 @@ kernel. The rest of the proof is kernel only.
   table (up to 7.4 million steps).
 - **What this does not say**: nothing about steps that start from a front that holds a number, so it does not decide the machine. As before, the tapes are reached, but that no other tape counts as an arrival on the way is not proved.
 
+## What happens to a held number (26 December 2026)
+
+- **In more than half of the cases it flows back** (`lean/StackBack.lean`, `native_decide`). The run goes on from the arrivals of the last section until one of the 43 fronts is back, with the same end. This
+  happens in 2,949 of the 5,616 cases, in 654 of them at once, and k' and m' are again c + a n + b j (`back_ok`, `tally_all`). In the others the run comes to a place where a number is put away again, or was cut off.
+- **Remainders alone fix the step.** With one held number, the next front and end were the same for numbers near 10^4, 10^9 and 10^20 with the same remainders, in all groups tried (`py/held_numbers.py remainders`; 240
+  groups in a first version).
+- **The held numbers form a stack over a finite list, as far as we can see.** In 1.0 million starts at the left end, from 32 random narrow shapes with k near 10^39, there were 515 fronts, all found in the first eighth,
+  and 481 pieces between the numbers, 13 of them new in the second half. Up to 8 numbers were held at once (0.3^k and 2.m count as two). No halt.
+- **In random runs no held number is ever small**: in 2.6 million starts the smallest was never more than about 300 times smaller than the largest.
+- **But it can happen.** `shrink` picks remainders on purpose. After 150 rounds the smallest number was 10^14 times smaller than the largest, with 22 numbers on the tape, and it kept shrinking by about the same factor per
+  round. So a list of fronts and pieces with the rule "all numbers are large" does not close, and no proof can come from it alone. Only the remainders decide, as in the Collatz problem.
+- **Small numbers did not halt either**: in 32,000 tapes of this kind with the first four levels set to small random sizes, none halted within 3,000 list steps. This used only 12 patterns of tape, so it says little.
+
 ## For later
 
 - Look for a rule that ties numbers to each other (V = m + 10k and its remainders) instead of one that only lists neighbours: windows of up to five blocks let halting tapes in (see above).
-- Follow the steps from the 152 fronts that hold a number or come right after one (`py/stack_steps.py summary`), with `lean/CountRun.lean`. The question is whether the ways to hold numbers close up when the numbers themselves are left out.
+- The numbers in the front can become small only through an unlucky run of remainders (see above). A proof needs control of these remainders, as in the Collatz problem, or a rule that covers small numbers too.
+- Extend `back` to the cases where a number is put away again, with the four loops of `put_away` inside `CountRun`.
 
 - List the gadgets at the left end and prove each conversion (1^M into c's, c's into b's and 1s) with symtm, for all
   sizes. This gives a map on the counts and the gadget, which can then be iterated with exact integers to look for
@@ -243,6 +257,7 @@ kernel. The rest of the proof is kernel only.
 - `lean/FrontSteps.lean`, `lean/FrontRows0.lean` to `FrontRows3.lean`, `py/front_steps.py`: the proved steps from the other fronts.
 - `lean/CountRun.lean`, `lean/StackCases.lean`, `lean/StackRuns.lean`, `lean/StackSteps.lean`: the rest of the step from the 16 fronts that put a number away. `lean/StackTable.lean` prints its table for `py/stack_steps.py`,
   which runs the cases on the machine with `c/reaches.c`.
+- `lean/StackBack.lean`, `py/held_numbers.py`: held numbers that flow back, and how small they can get.
 - `lean/CrossRun.lean`, `lean/VRule.lean`, `py/v_rule.py`: the proved step from the narrow shape, for all sizes, and the numbers in it.
 - `py/pieces.py`, `py/pieces.txt`: the list of fronts and pieces, how it was grown, and the comparison with the run.
 - `py/windows.py`, `c/word_test.cpp`: test of the list, and the closure of windows of neighbouring blocks.
