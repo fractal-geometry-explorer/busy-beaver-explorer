@@ -1759,7 +1759,7 @@ One named missing piece, but not yet a precise statement with a proved reduction
 
 ## Left out
 
-- Machines decided here or upstream (merged busycoq proofs, the 93 machines off the 515 list, the nine with pending busycoq pull requests): the board reads external.json and leaves them out.
+- Machines decided here or upstream (merged busycoq proofs, the 143 machines off the 465 list, those with pending busycoq pull requests; a machine dropped only as a duplicate stays open here): the board reads external.json and leaves them out.
 - The vampire orbit O4 pair (1RB---_0RC0RB_1LD1LE_1LC1RF_1RB0LE_1RA0RD with 1RB0RF_1LC---_1LF1LD_1RE0LD_0RC0RE_1LC1RA), parked on 5 December.
 - Machines whose only reduction is an opaque abstract machine (DeepMind's stack, segmented and one-sided reductions, Coq hybrid simulators) with no condition that fits in a sentence.
 - Proved equivalences between two open machines with no single condition yet (the R04 pair, the ray pair 1RB0RA_1RC0RF_1RD1LE_1RE---_1LF1LE_1RA0LE with 1RB1LC_1RC---_1LD1LC_1RE0LC_1RF0RE_1RA0RD, the shadow pairs of 1RB1LE_1RC1LD_1RD0LF_0LA0RD_---1LB_0LD1LF): see EQUIVALENCES.md.

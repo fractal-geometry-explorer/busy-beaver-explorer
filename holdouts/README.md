@@ -9,10 +9,11 @@ Today <!-- n:decided -->151<!-- /n --> of the <!-- n:total -->608<!-- /n --> are
 [`progress.py`](progress.py), which also writes [`progress.json`](progress.json): for every decided machine, the first proof (date and author), whether it was accepted upstream, and its technique, shown on the
 [progress page](../pages/holdouts/progress.html). Run `python3 holdouts/progress.py` after changing a decision; `--check` (in the tests) fails when a count is stale.
 
-bbchallenge has since published a shorter list, 515 machines (`BB6_holdouts_515.txt`, received 30 November 2026), a
-strict subset of the 608. The 93 machines it dropped keep their folders; `external.json` marks each with `off_515`
-(the verdict upstream and where it was proved: 92 in busycoq's BB6 branch, one dropped as the duplicate of an
-equivalent machine), and `pending_pr` marks the nine machines still on it that open busycoq pull requests solve.
+bbchallenge's list has since shrunk to 465 machines (`BB6_holdouts_465.txt`, received 26 December 2026), a strict subset
+of the 515 of 30 November (`BB6_holdouts_515.txt`) and of the 608. The 143 machines dropped keep their folders;
+`external.json` marks 93 of them with `off_515` and the 50 dropped since with `off_465` (the verdict upstream and where it
+was proved: 134 in busycoq's BB6 branch, nine dropped as duplicates of an equivalent machine that is still listed), and
+`pending_pr` marks the machines still on it that open busycoq pull requests solve.
 
 ## What every folder starts with
 

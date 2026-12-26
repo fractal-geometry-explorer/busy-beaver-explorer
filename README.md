@@ -2,7 +2,7 @@
 
 Explorations of six-state Busy Beaver machines.
 
-**Where things stand:** of bbchallenge's <!-- n:total -->608<!-- /n --> BB(6) holdouts, <!-- n:decided -->151<!-- /n --> are decided (<!-- n:halts -->53<!-- /n --> halt, <!-- n:nonhalting -->98<!-- /n --> never halt) and <!-- n:undecided -->457<!-- /n --> are undecided, <!-- n:undecided_on_list -->456<!-- /n --> of them still on bbchallenge's newer list of <!-- n:list -->515<!-- /n -->. Who decided which machine, when and how is on the
+**Where things stand:** of bbchallenge's <!-- n:total -->608<!-- /n --> BB(6) holdouts, <!-- n:decided -->151<!-- /n --> are decided (<!-- n:halts -->53<!-- /n --> halt, <!-- n:nonhalting -->98<!-- /n --> never halt) and <!-- n:undecided -->457<!-- /n --> are undecided, <!-- n:undecided_on_list -->448<!-- /n --> of them still on bbchallenge's newer list of <!-- n:list -->465<!-- /n -->. Who decided which machine, when and how is on the
 [progress page](https://fractal-geometry-explorer.github.io/busy-beaver-explorer/holdouts/progress.html). Every count in this form is written by `holdouts/progress.py` from the machines' `status.json` files, and the tests fail when one is stale.
 
 ## Contents
@@ -80,8 +80,8 @@ Explorations of six-state Busy Beaver machines.
 - [`holdouts/`](holdouts/): every other machine of bbchallenge's list of 608 BB(6) holdouts (30 October 2026), one
   folder each: a first bounded run (10^9 steps) sorted by the growth shape of each side of the tape, the machine in
   Lean with its halting configurations and bounded runs from blank tape, and an explainer page; the map of all 608 is
-  [`pages/holdouts/index.html`](pages/holdouts/index.html) ([`holdouts/README.md`](holdouts/README.md)). bbchallenge's newer list of 515
-  (30 November 2026) drops 93 of them; the map marks those, with the verdict upstream.
+  [`pages/holdouts/index.html`](pages/holdouts/index.html) ([`holdouts/README.md`](holdouts/README.md)). bbchallenge's newest list of 465
+  (26 December 2026) drops 143 of them; the map marks those, with the verdict upstream.
 - [`tools/`](tools/): machine-agnostic tooling taken from the holdout's code: a Lean library for any machine (with
   proved bounded-run evaluation), a symbolic prover that writes Lean proofs of shift rules, C and Python simulators,
   a parallel parts runner with a checked merge, an invariant finder, a word view of the tape, and builders for a

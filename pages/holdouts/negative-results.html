@@ -97,7 +97,7 @@ const tip = document.getElementById("tip");
 fetch("negative-results.json").then(r => r.json()).then(D => {
   const T = D.techniques, M = D.machines, names = Object.keys(M).sort();
   document.getElementById("legend").innerHTML = Object.keys(CLS).map(c => `<span>${sw(c)} ${CLS[c][1]}</span>`).join("")
-    + `<span><span class="sw"></span> blank: not run on this machine</span><span>* after the status: on the 608 list but not the 515 list</span>`;
+    + `<span><span class="sw"></span> blank: not run on this machine</span><span>* after the status: on the 608 list but not the 465 list</span>`;
   const ft = document.getElementById("ft"), fc = document.getElementById("fc");
   T.forEach(t => ft.insertAdjacentHTML("beforeend", `<option value="${t.id}">${esc(t.name)}</option>`));
   Object.keys(CLS).concat(["not run"]).forEach(c => fc.insertAdjacentHTML("beforeend", `<option>${c}</option>`));
@@ -128,13 +128,13 @@ fetch("negative-results.json").then(r => r.json()).then(D => {
     });
     document.getElementById("n").textContent = rows.length + " machines";
     document.getElementById("mx").innerHTML = "<thead>" + head + "</thead><tbody>" + rows.map(m =>
-      `<tr><th data-m="${m}">${m}</th><td class="st">${M[m].status}${M[m].in515 ? "" : "*"}</td>` + T.map(t => {
+      `<tr><th data-m="${m}">${m}</th><td class="st">${M[m].status}${M[m].on_list ? "" : "*"}</td>` + T.map(t => {
         const r = M[m].r[t.id];
         return r ? `<td class="c" data-m="${m}" data-id="${t.id}" style="background:var(--c-${r[0]});color:var(--t-${r[0]})">${CLS[r[0]][0]}</td>` : `<td class="c"></td>`;
       }).join("") + "</tr>").join("") + "</tbody>";
   }
   function show(m) {
-    document.getElementById("detail").innerHTML = `<div class="card"><h2 style="margin-top:0" class="mono">${m}</h2><p class="muted">Status here: ${M[m].status}${M[m].in515 ? "; on the bbchallenge 515 list" : "; on the 608 list only"}. <a href="${m}/proof-status.html">proof status</a></p><table class="list"><tr><th>Technique</th><th>Outcome</th><th>Details</th></tr>` +
+    document.getElementById("detail").innerHTML = `<div class="card"><h2 style="margin-top:0" class="mono">${m}</h2><p class="muted">Status here: ${M[m].status}${M[m].on_list ? "; on the bbchallenge 465 list" : "; on the 608 list only"}. <a href="${m}/proof-status.html">proof status</a></p><table class="list"><tr><th>Technique</th><th>Outcome</th><th>Details</th></tr>` +
       T.map(t => { const r = M[m].r[t.id]; return `<tr><td>${esc(t.name)}</td><td>${r ? sw(r[0]) + " " + r[0] : '<span class="muted">not run</span>'}</td><td>${r ? esc(r[1]) : ""}</td></tr>`; }).join("") + "</table></div>";
     document.getElementById("detail").scrollIntoView({behavior: "smooth"});
   }

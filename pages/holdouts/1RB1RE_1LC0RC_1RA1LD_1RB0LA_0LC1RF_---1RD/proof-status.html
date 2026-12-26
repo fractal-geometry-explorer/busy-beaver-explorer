@@ -95,6 +95,10 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
   <section aria-labelledby="h-else">
     <h2 id="h-else">Other proofs and outside reports</h2>
     <div class="else">
+      <div class="card report">
+        <h3>Resolved upstream: it never halts</h3>
+        <p>bbchallenge's newer list of 465 BB(6) holdouts (received 26 December 2026) no longer includes this machine: busycoq pull request 148, merged into the BB6 branch. That agrees with the verdict on this page.</p>
+      </div>
       <div class="card proof">
         <h3>Also proved in Coq</h3>
         <p>A second proof assistant checks the same result: <code>nonhalt : ~ halts tm c0</code>, stated on busycoq's own definitions of a Turing machine and of halting, in <code>holdouts/1RB1RE_1LC0RC_1RA1LD_1RB0LA_0LC1RF_---1RD/coq</code>. Coq 8.20.1 compiles it and <code>Print Assumptions</code> reports no axioms; the build log is next to the files. An independent cross-check of busycoq pull request 148 (Alex Havrilla), which decides the machine: a 105-line file on top of pull request 146: 42 steps reach #146's raw configuration REra true [VZ0] false, #146's engine reaches InvM5 after 263,397 steps, and perm_nonhalt renames the states. 56 s after #146.</p>
