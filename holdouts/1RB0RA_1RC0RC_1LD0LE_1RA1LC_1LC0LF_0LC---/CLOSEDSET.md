@@ -131,3 +131,24 @@ consequences for the search:
 
 W_K + P is not monotone: it can jump from 0.0005 to 1.0005 in one round, when the new word ends in a V. So the test
 alone does not give a closed set either.
+
+## 9. Where the margin comes from (26 December 2026)
+
+`py/settle.py` asks whether the part of the body that has come to rest could carry a proof. All of this is measured on
+the exact round map, rounds 16 to 26, for this machine and its three siblings.
+
+- **The body comes to rest with period 4.** Compare the body (the word after its leading Vs) with the body four rounds later.
+  They agree on a prefix that holds between 26% and 66% of the body, far more than the 55 tokens that repeat with period 2.
+  There are no gains inside the settled part.
+- **The final descent grows by the factor 3·(gains)/H per round.** The new descent has a length of about 3 times the number
+  of gains. In these rounds the factor lies between 0.91 and 1.68.
+- **The settled part is not enough.** Next to the settled part, the old descent makes gains at a rate of only 0.24 to 0.68 on
+  the same scale, always below 1. With these gains alone the descent would shrink, and in the end the old descent
+  would land low in the word, which is how a word dies. The rest of the gains come from the unsettled part, written in the last few rounds.
+- **The settled part is not a simple pattern.** `settle.py factors 38`: the number of different factors keeps growing with
+  the word (5,163 of length 16 by round 38, 585 of them new in that round), and the longest run of Vs grows from 11 to 19 or 20. A
+  substitution rule with finitely many blocks would give a number of factors that levels off.
+
+So a proof has to bound from below the gains in the newest few layers of the word, where the bits are those of the last C-counts.
+A frozen head, even a long one, cannot do it. This closes the route "frozen head plus a small condition on the body" of section 7. It does not
+touch the four-round statement of the README, which stays open.

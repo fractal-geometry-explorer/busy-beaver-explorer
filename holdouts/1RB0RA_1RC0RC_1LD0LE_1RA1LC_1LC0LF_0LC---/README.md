@@ -530,6 +530,7 @@ Open.
   of exact round words (`rounds.py` with exact step counts).
 - `py/gen_tokens.py > lean/Tokens.lean`: the one-call rules in Lean.
 - `py/closedset.py counter N` / `staircase N` / `frozen N` / `perturb N` / `random N` / `sawtooth R`: the closed-set search ([CLOSEDSET.md](CLOSEDSET.md)).
+- `py/settle.py margin N [--start S]` / `factors N`: how much of the margin the settled part of the word gives ([CLOSEDSET.md](CLOSEDSET.md), section 9).
 - `py/qweight.py law N` / `random N` / `images L` / `orbits N R`: the Q-weight law, the survival test W_K + P < 1, and which round words die.
 - `py/descent_weights.py L` / `py/descent_gmax.py L`: Ψ, P and δ_end by depth; the largest subtree register g on images and on the run.
 - `py/descent_stats.py L` / `py/descent_factors.py L k SEED N`: δ_end by depth and by number of gains; the factor-language test.
@@ -562,6 +563,8 @@ has Λ(u) < 2. Left:
    sawtooth (V K)^k holds its weight in place for k rounds, and the inflow bound needs gains in the body. What is
    left is a condition on the body's pseudo-random parities that keeps its weight shrinking like 2^(−a).
    With the Q-weight law (7 December), the condition to keep is W_K + P < 1 rather than Λ < 2.
+   (26 December) Measured: the settled part of the word repeats every 4 rounds, but it gives too few gains to keep the final
+   descent long. The margin comes from the layers written in the last few rounds, so a frozen head cannot carry a proof (CLOSEDSET.md, section 9).
 2. The potential lemma in Lean: Λ(u) < 2 (or W_Q ≤ 1 and W_K + P < 1) and balance give `okW`, the conditions of
    `next` and decoding.
    Decoding follows because a final `10` is always preceded by a final ending in `01`.
