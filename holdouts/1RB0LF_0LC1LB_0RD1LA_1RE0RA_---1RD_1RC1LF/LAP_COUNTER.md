@@ -158,6 +158,28 @@ the window bits), and a carry that leaves the window during regime 2 (the ripple
 both regimes in which no carry leaves the window, and one way from regime 1 into regime 2 (not yet matched
 against the events of section 5).
 
+## 9. One lap is a 3-state transducer, and why a carry crossing cannot be skipped this way (added 26 December 2026)
+
+Read from the right end, the lap `V' = not Inc(V)` of section 2 is an invertible transducer with three states
+(`py/lap_automaton.py` compares it with the lap map on all 131,070 windows of 1 to 16 bits):
+
+    f: flip the bit, then g after a 0, f after a 1        (start)
+    g: keep the bit, then f after a 0, k after a 1
+    k: flip the bit, stay in k                            (no carry: complement only)
+
+The carry stays in the window exactly when the transducer ends in k. In the language of self-similar groups,
+f = σ(g, f), g = (f, k), k = σ(k, k). The two laps of a cycle are f², and f² keeps the rightmost bit.
+
+The time to the next event (a carry leaving T) can be computed by recursion on the bits of T. The orbit of the first
+bit under the current element has length 1 or 2, and the element acting on the remaining bits is the product of the
+sections along that orbit. An event at a later bit becomes a comparison of sections of pairs of elements. This gives
+the exact event time: it matched brute force on 300 random windows of up to 18 bits. But the elements grow. At 30
+bits the recursion already carries 169 pairs of elements whose words have length about 230 (minimal automata of
+thousands of states), and the cost grows exponentially. So the group of this transducer is not contracting in any
+useful way, and this route does not skip a carry crossing. The memoized model of section 4 stays the best tool. The
+crossing times of section 5 (10^14 to 10^20 laps for a T of about 200 bits) fit this: the carry behaves like a counter
+with no closed form.
+
 ## Reproduce
 
     W=/tmp/lap; mkdir -p $W; D=holdouts/1RB0LF_0LC1LB_0RD1LA_1RE0RA_---1RD_1RC1LF
@@ -167,4 +189,5 @@ against the events of section 5).
     LAP_WORK=$W python3 $D/py/lapmap.py                                    # tot 23762 bad 0 maxdepth 40
     LMAX=1834905 LFROM=1834900 LCNT=2 $W/lapmacro 1RB0LF_0LC1LB_0RD1LA_1RE0RA_---1RD_1RC1LF 12 1e18 | tail -3
     # event chain: save an "L lap" line of the run above as $W/start2.txt (second line), then
+    python3 $D/py/lap_automaton.py 16                                      # the lap as a 3-state transducer
     LAP_WORK=$W python3 $D/py/lap_epochs.py 4; LAP_WORK=$W python3 $D/py/lap_epochs2.py init 3
