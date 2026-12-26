@@ -387,6 +387,10 @@ Reproduce:
 
     python3 holdouts/1RB0RA_0LC0RF_0LB1RD_1LE---_1RA0LF_1LE0RC/py/slowcounter.py        # about half a minute; compiles c/sweep.c
 
+**Independent check (26 December 2026).** A program that does not use the carry table, run on the mirror machine,
+finds the same two sweeps and the same block of 58,019,099,112,297,856,786 words
+(`../1RB---_1LC0RF_1LD0LC_0RE0LF_0RD1LA_1RB0LE/py/overflow.py run`; its sweeps are counted from 25 sweeps earlier).
+
 ## The countdown of that rebuild, two rounds (24 December 2026)
 
 `py/countdown.py` starts from the exact wall at the start of the rebuild (the end of `slowcounter.py`) and follows
