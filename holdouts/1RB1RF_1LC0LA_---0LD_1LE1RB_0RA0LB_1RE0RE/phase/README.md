@@ -1,7 +1,7 @@
-# The phase map of `1RB1RF_1LC0LA_---0LD_1LE1RB_0RA0LB_1RE0RE`, and why it probably halts
+# The phase map of `1RB1RF_1LC0LA_---0LD_1LE1RB_0RA0LB_1RE0RE`, and the halt its exact run reaches
 
-Status: open. The map below was read off the published token rules and tested, not proved; the estimate that the
-machine halts is statistical.
+Status: open, with an unconfirmed halt. The map below was read off the published token rules and tested, not proved. The exact run by it
+halts in the phase after phase 3,249,997.
 
 ## The tape as a list of numbers
 
@@ -52,9 +52,8 @@ and a later phase runs into it. In all 18 halts of the random model below, a str
 
 **Random model.** Replace the first block after every phase by a random large number and keep only the last 6 to 12
 blocks (`tail walk`). The end of the list then sees random modes and carries. Result: **18 halts in 45,400,000 phases**, about one per 2.5 million
-phases. The real residues are determined, not random, so this is a heuristic, but nothing seen so far sets the real run apart: near misses such as
-(1 or less, 2, 6, 0) at the end of the list occur in it too. If the real run behaves the same way, it halts after a few million
-phases, that is after about 10^(0.24 p) steps for p phases, near 10^600,000.
+phases. The real residues are determined, not random, so this was a heuristic; the real run then halted after 3.25 million phases, as
+the model suggested (p phases take about 10^(0.243 p) steps).
 
 ## The exact run
 
@@ -67,9 +66,30 @@ Checked: identical states to `macro.py` (which agrees with the published rules a
 two versions with different tile lengths and kernels agree at phases 30,000 and 60,000. At phase 401,075 of the real run, `check_end.py` ran five more phases by the token rules alone and got the engine's list, number by number
 (6,367 blocks, first number 161,257 bits).
 
-**2,500,622 phases without a halt** (the first number has 1,010,530 bits, so the tape has about 2^1,010,000 cells). The warning sign, a stray 2 in the tail, appeared once,
-after phase 797,047, and was absorbed two phases later. A run this long has a chance of about 40 to 50% of passing without a halt, so the estimate stands. The run is the
-long job `1RB1RF_1LC0LA_---0LD_1LE1RB_0RA0LB_1RE0RE-phase-engine-v3` (about 28 phases a second at the end, 4 cores; the cost per phase grows with the square of the phase number). The accelerated runs before this reached 10^1,047 steps.
+The run is the long job `1RB1RF_1LC0LA_---0LD_1LE1RB_0RA0LB_1RE0RE-phase-engine-v3` (about 21 phases a second at the end on 4 cores; the cost per phase grows with the
+square of the phase number). The accelerated runs before this reached 10^1,047 steps.
+
+## The halt
+
+After **3,249,997 phases** the list has 42,852 large blocks, the first number has 1,314,248 bits (a tape of about 2^1,314,000 cells, so about
+10^791,000 steps), and its far end is
+
+    ... B5 x A48249729846 B5 x A127034173 B5 x A118130 B5 x A3945 2 B A B61 x B A B A B2
+
+The `2` after `A3945` is the stray token. In the next phase mode B meets it, which is the machine's only way to halt. Earlier in the run a stray 2 appeared
+only after phase 797,047, and was absorbed two phases later.
+
+Checked:
+
+* **Replay.** The engine version of 25 December (before the tile step was split into slices), with another size limit (`LIM=100` instead of 150), ran again from the saved state at phase
+  3,227,832 to phase 3,249,990 (22,158 phases, 28 minutes).
+* **The end, by the token rules alone.** From that state `check_end.py` ran on with DeepMind's token rules instead of the phase rule: the same list as the newest engine at phase
+  3,249,997, number by number (128,582 words), and HALT in the next phase. Their Lean file proves each of these rules, and the halt when mode B (their `mL1`) meets token 2 (`halt_mL1_77`).
+* **The first run's last state** (`final.*`) agrees too, but is not a clean state: when the engine meets the halt it has already moved the last 530 large blocks one phase further. Those 530 are
+  exactly one step of the phase rule ahead, and the other 42,321 blocks and the tail are equal. For a clean state give the engine the target 3249997.
+
+What the halt still rests on: the phase rule (tested on random lists and at a few points of the real run, not proved), and one full run (several versions of
+one engine, with checksums, all from the same states). So it is **unconfirmed** in the sense of `holdouts/halt_confirmations.json`.
 
 ## Files
 
@@ -82,6 +102,6 @@ long job `1RB1RF_1LC0LA_---0LD_1LE1RB_0RA0LB_1RE0RE-phase-engine-v3` (about 28 p
 | `oracle.c` | the published token rules, one at a time |
 | `tail.cpp`, `ask.py` | the same acceleration in 64 bits; `tail walk SEED SECONDS BLOCKS` is the random model |
 | `engine.cpp`, `k52.h`, `tokens.h`, `start300.txt` | the exact run: `g++ -O3 -march=native -pthread -w -o engine engine.cpp; ./engine start300.txt 100000` (17 s) |
-| `check_end.py` | the last phases before a halt (or any few phases) by the token rules instead of the phase rule, about 2 s a phase at phase 400,000 |
+| `check_end.py` | the last phases before the halt (or any few phases) by the token rules instead of the phase rule, from a text state or a saved state of the engine: 2 s a phase at phase 400,000, 40 s at 3,250,000 |
 | `test_k52.cpp` | the kernel against schoolbook arithmetic, 60,000 cases |
 | `make_states.py`, `compare_state.py` | reference states: `python3 make_states.py st 3000; ./engine start300.txt 3000 dump \| python3 compare_state.py st3000.txt` |

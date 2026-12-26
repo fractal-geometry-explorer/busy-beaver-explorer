@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-26",
+ "prs": [],
+ "kind": "run",
+ "title": "1RB1RF_1LC0LA_---0LD_1LE1RB_0RA0LB_1RE0RE: an exact run reaches a halt after 3,249,997 phases (unconfirmed)",
+ "text": "The exact engine followed the list map of this machine from blank tape to a halt in the phase after phase 3,249,997, near 10^791,000 steps. A replay of the last 22,158 phases with an older engine version, continued for 7 phases by the published token rules alone, gives the same list and the same halt. The map from one phase to the next is tested, not proved, so the machine stays open; a proof of that map would decide it.",
+ "rests": "trusted computation (tested phase rule, exact arithmetic with checksums)",
+ "machines": [
+  "1RB1RF_1LC0LA_---0LD_1LE1RB_0RA0LB_1RE0RE"
+ ]
+}

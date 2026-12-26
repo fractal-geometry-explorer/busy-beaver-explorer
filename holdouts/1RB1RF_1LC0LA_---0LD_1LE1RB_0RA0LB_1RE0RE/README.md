@@ -37,8 +37,9 @@ blank-like cells `0 0`. In the run this never happens: the accelerated run (each
 cycle) reaches **9·10^11 steps** without a halt (`py/cycles_run.py`).
 
 The large-scale map is now known as a tested rule on a list of numbers: [`phase/README.md`](phase/README.md). It is Collatz-like
-(the first number times 4/3 minus the second, with the case chosen by its residue mod 3). With random residues it halts about once per 2.5 million phases, so
-this machine probably halts, near 10^600,000 steps. An exact run of 2,500,622 phases (a tape of about 2^1,010,000 cells) found no halt.
+(the first number times 4/3 minus the second, with the case chosen by its residue mod 3). **An exact run by this rule reaches a halt in the phase after
+phase 3,249,997**, near 10^791,000 steps ([details](phase/README.md#the-halt)). The rule is tested, not proved, so the halt is unconfirmed
+and the machine stays open here.
 
 ## Independent check on the machine itself (25 December 2026)
 
@@ -57,8 +58,8 @@ Made without the phase map of [`phase/README.md`](phase/README.md), from run-len
 
 ## For later
 
-Follow the exact run in `phase/` until it halts (a few million phases; about 14 hours of 4 cores to 2.5 million), then verify the halt
-with an independent program. A proof of the phase map would turn that run into a decision.
+Prove the phase map (`phase/README.md`, "One phase") from DeepMind's token rules, for all block lengths, including the two rules for a
+block that runs out. That turns the exact run into a decision: the machine halts. A second full run by a separately written program would also help.
 
 ## Files
 
