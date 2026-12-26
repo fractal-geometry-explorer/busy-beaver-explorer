@@ -10,23 +10,23 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 21 December 2026.",
+ "asof": "Status as of 25 December 2026.",
  "verdict": [
   "<b>The question is open, and reduced exactly to the XOR-sweep pass orbit of <a href=\"../1RB0RB_1LC1RA_1LF0LD_0LE1LD_1LA1LC_---1LA/explainer.html\"><code>1RB0RB_1LC1RA_1LF0LD_0LE1LD_1LA1LC_---1LA</code></a>.</b> This machine is that machine's table, mirrored, started in state E. Five steps from blank tape it is at the turn configuration <code>RT [1] []</code>, and Lean proves (kernel only) that it halts from blank tape if and only if the pass orbit from there reaches a halting macro step.",
-  "<b>The question is open.</b> At each visit of the left end the tape is a block of <code>011111</code> words that grows, then a region transformed by a fixed map: a chaotic near zone, a reservoir of runs of five 1s, and a far zone that is reached by rare sweeps crossing the whole reservoir (16 times in 300,000 sweeps). Two events so far (after sweeps 33 and 8,347) each turned the block into a new reservoir; the present one, 16,600 cells, should last about 2<sup>2400</sup> sweeps. A halt needs two 0s in a row, which only the far end offers."
+  "<b>The question is open.</b> At each visit of the left end the tape is a block of <code>011111</code> words that grows, then a region transformed by a fixed map: a chaotic near zone, a reservoir of runs of five 1s, and a far zone that is reached by rare sweeps crossing the whole reservoir (16 times in 300,000 sweeps). Two events so far (after sweeps 33 and 8,347) each turned the block into a new reservoir; the present one, 16,600 cells, should last about 2<sup>2600</sup> sweeps. A halt needs two 0s in a row, which only the far end offers. Lean proves no halt in the first 2&middot;10<sup>37</sup> steps. In a shortened model about one event in four ends in a halt."
  ],
  "halting_odds": {
-  "asof": "8 December 2026",
-  "log10_p_ever": null,
-  "p_ever": "no model yet",
-  "p_hunt": "none: the next event is about 2^2400 sweeps away",
-  "outlook": "unknown",
-  "route": "decode",
-  "target": "unknown",
-  "model": "Two chaotic zones around a reservoir of five-runs; when the reservoir runs out an event happens, and a scaled-down version (block cut to 2 words) halts at such an event, so events can halt, but the laws of the zones are unknown and the next event is about 2^2400 sweeps away.",
-  "proof": "No random model yet.",
-  "basis": "status claims 'Next event about 2^2400 sweeps away' and 'A scaled-down version halts' (README); no halt in 7.16*10^15 accelerated steps",
-  "confidence": "medium"
+  "asof": "25 December 2026",
+  "log10_p_ever": 0,
+  "p_ever": "about 1 in the model (about 1/4 per event)",
+  "p_hunt": "none: the next event is about 2^2600 sweeps away",
+  "outlook": "probably-halts-unreachable",
+  "route": "neither",
+  "target": "coin",
+  "model": "Each event (a sweep that leaves the old zone at the far end) is a fresh trial that halts with chance about 1/4 and otherwise resets, as in 240 runs with the stranded block cut to at most 10 cells.",
+  "proof": "If the model is right the machine halts, so no non-halting proof exists, and the halt is far beyond any computation.",
+  "basis": "c/zone_ends.c: 65 halts and 175 resets; two real events so far, both resets; that later events behave like this one is assumed",
+  "confidence": "low"
  },
  "claims": [
   {
@@ -52,6 +52,12 @@
    "title": "No halt in the first 10<sup>7</sup> steps",
    "text": "The same run, evaluated by compiled code.",
    "where": "<code>blank_runs_native</code>, <code>lean/Blank.lean</code>"
+  },
+  {
+   "level": "native",
+   "title": "No halt in the first 2&middot;10<sup>37</sup> steps",
+   "text": "After 10,000 sweeps the word behind the growing block has 8,362 one-bit cells. Its first 129 cells are run a whole period at a time, and nothing leaves the word during the next 3&middot;2<sup>60</sup> sweeps, so the machine neither halts nor resets in that time. The method is proved by the kernel (<code>window_of_check</code>, <code>quiet_steps</code>, <code>steps_eq</code>); the window itself is checked by compiled evaluation. This is a bounded run and says nothing about later steps.",
+   "where": "<code>H148224.blank_runs_window</code>, <code>holdouts/1RB0RB_1LC1RA_1LF0LD_0LE1LD_1LA1LC_---1LA/lean/SiblingWindow.lean</code>"
   },
   {
    "level": "trusted",
@@ -91,9 +97,15 @@
   },
   {
    "level": "heuristic",
-   "title": "Next event about 2<sup>2400</sup> sweeps away",
-   "text": "The near zone eats about 7 cells of reservoir per doubling of the number of sweeps; the reservoir has about 16,600 cells.",
-   "where": "<code>rvis</code> depth records"
+   "title": "Next event about 2<sup>2600</sup> sweeps away",
+   "text": "In exact windows up to 3&middot;2<sup>60</sup> sweeps the disturbance from the new zone moves about 3.2 cells further into the reservoir (8,284 cells) per doubling of the time, so it should reach the old zone at the far end after about 2<sup>2600</sup> sweeps. An older estimate from the cells eaten per doubling gave 2<sup>2400</sup>. Left undisturbed, the old zone would halt at the 27,773rd event that reaches it; only about 3,900 should have reached it by then, so the disturbance comes first.",
+   "where": "<code>c/window.c</code> of the related machine, <code>c/zone_ends.c</code>, README"
+  },
+  {
+   "level": "heuristic",
+   "title": "The next event halts in about one case in four",
+   "text": "With the reservoir cut to 1 to 10 cells the disturbance reaches the old zone at once. Of 240 such runs, 65 end in a halt and 175 in a reset. The two real events so far were resets.",
+   "where": "<code>c/zone_ends.c</code>, README"
   },
   {
    "level": "heuristic",
@@ -123,6 +135,7 @@
  "check": [
   ". /etc/profile.d/lean.sh      # after scripts/setup-lean.sh",
   "holdouts/1RB1RD_1LC0LC_1RD1LB_1RF0RE_0RA1RE_---1RB/lean/check.sh",
+  "holdouts/1RB0RB_1LC1RA_1LF0LD_0LE1LD_1LA1LC_---1LA/lean/check.sh   # SiblingWindow.lean",
   "gcc -O2 -o resetsim holdouts/1RB1RC_1LC0RE_1LD0LB_1RA1LC_1RA0RF_---0RC/c/resetsim.c -I tools/c",
   "PREFIX=111 ./resetsim 1RB1RD_1LC0LC_1RD1LB_1RF0RE_0RA1RE_---1RB L B 011111 10 1 9000 check",
   "gcc -O2 -o rvis holdouts/1RB1RC_1LC0RE_1LD0LB_1RA1LC_1RA0RF_---0RC/c/rvis.c",
@@ -148,13 +161,13 @@
    },
    {
     "level": "heuristic",
-    "value": "~2<sup>2400</sup> sweeps",
+    "value": "~2<sup>2600</sup> sweeps",
     "text": "Estimated wait for the next event."
    },
    {
     "level": "native",
-    "value": "10<sup>7</sup> steps",
-    "text": "No halt, proved in Lean; the first 10,000 by the kernel alone."
+    "value": "2&middot;10<sup>37</sup> steps",
+    "text": "No halt, proved in Lean with compiled evaluation; the first 10,000 by the kernel alone."
    }
   ],
   "presets": [

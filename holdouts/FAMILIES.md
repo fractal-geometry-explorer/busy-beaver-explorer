@@ -25,8 +25,8 @@ Each family now also shows three things read from today's files:
 | 4 | **[R04](#r04-base-4-counters-with-countdown-timers-skelet-1-like-13-machines)** Base-4 counters with countdown timers (Skelet 1-like) | 13 | model 4 · proof 8 · decode 1 | lemma 2 · orbit 4 · nearly 2 | 2 on 3 | halt hunting with exact odometer jumps (PR 83 / 89 method) | medium-high for halts |
 | 5 | **[R05](#r05-cellular-automaton-sweeps-running-parity-and-sierpinski-triangles-9-machines)** Cellular-automaton sweeps: running parity and Sierpinski triangles | 9 | neither 1 · model 3 · proof 4 · decode 1 | lemma 3 · orbit 1 | 1 on 1 | prove each sweep is one CA step; closed form by Lucas' theorem for the parity pair | medium for the parity pair, low for the others |
 | 6 | **[R06](#r06-neighbours-of-deepminds-pr-93-tables-the-t3-and-t4-engine-11-machines)** Neighbours of DeepMind's PR 93 tables (the T3 and T4 engine) | 11 | model 1 · proof 2 · decode 8 | - | 2 on 11 | retarget the PR 93 engine and run to the halt (halting only) | medium |
-| 7 | **[R07](#r07-updown-counters-and-two-binary-counters-with-rebuilds-9-machines)** Up/down counters and two binary counters with rebuilds | 9 | model 1 · proof 7 · decode 1 | orbit 7 | 1 on 1 | prove the closed rebuild maps; extend the PR 57/58 wall invariant | medium |
-| 8 | **[R08](#r08-reservoir-counters-a-chaotic-zone-eats-a-reservoir-behind-a-growing-block-10-machines)** Reservoir counters: a chaotic zone eats a reservoir behind a growing block | 10 | neither 5 · model 3 · proof 1 · decode 1 | - | 1 on 1 | Lean leftmost-zone reduction, then a two-zone model | medium for the four, low for the rest |
+| 7 | **[R07](#r07-updown-counters-and-two-binary-counters-with-rebuilds-9-machines)** Up/down counters and two binary counters with rebuilds | 9 | model 1 · proof 8 | orbit 7 | none | prove the closed rebuild maps; extend the PR 57/58 wall invariant | medium |
+| 8 | **[R08](#r08-reservoir-counters-a-chaotic-zone-eats-a-reservoir-behind-a-growing-block-10-machines)** Reservoir counters: a chaotic zone eats a reservoir behind a growing block | 10 | neither 6 · model 3 · proof 1 | - | 1 on 1 | Lean leftmost-zone reduction, then a two-zone model | medium for the four, low for the rest |
 | 9 | **[R09](#r09-word-map-phi-with-a-counter-one-table-a-race-between-word-and-collisions-7-machines)** Word map phi with a counter: one table, a race between word and collisions | 7 | proof 7 | orbit 7 | none | invariant of each machine's map (five separate questions) | medium-low |
 | 10 | **[R10](#r10-visit-laws-on-streams-busycoq-pr-59-family-3-machines)** Visit laws on streams (busycoq PR 59 family) | 3 | proof 3 | lemma 3 | 1 on 3 | accelerated visit-law runs (PRs 55 and 59 compiled: four decided) | low to medium |
 | 11 | **[R11](#r11-nested-ternary-counters-draining-odometers-7-machines)** Nested ternary counters (draining odometers) | 7 | neither 1 · model 2 · proof 2 · decode 2 | orbit 1 | 1 on 4 | exact macro simulators to the first top-level overflow | medium for halts |
@@ -46,17 +46,17 @@ Each family now also shows three things read from today's files:
 
 R00, the outside proofs awaiting compilation, is empty: Compiled on 21 and 22 November 2026 (`tools/coq/busycoq/prs-43-68`): every machine proof in PRs 43 to 68 compiles, including PR 60's 836 native_compute jobs, and all 34 machines moved to decided.
 
-In all: routes hunt 13 · neither 43 · model 45 · proof 251 · decode 100 · none 5; on the board 246 (lemma 47 · pair 22 · orbit 157 · nearly 20); 87 machines have a thread.
+In all: routes hunt 13 · neither 44 · model 45 · proof 252 · decode 98 · none 5; on the board 246 (lemma 47 · pair 22 · orbit 157 · nearly 20); 86 machines have a thread.
 
 ## Recommended next attacks
 
 Read from the columns above (9 December 2026); these point at gaps, they are not results.
 
-- **Families with no thread:** R01 (45 machines), R09 (7 machines), R13 (4 machines).
+- **Families with no thread:** R01 (45 machines), R07 (9 machines), R09 (7 machines), R13 (4 machines).
 - **Cheap machines with no thread:** 57 machines are on the `lemma` or `pair` tier of the board or on route `verify` or `hunt` and have no thread (F01 6, F02 1, F03 4, F09 1, F10 2, F11 10, R01 20, R05 3, R12 3, R15 7); they are listed in the next section.
 - **Halt hunts:** 13 machines are on route `verify` or `hunt`; 5 of them have a thread.
 - **Structural lemmas:** 47 machines are on the `lemma` tier; 20 of them have a thread.
-- **Decode first:** 100 machines have no random model yet (route `decode`), 29 of them with a thread; the residual F families hold most of them.
+- **Decode first:** 98 machines have no random model yet (route `decode`), 28 of them with a thread; the residual F families hold most of them.
 
 ## Cheap machines with no thread
 
@@ -329,11 +329,11 @@ On the `lemma` or `pair` tier of the board, or on route `verify` or `hunt`, and 
 
 **Odds.** medium: the rebuilds are already explicit maps; the last step is a number-theoretic inequality.
 
-**Now (9 December 2026).** Routes: model 1 · proof 7 · decode 1. Board: orbit 7. Threads: Decode deep tapes of G11 and G12 machines.
+**Now (9 December 2026).** Routes: model 1 · proof 8. Board: orbit 7. Threads: none.
 
 | machine | standing | community class | table set | 13 Nov family | route | board | notes |
 |---|---|---|---|---|---|---|---|
-| [`1RB0RF_1RC1LB_1LD1RE_1LB0LD_1RF0RC_1RA---`](1RB0RF_1RC1LB_1LD1RE_1LB0LD_1RF0RC_1RA---/README.md) | open | Shift-overflow counter | T23 (4) | F03 | decode | - | thread: Decode deep tapes of G11 and G12 machines |
+| [`1RB0RF_1RC1LB_1LD1RE_1LB0LD_1RF0RC_1RA---`](1RB0RF_1RC1LB_1LD1RE_1LB0LD_1RF0RC_1RA---/README.md) | open | Shift-overflow counter | T23 (4) | F03 | proof | - |  |
 | [`1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RF0LE_1RA---`](1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RF0LE_1RA---/README.md) | open | Shift-overflow counter | T23 (4) | F03 | proof | orbit |  |
 | [`1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RF1RC_1RA---`](1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RF1RC_1RA---/README.md) | open | Shift-overflow counter | T23 (4) | F03 | proof | orbit |  |
 | [`1RB1LD_1RC0RB_1LA1RC_1LE0LA_1LF---_1LC---`](1RB1LD_1RC0RB_1LA1RC_1LE0LA_1LF---_1LC---/README.md) | open | Shift-overflow counter | T23 (4) | F03 | proof | orbit |  |
@@ -353,14 +353,14 @@ On the `lemma` or `pair` tier of the board, or on route `verify` or `hunt`, and 
 
 **Odds.** medium for the four, low for the rest (their next events are 2^1100 sweeps away or more).
 
-**Now (9 December 2026).** Routes: neither 5 · model 3 · proof 1 · decode 1. Board: -. Threads: Compute g(512) for the transducer counter.
+**Now (9 December 2026).** Routes: neither 6 · model 3 · proof 1. Board: -. Threads: Compute g(512) for the transducer counter.
 
 | machine | standing | community class | table set | 13 Nov family | route | board | notes |
 |---|---|---|---|---|---|---|---|
 | [`1RB0RB_1LC1RA_1LF0LD_0LE1LD_1LA1LC_---1LA`](1RB0RB_1LC1RA_1LF0LD_0LE1LD_1LA1LC_---1LA/README.md) | open | Shift-overflow bouncer counter | T22 (4) | F08 | proof | - |  |
 | [`1RB0RB_1LC1RA_1LF0LD_0LE1LD_1RA1LC_---1LA`](1RB0RB_1LC1RA_1LF0LD_0LE1LD_1RA1LC_---1LA/README.md) | open | Shift-overflow bouncer counter | T22 (4) | F08 | model | - |  |
 | [`1RB1LD_1RC0RC_1LD1RB_1LF0LE_0LA1LE_---1LB`](1RB1LD_1RC0RC_1LD1RB_1LF0LE_0LA1LE_---1LB/README.md) | open | Shift-overflow bouncer counter | T22 (4) | F08 | model | - |  |
-| [`1RB1RD_1LC0LC_1RD1LB_1RF0RE_0RA1RE_---1RB`](1RB1RD_1LC0LC_1RD1LB_1RF0RE_0RA1RE_---1RB/README.md) | open | Shift-overflow bouncer counter | T22 (4) | F08 | decode | - |  |
+| [`1RB1RD_1LC0LC_1RD1LB_1RF0RE_0RA1RE_---1RB`](1RB1RD_1LC0LC_1RD1LB_1RF0RE_0RA1RE_---1RB/README.md) | open | Shift-overflow bouncer counter | T22 (4) | F08 | neither | - |  |
 | [`1RB1RC_1LC0RE_1LD0LB_1RA1LC_1RA0RF_---0RC`](1RB1RC_1LC0RE_1LD0LB_1RA1LC_1RA0RF_---0RC/README.md) | open | Shift-overflow bouncer counter | T128 (2) | F08 | neither | - |  |
 | [`1RB1RC_1LC0RE_1LD0LB_1RA1LC_1RA0RF_---1RE`](1RB1RC_1LC0RE_1LD0LB_1RA1LC_1RA0RF_---1RE/README.md) | open | Shift-overflow bouncer counter | T128 (2) | F08 | neither | - |  |
 | [`1RB0RB_1RC1RA_0LD1LC_0RA1LE_1LF0LC_---1LA`](1RB0RB_1RC1RA_0LD1LC_0RA1LE_1LF0LC_---1LA/README.md) | open | Shift-overflow bouncer counter | - | F08 | model | - |  |

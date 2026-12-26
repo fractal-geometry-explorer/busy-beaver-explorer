@@ -219,6 +219,16 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>Tapes with one of three left ends, at least four words <code>1111110</code> or <code>111110</code> in any order, the head in state E, and any such words to the right: none of 91,440 short ones halts within 10<sup>5</sup> steps and none of 3,000 random longer ones within 10<sup>7</sup> steps. With fewer than four words on the left a few do halt. The real tape is never exactly of this form in the first 10<sup>9</sup> steps, because other blocks sit near the head, so this is not yet a rule for the real run. A search for a finite automaton of the left half (<code>tools/c/mergefar.cpp</code>) did not finish.</p>
         <p class="where"><code>c/word_tapes.cpp</code>, README</p>
       </div>
+      <div class="card">
+        <h3>The run returns to a narrow shape</h3>
+        <p>The tape comes back to <code>1^11</code> followed by one <code>011111</code>, k copies of <code>0111111</code>, <code>000</code> with one long block of 1s, and one of three fixed ends. From 3,997 random starts of this shape with numbers between 10<sup>9</sup> and 5&middot;10<sup>11</sup>, 3,993 came back to it, 4 were cut off, and none halted. Not every tape with such blocks is safe: one with short blocks behind the same left end halts after 3,521 steps. Whether the run can ever get there is not known.</p>
+        <p class="where"><code>py/narrow_shape.py</code></p>
+      </div>
+      <div class="card">
+        <h3>The return follows rules by remainders</h3>
+        <p>Take the two numbers k and m of the narrow shape together as V = m + 10k. The remainder of V by 12 and the end fix the next step: V goes to (5V + b)/4, with 36 rules in all. Of the shapes in between, those that hold no further large number close up at 43, and none of 14,580 random starts from them halts. In the run from blank tape all 701 steps compared, up to a V of 137 digits, went as predicted. Other steps put a second large number away for later, and for these no finite list of shapes is known. The rules are tested, not proved.</p>
+        <p class="where"><code>py/arrivals.py</code>, README</p>
+      </div>
     </div>
     <h3><span class="tag t-open">open</span> Open</h3>
     <div class="cards">

@@ -862,6 +862,24 @@ For rounds 2, 3 and 4 this gives exactly the next word of the run. A run is a lo
 - *So* the real run goes the first steps like the other tapes. From place 0 about one in 400 came to a halt of any kind, and the run has been there 18 times in these rounds. That it has not halted needs no special reason.
   If the rounds go on like this for ever, a halt some day is more likely than not. This is a guess from counts on short words, not a proof.
 
+**The search for a halt** (`py/token_run.py`, `c/token_run.cpp`, computed). No halt so far.
+
+- *The program.* Each group of walls works alone on the stream of tokens that comes from the right, further than it has been visited so far. Its walls come back
+  again and again, and then many visits are done as one. If a token does not come in time, the group on the right goes back to an earlier state. A round costs four to
+  five times as much as the one before; the old program needed about 25 times as much.
+- *Checks.* The first 400,000 steps at the left end are those of `c/far_walk.cpp`, in both runs. On 5,000 random words both programs find the same 8 halts.
+- *Both runs.* No halt in the first 302,916,994 tokens for state A and 180,898,381 for state B. A group may owe visits to the tape on its right, so a halt can come up late: all
+  owed visits were done before these two numbers were written down.
+- *The rests* end at 11,504,089, 57,480,676 and 287,327,133 tokens for A and at 6,621,277, 33,066,614 and 165,256,821 for B, still five times as long each time.
+- *Chances.* How often the right end of the run of state A has come to place 0 of the table above when a long rest ends:
+
+| tokens taken | 19,086 | 93,410 | 462,490 | 2,304,519 | 11,504,089 | 57,480,676 | 287,327,133 |
+|---|---|---|---|---|---|---|---|
+| visits to place 0 | 4 | 5 | 9 | 19 | 55 | 69 | 96 |
+
+  Place 1 came up twice, places 2 and 3 never. If one visit in 400 leads to a halt, as on the random words, the run had about one chance in five to halt by now, and
+  the last round added about 7 in 100. The number of chances grows slowly and the cost grows fast, so following the run may well not reach a halt even if there is one.
+
 **Control** (`end_table.py control`, 5&middot;10<sup>8</sup> steps). Matching visits alone prove little: eight unrelated token
 tapes also spend most visits in these cycles (56% to 77% at the left, 73% to 85% at the right). But the longest stretch
 of consecutive pieces they share with either machine is 7, against 73 (left) and 57 (right) between the two machines.

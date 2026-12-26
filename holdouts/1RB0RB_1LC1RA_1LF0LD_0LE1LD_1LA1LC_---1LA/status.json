@@ -181,8 +181,8 @@
   {
    "level": "kernel",
    "title": "The reduction also decides 1RB1RD_1LC0LC_1RD1LB_1RF0RE_0RA1RE_---1RB",
-   "text": "<a href=\"../1RB1RD_1LC0LC_1RD1LB_1RF0RE_0RA1RE_---1RB/explainer.html\"><code>1RB1RD_1LC0LC_1RD1LB_1RF0RE_0RA1RE_---1RB</code></a> is this table started in another state: its sibling started in E reaches the turn configuration RT [1] [] after five steps, and the reduction here holds from any such state, so that machine halts iff the same map halts from there (<code>halts_iff_from</code>).",
-   "where": "<code>lean/Sibling.lean</code>"
+   "text": "<a href=\"../1RB1RD_1LC0LC_1RD1LB_1RF0RE_0RA1RE_---1RB/explainer.html\"><code>1RB1RD_1LC0LC_1RD1LB_1RF0RE_0RA1RE_---1RB</code></a> is this table started in another state: its sibling started in E reaches the turn configuration RT [1] [] after five steps, and the reduction here holds from any such state, so that machine halts iff the same map halts from there (<code>halts_iff_from</code>). The windows of the cascade give it as well: no halt of that machine in its first 2&middot;10<sup>37</sup> steps (compiled evaluation).",
+   "where": "<code>lean/Sibling.lean</code>, <code>lean/SiblingWindow.lean</code>"
   },
   {
    "level": "trusted",

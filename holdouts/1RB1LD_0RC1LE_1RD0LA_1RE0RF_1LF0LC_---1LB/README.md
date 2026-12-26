@@ -90,13 +90,50 @@ be next to each other is not enough.
   alike, and undoes the merges that let in a halt. Of 600 tested left halves, seven kinds cover about nine tenths, but the rest are rare one-off cases
   and the search does not settle: after 9 minutes it has 300 to 1,500 states and 34 to 173 open transitions (four settings).
 
-So the machine looks safe for a broad reason, not because of one lucky sequence. A proof has to describe the blocks that a sweep
-leaves near the head, not only the words behind them.
+A proof has to describe the blocks that a sweep leaves near the head, not only the words behind them. The next section shows that
+not every such block is safe.
+
+## The blocks, and the narrow shape (25 December 2026)
+
+Written as in the block map: z.c is `0 0^z 1^(c+3)`. `py/narrow_shape.py`.
+
+- **One way to start.** Each time the head turns right at the left end for good, the tape is a word of blocks behind one of three first blocks (3.2, 1.3, or 0.2
+  behind `1^11`). In 38 million list steps with jumps, about 30 kinds of block occur.
+- **Free blocks are not safe.** With any blocks 0.c (c mod 5 not 4) and 2.c (c mod 5 in 0, 2) behind the first one, random tapes almost never halt
+  (none in 15 million starts with 15 of these blocks). But a directed search finds tapes that do: `1^11` 0.2 0.1 0.3 0.5 0.5 2.7 0.15 halts after 3,521 steps
+  (`halt`, cell by cell). Every halting word found has 0.1 0.3 0.5 0.5 behind the 0.2.
+- **Pairs of neighbours are not enough.** Starting from the pairs seen in the real run and adding the pairs that random words over them lead to, 143 pairs close with
+  short blocks and none halts. With blocks of any length the pair 0.5 0.5 comes in as well, so this rule does not keep the bad words out.
+- **The run returns to a narrow shape**, `1^11` 0.2 (0.3)^k 2.m and one of three ends. From 3,997 random starts with k and m between
+  10^9 and 5*10^11, 3,993 came back to it, 4 were cut off after 400,000 list steps, none halted (`returns`, seeds 1 to 4). All nine
+  moves from end to end occur.
+- **The shape can sit inside itself.** On the way back a second and a third 0.3^k 2.m can stand in front of the same end, each level rarer than the last. So the
+  shapes in between are not a short finite list, and a proof by cases over them does not finish as it stands.
+
+Whether it halts comes down to a map on the numbers k and m and this stack of nested shapes. A halt would need short blocks like the bad ones above to
+appear at the left end. That has not been seen, and it is not excluded.
+
+## From one return to the next (25 December 2026)
+
+`py/arrivals.py`. An arrival is the first start at the left end whose word is a front, (0.3)^k, 2.m and a new end; V = m + 10k. The front 0.2 is the narrow shape.
+
+- **The end moves in a circle**, 1 to 2 to 3 to 1, one place per step. Only fronts with a side count (below) sometimes skip a place.
+- **From the narrow shape V mod 12 fixes the whole step**: V goes to (5V + b)/4 with b and the next front read off a table of 36 rules (`table`, each on
+  24 random starts). In the 4 of 12 remainders with front 3.2, 1.3 or 1.3 0.1 0.2 the next arrival leads straight back to the narrow shape. So a third of the returns are one step long.
+- **Without a side count there are 43 fronts.** Starting from the narrow shape and following every front, end and value of m - 5k (from -83 to 40) with 60 random k each, no
+  other front without a side count appears. All 14,580 starts arrived, none halted (`fronts 60`). V grows by 5/4 or 35/24.
+- **Or a number is put away.** In the other steps V takes the factor 5/6 and a second number, V/36 or V/18 or so, stays in the front as a side count until later steps
+  use it up. 139 such fronts are one step away from the 43, and further steps can put away more. This is the stack of nested shapes, and it has no bound that we know.
+- **The real run agrees.** In 974 arrivals of the run from blank tape, up to a V of 137 digits, all 701 steps that start without a side count and with k above 10^5 went to the front
+  and end that the same remainders give for a different k, and all 526 of them that also end without one had exactly the predicted k and m (`real 60`).
+
+So the return is a map like the Collatz map: remainders choose among a few growing factors, plus a stack. No remainder tried leads to a halt. That is no proof, because fronts with
+side counts are only covered by random runs, and because the rules are tested, not proved.
 
 ## For later
 
-- Describe the blocks near the head during a sweep over any words b and c, and show that every sweep ends in words b and c again. With
-  "four or more words behind the left end" this could be the rule that is kept.
+- Do the same for the fronts with side counts: treat each side count as a stack entry and list the steps that put one away and take one back. If those pieces close up as the 43 fronts do,
+  the machine is a finite list of rules with a stack, and the question becomes whether any rule can reach the bad blocks 0.1 0.3 0.5 0.5.
 
 - List the gadgets at the left end and prove each conversion (1^M into c's, c's into b's and 1s) with symtm, for all
   sizes. This gives a map on the counts and the gadget, which can then be iterated with exact integers to look for
@@ -114,6 +151,8 @@ leaves near the head, not only the words behind them.
 - `py/list_map.py`: the map on block sizes, its check against the machine, the halting remainders and the situations at the left end.
 - `c/list_random.cpp`: the same map with cycle jumps from random lists.
 - `c/word_tapes.cpp`: tapes made of the words b and c behind a left end, all of them or at random, and how many halt.
+- `py/narrow_shape.py`: three halting tapes with a usual left end, and the returns to the narrow shape from random k and m.
+- `py/arrivals.py`: the step from one arrival to the next, the 36 rules, the 43 fronts, and the comparison with the run.
 - `py/changed_tapes.py`: changes the numbers on real tapes at random and counts halts (needs `tools/runjump`).
 - `lean/Rules.lean`: `round`, `zig`, `cR1`, `cR2`, `dL`, generated by `py/gen_rules.py` (`bbtools.symtm`).
 - `c/tok.c`: prints the tape at events (here: state A at the left end), tokenized into the words b and c.

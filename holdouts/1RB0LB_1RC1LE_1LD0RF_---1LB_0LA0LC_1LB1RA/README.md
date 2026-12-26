@@ -13,7 +13,7 @@ bbchallenge id 154458, group G08. Whether it halts from blank tape is **open**.
 
 ## What it does
 
-A two-sided bouncer. The background of the tape is the alternating word `1010…`, broken every few cells by a
+The head moves back and forth over both ends of the tape, but turns back many times at irregular places in between. The background of the tape is the alternating word `1010…`, broken every few cells by a
 defect (`00`, `11`, `111`, …). The sweeps carry the background past the head (A with a 1 behind it turns `01` into
 `10`; B with `11` ahead turns `0101` into `1010`) and rearrange the defects, which show no visible order.
 
@@ -87,3 +87,22 @@ asked for a proof that it repeats for every tape further right. **That statement
 
 **Next.** A proof needs a property of the disordered tape further right that limits how often the head is sent back
 across a cut in one long trip. On random tapes the number of crossings has a long tail; whether the real tape has a bound is not known.
+
+## How much of the ordered left end can be lost (25 December 2026)
+
+`c/tail_loss.cpp` keeps the first D cells of a real left end, puts 60,000 random cells behind them and follows 60 rounds (measured, 35
+seconds of trials for each D; no trial halted). "Agree" compares the end with every end of the real run after round 1,000.
+
+| D | trials | different words in the first 32 / 48 / 64 / 96 cells | trials in which fewer than 40 cells agree at some round |
+|---|---|---|---|
+| 60 | 9,866 | 10 / 41 / 214 / 11,614 | 9,427 |
+| 120 | 9,040 | 1 / 5 / 31 / 314 | 2,692 |
+| 240 | 7,914 | 1 / 3 / 9 / 34 | 550 |
+| 400 | 6,816 | 1 / 1 / 1 / 4 | 0 |
+
+- A longer ordered part protects the end better, but there is no depth at which the loss stops: with 400 cells kept, agreement with the real
+  end shrank to less than 160 cells in 451 trials (7 percent). The guided search `c/leftend_search.cpp` found no halt
+  for D = 60 to 200 in 45 seconds each; that does not exclude one (for 64 cells `lean/LeftEnd.lean` has one).
+- The exact method that settled `1RB0RF_1LC0RC_0LD1LC_1RE1LB_1RF---_1LE1RA` does not carry over. There every pass crosses the whole irregular
+  part, so a pass is one map on words. Here the head turns back at irregular places in the middle: on a tape of 15,220 cells it turned more than 200
+  times (each time after more than 40 cells) between two visits to the left end, at places that wander like a random walk.

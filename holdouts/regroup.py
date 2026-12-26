@@ -159,7 +159,8 @@ FAMILIES = [
          pattern=(r"base-4|base 4", "Skelet|Shift|Unknown"),
          sets=["1RB1LE_1RC1LF_0RD1RD_1LE0RE_0LA0LB_---1LE", "1RB1RE_1LC0RC_1RA1LD_1RB0LA_0LC1RF_---1RD",
                "1RB1LD_1RC1RF_1LA1RD_1RE0LB_---0RA_0LA1RC", "1RB0RE_1LC1LF_1RA1LD_0LB---_1RF1LE_0LB0RA"],
-         drop=["1RB0LB_1LC1RE_1LA1LD_0RB1LF_1LA0RC_---1LC", "1RB1RF_1LC1RD_1RA1LD_1RE0LA_---0RC_0LC1RB"],
+         drop=["1RB0LB_1LC1RE_1LA1LD_0RB1LF_1LA0RC_---1LC", "1RB1RF_1LC1RD_1RA1LD_1RE0LA_---0RC_0LC1RB",
+               "1RB0RF_1RC1LB_1LD1RE_1LB0LD_1RF0RC_1RA---"],
          mechanism="A base-4 counter whose digits sit between blocks, and blocks that lose 4^i (or 9, 24, 96, ...) "
                    "units per visit like timers; when a timer runs out digits fuse or a level is rebuilt.",
          known="Digit and sweep rules are proved in Lean for several; for `1RB1RE_1LC0RC_1RA1LD_1RB0LA_0LC1RF_---1RD` "
