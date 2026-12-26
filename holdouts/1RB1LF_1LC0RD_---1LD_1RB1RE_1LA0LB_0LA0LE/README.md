@@ -89,7 +89,17 @@ with N the long block. For example at step 547,364,700: `1^1 [19] 1^19 [13] 1^25
   The mark took 3 from the gap G when it came (h = G - 3), so M is 12a + 1 for G = 6a and for G = 6a + 1, and the run
   `[6b+1]` becomes the gap 6b, or 6b + 1 once the mark has moved on. So this rule alone keeps the remainders away from the ends; a gap that
   is 2 mod 3 has no such rule. Check: `py/step.py 0 160`, made-up lists with 6 to 8 gaps, visits in which the big block does not reach the
-  mark. Not proved.
+  mark.
+- **That rule is proved in Lean (26 December 2026).** `lean/OneNumber.lean`, theorem `one_number`, no `sorry`: each time the head comes in from the
+  right as `A> 1010` it leaves again to the right, in B or E, whatever is there. 2b+3 such turns do
+
+      W (10)^(g+3) (100)^(2b+2) (10)^h 100 (10)^(k+1) Z   ->   W' (10)^g 100 (10)^(6b+7) (100)^(2t+2) (10)^(k+2) Z
+
+  for h = 3t+1 and h = 3t+2, all sizes, and any row of gaps `(10)^n` and runs `(100)^(2r)` as Z and in W. W starts at the blank left end,
+  and only its first gap changes: it grows by 2. A gap `(10)^(n+1)` here is the number n of the list, a run `(100)^(2r)` the number `[6r+1]`,
+  the single `100` the mark `[2]`, which gives the rule above (this reading is not part of the theorem). The first turn makes a mark `110` and a new run, each of the next 2b+1 turns moves
+  one `100` from the old run into the gap, and only the last turn reaches the left end. The parts are proved by `py/number_rules.py` (`lean/NumberRules.lean`). The theorem
+  does not say how the big block sends the head in again, so it does not decide the machine.
 - **Small numbers matter exactly (heuristic).** `c/redraw.cpp` redraws all long stretches `1^n`, `(10)^n`, `(100)^n` on the
   tape again and again during a run, keeping remainders (mod 6, 6 and 2). With numbers kept exactly only below 7, 6 and 3,
   45 runs halt in 8.9·10^10 steps. Below 13, 12 and 6: none in 8.5·10^10 steps (one run in five or six was stopped
@@ -112,7 +122,7 @@ with N the long block. For example at step 547,364,700: `1^1 [19] 1^19 [13] 1^25
   a few continuations that all seem safe. A proof would have to show this for all sizes of the numbers.
 
 What is left: exact rules for the steps of this table (they depend on where in the list the marks are when the block is used
-up), the rule at the left end, and a proof of the rule for one visit.
+up), and how the big block sends the head back into the list.
 
 ## A fast exact simulator, and no late halt (26 December 2026)
 
