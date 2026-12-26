@@ -219,14 +219,15 @@ theorem loopB (L : Tape) : ∀ (n j : Nat) (R : Tape),
 
 /-! ## The cases -/
 
-/-- The start of a case: the long block of `12 n + 132 + r + 3` ones, cut in three. -/
-def Row.start (x : Row) : SC :=
-  ⟨[], cells (ones 11 ++ pair (0, 2) ++ [O, O, O] ++ ones (135 + x.r - x.s)) ++ .k 0 (ones 12) :: cells (ones x.s ++ word (END x.e)), .F⟩
+/-- The start of a case behind a front `p` (the narrow shape has `p = [(0, 2)]`, `h = 132`): the long block of
+`12 n + h + r + 3` ones, cut in three. -/
+def Row.start (p : List (Nat × Nat)) (h : Nat) (x : Row) : SC :=
+  ⟨[], cells (ones 11 ++ word p ++ [O, O, O] ++ ones (h + 3 + x.r - x.s)) ++ .k 0 (ones 12) :: cells (ones x.s ++ word (END x.e)), .F⟩
 
 /-- The two finite runs of a case. -/
-def Row.check (x : Row) : Bool :=
-  decide (x.s ≤ 135 ∧ 1 ≤ x.i ∧ 2 ≤ x.m) &&
-  match run rules true true x.n₁ x.start with
+def Row.check (p : List (Nat × Nat)) (h : Nat) (x : Row) : Bool :=
+  decide (x.s ≤ h + 3 ∧ 1 ≤ x.i ∧ 2 ≤ x.m) &&
+  match run rules true true x.n₁ (x.start p h) with
   | none => false
   | some c =>
     c.q == .D &&
@@ -238,8 +239,8 @@ def Row.check (x : Row) : Bool :=
           .k 0 (ones 5) :: cells (word (END ((x.e + 1) % 3)))) .F
     | _, _ => false
 
-theorem Row.ok {x : Row} (h : x.check = true) (n : Nat) :
-    Reach (narrow 0 (12 * n + 132 + x.r) x.e) (arrival x.f x.front (n + x.a) (5 * n + x.b) ((x.e + 1) % 3)) := by
+theorem Row.ok {p : List (Nat × Nat)} {b : Nat} {x : Row} (h : x.check p b = true) (n : Nat) :
+    Reach (arrival 7 p 0 (12 * n + b + x.r) x.e) (arrival x.f x.front (n + x.a) (5 * n + x.b) ((x.e + 1) % 3)) := by
   unfold Row.check at h
   simp only [Bool.and_eq_true, decide_eq_true_eq] at h
   obtain ⟨⟨hs, hi, hm⟩, h⟩ := h
@@ -258,10 +259,9 @@ theorem Row.ok {x : Row} (h : x.check = true) (n : Nat) :
   have g1 := run_ok rules_ok (e := fun _ => n) (L := blank) (R := blank) (by simp) (by simp) hc
   have g2 := loopB (tp (fun _ => n) blank l) n i (app (ones m) (tp (fun _ => n) blank r))
   have g3 := goes_ok h (fun _ => n) blank blank (by simp) (by simp)
-  have e1 : narrow 0 (12 * n + 132 + x.r) x.e = x.start.cfg (fun _ => n) blank blank := by
+  have e1 : arrival 7 p 0 (12 * n + b + x.r) x.e = (x.start p b).cfg (fun _ => n) blank blank := by
     simp only [arrival, SC.cfg, Row.start, tp_append, tp_cells, tp, rep_zero, ← app_app, ← rep_ones, ← rep_mul, ← rep_add]
-    rw [show 135 + x.r - x.s + (12 * n + x.s) = 12 * n + 132 + x.r + 3 by omega]
-    rfl
+    rw [show b + 3 + x.r - x.s + (12 * n + x.s) = 12 * n + b + x.r + 3 by omega]
   have e2 : c.cfg (fun _ => n) blank blank = ⟨app X (rep n W (tp (fun _ => n) blank l)),
       app H (rep (i + 1) V (app [O, O, O, I, I] (app (ones m) (tp (fun _ => n) blank r)))), .D⟩ := by
     simp only [SC.cfg, strip_ok hl, strip_ok hr, hq, hi, hm, ← app_app, copies_ok, tp, ← rep_ones, rep_add 2 m]
@@ -289,19 +289,27 @@ theorem Row.ok {x : Row} (h : x.check = true) (n : Nat) :
   rw [e2, ← e4]
   exact g2
 
-theorem check_0 : (rows.take 12).all Row.check = true := by decide +kernel
-theorem check_1 : ((rows.drop 12).take 12).all Row.check = true := by decide +kernel
-theorem check_2 : (rows.drop 24).all Row.check = true := by decide +kernel
-
-theorem rows_check : ∀ x ∈ rows, x.check = true := by
+/-- A long list checked in pieces of `c`, which keeps the memory low. -/
+theorem all_pieces {α : Type} {l : List α} {p : α → Bool} (c N : Nat) (h : ∀ i < N, ((l.drop (c * i)).take c).all p = true)
+    (hl : l.length ≤ c * N) : ∀ x ∈ l, p x = true := by
   intro x hx
-  have h : x ∈ rows.take 12 ∨ x ∈ (rows.drop 12).take 12 ∨ x ∈ rows.drop 24 := by
-    have e : rows = rows.take 12 ++ ((rows.drop 12).take 12 ++ rows.drop 24) := rfl
-    rw [e] at hx; simpa only [List.mem_append] using hx
-  rcases h with h | h | h
-  · exact List.all_eq_true.1 check_0 x h
-  · exact List.all_eq_true.1 check_1 x h
-  · exact List.all_eq_true.1 check_2 x h
+  obtain ⟨n, hn, rfl⟩ := List.getElem_of_mem hx
+  have hc : 0 < c := Nat.pos_of_ne_zero (by rintro rfl; omega)
+  have hi : n / c < N := (Nat.div_lt_iff_lt_mul hc).2 (by rw [Nat.mul_comm]; omega)
+  refine List.all_eq_true.1 (h _ hi) _ (List.mem_of_getElem? (i := n % c) ?_)
+  rw [List.getElem?_take_of_lt (Nat.mod_lt _ hc), List.getElem?_drop, Nat.div_add_mod, List.getElem?_eq_getElem hn]
+
+theorem check_0 : ((rows.drop 0).take 6).all (Row.check [(0, 2)] 132) = true := by decide +kernel
+theorem check_1 : ((rows.drop 6).take 6).all (Row.check [(0, 2)] 132) = true := by decide +kernel
+theorem check_2 : ((rows.drop 12).take 6).all (Row.check [(0, 2)] 132) = true := by decide +kernel
+theorem check_3 : ((rows.drop 18).take 6).all (Row.check [(0, 2)] 132) = true := by decide +kernel
+theorem check_4 : ((rows.drop 24).take 6).all (Row.check [(0, 2)] 132) = true := by decide +kernel
+theorem check_5 : ((rows.drop 30).take 6).all (Row.check [(0, 2)] 132) = true := by decide +kernel
+
+theorem rows_check : ∀ x ∈ rows, x.check [(0, 2)] 132 = true :=
+  all_pieces 6 6 (fun
+    | 0, _ => check_0 | 1, _ => check_1 | 2, _ => check_2 | 3, _ => check_3 | 4, _ => check_4 | 5, _ => check_5
+    | i + 6, h => by omega) (by decide)
 
 /-- Every end and every remainder has its row. -/
 theorem rows_all : ∀ e < 3, ∀ r < 12, ∃ x ∈ rows, x.e = e ∧ x.r = r := by decide +kernel
