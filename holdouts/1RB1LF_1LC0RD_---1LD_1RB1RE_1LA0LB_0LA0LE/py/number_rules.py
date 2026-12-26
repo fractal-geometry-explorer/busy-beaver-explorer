@@ -62,6 +62,15 @@ END_RULES = [
     ("tip_out", "L 1 0 1 E> (10)^g 1 1 (01)^y+3 1 0^inf", "L 1 0 (10)^g 0 1 (01)^y+3 0 1 E> 0^inf",
      "Coming back in state E, it leaves a single `100` in place of the mark and runs to the blank end."),
     ("tip_back", "L (10)^y+3 1 E> 0^inf", "L A> 1 (01)^y+3 1 0^inf", "At the blank end behind a gap the head turns round."),
+    ("gapH_E", "L 1 0 0 1 0 0 1 0 1 E> (101010)^a+1 1 0 1 1 0 1 0 1 0 1 0 1 1 0^inf",
+     "L 1 0 0 1 1 0 1 0 (010010)^a+1 0 1 0 0 1 0 1 0 1 0 1 0 1 0 1 E> 0^inf",
+     "The last gap after an entry in state E, entered in state E again: a new block and a new mark."),
+    ("gapK_E", "L 1 0 0 1 0 0 1 0 1 E> (101010)^a+1 1 1 1 0 1 0 1 0 1 1 0^inf",
+     "L 1 0 0 1 1 0 1 0 (010010)^a+1 0 1 0 0 1 0 1 0 1 0 1 E> 0^inf", "The same for the other form of that gap."),
+    ("tail1_B", "L 1 B> (111111)^m+1 1 0 1 1 0^inf", "L A> 1 0 1 0 (111111)^m+1 1 1 0^inf",
+     "A new block with a short gap behind it, entered in state B: the gap loses one `10`."),
+    ("tail2_B", "L 1 B> (111111)^m+1 1 0 1 0 1 1 0^inf", "L A> 1 0 1 0 (111111)^m+1 1 0 1 1 0^inf", "The same with a longer gap."),
+    ("tail3_B", "L 1 B> (111111)^m+1 1 0 1 0 1 0 1 1 0^inf", "L A> 1 0 1 0 (111111)^m+1 1 0 1 0 1 1 0^inf", "The same with a longer gap."),
 ]
 
 

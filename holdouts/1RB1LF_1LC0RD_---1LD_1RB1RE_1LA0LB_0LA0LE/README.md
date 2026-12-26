@@ -113,7 +113,10 @@ with N the long block. For example at step 547,364,700: `1^1 [19] 1^19 [13] 1^25
   So the block keeps its length for as long as numbers of the row are rewritten (`number_with_block`, whole tapes with blank on both sides).
   `lean/RoundEnd.lean`, theorem `round_end`, is the case "second form, E" with a last gap of at least 3: the 6m+14 ones become a last gap `(10)^(4m+10)`, with a
   single `100` in front of it. The parts are proved by `py/number_rules.py end`; `py/check_right_end.py` compares the theorems with the plain machine.
-  Not done: the other round end, where a gap with a flaw turns into the next block, and rows with more than one mark.
+  `lean/NewBlock.lean` has the other round end, where a gap with a flaw turns into the next block, in two of its six cases (three remainders of the
+  gap mod 3, two forms): behind a row that ends in a run, `(10)^(3a+4) 11 01010 1011` and `(10)^(3a+3) 111 01010 11` both become the block `1^(6a+14)`, and the run
+  gets a new mark. So a block of 6m+14 ones becomes a gap of 4m+10 pairs, and n pairs become a block of about 2n ones: 4/3 per round. In the other four cases a second
+  mark appears inside the new block (the real run meets such a case at step 346,890). These cases, and rows with more than one mark, are not done.
 - **Small numbers matter exactly (heuristic).** `c/redraw.cpp` redraws all long stretches `1^n`, `(10)^n`, `(100)^n` on the
   tape again and again during a run, keeping remainders (mod 6, 6 and 2). With numbers kept exactly only below 7, 6 and 3,
   45 runs halt in 8.9·10^10 steps. Below 13, 12 and 6: none in 8.5·10^10 steps (one run in five or six was stopped
@@ -136,7 +139,7 @@ with N the long block. For example at step 547,364,700: `1^1 [19] 1^19 [13] 1^25
   a few continuations that all seem safe. A proof would have to show this for all sizes of the numbers.
 
 What is left: exact rules for the steps of this table (they depend on where in the list the marks are when the block is used
-up), the round end at which the last gap turns into the next block, and rows with several marks.
+up), the four cases of the round end that leave a second mark in the new block, and rows with several marks.
 
 ## A fast exact simulator, and no late halt (26 December 2026)
 

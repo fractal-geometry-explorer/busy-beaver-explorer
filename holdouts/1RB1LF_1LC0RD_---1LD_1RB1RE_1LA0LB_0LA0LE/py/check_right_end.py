@@ -1,4 +1,4 @@
-"""Check lean/RightEnd.lean and lean/RoundEnd.lean against the plain machine: random rows, blank tape around, and the
+"""Check lean/RightEnd.lean, lean/RoundEnd.lean and lean/NewBlock.lean against the plain machine: random rows, blank tape around, and the
 configuration each theorem names must occur in the run (same cells, state and head position).
 
 usage: python3 check_right_end.py      (under a second)
@@ -15,11 +15,11 @@ def row(z):
     return ''.join('100' * (2 * r) + '10' * g for r, g in reversed(z))
 
 
-def reaches(s, p, s2, p2, cap=3 * 10**6):
-    """steps from `s A> 1010 p` to `s2 A> 1010 p2`, blank around both; None if it does not happen within cap steps"""
+def reaches(s, p, s2, p2, cap=3 * 10**6, out_e=False):
+    """steps from `s A> 1010 p` (out_e: from `s 101 E> p`) to `s2 A> 1010 p2`, blank around both; None if it does not happen within cap steps"""
     off = 300
-    t = [0] * off + [int(c) for c in s + '1010' + p] + [0] * 2000
-    pos, q = off + len(s), 0
+    t = [0] * off + [int(c) for c in s + ('101' if out_e else '1010') + p] + [0] * 2000
+    pos, q = (off + len(s) + 3, 4) if out_e else (off + len(s), 0)
     want = [int(c) for c in s2 + '1010' + p2]
     for n in range(1, cap):
         a = T[2 * q + t[pos]]
@@ -50,7 +50,7 @@ def gap(y):
 def main():
     r = random.Random(3)
     ri = r.randint
-    count = [0, 0, 0, 0]
+    count = [0, 0, 0, 0, 0]
     for _ in range(60):
         w = [(ri(0, 2), ri(0, 4)) for _ in range(ri(0, 2))]
         z = [(ri(0, 2), ri(0, 4)) for _ in range(ri(0, 2))]
@@ -70,7 +70,13 @@ def main():
         assert reaches('10' * (k0 + 1) + row(w) + '10' * (g + 3), block_b(m),
                        '10' * (k0 + 5) + row(w) + '10' * g + '100' + '10', gap(4 * m + 9))
         count[3] += 1
-    print('all agree: number_with_block %d, number_with_block\' %d, number_with_gap %d, round_end_row %d' % tuple(count))
+        s, a, x = '10' * (k0 + 1) + row(w), ri(0, 6), ri(0, 4)
+        assert reaches(s + '100' * (x + 5), '10' * (3 * a + 4) + '11010101011',
+                       s + '100' * (x + 1) + '110' + '10' * 9, block_b(a), out_e=True)
+        assert reaches(s + '100' * (x + 2), '10' * (3 * a + 3) + '1110101011',
+                       s + '100' * x + '110' + '10' * 3, block_b(a), out_e=True)
+        count[4] += 2
+    print('all agree: number_with_block %d, number_with_block\' %d, number_with_gap %d, round_end_row %d, new block %d' % tuple(count))
 
 
 if __name__ == '__main__':

@@ -3,7 +3,7 @@
  "prs": [],
  "kind": "lemma",
  "title": "The big block of a doubling list keeps its length until a round ends, proved",
- "text": "In the shared table of 1RB1LF_1LC0RD_---1LD_1RB1RE_1LA0LB_0LA0LE and 1RB0RC_1LC1RF_1RE0LD_1LC1LA_---1RD_0RB0RA a row of numbers stands beside a big block of ones. Lean proofs for all sizes now say what the block does each time the head arrives: it switches between two forms of the same length, until one arrival turns its 6m+14 ones into a gap of 4m+10 pairs. The step from that gap to the next block, and rows with several marks, are still missing. Both machines stay open.",
+ "text": "In the shared table of 1RB1LF_1LC0RD_---1LD_1RB1RE_1LA0LB_0LA0LE and 1RB0RC_1LC1RF_1RE0LD_1LC1LA_---1RD_0RB0RA a row of numbers stands beside a big block of ones. Lean proofs for all sizes now say what the block does each time the head arrives: it switches between two forms of the same length, until one arrival turns its 6m+14 ones into a gap of 4m+10 pairs. That gap later becomes the next block, proved in two of six cases. The other four leave a second mark in the row, and rows with several marks are still missing. Both machines stay open.",
  "rests": "kernel",
  "machines": [
   "1RB1LF_1LC0RD_---1LD_1RB1RE_1LA0LB_0LA0LE",
