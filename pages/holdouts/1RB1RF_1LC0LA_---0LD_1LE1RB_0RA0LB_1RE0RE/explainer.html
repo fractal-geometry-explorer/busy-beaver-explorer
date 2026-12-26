@@ -219,7 +219,7 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
     <div><span class="ev h">Heuristic</span> evidence and estimates</div>
     <div><span class="ev o">Open</span> not known</div>
   </div>
-  <nav class="toc" aria-label="Sections"><a href="#machine">The machine</a><a href="#run">Watch it run</a><a href="#glance">The run at a glance</a><a href="#shape">The shape of the run</a><a href="#blocks">A periodic word with defects</a><a href="#halting">Open</a><a href="#draft-rules">Draft rule table</a><a href="#ledger">What is known</a><a href="#check">Check it</a></nav>
+  <nav class="toc" aria-label="Sections"><a href="#machine">The machine</a><a href="#run">Watch it run</a><a href="#glance">The run at a glance</a><a href="#shape">The shape of the run</a><a href="#blocks">A periodic word with defects</a><a href="#halting">Yes, by computation</a><a href="#draft-rules">Draft rule table</a><a href="#ledger">What is known</a><a href="#check">Check it</a></nav>
 </header>
 <section id="machine">
   <span class="eyebrow">The machine</span>
@@ -316,8 +316,8 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
 </section>
 <section id="halting">
   <span class="eyebrow">Does it halt?</span>
-  <h2>Open</h2>
-<p>The machine stops only if the head, in state B and moving left, meets two blank cells in a row. In the list of numbers this needs three neighbouring small numbers to run out together, which leaves a stray token 2 near the far end, and a later phase to run into it. In the exact run that happens after 3,249,997 phases, near step 10<sup>791,000</sup>. The rules inside a phase are proved (DeepMind, Lean); the rule for a whole phase is tested, not proved, so the question stays formally open.</p>
+  <h2>Yes, by computation</h2>
+<p>The machine stops only if the head, in state B and moving left, meets two blank cells in a row. In the list of numbers this needs three neighbouring small numbers to run out together, which leaves a stray token 2 near the far end, and a later phase to run into it. In the exact run that happens after 3,249,997 phases, near step 10<sup>791,000</sup>. The rules inside a phase and the rule for a whole phase are proved in Lean; the run of 3.25 million phases itself is a trusted computation, so a formal proof of the halt is still missing.</p>
 </section>
 <section id="draft-rules">
   <span class="eyebrow">Batch decode pass</span>

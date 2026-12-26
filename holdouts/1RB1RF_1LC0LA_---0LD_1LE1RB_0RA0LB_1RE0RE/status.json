@@ -213,9 +213,9 @@
    {
     "id": "halting",
     "eyebrow": "Does it halt?",
-    "heading": "Open",
+    "heading": "Yes, by computation",
     "html": [
-     "<p>The machine stops only if the head, in state B and moving left, meets two blank cells in a row. In the list of numbers this needs three neighbouring small numbers to run out together, which leaves a stray token 2 near the far end, and a later phase to run into it. In the exact run that happens after 3,249,997 phases, near step 10<sup>791,000</sup>. The rules inside a phase are proved (DeepMind, Lean); the rule for a whole phase is tested, not proved, so the question stays formally open.</p>"
+     "<p>The machine stops only if the head, in state B and moving left, meets two blank cells in a row. In the list of numbers this needs three neighbouring small numbers to run out together, which leaves a stray token 2 near the far end, and a later phase to run into it. In the exact run that happens after 3,249,997 phases, near step 10<sup>791,000</sup>. The rules inside a phase and the rule for a whole phase are proved in Lean; the run of 3.25 million phases itself is a trusted computation, so a formal proof of the halt is still missing.</p>"
     ]
    },
    {
