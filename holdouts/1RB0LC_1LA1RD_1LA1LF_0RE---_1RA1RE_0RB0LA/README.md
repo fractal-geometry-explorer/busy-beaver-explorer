@@ -921,6 +921,19 @@ meets it: an arrival. The kind of an arrival is the walls that come, the tokens 
   from the end `0101`, `0100` with tokens 0 4 0 0, one visit, `010110010110` with 2 0 0 1, two visits, `0100` with 0 4 0 0, and the sixth visit halts. Single walls `010110`
   alone can do it too; the shortest such series found has five of them. So a proof has to use the order and the times in which a round sends its walls.
 
+**The long series follow a rule with the number 5** (`py/long_series.py`, `c/end_series.cpp`, computed). In the longest series pairs of walls `010110010110` come again and
+again, about every 3 visits, and the right end grows without a rest.
+
+- *The rule.* Count the arrivals from the first pair with the tokens 0 0 1 0 0 as n = 0. From n = 6 on the next pair comes after 3 visits, or after 4 if 2n + 1 has an
+  odd number of factors 5 (n is the pair that comes). A pair that comes after 4 visits has the tokens 1 0 1 0 0 behind it, the one before that 0 0 1 2, all others 0 0 1 0 0.
+- *Found in one round, right in the later ones.* It was read off from a series of 397 arrivals, where the walls, the tokens and all cells of the end are right from n = 6 to 381.
+  In the latest round nine saved states of both runs, at arrivals 1,277 to 4,872, have an end of up to 100,533 cells that is right to the last cell.
+  So these series are always the same one, and only its length is different: 22, 130, 397 and more than 4,872 arrivals so far.
+- *No halt while it lasts.* By the rule alone the end goes on up to arrival 30,000 without a halt; it has then about 619,000 cells. Up to arrival 4,000 its last 320 cells
+  have only 100 forms, and no new one after arrival 251. So a halt would have to come when the series stops, or somewhere else.
+- *The times matter.* With the extra visits 5 or 10 arrivals apart at random, 4 of 200 series halt before arrival 400.
+- *Open:* a proof for all n. The rule repeats itself on a scale five times as large, as the rounds do, so an induction over powers of 5 may work.
+
 **Control** (`end_table.py control`, 5&middot;10<sup>8</sup> steps). Matching visits alone prove little: eight unrelated token
 tapes also spend most visits in these cycles (56% to 77% at the left, 73% to 85% at the right). But the longest stretch
 of consecutive pieces they share with either machine is 7, against 73 (left) and 57 (right) between the two machines.

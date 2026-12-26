@@ -335,6 +335,12 @@
    "where": "<code>py/series.py</code>, <code>c/end_series.cpp</code>"
   },
   {
+   "level": "trusted",
+   "title": "The longest series of walls at the right end follow a rule with the number 5",
+   "text": "In the longest series a pair of walls comes every 3 visits, with one visit more before pair n exactly if 2n + 1 has an odd number of factors 5. The rule was read off from a series of 397 arrivals. In the latest round it gives the cells of the right end exactly in nine saved states of both runs, up to 4,872 arrivals and 100,533 cells. By the rule there is no halt up to arrival 30,000. A proof for all n is open, and so is what happens when a series stops.",
+   "where": "<code>py/long_series.py</code>, <code>c/end_series.cpp</code>"
+  },
+  {
    "level": "kernel",
    "title": "A token that is one pair too long is taken in by the wall behind it",
    "text": "Most odd pieces in the runs are a token with one pair 01 too many. Lean proves what becomes of it, for tokens of every size. Each visit makes it a good token and the next one long, so the odd place moves on by one token. A wall in step moves on by two, so it comes nearer with each visit, and when one token is left between them it takes the long one in and nothing odd remains. This holds for any number of tokens between the two, if none of them from the third on is empty. A wall doubled by a second bad meeting turns into a long token in one visit.",
@@ -567,6 +573,7 @@
   "python3 holdouts/1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA/py/token_run.py   # about 2 minutes: 3,000,000 tokens in both runs",
   "python3 holdouts/1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA/py/arrivals.py   # about 2 minutes; with 287400000 20000 the numbers of the README, about an hour",
   "python3 holdouts/1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA/py/series.py   # about 2 minutes; with 287400000 20000 the numbers of the README, about an hour",
+  "python3 holdouts/1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA/py/long_series.py   # about 8 minutes",
   "python3 holdouts/1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA/py/end_table.py table   # also: control, family"
  ],
  "explainer": {
@@ -730,7 +737,8 @@
      "<p><b>How close is a halt?</b> When similar tapes are tried, about one round in 500 ends in a halt, nearly always at the right end of the tape. Nearly half of these halts go the same way: the end of the tape runs through four fixed patterns, and after the last one the halt is certain if no wall comes in between. The real run has shown the first pattern 18 times in rounds 2 to 5 and the second one once. Each time it got away. No rule is known that must save it the next time.</p>",
      "<p><b>A search for the halt.</b> A faster program treats many equal visits to a group of walls as one, and so it follows both runs a hundred times further than before: 302,916,994 and 180,898,381 tokens, and no halt. Each round costs about four to five times as much work as the one before. The right end comes to the first pattern on the way to a halt only a few dozen times in a round, so even now the run has had few chances: 96 so far, where about one in 400 led to a halt on similar tapes.</p>",
      "<p><b>Why a halt is so rare.</b> Left alone, the right end of the tape goes round in a cycle. It is disturbed only when a wall arrives there, and nearly always the same kind of wall meets the same kind of end: 1,111 kinds in 22,915 arrivals. On similar tapes that do halt, the last arrival before the halt was nearly always of a kind that the real run has not had so far. Each round brings about twice as many arrivals as the one before, but only a few hundred new kinds. By a rough count the last round had a chance of about one in 30 to end in a halt.</p>",
-     "<p><b>Can a halt be ruled out?</b> Not by looking at the walls one by one. Between two rests the right end meets a series of walls. The run has shown 384 different series, all harmless, but every round adds new ones. And the same walls, sent in another order or at other times, can halt the machine: three groups are enough. So a proof would have to show that a round never sends its walls in such an order.</p>"
+     "<p><b>Can a halt be ruled out?</b> Not by looking at the walls one by one. Between two rests the right end meets a series of walls. The run has shown 384 different series, all harmless, but every round adds new ones. And the same walls, sent in another order or at other times, can halt the machine: three groups are enough. So a proof would have to show that a round never sends its walls in such an order.</p>",
+     "<p><b>The longest series has a rule.</b> Sometimes hundreds or thousands of walls come one after another, in pairs, every three visits, and the right end grows and grows. Now and then a pair comes one visit late, and the number 5 decides when: pair n is late exactly if 2n + 1 can be divided by 5 an odd number of times. It is the same series in every round, only longer each time. Following the rule gives the tape exactly, more than 100,000 cells of it, and there is no halt in the first 30,000 pairs.</p>"
     ]
    },
    {

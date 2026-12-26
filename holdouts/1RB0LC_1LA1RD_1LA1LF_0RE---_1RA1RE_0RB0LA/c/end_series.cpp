@@ -4,6 +4,8 @@
 //                                        prints the end at which the visits come to rest, or halt
 //   ./end_series mix 1000000 1 < FILE    each line: walls and tokens; so many arrivals drawn from them, 1 to 60 visits apart, 1 is the seed;
 //                                        a series is over when the end is 0101 again; prints halts by the number of arrivals in the series, and the shortest
+//   ./end_series long 4000 < FILE        the long series by its rule (py/long_series.py), from the end in the file (arrival 6) to arrival 4000: prints each end;
+//   ./end_series long 4000 7 < FILE      the extra visits 5 or 10 arrivals apart at random, 7 is the seed: prints the last end only
 // A visit: the head comes to the first cell from the left in state A, and it is over when the head leaves the cells there again.
 #include <cstdio>
 #include <cstdlib>
@@ -63,7 +65,38 @@ string comes_to_rest(string end) {
     return "cycle";
 }
 
+// is there an extra visit before arrival n?  By the rule if 2n + 1 has an odd number of factors 5
+bool by_rule(long n) {
+    int fives = 0;
+    for (n = 2 * n + 1; n % 5 == 0; n /= 5) fives++;
+    return fives % 2;
+}
+
+void long_series(string end, long last, int seed) {
+    vector<bool> extra(last + 2);
+    std::mt19937 random(seed);
+    for (long n = 0; n < last + 2; n++) extra[n] = seed ? false : by_rule(n);
+    for (long n = 7; seed && n < last + 2; n += random() % 2 ? 5 : 10) extra[n] = true;
+    const string walls = "010110010110", plain = walls + token(0) + token(0) + token(1) + token(0) + token(0), before = walls + token(0) + token(0) + token(1) + token(2),
+                 after = walls + token(1) + token(0) + token(1) + token(0) + token(0);
+    for (long n = 6; n <= last; n++) {
+        if (!seed || n == last) printf("%ld %s\n", n, end.c_str());
+        end = (extra[n] ? after : extra[n + 1] ? before : plain) + end;
+        for (int i = 0; i < 3 + extra[n + 1]; i++) {
+            if (visit(end)) continue;
+            printf("%ld halt\n", n);
+            return;
+        }
+    }
+}
+
 int main(int argc, char** argv) {
+    if (argc > 2 && !strcmp(argv[1], "long")) {
+        string end;
+        std::cin >> end;
+        long_series(end, atol(argv[2]), argc > 3 ? atoi(argv[3]) : 0);
+        return 0;
+    }
     vector<string> cells, names;
     bool rest = argc < 4;
     for (string line; std::getline(std::cin, line);) {
