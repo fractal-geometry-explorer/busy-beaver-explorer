@@ -114,6 +114,23 @@ with N the long block. For example at step 547,364,700: `1^1 [19] 1^19 [13] 1^25
 What is left: exact rules for the steps of this table (they depend on where in the list the marks are when the block is used
 up), the rule at the left end, and a proof of the rule for one visit.
 
+## A fast exact simulator, and no late halt (26 December 2026)
+
+`c/trips.cpp` runs this table (both starts) on 6-cell blocks with run lengths and jumps over trips that repeat; the comment at its top
+says why a jump is exact. From blank tape to a tape of 10^30 cells (about 10^60 steps) takes 0.04 s, about ten times as fast as
+`tools/c/late_halts.cpp`.
+
+- **Checked** against the plain machine: all 392 and 435 visits to the end of the big block in the first 10^9 steps of the two starts, and
+  6,500 random small tapes, 3,383 of which halt: no halt missed.
+- **No late halt (heuristic).** With the big counts of the machine's own tapes drawn again (`rate`, 4 x 26 minutes), 147,371 runs to about
+  10^68 steps gave 0 halts in 7,421,718 decades: 3,695,364 for `1RB1LF_1LC0RD_---1LD_1RB1RE_1LA0LB_0LA0LE` and 3,726,354 for
+  `1RB0RC_1LC1RF_1RE0LD_1LC1LA_---1RD_0RB0RA`. So the rate is below 4*10^-7 per decade (95%). The word-queue machine
+  `1RB1RF_1LC0LA_---0LD_1LE1RB_0RA0LB_1RE0RE` halted at about 1.7*10^-6, which would have given about 12 halts here.
+- **Tapes settle (heuristic).** Of 10,086 random small tapes 5,238 halted, every one while shorter than 10^4 cells; 4,495 grew to 10^20
+  cells without a halt and 353 were cut off. So the danger is in the first few rounds, before the remainders of the numbers have settled.
+
+A long run in the hope of a halt is not worthwhile. The way forward is a proof that the settled rows never lose their remainders.
+
 ## For later
 
 Where this stopped: the words (`10`, `100`, runs of ones), the transfer of a `c`-block into `a`s, and the round

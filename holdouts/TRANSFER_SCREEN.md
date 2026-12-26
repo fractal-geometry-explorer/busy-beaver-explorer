@@ -2,7 +2,7 @@
 
 `1RB1RF_1LC0LA_---0LD_1LE1RB_0RA0LB_1RE0RE` was shown to halt by running its exact map until it stopped, in the phase after
 phase 3,249,997, about 10^791,000 steps in. This note asks which of the 465 machines on the official list could fall to the same
-method. **None was found.** One pair is still worth a faster engine (below); everything here is measured, not proved.
+method. **None was found.** Everything here is measured, not proved.
 
 ## What made it work
 
@@ -47,9 +47,9 @@ above about 3*10^-5. So the candidates below were chosen by their maps as well.
 | `1RB1LF_1LC0RD_---1LD_1RB1RE_1LA0LB_0LA0LE` | 197,000 | 0 | below 1.6*10^-5 |
 | `1RB0RC_1LC1RF_1RE0LD_1LC1LA_---1RD_0RB0RA` | 194,000 | 0 | below 1.6*10^-5 |
 
-- **The last two are the best match left.** Their tapes keep making new small patterns at a steady rate, as the solved machine's do,
-  and they are too slow in the general accelerator to rule out its rate. An exact engine about ten times as fast as this one would settle
-  whether a hunt is worth it.
+- **The last two were the best match left**, since their tapes keep making new small patterns at a steady rate, as the solved machine's do.
+  An exact simulator made for them (`1RB1LF_1LC0RD_---1LD_1RB1RE_1LA0LB_0LA0LE/c/trips.cpp`), about ten times as fast, then ran 3.7 million decades for each: 0 late halts, below
+  4*10^-7 per decade for the two together. That is well below the solved machine's rate, so they are ruled out for a hunt too.
 - The first is ruled out at the solved machine's rate.
 - The second and its sibling `1RB1LC_1LC0RD_0LE1LA_0RF1RA_1LA0LA_---0RB` (the quarter-splitting pair) were taken further.
 

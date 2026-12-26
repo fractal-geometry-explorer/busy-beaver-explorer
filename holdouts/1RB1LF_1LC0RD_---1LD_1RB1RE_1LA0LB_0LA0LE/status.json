@@ -15,16 +15,16 @@
   "<b>The question is open.</b> The macro words and the transfer phase are identified, and Lean proves the sweeps over <code>(10)^n</code>; the rule for a whole round is not known yet."
  ],
  "halting_odds": {
-  "asof": "8 December 2026",
+  "asof": "26 December 2026",
   "log10_p_ever": null,
-  "p_ever": "no model yet",
-  "p_hunt": "unknown",
+  "p_ever": "not quantified (looks small)",
+  "p_hunt": "low: below 4*10^-7 per tenfold of steps on re-drawn tapes (95%)",
   "outlook": "unknown",
-  "route": "decode",
+  "route": "model",
   "target": "unknown",
-  "model": "One long block grows about 4/3 per round with a list of counters on the left; the round rule is not known and the class-map search found no halting class, so no halting mechanism or random element is identified.",
+  "model": "A row of numbers that shift and double while a big block grows by 4/3 per round. On the machine's own tapes with the big counts drawn again no halt came in 7.4*10^6 decades of steps, both starts together. Random small tapes halt while still short (below 10^4 cells) or were not seen to halt at all, so the rows look safe once their remainders have settled.",
   "proof": "No random model yet.",
-  "basis": "none: status claims 'Round starts to 5*10^9 steps' and 'No halting class among 2,209 contexts'",
+  "basis": "holdouts/1RB1LF_1LC0RD_---1LD_1RB1RE_1LA0LB_0LA0LE/c/trips.cpp (rate, settle), an exact simulator compared with the plain machine; status claims of 1RB1LF_1LC0RD_---1LD_1RB1RE_1LA0LB_0LA0LE",
   "confidence": "low"
  },
  "claims": [
@@ -141,6 +141,12 @@
    "title": "The numbers next to the big block come from a small table",
    "text": "At 2,781 round ends of both runs of this table (to step 10<sup>1,630</sup>) the last two numbers before the big block show 25 patterns (exact below 12, mod 6 above). Starting made-up lists from every pattern found gives 40 patterns, new ones being rare at the end, and 0 halts in 114,205 round ends. This suggests that every way the 4/3 growth can turn out is safe; it is a random test, not a proof.",
    "where": "<code>holdouts/1RB1LF_1LC0RD_---1LD_1RB1RE_1LA0LB_0LA0LE/c/endtable.cpp</code>"
+  },
+  {
+   "level": "heuristic",
+   "title": "No late halt in 7.4 million decades on re-drawn tapes",
+   "text": "An exact simulator made for this table takes the tapes of both runs of the table, draws their big counts again and runs each to about 10<sup>68</sup> steps. In 7.42&middot;10<sup>6</sup> decades of steps none of 147,371 runs halted. At the rate at which <code>1RB1RF_1LC0LA_---0LD_1LE1RB_0RA0LB_1RE0RE</code> halted (about 1.7&middot;10<sup>&minus;6</sup> per decade) about 12 halts would be expected. Of 10,086 random small tapes 5,238 halted, all while shorter than 10<sup>4</sup> cells; 4,495 grew to 10<sup>20</sup> cells and 353 were cut off. Evidence for non-halting, not a proof.",
+   "where": "<code>holdouts/1RB1LF_1LC0RD_---1LD_1RB1RE_1LA0LB_0LA0LE/c/trips.cpp</code>"
   },
   {
    "level": "open",
