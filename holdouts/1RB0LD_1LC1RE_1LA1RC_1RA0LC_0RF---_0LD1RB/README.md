@@ -18,7 +18,7 @@ of eight 1s are a fixed point of the round trip, and a few defects drift left th
 
 ## Decided upstream (23 December 2026): halts
 
-[busycoq pull request 160](https://github.com/ccz181078/busycoq/pull/160) (Alex Gu, open) proves `halt : halts tm c0` in `verify/M_1RB0LD_1LC1RE_1LA1RC_1RA0LC_0RFHHH_0LD1RB.v`.
+[busycoq pull request 160](https://github.com/ccz181078/busycoq/pull/160) (Alex Gu; merged on 25 December 2026 as `verify/Sk1_106.v`, adapted by the maintainer to the mirror image and rebuilt here on 26 December in 728 s; it uses the primitive-integer axioms and functional extensionality) proves `halt : halts tm c0` in `verify/M_1RB0LD_1LC1RE_1LA1RC_1RA0LC_0RFHHH_0LD1RB.v`.
 Compiled here on 24 December 2026 (Coq 8.20.1, BB6 2e09779, 1,025 s; only the axioms of Coq's primitive 63-bit integers, since the run lemma uses `native_check_eq`). The proof cuts the tape at the 3s into words with gaps; every word but the leftmost falls into one of three periodic orbits ([2], [9], [5;2;2;6]), so a checked event machine jumps from merge to merge, and once events recur at twice the clock it leaps n rounds at once (1.4·10^7 ticks, 52 leaps).
 
 ## What it does
