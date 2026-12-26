@@ -120,9 +120,9 @@
   },
   {
    "level": "kernel",
-   "title": "Any number of drain trips in closed form",
-   "text": "Read the parities of the blocks at positions 0 to k-1 from the right as a binary number s (bit i is 1 when block i has the same parity as bit i-1, bit -1 counting as 1). Lean proves that a plain drain trip adds 1 to s and stops at the position given by the number of trailing ones of s. So, when s + N &lt; 2<sup>k</sup> and the blocks stay large enough (at least 2 copies, and 1 in the block at position k), N drain trips in a row lead to a closed form: the last block gains 3N copies and the block at position q loses one copy for each of s, ..., s+N-1 with exactly q-1 trailing ones. This covers all the drains of one wrap of the counter, which is the jump <code>py/far.py</code> makes.",
-   "where": "<code>lean/Wrap.lean</code> (<code>sig_upd</code>, <code>drains</code>), written by hand"
+   "title": "Any number of drain trips in closed form, and the levels of a wrap",
+   "text": "Read the parities of the blocks at positions 0 to k-1 from the right as a binary number s (bit i is 1 when block i has the same parity as bit i-1, bit -1 counting as 1). Lean proves that a plain drain trip adds 1 to s and stops at the position given by the number of trailing ones of s. So, when s + N &lt; 2<sup>k</sup> and the blocks stay large enough (at least 2 copies, and 1 in the block at position k), N drain trips in a row lead to a closed form: the last block gains 3N copies and the block at position q loses one copy for each of s, ..., s+N-1 with exactly q-1 trailing ones. This covers all the drains of one wrap of the counter, which is the jump <code>py/far.py</code> makes. At the left end the trip after these drains is an overflow or a rebuild-left, and both are proved together with the drains (<code>wrap_overflow</code>, <code>wrap_rebuild_left</code>). After an overflow every old block stands behind a separator 1 and the wrap splits into levels: the counter runs on the lowest j blocks up to 2<sup>j</sup> - 1, the next trip clears the 1 in front of block j, and the counter on j + 1 blocks is then 0 (<code>level</code>, <code>clear_trip</code>).",
+   "where": "<code>lean/Wrap.lean</code> (<code>sig_upd</code>, <code>drains</code>, <code>wrap_overflow</code>, <code>wrap_rebuild_left</code>, <code>level</code>), written by hand"
   },
   {
    "level": "trusted",

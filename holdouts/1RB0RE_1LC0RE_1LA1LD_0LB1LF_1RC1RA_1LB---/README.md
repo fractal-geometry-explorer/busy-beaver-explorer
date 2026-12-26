@@ -116,7 +116,17 @@ then N drain trips in a row take the list to a closed form. The last block gains
 q (1 to k) loses one copy for each of the numbers s, s+1, ..., s+N-1 with exactly q-1 trailing ones. The conditions
 are only on sizes: the last block has at least 2 copies, the blocks at positions 1 to k-1 keep at least 2 and the
 block at position k at least 1 throughout. With N = 2^k - 1 - s this is every drain of one wrap of the counter, up to
-the trip that reaches position k, so `py/far.py`'s closed-form jump is now a theorem. Checks:
+the trip that reaches position k, so `py/far.py`'s closed-form jump is now a theorem. At the left end (`L` is a 1
+and blank tape) the trip after them is an overflow or a rebuild-left, by the parity of the first block;
+`wrap_overflow` and `wrap_rebuild_left` give drains and that trip as one rule.
+
+**Levels.** An overflow leaves every old block behind a separator 1, so the next wrap is not a plain run of
+drains. It splits into levels (`level`, same file): with the 1s cleared below block j, the counter runs on the lowest
+j blocks up to 2^j - 1, the next trip stops at the 1 in front of block j and clears it (`drain2` if block j is even,
+`drain_odd1` if odd; `clear_trip`), and the counter on j + 1 blocks is then exactly 0. After an overflow with k + 1
+blocks the stops are therefore levels 1, 2, ..., k of 1, 3, 7, ..., 2^k - 1 drains each (counting the clearing trip,
+2^(k+1) - 2 trips), then the left end again. On the abstract parities this was checked for k up to 4, and the raw
+run shows the same pattern, interrupted only by the rarer rebuild and merge trips. Checks:
 
 - all 3,493 trips of the raw run in the first 3x10^7 steps follow the table (`py/trip_table.py run 3e7`: 3,391
   drain, 66 drain2, 5 drain-odd1, 8 overflow, 7 rebuild-left, 7 rebuild, 1 unwall, 8 merge);
@@ -210,7 +220,7 @@ meeting, and a proof would have to control it. All of this is measured, not prov
 ## Status
 
 Open. Lean: the halting configurations and no halt in 10^7 steps (`lean/Blank.lean`), the three sweep rules
-(`lean/Rules.lean`), and all eight trip rules of the list of blocks (`lean/Drain.lean`, for every list they apply to). Any number of plain drain trips in a row, in closed form (`lean/Wrap.lean`). C: no halt in 4*10^9 steps. The eight rules cover every trip of the run, and followed alone they
+(`lean/Rules.lean`), and all eight trip rules of the list of blocks (`lean/Drain.lean`, for every list they apply to). Any number of plain drain trips in a row, in closed form, and one level of a wrap after an overflow (`lean/Wrap.lean`). C: no halt in 4*10^9 steps. The eight rules cover every trip of the run, and followed alone they
 run 10^400 trips (`py/far.py`, closed-form jumps). One shape of the list halts. It is only reached after a rebuild
 next to a block that is empty or nearly empty; none of the 879 rebuilds of the first 10^100 trips is such, the
 closest had 6 and 9 copies there, and nothing proves it stays so. No invariant was found, and the drain rates say
@@ -222,8 +232,9 @@ why none is expected: a bad rebuild is a coincidence between two block sizes, ra
   places left of every rebuild, as a function of the trip number, would decide the machine; the drain rates are
   exact (block i from the right loses one copy every 2^i trips), the refills by rebuild are what is not bounded.
 - The first few blocks wear away over hundreds of decades of trips (README, "The left end"). The drains of one
-  wrap are now one theorem (`drains` in `lean/Wrap.lean`); joining it to the overflow or rebuild-left trip that
-  starts the next wrap, with the separators 1 those leave, would give the whole wrap as one rule.
+  wrap, the trip at the left end and each level after an overflow are now theorems (`lean/Wrap.lean`). Chaining the
+  levels by induction, with the block sizes they leave in closed form, would give the whole wrap as one rule; the
+  rebuild, unwall and merge trips inside a wrap would still need their own levels.
 - Compare it with `1RB0RE_1LC1LF_1RA1LD_0LB---_1RF1LE_0LB0RA`, which looks like the same mechanism in base 4.
 
 ## Check
