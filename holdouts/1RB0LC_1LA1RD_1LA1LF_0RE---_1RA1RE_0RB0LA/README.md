@@ -988,7 +988,7 @@ again, about every 3 visits, and the right end grows without a rest.
   2 or 4 tokens later in 66, and 84 tokens later in the one that makes the ladder of 385. Up to token
   58,500,000 of the run of state B (16 minutes) it happens 241 times, 209 of them from the row above. The next group was sent 2 to 4 tokens later in 239, and 84 and 2,372 tokens later in the two that
   make the ladders of 385 and 11,832. The last one took another way: there the last two walls of the bunch, sent one right after the other, had joined just before.
-- *Open:* why the right end gets the arrival below, and when the second way below works in a run.
+- *Open:* why the right end gets the arrival below, and which steps of the left end make the second way below work.
 
 **Where that row comes from** (`py/row_source.py`, computed). A *bunch* is what the left end does between two rests; written as number.token, the plain bunch P is
 0.0 1.0 0.0 2.0 1.0 0.0 1.0 0.0 1.0, five walls. It is the commonest one: 2,075 of 5,161 in 25,000,000 tokens of the run of state A.
@@ -1007,11 +1007,22 @@ again, about every 3 visits, and the right end grows without a rest.
 - *Test tapes*, with four different beginnings, odd n from 7 to 159 and g from 26 to 326: with even g the ladder has 5 n + 4 to 5 n + 6 tokens, but at most 5 g / 2 - 2; with odd g (27, 67, 167) there is none.
 - *Run of state B*, the 82,074,788 tokens whose fate at the right end is known after 137,500,000 tokens: this order comes up eight times. Of the six with even g, three leave a long token that is alone:
   34,364,581 (g = 9,786, n = 2,370, the ladder of 11,832), 45,960,977 (g = 13,400, n = 5) and 80,958,279 (g = 96,042, n = 15). The last two were named from the steps of the left end before the right end was
-  looked at. The other three do not: 377,566 (g = 4), 660,093 (g = 3,022) and 34,753,861 (g = 386,902). The two with odd g do not either. What makes the difference is open. The ladders of the last two,
+  looked at. The other three do not: 377,566 (g = 4), 660,093 (g = 3,022) and 34,753,861 (g = 386,902). The two with odd g do not either. The next part says what makes the difference. The ladders of the last two,
   about 30 and 80 tokens, would come after the end of this run and were not seen.
 - *Only four* long tokens in these 82,074,788 tokens have the next walls more than 4 tokens behind: these three, and the one sent at 1,405,302 that comes by the first way (`py/row_source.py`).
 - *A prediction that failed.* The bunches around token 81,463,301 (three times P, then the two walls after an even rest of 5,728) allowed a long token by the first way, and a ladder of 14,302 tokens. It did
   not come: the arrival that the first way needs was sent at 81,457,234, from an earlier P, and not from the one before the last.
+
+**When the second way works** (`py/plain_walls.py`, computed). It depends on how the three walls before the rest of g come to the right end. *Plain* means as if nothing were left of the walls before them:
+`010110` with 0 1 behind it and the end at rest, `0101`; the same once more; then `010110` with 1 0 and the end `0101001`.
+
+- *Test tapes* with beginnings picked at random, even g from 50 to about 90 and n = 19: of 401 different beginnings 181 give plain arrivals, and all 181 make a ladder of 94 to 101 tokens. The other 220 come in 50
+  other ways, and only 2 of them make a ladder (91 and 97 tokens). So plain is enough on these tapes, and nearly needed.
+- *A short rest* spoils it too: the ladder has at most about 5 g / 2 tokens, 9 for g = 4.
+- *The six cases in the run of state B.* Plain: 34,364,581 and 45,960,977, which leave a long token alone. For 80,958,279 the arrivals were not kept; the same bunches on a test tape give plain arrivals and a
+  ladder. Not plain: 660,093, and 34,753,861, where the three walls come right behind the long token of 34,364,581 and take it in. At 377,566 the rest is only g = 4, and the three walls do not come by themselves.
+- *Expected, not looked at:* the next case with even g is at token 167,738,541 (g = 4,258, n = 5), after the same bunches as 45,960,977. It should leave a long token alone too, with a ladder of about 30 tokens.
+- *Open:* a rule for the left end that says which bunches before the three walls give plain arrivals.
 
 **Control** (`end_table.py control`, 5&middot;10<sup>8</sup> steps). Matching visits alone prove little: eight unrelated token
 tapes also spend most visits in these cycles (56% to 77% at the left, 73% to 85% at the right). But the longest stretch

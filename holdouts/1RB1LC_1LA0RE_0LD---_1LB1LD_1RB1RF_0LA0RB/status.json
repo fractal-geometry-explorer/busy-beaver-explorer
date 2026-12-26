@@ -407,6 +407,12 @@
    "where": "<code>py/two_walls.py</code>"
   },
   {
+   "level": "trusted",
+   "title": "The second way works when its three walls come to the right end as if they were alone",
+   "text": "Whether three walls, an even rest and two walls next to each other leave a long token alone depends on what is left of the walls before them. If the three walls come to the right end in the plain form, as on an empty tape, it works; if they meet leftovers, it nearly always fails. On test tapes with 401 beginnings picked at random all 181 with plain arrivals make a long ladder, and 2 of the other 220 do. This fits the six cases in the run of state B up to token 82,074,788: two that worked were seen to be plain, the third is plain on a test tape with the same bunches, two that failed were not plain, and in the last one the rest was only 4 tokens.",
+   "where": "<code>py/plain_walls.py</code>"
+  },
+  {
    "level": "kernel",
    "title": "A token that is one pair too long is taken in by the wall behind it",
    "text": "Most odd pieces in the runs are a token with one pair 01 too many. Lean proves what becomes of it, for tokens of every size. Each visit makes it a good token and the next one long, so the odd place moves on by one token. A wall in step moves on by two, so it comes nearer with each visit, and when one token is left between them it takes the long one in and nothing odd remains. This holds for any number of tokens between the two, if none of them from the third on is empty. A wall doubled by a second bad meeting turns into a long token in one visit.",
@@ -595,6 +601,7 @@
   "python3 holdouts/1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA/py/stuck_walls.py   # about 1 minute",
   "python3 holdouts/1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA/py/row_source.py   # about 4 minutes",
   "python3 holdouts/1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA/py/two_walls.py   # about 2 minutes",
+  "python3 holdouts/1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA/py/plain_walls.py   # about 1 minute",
   "python3 holdouts/1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA/py/end_table.py table   # also: control, family"
  ],
  "explainer": {
@@ -698,7 +705,8 @@
      "<p><b>How a ladder begins.</b> There are two ways that we know. When many single walls reach the right end one after another, each of them leaves three tokens there, and so a series of walls makes a ladder three times as long. The other way is rare. A few walls get stuck in the middle of the tape. They throw the head back before it reaches the right side, and they add one to every token that they pass. This goes on until the next walls from the left run into them. The longer the pause before those walls, the longer the ladder.</p>",
      "<p><b>Why walls get stuck.</b> Walls get stuck when they turn into a token that is a little too long. This happens when a wall meets one special row of tokens. Most of the time it does no harm: the next wall is right behind, takes the long token in, and all is well again. Only when the last wall of a bunch meets this row is there nobody behind to help. Then the long token walks on alone until the next bunch comes.</p>",
      "<p><b>Where the special row comes from.</b> The left end likes to send the same bunch of five walls again and again. Now and then three of these bunches in a row leave the special row behind them. The next wall then turns into the token that is too long. If a second wall follows it, nothing happens. But sometimes the next bunch is only two walls side by side. Then both are used up, and the long token is alone.</p>",
-     "<p><b>A second way.</b> The longest ladder so far, with 11,832 tokens, began differently. The left end sent a shorter bunch of three walls, waited for an even number of tokens and then sent two walls side by side. That also leaves the long token alone. The same order of walls comes up again later in the run, and two more long tokens were found where it said they could be. It does not always work, though, and nobody knows yet what decides that.</p>"
+     "<p><b>A second way.</b> The longest ladder so far, with 11,832 tokens, began differently. The left end sent a shorter bunch of three walls, waited for an even number of tokens and then sent two walls side by side. That also leaves the long token alone. The same order of walls comes up again later in the run, and two more long tokens were found where it said they could be. It does not always work, though.</p>",
+     "<p><b>When the second way works.</b> The three walls must find a clean tape. If they reach the right end as if no other walls had gone before them, the long token appears. If they run into something that earlier walls left behind, it almost never does. The long token itself is such a leftover: the next three walls that came after the record one ran into it, and so the same trick failed right afterwards.</p>"
     ]
    },
    {
