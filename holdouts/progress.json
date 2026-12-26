@@ -3315,6 +3315,25 @@
    }
   },
   {
+   "m": "1RB1LD_0LC0RA_1RA1LC_1RE0LC_---1RF_0RD0RB",
+   "v": "nonhalting",
+   "st": "computed",
+   "p": "1RB1LD_0LC0RA_1RA1LC_1RE0LC_---1RF_0RD0RB/proof-status.html",
+   "date": "2026-12-26",
+   "who": "This repository",
+   "group": "here",
+   "src": "trusted computation here",
+   "also": [],
+   "here_date": "2026-12-26",
+   "tech": "N",
+   "basis": "default",
+   "up": {
+    "merged": "",
+    "pr": null,
+    "off_list": false
+   }
+  },
+  {
    "m": "1RB1RF_1LC0LA_---0LD_1LE1RB_0RA0LB_1RE0RE",
    "v": "halts",
    "st": "computed",
@@ -3326,25 +3345,6 @@
    "also": [],
    "here_date": "2026-12-26",
    "tech": "H",
-   "basis": "default",
-   "up": {
-    "merged": "",
-    "pr": null,
-    "off_list": false
-   }
-  },
-  {
-   "m": "1RB1LD_0LC0RA_1RA1LC_1RE0LC_---1RF_0RD0RB",
-   "v": "nonhalting",
-   "st": "computed",
-   "p": "1RB1LD_0LC0RA_1RA1LC_1RE0LC_---1RF_0RD0RB/proof-status.html",
-   "date": "",
-   "who": "",
-   "group": "here",
-   "src": "",
-   "also": [],
-   "here_date": "",
-   "tech": "N",
    "basis": "default",
    "up": {
     "merged": "",

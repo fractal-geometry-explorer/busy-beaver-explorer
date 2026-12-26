@@ -1,6 +1,6 @@
 # Families of the undecided holdouts (9 December 2026)
 
-Of the 608 holdouts, **455** are undecided here: open, cryptid, or covered only by an outside proof that has not been compiled here (0 machines). The first version of this ranking (21 November 2026) had 520; the 0 decided since are listed [at the end](#decided-since-21-november-2026). This note regroups the undecided machines into families where one proof technique could settle several at once, and ranks the families. The machine-readable version is [`families.json`](families.json), written with this note by [`regroup.py`](regroup.py); the [holdout map](../pages/holdouts/index.html) can filter by family.
+Of the 608 holdouts, **455** are undecided here: open, cryptid, or covered only by an outside proof that has not been compiled here (0 machines). The first version of this ranking (21 November 2026) had 520; the 65 decided since are listed [at the end](#decided-since-21-november-2026). This note regroups the undecided machines into families where one proof technique could settle several at once, and ranks the families. The machine-readable version is [`families.json`](families.json), written with this note by [`regroup.py`](regroup.py); the [holdout map](../pages/holdouts/index.html) can filter by family.
 
 Each family now also shows three things read from today's files:
 
@@ -33,7 +33,7 @@ Each family now also shows three things read from today's files:
 | 12 | **[R12](#r12-two-word-sweepers-base-3-and-binary-counters-side-by-side-11-machines)** Two-word sweepers: base-3 and binary counters side by side | 11 | proof 10 · decode 1 | lemma 11 | 2 on 8 | decode the middle first | low |
 | 13 | **[R13](#r13-shifted-run-quartet-f09-4-machines)** Shifted-run quartet (F09) | 4 | proof 2 · decode 1 | - | none | transfer theory for the shifted run | medium-low |
 | 14 | **[R14](#r14-block-lists-rewritten-like-a-cellular-automaton-blocks-of-4k3-ones-6-machines)** Block lists rewritten like a cellular automaton (blocks of 4k+3 ones) | 6 | proof 6 | nearly 6 | 1 on 6 | none yet | low |
-| parked | **[R15](#r15-collatz-like-maps-and-cryptids-parked-87-machines)** Collatz-like maps and cryptids (parked) | 87 | hunt 9 · neither 20 · model 12 · proof 43 · decode 3 | lemma 2 · orbit 64 | 5 on 8 | halt hunts on proved maps only | very low |
+| parked | **[R15](#r15-collatz-like-maps-and-cryptids-parked-87-machines)** Collatz-like maps and cryptids (parked) | 87 | hunt 9 · neither 20 · model 14 · proof 43 · decode 1 | lemma 2 · orbit 64 | 5 on 8 | halt hunts on proved maps only | very low |
 | - | **[F01](#f01-periodic-blocks-driven-by-a-bounded-engine-rest-34-machines)** Periodic blocks driven by a bounded engine (rest) | 34 | model 1 · proof 20 · decode 13 | lemma 6 · orbit 11 · nearly 2 | 1 on 1 | no shared technique found | |
 | - | **[F02](#f02-clock-and-word-and-two-counter-shift-overflow-counters-rest-13-machines)** Clock-and-word and two-counter shift-overflow counters (rest) | 13 | model 1 · proof 11 · decode 1 | lemma 2 · orbit 6 | 2 on 2 | no shared technique found | |
 | - | **[F03](#f03-binary-counters-with-markers-epochs-and-resets-rest-8-machines)** Binary counters with markers, epochs and resets (rest) | 8 | proof 7 · decode 1 | lemma 2 · pair 2 · orbit 1 · nearly 2 | 1 on 1 | no shared technique found | |
@@ -46,7 +46,7 @@ Each family now also shows three things read from today's files:
 
 R00, the outside proofs awaiting compilation, is empty: Compiled on 21 and 22 November 2026 (`tools/coq/busycoq/prs-43-68`): every machine proof in PRs 43 to 68 compiles, including PR 60's 836 native_compute jobs, and all 34 machines moved to decided.
 
-In all: routes hunt 12 · neither 44 · model 41 · proof 268 · decode 85 · none 5; on the board 245 (lemma 46 · pair 22 · orbit 157 · nearly 20); 84 machines have a thread.
+In all: routes hunt 12 · neither 44 · model 43 · proof 268 · decode 83 · none 5; on the board 245 (lemma 46 · pair 22 · orbit 157 · nearly 20); 84 machines have a thread.
 
 ## Recommended next attacks
 
@@ -56,7 +56,7 @@ Read from the columns above (9 December 2026); these point at gaps, they are not
 - **Cheap machines with no thread:** 55 machines are on the `lemma` or `pair` tier of the board or on route `verify` or `hunt` and have no thread (F01 6, F02 1, F03 4, F09 1, F10 1, F11 9, R01 20, R05 3, R12 3, R15 7); they are listed in the next section.
 - **Halt hunts:** 12 machines are on route `verify` or `hunt`; 5 of them have a thread.
 - **Structural lemmas:** 46 machines are on the `lemma` tier; 20 of them have a thread.
-- **Decode first:** 85 machines have no random model yet (route `decode`), 20 of them with a thread; the residual F families hold most of them.
+- **Decode first:** 83 machines have no random model yet (route `decode`), 20 of them with a thread; the residual F families hold most of them.
 
 ## Cheap machines with no thread
 
@@ -504,7 +504,7 @@ On the `lemma` or `pair` tier of the board, or on route `verify` or `hunt`, and 
 
 **Odds.** very low for non-halting; occasional halts.
 
-**Now (9 December 2026).** Routes: hunt 9 · neither 20 · model 12 · proof 43 · decode 3. Board: lemma 2 · orbit 64. Threads: Prove every phase-orbit local run ends; Continue the 1RB0RC_1LC1RE halt hunt; Hunt for the halt of 1RB0LE_1LC1RA_1RA1LD; Hunt for the halt of 1RB1RF_0LC0RF; Hunt the BMO problem 8 machine further.
+**Now (9 December 2026).** Routes: hunt 9 · neither 20 · model 14 · proof 43 · decode 1. Board: lemma 2 · orbit 64. Threads: Prove every phase-orbit local run ends; Continue the 1RB0RC_1LC1RE halt hunt; Hunt for the halt of 1RB0LE_1LC1RA_1RA1LD; Hunt for the halt of 1RB1RF_0LC0RF; Hunt the BMO problem 8 machine further.
 
 | machine | standing | community class | table set | 13 Nov family | route | board | notes |
 |---|---|---|---|---|---|---|---|
@@ -544,8 +544,8 @@ On the `lemma` or `pair` tier of the board, or on route `verify` or `hunt`, and 
 | [`1RB1LA_1LC0RE_1LF1LD_1RE0LC_1LB1RA_---0LA`](1RB1LA_1LC0RE_1LF1LD_1RE0LC_1LB1RA_---0LA/README.md) | cryptid | Bell-like | T76 (2) | F12 | neither | orbit | halts-iff map in Lean; DeepMind: map |
 | [`1RB0LF_0LC0RE_0RA1LD_1LB0LD_0RA1RC_1LA---`](1RB0LF_0LC0RE_0RA1LD_1LB0LD_0RA1RC_1LA---/README.md) | open | Unknown | T92 (2) | F04 | neither | lemma |  |
 | [`1RB0RA_0RC0LE_0LD1RA_1LB0RF_0LD1LC_1RD---`](1RB0RA_0RC0LE_0LD1RA_1LB0RF_0LD1LC_1RD---/README.md) | open | Unknown | T92 (2) | F04 | neither | lemma |  |
-| [`1RB0RC_1LC1RF_1RE0LD_1LC1LA_---1RD_0RB0RA`](1RB0RC_1LC1RF_1RE0LD_1LC1LA_---1RD_0RB0RA/README.md) | open | Bell-like | T105 (2) | F04 | decode | - |  |
-| [`1RB1LF_1LC0RD_---1LD_1RB1RE_1LA0LB_0LA0LE`](1RB1LF_1LC0RD_---1LD_1RB1RE_1LA0LB_0LA0LE/README.md) | open | Bell-like | T105 (2) | F04 | decode | - |  |
+| [`1RB0RC_1LC1RF_1RE0LD_1LC1LA_---1RD_0RB0RA`](1RB0RC_1LC1RF_1RE0LD_1LC1LA_---1RD_0RB0RA/README.md) | open | Bell-like | T105 (2) | F04 | model | - |  |
+| [`1RB1LF_1LC0RD_---1LD_1RB1RE_1LA0LB_0LA0LE`](1RB1LF_1LC0RD_---1LD_1RB1RE_1LA0LB_0LA0LE/README.md) | open | Bell-like | T105 (2) | F04 | model | - |  |
 | [`1RB0RD_1LC0RA_1LF1LD_0RE0LC_---1LB_1RB1RC`](1RB0RD_1LC0RA_1LF1LD_0RE0LC_---1LB_1RB1RC/README.md) | cryptid | Shift-overflow bouncer counter | T107 (2) | F08 | neither | orbit |  |
 | [`1RB1RE_1LC1LA_1RA0LD_1LC0LE_0LF0RA_---1RC`](1RB1RE_1LC1LA_1RA0LD_1LC0LE_0LF0RA_---1RC/README.md) | cryptid | Shift-overflow bouncer counter | T107 (2) | F08 | neither | orbit |  |
 | [`1RB1LF_1RC1RF_0LD1RE_---1LC_0RB1RE_1LA0LE`](1RB1LF_1RC1RF_0LD1RE_---1LC_0RB1RE_1LA0LE/README.md) | cryptid | Cubic Mess | T125 (2) | F12 | proof | orbit | halts-iff map in Lean; DeepMind: map |
@@ -875,3 +875,68 @@ Machines undecided in the 21 November 2026 ranking that are decided now, by the 
 
 | machine | family then | standing now |
 |---|---|---|
+| [`1RB0LA_1RC---_1RD1RA_0RE1LC_1LF0RF_1LD0RC`](1RB0LA_1RC---_1RD1RA_0RE1LC_1LF0RF_1LD0RC/README.md) | F01 | decided by a compiled outside proof |
+| [`1RB0LB_1RC0LD_0LA1RD_1LC1LE_1LF0RE_1LD---`](1RB0LB_1RC0LD_0LA1RD_1LC1LE_1LF0RE_1LD---/README.md) | F01 | decided by a compiled outside proof |
+| [`1RB0LF_1LC0LA_---1RD_1RF1RE_1LF1RD_1LB0RE`](1RB0LF_1LC0LA_---1RD_1RF1RE_1LF1RD_1LB0RE/README.md) | F01 | decided by a compiled outside proof |
+| [`1RB0RF_1LC0RC_0LD1LC_1RE1LB_1RF---_1LE1RA`](1RB0RF_1LC0RC_0LD1LC_1RE1LB_1RF---_1LE1RA/README.md) | F01 | decided here (Lean) |
+| [`1RB1LC_1LA---_1LD0LA_1RE0LE_0RF1RE_1LB1RD`](1RB1LC_1LA---_1LD0LA_1RE0LE_0RF1RE_1LB1RD/README.md) | F01 | decided here (Lean) |
+| [`1RB1RF_1LC0RF_1LE0LD_1RC0LB_---1RA_1LB1RA`](1RB1RF_1LC0RF_1LE0LD_1RC0LB_---1RA_1LB1RA/README.md) | F01 | decided by a compiled outside proof |
+| [`1RB1RF_1LC1RD_1RA1LD_1RE0LA_---0RC_0LC1RB`](1RB1RF_1LC1RD_1RA1LD_1RE0LA_---0RC_0LC1RB/README.md) | F01 | decided by a compiled outside proof |
+| [`1RB---_0LC0RB_1RA1LD_0RD1LE_1LF0LA_1LB0LE`](1RB---_0LC0RB_1RA1LD_0RD1LE_1LF0LA_1LB0LE/README.md) | F02 | decided by a compiled outside proof |
+| [`1RB---_0LC0RB_1RA1LD_1LE1LF_1LB0LF_0RC0LA`](1RB---_0LC0RB_1RA1LD_1LE1LF_1LB0LF_0RC0LA/README.md) | F02 | decided by a compiled outside proof |
+| [`1RB0RC_1LC1RE_0LE0LD_1LC0LB_0RA0RF_1RA---`](1RB0RC_1LC1RE_0LE0LD_1LC0LB_0RA0RF_1RA---/README.md) | F02 | decided by a compiled outside proof |
+| [`1RB0RD_1LC1RE_0LD1LC_1RA0LA_1RF0RC_---1RA`](1RB0RD_1LC1RE_0LD1LC_1RA0LA_1RF0RC_---1RA/README.md) | F02 | decided by a compiled outside proof |
+| [`1RB0RD_1LC1RE_1LD0LC_0LE0LC_0RA0RF_1RA---`](1RB0RD_1LC1RE_1LD0LC_0LE0LC_0RA0RF_1RA---/README.md) | F02 | decided by a compiled outside proof |
+| [`1RB1LB_1RC1LE_1RD0LF_0LA0RD_---1LD_0LD1LF`](1RB1LB_1RC1LE_1RD0LF_0LA0RD_---1LD_0LD1LF/README.md) | F02 | decided by a compiled outside proof |
+| [`1RB1LC_1RC0LF_0LD0RC_1RA1LE_---1LA_0LC1LF`](1RB1LC_1RC0LF_0LD0RC_1RA1LE_---1LA_0LC1LF/README.md) | F02 | decided by a compiled outside proof |
+| [`1RB1LE_1RC1LD_1RD0LF_0LA0RD_---1LB_0LD1LF`](1RB1LE_1RC1LD_1RD0LF_0LA0RD_---1LB_0LD1LF/README.md) | F02 | decided by a compiled outside proof |
+| [`1RB1RF_1RC0RF_0RD0LC_1LE1RA_1LC---_0LD0RE`](1RB1RF_1RC0RF_0RD0LC_1LE1RA_1LC---_0LD0RE/README.md) | F02 | decided by a compiled outside proof |
+| [`1RB1RF_1RC0RF_0RD0LC_1LE1RA_1LC---_1RB0RE`](1RB1RF_1RC0RF_0RD0LC_1LE1RA_1LC---_1RB0RE/README.md) | F02 | decided by a compiled outside proof |
+| [`1RB0LB_1LC1RE_1LA1LD_0RB1LF_1LA0RC_---1LC`](1RB0LB_1LC1RE_1LA1LD_0RB1LF_1LA0RC_---1LC/README.md) | F06 | decided by a compiled outside proof |
+| [`1RB0LC_1LC0RE_1LD1LB_1LA1LD_1RF0RA_---1RE`](1RB0LC_1LC0RE_1LD1LB_1LA1LD_1RF0RA_---1RE/README.md) | F06 | decided by a compiled outside proof |
+| [`1RB0LD_1LC1RE_1LA1RC_1RA0LC_0RF---_0LD1RB`](1RB0LD_1LC1RE_1LA1RC_1RA0LC_0RF---_0LD1RB/README.md) | F06 | decided by a compiled outside proof |
+| [`1RB0LA_0LC0RD_0RE1LA_0RC1LB_1LE0LF_1RD---`](1RB0LA_0LC0RD_0RE1LA_0RC1LB_1LE0LF_1RD---/README.md) | F07 | decided by a compiled outside proof |
+| [`1RB0LA_1LC1RF_---1LD_1RE0LA_1RA0RB_1RE0RF`](1RB0LA_1LC1RF_---1LD_1RE0LA_1RA0RB_1RE0RF/README.md) | F07 | decided by a compiled outside proof |
+| [`1RB0RA_1RC0RD_1RD0LC_1LE1RA_---1LF_1RB0LC`](1RB0RA_1RC0RD_1RD0LC_1LE1RA_---1LF_1RB0LC/README.md) | F07 | decided by a compiled outside proof |
+| [`1RB---_0RC0LA_1LD0RB_1LE0RF_1LF1LC_1LB0LD`](1RB---_0RC0LA_1LD0RB_1LE0RF_1LF1LC_1LB0LD/README.md) | F08 | decided by a compiled outside proof |
+| [`1RB0LC_1LC0RE_1RA1LD_1LA1LC_1RF0RA_---0LA`](1RB0LC_1LC0RE_1RA1LD_1LA1LC_1RF0RA_---0LA/README.md) | F08 | decided by a compiled outside proof |
+| [`1RB0LC_1RC1RE_1RD0RA_0LE0RF_1RA0LD_1LD---`](1RB0LC_1RC1RE_1RD0RA_0LE0RF_1RA0LD_1LD---/README.md) | F08 | decided by a compiled outside proof |
+| [`1RB0LD_0RC1RA_1LD1RC_1LE0RF_---1LA_1LF0LA`](1RB0LD_0RC1RA_1LD1RC_1LE0RF_---1LA_1LF0LA/README.md) | F08 | decided by a compiled outside proof |
+| [`1RB0LE_1LC1RD_1LA0RB_1RC1RB_1LF0LC_---0RC`](1RB0LE_1LC1RD_1LA0RB_1RC1RB_1LF0LC_---0RC/README.md) | F08 | decided by a compiled outside proof |
+| [`1RB0LE_1RC0LD_1RD1RA_1RE0RB_0LA0RF_1LE---`](1RB0LE_1RC0LD_1RD1RA_1RE0RB_0LA0RF_1LE---/README.md) | F08 | decided by a compiled outside proof |
+| [`1RB0RA_0RC0RE_1LD1LF_1LE0LC_1RA0LD_0RA---`](1RB0RA_0RC0RE_1LD1LF_1LE0LC_1RA0LD_0RA---/README.md) | F08 | decided by a trusted computation |
+| [`1RB0RC_1LC0RB_1LD0LD_1RA1LE_---0LF_1LB1LF`](1RB0RC_1LC0RB_1LD0LD_1RA1LE_---0LF_1LB1LF/README.md) | F08 | decided by a compiled outside proof |
+| [`1RB0RE_1LC0RA_1LD0LC_0LE0LB_1RA1RF_0LC---`](1RB0RE_1LC0RA_1LD0LC_0LE0LB_1RA1RF_0LC---/README.md) | F08 | decided by a trusted computation |
+| [`1RB1LD_1RC0LA_1LA0RE_1LB1LA_1RF0RB_---0LB`](1RB1LD_1RC0LA_1LA0RE_1LB1LA_1RF0RB_---0LB/README.md) | F08 | decided by a compiled outside proof |
+| [`1RB0RC_1RC1LB_1LD1RA_1LE0LB_---1LF_0LF0LC`](1RB0RC_1RC1LB_1LD1RA_1LE0LB_---1LF_0LF0LC/README.md) | F09 | decided by a compiled outside proof |
+| [`1RB0RD_1LC0LE_0RA0LB_1RC1RF_1LB1RD_0RC---`](1RB0RD_1LC0LE_0RA0LB_1RC1RF_1LB1RD_0RC---/README.md) | F09 | decided by a compiled outside proof |
+| [`1RB1RF_1LC0LA_---0LD_1LE1RB_0RA0LB_1RE0RE`](1RB1RF_1LC0LA_---0LD_1LE1RB_0RA0LB_1RE0RE/README.md) | F10 | decided by a trusted computation |
+| [`1RB0LA_0LC0RA_1LA1LD_1LC0LE_1RF0LF_0RB---`](1RB0LA_0LC0RA_1LA1LD_1LC0LE_1RF0LF_0RB---/README.md) | F11 | decided here (Lean) |
+| [`1RB0LC_0LA1RD_1LA0RE_1RE0RF_1LF---_1LB1RF`](1RB0LC_0LA1RD_1LA0RE_1RE0RF_1LF---_1LB1RF/README.md) | F11 | decided by a compiled outside proof |
+| [`1RB0LD_1LC0RE_---1LD_1LE1LA_1RA0LF_1LC1RE`](1RB0LD_1LC0RE_---1LD_1LE1LA_1RA0LF_1LC1RE/README.md) | F11 | decided by a compiled outside proof |
+| [`1RB0LF_0RC0RB_1LC1LD_1RE0RD_---0RA_1LA0LF`](1RB0LF_0RC0RB_1LC1LD_1RE0RD_---0RA_1LA0LF/README.md) | F11 | decided by a compiled outside proof |
+| [`1RB0RA_1LC0RD_---0LD_1LE1LF_1RA1LB_1RC0LD`](1RB0RA_1LC0RD_---0LD_1LE1LF_1RA1LB_1RC0LD/README.md) | F11 | decided by a compiled outside proof |
+| [`1RB0RF_1RC1RE_0LD---_1LE1LD_1RF0RF_0RA0LB`](1RB0RF_1RC1RE_0LD---_1LE1LD_1RF0RF_0RA0LB/README.md) | F11 | decided here (Lean) |
+| [`1RB1LD_0LC0RA_1RA1LC_1RE0LC_---1RF_0RD0RB`](1RB1LD_0LC0RA_1RA1LC_1RE0LC_---1RF_0RD0RB/README.md) | F11 | decided by a trusted computation |
+| [`1RB1LE_1RC1RF_0RD0LB_1LD0RA_0LA0LE_0RC---`](1RB1LE_1RC1RF_0RD0LB_1LD0RA_0LA0LE_0RC---/README.md) | F11 | decided by a compiled outside proof |
+| [`1RB1RE_1LC1RC_0RF1LD_1LE0LB_1LB0RA_---1RA`](1RB1RE_1LC1RC_0RF1LD_1LE0LB_1LB0RA_---1RA/README.md) | F11 | decided by a compiled outside proof |
+| [`1RB0LE_0LC0RB_1RD1LD_1RA1LF_0LB1LE_---1LB`](1RB0LE_0LC0RB_1RD1LD_1RA1LF_0LB1LE_---1LB/README.md) | R02 | decided by a compiled outside proof |
+| [`1RB1LD_1LC0RE_1LA1RC_0LC0LA_0RF0RC_---0RB`](1RB1LD_1LC0RE_1LA1RC_0LC0LA_0RF0RC_---0RB/README.md) | R02 | decided by a compiled outside proof |
+| [`1RB1LD_1RC1RE_1LA0RA_1RC0LB_0LA1RF_---1RB`](1RB1LD_1RC1RE_1LA0RA_1RC0LB_0LA1RF_---1RB/README.md) | R04 | decided by a compiled outside proof |
+| [`1RB1LD_1RC1RE_1LA0RA_1RC0LB_0LA1RF_---1RD`](1RB1LD_1RC1RE_1LA0RA_1RC0LB_0LA1RF_---1RD/README.md) | R04 | decided by a compiled outside proof |
+| [`1RB1LD_1RC1RF_1LA1RD_1RE0LB_---0RA_0LA1RC`](1RB1LD_1RC1RF_1LA1RD_1RE0LB_---0RA_0LA1RC/README.md) | R04 | decided by a compiled outside proof |
+| [`1RB1RE_1LC0RC_1RA1LD_1RB0LA_0LC1RF_---1RD`](1RB1RE_1LC0RC_1RA1LD_1RB0LA_0LC1RF_---1RD/README.md) | R04 | decided by a compiled outside proof |
+| [`1RB0LE_1RC1RB_1RD0RA_0RE---_1LF1LA_1LA1LF`](1RB0LE_1RC1RB_1RD0RA_0RE---_1LF1LA_1LA1LF/README.md) | R05 | decided here (Lean) |
+| [`1RB0LA_0RC0RB_1LD1LA_1LC1RE_1RF0RD_1LC---`](1RB0LA_0RC0RB_1LD1LA_1LC1RE_1RF0RD_1LC---/README.md) | R15 | decided by a trusted computation |
+| [`1RB0LD_0RC1RD_1LA1RA_1LE0LE_1RF0LA_0RA---`](1RB0LD_0RC1RD_1LA1RA_1LE0LE_1RF0LA_0RA---/README.md) | R15 | decided by a compiled outside proof |
+| [`1RB0RA_0RC0LB_1LD1RF_1LE1RA_1RD1RB_1LA---`](1RB0RA_0RC0LB_1LD1RF_1LE1RA_1RD1RB_1LA---/README.md) | R15 | decided here (Lean) |
+| [`1RB0RA_1LC0LE_1RA1LD_0LB1LF_1LD0RC_1LB---`](1RB0RA_1LC0LE_1RA1LD_0LB1LF_1LD0RC_1LB---/README.md) | R15 | decided here (Lean) |
+| [`1RB0RA_1LC1RA_0LD1LD_0LE0LC_1LA0LF_---1LC`](1RB0RA_1LC1RA_0LD1LD_0LE0LC_1LA0LF_---1LC/README.md) | R15 | decided by a compiled outside proof |
+| [`1RB0RE_1LC1RD_1LA0LC_0RA1RF_1RD0LB_1RA---`](1RB0RE_1LC1RD_1LA0LC_0RA1RF_1RD0LB_1RA---/README.md) | R15 | decided here (Lean) |
+| [`1RB0RE_1RC---_0RD0RC_1LE1LF_1LD1RA_1RC0LF`](1RB0RE_1RC---_0RD0RC_1LE1LF_1LD1RA_1RC0LF/README.md) | R15 | decided by a trusted computation |
+| [`1RB0RF_1LC---_1RD0LC_0RE0RD_1LF1LC_1LE1RA`](1RB0RF_1LC---_1RD0LC_0RE0RD_1LF1LC_1LE1RA/README.md) | R15 | decided by a trusted computation |
+| [`1RB1LC_1LA1LD_1LD0LC_0LE0RD_1RA1LF_1RC---`](1RB1LC_1LA1LD_1LD0LC_0LE0RD_1RA1LF_1RC---/README.md) | R15 | decided here (Lean) |
+| [`1RB1LC_1LC1RD_1LA0LB_0RB1RE_1RF0RA_---0RC`](1RB1LC_1LC1RD_1LA0LB_0RB1RE_1RF0RA_---0RC/README.md) | R15 | decided by a trusted computation |
+| [`1RB1LE_0RC1RC_0RD0RB_1RE0RF_1LA0LE_---1RB`](1RB1LE_0RC1RC_0RD0RB_1RE0RF_1LA0LE_---1RB/README.md) | R15 | decided by a compiled outside proof |
+| [`1RB1LF_1RC1LD_1LB1LE_1LE0LD_0LA0RE_1RD---`](1RB1LF_1RC1LD_1LB1LE_1LE0LD_0LA0RE_1RD---/README.md) | R15 | decided here (Lean) |
+| [`1RB1RE_1LC1LD_---1LA_1LB1LE_0RF0RA_1LD1RF`](1RB1RE_1LC1LD_---1LA_1LB1LE_0RF0RA_1LD1RF/README.md) | R15 | decided by a trusted computation |
