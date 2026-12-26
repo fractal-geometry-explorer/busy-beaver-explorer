@@ -65,6 +65,24 @@ linear program over the counts of all windows of 3 to 6 cells of W at 20,000 vis
 **The sibling.** `1RB1RA_1LC1RE_---0LD_1LE1LD_0RA0LF_1LF0LB` is this machine reflected, with the states renamed, started in this machine's state C; its
 word W is the same at every visit and its run is one cell shorter (see its README, `py/sibling.py` there).
 
+## What a bad word W can eat (26 December 2026)
+
+Computed with `c/worst_word.cpp`, not proved; the machine stays open. The question was whether the complete search that settled
+[`1RB1LD_0LC0RA_1RA1LC_1RE0LC_---1RF_0RD0RB`](../1RB1LD_0LC0RA_1RA1LC_1RE0LC_---1RF_0RD0RB/README.md) can work here. It needs a fixed limit on how far the run ever
+falls below an earlier length, whatever W is.
+
+- **No simple row of cells eats without end.** For `u^m` with every word u of up to 10 cells and ten short endings, the loss does not grow with m (rows of
+  150, 300 and 600 cells). The same holds for all pairs `u^m v^m` with words of up to 5 cells (a one-off test). In that respect this machine is
+  better behaved than `1RB0RD_0LC1LD_1RA1LA_1RE1LB_---0RF_1RA1RF` and `1RB1LA_1RC1RD_0LA0LD_1RE1LC_0RF0LF_---0RA`, where such rows exist.
+- **But irregular words eat more the longer they are.** One single trip of the head into W can eat 14, 20 and 23 cells for words of 20, 40 and 80 cells (hill
+  climb, so lower limits). With only pieces of 11 cells that W can contain (998 of 2,048, from a closed set of local situations) it is still 13, 19 and 26. Over many trips the
+  run falls by up to 23, 37 and 57 cells. For all W of up to 15 cells the worst is 20 (300 visits each).
+- **So there seems to be no fixed limit, and the complete search does not end.** A trial with pieces of 9 and 11 cells found losses above 40 within a single trip.
+- **What the machine has.** After 3·10^7 visits the run is 24 times as long as W, and the bad words above take 0.7 to 1.2 cells per cell of W. So this limit would
+  be enough: *a word of n cells never makes the run fall by more than 20 n cells, for all time*. It is not proved, and no way to prove it is known.
+
+      g++ -O3 -march=native -o worst_word c/worst_word.cpp && ./worst_word all 15 300 && ./worst_word rows 10 && ./worst_word climb 80 1 30 5000 1    # 3 minutes
+
 ## Status
 
 * **Lean (kernel)**: `lean/Edge.lean`, `halts_iff_edge`: the machine halts from blank tape iff E reaches the blank
