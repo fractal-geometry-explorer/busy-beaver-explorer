@@ -917,7 +917,7 @@ Machines undecided in the 21 November 2026 ranking that are decided now, by the 
 | [`1RB0LF_0RC0RB_1LC1LD_1RE0RD_---0RA_1LA0LF`](1RB0LF_0RC0RB_1LC1LD_1RE0RD_---0RA_1LA0LF/README.md) | F11 | decided by a compiled outside proof |
 | [`1RB0RA_1LC0RD_---0LD_1LE1LF_1RA1LB_1RC0LD`](1RB0RA_1LC0RD_---0LD_1LE1LF_1RA1LB_1RC0LD/README.md) | F11 | decided by a compiled outside proof |
 | [`1RB0RF_1RC1RE_0LD---_1LE1LD_1RF0RF_0RA0LB`](1RB0RF_1RC1RE_0LD---_1LE1LD_1RF0RF_0RA0LB/README.md) | F11 | decided here (Lean) |
-| [`1RB1LD_0LC0RA_1RA1LC_1RE0LC_---1RF_0RD0RB`](1RB1LD_0LC0RA_1RA1LC_1RE0LC_---1RF_0RD0RB/README.md) | F11 | decided by a trusted computation |
+| [`1RB1LD_0LC0RA_1RA1LC_1RE0LC_---1RF_0RD0RB`](1RB1LD_0LC0RA_1RA1LC_1RE0LC_---1RF_0RD0RB/README.md) | F11 | decided here (Lean) |
 | [`1RB1LE_1RC1RF_0RD0LB_1LD0RA_0LA0LE_0RC---`](1RB1LE_1RC1RF_0RD0LB_1LD0RA_0LA0LE_0RC---/README.md) | F11 | decided by a compiled outside proof |
 | [`1RB1RE_1LC1RC_0RF1LD_1LE0LB_1LB0RA_---1RA`](1RB1RE_1LC1RC_0RF1LD_1LE0LB_1LB0RA_---1RA/README.md) | F11 | decided by a compiled outside proof |
 | [`1RB0LE_0LC0RB_1RD1LD_1RA1LF_0LB1LE_---1LB`](1RB0LE_0LC0RB_1RD1LD_1RA1LF_0LB1LE_---1LB/README.md) | R02 | decided by a compiled outside proof |
