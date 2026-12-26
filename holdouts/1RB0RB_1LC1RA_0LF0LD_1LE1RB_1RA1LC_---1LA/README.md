@@ -141,11 +141,31 @@ halts sooner or later, but only after a number of steps that is exponential in 3
 forbids it: the word `0 (10)^4 210` with a = 4, of the same shape as the real one, halts after 326 excursions
 (`bad_halts`).
 
+**The rule backwards, and words that never halt** (26 December, `lean/Reverse.lean`, `py/reverse.py`). The map can be undone.
+Forwards it acts at the last digit 0; backwards it acts at the last *odd* digit c: the digits right of c tell what `Y` was,
+and `X−1 0 G(Y)` or `P+1 G(Y)` tells which case it was. So no two words with a digit 0 have the same next word
+(`prev_next`, `next_inj`). A row of 2s at the right end only gets longer and changes nothing else (`next_tail`), so words
+are compared here up to that row. Within a round there are then three cases:
+
+* The round comes back to its own first word. Then it repeats and the machine **never halts** (`not_halts_of_loop`).
+  Such words exist: every tape whose word ends in `1 0 1 0 3` is back after 12 excursions, whatever stands left of it
+  (`never_halts`).
+* The round ends at a word without a digit 0: a halt or a left record. Followed backwards from its first word it may also
+  reach a word with only even digits, where no earlier word exists. A word on such a path is not in a repeating round.
+* The round goes on for ever without repeating. No example is known: all 4,888 words with only even digits that were tried
+  (a = 1 to 4, up to 8 digits) end, 1,227 in a halt and 3,661 in a record.
+
+A round that does not start in a repeating cycle can never fall into one, because the map can be undone. Rounds that start
+like the real ones, from `0 u (10)^m 210` with a = 4, were sorted for random short u: with m = 0, 86 of 400 repeat, with
+m = 1, 3 of 400, and with m = 2 to 5 none of 1,600. The next real round has m = 1,648,954,331, so a repeating round is
+possible but looks very unlikely. Known periods are 12, 96, 768, 1,536 and 6,144, all of the form 12·2^k.
+
 ## Status
 
 Open, probably halting. Proved: the pass and its four endings, and one excursion as a map on digit words (kernel); the
 start of the run as such a word (native). Computed with the map: no halt up to the next left record, about 10^20 steps.
-Not proved: whether a round ever ends with a leftmost block of length 1.
+Not proved: whether a round ever ends with a leftmost block of length 1. It would also be enough to find a round that repeats;
+then the machine never halts. Samples say that this is much less likely.
 
 ## What is proved
 
@@ -159,6 +179,8 @@ Not proved: whether a round ever ends with a leftmost block of length 1.
 | step 29,479 is `Q (110101)^26 1 1 A> 1` | native | `counter_start`, `lean/Start.lean` |
 | one excursion as a map on digit words, for every word; any number of excursions | kernel | `next_run`, `iter_run`, `lean/Digits.lean` |
 | a word with a = 1 and no digit 0 halts; `0 (10)^4 210` reaches one | kernel | `halts_word`, `bad_halts` |
+| the map can be undone, so no two words with a digit 0 have the same next word | kernel | `prev_next`, `next_inj`, `lean/Reverse.lean` |
+| the machine never halts from a word ending in `1 0 1 0 3`, whatever is left of it | kernel | `never_halts`, `not_halts_of_loop` |
 | step 29,520 is the word `0001111 (001)^2 (01)^24 0210`, a = 4; it halts if the map leads to such a word | native | `start`, `halts_of_word` |
 | no halt before the next left record, about 10^20 steps | trusted | `c/digits.cpp` |
 | no halt in 1.36·10^11 steps; depth records above; small-counter epochs | trusted | `c/mrun.c` (`./mrun <M> 2 <steps> 1`) |
@@ -168,12 +190,14 @@ Not proved: whether a round ever ends with a leftmost block of length 1.
 * Predict the outcome of a round from the word `u (1 0)^m 2 1 0` without running it. For `0 (1 0)^k 2 1 0` with a = 4 the
   round ends with an odd leftmost block for even k and an even one for odd k, for every k from 3 to 14. With other digits
   in front the pattern is not this simple.
-* If such a rule exists, the next round (m = 1,648,954,331) could be settled even though it cannot be run.
+* Prove that every round ends or repeats, for example by a bound on the length of the words in a round.
+* If a rule for the outcome exists, the next round (m = 1,648,954,331) could be settled even though it cannot be run.
 
 ## Check
 
 ```sh
 python3 holdouts/1RB0RB_1LC1RA_0LF0LD_1LE1RB_1RA1LC_---1LA/py/digit_map.py          # the map against the machine
+python3 holdouts/1RB0RB_1LC1RA_0LF0LD_1LE1RB_1RA1LC_---1LA/py/reverse.py            # the map backwards, and which rounds repeat
 g++ -O3 -march=native -o digits holdouts/1RB0RB_1LC1RA_0LF0LD_1LE1RB_1RA1LC_---1LA/c/digits.cpp && ./digits      # about a minute
 . /etc/profile.d/lean.sh && holdouts/1RB0RB_1LC1RA_0LF0LD_1LE1RB_1RA1LC_---1LA/lean/check.sh
 gcc -O2 -o mrun holdouts/1RB0RB_1LC1RA_0LF0LD_1LE1RB_1RA1LC_---1LA/c/mrun.c && ./mrun 1RB0RB_1LC1RA_0LF0LD_1LE1RB_1RA1LC_---1LA 2 1e12 1

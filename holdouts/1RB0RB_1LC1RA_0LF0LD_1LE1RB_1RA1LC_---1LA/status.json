@@ -10,12 +10,12 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 25 December 2026.",
+ "asof": "Status as of 26 December 2026.",
  "verdict": [
   "<b>The question is open, and the machine probably halts.</b> Lean proves an exact rule for one excursion of the head, for every tape of the form that the run has from step 29,520 on: the tape is a leftmost block and a list of small digits, and one excursion rewrites the digits right of the last 0. The rule leads to a halt exactly when no digit 0 is left and the leftmost block has length 1. Run with this rule, the machine does not halt before its next new leftmost cell, at about 10<sup>20</sup> steps. In shortened copies of what follows, about 4 rounds in 10 end in a halt. The real rounds are too long to run."
  ],
  "halting_odds": {
-  "asof": "25 December 2026",
+  "asof": "26 December 2026",
   "log10_p_ever": 0,
   "p_ever": "about 1 if real rounds behave like shortened ones: about 0.4 per round",
   "p_hunt": "negligible: no halt before the left record at about 10^20 steps, and the next round takes a time exponential in a word of 3.3 billion digits",
@@ -23,8 +23,8 @@
   "route": "neither",
   "target": "coin",
   "model": "Digit map proved in Lean. A round runs from one left record to the next one or to a halt; it halts iff the leftmost block has length 1 when no digit 0 is left. After a record with an even leftmost block the word is as long as the number of excursions before it.",
-  "proof": "A proof would need the outcome of a round from the word u (10)^m 210 for very large m; no such rule is known.",
-  "basis": "py/digit_map.py rounds: 105 halts in 250 shortened rounds (2 unfinished); 54 halts in 98 finished samples that start with the first digits of the real next word",
+  "proof": "A round that comes back to its first word would prove that the machine never halts; such rounds exist, but none was found among 1,600 shortened rounds with two or more pairs 1 0 before the final 210. A proof would need the outcome of a round from the word u (10)^m 210 for very large m; no such rule is known.",
+  "basis": "py/digit_map.py rounds: 105 halts in 250 shortened rounds (2 unfinished); 54 halts in 98 finished samples that start with the first digits of the real next word; py/reverse.py for repeating rounds",
   "confidence": "medium"
  },
  "claims": [
@@ -149,6 +149,24 @@
    "where": "<code>c/digits.cpp</code>, about a minute"
   },
   {
+   "level": "kernel",
+   "title": "The digit map can be undone",
+   "text": "Forwards the map acts at the last digit 0, backwards at the last odd digit. No two words with a digit 0 have the same next word (<code>prev_next</code>, <code>next_inj</code>), and more digits 2 at the right end change nothing else (<code>next_tail</code>). So a round can only repeat if it comes back to its own first word.",
+   "where": "<code>Reverse.lean</code>"
+  },
+  {
+   "level": "kernel",
+   "title": "Some tapes of this form never halt",
+   "text": "A word ending in <code>1 0 1 0 3</code> is back after 12 excursions with four more digits 2, whatever stands left of it, so the machine never halts from it (<code>never_halts</code>). The rule alone therefore allows both a halt and an endless run.",
+   "where": "<code>Reverse.lean</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "Which short rounds repeat",
+   "text": "All 4,888 words tried that have only even digits end in a halt (1,227) or a record (3,661). Of rounds from <code>0 u (10)^m 210</code> with random short u, 86 of 400 repeat for m = 0, 3 of 400 for m = 1, and none of 1,600 for m = 2 to 5. The next real round has m = 1,648,954,331.",
+   "where": "<code>py/reverse.py</code>"
+  },
+  {
    "level": "heuristic",
    "title": "It probably halts",
    "text": "A round runs from one left record to the next one or to a halt. Real rounds are too long, so <code>py/digit_map.py rounds</code> cuts the words to a few dozen digits: 105 of 250 rounds end in a halt, 143 in a record, 2 did not finish. Words that start with the first digits of the real next word halted in 54 of 98 finished samples. If real rounds behave like these, the machine halts sooner or later, at a time far beyond any simulation.",
@@ -165,6 +183,7 @@
   ". /etc/profile.d/lean.sh      # after scripts/setup-lean.sh",
   "holdouts/1RB0RB_1LC1RA_0LF0LD_1LE1RB_1RA1LC_---1LA/lean/check.sh",
   "python3 holdouts/1RB0RB_1LC1RA_0LF0LD_1LE1RB_1RA1LC_---1LA/py/digit_map.py     # the digit map against the machine; 'rounds' samples shortened rounds",
+  "python3 holdouts/1RB0RB_1LC1RA_0LF0LD_1LE1RB_1RA1LC_---1LA/py/reverse.py     # the map backwards, and which rounds repeat",
   "g++ -O3 -march=native -o digits holdouts/1RB0RB_1LC1RA_0LF0LD_1LE1RB_1RA1LC_---1LA/c/digits.cpp && ./digits     # to the next left record, about a minute",
   "gcc -O2 -o mrun holdouts/1RB0RB_1LC1RA_0LF0LD_1LE1RB_1RA1LC_---1LA/c/mrun.c && ./mrun 1RB0RB_1LC1RA_0LF0LD_1LE1RB_1RA1LC_---1LA 2 1e10 1     # depth records"
  ],
@@ -259,6 +278,17 @@
      "<p>G(Y) reads Y from the left with an open digit c = 1. A digit 1 adds 2 to c. A digit b of 2 or more writes c, then b - 2 zeros, and opens a new digit 2. Lean proves this for every list (<code>next_run</code>), with similar rules at the left end.</p>",
      "<p>For example, <code>1 0 1 4 2</code> becomes <code>0 0 3 0 0 2 2</code>. A row of 2s at the right end only gets longer, so the program needs to keep just the few dozen digits left of it.</p>",
      "<p>When no 0 is left, the head reaches the first block of the tape. If that block has length 1, the machine halts. If it has even length, the tape grows on the left and each 2 in the long row turns into <code>1 0</code>: the short list becomes a very long one. This happens next at about 10<sup>20</sup> steps, with 1,648,954,332 digits 2.</p>"
+    ]
+   },
+   {
+    "id": "reverse",
+    "eyebrow": "Three endings",
+    "heading": "Halt, grow, or repeat",
+    "html": [
+     "<p>The rule also works backwards. Going forwards, a trip acts at the last 0 of the list. Going backwards, it is undone at the last odd digit. Lean proves that no two lists with a 0 in them have the same next list.</p>",
+     "<p>Call the time between two growths on the left a round. Every round that was followed to its end did one of three things: it halted, it grew on the left, or it came back to its own first list with more 2s at the right end. In the last case the machine never halts.</p>",
+     "<p>Repeating lists exist. Any list ending in <code>1 0 1 0 3</code> is back after 12 trips, and Lean proves that the machine never halts from it. Because the rule can be undone, a round cannot fall into a repeat later: it repeats from its first list or not at all.</p>",
+     "<p>The real rounds start from lists with a long row of <code>1 0</code> before a final <code>2 1 0</code>. In samples, 86 of 400 lists with no such pair repeat, 3 of 400 with one pair, and none of 1,600 with two to five pairs. The next real list has more than 1.6 billion pairs, so an endless run looks very unlikely.</p>"
     ]
    },
    {
