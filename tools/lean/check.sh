@@ -125,6 +125,9 @@ build "$HERE" TM/Front.lean
 # TM.FrontRun (the rounds on whole digits and separators as a program) is imported directly too.
 echo "== tools/lean/TM/FrontRun.lean"
 build "$HERE" TM/FrontRun.lean
+# TM.FrontStop (where that program can stop: a short list of digit strings) is imported directly too.
+echo "== tools/lean/TM/FrontStop.lean"
+build "$HERE" TM/FrontStop.lean
 # TM.DfaPair (closed sets given by two deterministic automata, for large certificates) is imported directly too.
 echo "== tools/lean/TM/DfaPair.lean"
 build "$HERE" TM/DfaPair.lean

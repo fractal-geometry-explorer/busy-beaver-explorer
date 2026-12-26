@@ -302,15 +302,15 @@ A structural lemma. Lean (or Coq) proves that the machine never halts if one sta
 
 ### Every round of the two-word sweepers leaves a clean word
 
-**Condition.** Every round of the shared sweeper map (put 1 0 in front of the word beside the head and visit it once) leaves a word made of whole base-3 digits and separators.
+**Condition.** Every round of the shared sweeper map (put 1 0 in front of the word beside the head and visit it once) leaves a word made of whole base-3 digits and separators. It is enough that the visits never run out before the last block of digits, that this block ends in 2, and that at least 3^(d - 2) visits arrive there when it has d digits.
 
 **Machine.** [1RB---_1RC0LE_0LD0RF_1LB0RE_0RC0LE_1RD1RA](1RB---_1RC0LE_0LD0RF_1LB0RE_0RC0LE_1RD1RA/)
 
-**Proved.** One round is this map, and a round that starts from a clean word always ends, so the machine never halts if every round leaves one. Proved once for eleven machines that share six table entries; the other ten are in the entries on changes of stage and on the long P2. 25 December, kernel.
+**Proved.** One round is this map, and a round that starts from a clean word always ends, so the machine never halts if every round leaves one. Proved once for eleven machines that share six table entries; the other ten are in the entries on changes of stage and on the long P2. 25 December, kernel. 26 December (kernel, tools/lean/TM/FrontStop.lean): a machine that halts has a round in which the program on digits and separators stops; in the last block it can stop only after some 0s, a short middle piece and then only 2s, and only if fewer than 3^(d - 2) visits arrive.
 
-**Evidence.** 8,000 rounds, more than 10^4700 steps, for all eleven machines: every word was clean, with no halt.
+**Evidence.** 8,000 rounds, more than 10^4700 steps, for all eleven machines: every word was clean, with no halt. In rounds 51 to 600 of all eleven the word ended in 2 and at least 1.42 times the visits that a stop needs arrived at the last block (bbtools.tokens tail).
 
-**Note.** Added 25 December (evening). No class measured.
+**Note.** Added 25 December (evening). No class measured. 26 December: each round almost repeats the count of visits of the round before, so a stop needs a loss of about a third in one round. A bound on that loss for every round is the open step.
 
 ### The stack is never emptied on a word that begins 011
 
