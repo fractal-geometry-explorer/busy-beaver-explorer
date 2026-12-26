@@ -32,7 +32,7 @@ read a 0, which no table pass does. CTL (K = 2..5) and NGramCPS (widths 2-8, -H,
 
 ## For later
 
-Births and groups of three walls in `lean/Groups.lean`, and a bound that keeps four walls apart.
+A bound that keeps four walls apart. Lean has the rest: a halt needs a crowd (`lean/LeftEnd.lean`).
 
 ## Decode (9 December 2026): a counter of ten-state walls
 
@@ -163,9 +163,24 @@ Call a word between two long runs a *group*: a wall, or several walls close toge
 | 4 walls | 8,640,000 | 1,314 |
 | left end and 3 walls | 5,184,000 | 386 |
 
+### The same in Lean, from blank tape (26 December 2026)
+
+`lean/Births.lean` and `lean/LeftEnd.lean` (kernel) add births, the left end and groups of three walls.
+
+- **Closed lists.** `cert3`: 3,381 groups, among them every two or three walls with 0 or 1 block between neighbours.
+  `certL`: 1,255 left ends, among them the three `Λ` with up to two such walls. Each is stored as a shared binary tree
+  and evaluated by the kernel (about 100 s and 50 s).
+- **Births.** At a birth the head comes back from the left end in state C, up to seven times. Such a pass restores every
+  group that it got through (`thru_ret`) and turns at the right end (`endC`). Then the head comes back in state B, and
+  the right end turns what has piled up there into a new group (`endN`, one for each number of passes). Four groups,
+  0011, 010011, 001111 and 01001111, send the head back in state C themselves, once.
+- **Result.** `halt_needs_crowd_from_blank`: if the machine halts from blank tape, it first reaches a record of listed
+  groups with a *crowd*: neighbouring groups with exactly one block between them whose joined word is not listed. Up to
+  three single walls are never a crowd (`three_walls_no_crowd`), nor is `Λ` with up to two (`left_two_no_crowd`).
+  `H175040.halt_needs_crowd` is the same for the twin. A group can also be a word left over from an earlier merge.
+
 **Open.** A proof of non-halting needs a lower bound on the gaps between walls along the run, strong enough to exclude
-four close walls. Every wall list cannot be safe, since some crowds halt. In Lean, births and groups of three walls are
-still to be added to `Groups.lean`.
+four close walls. Every wall list cannot be safe, since some crowds halt.
 
 ## Reproduce
 

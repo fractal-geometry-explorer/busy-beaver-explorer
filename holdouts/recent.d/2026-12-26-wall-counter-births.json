@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-26",
+ "prs": [],
+ "kind": "lemma",
+ "title": "Two wall counters: a halt needs a crowd of walls, proved from blank tape",
+ "text": "For 1RB0LF_0RC0LC_1LA1LD_1RE1LC_---1RA_0LC0RD and its mirror twin 1RB1RD_1LC0RF_0LA0RA_1LE1RA_---1LB_0RA0LD, Lean now proves that a halt from blank tape must be preceded by a crowd of walls: neighbouring groups one block apart that form a word outside a closed list. Up to three single walls, or the end of the tape and two, are never such a crowd. The births of new walls are included. What is missing is a proof that the walls never crowd. Both machines stay open.",
+ "rests": "Lean (kernel)",
+ "machines": [
+  "1RB1RD_1LC0RF_0LA0RA_1LE1RA_---1LB_0RA0LD",
+  "1RB0LF_0RC0LC_1LA1LD_1RE1LC_---1RA_0LC0RD"
+ ]
+}
