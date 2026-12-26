@@ -10,8 +10,9 @@ open TM
 theorem fill (k : Nat) (L R : Tape) :
     steps (13 * k) ⟨rep (k) [false] (L), cons false (cons true (cons true (cons true (cons false (R))))), .A⟩ = some ⟨L, cons false (cons true (cons true (cons true (cons false (rep (k) [true] (R)))))), .A⟩ := by
   have c0 : ∀ L R : Tape, steps 13 ⟨app [false] L, app [false, true, true, true, false] R, .A⟩ = some ⟨L, app [false, true, true, true, false] (app [true] R), .A⟩ := fun _ _ => rfl
+  have g0 : ∀ (n : Nat) (L R : Tape), steps (n * 13) ⟨rep n [false] L, (cons false (cons true (cons true (cons true (cons false (R)))))), .A⟩ = some ⟨L, (cons false (cons true (cons true (cons true (cons false (rep n [true] R)))))), .A⟩ := fun n => cross_l trans c0 n
   have h0 : steps ((k) * 13) ⟨rep (k) [false] (L), cons false (cons true (cons true (cons true (cons false (R))))), .A⟩ = some ⟨L, cons false (cons true (cons true (cons true (cons false (rep (k) [true] (R)))))), .A⟩ :=
-    cross_l trans c0 (k) (L) (R)
+    g0 (k) (L) (R)
   exact steps_congr trans (a := (k) * 13) (by omega) (h0)
 
 /-- One cycle of the front: two `10` pairs on the right are eaten, one `10` is added on the left and the 0 block grows by two. -/
@@ -19,15 +20,17 @@ theorem cycle (b m : Nat) (L R : Tape) :
     steps (28 * m + 30) ⟨rep (m) [false, false] (cons false (cons true (L))), rep (b + 2) [true, false] (R), .D⟩ = some ⟨cons false (rep (m) [false, false] (cons false (cons false (cons true (cons false (cons true (L))))))), rep (b) [true, false] (R), .D⟩ := by
   have h0 : steps 4 ⟨rep (m) [false, false] (cons false (cons true (L))), rep (b + 2) [true, false] (R), .D⟩ = some ⟨rep (m) [false, false] (cons false (cons true (L))), cons false (cons true (cons true (cons false (rep (b) [true, false] (R))))), .F⟩ := rfl
   have c1 : ∀ L R : Tape, steps 26 ⟨app [false, false] L, app [false, true, true, false] R, .F⟩ = some ⟨L, app [false, true, true, false] (app [true, true] R), .F⟩ := fun _ _ => rfl
+  have g1 : ∀ (n : Nat) (L R : Tape), steps (n * 26) ⟨rep n [false, false] L, (cons false (cons true (cons true (cons false (R))))), .F⟩ = some ⟨L, (cons false (cons true (cons true (cons false (rep n [true, true] R))))), .F⟩ := fun n => cross_l trans c1 n
   have h1 : steps ((m) * 26) ⟨rep (m) [false, false] (cons false (cons true (L))), cons false (cons true (cons true (cons false (rep (b) [true, false] (R))))), .F⟩ = some ⟨cons false (cons true (L)), cons false (cons true (cons true (cons false (rep (m) [true, true] (rep (b) [true, false] (R)))))), .F⟩ :=
-    cross_l trans c1 (m) (cons false (cons true (L))) (rep (b) [true, false] (R))
+    g1 (m) (cons false (cons true (L))) (rep (b) [true, false] (R))
   have h2 : steps 25 ⟨cons false (cons true (L)), cons false (cons true (cons true (cons false (rep (m) [true, true] (rep (b) [true, false] (R)))))), .F⟩ = some ⟨cons false (cons false (cons true (cons false (cons true (L))))), cons true (rep (m) [true, true] (rep (b) [true, false] (R))), .B⟩ := rfl
   have h3 : steps 0 ⟨cons false (cons false (cons true (cons false (cons true (L))))), cons true (rep (m) [true, true] (rep (b) [true, false] (R))), .B⟩ = some ⟨cons false (cons false (cons true (cons false (cons true (L))))), rep (m) [true, true] (cons true (rep (b) [true, false] (R))), .B⟩ := by
     simp only [steps_zero, show cons true (rep (m) [true, true] (rep (b) [true, false] (R))) = rep (m) [true, true] (cons true (rep (b) [true, false] (R))) from
       rep_rotate (m) [true] [true, true] [true, true] rfl (rep (b) [true, false] (R))]
   have c4 : ∀ L R : Tape, steps 2 ⟨app [] L, app [true, true] R, .B⟩ = some ⟨app [] (app [false, false] L), R, .B⟩ := fun _ _ => rfl
+  have g4 : ∀ (n : Nat) (L R : Tape), steps (n * 2) ⟨(L), rep n [true, true] R, .B⟩ = some ⟨(rep n [false, false] L), R, .B⟩ := fun n => cross_r trans c4 n
   have h4 : steps ((m) * 2) ⟨cons false (cons false (cons true (cons false (cons true (L))))), rep (m) [true, true] (cons true (rep (b) [true, false] (R))), .B⟩ = some ⟨rep (m) [false, false] (cons false (cons false (cons true (cons false (cons true (L)))))), cons true (rep (b) [true, false] (R)), .B⟩ :=
-    cross_r trans c4 (m) (cons false (cons false (cons true (cons false (cons true (L)))))) (cons true (rep (b) [true, false] (R)))
+    g4 (m) (cons false (cons false (cons true (cons false (cons true (L)))))) (cons true (rep (b) [true, false] (R)))
   have h5 : steps 1 ⟨rep (m) [false, false] (cons false (cons false (cons true (cons false (cons true (L)))))), cons true (rep (b) [true, false] (R)), .B⟩ = some ⟨cons false (rep (m) [false, false] (cons false (cons false (cons true (cons false (cons true (L))))))), rep (b) [true, false] (R), .D⟩ := rfl
   exact steps_congr trans (a := 4 + ((m) * 26 + (25 + (0 + ((m) * 2 + (1)))))) (by omega) (steps_seq trans h0 (steps_seq trans h1 (steps_seq trans h2 (steps_seq trans h3 (steps_seq trans h4 (h5))))))
 
@@ -39,16 +42,96 @@ theorem sweep_left (n x : Nat) :
     simp only [steps_zero, show cons false (rep (n) [false, false] (rep (x + 6) [false, true] (blank))) = rep (n) [false, false] (cons false (rep (x + 6) [false, true] (blank))) from
       rep_rotate (n) [false] [false, false] [false, false] rfl (rep (x + 6) [false, true] (blank))]
   have c2 : ∀ L R : Tape, steps 2 ⟨app [false, false] L, app [false] R, .D⟩ = some ⟨L, app [false] (app [false, true] R), .D⟩ := fun _ _ => rfl
+  have g2 : ∀ (n : Nat) (L R : Tape), steps (n * 2) ⟨rep n [false, false] L, (cons false (R)), .D⟩ = some ⟨L, (cons false (rep n [false, true] R)), .D⟩ := fun n => cross_l trans c2 n
   have h2 : steps ((n) * 2) ⟨rep (n) [false, false] (cons false (rep (x + 6) [false, true] (blank))), cons false (cons false (blank)), .D⟩ = some ⟨cons false (rep (x + 6) [false, true] (blank)), cons false (rep (n) [false, true] (cons false (blank))), .D⟩ :=
-    cross_l trans c2 (n) (cons false (rep (x + 6) [false, true] (blank))) (cons false (blank))
+    g2 (n) (cons false (rep (x + 6) [false, true] (blank))) (cons false (blank))
   have h3 : steps 4 ⟨cons false (rep (x + 6) [false, true] (blank)), cons false (rep (n) [false, true] (cons false (blank))), .D⟩ = some ⟨cons true (rep (x + 4) [false, true] (blank)), cons false (cons true (cons true (cons false (cons true (rep (n) [false, true] (cons false (blank))))))), .E⟩ := rfl
   have h4 : steps 0 ⟨cons true (rep (x + 4) [false, true] (blank)), cons false (cons true (cons true (cons false (cons true (rep (n) [false, true] (cons false (blank))))))), .E⟩ = some ⟨rep (x + 4) [true, false] (cons true (blank)), cons false (cons true (cons true (cons false (cons true (rep (n) [false, true] (cons false (blank))))))), .E⟩ := by
     simp only [steps_zero, show cons true (rep (x + 4) [false, true] (blank)) = rep (x + 4) [true, false] (cons true (blank)) from
       rep_rotate (x + 4) [true] [false, true] [true, false] rfl (blank)]
   have c5 : ∀ L R : Tape, steps 2 ⟨app [true, false] L, app [false] R, .E⟩ = some ⟨L, app [false] (app [false, true] R), .E⟩ := fun _ _ => rfl
+  have g5 : ∀ (n : Nat) (L R : Tape), steps (n * 2) ⟨rep n [true, false] L, (cons false (R)), .E⟩ = some ⟨L, (cons false (rep n [false, true] R)), .E⟩ := fun n => cross_l trans c5 n
   have h5 : steps ((x + 4) * 2) ⟨rep (x + 4) [true, false] (cons true (blank)), cons false (cons true (cons true (cons false (cons true (rep (n) [false, true] (cons false (blank))))))), .E⟩ = some ⟨cons true (blank), cons false (rep (x + 4) [false, true] (cons true (cons true (cons false (cons true (rep (n) [false, true] (cons false (blank)))))))), .E⟩ :=
-    cross_l trans c5 (x + 4) (cons true (blank)) (cons true (cons true (cons false (cons true (rep (n) [false, true] (cons false (blank)))))))
+    g5 (x + 4) (cons true (blank)) (cons true (cons true (cons false (cons true (rep (n) [false, true] (cons false (blank)))))))
   have h6 : steps 1 ⟨cons true (blank), cons false (rep (x + 4) [false, true] (cons true (cons true (cons false (cons true (rep (n) [false, true] (cons false (blank)))))))), .E⟩ = some ⟨blank, cons true (cons true (rep (x + 4) [false, true] (cons true (cons true (cons false (cons true (rep (n) [false, true] (cons false (blank))))))))), .F⟩ := rfl
   exact steps_congr trans (a := 1 + (0 + ((n) * 2 + (4 + (0 + ((x + 4) * 2 + (1))))))) (by omega) (steps_seq trans h0 (steps_seq trans h1 (steps_seq trans h2 (steps_seq trans h3 (steps_seq trans h4 (steps_seq trans h5 (h6)))))))
+
+/-- One pair left before a separator: the zeros behind the front become a new block of pairs, and the block after the separator loses one pair. -/
+theorem reset (m : Nat) (L R : Tape) :
+    steps (30 * m + 68) ⟨rep (m + 1) [false, false] (cons false (cons true (L))), cons true (cons false (cons true (cons true (cons true (cons false (R)))))), .D⟩ = some ⟨cons false (cons true (L)), cons true (cons false (cons true (cons false (cons true (cons false (rep (m) [true, false] (cons true (cons true (R))))))))), .D⟩ := by
+  have h0 : steps 17 ⟨rep (m + 1) [false, false] (cons false (cons true (L))), cons true (cons false (cons true (cons true (cons true (cons false (R)))))), .D⟩ = some ⟨cons false (rep (m) [false, false] (cons false (cons true (L)))), cons true (cons false (cons true (cons false (cons true (cons false (cons true (R))))))), .D⟩ := rfl
+  have h1 : steps 0 ⟨cons false (rep (m) [false, false] (cons false (cons true (L)))), cons true (cons false (cons true (cons false (cons true (cons false (cons true (R))))))), .D⟩ = some ⟨rep (m) [false, false] (cons false (cons false (cons true (L)))), cons true (cons false (cons true (cons false (cons true (cons false (cons true (R))))))), .D⟩ := by
+    simp only [steps_zero, show cons false (rep (m) [false, false] (cons false (cons true (L)))) = rep (m) [false, false] (cons false (cons false (cons true (L)))) from
+      rep_rotate (m) [false] [false, false] [false, false] rfl (cons false (cons true (L)))]
+  have c2 : ∀ L R : Tape, steps 26 ⟨app [false, false] L, app [true, false, true, false] R, .D⟩ = some ⟨L, app [true, false, true, false] (app [true, true] R), .D⟩ := fun _ _ => rfl
+  have g2 : ∀ (n : Nat) (L R : Tape), steps (n * 26) ⟨rep n [false, false] L, (cons true (cons false (cons true (cons false (R))))), .D⟩ = some ⟨L, (cons true (cons false (cons true (cons false (rep n [true, true] R))))), .D⟩ := fun n => cross_l trans c2 n
+  have h2 : steps ((m) * 26) ⟨rep (m) [false, false] (cons false (cons false (cons true (L)))), cons true (cons false (cons true (cons false (cons true (cons false (cons true (R))))))), .D⟩ = some ⟨cons false (cons false (cons true (L))), cons true (cons false (cons true (cons false (rep (m) [true, true] (cons true (cons false (cons true (R)))))))), .D⟩ :=
+    g2 (m) (cons false (cons false (cons true (L)))) (cons true (cons false (cons true (R))))
+  have h3 : steps 43 ⟨cons false (cons false (cons true (L))), cons true (cons false (cons true (cons false (rep (m) [true, true] (cons true (cons false (cons true (R)))))))), .D⟩ = some ⟨cons false (cons false (cons false (cons true (cons false (cons true (L)))))), cons true (rep (m) [true, true] (cons true (cons false (cons true (R))))), .D⟩ := rfl
+  have h4 : steps 0 ⟨cons false (cons false (cons false (cons true (cons false (cons true (L)))))), cons true (rep (m) [true, true] (cons true (cons false (cons true (R))))), .D⟩ = some ⟨cons false (cons false (cons false (cons true (cons false (cons true (L)))))), rep (m) [true, true] (cons true (cons true (cons false (cons true (R))))), .D⟩ := by
+    simp only [steps_zero, show cons true (rep (m) [true, true] (cons true (cons false (cons true (R))))) = rep (m) [true, true] (cons true (cons true (cons false (cons true (R))))) from
+      rep_rotate (m) [true] [true, true] [true, true] rfl (cons true (cons false (cons true (R))))]
+  have c5 : ∀ L R : Tape, steps 2 ⟨app [] L, app [true, true] R, .D⟩ = some ⟨app [] (app [false, false] L), R, .D⟩ := fun _ _ => rfl
+  have g5 : ∀ (n : Nat) (L R : Tape), steps (n * 2) ⟨(L), rep n [true, true] R, .D⟩ = some ⟨(rep n [false, false] L), R, .D⟩ := fun n => cross_r trans c5 n
+  have h5 : steps ((m) * 2) ⟨cons false (cons false (cons false (cons true (cons false (cons true (L)))))), rep (m) [true, true] (cons true (cons true (cons false (cons true (R))))), .D⟩ = some ⟨rep (m) [false, false] (cons false (cons false (cons false (cons true (cons false (cons true (L))))))), cons true (cons true (cons false (cons true (R)))), .D⟩ :=
+    g5 (m) (cons false (cons false (cons false (cons true (cons false (cons true (L))))))) (cons true (cons true (cons false (cons true (R)))))
+  have h6 : steps 3 ⟨rep (m) [false, false] (cons false (cons false (cons false (cons true (cons false (cons true (L))))))), cons true (cons true (cons false (cons true (R)))), .D⟩ = some ⟨cons false (rep (m) [false, false] (cons false (cons false (cons false (cons true (cons false (cons true (L)))))))), cons false (cons true (cons true (R))), .C⟩ := rfl
+  have h7 : steps 0 ⟨cons false (rep (m) [false, false] (cons false (cons false (cons false (cons true (cons false (cons true (L)))))))), cons false (cons true (cons true (R))), .C⟩ = some ⟨rep (m) [false, false] (cons false (cons false (cons false (cons false (cons true (cons false (cons true (L)))))))), cons false (cons true (cons true (R))), .C⟩ := by
+    simp only [steps_zero, show cons false (rep (m) [false, false] (cons false (cons false (cons false (cons true (cons false (cons true (L)))))))) = rep (m) [false, false] (cons false (cons false (cons false (cons false (cons true (cons false (cons true (L)))))))) from
+      rep_rotate (m) [false] [false, false] [false, false] rfl (cons false (cons false (cons false (cons true (cons false (cons true (L)))))))]
+  have c8 : ∀ L R : Tape, steps 2 ⟨app [false, false] L, app [false] R, .C⟩ = some ⟨L, app [false] (app [true, false] R), .C⟩ := fun _ _ => rfl
+  have g8 : ∀ (n : Nat) (L R : Tape), steps (n * 2) ⟨rep n [false, false] L, (cons false (R)), .C⟩ = some ⟨L, (cons false (rep n [true, false] R)), .C⟩ := fun n => cross_l trans c8 n
+  have h8 : steps ((m) * 2) ⟨rep (m) [false, false] (cons false (cons false (cons false (cons false (cons true (cons false (cons true (L)))))))), cons false (cons true (cons true (R))), .C⟩ = some ⟨cons false (cons false (cons false (cons false (cons true (cons false (cons true (L))))))), cons false (rep (m) [true, false] (cons true (cons true (R)))), .C⟩ :=
+    g8 (m) (cons false (cons false (cons false (cons false (cons true (cons false (cons true (L)))))))) (cons true (cons true (R)))
+  have h9 : steps 5 ⟨cons false (cons false (cons false (cons false (cons true (cons false (cons true (L))))))), cons false (rep (m) [true, false] (cons true (cons true (R)))), .C⟩ = some ⟨cons false (cons true (L)), cons true (cons false (cons true (cons false (cons true (cons false (rep (m) [true, false] (cons true (cons true (R))))))))), .D⟩ := rfl
+  exact steps_congr trans (a := 17 + (0 + ((m) * 26 + (43 + (0 + ((m) * 2 + (3 + (0 + ((m) * 2 + (5)))))))))) (by omega) (steps_seq trans h0 (steps_seq trans h1 (steps_seq trans h2 (steps_seq trans h3 (steps_seq trans h4 (steps_seq trans h5 (steps_seq trans h6 (steps_seq trans h7 (steps_seq trans h8 (h9))))))))))
+
+/-- No pair left before a separator: the front takes the separator into its zeros. -/
+theorem cross (m : Nat) (L R : Tape) :
+    steps (2) ⟨rep (m) [false, false] (L), cons true (cons true (R)), .D⟩ = some ⟨cons false (cons false (rep (m) [false, false] (L))), R, .D⟩ := by
+  have h0 : steps 2 ⟨rep (m) [false, false] (L), cons true (cons true (R)), .D⟩ = some ⟨cons false (cons false (rep (m) [false, false] (L))), R, .D⟩ := rfl
+  exact steps_congr trans (a := 2) (by omega) (h0)
+
+/-- No pair left at the right end: the zeros behind the front become a new last block. -/
+theorem end_even (m : Nat) (L : Tape) :
+    steps (2 * m + 4) ⟨rep (m + 1) [false, false] (cons false (cons true (cons false (cons true (L))))), blank, .D⟩ = some ⟨cons false (cons true (L)), cons true (cons false (cons true (cons false (rep (m) [true, false] (cons true (blank)))))), .D⟩ := by
+  have h0 : steps 1 ⟨rep (m + 1) [false, false] (cons false (cons true (cons false (cons true (L))))), blank, .D⟩ = some ⟨cons false (rep (m) [false, false] (cons false (cons true (cons false (cons true (L)))))), cons false (cons true (blank)), .C⟩ := rfl
+  have h1 : steps 0 ⟨cons false (rep (m) [false, false] (cons false (cons true (cons false (cons true (L)))))), cons false (cons true (blank)), .C⟩ = some ⟨rep (m) [false, false] (cons false (cons false (cons true (cons false (cons true (L)))))), cons false (cons true (blank)), .C⟩ := by
+    simp only [steps_zero, show cons false (rep (m) [false, false] (cons false (cons true (cons false (cons true (L)))))) = rep (m) [false, false] (cons false (cons false (cons true (cons false (cons true (L)))))) from
+      rep_rotate (m) [false] [false, false] [false, false] rfl (cons false (cons true (cons false (cons true (L)))))]
+  have c2 : ∀ L R : Tape, steps 2 ⟨app [false, false] L, app [false] R, .C⟩ = some ⟨L, app [false] (app [true, false] R), .C⟩ := fun _ _ => rfl
+  have g2 : ∀ (n : Nat) (L R : Tape), steps (n * 2) ⟨rep n [false, false] L, (cons false (R)), .C⟩ = some ⟨L, (cons false (rep n [true, false] R)), .C⟩ := fun n => cross_l trans c2 n
+  have h2 : steps ((m) * 2) ⟨rep (m) [false, false] (cons false (cons false (cons true (cons false (cons true (L)))))), cons false (cons true (blank)), .C⟩ = some ⟨cons false (cons false (cons true (cons false (cons true (L))))), cons false (rep (m) [true, false] (cons true (blank))), .C⟩ :=
+    g2 (m) (cons false (cons false (cons true (cons false (cons true (L)))))) (cons true (blank))
+  have h3 : steps 3 ⟨cons false (cons false (cons true (cons false (cons true (L))))), cons false (rep (m) [true, false] (cons true (blank))), .C⟩ = some ⟨cons false (cons true (L)), cons true (cons false (cons true (cons false (rep (m) [true, false] (cons true (blank)))))), .D⟩ := rfl
+  exact steps_congr trans (a := 1 + (0 + ((m) * 2 + (3)))) (by omega) (steps_seq trans h0 (steps_seq trans h1 (steps_seq trans h2 (h3))))
+
+/-- One pair left at the right end: the pass is over. -/
+theorem end_odd (m : Nat) (L : Tape) :
+    steps (2) ⟨rep (m) [false, false] (cons false (cons true (L))), cons true (blank), .D⟩ = some ⟨cons false (cons false (rep (m) [false, false] (cons false (cons true (L))))), blank, .C⟩ := by
+  have h0 : steps 2 ⟨rep (m) [false, false] (cons false (cons true (L))), cons true (blank), .D⟩ = some ⟨cons false (cons false (rep (m) [false, false] (cons false (cons true (L))))), blank, .C⟩ := rfl
+  exact steps_congr trans (a := 2) (by omega) (h0)
+
+/-- The whole sweep back to the left end, over any three 0s: it ends as a new front of one pair. -/
+theorem sweep (n x : Nat) (L : Tape) :
+    steps (2 * n + 2 * x + 13) ⟨rep (n + 1) [false, false] (rep (x + 3) [false, true] (cons false (cons false (cons false (L))))), blank, .C⟩ = some ⟨cons false (cons true (L)), cons true (cons false (cons true (rep (x + 1) [false, true] (cons true (cons true (cons false (cons true (rep (n) [false, true] (cons false (blank)))))))))), .D⟩ := by
+  have h0 : steps 1 ⟨rep (n + 1) [false, false] (rep (x + 3) [false, true] (cons false (cons false (cons false (L))))), blank, .C⟩ = some ⟨cons false (rep (n) [false, false] (rep (x + 3) [false, true] (cons false (cons false (cons false (L)))))), cons false (cons false (blank)), .D⟩ := rfl
+  have h1 : steps 0 ⟨cons false (rep (n) [false, false] (rep (x + 3) [false, true] (cons false (cons false (cons false (L)))))), cons false (cons false (blank)), .D⟩ = some ⟨rep (n) [false, false] (cons false (rep (x + 3) [false, true] (cons false (cons false (cons false (L)))))), cons false (cons false (blank)), .D⟩ := by
+    simp only [steps_zero, show cons false (rep (n) [false, false] (rep (x + 3) [false, true] (cons false (cons false (cons false (L)))))) = rep (n) [false, false] (cons false (rep (x + 3) [false, true] (cons false (cons false (cons false (L)))))) from
+      rep_rotate (n) [false] [false, false] [false, false] rfl (rep (x + 3) [false, true] (cons false (cons false (cons false (L)))))]
+  have c2 : ∀ L R : Tape, steps 2 ⟨app [false, false] L, app [false] R, .D⟩ = some ⟨L, app [false] (app [false, true] R), .D⟩ := fun _ _ => rfl
+  have g2 : ∀ (n : Nat) (L R : Tape), steps (n * 2) ⟨rep n [false, false] L, (cons false (R)), .D⟩ = some ⟨L, (cons false (rep n [false, true] R)), .D⟩ := fun n => cross_l trans c2 n
+  have h2 : steps ((n) * 2) ⟨rep (n) [false, false] (cons false (rep (x + 3) [false, true] (cons false (cons false (cons false (L)))))), cons false (cons false (blank)), .D⟩ = some ⟨cons false (rep (x + 3) [false, true] (cons false (cons false (cons false (L))))), cons false (rep (n) [false, true] (cons false (blank))), .D⟩ :=
+    g2 (n) (cons false (rep (x + 3) [false, true] (cons false (cons false (cons false (L)))))) (cons false (blank))
+  have h3 : steps 4 ⟨cons false (rep (x + 3) [false, true] (cons false (cons false (cons false (L))))), cons false (rep (n) [false, true] (cons false (blank))), .D⟩ = some ⟨cons true (rep (x + 1) [false, true] (cons false (cons false (cons false (L))))), cons false (cons true (cons true (cons false (cons true (rep (n) [false, true] (cons false (blank))))))), .E⟩ := rfl
+  have h4 : steps 0 ⟨cons true (rep (x + 1) [false, true] (cons false (cons false (cons false (L))))), cons false (cons true (cons true (cons false (cons true (rep (n) [false, true] (cons false (blank))))))), .E⟩ = some ⟨rep (x + 1) [true, false] (cons true (cons false (cons false (cons false (L))))), cons false (cons true (cons true (cons false (cons true (rep (n) [false, true] (cons false (blank))))))), .E⟩ := by
+    simp only [steps_zero, show cons true (rep (x + 1) [false, true] (cons false (cons false (cons false (L))))) = rep (x + 1) [true, false] (cons true (cons false (cons false (cons false (L))))) from
+      rep_rotate (x + 1) [true] [false, true] [true, false] rfl (cons false (cons false (cons false (L))))]
+  have c5 : ∀ L R : Tape, steps 2 ⟨app [true, false] L, app [false] R, .E⟩ = some ⟨L, app [false] (app [false, true] R), .E⟩ := fun _ _ => rfl
+  have g5 : ∀ (n : Nat) (L R : Tape), steps (n * 2) ⟨rep n [true, false] L, (cons false (R)), .E⟩ = some ⟨L, (cons false (rep n [false, true] R)), .E⟩ := fun n => cross_l trans c5 n
+  have h5 : steps ((x + 1) * 2) ⟨rep (x + 1) [true, false] (cons true (cons false (cons false (cons false (L))))), cons false (cons true (cons true (cons false (cons true (rep (n) [false, true] (cons false (blank))))))), .E⟩ = some ⟨cons true (cons false (cons false (cons false (L)))), cons false (rep (x + 1) [false, true] (cons true (cons true (cons false (cons true (rep (n) [false, true] (cons false (blank)))))))), .E⟩ :=
+    g5 (x + 1) (cons true (cons false (cons false (cons false (L))))) (cons true (cons true (cons false (cons true (rep (n) [false, true] (cons false (blank)))))))
+  have h6 : steps 6 ⟨cons true (cons false (cons false (cons false (L)))), cons false (rep (x + 1) [false, true] (cons true (cons true (cons false (cons true (rep (n) [false, true] (cons false (blank)))))))), .E⟩ = some ⟨cons false (cons true (L)), cons true (cons false (cons true (rep (x + 1) [false, true] (cons true (cons true (cons false (cons true (rep (n) [false, true] (cons false (blank)))))))))), .D⟩ := rfl
+  exact steps_congr trans (a := 1 + (0 + ((n) * 2 + (4 + (0 + ((x + 1) * 2 + (6))))))) (by omega) (steps_seq trans h0 (steps_seq trans h1 (steps_seq trans h2 (steps_seq trans h3 (steps_seq trans h4 (steps_seq trans h5 (h6)))))))
 
 end H161169
