@@ -407,6 +407,27 @@ So a domain "all tapes of this shape" cannot be closed; a proof has to use the e
 - Not done: an accelerated simulator, the rules of the irregular part, a node-and-remainder search. There is no bounded
   zone to use as a node (see the table), so the closed-set method of ids 65826 and 11019 does not apply as it stands.
 
+## One side only sends a fixed signal (26 December 2026)
+
+Write down every crossing of the gap between the cells -1 and 0 (the run starts at cell 0): its direction and the state after it.
+
+Proved in `lean/Signal.lean` (kernel, written by `tools/signal/gen_signal.py`; the general part is `tools/lean/TM/Signal.lean`):
+
+- **The list is periodic after a lead-in** (`signal`, `signal_period`). After 204 crossings it repeats the same 102 crossings, 51 out of the
+  irregular side (right) and 51 into it. This holds for every number of steps. If the machine halts, or stops coming back to the gap,
+  the list ends there, but it never differs from the periodic one.
+- **The left side gains six cells a period** (`again`). Its tape is a fixed end, one word of six cells repeated n times, and a fixed rest.
+  The proof follows the head through it for every n.
+
+So the right side is a machine of its own: it gets a fixed periodic input at one end and rewrites its own tape. Whatever decides whether the machine
+halts is in how that side reacts to a known input.
+
+How the proof goes: on the irregular side the last three crossings of a gap are enough to say which crossing can come next (79 cases in all).
+With this, the three cells next to the start always answer as the signal says. Nothing else about the irregular side is used.
+
+The theorem says nothing about halting: the 79 cases also allow the halting move. `1RB0LE_1LC0RA_1RD0RC_1LA0LD_1LB0LF_1LC---` has the same
+theorem with left and right exchanged and its own lead-in.
+
 ## For later
 
 Find the rules that rewrite the irregular part (what a zigzag does to runs `(01)^k 0 (01)^m`), and the property the real
@@ -430,6 +451,7 @@ that each follow a few counters.
 | `lean/Flip.lean` | every move flips the cell it reads (kernel, hand-written) |
 | `lean/Copy.lean` | fronts copy text into the settled zone (kernel, written by `py/fronts.py` of the twin) |
 | `lean/Meet.lean` | fronts keep their distance; a front and a single `101` make two letters `v` (kernel, hand-written) |
+| `lean/Signal.lean` | the crossings next to the start cell are periodic (kernel, written by `tools/signal/gen_signal.py`) |
 | `lean/Halt.lean` | the halting pattern `A>1 1` (kernel, hand-written) |
 | `py/rules.py` | writes `lean/Rules.lean` with `tools/py/bbtools/symtm.py` |
 | `py/observe.py` | turn tapes, block lists, shifted comparisons, head path, pre-halt counts |

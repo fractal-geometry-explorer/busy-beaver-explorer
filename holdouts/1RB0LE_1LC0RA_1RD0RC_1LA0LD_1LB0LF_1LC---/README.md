@@ -37,6 +37,7 @@ The machine halts only when F reads a 1; F is entered from E reading a 1, so `1 
 - `lean/Flip.lean` (kernel, hand-written): every move flips the cell it reads.
 - `lean/Copy.lean` (kernel, written by `py/fronts.py`): fronts copy text into the settled zone.
 - `lean/Meet.lean` (kernel, hand-written): fronts keep their distance; a front and a single `101` make two letters `v`.
+- `lean/Signal.lean` (kernel, written by `tools/signal/gen_signal.py`): the crossings next to the start cell are periodic.
 - `c/grow.cpp`: grows the set of allowed pieces of K cells and looks for a halting tape in it.
 - `c/after.cpp`: what is written behind `10000`, on the real tape and on changed tapes.
 - `c/visits.c` (trusted, our code): in the first 2·10⁸ steps the machine is in state F 111,044 times, always on a 0.
@@ -374,6 +375,27 @@ real tape does not show.
 **What this does not give.** No exact rule was found. Even with 24 cells of agreement one tape in 10,000 broke, which fits the earlier result: no list of
 allowed pieces of up to 30 cells is closed. So the text of the real tape may be safe by a rule of longer reach, or the word may be very rare rather
 than impossible. The runs cannot tell these apart, and whether the machine halts stays open.
+
+## One side only sends a fixed signal (26 December 2026)
+
+Write down every crossing of the gap between the cells 0 and 1 (the run starts at cell 0): its direction and the state after it.
+
+Proved in `lean/Signal.lean` (kernel, written by `tools/signal/gen_signal.py`; the general part is `tools/lean/TM/Signal.lean`):
+
+- **The list is periodic after a lead-in** (`signal`, `signal_period`). After 248 crossings it repeats the same 102 crossings, 51 out of the
+  irregular side (left) and 51 into it. This holds for every number of steps. If the machine halts, or stops coming back to the gap,
+  the list ends there, but it never differs from the periodic one.
+- **The right side gains six cells a period** (`again`). Its tape is a fixed end, one word of six cells repeated n times, and a fixed rest.
+  The proof follows the head through it for every n.
+
+So the left side is a machine of its own: it gets a fixed periodic input at one end and rewrites its own tape. Whatever decides whether the machine
+halts is in how that side reacts to a known input.
+
+How the proof goes: on the irregular side the last three crossings of a gap are enough to say which crossing can come next (79 cases in all).
+With this, the three cells next to the start always answer as the signal says. Nothing else about the irregular side is used.
+
+The theorem says nothing about halting: the 79 cases also allow the halting move. `1RB0RF_1RC0LE_1LD0LC_1RE0RD_1LB0RA_1RC---` has the same
+theorem with left and right exchanged and its own lead-in.
 
 ## What is open, next steps
 
