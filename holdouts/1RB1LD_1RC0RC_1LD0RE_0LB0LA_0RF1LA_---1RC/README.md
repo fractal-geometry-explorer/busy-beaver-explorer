@@ -137,6 +137,16 @@ in one trip), and since step 10^8 it has never gained more than 109 cells over a
 to gain more than 18,000. Treated as a random walk with this drift and spread, the chance of that is about 10^−490; this is
 a heuristic, not a bound. The target recedes: the stream grows with the tape.
 
+**Every way into the stream ends soon** (`py/entry.py`, 26 December 2026). Let the head enter a stream drawn from the
+grammar of the phases at any cell, in any state, with nothing known on its left. Followed as a graph of fronts (735 of
+them, finite and without a cycle), every entry ends one of three ways: the head turns back after reading at most 11
+cells, it falls into step after at most 17 cells (from then on the 17 rules carry it to the right end), or it halts at
+once, which needs state F on a 0. So the stream really is a shield for the right end: an entry costs it at most 11
+cells. But it is not enough for a proof. A trip in step still shifts the whole stream and leaves the cells before the
+place where it fell into step to the window, and nothing about the left side stops the window from coming back again
+and again. A closed set with "anything on the left" therefore has exits: it shows only that a halt needs the stream to
+be used up first, which the window, falling behind, has never come close to.
+
 **What a proof needs.** A closed set: anything on the left, then a stretch that the two trips read by their rules (the
 22 rules of `lean/StreamRules.lean`), then the fixed right end, with exits only when the stretch is short. The rules are
 proved; the missing part is the bookkeeping of the stretch's left end, where the window works, as a regular set.

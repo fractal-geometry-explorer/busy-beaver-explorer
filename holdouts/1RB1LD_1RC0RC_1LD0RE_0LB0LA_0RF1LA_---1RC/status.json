@@ -149,6 +149,12 @@
    "where": "<code>c/activezone.c</code>"
   },
   {
+   "level": "trusted",
+   "title": "Every way into the stream ends soon",
+   "text": "With the stream drawn from its grammar and nothing known on the left, a trip right that enters it at any cell in any state turns back after at most 11 cells, falls into step after at most 17, or halts at once (only from state F on a 0): a finite graph of 735 fronts without a cycle. So an entry costs the stream at most 11 cells; with nothing known about the left, the window could still come back often enough to use it up, so this alone is not a proof.",
+   "where": "<code>py/entry.py</code>"
+  },
+  {
    "level": "open",
    "title": "Does it halt from blank tape?",
    "text": "Not known. Both trips are decoded and the stream protects the right end, the only place where the machine can halt; a halt needs the window to eat the whole stream, which it falls further behind. <b>Next step (26 December 2026).</b> A closed set with exits: anything on the left, a stretch read by the 22 trip rules, then the fixed right end. The rules are proved; what is missing is a regular description of the stretch's left end, where the window works.",

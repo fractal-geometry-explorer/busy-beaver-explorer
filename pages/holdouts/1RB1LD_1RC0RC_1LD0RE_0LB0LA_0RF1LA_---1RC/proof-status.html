@@ -201,6 +201,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>Over every trip to 3&middot;10<sup>9</sup> steps the stream right of the window never gets shorter than 310, 1,596, 5,967 and 18,152 cells in the four decades from 10<sup>6</sup>; measured from the right end the window moves by &minus;1.19 cells per trip on average, at most +48 in one trip, and has gained at most 109 cells over any stretch of trips since 10<sup>8</sup> steps.</p>
         <p class="where"><code>c/activezone.c</code></p>
       </div>
+      <div class="card">
+        <h3>Every way into the stream ends soon</h3>
+        <p>With the stream drawn from its grammar and nothing known on the left, a trip right that enters it at any cell in any state turns back after at most 11 cells, falls into step after at most 17, or halts at once (only from state F on a 0): a finite graph of 735 fronts without a cycle. So an entry costs the stream at most 11 cells; with nothing known about the left, the window could still come back often enough to use it up, so this alone is not a proof.</p>
+        <p class="where"><code>py/entry.py</code></p>
+      </div>
     </div>
     <h3><span class="tag t-heur">heuristic</span> Evidence only</h3>
     <div class="cards">
