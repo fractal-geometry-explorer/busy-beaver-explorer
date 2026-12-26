@@ -1,0 +1,14 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "structure",
+ "title": "Only the old tape can stop the shared counter",
+ "text": "For the four holdouts that follow the table of 1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RD---_0RC0LA, Lean now proves that the pass on the counter's groups always has a turn (or is an overflow), whatever the old tape. So the only open question is whether the old tape can always be read in the four token pieces. Every word the counter writes into the old tape splits into those pieces, but the second overflow of each pair shifts the reading by one cell, and whether that can ever meet a bad piece depends on the counter's timing. All four stay open.",
+ "rests": "Lean kernel",
+ "machines": [
+  "1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RD---_0RC0LA",
+  "1RB0RE_1LC0RA_0LD1LB_1LA1LF_0LB0RD_0LB---",
+  "1RB---_0RC1RA_1RD1RF_1LE0LF_1RB0LD_0RE0LC",
+  "1RB0LD_0RC1RA_1RD1RF_1LA0LE_0RA0LC_0RA---"
+ ]
+}

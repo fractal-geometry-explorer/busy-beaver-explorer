@@ -157,8 +157,8 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
       </div>
       <div class="card">
         <h3>Every end move by four token rules</h3>
-        <p>After each return the head reads the old tape on its right in four kinds of pieces (10, 0100, 0010, and 0101 or blank, which ends the move) and keeps one open group on its left. Lean proves this reading for every tape. It replaces the 26 end-move families found before, which missed some moves: on 69,000 random counter tapes (240,000 overflows) the old list was stuck about once in a hundred tapes, the token reading never. So neither machine of the pair halts if the token pass can be repeated for ever from the start frame, and it can fail only on an old tape that does not split into these pieces.</p>
-        <p class="where"><code>scan_sound_aux</code>, <code>spass_sound</code>, <code>never_halt_A'</code>, <code>lean/Scan.lean</code></p>
+        <p>After each return the head reads the old tape on its right in four kinds of pieces (10, 0100, 0010, and 0101 or blank, which ends the move) and keeps one open group on its left. Lean proves this reading for every tape. It replaces the 26 end-move families found before, which missed some moves: on 69,000 random counter tapes (240,000 overflows) the old list was stuck about once in a hundred tapes, the token reading never. So neither machine of the pair halts if the token pass can be repeated for ever from the start frame, and Lean also proves that the turns on the groups are always defined, so it can fail only on an old tape that does not split into these pieces.</p>
+        <p class="where"><code>scan_sound_aux</code>, <code>spass_sound</code>, <code>never_halt_A'</code>, <code>lean/Scan.lean</code>; <code>spass_total</code>, <code>never_halt_A''</code>, <code>lean/Turns.lean</code></p>
       </div>
       <div class="card">
         <h3>Every move of an overflow excursion is a Lean theorem</h3>
