@@ -129,6 +129,60 @@ The small numbers of the tail were harmless in all of this. One guess at the rea
 odd run leaves an odd run, so they are not arbitrary small numbers. The danger is in the front, where a cursor has to stop a few pairs from another one, with a chance that falls as the
 numbers grow.
 
+## Halting odds: near misses are linked, and they thin out (26 December 2026)
+
+**Short answer.** For each of the 12 machines on these tables the chance of ever halting is estimated at **about 10^-8 or less**.
+This is a heuristic: it uses measured rates, a power law that is extrapolated, and the assumption that two rare events are
+independent.
+
+**What the known way to halt costs.** It needs two exact stops (`lean/StallHalt.lean` in the sibling folders). First a cursor has to
+stop for good as `| 1 "110" |`, directly before a separator. Later another cursor has to arrive at an odd distance and run out of
+budget in exactly one given round. `c/births.cpp plant` puts the first stop into a list by hand and lets the list run:
+
+| numbers in the list, 2^B to 2^(B+1): B = | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 |
+|---|---|---|---|---|---|---|---|---|
+| lists | 10,000 | 10,000 | 10,000 | 10,000 | 20,000 | 20,000 | 30,000 | 30,000 |
+| `"1110"` before a separator at some time | 5,074 | 4,928 | 5,054 | 4,934 | 9,925 | 10,109 | 15,092 | 14,985 |
+| halt (E on 0 = 1LC) | 82 | 60 | 21 | 9 | 15 | 11 | 2 | 2 |
+
+So clean lists with one cursor word put in do halt, and the second stop costs about 0.07 divided by the size of the numbers. With
+E on 0 = 1RB the counts up to B = 8 are the same. With 1RD no list of this kind halted, but lists with a wider spread of sizes did in an earlier version of the count (23 of 8,000 for
+numbers up to 2^4).
+
+**A trap.** In the real runs the run that a new cursor eats is nearly always within a factor 2^20 of the number of all rounds so far, and
+that number is beyond 10^3700. If the numbers were unrelated, the odds would be about 10^-3700. They are not unrelated: they come
+from one another by tripling and adding 4 or 8, so a budget can end a few pairs from a separator although both numbers have
+25 digits. `1RB0RD_1LC0RA_1LA0LB_1RE0LC_1LC1RF_0RB---` does this at birth 187, near round 2^82: a cursor stops 2 pairs before the end of
+its run, and a few births later a front run of only 106 pairs stands between numbers near 10^24.
+
+**How often.** A near miss is a birth that leaves the old cursor fewer than 64 pairs before the end of a run of 2^30 pairs or more.
+`c/births.cpp hazard` lets small random lists run on and counts them (all three tables together from 2^100 on, 1LC below):
+
+| round number | cursors left in huge runs | near misses | rate times log2(round) |
+|---|---|---|---|
+| 2^33 to 2^55 | 546,041 | 213 | 0.017 |
+| 2^55 to 2^77 | 770,150 | 48 | 0.004 |
+| 2^77 to 2^110 | 1,062,663 | 46 | 0.004 |
+| 2^100 to 2^300 | 473,536 | 12 | 0.005 |
+| 2^300 to 2^1000 | 1,679,765 | 9 | 0.003 |
+
+If the numbers were unrelated, the rate would be 2^-24 or less from the start. It falls only like 1/log2(round), about 0.004/L at round 2^L. The
+12 real runs (55 seconds each, 250,000 births together, up to about 2^7600) had two near misses, both early: at round 2^82, and
+at round 2^48 in `1RB0LC_1RC0RA_1LA0LD_1LE0RB_1RB1LF_0LA---`. No `"110"` stood before a separator after round 2^30 in about 6 million births of random lists.
+
+**The estimate.** The real runs have about 3 births per doubling of the round number. A halt needs two such exact stops; if they are
+independent, the hazard per birth is at most (0.004/L)^2. Summed over all births after the runs made so far (L about 12,400) that is
+about 4*10^-9. Two things make the true value smaller: the first stop needs the word `"110"` as well, and the second needs one exact
+round where the count allows 64. One thing could make it larger: near misses come in clusters, so two of them may not be independent.
+The sum converges, but slowly, like 1/L. A longer run therefore helps little.
+
+```sh
+cd holdouts/1RB0LE_1RC1RF_1RD0RA_1LE0RC_1LC0LD_0RD---/c && g++ -O2 -std=c++17 -o births64 births.cpp
+./births64 plant 1LC 9 10000 5            # seconds
+./births64 hazard 1LC 52 540 4 110        # 9 minutes; for 2^1000 build with -DBIG and use: hazard 1RB 51 540 4 1000
+./births run 1RB C 15 100000 log          # built with -DBIG as below; prints the near miss at birth 187
+```
+
 ## Halting
 
 F on a 1 only; F from B on a 1, B (with a 1 ahead) from A on a 0, A only from C on a 1: it halts iff `C> 1 0 1 1` occurs.

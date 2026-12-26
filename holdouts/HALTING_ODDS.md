@@ -11,20 +11,20 @@ Route `decode` (no random model yet) is the decode queue; target `regular` means
 | certify the halt found (`verify`) | 1 |
 | a halt hunt pays (`hunt`) | 2 |
 | probably halts, out of reach (`neither`) | 27 |
-| a proof is the only route (`proof`) | 139 |
+| a proof is the only route (`proof`) | 147 |
 | work out the model (`model`) | 43 |
-| decode first (`decode`) | 162 |
+| decode first (`decode`) | 154 |
 
 | target | machines |
 |---|---:|
-| `unknown` | 172 |
-| `regular` | 59 |
+| `unknown` | 164 |
+| `regular` | 55 |
 | `exact` | 34 |
 | `word` | 35 |
 | `coin` | 22 |
 | `power` | 21 |
 | `blocked` | 17 |
-| `receding` | 8 |
+| `receding` | 20 |
 | `walk` | 6 |
 
 ## Caveats worth checking first
@@ -143,8 +143,8 @@ Route `decode` (no random model yet) is the decode queue; target `regular` means
 | a proof is the only route | [`1RB0LA_1RC---_0LD1RD_0RB0RE_0RF0LD_1LF0LA`](1RB0LA_1RC---_0LD1RD_0RB0RE_0RF0LD_1LF0LA/README.md) | small, not quantified | negligible | regular | medium |
 | a proof is the only route | [`1RB0LA_1RC---_1RD1RA_0RE1LC_1LF0RF_1LD0RC`](1RB0LA_1RC---_1RD1RA_0RE1LC_1LF0RF_1LD0RC/README.md) | small (structural, not quantified) | negligible | regular | medium |
 | a proof is the only route | [`1RB0LA_1RC1RA_1RD1RE_1LC---_0RB1LF_1RA0LE`](1RB0LA_1RC1RA_1RD1RE_1LC---_0RB1LF_1RA0LE/README.md) | small, not quantified: a halt needs a break of the gap-parity law, never seen | negligible | regular | medium |
-| a proof is the only route | [`1RB0LC_1LA1RF_1LD0LE_1RE0RA_1LC0RD_0RE---`](1RB0LC_1LA1RF_1LD0LE_1RE0RA_1LC0RD_0RE---/README.md) | small, not quantified: every collision kind met is a Lean lemma that cannot halt | negligible: every collision to 1.7*10^74 steps is one of 34 Lean lemmas, none of which can halt; no new kind after 1.5*10^20 steps (14 December) | regular | medium |
-| a proof is the only route | [`1RB0LC_1RC0RA_1LA0LD_1LE0RB_1RB1LF_0LA---`](1RB0LC_1RC0RA_1LA0LD_1LE0RB_1RB1LF_0LA---/README.md) | small (structural, not quantified) | small: none of 174 perturbed runs and 600 relaxed runs with heavy budget cuts halted | regular | low |
+| a proof is the only route | [`1RB0LC_1LA1RF_1LD0LE_1RE0RA_1LC0RD_0RE---`](1RB0LC_1LA1RF_1LD0LE_1RE0RA_1LC0RD_0RE---/README.md) | about 10^-8 or less (heuristic) | negligible | receding | low |
+| a proof is the only route | [`1RB0LC_1RC0RA_1LA0LD_1LE0RB_1RB1LF_0LA---`](1RB0LC_1RC0RA_1LA0LD_1LE0RB_1RB1LF_0LA---/README.md) | about 10^-8 or less (heuristic) | negligible | receding | low |
 | a proof is the only route | [`1RB0LC_1RC1RE_1RD0RA_0LE0RF_1RA0LD_1LD---`](1RB0LC_1RC1RE_1RD0RA_0LE0RF_1RA0LD_1LD---/README.md) | about 0 for structural reasons if nested runs always end like the one crossed so far | negligible | regular | medium |
 | a proof is the only route | [`1RB0LD_0LC0RE_1LA0RD_0RB0LD_1RC1RF_1RA---`](1RB0LD_0LC0RE_1LA0RD_0RB0LD_1RC1RF_1RA---/README.md) | about 0 (structural, not proved) | negligible | regular | medium |
 | a proof is the only route | [`1RB0LD_0LC0RE_1LA0RD_0RB0LF_1RC1LA_0RB---`](1RB0LD_0LC0RE_1LA0RD_0RB0LF_1RC1LA_0RB---/README.md) | about 0 (structural, not proved) | negligible | regular | medium |
@@ -167,8 +167,8 @@ Route `decode` (no random model yet) is the decode queue; target `regular` means
 | a proof is the only route | [`1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC0LF_0LC---`](1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC0LF_0LC---/README.md) | about 0 for structural reasons on the observed orbit: a halt needs a round whose C-calls die out, and the potential Lambda = 1 + 3*2^-a stays far below the threshold 2 | negligible | regular | medium |
 | a proof is the only route | [`1RB0RB_0LC0RA_1LE1LD_0LE---_1LF0LC_1RA1LB`](1RB0RB_0LC0RA_1LE1LD_0LE---_1LF0LC_1RA1LB/README.md) | small (structural, not quantified) | negligible | regular | low |
 | a proof is the only route | [`1RB0RB_1LC0LE_1RD1LB_1RA0RD_1LB0LF_0LB---`](1RB0RB_1LC0LE_1RD1LB_1RA0RD_1LB0LF_0LB---/README.md) | about 0 for structural reasons if the round-map potential behaves as on its sibling | negligible | regular | low |
-| a proof is the only route | [`1RB0RD_1LC0RA_1LA0LB_1RE0LC_1LC1RF_0RB---`](1RB0RD_1LC0RA_1LA0LB_1RE0LC_1LC1RF_0RB---/README.md) | small (structural, not quantified) | negligible | regular | low |
-| a proof is the only route | [`1RB0RD_1LC0RA_1LA0LB_1RE0LC_1LD1RF_0RB---`](1RB0RD_1LC0RA_1LA0LB_1RE0LC_1LD1RF_0RB---/README.md) | small (structural, not quantified) | negligible | regular | low |
+| a proof is the only route | [`1RB0RD_1LC0RA_1LA0LB_1RE0LC_1LC1RF_0RB---`](1RB0RD_1LC0RA_1LA0LB_1RE0LC_1LC1RF_0RB---/README.md) | about 10^-8 or less (heuristic) | negligible | receding | low |
+| a proof is the only route | [`1RB0RD_1LC0RA_1LA0LB_1RE0LC_1LD1RF_0RB---`](1RB0RD_1LC0RA_1LA0LB_1RE0LC_1LD1RF_0RB---/README.md) | about 10^-8 or less (heuristic) | negligible | receding | low |
 | a proof is the only route | [`1RB0RD_1RC0RE_1RD1LB_0LE0RF_1RA0LD_1LD---`](1RB0RD_1RC0RE_1RD1LB_0LE0RF_1RA0LD_1LD---/README.md) | small, not quantified: the end-layer model never reaches its halting pattern, even under adversarial parities | negligible | regular | high |
 | a proof is the only route | [`1RB0RE_1LC1RD_1LD0LD_0RE0LC_1RA1RF_0RA---`](1RB0RE_1LC1RD_1LD0LD_0RE0LC_1RA1RF_0RA---/README.md) | small (structural, not quantified) | negligible | regular | low |
 | a proof is the only route | [`1RB0RF_1LC0RA_0LD0LB_1RD1LE_0RC0RA_1RA---`](1RB0RF_1LC0RA_0LD0LB_1RD1LE_0RC0RA_1RA---/README.md) | small, not quantified: every event kind met is a Lean lemma that cannot halt | negligible | regular | medium |
@@ -273,8 +273,8 @@ Route `decode` (no random model yet) is the decode queue; target `regular` means
 | decode first | [`1RB0LC_1LA0RD_1LB1LF_0LA0RE_1RD0RA_1LD---`](1RB0LC_1LA0RD_1LB1LF_0LA0RE_1RD0RA_1LD---/README.md) | no model yet | unknown | unknown | low |
 | decode first | [`1RB0LC_1LA0RE_0LD0LB_1RA1LD_0RC1RF_0RA---`](1RB0LC_1LA0RE_0LD0LB_1RA1LD_0RC1RF_0RA---/README.md) | no model yet | unknown | unknown | low |
 | decode first | [`1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA`](1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA/README.md) | no model yet | unknown | unknown | low |
-| decode first | [`1RB0LC_1RC0RA_1LA0LD_1LE0RB_1LC1LF_0LA---`](1RB0LC_1RC0RA_1LA0LD_1LE0RB_1LC1LF_0LA---/README.md) | no model yet | unknown | unknown | low |
-| decode first | [`1RB0LC_1RC0RA_1LA0LD_1LE0RB_1RD1LF_0LA---`](1RB0LC_1RC0RA_1LA0LD_1LE0RB_1RD1LF_0LA---/README.md) | no model yet | unknown | unknown | medium |
+| a proof is the only route | [`1RB0LC_1RC0RA_1LA0LD_1LE0RB_1LC1LF_0LA---`](1RB0LC_1RC0RA_1LA0LD_1LE0RB_1LC1LF_0LA---/README.md) | about 10^-8 or less (heuristic) | negligible | receding | low |
+| a proof is the only route | [`1RB0LC_1RC0RA_1LA0LD_1LE0RB_1RD1LF_0LA---`](1RB0LC_1RC0RA_1LA0LD_1LE0RB_1RD1LF_0LA---/README.md) | about 10^-8 or less (heuristic) | negligible | receding | low |
 | a proof is the only route | [`1RB0LC_1RC0RF_1LA0LD_0LE0RA_0RB1LD_0LA---`](1RB0LC_1RC0RF_1LA0LD_0LE0RA_0RB1LD_0LA---/README.md) | about 10^-32 or less (taken over from its partner table) | negligible | exact | medium |
 | a proof is the only route | [`1RB0LC_1RC1RA_0LD0LF_0LB0LE_1LA1LD_---0RA`](1RB0LC_1RC1RA_0LD0LF_0LB0LE_1LA1LD_---0RA/README.md) | below 10^-800 (heuristic) | negligible | exact | medium |
 | decode first | [`1RB0LC_1RC1RA_0RD1LE_1RE1RF_1LC0RB_---1RD`](1RB0LC_1RC1RA_0RD1LE_1RE1RF_1LC0RB_---1RD/README.md) | no model yet | unknown | unknown | low |
@@ -297,7 +297,7 @@ Route `decode` (no random model yet) is the decode queue; target `regular` means
 | decode first | [`1RB0LE_0RC1RA_1RD0RF_0LE1LD_1RA1LC_---0RE`](1RB0LE_0RC1RA_1RD0RF_0LE1LD_1RA1LC_---0RE/README.md) | no model yet | unknown | unknown | low |
 | decode first | [`1RB0LE_1LC0RA_1RD0RC_1LA0LD_1LB0LF_1LC---`](1RB0LE_1LC0RA_1RD0RC_1LA0LD_1LB0LF_1LC---/README.md) | no model yet | not estimated | unknown | medium |
 | decode first | [`1RB0LE_1RC0RF_0RD0RB_1RE0RC_1LA0LA_1RA---`](1RB0LE_1RC0RF_0RD0RB_1RE0RC_1LA0LA_1RA---/README.md) | no model yet | unknown | unknown | medium |
-| decode first | [`1RB0LE_1RC1RF_1RD0RA_1LE0RC_1LC0LD_0RD---`](1RB0LE_1RC1RF_1RD0RA_1LE0RC_1LC0LD_0RD---/README.md) | no model yet | unknown | unknown | low |
+| a proof is the only route | [`1RB0LE_1RC1RF_1RD0RA_1LE0RC_1LC0LD_0RD---`](1RB0LE_1RC1RF_1RD0RA_1LE0RC_1LC0LD_0RD---/README.md) | about 10^-8 or less (heuristic) | negligible | receding | low |
 | decode first | [`1RB0LF_0LC1LB_0RD1LA_1RE0RA_---1RD_1RC1LF`](1RB0LF_0LC1LB_0RD1LA_1RE0RA_---1RD_1RC1LF/README.md) | no model yet | unknown | unknown | medium |
 | decode first | [`1RB0LF_0RC0LC_1LA1LD_1RE1LC_---1RA_0LC0RD`](1RB0LF_0RC0LC_1LA1LD_1RE1LC_---1RA_0LC0RD/README.md) | no model yet | unknown | unknown | low |
 | decode first | [`1RB0LF_0RC0RB_1LC1LD_1RE0RD_---0RA_1LA0LF`](1RB0LF_0RC0RB_1LC1LD_1RE0RD_---0RA_1LA0LF/README.md) | no model yet | unknown | unknown | low |
@@ -318,16 +318,16 @@ Route `decode` (no random model yet) is the decode queue; target `regular` means
 | decode first | [`1RB0RA_1RC1RD_1LD1LB_0RF1LE_1LE0LC_---1RA`](1RB0RA_1RC1RD_1LD1LB_0RF1LE_1LE0LC_---1RA/README.md) | no model yet | unknown | unknown | low |
 | decode first | [`1RB0RA_1RC1RF_1LD0LC_1RA1LE_1RA0LC_---0RD`](1RB0RA_1RC1RF_1LD0LC_1RA1LE_1RA0LC_---0RD/README.md) | no model yet | unknown | unknown | low |
 | decode first | [`1RB0RB_1LC---_0LA1LD_1RE0LC_1RF1RE_1RA0RD`](1RB0RB_1LC---_0LA1LD_1RE0LC_1RF1RE_1RA0RD/README.md) | no model yet | unknown | unknown | medium |
-| decode first | [`1RB0RC_1LC0LD_1RA0LB_1LE0RA_1LB1LF_0LC---`](1RB0RC_1LC0LD_1RA0LB_1LE0RA_1LB1LF_0LC---/README.md) | no model yet | unknown | unknown | low |
-| decode first | [`1RB0RC_1LC0LD_1RA0LB_1LE0RA_1RA1LF_0LC---`](1RB0RC_1LC0LD_1RA0LB_1LE0RA_1RA1LF_0LC---/README.md) | no model yet | unknown | unknown | low |
-| decode first | [`1RB0RC_1LC0LD_1RA0LB_1LE0RA_1RD1LF_0LC---`](1RB0RC_1LC0LD_1RA0LB_1LE0RA_1RD1LF_0LC---/README.md) | no model yet | unknown | unknown | low |
+| a proof is the only route | [`1RB0RC_1LC0LD_1RA0LB_1LE0RA_1LB1LF_0LC---`](1RB0RC_1LC0LD_1RA0LB_1LE0RA_1LB1LF_0LC---/README.md) | about 10^-8 or less (heuristic) | negligible | receding | low |
+| a proof is the only route | [`1RB0RC_1LC0LD_1RA0LB_1LE0RA_1RA1LF_0LC---`](1RB0RC_1LC0LD_1RA0LB_1LE0RA_1RA1LF_0LC---/README.md) | about 10^-8 or less (heuristic) | negligible | receding | low |
+| a proof is the only route | [`1RB0RC_1LC0LD_1RA0LB_1LE0RA_1RD1LF_0LC---`](1RB0RC_1LC0LD_1RA0LB_1LE0RA_1RD1LF_0LC---/README.md) | about 10^-8 or less (heuristic) | negligible | receding | low |
 | decode first | [`1RB0RC_1LC0RB_1RE1LD_0LB0LF_---0RA_1LB1LD`](1RB0RC_1LC0RB_1RE1LD_0LB0LF_---0RA_1LB1LD/README.md) | no model yet | not estimated (no model) | unknown | medium |
 | decode first | [`1RB0RC_1LC1RE_0LE0LD_1LC0LB_0RA0RF_1RA---`](1RB0RC_1LC1RE_0LE0LD_1LC0LB_0RA0RF_1RA---/README.md) | no model yet | not estimated | unknown | medium |
 | decode first | [`1RB0RC_1LC1RF_1RE0LD_1LC1LA_---1RD_0RB0RA`](1RB0RC_1LC1RF_1RE0LD_1LC1LA_---1RD_0RB0RA/README.md) | no model yet | unknown | unknown | low |
 | decode first | [`1RB0RC_1RC1RA_1LD0RA_0LE1RA_---1LF_1RB0LF`](1RB0RC_1RC1RA_1LD0RA_0LE1RA_---1LF_1RB0LF/README.md) | no model yet | unknown | unknown | low |
 | decode first | [`1RB0RD_0LC0LF_1RD1LB_0RE---_1RA0LC_0LA1LF`](1RB0RD_0LC0LF_1RD1LB_0RE---_1RA0LC_0LA1LF/README.md) | no model yet | unknown | unknown | low |
 | decode first | [`1RB0RD_0LC1LD_1RA1LA_1RE1LB_---0RF_1RA1RF`](1RB0RD_0LC1LD_1RA1LA_1RE1LB_---0RF_1RA1RF/README.md) | no model yet | not estimated (no model) | unknown | medium |
-| decode first | [`1RB0RD_1LC0RA_1LA0LB_1RE0LC_1RA1RF_0RB---`](1RB0RD_1LC0RA_1LA0LB_1RE0LC_1RA1RF_0RB---/README.md) | no model yet | unknown | unknown | low |
+| a proof is the only route | [`1RB0RD_1LC0RA_1LA0LB_1RE0LC_1RA1RF_0RB---`](1RB0RD_1LC0RA_1LA0LB_1RE0LC_1RA1RF_0RB---/README.md) | about 10^-8 or less (heuristic) | negligible | receding | low |
 | decode first | [`1RB0RD_1LC1LB_---1LD_1RA0RE_1RD0LF_1LE0LD`](1RB0RD_1LC1LB_---1LD_1RA0RE_1RD0LF_1LE0LD/README.md) | no model yet | unknown | unknown | low |
 | decode first | [`1RB0RD_1LC1RE_0LD1LC_1RA0LA_1RF0RC_---1RA`](1RB0RD_1LC1RE_0LD1LC_1RA0LA_1RF0RC_---1RA/README.md) | no model yet | unknown | unknown | medium |
 | decode first | [`1RB0RD_1LC1RE_1LD0LC_0LE0LC_0RA0RF_1RA---`](1RB0RD_1LC1RE_1LD0LC_0LE0LC_0RA0RF_1RA---/README.md) | no model yet | not estimated | unknown | medium |
@@ -363,7 +363,7 @@ Route `decode` (no random model yet) is the decode queue; target `regular` means
 | decode first | [`1RB1LC_0LC---_1RE1LD_1RD0LA_1RF0RC_0RA1RC`](1RB1LC_0LC---_1RE1LD_1RD0LA_1RF0RC_0RA1RC/README.md) | no model yet | unknown | unknown | low |
 | decode first | [`1RB1LC_1LA0RD_1LB1LF_1LE1RE_0LA0RB_0LB---`](1RB1LC_1LA0RD_1LB1LF_1LE1RE_0LA0RB_0LB---/README.md) | no model yet | unknown | unknown | low |
 | decode first | [`1RB1LC_1LA0RE_0LD---_1LB1LD_1RB1RF_0LA0RB`](1RB1LC_1LA0RE_0LD---_1LB1LD_1RB1RF_0LA0RB/README.md) | no model yet | not estimated (no model) | unknown | medium |
-| decode first | [`1RB1LC_1LA0RE_0LD---_1RE0LF_1RF0RD_1LD0LB`](1RB1LC_1LA0RE_0LD---_1RE0LF_1RF0RD_1LD0LB/README.md) | no model yet | unknown | unknown | medium |
+| a proof is the only route | [`1RB1LC_1LA0RE_0LD---_1RE0LF_1RF0RD_1LD0LB`](1RB1LC_1LA0RE_0LD---_1RE0LF_1RF0RD_1LD0LB/README.md) | about 10^-8 or less (heuristic) | negligible | receding | low |
 | decode first | [`1RB1LC_1LA1LD_1LD0LC_0LE0RD_1RA1LF_1RC---`](1RB1LC_1LA1LD_1LD0LC_0LE0RD_1RA1LF_1RC---/README.md) | no model yet | unknown | unknown | low |
 | decode first | [`1RB1LC_1LA1RD_1LA0LA_1LD0RE_0RF1RB_---0RC`](1RB1LC_1LA1RD_1LA0LA_1LD0RE_0RF1RB_---0RC/README.md) | no model yet | unknown | unknown | low |
 | decode first | [`1RB1LC_1LA1RE_0RD0LA_---1LB_1LD0RF_0RE1RB`](1RB1LC_1LA1RE_0RD0LA_---1LB_1LD0RF_0RE1RB/README.md) | no model yet | unknown | unknown | low |

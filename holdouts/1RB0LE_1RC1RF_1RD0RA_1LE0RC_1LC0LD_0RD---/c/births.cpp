@@ -3,6 +3,9 @@
 //   g++ -O2 -std=c++17 -o births64 births.cpp                       (128-bit integers, for `random`)
 // ./births run E0 START SECONDS [EVERY]      from blank tape; E0 = 1RB|1LC|1RD, START = A..E (births.py, CORE)
 // ./births dump E0 START BIRTHS              the tape when that many births are done, for comparison with births.py
+// ./births run E0 START SECONDS EVERY log     also the near misses (a cursor stopped less than 64 pairs before the end of a huge run)
+// ./births64 hazard E0 SEED SECONDS BITS LOG2ROUNDS   small random lists run on: near misses by size of the round number
+// ./births64 plant E0 SEED STARTS BITS       lists with the first stage of the known halt put in: how many halt
 // ./births64 random E0 SEED SECONDS BIRTHS BITS   lists with a random front and a long tail | 1 | 1 ...: event counts
 #include <cstdio>
 #include <cstdlib>
@@ -137,11 +140,17 @@ struct Stack{
   const El&peek()const{return left?b.back().x.back():b.back().x[0];}
 };
 static map<string,long> CNT;
-static bool LOG=false;
+static bool LOG=false;static int GAP=16;
 static void item(vector<It>&o,int k,const Int&n){
   if(k==2){if(n==0)return;if(!o.empty()&&o.back().k==2)o.back().n+=n;else o.push_back({2,n});}
   else if(k==1&&!o.empty()&&o.back().k==0){o.pop_back();if(!o.empty()&&o.back().k==2)o.back().n+=1;else o.push_back({2,1});}
   else o.push_back({k,0});}
+static long EV=0,ST=0;                 // births whose old cursor stands in a run of 2^30 or more; those with a rest below 64
+#ifdef BIG
+static int ilog(const Int&x){return mpz_sizeinbase(x.get_mpz_t(),2);}
+#else
+static int ilog(Int x){int k=0;while(x>0){x>>=1;k++;}return k;}
+#endif
 struct Sim{
   Int m=0,rounds=0;long births=0,ops=0,nbw=0,n1111=0;Stack L,R;vector<Els> odd_ctx;
   Sim(){L.left=true;R.left=false;}
@@ -213,6 +222,10 @@ struct Sim{
         b.erase(b.begin());b.insert(b.begin(),make_move_iterator(t.begin()),make_move_iterator(t.end()));q=0;}}}
   void expl(){
     ops++;rounds+=1;bool birth=m==0;if(birth)births++;
+    if(birth&&!L.empty()&&!R.empty()&&R.peek().w!=SEP){const Int&r=R.peek().n,&a=L.peek().n;   // old run a/3+r, r pairs left
+      if(a/3+r>=((Int)1)<<30){ST++;if(r<64){EV++;if(LOG)printf("NEAR birth %ld log2(round) %d: %s pairs left\n",births,ilog(rounds),str(r).c_str());}}}
+    if(birth&&LOG){int x=ilog(L.b.empty()?R.peek().n:L.b[0].x[0].n);if(ilog(rounds)-x>GAP){GAP=ilog(rounds)-x;printf("FRONT birth %ld log2(round) %d log2(run eaten) %d\n",births,ilog(rounds),x);}}
+
     Els pre;vector<Blk> mid;bool hm=false;El last;bool hl=!L.empty();if(hl)last=L.pop();
     if(birth&&hl){popfront(pre);if(pre.size()==2){mid.swap(L.b);hm=!mid.empty();}L.b.clear();}
     Els head=pre;if(hl)pre.push_back(std::move(last));
@@ -275,6 +288,7 @@ int main(int c,char**v){
   string cmd=v[1];table(v[2]);
   if(cmd=="dump"){Sim s;s.start(v[3][0]-'A');long n=atol(v[4]);while(s.births<n)s.step();printf("%s\n%s\n",str(s.rounds).c_str(),s.show().c_str());return 0;}
   if(cmd=="run"){
+    LOG=c>6;
     Sim s;double t0=now(),T=atof(v[4]);long ev=c>5?atol(v[5]):5000,nx=ev;
     auto line=[&](){printf("%s %s births %ld rounds 10^%zu ops %ld windows %ld blocks %zu 1111 %ld t %.0f |",v[2],v[3],s.births,str(s.rounds).size()-1,s.ops,s.nbw,s.L.b.size()+s.R.b.size(),s.n1111,now()-t0);counts();};
     size_t seen=0;
@@ -283,6 +297,35 @@ int main(int c,char**v){
       if((s.ops&255)==0&&now()-t0>T)break;}line();printf("no halt\n");}
     catch(Halt&){line();printf("HALT birth %ld in round %s\n",s.births,str(s.rounds).c_str());}
     catch(Bad&b){line();printf("FAILED %s\n",b.m);}
+    return 0;}
+  if(cmd=="plant"){    // 4 "1" x | .. | 1 "110" | y | .. | 1 | 1 .., numbers 2^BITS..2^(BITS+1): how often is that a halt
+    mt19937_64 g(atol(v[3]));long N=atol(v[4]);int BITS=atoi(v[5]);long halts=0,bad=0,w1110=0,births=0;
+    auto big=[&]()->Int{return (Int)(long)((1l<<BITS)+(long)(g()>>(64-BITS)));};
+    Int lim=1;for(int i=0;i<BITS+9;i++)lim*=2;
+    for(long z=0;z<N;z++){Sim s;s.m=4;s.R.b.push_back({Els{El{SEP,1}},big()});int k=2+g()%3;for(int i=0;i<k;i++)s.R.b.push_back({Els{El{SEP,big()}},1});
+      s.R.b.push_back({Els{El{14,0}},1});s.R.b.push_back({Els{El{SEP,1}},1});k=g()%3;for(int i=0;i<k;i++)s.R.b.push_back({Els{El{SEP,big()}},1});s.R.b.push_back({Els{El{3,big()}},1});s.toL();string d=s.show();bool w=false;
+      try{size_t seen=0;while(s.rounds<lim){s.step();for(;seen<s.odd_ctx.size();seen++){auto&c=s.odd_ctx[seen];for(size_t i=0;i+1<c.size();i++)if(c[i].n==0&&c[i+1].w==SEP&&c[i].w==30)w=true;}}}
+      catch(Halt&){halts++;if(halts<3)printf("HALT round %s from %s\n",str(s.rounds).c_str(),d.c_str());}
+      catch(Bad&b){bad++;}
+      w1110+=w;births+=s.births;}
+    printf("%s bits %d starts %ld w1110 %ld halts %ld bad %ld births %ld\n",v[2],BITS,N,w1110,halts,bad,births);return 0;}
+  if(cmd=="hazard"){   // small random lists run on to round 2^LOG2ROUNDS: births, near misses and rare words by log2(round)
+    mt19937_64 g(atol(v[3]));double t0=now(),T=atof(v[4]);int BITS=atoi(v[5]),LR=atoi(v[6]);
+    vector<long> evb(64,0),stb(64,0),nb(64,0),n110(64,0),n1110(64,0),oth(64,0),hl(64,0),f1111(64,0);long st=0,bad=0;map<string,long> bads;
+    auto big=[&]()->Int{int b=g()%(BITS+1);return (Int)(long)(1+(b?(g()>>(64-b)):0));};
+    auto bin=[&](const Int&x){return min(63,ilog(x)*50/LR);};
+    while(now()-t0<T)for(int z=0;z<20;z++){
+      Sim s;s.m=big();s.R.b.push_back({Els{El{SEP,1}},big()});int k=g()%5;
+      for(int i=0;i<k;i++){s.R.b.push_back({Els{El{SEP,big()}},1});}s.toL();st++;
+      long pb=0,p1=0,e0=EV,s0=ST;size_t seen=0;int B=0;Int lim=1;for(int i=0;i<LR;i++)lim*=2;
+      auto upd=[&](){B=bin(s.rounds);evb[B]+=EV-e0;stb[B]+=ST-s0;e0=EV;s0=ST;nb[B]+=s.births-pb;pb=s.births;f1111[B]+=s.n1111-p1;p1=s.n1111;
+        for(;seen<s.odd_ctx.size();seen++){auto&c=s.odd_ctx[seen];if(s.rounds>(((Int)1)<<30)){printf("RARE log2(round) %d birth %ld: %s\n",ilog(s.rounds),s.births,ctx(c).c_str());fflush(stdout);}bool a=false,b=false;for(size_t i=0;i+1<c.size();i++)if(c[i].n==0&&c[i+1].w==SEP){if(c[i].w==14)a=true;if(c[i].w!=SEP&&c[i].w!=14&&wl(c[i].w)>=4&&(c[i].w&15)==14)b=true;}if(b)n1110[B]++;else if(a)n110[B]++;else oth[B]++;}};
+      try{while(s.rounds<lim){s.step();upd();}}
+      catch(Halt&){upd();hl[B]++;}
+      catch(Bad&b){bad++;bads[b.m]++;}
+    }
+    printf("%s seed %s starts %ld bad %ld\n",v[2],v[3],st,bad);for(auto&b:bads)printf("  bad %ld %s\n",b.second,b.first.c_str());
+    for(int i=0;i<64;i++)if(nb[i]+n110[i]+hl[i])printf("log2(round) %d: stalls %ld near %ld births %ld w110 %ld w1110 %ld other %ld f1111 %ld halts %ld\n",i*LR/50,stb[i],evb[i],nb[i],n110[i],n1110[i],oth[i],f1111[i],hl[i]);
     return 0;}
   if(cmd=="random"){
     mt19937_64 g(atol(v[3]));double t0=now(),T=atof(v[4]);long NB=atol(v[5]);int BITS=atoi(v[6]);long tot=0,st=0,bad=0,halts=0;map<string,long> rare;map<string,long> bads;

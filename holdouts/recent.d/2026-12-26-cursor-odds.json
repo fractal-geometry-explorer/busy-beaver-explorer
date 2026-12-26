@@ -1,0 +1,22 @@
+{
+ "date": "2026-12-26",
+ "prs": [],
+ "kind": "structure",
+ "title": "Halting odds for twelve cursor machines",
+ "text": "Twelve open machines run the same three tables from different starts: a list of numbers in which moving cursors triple whatever they cross. Until now most of them had no halting odds. The known way to halt needs two exact stops of a cursor. If the numbers were unrelated the odds would be about 10^-3700. They are linked by tripling, though, and one run left a 106 between numbers of 24 digits. Counting such near misses gives about 10^-8 or less for each machine. All twelve stay open.",
+ "rests": "counts from an exact list simulator, a rate extrapolated like 1/log(round), and the assumption that the two stops are independent; not a proof",
+ "machines": [
+  "1RB0LC_1RC0RA_1LA0LD_1LE0RB_1RB1LF_0LA---",
+  "1RB0RC_1LC0LD_1RA0LB_1LE0RA_1RA1LF_0LC---",
+  "1RB0RD_1LC0RA_1LA0LB_1RE0LC_1LC1RF_0RB---",
+  "1RB0LC_1RC0RA_1LA0LD_1LE0RB_1LC1LF_0LA---",
+  "1RB0RC_1LC0LD_1RA0LB_1LE0RA_1LB1LF_0LC---",
+  "1RB0RD_1LC0RA_1LA0LB_1RE0LC_1RA1RF_0RB---",
+  "1RB0LE_1RC1RF_1RD0RA_1LE0RC_1LC0LD_0RD---",
+  "1RB0LC_1RC0RA_1LA0LD_1LE0RB_1RD1LF_0LA---",
+  "1RB0RC_1LC0LD_1RA0LB_1LE0RA_1RD1LF_0LC---",
+  "1RB0RD_1LC0RA_1LA0LB_1RE0LC_1LD1RF_0RB---",
+  "1RB0LC_1LA1RF_1LD0LE_1RE0RA_1LC0RD_0RE---",
+  "1RB1LC_1LA0RE_0LD---_1RE0LF_1RF0RD_1LD0LB"
+ ]
+}
