@@ -4,13 +4,13 @@
  "counts": {
   "total": 608,
   "list": 465,
-  "decided": 152,
-  "undecided": 456,
-  "undecided_on_list": 447,
-  "decided_here": 29,
+  "decided": 153,
+  "undecided": 455,
+  "undecided_on_list": 446,
+  "decided_here": 30,
   "decided_outside": 123,
   "halts": 54,
-  "nonhalting": 98
+  "nonhalting": 99
  },
  "groups": {
   "here": "This repository",
@@ -3326,6 +3326,25 @@
    "also": [],
    "here_date": "2026-12-26",
    "tech": "H",
+   "basis": "default",
+   "up": {
+    "merged": "",
+    "pr": null,
+    "off_list": false
+   }
+  },
+  {
+   "m": "1RB1LD_0LC0RA_1RA1LC_1RE0LC_---1RF_0RD0RB",
+   "v": "nonhalting",
+   "st": "computed",
+   "p": "1RB1LD_0LC0RA_1RA1LC_1RE0LC_---1RF_0RD0RB/proof-status.html",
+   "date": "",
+   "who": "",
+   "group": "here",
+   "src": "",
+   "also": [],
+   "here_date": "",
+   "tech": "N",
    "basis": "default",
    "up": {
     "merged": "",

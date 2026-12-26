@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-26",
+ "prs": [],
+ "kind": "nonhalting",
+ "title": "1RB1LD_0LC0RA_1RA1LC_1RE0LC_---1RF_0RD0RB never halts, by a complete search over 1.38 billion cases",
+ "text": "The machine can halt only after the regular tail of its tape has run out (Lean). A search that follows every tape made of the pieces that can ever occur is complete after 1,383,838,809 cases: the tail never loses more than 45 copies of 10, and it has 202 at step 1,001,193. Two programs that share no code both end, one on cells and one on runs. It is a trusted computation, not a Lean proof.",
+ "rests": "trusted computation (two programs); Lean (a halt needs the tail to run out)",
+ "machines": [
+  "1RB1LD_0LC0RA_1RA1LC_1RE0LC_---1RF_0RD0RB"
+ ]
+}

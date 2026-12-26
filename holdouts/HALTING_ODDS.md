@@ -367,7 +367,7 @@ Route `decode` (no random model yet) is the decode queue; target `regular` means
 | decode first | [`1RB1LC_1LA1RD_1LA0LA_1LD0RE_0RF1RB_---0RC`](1RB1LC_1LA1RD_1LA0LA_1LD0RE_0RF1RB_---0RC/README.md) | no model yet | unknown | unknown | low |
 | decode first | [`1RB1LC_1LA1RE_0RD0LA_---1LB_1LD0RF_0RE1RB`](1RB1LC_1LA1RE_0RD0LA_---1LB_1LD0RF_0RE1RB/README.md) | no model yet | unknown | unknown | low |
 | decode first | [`1RB1LC_1RC---_1LD1LC_1RE0LC_1RF0RE_1RA0RD`](1RB1LC_1RC---_1LD1LC_1RE0LC_1RF0RE_1RA0RD/README.md) | no model yet | unknown | unknown | low |
-| decode first | [`1RB1LD_0LC0RA_1RA1LC_1RE0LC_---1RF_0RD0RB`](1RB1LD_0LC0RA_1RA1LC_1RE0LC_---1RF_0RD0RB/README.md) | no model yet | unknown | unknown | medium |
+| decode first | [`1RB1LD_0LC0RA_1RA1LC_1RE0LC_---1RF_0RD0RB`](1RB1LD_0LC0RA_1RA1LC_1RE0LC_---1RF_0RD0RB/README.md) | 0: never halts, by a complete search (26 December 2026) | decided | n/a | high |
 | decode first | [`1RB1LD_0LC1RC_1RA1RD_1LE0RB_---1LF_0LC0LA`](1RB1LD_0LC1RC_1RA1RD_1LE0RB_---1LF_0LC0LA/README.md) | no model yet | unknown | unknown | low |
 | decode first | [`1RB1LD_0RC1LE_1RD0LA_1RE0RF_1LF0LC_---1LB`](1RB1LD_0RC1LE_1RD0LA_1RE0RF_1LF0LC_---1LB/README.md) | no model yet | unknown | unknown | low |
 | decode first | [`1RB1LD_0RC1RC_1RD0RE_0LA0LF_0RF---_1RA1LA`](1RB1LD_0RC1RC_1RD0RE_0LA0LF_0RF---_1RA1LA/README.md) | no model yet | unknown | unknown | low |

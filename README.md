@@ -2,7 +2,7 @@
 
 Explorations of six-state Busy Beaver machines.
 
-**Where things stand:** of bbchallenge's <!-- n:total -->608<!-- /n --> BB(6) holdouts, <!-- n:decided -->152<!-- /n --> are decided (<!-- n:halts -->54<!-- /n --> halt, <!-- n:nonhalting -->98<!-- /n --> never halt) and <!-- n:undecided -->456<!-- /n --> are undecided, <!-- n:undecided_on_list -->447<!-- /n --> of them still on bbchallenge's newer list of <!-- n:list -->465<!-- /n -->. Who decided which machine, when and how is on the
+**Where things stand:** of bbchallenge's <!-- n:total -->608<!-- /n --> BB(6) holdouts, <!-- n:decided -->153<!-- /n --> are decided (<!-- n:halts -->54<!-- /n --> halt, <!-- n:nonhalting -->99<!-- /n --> never halt) and <!-- n:undecided -->455<!-- /n --> are undecided, <!-- n:undecided_on_list -->446<!-- /n --> of them still on bbchallenge's newer list of <!-- n:list -->465<!-- /n -->. Who decided which machine, when and how is on the
 [progress page](https://fractal-geometry-explorer.github.io/busy-beaver-explorer/holdouts/progress.html). Every count in this form is written by `holdouts/progress.py` from the machines' `status.json` files, and the tests fail when one is stale.
 
 ## Contents
@@ -48,7 +48,7 @@ Explorations of six-state Busy Beaver machines.
   `holdouts/one_lemma_away.json`).
 - [`holdouts/TECHNIQUES.md`](holdouts/TECHNIQUES.md): techniques that carry over between holdouts (9 December 2026):
   engines and speedups, ways of stating rules, Lean proof patterns, invariant searches, dead ends, and follow-ups.
-- [`holdouts/FAMILIES.md`](holdouts/FAMILIES.md): the undecided holdouts (<!-- n:undecided -->456<!-- /n --> today) regrouped into
+- [`holdouts/FAMILIES.md`](holdouts/FAMILIES.md): the undecided holdouts (<!-- n:undecided -->455<!-- /n --> today) regrouped into
   families that one proof technique could settle together, ranked, with the technique recommended for each.
 - [Ranking](https://fractal-geometry-explorer.github.io/busy-beaver-explorer/holdouts/ranking.html): every undecided
   holdout ranked by how close it is to a decision, with the next concrete step for each and the top ten recommended

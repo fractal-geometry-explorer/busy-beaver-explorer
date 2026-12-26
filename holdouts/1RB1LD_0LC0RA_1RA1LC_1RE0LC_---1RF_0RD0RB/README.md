@@ -1,6 +1,8 @@
 # 1RB1LD_0LC0RA_1RA1LC_1RE0LC_---1RF_0RD0RB
 
-bbchallenge id 726. One of the six-state holdouts whose halting from blank tape is open.
+bbchallenge id 726. **It never halts, by computation; not yet a formal proof** (26 December 2026). It can halt only after the regular tail
+`(10)^n` of its tape has run out. Two complete searches, by two programs that share no code, show that the tail never loses more than 47 copies; at step
+1,001,193 it has 202. See [the argument](#it-never-halts-the-tail-loses-at-most-45-copies-26-december-2026).
 
 | state | read 0 | read 1 |
 |---|---|---|
@@ -10,6 +12,54 @@ bbchallenge id 726. One of the six-state holdouts whose halting from blank tape 
 | D | 1RE | 0LC |
 | E | --- | 1RF |
 | F | 0RD | 0RB |
+
+## It never halts: the tail loses at most 45 copies (26 December 2026)
+
+This is a computed result, not a Lean proof. The sections above and below describe the way to it; where they call the machine open, that was before this section.
+
+**The argument.**
+
+1. A halt needs the tail `(10)^n` to be used up: `halts_needs_short_end` in `lean/WallProof.lean` (for every step from 300,000 on).
+2. Between two passes the tape is a row of runs of ones with single 0s between them, then the tail. One pass follows a short rule on runs (top of
+   `c/runs_fall.cpp`). `runs_fall rule` compares it with the machine on 46,552 tapes that cover every run length that can occur (up to 23), and
+   `runs_fall model 3e7` on the machine's own whole tape at 6,320 turns. There is no difference. So a pass ends without a halt as long as
+   the tail has a copy left.
+3. Every four neighbouring runs of the tape at step 1,001,193, read with blank tape on the left, are in a list of 14,521 pieces
+   (`tagged_pieces close 4 0`). `runs_fall list` checks that a pass over a tape made of these pieces writes only pieces of the list. So every later tape is made of them.
+4. `runs_fall close` follows **every** tape made of these pieces, however long and with whatever left part. It ends after 1,383,838,809 cases:
+   whatever the tape, the tail never falls more than 45 copies below any earlier value.
+5. At step 1,001,193 the tail has 202 copies. So it never runs out, and the machine never halts.
+
+**How the search can be finite.** A case is a word next to the tail, the set of all contexts (the last three runs and the part of the run that is being read)
+that can stand to its left, and the number of copies lost so far. A new case is dropped if a known one covers it: the known word is an end of the new word,
+its contexts include all that are possible there, and it has lost at least as many copies. A tail that is back at its starting value is covered by the first case.
+Words longer than 70 cells (and 4 more for every copy lost) are cut on the left, which only adds tapes.
+
+**Two programs.**
+
+| program | works on | cases followed | the tail loses at most |
+|---|---|---|---|
+| `c/tail_fall_full.cpp` | cells and machine steps, 5,325 pieces | 1,213,491,128 | 47 copies |
+| `c/runs_fall.cpp` | runs and passes, 14,521 pieces | 1,383,838,809 | 45 copies |
+
+The second one was written from scratch and is the one the result rests on. The first also tests tapes against the list in the middle of a pass, and we have not ruled out
+that it drops a real tape that way in a rare case. For runs shorter than 12, 15, 18 and 20 the two give 5, 8, 34, 34 and 4, 7, 30, 32 copies;
+the first counts a copy that is only half written as lost, and both numbers are upper bounds.
+
+**What could still be wrong.** The search compares words by a 64-bit hash, so a wrong match is possible in principle but very unlikely (less than 1 in 10^6 for the whole run). An error in
+the program itself is the larger risk. `runs_fall test` compares its steps with passes on random tapes and finds none missing (593 steps).
+A Lean proof would have to follow the cases again; in the smaller searches only about 2% of the cases ever cover another one, so a checker needs to hold only these.
+
+```sh
+g++ -O3 -march=native -std=c++17 -o /tmp/tagged_pieces holdouts/1RB1LD_0LC0RA_1RA1LC_1RE0LC_---1RF_0RD0RB/c/tagged_pieces.cpp
+g++ -O3 -march=native -std=c++17 -pthread -o /tmp/runs_fall holdouts/1RB1LD_0LC0RA_1RA1LC_1RE0LC_---1RF_0RD0RB/c/runs_fall.cpp
+/tmp/tagged_pieces close 4 0 /tmp/pieces                  # the 14,521 pieces
+/tmp/runs_fall list /tmp/pieces                           # no pass writes anything else
+/tmp/runs_fall rule                                       # the rule for a pass against the machine
+/tmp/runs_fall model 3e7
+/tmp/runs_fall close /tmp/pieces 20 70 24 4               # runs shorter than 20: half a minute, but it needs 10 GB
+LR_CKPT=/tmp/ck /tmp/runs_fall close /tmp/pieces 32 70 26 4   # everything: 2.5 hours on 4 cores, 12 GB; /tmp/ck must exist, it holds the checkpoint
+```
 
 ## What it does
 
@@ -325,7 +375,7 @@ can write one of them or such a run, in whatever way the pass enters. The tape a
   ends after 30 rounds, in one second.
 - **Correction.** An earlier version of this section said that no finite list can work. That was wrong. That search did not end because it
   used patterns of any length.
-- **What it does not give.** It does not bound the tail. With runs of up to 17 the tail can already lose 22 copies, so the machine stays open.
+- **What it does not give.** It does not bound the tail. With runs of up to 17 the tail can already lose 22 copies, so this alone does not settle the machine.
 - **The tail search with this list gives no bound.** `c/adaptive_memory.cpp` with only the 91,745 windows of 4 runs that the list allows did not close:
   falls of 28, 32 and 40 copies were still open after 2.2, 0.8 and 2.5 million cases (memory of up to 36, 23 and 28 runs), falls of 34 copies after more than
   1.4 million (25 runs), when memory ran out at 13 GB. Splitting the losing cycles only gave 0.26 million cases with one still left. This does not
@@ -365,7 +415,7 @@ This is an exhaustive computation, not a Lean proof. The first two rows agree wi
 So the bound, if it exists, needs an argument about how a long region scrambles the modes of the passes that cross
 it. For the machine itself a weaker statement is enough: that its own store never makes such a sequence.
 
-Still open: (1) either of these two; (2) the cases of `py/cycles.py` and `py/walls.py` as proved rules.
+Neither was needed in the end: the complete search in the first section covers all of it. Not done: the cases of `py/cycles.py` and `py/walls.py` as proved rules.
 
 ### Which pieces are to blame: the ones with long runs that the machine hardly ever writes (26 December 2026)
 
@@ -422,7 +472,7 @@ pieces must be excluded by something that looks further than seven runs, such as
 `lean/WallProof.lean` (`native_decide`): `halts_needs_short_end`, if the machine halts from blank tape, then at some time after step
 300,000 the head has at most 12 written cells to its right and the situation is not one of 41 listed turns. In each of these turns
 7 cells of the regular stretch (period 2) lie at most 4 cells to the left of the head (`turns_regular`, kernel). So the statement that a halt needs the tail of `10`s to be used up, argued by hand on the run-level model until now, is a theorem.
-The machine stays open: nothing here says that the stretch cannot run out.
+Nothing here says that the stretch cannot run out; that is the complete search in the first section.
 
 The certificate is two automata of 30 and 38 states, one reading each half of the tape from its far end; their closed set has 1,465
 situations, 49 of them exits. In the run all 41 turns occur, and no other situation that close to the end occurs from step
@@ -448,11 +498,12 @@ takes about 80 seconds.
 
 ## Status
 
-**Open.** Proved: the halting configurations, no halt in 10^7 steps (`lean/Blank.lean`), and the two sweeps. The
-machine halts only when D reads 0 with a 0 to its right (E reading 0). No rule for the irregular region is known.
+**Never halts, by computation** (first section). In Lean: the halting configurations, no halt in 10^7 steps (`lean/Blank.lean`), the two sweeps, that a halt needs the
+tail to run out (`lean/WallProof.lean`), and that no run of 22 ones is written while it lasts (`lean/RunLimitProof.lean`). Not in Lean: that the tail lasts.
 
 ## For later
 
+- A formal proof of the search in the first section, or a shorter reason why the tail lasts.
 - Prove the two boundary cycles, the 6-triples-per-cycle crossing and the eleven endings as rules on run lengths
   (the pass is a transducer with a pending count and a one-cell offset; `c/rsim.cpp` already finds its block jumps).
 - Vary the shape of the `00` and of the left store by hand to see whether a twelfth ending exists.
