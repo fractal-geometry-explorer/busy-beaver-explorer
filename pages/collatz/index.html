@@ -285,7 +285,7 @@ table{border-collapse:collapse;width:100%}td,th{padding:6px 8px;border-bottom:1p
 </section>
 
 <section class="band" id="program" style="background:var(--pan)">
-<style>#ordsvg{width:100%;height:auto;display:block}.lamp{display:inline-block;width:18px;height:18px;border-radius:50%;vertical-align:-3px;border:2px solid var(--ink)}</style>
+<style>#ordsvg{width:100%;height:auto;display:block}.wgrid{grid-template-columns:auto repeat(4,minmax(0,1fr));max-width:520px;font-size:12px}.wgrid .c{padding:6px 2px}.lamp{display:inline-block;width:18px;height:18px;border-radius:50%;vertical-align:-3px;border:2px solid var(--ink)}</style>
 <div class="w">
 <h2>The program to run: walk a line</h2>
 <p>Which program should the number run? Everything above lets a starting number carry out a fixed list of conditional swaps. The draft picks a standard example that captures all of log-space. You're given a line of points joined by arrows, scrambled so you can't see the order, plus two points p and q. <b>Does p come before q?</b></p>
@@ -295,7 +295,25 @@ table{border-collapse:collapse;width:100%}td,th{padding:6px 8px;border-bottom:1p
 <svg id="ordsvg" viewBox="0 0 700 250" role="img" aria-label="Scrambled line of seven points with a walking token"></svg>
 <p id="ostat" aria-live="polite" style="margin:0"></p>
 </div>
-<p>Notice that the walk never needs to remember much: where the token is, which way it's facing, one flag bit. That's what "log-space" means. Each round is a list of conditional swaps, exactly what the earlier sections build, so a Collatz number can run this walk. The real walk needs far too many slots to show here, but the next section runs the same pipeline on programs small enough to watch.</p>
+<p>Notice that the walk never needs to remember much: where the token is, which way it's facing, one flag bit. That's what "log-space" means.</p>
+<h3>The walk as shuffles of slots</h3>
+<p>Here is the same walk written the way the draft writes it, as the slot machine of the previous section. The memory is the label (vertex v, direction d, flag f), so a line of n points needs 4n slots: 16 for the 4-point line below. The program is a fixed list of shuffles that depends only on n. The input only flips switches:</p>
+<ul>
+<li><b>Go to p.</b> Swap vertex 0 with vertex v, switched on only for v = p. The token always starts at (0, forward, flag off), so this is how p gets in without the program knowing it.</li>
+<li><b>Follow arrows.</b> For every possible arrow u → w, swap (u, forward) with (w, backward), switched on only if that arrow is in the line.</li>
+<li><b>Turn.</b> Swap forward and backward in every slot. Always on, so after following an arrow the token faces forward again, and at the end of the line it turns around.</li>
+<li><b>Flag at q.</b> Swap flag off and on at (q, forward), switched on only for v = q.</li>
+</ul>
+<p>The walk does n rounds of "follow arrows, turn, flag at q". Then it <b>undoes</b> the moves with n rounds of "turn, follow arrows" (skipping the flag), which brings the token back to p facing forward with the flag kept, and a final "go to p" sends p back to vertex 0. So every run ends in one of just two slots, (0, forward, flag off) or (0, forward, flag on). That is what makes the <a href="#readout">read-out</a> short. Step through it:</p>
+<div class="pan" style="background:var(--bg)">
+<div class="row"><label for="wpa">p</label><select id="wpa"></select><label for="wqa">q</label><select id="wqa"></select><button id="wnew">New scrambled line</button></div>
+<p id="wline" class="small" style="margin:8px 0 0"></p>
+<div class="row" style="margin-top:8px"><button id="wstep" class="pri">Next instruction</button><button id="wrun">Run all</button><button id="wrst">Start over</button></div>
+<div class="memgrid wgrid" id="wgrid"></div>
+<div class="wirebox"><svg class="wire" id="wwire" role="img" aria-label="The sixteen slots through the walk's instructions, with the token's path"></svg></div>
+<p id="wmsg" class="small" aria-live="polite" style="margin:0"></p>
+</div>
+<p>Each column of the wire picture is one instruction, a shuffle made of swaps that the input switches on or off. Only the switched-on swaps are drawn as crossings. Exactly the earlier sections' machinery can carry out each one, so a Collatz number can run this walk. The next section runs the same pipeline on programs small enough to watch digit by digit.</p>
 </div>
 </section>
 
@@ -538,6 +556,46 @@ function mdraw(){$('mbits').innerHTML=mx.map((b,j)=>`<label><input type="checkbo
  $('mmsg').innerHTML=mt===0?`The token starts in slot (0, 0): v = 0 and f = 0. Press <b>Next instruction</b>.`:mt<MP.length?`After instruction ${mt}${mx[MP[mt-1].bit]?'':' (switched off, so nothing moved)'}, the token is in slot (${v}, ${f}), meaning v = ${v} and f = ${f}. Path so far: ${path.map(i=>'('+MS[i]+')').join(' → ')}.`:`Done. The token ends in slot (${v}, ${f}), so the computer's memory reads v = ${v}, f = ${f}. Change the input bits and run again: the program stays the same, and only the switches change.`;
  $('mstep').disabled=mt>=MP.length}
 $('mstep').addEventListener('click',()=>{if(mt<MP.length){mt++;mdraw()}});$('mrun').addEventListener('click',()=>{mt=MP.length;mdraw()});$('mrst').addEventListener('click',()=>{mt=0;mdraw()});
+
+/* the walk as slot shuffles (as in the draft's Lean OrdWalk) */
+const WN=4,wlab=(v,d,f)=>4*v+2*d+f;let wl,wsc,wt=0,WOP=[];
+function wBuild(){const p=+$('wpa').value,q=+$('wqa').value;wsc={};for(let i=0;i<WN-1;i++)wsc[wl[i]]=wl[i+1];
+ const S=()=>{const sw=[];for(let v=1;v<WN;v++)for(let d=0;d<2;d++)for(let f=0;f<2;f++)sw.push([wlab(0,d,f),wlab(v,d,f),v===p]);return{k:'S',name:'go to p',sw,cond:true}};
+ const E=()=>{const sw=[];for(let u=0;u<WN;u++)for(let w=0;w<WN;w++)if(u!==w)for(let f=0;f<2;f++)sw.push([wlab(u,0,f),wlab(w,1,f),wsc[u]===w]);return{k:'E',name:'follow arrows',sw,cond:true}};
+ const F=()=>{const sw=[];for(let v=0;v<WN;v++)for(let f=0;f<2;f++)sw.push([wlab(v,0,f),wlab(v,1,f),true]);return{k:'F',name:'turn',sw,cond:false}};
+ const G=()=>{const sw=[];for(let v=0;v<WN;v++)sw.push([wlab(v,0,0),wlab(v,0,1),v===q]);return{k:'G',name:'flag at q',sw,cond:true}};
+ WOP=[S()];for(let r=0;r<WN;r++)WOP.push(Object.assign(E(),{ph:'round '+(r+1)}),Object.assign(F(),{ph:'round '+(r+1)}),Object.assign(G(),{ph:'round '+(r+1)}));
+ for(let r=0;r<WN;r++)WOP.push(Object.assign(F(),{ph:'undo '+(r+1)}),Object.assign(E(),{ph:'undo '+(r+1)}));WOP.push(S());WOP[0].ph='start';WOP[WOP.length-1].ph='finish'}
+function wPerm(op){const g=[...Array(4*WN).keys()];for(const [a,b,on] of op.sw)if(on){g[a]=b;g[b]=a}return g}
+function wNew(){wl=[...Array(WN).keys()];for(let i=WN-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[wl[i],wl[j]]=[wl[j],wl[i]]}
+ const opt=[...Array(WN).keys()].map(v=>`<option value="${v}">${v}</option>`).join('');$('wpa').innerHTML=opt;$('wqa').innerHTML=opt;$('wpa').value=wl[1];$('wqa').value=wl[2];wt=0;wDraw()}
+function wDraw(){wBuild();const p=+$('wpa').value,q=+$('wqa').value;
+ const arrows=wl.slice(0,-1).map((u,i)=>u+'→'+wl[i+1]);
+ $('wline').innerHTML=`Line: <b>${wl.join(' → ')}</b>. Switches on: arrows ${arrows.join(', ')} (the other ${WN*(WN-1)-arrows.length} possible arrows are off), "go to p" for v = ${p}, "flag at q" for v = ${q}.`;
+ let tok=0;const path=[0];for(let j=0;j<wt;j++){tok=wPerm(WOP[j])[tok];path.push(tok)}
+ const hd=['forward, flag off','forward, flag on','backward, flag off','backward, flag on'];
+ let g='<div></div>'+hd.map(h=>`<div class="h">${h}</div>`).join('');for(let v=0;v<WN;v++){g+=`<div class="h">v = ${v}</div>`;for(let d=0;d<2;d++)for(let f=0;f<2;f++)g+=`<div class="c${wlab(v,d,f)===tok?' tok':''}">(${v},${d},${f})</div>`}$('wgrid').innerHTML=g;
+ const NS2=4*WN,W=40,R=[...Array(NS2).keys()].map(i=>14+i*18),cols=WOP.length,x0=64,w=x0+cols*W+66;let h='';
+ const lab=(x,a)=>R.map((y,i)=>`<text x="${x}" y="${y+4}" text-anchor="${a}" font-size="10" font-family="ui-monospace,Menlo,monospace" fill="var(--ink)">(${i>>2},${(i>>1)&1},${i&1})</text>`).join('');h+=lab(x0-6,'end')+lab(x0+cols*W+6,'start');
+ const yb=R[NS2-1]+18;let pos=0;
+ WOP.forEach((op,j)=>{const a=x0+j*W,b=a+W,gp=wPerm(op),undo=op.ph.startsWith('undo');
+  if(j>0&&WOP[j-1].ph!==op.ph)h+=`<line x1="${a}" x2="${a}" y1="4" y2="${yb+22}" stroke="var(--ln)" stroke-dasharray="2 3"/>`;
+  h+=`<text x="${(a+b)/2}" y="${yb}" text-anchor="middle" font-size="11" font-weight="800" fill="${op.k==='S'?'var(--cl)':op.k==='G'?'#b7791f':undo?'var(--mut)':'var(--tl)'}">${op.k}</text>`;
+  const ls=R.map((_,i)=>({i,on:j<wt&&i===pos}));ls.sort((m,n)=>m.on-n.on);
+  for(const l of ls){const t=gp[l.i];h+=`<path d="M${a} ${R[l.i]} C${a+W/2} ${R[l.i]} ${a+W/2} ${R[t]} ${b} ${R[t]}" fill="none" stroke="${l.on?'var(--cl)':t===l.i?'var(--ln)':'var(--mut)'}" stroke-width="${l.on?3.5:t===l.i?1.2:1.6}"/>`}
+  if(j<wt)pos=gp[pos]});
+ for(let j=0;j<=cols;j++)for(const y of R)h+=`<circle cx="${x0+j*W}" cy="${y}" r="2.5" fill="var(--ink)"/>`;
+ const phs=[];WOP.forEach((op,j)=>{if(!phs.length||phs[phs.length-1].ph!==op.ph)phs.push({ph:op.ph,j0:j,j1:j});else phs[phs.length-1].j1=j});
+ for(const ph of phs)h+=`<text x="${x0+(ph.j0+ph.j1+1)*W/2}" y="${yb+16}" text-anchor="middle" font-size="10" fill="var(--mut)">${ph.ph==='start'||ph.ph==='finish'?'':ph.ph}</text>`;
+ const sv=$('wwire');sv.setAttribute('viewBox',`0 0 ${w} ${yb+24}`);sv.style.minWidth='760px';sv.innerHTML=h;
+ const v=tok>>2,d=(tok>>1)&1,f=tok&1,desc=`vertex ${v}, facing ${d?'backward':'forward'}, flag ${f?'on':'off'}`;
+ const truth=wl.indexOf(p)<wl.indexOf(q);
+ if(wt===0)$('wmsg').innerHTML=`The token starts in slot (0, 0, 0): vertex 0, facing forward, flag off, whatever the input. Press <b>Next instruction</b>. Letters under the wires: <b style="color:var(--cl)">S</b> go to p, <b style="color:var(--tl)">E</b> follow arrows, <b style="color:var(--tl)">F</b> turn, <b style="color:#b7791f">G</b> flag at q (grey letters: the undo rounds).`;
+ else if(wt<WOP.length){const op=WOP[wt-1],nOn=op.sw.filter(x=>x[2]).length;$('wmsg').innerHTML=`Instruction ${wt} of ${WOP.length} (${op.ph}: ${op.name}). ${op.cond?`${nOn} of its ${op.sw.length} possible swaps ${nOn===1?'is':'are'} switched on by the input.`:'It is always on.'} The token is in slot (${v}, ${d}, ${f}): ${desc}.`}
+ else $('wmsg').innerHTML=`Done after ${WOP.length} instructions. The token is in slot (${v}, ${d}, ${f}): ${desc}. So the answer is that p ${f?'comes':'does not come'} before q, and it ${f===(truth?1:0)&&v===0&&d===0?'matches the line':'does not match (bug!)'}. Change p, q or the line: the token always ends at (0, 0, 0) or (0, 0, 1).`;
+ $('wstep').disabled=wt>=WOP.length}
+$('wstep').addEventListener('click',()=>{if(wt<WOP.length){wt++;wDraw()}});$('wrun').addEventListener('click',()=>{wt=WOP.length;wDraw()});$('wrst').addEventListener('click',()=>{wt=0;wDraw()});
+$('wnew').addEventListener('click',wNew);$('wpa').addEventListener('change',()=>{wt=0;wDraw()});$('wqa').addEventListener('change',()=>{wt=0;wDraw()});
 
 /* read-out: parities of two slots split */
 let RO=null,RY=null;
@@ -893,7 +951,7 @@ $('cpnext').addEventListener('click',()=>{cpStop();const s=cpR.segs.find(s=>s.to
 $('cpfin').addEventListener('click',()=>{cpStop();cpT=cpR.N;cpDraw()});$('cprst').addEventListener('click',()=>{cpStop();cpT=0;cpDraw()});
 $('cpall').addEventListener('click',cpAll);
 
-hero();twins();mdraw();lsdraw();fdraw();ddraw();dinv();dmap();newLine();setWidth(3);sw();swcopy();stage();pack();cpLoad(0);drawChart($('schR'),[]);drawChart($('schS'),[]);
+hero();twins();wNew();mdraw();lsdraw();fdraw();ddraw();dinv();dmap();newLine();setWidth(3);sw();swcopy();stage();pack();cpLoad(0);drawChart($('schR'),[]);drawChart($('schS'),[]);
 }
 </script>
 <script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('#hx,#tx,#tk').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
