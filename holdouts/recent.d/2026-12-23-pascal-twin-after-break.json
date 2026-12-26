@@ -3,7 +3,7 @@
  "prs": [],
  "kind": "structure",
  "title": "1RB0LF_1RC1RB_1RD0RA_1RE0RE_1LF---_0LD1LA after its partner's halt: the same list program from a new state",
- "text": "At the break where 1RB0LE_1RC1RB_1RD0RA_0RE---_1LF1LA_1LA1LF halts, this machine goes on. Lean (kernel): two steps later it is tied to the partner again, started in E on the break tape with two cells changed, and it can halt only at the next break of that run. Computation on raw tapes: that run is the Pascal list program again, from a crossing state whose far part is the 184,168,204-letter zone that blocked the partner. Run on with exact block jumps, the list program does not fail in the next 3.8e10 list steps (nine more epochs, zone 2.9e10 letters); the run stopped there.",
+ "text": "At the break where 1RB0LE_1RC1RB_1RD0RA_0RE---_1LF1LA_1LA1LF halts, this machine goes on. Lean (kernel): two steps later it is tied to the partner again, started in E on the break tape with two cells changed, and it can halt only at the next break of that run. Computation on raw tapes: that run is the Pascal list program again, from a crossing state whose far part is the 184,168,204-letter zone that blocked the partner. Run on with exact block jumps, the list program does not fail in the next 6.8e10 list steps (ten more epochs, zone 5.1e10 letters); the run stopped there.",
  "rests": "Lean kernel for the hand-over; trusted computation for the list states and the run",
  "machines": [
   "1RB0LF_1RC1RB_1RD0RA_1RE0RE_1LF---_0LD1LA"

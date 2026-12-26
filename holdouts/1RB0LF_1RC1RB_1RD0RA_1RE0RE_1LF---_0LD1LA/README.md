@@ -35,7 +35,7 @@ writes 0 and goes on (`break_one`). Two steps later it is tied to the partner ag
 with two cells changed (`lean/AfterBreak.lean`), and that run of the partner is again a run of the Pascal list
 program, from a crossing state with a far part of 184,168,204 letters (section "After the break" below). So this
 machine's question is now: does the list program fail again from that state, and which break follows. It does not fail in the next
-38,389,574,205 list steps (nine more epochs).
+68,159,128,812 list steps (ten more epochs).
 
 - **Lean, kernel** (`lean/Rules.lean`, from `py/rules.py`): `b_run`, `a_right`, `b_right`, `a_left`, `f_left`,
   `d_left`, `halt_shape0`, `halt_shape1`, `halt_after_shape`. `lean/Blank.lean`: no halt in 10^7 steps.
@@ -155,7 +155,7 @@ partner (184,168,219 letters) is now the far part of an ordinary crossing.
 
 **3. The list program run on from that state (trusted computation, the partner's `c/jump.cpp`, longrun job
 `1RB0LF_1RC1RB_1RD0RA_1RE0RE_1LF---_0LD1LA-pascal-jump-after-break`).** List steps are counted from the state of
-step 2 (list step 0). No failure in 38,389,574,205 list steps (25 December 2026, 10:06 UTC; the job is stopped there and
+step 2 (list step 0). No failure in 68,159,128,812 list steps (26 December 2026, 00:42 UTC; the job is stopped there and
 can be resumed from its checkpoint). E reads the last 1 at list
 step 1 (during the first crossing), at 185,003,301 and 185,003,306 (zone 323,126,920 letters), at 509,553,102 (zone
 566,897,526 letters, nearest letters `1010001010100010`, the same sixteen as at the partner's fatal moment), at
@@ -163,9 +163,11 @@ step 1 (during the first crossing), at 185,003,301 and 185,003,306 (zone 323,126
 3,830,829,112 (zone 3,061,570,954 letters), at 6,906,239,165 (zone 5,371,584,676 letters, nearest letters
 `1010010001000000`), at 12,302,257,006 (zone 9,424,702,576 letters, nearest letters
 `1010001010100010`), at 21,769,512,775 (zone 16,535,819,950 letters, nearest letters
-`1010100000101000`) and at 38,380,083,372 and 38,380,083,378 (zone 29,012,424,717 letters, nearest letters `1010001010100100`); each time the next crossing starts without a failure. At 38,380,083,378 E
+`1010100000101000`), at 38,380,083,372 and 38,380,083,378 (zone
+29,012,424,717 letters, nearest letters `1010001010100100`) and at 67,523,496,345 (zone 50,902,798,785 letters, nearest letters
+`101000000`); each time the next crossing starts without a failure. At 38,380,083,378 E
 reads the last 1 during a crossing (near part 22 letters), as at list step 1 and nowhere between, and the first turn
-after it has no witness; the run goes on without a failure. The epochs are
+after it has no witness; at 67,523,496,345 the same happens again (near part 9 letters). The run goes on without a failure. The epochs are
 again about 1.75 times apart. The block size matters for speed: `LB=14` is about 3.7 times faster than `LB=12` at a
 zone of 6·10^8 letters and gives the byte-identical state (compared after 10^6 list steps); the job ran with `LB=12`
 to list step 9.7·10^8, then `LB=14`, and `LB=15` from 1.9·10^9, about 18.5 hours on one core for the five epochs.
@@ -185,7 +187,13 @@ On 25 December the same jump was applied once more inside the window
 minute instead of 13), checked in the same way: the byte-identical checkpoint after 2·10^8 steps from list step 0 and after 3·10^6 steps from 13,914,306,040.
 The eighth epoch took about 5 hours, its last 7.7·10^9 steps about 3 hours with this build. The ninth
 (`LB=19 LB2=19 LBI=11`) took about 5.7 hours of running. The program
-now holds the list about twice in memory at the turn of an epoch, instead of five times or more. A tenth would end near list step 6.8·10^10 with a checkpoint of about 6 GB.
+now holds the list about twice in memory at the turn of an epoch, instead of five times or more. The tenth crossing is
+the second one with a blank near end (after the first), which the nested blocks did not cover yet. For it `c/jump.cpp` got
+them there too, a third level (`LBM`), and small scans that no longer enter a parallel region: about 270 million list
+steps a minute (`LB=22 LB2=22 LBM=16 LBI=10`, from list step 3.99·10^10 on), checked as before (byte-identical after
+2·10^8 steps from list step 0, and at the real size). The tenth epoch took
+about 3.7 hours of running, with a peak of about 13 GB of memory; its checkpoint has about 6 GB. The next epoch would not fit
+in the 15 GB of these machines without further changes.
 A failure would be recorded with its list state (`fail.bin`) and then needs the raw replay to see which break
 follows.
 
