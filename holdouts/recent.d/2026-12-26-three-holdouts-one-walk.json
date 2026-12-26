@@ -1,0 +1,13 @@
+{
+ "date": "2026-12-26",
+ "prs": [],
+ "kind": "structure",
+ "title": "Three holdouts are one Collatz-like walk, now proved",
+ "text": "1RB0RE_1LC0RA_0LD0LB_1RE0LB_1RF---_0RB0RC, 1RB---_0RC0RD_1LD0RF_0LE0LC_1RA0LC_1RC0RA and 1RB0LD_1RC---_0RD0RE_1LE0RF_0LA0LD_1RD0RB have the same table and start in different states. The rule for their runs, so far read off simulations, is now proved in Lean for every size: one number k is multiplied by about 5/2 or by 1/2 each round, depending on its last binary digit. None of them halts unless k falls back to a small value or a block of about 4k ones is used up first. In 100,000,008 rounds each, more than 10^(9.6*10^6) steps, neither happened. All three stay open.",
+ "rests": "Lean for the rule (kernel; the first steps of two of the three machines use native_decide); the long runs are trusted computation",
+ "machines": [
+  "1RB0RE_1LC0RA_0LD0LB_1RE0LB_1RF---_0RB0RC",
+  "1RB---_0RC0RD_1LD0RF_0LE0LC_1RA0LC_1RC0RA",
+  "1RB0LD_1RC---_0RD0RE_1LE0RF_0LA0LD_1RD0RB"
+ ]
+}
