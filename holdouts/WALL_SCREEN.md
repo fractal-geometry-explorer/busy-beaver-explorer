@@ -235,3 +235,16 @@ screen above at that end; the stretch protects the machine only where the set cl
 **No new candidate.** Where the set closes, the machines are the ones already known from the first two screens. In `1RB0RC_1LC0RB_1RE1LD_0LB0LF_---0RA_1LB1LD`
 and `1RB0RE_1RC1RE_1LD1LC_0RB0LC_1RF0RB_---1RA` the setback still grows with the run (91 cells for the first after 6·10^10 steps), so a bound is not in
 sight. In all other cases the stretch is safe but a halt inside the tape is not excluded.
+
+## How much a bad tape can destroy, against what the machine has (26 December 2026)
+
+A stretch is safe if it is longer than anything the rest of the tape could ever destroy. The numbers for bad tapes come from hill climbs, so the true worst case can be larger. Nothing
+here is proved, and none of the machines is settled.
+
+| machine | cells lost to bad tapes of 20, 40, 80 cells | per cell | stretch / rest of the tape in the machine's own run | would a limit in step with the length be enough? |
+|---|---|---|---|---|
+| `1RB1RA_0LC0RF_1LD1LC_1RE1LB_---0RA_1RF0RD` | 23, 37, 57 | 0.7 to 1.2 | 24 (3·10^7 visits) | yes, by a wide margin |
+| `1RB1LA_1RC1RD_0LA0LD_1RE1LC_0RF0LF_---0RA` | 29, 54, 104 | 1.25 | about 6 (3·10^9 steps) | yes |
+| `1RB0RD_0LC1LD_1RA1LA_1RE1LB_---0RF_1RA1RF` | 8, 15, 23 | 0.3 to 0.4 | 0.27 (4.8·10^9 steps) | no |
+
+So for the first two the missing statement is short: a tape of n cells beside the stretch never destroys more than a fixed multiple of n. Details are in the READMEs of the machines.

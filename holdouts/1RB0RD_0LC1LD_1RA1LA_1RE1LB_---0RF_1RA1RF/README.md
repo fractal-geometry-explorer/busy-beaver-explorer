@@ -342,3 +342,19 @@ cells for rows of 13, 26, 52, 104 and 208 copies (blocks of 401 and 403 cells; w
 So, as far as these rows show, no argument can work that allows every left part or long rows of this word. This is why the method that decided
 [`1RB0RF_1LC0RC_0LD1LC_1RE1LB_1RF---_1LE1RA`](../1RB0RF_1LC0RC_0LD1LC_1RE1LB_1RF---_1LE1RA/) does not carry over as it stands. A proof must first show that the machine's own left part
 has no such rows, or that a row costs its own length to build.
+
+## A bound in step with the length of the left part would not be enough (26 December 2026)
+
+Computed, not proved; the machine stays open.
+
+- **How much a bad left part takes.** A hill climb over left parts without `00` (`c/worst_left_part.cpp`) finds losses of the block of 8, 15 and 23
+  cells for left parts of 20, 40 and 80 cells. These are lower limits for the worst case: about 0.3 to 0.4 cells per cell of the left part.
+- **What the machine has.** Its block is 0.15, 0.20, 0.25, 0.26 and 0.27 times as long as the part left of it at steps 5.9·10^7, 1.8·10^8, 5.3·10^8,
+  1.6·10^9 and 4.8·10^9 (52,204 cells against 193,871). So even a proof that a left part of n cells never takes more than about 0.3 n cells would not
+  protect the block. A proof has to use what the left part looks like, not only how long it is.
+- **Prices for short pieces do not help at all.** `py/window_prices.py K` looks for a price of 0 or more for each group of K + 1 neighbouring cells, and a
+  number for each local situation, that together pay for every cell the block loses. For K = 4 to 8 the best prices leave every lost cell unpaid, the same as
+  no prices.
+
+      g++ -O3 -march=native -o worst_left_part c/worst_left_part.cpp && ./worst_left_part 80 3e4 55 1500 8     # 1 minute
+      python3 py/window_prices.py 8                                                                         # seconds, needs scipy
