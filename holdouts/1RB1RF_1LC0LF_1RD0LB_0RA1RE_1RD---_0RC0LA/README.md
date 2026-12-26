@@ -352,6 +352,34 @@ What is left for a proof that neither machine of a pair halts: a set of extended
 that the pass never leaves, and on which it is always defined. Between overflows this is done
 (`no_halt_until_overflow`); the excursion after an overflow is the open part.
 
+## Every end move by four token rules (26 December 2026)
+
+The end move (from the return arrival, or an E-turn at the groups' end, to the next carry start) is one left-to-right
+reading of the old tape `y`. The head keeps one open group `(10)^p (11)^q` (nearest first) on its left, in state D,
+and reads `y` in tokens (`lean/Scan.lean`, kernel; each rule is a run of 2 to 16 steps for any tape around):
+
+| token | what happens |
+|---|---|
+| `10` | q grows by 1 (`r10`) |
+| `0100` | the open group is closed and `(10)^2` opens; if q = 0 it joins the open group instead (`r0100`) |
+| `0010` | if q = 0, p grows by 2 (`r0010a`); else one `11` is taken back and `(10)^3` opens, joining when q = 1 (`r0010b`) |
+| `0101`, or blank | the next carry start; an open group with q = 0 is a run of `10` that the carry crosses (`r0101`, `rblank`, `rcross`) |
+
+`scan` is this reading on words and `scan_sound_aux` its proof. `spass` is `xpass` with these end moves instead of the
+26 families, the normal end and `f12`; `spass_sound` proves it, and `never_halt_A'`, `never_halt_E'` give: if `spass` can
+be repeated for ever from the start frame, neither machine of the pair halts. `scan` fails only on an old tape that
+does not split into the tokens (for example `11`, `0110`, or `000` right after a token).
+
+The family list was not complete. On random counter tapes (`py/xpass_fast.cpp` with a random-tape driver, 69,000
+tapes, 240,000 overflows) `xpass` got stuck on about one tape in a hundred; `spass` never did, and none of those
+tapes stopped in 10^8 steps of the plain table. `xpass_fast -tok` runs `spass`: 600,000,000 passes from each start, the
+same frames as `xpass` on the first 20,000 passes, and the same as a Python copy of `scan` on the first 3,000
+(`py/xpass_fast_check.py PROGRAM K -tok`).
+
+What is left is a statement about words alone: the old tape always splits into tokens, and the turns stay defined.
+In the random runs the only overflows that could break this are ones that come while the old tape starts with `000`,
+and none did. Searches for a closed set that keep 2 to 6 near groups and the front of the old tape did not close.
+
 ## Does it halt?
 
 The only halt is E reading 1, and E is entered only from D reading 1 (D1 = 1RE): the machine stops exactly when the
@@ -395,6 +423,7 @@ applies whole sweeps symbolically, so that the run can go beyond 10^11.
 - `py/excursion_moves.py`, `py/excursion_families.txt`, `py/excursion_lean.py`, `py/excursion_fam_lean.py`: the end-move
   catalogue and the generators of `lean/ExcursionRaw.lean` and `lean/ExcursionFam.lean`; `lean/Excursion.lean`,
   `lean/XPass.lean`: the extended pass (`xpass_sound`); `py/xpass.py`: its Python twin, checked against the macro model.
+- `lean/Scan.lean`: the end move as four token rules (`spass`).
 - `lean/Union.lean`, `lean/Link.lean`, `lean/Start.lean`: the shared table, the four machines that follow it, the start from
   blank tape; `py/xpass_fast.cpp`, `py/xpass_fast_check.py`: the pass compiled, and its comparison with `py/xpass.py`.
 - `py/shape_screen.py`: the shape screen (random counter words, and tapes of the run with runs and digits
@@ -429,7 +458,8 @@ python3 holdouts/1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RD---_0RC0LA/py/group_macro.py 874
 python3 holdouts/1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RD---_0RC0LA/py/xpass.py real /tmp/f874.txt 9000   # 5,909 of 5,909 passes, 4 minutes
 python3 holdouts/1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RD---_0RC0LA/py/xpass.py syn 21 25 2500                # xpass vs macro on sampled overflow tapes
 g++ -O2 -o /tmp/xpass_fast holdouts/1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RD---_0RC0LA/py/xpass_fast.cpp && /tmp/xpass_fast A 6e8 && /tmp/xpass_fast E 6e8   # 2 minutes
-(cd holdouts/1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RD---_0RC0LA/py && python3 xpass_fast_check.py /tmp/xpass_fast 5000)
+(cd holdouts/1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RD---_0RC0LA/py && python3 xpass_fast_check.py /tmp/xpass_fast 5000 && python3 xpass_fast_check.py /tmp/xpass_fast 3000 -tok)
+/tmp/xpass_fast A 6e8 -tok && /tmp/xpass_fast E 6e8 -tok   # 2 minutes
 (cd holdouts/1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RD---_0RC0LA/py && python3 slot_farwin.py 6 slot_farwin_seeds.txt)   # 1 minute
 (cd holdouts/1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RD---_0RC0LA/py && python3 slot_deepclose.py && python3 slot_nearwin.py 4 slot_nearwin_seeds.txt)
 python3 holdouts/1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RD---_0RC0LA/py/slot_chainrun.py 2 24 30000   # 30 minutes

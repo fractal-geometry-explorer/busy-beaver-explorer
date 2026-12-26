@@ -1,6 +1,7 @@
 // Fast run of `tpass` (lean/Start.lean) from `startA` or `startE`: the group pass of the table U89727 (lean/Union.lean)
 // with excursions and overflows, for the four machines of lean/Link.lean at once.
-//   g++ -O2 -o xpass_fast xpass_fast.cpp && ./xpass_fast A|E PASSES [-dump K]
+//   g++ -O2 -o xpass_fast xpass_fast.cpp && ./xpass_fast A|E PASSES [-dump K] [-tok]
+// With -tok the end moves are those of `spass` (lean/Scan.lean): four token rules instead of the list of families.
 // Prints the overflows, the step count (estimate: 4.74 steps per cell of the carried groups, good to 1%), the last frame
 // and how often each end move was used; exit code 1 and the word UNDEFINED at a move that is not in the list.
 // py/xpass_fast_check.py compares it with py/xpass.py pass by pass.
@@ -45,7 +46,31 @@ static int alt() { trim(); if (!old_.empty()) return -1; size_t n = buf.size() -
 static void front(const string &w) { if (w.size() <= at) { at -= w.size(); buf.replace(at, w.size(), w); } else { buf = w + buf.substr(at); at = 0; } }
 static void sety(const string &w) { buf = w; at = 0; old_.clear(); }
 static map<string, ll> used;
-static bool endC() {                                    // `gs` already holds the core's result
+static bool TOK = false;                                 // -tok: the end moves of lean/Scan.lean (`scan`)
+static char cell(size_t i) { return open_(i + 1) ? buf[at + i] : '0'; }   // blank beyond the old tape
+static bool tokscan(int p, ll q) {
+  if (cell(0) != '0') return false;
+  size_t i = 1;
+  for (;;) {
+    char a = cell(i), b = cell(i + 1);
+    if (a == '1' && b == '0') { q++; i += 2; continue; }
+    string t = {a, b, cell(i + 2), cell(i + 3)};
+    if (t == "0100") { if (q == 0) p += 2; else { push(p, q); p = 2; q = 0; } i += 4; continue; }
+    if (t == "0010") { if (q == 0) p += 2; else if (q == 1) { p += 3; q = 0; } else { push(p, q - 1); p = 3; q = 0; } i += 4; continue; }
+    string w;
+    if (t == "0101") {
+      open_(i + 4); at = min(buf.size(), at + i + 4);
+      if (q == 0) { for (int k = 0; k < p; k++) w += "01"; } else push(p, q);
+      front(w + "0"); return true;
+    }
+    open_(i); at = min(buf.size(), at + i);
+    if (!restblank()) return false;
+    if (q == 0) { for (int k = 0; k < p; k++) w += "01"; } else push(p, q);
+    sety(w); return true;
+  }
+}
+static bool endC() {
+  if (TOK) { used["scanC"]++; return tokscan(2, 0); }                                    // `gs` already holds the core's result
   int j = alt(); ll k;
   if (j >= 0) { int e = j + 1; if (e == 1) sety("0101"); else { push(2, e - 1); sety(""); } used["nC"]++; return true; }
   if (!gs.empty() && lit("000100101")) { front("010101010"); used["f12"]++; return true; }   // the three cells next to the head are 1
@@ -67,6 +92,7 @@ static bool endC() {                                    // `gs` already holds th
   return false;
 }
 static bool endE(int P) {
+  if (TOK) { used["scanE"]++; return P >= 1 && tokscan(P, 2); }
   int j = alt(); ll k;
   if (j >= 0) { int e = j + 1; push(P, e == 1 ? 2 : e + 1); sety(""); used["nE"]++; return true; }
 #define E_LIT(name, w, PP, Q, y) if (lit(w)) { push(PP, Q); front(y); used[name]++; return true; }
@@ -123,7 +149,8 @@ static int pass() {
   npass++; return endC();
 }
 int main(int argc, char **argv) {
-  ll N = atof(argv[2]), dump = argc > 4 ? atoll(argv[4]) : 0;
+  ll N = atof(argv[2]), dump = 0;
+  for (int i = 3; i < argc; i++) { if (!strcmp(argv[i], "-tok")) TOK = true; if (!strcmp(argv[i], "-dump") && i + 1 < argc) dump = atoll(argv[i + 1]); }
   if (argv[1][0] == 'A') { gs = {{1, 3, 1}, {6, 8, 1}, {2, 3, 1}, {5, 1, 1}, {6, 1, 1}}; buf = "010101"; } else { gs = {{1, 3, 1}, {5, 1, 2}}; buf = ""; }
   while (npass < N) { if (dump && npass < dump) { string s; printf("D "); for (int i = (int)gs.size() - 1; i >= 0; i--) for (ll k = 0; k < gs[i].n; k++) printf("%d.%lld ", gs[i].p, gs[i].q); open_(200); printf("| %s\n", buf.substr(at, 200).c_str()); }
     if (!pass()) { printf("UNDEFINED "); show(stdout, true); return 1; } }

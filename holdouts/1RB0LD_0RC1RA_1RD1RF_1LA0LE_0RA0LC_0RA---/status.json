@@ -10,7 +10,7 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 25 December 2026.",
+ "asof": "Status as of 26 December 2026.",
  "verdict": [
   "<b>The question is open.</b> Lean proves no halt in the first 10<sup>7</sup> steps and proves the sweeps and the turn at the right end for every length (<code>lean/Sweep.lean</code>). The plain C simulator finds no halt in the first 10<sup>11</sup> steps. The counter at the left, which decides where each sweep turns back, is described only from observation. The counter is decoded: this machine follows, step for step, the table for which the counter rules of 1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RD---_0RC0LA are proved, so those rules hold here. What is left is to show that they can be applied for ever."
  ],
@@ -105,6 +105,12 @@
    "title": "600 million counter passes without an unknown move",
    "text": "A compiled copy of the proved pass runs 600,000,000 passes from that frame, about 2.2&middot;10<sup>18</sup> steps, and every move is one of the proved ones. The carry runs off the top 9, 35, 2,210 and 13,988,797 passes in. The copy agrees with the Python form of the Lean definition on the first 5,000 passes. Other accelerators ran this pair further; the point here is that no further kind of move turned up.",
    "where": "<code>holdouts/1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RD---_0RC0LA/py/xpass_fast.cpp</code>, <code>xpass_fast_check.py</code>"
+  },
+  {
+   "level": "kernel",
+   "title": "Every end move by four token rules",
+   "text": "After each return the head reads the old tape on its right in four kinds of pieces (10, 0100, 0010, and 0101 or blank, which ends the move) and keeps one open group on its left. Lean proves this reading for every tape. It replaces the 26 end-move families found before, which missed some moves: on 69,000 random counter tapes (240,000 overflows) the old list was stuck about once in a hundred tapes, the token reading never. So neither machine of the pair halts if the token pass can be repeated for ever from the start frame, and it can fail only on an old tape that does not split into these pieces.",
+   "where": "<code>scan_sound_aux</code>, <code>spass_sound</code>, <code>never_halt_E'</code>, <code>holdouts/1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RD---_0RC0LA/lean/Scan.lean</code>"
   },
   {
    "level": "open",
