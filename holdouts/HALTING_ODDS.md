@@ -11,15 +11,15 @@ Route `decode` (no random model yet) is the decode queue; target `regular` means
 | certify the halt found (`verify`) | 1 |
 | a halt hunt pays (`hunt`) | 2 |
 | probably halts, out of reach (`neither`) | 27 |
-| a proof is the only route (`proof`) | 137 |
-| work out the model (`model`) | 44 |
-| decode first (`decode`) | 163 |
+| a proof is the only route (`proof`) | 139 |
+| work out the model (`model`) | 43 |
+| decode first (`decode`) | 162 |
 
 | target | machines |
 |---|---:|
-| `unknown` | 174 |
+| `unknown` | 172 |
 | `regular` | 59 |
-| `exact` | 32 |
+| `exact` | 34 |
 | `word` | 35 |
 | `coin` | 22 |
 | `power` | 21 |
@@ -224,7 +224,7 @@ Route `decode` (no random model yet) is the decode queue; target `regular` means
 | work out the model | [`1RB0RB_1LC1RA_1LF0LD_0LE1LD_1RA1LC_---1LA`](1RB0RB_1LC1RA_1LF0LD_0LE1LD_1RA1LC_---1LA/README.md) | no model yet | negligible: the disturbance front reaches the old zone only near d = 2,600 doublings (about 3*2^2600 sweeps), extrapolated | unknown | low |
 | work out the model | [`1RB0RB_1RC1RA_0LD1LC_0RA1LE_1LF0LC_---1LA`](1RB0RB_1RC1RA_0LD1LC_0RA1LE_1LF0LC_---1LA/README.md) | no model yet | negligible: the old zone is frozen until the new zone eats a block of 403,835 letters; the front reaches it near d = 122,000 doublings (extrapolated) | unknown | low |
 | work out the model | [`1RB1LD_1RC0RC_1LD1RB_1LF0LE_0LA1LE_---1LB`](1RB1LD_1RC0RC_1LD1RB_1LF0LE_0LA1LE_---1LB/README.md) | no model yet | negligible: the next arrival at the left end is a reset, not a halt, about 10^2500 sweeps away (extrapolated) | unknown | low |
-| work out the model | [`1RB1RD_1LC0LE_1RA0LB_1RB---_0LF0RC_0RA1LE`](1RB1RD_1LC0LE_1RA0LB_1RB---_0LF0RC_0RA1LE/README.md) | not estimated | not estimated | unknown | low |
+| a proof is the only route | [`1RB1RD_1LC0LE_1RA0LB_1RB---_0LF0RC_0RA1LE`](1RB1RD_1LC0LE_1RA0LB_1RB---_0LF0RC_0RA1LE/README.md) | about 10^-32 or less (taken over from its partner table) | negligible | exact | medium |
 | work out the model | [`1RB1RD_1LC0RD_0LE1RD_1RA0RB_---1LF_1RA0LF`](1RB1RD_1LC0RD_0LE1RD_1RA0RB_---1LF_1RA0LF/README.md) | no model yet (no halting residue combination identified; 100,000 reorganisations passed without one) | unknown | unknown | low |
 | work out the model | [`1RB1RF_1LC0LB_1RE1LD_1RE0LB_1RA0RE_---0RC`](1RB1RF_1LC0LB_1RE1LD_1RE0LB_1RA0RE_---0RC/README.md) | no model yet | unknown | unknown | low |
 | work out the model | [`1RB1RF_1RC0LD_1LB1RA_1RE1LE_0RC0LB_0RB---`](1RB1RF_1RC0LD_1LB1RA_1RE1LE_0RC0LB_0RB---/README.md) | not quantified (small if any) | negligible | unknown | low |
@@ -275,7 +275,7 @@ Route `decode` (no random model yet) is the decode queue; target `regular` means
 | decode first | [`1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA`](1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA/README.md) | no model yet | unknown | unknown | low |
 | decode first | [`1RB0LC_1RC0RA_1LA0LD_1LE0RB_1LC1LF_0LA---`](1RB0LC_1RC0RA_1LA0LD_1LE0RB_1LC1LF_0LA---/README.md) | no model yet | unknown | unknown | low |
 | decode first | [`1RB0LC_1RC0RA_1LA0LD_1LE0RB_1RD1LF_0LA---`](1RB0LC_1RC0RA_1LA0LD_1LE0RB_1RD1LF_0LA---/README.md) | no model yet | unknown | unknown | medium |
-| decode first | [`1RB0LC_1RC0RF_1LA0LD_0LE0RA_0RB1LD_0LA---`](1RB0LC_1RC0RF_1LA0LD_0LE0RA_0RB1LD_0LA---/README.md) | no model yet | unknown | unknown | low |
+| a proof is the only route | [`1RB0LC_1RC0RF_1LA0LD_0LE0RA_0RB1LD_0LA---`](1RB0LC_1RC0RF_1LA0LD_0LE0RA_0RB1LD_0LA---/README.md) | about 10^-32 or less (taken over from its partner table) | negligible | exact | medium |
 | a proof is the only route | [`1RB0LC_1RC1RA_0LD0LF_0LB0LE_1LA1LD_---0RA`](1RB0LC_1RC1RA_0LD0LF_0LB0LE_1LA1LD_---0RA/README.md) | below 10^-800 (heuristic) | negligible | exact | medium |
 | decode first | [`1RB0LC_1RC1RA_0RD1LE_1RE1RF_1LC0RB_---1RD`](1RB0LC_1RC1RA_0RD1LE_1RE1RF_1LC0RB_---1RD/README.md) | no model yet | unknown | unknown | low |
 | decode first | [`1RB0LC_1RC1RA_1RD0RF_0LE---_1LA1LE_0RA1LD`](1RB0LC_1RC1RA_1RD0RF_0LE---_1LA1LE_0RA1LD/README.md) | no model yet | unknown | unknown | low |

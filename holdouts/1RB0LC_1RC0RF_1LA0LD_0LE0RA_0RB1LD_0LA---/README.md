@@ -16,6 +16,42 @@ bbchallenge id 101586. One of the six-state holdouts whose halting from blank ta
 Open. Lean: only the generated files (halting configurations; no halt in 10^4 steps by the kernel, 10^7 by
 `native_decide`). C: no halt in 10^9 steps.
 
+## It runs a well-studied table from another state (26 December 2026)
+
+**The machine halts from blank tape if and only if the table of `1RB0RE_1LC0RA_1LA1LD_1LA---_0RF0LB_0LD1RE` halts from blank tape started in
+state B** (Lean, kernel: `m2_halts_iff` in [`bb6-holdout/lean/BB6/Starts.lean`](../../bb6-holdout/lean/BB6/Starts.lean)). Where that table writes a 1 and turns, this machine leaves a 0 and puts the 1 back with two extra steps. Otherwise the two runs go step for step, in the mirror.
+
+That machine has its own folder, [`bb6-holdout/`](../../bb6-holdout/README.md), and almost everything there is about the table,
+not about its start:
+
+- **The rule.** The tape is stripes `1010...` with a few marks in them: a gap `000`, markers `11`, walls `00` and blocks `111`.
+  The gap travels right once per round and halves the distance to the next marker. All the rules are Lean theorems. This is the
+  halving and merging of blocks described on this page.
+- **Clean tapes.** Again and again the tape is one gap and one marker at the end, so one number, the width W. From blank tape this machine is
+  there first with W = 8, at step 27.
+- **What a halt needs** (Lean, kernel: `m2_halt_clean`, `bb6-holdout/lean/thm/OtherStarts.lean`): the run first reaches a clean tape with
+  W at least 65,540, W = 2 mod 6, and W/2 in one of the classes that the tree of `bb6-holdout` leaves open at every depth, and
+  halts from there. At 36 binary digits those classes are 2.9 in 100,000 of all W/2 (evaluated there for W from 2^20 on).
+- **No halt before the tape is 2^65 cells wide, about 10^57 steps** (trusted computation): the exhaustive check of `bb6-holdout` took every
+  clean tape below 2^65 to a wider one without a halt, whichever run it belongs to. The number of steps is an estimate, 0.0224 W^3.
+- **Its own run followed by the rule** (trusted): no halt to W = 274,877,906,948 (2^38, about 5·10^32 steps), 15,152,774,812 clean
+  tapes, 77,075,018,636 rounds. Against the plain machine, every round start agrees in 10^10 steps.
+
+**Three machines, three runs that never meet.** The table started in state A is `1RB0RE_1LC0RA_1LA1LD_1LA---_0RF0LB_0LD1RE` itself, in state B it is
+`1RB0LC_1RC0RF_1LA0LD_0LE0RA_0RB1LD_0LA---`, in state C it is `1RB1RD_1LC0LE_1RA0LB_1RB---_0LF0RC_0RA1LE`. The number of 1s plus a weight for the state
+never changes mod 3, and it differs for the three starts, so no tape of one run ever occurs in another, not even shifted
+(`starts_never_meet`). The widths of clean tapes are 4, 2 and 0 mod 6. So these are three separate halting questions about one
+rule, and a proof that no clean tape leads to a halt would settle all three.
+
+**Odds.** The estimate for the partner is about 10^-32 or less for a halt beyond 2^59, and nothing in it depends on the start, so it is
+taken over here. It rests on measured frequencies, not on a proof.
+
+```sh
+bb6-holdout/lean/check_starts.sh                       # Lean, about a minute (LEAN=, LEANLIB= as in check.sh)
+cd bb6-holdout/blankrun && gcc -O3 -march=native -o cells cells.c && ./cells 1RB0LC_1RC0RF_1LA0LD_0LE0RA_0RB1LD_0LA--- D -1 8 10000000000
+gcc -O3 -march=native -o three three.c && ./three 274877906944 B     # about half an hour
+```
+
 ## What it does
 
 The tape is an alternating stretch `(10)^n` with one or two marker 1s cutting it into near-equal pieces:
