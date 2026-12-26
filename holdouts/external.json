@@ -24104,6 +24104,32 @@
       ]
      }
     }
+   },
+   "external_proof": {
+    "claim": "nonhalting",
+    "by": "Eric Marion (github.com/emmarion; proof written by AI agents, Claude and Astra)",
+    "url": "https://github.com/emmarion/bb6-175438",
+    "commit": "0aedd0ad",
+    "date": "2026-12-26",
+    "full": true,
+    "compiled": {
+     "coq": "8.20.1",
+     "date": "2026-12-26",
+     "files": 8766,
+     "cpu_hours": 12.3,
+     "theorems": [
+      "nonhalt",
+      "whole_statement"
+     ],
+     "axioms": [],
+     "own_statement": "holdouts/1RB1RF_0RC1RD_1LC1LA_0LE1RE_1RA0RB_---0LC/coq/OwnFinal.v"
+    },
+    "title": "Proved outside this repository, compiled here: it never halts",
+    "text": "<a href=\"https://github.com/emmarion/bb6-175438\">emmarion/bb6-175438</a> (Eric Marion, 26 December 2026, commit <code>0aedd0ad</code>, <a href=\"https://doi.org/10.5281/zenodo.25651734\">doi:10.5281/zenodo.25651734</a>) proves <code>nonhalt : ~ halts tm c0</code> in Coq, on busycoq's definitions; the proof was written by AI agents under Marion's direction. We rebuilt all of it from source with Coq 8.20.1 on Linux on 26 December 2026: 8,749 files and 17 of busycoq's, about 753,000 lines, about 12 CPU hours, no error, and <code>Print Assumptions</code> reports no axioms. The same holds for a second statement written here with its own table, tape and step function (<code>coq/Own.v</code>, <code>coq/OwnFinal.v</code>). Not checked here: <code>coqchk</code> was not run, and the lemmas were not read one by one.",
+    "standing": {
+     "label": "Decided by an outside Rocq proof: it never halts",
+     "text": "Eric Marion's Coq proof (emmarion/bb6-175438) was rebuilt here from source with Coq 8.20.1, on busycoq's own definitions, with no axioms. It is Marion's proof, not one written in this repository; the ledger below says what this repository checked on its own."
+    }
    }
   },
   "1RB1RF_1LC---_1LE1RD_1RA0RC_0LF0LA_0LD0RB": {

@@ -1,6 +1,9 @@
 # 1RB1RF_0RC1RD_1LC1LA_0LE1RE_1RA0RB_---0LC
 
-bbchallenge id 175438. One of the six-state holdouts whose halting from blank tape is open (group G13). Family: **recursive counter riding a growing wall**.
+<!-- decision note: written by holdouts/decision_banner.py -->
+> **Decided: it never halts**, by a proof made outside this repository. Text below may date from before the decision and call the machine open. The details are in [`status.json`](status.json).
+
+bbchallenge id 175438. A six-state holdout of group G13. Family: **recursive counter riding a growing wall**.
 
 | state | read 0 | read 1 |
 |---|---|---|
@@ -10,6 +13,20 @@ bbchallenge id 175438. One of the six-state holdouts whose halting from blank ta
 | D | 0LE | 1RE |
 | E | 1RA | 0RB |
 | F | --- | 0LC |
+
+## Decided outside: it never halts (26 December 2026)
+
+[emmarion/bb6-175438](https://github.com/emmarion/bb6-175438) (Eric Marion; written by AI agents under Marion's direction;
+[doi:10.5281/zenodo.25651734](https://doi.org/10.5281/zenodo.25651734)) proves in Coq that the machine never halts. We rebuilt
+it from source at commit `0aedd0ad` with Coq 8.20.1 on Linux: 8,749 files and 17 of busycoq's, about 12 CPU hours, no error, no axioms.
+
+- **Our own statement.** `coq/Own.v` defines the machine again (own table, a tape `Z -> bool`, own step function) and proves that
+  their theorem implies `forall n, run n start <> None`; `coq/OwnFinal.v` applies it. Also no axioms. `coq/check.sh` repeats everything.
+- **How it goes.** The run is cut into levels, each a deeper stack of counters. The blank tape reaches level 18, and every level
+  k >= 18 leads to level k+1 in at least one step, by four cases for k mod 4.
+- **Not checked.** `coqchk` was not run, and the lemmas were not read one by one.
+
+The rest of this file is this repository's own work, written while the question was open.
 
 ## What it does
 
@@ -148,7 +165,7 @@ gcc -O2 -o stack_plain stack_plain.c && ./stack_plain 25 1916 1000000   # the sa
 
 ## Status
 
-Open. Lean (`lean/Blank.lean`): the halting configurations, no halt in 10^4 steps (kernel) and 10^7 steps
+Never halts (outside proof, first section). Our own part: Lean (`lean/Blank.lean`): the halting configurations, no halt in 10^4 steps (kernel) and 10^7 steps
 (`native_decide`). Lean (`lean/HaltIff.lean`, kernel): the machine halts iff the run reaches E>0 1 0. Lean (`lean/ThreeOnes.lean`, kernel): that needs E>0 1 1 1 0 first. C: no halt in 10^9 steps. The pass map: trusted computation for 10^9 steps, not proved.
 
 ## Later

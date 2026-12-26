@@ -894,8 +894,7 @@
    ],
    "machines": [
     "1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA",
-    "1RB0LA_1RC---_0LD1RD_0RB0RE_0RF0LD_1LF0LA",
-    "1RB1RF_0RC1RD_1LC1LA_0LE1RE_1RA0RB_---0LC"
+    "1RB0LA_1RC---_0LD1RD_0RB0RE_0RF0LD_1LF0LA"
    ],
    "condition": "Missing: a level invariant of the higher counter (epochs, map n -> 2n + 8, the trail left of the wall) with exact gap arithmetic. No invariant that forgets gap lengths works: for the first two machines, marks at particular exact distances halt the machine (anygaps_cex.py in each folder), and the lone-top proof of the second is stuck on one exact non-coincidence. Halting is already proved equivalent to reaching D>0 0 1, C>1 0 1 or E>0 1 0.",
    "proved": "The halting configuration (Lean); the lower counter is Coq-proved upstream. New 14 December, for 1RB0LA_1RC---_0LD1RD_0RB0RE_0RF0LD_1LF0LA: busycoq/parametric/LevelLaw.v proves the steady level law on Round.Run (u_1 = 10n+51, J_1 = 2n_B+17; no steady entry lands in the danger window, by a congruence mod 144), and OverSmall.v proves the overflow step for every I >= 5 when an even marker and a long gap follow. 25 December (evening): a halt of 1RB1RF_0RC1RD_1LC1LA_0LE1RE_1RA0RB_---0LC needs E on a 0 in front of exactly three 1s first (Lean).",

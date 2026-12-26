@@ -689,6 +689,8 @@ def standing_line(M, decision, level="lean", reduced=None):
                 "text": f"busycoq's maintainer proved it in Rocq directly in the BB6 branch (commit {g['commit']}, {g['date']}), "
                         f"and the proof was compiled here on busycoq's own definitions, {ax}. It is their proof, not one "
                         "written in this repository; the ledger below says what this repository checked on its own."}
+    if kind == "outside" and outside_by(M, decision) == "repo":
+        return dict(e["external_proof"]["standing"], kind="merged")
     if kind == "outside":
         k = CLAIM[e["deepmind"]["kind"]]
         where = (f"An open pull request ({e['deepmind']['pr']}) to DeepMind's cryptids repository proves it in Lean"
@@ -814,7 +816,8 @@ def refresh_cards(spec):
 
 def outside_by(M, decision):
     """Which outside proof an "outside" verdict rests on: "lean" (DeepMind's Lean file, compiled here), "rocq" (a Rocq
-    proof in an open busycoq pull request, compiled here) or "" (none)."""
+    proof in an open busycoq pull request, compiled here), "busycoq" (a proof in its BB6 branch), "repo" (a complete proof
+    in another repository, compiled here: external_proof with "full") or "" (none)."""
     e = external()["machines"].get(M, {})
     dm = e.get("deepmind", {})
     if dm.get("compiled") and dm.get("kind") == decision and not dm.get("second"):   # second: the Rocq proof came first
@@ -824,6 +827,9 @@ def outside_by(M, decision):
     g = e.get("merged", {})
     if g and not g.get("pr") and g.get("rechecked") and g.get("claim") == decision:
         return "busycoq"
+    x = e.get("external_proof", {})
+    if x.get("full") and x.get("compiled") and x.get("claim") == decision:
+        return "repo"
     return ""
 
 
@@ -1289,6 +1295,7 @@ function standingBase(r){
   if (r.st === "computed") return `<b>${WORD[r.dec]}</b>, computed here, not proved` + (prs ? `; also ${prs}` : "");
   if (r.st === "outside" && r.ob === "rocq") { const n = r.pr.filter(p => p[2] && p[1] === r.dec).map(p => p[0]);
     return `<b>${WORD[r.dec]}</b>, by the Rocq proof of PR ${n[0]}, compiled here` + (r.dm ? `; DeepMind Lean: ${WORD[r.dm.k]}` : ""); }
+  if (r.st === "outside" && r.ob === "repo") return `<b>${WORD[r.dec]}</b>, by a Rocq proof in another repository, compiled here`;
   if (r.st === "outside" && r.ob === "busycoq") return `<b>${WORD[r.dec]}</b>, by a Rocq proof in busycoq's BB6 branch, compiled here`;
   if (r.st === "outside") return `<b>${WORD[r.dm.k]}</b>, by DeepMind's Lean proof, compiled here` + (prs ? `; also ${prs}` : "");
   if (r.st === "merged") return "open here; proved in busycoq (merged)";

@@ -4,13 +4,13 @@
  "counts": {
   "total": 608,
   "list": 465,
-  "decided": 153,
-  "undecided": 455,
-  "undecided_on_list": 446,
+  "decided": 154,
+  "undecided": 454,
+  "undecided_on_list": 445,
   "decided_here": 30,
-  "decided_outside": 123,
+  "decided_outside": 124,
   "halts": 54,
-  "nonhalting": 99
+  "nonhalting": 100
  },
  "groups": {
   "here": "This repository",
@@ -3327,6 +3327,25 @@
    "here_date": "2026-12-26",
    "tech": "N",
    "basis": "default",
+   "up": {
+    "merged": "",
+    "pr": null,
+    "off_list": false
+   }
+  },
+  {
+   "m": "1RB1RF_0RC1RD_1LC1LA_0LE1RE_1RA0RB_---0LC",
+   "v": "nonhalting",
+   "st": "outside",
+   "p": "1RB1RF_0RC1RD_1LC1LA_0LE1RE_1RA0RB_---0LC/proof-status.html",
+   "date": "2026-12-26",
+   "who": "Eric Marion",
+   "group": "other",
+   "src": "outside repository",
+   "also": [],
+   "here_date": "",
+   "tech": "NC",
+   "basis": "keywords",
    "up": {
     "merged": "",
     "pr": null,

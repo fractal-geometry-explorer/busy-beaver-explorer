@@ -9,9 +9,9 @@ Every open holdout whose halting question is reduced to **one stated condition**
 | [Structural lemmas](#structural-lemmas) | A structural lemma. Lean (or Coq) proves that the machine never halts if one statement about its run holds; the statement is an invariant of tapes or rounds, believed true, and no number theory is in the way. These are the cheapest wins. | 20 | 46 |
 | [Conditions that merge two questions](#conditions-that-merge-two-questions) | One condition makes two open questions one. Proving it does not decide either machine, but halves the work. | 3 | 24 |
 | [Halts-iff arithmetic orbits](#halts-iff-arithmetic-orbits) | A proved halts-iff for an explicit arithmetic orbit, or a condition that runs have shown to be a global question about the whole run (entries moved here from the other tiers say so in their note). The condition is one sentence, but it is a Collatz-like question: only a halt found by computation, or a new number-theoretic idea, settles it. | 68 | 190 |
-| [One named piece missing](#one-named-piece-missing) | One named missing piece, but not yet a precise statement with a proved reduction. Writing the statement down (and proving the reduction) would move the entry up to the lemma tier. | 11 | 20 |
+| [One named piece missing](#one-named-piece-missing) | One named missing piece, but not yet a precise statement with a proved reduction. Writing the statement down (and proving the reduction) would move the entry up to the lemma tier. | 11 | 19 |
 
-In all, 258 of the <!-- n:undecided -->455<!-- /n --> undecided holdouts appear on the board. The cheapest wins are at the top of the first tier; orbit entries are listed for completeness, since one sentence there is a Collatz-like problem, not a lemma.
+In all, 257 of the <!-- n:undecided -->454<!-- /n --> undecided holdouts appear on the board. The cheapest wins are at the top of the first tier; orbit entries are listed for completeness, since one sentence there is a Collatz-like problem, not a lemma.
 
 **Lemma odds.** The class column says how close each condition comes to failing when the lemma's own model is perturbed ([LEMMA_ODDS.md](LEMMA_ODDS.md)); a dot means not measured.
 
@@ -1584,7 +1584,7 @@ One named missing piece, but not yet a precise statement with a proved reduction
 | entry | machines | lemma odds |
 |---|---|---|
 | [The rule-102 end layer never makes its halting pattern](#the-rule-102-end-layer-never-makes-its-halting-pattern) | 6 | S |
-| [Translated counters: the higher level](#translated-counters-the-higher-level) | 3 | H |
+| [Translated counters: the higher level](#translated-counters-the-higher-level) | 2 | H |
 | [Two global events](#two-global-events) | 1 | S |
 | [Nested counter: a closed set of round templates](#nested-counter-a-closed-set-of-round-templates) | 1 | · |
 | [A Long49-style counter behind doublers](#a-long49-style-counter-behind-doublers) | 1 | · |
@@ -1622,11 +1622,10 @@ One named missing piece, but not yet a precise statement with a proved reduction
 
 **Condition.** Missing: a level invariant of the higher counter (epochs, map n -> 2n + 8, the trail left of the wall) with exact gap arithmetic. No invariant that forgets gap lengths works: for the first two machines, marks at particular exact distances halt the machine (anygaps_cex.py in each folder), and the lone-top proof of the second is stuck on one exact non-coincidence. Halting is already proved equivalent to reaching D>0 0 1, C>1 0 1 or E>0 1 0.
 
-**Machines (3).**
+**Machines (2).**
 
 - [1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA](1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA/)
 - [1RB0LA_1RC---_0LD1RD_0RB0RE_0RF0LD_1LF0LA](1RB0LA_1RC---_0LD1RD_0RB0RE_0RF0LD_1LF0LA/)
-- [1RB1RF_0RC1RD_1LC1LA_0LE1RE_1RA0RB_---0LC](1RB1RF_0RC1RD_1LC1LA_0LE1RE_1RA0RB_---0LC/)
 
 **Proved.** The halting configuration (Lean); the lower counter is Coq-proved upstream. New 14 December, for 1RB0LA_1RC---_0LD1RD_0RB0RE_0RF0LD_1LF0LA: busycoq/parametric/LevelLaw.v proves the steady level law on Round.Run (u_1 = 10n+51, J_1 = 2n_B+17; no steady entry lands in the danger window, by a congruence mod 144), and OverSmall.v proves the overflow step for every I >= 5 when an even marker and a long gap follow. 25 December (evening): a halt of 1RB1RF_0RC1RD_1LC1LA_0LE1RE_1RA0RB_---0LC needs E on a 0 in front of exactly three 1s first (Lean).
 
@@ -2016,7 +2015,6 @@ One named missing piece, but not yet a precise statement with a proved reduction
 | [1RB1RE_1RC0LD_1LB---_1RA1LD_1RA0RF_1RE0LC](1RB1RE_1RC0LD_1LB---_1RA1LD_1RA0RF_1RE0LC/) | Two global events (nearly) | S |
 | [1RB1RF_0LC0RF_1RD1LC_---0LE_0RC1LF_1RA0LE](1RB1RF_0LC0RF_1RD1LC_---0LE_0RC1LF_1RA0LE/) | Event maps with a counter run-out (orbit) | H |
 | [1RB1RF_0RC0LE_1RD0RF_1LB---_1LB1LE_1RA0LC](1RB1RF_0RC0LE_1RD0RF_1LB---_1LB1LE_1RA0LC/) | No inside 000 in the (1110)^n particle system (orbit) | H |
-| [1RB1RF_0RC1RD_1LC1LA_0LE1RE_1RA0RB_---0LC](1RB1RF_0RC1RD_1LC1LA_0LE1RE_1RA0RB_---0LC/) | Translated counters: the higher level (nearly) | H |
 | [1RB1RF_1LC---_1LE1RD_1RA0RC_0LF0LA_0LD0RB](1RB1RF_1LC---_1LE1RD_1RA0RC_0LF0LA_0LD0RB/) | A doubling leaves exactly one pair (orbit) | V |
 | [1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RD---_0RC0LA](1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RD---_0RC0LA/) | Every overflow excursion returns to the between-overflow invariant (nearly) | · |
 | [1RB1RF_1LC0RB_1RD0LC_1LE1RA_0RC1LB_---1RE](1RB1RF_1LC0RB_1RD0LC_1LE1RA_0RC1LB_---1RE/) | A Long49-style counter behind doublers (nearly) | · |
