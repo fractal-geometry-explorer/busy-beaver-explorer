@@ -45,7 +45,7 @@ table{border-collapse:collapse;width:100%}td,th{padding:6px 8px;border-bottom:1p
 </style>
 <header class="band" style="padding-bottom:12px">
 <div class="w">
-<nav class="nav" aria-label="Sections"><a href="#rule">The rule</a><a href="#digits">Last digits</a><a href="#third">Dividing by 3</a><a href="#slots">Slots</a><a href="#machine">Few-slot machine</a><a href="#steer">Steering</a><a href="#swap">One swap</a><a href="#pack">Packing</a><a href="#memory">Slots as memory</a><a href="#program">The program</a><a href="#compile">Compile your own</a><a href="#logspace">Log space</a><a href="#status">What it proves</a></nav>
+<nav class="nav" aria-label="Sections"><a href="#rule">The rule</a><a href="#digits">Last digits</a><a href="#third">Dividing by 3</a><a href="#slots">Slots</a><a href="#machine">Few-slot machine</a><a href="#pack">Packing</a><a href="#memory">Slots as memory</a><a href="#program">The program</a><a href="#compile">Compile your own</a><a href="#logspace">Log space</a><a href="#steer">Steering</a><a href="#swap">One swap</a><a href="#status">What it proves</a></nav>
 <div class="hero" id="rule" style="margin-top:26px">
 <div>
 <h1>A Collatz number that runs a program</h1>
@@ -139,14 +139,14 @@ table{border-collapse:collapse;width:100%}td,th{padding:6px 8px;border-bottom:1p
 <h4 class="rdh">The slots' paths branch apart</h4>
 <p>A few extra steps fix this. Two records in slots i and j differ by 3<sup>i</sup>·H′ − 3<sup>j</sup>·H′, a power of 3 times (3<sup>d</sup> − 1)·H′ with d = |i − j|. The number 3<sup>d</sup> − 1 has exactly one factor of 2 when d is odd, and more when d is even: for d = 1 to 8 the counts are 1, 3, 1, 4, 1, 3, 1, 5. (For even d it is 2 plus the number of 2s in d.) If H′ is odd, that is all the 2s in the difference. So the two numbers share only their last few binary digits and differ at the next one. By the last-digits rule they take identical steps while those shared digits last, and then their parities split.</p>
 <p>The table runs every slot at once. The last column counts the groups of slots that have had identical parities so far. Each split breaks a group in two, so the paths branch apart like a tree until every slot has its own.</p>
-<div class="pan">
+<div class="pan" style="background:var(--bg)">
 <div class="row"><label for="rdh">H′ =</label><input id="rdh" value="1" inputmode="numeric" style="width:9em"><button id="rduse">Use the machine's H′</button></div>
 <div class="scroll"><table class="stack" id="rdtab" style="margin-top:10px"></table></div>
 <p id="rdmsg" class="small" aria-live="polite" style="margin:6px 0 0"></p>
 </div>
 <h4 class="rdh">Building the read-out block</h4>
 <p>The fix is one more short block of digits. H′ is still free above the digits the moves used, and adding 2<sup>K</sup>·Δ to H adds exactly 3<sup>S</sup>·Δ to H′, so the starting number can give H′ any ending we like. Choose its last ℓ digits, the <b>read-out</b>, so that ℓ − 1 steps after the moves end, the number is odd exactly when the token sits in a "yes" slot. Tick the yes slots, and the page searches for the shortest read-out that does it.</p>
-<div class="pan">
+<div class="pan" style="background:var(--bg)">
 <div class="row" id="rdyes"></div>
 <div id="rdblk" aria-live="polite"></div>
 </div>
@@ -157,97 +157,12 @@ table{border-collapse:collapse;width:100%}td,th{padding:6px 8px;border-bottom:1p
 </div>
 </section>
 
-<section class="band" id="steer">
-<style>.charts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}@media(max-width:760px){.charts{grid-template-columns:minmax(0,1fr)}}.charts svg{width:100%;height:260px;display:block}.charts h3{margin:0 0 4px;font-size:18px}</style>
-<div class="w">
-<h2>Many slots: steer the odd-step counts</h2>
-<h3>Why exact moves stop working</h3>
-<p>The machine above works because every move returns each record to exactly the form <span class="mono">1 + 3<sup>i</sup>·H</span>. A fixed program only ever needs a fixed number of slots. To run any log-space program, the number of slots has to grow with the size of the input, and exact moves get very hard to find as slots are added. The search behind the machine above still finds moves that together make every shuffle of 7 or 8 slots, but they are scarce and long: with 7 slots no move other than "leave everything in place" exists below 26 steps, and with 8 slots none below 28. With hundreds of slots, there's no hope of finding them.</p>
-<p>So the draft relaxes the rule. It no longer asks each record to come back to its own exponent after every block. Each record keeps <b>its own exponent a</b>, which wanders, and the construction only makes sure the exponents go where they're needed. That's called <b>steering</b>, and it rests on three facts.</p>
-<h3>Fact 1: the digits you choose decide the odd steps</h3>
-<p>Take one record <span class="mono">b + 3<sup>a</sup>·H</span> and choose the next block of k digits of H. By the last-digits section, the next k steps are now fixed. That includes how many of them are odd, call it u. After the block, the record is <span class="mono">b′ + 3<sup>a+u</sup>·H′</span>, so <b>its exponent grows by u</b>. Different digits give different u.</p>
-<h3>Fact 2: one block of digits acts differently on each record</h3>
-<p>All records share the same H, so one block of digits is chosen for all of them at once. But record i sees that block multiplied by its own 3<sup>a<sub>i</sub></sup>, and multiplying by a power of 3 scrambles the last digits. So the same block gives each record its own parity pattern and its own u. Flip the digits below and watch four records react to the same block in four different ways.</p>
-<div class="pan">
-<div class="row"><span class="small">Block of 8 digits of H (last digit on the right):</span></div>
-<div class="row" id="fbits" style="gap:4px;margin:8px 0"></div>
-<div class="row"><button id="frand">Random block</button><button id="fzero">All zeros</button></div>
-<div class="scroll"><table class="stack" id="ftab" style="margin-top:10px"></table></div>
-<p class="small mut" id="fnote" style="margin:6px 0 0"></p>
-</div>
-<h3>Fact 3: on average, half the steps are odd</h3>
-<p>Over a long block of random digits, about half the steps are odd, so every exponent grows by about k/2 per block of k steps. What matters is how far each record is ahead of or behind that average: its odd steps minus half the steps. Call that its <b>drift</b>. With random digits, each record's drift does a random walk. It wanders by about √k / 2 per block, in a direction nobody controls.</p>
-<h3>Putting them together: steering</h3>
-<p>Now choose each block on purpose instead of at random:</p>
-<ol>
-<li>Write down a plan: where each record's drift should be after every block. For example, bring two records together so they can be swapped, while keeping the rest apart.</li>
-<li>For the next block, try many candidate digit strings. Each one gives each record its own u (facts 1 and 2).</li>
-<li>Keep the candidate that moves every record closest to its plan, run it, and repeat for the next block.</li>
-</ol>
-<p>The draft's key lemma says this always succeeds once the exponents are far enough apart. Then the records react to a block almost independently, so some block pushes every record in whatever direction the plan needs. The demo below runs both versions with real Collatz arithmetic. It uses four records, blocks of 24 steps and 44 blocks. The dashed lines are the plan. The left chart picks each block at random. The right chart picks the best of 48 random candidates for each block.</p>
-<div class="pan">
-<div class="row"><button id="srun" class="pri">Run both</button><span class="small mut">Left: each block of digits chosen at random. Right: each block picked as the best of 48 random tries.</span></div>
-<div class="charts" style="margin-top:14px">
-<div><h3>Random digits: the counts wander</h3><svg id="schR" aria-label="Exponents under random digits"></svg></div>
-<div><h3>Chosen digits: the counts follow the plan</h3><svg id="schS" aria-label="Exponents under chosen digits"></svg></div>
-</div>
-<p class="small mut" id="snote" style="margin-bottom:0">Vertical axis: each record's drift, its odd steps minus half the steps taken, offset so the four records start at 0, 48, 96 and 144. Horizontal axis: blocks of 24 steps.</p>
-</div>
-<p>On the left the lines wander off the plan. On the right they track it, even though every block is still a real string of digits shared by all four records. The swap section next uses exactly this: steering brings the two records to be swapped to the same exponent and keeps everyone else far away.</p>
-</div>
-</section>
-
-<section class="band" id="swap" style="background:var(--pan)">
-<style>.sw7{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}@media(max-width:700px){.sw7{grid-template-columns:minmax(0,1fr)}}.sw7 .pan{margin:0;background:var(--bg)}.toggle{display:inline-flex;align-items:center;gap:10px;font-weight:600}.stagebar{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}.stagebar span{padding:4px 10px;border-radius:20px;font-size:14px;border:1px solid var(--ln);cursor:pointer}.stagebar span.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}.sth{margin:30px 0 6px;font-size:19px}.sth .n{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--ink);color:var(--bg);font-size:14px;margin-right:8px;vertical-align:2px}.trk{border-collapse:collapse;font-size:14px;margin-top:4px}.trk td,.trk th{padding:3px 10px;border-bottom:1px solid var(--ln);text-align:left}.dot.gh{bottom:18px}.trk .y{color:var(--tl);font-weight:700}.trk .n2{color:var(--cl);font-weight:700}.mrib{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(3px,1fr);gap:1px;height:16px;margin:4px 0}.mrib i{display:block}.bars{display:grid;gap:8px;margin-top:14px}.bars .b{display:grid;grid-template-columns:7em minmax(0,1fr) 3.2em 5.6em;gap:10px;align-items:center;font-size:14px}.bars .t{height:22px;background:var(--ln);border-radius:5px;overflow:hidden;position:relative}.bars .f{height:100%;background:var(--cl)}.bars .fit{position:absolute;top:-3px;bottom:-3px;width:3px;background:var(--ink)}#mgchart{width:100%;height:200px;display:block}</style>
-<div class="w">
-<h2>One switchable swap, in five stages</h2>
-<p>A program is a list of instructions like "swap slots 1 and 2 if input bit 7 is 1". This section builds one such instruction. The hard part isn't the swap. It's making sure that afterwards, nothing else about the records depends on the bit, so the next instruction can be built without knowing the input. The stepper gives the overview, and the numbered parts below go through each stage with real numbers.</p>
-<p><b>What "input bit" means here.</b> It is one bit of the problem being answered, fixed before any Collatz step runs. For the walk, the bits are facts like "is there an arrow from u to w?" or "is p = v?", read straight off the input. Each instruction's block of digits has two stored constants, and the bit decides which one goes into the starting number (the <a href="#pack">packing section</a> shows the whole sum). Nothing reads the bit during the run: the Collatz map only sees digits, and the bit is already baked into which digits are there. So below, "bit = 0" and "bit = 1" mean the two starting numbers that could have been built, and the "two copies" of a record are that record in each of them. Only one of the two numbers is ever actually run.</p>
-<div class="pan" style="background:var(--bg)">
-<div class="stagebar" id="stbar"></div>
-<div class="axis" id="swaxis" style="margin-bottom:46px"></div>
-<p id="sttext" aria-live="polite"></p>
-<div class="row"><button id="stb">Back</button><button id="stn" class="pri">Next stage</button><button id="str">Start over</button></div>
-<p class="small" style="margin:12px 0 2px"><b>Is each record the same for bit 0 and bit 1?</b></p>
-<div class="scroll"><table class="trk" id="sttrk"></table></div>
-</div>
-<p class="small mut">The diagram is schematic: dots are placed by exponent, and a dashed dot just above a record is its bit-1 copy. In the tracker, "swapped" means β and γ are the same records in both versions, only in each other's slots. The spacings in the actual proof are enormous powers of the input size.</p>
-
-<h3 class="sth"><span class="n">1</span>Approach: line up the two records</h3>
-<p>Steering (previous section) brings the exponents of β and γ close together, within some small gap d. Then an exact procedure, the draft's Lemma 2, chooses digits one at a time until the two records have <em>equal</em> exponents and additive parts exactly one apart: b + 3<sup>a</sup>·H and b + 1 + 3<sup>a</sup>·H. The Lean formalization bounds this at about 200·(1 + d + log<sub>2</sub>(2 + |c|))<sup>2</sup> steps, where c measures how far apart their additive parts started. Every other record just rides along.</p>
-
-<h3 class="sth"><span class="n">2</span>Switch: the input bit decides the order</h3>
-<p>Now a tiny exact calculation does the swap. Take a = 0 for simplicity, so the two records are 128H + 74 and 128H + 75 on their last 7 digits. Seven Collatz steps turn 128H + 74, 75, 76 into 27H + 17, 16, 17. So shifting the switch block's digits by one swaps which record comes out lower, and the input bit chooses that shift: the bit picks one of two stored constants for this block.</p>
-<div class="pan" style="background:var(--bg)">
-<div class="row"><label class="toggle"><input type="checkbox" id="swbit" style="width:24px;min-height:24px"> Input bit = 1 (shift by one)</label><button id="swq">Try different higher digits</button></div>
-<div class="sw7" id="sw7" style="margin-top:12px"></div>
-</div>
-<p><b>The side effect: two copies of every other record.</b> All records share the same H, so the shift doesn't only touch β and γ. In general the bit changes the switch block's digits by 3<sup>−a</sup>, and a record with exponent α sees that change multiplied by 3<sup>α</sup>. Its additive part moves by 3<sup>α−a</sup>. With a = 0, a spectator 1 + 3<sup>α</sup>·H becomes 1 + 3<sup>α</sup>·(H + 1) = (1 + 3<sup>α</sup>) + 3<sup>α</sup>·H when the bit is 1. So every spectator now exists as two copies: the same exponent, additive parts a known amount apart. Here is one spectator, α = 5, through the same 7 steps:</p>
-<div class="pan" style="background:var(--bg)"><div id="swcopy"></div></div>
-<p>The two copies take different steps, so their exponents can drift a little apart too. In the draft's terms the pair is X and Y = 3<sup>p</sup>·X + Z: p is the gap between their exponents and Z the leftover difference. Right after the switch, p is small and Z is a known number. If this pair stayed split, every later block would have to know the bit, and the packing trick (one sum where the input only picks constants) would break.</p>
-
-<h3 class="sth"><span class="n">3</span>Separate: push the active pair apart, keep the copies together</h3>
-<p>Before merging, steering pushes β and γ far apart (to a gap R), with the right one on top, and holds each spectator's two copies close to each other. Both are needed for the next stage. The merging block works on anything whose exponents are close, so β and γ must be far apart or they would merge with each other. The exponent gap of a pair changes by at most 1 per step, so a pair that starts more than t apart can't merge within t steps. And each spectator's copies must stay close, or they wouldn't merge.</p>
-
-<h3 class="sth" id="merge"><span class="n">4</span>Merge: one shared block fuses every pair of copies</h3>
-<p>Two Collatz paths <b>merge</b> when they land on the same value after the same number of odd steps. From then on they are identical forever. In record terms, merging means the pair (p, Z) reaches (0, 0). The draft relies on a 2026 result of Leen (<a href="https://doi.org/10.5281/zenodo.23268751">Theorem 2.11</a>) for how fast this happens: for random digits, the chance a pair is still apart after t steps falls like 1/√t. The Lean formalization proves the version it needs, starting from any (p, Z): the chance is at most a constant times (1 + p + √log(2 + |Z|)) / √t. That is small for every spectator at once, so one long shared block can be chosen that merges all of them.</p>
-<div class="pan">
-<div class="row"><button id="mg1" class="pri">Merge the spectator's copies</button><button id="mgx">Merge x and x + 1</button><button id="mg300">Run 300 pairs</button><span id="mgp" class="small mut"></span></div>
-<div id="mgout" style="margin-top:12px"></div>
-<div class="bars" id="mgbars"></div>
-</div>
-
-<h3 class="sth"><span class="n">5</span>Restore: back to the grid</h3>
-<p>Finally, steering moves every exponent back to its grid position, ready for the next instruction. Now the two versions of the whole list agree, except that γ sits in slot 1 and β in slot 2 when the bit was 1. Nothing else remembers the bit, so the next instruction can be built the same way, and the whole program can be written down ahead of time.</p>
-</div>
-</section>
-
-<section class="band" id="pack" style="background:var(--pan)">
+<section class="band" id="pack">
 <style>.terms{font-family:ui-monospace,Menlo,monospace;font-size:clamp(9px,1.5vw,14px);display:grid;gap:4px}.terms .tr{display:grid;grid-template-columns:7em minmax(0,1fr);gap:8px;align-items:center}.terms .bits{overflow-wrap:anywhere;letter-spacing:.04em}.terms .tot{border-top:2px solid var(--ink);padding-top:6px;font-weight:800}.terms label{font-family:"Libre Franklin",sans-serif;font-size:14px;display:flex;gap:6px;align-items:center}</style>
 <div class="w">
 <h2>Packing: the input picks terms of one sum</h2>
-<p>Because every later choice is the same whatever the input, the whole program can be written down ahead of time. Each block of digits contributes one term to a single big sum that gives the starting number. A switch chunk has two possible terms, and the input bit picks one. Building the starting number needs no simulation at all, just one big addition, which very shallow circuits can do.</p>
-<div class="pan" style="background:var(--bg)">
+<p>Suppose each instruction can be carried out so that afterwards nothing depends on the input except which constant was picked for its block. The few-slot machine does this exactly, and the last two sections show how the draft does it with many slots. Then the whole program can be written down ahead of time. Each block of digits contributes one term to a single big sum that gives the starting number. A switch chunk has two possible terms, and the input bit picks one. Building the starting number needs no simulation at all, just one big addition, which very shallow circuits can do.</p>
+<div class="pan">
 <div class="terms" id="terms"></div>
 <p class="small mut" style="margin-bottom:0">Toy sizes: five 8-digit chunks, using the same shape as the machine's formula, 2<sup>K</sup>·3<sup>−S</sup>·c, where K and S count the steps and odd steps before the chunk and c is a number stored for the chunk, one for each value of its bit. The real sum has astronomically many digits.</p>
 </div>
@@ -255,7 +170,7 @@ table{border-collapse:collapse;width:100%}td,th{padding:6px 8px;border-bottom:1p
 </div>
 </section>
 
-<section class="band" id="memory">
+<section class="band" id="memory" style="background:var(--pan)">
 <style>.inbits{display:flex;gap:8px;flex-wrap:wrap}.inbits label{display:flex;gap:6px;align-items:center;font-family:ui-monospace,Menlo,monospace;font-weight:800}.prog{font-size:14px;margin:10px 0 0;padding-left:1.4em}.prog li{margin:2px 0}.prog li.off{color:var(--mut);text-decoration:line-through}.prog li.cur{font-weight:800;color:var(--cl)}.memgrid{display:grid;grid-template-columns:auto repeat(2,minmax(0,1fr));gap:6px;max-width:320px;margin:12px auto;font-size:14px;align-items:center}.memgrid .c{border:2px solid var(--ln);border-radius:10px;padding:8px 4px;text-align:center;font-family:ui-monospace,Menlo,monospace}.memgrid .c.tok{background:var(--cl);border-color:var(--cl);color:#fff;font-weight:800}.memgrid .h{text-align:center;color:var(--mut);font-size:13px}</style>
 <div class="w">
 <h2>Slots as memory: one live slot among many possible states</h2>
@@ -271,7 +186,7 @@ table{border-collapse:collapse;width:100%}td,th{padding:6px 8px;border-bottom:1p
 <h3>Instructions are shuffles, and the input only switches them</h3>
 <p>Every step of the program must become a shuffle of the slots, a permutation, because that is all a Collatz move can do. "Add 1 to v, wrapping around" is a cycle of the slots. "Flip the flag" swaps each slot with its partner. "Flip the flag if v = 0" swaps just one pair. An instruction like "set the flag to 0" isn't a shuffle, because it would merge two slots into one. Programs are written to avoid it, for example by undoing steps in reverse order, as the draft does at the end of the walk.</p>
 <p>The program itself, the list of shuffles, is fixed in advance. The <b>input</b> enters in only one way: each instruction is switched on or off by one input bit. In the starting number, that bit decides which of two stored constants fills that instruction's block of digits (the packing section). So the input parameters can be chosen freely, and only the constants they select change.</p>
-<div class="pan">
+<div class="pan" style="background:var(--bg)">
 <p class="small" style="margin-top:0">A tiny computer with a variable v ∈ {0, 1, 2} and a flag f ∈ {0, 1}: 3 × 2 = 6 slots, labelled (v, f). Set the input bits, then step through the fixed program.</p>
 <div class="inbits" id="mbits"></div>
 <ol class="prog" id="mprog"></ol>
@@ -284,13 +199,13 @@ table{border-collapse:collapse;width:100%}td,th{padding:6px 8px;border-bottom:1p
 </div>
 </section>
 
-<section class="band" id="program" style="background:var(--pan)">
+<section class="band" id="program">
 <style>#ordsvg{width:100%;height:auto;display:block}.wgrid{grid-template-columns:auto repeat(4,minmax(0,1fr));max-width:520px;font-size:12px}.wgrid .c{padding:6px 2px}.lamp{display:inline-block;width:18px;height:18px;border-radius:50%;vertical-align:-3px;border:2px solid var(--ink)}</style>
 <div class="w">
 <h2>The program to run: walk a line</h2>
 <p>Which program should the number run? Everything above lets a starting number carry out a fixed list of conditional swaps. The draft picks a standard example that captures all of log-space. You're given a line of points joined by arrows, scrambled so you can't see the order, plus two points p and q. <b>Does p come before q?</b></p>
 <p>It's answered by a token that only follows arrows. Each round it moves one arrow forward. When it reaches the end it turns around and walks back. A flag flips whenever it arrives at q while going forward. Each move is a <em>conditional swap</em>: "if there's an arrow from v to w, swap these two positions". The input decides only which swaps are switched on.</p>
-<div class="pan" style="background:var(--bg)">
+<div class="pan">
 <div class="row"><label for="oa">p</label><select id="oa"></select><label for="ob">q</label><select id="ob"></select><button id="ostep" class="pri">Next round</button><button id="oplay">Play</button><button id="onew">New scrambled line</button></div>
 <svg id="ordsvg" viewBox="0 0 700 250" role="img" aria-label="Scrambled line of seven points with a walking token"></svg>
 <p id="ostat" aria-live="polite" style="margin:0"></p>
@@ -305,7 +220,7 @@ table{border-collapse:collapse;width:100%}td,th{padding:6px 8px;border-bottom:1p
 <li><b>Flag at q.</b> Swap flag off and on at (q, forward), switched on only for v = q.</li>
 </ul>
 <p>The walk does n rounds of "follow arrows, turn, flag at q". Then it <b>undoes</b> the moves with n rounds of "turn, follow arrows" (skipping the flag), which brings the token back to p facing forward with the flag kept, and a final "go to p" sends p back to vertex 0. So every run ends in one of just two slots, (0, forward, flag off) or (0, forward, flag on). That is what makes the <a href="#readout">read-out</a> short. Step through it:</p>
-<div class="pan" style="background:var(--bg)">
+<div class="pan">
 <div class="row"><label for="wpa">p</label><select id="wpa"></select><label for="wqa">q</label><select id="wqa"></select><button id="wnew">New scrambled line</button></div>
 <p id="wline" class="small" style="margin:8px 0 0"></p>
 <div class="row" style="margin-top:8px"><button id="wstep" class="pri">Next instruction</button><button id="wrun">Run all</button><button id="wrst">Start over</button></div>
@@ -313,16 +228,16 @@ table{border-collapse:collapse;width:100%}td,th{padding:6px 8px;border-bottom:1p
 <div class="wirebox"><svg class="wire" id="wwire" role="img" aria-label="The sixteen slots through the walk's instructions, with the token's path"></svg></div>
 <p id="wmsg" class="small" aria-live="polite" style="margin:0"></p>
 </div>
-<p>Each column of the wire picture is one instruction, a shuffle made of swaps that the input switches on or off. Only the switched-on swaps are drawn as crossings. Exactly the earlier sections' machinery can carry out each one, so a Collatz number can run this walk. The next section runs the same pipeline on programs small enough to watch digit by digit.</p>
+<p>Each column of the wire picture is one instruction, a shuffle made of swaps that the input switches on or off. Only the switched-on swaps are drawn as crossings. With 4n slots there are far too many for exact moves, so the draft carries out each switched swap with steering and merging, explained in the last two sections, and a Collatz number can run this walk. The next section runs the same pipeline on programs small enough to watch digit by digit.</p>
 </div>
 </section>
 
-<section class="band" id="compile">
+<section class="band" id="compile" style="background:var(--pan)">
 <style>#cpsrc{font:15px/1.5 ui-monospace,Menlo,monospace;color:var(--ink);background:var(--bg);border:2px solid var(--ink);border-radius:10px;padding:10px 12px;width:100%;min-height:15em;resize:vertical;tab-size:2}#cpsrc:focus-visible{outline:3px solid var(--tl);outline-offset:2px}.cpgrid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(14px,3vw,28px);align-items:start}@media(max-width:820px){.cpgrid{grid-template-columns:minmax(0,1fr)}}.cplang{font-size:14px;margin:0;padding-left:1.2em}.cplang li{margin:3px 0}.cperr{color:var(--cl);font-weight:600;min-height:1.6em;margin:6px 0 0}.cprib{display:flex;flex-wrap:wrap;gap:1px;margin:12px 0 6px}.cprib i{width:5px;height:16px;background:var(--ln);border-radius:1px}.cprib i.o{background:var(--cl)}.cprib i.e{background:var(--tl)}.cprib i.b{margin-left:6px}.cprib i.fin{width:16px;border-radius:50%;margin-left:6px}.cprib i.now{outline:2px solid var(--ink);outline-offset:1px}.cptab td,.cptab th{font-size:14px;white-space:nowrap}.cptab .pick{color:var(--cl);font-weight:800}.cptab .unp{color:var(--mut)}.cpstep{border-top:1px solid var(--ln);margin-top:16px;padding-top:12px}.cpstep h3{margin:0 0 6px;font-size:18px}</style>
 <div class="w">
 <h2>Try it: compile your own program</h2>
 <p>Here is the whole pipeline at toy size. Write a short program for a machine with 2 to 5 states. The page turns it into a starting number x for each input, runs the Collatz rule on x for as many steps as x has binary digits, and reads the answer off the last step. Nothing is simulated ahead of time: x is built only from stored constants, which came from an exhaustive computer search.</p>
-<div class="pan">
+<div class="pan" style="background:var(--bg)">
 <div class="cpgrid">
 <div>
 <div class="row" style="margin-bottom:8px"><label for="cpex">Example</label><select id="cpex" style="flex:1 1 200px"></select></div>
@@ -381,12 +296,12 @@ table{border-collapse:collapse;width:100%}td,th{padding:6px 8px;border-bottom:1p
 </div>
 </section>
 
-<section class="band" id="logspace" style="border-top:1px solid var(--ln)">
+<section class="band" id="logspace">
 <style>.nest{border:2px solid var(--ln);border-radius:12px;padding:10px 12px 12px;margin-top:8px}.nest>.nl{font-weight:800;font-size:15px}.nest>.nd{font-size:13px;color:var(--mut);margin:2px 0 6px}.nest.hl{border-color:var(--cl)}.nest.hl>.nl{color:var(--cl)}.nest.tl{border-color:var(--tl)}.nest.tl>.nl{color:var(--tl)}.pipe{display:grid;gap:6px;margin-top:10px}.pipe>div{display:grid;grid-template-columns:minmax(0,1fr) 5.5em;gap:10px;align-items:center;padding:8px 12px;border-radius:10px;background:var(--bg);border:1px solid var(--ln)}.pipe .cl{font-family:ui-monospace,Menlo,monospace;font-weight:800;text-align:right;color:var(--tl)}.pipe .ar{background:none;border:0;padding:0;text-align:center;color:var(--mut);display:block}.memt td{padding:3px 10px 3px 0;font-variant-numeric:tabular-nums}.memt td:last-child{text-align:right;font-weight:800}</style>
 <div class="w">
 <h2>Log space, and how hard the conversion is</h2>
 <h3>What "log space" means</h3>
-<p>Picture a program that may read its input as often as it likes but can't write on it, plus a small scratchpad. The program runs in <b>log space</b>, a class called <b>L</b>, if the scratchpad only needs about log<sub>2</sub> n bits for an input of size n, times a constant. That is enough for a few counters and a few pointers into the input, since a number up to n takes log<sub>2</sub> n bits to write down, but not enough to copy the input. The walk in the previous section fits: it keeps a vertex, a direction, a flag and a round counter. Slide n to compare its memory with the size of its input.</p>
+<p>Picture a program that may read its input as often as it likes but can't write on it, plus a small scratchpad. The program runs in <b>log space</b>, a class called <b>L</b>, if the scratchpad only needs about log<sub>2</sub> n bits for an input of size n, times a constant. That is enough for a few counters and a few pointers into the input, since a number up to n takes log<sub>2</sub> n bits to write down, but not enough to copy the input. The walk from <a href="#program">the program section</a> fits: it keeps a vertex, a direction, a flag and a round counter. Slide n to compare its memory with the size of its input.</p>
 <div class="pan">
 <div class="row"><label for="lsn">Points on the line: n = <b id="lsv"></b></label><input id="lsn" type="range" min="3" max="40" value="10" style="flex:1 1 160px;border:0;padding:0"></div>
 <table class="memt small" style="margin-top:8px"><tbody id="lst"></tbody></table>
@@ -423,6 +338,92 @@ table{border-collapse:collapse;width:100%}td,th{padding:6px 8px;border-bottom:1p
 </div>
 </div>
 <p>Moving from NC¹-hard to L-hard is a real step up. It is believed that NC¹ is strictly smaller than L, though that is unproven. What the draft does not show is an upper bound: nothing here says F can be computed in log space, or even in polynomial time with a small exponent. The sizes involved are polynomial in n, but with very large exponents. The draft's longest stages use around R<sup>35</sup> steps, where R itself grows polynomially with the number of slots.</p>
+</div>
+</section>
+
+<section class="band" id="steer" style="background:var(--pan)">
+<style>.charts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}@media(max-width:760px){.charts{grid-template-columns:minmax(0,1fr)}}.charts svg{width:100%;height:260px;display:block}.charts h3{margin:0 0 4px;font-size:18px}</style>
+<div class="w">
+<h2>Many slots: steer the odd-step counts</h2>
+<p>The sections above showed the whole pipeline with a few slots. This section and the next show how the draft makes it work for any log-space program, where the number of slots grows with the input.</p>
+<h3>Why exact moves stop working</h3>
+<p>The few-slot machine works because every move returns each record to exactly the form <span class="mono">1 + 3<sup>i</sup>·H</span>. A fixed program only ever needs a fixed number of slots. To run any log-space program, the number of slots has to grow with the size of the input, and exact moves get very hard to find as slots are added. The search behind the few-slot machine still finds moves that together make every shuffle of 7 or 8 slots, but they are scarce and long: with 7 slots no move other than "leave everything in place" exists below 26 steps, and with 8 slots none below 28. With hundreds of slots, there's no hope of finding them.</p>
+<p>So the draft relaxes the rule. It no longer asks each record to come back to its own exponent after every block. Each record keeps <b>its own exponent a</b>, which wanders, and the construction only makes sure the exponents go where they're needed. That's called <b>steering</b>, and it rests on three facts.</p>
+<h3>Fact 1: the digits you choose decide the odd steps</h3>
+<p>Take one record <span class="mono">b + 3<sup>a</sup>·H</span> and choose the next block of k digits of H. By the last-digits section, the next k steps are now fixed. That includes how many of them are odd, call it u. After the block, the record is <span class="mono">b′ + 3<sup>a+u</sup>·H′</span>, so <b>its exponent grows by u</b>. Different digits give different u.</p>
+<h3>Fact 2: one block of digits acts differently on each record</h3>
+<p>All records share the same H, so one block of digits is chosen for all of them at once. But record i sees that block multiplied by its own 3<sup>a<sub>i</sub></sup>, and multiplying by a power of 3 scrambles the last digits. So the same block gives each record its own parity pattern and its own u. Flip the digits below and watch four records react to the same block in four different ways.</p>
+<div class="pan" style="background:var(--bg)">
+<div class="row"><span class="small">Block of 8 digits of H (last digit on the right):</span></div>
+<div class="row" id="fbits" style="gap:4px;margin:8px 0"></div>
+<div class="row"><button id="frand">Random block</button><button id="fzero">All zeros</button></div>
+<div class="scroll"><table class="stack" id="ftab" style="margin-top:10px"></table></div>
+<p class="small mut" id="fnote" style="margin:6px 0 0"></p>
+</div>
+<h3>Fact 3: on average, half the steps are odd</h3>
+<p>Over a long block of random digits, about half the steps are odd, so every exponent grows by about k/2 per block of k steps. What matters is how far each record is ahead of or behind that average: its odd steps minus half the steps. Call that its <b>drift</b>. With random digits, each record's drift does a random walk. It wanders by about √k / 2 per block, in a direction nobody controls.</p>
+<h3>Putting them together: steering</h3>
+<p>Now choose each block on purpose instead of at random:</p>
+<ol>
+<li>Write down a plan: where each record's drift should be after every block. For example, bring two records together so they can be swapped, while keeping the rest apart.</li>
+<li>For the next block, try many candidate digit strings. Each one gives each record its own u (facts 1 and 2).</li>
+<li>Keep the candidate that moves every record closest to its plan, run it, and repeat for the next block.</li>
+</ol>
+<p>The draft's key lemma says this always succeeds once the exponents are far enough apart. Then the records react to a block almost independently, so some block pushes every record in whatever direction the plan needs. The demo below runs both versions with real Collatz arithmetic. It uses four records, blocks of 24 steps and 44 blocks. The dashed lines are the plan. The left chart picks each block at random. The right chart picks the best of 48 random candidates for each block.</p>
+<div class="pan" style="background:var(--bg)">
+<div class="row"><button id="srun" class="pri">Run both</button><span class="small mut">Left: each block of digits chosen at random. Right: each block picked as the best of 48 random tries.</span></div>
+<div class="charts" style="margin-top:14px">
+<div><h3>Random digits: the counts wander</h3><svg id="schR" aria-label="Exponents under random digits"></svg></div>
+<div><h3>Chosen digits: the counts follow the plan</h3><svg id="schS" aria-label="Exponents under chosen digits"></svg></div>
+</div>
+<p class="small mut" id="snote" style="margin-bottom:0">Vertical axis: each record's drift, its odd steps minus half the steps taken, offset so the four records start at 0, 48, 96 and 144. Horizontal axis: blocks of 24 steps.</p>
+</div>
+<p>On the left the lines wander off the plan. On the right they track it, even though every block is still a real string of digits shared by all four records. The swap section next uses exactly this: steering brings the two records to be swapped to the same exponent and keeps everyone else far away.</p>
+</div>
+</section>
+
+<section class="band" id="swap">
+<style>.sw7{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}@media(max-width:700px){.sw7{grid-template-columns:minmax(0,1fr)}}.sw7 .pan{margin:0;background:var(--bg)}.toggle{display:inline-flex;align-items:center;gap:10px;font-weight:600}.stagebar{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}.stagebar span{padding:4px 10px;border-radius:20px;font-size:14px;border:1px solid var(--ln);cursor:pointer}.stagebar span.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}.sth{margin:30px 0 6px;font-size:19px}.sth .n{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--ink);color:var(--bg);font-size:14px;margin-right:8px;vertical-align:2px}.trk{border-collapse:collapse;font-size:14px;margin-top:4px}.trk td,.trk th{padding:3px 10px;border-bottom:1px solid var(--ln);text-align:left}.dot.gh{bottom:18px}.trk .y{color:var(--tl);font-weight:700}.trk .n2{color:var(--cl);font-weight:700}.mrib{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(3px,1fr);gap:1px;height:16px;margin:4px 0}.mrib i{display:block}.bars{display:grid;gap:8px;margin-top:14px}.bars .b{display:grid;grid-template-columns:7em minmax(0,1fr) 3.2em 5.6em;gap:10px;align-items:center;font-size:14px}.bars .t{height:22px;background:var(--ln);border-radius:5px;overflow:hidden;position:relative}.bars .f{height:100%;background:var(--cl)}.bars .fit{position:absolute;top:-3px;bottom:-3px;width:3px;background:var(--ink)}#mgchart{width:100%;height:200px;display:block}</style>
+<div class="w">
+<h2>One switchable swap, in five stages</h2>
+<p>A program is a list of instructions like "swap slots 1 and 2 if input bit 7 is 1". This section builds one such instruction. The hard part isn't the swap. It's making sure that afterwards, nothing else about the records depends on the bit, so the next instruction can be built without knowing the input. The stepper gives the overview, and the numbered parts below go through each stage with real numbers.</p>
+<p><b>What "input bit" means here.</b> It is one bit of the problem being answered, fixed before any Collatz step runs. For the walk, the bits are facts like "is there an arrow from u to w?" or "is p = v?", read straight off the input. Each instruction's block of digits has two stored constants, and the bit decides which one goes into the starting number (the <a href="#pack">packing section</a> shows the whole sum). Nothing reads the bit during the run: the Collatz map only sees digits, and the bit is already baked into which digits are there. So below, "bit = 0" and "bit = 1" mean the two starting numbers that could have been built, and the "two copies" of a record are that record in each of them. Only one of the two numbers is ever actually run.</p>
+<div class="pan">
+<div class="stagebar" id="stbar"></div>
+<div class="axis" id="swaxis" style="margin-bottom:46px"></div>
+<p id="sttext" aria-live="polite"></p>
+<div class="row"><button id="stb">Back</button><button id="stn" class="pri">Next stage</button><button id="str">Start over</button></div>
+<p class="small" style="margin:12px 0 2px"><b>Is each record the same for bit 0 and bit 1?</b></p>
+<div class="scroll"><table class="trk" id="sttrk"></table></div>
+</div>
+<p class="small mut">The diagram is schematic: dots are placed by exponent, and a dashed dot just above a record is its bit-1 copy. In the tracker, "swapped" means β and γ are the same records in both versions, only in each other's slots. The spacings in the actual proof are enormous powers of the input size.</p>
+
+<h3 class="sth"><span class="n">1</span>Approach: line up the two records</h3>
+<p>Steering (previous section) brings the exponents of β and γ close together, within some small gap d. Then an exact procedure, the draft's Lemma 2, chooses digits one at a time until the two records have <em>equal</em> exponents and additive parts exactly one apart: b + 3<sup>a</sup>·H and b + 1 + 3<sup>a</sup>·H. The Lean formalization bounds this at about 200·(1 + d + log<sub>2</sub>(2 + |c|))<sup>2</sup> steps, where c measures how far apart their additive parts started. Every other record just rides along.</p>
+
+<h3 class="sth"><span class="n">2</span>Switch: the input bit decides the order</h3>
+<p>Now a tiny exact calculation does the swap. Take a = 0 for simplicity, so the two records are 128H + 74 and 128H + 75 on their last 7 digits. Seven Collatz steps turn 128H + 74, 75, 76 into 27H + 17, 16, 17. So shifting the switch block's digits by one swaps which record comes out lower, and the input bit chooses that shift: the bit picks one of two stored constants for this block.</p>
+<div class="pan">
+<div class="row"><label class="toggle"><input type="checkbox" id="swbit" style="width:24px;min-height:24px"> Input bit = 1 (shift by one)</label><button id="swq">Try different higher digits</button></div>
+<div class="sw7" id="sw7" style="margin-top:12px"></div>
+</div>
+<p><b>The side effect: two copies of every other record.</b> All records share the same H, so the shift doesn't only touch β and γ. In general the bit changes the switch block's digits by 3<sup>−a</sup>, and a record with exponent α sees that change multiplied by 3<sup>α</sup>. Its additive part moves by 3<sup>α−a</sup>. With a = 0, a spectator 1 + 3<sup>α</sup>·H becomes 1 + 3<sup>α</sup>·(H + 1) = (1 + 3<sup>α</sup>) + 3<sup>α</sup>·H when the bit is 1. So every spectator now exists as two copies: the same exponent, additive parts a known amount apart. Here is one spectator, α = 5, through the same 7 steps:</p>
+<div class="pan"><div id="swcopy"></div></div>
+<p>The two copies take different steps, so their exponents can drift a little apart too. In the draft's terms the pair is X and Y = 3<sup>p</sup>·X + Z: p is the gap between their exponents and Z the leftover difference. Right after the switch, p is small and Z is a known number. If this pair stayed split, every later block would have to know the bit, and the packing trick (one sum where the input only picks constants) would break.</p>
+
+<h3 class="sth"><span class="n">3</span>Separate: push the active pair apart, keep the copies together</h3>
+<p>Before merging, steering pushes β and γ far apart (to a gap R), with the right one on top, and holds each spectator's two copies close to each other. Both are needed for the next stage. The merging block works on anything whose exponents are close, so β and γ must be far apart or they would merge with each other. The exponent gap of a pair changes by at most 1 per step, so a pair that starts more than t apart can't merge within t steps. And each spectator's copies must stay close, or they wouldn't merge.</p>
+
+<h3 class="sth" id="merge"><span class="n">4</span>Merge: one shared block fuses every pair of copies</h3>
+<p>Two Collatz paths <b>merge</b> when they land on the same value after the same number of odd steps. From then on they are identical forever. In record terms, merging means the pair (p, Z) reaches (0, 0). The draft relies on a 2026 result of Leen (<a href="https://doi.org/10.5281/zenodo.23268751">Theorem 2.11</a>) for how fast this happens: for random digits, the chance a pair is still apart after t steps falls like 1/√t. The Lean formalization proves the version it needs, starting from any (p, Z): the chance is at most a constant times (1 + p + √log(2 + |Z|)) / √t. That is small for every spectator at once, so one long shared block can be chosen that merges all of them.</p>
+<div class="pan">
+<div class="row"><button id="mg1" class="pri">Merge the spectator's copies</button><button id="mgx">Merge x and x + 1</button><button id="mg300">Run 300 pairs</button><span id="mgp" class="small mut"></span></div>
+<div id="mgout" style="margin-top:12px"></div>
+<div class="bars" id="mgbars"></div>
+</div>
+
+<h3 class="sth"><span class="n">5</span>Restore: back to the grid</h3>
+<p>Finally, steering moves every exponent back to its grid position, ready for the next instruction. Now the two versions of the whole list agree, except that γ sits in slot 1 and β in slot 2 when the bit was 1. Nothing else remembers the bit, so the next instruction can be built the same way, and the whole program can be written down ahead of time.</p>
 </div>
 </section>
 
