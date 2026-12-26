@@ -83,12 +83,12 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB0LC_1RC0RF_1LA0LD_0LE0RA_0RB1LD_0LA---</p>
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state machine halts from blank tape. Almost the whole tape is <code>1 0 1 0 …</code>; one or two extra 1s sit inside it and cut it into pieces of nearly equal length, e.g. 890 and 887 copies of <code>10</code>, or 665, 662 and 441.</p>
-    <p class="asof">Status as of 5 December 2026.</p>
+    <p class="asof">Status as of 26 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
-      <p><b>The question is open.</b> Lean proves no halt in the first 10<sup>7</sup> steps; the C simulator shows none in 10<sup>9</sup>. How the markers move is not yet understood.</p>
+      <p><b>The question is open, but the rule is known.</b> Lean proves (kernel) that the machine halts from blank tape if and only if the table of the well-studied machine <code>1RB0RE_1LC0RA_1LA1LD_1LA---_0RF0LB_0LD1RE</code> does, started in state B. So the results about that table carry over: the exact rule for the marks on the tape, and no halt before the tape is 2<sup>65</sup> cells wide, about 10<sup>57</sup> steps (trusted computation). A halt is estimated at about 10<sup>-32</sup> or less.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -116,6 +116,21 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <h3><span class="tag t-kernel">kernel</span> Proved in Lean, kernel-checked</h3>
     <div class="cards">
       <div class="card">
+        <h3>One table, another start</h3>
+        <p>The machine halts from blank tape if and only if the table of <code>1RB0RE_1LC0RA_1LA1LD_1LA---_0RF0LB_0LD1RE</code> halts from blank tape started in state B. Where that table writes a 1 and turns, this machine leaves a 0 and puts the 1 back with two extra steps. Otherwise the two runs go step for step, in the mirror.</p>
+        <p class="where"><code>m2_halts_iff</code>, <code>bb6-holdout/lean/BB6/Starts.lean</code></p>
+      </div>
+      <div class="card">
+        <h3>What a halt needs</h3>
+        <p>If the machine halts, its run first reaches a clean tape (one gap, one marker at the end) of width W &ge; 65,540, W &equiv; 2 (mod 6), with W/2 in a class that the partner's tree of cases leaves open at every depth, and halts from there.</p>
+        <p class="where"><code>m2_halt_clean</code>, <code>bb6-holdout/lean/thm/OtherStarts.lean</code></p>
+      </div>
+      <div class="card">
+        <h3>Three runs that never meet</h3>
+        <p>The runs of the table from blank tape in the states A, B and C (three open machines: <code>1RB0RE_1LC0RA_1LA1LD_1LA---_0RF0LB_0LD1RE</code>, <code>1RB0LC_1RC0RF_1LA0LD_0LE0RA_0RB1LD_0LA---</code> and <code>1RB1RD_1LC0LE_1RA0LB_1RB---_0LF0RC_0RA1LE</code>) have no configuration in common, not even shifted: the number of 1s plus a weight of the state is fixed mod 3 and differs.</p>
+        <p class="where"><code>starts_never_meet</code>, <code>bb6-holdout/lean/BB6/Starts.lean</code></p>
+      </div>
+      <div class="card">
         <h3>The halting configurations</h3>
         <p>The machine stops exactly when it reads the symbol of a halting transition (F1); the generated statement covers every configuration.</p>
         <p class="where"><code>step_none_iff</code>, <code>lean/Blank.lean</code></p>
@@ -141,6 +156,16 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     </div>
     <h3><span class="tag t-comp">trusted</span> Computed, not proved</h3>
     <div class="cards">
+      <div class="card">
+        <h3>No halt before width 2<sup>65</sup>, about 10<sup>57</sup> steps</h3>
+        <p>The exhaustive check for the partner took every clean tape below width 2<sup>65</sup> to a wider one without a halt; it covers all runs of the table. The step count is an estimate from the measured growth, 0.0224 W<sup>3</sup>.</p>
+        <p class="where"><code>bb6-holdout/dfs/merged64.txt</code></p>
+      </div>
+      <div class="card">
+        <h3>Its own run by the rule, to width 2<sup>38</sup></h3>
+        <p>The mark rules, run from this machine's first clean tape, reach the clean tape of width 274,877,906,948 without a halt after 15,152,774,812 clean tapes and 77,075,018,636 rounds. In the first 10<sup>10</sup> steps every round start agrees with the plain machine.</p>
+        <p class="where"><code>bb6-holdout/blankrun/three.c</code>, <code>bb6-holdout/blankrun/cells.c</code></p>
+      </div>
       <div class="card">
         <h3>No halt in the first 10<sup>9</sup> steps</h3>
         <p>The C simulator <code>tools/c/triage.c</code> runs 10<sup>9</sup> steps without a halt; at the end 3,559 cells have been visited and 1,781 of them hold a 1.</p>
@@ -189,7 +214,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <div class="cards">
       <div class="card open">
         <h3>Does it halt from blank tape?</h3>
-        <p>Not known. The stretch keeps its alternating shape in every case printed; how the markers move, and why B never reads a 1 next to a 1, are open. <b>Next step (5 December 2026).</b> Describe how the marker 1s move: record the stretch at each turn of the head as the positions of the markers and look for the rule that cuts it in halves, thirds and back (the translated-cycle study found every length growing linearly for a while, so the cycles are long but regular). DeepMind's stack reduction (PR 57, compiled here) is a Lean-proved reduced system to state the rule in, and the halt needs B to read a 1 next to a 1, which an alternating stretch never offers.</p>
+        <p>Not known. The rule is known (first claims). What is missing is a proof that no clean tape in the classes left open leads to a halt; the partner's folder <code>bb6-holdout/</code> says how far that got. It would settle all three machines on this table.</p>
       </div>
     </div>
   </section>
@@ -197,6 +222,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <h2 id="h-check">Check it yourself</h2>
     <pre><code>. /etc/profile.d/lean.sh      # after scripts/setup-lean.sh
 holdouts/1RB0LC_1RC0RF_1LA0LD_0LE0RA_0RB1LD_0LA---/lean/check.sh
+bb6-holdout/lean/check_starts.sh      # the link to the partner table, about a minute
 gcc -O2 -o triage tools/c/triage.c &amp;&amp; ./triage 1RB0LC_1RC0RF_1LA0LD_0LE0RA_0RB1LD_0LA--- 1000000000
 gcc -O2 -o tmrun tools/c/tmrun.c &amp;&amp; ./tmrun 1RB0LC_1RC0RF_1LA0LD_0LE0RA_0RB1LD_0LA--- 1000000000 records 100000 &gt; rec.txt &amp;&amp; python3 holdouts/1RB0LC_1RC0RF_1LA0LD_0LE0RA_0RB1LD_0LA---/py/shape.py rec.txt a=10 &amp;&amp; python3 holdouts/1RB0LC_1RC0RF_1LA0LD_0LE0RA_0RB1LD_0LA---/py/switches.py rec.txt a=10
 g++ -O2 -o rleaccel tools/c/rleaccel.cpp &amp;&amp; timeout 1800 ./rleaccel 1RB0LC_1RC0RF_1LA0LD_0LE0RA_0RB1LD_0LA--- 6 1000000000000000 run.ck 300    # 30 minutes</code></pre>

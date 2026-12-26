@@ -35,7 +35,7 @@ are below; all of them then passed for 10^8 steps without one exception. Several
 | 12 | `1RB0LC_0RC0RB_1LD0RE_0LE1LF_1LA0LB_0RE---` | `1RB0RC_1LC0RD_0LD0LC_1RE0LA_0LE1RF_0RA---` | B | yes | 10,005,716 | both open | `lean/WallsB.lean` |
 | 13 | `1RB1LE_0LC0RF_1RD0LB_1RE1RD_1RA0RC_1LB---` | `1RB0RD_1RC0RE_1RD1LB_0LE0RF_1RA0LD_1LD---` | C | no | 2,133,857 | both open |  |
 | 14 | `1RB1LF_0RC1RC_1LD0RD_0LE0LA_1RA0LB_---1LD` | `1RB1LE_1RC1LF_0RD1RD_1LE0RE_0LA0LB_---1LE` | B | no | 6,562 | both open | `lean/Twin.lean` in the first folder |
-| 15 | `1RB1RD_1LC0LE_1RA0LB_1RB---_0LF0RC_0RA1LE` | `1RB0RE_1LC0RA_1LA1LD_1LA---_0RF0LB_0LD1RE` | C | yes | 45,375 | both open |  |
+| 15 | `1RB1RD_1LC0LE_1RA0LB_1RB---_0LF0RC_0RA1LE` | `1RB0RE_1LC0RA_1LA1LD_1LA---_0RF0LB_0LD1RE` | C | yes | 45,375 | both open | `bb6-holdout/lean/BB6/Starts.lean` |
 | 16 | `1RB0LF_1RC0LB_1RD1RB_1RE1RF_1LA---_0RC1LA` | `1RB0LA_1RC1RA_1RD1RE_1LC---_0RB1LF_1RA0LE` | F | no | 3,446,510 | both open |  |
 | 17 | `1RB0LC_0RC0RB_1LD0RE_0LE1LF_1LA0LB_1LB---` | `1RB0LD_0LB1RC_0RD---_1RE0RF_1LF0RA_0LA0LF` | E | yes | 10,005,716 | both open |  |
 | 18 | `1RB0LC_0RC0RB_1LD0RE_0LE1LF_1LA0LB_1LB---` | `1RB0RC_1LC0RD_0LD0LC_1RE0LA_0LE1RF_0RA---` | B | yes | 10,005,716 | both open |  |
@@ -52,6 +52,13 @@ are below; all of them then passed for 10^8 steps without one exception. Several
 Together with the pairs of equal tables, six open machines fall into one group: `1RB---_0RC0LA_1LD0RB_1LE1LD_1LF0LC_1LB1RE`,
 `1RB---_0RC0LA_1LD0RB_1LE0LB_1LF0LC_1LB1RE`, `1RB0LE_1RC0RE_1RD0RA_1RE1LC_0LA0RF_1LE---`, `1RB0RD_1RC0RE_1RD1LB_0LE0RF_1RA0LD_1LD---`,
 `1RB1RA_1RC0RE_1RD1LB_0LE0RF_1RA0LD_1LD---` and `1RB1LE_0LC0RF_1RD0LB_1RE1RD_1RA0RC_1LB---`. No open machine is paired with a decided one.
+
+## A third machine on one table (26 December 2026)
+
+`1RB0LC_1RC0RF_1LA0LD_0LE0RA_0RB1LD_0LA---` runs the table of pair 15's second machine in the mirror, from state B, with two extra steps now and then.
+The screen missed it. So `1RB0RE_1LC0RA_1LA1LD_1LA---_0RF0LB_0LD1RE`, `1RB1RD_1LC0LE_1RA0LB_1RB---_0LF0RC_0RA1LE` and
+`1RB0LC_1RC0RF_1LA0LD_0LE0RA_0RB1LD_0LA---` are one table started in A, C and B. All of it is proved in Lean
+(kernel only, `bb6-holdout/lean/BB6/Starts.lean`), also that the three runs never meet.
 
 ## Proofs
 

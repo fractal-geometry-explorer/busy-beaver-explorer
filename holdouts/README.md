@@ -5,7 +5,7 @@ equivalence (`BB6_holdouts_608.txt`, 30 October 2026). Six of them have their ow
 repository (`bb6-*`); every other one has a folder here, named by its machine. The map of all of them is
 [`pages/holdouts/index.html`](../pages/holdouts/index.html).
 
-Today <!-- n:decided -->151<!-- /n --> of the <!-- n:total -->608<!-- /n --> are decided and <!-- n:undecided -->457<!-- /n --> are undecided (no proof checked here or merged upstream and compiled here; the same rule as `regroup.py`). That count, and every other one written as `<!-- n:NAME -->…<!-- /n -->` in a Markdown or HTML file, is written by
+Today <!-- n:decided -->152<!-- /n --> of the <!-- n:total -->608<!-- /n --> are decided and <!-- n:undecided -->456<!-- /n --> are undecided (no proof checked here or merged upstream and compiled here; the same rule as `regroup.py`). That count, and every other one written as `<!-- n:NAME -->…<!-- /n -->` in a Markdown or HTML file, is written by
 [`progress.py`](progress.py), which also writes [`progress.json`](progress.json): for every decided machine, the first proof (date and author), whether it was accepted upstream, and its technique, shown on the
 [progress page](../pages/holdouts/progress.html). Run `python3 holdouts/progress.py` after changing a decision; `--check` (in the tests) fails when a count is stale.
 
@@ -90,7 +90,7 @@ stated condition (a structural lemma, a pair condition such as `GoodPair` or `Ro
 the condition in one sentence. Edit `one_lemma_away.json` and run `python3 holdouts/one_lemma_board.py`; `--check`
 fails if a listed machine has since been decided, so the board cannot silently go stale.
 
-[`FAMILIES.md`](FAMILIES.md) (21 November 2026) groups the machines not yet decided here (<!-- n:undecided -->457<!-- /n --> today, 522 in its first version) into families that one
+[`FAMILIES.md`](FAMILIES.md) (21 November 2026) groups the machines not yet decided here (<!-- n:undecided -->456<!-- /n --> today, 522 in its first version) into families that one
 proof technique could settle together, from table distance (tables one transition apart, up to renaming and mirror)
 and shared mechanism, and ranks them. The outside proofs of busycoq PRs 43 to 68 were compiled on 21 November
 (`tools/coq/busycoq/prs-43-68`, 34 machines decided, PR 60's 836 native jobs included); the next recommendations are

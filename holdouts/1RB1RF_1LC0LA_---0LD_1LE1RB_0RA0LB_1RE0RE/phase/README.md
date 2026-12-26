@@ -1,7 +1,8 @@
 # The phase map of `1RB1RF_1LC0LA_---0LD_1LE1RB_0RA0LB_1RE0RE`, and the halt its exact run reaches
 
-Status: open, with an unconfirmed halt. The map below was read off the published token rules and tested, not proved. The exact run by it
-halts in the phase after phase 3,249,997.
+Status: the machine halts, by an exact computation. The map below is proved in Lean ([`../lean/PhaseTok.lean`](../lean/PhaseTok.lean),
+[`../lean/PhaseTM.lean`](../lean/PhaseTM.lean)), and the exact run by it halts in the phase after phase 3,249,997. The run itself is a trusted
+computation, not a Lean proof.
 
 ## The tape as a list of numbers
 
@@ -88,8 +89,28 @@ Checked:
 * **The first run's last state** (`final.*`) agrees too, but is not a clean state: when the engine meets the halt it has already moved the last 530 large blocks one phase further. Those 530 are
   exactly one step of the phase rule ahead, and the other 42,321 blocks and the tail are equal. For a clean state give the engine the target 3249997.
 
-What the halt still rests on: the phase rule (tested on random lists and at a few points of the real run, not proved), and one full run (several versions of
-one engine, with checksums, all from the same states). So it is **unconfirmed** in the sense of `holdouts/halt_confirmations.json`.
+## Why this decides the machine
+
+Every step of the run follows the machine, by theorems for all lengths (Lean, kernel, no `sorry`):
+
+* **The token rules are the machine's.** `sound` (`PhaseTM.lean`): each token rule is a run of the machine; `start`: blank tape
+  reaches the first token state; `halts`: mode B on token 2 stops the machine. They are DeepMind's rules, proved here again from the table.
+* **One phase.** `phase_stop` and `phase_tail` (`PhaseTok.lean`): the phase that begins with the list `(k1, k2, ...)` ends with
+  the list that the functions `go` and `res` compute. They are the formulas of "One phase" above, with the rules for a block that runs out.
+* **The end of the list** is run by the token rules. `endRun` says that such a run may be made with a long stand-in for the last counter, as long as it
+  stays away from the counter's bottom. The jumps used there are proved too: `sweepB`, `writeA`, `backR`, `jumpD`, `jumpH`, `jumpHead`.
+
+`proved.py` is a second program, a direct copy of `go` and `res` that checks the theorems' conditions at each phase. Against the engine:
+
+| phases | result |
+|---|---|
+| blank tape to 300 (`fromblank.py`) | the engine's start state; 292 phases by the proved rule, 7 of the first 14 by single token rules (lists too short for the theorem) |
+| 300 to 20,000 | same lists at phases 400, 1,000, 2,000, 3,000, 9,000 and 20,000 |
+| 3,249,990 to 3,249,997 | same list, 128,582 words |
+| the next phase | HALT |
+
+What is trusted: the C++ engine (one full run, a replay of its last 22,158 phases, checksums, the comparisons above) and Python's integers. There is
+no Lean theorem that says the machine halts; it would need the 3.25 million phases inside Lean. A second full run by a separate program has not been made.
 
 ## Files
 
@@ -102,6 +123,8 @@ one engine, with checksums, all from the same states). So it is **unconfirmed** 
 | `oracle.c` | the published token rules, one at a time |
 | `tail.cpp`, `ask.py` | the same acceleration in 64 bits; `tail walk SEED SECONDS BLOCKS` is the random model |
 | `engine.cpp`, `k52.h`, `tokens.h`, `start300.txt` | the exact run: `g++ -O3 -march=native -pthread -w -o engine engine.cpp; ./engine start300.txt 100000` (17 s) |
+| `proved.py` | the rule as proved in Lean: `python3 proved.py before n [after ...]`, states as for `check_end.py` (2.5 minutes for the last 7 phases, about 8 GB) |
+| `fromblank.py` | blank tape to phase 300 by the proved rule, against `start300.txt` (1 s) |
 | `check_end.py` | the last phases before the halt (or any few phases) by the token rules instead of the phase rule, from a text state or a saved state of the engine: 2 s a phase at phase 400,000, 40 s at 3,250,000 |
 | `test_k52.cpp` | the kernel against schoolbook arithmetic, 60,000 cases |
 | `make_states.py`, `compare_state.py` | reference states: `python3 make_states.py st 3000; ./engine start300.txt 3000 dump \| python3 compare_state.py st3000.txt` |

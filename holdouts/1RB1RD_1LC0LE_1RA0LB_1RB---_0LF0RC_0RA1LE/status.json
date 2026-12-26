@@ -10,24 +10,55 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. Its tape is a few long alternating blocks <code>(10)^n</code> separated by single 1s. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 5 December 2026.",
+ "asof": "Status as of 26 December 2026.",
  "verdict": [
-  "<b>The question is open.</b> Lean (kernel) reduces it to a rewriting system on lists of block lengths: the machine halts iff the block map reaches one of 8 critical frames; the map runs 10<sup>8</sup> frames without one in Lean (native) and 10<sup>10</sup> in C. Lean proves no halt in the first 10,000 steps by the kernel alone and in the first 10<sup>7</sup> with <code>native_decide</code>; the C simulator finds no halt in the first 10<sup>9</sup> steps; an exact macro simulator (blocks of 16 cells) finds no halt in the first 10<sup>12</sup> steps."
+  "<b>The question is open, but the rule is known.</b> Lean proves (kernel) that the machine halts from blank tape if and only if the table of the well-studied machine <code>1RB0RE_1LC0RA_1LA1LD_1LA---_0RF0LB_0LD1RE</code> does, started in state C. So the results about that table carry over: the exact rule for the marks on the tape, and no halt before the tape is 2<sup>65</sup> cells wide, about 10<sup>57</sup> steps (trusted computation). A halt is estimated at about 10<sup>-32</sup> or less.",
+  "An older form of the question: Lean (kernel) reduces it to a rewriting system on lists of block lengths: the machine halts iff the block map reaches one of 8 critical frames; the map runs 10<sup>8</sup> frames without one in Lean (native) and 10<sup>10</sup> in C. Lean proves no halt in the first 10,000 steps by the kernel alone and in the first 10<sup>7</sup> with <code>native_decide</code>; the C simulator finds no halt in the first 10<sup>9</sup> steps; an exact macro simulator (blocks of 16 cells) finds no halt in the first 10<sup>12</sup> steps."
  ],
  "halting_odds": {
-  "asof": "8 December 2026",
-  "log10_p_ever": null,
-  "p_ever": "not estimated",
-  "p_hunt": "not estimated",
-  "outlook": "unknown",
-  "route": "model",
-  "target": "unknown",
-  "model": "Lean reduces halting to the block-length map reaching one of 8 critical frames (blocks halved and merged); no frame in 10^10 map steps, but which arithmetic coincidence a critical frame needs (as the power-of-two wall chain of 1RB1LA_1LC0RA_0LF0LD_1RE1LD_1RE0RB_---0LC) has not been worked out.",
-  "proof": "No random model yet.",
-  "basis": "README (Blocks.lean, halts_iff_critical, 10^10 frames in C, exact macro run to 10^12 steps); digest next step names the equivalence screen against 1RB1LA_1LC0RA_0LF0LD_1RE1LD_1RE0RB_---0LC",
-  "confidence": "low"
+  "asof": "26 December 2026",
+  "log10_p_ever": -32,
+  "p_ever": "about 10^-32 or less (taken over from its partner table)",
+  "p_hunt": "negligible",
+  "outlook": "negligible",
+  "route": "proof",
+  "target": "exact",
+  "model": "The run is that of the table of 1RB0RE_1LC0RA_1LA1LD_1LA---_0RF0LB_0LD1RE from blank tape in state C (Lean). A halt needs a clean tape (one number, its width) whose gap comes down to distance 0 from the end by a long chain of halvings; the measured price is about 2.5 binary digits per halving. Every clean tape below width 2^65 is checked.",
+  "proof": "Show that no clean tape in the classes left open at every depth leads to a halt; that would settle all three machines on this table.",
+  "basis": "bb6-holdout: the halt odds beyond 2^59 (10^-32 to 10^-37 expected halts) on the page closing-gap-rule-map, and the exhaustive check in dfs/merged64.txt; that they do not depend on the start is assumed, the three runs use different width classes mod 6",
+  "confidence": "medium"
  },
  "claims": [
+  {
+   "level": "kernel",
+   "title": "One table, another start",
+   "text": "The machine halts from blank tape if and only if the table of <code>1RB0RE_1LC0RA_1LA1LD_1LA---_0RF0LB_0LD1RE</code> halts from blank tape started in state C. The two tables differ in one entry only, and there the states C and D of that table do the same, because the next cell is always a 0. The two runs go step for step, in the mirror.",
+   "where": "<code>m1_halts_iff</code>, <code>bb6-holdout/lean/BB6/Starts.lean</code>"
+  },
+  {
+   "level": "kernel",
+   "title": "What a halt needs",
+   "text": "If the machine halts, its run first reaches a clean tape (one gap, one marker at the end) of width W &ge; 65,544, W &equiv; 0 (mod 6), with W/2 in a class that the partner's tree of cases leaves open at every depth, and halts from there.",
+   "where": "<code>m1_halt_clean</code>, <code>bb6-holdout/lean/thm/OtherStarts.lean</code>"
+  },
+  {
+   "level": "kernel",
+   "title": "Three runs that never meet",
+   "text": "The runs of the table from blank tape in the states A, B and C (three open machines: <code>1RB0RE_1LC0RA_1LA1LD_1LA---_0RF0LB_0LD1RE</code>, <code>1RB0LC_1RC0RF_1LA0LD_0LE0RA_0RB1LD_0LA---</code> and <code>1RB1RD_1LC0LE_1RA0LB_1RB---_0LF0RC_0RA1LE</code>) have no configuration in common, not even shifted: the number of 1s plus a weight of the state is fixed mod 3 and differs.",
+   "where": "<code>starts_never_meet</code>, <code>bb6-holdout/lean/BB6/Starts.lean</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "No halt before width 2<sup>65</sup>, about 10<sup>57</sup> steps",
+   "text": "The exhaustive check for the partner took every clean tape below width 2<sup>65</sup> to a wider one without a halt; it covers all runs of the table. The step count is an estimate from the measured growth, 0.0224 W<sup>3</sup>.",
+   "where": "<code>bb6-holdout/dfs/merged64.txt</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "Its own run by the rule, to width 2<sup>38</sup>",
+   "text": "The mark rules, run from this machine's first clean tape, reach the clean tape of width 274,877,906,952 without a halt after 15,152,773,807 clean tapes and 77,075,018,896 rounds. In the first 10<sup>10</sup> steps every round start agrees with the plain machine.",
+   "where": "<code>bb6-holdout/blankrun/three.c</code>, <code>bb6-holdout/blankrun/cells.c</code>"
+  },
   {
    "level": "kernel",
    "title": "The halting configurations",
@@ -115,21 +146,32 @@
   {
    "level": "open",
    "title": "Does it halt from blank tape?",
-   "text": "Not known. <b>Next step (5 December 2026).</b> Port the Lean list map of the F10 doubling machines (halts iff the map on block lists from [3, 1] gets stuck) to this halving and merging, and check it against the block chains of the exact macro run. DeepMind's stack reduction (PR 57, compiled here) is a reduced system proved in Lean in which to state the map. Then run the equivalence screen against 1RB1LA_1LC0RA_0LF0LD_1RE1LD_1RE0RB_---0LC and 1RB1RA_1LC0RC_---0LD_0LE0RF_1RE0RA_0LF1LB, which halve or cut blocks the same way.",
+   "text": "Not known. The rule is known (first claims). What is missing is a proof that no clean tape in the classes left open leads to a halt; the partner's folder <code>bb6-holdout/</code> says how far that got. It would settle all three machines on this table.",
    "where": ""
   }
  ],
  "check": [
   ". /etc/profile.d/lean.sh      # after scripts/setup-lean.sh",
   "holdouts/1RB1RD_1LC0LE_1RA0LB_1RB---_0LF0RC_0RA1LE/lean/check.sh",
+  "bb6-holdout/lean/check_starts.sh      # the link to the partner table, about a minute",
   "python3 holdouts/1RB1RD_1LC0LE_1RA0LB_1RB---_0LF0RC_0RA1LE/py/blockmap.py check 2000000      # the block map against the machine, step by step",
   "gcc -O2 -o triage tools/c/triage.c && ./triage 1RB1RD_1LC0LE_1RA0LB_1RB---_0LF0RC_0RA1LE 1000000000",
   "gcc -O2 -o mrun holdouts/1RB1RD_1LC0LE_1RA0LB_1RB---_0LF0RC_0RA1LE/c/mrun.c && ./mrun 1RB1RD_1LC0LE_1RA0LB_1RB---_0LF0RC_0RA1LE 16 1000000000000",
   "g++ -O2 -o rleaccel tools/c/rleaccel.cpp && timeout 1800 ./rleaccel 1RB1RD_1LC0LE_1RA0LB_1RB---_0LF0RC_0RA1LE 2 1000000000000000 run.ck 300    # 30 minutes"
  ],
  "explainer": {
-  "lede": "Nobody knows. Its tape is a chain of long alternating blocks separated by single 1s; blocks are halved, one half merging into the next block, until one block is left, and then it is split again.",
+  "lede": "Nobody knows, but the rule is known: the machine does what the well-studied table of <code>1RB0RE_1LC0RA_1LA1LD_1LA---_0RF0LB_0LD1RE</code> does from another start. Its tape is a chain of long alternating blocks that are halved and merged, until one block is left, and then it is split again.",
   "facts": [
+   {
+    "level": "trusted",
+    "value": "10<sup>57</sup> steps",
+    "text": "No halt before the tape is 2<sup>65</sup> cells wide (checked for every run of the table; step count estimated)."
+   },
+   {
+    "level": "kernel",
+    "value": "3 machines",
+    "text": "share one table: they start it in the states A, B and C, and their runs never meet."
+   },
    {
     "level": "trusted",
     "value": "9.05&middot;10<sup>21</sup> steps",
@@ -144,16 +186,6 @@
     "level": "heuristic",
     "value": "halving",
     "text": "Alternating blocks are halved and merged until one is left."
-   },
-   {
-    "level": "native",
-    "value": "10<sup>7</sup> steps",
-    "text": "No halt, proved in Lean; the first 10,000 by the kernel alone."
-   },
-   {
-    "level": "trusted",
-    "value": "10<sup>9</sup> steps",
-    "text": "No halt in the C simulator; 3,565 cells visited."
    }
   ],
   "presets": [
@@ -165,6 +197,16 @@
    "steps": 20000
   },
   "sections": [
+   {
+    "id": "partner",
+    "eyebrow": "The rule",
+    "heading": "One table, three machines",
+    "html": [
+     "<p>Lean proves that this machine halts if and only if the table of <code>1RB0RE_1LC0RA_1LA1LD_1LA---_0RF0LB_0LD1RE</code> halts when started on blank tape in state C. The two tables differ in one entry only, and there the states C and D of that table do the same, because the next cell is always a 0. The two runs go step for step, in the mirror.</p>",
+     "<p>The tape is a stripe <code>1 0 1 0 &hellip;</code> with a few marks in it: a gap <code>000</code>, markers <code>11</code>, walls <code>00</code> and blocks <code>111</code>. Once per round the gap travels to the right. It halves its distance to the next marker each time, and what it leaves behind are the halves and thirds seen on this page. From time to time everything is used up and the tape is one gap and one marker at the end. Then a single number, the width, decides all that follows.</p>",
+     "<p>The machine halts only if the gap comes down to distance 0 from the end of the tape, which takes a long chain of exact halvings. Every width below 2<sup>65</sup> has been checked, and none leads there. The widths of this machine's clean tapes are 0 mod 6; those of the other two machines on the table are 4 and 2 mod 6, so the three runs never meet.</p>"
+    ]
+   },
    {
     "id": "structure",
     "eyebrow": "Macro structure",
@@ -186,14 +228,6 @@
     ]
    },
    {
-    "id": "next",
-    "eyebrow": "Next",
-    "heading": "What to try next",
-    "html": [
-     "<p><b>Next step (5 December 2026).</b> Port the Lean list map of the F10 doubling machines (halts iff the map on block lists from [3, 1] gets stuck) to this halving and merging, and check it against the block chains of the exact macro run. DeepMind's stack reduction (PR 57, compiled here) is a reduced system proved in Lean in which to state the map. Then run the equivalence screen against 1RB1LA_1LC0RA_0LF0LD_1RE1LD_1RE0RB_---0LC and 1RB1RA_1LC0RC_---0LD_0LE0RF_1RE0RA_0LF1LB, which halve or cut blocks the same way.</p>"
-    ]
-   },
-   {
     "id": "shape",
     "eyebrow": "First look",
     "heading": "The shape of the run",
@@ -204,10 +238,18 @@
      "<p>The tape (run-length coded, <code>1^5</code> is five 1s, <code>C&gt;0</code> the head in state C on a 0) at some of the last moments the head reached a new cell, cut to 400 characters:</p><div style=\"overflow-x:auto\"><table class=\"tbl\"><thead><tr><th>side</th><th>step</th><th>tape</th></tr></thead><tbody><tr><td>left</td><td>961,960,779</td><td><code>F&gt;0 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1</code></td></tr><tr><td>left</td><td>978,301,074</td><td><code>C&gt;0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0</code></td></tr><tr><td>left</td><td>997,994,516</td><td><code>C&gt;0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0</code></td></tr><tr><td>right</td><td>954,904,754</td><td><code>0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1</code></td></tr><tr><td>right</td><td>971,233,462</td><td><code>1^2 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1</code></td></tr><tr><td>right</td><td>990,594,758</td><td><code>1^2 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1</code></td></tr></tbody></table></div>",
      "<p>These are measurements of one bounded run, sorted by <code>tools/py/bbtools/triage.py</code>; the macro structure behind them is the next thing to find.</p>"
     ]
+   },
+   {
+    "id": "next",
+    "eyebrow": "Next",
+    "heading": "What to try next",
+    "html": [
+     "<p>A proof that no clean tape in the classes still open leads to a halt. That is a question about one number and its binary digits, of the Collatz kind; the folder <code>bb6-holdout/</code> records what was tried.</p>"
+    ]
    }
   ]
  },
- "family": "chain of alternating blocks, halved and merged",
+ "family": "one gap and marks in a stripe (table of 1RB0RE_1LC0RA_1LA1LD_1LA---_0RF0LB_0LD1RE from another start)",
  "summary": "Its tape is a chain of long alternating blocks separated by single 1s; blocks are halved, one half merging into the next block, until one block is left, and then it is split again. Accelerated run: no halt in 9.05e21 steps.",
  "decision": "open"
 }

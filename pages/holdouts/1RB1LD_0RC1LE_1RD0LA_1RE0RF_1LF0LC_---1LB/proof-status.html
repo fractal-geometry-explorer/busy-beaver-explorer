@@ -168,6 +168,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>From each of these 16 shapes, for every k from 200 and every m from 3k + 1200 on, the machine reaches the next shape. So with large numbers the step from all 43 shapes is known. The proof runs 5,616 cases, one for each set of remainders. In 654 of them the number that was put away is used up and the next shape is one of the 43 again. In the others a number stays in the front, and nothing is proved about the steps after that, so the machine stays open. The cases are run by compiled code (<code>native_decide</code>), so this rests on Lean's compiler too, not only on its kernel. All of them also agree with the machine itself, cell by cell, at a random size.</p>
         <p class="where"><code>whole_step</code>, <code>stack_step</code>, <code>lean/StackSteps.lean</code>, <code>py/stack_steps.py</code></p>
       </div>
+      <div class="card">
+        <h3>A held number flows back in more than half of the cases</h3>
+        <p>From the shape that the last claim reaches, the machine runs on until one of the 43 plain shapes is back, with no number held in front, in 2,949 of the 5,616 cases (654 at once), for numbers of any size. The held number has then gone into k and m. In the other cases another number is put away first, or the run was cut off.</p>
+        <p class="where"><code>back_ok</code>, <code>tally_all</code>, <code>lean/StackBack.lean</code></p>
+      </div>
     </div>
     <h3><span class="tag t-comp">trusted</span> Computed, not proved</h3>
     <div class="cards">
@@ -238,6 +243,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>The run returns to a narrow shape</h3>
         <p>The tape comes back to <code>1^11</code> followed by one <code>011111</code>, k copies of <code>0111111</code>, <code>000</code> with one long block of 1s, and one of three fixed ends. From 3,997 random starts of this shape with numbers between 10<sup>9</sup> and 5&middot;10<sup>11</sup>, 3,993 came back to it, 4 were cut off, and none halted. Not every tape with such blocks is safe: one with short blocks behind the same left end halts after 3,521 steps. Whether the run can ever get there is not known.</p>
         <p class="where"><code>py/narrow_shape.py</code></p>
+      </div>
+      <div class="card">
+        <h3>Large numbers alone do not give a proof</h3>
+        <p>With large numbers the tape at the left end is a stack of held numbers over a list that looks finite: 515 fronts and 481 pieces in a million starts from random shapes. In 2.6 million random starts no held number was more than about 300 times smaller than the largest one. But a search that picks the remainders on purpose got one 10<sup>14</sup> times smaller, and it kept shrinking. So a proof cannot rest on all numbers staying large. The remainders decide, much as in the Collatz problem. No tape in these tests halted.</p>
+        <p class="where"><code>py/held_numbers.py</code>, README</p>
       </div>
       <div class="card">
         <h3>The return follows rules by remainders</h3>
