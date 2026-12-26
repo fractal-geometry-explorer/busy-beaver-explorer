@@ -427,6 +427,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>py/ladder_births.py</code></p>
       </div>
       <div class="card">
+        <h3>Walls get stuck when the last wall of a bunch turns into a long token</h3>
+        <p>Stuck walls are a long token, (01)^(3w+3) 0, that is alone; its rule is proved in LongToken.lean. One wall in front of the tokens 1 3 0 0 0 3 0 0 3 0 0 0 0 0 z leaves just that after six visits. This happens often, but nearly always another wall sent right behind takes the long token in at once. In 58.5 million tokens of the run of state B it happens 241 times, and in 239 of them the next walls were sent only 2 to 4 tokens later. The other two make the ladders of 385 and 11,832 tokens. So a long ladder needs the last wall of a bunch to meet such a row, and the rest of the left end after it sets the length. Where such rows come from is open.</p>
+        <p class="where"><code>py/stuck_walls.py</code></p>
+      </div>
+      <div class="card">
         <h3>No round comes back to an earlier form</h3>
         <p>Call two tapes, seen when the head arrives at the left end, of the same form if they list the same tokens in the same order once the lengths of the runs are ignored. From X(0, M, b) a form does come back, but only while a regime lasts: always at most 3 arrivals after its last visit, and never once the regime has ended. Checked for every b from 36 to 67 over 2&middot;10<sup>9</sup> steps, and over 1.2&middot;10<sup>12</sup> steps for b = 41, 50 and 66 (277,000 arrivals each). The simplest tape of each round has 79, about 290, 758, 1,361 and 2,236 runs in rounds 1 to 5, about the same for these three counts b, and the longest list of equal runs shared by two consecutive rounds is 8, 13, 56 and 75 runs. So up to there every round writes a new and longer fixed part, and an induction on the count alone has nothing to start from. Measured, not proved; a later return is not excluded.</p>
         <p class="where"><code>holdouts/1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA/c/returns.cpp</code> (<code>./returns 66 1.2e12</code>, about 10 minutes)</p>
@@ -604,6 +609,7 @@ python3 holdouts/1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA/py/series.py   # abou
 python3 holdouts/1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA/py/long_series.py   # about 8 minutes
 python3 holdouts/1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA/py/ladders.py   # about 3 minutes
 python3 holdouts/1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA/py/ladder_births.py   # about 3 minutes
+python3 holdouts/1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA/py/stuck_walls.py   # about 1 minute
 python3 holdouts/1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA/py/end_table.py table   # also: control, family</code></pre>
   </section>
   <footer>

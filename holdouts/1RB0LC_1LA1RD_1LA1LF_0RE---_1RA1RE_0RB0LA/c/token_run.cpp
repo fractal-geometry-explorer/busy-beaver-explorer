@@ -5,6 +5,8 @@
 //                            how often it came to place 0 of the way to a halt (WAY in py/end_halts.py) since then | the walls, the tokens behind them, the end
 //   stuck  as third word: print each group of walls that sent back 25 visits or more in a row, none of them going on to the rest of the tape: token at which it
 //                         was sent, token at which the group behind it was sent, how many visits, its walls at the end  (see py/ladder_births.py)
+//   long  as third word: print each group of which only a long token (01)^(3w+3) 0 is left when the next group comes: token at which it was sent, the same
+//                         for the group behind it, and what it was before, five words or fewer, the newest first  (see py/stuck_walls.py)
 //   With LR_CKPT=DIR the state is saved there every EVERY seconds (300), and the program goes on from it when it is started again.
 //
 // The tape is a list of groups of walls with settled tokens between them, as in c/far_walk.cpp, and a visit to a word is done by the machine itself and then
@@ -198,6 +200,7 @@ struct Group {
     size_t hint = 0;
     long want = 1;
     long sent = 0, passed = 0;     // token at which it was sent; the last visit that went on to the rest
+    std::deque<string> was;        // its words before it became a long token, only for show_long
     long id = new_id(), waits_for = 0, since = -1;
     Group* b_asked = nullptr;
     int b_request = 0;
@@ -235,6 +238,27 @@ void stuck(const Group* g, long sent_behind) {
     const long LONG = 25;
     if (show_stuck && !g->end && g->clock - g->passed >= LONG)
         printf("%ld %ld %ld %s\n", g->sent, sent_behind, g->clock - g->passed, g->w->cells.c_str()), fflush(stdout);
+}
+
+bool show_long = false;
+bool is_long(const string& cells) {
+    size_t k = cells.size() / 2;
+    if (!k || k % 3 || cells.size() % 2 == 0 || cells.back() != '0') return false;
+    for (size_t i = 0; i < k; i++)
+        if (cells.compare(2 * i, 2, "01")) return false;
+    return true;
+}
+void remember(Group* g) {     // before a visit
+    if (is_long(g->w->cells) || (!g->was.empty() && g->was.front() == g->w->cells)) return;
+    g->was.push_front(g->w->cells);
+    if (g->was.size() > 5) g->was.pop_back();
+}
+void only_long(const Group* g, long sent_behind) {
+    if (g->end || !is_long(g->w->cells)) return;
+    printf("%ld %ld", g->sent, sent_behind);
+    for (auto& t : g->was) printf(" %s", t.c_str());
+    puts("");
+    fflush(stdout);
 }
 
 // the run with token i
@@ -466,6 +490,7 @@ int advance(Group* g, long limit) {
         }
         return 0;
     }
+    if (show_long) remember(g);
     int err;
     const Answer* a = look(g, false, err);
     if (err) return err;
@@ -584,6 +609,7 @@ void merge(Group* g) {     // g is certain to need what the next group is at thi
     if (h->clock != g->T || g->cur != h->end_out) fail("clocks");
     if (h->end && show_arrivals) arrival(g, h);
     stuck(h, g->sent);
+    if (show_long) only_long(h, g->sent);
     g->passed = g->clock;
     string t = g->w->cells;
     for (int x : g->buf) t += cells(x);
@@ -874,7 +900,8 @@ void settle() {
 int go(int argc, char** argv) {
     none = word("");
     long n = atol(argv[2]), j = 0, rest = 0;
-    show = argc > 3 && !strcmp(argv[3], "steps"), show_arrivals = argc > 3 && argv[3][0] == 'a', show_stuck = argc > 3 && !strcmp(argv[3], "stuck");
+    show = argc > 3 && !strcmp(argv[3], "steps"), show_arrivals = argc > 3 && argv[3][0] == 'a', show_stuck = argc > 3 && !strcmp(argv[3], "stuck"),
+    show_long = argc > 3 && !strcmp(argv[3], "long");
     if (getenv("LR_CKPT")) dir = getenv("LR_CKPT");
     double every = getenv("EVERY") ? atof(getenv("EVERY")) : 300;
     if (dir.empty() || !load(dir + "/state", j, rest, rests)) {

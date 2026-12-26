@@ -976,6 +976,20 @@ again, about every 3 visits, and the right end grows without a rest.
   has the same group, and up to token 62,000,000 (13 minutes) only one more: sent at 34,364,584, met by the group sent at 34,366,956, stuck for 11,856 visits, which is 5 n - 4 with
   n = 2,372. It makes the longest ladder seen so far, 11,832 tokens at 171,687,420.
 
+**What makes walls get stuck** (`py/stuck_walls.py`, computed).
+
+- *Stuck walls are a long token that is alone.* The words above are (01)<sup>3w+3</sup> 0 with w = 1 and 2, so `next_long` of `LongToken.lean` already proves what they do: long z, w becomes
+  z+1, long w, and the visit does not go further. It never ends by itself in a row of tokens.
+- *How it begins.* It comes from `twice`, the piece that a bad meeting right in front of G leaves, in all cases seen. The usual way is one row: a wall U in front of 1 3 0 0 0 3 0 0 3 0 0 0 0 0 z
+  leaves 1 4, 4, 0 0, 4, 1 and 0 0 in six visits and goes on as long z, whatever follows (checked with the machine for z = 0 to 30).
+- *What decides.* Such a row is met often, and mostly nothing comes of it, as a wall that was sent just behind takes the long token in at once (`heals`). Only when the last wall of a bunch meets the
+  row, the long token is alone until the next bunch comes. So the length of the ladder is set by the rest at the left end that follows this bunch.
+- *In the runs.* Up to token 5,000,000 of the run of state A, a group is only a long token when the next group comes 67 times: 56 of them come from the row above, the next group was sent
+  2 or 4 tokens later in 66, and 84 tokens later in the one that makes the ladder of 385. Up to token
+  58,500,000 of the run of state B (16 minutes) it happens 241 times, 209 of them from the row above. The next group was sent 2 to 4 tokens later in 239, and 84 and 2,372 tokens later in the two that
+  make the ladders of 385 and 11,832. The last one took another way: there the last two walls of the bunch, sent one right after the other, had joined just before.
+- *Open:* where the row 1 3 0 0 0 3 0 0 3 0 0 0 0 0 comes from, and so when the last wall of a bunch meets it.
+
 **Control** (`end_table.py control`, 5&middot;10<sup>8</sup> steps). Matching visits alone prove little: eight unrelated token
 tapes also spend most visits in these cycles (56% to 77% at the left, 73% to 85% at the right). But the longest stretch
 of consecutive pieces they share with either machine is 7, against 73 (left) and 57 (right) between the two machines.
