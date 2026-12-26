@@ -10,7 +10,7 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 25 December 2026.",
+ "asof": "Status as of 26 December 2026.",
  "verdict": [
   "<b>The question is open.</b> After step 43,506 the left end of the tape never moves again. The tape is an irregular region of ones-runs separated by single 0s, then a tail <code>(10)^n</code>. Each tick the head zigzags left across the tail and runs back, adding a cell. The two sweeps are proved in Lean. Unlike a counter, the irregular region grows in proportion to the number of ticks, and a tick can rewrite it at any depth. No structure that would decide halting has been found. Lean proves that it can halt only after the regular stretch at the right end of the tape has run out: the tail has to run out."
  ],
@@ -135,6 +135,12 @@
    "title": "While all runs of ones stay short, the tail can lose only a few copies",
    "text": "Far passes from the left may shorten the tail. If every run of ones has fewer than 12 ones, no sequence of passes takes more than 4 copies of <code>10</code> from the tail; with fewer than 15 ones, not more than 7. This holds for every irregular region with such runs, by an exhaustive search over 1,013 and 57,303 cases. It does not settle the machine: its own tape has longer runs (up to 20 near the tail in 10<sup>10</sup> steps), and with runs of up to 17 a tail can already lose 22 copies.",
    "where": "<code>c/adaptive_memory.cpp</code>, checked against <code>c/drain.cpp</code>; README, section on short runs"
+  },
+  {
+   "level": "trusted",
+   "title": "While all runs of ones are shorter than 20, the tail loses at most 34 copies",
+   "text": "This holds for every tape made of the 14,521 pieces of four neighbouring runs that a pass can ever write, starting from the machine's own tape at step 10<sup>6</sup>. The search over 6.2 million cases is exhaustive; it is not a Lean proof. The machine's own tape has runs of up to 20 and could have 21. With those allowed the search did not end: 344 million cases, and falls of up to 41 copies. The deepest falls die out when they are followed alone, so a limit probably exists.",
+   "where": "<code>c/tail_fall.cpp</code>, README"
   },
   {
    "level": "trusted",

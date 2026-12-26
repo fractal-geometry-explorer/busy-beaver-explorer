@@ -333,6 +333,35 @@ can write one of them or such a run, in whatever way the pass enters. The tape a
 - **A bound may still exist (evidence).** In direct play (`c/drain.cpp`, 70 passes, runs shorter than 22) the largest fall found is 24, 26, 27 and 28 copies
   with 2,000, 20,000, 100,000 and 200,000 tapes kept. It grows slowly, and more passes (150) do not add to it.
 
+### The tail falls by at most 34 copies while all runs are shorter than 20 (26 December 2026)
+
+`c/tail_fall.cpp` plays the same game cell by cell. It works for tapes made of **allowed pieces** only: four neighbouring runs of
+ones that a pass can write, starting from the machine's own tape at step 10^6. There are 14,521 of them, with runs of up to 21, and no
+pass ever writes another one. So they describe every later tape of the machine, as long as the tail lasts.
+
+The part of the tape far to the left is known only by its last three runs and the run being read. That is more than "anything can come
+from there": after one pass, only some passes can follow. The search keeps, for every case, the set of all left parts that are still possible.
+
+| runs of ones allowed | cases | the tail falls by at most |
+|---|---|---|
+| shorter than 12 | 159 | 5 copies |
+| shorter than 15 | 3,617 | 8 copies |
+| shorter than 18 | 2.7 million | **34 copies** |
+| shorter than 20 | 6.2 million | **34 copies** |
+| up to 21 (what the machine needs) | more than 344 million, not closed | 41 copies seen so far |
+
+This is an exhaustive computation, not a Lean proof. The first two rows agree with the table above (4 and 7): here a copy that is only half written counts too.
+
+- **What is missing.** With runs of up to 21 the search was stopped after 30 minutes and 344 million cases, with 1.7 million new
+  ones in each round. A set of that size is out of reach for Lean in this form.
+- **The loss still looks limited (evidence).** Following only the 3,000 deepest cases of every round, the falls go down to 39 copies
+  and then die out after 380 rounds. With 60,000 cases a round the deepest fall is 41.
+- **Checked against the machine.** `tail_fall test 22 50` runs the machine on random allowed tapes: in 1.1 million steps and 833
+  entries of the table every result was on the list.
+- **A trap.** An earlier version closed for every limit, also for 21, and was wrong. It looked at the tape in the middle of a move, when `00`
+  stands for two steps in a place where it is refilled at once, found that this tape is not allowed, and dropped the case. The random test shows the
+  mistake at once: 118 of 638 results were missing.
+
 So the bound, if it exists, needs an argument about how a long region scrambles the modes of the passes that cross
 it. For the machine itself a weaker statement is enough: that its own store never makes such a sequence.
 
@@ -391,6 +420,10 @@ machine halts only when D reads 0 with a 0 to its right (E reading 0). No rule f
 gcc -O2 -o /tmp/turns holdouts/1RB1LD_1LC0RE_1LA0LD_0LB0LE_0RB0LF_1RE---/c/turns.c
 /tmp/turns 1RB1LD_0LC0RA_1RA1LC_1RE0LC_---1RF_0RD0RB 1000000000 100000 0      # visits to the two ends
 /tmp/turns 1RB1LD_0LC0RA_1RA1LC_1RE0LC_---1RF_0RD0RB 100000000 100000000 100  # the turns of every tick
+g++ -O3 -march=native -std=c++17 -pthread -o /tmp/tail_fall holdouts/1RB1LD_0LC0RA_1RA1LC_1RE0LC_---1RF_0RD0RB/c/tail_fall.cpp
+/tmp/tail_fall close 18 60 24 4              # 10 s; close 20 100 25 4 takes a minute
+/tmp/tail_fall close 22 100 27 4 860 0 3000   # only the deepest cases, 10 s
+/tmp/tail_fall test 22 50
 ```
 
 ## Deciders tried (F11, 13 November 2026)
