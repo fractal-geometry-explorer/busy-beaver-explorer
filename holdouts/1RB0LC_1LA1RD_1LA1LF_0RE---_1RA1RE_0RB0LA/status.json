@@ -343,8 +343,14 @@
   {
    "level": "trusted",
    "title": "Long series of walls at the right end come from ladders at the left end",
-   "text": "In front of a row of tokens 1 1+j 1 1+j ... the left end keeps the number j and sends j walls for each token. Such a ladder arrives at the right end as a series of nearly the same length when the left end is about five times as far out. In both runs, 119 of the 121 long stretches of equal arrivals have such a ladder at the right place; about 45 would by chance. A series of more than 4,872 pairs in the latest round predicted a ladder of more than 11,000 tokens, and one of 11,832 was found at the place. Series of single walls are steady, so they never halt while they last. Where ladders begin is open.",
+   "text": "In front of a row of tokens 1 1+j 1 1+j ... the left end keeps the number j and sends j walls for each token. Such a ladder arrives at the right end as a series of nearly the same length when the left end is about five times as far out. In both runs, 119 of the 121 long stretches of equal arrivals have such a ladder at the right place; about 45 would by chance. A series of more than 4,872 pairs in the latest round predicted a ladder of more than 11,000 tokens, and one of 11,832 was found at the place. Series of single walls are steady, so they never halt while they last.",
    "where": "<code>py/ladders.py</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "The longest ladders come from single walls at the right end and from stuck walls",
+   "text": "Two ways to begin are known. In a steady series of single walls each wall leaves three tokens at the right end, so K walls make a ladder of about 3K tokens: on test tapes exactly 3K plus a constant, in the runs 52 walls before the ladder of 134 and 130 before the one of 383. And a group of walls can get stuck: it sends each visit back before the rest of the tape is reached, and adds 1 to every token it passes. This gives a ladder with the number 2. It ends when the next walls come, 5 visits later for each token between them. In 62 million tokens of the run of state B only two groups are stuck for 25 visits or more, for 401 and 11,856 visits, and they make the ladders of 385 and 11,832 tokens, the longest one seen. Smaller ladders and whole rounds are not explained yet.",
+   "where": "<code>py/ladder_births.py</code>"
   },
   {
    "level": "kernel",
@@ -581,6 +587,7 @@
   "python3 holdouts/1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA/py/series.py   # about 2 minutes; with 287400000 20000 the numbers of the README, about an hour",
   "python3 holdouts/1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA/py/long_series.py   # about 8 minutes",
   "python3 holdouts/1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA/py/ladders.py   # about 3 minutes",
+  "python3 holdouts/1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA/py/ladder_births.py   # about 3 minutes",
   "python3 holdouts/1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA/py/end_table.py table   # also: control, family"
  ],
  "explainer": {
@@ -746,7 +753,8 @@
      "<p><b>Why a halt is so rare.</b> Left alone, the right end of the tape goes round in a cycle. It is disturbed only when a wall arrives there, and nearly always the same kind of wall meets the same kind of end: 1,111 kinds in 22,915 arrivals. On similar tapes that do halt, the last arrival before the halt was nearly always of a kind that the real run has not had so far. Each round brings about twice as many arrivals as the one before, but only a few hundred new kinds. By a rough count the last round had a chance of about one in 30 to end in a halt.</p>",
      "<p><b>Can a halt be ruled out?</b> Not by looking at the walls one by one. Between two rests the right end meets a series of walls. The run has shown 384 different series, all harmless, but every round adds new ones. And the same walls, sent in another order or at other times, can halt the machine: three groups are enough. So a proof would have to show that a round never sends its walls in such an order.</p>",
      "<p><b>The longest series has a rule.</b> Sometimes hundreds or thousands of walls come one after another, in pairs, every three visits, and the right end grows and grows. Now and then a pair comes one visit late, and the number 5 decides when: pair n is late exactly if 2n + 1 can be divided by 5 an odd number of times. It is the same series in every round, only longer each time. Following the rule gives the tape exactly, more than 100,000 cells of it, and there is no halt in the first 30,000 pairs.</p>",
-     "<p><b>Where the long series come from.</b> Now and then the left end meets a row of tokens like 1 2 1 2 1 2. Then it sends one wall for each token, again and again, until the row ends. In front of 1 3 1 3 1 3 it sends two walls each time. We call such a row a ladder. Its walls reach the right end when the left end is about five times as far out, one after another, and this is a long series. Single walls leave the right end as it was, so nothing can go wrong while they come. Only pairs make it grow.</p>"
+     "<p><b>Where the long series come from.</b> Now and then the left end meets a row of tokens like 1 2 1 2 1 2. Then it sends one wall for each token, again and again, until the row ends. In front of 1 3 1 3 1 3 it sends two walls each time. We call such a row a ladder. Its walls reach the right end when the left end is about five times as far out, one after another, and this is a long series. Single walls leave the right end as it was, so nothing can go wrong while they come. Only pairs make it grow.</p>",
+     "<p><b>How a ladder begins.</b> There are two ways that we know. When many single walls reach the right end one after another, each of them leaves three tokens there, and so a series of walls makes a ladder three times as long. The other way is rare. A few walls get stuck in the middle of the tape. They throw the head back before it reaches the right side, and they add one to every token that they pass. This goes on until the next walls from the left run into them. The longer the pause before those walls, the longer the ladder.</p>"
     ]
    },
    {

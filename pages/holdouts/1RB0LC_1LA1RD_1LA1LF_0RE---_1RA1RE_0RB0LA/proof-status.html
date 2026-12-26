@@ -418,8 +418,13 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
       </div>
       <div class="card">
         <h3>Long series of walls at the right end come from ladders at the left end</h3>
-        <p>In front of a row of tokens 1 1+j 1 1+j ... the left end keeps the number j and sends j walls for each token. Such a ladder arrives at the right end as a series of nearly the same length when the left end is about five times as far out. In both runs, 119 of the 121 long stretches of equal arrivals have such a ladder at the right place; about 45 would by chance. A series of more than 4,872 pairs in the latest round predicted a ladder of more than 11,000 tokens, and one of 11,832 was found at the place. Series of single walls are steady, so they never halt while they last. Where ladders begin is open.</p>
+        <p>In front of a row of tokens 1 1+j 1 1+j ... the left end keeps the number j and sends j walls for each token. Such a ladder arrives at the right end as a series of nearly the same length when the left end is about five times as far out. In both runs, 119 of the 121 long stretches of equal arrivals have such a ladder at the right place; about 45 would by chance. A series of more than 4,872 pairs in the latest round predicted a ladder of more than 11,000 tokens, and one of 11,832 was found at the place. Series of single walls are steady, so they never halt while they last.</p>
         <p class="where"><code>py/ladders.py</code></p>
+      </div>
+      <div class="card">
+        <h3>The longest ladders come from single walls at the right end and from stuck walls</h3>
+        <p>Two ways to begin are known. In a steady series of single walls each wall leaves three tokens at the right end, so K walls make a ladder of about 3K tokens: on test tapes exactly 3K plus a constant, in the runs 52 walls before the ladder of 134 and 130 before the one of 383. And a group of walls can get stuck: it sends each visit back before the rest of the tape is reached, and adds 1 to every token it passes. This gives a ladder with the number 2. It ends when the next walls come, 5 visits later for each token between them. In 62 million tokens of the run of state B only two groups are stuck for 25 visits or more, for 401 and 11,856 visits, and they make the ladders of 385 and 11,832 tokens, the longest one seen. Smaller ladders and whole rounds are not explained yet.</p>
+        <p class="where"><code>py/ladder_births.py</code></p>
       </div>
       <div class="card">
         <h3>No round comes back to an earlier form</h3>
@@ -598,6 +603,7 @@ python3 holdouts/1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA/py/arrivals.py   # ab
 python3 holdouts/1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA/py/series.py   # about 2 minutes; with 287400000 20000 the numbers of the README, about an hour
 python3 holdouts/1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA/py/long_series.py   # about 8 minutes
 python3 holdouts/1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA/py/ladders.py   # about 3 minutes
+python3 holdouts/1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA/py/ladder_births.py   # about 3 minutes
 python3 holdouts/1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA/py/end_table.py table   # also: control, family</code></pre>
   </section>
   <footer>
