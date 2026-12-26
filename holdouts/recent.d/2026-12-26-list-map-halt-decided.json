@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-26",
+ "prs": [],
+ "kind": "halts",
+ "title": "1RB1RF_1LC0LA_---0LD_1LE1RB_0RA0LB_1RE0RE halts, by an exact run on a rule proved in Lean",
+ "text": "The rule from one phase to the next, on lists of numbers, is now proved in Lean for all lengths, from the machine's own table. That turns the exact run into a decision: from blank tape the machine halts in the phase after phase 3,249,997, near 10^791,000 steps. A second program copied from the proved rule agrees with the engine up to phase 20,000 and over the last phases, halt included. The run itself is a trusted computation, not a Lean proof.",
+ "rests": "Lean kernel (the rule); trusted computation (the run)",
+ "machines": [
+  "1RB1RF_1LC0LA_---0LD_1LE1RB_0RA0LB_1RE0RE"
+ ]
+}
