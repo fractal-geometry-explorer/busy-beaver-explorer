@@ -10,25 +10,26 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 4 December 2026.",
+ "asof": "Status as of 26 December 2026.",
  "verdict": [
   "<b>The question is open.</b> Lean proves two crossings of the sweeps and the situations that lead to a halt (kernel), and no halt in the first 10<sup>7</sup> steps (<code>native_decide</code>); the C simulator finds no halt in 10<sup>9</sup> steps.",
   "<b>The scrambling is decoded.</b> In 4-cell letters s = <code>0111</code> and c = <code>1111</code> of the dense form, one round trip replaces the letter word by its running XOR: backwards in time the list evolves by the XOR cellular automaton (rule 102). This is proved in Lean for <a href=\"../1RB1LE_0LC0RF_1RD0LB_1RE1RD_1RA0RC_1LB---/explainer.html#ca\">1RB1LE_0LC0RF_1RD0LB_1RE1RD_1RA0RC_1LB---</a>, which has the same tapes, and checked on this machine's run for every letter away from the far end of the tape over 2&middot;10<sup>8</sup> steps. Only a thin layer at that end is not decoded, and a halt can only come from the ends.",
   "<b>What it does.</b> The mirror image of a known family: at the <em>right</em> end the tape is dense, blocks of 1s of length 4j+3 separated by single 0s; at the <em>left</em> end it is sparse, the words <code>01</code>, <code>0001</code> and <code>00</code>. The sweeps translate between the two forms; going left, E with a 0 ahead turns each <code>11</code> into <code>10</code>. The list of block lengths is scrambled on every trip.",
-  "<b>Where a halt would come from.</b> Only F reading a 1 halts; <code>E&gt;1 1</code>, <code>1 F&gt;0</code>, <code>B&gt;1 1 1</code> and <code>D&gt;0 1 1</code> lead there. In 2&middot;10<sup>8</sup> steps F always reads a 0."
+  "<b>Where a halt would come from.</b> Only F reading a 1 halts; <code>E&gt;1 1</code>, <code>1 F&gt;0</code>, <code>B&gt;1 1 1</code> and <code>D&gt;0 1 1</code> lead there. In 2&middot;10<sup>8</sup> steps F always reads a 0.",
+  "<b>The right end can halt.</b> A sequence of 93 bits from the bulk drives the right end of the tape into a halt, as in <a href=\"../1RB1LE_0LC0RF_1RD0LB_1RE1RD_1RA0RC_1LB---/explainer.html#endhalt\">1RB1LE_0LC0RF_1RD0LB_1RE1RD_1RA0RC_1LB---</a>, whose right end follows the same rules. No proof can look at the right end alone. The run from blank tape would meet such a sequence only by a coincidence far rarer than any simulation can reach."
  ],
  "halting_odds": {
-  "asof": "8 December 2026",
+  "asof": "26 December 2026",
   "log10_p_ever": null,
-  "p_ever": "about 0 (structural, not proved)",
+  "p_ever": "about 1 if the bits of the bulk behave like fair coins, not proved",
   "p_hunt": "negligible",
-  "outlook": "unlikely",
-  "route": "proof",
-  "target": "regular",
-  "model": "The bulk is the rule-102 XOR automaton on 4-cell letters (proved in Lean on this machine's tapes); a halt can only come from the thin end layer, which learns one bit per round trip from the bulk. With both bits allowed at every round trip the end-layer model reaches 1,500,000 tails over 46 round trips and none halts, so the halting pattern looks excluded by structure, not by luck.",
-  "proof": "The decoded run has no random element: the halting configuration is excluded by the shape of the run, so a proof needs the shape as an invariant (a closed set or an induction on the decoded rules).",
-  "basis": "holdouts/LEMMA_ODDS.md, class S for 'The rule-102 end layer never makes its halting pattern' (six machines, this one among them, ONE_LEMMA_AWAY.md); status claims (the halting transition never fires in 2*10^8 steps)",
-  "confidence": "medium"
+  "outlook": "probably-halts-unreachable",
+  "route": "neither",
+  "target": "coin",
+  "model": "Rule-102 bulk with a thin right-end layer that runs as its own small machine fed one bit per round trip. A sequence of 93 bits makes it halt, so nothing in the shape of the right end excludes a halt; it is left to the bits. The layer returns to its smallest state about every 11 round trips, so with fair bits the chance per return is constant, by multilevel splitting below about 1 in 10^17.",
+  "proof": "No statement about the right end alone can work, since it halts for some bit sequences. A proof would need a property of the bits that this tape's own bulk delivers.",
+  "basis": "holdouts/1RB1LE_0LC0RF_1RD0LB_1RE1RD_1RA0RC_1LB---/README.md 'The right end can halt' (py/endhalt.py check: all six machines; c/endbeam.cpp rate: the estimate, heuristic; that the real bits are close to fair is measured, not proved). At 11.6 n^2 steps for n round trips the halt would come after more than about 10^36 steps.",
+  "confidence": "low"
  },
  "claims": [
   {
@@ -114,6 +115,12 @@
    "title": "The round trip is a running XOR (Lean)",
    "text": "For any list of blocks 1<sup>4k+3</sup> 0 away from the ends, read as 4-cell letters s = <code>0111</code>, c = <code>1111</code>: the leftward sweep in E turns each block s c<sup>k</sup> into the group <code>1 (0101)^k 000</code>; the rightward sweep alternates C and D from group to group and writes the running XOR of the letter word it read (s = 1). So, backwards in time, one round trip is the XOR cellular automaton (rule 102), the rule the CA fit found. The ends of the tape are not covered.",
    "where": "<code>left_sweep</code>, <code>right_sweep</code>, <code>outL_eq_pxor</code>, <code>lean/Bulk.lean</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "The right end can halt",
+   "text": "The end-layer model of this machine (<code>py/endlayer.py</code>, checked against its run) halts after 93 round trips with chosen bits, from its smallest tail. So no property of the right end that holds for every content of the bulk can prove that the machine never halts.",
+   "where": "<code>py/endhalt.py check</code> in the folder of 1RB1LE_0LC0RF_1RD0LB_1RE1RD_1RA0RC_1LB---"
   },
   {
    "level": "open",

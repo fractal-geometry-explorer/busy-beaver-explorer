@@ -148,8 +148,8 @@ are the only ones that halt (`endlayer.py halts`), and every random tail that ha
 
 **Every parity input.** Following the tail from `2$` with both parities allowed at every round trip, so for any content
 of the bulk at all, 100,000 different tails are reached (groups up to 60, tails up to 264 cells), for each of the two
-tables, and none halts or leaves the model (`endlayer.py explore 100000 60`). This suggests that the right end cannot
-halt whatever the bulk does.
+tables, and none halts or leaves the model (`endlayer.py explore 100000 60`). This suggested that the right end cannot
+halt whatever the bulk does; that is false, a halt needs 93 bits (section "The right end can halt").
 
 **Open.** A finite description of the reachable tails for every parity sequence (a regular language of token lists
 closed under `G` and `split`, without `2j 1_0` in a first slot), and the same for the left end, would prove that the
@@ -339,6 +339,9 @@ So stretches have to be tracked by their XOR structure, not by any finite summar
 
 ## Halting reduced to the right end (`lean/EndReduce.lean`, 14 December 2026)
 
+**Update, 26 December 2026: `EndSafe` is false** (section "The right end can halt" below), so this reduction cannot decide the
+machines.
+
 A proved reduction, kernel only, of the halting question to one statement about the right end of the tape
 (`EndSafe`), in which the whole rest of the tape is replaced by one free bit per round trip. This turns the "one named
 piece missing" of `ONE_LEMMA_AWAY.md` into a precise statement with a proved reduction, for this machine and the two
@@ -372,8 +375,8 @@ That checkpoint is not itself on the run, but the run passes the configuration 7
 which the head arrives) is free; `EndSafe` says that every `u` in `Reach` makes a `Visit` in both states, and
 `endSafe_never_halts : EndSafe → ¬ HaltsFromBlank`. A visit is the machine itself on a finite window, so `EndSafe` is
 the end-layer model of "The right-end layer" above, run without moving the leading pairs of odd groups into the bulk
-(the tails there are the ends of the `u` here) and with the bit free. It is not proved; a proof of it decides all three
-machines. Evidence: the checkpoints agree with the real runs for the first 300 round trips of each machine
+(the tails there are the ends of the `u` here) and with the bit free. A proof of it would have decided all three
+machines; it is now refuted. The evidence at the time: the checkpoints agree with the real runs for the first 300 round trips of each machine
 (`endreduce.py check 300`), every visit had the required form on 30,001 model tails in both states, and on 20 walks
 of 500 round trips with random bits per machine (10,000 visits each, right ends up to about 2,050 cells, `endreduce.py walk 20 500 7`), together with the 1,500,000 tails
 of `endlaws.py bfs` above. `c/endwalk.c` runs the same walks in C (it gives the same right end as `endreduce.py` after
@@ -395,6 +398,56 @@ The `pdsexit` route of brainstorm-50-dec14 item 13 (a pushdown run with the bulk
 does without the tool: the visit is a window run whose only unknown is the bit, so no pushdown abstraction is needed
 for the reduction. For `EndSafe` itself a pushdown or regular abstraction would have to keep the right end exact, and
 the attempts above show that finite abstractions of it either leak or do not close.
+
+## The right end can halt (26 December 2026)
+
+`EndSafe` is **false**: there is a bit sequence from the bulk that makes the right end halt. So the proof planned in the
+sections above (a closed set of right ends, for every bit sequence) cannot exist, for any of the six machines. The question
+from blank tape stays open, and it now depends on what the bulk delivers.
+
+**The halt.** From the tail `2$` the 93 bits in `py/endhalt.py` lead to the tail `1 3_2 1_0 2 3 1 5 2$`, whose next round trip
+halts. `endhalt.py check` runs them with `endlayer.py` for all six machines: the same 93 round trips and the same halt in each.
+`c/endbeam.cpp`, a separate program, found them by beam search and finds other halts, after 93 to 95 bits, from other seeds.
+The searches by breadth had stopped at 46 to 55 bits (up to 13,200,000 tails).
+
+**A whole tape that halts.** The bits are the running XOR of a bulk, so a bulk that delivers them can be written down.
+The checkpoint `K bulk u0`, with the left end and the right end that the run from blank tape has at its checkpoint
+`K [s, s] u0` and only a longer bulk in between, halts:
+
+| machine | letters in the bulk | halts after |
+|---|---|---|
+| 1RB1LE_0LC0RF_1RD0LB_1RE1RD_1RA0RC_1LB--- | 95 | 341,962 steps |
+| 1RB1RA_1RC0RE_1RD1LB_0LE0RF_1RA0LD_1LD--- | 92 | 336,549 steps |
+| 1RB0RD_1RC0RE_1RD1LB_0LE0RF_1RA0LD_1LD--- | 92 | 351,373 steps |
+
+`lean/EndHalt.lean`, in the folders of these three machines, proves `not_endSafe : ¬ EndSafe` (kernel: propext, Quot.sound) and
+`halts_with_bulk`, the halt of the machine from that tape (`native_decide`).
+
+**What the right end is made of.** Between the front and the last group the tail is a word over two letters and a few
+defects (observed on the tails of the searches, not proved). Letters `s = 0010`, `c = 1010`; a letter keeps the running XOR of
+its inputs (E changes it, A does not) and hands its new value on. Defects:
+
+| defect | cells | lag |
+|---|---|---|
+| D | `10` | 2 cells |
+| T | `101` | 3 cells |
+| d | `00` | 2 cells |
+| t | `001` | 3 cells |
+
+D stays on input A. On input E, `D c^k s` becomes `s^(k+1) T` and hands nothing on. T moves right through the letters and
+becomes a D again. Two T next to each other make `s t`, and with a `t` behind it `D c^j t 1` halts on input E, and
+`T (c x)^i t 1` on input A. So a halt needs three defects close together away from the end, which is why short searches do not
+meet it.
+
+**How often.** With fair random bits the tail comes back to `2$` about once in 11 round trips. By multilevel splitting
+(`endbeam rate`, seeds 1 and 3 with 1,000,000 hits a level; a heuristic estimate), about one such excursion in 10^11 brings
+three defects close together at all, and none of 20,000,000 continuations from there halted. So a halt is rarer than about
+one in 10^17 excursions. The run makes about 1 round trip per 11.6 n steps at its n-th, so if the real bits behave like fair
+ones (they are close to half and half), a halt would come after more than about 10^36 steps, though the chance per excursion does
+not shrink and a halt would come in the end. No simulation can test this.
+
+**Consequences.** What could still prove that the run never halts is a property of the bits that this bulk delivers, a
+rule-102 question about the whole history of the tape. The theorem `EndSafe → ¬ HaltsFromBlank` stays true and is now empty.
 
 ## Halting
 
@@ -422,7 +475,7 @@ Generated by `py/rules.py` with `tools/py/bbtools/symtm.py`; every rule holds fo
 
 Open. Lean, kernel only: the halting configurations (`step_none_iff`), no halt in 10,000 steps (`lean/Blank.lean`), the sweep rules (`lean/Rules.lean`), the round trip on the bulk as a running XOR (`lean/Sweep.lean`, `lean/Bulk.lean`), the sweep at the defects of the right-end layer and its halting pattern (`lean/EndRules.lean`). Lean with `native_decide`: no halt in 10^7 steps. C: no halt in 10^10 steps (`tools/c/tmrun.c`). Observed: the unary-list structure; the blocks of 4k+3 ones.
 
-**For later.** The right-end layer is decoded as a machine of its own fed one parity bit per round trip (section "The right-end layer"); no halt in 100,000 of its tails reached under every parity input. Next: a regular invariant of those tails without the halting pattern `2j 1_0`, and the same for the left end.
+**For later.** The right-end layer is decoded as a machine of its own fed one parity bit per round trip (section "The right-end layer"); no halt in 100,000 of its tails reached under every parity input. But 93 chosen bits do make it halt (section "The right end can halt"), so no invariant of the tails for every bit sequence exists. What is left is a property of the bits the real bulk delivers, or a better estimate of how rarely fair bits halt.
 
 ## First look
 

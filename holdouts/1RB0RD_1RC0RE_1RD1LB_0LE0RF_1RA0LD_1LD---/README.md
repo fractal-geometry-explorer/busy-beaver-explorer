@@ -128,10 +128,20 @@ proved for this machine in its own states (the same tapes at another pace (its l
 4-cell letters that keeps its length for ever, the head in D on a `0`, then the right end `u`; the run is at
 `K [s, s] u0` with `u0 = 1 0 1 0 0 1 0 1` at step 197. The leftward sweep, the turn at the left end and the rightward sweep
 (in B for a running XOR s, C for c) are proved letter by letter for every bulk, and the visit to the right end is
-a bounded window run that never looks at the bulk. `EndSafe` says that every right end reachable from `u0` with a free
+a bounded window run that never looks at the bulk. (Update, 26 December 2026: `EndSafe` is false, see the next section.) `EndSafe` says that every right end reachable from `u0` with a free
 bit per round trip makes a visit that leaves on the left in E with the pending letter's image in front. It is not
-proved; it is the end-layer model with the bit free, and its proof would decide this machine. The checkpoints agree
+proved; it is the end-layer model with the bit free, and its proof would have decided this machine. The checkpoints agree
 with this machine's run for its first 300 round trips (`endreduce.py check 300`).
+
+## The right end can halt (26 December 2026)
+
+A sequence of 93 bits from the bulk makes the right end of this machine halt
+([1RB1LE_0LC0RF_1RD0LB_1RE1RD_1RA0RC_1LB---](../1RB1LE_0LC0RF_1RD0LB_1RE1RD_1RA0RC_1LB---/README.md#the-right-end-can-halt-26-december-2026), `py/endhalt.py check` there).
+So no invariant of the right end alone, for every content of the bulk, can prove that the machine never halts.
+`lean/EndHalt.lean` proves here that `EndSafe` is false (`not_endSafe`, kernel) and that the machine halts after 351,373 steps
+from a checkpoint with the run's own two ends and a chosen bulk of 92 letters (`halts_with_bulk`, `native_decide`).
+The question from blank tape stays open: with fair random bits such a sequence is far too rare for any run to meet, but its
+chance does not shrink either (a heuristic estimate, see the link).
 
 <!-- related machines: written by holdouts/related.py -->
 

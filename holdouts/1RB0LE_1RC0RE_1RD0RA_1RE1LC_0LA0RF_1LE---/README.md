@@ -80,6 +80,14 @@ tape, where a halt would have to come from, are not covered.
 
 The end layer of [1RB1LE_0LC0RF_1RD0LB_1RE1RD_1RA0RC_1LB---](../1RB1LE_0LC0RF_1RD0LB_1RE1RD_1RA0RC_1LB---/README.md#the-right-end-layer-pyendlayerpy-leanendruleslean) is this machine's too: the same tokens, the same round trip `G` of the tail, and the same halting pattern, in this machine's states. `lean/EndRules.lean` (kernel only, generated from this machine's table by `py/endrules.py write` of that machine) proves the seven sweep rules at the defects of the group form for every size of group, with the theorem names used there: the rightward sweep meets a group in C (first slot of a pair, `even_E`, `gap2_E`, `touch_E`) or D (second slot, `even_A`, `gap2_A`, `touch_A`), and the leftward sweep in E turns right again at an even block (`even_block_B`). `halt_even_touch`: an even group read in C, followed after its `000` by a single 1 that touches the next group, halts for every size (F reads a 1). `py/endlaws.py check 30000 3` and `cover 100000 3` of that machine run on this machine's table: the recursion laws are exact on 30,000 random front patterns, and computed from the laws alone `G` equals the simulated round trip on all of the first 100,000 tails reached with every parity input (the only tail outside the laws is `2_0 1$`). So an invariant of the reachable tails proved for the model applies to this machine through these rules.
 
+## The right end can halt (26 December 2026)
+
+A sequence of 93 bits from the bulk makes the right end of this machine halt
+([1RB1LE_0LC0RF_1RD0LB_1RE1RD_1RA0RC_1LB---](../1RB1LE_0LC0RF_1RD0LB_1RE1RD_1RA0RC_1LB---/README.md#the-right-end-can-halt-26-december-2026), `py/endhalt.py check` there).
+So no invariant of the right end alone, for every content of the bulk, can prove that the machine never halts.
+The question from blank tape stays open: with fair random bits such a sequence is far too rare for any run to meet, but its
+chance does not shrink either (a heuristic estimate, see the link).
+
 <!-- related machines: written by holdouts/related.py -->
 
 ## Related machines
