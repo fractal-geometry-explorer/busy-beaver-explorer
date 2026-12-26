@@ -22,6 +22,15 @@ A *left extension* is a moment when the head reaches a new leftmost cell. Its *s
 * **The left end locks for long stretches.** For about 42% (Z) and 54% (X, Y) of the first 10^10 steps the left extensions repeat exactly (state and 60 cells) with period 18, 13 or 8, up to 6,000 in a row,
   rarely with 38, 54 or 57. Each stretch seen so far ended.
 
+## How often a settled left end halts (26 December 2026)
+
+`./shapes random SEED 240` for seeds 11 to 14 (4 minutes each): 178,840,704 left extensions from the 30th to the 150th, behind
+random right parts of 2,000 cells. Exactly 4 runs halted, all at the 4th extension; none halted at any later extension.
+Every shape of 24 cells was again one of the 223. So once the left end is in the list, the chance of a halt at an extension
+is below 2·10^-8 (no case in 1.8·10^8, 95% bound), measured on random right parts, not real ones. The real runs are tens of
+thousands of extensions past that point, so in this model none of the three machines halts. This is a heuristic: real right
+parts are not random, and a small grammar for the list would be needed to make it a proof.
+
 ## Why this is not a proof yet
 
 The natural proof is a finite list of shapes that is closed whatever the right part does.
