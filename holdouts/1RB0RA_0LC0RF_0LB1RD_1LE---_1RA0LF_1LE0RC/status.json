@@ -163,8 +163,8 @@
   {
    "level": "trusted",
    "title": "The end of the countdown, with stand-in blocks",
-   "text": "Exact walls after seven different rounds, with the binary number cut to 0 to 8 words as if short rounds had eaten it, and a stand-in block: no halt in 3&middot;10<sup>8</sup> steps (35 tapes) and no near miss caused by the cut. Where the countdown really ends (1 or 2 words left), the whole block is turned into fresh 25-cell digits and a new counter starts with a new growing block; no near miss in that stage. With blocks of 60 to 500 words (16 lengths, 10<sup>9</sup> steps each) the same happens, and the run depends on the block length only modulo 5. Not proved for the real block.",
-   "where": "<code>py/laststage.py</code>, <code>c/laststage.c</code>; README section &ldquo;The countdown, round after round without hand work&rdquo;, paragraph &ldquo;If the countdown does end&rdquo;"
+   "text": "Exact walls after seven different rounds, with the binary number cut to 0 to 8 words as if short rounds had eaten it, and a stand-in block: no halt in 3&middot;10<sup>8</sup> steps (35 tapes) and no near miss caused by the cut. Where the countdown really ends (1 or 2 words left), the whole block is turned into fresh 25-cell digits and a new counter starts with a new growing block; no near miss in that stage. With blocks of 60 to 500 words (16 lengths, 10<sup>9</sup> steps each) the same happens, and the run depends on the block length only modulo 5. Not proved for the real block. The rewrite of the block is a translated cycler: every 817 steps its front moves 25 cells left with the same 100 cells behind it, and the head stays within them (checked for all five lengths modulo 5). So it goes the same way for every block length, the real one included; only its start depends on the wall.",
+   "where": "<code>py/laststage.py</code>, <code>c/laststage.c</code>, <code>c/frontcycle.c</code>; README section &ldquo;The countdown, round after round without hand work&rdquo;, paragraph &ldquo;If the countdown does end&rdquo;"
   },
   {
    "level": "open",
