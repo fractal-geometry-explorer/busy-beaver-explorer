@@ -10,15 +10,15 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 25 December 2026.",
+ "asof": "Status as of 26 December 2026.",
  "verdict": [
-  "<b>Open, and it probably halts in the end.</b> The tape is a short list of blocks of 1s, and one simple rule on their lengths gives the whole run. Lean proves that the machine halts exactly when a single block whose length is a power of two (at least 2) stands alone on the left of the head with something on the right. Nothing seems to protect these lengths: runs from random starts halt at about 80% of the rate the lengths alone suggest. The chance is only a few percent for each factor 10 of moves. No halt in the first 3&middot;10<sup>9</sup> moves, about 10<sup>26</sup> machine steps."
+  "<b>Open, and it probably halts in the end.</b> The tape is a short list of blocks of 1s, and one simple rule on their lengths gives the whole run. Lean proves that the machine halts exactly when a single block whose length is a power of two (at least 2) stands alone on the left of the head with something on the right. Nothing seems to protect these lengths: runs from random starts halt at about 80% of the rate the lengths alone suggest. The chance is only a few percent for each factor 10 of moves. No halt in the first 10<sup>13</sup> moves, about 5&middot;10<sup>36</sup> machine steps (estimated)."
  ],
  "halting_odds": {
-  "asof": "25 December 2026",
+  "asof": "26 December 2026",
   "log10_p_ever": null,
   "p_ever": "likely about 1, but extremely slowly (the chance per factor 10 of moves falls like 0.8/(number of digits))",
-  "p_hunt": "about 20% between 3*10^9 and 10^13 moves (15 hours on one core)",
+  "p_hunt": "5 to 7% between 10^13 and 10^14 moves (about 6 days on one core)",
   "outlook": "probably-halts-unreachable",
   "route": "hunt",
   "target": "power",
@@ -104,8 +104,8 @@
   },
   {
    "level": "trusted",
-   "title": "No halt in the first 3&middot;10<sup>9</sup> moves (about 10<sup>26</sup> steps)",
-   "text": "<code>hunt/hunt.cpp</code> runs the map at about 200 million moves a second. Its state after 3,000,000,017 moves is the same as that of a slow program that uses only the plain rules, and the map was compared with the machine cell by cell for the first 5&middot;10<sup>9</sup> steps (7,109 moves). The earlier run of 1.94&middot;10<sup>22</sup> steps ends after about 1.5&middot;10<sup>8</sup> moves.",
+   "title": "No halt in the first 10<sup>13</sup> moves (about 5&middot;10<sup>36</sup> steps, estimated)",
+   "text": "<code>hunt/hunt.cpp</code> runs the map at about 200 million moves a second. Its state after 3,000,000,017 moves is the same as that of a slow program that uses only the plain rules. The rest of the run, to 10<sup>13</sup> moves (finished 26 December 2026), was not repeated by a second program. The map was compared with the machine cell by cell for the first 5&middot;10<sup>9</sup> steps (7,109 moves). The earlier run of 1.94&middot;10<sup>22</sup> steps ends after about 1.5&middot;10<sup>8</sup> moves.",
    "where": "<code>hunt/hunt.cpp</code>"
   },
   {
@@ -117,7 +117,7 @@
   {
    "level": "open",
    "title": "Does it halt from blank tape?",
-   "text": "Not known. The question is whether the orbit of an explicit map ever leaves one block of length 2<sup>k</sup> alone on the left (<code>halts_iff_mersenne</code>). <b>Next step (25 December 2026).</b> A halt hunt on the map runs as the long job <code>1RB1LA_1RC0RF_1RD---_0LE1RB_---0LA_1LD1RF-halt-hunt</code>, to 10<sup>13</sup> moves; the chance of a halt on the way is about 20%.",
+   "text": "Not known. The question is whether the orbit of an explicit map ever leaves one block of length 2<sup>k</sup> alone on the left (<code>halts_iff_mersenne</code>). <b>The hunt (26 December 2026).</b> The halt hunt on the map reached its target of 10<sup>13</sup> moves without a halt. The next factor 10 has a chance of 5 to 7% and needs about 6 days on one core.",
    "where": ""
   }
  ],
@@ -189,7 +189,7 @@
     "eyebrow": "Next",
     "heading": "What to try next",
     "html": [
-     "<p>Not known. The question is whether the orbit of an explicit map ever leaves one block of length 2<sup>k</sup> alone on the left (<code>halts_iff_mersenne</code>). <b>Next step (25 December 2026).</b> A halt hunt on the map runs as the long job <code>1RB1LA_1RC0RF_1RD---_0LE1RB_---0LA_1LD1RF-halt-hunt</code>, to 10<sup>13</sup> moves; the chance of a halt on the way is about 20%.</p>"
+     "<p>Not known. The question is whether the orbit of an explicit map ever leaves one block of length 2<sup>k</sup> alone on the left (<code>halts_iff_mersenne</code>). <b>The hunt (26 December 2026).</b> The halt hunt on the map reached its target of 10<sup>13</sup> moves without a halt. The next factor 10 has a chance of 5 to 7% and needs about 6 days on one core.</p>"
     ]
    },
    {
@@ -218,7 +218,7 @@
    }
   ]
  },
- "summary": "A short list of blocks of 1s with one simple halving rule, proved in Lean; it halts exactly when a block of length 2^k stands alone on the left. Nothing seems to protect these lengths, so it probably halts, at a chance of a few percent per factor 10 of moves. No halt in 3*10^9 moves (about 10^26 steps).",
+ "summary": "A short list of blocks of 1s with one simple halving rule, proved in Lean; it halts exactly when a block of length 2^k stands alone on the left. Nothing seems to protect these lengths, so it probably halts, at a chance of a few percent per factor 10 of moves. No halt in 10^13 moves (about 5*10^36 steps, estimated).",
  "family": "halving list of blocks, halts at a power of two (probviously halting)",
  "decision": "open"
 }
