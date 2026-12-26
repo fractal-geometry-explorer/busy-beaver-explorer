@@ -934,6 +934,32 @@ again, about every 3 visits, and the right end grows without a rest.
 - *The times matter.* With the extra visits 5 or 10 arrivals apart at random, 4 of 200 series halt before arrival 400.
 - *Open:* a proof for all n. The rule repeats itself on a scale five times as large, as the rounds do, so an induction over powers of 5 may work.
 
+**Long series come from ladders at the left end** (`py/ladders.py`, computed). Do the other long series and the walls that the left end sends follow rules too?
+
+- *Ladder.* In front of a row 1 1+j 1 1+j ... the left end keeps the number j and sends j walls for each token, for as long as the row goes on (so for j = 1 to 5 and
+  rows of 2 to 80 tokens). With j = 1 it sends single walls, with j = 2 pairs.
+- *They arrive as a long series,* when about five times as many tokens have been taken. Of the 121 stretches of 20 arrivals or more that are all alike (or
+  all pairs), 119 have a ladder with the right number of walls and at most 8 tokens more at the right place, in the run of state A up to 287,327,133 tokens and also in the
+  run of state B up to 165,256,821. With the places moved by 5% or 10% it is 29 to 55, so that many would fit by chance.
+- *The longest ones:*
+
+| run | ladder at token | tokens in it | walls for each | series at token | arrivals that are alike |
+|---|---|---|---|---|---|
+| A | 2,555,204 | 134 | 1 | 12,741,719 | 130 |
+| A | 11,882,321 | 385 | 2 | 59,351,429 | 377 |
+| A | 12,751,789 | 383 | 1 | 63,690,959 | 383 |
+
+- *A prediction that came true.* The series of more than 4,872 pairs in the latest round of both runs had no ladder yet. The pairs that had come and those still on the way in the
+  saved states were 11,175 and 11,368, so there had to be a ladder about that long with number 2, for state B near token 171,720,000. It is there: number 2 and 11,832 tokens
+  from token 171,687,000 on. So the giant series will go on to about 11,800 arrivals, and by the rule above there is no halt while it lasts.
+- *Only the pairs make the end grow.* 61 of the 65 series of 20 arrivals or more in the run of state A are mostly made of stretches of walls that come again and again, and all stretches of
+  single walls are steady: the walls, the tokens behind them, the time between two of them and the end stay the same. So a steady stretch never halts, however long it is.
+  The pairs follow the rule with the number 5 above.
+- *No finite list yet.* With the steady stretches cut short, each round of the run still brings more new series than the one before: 41, 44, 56, 67 and 88 up to 287,327,133 tokens.
+- *Not a rule for whole rounds.* What a ladder makes of the next word is simple for some words around it: with three more steps of the ladder a few pieces are repeated more often and
+  nothing else changes. For 5 of 8 random words that were tried, with ladders of 60 to 91 steps, other pieces change too. This was a count made once, not kept as a program.
+- *Open:* where a ladder begins, and how long it gets.
+
 **Control** (`end_table.py control`, 5&middot;10<sup>8</sup> steps). Matching visits alone prove little: eight unrelated token
 tapes also spend most visits in these cycles (56% to 77% at the left, 73% to 85% at the right). But the longest stretch
 of consecutive pieces they share with either machine is 7, against 73 (left) and 57 (right) between the two machines.
