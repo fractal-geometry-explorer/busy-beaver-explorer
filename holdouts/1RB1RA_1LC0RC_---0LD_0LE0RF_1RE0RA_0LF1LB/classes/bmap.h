@@ -46,7 +46,20 @@ template <class N> static inline void base(State<N> &s) {
     }
     #undef num
 }
+// glide, b21, b37, bounce (if it applies) and b38 in one go, for plain numbers: the cutting cycle that most steps are.
+template <class N> static inline bool fused(State<N> &) { return false; }
+static inline bool fused(State<Num> &s) {
+    if (s.q != 3 || s.R.at(0) || s.R.at(1)) return false;
+    Num x = s.L.at(0), M = s.R.at(2) + x;
+    if (M == 0 || (s.L.n == 1 && x > 0)) return false;                 // the glide alone ends on a single tape
+    Num l = s.L.at(1); s.L.pop(2); s.L.push(l + 3); s.R.pop(3);       // glide x times, b21, b37: E [l+3 ..] [M ..]
+    if (M >= 8 && s.R.at(0) == 0) {                                   // bounce k times
+        Num k = (M >> 2) - 1, r = s.R.at(1); s.L.a[s.L.n - 1] += 3 * k; M -= 4 * k; s.R.pop(2); s.R.push(r + k); s.R.push(0);
+    }
+    s.L.push(M); s.q = 1; return true;                                // b38: B [M l+3+3k ..] [..]
+}
 template <class N> static inline void step(State<N> &s) {
+    if (fused(s)) return;
     if (s.q == 4) {
         N r0 = s.R.at(0);
         if (!s.R.n) { s.q = FOREVER; return; }                        // E runs right over blank tape
