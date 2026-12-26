@@ -879,6 +879,25 @@ For rounds 2, 3 and 4 this gives exactly the next word of the run. A run is a lo
 
   Place 1 came up twice, places 2 and 3 never. If one visit in 400 leads to a halt, as on the random words, the run had about one chance in five to halt by now, and
   the last round added about 7 in 100. The number of chances grows slowly and the cost grows fast, so following the run may well not reach a halt even if there is one.
+- *One round more*, without the check of owed visits: 1,436,446,296 tokens for A and 826,094,734 for B, and no halt was found. The search stopped there.
+
+**What it takes to come near a halt** (`py/arrivals.py`, computed). Alone the right end goes round in a cycle. It leaves the cycle only when the next group of walls
+meets it: an arrival. The kind of an arrival is the walls that come, the tokens right behind them and the cells of the end at that moment.
+
+| run of state A, up to | 3,975 | 19,086 | 93,410 | 462,490 | 2,304,519 | 11,504,089 | 57,480,676 | 287,327,133 |
+|---|---|---|---|---|---|---|---|---|
+| arrivals since the column before | 76 | 145 | 285 | 475 | 1,267 | 2,675 | 5,861 | 12,108 |
+| of these `010110` with tokens 0 1 at the end `0101` | 40 | 91 | 193 | 289 | 937 | 1,935 | 4,165 | 8,609 |
+| kinds that were not there before | 27 | 33 | 36 | 76 | 109 | 105 | 148 | 566 |
+
+- *Few chances.* In five times as many tokens there are only about twice as many arrivals, 7 in 10 of them of one kind: 22,915 arrivals and 1,111 kinds up to
+  287,327,133 tokens.
+- *Similar tapes.* 20,000 random words, each followed for 20,000 tokens: 1,636,797 arrivals after a round has made the word, and 50 halts.
+  1,405,859 of the arrivals are of kinds that the run has too, but only one of the 50 halts had such a kind as its last arrival. Many of these tapes grow alike:
+  the 50 halts have 40 different last arrivals.
+- *So* a halt mostly needs a new kind of arrival, and about one new kind in 4,700 was followed by a halt on the random words. With 566 new kinds the last counted
+  round had a chance of about one in ten, and all rounds together about one in five. This is a guess: nothing shows that the new kinds of the run are like those
+  of random words, and nothing was found that keeps the bad ones away from the run.
 
 **Control** (`end_table.py control`, 5&middot;10<sup>8</sup> steps). Matching visits alone prove little: eight unrelated token
 tapes also spend most visits in these cycles (56% to 77% at the left, 73% to 85% at the right). But the longest stretch

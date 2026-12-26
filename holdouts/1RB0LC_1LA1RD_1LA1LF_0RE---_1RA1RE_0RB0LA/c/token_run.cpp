@@ -1,6 +1,8 @@
 // token_run.cpp : the runs from blank tape very far out, many equal visits at once (see py/token_run.py).
 //   g++ -O3 -std=c++17 -o token_run token_run.cpp;  ./token_run A 10000000       so many tokens taken in the run of state A (or B), or until it halts;
 //   steps  as third word: print them, as  number token how_often;  a file name instead of A: start from the tokens in it and number 0
+//   arrivals  as third word: print each arrival at the right end (walls of the next group meet the end): tokens taken, visits to the end since the last one,
+//                            how often it came to place 0 of the way to a halt (WAY in py/end_halts.py) since then | the walls, the tokens behind them, the end
 //   With LR_CKPT=DIR the state is saved there every EVERY seconds (300), and the program goes on from it when it is started again.
 //
 // The tape is a list of groups of walls with settled tokens between them, as in c/far_walk.cpp, and a visit to a word is done by the machine itself and then
@@ -196,6 +198,29 @@ Group* L;
 Group* asked;
 int request;
 long taken = 0, live_groups = 0, visits = 0, jumps = 0, merges = 0, snaps_made = 0;
+
+// what the right end does since the last arrival: it was at place 0 so many times, up to this visit to it
+struct Place {
+    long clock, times;
+};
+std::deque<Place> places;
+bool show_arrivals = false, at_place = false;
+long arrived = 0;
+const string PLACE = "1001001001001001";
+bool is_place(const Word* w) { return w->cells.size() >= PLACE.size() && !w->cells.compare(w->cells.size() - PLACE.size(), PLACE.size(), PLACE); }
+void see_place(const Group* g) {
+    bool now = is_place(g->w);
+    if (now && !at_place) places.push_back({g->clock, 1});
+    at_place = now;
+}
+void arrival(const Group* g, const Group* end) {
+    long times = 0;
+    for (auto& p : places) times += p.times;
+    printf("%ld %ld %ld %s", taken, end->clock - arrived, times, g->w->cells.c_str());
+    for (int x : g->buf) printf(" %d", x);
+    printf(" %s\n", end->w->cells.c_str());
+    places.clear(), arrived = g->clock;
+}
 
 // the run with token i
 const Run& at(Group* h, long i) {
@@ -432,6 +457,7 @@ int advance(Group* g, long limit) {
     visits++;
     g->clock++;
     g->steps++;
+    if (g->end) see_place(g);
     for (int x : a->left) emit(g, x, g->clock);
     if (g->w == none && !g->end) {
         die(g);
@@ -469,6 +495,11 @@ int advance(Group* g, long limit) {
         }
         if (ok && r > 0) {
             snap(g);
+            if (g->end) {
+                long times = 0;
+                for (auto& x : places) times += x.clock > c.clock ? x.times : 0;
+                if (times) places.push_back({g->clock + r * p, times * r});
+            }
             if (m) emit_cycles(g, m, p, r);
             g->clock += r * p, g->T += r * dT, g->cur += r * di;
             jumps++;
@@ -501,6 +532,10 @@ void roll_back(Group* g, long t) {
     truncate(g, s.out);
     g->cap = 2;
     restart(g);
+    if (g->end) {
+        while (!places.empty() && places.back().clock > g->clock) places.pop_back();
+        at_place = is_place(g->w);
+    }
     while (g->clock < t)
         if (produce(g, t)) fail("no way back");
 }
@@ -526,6 +561,7 @@ void merge(Group* g) {     // g is certain to need what the next group is at thi
     if (h->clock > g->T) roll_back(h, g->T);
     if (g == L) fail("a wall at the left end");
     if (h->clock != g->T || g->cur != h->end_out) fail("clocks");
+    if (h->end && show_arrivals) arrival(g, h);
     string t = g->w->cells;
     for (int x : g->buf) t += cells(x);
     g->w = word(t + h->w->cells);
@@ -797,7 +833,7 @@ void finish(const string& how) {
 int go(int argc, char** argv) {
     none = word("");
     long n = atol(argv[2]), j = 0, rest = 0;
-    show = argc > 3;
+    show = argc > 3 && argv[3][0] == 's', show_arrivals = argc > 3 && argv[3][0] == 'a';
     if (getenv("LR_CKPT")) dir = getenv("LR_CKPT");
     double every = getenv("EVERY") ? atof(getenv("EVERY")) : 300;
     if (dir.empty() || !load(dir + "/state", j, rest, rests)) {
