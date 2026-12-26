@@ -11,16 +11,16 @@ Route `decode` (no random model yet) is the decode queue; target `regular` means
 | certify the halt found (`verify`) | 1 |
 | a halt hunt pays (`hunt`) | 2 |
 | probably halts, out of reach (`neither`) | 27 |
-| a proof is the only route (`proof`) | 136 |
+| a proof is the only route (`proof`) | 137 |
 | work out the model (`model`) | 44 |
-| decode first (`decode`) | 164 |
+| decode first (`decode`) | 163 |
 
 | target | machines |
 |---|---:|
-| `unknown` | 175 |
+| `unknown` | 174 |
 | `regular` | 59 |
 | `exact` | 32 |
-| `word` | 34 |
+| `word` | 35 |
 | `coin` | 22 |
 | `power` | 21 |
 | `blocked` | 17 |
@@ -39,7 +39,7 @@ Route `decode` (no random model yet) is the decode queue; target `regular` means
 |---|---|---|---|---|---|
 | decode the fresh deep counter | [`1RB0LC_1RC0RC_1LD0RB_1LA0LE_1LD1LF_1LD---`](1RB0LC_1RC0RC_1LD0RB_1LA0LE_1LD1LF_1LD---/README.md) | unknown (the accelerated run that reached a halt is withdrawn: its stand-in step rests on an assumption the real run breaks at event 62,084) | unknown | exact | low |
 | a halt hunt pays | [`1RB0LE_0RC0RA_1LD0LC_1LA0LB_1RA1LF_---0LC`](1RB0LE_0RC0RA_1LD0LC_1LA0LB_1RA1LF_---0LC/README.md) | about 1 if each S event is an independent trial with a fixed chance; that chance is not measured | unknown per event (1 halt in 10 synthetic tests, with an even counter, which the run never has); a halt also needs a run of exactly two 1s, and away from the left end all runs seen are odd | coin | low |
-| a halt hunt pays | [`1RB1RF_1LC0LA_---0LD_1LE1RB_0RA0LB_1RE0RE`](1RB1RF_1LC0LA_---0LD_1LE1RB_0RA0LB_1RE0RE/README.md) | about 1 in the random model (about 1 halt per 2.5 million phases; 25 December) | about 0.3 from 2.5 to 3.5 million phases (the exact run has passed 2.5 million) | word | medium |
+| a halt hunt pays | [`1RB1RF_1LC0LA_---0LD_1LE1RB_0RA0LB_1RE0RE`](1RB1RF_1LC0LA_---0LD_1LE1RB_0RA0LB_1RE0RE/README.md) | about 1: an exact run by the tested phase rule reaches a halt in the phase after phase 3,249,997 (unconfirmed: the rule is not proved) | done: the halt was reached on 26 December 2026, unconfirmed until the phase rule is proved | word | medium |
 | probably halts, out of reach | [`1RB0RB_1RC0LE_1LD1LA_---0LC_1RF1LE_1RA0RA`](1RB0RB_1RC0LE_1LD1LA_---0LC_1RF1LE_1RA0RA/README.md) | about 1 in the model, through a sum that diverges like log log (1.0/(n + 3) expected hits per doubling at 2^n records; no stop in 1.5*10^12 records) | about 0.06 for the next 7 times the compute; about 0.023 per further doubling | power | medium |
 | probably halts, out of reach | [`1RB1LA_1LA0RC_1RD1RC_1LE0RC_---0LF_1LE0LA`](1RB1LA_1LA0RC_1RD1RC_1LE0RC_---0LF_1LE0LA/README.md) | about 1 in the model, through a sum that diverges like log log (1.0/(n + 3) expected hits per doubling at 2^n records; no stop in 1.5*10^12 records) | about 0.06 for the next 7 times the compute; about 0.023 per further doubling | power | medium |
 | probably halts, out of reach | [`1RB0LF_0LC0RE_0RA1LD_1LB0LD_0RA1RC_1LA---`](1RB0LF_0LC0RE_0RA1LD_1LB0LD_0RA1RC_1LA---/README.md) | about 1 if the steered-run hazard (0.3 to 1% per reset) applies to the true orbit | about 10^-2 or less: a few more phases, each at well under 1% | coin | low |
@@ -284,7 +284,6 @@ Route `decode` (no random model yet) is the decode queue; target `regular` means
 | decode first | [`1RB0LD_0RC1RA_1RD1RE_1LA0LE_0RA0RF_1RC---`](1RB0LD_0RC1RA_1RD1RE_1LA0LE_0RA0RF_1RC---/README.md) | no model yet | unknown | unknown | medium |
 | decode first | [`1RB0LD_0RC1RA_1RD1RF_1LA0LE_0RA0LC_0RA---`](1RB0LD_0RC1RA_1RD1RF_1LA0LE_0RA0LC_0RA---/README.md) | no model yet | unknown | unknown | low |
 | decode first | [`1RB0LD_1LC1RE_1LA1RC_1RA0LC_0RF---_0LD1RB`](1RB0LD_1LC1RE_1LA1RC_1RA0LC_0RF---_0LD1RB/README.md) | no model yet | unknown | unknown | low |
-| decode first | [`1RB0LD_1LC1RE_1LF0RA_1LA1LD_1RC0RE_---1LC`](1RB0LD_1LC1RE_1LF0RA_1LA1LD_1RC0RE_---1LC/README.md) | no model yet | unknown | unknown | low |
 | decode first | [`1RB0LD_1RC---_0RD0RE_1LE0RF_0LA0LD_1RD0RB`](1RB0LD_1RC---_0RD0RE_1LE0RF_0LA0LD_1RD0RB/README.md) | no model yet | unknown | unknown | medium |
 | a proof is the only route | [`1RB0LD_1RC0RB_1LA0RD_1LA0RE_1RF---_0LC0LF`](1RB0LD_1RC0RB_1LA0RD_1LA0RE_1RF---_0LC0LF/README.md) | about 10^-27,000 | negligible | walk | medium |
 | decode first | [`1RB0LD_1RC0RD_1LA0RC_1RE1LB_1LF0LA_---0LE`](1RB0LD_1RC0RD_1LA0RC_1RE1LB_1LF0LA_---0LE/README.md) | no model yet | unknown | unknown | medium |
@@ -399,6 +398,7 @@ Route `decode` (no random model yet) is the decode queue; target `regular` means
 | decode first | [`1RB1RD_1RC1LD_0LA1RA_1LE0RC_---1LF_0LA0LB`](1RB1RD_1RC1LD_0LA1RA_1LE0RC_---1LF_0LA0LB/README.md) | no model yet | unknown | unknown | low |
 | a proof is the only route | [`1RB1RE_0LC0LF_0LA0LD_1LE1LC_1RA0LB_---0RE`](1RB1RE_0LC0LF_0LA0LD_1LE1LC_1RA0LB_---0RE/README.md) | below 10^-800 (heuristic) | negligible | exact | medium |
 | a proof is the only route | [`1RB0RF_1RC1LB_1LD1RE_1LB0LD_1RF0RC_1RA---`](1RB0RF_1RC1LB_1LD1RE_1LB0LD_1RF0RC_1RA---/README.md) | about 10^-19 or less (power-law extrapolation, rough) | none: the next number that could do it is more than 2*10^9 rebuilds away | power | low |
+| a proof is the only route | [`1RB0LD_1LC1RE_1LF0RA_1LA1LD_1RC0RE_---1LC`](1RB0LD_1LC1RE_1LF0RA_1LA1LD_1RC0RE_---1LC/README.md) | well below 1% (rough) | negligible | word | low |
 | decode first | [`1RB1RE_0LC1RF_---1LD_1LE0LD_1LA1LB_1RF0RA`](1RB1RE_0LC1RF_---1LD_1LE0LD_1LA1LB_1RF0RA/README.md) | no model yet | unknown | unknown | low |
 | decode first | [`1RB1RE_1LC0LD_1RA0LD_1LA1LB_0RC1RF_1RC---`](1RB1RE_1LC0LD_1RA0LD_1LA1LB_0RC1RF_1RC---/README.md) | no model yet | not estimated (no model) | unknown | medium |
 | decode first | [`1RB1RE_1LC0RA_---1LD_1LA0LF_0LB0LC_1RB0LB`](1RB1RE_1LC0RA_---1LD_1LA0LF_0LB0LC_1RB0LB/README.md) | no model yet | unknown | unknown | low |

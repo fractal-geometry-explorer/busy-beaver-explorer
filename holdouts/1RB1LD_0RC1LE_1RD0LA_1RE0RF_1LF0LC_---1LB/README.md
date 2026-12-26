@@ -120,7 +120,7 @@ appear at the left end. That has not been seen, and it is not excluded.
 - **The end moves in a circle**, 1 to 2 to 3 to 1, one place per step. Only fronts with a side count (below) sometimes skip a place.
 - **From the narrow shape V mod 12 fixes the whole step**: V goes to (5V + b)/4 with b and the next front read off a table of 36 rules (`table`, each on
   24 random starts). In the 4 of 12 remainders with front 3.2, 1.3 or 1.3 0.1 0.2 the next arrival leads straight back to the narrow shape. So a third of the returns are one step long.
-- **This step is proved** (26 December, see below): in Lean, for every k and m with V of at least 132. The steps from the other fronts are still only tested.
+- **This step is proved** (26 December, see below): in Lean, for every k and m with V of at least 132. So are the steps from 26 of the other 42 fronts, and the beginning of the step from the last 16.
 - **Without a side count there are 43 fronts.** Starting from the narrow shape and following every front, end and value of m - 5k (from -83 to 40) with 60 random k each, no
   other front without a side count appears. All 14,580 starts arrived, none halted (`fronts 60`). V grows by 5/4 or 35/24.
 - **Or a number is put away.** In the other steps V takes the factor 5/6 and a second number, V/36 or V/18 or so, stays in the front as a side count until later steps
@@ -129,7 +129,7 @@ appear at the left end. That has not been seen, and it is not excluded.
   and end that the same remainders give for a different k, and all 526 of them that also end without one had exactly the predicted k and m (`real 60`).
 
 So the return is a map like the Collatz map: remainders choose among a few growing factors, plus a stack. No remainder tried leads to a halt. That is no proof, because fronts with
-side counts are only covered by random runs, and because the rules from all fronts but the narrow one are tested, not proved.
+side counts are only covered by random runs.
 
 ## A list of pieces that holds the run (26 December 2026)
 
@@ -186,10 +186,41 @@ not say that it is the first arrival on the way, which `arrivals.py` tests.
   runs it on the 36 cases (about 2 minutes). `py/v_rule.py lean` writes the table, and `py/v_rule.py check` runs the machine cell by cell on two sizes of each case.
 - **What this does not say**: nothing yet about the way from the other fronts, so it does not decide the machine.
 
+## The steps from the other 42 fronts (26 December 2026)
+
+`lean/FrontSteps.lean`, `lean/FrontRows0.lean` to `FrontRows3.lean`, kernel only, all for every k and m from a small bound on. Before the long block is touched for good, the words 0.3 run out, and
+this happens in only four ways, whatever comes behind the long block:
+
+- **17 fronts become the narrow shape** with V larger by a fixed number between 0 and 80 (`like_narrow`). So the 36 rows give their next arrival too.
+- **9 fronts become 0.2 2.12 (0.3)^r** with r < 4: every four words 0.3 give 50 ones instead of 40, which is where 35/24 comes from (`like_twelve`). k mod 4, the end and the
+  remainder of the long block by 12 then fix the next arrival, in a table of 144 rows.
+- **16 fronts put a number j away** (`put_away`): 0.2 (0.3)^j 0.1 with one word more for every two words 0.3 used up, the same with 0.3^7 0.1 or 0.3^2 0.1 behind it, or 0.2 2.2 (0.3)^j 0.1 with six
+  more for every ten. The next section has the way from there to the next arrival.
+- **`closed`**: from the narrow shape and the 26 fronts of the first two kinds, the next arrival always has one of the 43 fronts. So with large numbers the run can only leave the 43 through the 16.
+- **Compared with the machine**: `py/front_steps.py check` runs every move and every row at two sizes, cell by cell (390 tapes). `py/front_steps.py lean` writes the lists. The Lean files take about 13 minutes and 4.3 GB the first time (`FrontRows` 2 to 3 minutes each).
+- **What this does not say**: nothing about fronts that hold a number, so it does not decide the machine. And as for the narrow shape, these tapes are reached; that nothing else counts as an arrival on the way is only tested.
+
+## The other half of the step from the 16 fronts (26 December 2026)
+
+`lean/StackSteps.lean`. **`whole_step`: from an arrival with one of the 16 fronts that put a number away, k at least 200 and m at least 3k + 1200, the machine reaches the next arrival, with
+the next end.** So the step from every one of the 43 fronts is now proved for large numbers. The 5,616 cases behind it are run by `native_decide`, so this part trusts Lean's compiler, not only its
+kernel. The rest of the proof is kernel only.
+
+- **What fixes the next arrival**: with J words 0.3 put away and a long block 2.M, the cases are the way (one of four), the rest r of words 0.3, the end, M mod 12 and J mod 6, or J mod 72 for the way
+  0.2 2.2 (0.3)^J 0.1. The table then gives the front and all counts, as c + a n + b j.
+- **What becomes of J**: in 654 cases it is used up completely, and the next front is one of the 43 again. In the other 4,962 a number that grows with J stays in the front: a row of 0.3 or 0.2
+  whose length is J times a fixed factor between 5/6 and 25/12. In 966 of these a long block 2.c stands there too, with c about 25J/6 or 125J/24. There are 152 different fronts when these numbers are left out.
+- **How it is checked**: `lean/CountRun.lean` is a second small simulator. Its counts are c + a n + b j for unknown n and j, and it can take copies off a repeated word and put them back. So a case needs no hints about where to
+  cut the blocks. It also jumps over the loops, each proved for any number of rounds: the two at the left end, and two in the middle that use up words 0.2 0.2 and build words 0.3, with three left sides each. `run_ok` says that
+  what it reaches, the machine reaches. `lean/StackCases.lean` reads the next arrival off the tape and compares it.
+- **Compared with the machine**: `py/stack_steps.py check` runs all 5,616 cases with small random n and j, and all three ends for each of the 16 fronts from random k and m, cell by cell. All reach the arrival of the
+  table (up to 7.4 million steps).
+- **What this does not say**: nothing about steps that start from a front that holds a number, so it does not decide the machine. As before, the tapes are reached, but that no other tape counts as an arrival on the way is not proved.
+
 ## For later
 
 - Look for a rule that ties numbers to each other (V = m + 10k and its remainders) instead of one that only lists neighbours: windows of up to five blocks let halting tapes in (see above).
-- Prove the steps from the other 42 fronts without a side count in the same way (`lean/CrossRun.lean`), then those that put a number away.
+- Follow the steps from the 152 fronts that hold a number or come right after one (`py/stack_steps.py summary`), with `lean/CountRun.lean`. The question is whether the ways to hold numbers close up when the numbers themselves are left out.
 
 - List the gadgets at the left end and prove each conversion (1^M into c's, c's into b's and 1s) with symtm, for all
   sizes. This gives a map on the counts and the gadget, which can then be iterated with exact integers to look for
@@ -209,6 +240,9 @@ not say that it is the first arrival on the way, which `arrivals.py` tests.
 - `c/word_tapes.cpp`: tapes made of the words b and c behind a left end, all of them or at random, and how many halt.
 - `py/narrow_shape.py`: three halting tapes with a usual left end, and the returns to the narrow shape from random k and m.
 - `py/arrivals.py`: the step from one arrival to the next, the 36 rules, the 43 fronts, and the comparison with the run.
+- `lean/FrontSteps.lean`, `lean/FrontRows0.lean` to `FrontRows3.lean`, `py/front_steps.py`: the proved steps from the other fronts.
+- `lean/CountRun.lean`, `lean/StackCases.lean`, `lean/StackRuns.lean`, `lean/StackSteps.lean`: the rest of the step from the 16 fronts that put a number away. `lean/StackTable.lean` prints its table for `py/stack_steps.py`,
+  which runs the cases on the machine with `c/reaches.c`.
 - `lean/CrossRun.lean`, `lean/VRule.lean`, `py/v_rule.py`: the proved step from the narrow shape, for all sizes, and the numbers in it.
 - `py/pieces.py`, `py/pieces.txt`: the list of fronts and pieces, how it was grown, and the comparison with the run.
 - `py/windows.py`, `c/word_test.cpp`: test of the list, and the closure of windows of neighbouring blocks.
@@ -219,7 +253,7 @@ not say that it is the first arrival on the way, which `arrivals.py` tests.
 ## Status
 
 Open. Lean: `step_none_iff`, no halt in 10,000 steps by the kernel and in 10^7 by `native_decide` (`lean/Blank.lean`),
-and the rules above (`lean/Rules.lean`, kernel), and the step from the narrow shape to the next return for all sizes (`lean/VRule.lean`, kernel). C (`tools/c/triage.c`): no halt in 10^9 steps.
+and the rules above (`lean/Rules.lean`, kernel), and the step from the narrow shape to the next return for all sizes (`lean/VRule.lean`, kernel), also from 26 other fronts (`lean/FrontSteps.lean`, kernel). C (`tools/c/triage.c`): no halt in 10^9 steps.
 
 ## Pages
 

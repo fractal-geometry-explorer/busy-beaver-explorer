@@ -4960,11 +4960,10 @@
      "pr": [],
      "map": false,
      "dm": "",
-     "route": "decode",
+     "route": "proof",
      "tier": "",
      "threads": [
-      "Write the far-end map for 1RB0LD_1LC1RE",
-      "Decode deep tapes of G11 and G12 machines"
+      "Write the far-end map for 1RB0LD_1LC1RE"
      ]
     },
     {

@@ -7,6 +7,7 @@
 //     LOG2SLOTS  size of the store of cases, 12 bytes a slot (29 needs 6.4 GB)
 //     KEEP, PER_COPY  a case that has lost d copies keeps its last KEEP + PER_COPY * d cells (default 60 and 4)
 //     BEAM       keep only the BEAM deepest cases of every round: shows how the deepest falls go on, proves nothing
+//   With the variable PIECES=file1[:file2...] only pieces listed in all these files are used (c/tagged_pieces.cpp writes such files).
 //
 // 1. Pieces.  A piece is four neighbouring runs of ones (0 for an empty run).  `pieces` starts from those of the machine's own
 //    tape at step 10^6, continued by blank tape on the left and by the tail on the right, and adds what a pass can write until
@@ -31,10 +32,12 @@
 #include <cstdlib>
 #include <cstring>
 #include <deque>
+#include <fstream>
 #include <map>
 #include <mutex>
 #include <random>
 #include <set>
+#include <sstream>
 #include <string>
 #include <thread>
 #include <unordered_map>
@@ -513,6 +516,15 @@ int main(int argc, char **argv) {
     for (int i = 0; i < RUNS - 1; i++) m = max(m, (int)(p.first >> (6 * i) & 63) - 1);
     longest = max(longest, m);
     if (m < limit) ps.insert(p);
+  }
+  if (const char *files = getenv("PIECES")) {
+    stringstream names(files);
+    for (string name; getline(names, name, ':');) {
+      ifstream f(name);
+      set<pair<u64, int>> listed;
+      for (int a, b, c, d; f >> a >> b >> c >> d;) listed.insert({shift(shift(shift(0, a), b), c), d});
+      for (auto it = ps.begin(); it != ps.end();) it = listed.count(*it) ? next(it) : ps.erase(it);
+    }
   }
   printf("%zu pieces of %d runs, longest run %d; %zu with runs shorter than %d\n", all.size(), RUNS, longest, ps.size(), limit);
   contexts(ps);

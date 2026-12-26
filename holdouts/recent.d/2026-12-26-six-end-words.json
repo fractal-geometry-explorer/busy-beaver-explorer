@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-26",
+ "prs": [],
+ "kind": "structure",
+ "title": "Six words at the end of the tape may decide a machine",
+ "text": "1RB0LD_1LC1RE_1LF0RA_1LA1LD_1RC0RE_---1LC: each time the tape grows on the right, its last six cells are one of six words. In about 21 million tests with other tapes to the left of such a word, the machine never halted and always came back to one of the six. If that holds for every tape, the machine never halts. A proof is still missing: tape shapes, small automata and visit histories were tried and all fail. Lean now proves exactly when the machine halts: E reads a 0 with a 0 on its right and two 0s on its left.",
+ "rests": "Lean's kernel for the condition of a halt; C++ programs for the tests; the step to every tape is a guess",
+ "machines": [
+  "1RB0LD_1LC1RE_1LF0RA_1LA1LD_1RC0RE_---1LC"
+ ]
+}

@@ -3,6 +3,8 @@
 //   steps  as third word: print them, as  number token how_often;  a file name instead of A: start from the tokens in it and number 0
 //   arrivals  as third word: print each arrival at the right end (walls of the next group meet the end): tokens taken, visits to the end since the last one,
 //                            how often it came to place 0 of the way to a halt (WAY in py/end_halts.py) since then | the walls, the tokens behind them, the end
+//   stuck  as third word: print each group of walls that sent back 25 visits or more in a row, none of them going on to the rest of the tape: token at which it
+//                         was sent, token at which the group behind it was sent, how many visits, its walls at the end  (see py/ladder_births.py)
 //   With LR_CKPT=DIR the state is saved there every EVERY seconds (300), and the program goes on from it when it is started again.
 //
 // The tape is a list of groups of walls with settled tokens between them, as in c/far_walk.cpp, and a visit to a word is done by the machine itself and then
@@ -195,6 +197,7 @@ struct Group {
     long steps = 0, cap = 2, slack = LIM;
     size_t hint = 0;
     long want = 1;
+    long sent = 0, passed = 0;     // token at which it was sent; the last visit that went on to the rest
     long id = new_id(), waits_for = 0, since = -1;
     Group* b_asked = nullptr;
     int b_request = 0;
@@ -225,6 +228,13 @@ void arrival(const Group* g, const Group* end) {
     for (int x : g->buf) printf(" %d", x);
     printf(" %s\n", end->w->cells.c_str());
     places.clear(), arrived = g->clock;
+}
+
+bool show_stuck = false;
+void stuck(const Group* g, long sent_behind) {
+    const long LONG = 25;
+    if (show_stuck && !g->end && g->clock - g->passed >= LONG)
+        printf("%ld %ld %ld %s\n", g->sent, sent_behind, g->clock - g->passed, g->w->cells.c_str()), fflush(stdout);
 }
 
 // the run with token i
@@ -461,6 +471,7 @@ int advance(Group* g, long limit) {
     if (err) return err;
     visits++;
     g->clock++;
+    if (a->through) g->passed = g->clock;
     g->steps++;
     if (g->end) see_place(g);
     for (int x : a->left) emit(g, x, g->clock);
@@ -507,6 +518,7 @@ int advance(Group* g, long limit) {
             }
             if (m) emit_cycles(g, m, p, r);
             g->clock += r * p, g->T += r * dT, g->cur += r * di;
+            if (dT) g->passed = g->clock;
             jumps++;
             g->cap = 2;
             restart(g);
@@ -533,6 +545,7 @@ void rewind_to(Group* g, long t) {
     if (g->snaps.empty()) fail("no snapshot");
     Snap& s = g->snaps.back();
     g->clock = s.clock, g->T = s.T, g->cur = s.cur, g->w = s.w, g->buf = s.buf;
+    g->passed = std::min(g->passed, g->clock);
     g->dead = false;
     truncate(g, s.out);
     g->cap = 2;
@@ -570,6 +583,8 @@ void merge(Group* g) {     // g is certain to need what the next group is at thi
     if (g == L) fail("a wall at the left end");
     if (h->clock != g->T || g->cur != h->end_out) fail("clocks");
     if (h->end && show_arrivals) arrival(g, h);
+    stuck(h, g->sent);
+    g->passed = g->clock;
     string t = g->w->cells;
     for (int x : g->buf) t += cells(x);
     g->w = word(t + h->w->cells);
@@ -599,6 +614,7 @@ int take() {
 }
 void send(int many) {
     Group* g = new Group{none, L->buf};
+    g->sent = taken;
     live_groups++;
     g->cur = L->cur, g->T = L->T, g->next = L->next;
     L->next = g, L->buf.clear(), L->T = 0, L->cur = 0;
@@ -858,7 +874,7 @@ void settle() {
 int go(int argc, char** argv) {
     none = word("");
     long n = atol(argv[2]), j = 0, rest = 0;
-    show = argc > 3 && argv[3][0] == 's', show_arrivals = argc > 3 && argv[3][0] == 'a';
+    show = argc > 3 && !strcmp(argv[3], "steps"), show_arrivals = argc > 3 && argv[3][0] == 'a', show_stuck = argc > 3 && !strcmp(argv[3], "stuck");
     if (getenv("LR_CKPT")) dir = getenv("LR_CKPT");
     double every = getenv("EVERY") ? atof(getenv("EVERY")) : 300;
     if (dir.empty() || !load(dir + "/state", j, rest, rests)) {

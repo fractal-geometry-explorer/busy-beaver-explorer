@@ -172,13 +172,40 @@ static void openTile(){ size_t n=B.size(); m0=0;tt=0; size_t q=n; while(q>0&&B[q
 static void par(const vector<size_t>&c,void(*f)(size_t,size_t,int)){ vector<thread> th;for(int w=0;w<NT;w++)th.emplace_back(f,c[w],c[w+1],w);for(auto&t:th)t.join(); }
 static vector<vector<Big>> bc;
 static u64 rot=0;
-static void tileRange(size_t a,size_t b,int w){ vector<Big>&nx=bc[w]; static thread_local vector<K52::V> ring(T+1); static thread_local K52::V dg; vector<K52::V>&rg=ring; vector<size_t> nd(T+1); int c=tt+1;
- a=max<size_t>(a,1); auto src=[&](size_t q)->const Big&{return q<b?B[q].k:nx[q-b];};
- for(size_t q=a;q<a+tt;q++){const Big&s=src(q);nd[q%c]=K52::unpack(rg[q%c],s.data(),s.size());}
- Big out;
- for(size_t i=a;i<b;i++){ size_t q=i+tt; {const Big&s=src(q);nd[q%c]=K52::unpack(rg[q%c],s.data(),s.size());} K52::Term t[T+1];
-   for(int j=0;j<=tt;j++){size_t z=(i+j)%c;t[j]={rg[z].data(),nd[z],(u64)(co[j]<0?-co[j]:co[j])};}
-   int e=K52::run(out,dg,t,tt+1,De[i],hh); if(e!=1){fprintf(stderr,"FATAL tile kernel %d at block %zu, phase %lld\n",e,i,(long long)phase);exit(3);} B[i].k.swap(out); if(i%8==rot%8&&modP(B[i].k)!=kpv[i]){fprintf(stderr,"FATAL checksum mismatch at block %zu, phase %lld\n",i,(long long)phase);exit(3);} } }
+// The tile on blocks a..b-1, slice by slice: SD digits of every block, then the next SD digits, so that the tt+1 inputs of a
+// step stay in the cache. A slice border is a word border (SD is a multiple of 512). Results are written in place: a slice writes
+// only words below its own end, and the later inputs of the same slice are already unpacked in the ring.
+static const size_t SD=4096;
+struct Cur{ u64 hp,qp; i64 c; size_t nd,G; bool done; u64 last[16]; };   // carries and the last 16 digits between slices
+static void tileRange(size_t a,size_t b,int w){ vector<Big>&nx=bc[w]; a=max<size_t>(a,1); if(a>=b)return; const int c=tt+1,nt=tt+1; const u64 M=K52::M; const K52::Tab&tb=K52::tab();
+ auto src=[&](size_t q)->const u64*{return q<b?B[q].k.data():nx[q-b].data();};
+ size_t m=b-a; vector<Cur> cu(m); vector<size_t> n0(m+tt),nd(m+tt); for(size_t q=0;q<m+tt;q++){n0[q]=q<m?B[a+q].k.size():nx[q-m].size();nd[q]=(64*n0[q]+51)/52;}
+ size_t Gm=0; for(size_t i=0;i<m;i++){ Cur&u=cu[i]; memset(&u,0,sizeof u); size_t L=0; for(int j=0;j<nt;j++)L=max(L,nd[i+j]); u.G=(L+7)/8; Gm=max(Gm,u.G); size_t cap=(8*(u.G+1)*52/64+15)/8*8+8; Big&k=B[a+i].k; if(k.capacity()<cap)k.reserve(cap+cap/32); k.resize(cap); }
+ vector<K52::V> rg(c,K52::V(SD+16)); vector<size_t> gg(c); K52::V buf(SD+64); u64*dg=buf.data()+16; const __m512i mm=_mm512_set1_epi64(M),nm=_mm512_set1_epi64(~M);
+ __m512i co5[T+2]; for(int j=0;j<nt;j++)co5[j]=_mm512_set1_epi64((u64)(co[j]<0?-co[j]:co[j]));
+ auto fail=[&](const char*e,size_t i){fprintf(stderr,"FATAL tile %s at block %zu, phase %lld\n",e,a+i,(long long)phase);exit(3);};
+ for(size_t l0=0;l0<8*(Gm+1);l0+=SD){ const size_t l1=l0+SD,W0=l0*52/64,W1=l1*52/64;
+  auto load=[&](size_t q){ size_t z=q%c; if(nd[q]<=l0){gg[z]=0;return;} size_t d=min(nd[q],l1)-l0,words=min(n0[q]-W0,W1-W0); K52::unpack(rg[z],src(a+q)+W0,words); gg[z]=(d+7)/8; };
+  for(size_t q=0;q<(size_t)tt;q++)load(q);
+  for(size_t i=0;i<m;i++){ load(i+tt); Cur&u=cu[i]; if(u.done)continue; const u64*p[T+1]; size_t gn[T+1],g0=SD/8; for(int j=0;j<nt;j++){size_t z=(i+j)%c;p[j]=rg[z].data();gn[j]=gg[z];g0=min(g0,gn[j]);}
+   const size_t ge=min<size_t>(SD/8,u.G+1-l0/8); const bool fin=l0/8+ge==u.G+1; g0=min(g0,ge);
+   __m512i hp=_mm512_maskz_set1_epi64(128,u.hp),qp=_mm512_maskz_set1_epi64(128,u.qp); __mmask8 bad=0; memcpy(dg-16,u.last,128);
+   const i64 delta=l0?0:De[a+i];
+   auto put=[&](size_t g,__m512i A,__m512i Bh){ __m512i d=_mm512_add_epi64(A,_mm512_alignr_epi64(Bh,hp,7)); hp=Bh; if(!g)d=_mm512_add_epi64(d,_mm512_maskz_set1_epi64(1,delta));
+     __m512i q=_mm512_srai_epi64(d,52); d=_mm512_add_epi64(_mm512_and_si512(d,mm),_mm512_alignr_epi64(q,qp,7)); qp=q; bad|=_mm512_test_epi64_mask(d,nm); _mm512_storeu_si512(dg+8*g,d); };
+   size_t g=0; const __m512i zz=_mm512_setzero_si512();
+   for(;g<g0;g++){ __m512i A=zz,Bb=zz,C=zz,D=zz; for(int j=0;j<nt;j+=2){__m512i x=_mm512_loadu_si512(p[j]+8*g);A=_mm512_madd52lo_epu64(A,x,co5[j]);Bb=_mm512_madd52hi_epu64(Bb,x,co5[j]);} for(int j=1;j<nt;j+=2){__m512i x=_mm512_loadu_si512(p[j]+8*g);C=_mm512_madd52lo_epu64(C,x,co5[j]);D=_mm512_madd52hi_epu64(D,x,co5[j]);} put(g,_mm512_sub_epi64(A,C),_mm512_sub_epi64(Bb,D)); }
+   for(;g<ge;g++){ __m512i A=zz,Bb=zz,C=zz,D=zz; for(int j=0;j<nt;j++){ if(g>=gn[j])continue; __m512i x=_mm512_loadu_si512(p[j]+8*g); if(j&1){C=_mm512_madd52lo_epu64(C,x,co5[j]);D=_mm512_madd52hi_epu64(D,x,co5[j]);}else{A=_mm512_madd52lo_epu64(A,x,co5[j]);Bb=_mm512_madd52hi_epu64(Bb,x,co5[j]);} } put(g,_mm512_sub_epi64(A,C),_mm512_sub_epi64(Bb,D)); }
+   const size_t dn=8*ge; if(bad||u.c){ i64 cy=u.c; for(size_t z=0;z<dn;z++){i64 v=(i64)dg[z]+cy;dg[z]=(u64)v&M;cy=v>>52;} u.c=cy; }
+   if(!l0&&hh&&(dg[0]&((1ULL<<hh)-1)))fail("inexact halving",i);
+   u64*out=B[a+i].k.data(); size_t wo=l0?W0-8:0,wn=W1-8;
+   if(fin){ if(u.c||dg[dn-1]>>51)fail("negative",i); memset(dg+dn,0,16*8); wn=((52*(l0+dn)-hh+63)/64+7)/8*8; }
+   else { u.hp=((u64*)&hp)[7];u.qp=((u64*)&qp)[7]; memcpy(u.last,dg+SD-16,128); }
+   const size_t top=l0+dn+16; // digits below top can be read
+   for(size_t x=wo;x<wn;x+=8){ size_t bit=64*x+hh,j=bit/52;int o=bit%52; const u64*e=dg+((ptrdiff_t)j-(ptrdiff_t)l0); __m512i X=j+8<=top?_mm512_loadu_si512(e):zz,Y=j+16<=top?_mm512_loadu_si512(e+8):j+8<top?_mm512_maskz_loadu_epi64((__mmask8)((1u<<(top-j-8))-1),e+8):zz;
+     _mm512_storeu_si512(out+x,_mm512_or_si512(_mm512_srlv_epi64(_mm512_permutex2var_epi64(X,tb.pi0[o],Y),tb.ps0[o]),_mm512_or_si512(_mm512_sllv_epi64(_mm512_permutex2var_epi64(X,tb.pi1[o],Y),tb.ps1[o]),_mm512_sllv_epi64(_mm512_permutex2var_epi64(X,tb.pi2[o],Y),tb.ps2[o])))); }
+   if(fin){ u.done=true; Big&k=B[a+i].k; k.resize(wn); norm(k); } } }
+ for(size_t i=a;i<b;i++)if(i%8==rot%8&&modP(B[i].k)!=kpv[i]){fprintf(stderr,"FATAL checksum mismatch at block %zu, phase %lld\n",i,(long long)phase);exit(3);} }
 static i64 nSingle=0;  static double T1=0,T2=0,T3=0; 
 static void closeTile(){ if(!m0){return;} if(!tt){m0=0;return;} nTiles++; double tq=nowt();
  // head first (needs old values), stored aside
@@ -257,6 +284,7 @@ static void loadText(const char*fn){ FILE*f=fopen(fn,"r");long long p;size_t n;i
 static void dump(){ printf("%lld %zu\n",(long long)phase,B.size());for(auto&b:B){ bool z=true;for(size_t i=b.k.size();i--;){if(z){printf("%llx",(unsigned long long)b.k[i]);z=false;}else printf("%016llx",(unsigned long long)b.k[i]);} if(b.wide){printf(" w");for(size_t i=b.bb.size();i--;)printf(i+1==b.bb.size()?"%llx":"%016llx",(unsigned long long)b.bb[i]);printf("\n");}else printf(" %lld\n",(long long)b.b);}printf("%s\n",wstr(tail_).c_str()); }
 static volatile sig_atomic_t term=0; static void onterm(int){term=1;}
 int main(int c,char**v){ // engine start.txt target [dump]   |  with LR_CKPT set: checkpoints there
+ // at a halt the files final.* are a mixed state: the blocks behind the tile are already one phase further (rerun to the last phase for a clean one)
  signal(SIGTERM,onterm); const char*ck=getenv("LR_CKPT");i64 target=atoll(v[2]); bool dmp=c>3&&!strcmp(v[3],"dump"); if(getenv("NT"))NT=atoi(getenv("NT")); if(getenv("MINQ"))MINQ=atoi(getenv("MINQ")); if(getenv("LIM"))LIM=atoi(getenv("LIM")); double every=getenv("CKSEC")?atof(getenv("CKSEC")):600;
  string cf=ck?string(ck)+"/state":""; if(!ck||!load(cf.c_str()))loadText(v[1]); rebalance();
  auto now=[]{timespec t;clock_gettime(CLOCK_REALTIME,&t);return t.tv_sec+1e-9*t.tv_nsec;}; double t0=now(),ts=t0,tp=t0;i64 p0=phase; i64 rep=0;

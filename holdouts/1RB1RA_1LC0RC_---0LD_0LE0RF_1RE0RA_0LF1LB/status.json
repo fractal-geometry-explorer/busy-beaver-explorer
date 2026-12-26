@@ -15,16 +15,16 @@
   "<b>The question is open.</b> Lean (kernel) reduces it to a rewriting system on lists of block lengths: the machine halts iff the block map reaches one of 4 critical frames; the map runs 10<sup>8</sup> frames without one in Lean (native) and 10<sup>10</sup> in C. Lean proves no halt in the first 10,000 steps by the kernel alone and in the first 10<sup>7</sup> with <code>native_decide</code>; the C simulator finds no halt in the first 10<sup>9</sup> steps; an exact macro simulator (blocks of 12 cells) finds no halt in the first 10<sup>12</sup> steps."
  ],
  "halting_odds": {
-  "asof": "25 December 2026",
+  "asof": "26 December 2026",
   "log10_p_ever": null,
   "p_ever": "likely, if halting sizes stay at about one per doubling",
-  "p_hunt": "the hunt to 2^40 found no halt; beyond, about 0.06 per doubling under the model",
+  "p_hunt": "the hunt to 2^42 found no halt; beyond, about 0.06 per doubling under the model",
   "outlook": "may halt",
   "route": "hunt",
-  "target": "single-tape sizes beyond 2^40",
+  "target": "single-tape sizes beyond 2^42",
   "model": "The run returns to single tapes D> 0 0 1^n; the next size f(n) is n + 16.3 on average. Halting sizes come at about one per doubling (besides the odd powers of two, which are unreachable); nearby starts merge, and about 6.1 % of all sizes lie on the run from blank tape, so it meets a halting size about once in 17 doublings.",
   "proof": "Fast model built from the Lean-proved block map; the run from blank tape is followed exactly, in parts joined at merge points.",
-  "basis": "classes/ in this folder: the run from blank tape has no halt up to single-tape size 2^40 (67 billion single tapes, 4 joined parts); it misses all 20 halting sizes below 2^31 other than odd powers of two, and every odd power of two up to 2^61.",
+  "basis": "classes/ in this folder: the run from blank tape has no halt up to single-tape size 2^42 (269 billion single tapes, 8 joined parts); it misses all 20 halting sizes below 2^31 other than odd powers of two, and every odd power of two up to 2^61.",
   "confidence": "low"
  },
  "claims": [

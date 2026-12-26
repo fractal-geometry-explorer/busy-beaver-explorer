@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-26",
+ "prs": [],
+ "kind": "evidence",
+ "title": "1RB1LD_0LC0RA_1RA1LC_1RE0LC_---1RF_0RD0RB: the tail cannot run out if the machine keeps to the pieces of tape it has shown",
+ "text": "The machine can halt only after the regular tail of its tape has run out. The search for the largest loss does not end when all 14,521 allowed pieces of tape are used. The machine itself has shown only 1,051 of them in 1.1 million passes. With the 1,011 pieces of the first 400,000 passes the search ends after 2,648 cases, and the tail never loses more than 9 copies. It also ends when all other pieces with runs of ones shorter than 17 are added. This is a condition, not a proof: a few new pieces with long runs still appear late in the run, and nobody has shown yet that most of the others never do. A sharper description, where every run remembers the passes that wrote it, brings the allowed pieces down to 5,325, which is not enough.",
+ "rests": "exhaustive searches (C++) under a condition that is only observed",
+ "machines": [
+  "1RB1LD_0LC0RA_1RA1LC_1RE0LC_---1RF_0RD0RB"
+ ]
+}

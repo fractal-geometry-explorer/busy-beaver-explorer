@@ -82,13 +82,13 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <h1>What is known about 1RB1RF_1LC0LA_---0LD_1LE1RB_0RA0LB_1RE0RE</h1>
     <p class="machine">1RB1RF_1LC0LA_---0LD_1LE1RB_0RA0LB_1RE0RE</p>
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
-    <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.</p>
-    <p class="asof">Status as of 25 December 2026.</p>
+    <p>This six-state, two-symbol Turing machine is one of the holdouts left open by the bbchallenge project. An exact computation reaches a halt, astronomically late, but one rule it uses is tested and not proved, so the question stays open here. This page lists what has been established about it, sorted by what each result rests on.</p>
+    <p class="asof">Status as of 26 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
-      <p><b>The question is open.</b> Read in blocks of 6 cells, the tape is a periodic word with a few phase defects; the head moves them, and the largest block grows by a factor near 4/3 per phase, which suggests a Collatz-like map on the block lengths. The 50 sweep rules used in the first 10<sup>9</sup> steps are proved in Lean; the accelerated run reaches 9&middot;10<sup>11</sup> steps without a halt. The phase-to-phase map is now known as an exact tested rule on a list of numbers (<code>phase/README.md</code>). With random residues it halts about once per 2.5 million phases, so the machine probably halts, near 10<sup>600,000</sup> steps; an exact run of 2,500,622 phases found no halt.</p>
+      <p><b>The question is open.</b> Read in blocks of 6 cells, the tape is a periodic word with a few phase defects; the head moves them, and the largest block grows by a factor near 4/3 per phase, which suggests a Collatz-like map on the block lengths. The 50 sweep rules used in the first 10<sup>9</sup> steps are proved in Lean; the accelerated run reaches 9&middot;10<sup>11</sup> steps without a halt. The phase-to-phase map is known as an exact tested rule on a list of numbers (<code>phase/README.md</code>). An exact run by this rule reaches a halt in the phase after phase 3,249,997, near 10<sup>791,000</sup> steps, and the published token rules, each proved in DeepMind's Lean file, confirm the last phases. The halt is unconfirmed until the phase rule is proved.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -167,9 +167,9 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>python3 tools/py/bbtools/rleaccel_reprobe.py 1RB1RF_1LC0LA_---0LD_1LE1RB_0RA0LB_1RE0RE --replay '6b@0,12b@8385000' --macro 13835000</code></p>
       </div>
       <div class="card">
-        <h3>The phase map and an exact run of 2,500,622 phases</h3>
-        <p>The rule from one phase to the next on the list of block lengths, tested on random lists against the published token rules, and an exact multi-precision run by it: no halt in 2,500,622 phases, when the first number has 1,010,530 bits (the tape has about 2<sup>1,010,000</sup> cells).</p>
-        <p class="where"><code>phase/README.md</code>, <code>phase/law.py</code>, <code>phase/engine.cpp</code></p>
+        <h3>An exact run by the phase map reaches a halt after 3,249,997 phases (unconfirmed)</h3>
+        <p>The rule from one phase to the next on the list of block lengths, tested on random lists against the published token rules but not proved, and an exact multi-precision run by it. After 3,249,997 phases, when the first number has 1,314,248 bits (the tape has about 2<sup>1,314,000</sup> cells), a stray token 2 stands in the tail, and the next phase halts on it, near 10<sup>791,000</sup> steps. A replay of the last 22,158 phases with an older engine version, continued for 7 phases by the published token rules alone, gives the same list and the same halt.</p>
+        <p class="where"><code>phase/README.md</code>, <code>phase/law.py</code>, <code>phase/engine.cpp</code>, <code>phase/check_end.py</code></p>
       </div>
     </div>
     <h3><span class="tag t-heur">heuristic</span> Evidence only</h3>
@@ -190,8 +190,8 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>holdouts/1RB1RF_1LC0LA_---0LD_1LE1RB_0RA0LB_1RE0RE/DRAFT_RULES.md</code>, <code>tools/ruledraft/</code></p>
       </div>
       <div class="card">
-        <h3>It probably halts</h3>
-        <p>With random residues the phase map halts about once per 2.5 million phases (18 halts in 45.4 million phases). The real residues are not random, so this is an estimate only.</p>
+        <h3>A halt was to be expected</h3>
+        <p>With random residues the phase map halts about once per 2.5 million phases (18 halts in 45.4 million phases). The real run halted after 3.25 million, in line with this.</p>
         <p class="where"><code>phase/README.md</code>, <code>phase/tail.cpp</code></p>
       </div>
       <div class="card">
@@ -204,7 +204,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <div class="cards">
       <div class="card open">
         <h3>Does it halt from blank tape?</h3>
-        <p>Not known. The phase map is known as a tested rule and suggests a halt after a few million phases, near 10<sup>600,000</sup> steps; the exact run has not reached one.</p>
+        <p>An exact run says yes, after 3,249,997 phases. What is missing is a proof of the phase rule for all block lengths; the token rules under it are proved in DeepMind's Lean file.</p>
       </div>
     </div>
   </section>

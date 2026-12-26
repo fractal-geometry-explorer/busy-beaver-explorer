@@ -228,6 +228,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>At 10^9 steps the 19999 visits to the tape ends show 9656 different kinds of change (4961 of them first seen in the second half); the 10 most common cover only 48%. Changes stay near the ends (only 20% of visits reach the far half; median 8 words changed). The accelerated run (rleaccel_rec, setting 6) reached about 10^7 steps. Commonest kinds: R-end visits A→A (4553 times): x0 at N3 → x0 + 2, rewriting 00 to 0 at N2 | R-end visits A→A (890 times): x0 at N3 → x0 − 1; z0 → 4, rewriting nothing to c^* at N2 | R-end visits A→A (786 times): x0 at M → x0 + 14, rewriting 00 c^* 0 c^* 0 c^* to nothing at M.</p>
         <p class="where"><code>holdouts/1RB1LD_0LC0RA_1RA1LC_1RE0LC_---1RF_0RD0RB/DRAFT_RULES.md</code>, <code>tools/ruledraft/</code></p>
       </div>
+      <div class="card">
+        <h3>With only the pieces of tape the machine has shown, the tail cannot run out</h3>
+        <p>In 1.1 million passes of the head the machine has shown 1,051 different pieces of four neighbouring runs, of the 14,521 that are allowed. With the 1,011 seen in the first 400,000 passes the search ends after 2,648 cases, and the tail never loses more than 9 copies. It still ends when all other pieces are added whose runs are shorter than 17. So the machine never halts if most pieces with longer runs never appear. That is not proved, and late in the run a few new ones still do appear.</p>
+        <p class="where"><code>c/tagged_pieces.cpp</code>, <code>c/tail_fall.cpp</code>, README</p>
+      </div>
     </div>
     <h3><span class="tag t-open">open</span> Open</h3>
     <div class="cards">

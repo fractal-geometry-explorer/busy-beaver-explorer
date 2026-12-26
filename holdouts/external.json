@@ -7009,7 +7009,19 @@
     ],
     "revised": true,
     "native": false,
-    "note": "The maintainer merged pull request 160 (Alex Gu) and adapted its 4,932-line proof into a 3,422-line one on the mirror image. The merged version was not rebuilt here; the pull request's own version was."
+    "note": "The maintainer merged pull request 160 (Alex Gu) and adapted its 4,932-line proof into a 3,422-line one on the mirror image.",
+    "rechecked": {
+     "coq": "8.20.1",
+     "head": "fbb7587",
+     "date": "2026-12-26",
+     "seconds": 728,
+     "theorem": "Sk1_106.TM106.halt",
+     "axioms": [
+      "the PrimInt63 / Uint63 / Sint63 axioms of Coq's primitive 63-bit integers",
+      "functional extensionality (Coq's FunctionalExtensionality.functional_extensionality_dep)"
+     ],
+     "coqchk_note": "coqchk not run"
+    }
    },
    "off_465": {
     "claim": "halts",
