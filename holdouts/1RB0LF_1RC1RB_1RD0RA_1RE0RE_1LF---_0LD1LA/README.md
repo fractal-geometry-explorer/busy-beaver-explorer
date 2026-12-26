@@ -35,7 +35,9 @@ writes 0 and goes on (`break_one`). Two steps later it is tied to the partner ag
 with two cells changed (`lean/AfterBreak.lean`), and that run of the partner is again a run of the Pascal list
 program, from a crossing state with a far part of 184,168,204 letters (section "After the break" below). So this
 machine's question is now: does the list program fail again from that state, and which break follows. It does not fail in the next
-68,159,128,812 list steps (ten more epochs).
+68,159,128,812 list steps (ten more epochs). A deterministic model that reproduces those epochs says it fails next at a zone
+of about 10^20 letters, that this machine goes on there too, and that the same 86 epochs then repeat without a halt
+(section "The near-end orbit after the break"; heuristic, not a proof).
 
 - **Lean, kernel** (`lean/Rules.lean`, from `py/rules.py`): `b_run`, `a_right`, `b_right`, `a_left`, `f_left`,
   `d_left`, `halt_shape0`, `halt_shape1`, `halt_after_shape`. `lean/Blank.lean`: no halt in 10^7 steps.
@@ -205,6 +207,48 @@ cd holdouts/1RB0LF_1RC1RB_1RD0RA_1RE0RE_1LF---_0LD1LA/c
 g++ -O3 -o after_break after_break.cpp && g++ -O3 -o after_break_chk after_break_chk.cpp
 ./after_break CK 14 S        # CK: the partner's list state of step 245,194,932; about 20 minutes, 1 GB
 ./after_break_chk S0.bin S1.bin S2.bin S3.bin
+```
+
+### The near-end orbit after the break (26 December 2026, heuristic)
+
+The README of `1RB0RE_0RC---_1LD1LE_1LE1LD_1RF0LC_1RA1RF` ("The near end runs on its own") follows only the letters nearest
+the head from epoch end to epoch end (`c/nearend.cpp` there). It now takes the table and its right-turn state as options
+(`TABLE`, `TURN`), so that after a failure of the list program this machine's own table runs on. Started from this machine's
+first list states (the run it shares with the partner, exact until the zone has 1,500 letters):
+
+- It finds the partner's failure at a zone of 10^8.2 letters. With the partner's table the run halts there; with this
+  table it goes on and is a list state again.
+- After that, the order, the kind and the 16 nearest letters of **13 of 13** recorded events of the exact run (list step 185,003,301 to
+  67,523,496,345) are reproduced (`py/after_break_orbit.py`, 7 seconds). The event at list step 1 falls inside the
+  stretch where the model runs the plain table, and is not compared.
+- **The next failures** come at zones of about 10^20 letters ("F reaches the blank end inside a crossing", second bounce) and
+  10^24.4 letters ("even bounce blocked by the far part", fifth bounce, the partner's fatal kind). Both times this machine
+  goes on and is a list state again.
+- **The orbit repeats with period 86 epochs**, those two failures included: the start of an epoch equals the start 86
+  epochs later on its nearest 2,250 letters. In 3,000 epochs from the exact zone at list step
+  509,553,102 (69 failures) there is no halt, and none in 1,000 epochs from the machine's own start (23 failures).
+
+The same comes out with 1,500, 2,500 and 5,000 letters kept, 4 and 8 far parts, several seeds, and from the exact zones at list steps
+185,003,306 and 509,553,102 (`FROM`) as starts. (The 3,000 epochs are one run with 2,500 letters; the run with 5,000 letters reached
+epoch 2,457 and the one from 185,003,306 epoch 2,187 before their time limits, with the same outcome.)
+
+**Why the last two epoch ends of the exact run differ.** At 38,380,083,378 and 67,523,496,345 E reads the last 1 during a crossing,
+so the next crossing starts with a blank near end. This is nothing new in the run, only a rarer class of near ends: it happens
+at 15 of the 86 epochs of the cycle, often two or three in a row (here the next epoch is a third). Which
+class comes is decided by the letters nearest the head at the epoch end before: cutting those to 16 to 512 letters and
+putting random clean letters behind them leaves the events of the epoch unchanged in 86 of 87 epochs, in two thirds of them already with
+128 letters or fewer. The failure at 10^20 letters is of this class (it needs a blank near end during a crossing) and 16 letters
+decide it; the one at 10^24.4 letters follows an ordinary epoch end, and 24 letters decide it.
+
+What this rests on: that the traces of the far part near the head die out within an epoch is observed (far parts are random clean
+words and agree), not proved, and the far parts the machine builds are not random. The next failure is far beyond any run of the
+list program (the exact run was stopped at a zone of 5·10^10 letters), so a longer exact run cannot meet it.
+
+```sh
+cd holdouts/1RB0LF_1RC1RB_1RD0RA_1RE0RE_1LF---_0LD1LA
+g++ -O2 -fopenmp -o nearend ../1RB0RE_0RC---_1LD1LE_1LE1LD_1RF0LC_1RA1RF/c/nearend.cpp
+python3 py/after_break_orbit.py ./nearend
+START=E TABLE=1RB0LF_1RC1RB_1RD0RA_1RE0RE_1LF---_0LD1LA TURN=A HF=40000 ./nearend orbit 1000 2500 1500 4   # about a minute
 ```
 
 ## Pages
