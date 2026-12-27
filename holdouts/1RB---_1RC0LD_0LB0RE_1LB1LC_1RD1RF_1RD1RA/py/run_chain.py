@@ -1,14 +1,15 @@
 #!/usr/bin/env python3
-"""Write the Lean chain from blank tape to the start of loop 3 (lean/Run00.lean ... Run11.lean).
+"""Write the Lean chain from blank tape to the start of loop 4 (lean/Run00.lean ... and RunChain.lean).
 
 The trace: every turn of the run that ends a leftward run of at least 6 cells, and every left-end event, with step
-numbers and the tape in words (c/run_trace.cpp: g++ -O2 -o run_trace c/run_trace.cpp; ./run_trace 501600000 6 > tr.txt).
+numbers and the tape in words (c/run_trace.cpp: g++ -O2 -o run_trace c/run_trace.cpp; ./run_trace 8437000000 6 > tr.txt).
 Each pair of consecutive turns becomes one link: a run of eat or unwind rounds (eats_den, unwinds_den, unwsX1_den), a
 stretch of the main loop (main_loops_den), or one sweep proved by bbtools.symtm on the concrete tape (counts as
 numbers; a block of words 110 is offered in pairs when the sweep converts it).  Every link is glued to the next by
 comparing cells (RunLib.den_congr, by decide +kernel).
 
-usage: python3 py/run_chain.py tr.txt lean [LIMIT] [PER_FILE]
+usage: python3 py/run_chain.py tr.txt lean [LOOP (default 4)] [LIMIT] [PER_FILE]
+The chain ends at the left-end event where loop LOOP starts; RunChain.lean imports its last file.
 """
 import os, sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../../tools/py'))
@@ -123,12 +124,12 @@ def tstr2(ts,mode):
     return ' '.join(o)
 def cstr2(t,mode): return ('0^inf '+tstr2(t['L'],mode)+' %s> %s '%(t['h'][0],t['h'][1])+tstr2(t['R'],mode)+' 0^inf').replace('  ',' ')
 import time, os
-TRACE=sys.argv[1]; OUT=sys.argv[2]; LIMIT=int(sys.argv[3]) if len(sys.argv)>3 else 10**9; PER=int(sys.argv[4]) if len(sys.argv)>4 else 100
+TRACE=sys.argv[1]; OUT=sys.argv[2]; LOOP=int(sys.argv[3]) if len(sys.argv)>3 else 4; LIMIT=int(sys.argv[4]) if len(sys.argv)>4 else 10**9; PER=int(sys.argv[5]) if len(sys.argv)>5 else 100
 lines=[l for l in open(TRACE) if not l.startswith('HALT')]
 turns=[P(l) for l in lines]
 items=build(turns)
 mls=[x for x in items if x[0]=='ml']
-stop=mls[2][1]
+stop=mls[LOOP-1][1]
 items=[x for x in items if x[2]<=stop][:LIMIT]
 Bs={0:'false',1:'true'}
 def runs_right(tks):
@@ -235,4 +236,5 @@ for it in items:
     if cnt%PER==0: flush()
 flush()
 print(files,'items',len(items),'last',items[-1][2],turns[items[-1][2]]['st'],'time',round(time.time()-t0,1))
-open(os.path.join(OUT,'files.txt'),'w').write(' '.join(f+'.lean' for f in files))
+open(os.path.join(OUT,'files.txt'),'w').write(' '.join(f+'.lean' for f in files)+' RunChain.lean')
+open(os.path.join(OUT,'RunChain.lean'),'w').write('import %s\n\n/-! The last file of the chain, written by `py/run_chain.py`. -/\n'%files[-1])

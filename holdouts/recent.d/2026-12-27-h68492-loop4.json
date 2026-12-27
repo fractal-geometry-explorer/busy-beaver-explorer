@@ -1,0 +1,9 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "bound",
+ "title": "The kernel run of a block-rewriting holdout extended through loop 4",
+ "text": "The generated Lean chain for 1RB---_1RC0LD_0LB0RE_1LB1LC_1RD1RF_1RD1RA now reaches the start of the fourth loop at step 8,435,832,377 and runs through that loop without halting, well past 10^10 steps. The third transition between loops needs only 199 links, because long runs of repeated rounds cost one link each. The machine stays open.",
+ "rests": "Lean kernel",
+ "machines": ["1RB---_1RC0LD_0LB0RE_1LB1LC_1RD1RF_1RD1RA"]
+}
