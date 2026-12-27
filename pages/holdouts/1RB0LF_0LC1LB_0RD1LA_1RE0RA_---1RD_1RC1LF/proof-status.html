@@ -83,12 +83,12 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB0LF_0LC1LB_0RD1LA_1RE0RA_---1RD_1RC1LF</p>
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. Its run has a clean, growing left part and an irregular right end. This page lists what has been established, sorted by what each result rests on.</p>
-    <p class="asof">Status as of 24 December 2026.</p>
+    <p class="asof">Status as of 27 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
-      <p><b>The question is open.</b> Lean proves the halting configurations, no halt in the first 10<sup>7</sup> steps, the sweep rules, the lap on a window (complement, then increment), regime 1 on the whole tape, and a halting criterion for the sweep after an odd left turn. Regime 2 and the changes of regime are checked against the run but not proved. An exact accelerated run shows no halt in the first 1.89&middot;10<sup>13</sup> steps; following the counter model, none through about 10<sup>41</sup> steps.</p>
+      <p><b>The question is open.</b> Lean proves that the machine does not halt in the first 10<sup>41</sup> steps from blank tape, with a fast program that is itself proved right. It also proves the halting configurations, the sweep rules, the lap on a window (complement, then increment), regime 1 and regime 2 on the whole tape, and a halting criterion for the sweep after an odd left turn. What the right end does in the long run is not known.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -168,6 +168,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>blank_runs_native</code>, <code>lean/Blank.lean</code></p>
       </div>
       <div class="card">
+        <h3>No halt in the first 10<sup>41</sup> steps</h3>
+        <p>A program follows the run from blank tape and Lean proves that it is right. The left part is kept as runs whose lengths depend on two unknowns, so a cycle of laps is checked once for all lengths and then taken as often as the carry stays in the window at the right end; how often that is comes from a table of laps on blocks of bits, built up on the way. Changes of regime are run through lap by lap. All step counts are exact, and nothing is assumed about what happens at a change of regime. Evaluated by compiled code (about 7 minutes). It meets the ends of regime 1 at the laps that the model of sections 4 and 5 of <code>LAP_COUNTER.md</code> had given.</p>
+        <p class="where"><code>no_halt_far</code>, <code>lean/LongBound.lean</code>; <code>lean/LongRun.lean</code>, <code>lean/WindowLaps.lean</code>, <code>lean/SymRuns.lean</code></p>
+      </div>
+      <div class="card">
         <h3>No halt in the first 10<sup>12</sup> steps</h3>
         <p>A run on blocks of 6 cells that takes the block behind the head along and crosses equal blocks in one move. Every move comes from a table that Lean checks, and the theorem that such a run stands for the machine's own steps holds for any machine. Evaluated by compiled code. It says nothing about later steps.</p>
         <p class="where"><code>tools/lean/far/Runs.lean</code>, <code>tools/lean/TM/CarryRun.lean</code></p>
@@ -240,7 +245,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
       </div>
       <div class="card">
         <h3>No halt found through about 3&middot;10<sup>20</sup> laps (about 10<sup>41</sup> steps), by model</h3>
-        <p>Chaining a memoized model of the lap map (for the long stretches) with exact replays of each change of regime (on tapes whose long runs are cut short): four full cycles and three later ripples, fixed block 1.1&middot;10<sup>17</sup>, grown part 1.7&middot;10<sup>20</sup> blocks, no halt at any replayed event. This rests on the lap map and the regime laws holding between events, which is checked only on the first cycle and for some laps around each event. The next event was not found (the model ran out of memory). Random tapes of the same shape do halt in about 10% of trials, so the shape alone does not exclude a halt.</p>
+        <p>Chaining a memoized model of the lap map (for the long stretches) with exact replays of each change of regime (on tapes whose long runs are cut short): four full cycles and three later ripples, fixed block 1.1&middot;10<sup>17</sup>, grown part 1.7&middot;10<sup>20</sup> blocks, no halt at any replayed event. This rests on the lap map and the regime laws holding between events, which is checked only on the first cycle and for some laps around each event. The next event was not found (the model ran out of memory). Random tapes of the same shape do halt in about 10% of trials, so the shape alone does not exclude a halt. (27 December 2026: these stretches and changes of regime are now covered by the Lean run to 10<sup>41</sup> steps, <code>no_halt_far</code>.)</p>
         <p class="where"><code>LAP_COUNTER.md</code> sections 4 to 6, <code>c/lapmodel.cpp</code>, <code>py/lap_epochs.py</code>, <code>py/lap_epochs2.py</code></p>
       </div>
     </div>
@@ -256,6 +261,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <h2 id="h-check">Check it yourself</h2>
     <pre><code>. /etc/profile.d/lean.sh      # after scripts/setup-lean.sh
 holdouts/1RB0LF_0LC1LB_0RD1LA_1RE0RA_---1RD_1RC1LF/lean/check.sh
+holdouts/1RB0LF_0LC1LB_0RD1LA_1RE0RA_---1RD_1RC1LF/lean/check_long.sh     # no halt in the first 10^41 steps, about 7 minutes
 python3 holdouts/1RB0LF_0LC1LB_0RD1LA_1RE0RA_---1RD_1RC1LF/py/snapshots.py 3e6 L 40
 gcc -O2 -o haltwatch holdouts/1RB0LF_0LC1LB_0RD1LA_1RE0RA_---1RD_1RC1LF/c/haltwatch.c &amp;&amp; ./haltwatch 1RB0LF_0LC1LB_0RD1LA_1RE0RA_---1RD_1RC1LF 100000000
 gcc -O2 -o triage tools/c/triage.c &amp;&amp; ./triage 1RB0LF_0LC1LB_0RD1LA_1RE0RA_---1RD_1RC1LF 1000000000

@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "progress",
+ "title": "1RB0LF_0LC1LB_0RD1LA_1RE0RA_---1RD_1RC1LF: no halt in 10^41 steps, in Lean",
+ "text": "The tape of this machine is a counter that is increased and complemented on every lap. Lean now proves that it does not halt in the first 10^41 steps from blank tape; before, it had 10^12. The program behind it is proved right: it checks a cycle of laps once for all lengths and then takes trillions of them at a time. The machine stays open.",
+ "rests": "proved in Lean; the long run uses native_decide",
+ "machines": [
+  "1RB0LF_0LC1LB_0RD1LA_1RE0RA_---1RD_1RC1LF"
+ ]
+}
