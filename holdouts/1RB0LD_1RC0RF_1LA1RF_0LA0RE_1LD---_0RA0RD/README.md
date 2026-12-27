@@ -402,6 +402,13 @@ jumps to their counter rule would be the way to reach them.
 python3 holdouts/1RB0LB_1RC0LA_1LB0RD_1RE1RD_1RB1RF_1LA---/py/rules.py --check
 ```
 
+## Many passes at once: 10^2500 steps in Lean (27 December 2026)
+
+This machine is the table of `1RB---_0RC0LA_1LD0RB_1LE0LF_1RC1LF_0LC0LB` started in state C (`halts_iff`, `lean/Tie.lean`). For that table Lean now proves a fast map of the whole run, far end and
+collapses included, and `long_run_C` in `lean/LongBound.lean` of [its folder](../1RB---_0RC0LA_1LD0RB_1LE0LF_1RC1LF_0LC0LB/README.md) proves with compiled code: **no halt in the first 10^2500 steps**
+(before: 3.1×10^640 steps, by a program). A halt needs several neighbouring digits of the counter to run out together. Among the collapses that can be computed ahead, the
+smallest digit next to one that runs out has 1,792,750 gaps, so the odds of a halt are below about 10^-9 (heuristic). Details are in the section with the same title there.
+
 ## Pages
 
 - [`pages/holdouts/1RB0LD_1RC0RF_1LA1RF_0LA0RE_1LD---_0RA0RD/explainer.html`](../../pages/holdouts/1RB0LD_1RC0RF_1LA1RF_0LA0RE_1LD---_0RA0RD/explainer.html)

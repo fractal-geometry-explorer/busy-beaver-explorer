@@ -238,6 +238,66 @@ so the next top-digit collapse is near 10^4000.
 python3 holdouts/1RB0LB_1RC0LA_1LB0RD_1RE1RD_1RB1RF_1LA---/py/rules.py --check
 ```
 
+## Many passes at once: 10^2500 steps in Lean (27 December 2026)
+
+**Lean: no halt in the first 10^2500 steps, for this machine and for the three others with its table** (compiled code, 8 minutes for all four). The old bounds were
+between 10^640 and 10^2000 steps, from programs that ran for hours. All four stay open.
+
+**One map for everything.** Whenever the head reaches a new cell at the right end in state B, the tape is a row of single ones separated by gaps of zeros.
+Take the list of gaps. Between two visits the head makes one *pass*: in through the list, a turn, and back. The gap list and the two patterns that halt are known
+from the [page of `1RB0RF_1LC1RF_1RA0LD_0LC0RE_1LD---_0RC0RD`](../1RB0RF_1LC1RF_1RA0LD_0LC0RE_1LD---_0RC0RD/README.md); the rules below also cover the far end and the unusual lists, so no list is left out:
+
+| the pass meets | what becomes of it |
+|---|---|
+| 3 | stays; the pass goes on |
+| 5 | becomes 1, 1, 1; the pass goes on |
+| 4, s | becomes 1, 1, 1; the pass goes on with s − 1 |
+| 1, s | becomes s + 2; the pass turns (kind S) |
+| 6 or more | g becomes 1, 0, g − 6; the pass turns (kind F) |
+| the end | 1, 0 are added; the pass turns (kind F) |
+| 0, 1 | vanishes; the pass goes on, and its kind is swapped (F to S adds 1, 1, 1) |
+| 0, 0, s | the same, going on with s − 1 |
+| 0 or 2 before anything else | see `one_pass` in `py/gappass.py` |
+
+A pass of kind S puts a 3 in front of the list, one of kind F puts 1, 1, 1 there. The machine halts exactly where the pass should go on
+with s − 1 and s is 0; the simplest cases are `4, 0` and `0, 0, 0`. `py/gappass.py check` compares all rules with the machine on 41,356 short lists, 1,665 of which halt.
+
+**The passes nest.** Three passes over `1, 3^m, z` are one pass over z. They use up one of the m gaps 3 and give one to the front. For the layer `1, 0, 1, 3^m` it is
+simpler still: three passes turn one of its gaps 3 into one for the front. So the exponentially many passes up to the next pass of kind F cost about as
+many operations as the list has entries. `py/gappass.py run A` passes 10^1000 steps in 40 seconds.
+
+- `lean/GapPass.lean` (kernel): the rules that the four runs use, for all lists (`rec_pass`).
+- `lean/FastPass.lean` (kernel): `layer`, `zero_layer`, `jumps_at` (a chain of computed jumps is a run of the machine, with a lower bound for its steps), and
+  2^60 steps from each start.
+- `lean/LongBound.lean` (compiled code, `check_long.sh`): `long_run_A`, `long_run_C`, `long_run_D`, `long_run_E`, 30,000 jumps from each start. By `halts_iff` in their
+  `lean/Tie.lean` the starts C, D and E are the runs of `1RB0LD_1RC0RF_1LA1RF_0LA0RE_1LD---_0RA0RD`, `1RB0RF_1LC1RF_1RA0LD_0LC0RE_1LD---_0RC0RD` and `1RB1LD_1LC0RE_1LA0LD_0LB0LE_0RB0LF_1RE---`.
+- `py/gappass.py direct`: the jumps land on visits of the direct run (first 4 million steps, all four starts).
+
+**What a halt would take.** A halt needs a 0 next to other very small gaps (4, 0 or 2). In the long runs such small gaps stand only where a digit (a run of 3s) has just run out, and all
+other digits are huge. As a test, two to five neighbouring digits near the far end were cut down to 0 to 8 gaps: 2 of 6,400 such runs halted
+(`py/gappass.py probe`). In the real runs the far digit number j loses exactly 6·3^j gaps per period, so the next collapses can be computed
+(`py/gappass.py collapses`, with `cmargins.py` of `1RB0LD_1RC0RF_1LA1RF_0LA0RE_1LD---_0RA0RD`). For the third and fourth machine this gives the same margins as the long
+runs of 14 December. The smallest digit next to one that runs out, among about 200 to 260 collapses ahead:
+
+| machine | smallest neighbour |
+|---|---|
+| `1RB---_0RC0LA_1LD0RB_1LE0LF_1RC1LF_0LC0LB` | 33,206,596 gaps |
+| `1RB0LD_1RC0RF_1LA1RF_0LA0RE_1LD---_0RA0RD` | 1,792,750 gaps |
+| `1RB0RF_1LC1RF_1RA0LD_0LC0RE_1LD---_0RC0RD` | 130,843 gaps |
+| `1RB1LD_1LC0RE_1LA0LD_0LB0LE_0RB0LF_1RE---` | 2,620,972 gaps |
+
+Later collapses have larger digits: the scale grows with the number of periods, which is above 10^9 at the end of these lists. A digit of 10^9 or more has to come out below
+10, and then only a few in ten thousand of such cases halt. So the odds that one of these machines ever halts are below about 10^-9. This is a heuristic, which takes the
+digits as random; a proof would have to show that no later digit comes out small.
+
+```sh
+cd holdouts/1RB---_0RC0LA_1LD0RB_1LE0LF_1RC1LF_0LC0LB
+python3 py/gappass.py check                 # 1 minute
+python3 py/gappass.py run A 40              # also C, D, E
+python3 py/gappass.py collapses D           # 10 s
+lean/check_long.sh                          # 8 minutes
+```
+
 ## Pages
 
 - [`pages/holdouts/1RB---_0RC0LA_1LD0RB_1LE0LF_1RC1LF_0LC0LB/explainer.html`](../../pages/holdouts/1RB---_0RC0LA_1LD0RB_1LE0LF_1RC1LF_0LC0LB/explainer.html)

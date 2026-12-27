@@ -83,12 +83,12 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB0LD_1RC0RF_1LA1RF_0LA0RE_1LD---_0RA0RD</p>
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.</p>
-    <p class="asof">Status as of 9 December 2026.</p>
+    <p class="asof">Status as of 27 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
-      <p><b>The question is open.</b> The tape is one ternary counter: every bounce of the head adds one, the rule of a bounce is proved in Lean for any number of carry digits, and each digit loses 2 blocks per 9 of its counts, so digits run out and the counter collapses. An exact accelerator follows the run through the collapses forecast in November, to about 10<sup>100</sup> steps (since 9 December, to 3.1037&times;10<sup>640</sup> steps), and the region-memo accelerator to 3.88&times;10<sup>196</sup> steps, without a halt. Whether some collapse can reach the halting transition is not known.</p>
+      <p><b>The question is open.</b> The tape is one ternary counter: every bounce of the head adds one, the rule of a bounce is proved in Lean for any number of carry digits, and each digit loses 2 blocks per 9 of its counts, so digits run out and the counter collapses. An exact accelerator follows the run through the collapses forecast in November, to about 10<sup>100</sup> steps (since 9 December, to 3.1037&times;10<sup>640</sup> steps), and the region-memo accelerator to 3.88&times;10<sup>196</sup> steps, without a halt. Since 27 December 2026 Lean proves that this run does not halt in the first 10<sup>2500</sup> steps, with one map for the whole tape. A halt would need several neighbouring digits of the counter to run out together, which is very unlikely but not ruled out.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -147,6 +147,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>No halt in the first 10<sup>7</sup> steps</h3>
         <p>The same run, evaluated by compiled code.</p>
         <p class="where"><code>blank_runs_native</code>, <code>lean/Blank.lean</code></p>
+      </div>
+      <div class="card">
+        <h3>No halt in the first 10<sup>2500</sup> steps</h3>
+        <p>Proved for the table of 1RB---_0RC0LA_1LD0RB_1LE0LF_1RC1LF_0LC0LB started in state C: 30,000 jumps, evaluated by compiled code. By <code>halts_iff</code> and <code>tie_steps</code> (<code>lean/Tie.lean</code>, kernel) that is the run of this machine.</p>
+        <p class="where"><code>long_run_C</code>, <code>lean/LongBound.lean</code> of <code>holdouts/1RB---_0RC0LA_1LD0RB_1LE0LF_1RC1LF_0LC0LB</code></p>
       </div>
     </div>
     <h3><span class="tag t-comp">trusted</span> Computed, not proved</h3>
@@ -218,6 +223,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>The next collapses (9 December)</h3>
         <p>At 10<sup>640</sup> steps the top digit holds 102,608 blocks and loses about 24 per power of 10, so it runs out near 10<sup>5300</sup> steps. A fit of the drain, not a proof.</p>
         <p class="where"><code>holdouts/1RB0LD_1RC0RF_1LA1RF_0LA0RE_1LD---_0RA0RD/data/c2_oacc_decades_1e640.txt</code></p>
+      </div>
+      <div class="card">
+        <h3>A halt is very unlikely</h3>
+        <p>A halt needs neighbouring digits of the counter to be nearly empty at the same time. Among the collapses that the drain law gives, the smallest digit next to one that runs out has 1,792,750 gaps. With two to five neighbouring digits cut down to at most 8 gaps, 2 of 6,400 runs halted.</p>
+        <p class="where"><code>py/gappass.py collapses</code>, <code>probe</code> of <code>holdouts/1RB---_0RC0LA_1LD0RB_1LE0LF_1RC1LF_0LC0LB</code></p>
       </div>
     </div>
     <h3><span class="tag t-open">open</span> Open</h3>

@@ -83,12 +83,12 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB0RF_1LC1RF_1RA0LD_0LC0RE_1LD---_0RC0RD</p>
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.</p>
-    <p class="asof">Status as of 14 December 2026.</p>
+    <p class="asof">Status as of 27 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
-      <p><b>The question is open, and reduced to a counter.</b> Write the tape as gap words <code>0^g 1</code>. At the sample points it is <code>0^&infin; 1 1 1 C&gt; 0 0 1 [0^g1 1] ... [0^gk 1]</code>, so a state is the list of gaps; most are 3, forming blocks. Read the separators <code>1 1 1</code>, <code>1</code>, <code>5</code> between blocks as digits 2, 1, 0: one round trip of the head is a ternary decrement (a 2 gives a 3 to the block before it, a 1 takes a 3 from the block after it, the zeros below become 2, the first block gains a 3). A second kind of digit (<code>1 0 1</code>, <code>2 1</code>, <code>0</code>) stops the borrow and drains the block after it; blocks that run out bring merges and a <em>special</em> return. Every rule is proved in Lean for all sizes, and the machine halts from blank tape <b>iff</b> this model reaches the gaps (0,0,0) or (4,0) (<code>halts_iff_model</code>, kernel-checked, assuming the model never meets a pattern it does not cover; since 12 November also <code>halts_iff_hybrid</code>, with nothing assumed, for the model completed by plain machine steps on the uncovered patterns). The model matches the machine at all 129,587 bounces to 2&middot;10<sup>10</sup> steps and runs about 10<sup>89</sup> bounces without halting or getting stuck. Since 9 December it is known to be the same nested ternary counter as 1RB0LD_1RC0RF_1LA1RF_0LA0RE_1LD---_0RA0RD (proved tie in Lean, exact digit model), followed without a halt to 1.1076&times;10<sup>2000</sup> steps, through the collapse of its second digit at 7.2&times;10<sup>1584</sup> steps.</p>
+      <p><b>The question is open, and reduced to a counter.</b> Write the tape as gap words <code>0^g 1</code>. At the sample points it is <code>0^&infin; 1 1 1 C&gt; 0 0 1 [0^g1 1] ... [0^gk 1]</code>, so a state is the list of gaps; most are 3, forming blocks. Read the separators <code>1 1 1</code>, <code>1</code>, <code>5</code> between blocks as digits 2, 1, 0: one round trip of the head is a ternary decrement (a 2 gives a 3 to the block before it, a 1 takes a 3 from the block after it, the zeros below become 2, the first block gains a 3). A second kind of digit (<code>1 0 1</code>, <code>2 1</code>, <code>0</code>) stops the borrow and drains the block after it; blocks that run out bring merges and a <em>special</em> return. Every rule is proved in Lean for all sizes, and the machine halts from blank tape <b>iff</b> this model reaches the gaps (0,0,0) or (4,0) (<code>halts_iff_model</code>, kernel-checked, assuming the model never meets a pattern it does not cover; since 12 November also <code>halts_iff_hybrid</code>, with nothing assumed, for the model completed by plain machine steps on the uncovered patterns). The model matches the machine at all 129,587 bounces to 2&middot;10<sup>10</sup> steps and runs about 10<sup>89</sup> bounces without halting or getting stuck. Since 9 December it is known to be the same nested ternary counter as 1RB0LD_1RC0RF_1LA1RF_0LA0RE_1LD---_0RA0RD (proved tie in Lean, exact digit model), followed without a halt to 1.1076&times;10<sup>2000</sup> steps, through the collapse of its second digit at 7.2&times;10<sup>1584</sup> steps. Since 27 December 2026 Lean proves that this run does not halt in the first 10<sup>2500</sup> steps, with one map for the whole tape. A halt would need several neighbouring digits of the counter to run out together, which is very unlikely but not ruled out.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -173,6 +173,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>The same evaluation by compiled code, 30,000 bounces: no halt, no uncovered pattern (so on this stretch the hybrid model is the gap counter).</p>
         <p class="where"><code>model_runs_native</code>, <code>lean/Hybrid.lean</code></p>
       </div>
+      <div class="card">
+        <h3>No halt in the first 10<sup>2500</sup> steps</h3>
+        <p>Proved for the table of 1RB---_0RC0LA_1LD0RB_1LE0LF_1RC1LF_0LC0LB started in state D: 30,000 jumps, evaluated by compiled code. By <code>halts_iff</code> and <code>tie_steps</code> (<code>lean/Tie.lean</code>, kernel) that is the run of this machine.</p>
+        <p class="where"><code>long_run_D</code>, <code>lean/LongBound.lean</code> of <code>holdouts/1RB---_0RC0LA_1LD0RB_1LE0LF_1RC1LF_0LC0LB</code></p>
+      </div>
     </div>
     <h3><span class="tag t-comp">trusted</span> Computed, not proved</h3>
     <div class="cards">
@@ -238,6 +243,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>The collapses ahead, by a drain law</h3>
         <p>Plain digit j (from the top) loses exactly 6&middot;3<sup>j</sup> blocks per top-level period, so the order in which digits run out, and the run beside each (its margin), is arithmetic. From the state at 10<sup>640</sup> the law predicted the collapse at 7.2&times;10<sup>1584</sup> with margin 130,843.3; the run had 130,844. Run on to the state at 10<sup>2001</sup>, the law gives its digits 1 to 49 exactly. Next: place 2 after about 417,000 more periods (near 10<sup>101000</sup> steps, margin 9.4 million blocks), then place 1 (7.9 million); no collapse of the 120 top digits has a margin below 7.9 million. The law reproduces 1,260 decades of 1RB1LD_1LC0RE_1LA0LD_0LB0LE_0RB0LF_1RE---'s run digit for digit; the merge constants (a few blocks) are left out. Probes with margins of 0 to 6 blocks did not halt.</p>
         <p class="where"><code>python3 holdouts/1RB0LD_1RC0RF_1LA1RF_0LA0RE_1LD---_0RA0RD/py/cmargins.py itinerary holdouts/1RB0LD_1RC0RF_1LA1RF_0LA0RE_1LD---_0RA0RD/data/cmargins_c3_1e2000.txt 120</code>; probes in <code>holdouts/1RB0LD_1RC0RF_1LA1RF_0LA0RE_1LD---_0RA0RD/data/c3_small_margin_probes.txt</code></p>
+      </div>
+      <div class="card">
+        <h3>A halt is very unlikely</h3>
+        <p>A halt needs neighbouring digits of the counter to be nearly empty at the same time. Among the collapses that the drain law gives, the smallest digit next to one that runs out has 130,843 gaps. With two to five neighbouring digits cut down to at most 8 gaps, 2 of 6,400 runs halted.</p>
+        <p class="where"><code>py/gappass.py collapses</code>, <code>probe</code> of <code>holdouts/1RB---_0RC0LA_1LD0RB_1LE0LF_1RC1LF_0LC0LB</code></p>
       </div>
     </div>
     <h3><span class="tag t-open">open</span> Open</h3>
