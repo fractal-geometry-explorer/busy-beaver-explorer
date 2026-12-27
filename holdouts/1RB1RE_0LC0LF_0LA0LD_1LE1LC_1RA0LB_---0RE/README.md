@@ -117,6 +117,21 @@ A contact needs all the 1s between two long runs to be used up exactly, an equal
 halts, although 107 contacts occur among them in 4,000 rules each (103 on the bottom run). So what is open is one question: does either run ever come to a contact again?
 `py/contact.py` tests the pattern on random stages and lists the early contacts.
 
+## The pattern alone cannot decide it (27 December 2026)
+
+**Stages with the pattern do halt** (`lean/CanHalt.lean`, kernel only). `pattern_halts`: take
+
+    S = 38, 1^8, 16, 1^4, 3        V = (0, 1)^4, 0, 3, (0, 1)^3, 0, 4, (0, 1)^3, 0, W
+
+with any list W. This stage has the pattern of the last section and the shape met in both runs, and the machine halts from it, for every W. One contact, on the bottom run 3 after 140 rules, is enough; the halt
+comes after 463. So no proof can use the pattern alone. It has to say something about the numbers in the two runs. Whether the runs ever come to such a stage is not known. Such stages are rare: 1 of 50,767 random ones with
+small numbers halted within 1,500 moves, 3 of 50,083 in another sample (`py/near.py halts 80`).
+
+**The two counts look unrelated** (computed, `py/near.py near 150000`). The usual way to a contact: an even run stands on a single 1s, b pairs 0, 1 come in, then a push. It is a contact exactly if a = b + 1 (and the run below is
+bad to stand on). In the first 150,000 moves this was met 13,836 times by this machine and 13,860 times by its partner, after move 1,000 and never with a = b + 1. The difference a - b - 1 takes every remainder mod 2, 4, 5, 8 and 9,
+those mod 2, 4, 5 and 8 about equally often. The number of leading binary digits in which a and b agree falls by about half per digit, as for random numbers (at most 14 agreed). So neither a remainder nor a comparison of sizes keeps
+a and b + 1 apart; they just get longer. That is the picture behind the odds above, and it makes this a question of the Collatz kind.
+
 ## What it does (older view)
 
 Words: `a = 10`, `x = 1000`, `y = a^4 0 = 101010100`. Every time the head stands at the left end in state E,

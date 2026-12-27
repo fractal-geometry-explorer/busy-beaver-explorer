@@ -20,18 +20,18 @@ theorem left_of_zeros : ∀ (m : Nat) (l : Tape), (∀ i, i < m → l i = false 
     obtain ⟨i, hl, h0, h1⟩ := left_of_zeros m (tail l) (fun i hi hz => by have := h (i + 1) (by omega) hz; omega)
     have e : cons (l 0) (tail l) = l := cons_head_tail l
     rcases Nat.mod_two_eq_zero_or_one m with hm | hm
-    · have hn : next i (l 0) = some (if l 0 then 1 else 0) := by rcases h0 hm with rfl | rfl <;> rfl
+    · have hn : nextK i (l 0) = some (if l 0 then 1 else 0) := by rcases h0 hm with rfl | rfl <;> rfl
       refine ⟨if l 0 then 1 else 0, e ▸ .push (l 0) hl hn, fun h => absurd h (by omega), fun _ => ?_⟩
       cases l 0 <;> simp
     · have ht : l 0 = true := by
         cases hz : l 0 with
         | true => rfl
         | false => have := h 0 (by omega) hz; omega
-      have hn : next i (l 0) = some (i + 2) := by rw [ht]; rcases h1 hm with rfl | rfl <;> rfl
+      have hn : nextK i (l 0) = some (i + 2) := by rw [ht]; rcases h1 hm with rfl | rfl <;> rfl
       refine ⟨i + 2, e ▸ .push (l 0) hl hn, fun _ => ?_, fun h => absurd h (by omega)⟩
       rcases h1 hm with rfl | rfl <;> simp
 
-theorem row_blank (q : St) : ∃ m, Row m (blankCfg q) := by
+theorem row_blank (q : St) : ∃ m, EdgeRow m (blankCfg q) := by
   cases h : even q
   · exact ⟨1, ⟨fun i _ _ => by omega, .inr (by simp [blankCfg, h])⟩, fun _ _ => rfl⟩
   · exact ⟨0, ⟨fun i hi => absurd hi (by omega), .inr (by simp [blankCfg, h])⟩, fun _ _ => rfl⟩

@@ -163,6 +163,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>The same run, evaluated by compiled code.</p>
         <p class="where"><code>blank_runs_native</code>, <code>lean/Blank.lean</code></p>
       </div>
+      <div class="card">
+        <h3>No halt in the first 2<sup>330,000,000</sup> &minus; 4 steps (more than 10<sup>99,339,898</sup>)</h3>
+        <p>At least 9.9&middot;10<sup>8</sup> terms of the sequence were followed by compiled code, many at once: a step reads only the last digits of a term, so a run on the last digits holds for every number with these digits, and long runs are put together by halving. The method is proved in Lean; the evaluation uses <code>native_decide</code> (15 minutes). A term D is a tape about D cells wide, which takes at least D &minus; 4 steps to write.</p>
+        <p class="where"><code>no_halt_far_long</code>, <code>lean/FarLong.lean</code>, <code>lean/check_far.sh</code>; <code>tools/lean/TM/DigitRun.lean</code></p>
+      </div>
     </div>
     <h3><span class="tag t-comp">trusted</span> Computed, not proved</h3>
     <div class="cards">
@@ -223,7 +228,8 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <pre><code>. /etc/profile.d/lean.sh      # after scripts/setup-lean.sh
 holdouts/1RB0RB_1LB0LC_1RD1LC_1RE0RA_0RF1RA_---1LB/lean/check.sh
 gcc -O2 -o triage tools/c/triage.c &amp;&amp; ./triage 1RB0RB_1LB0LC_1RD1LC_1RE0RA_0RF1RA_---1LB 1000000000
-pip install gmpy2 &amp;&amp; python3 tools/doucette/djump.py M86 100000000 | head -5</code></pre>
+pip install gmpy2 &amp;&amp; python3 tools/doucette/djump.py M86 100000000 | head -5
+holdouts/1RB0RB_1LB0LC_1RD1LC_1RE0RA_0RF1RA_---1LB/lean/check_far.sh      # 15 minutes</code></pre>
   </section>
   <footer>
     <p>Built by <code>tools/pages/build_status.py</code> from <code>holdouts/1RB0RB_1LB0LC_1RD1LC_1RE0RA_0RF1RA_---1LB/status.json</code>; edit that file and rebuild rather than editing this page.</p>

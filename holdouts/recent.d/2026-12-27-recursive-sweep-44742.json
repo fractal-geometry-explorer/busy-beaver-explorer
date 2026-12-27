@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "structure",
+ "title": "A chaotic counter obeys a three-line rule",
+ "text": "One sweep of 1RB1RD_1LC1RA_---1LD_1LE0RA_1LF0LE_0RB0LB is one recursive move on a list of bits, proved in Lean for every list. The bits near the head never depend on the bits behind them. The moves mix, so the run still cannot be skipped ahead to the next place where it could halt, about 2^1180 sweeps away. A program built on the rule proves no halt in 10^23 steps. A search for rules of this kind found one on at least a quarter of the tape for 150 of the 447 open machines. The machine stays open.",
+ "rests": "the rule: Lean's kernel; the long run: compiled evaluation (native_decide); that the moves mix, and the 150 machines' share of the tape: measured",
+ "machines": [
+  "1RB1RD_1LC1RA_---1LD_1LE0RA_1LF0LE_0RB0LB"
+ ]
+}

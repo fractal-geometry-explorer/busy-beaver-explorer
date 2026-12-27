@@ -114,5 +114,5 @@ Method and limits: [`holdouts/HALT_SHAPES.md`](../HALT_SHAPES.md).
 ## Used here
 
 - No runnable outside map, so no simulation here uses one.
-- Deepest run in our ledger: 10^22.3 steps (trusted).
+- Deepest run in our ledger: 10^28.0 steps (native).
 - We have our own proved map: `lean/Doubling.lean` (state (c, u, v), halts when c = 0 and 2u = v).

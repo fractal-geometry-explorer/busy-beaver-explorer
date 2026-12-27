@@ -88,7 +88,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
-      <p><b>The question is open, and the machine is decoded down to a chaotic counter.</b> The tape is a string of pairs <code>01</code>/<code>11</code>; a sweep crosses the growing block without changing it (Lean: <code>sweep</code>), so the visit map acts on the region alone. The leftward pass is a three-mode transducer, the way back is a chaotic counter that eats a reservoir at about 16 cells per doubling of the number of sweeps, and a halt is possible only at the far end of the tape (Lean: <code>halts_iff_pattern</code>). The next far-end contact is about 2<sup>1180</sup> sweeps away; in a random-region model about 0.3% of the contacts halt.</p>
+      <p><b>The question is open, and the machine is decoded down to a chaotic counter with a known rule.</b> The tape is a list of bits, and one sweep is one recursive move on that list (Lean, for every list: <code>visit_next</code>). The bits near the head never depend on the bits behind them, but the moves mix, so the counter cannot be skipped ahead. It eats a reservoir at about 16 cells per doubling of the number of sweeps, and a halt is possible only at the far end of the tape (Lean: <code>halts_iff_pattern</code>). The next far-end contact is about 2<sup>1180</sup> sweeps away; in a random-region model about 0.3% of the contacts halt. Lean proves no halt in the first 10<sup>23</sup> steps.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -136,6 +136,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>halts_iff_pattern</code>, <code>halt_pattern</code>, <code>lean/Macro.lean</code></p>
       </div>
       <div class="card">
+        <h3>One sweep is one recursive move</h3>
+        <p>With the first cells of the pairs as a list of bits, nearest the head first, a sweep takes <code>xs</code> to <code>0 d(xs)</code>, where d(0 r) = 1 e(r), d(1 r) = 0 r, e(0 r) = 1 b(r), e(1 r) = 0 d(e(r)), b(0 r) = 0 d(r), b(1 r) = 1 r. It holds for every list on which the move ends before the end of the list. The block is inert, and four sweeps do d, e, e, d, b to the rest.</p>
+        <p class="where"><code>Act.run visit_next visit_block period</code>, <code>lean/Moves.lean</code></p>
+      </div>
+      <div class="card">
         <h3>The leftward pass is a three-mode transducer</h3>
         <p>On pairs a = 01, b = 11 (head on the 1): mode C on a goes on in mode E, on b turns; mode E on b erases it and goes on in E, on a goes on in F; mode F on a goes on in C, on b turns. The fresh reservoir (b a a a, read leftwards) is passed in mode E for any length.</p>
         <p class="where"><code>c_a c_b e_a e_b f_a f_b reservoir_left</code>, <code>lean/Rules.lean</code></p>
@@ -147,6 +152,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>No halt in the first 10<sup>7</sup> steps</h3>
         <p>The same run, evaluated by compiled code.</p>
         <p class="where"><code>blank_runs_native</code>, <code>lean/Blank.lean</code></p>
+      </div>
+      <div class="card">
+        <h3>No halt in the first 10<sup>23</sup> steps</h3>
+        <p>A program for the recursive move, proved sound by the kernel, runs 2.04&middot;10<sup>11</sup> sweeps after sweep 9,312, evaluated by compiled code in about 16 minutes.</p>
+        <p class="where"><code>no_halt_23</code>, <code>lean/MovesRunBig.lean</code> (<code>lean/check_big.sh</code>), <code>no_halt</code>, <code>lean/MovesRun.lean</code></p>
       </div>
     </div>
     <h3><span class="tag t-comp">trusted</span> Computed, not proved</h3>
@@ -225,7 +235,8 @@ holdouts/1RB1RD_1LC1RA_---1LD_1LE0RA_1LF0LE_0RB0LB/lean/check.sh
 gcc -O2 -o resetsim holdouts/1RB1RC_1LC0RE_1LD0LB_1RA1LC_1RA0RF_---0RC/c/resetsim.c -I tools/c
 ./resetsim 1RB1RD_1LC1RA_---1LD_1LE0RA_1LF0LE_0RB0LB R B 10111010 10 1 8000 check
 gcc -O2 -o rvis holdouts/1RB1RC_1LC0RE_1LD0LB_1RA1LC_1RA0RF_---0RC/c/rvis.c
-./rvis 1RB1RD_1LC1RA_---1LD_1LE0RA_1LF0LE_0RB0LB R B - 10111010 100000 1 1 9400 0 | awk &#x27;{d=$4-p; if(d&gt;20||d&lt;-20) print; p=$4}&#x27;   # events on the true run</code></pre>
+./rvis 1RB1RD_1LC1RA_---1LD_1LE0RA_1LF0LE_0RB0LB R B - 10111010 100000 1 1 9400 0 | awk &#x27;{d=$4-p; if(d&gt;20||d&lt;-20) print; p=$4}&#x27;   # events on the true run
+holdouts/1RB1RD_1LC1RA_---1LD_1LE0RA_1LF0LE_0RB0LB/lean/check_big.sh      # the 10^23 steps, about 16 minutes</code></pre>
   </section>
   <footer>
     <p>Built by <code>tools/pages/build_status.py</code> from <code>holdouts/1RB1RD_1LC1RA_---1LD_1LE0RA_1LF0LE_0RB0LB/status.json</code>; edit that file and rebuild rather than editing this page.</p>

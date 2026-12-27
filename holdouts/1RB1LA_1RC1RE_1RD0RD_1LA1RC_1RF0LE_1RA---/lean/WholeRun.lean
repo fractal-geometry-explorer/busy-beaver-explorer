@@ -1,5 +1,6 @@
 import Checkpoint
 import FromBlank
+import Survive
 
 /-!
 # The whole chain of stocks, down to the left edge of the tape: 1RB1LA_1RC1RE_1RD0RD_1LA1RC_1RF0LE_1RA---
@@ -8,6 +9,7 @@ Hand-written.  The checked simulator of Chain.lean and FromBlank.lean, run once 
 Each of the 79 stocks it meets is used up.  At the end nothing is left of the row of digits but one word u and 126 old cells.  There are
 2,386,495 digits by then, so the machine has made more than 10^1436813 steps (`whole_run`).  `last_packet`: the next packet that passes the
 row comes back in state E right of 1 0 1 1 1.  That is the start of a collapse (Collapse.lean).
+`collapse_survived`: the machine does not halt in it before it comes to the left edge again (Survive.lean).
 -/
 
 namespace H60438
@@ -15,9 +17,6 @@ namespace H60438
 open TM
 
 set_option maxRecDepth 20000
-
-/-- The last cells of the tape left of the row, nearest first. -/
-def lastS : List Bool := [true, true, true, true, true, true, true, true, false, true, false, true, false, true, false, true, true, true, true, true, true, true, false, true, false, true, true, true, false, true, false, true, true, true, true, true, true, true, true, true, false, true, true, true, false, true, false, true, false, true, false, true, false, true, false, true, true, true, true, true, true, true, true, true, false, true, false, true, false, true, false, true, true, true, false, true, false, true, true, true, true, true, true, true, true, true, true, true, true, true, false, true, false, true, false, true, false, true, true, true, true, true, true, true, false, true, false, true, false, true, true, true, true, true, true, true, false, true, true, true, true, false, false, false, false, false]
 
 /-- What the run ends with: digits in the row, digits passed in full, stocks met, tape left of the row. -/
 def endOK (r : Run) : Bool := r.v == 2386495 && r.g == 2386495 && r.log.length == 79 && decide (r.T = [.u 1, .lit lastS])
@@ -58,8 +57,16 @@ theorem last_packet : ∃ X, ∀ R, ∃ s, steps s ⟨app lastS blank, app pk R,
   rw [splitPre_sound _ _ _ h2, ← app_app] at k
   exact ⟨s, k⟩
 
+/-- **The machine survives the collapse that follows.**  After more than 4^2386495 steps it stands on a new leftmost cell, and from there it
+cannot halt before it goes left of that cell. -/
+theorem collapse_survived : ∃ n c, 4 ^ 2386495 ≤ n ∧ steps n init = some c ∧ c.l = TM.blank ∧
+    ∀ k e, steps k c = some e → step e = none → ∃ j, j < k ∧ Visit 0 c j := by
+  obtain ⟨s, f, h1, h2, h3⟩ := left_edge
+  exact survive h1 h2 h3
+
 end H60438
 
 #print axioms H60438.left_edge
 #print axioms H60438.whole_run
 #print axioms H60438.last_packet
+#print axioms H60438.collapse_survived

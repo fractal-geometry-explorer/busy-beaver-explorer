@@ -1,0 +1,9 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "progress",
+ "title": "Two screens of all 450 open machines: spliced tapes and counting laws",
+ "text": "Rearranging a machine's own tape so that every 12 cells in a row still look normal makes 102 of the 450 open machines halt in at least one of 40 runs, so for those no proof by 12-cell windows that covers the whole run can exist. 71 machines never halted even on heavily rearranged tapes. Separately, 57 machines have an exact counting law, for example that the state tells whether the number of 1s on the tape is even; none of them is decided by it.",
+ "rests": "trusted computation (C) for the tapes; exact linear algebra for the laws",
+ "machines": []
+}

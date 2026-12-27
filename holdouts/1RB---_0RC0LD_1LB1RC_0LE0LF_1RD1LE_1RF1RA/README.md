@@ -15,7 +15,8 @@ bbchallenge id 15414. One of the six-state holdouts whose halting from blank tap
 
 Open, reduced to an exact question. Lean (`lean/Blocks.lean`, kernel only): the machine is the **block map** below
 (`next_sound`); it halts from blank tape iff the block map, from the frame `B [1] []`, reaches one of three critical
-frames (`halts_iff_critical`). By `native_decide` none of the first 10^8 frames is critical (`no_halt_frames`;
+frames (`halts_iff_critical`). **No halt in the first 10^28 steps** (`lean/CutLong.lean`, `native_decide`; see "One cut per step"). By
+`native_decide` none of the first 10^8 frames is critical (`no_halt_frames`;
 300,362,311,724 machine steps by `py/blockmap.py run 100000000`). C: no halt in 10^9 steps. `lean/Series.lean`:
 cutting a block of exactly 15 cells at the left end halts, of exactly 2 or 3 never halts; neither seen while the
 tape grew to 5.3·10^10 ones (`c/series.c`, trusted).
@@ -176,6 +177,37 @@ leftmost block the left neighbour is below 64 only 19 times, all in the first 10
 1,277). As the leftmost block it is below 64 330 times: 314 are 2 mod 4 (inside a left-end descent, where the
 values are even, so 8 would need a descent that starts on 15) and the other 16 all come in the first 10^8 frames.
 
+## One cut per step: 10^28 steps, and the odds (27 December 2026)
+
+Stop the machine only when a cut begins: frame `E (i :: L) (m :: 0 :: j :: R)`, with the block of m cells next to the head. Let
+t = ⌊(m − 2)/3⌋ be the number of trips of the zigzag. What comes next depends on m mod 3 only:
+
+| m | next cut | |
+|---|---|---|
+| 3t + 2 | m' = i + 2t + 2, j' = j + t + 1 | what is left joins the left neighbour, which is cut next |
+| 3t + 3 | m' = i + 2t + 2, j' = 1 | the same, and the block j + t is left behind for good |
+| 3t + 4 | the last block of the tape, j' = 1 | i becomes i + 2t + 7, the head sweeps to the right end |
+
+(small j + t apart, see `go`). So a tape of usually 3 to 11 blocks is cut again and again, 2 parts to the left and 1 part to the right,
+and grows by about one cell per cut.
+
+**Lean** (`lean/CutRun.lean`, kernel only): `zigS`: a zigzag of t trips takes at least 3t² steps; `go_sound`: the run of cuts is a
+run of the machine, at least 3·2^40·(the sum of ⌊t/2^20⌋² over its cuts) steps long. **No halt in the first 10^28 steps**: `long_run`
+in `lean/CutLong.lean`, 8·10^9 cuts by `native_decide` (`lean/check_long.sh`, 4 minutes).
+
+**The odds** (heuristic). `c/cuts.cpp` starts from random rows of blocks and counts how often a cut halts the machine, apart
+from the first 200 cuts of each run (each run is as many cuts as its row has cells, so its total about doubles):
+
+| cells at the start | cuts | halts | halts per cut |
+|---|---|---|---|
+| 1,000 | 1.6·10^9 | 8,908 | 5.6·10^-6 |
+| 3,000 | 7.7·10^9 | 631 | 8·10^-8 |
+| 10,000 | 1.7·10^10 | 4 | 2·10^-10 |
+
+The chance per cut falls faster than the cube of the length. `c/series.c` has followed this machine to 5.3·10^10 cells. If the
+chance keeps falling like the cube at least, a halt after that has a chance below 10^-18. A halt needs two small neighbours at the
+same time (`lean/Pair.lean`), and cuts among small blocks also make them grow, by about one cell per cut.
+
 ## Later
 
 1. The whole cut is now a rule (`zig`, see "Series" below). Still to do: a whole sweep (induction on the list), to
@@ -206,6 +238,8 @@ start, 1,905 right), 3,609 ones.
 
 ```sh
 . /etc/profile.d/lean.sh && holdouts/1RB---_0RC0LD_1LB1RC_0LE0LF_1RD1LE_1RF1RA/lean/check.sh
+holdouts/1RB---_0RC0LD_1LB1RC_0LE0LF_1RD1LE_1RF1RA/lean/check_long.sh   # 10^28 steps, 4 minutes
+g++ -O3 -march=native -o /tmp/cuts holdouts/1RB---_0RC0LD_1LB1RC_0LE0LF_1RD1LE_1RF1RA/c/cuts.cpp && /tmp/cuts run 1000000000 && /tmp/cuts random 1000 1000000000 21
 python3 holdouts/1RB---_0RC0LD_1LB1RC_0LE0LF_1RD1LE_1RF1RA/py/blocks.py && git diff --exit-code holdouts/1RB---_0RC0LD_1LB1RC_0LE0LF_1RD1LE_1RF1RA/lean
 python3 holdouts/1RB---_0RC0LD_1LB1RC_0LE0LF_1RD1LE_1RF1RA/py/blockmap.py check 3000000
 python3 holdouts/1RB---_0RC0LD_1LB1RC_0LE0LF_1RD1LE_1RF1RA/py/blockmap.py run 100000000

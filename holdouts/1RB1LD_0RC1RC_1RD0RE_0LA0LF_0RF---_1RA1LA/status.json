@@ -193,6 +193,12 @@
    "where": "<code>c/halting_zones.cpp</code>, <code>c/zone_stack.cpp</code>; README, &ldquo;Halting zones against reachable zones&rdquo;"
   },
   {
+   "level": "heuristic",
+   "title": "A learned finite rule for the zones does not close",
+   "text": "A program learns a finite automaton that accepts zones the machine builds and rejects zones that halt, then corrects it with random zones. At first 14 to 23 states are enough and more than 99% of unseen built zones are accepted. But after more than 40 corrections a third to a half of the rounds still lead out of the rule, so it is no proof and shows no sign of becoming one.",
+   "where": "<code>c/learn_rule.cpp</code>; README, &ldquo;A learned rule does not close&rdquo;"
+  },
+  {
    "level": "open",
    "title": "The zone and the halting question",
    "text": "A halt needs the right-moving zigzag (states A, B, C, E, F) to find <code>1 1</code> where the 3-periodic tape has its 0; in the body the proved rules exclude it. The next zone is now computable from the zone and the length modulo 8, and zones that halt exist, but whether the run from blank tape can reach one is open.",

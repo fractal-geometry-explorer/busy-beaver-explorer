@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "bound",
+ "title": "A block-cutting machine: no halt in the first 10^28 steps, and odds below 10^-18",
+ "text": "The tape of 1RB---_0RC0LD_1LB1RC_0LE0LF_1RD1LE_1RF1RA is a short row of long blocks of 1s. Again and again one block is cut in proportion 2 to 1 and joined to its neighbours. Lean now follows the machine one cut at a time, with a proved cost for each cut, and finds no halt in the first 10^28 steps (10^7 before). A halt needs two tiny neighbouring blocks. Counted from random starts, that becomes rarer faster than the cube of the tape length, so a later halt has a chance below 10^-18. The machine stays open.",
+ "rests": "checked by Lean, the long run with compiled evaluation; the odds are a heuristic count",
+ "machines": [
+  "1RB---_0RC0LD_1LB1RC_0LE0LF_1RD1LE_1RF1RA"
+ ]
+}

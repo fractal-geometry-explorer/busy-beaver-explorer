@@ -8,7 +8,7 @@ where to cut the tape, when to read the tape in).
 It is an exact simulator, not a reduced game: it keeps the whole tape and the exact number of steps. The leaps are
 checked by comparison with the machine and argued below. Proved in Lean: the counter left of the seam for every width
 (`lean/Clock.lean`), the rule for a full block of any length (`lean/FullBlock.lean`), and for the third machine the first
-twelve cells right of the seam and the four words after them and the next four words (`lean/Prefix3.lean`, `lean/Digits3.lean`, `lean/Block3.lean`, `lean/ZCount.lean`, below).
+twelve cells right of the seam and the four words after them and the next four words (`lean/Prefix3.lean`, `lean/Digits3.lean`, `lean/Block3.lean`, `lean/ZCount.lean`, `lean/Long4.lean`, below).
 
 ## Result (25 December 2026)
 
@@ -200,7 +200,27 @@ that tape answers `sched3 (2^k)` for every `k ≥ 7`. The 81 + 1 + 120 visit lem
 
 Read off the run (not yet in Lean): from width 13 on, the tape behind the third block is `(011)^6`, then one long
 block of these digits running to the end of the tape (2,675 digits at width 12, 17,182 at width 14). So the fourth layer
-is these two pieces. What remains is the wipe of a long block by looks, when its low digits are not all 0.
+is these two pieces. The long block is decoded below.
+
+## The fourth layer: the machine is a map on lists of digits, in Lean (27 December 2026)
+
+`lean/Long4.lean` finishes the reduction of `1RB1RF_1LC0LB_1RE1LD_1RE0LB_1RA0RE_---0RC`. From width 13 on, the tape behind
+the third block is `(011)^6` and then a long block of digits `0011 0001 0111` (and `0000`, a half-cleared digit, `hole`)
+running to the end of the tape. For every list of digits:
+
+* a visit in `E` adds 1, lowest digit first (`incD`); it breaks off at a hole or past the last digit;
+* a look passes the zeros and acts on the first other digit (`lookD`): 1 becomes a hole, a hole becomes 0, 2 becomes 0
+  and adds 4 to the digits above it. A look that passes every digit adds a digit 0 at the end of the tape, which is how the
+  block grows.
+
+`runD_ok` proves that these are runs of the machine, and `machine3_of_model` puts the four layers together: **the machine
+never halts if the digit map `runD (dbls 6 (sched3 (2^k)))`, started at width 13 from `2 1 2 2 1 0 2 0^2668`, never breaks
+off.** So the halting question of this machine is now a question about this explicit map on lists of digits. The start
+at width 13 (31,860,224 steps) is evaluated by compiled code (`native_decide`); everything else is checked by the kernel.
+
+The map agrees with the machine at widths 13 and 14 (whole long block, digit for digit). `model4.py` runs it forward:
+no break through width 29, where the block has 636,288,725 digits and only its lowest 18 are not 0. A pair `2 1` at the
+bottom moves up one digit per look, so a break would come from such a pair, or a carry, reaching the top or meeting a hole.
 
 ## Checks
 

@@ -338,6 +338,9 @@ def segs(L):
             while j<len(s) and s[j]==s[j-p]: j+=1
             ms.append((j,p,None,0,E))
         # two runs that turn out to be one
+        one={}
+        for j,p,x,y,E in ms: one[j,p]=one.get((j,p),0)+E
+        ms=[(j,p,None,0,E) for (j,p),E in one.items()]
         z=norm(s,ms) if len({x[0] for x in ms})==len(ms) else None
         if z is None: raise Overlap()
         o,new=z; S.append(((o,tuple((x[0],x[1]) for x in new)),[x[4] for x in new])); cur=''; marks=[]

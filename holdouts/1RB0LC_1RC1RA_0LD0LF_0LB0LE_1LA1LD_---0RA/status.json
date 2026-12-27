@@ -53,6 +53,18 @@
    "where": "<code>sister_contact_native</code>, <code>holdouts/1RB1RE_0LC0LF_0LA0LD_1LE1LC_1RA0LB_---0RE/lean/Far.lean</code>"
   },
   {
+   "level": "kernel",
+   "title": "The pattern alone does not exclude a halt",
+   "text": "There are stages with the same pattern, and of the shape met in the real runs, from which the machine halts, whatever stands further back in the second list. So a proof has to use the numbers of the real run, not only the pattern. Whether the run ever reaches such a stage is not known.",
+   "where": "<code>pattern_halts</code>, <code>holdouts/1RB1RE_0LC0LF_0LA0LD_1LE1LC_1RA0LB_---0RE/lean/CanHalt.lean</code>"
+  },
+  {
+   "level": "heuristic",
+   "title": "The two counts that a contact compares look unrelated",
+   "text": "A contact usually needs two counts of single 1s to differ by exactly 1. In 27,696 encounters in the first 150,000 moves of the two holdouts with this table the difference takes every remainder that was tried, and the counts agree in their leading binary digits about as often as random numbers do. No remainder or size keeps them apart.",
+   "where": "<code>python3 holdouts/1RB1RE_0LC0LF_0LA0LD_1LE1LC_1RA0LB_---0RE/py/near.py near 150000</code>"
+  },
+  {
    "level": "native",
    "title": "No halt in the first 10<sup>16,818</sup> steps (Lean)",
    "text": "A program makes many of the exact rules at once, with big numbers. Lean's kernel proves that each of its moves follows the machine and never counts too many steps; ten million moves from blank tape are evaluated by compiled code. That is more than 2<sup>55,870</sup> steps.",

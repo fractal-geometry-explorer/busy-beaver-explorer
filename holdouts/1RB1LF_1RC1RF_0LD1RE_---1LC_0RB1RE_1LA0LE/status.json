@@ -10,9 +10,9 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape. Its right end is a pool of 1s that pays for a doubling block of pairs. The complete map from one right-end visit to the next is proved in Lean: for an even pool it is a doubling map, u ↦ 2u modulo v, whose modulus v grows by one at every doubling that does not wrap. The machine can halt only when a doubling lands exactly on v at one of the special moduli 2<sup>k+1</sup> − k."
  ],
- "asof": "Status as of 17 November 2026.",
+ "asof": "Status as of 27 December 2026.",
  "verdict": [
-  "<b>The question is open.</b> At every right-end visit in state B the tape is <code>T(c, a, b) = [1^2 0 (10)^c] 1^a 0 (10)^b B&gt;0</code>. With an even pool a, and u = b + 2, v = a/2 + b + 3, the next visit is T(c, a − 2b − 2, 2b + 2) when 2u &lt; v (u doubles, v grows by one); when 2u &gt; v a carry replaces u by 2u − v; when 2u = v the pool becomes odd: T(c, 2v − 3, 0). An odd pool is doubled down until it cannot pay, then leaves a bracket behind or swallows the one that is there. The only halting visits are T(none, 1, b), reached exactly from odd pools A = 2<sup>k+2</sup> − 2k − 3 without a bracket. Both layers are theorems checked by Lean's kernel: the machine halts iff this right-end map reaches T(none, 1, b), and, one level up, iff the doubling map in (u, v), odd pools and brackets included, reaches an odd pool A = 2<sup>k+2</sup> − 2k − 3 without a bracket.",
+  "<b>The question is open.</b> Counting the steps of the map, Lean proves no halt in the first 10<sup>28</sup> steps (<code>no_halt_long</code>, <code>native_decide</code>). At every right-end visit in state B the tape is <code>T(c, a, b) = [1^2 0 (10)^c] 1^a 0 (10)^b B&gt;0</code>. With an even pool a, and u = b + 2, v = a/2 + b + 3, the next visit is T(c, a − 2b − 2, 2b + 2) when 2u &lt; v (u doubles, v grows by one); when 2u &gt; v a carry replaces u by 2u − v; when 2u = v the pool becomes odd: T(c, 2v − 3, 0). An odd pool is doubled down until it cannot pay, then leaves a bracket behind or swallows the one that is there. The only halting visits are T(none, 1, b), reached exactly from odd pools A = 2<sup>k+2</sup> − 2k − 3 without a bracket. Both layers are theorems checked by Lean's kernel: the machine halts iff this right-end map reaches T(none, 1, b), and, one level up, iff the doubling map in (u, v), odd pools and brackets included, reaches an odd pool A = 2<sup>k+2</sup> − 2k − 3 without a bracket.",
   "<b>How far it has been followed.</b> The exact map (<code>c/fast.c</code>) was run for 10<sup>11</sup> operations: 50,000,005,600 right-end visits, of the order of 10<sup>31</sup> machine steps, 35 odd pools, 18 of them without a bracket, none of them a halting one (the closest: 989 against 1005). A later halt needs an exact hit at a modulus beyond 2<sup>37</sup>; heuristically that has probability about 10<sup>−11</sup>. Halting configurations of the same form exist (T(none, 12, 19) halts after five visits), so there is no parity or congruence argument; the map is a chaotic doubling map and no proof is in sight."
  ],
  "halting_odds": {
@@ -45,6 +45,12 @@
    "title": "No halt in the first 10<sup>7</sup> steps",
    "text": "The same run, evaluated by compiled code.",
    "where": "<code>blank_runs_native</code>, <code>lean/Blank.lean</code>"
+  },
+  {
+   "level": "native",
+   "title": "No halt in the first 10<sup>28</sup> steps",
+   "text": "<code>lean/Cost.lean</code> (kernel) puts step counts on the node map <code>F</code> of <code>lean/Map.lean</code>: a round takes exactly 6n + 14 steps (<code>round</code>), so a run of j rounds takes their exact sum (<code>rounds_eq</code>). <code>innerC</code> is the sweep map with all the rounds up to the next carry, reset or end taken at once and their steps added (other moves count 0, a lower bound); <code>innerC_sem</code> and <code>FC_sem</code> prove that this many steps of the machine happen. <code>runC</code> follows the nodes from <code>Tv none 2 0</code> (7 steps from blank tape) and adds the counts; <code>runs_of_reachesT</code> turns the total into a run without a halt. By <code>native_decide</code> (<code>lean/Long.lean</code>, <code>check_long.sh</code>, compiled code, about 50 minutes) 6&middot;10<sup>9</sup> nodes total at least 10<sup>28</sup> steps (10<sup>8</sup> nodes give 2.5&middot;10<sup>23</sup>). This passes the trusted accelerated run (1.36&middot;10<sup>23</sup> steps).",
+   "where": "<code>no_halt_long</code>, <code>lean/Long.lean</code>; <code>lean/Cost.lean</code>"
   },
   {
    "level": "trusted",
@@ -134,6 +140,7 @@
  "check": [
   ". /etc/profile.d/lean.sh      # after scripts/setup-lean.sh",
   "holdouts/1RB1LF_1RC1RF_0LD1RE_---1LC_0RB1RE_1LA0LE/lean/check.sh",
+  "holdouts/1RB1LF_1RC1RF_0LD1RE_---1LC_0RB1RE_1LA0LE/lean/check_long.sh    # no_halt_long, about 50 minutes",
   "python3 holdouts/1RB1LF_1RC1RF_0LD1RE_---1LC_0RB1RE_1LA0LE/py/model.py check",
   "gcc -O2 -o rec holdouts/1RB1LF_1RC1RF_0LD1RE_---1LC_0RB1RE_1LA0LE/c/rec.c && ./rec 1RB1LF_1RC1RF_0LD1RE_---1LC_0RB1RE_1LA0LE 3000000000 R B 10000000 | python3 holdouts/1RB1LF_1RC1RF_0LD1RE_---1LC_0RB1RE_1LA0LE/py/model.py checkrec",
   "gcc -O2 -o fast holdouts/1RB1LF_1RC1RF_0LD1RE_---1LC_0RB1RE_1LA0LE/c/fast.c && ./fast 100000000000      # about 12 minutes"

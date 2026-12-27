@@ -1331,4 +1331,200 @@ theorem hb_asstep (ts u : List ATk) (e e' : Bool) (h : asstep ts e = some (u, e'
 theorem ph_range (p s : Nat) : 0 ≤ ph p s ∧ ph p s ≤ 14 := by
   unfold ph; split <;> omega
 
+/-! ## Part 6: pair value plus potential, the certificate's invariant
+
+The pair value of part 5 grows with the carries that reach the nearer digit.  Each such carry has passed the
+nearer digit, so the farther digit's part of the body (out to the top) loses at most one of its potential `Φ`
+(`pot_atc`).  So `8 * gap + ph + Φ(part from the farther digit, 1)` never falls under a pass, except by at most 4 for
+the two pairs of a b that stops the carry by eating a wall (`cv_atc`, `cb_asstep`).  Before the carry can leave
+the top, no b, c or ca is left, and every such potential is 1 (`pot_exit`).  So at the next overflow, each pair value
+is at least its value now, plus its potential now less one, less 4 for each wall-eating stop at the pair.  This
+is the bound `py/pair_cert.py` evaluates (with the farther digit's potential).
+-/
+
+/-- Pair value plus potential: for each pair of neighbouring digits, `8 * gap + ph` plus the potential of the body
+from the farther digit out to the top (the carries that digit still needs before one leaves the top). -/
+def cv : Nat → Int → List ATk → List Int
+  | _, _, [] => []
+  | p, n, .W :: t => cv p (n + 1) t
+  | p, n, .w :: t => cv p n t
+  | p, n, .ca ka kc :: t => (8 * n + ph p 0 + (Φ (.ca ka kc :: t) 1 : Nat)) :: (-8 + ph 0 2 + (Gc kc (Φ t 1) : Nat)) :: cv 2 0 t
+  | p, n, .a k :: t => (8 * n + ph p 0 + (Φ (.a k :: t) 1 : Nat)) :: cv 0 0 t
+  | p, n, .b k :: t => (8 * n + ph p 1 + (Φ (.b k :: t) 1 : Nat)) :: cv 1 0 t
+  | p, n, .c k :: t => (8 * n + ph p 2 + (Φ (.c k :: t) 1 : Nat)) :: cv 2 0 t
+  | p, n, .d k :: t => (8 * n + ph p 3 + (Φ (.d k :: t) 1 : Nat)) :: cv 3 0 t
+  | p, n, .f k :: t => (8 * n + ph p 4 + (Φ (.f k :: t) 1 : Nat)) :: cv 4 0 t
+
+def LE4 : List Int → List Int → Prop
+  | [], [] => True
+  | x :: s, y :: t => x ≤ y + 4 ∧ LE s t
+  | _, _ => False
+
+/-- What a pass does to the values plus potentials: none falls, except two neighbouring entries by at most 4
+(the carry stopped at a b that ate a wall). -/
+inductive GroC : List Int → List Int → Prop
+  | rest {s t : List Int} : LE s t → GroC s t
+  | keep {x y : Int} {s t : List Int} : x ≤ y → GroC s t → GroC (x :: s) (y :: t)
+  | wall {x y : Int} {s t : List Int} : x ≤ y + 4 → LE4 s t → GroC (x :: s) (y :: t)
+
+theorem cv_le (q q' : Nat) (h : ∀ s, s < 5 → ph q s ≤ ph q' s) :
+    ∀ (t : List ATk) (n : Int), LE (cv q n t) (cv q' n t)
+  | [], _ => trivial
+  | .W :: t, n => by simp only [cv]; exact cv_le q q' h t _
+  | .w :: t, n => by simp only [cv]; exact cv_le q q' h t _
+  | .ca _ _ :: t, n => by simp only [cv, LE]; exact ⟨by have := h 0 (by omega); omega, Int.le_refl _, LE_refl _⟩
+  | .a _ :: t, n => by simp only [cv, LE]; exact ⟨by have := h 0 (by omega); omega, LE_refl _⟩
+  | .b _ :: t, n => by simp only [cv, LE]; exact ⟨by have := h 1 (by omega); omega, LE_refl _⟩
+  | .c _ :: t, n => by simp only [cv, LE]; exact ⟨by have := h 2 (by omega); omega, LE_refl _⟩
+  | .d _ :: t, n => by simp only [cv, LE]; exact ⟨by have := h 3 (by omega); omega, LE_refl _⟩
+  | .f _ :: t, n => by simp only [cv, LE]; exact ⟨by have := h 4 (by omega); omega, LE_refl _⟩
+
+theorem cv_four (q q' : Nat) (h : ∀ s, s < 5 → ph q s ≤ ph q' s + 4) :
+    ∀ (t : List ATk) (n : Int), LE4 (cv q n t) (cv q' n t)
+  | [], _ => trivial
+  | .W :: t, n => by simp only [cv]; exact cv_four q q' h t _
+  | .w :: t, n => by simp only [cv]; exact cv_four q q' h t _
+  | .ca _ _ :: t, n => by simp only [cv, LE4, LE]; exact ⟨by have := h 0 (by omega); omega, Int.le_refl _, LE_refl _⟩
+  | .a _ :: t, n => by simp only [cv, LE4]; exact ⟨by have := h 0 (by omega); omega, LE_refl _⟩
+  | .b _ :: t, n => by simp only [cv, LE4]; exact ⟨by have := h 1 (by omega); omega, LE_refl _⟩
+  | .c _ :: t, n => by simp only [cv, LE4]; exact ⟨by have := h 2 (by omega); omega, LE_refl _⟩
+  | .d _ :: t, n => by simp only [cv, LE4]; exact ⟨by have := h 3 (by omega); omega, LE_refl _⟩
+  | .f _ :: t, n => by simp only [cv, LE4]; exact ⟨by have := h 4 (by omega); omega, LE_refl _⟩
+
+theorem cvW (p : Nat) (n : Int) (t : List ATk) : cv p n (.W :: t) = cv p (n + 1) t := by simp only [cv]
+theorem cvw (p : Nat) (n : Int) (t : List ATk) : cv p n (.w :: t) = cv p n t := by simp only [cv]
+
+macro "cfin" : tactic => `(tactic| (simp only [cv, Φ, AG] at *; first
+  | exact .keep (by simp only [ph] at *; omega) (.rest (cv_le _ _ (by decide) _ _))
+  | exact .wall (by simp only [ph] at *; omega) (cv_four _ _ (by decide) _ _)
+  | exact .keep (by simp only [ph] at *; omega) (.keep (by simp only [ph] at *; omega) (.rest (cv_le _ _ (by decide) _ _)))
+  | exact .keep (by simp only [ph] at *; omega) (.keep (by simp only [ph] at *; omega) (.keep (by simp only [ph] at *; omega) (.rest (cv_le _ _ (by decide) _ _))))
+  | exact .keep (by simp only [ph] at *; omega) (.wall (by simp only [ph] at *; omega) (cv_four _ _ (by decide) _ _))))
+
+set_option maxHeartbeats 4000000 in
+/-- **Pair value plus potential never falls**, except by at most 4 for the two pairs of a b that stops the carry
+by eating a wall.  A carry that reaches the farther digit costs the potential at most one, and it has passed the
+nearer digit, which raised the pair value by at least one. -/
+theorem cv_atc : ∀ (ts u : List ATk) (p p' : Nat) (n δ : Int), atc ts = some u → PassW p p' δ →
+    GroC (cv p n ts) (cv p' (n + δ) u) := by
+  intro ts
+  induction ts with
+  | nil => intro u p p' n δ h; simp [atc] at h
+  | cons x t ih =>
+    intro u p p' n δ h hP
+    have hp := pot_atc _ _ 1 h
+    have nb : (∃ k s, t = .b k :: s) ∨ (∀ k s, t ≠ .b k :: s) := by
+      by_cases hb : ∃ k s, t = .b k :: s
+      · exact .inl hb
+      · exact .inr fun k s e => hb ⟨k, s, e⟩
+    cases x with
+    | b k => simp [atc] at h
+    | c k =>
+      simp only [atc, Option.some.injEq] at h; subst h
+      rcases hP with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ <;> cfin
+    | ca ka kc =>
+      simp only [atc, Option.some.injEq] at h; subst h
+      have := c_stop kc (Φ t 1)
+      rcases hP with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ <;> cfin
+    | W =>
+      rcases nb with ⟨k, s, rfl⟩ | nb
+      · simp only [atc, Option.some.injEq] at h; subst h
+        rcases hP with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ <;> cfin
+      · rw [atc_W t nb] at h
+        obtain ⟨a, ha, rfl⟩ := Option.map_eq_some_iff.mp h
+        rw [cvW, cvW]
+        rcases hP with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩
+        · rw [show n + 0 + 1 = n + 1 + 0 by omega]; exact ih _ 3 0 _ 0 ha (by unfold PassW; omega)
+        · exact ih _ 0 1 _ 1 ha (by unfold PassW; omega)
+        · rw [show n + 0 + 1 = n + 1 + 0 by omega]; exact ih _ 4 1 _ 0 ha (by unfold PassW; omega)
+    | w =>
+      rcases nb with ⟨k, s, rfl⟩ | nb
+      · simp only [atc, Option.some.injEq] at h; subst h
+        rcases hP with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ <;> cfin
+      · rw [atc_w t nb] at h
+        obtain ⟨a, ha, rfl⟩ := Option.map_eq_some_iff.mp h
+        rw [cvw, cvw]
+        rcases hP with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩
+        · exact ih _ 3 0 _ 0 ha (by unfold PassW; omega)
+        · exact ih _ 0 1 _ 1 ha (by unfold PassW; omega)
+        · exact ih _ 4 1 _ 0 ha (by unfold PassW; omega)
+    | a j =>
+      rcases nb with ⟨k, s, rfl⟩ | nb
+      · simp only [atc, Option.some.injEq] at h; subst h
+        have := b_stop k (Φ s 1)
+        rcases hP with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ <;> cfin
+      · rw [atc_a j t nb] at h
+        obtain ⟨a, ha, rfl⟩ := Option.map_eq_some_iff.mp h
+        have := ih a 0 1 0 1 ha (by unfold PassW; omega)
+        rcases hP with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ <;>
+          (simp only [cv, Φ, AG] at hp ⊢; exact .keep (by simp only [ph]; omega) this)
+    | d j =>
+      rcases nb with ⟨k, s, rfl⟩ | nb
+      · simp only [atc, Option.some.injEq] at h; subst h
+        have := b_stop k (Φ s 1)
+        rcases hP with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ <;> cfin
+      · rw [atc_d j t nb] at h
+        obtain ⟨a, ha, rfl⟩ := Option.map_eq_some_iff.mp h
+        have := ih a 3 0 0 0 ha (by unfold PassW; omega)
+        rcases hP with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ <;>
+          (simp only [cv, Φ, AG] at hp ⊢; exact .keep (by simp only [ph]; omega) this)
+    | f j =>
+      rcases nb with ⟨k, s, rfl⟩ | nb
+      · simp only [atc, Option.some.injEq] at h; subst h
+        have := b_fuse k (Φ s 1)
+        rcases hP with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ <;> cfin
+      · rw [atc_f j t nb] at h
+        obtain ⟨a, ha, rfl⟩ := Option.map_eq_some_iff.mp h
+        have := ih a 4 1 0 0 ha (by unfold PassW; omega)
+        rcases hP with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ <;>
+          (simp only [cv, Φ, AG] at hp ⊢; exact .keep (by simp only [ph]; omega) this)
+
+theorem LE_LE4 : ∀ {s t : List Int}, LE s t → LE4 s t
+  | [], [], _ => trivial
+  | _ :: _, _ :: _, h => ⟨by have := h.1; omega, h.2⟩
+  | [], _ :: _, h => h.elim
+  | _ :: _, [], h => h.elim
+
+theorem GroC_tail {l m : List Int} (h : GroC l m) : GroC l.tail m.tail := by
+  cases h with
+  | rest h => exact .rest (LE_tail' h)
+  | keep _ r => exact r
+  | @wall x y s t _ h =>
+    match s, t, h with
+    | [], [], _ => exact .rest trivial
+    | _ :: _, _ :: _, h => exact .wall h.1 (LE_LE4 h.2)
+
+theorem cv_tail (p q : Nat) : ∀ (t : List ATk) (n m : Int), (cv p n t).tail = (cv q m t).tail
+  | [], _, _ => rfl
+  | .W :: t, n, m => by simp only [cv]; exact cv_tail p q t _ _
+  | .w :: t, n, m => by simp only [cv]; exact cv_tail p q t _ _
+  | .ca _ _ :: t, n, m => by simp only [cv, List.tail_cons]
+  | .a _ :: t, n, m => by simp only [cv, List.tail_cons]
+  | .b _ :: t, n, m => by simp only [cv, List.tail_cons]
+  | .c _ :: t, n, m => by simp only [cv, List.tail_cons]
+  | .d _ :: t, n, m => by simp only [cv, List.tail_cons]
+  | .f _ :: t, n, m => by simp only [cv, List.tail_cons]
+
+/-- Value plus potential of each pair of a body, nearest pair first. -/
+def cb (ts : List ATk) : List Int := (cv 1 0 ts).tail
+
+/-- **The certificate's invariant**, for a pass with the end: no entry of `cb` falls, except two neighbouring
+entries by at most 4 when the carry stops at a b that eats a wall.  Each entry is `8 * gap + ph` plus the
+potential of the farther digit's part of the body, which is at least 1 and at most 1 once no b, c or ca is left
+there (`pot_exit`), so by the next overflow the pair value has gained what that potential was, less one, less 4
+for each wall-eating stop at the pair. -/
+theorem cb_asstep (ts u : List ATk) (e e' : Bool) (h : asstep ts e = some (u, e')) : GroC (cb ts) (cb u) := by
+  unfold asstep at h
+  split at h
+  · simp only [Option.some.injEq, Prod.mk.injEq] at h; obtain ⟨rfl, -⟩ := h
+    simp only [cb, cv, List.tail_cons]; exact .rest (cv_le 1 2 (by decide) _ _)
+  · simp at h
+  · simp only [Option.map_eq_some_iff] at h
+    obtain ⟨v, hv', hu⟩ := h
+    have := GroC_tail (cv_atc _ _ 3 0 0 0 hv' (by unfold PassW; omega))
+    rw [cv_tail 3 1 _ 0 0, cv_tail 0 1 v (0 + 0) 0] at this
+    cases e <;> simp only [Bool.false_eq_true, ↓reduceIte, Prod.mk.injEq] at hu <;> obtain ⟨rfl, -⟩ := hu
+    · exact this
+    · simp only [cb, cv]; rwa [cv_tail 1 1 v (0 + 1) 0]
+
 end U89727.Clock

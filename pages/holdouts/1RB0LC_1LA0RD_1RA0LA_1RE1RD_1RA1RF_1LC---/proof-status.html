@@ -83,12 +83,12 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB0LC_1LA0RD_1RA0LA_1RE1RD_1RA1RF_1LC---</p>
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.</p>
-    <p class="asof">Status as of 25 December 2026.</p>
+    <p class="asof">Status as of 27 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
-      <p><b>The question is open.</b> At each new cell on the right the tape is <code>2 3^16 5 3 5 3^a1 5 3^a2 ... 5 3^am TAIL</code> (lengths of runs of 1s), and the counts a<sub>i</sub> follow a closed-form law P<sub>n</sub> &rarr; Q<sub>n</sub> &rarr; R<sub>n</sub> &rarr; P<sub>n+1</sub>, checked against direct simulation on every event to 10<sup>9</sup> steps. An exact model of the whole tape as one ternary counter follows the machine through the first collapse (2.5&times;10<sup>18</sup> steps) and the middle collapse at 2.06&times;10<sup>35</sup>; a lean accelerator (17 November 2026) carries it on through a second middle collapse at 2.58&times;10<sup>54</sup> steps and the collapse of the third regime's oldest segment (2.8&times;10<sup>54</sup> to 3.0&times;10<sup>54</sup>; the end counter goes 3 &rarr; 4), and on (18 November) through about 87 more middle collapses and the end counter running out at 4.8&times;10<sup>54</sup> (down to 1 block, merged into the oldest segment (290 &rarr; 291)) to 6.1&times;10<sup>135</sup> steps, with no halt. A new engine on the proved digit rules (25 December 2026) runs from blank tape to 10<sup>2607</sup> steps, still with no halt.</p>
+      <p><b>The question is open.</b> At each new cell on the right the tape is <code>2 3^16 5 3 5 3^a1 5 3^a2 ... 5 3^am TAIL</code> (lengths of runs of 1s), and the counts a<sub>i</sub> follow a closed-form law P<sub>n</sub> &rarr; Q<sub>n</sub> &rarr; R<sub>n</sub> &rarr; P<sub>n+1</sub>, checked against direct simulation on every event to 10<sup>9</sup> steps. An exact model of the whole tape as one ternary counter follows the machine through the first collapse (2.5&times;10<sup>18</sup> steps) and the middle collapse at 2.06&times;10<sup>35</sup>; a lean accelerator (17 November 2026) carries it on through a second middle collapse at 2.58&times;10<sup>54</sup> steps and the collapse of the third regime's oldest segment (2.8&times;10<sup>54</sup> to 3.0&times;10<sup>54</sup>; the end counter goes 3 &rarr; 4), and on (18 November) through about 87 more middle collapses and the end counter running out at 4.8&times;10<sup>54</sup> (down to 1 block, merged into the oldest segment (290 &rarr; 291)) to 6.1&times;10<sup>135</sup> steps, with no halt. A new engine on the proved digit rules (25 December 2026) runs from blank tape to 10<sup>2607</sup> steps, still with no halt. Since 27 December 2026 Lean proves that this run does not halt in the first 10<sup>2500</sup> steps.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -162,6 +162,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>No halt in the first 10<sup>7</sup> steps</h3>
         <p>The same run, evaluated by compiled code.</p>
         <p class="where"><code>blank_runs_native</code>, <code>lean/Blank.lean</code></p>
+      </div>
+      <div class="card">
+        <h3>No halt in the first 10<sup>2500</sup> steps, in Lean</h3>
+        <p>Proved for the table of 1RB0LB_1RC0LA_1LB0RD_1RE1RD_1RB1RF_1LA--- started in state B, which is this machine step by step (<code>twin_steps</code>, kernel): 2.3 million leaps with 38 proved cycles, evaluated by compiled code.</p>
+        <p class="where"><code>long_run_twin</code>, <code>lean/LongBound.lean</code> of <code>holdouts/1RB0LB_1RC0LA_1LB0RD_1RE1RD_1RB1RF_1LA---</code></p>
       </div>
     </div>
     <h3><span class="tag t-comp">trusted</span> Computed, not proved</h3>

@@ -116,7 +116,8 @@ where it could happen.
 ## Notes for later
 
 - With `phase`, `phase_short` (`lean/EndTable.lean`, `lean/ShortEnd.lean`) and `drain`/`build` (`lean/Phases.lean`) a phase is a map on lists, also when the far block
-  runs out of words once. Next: which junk can stand at the front of X, starting from the ends of the rows in `lean/ShortTable.lean`, and small N.
+  runs out of words once, and `phase_junk`, `phase_far` (`lean/Junk.lean`) do the same for 36 kinds of junk in front of X. Next: the junk with a separator in
+  front of a block that is too short, starting from the list that `py/junkruns.py` prints as not covered, and small N.
 - Find an invariant grammar of the level lists (the junk words J_r and the three tails) closed under the rules; with
   the edge theorem it would prove non-halting.
 
@@ -332,6 +333,39 @@ sides of the last separator together, and no longer N/12 + 14 words at the far e
 separators of three or more fours (by calculation the same happens for three and four fours in all but one of the twelve remainders), N < 72, and other junk
 than `6 10` in front of X. This is no closed system yet and says nothing about halting.
 
+## Junk behind the ones (27 December 2026)
+
+`phase` knew the next visit when X or `6 10 X` stands behind the N ones. In the run short lists of small numbers, the junk, stand there as well.
+
+**Which junk occurs** (`py/junkruns.py`, computed). The accelerated run to numbers of 6,000 bits has 20,304 phase starts with 91 different kinds of junk.
+A kind is a few fixed numbers, then perhaps a row of m pieces `5`, where only the parity of m matters, and then the next block of words or the end of the tape.
+
+**The next visit for 36 kinds**, no junk and `6 10` in front of a short block among them (`lean/Junk1.lean` to `lean/Junk4.lean`, `lean/Junk.lean`, kernel; tables written by `py/junk.py`, 84 rows for each kind):
+
+| what stands behind the N ones | kinds | theorem |
+|---|---|---|
+| junk, with or without a row of m pieces, then `6^C 0 0 D R` with C ≥ 3 | 15 | `phase_junk` |
+| junk, with or without a row of m pieces, then one of the ends of the tape | 18 | `phase_junk` |
+| `4`, `6 4` or `6 0 0 5`, then a list X that allows N/12 + 16 passes | 3 | `phase_far` |
+
+This holds for all N ≥ 126, the same seven fronts with K ≥ 4 words, every m of the right parity above a small limit, and every C, D and R.
+
+**Why the block behind may be short here.** After junk a pass does not go through to the far end. It turns at the first two empty blocks, so the rounds
+over the N ones run in front of the next block of words: each round adds a word to this block and 5 to the number D behind it. No word is taken
+from anywhere, and nothing behind D is touched. So C = 3 words are enough, and R is any list. In `lean/Endings.lean` this is one move for all rounds (`loopW`);
+a second variable stands for the pieces in the junk.
+
+**How much of the run this covers** (computed): 18,757 of the 20,304 phase starts, 92%. Without junk and with the barrier `6 10` alone it was at most 8,529, 42%.
+The first 3,326 phase starts (1,000 bits) give 93%. These numbers count phase starts, not steps.
+
+**Not covered**: the remaining 8%. The largest group has `4` in front of a row of pieces, 674 of the 1,546: there the calculation stops because
+the next visit depends on which of two numbers is larger. The next one has `4`, `6 4` or `6 0 0 5` in front of a block that is too short for N/12 + 16
+passes (243). The rest is rarer junk such as `6 5^m 10`. The junk that a row leaves behind is not always one of the 36
+kinds, so this is no closed system and says nothing about halting.
+
+**Check** (computed): 6,384 cases, two random choices of the variables for every row of all the tables with junk and of `phase`, agree with the rules
+on lists applied one by one.
+
 ## Pages
 
 - [`pages/holdouts/1RB0RE_1LC0LE_---1LD_1LE1LB_1RA0LF_0RD1LA/explainer.html`](../../pages/holdouts/1RB0RE_1LC0LE_---1LD_1LE1LB_1RA0LF_0RD1LA/explainer.html)
@@ -341,6 +375,7 @@ than `6 10` in front of X. This is no closed system yet and says nothing about h
 
 ```sh
 . /etc/profile.d/lean.sh && holdouts/1RB0RE_1LC0LE_---1LD_1LE1LB_1RA0LF_0RD1LA/lean/check.sh
+holdouts/1RB0RE_1LC0LE_---1LD_1LE1LB_1RA0LF_0RD1LA/lean/check_junk.sh   # the tables with junk, 5 minutes
 holdouts/1RB0RE_1LC0LE_---1LD_1LE1LB_1RA0LF_0RD1LA/lean/check_big.sh    # 10^100000 steps, 34 minutes
 cd holdouts/1RB0RE_1LC0LE_---1LD_1LE1LB_1RA0LF_0RD1LA/py
 python3 macro.py | diff - ../lean/Macro.lean
@@ -353,6 +388,8 @@ g++ -O2 -std=c++17 -o /tmp/lists ../c/lists.cpp && /tmp/lists 1e9      # the run
 python3 fastrun.py 2000 60                                             # the fast run in Python, 20 s
 python3 endings.py | diff - ../lean/EndTable.lean                       # the table of all endings, 1 s
 python3 short.py | diff - ../lean/ShortTable.lean                         # the table of the short far block, 1 s
+python3 junk.py /tmp/junk && diff /tmp/junk ../lean | grep -v '^Only'      # the tables with junk, 2 s (mkdir /tmp/junk first)
+python3 junkruns.py 1000                                               # which junk occurs in the run, 11 s
 python3 ends.py                                                        # the tables of Ends.lean, 9 s
 python3 fronts.py 12                                                   # no short front breaks the prefix
 ```

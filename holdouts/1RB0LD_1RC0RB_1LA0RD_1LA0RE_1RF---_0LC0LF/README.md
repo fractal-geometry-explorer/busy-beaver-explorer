@@ -113,6 +113,33 @@ parts of it can be looked at alone:
    N = 60 and 80 in all hill climbing on words of 100 to 250 letters. So the floor over the old part of the tape seems to rise by about 1 per
    round, whatever P is. `lc_mono` proves only that it does not fall. The obvious case is a run of `O` behind an `L`: the first pass turns
    its first `O` into `I`, the second turns that `I` into `L` and lifts everything behind it by 2.
+   A finite check of this (a bounded credit for each position, read off the last one or two digit runs before it) did not close,
+   not even for a gain of 1/8 per round. A lowest position can stand still while the defect crosses it as `x` in k rounds running. Shortest
+   words found: 9 for k = 3, 15 for 4, 20 for 5, 26 for 6, 34 for 7, 44 for 8 (`OLLOIOLLILIOOIILLIOOOLOIOOILIIIOLIOLOOOIIILO`).
+   Such a check has to look back that far, and if k has no limit none closes. Charging each
+   digit run instead does not work either: from `(ILLO)^n` one round makes about n more runs and lifts the end of the word by 0
+   (checked for n = 10, 20, 40), and a single run of 8 digits already loses 6 (`IIIOOOOO` before 30 `L`s).
+   What may be easier: at the end of the lane the height is at least m, the number of `L`s in front, so the floor is at least m
+   minus the unsettled stretch. It is enough that this stretch stays shorter than m by a margin (at most 184 against m = k - 10 up to round 900).
+   Not proved, and it needs more than the rules above: if the defect may leave the lane with any number of visits used up, a search gets a stretch
+   longer than m (about 460 against 293 after 300 rounds). The floor still rises against that opponent. An equivalent form in one number:
+   words not yet reached rise by exactly 4 per round, so it is enough that the irregular part of the tape ends before word 4k - c in
+   every round k (measured: about 3k + 17). A free opponent at the far end got at most 47 words ahead of 4k, near round 24, and then fell back (beam search).
+   *This cannot be proved while forgetting the exact debt* (visits used up). Let the debt after each `L` be either 2 or 4, as an opponent likes:
+   then there is a tape with the regular far end that every round moves 8 words to the right, so the far end is eaten at 8 words per round for ever
+   (`./multi 1 8 57 4`). A window of the last K words with free entry also loses 8 per round, for K = 4, 6 and 8 to 12.
+   *With the exact debt* `c/multi.cpp` looks for tapes that one, two or three rounds turn into themselves moved right by V words. The search is exhaustive for
+   the debts named:
+
+   | rounds | V | debt up to | result |
+   |---|---|---|---|
+   | 1 | 4 | 57 | found: `...LILOILIO LILOLOIIOOOOO IOOO IOOO ...`, 4 words per round |
+   | 1 | 8, 12 | 200 | none |
+   | 2 | 12 (90), 16 and 20 (57), 24 and 28 (40) | in brackets | none |
+   | 3 | 16 (24), 20 and 24 (16) | in brackets | none |
+
+   So 4 words per round can be kept up, and then the height at the far end stays where it is: an opponent who picks state and debt (below 16) in front of
+   97 words of the first pattern held it for all 200 rounds tried. Nothing that repeats within three rounds is faster. Longer or non-repeating ones are not excluded.
 2. *New low positions are laid only in short bursts.* A hit on the regular part ends at most a few words inside it. An
    opponent who picks how the defect arrives there in every round got 8 such hits in a row and then fell behind (beam search).
    Without part 1 this opponent is too strong: he can hold a low position in place by sending the defect through as `x` every time.
@@ -143,7 +170,7 @@ halting contexts `E> 1` with left `001`/`0010`/`00101` that it cannot exclude.
 ## Files
 
 - `lean/Defect.lean`, `py/defect.py`: the rounds with one defect.
-- `lean/Lane.lean`, `py/front.py`, `c/margin.cpp`: the front of the tape and the margin.
+- `lean/Lane.lean`, `py/front.py`, `c/margin.cpp`, `c/multi.cpp`: the front of the tape and the margin.
 - `py/events.py` writes `lean/Events.lean` and `c/rules.txt`; `py/mined.txt`, `py/hand.py`.
 - Batch tools in `../1RB---_1LC1RF_0LE0RD_0RB0LC_1RD0LD_0RC0RA/` (`c/evcov.c`, `py/miner.py`, `py/autoev.py`, `c/ev.c`):
   `./evcov M 3000000000 22 A c/rules.txt 0 0 D:11`.

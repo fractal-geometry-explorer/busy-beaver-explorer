@@ -154,6 +154,9 @@ build "$HERE" TM/DfaPairExit.lean
 # TM.DfaPairRuns (no long run of 1s before an exit) is imported directly too.
 echo "== tools/lean/TM/DfaPairRuns.lean"
 build "$HERE" TM/DfaPairRuns.lean
+# TM.DigitRun (sequences steered by their last digits, many terms at once) is imported directly too.
+echo "== tools/lean/TM/DigitRun.lean"
+build "$HERE" TM/DigitRun.lean
 # TM.Signal (the crossings of one cut follow an eventually periodic word) is imported directly too.
 echo "== tools/lean/TM/Signal.lean"
 build "$HERE" TM/Signal.lean
@@ -163,6 +166,9 @@ build "$HERE" TM/PowSieve.lean
 # TM.CarryWave (a row of digits, each fed by the one below and settled for all time) is imported directly too.
 echo "== tools/lean/TM/CarryWave.lean"
 build "$HERE" TM/CarryWave.lean
+# TM.PlaneWalk (walks on two growing numbers steered by n mod 4, many rounds at once) is imported directly too.
+echo "== tools/lean/TM/PlaneWalk.lean"
+build "$HERE" TM/PlaneWalk.lean
 # TM.FuelRun (a machine that burns fuel cannot halt before the fuel is gone) is imported directly too.
 echo "== tools/lean/TM/FuelRun.lean"
 build "$HERE" TM/FuelRun.lean

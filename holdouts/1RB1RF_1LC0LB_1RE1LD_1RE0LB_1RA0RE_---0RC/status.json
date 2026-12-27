@@ -281,6 +281,12 @@
    "where": "<code>machine3_of_sched3</code>, <code>tools/trio/lean/Block3.lean</code>"
   },
   {
+   "level": "native",
+   "title": "The machine never halts if an explicit map on lists of digits never breaks off",
+   "text": "From width 13 on, the rest of the tape is the word (011)<sup>6</sup>, which multiplies every visit by 8, and one long block of base-3 digits. A visit in E adds 1 to it; a look clears the lowest nonzero digit (a 1 in two looks, a 2 at once while adding 4 to the digits above), or adds a digit 0 at the end of the tape. So the machine never halts if this map on lists of digits, started at width 13 from 2 1 2 2 1 0 2 0<sup>2668</sup>, never breaks off. The start (31,860,224 steps) is evaluated by compiled code; the rest is checked by the kernel.",
+   "where": "<code>machine3_of_model</code>, <code>tools/trio/lean/Long4.lean</code>"
+  },
+  {
    "level": "trusted",
    "title": "Related holdouts",
    "text": "The same table as 1RB0LD_1RC0RB_1RD1RF_1LE0LD_1RB1LA_---0RE up to renaming, started in another state; no common configuration in the first 10<sup>7</sup> steps of each. The same table as 1RB0RA_1RC1RF_1LD0LC_1RA1LE_1RA0LC_---0RD up to renaming, started in another state; no common configuration in the first 10<sup>7</sup> steps of each.",

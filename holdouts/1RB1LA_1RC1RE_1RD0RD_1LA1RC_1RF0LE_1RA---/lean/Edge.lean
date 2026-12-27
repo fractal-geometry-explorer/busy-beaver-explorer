@@ -98,8 +98,8 @@ theorem pairs_left : ∀ (l : List Bool) (L : Tape), pairs l = true → ∃ i, (
     simp only [pairs, Bool.and_eq_true] at h
     obtain ⟨rfl, ht⟩ := h
     obtain ⟨i, hi, hl⟩ := pairs_left t L ht
-    have h1 : next i b = some (if b then 1 else 0) := by rcases hi with rfl | rfl <;> rfl
-    have h2 : next (if b then 1 else 0) true = some (if b then 3 else 2) := by cases b <;> rfl
+    have h1 : nextK i b = some (if b then 1 else 0) := by rcases hi with rfl | rfl <;> rfl
+    have h2 : nextK (if b then 1 else 0) true = some (if b then 3 else 2) := by cases b <;> rfl
     exact ⟨if b then 3 else 2, by cases b <;> simp, .push true (.push b hl h1) h2⟩
 
 def even3 : St → Bool

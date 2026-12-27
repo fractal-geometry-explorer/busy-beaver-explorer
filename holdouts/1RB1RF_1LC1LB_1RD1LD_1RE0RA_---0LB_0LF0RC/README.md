@@ -257,6 +257,40 @@ proved. It uses no rule of this folder. The bound in Lean was 10<sup>7</sup> bef
 holdouts/1RB1RF_1LC1LB_1RD1LD_1RE0RA_---0LB_0LF0RC/lean/check_big.sh      # about 6 minutes
 ```
 
+## While the counter lasts: a walk on two numbers (27 December 2026)
+
+After event 62 the first counter is f = 131,245,843,096. As long as it is at least 4, the events go through six forms,
+each with two numbers n and p (`lean/Plane.lean`, `round_ok`, kernel). With n = 4m + r, one round (one to three events) is
+
+| form | r = 0 | r = 1 | r = 2 | r = 3 |
+|---|---|---|---|---|
+| k3 | k6 (3m+1, 3m+p) | k6 (3m, 3m+p+1) | k4 (3m+2p+4, 3m+p+3) | k4 (3m+2p+3, 3m+p+4) |
+| k4 | k4 (6m+2p+21, 3m+p+10) | b (3m+3, p+2) | a (3m+2, p+2) | k4 (6m+2p+27, 3m+p+12) |
+| k6 | k3 (3m+1, 3m+p+7) | k7 (3m+2p+1, 3m+p) | k7 (3m+2p, 3m+p+1) | k3 (3m+5, 3m+p+9) |
+| k7 | k7 (3m+2p+16, 3m+p+12) | k3 (3m+11, 3m+p+20) | k3 (3m+10, 3m+p+21) | k7 (3m+2p+20, 3m+p+14) |
+| a | k4 (7m+2p+9, 7m+p+11) | k6 (7m+13, 7m+p+11) | k6 (7m+13, 7m+p+13) | k4 (7m+2p+16, 7m+p+16) |
+| b | k4 (7m+2p+7, 7m+p+9) | k6 (7m+11, 7m+p+9) | k6 (7m+11, 7m+p+11) | k4 (7m+2p+14, 7m+p+14) |
+
+(a and b are the events k0 that follow a k5 with n even and odd; the third number of k0 is then p.) A round takes 0 or
+1 from the counter, and the last counter does not change. Two things follow.
+
+* **No halting event before the counter is used up** (`events_safe`, `lean/PlaneRun.lean`, kernel): none among the
+  first 131,245,843,155 events, whatever the remainders are.
+* **Many rounds at once.** k rounds see only n and p mod 4^k, and what is above moves through a 2 × 2 matrix. So
+  2^28 rounds are made by halving (`tools/lean/TM/PlaneWalk.lean`, for any walk of this kind). At the end n has more than
+  216,900,000 bits, and a block of n runs takes at least 3n steps to write. **No halt in the first
+  2^216900000 > 10^65,293,406 steps** (`no_halt_long`, `lean/PlaneLong.lean`, `native_decide`, `lean/check_big.sh`).
+  The run of 2^20 rounds in `lean/check.sh` takes 2 seconds and gives 10^255,273 steps (`no_halt_million`). The best
+  bounds before were 10^218,719 steps (computed) and 10^7 (Lean).
+
+The walk after 16, 64, 1,024 and 16,384 rounds was compared with the event map run one event at a time (events 78, 151,
+1,642 and 24,665): the same n (mod 10^9 + 7), the same number of bits.
+
+In the first 16,384 rounds the counter lost 8,260, about one in two rounds, and n gains 0.81 bits per round. At that rate the counter lasts for about
+2.6·10^11 rounds and the run-out comes at about 10^(1.3·10^11) steps (heuristic). The size of n has no proved minimum speed: with the
+remainders r = 0, 1 again and again in k3 and r = 0, 3 in k6, n shrinks by 3/4 a round while p settles. This is why the counter
+gives a bound on the events but no tower-sized bound on the steps.
+
 ## Pages
 
 - [`pages/holdouts/1RB1RF_1LC1LB_1RD1LD_1RE0RA_---0LB_0LF0RC/explainer.html`](../../pages/holdouts/1RB1RF_1LC1LB_1RD1LD_1RE0RA_---0LB_0LF0RC/explainer.html)
@@ -266,6 +300,7 @@ holdouts/1RB1RF_1LC1LB_1RD1LD_1RE0RA_---0LB_0LF0RC/lean/check_big.sh      # abou
 
 ```sh
 . /etc/profile.d/lean.sh && holdouts/1RB1RF_1LC1LB_1RD1LD_1RE0RA_---0LB_0LF0RC/lean/check.sh   # about 3 min
+. /etc/profile.d/lean.sh && holdouts/1RB1RF_1LC1LB_1RD1LD_1RE0RA_---0LB_0LF0RC/lean/check_big.sh   # 2^28 rounds, 10^65,293,406 steps, about 10 minutes
 cd holdouts/1RB1RF_1LC1LB_1RD1LD_1RE0RA_---0LB_0LF0RC/py
 python3 halt_iff/gen.py && git diff --stat ../lean     # regenerates the Ev*.lean files (5 s); no change expected
 python3 halt_iff/orbit.py orbit 62                     # the proved map from s0 through the first run-out

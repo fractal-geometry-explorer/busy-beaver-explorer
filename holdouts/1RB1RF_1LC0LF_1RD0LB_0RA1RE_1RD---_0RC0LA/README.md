@@ -642,9 +642,22 @@ Only the first few digits from the far end ever fail the bound. Checks:
   - E, 14,008,797 to 25,000,000: the first 7 fail (tokens up to 63), out of 28 to 44.
   - A, 94,907,319 to 142,000,000: the first 8 fail (tokens up to 57), out of 32 to 54.
 
-The failing pairs stay the same across each epoch. They are exactly the far region that the next start window
-reads. Two gaps remain. The step from "carries reaching the part from X" to `atc` on that part is not yet a Lean
-theorem. And walls are counted as cells here, while the old-tape rule also needs them 4 W's from digits.
+The failing pairs stay the same across each epoch, and they are exactly the far region that the next start window
+reads. The bound is now a Lean theorem (`lean/Clock.lean` part 6, `cv_atc`, `cb_asstep`). Take a pair's value
+`8 * gap + ph`, plus the potential of the body from the pair's farther digit out to the top. That sum never falls
+under a pass, except by at most 4 for the two pairs of a b that stops the carry by eating a wall. The potential is
+1 by the time a carry can leave the top (`pot_exit`). `py/pair_cert.py` uses the farther digit's potential, as
+the theorem does. With it, the failing pairs are the first 7 to 9 digits from the far end, up to token 116.
+
+Walls are still open. The old-tape rule needs walls 4 W's from digits too, and the lemmas count walls as cells.
+At the two later overflows, every wall more than 120 tokens from the far end is at least 8 W's from the next digit
+on either side (`py/wall_gaps.py`). Two examples:
+- E 13,988,796: 16 to the farther digit, 90 to the nearer.
+- A 94,887,318: 8 at the closest.
+
+A wall moves outward one gap at a time. It closes on the farther digit by one W for each stop that digit makes, and
+it jumps over that digit when they meet (`w b → f`, then `f → b w`). Right after a jump it sits next to the digit
+it jumped. So a proof has to rule out a jump within the last few carries to reach that digit before overflow.
 
 ### Each epoch start reads only a short window of the old tape (27 December 2026)
 
@@ -724,6 +737,7 @@ applies whole sweeps symbolically, so that the run can go beyond 10^11.
   against `xpass_fast -frames` and the runs from blank tape, and the potential of `lean/Clock.lean`.
 - `py/xpass_fast.cpp -chain E0 E1`: the race test at an epoch start (cut the old tape where it is opened; the cut run
   must not overflow before the real run opens more).
+- `py/wall_gaps.py`: wall distances to the neighbouring digits.
 - `py/pair_cert.py`: the separation certificate for digit pairs at the next overflow.
 - `py/pair_phase.py`: the phase table of the pair values in `lean/Clock.lean` part 5.
 - `lean/Clock.lean`: the pass on counter tokens, the reading of the old tape at an epoch start (`run_dig`, `ep_a`,
