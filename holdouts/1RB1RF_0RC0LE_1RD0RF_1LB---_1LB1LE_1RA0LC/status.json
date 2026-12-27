@@ -54,12 +54,6 @@
   },
   {
    "level": "native",
-   "title": "No halt in the first 10<sup>9</sup> steps",
-   "text": "A run on blocks of 8 cells that takes the block behind the head along and crosses equal blocks in one move. Every move comes from a table that Lean checks, and the theorem that such a run stands for the machine's own steps holds for any machine. Evaluated by compiled code. It says nothing about later steps.",
-   "where": "<code>tools/lean/far/Runs.lean</code>, <code>tools/lean/TM/CarryRun.lean</code>"
-  },
-  {
-   "level": "native",
    "title": "No halt in the first 10<sup>16</sup> steps",
    "text": "The particle picture as a program with a proof: a row of walls of any length is crossed in one move, the runner's flight over background is one move however long it is, and every meeting of a runner with walls is computed on the machine itself. Lean proves for each move that the machine makes at least the number of steps counted, so the run from blank tape is a proof. The run is evaluated by compiled code and has about a billion moves. It says nothing about later steps.",
    "where": "<code>TM.WallRows.far_F</code>, <code>holdouts/1RB0RE_1LC---_0RA0LD_1LC1LD_1RF0LA_1RC1RE/lean/WallRunF.lean</code>"

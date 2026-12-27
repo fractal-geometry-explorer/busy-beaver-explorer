@@ -186,6 +186,9 @@ build "$HERE" TM/DfaPair.lean
 # TM.CarryRun (a fast run on blocks of cells, one block carried behind the head) is imported directly too.
 echo "== tools/lean/TM/CarryRun.lean"
 build "$HERE" TM/CarryRun.lean
+# TM.RightMemo (a run that remembers what whole right parts of the tape do) is imported directly too.
+echo "== tools/lean/TM/RightMemo.lean"
+build "$HERE" TM/RightMemo.lean
 # TM.Memo (a memoized run on a tree of blocks, for counters nested in counters) is imported directly too.
 echo "== tools/lean/TM/Memo.lean"
 build "$HERE" TM/Memo.lean

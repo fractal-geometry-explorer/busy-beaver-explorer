@@ -94,6 +94,18 @@ start, 228 right), 17,521 ones.
 - left, step 972,854,861: `B>0 1 0^3 1 0^2 1 0^2 1 0^2 1 0 1^2 0 1^2 0^2 1 0 1^2 0 1^2 0^2 1 0 1^2 0 1^2 0^2 1 0 1^2 0 1^2 0^2 1 0 1^2 0 1^2 0^2 1 0 1^2 0 1^2 0 1^2 0 1^2 0 1 0 1^2 0^2 1 0 1^2 0 1^2 0^2 1 0 1^2 0 1^2 0 1^2 0 1^2 0 1 0 1^2 0^2 1 0 1^2 0 1^2 0^2 1 0 1^2 0 1^2 0 1^2 0 1^2 0 1 0 1^2 0 1^2 0 1^2 0 1 0 1^2 0^2 1 0 `
 - left, step 988,763,938: `B>0 1 0^3 1 0^2 1 0^2 1 0^2 1 0 1^2 0 1^2 0^2 1 0 1^2 0 1^2 0^2 1 0 1^2 0 1^2 0^2 1 0 1^2 0 1^2 0^2 1 0 1^2 0 1^2 0^2 1 0 1^2 0 1^2 0 1^2 0 1^2 0 1 0 1^2 0^2 1 0 1^2 0 1^2 0^2 1 0 1^2 0 1^2 0 1^2 0 1^2 0 1 0 1^2 0^2 1 0 1^2 0 1^2 0^2 1 0 1^2 0 1^2 0 1^2 0 1^2 0 1 0 1^2 0 1^2 0 1^2 0 1 0 1^2 0^2 1 0 `
 
+## No halt in the first 10^15 steps (27 December 2026)
+
+Every lap copies the tape left of the turning point five cells further left (above). `tools/lean/TM/RightMemo.lean` uses this: a cell list for the left part of the tape, with a proved note on
+a suffix once a trip has gone through it (what a head that enters it does, for any tape on the other side). Every
+later trip crosses the suffix in one move, so the cost of a trip is only what really changes near the turn.
+5.6 billion moves then make 10^15 steps. Lean (`native_decide`, compiled): `no_halt_far` in `lean/FarRun.lean`,
+from `lean/MemoRun.lean`; the bound was 10^10. A bound, not a step towards a proof.
+
+```sh
+. /etc/profile.d/lean.sh && holdouts/1RB0LD_1RC0RD_1LA0RC_1RE1LB_1LF0LA_---0LE/lean/check_far.sh     # about 12 minutes, 3.3 GB
+```
+
 ## Pages
 
 - [`pages/holdouts/1RB0LD_1RC0RD_1LA0RC_1RE1LB_1LF0LA_---0LE/explainer.html`](../../pages/holdouts/1RB0LD_1RC0RD_1LA0RC_1RE1LB_1LF0LA_---0LE/explainer.html)

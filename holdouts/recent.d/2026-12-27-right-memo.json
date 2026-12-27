@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "bound",
+ "title": "No halt in 10^14 and 10^15 steps for two machines whose tape is carried along",
+ "text": "Lean now proves that 1RB1LD_1RC0RC_1LD0RE_0LB0LA_0RF1LA_---1RC makes 10^14 steps without halting (10^8 before) and 1RB0LD_1RC0RD_1LA0RC_1RE1LB_1LF0LA_---0LE makes 10^15 (10^10 before). On each trip these machines leave a long part of the tape as it was, only moved by 2 or 5 cells. A new checked simulator for any machine (tools/lean/TM/RightMemo.lean) crosses such a part in one move. Both stay open.",
+ "rests": "Lean with compiled evaluation (native_decide)",
+ "machines": [
+  "1RB1LD_1RC0RC_1LD0RE_0LB0LA_0RF1LA_---1RC",
+  "1RB0LD_1RC0RD_1LA0RC_1RE1LB_1LF0LA_---0LE"
+ ]
+}

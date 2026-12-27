@@ -56,6 +56,18 @@ What a trip into the stream brings back depends mostly on the cells near the win
 in and the 28 cells X−8 .. X+19 for all but one of the 779 different such windows (`c/returns.c`, `py/returns.py`).
 With fewer cells it is not (9 of 225 windows of 16 cells come back in two ways).
 
+## No halt in the first 10^14 steps (27 December 2026)
+
+Every trip carries the stream two cells further right without a change (above). `tools/lean/TM/RightMemo.lean` uses this: a cell list for the right part of the tape, with a proved note on
+a suffix once a trip has gone through it (what a head that enters it does, for any tape on the other side). Every
+later trip crosses the suffix in one move, so the cost of a trip is only what really changes near the turn.
+10.1 billion moves then make 10^14 steps. Lean (`native_decide`, compiled): `no_halt_far` in `lean/FarRun.lean`,
+from `lean/MemoRun.lean`; the bound was 10^8. A bound, not a step towards a proof.
+
+```sh
+. /etc/profile.d/lean.sh && holdouts/1RB1LD_1RC0RC_1LD0RE_0LB0LA_0RF1LA_---1RC/lean/check_far.sh     # about 10 minutes, 2.2 GB
+```
+
 ## The stream decoded (25 December 2026)
 
 **The stream is a word of short runs.** As a trip right finds it, the stream (the part right of the window that each
