@@ -88,7 +88,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
-      <p><b>The question is open.</b> The run is a Collatz-like map g &rarr; 3g/2 + c on a counter, whose residues mod 4 drive a slowly growing stack R; the inner sweep is proved in Lean, the epoch map is checked against simulation, and 300 epochs of it (about 10<sup>110</sup> steps) show no halt. Like Antihydra, a proof would need control of the residues of a 3/2 map.</p>
+      <p><b>The question is open.</b> The run is a Collatz-like map g &rarr; 3g/2 + c on a counter, whose residues mod 4 drive a slowly growing stack R; the inner sweep is proved in Lean, the epoch map is checked against simulation, and 300 epochs of it (about 10<sup>110</sup> steps) show no halt. Like Antihydra, a proof would need control of the residues of a 3/2 map. Lean also proves that a halt can come only from a tape that holds the word <code>010</code> at the last visit of the left end, and in the first 10<sup>10</sup> steps the run never has it there.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -124,6 +124,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>No halt in the first 10,000 steps</h3>
         <p>The list simulator of the shared library, proved to agree with the machine's semantics, runs 10,000 steps from blank tape without a halt, evaluated by Lean's kernel.</p>
         <p class="where"><code>blank_runs_kernel</code>, <code>lean/Blank.lean</code></p>
+      </div>
+      <div class="card">
+        <h3>A halt needs the word <code>010</code></h3>
+        <p>Take the visits of the left end: state C on a 0, blank tape beyond. If the run from blank tape halts, then at its last such visit <code>010</code> stands on the tape, read from the head to the right. The proof covers every tape: a closed set of 797 local situations, checked by the kernel.</p>
+        <p class="where"><code>halt_needs_word</code>, <code>lean/NeedsWord.lean</code>, <code>tools/lean/TM/NeedsWord.lean</code>, <code>tools/foursweep/gen_needs_word.py</code></p>
       </div>
       <div class="card">
         <h3>One sweep, and many sweeps</h3>
@@ -206,6 +211,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>Let the residue g mod 4 (0 or 2) be chosen freely at every epoch, starting from the first tail <code>1<sup>4</sup></code>. All choices to depth 17 give no halt and no tail with a lone 1. A guided search finds a word of 171 residues after which the next epoch halts: it wears the odd run of <code>1<sup>11</sup> 0<sup>3</sup> 1<sup>4</sup></code> at the bottom of the tail down to a lone 1 (11, 9, 7, 5, 3, 1; this needs 4, 5, 11, 23 and 47 epochs in a row with residue 2), then uses up the gap above it with 70 epochs of residue 0. The last six epochs were also run with real gaps: <code>0^inf A&gt; 0 1 0^96 T</code> with T = <code>1<sup>803</sup> 0<sup>3</sup> 1<sup>4</sup> 0<sup>39</sup> 1 0<sup>3</sup> 1<sup>4</sup></code> halts in its sixth epoch.</p>
         <p class="where"><code>holdouts/1RB0RE_1RC0RF_1LD1RA_1LB1LD_1RA1LB_---0LD/py/freehalt.py check</code></p>
       </div>
+      <div class="card">
+        <h3>The word <code>010</code> does not appear in 10<sup>10</sup> steps</h3>
+        <p>At none of the 76,904 visits of the left end in state C on a 0 is the word on the tape. Written into the tape at such a visit, at a random place, it leads to a halt before the next visit in 232 of 990 trials.</p>
+        <p class="where"><code>tools/foursweep/word_run.cpp</code></p>
+      </div>
     </div>
     <h3><span class="tag t-heur">heuristic</span> Evidence only</h3>
     <div class="cards">
@@ -263,7 +273,8 @@ python3 holdouts/1RB0LD_0RC1RD_1LA1RA_1LE0LE_1RF0LA_0RA---/py/ctxround.py 1RB1RF
 python3 holdouts/1RB0LD_0RC1RD_1LA1RA_1LE0LE_1RF0LA_0RA---/py/ctxround.py 1RB1RF_1LC1RD_1LA1LC_1RA0RE_1RD1LA_---0LE L A 1 bfs 300
 python3 holdouts/1RB0RE_1RC0RF_1LD1RA_1LB1LD_1RA1LB_---0LD/py/freehalt.py check
 holdouts/1RB1RF_1LC1RD_1LA1LC_1RA0RE_1RD1LA_---0LE/lean/check_big.sh
-holdouts/1RB1RF_1LC1RD_1LA1LC_1RA0RE_1RD1LA_---0LE/lean/check_long.sh</code></pre>
+holdouts/1RB1RF_1LC1RD_1LA1LC_1RA0RE_1RD1LA_---0LE/lean/check_long.sh
+g++ -O2 -o word_run tools/foursweep/word_run.cpp &amp;&amp; echo &#x27;1RB1RF_1LC1RD_1LA1LC_1RA0RE_1RD1LA_---0LE L C 0 010&#x27; | ./word_run 1e10 1000      # 3 minutes</code></pre>
   </section>
   <footer>
     <p>Built by <code>tools/pages/build_status.py</code> from <code>holdouts/1RB1RF_1LC1RD_1LA1LC_1RA0RE_1RD1LA_---0LE/status.json</code>; edit that file and rebuild rather than editing this page.</p>

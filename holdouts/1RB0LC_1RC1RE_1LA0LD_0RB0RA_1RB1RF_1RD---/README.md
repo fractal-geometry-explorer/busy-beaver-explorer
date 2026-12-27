@@ -73,6 +73,18 @@ ones left over and a block `0 1 1` that is not the last block, where all halts l
 (kernel). So if the orbit of `phi` from PS(5, []) never meets the uncovered shape, this machine does not halt; the orbit
 stays covered for 30,000 phases (`holdouts/1RB0RE_1LC0RA_1LA1LD_1LC1LF_0LC0LB_1LE---/py/phimap.py`). The condition is not proved.
 
+## What a halt needs: the word `01101` (27 December 2026)
+
+**Proved** (Lean, kernel only, `halt_needs_word` in `lean/NeedsWord.lean`; axioms `propext`, `Classical.choice`, `Quot.sound`).
+Look at the tape whenever the head is at the right end: state A on a 0, blank tape beyond. If the run from blank tape halts,
+then at its last such visit the word `01101` stands on the tape, read from the head to the left (`10110` as it stands on the tape). From any
+tape without the word, whether the run makes it or not, the machine comes back to the right end before it can halt.
+The certificate has 9,786 local situations.
+
+**Computed** (`tools/foursweep/word_run.cpp`). In the first 10^10 steps the word is on the tape at none of the 48,275 visits.
+The word alone is not enough, though: written into the tape at such a visit, at a random place, it led to no halt before the next
+visit in 994 trials. A halt needs more than this word, so a sharper condition should exist.
+
 ## Pages
 
 - [`pages/holdouts/1RB0LC_1RC1RE_1LA0LD_0RB0RA_1RB1RF_1RD---/explainer.html`](../../pages/holdouts/1RB0LC_1RC1RE_1LA0LD_0RB0RA_1RB1RF_1RD---/explainer.html)

@@ -83,12 +83,12 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB0LC_1RC0RC_1LD0RB_1LA0LE_1LD1LF_1LD---</p>
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.</p>
-    <p class="asof">Status as of 9 December 2026.</p>
+    <p class="asof">Status as of 27 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
-      <p><b>The question is open.</b> The tape is a binary counter with two-block digits, the same as in a machine of the same class that busycoq proves never halts, which differs from this one in a single transition. The carry is proved in Lean for every digit list, and Lean proves that the machine halts if the low part of the tape behaves like the stand-in of an accelerated run that reaches a halt. <b>The real run refutes that assumption</b> (9 December 2026): at accelerated event 62,084 a value in the low part runs out with the wrong parity, the low part restarts as a fresh small counter, and nothing is known about when it delivers the carries the accelerated run assumed. So the accelerated run is no longer evidence that the machine halts.</p>
+      <p><b>The question is open.</b> The tape is a binary counter with two-block digits, the same as in a machine of the same class that busycoq proves never halts, which differs from this one in a single transition. The carry is proved in Lean for every digit list, and Lean proves that the machine halts if the low part of the tape behaves like the stand-in of an accelerated run that reaches a halt. <b>The real run refutes that assumption</b> (9 December 2026): at accelerated event 62,084 a value in the low part runs out with the wrong parity, the low part restarts as a fresh small counter, and nothing is known about when it delivers the carries the accelerated run assumed. So the accelerated run is no longer evidence that the machine halts. Lean also proves that a halt can come only from a tape that holds the word <code>111</code> at the last visit of the right end, and in the first 10<sup>10</sup> steps the run never has it there.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -124,6 +124,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>No halt in the first 10,000 steps</h3>
         <p>The list simulator of the shared library, proved to agree with the machine's semantics, runs 10,000 steps from blank tape without a halt, evaluated by Lean's kernel.</p>
         <p class="where"><code>blank_runs_kernel</code>, <code>lean/Blank.lean</code></p>
+      </div>
+      <div class="card">
+        <h3>A halt needs the word <code>111</code></h3>
+        <p>Take the visits of the right end: state C on a 1, blank tape beyond. If the run from blank tape halts, then at its last such visit <code>111</code> stands on the tape, read from the head to the left. The proof covers every tape: a closed set of 750 local situations, checked by the kernel.</p>
+        <p class="where"><code>halt_needs_word</code>, <code>lean/NeedsWord.lean</code>, <code>tools/lean/TM/NeedsWord.lean</code>, <code>tools/foursweep/gen_needs_word.py</code></p>
       </div>
       <div class="card">
         <h3>The carry, for every digit list</h3>
@@ -165,6 +170,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>No halt in the first 2.6&times;10<sup>1067</sup> steps (counter-level accelerator)</h3>
         <p><code>py/counter.py</code> jumps from one special sweep (not a plain carry) to the next in closed form, step count included, and runs each special sweep on a run-length tape with the real transition table. It reached step 2.6&times;10<sup>1067</sup> (2<sup>1746</sup> sweeps, 1,769 digits) in 15 minutes without a halt. Check: on the first 2&middot;10<sup>9</sup> steps every K-configuration and its step number agree with a direct simulation (<code>c/ksim.c</code>). This is a bounded run and says nothing about later steps.</p>
         <p class="where"><code>python3 holdouts/1RB0LC_1RC0RC_1LD0RB_1LA0LE_1LD1LF_1LD---/py/counter.py run A 900</code>; <code>verify A</code>; <code>data/counter_runs.json</code></p>
+      </div>
+      <div class="card">
+        <h3>The word <code>111</code> does not appear in 10<sup>10</sup> steps</h3>
+        <p>At none of the 135,804 visits of the right end in state C on a 1 is the word on the tape. Written into the tape at such a visit, at a random place, it leads to a halt before the next visit in 265 of 1,000 trials.</p>
+        <p class="where"><code>tools/foursweep/word_run.cpp</code></p>
       </div>
       <div class="card">
         <h3>Related holdouts</h3>
@@ -217,7 +227,8 @@ python3 holdouts/1RB0LC_1RC0RC_1LD0RB_1LA0LE_1LD1LF_1LD---/py/counter.py check-p
 gcc -O2 -o ksim holdouts/1RB0LC_1RC0RC_1LD0RB_1LA0LE_1LD1LF_1LD---/c/ksim.c &amp;&amp; ./ksim 1RB0LC_1RC0RC_1LD0RB_1LA0LE_1LD1LF_1LD--- 2000000000 A &gt; k.txt
 python3 holdouts/1RB0LC_1RC0RC_1LD0RB_1LA0LE_1LD1LF_1LD---/py/counter.py verify A k.txt
 python3 holdouts/1RB0LC_1RC0RC_1LD0RB_1LA0LE_1LD1LF_1LD---/py/counter.py run A 900
-python3 holdouts/1RB0LC_1RC0RC_1LD0RB_1LA0LE_1LD1LF_1LD---/py/abs/halt_evidence.py rules</code></pre>
+python3 holdouts/1RB0LC_1RC0RC_1LD0RB_1LA0LE_1LD1LF_1LD---/py/abs/halt_evidence.py rules
+g++ -O2 -o word_run tools/foursweep/word_run.cpp &amp;&amp; echo &#x27;1RB0LC_1RC0RC_1LD0RB_1LA0LE_1LD1LF_1LD--- R C 1 111&#x27; | ./word_run 1e10 1000      # 3 minutes</code></pre>
   </section>
   <footer>
     <p>Built by <code>tools/pages/build_status.py</code> from <code>holdouts/1RB0LC_1RC0RC_1LD0RB_1LA0LE_1LD1LF_1LD---/status.json</code>; edit that file and rebuild rather than editing this page.</p>

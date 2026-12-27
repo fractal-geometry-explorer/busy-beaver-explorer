@@ -11,9 +11,9 @@
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.",
   "It is one of a pair, <code>1RB0RD_1LC0RA_1LA0LB_1RE0LC_1L?1RF_0RB---</code>, that differ only in E0 (here <code>1LD</code>, there <code>1LC</code>). The outer sweeps never read E0, so the two machines share them; the inner phases differ."
  ],
- "asof": "Status as of 26 December 2026.",
+ "asof": "Status as of 27 December 2026.",
  "verdict": [
-  "<b>The question is open.</b> The outer sweeps are proved in Lean, but the inner phases, which decide how the blocks grow, are only observed; no invariant that would exclude a halt is known.",
+  "<b>The question is open.</b> The outer sweeps are proved in Lean, but the inner phases, which decide how the blocks grow, are only observed; no invariant that would exclude a halt is known. Lean also proves that a halt can come only from a tape that holds the word <code>1111</code> at the last visit of the right end, and in the first 10<sup>10</sup> steps the run never has it there.",
   "<b>Where a halt would have to come from.</b> The machine halts only in F reading a 1. F is entered only from E reading a 1, and E only from D reading a 0; so a halt needs the head in D on <code>0 1 1</code>. F is entered constantly (in the regular sweeps), 137,952,841 times in 2·10<sup>10</sup> steps, and always reads a 0: the cell after <code>…0011</code> is always the start of <code>0101…</code>."
  ],
  "halting_odds": {
@@ -41,6 +41,12 @@
    "title": "No halt in the first 10,000 steps",
    "text": "The list simulator of the shared library, proved to agree with the machine's semantics, runs 10,000 steps from blank tape without a halt, evaluated by Lean's kernel.",
    "where": "<code>blank_runs_kernel</code>, <code>lean/Blank.lean</code>"
+  },
+  {
+   "level": "kernel",
+   "title": "A halt needs the word <code>1111</code>",
+   "text": "Take the visits of the right end: state B on a 1, blank tape beyond. If the run from blank tape halts, then at its last such visit <code>1111</code> stands on the tape, read from the head to the left. The proof covers every tape: a closed set of 13,786 local situations, checked by the kernel.",
+   "where": "<code>halt_needs_word</code>, <code>lean/NeedsWord.lean</code>, <code>tools/lean/TM/NeedsWord.lean</code>, <code>tools/foursweep/gen_needs_word.py</code>"
   },
   {
    "level": "native",
@@ -133,6 +139,12 @@
    "where": "<code>holdouts/1RB0LE_1RC1RF_1RD0RA_1LE0RC_1LC0LD_0RD---/c/births.cpp</code> (<code>plant</code>, <code>hazard</code>)"
   },
   {
+   "level": "trusted",
+   "title": "The word <code>1111</code> does not appear in 10<sup>10</sup> steps",
+   "text": "At none of the 75,605 visits of the right end in state B on a 1 is the word on the tape. Written into the tape at such a visit, at a random place, it led to no halt before the next visit in 1,000 trials, so a halt needs more than this word.",
+   "where": "<code>tools/foursweep/word_run.cpp</code>"
+  },
+  {
    "level": "open",
    "title": "Does it halt from blank tape?",
    "text": "Not known. It halts only if the head is ever in D on <code>0 1 1</code>; it never was in 2·10<sup>10</sup> steps.",
@@ -149,7 +161,8 @@
   ". /etc/profile.d/lean.sh      # after scripts/setup-lean.sh",
   "holdouts/1RB0RD_1LC0RA_1LA0LB_1RE0LC_1LD1RF_0RB---/lean/check.sh",
   "python3 holdouts/1RB0RD_1LC0RA_1LA0LB_1RE0LC_1LD1RF_0RB---/py/sweepcheck.py 1RB0RD_1LC0RA_1LA0LB_1RE0LC_1LD1RF_0RB--- 400000000",
-  "gcc -O2 -o jumps holdouts/1RB0RD_1LC0RA_1LA0LB_1RE0LC_1LD1RF_0RB---/c/jumps.c && ./jumps 1RB0RD_1LC0RA_1LA0LB_1RE0LC_1LD1RF_0RB--- 20000000000"
+  "gcc -O2 -o jumps holdouts/1RB0RD_1LC0RA_1LA0LB_1RE0LC_1LD1RF_0RB---/c/jumps.c && ./jumps 1RB0RD_1LC0RA_1LA0LB_1RE0LC_1LD1RF_0RB--- 20000000000",
+  "g++ -O2 -o word_run tools/foursweep/word_run.cpp && echo '1RB0RD_1LC0RA_1LA0LB_1RE0LC_1LD1RF_0RB--- R B 1 1111' | ./word_run 1e10 1000      # 3 minutes"
  ],
  "explainer": {
   "lede": "Nobody knows. This machine sweeps back and forth across a tape made of two words, and every round trip moves a little of the last block to the front; when the last block runs out, a long phase of shorter sweeps rebuilds the tape bigger. This page runs the real machine in your browser; the round trips are proved in Lean.",
@@ -235,6 +248,15 @@
      "<p>After 10<sup>9</sup> steps the tape spans 77,298 cells (3,626 left of the start, 45,715 right), with a density of 1s of 0.492.</p>",
      "<p>The tape (run-length coded, <code>1^5</code> is five 1s, <code>C&gt;0</code> the head in state C on a 0) at some of the last moments the head reached a new cell, cut to 400 characters:</p><div style=\"overflow-x:auto\"><table class=\"tbl\"><thead><tr><th>side</th><th>step</th><th>tape</th></tr></thead><tbody><tr><td>right</td><td>953,763,854</td><td><code>1 0^2 1^2 0^2 1 0^2 1^2 0^2 1 0^2 1^2 0^2 1 0^2 1^2 0^2 1 0^2 1^2 0^2 1 0^2 1^2 0^2 1 0^2 1^2 0^2 1 0^2 1^2 0^2 1 0^2 1^2 0^2 1 0^2 1^2 0^2 1 0^2 1^2 0^2 1 0^2 1^2 0^2 1 0^2 1^2 0^2 1 0^2 1^2 0^2 1 0^2 1^2 0^2 1 0^2 1^2 0^2 1 0^2 1^2 0^2 1 0^2 1^2 0^2 1 0^2 1^2 0^2 1 0^2 1^2 0^2 1 0^2 1^2 0^2 1 0^2 1^2 0^2 1 0^2 1^2 0^2 1 0^2 1^2 0^2 1 0^2 1^2 0^2 1 0^2 1^2 0^2 1 0^2 1^2 0^2 1 0^2 1^2 0^2 1 0^2 1</code></td></tr><tr><td>right</td><td>969,393,736</td><td><code>1 0^2 1^2 0^2 1 0^2 1^2 0^2 1 0^2 1^2 0^2 1 0^2 1^2 0^2 1 0^2 1^2 0^2 1 0^2 1^2 0^2 1 0^2 1^2 0^2 1 0^2 1^2 0^2 1 0^2 1^2 0^2 1 0^2 1^2 0^2 1 0^2 1^2 0^2 1 0^2 1^2 0^2 1 0^2 1^2 0^2 1 0^2 1^2 0^2 1 0^2 1^2 0^2 1 0^2 1^2 0^2 1 0^2 1^2 0^2 1 0^2 1^2 0^2 1 0^2 1^2 0^2 1 0^2 1^2 0^2 1 0^2 1^2 0^2 1 0^2 1^2 0^2 1 0^2 1^2 0^2 1 0^2 1^2 0^2 1 0^2 1^2 0^2 1 0^2 1^2 0^2 1 0^2 1^2 0^2 1 0^2 1^2 0^2 1 0^2 1</code></td></tr><tr><td>right</td><td>985,026,184</td><td><code>1 0^2 1^2 0^2 1 0^2 1^2 0^2 1 0^2 1^2 0^2 1 0^2 1^2 0^2 1 0^2 1^2 0^2 1 0^2 1^2 0^2 1 0^2 1^2 0^2 1 0^2 1^2 0^2 1 0^2 1^2 0^2 1 0^2 1^2 0^2 1 0^2 1^2 0^2 1 0^2 1^2 0^2 1 0^2 1^2 0^2 1 0^2 1^2 0^2 1 0^2 1^2 0^2 1 0^2 1^2 0^2 1 0^2 1^2 0^2 1 0^2 1^2 0^2 1 0^2 1^2 0^2 1 0^2 1^2 0^2 1 0^2 1^2 0^2 1 0^2 1^2 0^2 1 0^2 1^2 0^2 1 0^2 1^2 0^2 1 0^2 1^2 0^2 1 0^2 1^2 0^2 1 0^2 1^2 0^2 1 0^2 1^2 0^2 1 0^2 1</code></td></tr></tbody></table></div>",
      "<p>These are measurements of one bounded run, sorted by <code>tools/py/bbtools/triage.py</code>; the macro structure behind them is the next thing to find.</p>"
+    ]
+   },
+   {
+    "id": "needed-word",
+    "eyebrow": "The danger",
+    "heading": "Every halt goes through the word 1111",
+    "html": [
+     "<p>Watch the machine each time its head is back at the right end of the tape, in state B on a 1. Lean proves, for every tape and not only for the ones the run makes: as long as the word <code>1111</code> is not on the tape, read from the head to the left, the machine comes back to that end before it can halt. So if it ever halts, the word was there at the last visit.</p>",
+     "<p>In the first 10<sup>10</sup> steps the machine is at that end 75,605 times, and the word is never there. Written into the tape at such a visit, at a random place, it led to no halt before the next visit in 1,000 trials, so a halt needs more than this word. Nobody has proved that the run never makes the word.</p>"
     ]
    },
    {

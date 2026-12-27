@@ -5,8 +5,8 @@ import TM.Untouched
 # What a machine can do before it is back at the left end
 
 `TM.Untouched` follows the run from blank tape.  This file follows a run from *any* tape on the right, blank on the
-left, until the machine is *back at the left end*: in a given state, on a 1, with only never visited blank cells to its
-left.  Cells carry a mark that says whether the head has been there (`Cell`): a word of cells is a number in base 4,
+left, until the machine is *back at the left end*: in a given state, on a given symbol (a 1 unless the certificate says 0),
+with only never visited blank cells to its left.  Cells carry a mark that says whether the head has been there (`Cell`): a word of cells is a number in base 4,
 nearest cell in the lowest digit, digits 0, 1 = visited, 2, 3 = never visited, holding 0 or 1.
 
 `back_first`: if a finite certificate passes the checks and the first cells on the right are of the allowed kinds, a run
@@ -156,6 +156,8 @@ structure Cert (Q : Type) where
   gl : Tree
   gr : Tree
   conf : Q → Bool → Tree
+  /-- The symbol under the head at the left end. -/
+  hd : Bool := true
 
 namespace Cert
 
@@ -180,8 +182,8 @@ def good (q : Q) (h : Bool) (l r : Nat) : Bool :=
 
 variable [DecidableEq Q] (q₀ : Q)
 
-/-- The situation is the left end: state `q₀` on a 1, blank cells on the left. -/
-def left (q : Q) (h : Bool) (l : Nat) : Bool := decide (q = q₀) && h && l == blanks (C.a + 1)
+/-- The situation is the left end: state `q₀` on the symbol `hd`, blank cells on the left. -/
+def left (q : Q) (h : Bool) (l : Nat) : Bool := decide (q = q₀) && h == C.hd && l == blanks (C.a + 1)
 
 def check (q : Q) : Bool := [false, true].all fun h => (C.conf q h).all fun r l => C.left q₀ q h l || C.good δ q h l r
 
@@ -289,14 +291,17 @@ theorem side_blank (ht : C.tails = true) {s : CTape} (h0 : word (C.a + 1) s = bl
 
 end Cert
 
-/-- At the left end: state `q₀` on a 1, blank tape on the left. -/
-def AtLeft (q₀ : Q) (c : Cfg Q) : Prop := c.st = q₀ ∧ c.r 0 = true ∧ ∀ i, c.l i = false
+/-- At the left end: state `q₀` on the symbol `h`, blank tape on the left. -/
+def AtEnd (q₀ : Q) (h : Bool) (c : Cfg Q) : Prop := c.st = q₀ ∧ c.r 0 = h ∧ ∀ i, c.l i = false
+
+/-- The same on a 1. -/
+abbrev AtLeft (q₀ : Q) (c : Cfg Q) : Prop := AtEnd q₀ true c
 
 variable [DecidableEq Q] {δ} {C : Cert Q} {q₀ : Q}
 
 theorem inv_run (hc : ∀ q, C.check δ q₀ q = true) (ht : C.tails = true) {n : Nat} :
     ∀ {c : CCfg Q} {d : Cfg Q}, C.Inv c → steps δ n (forget c) = some d → step δ d = none →
-    ∃ m e, m ≤ n ∧ steps δ m (forget c) = some e ∧ AtLeft q₀ e := by
+    ∃ m e, m ≤ n ∧ steps δ m (forget c) = some e ∧ AtEnd q₀ C.hd e := by
   induction n with
   | zero =>
     intro c d h hs hh
@@ -346,7 +351,7 @@ theorem back_first {q₁ : Q} (hc : ∀ q, C.check δ q₀ q = true) {p f : List
     (h0 : C.start δ q₁ (c.r 0) p f = true) (hq : c.st = q₁) (hl : ∀ i, c.l i = false)
     (hp : p (bits (C.b + 1) fun j => c.r (j + 1)) = true) (hf : ∀ i, f (bits (C.b + 1) fun j => c.r (j + (i + 2))) = true)
     (hs : steps δ n c = some d) (hh : step δ d = none) :
-    ∃ m e, 0 < m ∧ m ≤ n ∧ steps δ m c = some e ∧ AtLeft q₀ e := by
+    ∃ m e, 0 < m ∧ m ≤ n ∧ steps δ m c = some e ∧ AtEnd q₀ C.hd e := by
   let c' : CCfg Q := ⟨fun _ => (true, false), fun i => (true, c.r i), c.st⟩
   have ec : forget c' = c := by
     obtain ⟨l, r, q⟩ := c
@@ -385,13 +390,13 @@ theorem back_first {q₁ : Q} (hc : ∀ q, C.check δ q₀ q = true) {p f : List
 
 omit [DecidableEq Q] in
 /-- A run from the left end that halts after `n` steps has a last visit of the left end. -/
-theorem last_visit {n : Nat} : ∀ {c d : Cfg Q}, AtLeft q₀ c → steps δ n c = some d → step δ d = none →
-    ∃ m e, m ≤ n ∧ steps δ m c = some e ∧ AtLeft q₀ e ∧ steps δ (n - m) e = some d ∧
-      ∀ k x, 0 < k → k ≤ n - m → steps δ k e = some x → ¬ AtLeft q₀ x := by
+theorem last_visit {h : Bool} {n : Nat} : ∀ {c d : Cfg Q}, AtEnd q₀ h c → steps δ n c = some d → step δ d = none →
+    ∃ m e, m ≤ n ∧ steps δ m c = some e ∧ AtEnd q₀ h e ∧ steps δ (n - m) e = some d ∧
+      ∀ k x, 0 < k → k ≤ n - m → steps δ k e = some x → ¬ AtEnd q₀ h x := by
   induction n using Nat.strongRecOn with
   | ind n ih =>
     intro c d hq hs hh
-    by_cases hb : ∃ k x, 0 < k ∧ k ≤ n ∧ steps δ k c = some x ∧ AtLeft q₀ x
+    by_cases hb : ∃ k x, 0 < k ∧ k ≤ n ∧ steps δ k c = some x ∧ AtEnd q₀ h x
     · obtain ⟨k, x, k0, kn, hx, hx'⟩ := hb
       have hs' : steps δ (n - k) x = some d := by
         rw [← steps_after k _ hx, show k + (n - k) = n by omega, hs]

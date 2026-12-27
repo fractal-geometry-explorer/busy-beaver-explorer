@@ -83,12 +83,12 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB1LF_1RC0RA_0RD1RA_1RE1LA_0LA---_1RF0LD</p>
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.</p>
-    <p class="asof">Status as of 25 December 2026.</p>
+    <p class="asof">Status as of 27 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
-      <p><b>The question is open.</b> The left end runs a binary decrement over bits separated by blocks of <code>10</code> (proved in Lean for every number of borrows, and many decrements at once); a halt needs the head in A on four 0s in a row (proved in Lean), which the counter makes only when two neighbouring blocks are empty at once. Perturbing the block lengths of a real configuration makes the machine halt, so non-halting depends on the arithmetic of the lengths; the rewriting rule for an empty block is now known from simulation, and by it a halt still to come has a chance of about 10<sup>-5</sup> (heuristic).</p>
+      <p><b>The question is open.</b> The left end runs a binary decrement over bits separated by blocks of <code>10</code> (proved in Lean for every number of borrows, and many decrements at once); a halt needs the head in A on four 0s in a row (proved in Lean), which the counter makes only when two neighbouring blocks are empty at once. Perturbing the block lengths of a real configuration makes the machine halt, so non-halting depends on the arithmetic of the lengths; the rewriting rule for an empty block is now known from simulation, and by it a halt still to come has a chance of about 10<sup>-5</sup> (heuristic). Lean also proves that a halt can come only from a tape that holds the word <code>00001</code> at the last visit of the left end, and in the first 10<sup>10</sup> steps the run never has it there.</p>
       <p><b>Proved bound.</b> Lean shows no halt in the first 10<sup>1000</sup> steps: a run-length simulator, proved correct, that makes every run of regular decrements in one jump (<code>native_decide</code>).</p>
     </div>
   </section>
@@ -130,6 +130,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>The decrement for every number of borrows</h3>
         <p>At a left-end visit the tape is <code>A&gt; 0 (10)^x b1 (10)^y1 b2 (10)^y2 &hellip;</code>. If the lowest set bit is b<sub>j</sub> and the blocks y<sub>1</sub> &hellip; y<sub>j</sub> are not empty, one visit clears b<sub>j</sub>, sets the bits below it, takes one copy from y<sub>j</sub> and adds two to x, in 6(x + y<sub>1</sub> + &hellip; + y<sub>j&minus;1</sub>) + 10 steps, for every bit list and all lengths: seven short passes checked by <code>rfl</code>, the crossings of <code>lean/Rules.lean</code>, and an induction over the zero bits on the way out and on the way back.</p>
         <p class="where"><code>dec_step</code>, <code>dec_core</code>, <code>lean/Dec.lean</code></p>
+      </div>
+      <div class="card">
+        <h3>A halt needs the word <code>00001</code></h3>
+        <p>Take the visits of the left end: state D on a 1, blank tape beyond. If the run from blank tape halts, then at its last such visit <code>00001</code> stands on the tape, read from the head to the right. The proof covers every tape: a closed set of 4,391 local situations, checked by the kernel.</p>
+        <p class="where"><code>halt_needs_word</code>, <code>lean/NeedsWord.lean</code>, <code>tools/lean/TM/NeedsWord.lean</code>, <code>tools/foursweep/gen_needs_word.py</code></p>
       </div>
       <div class="card">
         <h3>Many decrements at once</h3>
@@ -203,6 +208,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>python3 tools/py/bbtools/regaccel.py 1RB1LF_1RC0RA_0RD1RA_1RE1LA_0LA---_1RF0LD 4 1200</code>; <code>holdouts/regaccel.json</code></p>
       </div>
       <div class="card">
+        <h3>The word <code>00001</code> does not appear in 10<sup>10</sup> steps</h3>
+        <p>At none of the 126,443 visits of the left end in state D on a 1 is the word on the tape. Written into the tape at such a visit, at a random place, it leads to a halt before the next visit in 142 of 991 trials.</p>
+        <p class="where"><code>tools/foursweep/word_run.cpp</code></p>
+      </div>
+      <div class="card">
         <h3>Related holdouts</h3>
         <p>The same table as 1RB0RE_0RC1RE_1RD1LE_0LE---_1RA1LF_1RF0LC up to renaming, started in another state; no common configuration in the first 10<sup>7</sup> steps of each. The same table as 1RB1LC_0LC---_1RE1LD_1RD0LA_1RF0RC_0RA1RC up to renaming, started in another state; no common configuration in the first 10<sup>7</sup> steps of each.</p>
         <p class="where"><code>holdouts/related.json</code>, written by <code>holdouts/related.py compute</code> (<code>tools/c/cfgmatch.c</code>, <code>tools/c/lockstep.c</code>)</p>
@@ -243,7 +253,8 @@ holdouts/1RB1LF_1RC0RA_0RD1RA_1RE1LA_0LA---_1RF0LD/lean/check_big.sh          # 
 holdouts/1RB1LF_1RC0RA_0RD1RA_1RE1LA_0LA---_1RF0LD/lean/check_far.sh          # 10^1000 steps, about 30 minutes
 python3 holdouts/1RB1LF_1RC0RA_0RD1RA_1RE1LA_0LA---_1RF0LD/py/walls.py random 1
 python3 holdouts/1RB1LF_1RC0RA_0RD1RA_1RE1LA_0LA---_1RF0LD/py/walls.py run
-python3 holdouts/1RB1LF_1RC0RA_0RD1RA_1RE1LA_0LA---_1RF0LD/py/walls.py far 150 60</code></pre>
+python3 holdouts/1RB1LF_1RC0RA_0RD1RA_1RE1LA_0LA---_1RF0LD/py/walls.py far 150 60
+g++ -O2 -o word_run tools/foursweep/word_run.cpp &amp;&amp; echo &#x27;1RB1LF_1RC0RA_0RD1RA_1RE1LA_0LA---_1RF0LD L D 1 00001&#x27; | ./word_run 1e10 1000      # 3 minutes</code></pre>
   </section>
   <footer>
     <p>Built by <code>tools/pages/build_status.py</code> from <code>holdouts/1RB1LF_1RC0RA_0RD1RA_1RE1LA_0LA---_1RF0LD/status.json</code>; edit that file and rebuild rather than editing this page.</p>

@@ -129,6 +129,18 @@ gap. A proof of non-halting therefore cannot treat the residues as free (the met
 request 37, which works for any tail, does not apply): it has to show that the orbit of g -> 3g/2 + c never spells
 such a word, about 170 chosen residues in a row. Heuristically one given word has probability about 2^-170 per epoch.
 
+## What a halt needs: the word `010` (27 December 2026)
+
+**Proved** (Lean, kernel only, `halt_needs_word` in `lean/NeedsWord.lean`; axioms `propext`, `Classical.choice`, `Quot.sound`).
+Look at the tape whenever the head is at the left end: state C on a 0, blank tape beyond. If the run from blank tape halts,
+then at its last such visit the word `010` stands on the tape, read from the head to the right. From any
+tape without the word, whether the run makes it or not, the machine comes back to the left end before it can halt.
+The certificate has 797 local situations.
+
+**Computed** (`tools/foursweep/word_run.cpp`). In the first 10^10 steps the word is on the tape at none of the 76,904 visits.
+Written into the tape at such a visit, at a random place, the word leads to a halt before the next visit in 232 of 990 trials.
+So the word is dangerous, and a proof that this machine never halts can aim at one statement: the run never builds it.
+
 ## Status
 
 Open. Proved in Lean: the halting configurations, no halt in 10^7 steps (`lean/Blank.lean`), the sweep rule and its

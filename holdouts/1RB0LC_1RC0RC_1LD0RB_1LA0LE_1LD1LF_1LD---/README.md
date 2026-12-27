@@ -154,6 +154,18 @@ The original description follows. Not a proof; one step is unproven (and now kno
 The partner run, 1RB0RE_1LC0RD_1LD0LD_1RA0LC_1RA1RF_1RA--- (this table from D), showed no halt in about 2·10^8
 accelerated sweeps with the same method, after which every item was above the threshold.
 
+## What a halt needs: the word `111` (27 December 2026)
+
+**Proved** (Lean, kernel only, `halt_needs_word` in `lean/NeedsWord.lean`; axioms `propext`, `Classical.choice`, `Quot.sound`).
+Look at the tape whenever the head is at the right end: state C on a 1, blank tape beyond. If the run from blank tape halts,
+then at its last such visit the word `111` stands on the tape, read from the head to the left. From any
+tape without the word, whether the run makes it or not, the machine comes back to the right end before it can halt.
+The certificate has 750 local situations.
+
+**Computed** (`tools/foursweep/word_run.cpp`). In the first 10^10 steps the word is on the tape at none of the 135,804 visits.
+Written into the tape at such a visit, at a random place, the word leads to a halt before the next visit in 265 of 1,000 trials.
+So the word is dangerous, and a proof that this machine never halts can aim at one statement: the run never builds it.
+
 ## Status
 
 **Open.** The accelerated-run evidence for a halt is withdrawn (previous section). Lean: the generated `lean/Blank.lean` (halting configurations; no halt in 10^4 steps by the kernel, 10^7 by
