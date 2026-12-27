@@ -114,6 +114,24 @@ no halt in 10^2000 steps each (`lean/PartnersRun.lean`).
 
 **Not proved:** that the run never meets a `001111`.
 
+## Can the last block be left open? (27 December 2026)
+
+**Computed** (`c/open_last_block.cpp`; searches, not proofs). A proof that `001111` never leads to a halt would be easiest if it did not have
+to know when the last block runs out. Two searches from the tape of step 431 test this. They use the four rules, and run the machine
+itself at a `001111`.
+
+- **The last block may run out at any sweep, but keeps its parity.** An even block leaves 0 and makes a new defect, an odd one
+  leaves 1. No halt among the 15,473,652 tapes found with at most 260 cells; 390,034 wider ones were left out. The word `001111` does form,
+  at 155 of these tapes, so it cannot be excluded this way, only the halt behind it.
+- **The zone is forgotten as well**, so that a new defect may arrive at any sweep. Now a halt appears, at width 70 (none at 40, 50 and 60).
+  On that path 1s gather at the left end until the tape ends in `1111 0 <1>`.
+
+So an invariant has to know something about the zone, such as which blocks are even. Whether parity is enough is open: the first search
+is bounded, and closures over windows of up to five blocks did not close.
+
+**At a `001111`** (computed with single runs of the machine): followed by `0` and a block of at least 2, the signal came back on
+all of the 14,220 random tapes with no second `1111` further left. Followed by `0 <1>` and blank cells, the machine halts.
+
 ## What a halt needs: four 1s in a row (27 December 2026)
 
 **Proved** (Lean, kernel only, `halt_four_ones` in `lean/FourOnes.lean`; axioms `propext`, `Classical.choice`, `Quot.sound`).
@@ -182,6 +200,9 @@ python3 holdouts/1RB0LE_1RC0LB_1RD1RF_1RE0RB_1LA0RD_0RE---/py/check_events.py 3e
 clang++ -std=gnu++17 -O1 -DBITS=1024 -o lists holdouts/1RB0LE_1RC0LB_1RD1RF_1RE0RB_1LA0RD_0RE---/c/lists.cpp && gcc -O2 -o records holdouts/1RB0LE_1RC0LB_1RD1RF_1RE0RB_1LA0RD_0RE---/c/records.c
 ./records 300000000 | tail -n +30 > r.txt; ./lists $(head -1 r.txt) 60 18587 | cmp - r.txt   # list simulator against the machine
 ./lists $(head -1 r.txt) 50       # to about 10^487 steps, seconds; BITS=4096 goes to 10^1830
+g++ -O2 -o open_last_block holdouts/1RB0LE_1RC0LB_1RD1RF_1RE0RB_1LA0RD_0RE---/c/open_last_block.cpp
+./open_last_block parity 01010101011001100101001100101001100101 200 99   # seconds; 260 needs a minute and 3 GB
+./open_last_block nozone 0011001010011001010 70                          # finds the halting path
 gcc -O2 -o erec holdouts/1RB0LE_1RC0LB_1RD1RF_1RE0RB_1LA0RD_0RE---/c/erec.c
 ./erec 1RB0LE_1RC0LB_1RD1RF_1RE0RB_1LA0RD_0RE--- 200000000 > e2e8.txt          # every E-record
 cd holdouts/1RB0LE_1RC0LB_1RD1RF_1RE0RB_1LA0RD_0RE---/py
@@ -205,6 +226,7 @@ python3 long15.py 3e13 long15.log                               # hours
 | `py/check_events.py` | checks the sweep theorems against the real run |
 | `c/erec.c`, `c/records.c` | direct simulators printing every E-record |
 | `c/lists.cpp` | the list simulator with jumps over runs of equal blocks |
+| `c/open_last_block.cpp` | two searches with the length of the last block left open |
 | `c/coincidences.cpp` | how many run-outs the halting cluster needs |
 | `py/symrec.py` | one sweep, run symbolically on a macro configuration |
 | `py/mac15b.py`, `py/mac15c.py` | macro simulators (flat and run-length) |
