@@ -171,6 +171,17 @@ same, and Lean (`together_forces_halts` in
 one machine halts and the other rejoins its own run from blank tape. So whether the two halt together depends on their
 runs from blank tape, not on their tables. Details are in `holdouts/EQUIVALENCES.md`.
 
+## No halt in the first 10^28 steps (27 December 2026)
+
+`lean/Cost.lean` (kernel) puts step counts on the node map `F` of `lean/Map.lean`. A round takes exactly 6n + 14 steps
+(`round` in `lean/Rules.lean`), so j rounds in a row take their exact sum `RT` (`rounds_eq`). `innerC` is the sweep
+map `inner` with all the rounds up to the next carry, reset or end taken at once, and their steps added up; every
+other move counts 0 steps, so the total is a lower bound (`innerC_sem`, `FC_sem`). `runC` follows the nodes from
+`Tv none 2 0` (7 steps from blank tape) and adds the counts, and `runs_of_reachesT` turns the total into a run of the machine from blank tape with no
+halt. `lean/Long.lean` (`no_halt_long`, `native_decide`; `lean/check_long.sh`, compiled code, about 50 minutes):
+6·10^9 nodes total at least 10^28 steps. Steps grow like the cube of the number of nodes (10^8 give 2.5·10^23).
+The proved bound was 10^7; the trusted accelerated simulation reached about 10^22 to 10^23.
+
 ## Pages
 
 - [`pages/holdouts/1RB1LF_1RC1RF_0LD1RE_---1LC_0RB1RE_1LA0LE/explainer.html`](../../pages/holdouts/1RB1LF_1RC1RF_0LD1RE_---1LC_0RB1RE_1LA0LE/explainer.html)

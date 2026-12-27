@@ -10,9 +10,9 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape. Its run is an odometer with three wheels; it can only halt at the moment the slowest wheel turns over, and only if the fastest one is at one exact position then."
  ],
- "asof": "Status as of 16 November 2026.",
+ "asof": "Status as of 27 December 2026.",
  "verdict": [
-  "<b>The question is open.</b> Every time the head reaches a new cell on the right in state B the tape is <code>S(c, a, b) = (10)^c 1^a 0 (10)^b 1 B&gt;0</code>, and a three-line rule (checked against direct simulation) gives the next one: the right block doubles while the pool can pay, a carry turns a pair of the left block into pool, and when the left block is empty the pool becomes the new left block (a reset). With u = b + 1 and v = a/2 + b + 2 this is exactly a doubling map, u ↦ 2u modulo v, whose modulus grows by one at every operation; c counts the wrap-arounds left before the next reset. The machine halts iff a reset happens with 2u = v exactly, and this equivalence is now a theorem checked by Lean's kernel, for the exact map and from blank tape, with nothing about the run assumed.",
+  "<b>The question is open.</b> Counting the steps of the map, Lean proves no halt in the first 10<sup>28</sup> steps (<code>no_halt_long</code>, <code>native_decide</code>). Every time the head reaches a new cell on the right in state B the tape is <code>S(c, a, b) = (10)^c 1^a 0 (10)^b 1 B&gt;0</code>, and a three-line rule (checked against direct simulation) gives the next one: the right block doubles while the pool can pay, a carry turns a pair of the left block into pool, and when the left block is empty the pool becomes the new left block (a reset). With u = b + 1 and v = a/2 + b + 2 this is exactly a doubling map, u ↦ 2u modulo v, whose modulus grows by one at every operation; c counts the wrap-arounds left before the next reset. The machine halts iff a reset happens with 2u = v exactly, and this equivalence is now a theorem checked by Lean's kernel, for the exact map and from blank tape, with nothing about the run assumed.",
   "<b>Why a halt is unlikely.</b> The exact map run for 10<sup>11</sup> operations (5·10<sup>10</sup> visits, far beyond 10<sup>30</sup> machine steps) makes 54 resets, none halting; the left block now has tens of billions of pairs. At a reset 2u − v is spread over about v/2 values and one of them halts; the moduli grow geometrically from reset to reset, so the chance of any later halt is about 10<sup>−10</sup>. That same growth makes resets logarithmically rare (reset k needs about 1.47<sup>k</sup> operations), and the doubling map has no known shortcut or invariant, so neither a much longer run nor a proof is in sight."
  ],
  "halting_odds": {
@@ -45,6 +45,12 @@
    "title": "No halt in the first 10<sup>7</sup> steps",
    "text": "The same run, evaluated by compiled code.",
    "where": "<code>blank_runs_native</code>, <code>lean/Blank.lean</code>"
+  },
+  {
+   "level": "native",
+   "title": "No halt in the first 10<sup>28</sup> steps",
+   "text": "<code>lean/Cost.lean</code> (kernel) puts step counts on the visit map <code>F</code> of <code>lean/Map.lean</code>: a round takes exactly 8k + 8 steps (<code>round</code>), so a run of j rounds takes their exact sum (<code>rounds_eq</code>). <code>innerC</code> is the sweep map with all the rounds up to the next carry, reset or end taken at once and their steps added (other moves count 0, a lower bound); <code>innerC_sem</code> and <code>FC_sem</code> prove that this many steps of the machine happen. <code>runC</code> follows the visits from <code>S(0, 4, 1)</code> (43 steps from blank tape) and adds the counts; <code>runs_of_reachesT</code> turns the total into a run without a halt. By <code>native_decide</code> (<code>lean/Long.lean</code>, <code>check_long.sh</code>, compiled code, about 35 minutes) 6&middot;10<sup>9</sup> visits total at least 10<sup>28</sup> steps (10<sup>8</sup> visits give 1.2&middot;10<sup>23</sup>). This passes the trusted accelerated run (1.89&middot;10<sup>22</sup> steps).",
+   "where": "<code>no_halt_long</code>, <code>lean/Long.lean</code>; <code>lean/Cost.lean</code>"
   },
   {
    "level": "trusted",
@@ -116,6 +122,7 @@
  "check": [
   ". /etc/profile.d/lean.sh      # after scripts/setup-lean.sh",
   "holdouts/1RB1RA_0LC0RE_1LF1LD_1LA0LA_1LC1RB_---1LC/lean/check.sh",
+  "holdouts/1RB1RA_0LC0RE_1LF1LD_1LA0LA_1LC1RB_---1LC/lean/check_long.sh    # no_halt_long, about 35 minutes",
   "python3 holdouts/1RB1RA_0LC0RE_1LF1LD_1LA0LA_1LC1RB_---1LC/py/model.py check && python3 holdouts/1RB1RA_0LC0RE_1LF1LD_1LA0LA_1LC1RB_---1LC/py/model.py resets 1e8",
   "gcc -O2 -o odo holdouts/1RB1RA_0LC0RE_1LF1LD_1LA0LA_1LC1RB_---1LC/c/odo.c && ./odo 100000000000      # about 8 minutes"
  ],

@@ -157,6 +157,17 @@ What the map does not allow one to say, and why. None of this is a proof of non-
   Q, valid when 2^k u mod v ≥ k·2^k (no intermediate value near 0) and at least popcount(Q) carries are left; with
   k ≈ 24 this is about ten times faster, worth about six more resets. It does not change the picture.
 
+## No halt in the first 10^28 steps (27 December 2026)
+
+`lean/Cost.lean` (kernel) puts step counts on the visit map `F` of `lean/Map.lean`. A round takes exactly 8k + 8 steps
+(`round` in `lean/Rules.lean`), so j rounds in a row take their exact sum `RT` (`rounds_eq`). `innerC` is the sweep
+map `inner` with all the rounds up to the next carry, reset or end taken at once, and their steps added up; every
+other move counts 0 steps, so the total is a lower bound (`innerC_sem`, `FC_sem`). `runC` follows the visits from
+`S(0, 4, 1)` (43 steps from blank tape) and adds the counts, and `runs_of_reachesT` turns the total into a run of the machine from blank tape with no
+halt. `lean/Long.lean` (`no_halt_long`, `native_decide`; `lean/check_long.sh`, compiled code, about 35 minutes):
+6·10^9 visits total at least 10^28 steps. Steps grow like the cube of the number of visits (10^8 give 1.2·10^23).
+The proved bound was 10^7; the trusted accelerated simulation reached about 10^22 to 10^23.
+
 ## Pages
 
 - [`pages/holdouts/1RB1RA_0LC0RE_1LF1LD_1LA0LA_1LC1RB_---1LC/explainer.html`](../../pages/holdouts/1RB1RA_0LC0RE_1LF1LD_1LA0LA_1LC1RB_---1LC/explainer.html)

@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "bound",
+ "title": "Two doubling-map odometers: no halt in 10^28 steps, proved",
+ "text": "1RB1RA_0LC0RE_1LF1LD_1LA0LA_1LC1RB_---1LC and 1RB1LF_1RC1RF_0LD1RE_---1LC_0RB1RE_1LA0LE already had their whole visit maps in Lean. Now the rounds inside a sweep are taken at once with their exact step counts, and a compiled run of 6·10^9 visits proves no halt in the first 10^28 steps for each, past the trusted accelerated simulations. The proved bound was 10^7.",
+ "rests": "native",
+ "machines": [
+  "1RB1RA_0LC0RE_1LF1LD_1LA0LA_1LC1RB_---1LC",
+  "1RB1LF_1RC1RF_0LD1RE_---1LC_0RB1RE_1LA0LE"
+ ]
+}
