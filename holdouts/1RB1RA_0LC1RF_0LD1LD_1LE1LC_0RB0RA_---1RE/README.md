@@ -140,6 +140,17 @@ fuel is large whenever the carry is close to the front.
 * **Open**: that no jump of the orbit has a remnant list that fails `ScanOK` (`halts_iff_jump`); equivalently, that
   the coincidences above never occur.
 
+### No halt in 10^7000 steps, in Lean (27 December 2026)
+
+`lean/FuelRun.lean` proves the accelerated run. The list is kept as runs of equal blocks with the target marked. Between two
+changes of the target a visit moves three numbers only, so `k` visits are one move: the target takes `k` from its neighbour and
+grows by `4k` while the fuel loses `2k` (`bites`), a run of `n` blocks `v` becomes blocks `4v+3` (`eats`), an odd fuel drains its
+neighbour (`drains`), new blocks appear at the front (`fronts`), and a used-up fuel is replaced by the next block (`pop_mid`,
+`pop_new`, `pop_jump`). All hold for every block list (kernel). A visit with target `e` takes more than `e` steps (`visit_bite`),
+which gives the step count; the simulator adds up only the large moves, rounded down (`low`).
+`lean/FuelLong.lean` (`check_long.sh`, 3 minutes): 51 million moves, 10^7000 steps. The number of moves grows like the square
+of the number of digits of the step count, because every new fuel walks over the runs again.
+
 ## Next steps
 
 * A proof of non-halting must show that the jump coincidences never happen. Since the remnant behaves 2-adically like a
@@ -168,6 +179,7 @@ python3 holdouts/1RB0LC_1RC1RA_1LD0RE_1LA1LD_0RA1RF_0LC---/py/rsim_screen.py 1RB
 
 ```sh
 . /etc/profile.d/lean.sh && holdouts/1RB1RA_0LC1RF_0LD1LD_1LE1LC_0RB0RA_---1RE/lean/check.sh
+holdouts/1RB1RA_0LC1RF_0LD1LD_1LE1LC_0RB0RA_---1RE/lean/check_long.sh   # no halt in 10^7000 steps, compiled code, 3 min
 cd holdouts/1RB1RA_0LC1RF_0LD1LD_1LE1LC_0RB0RA_---1RE/py
 python3 blocks.py random 20000 && python3 blocks.py run 20000 && python3 blocks.py lean 100000
 python3 fastrun.py check 60000 && python3 fastrun.py far 1000 300

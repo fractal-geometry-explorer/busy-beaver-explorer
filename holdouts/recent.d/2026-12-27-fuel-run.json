@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "progress",
+ "title": "1RB1RA_0LC1RF_0LD1LD_1LE1LC_0RB0RA_---1RE: no halt in 10^7000 steps, proved in Lean",
+ "text": "This machine is a rule on a list of block lengths, already proved in Lean. Now long stretches of that rule are proved as single moves, so that numbers with thousands of digits are no obstacle. In 3 minutes the proved run covers 10^7000 steps, where Lean had 10^13 and an unproved program 10^4000. Whether the machine ever halts stays open.",
+ "rests": "Lean, compiled evaluation (native_decide)",
+ "machines": [
+  "1RB1RA_0LC1RF_0LD1LD_1LE1LC_0RB0RA_---1RE"
+ ]
+}
