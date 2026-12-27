@@ -447,14 +447,16 @@ a carry first leaves the top.
   passes of start E it is a lower bound: there the carry leaving the body is taken up by the left part (`2.4`, `3.3`,
   `3.6` and the like), which has to fill too before the overflow.
 
-**The race against the old tape, measured** (scratch programs, not kept). After an overflow the front of the new counter reads the old tape at
+**The race against the old tape, measured** (`py/xpass_fast.cpp -chain`). After an overflow the front of the new counter reads the old tape at
 one copy of W per pass, so using it up takes about half the previous epoch (the old counter's runs hold about one
 copy of W per two passes): 66 passes after an epoch of 113, then 5,903 after 11,739, then 47,440,673 after
 94,875,466 (start A; start E: 18, 1,095, 6,993,841). The next overflow comes vastly later (11,739, 94,875,466 and more
 than 500 million passes). A finer test: at each pass of a digestion, cut the old tape where the pass has read it, run
-the cut frame to its overflow, and compare with the pass at which the real run reads further. In all four digestions
-tried (7,049 links) the cut frame never overflows first. The margin is smallest at the first link (twice the time)
-and, in the two longer digestions, above 7 times from then on, and the formula gives the same picture: 196 passes into the
+the cut frame to its overflow, and compare with the pass at which the real run reads further. The cut frame never
+overflows first, in every digestion the simulator reaches: the whole of the 5,903-pass and 47,440,673-pass
+digestions of start A (5,892 and 47,440,660 links) and of the 1,095-pass and 6,993,841-pass digestions of start E
+(1,086 and 6,993,823 links). The margin is smallest at the first link (twice the time) and, where it was measured
+(`-chain` prints it), at least 8.5 times after the first three passes. The formula gives the same picture: 196 passes into the
 5,903-pass digestion, the new counter already needs 92,560 passes to overflow. So a proof can go: (1) the formula is
 a lower bound for the next overflow, for every body; (2) while the front reads the old tape the formula only grows
 when it takes in an old digit and otherwise drops by one per pass; (3) after taking in each old digit it exceeds the
@@ -553,6 +555,8 @@ applies whole sweeps symbolically, so that the run can go beyond 10^11.
 - `lean/Close.lean`: `spass` is stuck only at an overflow whose old tape does not read as tokens.
 - `py/counter_time.py`: the counter's time to the next carry off the top, as a formula of the group list, checked
   against `xpass_fast -frames` and the runs from blank tape, and the potential of `lean/Clock.lean`.
+- `py/xpass_fast.cpp -chain E0 E1`: the race test at an epoch start (cut the old tape where it is opened; the cut run
+  must not overflow before the real run opens more).
 - `lean/Clock.lean`: the pass on counter tokens, the reading of the old tape at an epoch start (`run_dig`, `ep_a`,
   `ep_d`, `ep_w`), the exact clock without walls (`run_clock`) and the potential with
   walls (`run_pot`).
@@ -594,6 +598,8 @@ g++ -O2 -o /tmp/xpass_fast holdouts/1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RD---_0RC0LA/py
 (cd holdouts/1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RD---_0RC0LA/py && python3 xpass_fast_check.py /tmp/xpass_fast 5000 && python3 xpass_fast_check.py /tmp/xpass_fast 3000 -tok)
 /tmp/xpass_fast A 6e8 -tok && /tmp/xpass_fast E 6e8 -tok   # 2 minutes
 (cd holdouts/1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RD---_0RC0LA/py && python3 counter_time.py check && python3 counter_time.py real)   # 15 s
+/tmp/xpass_fast A -chain 11855 17800 && /tmp/xpass_fast E -chain 2212 3400 && /tmp/xpass_fast E -chain 13988799 21000000   # 4 minutes
+/tmp/xpass_fast A -chain 94887322 142400000   # 25 minutes
 (cd holdouts/1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RD---_0RC0LA/py && python3 slot_farwin.py 6 slot_farwin_seeds.txt)   # 1 minute
 (cd holdouts/1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RD---_0RC0LA/py && python3 slot_deepclose.py && python3 slot_nearwin.py 4 slot_nearwin_seeds.txt)
 python3 holdouts/1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RD---_0RC0LA/py/slot_chainrun.py 2 24 30000   # 30 minutes
