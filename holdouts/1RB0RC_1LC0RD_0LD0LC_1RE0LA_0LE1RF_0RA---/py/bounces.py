@@ -7,6 +7,7 @@ every sample point of the run from blank tape, then finds for each the shortest 
 Lean theorem for it.
 
 usage: python3 bounces.py STEPS      (10^10 steps: about 35 s)
+       python3 bounces.py FILE       (a saved output of `c/ctx STEPS 40`)
 """
 import os
 import re
@@ -22,7 +23,11 @@ LEAN = {('M', '0'): 'sweep_m0 (1001, 1001100, 100110 and merger words)', ('P', '
         ('P', '0'): 'sweep_z, sweep_z0', ('P', '1001010011'): 'chain_w4w3', ('P', '10010100101000'): 'chain_w4w4',
         ('M', '11'): 'chain_one1', ('P', '11'): 'chain_one1', ('M', '100101000'): 'chain_w4',
         ('M', '101000'): 'chain_m101', ('P', '1001 then blank tape (overflow)'): 'sweep_overflow',
-        ('^', '1001 1000 (the tape starts with the wall left by an overflow)'): 's_hat'}
+        ('^', '1001 1000 (the tape starts with the wall left by an overflow)'): 's_hat',
+        ('P', '1001000 (overflow inside the tape)'): 'sweep_overflow_000',
+        ('M', '1001000 (overflow inside the tape)'): 'sweep_overflow_000',
+        ('P', '10010101000 (overflow inside the tape)'): 'sweep_overflow_010',
+        ('M', '10010101000 (overflow inside the tape)'): 'sweep_overflow_010'}
 
 
 def settle(lt, rest):
@@ -48,7 +53,10 @@ if __name__ == '__main__':
     src, exe = os.path.join(HERE, '..', 'c', 'ctx.c'), os.path.join(HERE, '..', 'c', 'ctx')
     if not os.path.exists(exe) or os.path.getmtime(exe) < os.path.getmtime(src):
         subprocess.check_call(['gcc', '-O2', '-o', exe, src])
-    out = subprocess.check_output([exe, sys.argv[1], '40']).decode()
+    if sys.argv[1].isdigit():
+        out = subprocess.check_output([exe, sys.argv[1], '40']).decode()
+    else:  # a saved output of c/ctx
+        out = open(sys.argv[1]).read()
     groups, total = {}, 0
     for line in out.splitlines():
         m = re.match(r'\s*(\d+)\s+([PM^]) (\S+)', line)
@@ -60,6 +68,10 @@ if __name__ == '__main__':
             key = ('^', '1001 1000 (the tape starts with the wall left by an overflow)')
         elif lt == 'P' and rest == '1001.':
             key = ('P', '1001 then blank tape (overflow)')
+        elif not r and lt in 'PM' and rest.startswith('1001000'):
+            key = (lt, '1001000 (overflow inside the tape)')
+        elif not r and lt in 'PM' and rest.startswith('10010101000'):
+            key = (lt, '10010101000 (overflow inside the tape)')
         else:
             key = (lt, r[2]) if r else (lt, rest[:16] + ' (not local: the end of the tape, or a phase shift)')
         groups.setdefault(key, [0, r])[0] += n

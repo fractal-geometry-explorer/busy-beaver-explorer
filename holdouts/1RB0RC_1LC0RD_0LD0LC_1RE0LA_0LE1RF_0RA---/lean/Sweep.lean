@@ -329,6 +329,47 @@ theorem sweep_overflow (x : Nat) (gs : List Nat) :
   rw [e] at h4
   exact h1.tr (h2.tr (h3.tr h4))
 
+/-! Overflows inside the tape. When the carry reaches a `1001` followed by `000` or by `010 1000` (left by a merger of
+two walls), the head turns back in the overflow loop instead of bouncing, exactly as at the final `1001`. -/
+
+theorem ob_000 (L R : Tape) : steps 26 ⟨L, app [false, false, false, true, false, false, true, false, false, false] R, .D⟩ =
+    some ⟨app [false, true] L, app [true, false, false, false, true, false, false, true] R, .D⟩ := rfl
+theorem ob_010 (L R : Tape) :
+    steps 44 ⟨L, app [false, false, false, true, false, false, true, false, true, false, true, false, false, false] R, .D⟩ =
+    some ⟨app [false, true] L, app [true, false, false, false, true, false, false, false, true, false, false, true] R, .D⟩ := rfl
+
+/-- **An overflow at any wall** after which the head turns back in the overflow loop (`hb`). -/
+theorem sweep_overflow_at {u u' : List Bool}
+    (hb : ∀ L R, Reach ⟨L, app ([false, false, false] ++ u) R, .D⟩ ⟨app [false, true] L, app (true :: u') R, .D⟩)
+    (x : Nat) (gs : List Nat) (R : Tape) :
+    Reach ⟨blank, rep (x + 1) c (CH w3 gs (app u R)), .D⟩
+      ⟨blank, app [true, false, false, true] (rep (x + 1) c (CHO gs (app (true :: u') R))), .D⟩ := by
+  have h1 := right_start x (CH w3 gs (app u R))
+  have h2 := right_pass x (app u R) gs []
+  rw [List.append_nil] at h2
+  have h3 := hb (LT gs.reverse x) R
+  have h4 := o_ret x gs.reverse (app u' R)
+  have e : app [true, false, false, true, true] (app cp (rep x cp (VO gs.reverse (app u' R)))) =
+      app [true, false, false, true] (rep (x + 1) c (CHO gs (app (true :: u') R))) := by
+    show app [true, false, false, true] (app [true] (rep (x + 1) cp _)) = _
+    rw [rot_1, vo_read]; rfl
+  rw [e] at h4
+  exact h1.tr (h2.tr (h3.tr h4))
+
+/-- The overflow at `1001 000`: `(1000)^(x+1) (10011 (1000)^gᵢ)… 1001 000 R` becomes
+`1001 (1000)^(x+1) (1000 0 (1000)^gᵢ)… 1000 1001 R`. -/
+theorem sweep_overflow_000 (x : Nat) (gs : List Nat) (R : Tape) :
+    Reach ⟨blank, rep (x + 1) c (CH w3 gs (app [true, false, false, true, false, false, false] R)), .D⟩
+      ⟨blank, app [true, false, false, true] (rep (x + 1) c (CHO gs (app [true, false, false, false, true, false, false, true] R))), .D⟩ :=
+  sweep_overflow_at (fun L R => .of (ob_000 L R)) x gs R
+
+/-- The overflow at `1001 010 1000`. -/
+theorem sweep_overflow_010 (x : Nat) (gs : List Nat) (R : Tape) :
+    Reach ⟨blank, rep (x + 1) c (CH w3 gs (app [true, false, false, true, false, true, false, true, false, false, false] R)), .D⟩
+      ⟨blank, app [true, false, false, true] (rep (x + 1) c
+        (CHO gs (app [true, false, false, false, true, false, false, false, true, false, false, true] R))), .D⟩ :=
+  sweep_overflow_at (fun L R => .of (ob_010 L R)) x gs R
+
 /-- The sweep after an overflow, when the tape starts with the new wall `1001` and no block before it. -/
 theorem s_hat (R : Tape) : steps 43 ⟨blank, app [true, false, false, true, true, false, false, false] R, .D⟩ =
     some ⟨blank, app [true, false, false, false, true, false, false, true, true, false, false] R, .D⟩ := rfl
@@ -339,3 +380,4 @@ end H144992
 #print axioms H144992.sweep_z
 #print axioms H144992.sweep_m0
 #print axioms H144992.sweep_overflow
+#print axioms H144992.sweep_overflow_at

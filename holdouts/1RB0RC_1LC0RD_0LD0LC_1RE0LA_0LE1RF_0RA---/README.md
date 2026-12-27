@@ -88,12 +88,24 @@ rare merger bounces. The overflow, where every wall the carry meets is `10011` a
 `sweep_overflow`: the head comes back in another loop (`o_ret`), each crossed wall becomes `0` with one more block
 on its left, and a new wall `1001` is born at the left end; `s_hat` is the sweep right after it.
 
+A merger of two walls can leave a `1001` followed by `000`, or by `010 1000`. When the carry reaches such a wall the
+head turns back in the overflow loop exactly as at the final `1001`, so the overflow happens inside the tape:
+`sweep_overflow_at` proves it for any number of crossed walls and any turning point, with the two cases
+`sweep_overflow_000` and `sweep_overflow_010` (all kernel-checked). The rest of the tape after that wall is left alone.
+
 `python3 py/bounces.py 10000000000` (35 s, with `c/ctx.c`) counts which bounce each sweep of the run from blank tape
-meets: **99,219 of the 99,226 sweeps of the first 10^10 steps are instances of these theorems**, and 254,219 of the
-254,226 in the first 10^11 steps (`c/ctx 100000000000 40`, 6 minutes). The other 7 all come before step 1.2·10^8. They are
-mergers in which a `10010` meets the next wall or the end of the tape with no block between them. Then the head does
-not bounce there: it reads on in a frame shifted by two cells, through the rest of the tape (`py/bounces.py` marks
-them "not local"). Those, and the mergers they lead to, are what is left for a proof that every sweep returns.
+meets, and `python3 py/bounces.py FILE` reads a saved output of `c/ctx STEPS 40` instead (10^11 steps: 6 minutes).
+**Of the 254,226 sweeps of the first 10^11 steps, 254,224 are instances of these theorems.** The other two are sweeps
+at the end of the tape at steps 3,635 and 5,056, inside the first 10,000 steps that `Blank.lean` runs in the kernel.
+
+The machine can only halt in one way: F reads a 1 only right after E has read a 1, and that happens only when D reads
+a `0` with `11` just to its right (D writes 1 and steps right; E reads the first 1 and steps right; F reads the second).
+So it halts exactly when a sweep puts D on the `0` before the `11` of a wall in the wrong phase. A search over all
+bounce contexts up to 16 cells after the crossed run (`P` or `M` on the left) finds 60 halting ones, all ending in
+`1011`, and none of them occurs at a sample point of the run.
+
+What is left for a proof is the arithmetic of the counter: which walls meet when a gap between them closes, and
+that every merger word the run makes is one of those the theorems cover.
 
 ## Notes for later
 
