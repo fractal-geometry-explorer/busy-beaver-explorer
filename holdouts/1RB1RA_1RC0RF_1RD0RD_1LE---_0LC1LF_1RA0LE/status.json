@@ -10,22 +10,23 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 4 December 2026.",
+ "asof": "Status as of 27 December 2026.",
  "verdict": [
-  "<b>The question is open.</b> This is the slow twin of the Pascal table 1RB0RE_0RC---_1LD1LE_1LE1LD_1RF0LC_1RA1RF started in F, a run that halts after 17,825,053 steps. This machine survives that halt (it is a break of the twin relation, not a halt here) and afterwards, from step 26,845,278, follows the Pascal machine's list program from a new start (observed for 28,672 list states up to 10<sup>9</sup> steps). That list program ran 5.35&middot;10<sup>6</sup> list steps from there without a failure."
+  "<b>The question is open.</b> This is the slow twin of the Pascal table 1RB0RE_0RC---_1LD1LE_1LE1LD_1RF0LC_1RA1RF started in F, a run that halts after 17,825,053 steps. This machine survives that halt (it is a break of the twin relation, not a halt here) and afterwards, from step 26,845,278, follows the Pascal machine's list program from a new start (observed for 28,672 list states up to 10<sup>9</sup> steps). That list program ran 1.24&middot;10<sup>9</sup> list steps from there without a failure.",
+  "<b>A model of the near end shows no halt.</b> The letters nearest the head can be followed on their own from stage to stage (<code>nearend.cpp</code>). They reproduce every recorded event of the exact run and then repeat for ever with a period of 86 stages, the cycle of <code>1RB0LF_1RC1RB_1RD0RA_1RE0RE_1LF---_0LD1LA</code>. Twice in each period the list program breaks down, and both times this machine goes on. This is a model, not a proof."
  ],
  "halting_odds": {
-  "asof": "8 December 2026",
+  "asof": "27 December 2026",
   "log10_p_ever": null,
-  "p_ever": "not computed (perturbed Pascal list orbits fail at 0.5 to 1% per crossing; the real orbit has not)",
-  "p_hunt": "unknown",
-  "outlook": "unknown",
-  "route": "model",
-  "target": "coin",
-  "model": "After step 26,845,278 the run follows the Pascal machine's list program from a new start; perturbed orbits of that program fail at 0.5 to 1% per crossing (lemma class H), but on the real orbits the dangerous crossings stopped early, so the per-crossing hazard of this orbit is not known, nor whether a list failure is a halt of this machine.",
-  "proof": "If the model is right the machine halts, so no non-halting proof exists, and the halt is far beyond any computation.",
-  "basis": "Status claims 'A Pascal list orbit after the twin's halt' and '6.87*10^7 list steps without a failure'; LEMMA_ODDS.md and ONE_LEMMA_AWAY.md ('The Pascal list machine never fails', class H).",
-  "confidence": "low"
+  "p_ever": "no halt in the near-end orbit (deterministic model, period 86 epochs)",
+  "p_hunt": "about 0: the model has no halt",
+  "outlook": "unlikely",
+  "route": "proof",
+  "target": "word",
+  "model": "After the twin's halt this machine follows the list program of 1RB0RE_0RC---_1LD1LE_1LE1LD_1RF0LC_1RA1RF from a new start. The near-end orbit of that start, with this machine's table run on after each failure, reproduces 34 of 34 events of the exact run (1.2e9 list steps), fails at zones of about 1e15 and 1e20 letters, goes on both times, and repeats with period 86 epochs without a halt; it is the cycle of 1RB0LF_1RC1RB_1RD0RA_1RE0RE_1LF---_0LD1LA. It replaces the perturbed-hazard model.",
+  "proof": "As for 1RB0RE_0RC---_1LD1LE_1LE1LD_1RF0LC_1RA1RF: that the far part's traces near the head die out is a chance-like event of data in every epoch, observed and not proved; no known method proves it. Here the proof must also carry the run across two failures of the list program in every period.",
+  "basis": "README, 'The near-end orbit' (c/nearend.cpp of 1RB0RE_0RC---_1LD1LE_1LE1LD_1RF0LC_1RA1RF, py/nearend_twins.py of 1RB1RA_1RC0RF_1RD0RD_1LE---_0LC1LF_1RA0LE), 27 December 2026",
+  "confidence": "medium"
  },
  "claims": [
   {
@@ -111,6 +112,12 @@
    "title": "One bounce is one row of Pascal's triangle mod 2 (Lean)",
    "text": "This table is the table of the slow Pascal twin 1RB0RE_1RC0RC_1LD---_0LB1LE_1RF0LD_1RA1RF with the states renamed (or read in a mirror; <code>is_map</code>). Its proof that one bounce turns the zone of 4-cell letters u = <code>1110</code>, v = <code>1111</code> into the next row of Pascal's triangle mod 2 (<code>lean/Bounce.lean</code> there, copied into <code>lean/P121862/</code>) holds for any zone and surrounding tape, so it holds here: the rule the CA fit found in the bell. The inner wall, frozen blocks and right end are not covered.",
    "where": "<code>bounce</code>, <code>bounces</code>, <code>lean/TwinBounce.lean</code>"
+  },
+  {
+   "level": "heuristic",
+   "title": "The near end repeats with period 86 and never halts",
+   "text": "Keeping only the letters nearest the head from epoch end to epoch end gives a deterministic orbit. It agrees with all 34 recorded events of the exact run (1.24&middot;10<sup>9</sup> list steps) in order, kind and the 16 nearest letters, and then repeats with period 86 epochs, through two failures of the list program per period that this machine survives. The cycle is that of 1RB0LF_1RC1RB_1RD0RA_1RE0RE_1LF---_0LD1LA. That the rest of the zone does not matter is observed, not proved.",
+   "where": "<code>py/nearend_twins.py</code>, <code>c/nearend.cpp</code> of 1RB0RE_0RC---_1LD1LE_1LE1LD_1RF0LC_1RA1RF"
   },
   {
    "level": "open",

@@ -1,0 +1,13 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "negative",
+ "title": "Three more Pascal-family machines are predicted never to halt",
+ "text": "The near-end orbit, a deterministic model that keeps only the letters nearest the head, was run for 1RB1RA_1RC0RF_1RD0RD_1LE---_0LC1LF_1RA0LE, 1RB---_0RC1RD_1LA0LA_1LE0RB_1LF1LE_1LC0LD and 1RB0RB_1LC---_0LA1LD_1RE0LC_1RF1RE_1RA0RD, the open machines of the Pascal family that had none. It reproduces all 34, 36 and 37 recorded events of their exact runs. The last two fall into the 17-stage cycle of 1RB0RE_0RC---_1LD1LE_1LE1LD_1RF0LC_1RA1RF, in which the list program never fails. The first falls into the 86-stage cycle of 1RB0LF_1RC1RB_1RD0RA_1RE0RE_1LF---_0LD1LA: the list program fails twice per period, at zones of about 10<sup>15</sup> and 10<sup>20</sup> letters the first time, and the machine goes on both times. The machines stay open.",
+ "rests": "a deterministic model checked against exact runs (up to 1.24&middot;10<sup>9</sup> list steps); heuristic, not a proof",
+ "machines": [
+  "1RB1RA_1RC0RF_1RD0RD_1LE---_0LC1LF_1RA0LE",
+  "1RB---_0RC1RD_1LA0LA_1LE0RB_1LF1LE_1LC0LD",
+  "1RB0RB_1LC---_0LA1LD_1RE0LC_1RF1RE_1RA0RD"
+ ]
+}

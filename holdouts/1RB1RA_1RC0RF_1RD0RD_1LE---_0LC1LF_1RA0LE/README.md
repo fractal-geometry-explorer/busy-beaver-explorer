@@ -104,6 +104,32 @@ about 1.75 apart; 3,053 crossing turns with blank end in all, all early). Not pr
 
 **Long run.** `/mnt/project-files/jobs/1RB1RA_1RC0RF_1RD0RD_1LE---_0LC1LF_1RA0LE-pascal-list-1e8` (registered with `longrun.py`, 10^8 list steps, not run yet, seeded with the 5,351,133-step state).
 
+## The near-end orbit (27 December 2026, heuristic)
+
+The method is that of [1RB0RE_0RC---_1LD1LE_1LE1LD_1RF0LC_1RA1RF](../1RB0RE_0RC---_1LD1LE_1LE1LD_1RF0LC_1RA1RF/README.md) ("The near end runs on its own"): keep only
+the letters nearest the head from epoch end to epoch end (`c/nearend.cpp` there). Here it starts from the list state after the
+twin's halt (`c/restart_eo.txt`), with this machine's own table run on after every failure of the list program.
+
+- **Checked**: 34 of 34 events of the exact run (list steps 0 to 1,235,939,286, zone up to 928,325,828 letters; the partner's
+  `c/jump.cpp`, `data/exact-events.txt`) come in the same order, of the same kind and with the same 16 nearest letters.
+- **The list program fails next** at a zone of about 10^15.3 letters ("F reaches the blank end inside a crossing") and at about
+  10^19.7 letters ("even bounce blocked by the far part"). Both times this machine goes on and is a list state again.
+- **The orbit repeats with period 86 epochs**, two such failures in each period, and no halt in 570 epochs (zone about 10^110 letters). It is the
+  cycle of [1RB0LF_1RC1RB_1RD0RA_1RE0RE_1LF---_0LD1LA](../1RB0LF_1RC1RB_1RD0RA_1RE0RE_1LF---_0LD1LA/README.md), word for word on the nearest 1,000 letters.
+
+So all the open slow twins and their partners that go on for ever in this model end in one of two cycles: 17 epochs without a failure
+(starts A, C and `baba`), or 86 epochs with two failures that the slow twin survives (start E and this machine). On the partner's table
+the second kind of failure in the 86-cycle is a halt, which is what is predicted for start D (1RB1RA_1LC0RF_1LD1LC_1LE0LB_0LF---_1RA1RB).
+
+Not a proof: that the traces of the far part near the head die out within an epoch is observed.
+
+```sh
+cd holdouts/1RB1RA_1RC0RF_1RD0RD_1LE---_0LC1LF_1RA0LE
+g++ -O2 -fopenmp -o nearend ../1RB0RE_0RC---_1LD1LE_1LE1LD_1RF0LC_1RA1RF/c/nearend.cpp
+g++ -O3 -march=native -fopenmp -o jump ../1RB0LE_1RC1RB_1RD0RA_0RE---_1LF1LA_1LA1LF/c/jump.cpp
+python3 py/nearend_twins.py recorded ./nearend        # seconds; `cycles ./nearend` 3 minutes, `events ./nearend ./jump` 7 minutes
+```
+
 ## Pages
 
 - [`pages/holdouts/1RB1RA_1RC0RF_1RD0RD_1LE---_0LC1LF_1RA0LE/explainer.html`](../../pages/holdouts/1RB1RA_1RC0RF_1RD0RD_1LE---_0LC1LF_1RA0LE/explainer.html)

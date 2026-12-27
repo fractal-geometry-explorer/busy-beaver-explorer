@@ -96,6 +96,16 @@ None closes. Each reaches a halting configuration in its abstraction, which says
 `lean/Route.lean` (kernel, written by `py/route.py`): `halt_route`, two steps before any halt the machine is in one
 of: F with 1 two left, 0 under the head.
 
+## The near-end orbit (27 December 2026, heuristic)
+
+The method is that of [1RB0RE_0RC---_1LD1LE_1LE1LD_1RF0LC_1RA1RF](../1RB0RE_0RC---_1LD1LE_1LE1LD_1RF0LC_1RA1RF/README.md) ("The near end runs on its own"): keep only
+the letters nearest the head from epoch end to epoch end (`c/nearend.cpp` there). This machine follows the list program from `EO [b, a, b, a] none 0`
+(observed). 36 of 36 events of the exact run (3·10^7 list steps) are reproduced: same order, same kind, same 16 nearest letters
+(`py/nearend_twins.py events` in the folder of 1RB1RA_1RC0RF_1RD0RD_1LE---_0LC1LF_1RA0LE). From the 17th kept epoch on the orbit repeats
+with period 17 epochs. It is the cycle of 1RB0RE_0RC---_1LD1LE_1LE1LD_1RF0LC_1RA1RF, word for word on the nearest 1,000 letters, and the list
+program does not fail in it (400 epochs). So the model predicts that this machine never halts. Not a proof: that the traces of the
+far part near the head die out within an epoch is observed, and so is that this run follows the list program.
+
 ## Pages
 
 - [`pages/holdouts/1RB---_0RC1RD_1LA0LA_1LE0RB_1LF1LE_1LC0LD/explainer.html`](../../pages/holdouts/1RB---_0RC1RD_1LA0LA_1LE0RB_1LF1LE_1LC0LD/explainer.html)
