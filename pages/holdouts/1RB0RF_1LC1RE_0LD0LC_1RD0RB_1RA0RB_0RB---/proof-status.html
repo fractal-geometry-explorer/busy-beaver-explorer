@@ -83,7 +83,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_0RB---</p>
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. Its tape is a word of blocks of 1s on the left and a binary counter on the right; the head rewrites the word by a fixed map and counts. This page lists what has been established, sorted by what each result rests on.</p>
-    <p class="asof">Status as of 7 December 2026.</p>
+    <p class="asof">Status as of 27 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
@@ -189,6 +189,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>Lean proves <code>IsHalt</code> of one machine iff <code>IsHalt</code> of the other, from the blank tape. DeepMind's word-run reductions of the two machines (cryptids PR 61) share every definition: modes, tokens, invariant, start and macro step; only the machine, the F0 transition and one step count differ. The proof reuses the 0RB file whole, states the 1RC machine's soundness lemmas over the same definitions, and shows that each machine halts exactly when the one shared macro-step orbit reaches <code>none</code>. Built on DeepMind's library with Mathlib (Lean v4.35.0-rc4); standard axioms only.</p>
         <p class="where"><code>halts_iff_pair</code>, <code>tools/deepmind/wordrun/f03/F03Pair.lean</code></p>
       </div>
+      <div class="card">
+        <h3>The round map, from the table of the machine</h3>
+        <p>Put the head in state B after <code>1 0</code>, between a left counter of L digits that stands at 0 and a right counter that holds v; call this Z(L, v). Lean proves, for every L and v, that whenever the map <code>rnd</code> gives (L&prime;, v&prime;), the machine goes from Z(L, v) to Z(L&prime;, v&prime;) in more than v&prime; &minus; v steps. The blank-tape run is at Z(1, 2) after 38 steps, so if the rounds never stop the machine never halts. It is the same map as for <code>1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RB0RF_0RB---</code> and its pair, which start at (2, 4) (one counter model for all four in busycoq's <code>Eqv_SOC23PairsShort.v</code>).</p>
+        <p class="where"><code>rnd_spec</code>, <code>lean/RoundMap.lean</code>; <code>not_halts_of_rounds</code>, <code>lean/RoundMapCheck.lean</code></p>
+      </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
     <div class="cards">
@@ -206,6 +211,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>No halt in the first 2<sup>1,000,000</sup> steps (more than 10<sup>301,029</sup>)</h3>
         <p>26,500 rounds of the closed-form map <code>bstep</code> with compiled code (18 minutes), each a jump over all regular steps up to the next anomaly or collision and one step of the map. A regular step lowers the word's number by 2 and raises the counter by 1, and the two lists are determined by these numbers, so any number of regular steps is one subtraction and one addition. The jump is proved in the kernel; the evaluation uses <code>native_decide</code>.</p>
         <p class="where"><code>no_halt_long</code>, <code>lean/LongRun.lean</code>, <code>lean/check_long.sh</code>; <code>regular</code>, <code>lean/Long.lean</code>; <code>tools/lean/TM/WordCounter.lean</code></p>
+      </div>
+      <div class="card">
+        <h3>No halt in the first 10<sup>82,480,000</sup> steps</h3>
+        <p>600,000 rounds of the round map, more than 2<sup>274,000,000</sup> steps. The right counter is one huge number, kept as its lowest digits and the list of the gaps between the 1s above them, so most rounds cost a few operations. A few rare rounds that borrow from the top digit are done on the whole number. Lean proves that both kinds of step are rounds of the map; compiled code does the run (6 minutes). It says nothing about later steps.</p>
+        <p class="where"><code>far_queue_native</code>, <code>lean/Queue.lean</code>, <code>lean/QueueRun.lean</code>, <code>lean/check_queue.sh</code>, <code>tools/lean/TM/GapQueue.lean</code></p>
       </div>
     </div>
     <h3><span class="tag t-comp">trusted</span> Computed, not proved</h3>
@@ -296,6 +306,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <h2 id="h-check">Check it yourself</h2>
     <pre><code>. /etc/profile.d/lean.sh      # after scripts/setup-lean.sh
 holdouts/1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_0RB---/lean/check.sh
+holdouts/1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_0RB---/lean/check_queue.sh      # 6 minutes
 holdouts/1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_0RB---/lean/check_long.sh      # 18 minutes
 python3 holdouts/1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_0LC---/py/validate.py events 1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_0RB--- 2e10
 python3 holdouts/1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_0LC---/py/hyb.py 1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_0RB--- 300
