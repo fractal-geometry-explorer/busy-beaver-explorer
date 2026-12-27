@@ -64,6 +64,12 @@ the kernel alone checks 10,000 rounds, 10^845 steps (`no_halt_kernel`). The 6,84
 Check: `holdouts/1RB0RF_0LC1RE_---1LD_1LE0LB_0RF0LD_1RD1RA/lean/check.sh` (StackRules, Stack, Sweep, Orbit);
 `python3 py/stackrules.py > lean/StackRules.lean` regenerates the rules.
 
+**No halt in 10^50,000,000 steps, proved** (27 December 2026, `lean/Jump.lean`, `lean/JumpRun.lean`). A round only looks at the last digits of the first number and of
+some of the blocks, as long as all numbers are large. From A(n) on, every number is m·n' + b, where n' are the digits of n not yet read, so the blocks can be kept as pairs
+(m, b) in the state of a walk on the one number n' (`rule`). `tools/lean/TM/FallWalk.lean` then does many rounds at once: the last half of the digits decides the first half
+of the rounds, and so on down. 609 rounds are made one by one, the rest in jumps, until the first number is larger than 10^50,000,000 (`native_decide`, 11 minutes,
+`lean/check_jump.sh`).
+
 ## Few starts A(a) lead to a halt (27 December 2026)
 
 Start the stack map at any A(a), the tape `0^inf E> 0 (10)^a 1 0^inf`. The real run is there with a = 103 at step 36,757.
@@ -199,6 +205,7 @@ no invariant mod 2..12.
 . /etc/profile.d/lean.sh && holdouts/1RB0RF_0LC1RE_---1LD_1LE0LB_0RF0LD_1RD1RA/lean/check.sh
 python3 holdouts/1RB0RF_0LC1RE_---1LD_1LE0LB_0RF0LD_1RD1RA/py/few.py            # stopping starts against the bound of lean/Few.lean
 holdouts/1RB0RF_0LC1RE_---1LD_1LE0LB_0RF0LD_1RD1RA/lean/check_long.sh      # 10^300,000 steps, about nine minutes
+holdouts/1RB0RF_0LC1RE_---1LD_1LE0LB_0RF0LD_1RD1RA/lean/check_jump.sh      # 10^50,000,000 steps, 11 minutes
 ```
 
 ## The stack map T in closed form, and a run to 10^51,839 steps (4 December 2026)
