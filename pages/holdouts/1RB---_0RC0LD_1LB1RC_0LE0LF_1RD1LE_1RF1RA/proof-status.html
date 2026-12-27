@@ -88,7 +88,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
-      <p><b>The question is open, but it is now one local event.</b> Lean proves (kernel only) that the machine is a rewriting system on lists of block lengths, the <em>block map</em>, and that it halts from blank tape if and only if a zigzag of the block map cuts a block down to exactly 3 cells next to a block of exactly 8 cells (<code>halts_iff_8</code>). Equivalently, a block of m cells with i cells on its left, with m a multiple of 3 and i + 2m/3 = 10. Before this, halting was known to need the frame <code>0 1 1 C&gt;0 1</code> at the start of a sweep on a bad block list. By <code>native_decide</code> none of the first 10<sup>8</sup> frames is critical (3.0·10<sup>11</sup> machine steps). Whether the two small blocks ever meet is not known.</p>
+      <p><b>The question is open, but it is now one local event.</b> Lean proves (kernel only) that the machine is a rewriting system on lists of block lengths, the <em>block map</em>, and that it halts from blank tape if and only if a zigzag of the block map cuts a block down to exactly 3 cells next to a block of exactly 8 cells (<code>halts_iff_8</code>). Equivalently, a block of m cells with i cells on its left, with m a multiple of 3 and i + 2m/3 = 10. Before this, halting was known to need the frame <code>0 1 1 C&gt;0 1</code> at the start of a sweep on a bad block list. By <code>native_decide</code> none of the first 10<sup>8</sup> frames is critical (3.0·10<sup>11</sup> machine steps). With one cut per step Lean reaches 10<sup>28</sup> steps without a halt (<code>native_decide</code>). Whether the two small blocks ever meet is not known; counted from random starts, the chance is below 10<sup>&minus;18</sup>.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -175,6 +175,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>From <code>E [] (2 :: 0 :: j :: R)</code> two frames lead to <code>E [] (2 :: 0 :: j+1 :: R)</code>, forever; a block of 3 becomes a block of 2 in two frames. So if the run from blank tape ever reaches one of these frames, the machine does not halt. Neither frame has been seen in the run.</p>
         <p class="where"><code>never_halts_of_2</code>, <code>never_halts_of_3</code>, <code>loop_2</code>, <code>lean/Series.lean</code></p>
       </div>
+      <div class="card">
+        <h3>One cut per step, with its cost</h3>
+        <p>Frame <code>E (i :: L) (m :: 0 :: j :: R)</code> is the start of a cut; with t = &lfloor;(m&minus;2)/3&rfloor; trips the zigzag takes at least 3t<sup>2</sup> steps (<code>zigS</code>), and m mod 3 decides what is cut next: the block together with its left neighbour, or the last block of the tape. <code>go</code> runs the machine from cut to cut and adds up the cost; <code>go_sound</code> says that its answer is a run of the machine of at least that length.</p>
+        <p class="where"><code>lean/CutRun.lean</code></p>
+      </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
     <div class="cards">
@@ -187,6 +192,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>No critical frame among the first 10<sup>8</sup> frames</h3>
         <p>The block map is defined 10<sup>8</sup> times in a row from the first frame, evaluated by compiled code.</p>
         <p class="where"><code>frames_100000000</code>, <code>no_halt_frames</code>, <code>lean/Blocks.lean</code></p>
+      </div>
+      <div class="card">
+        <h3>No halt in the first 10<sup>28</sup> steps</h3>
+        <p>8&middot;10<sup>9</sup> cuts from frame 444 of the block map, evaluated by compiled code with the proved cost of every cut.</p>
+        <p class="where"><code>lean/CutLong.lean</code>, <code>long_run</code>; <code>lean/check_long.sh</code> (4 minutes)</p>
       </div>
     </div>
     <h3><span class="tag t-comp">trusted</span> Computed, not proved</h3>
@@ -249,6 +259,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>After the first 10<sup>5</sup> frames, blocks below 20 cells occur only among the leftmost five or six blocks, as the last block, or next to the head. An abstract block map that keeps up to 8 blocks at each end exactly, values below T exactly and larger ones as "at least k", started from the real frame 10<sup>8</sup>, still reaches the critical frame. Each path it finds makes the last block small and then several small blocks next to each other, which the real run has not produced. What keeps the blocks large is their size, which such a model cannot hold.</p>
         <p class="where"><code>py/absint.py 30 8 8 START</code></p>
       </div>
+      <div class="card">
+        <h3>A later halt has a chance below 10<sup>&minus;18</sup></h3>
+        <p>Counted from random rows of blocks, leaving out the first 200 cuts of each run: 5.6&middot;10<sup>&minus;6</sup> halts per cut from 1,000 cells (8,908 halts), 8&middot;10<sup>&minus;8</sup> from 3,000 (631 halts), 2&middot;10<sup>&minus;10</sup> from 10,000 (4 halts). The chance falls faster than the cube of the length. This machine has been followed to 5.3&middot;10<sup>10</sup> cells, one cut adds about one cell, and the sum over all later cuts is then below 10<sup>&minus;18</sup>.</p>
+        <p class="where"><code>c/cuts.cpp</code>; README, "One cut per step"</p>
+      </div>
     </div>
     <h3><span class="tag t-open">open</span> Open</h3>
     <div class="cards">
@@ -262,6 +277,8 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <h2 id="h-check">Check it yourself</h2>
     <pre><code>. /etc/profile.d/lean.sh      # after scripts/setup-lean.sh
 holdouts/1RB---_0RC0LD_1LB1RC_0LE0LF_1RD1LE_1RF1RA/lean/check.sh
+holdouts/1RB---_0RC0LD_1LB1RC_0LE0LF_1RD1LE_1RF1RA/lean/check_long.sh    # 10^28 steps, 4 minutes
+g++ -O3 -march=native -o /tmp/cuts holdouts/1RB---_0RC0LD_1LB1RC_0LE0LF_1RD1LE_1RF1RA/c/cuts.cpp &amp;&amp; /tmp/cuts random 1000 1000000000 21    # 10 seconds
 python3 holdouts/1RB---_0RC0LD_1LB1RC_0LE0LF_1RD1LE_1RF1RA/py/blocks.py &amp;&amp; git diff --exit-code holdouts/1RB---_0RC0LD_1LB1RC_0LE0LF_1RD1LE_1RF1RA/lean
 python3 holdouts/1RB---_0RC0LD_1LB1RC_0LE0LF_1RD1LE_1RF1RA/py/blockmap.py check 3000000
 python3 holdouts/1RB---_0RC0LD_1LB1RC_0LE0LF_1RD1LE_1RF1RA/py/blockmap.py run 100000000
