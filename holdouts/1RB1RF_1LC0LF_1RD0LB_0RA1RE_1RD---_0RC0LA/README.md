@@ -526,6 +526,23 @@ at every overflow from it, `inv_iter2` chains them. The four far ends followed c
 (start A's fourth epoch after 5,224 of its 7,272 carries) and stay in it until they overflow. Not shown: that the
 real run's excursions lead back into it.
 
+### Each epoch start reads only a short window of the old tape (27 December 2026)
+
+At an epoch start the frame is `⟨[], y⟩`: no groups, and the old tape `y` = `00101 010010` followed by the converted
+old groups, farthest first. Each early pass reads about one old group. `lean/Window.lean` (kernel) makes this exact:
+`scanT` is `scan` failing where `scan` would reach the end of its word, `tpass`/`tIter` the passes built from it, and
+`tIter_window` says that if `tIter n ⟨gs, w⟩` succeeds then `sIter n ⟨gs, w ++ r⟩` gives the same groups for every
+`r`, with `r` (padded with blanks) left behind the rest of `w`. Applied to the last known epoch starts:
+`epA4_window` (start A after the overflow at pass 94,887,320, first 42 old groups, 40 passes) and `epE4_window`
+(start E after 13,988,797, first 30 old groups, 30 passes) fix the far end the epoch builds, `1.3 5.2 2.1 3.2 2.1 3.2
+2.1 3.2^3 3.1 6.2 3.2 4.5` and `1.3 6.8 2.3^2 3.5 2.3 3.2 3.6 3.5 2.1 W 2.3 2.1 4.3`, whatever lies deeper.
+
+In Python runs (not in Lean) the same holds for a whole epoch: from the first 60 to 120 old top groups followed by a
+few W's, the run to the next overflow rebuilds the real next top for 57 to 118 groups on both known steps (start A
+after 11,853 and start E after 2,210). Iterated two epochs past the known ones, the predicted tops do not change with
+the window, the slot alternates 2.5 / 2.6, and in each predicted epoch the far end enters the invariant of
+`lean/FarEnd2.lean` before the overflow and stays in it, checked at every pass (start E) or every 50th pass (start A).
+
 ## Does it halt?
 
 The only halt is E reading 1, and E is entered only from D reading 1 (D1 = 1RE): the machine stops exactly when the
@@ -568,6 +585,8 @@ applies whole sweeps symbolically, so that the run can go beyond 10^11.
 - `lean/FarEnd.lean`, `py/slot_farcanon.py` (seeds `py/slot_farcanon_seeds.txt`, closure `py/slot_RF.txt`), `py/slot_farD.py`, `py/slot_invcheck.py` (uses `py/slot_R.txt`, `py/slot_RF.txt`): the far part, `step_inv`, and `inv_step` / `inv_overflow` / `inv_iter` (any deep part, 14 December).
 - `lean/FarEnd2.lean`, `py/slot_farD.py --with33` (seeds `py/slot_farD2_seeds.txt`, closure `py/slot_RF2.txt`): the same
   invariant with 3.3, 2.4 and 3.6 allowed deep (`inv_step2`, `inv_overflow2`, `inv_iter2`).
+- `lean/Window.lean`: the first passes of an epoch start read only a prefix of the old tape (`tIter_window`,
+  `epA4_window`, `epE4_window`).
 - `py/excursion_moves.py`, `py/excursion_families.txt`, `py/excursion_lean.py`, `py/excursion_fam_lean.py`: the end-move
   catalogue and the generators of `lean/ExcursionRaw.lean` and `lean/ExcursionFam.lean`; `lean/Excursion.lean`,
   `lean/XPass.lean`: the extended pass (`xpass_sound`); `py/xpass.py`: its Python twin, checked against the macro model.
