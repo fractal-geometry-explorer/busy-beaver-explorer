@@ -21,7 +21,7 @@ two halting questions stay apart.
 
 ## Status
 
-**Open; block rules and the halting pattern proved (Lean, kernel). No halt in 1.57·10^20 steps, but similar tapes do halt when
+**Open; block rules and the halting pattern proved (Lean, kernel). No halt in 10^24000 steps (Lean, native), but similar tapes do halt when
 their counters end (last sections).** The
 counter itself (a chain of base-4 units that gains new top digits) is described from the run, not proved.
 **Odd runs (27 December 2026, Lean):** if the machine halts, then at some step after 2·10^8 at most two blocks of 1s
@@ -126,6 +126,26 @@ of the chain (1.372·10^15, see below) and far beyond. This is a bounded run and
 
     gcc -O2 -o msim holdouts/1RB0LB_1RC0LA_1LB0RD_1RE1RD_1RB1RF_1LA---/c/msim.c
     ./msim 1RB---_1LC0LC_1RD1LB_1LE1RD_0LA1LF_1LD0RF 12 1e36 - 0 r 420     # last line: END ms=... STEPS state | tape
+
+## No halt in 10^24000 steps, in Lean (27 December 2026)
+
+`no_halt_10_24000` (`lean/Far.lean`, `native_decide`; run `lean/check_far.sh`, half a minute): the machine makes 10^24000 steps from
+blank tape without a halt. The best before was 1.57·10^20 steps, with an unproved simulator.
+
+At the growing end the tape is a word over the pairs `11` and `10`. A visit of that end (B on a blank cell) applies one recursive map
+to the word, the same as for `1RB1LF_1LC1RB_1LE1LD_1LB0RD_1LF---_1LA0LA`, which is this table up to a detour (`moves`, `lean/Visits.lean`,
+kernel). `tools/lean/TM/DigitVisit.lean` proves the map and makes many visits at once, but it stops when a visit reaches the last
+digit, which is what an overflow is. `tools/lean/TM/DigitPower.lean` (kernel) gets past that point:
+
+* where the head works inside the tape, the run is on cells and runs of words (`tools/lean/TM/RLE.lean`), and as soon as the cells to
+  the right are a word of pairs again, with blank cells on the left, the word map takes over (`leap`, about 190 times in this run);
+* runs of `0` and of `1 0 0` in the word are counted like the units `1 0`, and a visit walks through a run of any length in one step
+  (`Frame.many`): `7 0 (1 0)^2` becomes `1 0 0 | 7 0` and passes one hit on, `3 (1 0 0)` becomes `1 0 0 | 3`;
+* a short word that comes back after a few hits is found while the program runs, and checked before it is used (`learn`, `Rule.ok`).
+
+The last overflow of the run is the one at 1.37·10^15 steps. After it no visit reaches the last digit within the next 2^40000 visits,
+where the run stops. The word then has more than 200,000 pieces, a few per binary digit of the number of visits. Whether a later visit
+gets to the last digit is open, and with it the halting question.
 
 ## Pages
 
