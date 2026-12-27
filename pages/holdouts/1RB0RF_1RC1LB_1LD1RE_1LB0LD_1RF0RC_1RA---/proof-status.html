@@ -83,13 +83,13 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB0RF_1RC1LB_1LD1RE_1LB0LD_1RF0RC_1RA---</p>
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.</p>
-    <p class="asof">Status as of 26 December 2026.</p>
+    <p class="asof">Status as of 27 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
       <p><b>The question is open, but the whole run is now a map on one number, proved in Lean for all sizes.</b> Two binary counters stand left and right of the head and both grow by 1 per round trip. Each time the left one overflows, the machine reads the right number Z in base 4, lowest digit first, up to the first digit 2 or 3, and the count starts again with a longer left counter. A halt needs a Z whose base-4 digits are all 0 or 1.</p>
-      <p><b>No such number in 1,000,000,000 rebuilds</b>, more than 10<sup>2,570,000,000</sup> steps (exact run of the proved map; Lean itself checks 100,000 rebuilds, more than 10<sup>255,000</sup> steps). Carrying the counts of the run on to a stretch as long as the whole number gives a chance of about 10<sup>&minus;19</sup> that one ever comes, very roughly. Nothing proves that it cannot.</p>
+      <p><b>No such number in 1,000,000,000 rebuilds</b>, more than 10<sup>2,570,000,000</sup> steps (exact run of the proved map; Lean itself checks 300,000,000 rebuilds, more than 10<sup>772,000,000</sup> steps). Carrying the counts of the run on to a stretch as long as the whole number gives a chance of about 10<sup>&minus;19</sup> that one ever comes, very roughly. Nothing proves that it cannot.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -159,6 +159,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>100,000 rebuilds, evaluated by compiled code (more than 10<sup>255,000</sup> steps).</p>
         <p class="where"><code>far_native</code>, <code>lean/RebuildRun.lean</code></p>
       </div>
+      <div class="card">
+        <h3>No halt in the first 2<sup>2,567,000,000</sup> steps</h3>
+        <p>More than 10<sup>772,000,000</sup> steps. The number Z is kept as a queue of the gaps between its 1s, so a rebuild costs a few operations whatever the length of Z; one step of the queue is proved to be the map on the number. 300,000,000 rebuilds, evaluated by compiled code in 3 minutes.</p>
+        <p class="where"><code>stepQ_ok</code>, <code>lean/Queue.lean</code>; <code>far_queue_native</code>, <code>lean/QueueRun.lean</code></p>
+      </div>
     </div>
     <h3><span class="tag t-comp">trusted</span> Computed, not proved</h3>
     <div class="cards">
@@ -223,6 +228,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <h2 id="h-check">Check it yourself</h2>
     <pre><code>. /etc/profile.d/lean.sh      # after scripts/setup-lean.sh
 holdouts/1RB0RF_1RC1LB_1LD1RE_1LB0LD_1RF0RC_1RA---/lean/check.sh
+holdouts/1RB0RF_1RC1LB_1LD1RE_1LB0LD_1RF0RC_1RA---/lean/check_queue.sh     # the 300,000,000 rebuilds, 3 minutes, 7 GB
 gcc -O2 -o triage tools/c/triage.c &amp;&amp; ./triage 1RB0RF_1RC1LB_1LD1RE_1LB0LD_1RF0RC_1RA--- 1000000000
 python3 holdouts/1RB0RF_1RC1LB_1LD1RE_1LB0LD_1RF0RC_1RA---/py/model.py check 400000     # machine against model, sub-round by sub-round
 python3 holdouts/1RB0RF_1RC1LB_1LD1RE_1LB0LD_1RF0RC_1RA---/py/model.py rounds           # round ends after the first rebuild against a direct run
