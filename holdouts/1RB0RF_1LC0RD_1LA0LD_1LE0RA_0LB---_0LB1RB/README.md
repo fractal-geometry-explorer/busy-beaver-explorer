@@ -37,7 +37,8 @@ progress (the separators break the regular regimes it accelerates). Open.
 ## Notes for later
 
 * Done, see "The rule table": how the separators change when a sweep passes.
-* Prove the rules for every list, and that markers never pile up.
+* Done on 27 December 2026: the rules are proved for every list, in `holdouts/1RB0LE_0RC---_1RD0LA_1RE0RA_1LC0LF_0RC1LC/lean/Table.lean` (the same table in a mirror;
+  the added rule is `ret_flip_inner` there). Still open: that markers never pile up.
 
 ## Accelerated run (13 November 2026)
 

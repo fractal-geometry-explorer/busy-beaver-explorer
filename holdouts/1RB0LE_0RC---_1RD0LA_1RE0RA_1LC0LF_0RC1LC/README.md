@@ -264,6 +264,35 @@ One more closure idea was tried and failed: two closures at once, one exact on t
 the left side, since a real halting configuration would have to be in both. With one or two remembered blocks
 on the left and 10 or 14 cells on the right, every pair of halting states is still in both (55 and 1,288).
 
+## The rule table is proved in Lean (27 December 2026)
+
+`lean/Table.lean` proves the rows of the rule table of `py/rules.py` for walls of any length and values of any size, with an
+arbitrary tape left of the place where the head turns round. Kernel only, axioms `propext` and `Quot.sound`. Three findings
+made it short:
+
+* **There are only two sweeps.** One bounce goes left once, turns round, and comes back. When the head has read a value c+1 it
+  stands on the last cell of the wall T left of it, and the tape right of it is `001001 (1000)^c 1001 R` (`inF`). What it does next does not
+  depend on R at all.
+* **On the way back there are three forms**: `outD` (ordinary bounce), `outB` (after a flip) and `outM` (just behind a
+  marker `<0>`). They do not depend on R either.
+* So `Ret T c o` ("after reading c+1 right of T, the head comes back as o, for every R") is a small calculus.
+  Turning points: `ret_merge`, `ret_shift`, `ret_marker`, `ret_flip`, `ret_flip_block`, `ret_flip_block4`, `ret_flip_inner`
+  (the added rule of the twin machine). Steps to the right of them: `ret_value`, `ret_push`, `ret_at_marker` with `markD_…` or
+  `markB_…`, `ret_bare`, `ret_flip_value`, `ret_flip_bare`, `ret_first_bare`. Right end: `bounce`, `flip_bounce`, `end_step_row`,
+  `bounce_turn`. `merge_row`, `shift_row`, `marker_row`, `flip_row` and `left_bounce_row` are rows for whole walls.
+
+This also explains the left bounce: a marker with a value v before it is read as v+1 (`in_marker`), so the left part makes an
+ordinary bounce of its own, and on the way out it gains one more. Several markers are the same step repeated, so nothing new is needed for them.
+
+The pieces of the sweeps are 45 generated theorems (`py/table_rules.py` writes `lean/Pieces.lean`).
+`py/check_table.py` reads the theorems as a program and compares it with the machine: of the first 28,384 bounces of the real run (3·10^9 steps) all but 12 go by a proved rule and equal the machine; the 12 are among the first 267.
+On 200,000 random walls with up to three irregular blocks a proved rule applies to 135,724 and gives the machine's result every time.
+
+**Not covered.** A wall that begins with a value (`[5] 0 ..`, where the left end has no single 1); a flip that comes to a
+marker `<S>` with S at least 1 and no separator before it, except behind the wall `0 1`; a push that is followed by a flip;
+blocks of 4k+3; and what a bounce does to a block `[4k]` in most places. A bounce by a proved rule never halts, so a halt can only happen at a wall that none of them covers.
+The proof does not say that the real run always stays on covered walls. That is the open part.
+
 ## The rule table written by hand (24 December 2026, afternoon)
 
 `py/bsim.py` learns its windows from the machine. **`py/rules.py`** is the same bounce with every rule

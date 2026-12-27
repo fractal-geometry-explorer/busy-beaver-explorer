@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "lemma",
+ "title": "The rule table of two mirror machines is proved for all sizes",
+ "text": "For two open machines with the same table in a mirror, one bounce of the head was known as a table of rules, checked by computer. The rules are now proved in Lean for tapes of any length: the head goes left once, turns round at the first irregular place, and comes back in one of three forms, whatever stands further right. Both machines stay open. What is missing is a proof that the run never meets a tape outside the table.",
+ "rests": "kernel",
+ "machines": [
+  "1RB0LE_0RC---_1RD0LA_1RE0RA_1LC0LF_0RC1LC",
+  "1RB0RF_1LC0RD_1LA0LD_1LE0RA_0LB---_0LB1RB"
+ ]
+}

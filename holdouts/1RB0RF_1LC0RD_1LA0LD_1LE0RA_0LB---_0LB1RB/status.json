@@ -10,7 +10,7 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 25 December 2026.",
+ "asof": "Status as of 27 December 2026.",
  "verdict": [
   "<b>The question is open, and the run is decoded.</b> At the growing end the tape is a list of numbers (blocks of 1s between single 0s), and one bounce of the head changes a few of them by a fixed rule table, the same as for the mirror twin <code>1RB0LE_0RC---_1RD0LA_1RE0RA_1LC0LF_0RC1LC</code> with one rule added. The table equals the machine at every bounce of the first 30,000 where it has a rule (all but 10, near the start). On its own it runs 2.1 billion bounces, about 1.7&middot;10<sup>19</sup> steps by estimate, without a halt. Nothing of the table is proved. A halt would need several markers close together; this run keeps two, far apart."
  ],
@@ -63,6 +63,12 @@
    "title": "The shift rules of a sweep",
    "text": "Going right, F turns each word x = 10111110 into y = 10011001 (26 steps a word, <code>right_pass</code>); going left, B turns them back (20 steps a word, <code>left_pass</code>); at the left end A starts the next pass over the leading segment (<code>left_end</code>). For every n and every tape around.",
    "where": "<code>lean/Rules.lean</code> (from <code>py/rules.py</code>)"
+  },
+  {
+   "level": "kernel",
+   "title": "The rule table of a bounce, for all sizes",
+   "text": "One bounce goes left over the wall once, turns round and comes back. The merge, the shift, the push, the marker step, the flip, the left bounce at a marker, the end step and the turn are proved for walls of any length and values of any size, with any tape left of the turning point. A bounce by one of these rules never halts. Not proved: that the real run only meets walls these rules cover. The table is this machine's in a mirror, with other names of the states; the added rule, a flip at a block <code>[4k]</code> inside the wall, is <code>ret_flip_inner</code>.",
+   "where": "<code>holdouts/1RB0LE_0RC---_1RD0LA_1RE0RA_1LC0LF_0RC1LC/lean/Table.lean</code> (<code>merge_row</code>, <code>shift_row</code>, <code>marker_row</code>, <code>flip_row</code>, <code>left_bounce_row</code>, <code>ret_push</code>, <code>ret_at_marker</code>, <code>ret_bare</code>); compared with the machine by <code>py/check_table.py</code>"
   },
   {
    "level": "heuristic",
