@@ -157,6 +157,15 @@ Small tapes do halt often. With random stacks and one block 51% halt within 300 
 (`py/listprog.py small`). So no simple rule of parity or remainder keeps the machine from halting: it had its chance in the
 first few hundred steps. A proof that it never halts would have to bound the height of the stack along this one irregular run.
 
+### Two proof ideas that cannot work
+
+* **"The list is too long to run out."** Take the first block 6, then any number of blocks 3, then a last block 2. Each step moves one block
+  to the stack, and the machine halts, whatever the stack is (`threes_halt`, kernel). So halting tapes have lists of every length, and a
+  proof has to use more about the run than how long its list is.
+* **"Some quantity stays fixed and rules out the last stop."** `py/invariants.py` searches all linear combinations, modulo 2, 3, 5 and 7, of 37
+  features of a stop (lengths, sums, alternating and weighted sums, counts by remainder mod 4, squares, products). None is conserved
+  along the run from blank tape. This covers those features only.
+
 ## Open, and next steps
 
 Open. The machine is now two rules on lists of numbers, proved in Lean with an exact halting condition. A halt is not to be expected.
@@ -178,6 +187,7 @@ happens before the blocks run out.
 | `lean/Bulk.lean` | the round trip on any list of blocks is a running XOR, in both modes (kernel) |
 | `lean/ListProg.lean` | the whole machine as a list program, for every tape, and `halts_iff` (kernel) |
 | `c/listprog.c` | the list program with exact step counts: against the machine, or alone for a long run |
+| `py/invariants.py` | the search for a conserved quantity of the list program |
 | `py/listprog.py` | the list program against the machine on random tapes; how often small tapes halt |
 | `py/xor_check.py` | the running-XOR rule checked letter by letter on the run (uses `tools/cafit/snapturn.c`) |
 | `c/endpert.c` | one letter changed near the right end: when the left end changes |

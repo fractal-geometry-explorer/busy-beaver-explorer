@@ -161,6 +161,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>At the stops where A reads a 0, the tape is a stack of run lengths on the left and a list of block lengths on the right. One step of the list program is a run of the machine, for every stack and every list, with both tape ends and every turn covered (<code>conf_next</code>). From blank tape (after 20 steps: stack 1, first block 3) the machine halts if and only if the list program reaches the first block 4 with no other blocks (<code>halts_iff</code>).</p>
         <p class="where"><code>lean/ListProg.lean</code></p>
       </div>
+      <div class="card">
+        <h3>A long list is no protection</h3>
+        <p>With the first block 6, any number of blocks 3 and a last block 2, the machine halts, whatever the stack is. So there are halting tapes with lists of every length, and a proof that the machine never halts has to use more than the length of its list.</p>
+        <p class="where"><code>threes_halt</code>, <code>lean/ListProg.lean</code></p>
+      </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
     <div class="cards">
@@ -211,6 +216,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>No halt in the first 1.01&middot;10<sup>13</sup> steps (list program)</h3>
         <p>The list program was run alone for 1,024,000 trips to the right end of the tape, with exact step counts. Before that it was compared with the machine at every stop of the first 10<sup>9</sup> steps (whole tape and step count) and on 20,000 random tapes.</p>
         <p class="where"><code>c/listprog.c run 1024000</code>, <code>c/listprog.c check 1e9</code>, <code>py/listprog.py check</code></p>
+      </div>
+      <div class="card">
+        <h3>No simple conserved quantity</h3>
+        <p>Of all linear combinations, modulo 2, 3, 5 and 7, of 37 features of a stop (lengths, sums, alternating and weighted sums, counts by remainder mod 4, squares, products), none stays fixed along the run from blank tape.</p>
+        <p class="where"><code>py/invariants.py</code></p>
       </div>
     </div>
     <h3><span class="tag t-heur">heuristic</span> Evidence only</h3>

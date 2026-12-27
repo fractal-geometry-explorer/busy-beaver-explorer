@@ -373,6 +373,42 @@ theorem last_halts (st : List Nat) : TM.Halts H174142.trans (conf st 4 []) := by
   obtain ⟨c, h2, h3⟩ := h2
   exact ⟨n + 6, c, steps_seq H174142.trans h1 h2, h3⟩
 
+/-! ## A long list is no protection -/
+
+theorem halts_of_next (p : List Nat × Nat × List Nat) (h : 3 ≤ p.2.1) (hh : TM.Halts H174142.trans (cf (next p))) :
+    TM.Halts H174142.trans (cf p) := by
+  obtain ⟨n, _, h1⟩ := conf_next p h
+  obtain ⟨m, c, h2, h3⟩ := hh
+  exact ⟨n + m, c, steps_seq H174142.trans h1 h2, h3⟩
+
+theorem next_five (st : List Nat) : next (st, 5, []) = (1 :: 1 :: st, 4, []) := by
+  simp [next, out, back, pop, hd, ones]
+
+theorem next_six_two (st : List Nat) : next (st, 6, [2]) = (1 :: 1 :: st, 5, []) := by
+  simp [next, out, back, pop, hd, ones]
+
+theorem next_six_three (st xs : List Nat) : next (st, 6, 3 :: xs) = (1 :: 1 :: st, 6, xs) := by
+  simp [next, out, back, pop, hd, ones]
+
+/-- The first block 6, any number of blocks 3 and a last block 2: the machine halts, whatever the stack is.  Each step
+moves one block to the stack.  So there are halting tapes with lists of every length, and no bound on the length of
+the list alone can show that the machine never halts. -/
+theorem threes_halt (k : Nat) : ∀ st, TM.Halts H174142.trans (cf (st, 6, List.replicate k 3 ++ [2])) := by
+  induction k with
+  | zero =>
+    intro st
+    have h4 : TM.Halts H174142.trans (cf (1 :: 1 :: 1 :: 1 :: st, 4, [])) := last_halts (1 :: 1 :: 1 :: 1 :: st)
+    rw [← next_five] at h4
+    have h5 := halts_of_next (1 :: 1 :: st, 5, []) (by show 3 ≤ 5; omega) h4
+    rw [← next_six_two] at h5
+    exact halts_of_next (st, 6, [2]) (by show 3 ≤ 6; omega) h5
+  | succ k ih =>
+    intro st
+    have h := ih (1 :: 1 :: st)
+    rw [← next_six_three] at h
+    rw [List.replicate_succ, List.cons_append]
+    exact halts_of_next (st, 6, 3 :: (List.replicate k 3 ++ [2])) (by show 3 ≤ 6; omega) h
+
 /-! ## From blank tape -/
 
 /-- The list program. -/

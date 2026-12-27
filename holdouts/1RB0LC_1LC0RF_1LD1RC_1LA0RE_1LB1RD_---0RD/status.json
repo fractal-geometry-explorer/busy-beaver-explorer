@@ -156,6 +156,18 @@
    "where": "<code>c/listprog.c</code>, README"
   },
   {
+   "level": "kernel",
+   "title": "A long list is no protection",
+   "text": "With the first block 6, any number of blocks 3 and a last block 2, the machine halts, whatever the stack is. So there are halting tapes with lists of every length, and a proof that the machine never halts has to use more than the length of its list.",
+   "where": "<code>threes_halt</code>, <code>lean/ListProg.lean</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "No simple conserved quantity",
+   "text": "Of all linear combinations, modulo 2, 3, 5 and 7, of 37 features of a stop (lengths, sums, alternating and weighted sums, counts by remainder mod 4, squares, products), none stays fixed along the run from blank tape.",
+   "where": "<code>py/invariants.py</code>"
+  },
+  {
    "level": "open",
    "title": "Does it halt from blank tape?",
    "text": "Not known. Lean reduces the question to a list program of two rules that halts exactly when its first block is 4 and no other block is left. A proof that it never halts has to show that the stack never takes in the whole list of blocks. In the run the stack stays below a few hundred cells while the list grows without end, but the list is irregular and no bound is proved.",
@@ -259,7 +271,8 @@
     "eyebrow": "Next",
     "heading": "What to try next",
     "html": [
-     "<p>To prove that the machine never halts, bound the stack. The way back stops at the first even run in an odd place, and the proof has to show that this always happens before the blocks run out. The blocks behave like a running XOR, so what is needed is a statement about one irregular sequence, and none is known.</p>"
+     "<p>To prove that the machine never halts, bound the stack. The way back stops at the first even run in an odd place, and the proof has to show that this always happens before the blocks run out. The blocks behave like a running XOR, so what is needed is a statement about one irregular sequence, and none is known.</p>",
+     "<p>Two short cuts are closed. A long list is no protection: with first block 6, then any number of 3s and a last 2, the machine always halts (proved in Lean). And a search through 37 simple features of the two lists found no quantity that stays fixed.</p>"
     ]
    },
    {
