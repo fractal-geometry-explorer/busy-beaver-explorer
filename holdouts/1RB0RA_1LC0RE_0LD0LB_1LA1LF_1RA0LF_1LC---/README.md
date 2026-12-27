@@ -336,12 +336,51 @@ and the slower bounds also failed only at 11 and 16 runs. So a steeper bound may
 **Why the bound helps at all.** The three halts with T = 8, T = 12 and T = 1.5 c + 4 come from the runs `111 109 2 111 110 2`,
 `115 113 2 115 115 115 114 2` and `119 117 2 11 113 109 109 110 2`. Each halts within that trip for every length of the moved run
 (the second) with the same remainder from 5, 9 and 17 cells up to 137. So these tapes are lost because of
-the remainders, whatever the lengths. An invariant has to exclude that an x-run and the last run are at 2 cells
-together with these remainders. A bound on the lengths does so only by making the runs count down for longer.
+the remainders, whatever the lengths. An invariant has to exclude such tapes, remainders included. A bound on the lengths does so only by making the runs count down for longer.
 
 **A property that fails alone.** In the first 400,000 trips the sum of two neighbouring runs is always at least 4 c + 9, where c is the number of runs
 behind the pair (the first run is left out). Random tapes with this property still halt in 5 to 7% of the cases
 within 400 trips, and most lose the property.
+
+## Short runs at the same time: a better rule (27 December 2026)
+
+**Steeper bounds.** `c/hunt.cpp` makes the same choices as `c/trips.cpp` but follows tapes with a short last run first.
+It finds a halt for the fixed bound T = 20 (tapes of at most 19 runs, 46,968 trips) and for T(c) = 1.75 c + 4 (at most 22 runs, 84,451
+trips); both ways were replayed by `py/trip_check.py`. For 2 c + 4 it found none in about 350 million tapes with up to 27 runs allowed.
+Each slower bound failed once the tapes were long enough, so 2 c + 4 may fail too.
+
+**The rule.** The halting tapes have several short runs inside at the same time, and the real tape hardly ever has. Call a run
+*inner* if at least 4 runs lie to its right and it is not the leftmost one. Rule S: when an inner run gets below 8 cells, no
+other inner run below 8 cells is less than 4 places away. Runs near the right end are free.
+
+| allowed | R | result |
+|---|---|---|
+| T = 8, rule S | 17 | 5,556,118 tapes, **all seen, no halt** (`FULL=1`) |
+| T = 8, rule S | 24 | stopped after 7,402,755 tapes (`FULL=1`) and 30,376,797 tapes (`FULL=0`), no halt so far |
+| T = 12, at most 1 inner run short | 21 | 64,896,721 tapes, all seen, no halt (`FULL=0`) |
+| T = 8, at most 2 inner runs short | 13 | **halt** |
+| T = 8, at most 1 short run with 5 or more behind it, the others free | 13 | **halt** |
+
+Under rule S the last run never gets below 4 cells. In the way to most halts found it counts down to 2.
+
+**How complete the lists are.** A halt found is a real one. "No halt" is weaker: `c/trips.cpp` and `FULL=0` try for each trip only one
+long run at its shortest length and all others 100 cells longer. `FULL=1` also tries lengths 4, 8 and 12 cells above the
+shortest and two runs at their shortest at once, and reaches more tapes (84,136 instead of 66,253 for rule S and R = 12).
+`FULL=2` adds three runs at once and more offsets, and reaches 85,729. So even `FULL=1` misses a few tapes, and the
+"no halt" rows of the previous section, all with one run at its shortest, are lower bounds of the same kind.
+
+**The real run.** `c/inner_short.cpp` followed it for 1,340,669,952 trips (28 runs). 168 times an inner run got below 8 cells in a trip that keeps
+the number of runs, and rule S held each time. The closest case is a distance
+of 4, once: `176515 63525 66753 19569 31249 7877 31701 1785 9 513 2374 115 3 23 7 195 5`. "At most one" does not hold, the
+same tape breaks it. With 12 cells in place of 8, rule S fails (distance 2). After a trip that added a run, two short
+inner runs once stood 2 places apart (`... 611 7 67 3 199 12040245 7 7`). The 3 has just become inner there, because a new run was
+added behind it. The search allows this too, since it asks for the rule only when a run gets short.
+
+**What this is worth.** It suggests to split the question in two. (1) No tape that can be reached under rule S halts, for any
+number of runs and any lengths. This speaks of remainders and short runs only, so
+a finite automaton may prove it. It is checked here up to 17 runs, for the lengths tried, and not proved. (2) The real run keeps rule S. This is a statement about
+exact lengths. It is only observed. The runs grow with the depth, so close pairs should get rarer, but no proof is in sight.
+Both together would show that the machine never halts.
 
 ## Halting
 

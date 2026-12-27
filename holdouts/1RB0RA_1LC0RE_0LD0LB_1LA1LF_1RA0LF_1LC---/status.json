@@ -27,7 +27,7 @@
   "route": "proof",
   "target": "receding",
   "model": "An exact ternary counter of run pairs read mod 4 with transfers that move a long run to the right end; a halt needs D to read 1 after a 1 on an alternating stretch of one cell, i.e. several long runs short at once, and the runs grow while the closest approaches (stretches of 2 or 3 cells) become rarer per trip.",
-  "proof": "An invariant is needed that excludes an x-run and the last run at 2 cells together with certain remainders. Finite automata that see lengths of 16 or more only mod 4 are excluded, because a halt is reachable for them. The same holds for a bound of c + 4 or 1.5 c + 4 cells, c the number of runs behind; 2 c + 4 has no halt up to 15 runs.",
+  "proof": "An invariant is needed that excludes an x-run and the last run at 2 cells together with certain remainders. Finite automata that see lengths of 16 or more only mod 4 are excluded, because a halt is reachable for them. The same holds for a bound of c + 4 or 1.5 c + 4 cells, c the number of runs behind; 1.75 c + 4 fails as well. The best lead is a rule on short inner runs: at least 4 places apart. It gives no halt up to 17 runs, and the real run keeps it as far as followed.",
   "basis": "status claims 'How close it comes to halting' (158 of length 2, 17 of length 3 in 3*10^12 steps), 'Every transfer of the first 10^14 steps ends saturated' (218 and 21 in 3,153,668 trips), and 'Tapes with the same residues and short runs halt' (no halt with every long run at least 8); my ratio: 2.2*10^-4 per trip to 3*10^12 steps, 2.5*10^-5 per trip after; one table with three sister machines started in other states; no halt to 10^79 steps, and none of 20,000 runs from blank tape halts when every run of 16 or more cells is redrawn mod 4 at every move",
   "confidence": "low"
  },
@@ -215,8 +215,14 @@
   {
    "level": "trusted",
    "title": "A bound that grows with the number of runs behind",
-   "text": "Let a run with c runs to its right count as long only from a bound on, and choose the long lengths anew before each trip, keeping remainders mod 4. With the bound c + 4 a halt is reachable from blank tape with 11 runs, with 1.5 c + 4 with 16 runs. With 2 c + 4 all 71,533,122 tapes with up to 15 runs are seen and none halts. This proves nothing about longer tapes, and the real tape gets more runs without end.",
+   "text": "Let a run with c runs to its right count as long only from a bound on, and choose the long lengths anew before each trip, keeping remainders mod 4. With the bound c + 4 a halt is reachable from blank tape with 11 runs, with 1.5 c + 4 with 16 runs. With 2 c + 4 a search with up to 15 runs finds 71,533,122 tapes and no halt. This proves nothing about longer tapes, and the real tape gets more runs without end.",
    "where": "<code>c/trips.cpp</code>, <code>py/trip_check.py</code>"
+  },
+  {
+   "level": "heuristic",
+   "title": "Short inner runs keep apart",
+   "text": "Call a run inner if at least 4 runs lie to its right and it is not the leftmost. Rule: when an inner run gets below 8 cells, no other inner run below 8 cells is less than 4 places away. A search over tapes with up to 17 runs under this rule, with longer lengths known only mod 4, finds 5,556,118 tapes and no halt (it tries many choices of lengths, not all). The real run keeps the rule for 1.34 billion trips. Neither part is proved for all time.",
+   "where": "<code>c/hunt.cpp</code>, <code>c/inner_short.cpp</code>"
   },
   {
    "level": "open",
@@ -254,7 +260,9 @@
   "g++ -O2 -std=c++17 -o reach holdouts/1RB0RA_1LC0RE_0LD0LB_1LA1LF_1RA0LF_1LC---/c/reach.cpp && ./reach 12 13 60000000 A way12",
   "python3 holdouts/1RB0RA_1LC0RE_0LD0LB_1LA1LF_1RA0LF_1LC---/py/way_check.py way12 12",
   "g++ -O2 -std=c++17 -o trips holdouts/1RB0RA_1LC0RE_0LD0LB_1LA1LF_1RA0LF_1LC---/c/trips.cpp && ADD=100 WAY=way ./trips 1 4 11 60000000 1",
-  "python3 holdouts/1RB0RA_1LC0RE_0LD0LB_1LA1LF_1RA0LF_1LC---/py/trip_check.py 1 4 way"
+  "python3 holdouts/1RB0RA_1LC0RE_0LD0LB_1LA1LF_1RA0LF_1LC---/py/trip_check.py 1 4 way",
+  "g++ -O2 -std=c++17 -o hunt holdouts/1RB0RA_1LC0RE_0LD0LB_1LA1LF_1RA0LF_1LC---/c/hunt.cpp && ADD=100 FULL=1 DI=4 CO=4 ./hunt 0 8 15 300 1",
+  "g++ -O2 -std=c++17 -o inner_short holdouts/1RB0RA_1LC0RE_0LD0LB_1LA1LF_1RA0LF_1LC---/c/inner_short.cpp && ./inner_short 60"
  ],
  "explainer": {
   "lede": "Nobody knows yet. This machine counts in base 3, least significant digit at the left end. Its tape is a row of long runs of alternating cells; each pair of neighbouring runs is a digit, valued by the run lengths mod 4, and every trip of the head from the left end and back adds one. The increment is proved, and so is the shuttle that carries a run to the far end when a digit's run is used up; the full transfer and an invariant are not.",
