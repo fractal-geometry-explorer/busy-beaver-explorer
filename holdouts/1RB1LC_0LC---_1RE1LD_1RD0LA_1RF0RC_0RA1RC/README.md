@@ -156,6 +156,14 @@ Whether it halts. It halts exactly if two neighbouring counters ever run out tog
 all five trip rules are now proved in Lean, for counters of any size and also with the wall or a counter of one
 copy next to the empty counter, and for any number of empty counters on one trip.
 
+## The wall-counter word map (27 December 2026)
+
+This table is the table of `1RB0RE_0RC1RE_1RD1LE_0LE---_1RA1LF_1RF0LC` with the states renamed (A B C D E F of that table are E F A B C D here), started in that table's state C. The word
+map of that machine's `lean/Visit.lean` (every visit as a rule on wall words) therefore applies here; its
+`lean/Kin.lean` (kernel) proves `never_halts_C_of_wIter`: **this machine never halts if the map can be applied for ever from the word
+reached at step 26.** The first 300 visits are checked by `decide`, and its `py/word_twin.py` follows the map 200,000
+visits from here, always defined.
+
 ## For later
 
 (1) The theorems for several empty counters on one trip ask for at least three copies (refill) or two (close) in the

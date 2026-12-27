@@ -128,6 +128,21 @@ theorem ret_pair_E {X : Tape} {G : Nat → Tape} {k pmin : Nat} (b : Nat) (h : R
   exact steps_congr trans (by omega) (steps_seq trans h1 (steps_seq trans h2 (steps_seq trans h3
     (steps_seq trans h4 h5))))
 
+/-- A `000` pair right before a wall `1` (gap `p ≥ 1` in front): the pair is passed and the head turns at once, in
+normal mode, so the pair is returned over as in `ret_pair_E`. -/
+theorem ret_pt (c : Nat) (R : Tape) :
+    Ret (cons false (cons false (cons true (rep (c + 1) [true, false] R))))
+      (fun p => rep (p - 1) [true, false] (app [true, true, false, true, false, false] (cons false (rep c [true, false] R))))
+      .F 22 1 := by
+  intro p L hp
+  obtain ⟨q, rfl⟩ : ∃ q, p = q + 1 := ⟨p - 1, by omega⟩
+  have h1 := e_cross (q + 1) L (cons false (cons false (cons false (cons true (rep (c + 1) [true, false] R)))))
+  have h2 := pass_pair (rep (q + 1) [false, true] L) (rep (c + 1) [true, false] R)
+  have h3 := el_pairleft (rep q [false, true] L) (cons false (rep c [true, false] R))
+  have h4 := fl_pair q L (app [true, true, false, true, false, false] (cons false (rep c [true, false] R)))
+  simp only [Nat.add_sub_cancel]
+  exact steps_congr trans (by omega) (steps_seq trans h1 (steps_seq trans h2 (steps_seq trans h3 h4)))
+
 /-! ## Any visit -/
 
 /-- What the right sweep passes: a wall `0` with gap `m + 1`, or a `000` pair (two walls `0`, no gap) with gap
@@ -142,6 +157,7 @@ inductive Tn where
   | one (c : Nat) (R : Tape)
   | ann (c : Nat) (R : Tape)
   | ovf
+  | pt (c : Nat) (R : Tape)
 
 def encI : List It → Tape → Tape
   | [], X => X
@@ -152,6 +168,7 @@ def encT : Tn → Tape
   | .one c R => cons true (rep (c + 1) [true, false] R)
   | .ann c R => cons false (cons true (rep (c + 1) [true, false] R))
   | .ovf => blank
+  | .pt c R => cons false (cons false (cons true (rep (c + 1) [true, false] R)))
 
 structure Res where
   G : Nat → Tape
@@ -164,6 +181,8 @@ def resT : Tn → Res
   | .one c R => ⟨fun p => rep p [true, false] (app [true, false] (cons false (rep c [true, false] R))), .E, 6, 0, True⟩
   | .ann c R => ⟨fun p => rep p [true, false] (app [true, false] (rep (c + 1) [true, false] R)), .E, 6, 0, True⟩
   | .ovf => ⟨fun p => rep p [true, false] (app [true, true, false, false] blank), .F, 10, 0, True⟩
+  | .pt c R => ⟨fun p => rep (p - 1) [true, false] (app [true, true, false, true, false, false]
+      (cons false (rep c [true, false] R))), .F, 22, 1, True⟩
 
 def resI : It → Res → Res
   | .one m, r =>
@@ -184,6 +203,7 @@ theorem resT_ret (t : Tn) : Ret (encT t) (resT t).G (resT t).st (resT t).k (resT
   | one c R => exact ⟨ret_of_turn (turn_one c R), Or.inl rfl, by simp [resT]⟩
   | ann c R => exact ⟨ret_of_turn (turn_annihilate c R), Or.inl rfl, by simp [resT]⟩
   | ovf => exact ⟨ret_overflow, Or.inr rfl, by simp [resT]⟩
+  | pt c R => exact ⟨ret_pt c R, Or.inr rfl, by simp [resT]⟩
 
 theorem res_ret (t : Tn) : ∀ is : List It, (res is t).ok →
     Ret (encI is (encT t)) (res is t).G (res is t).st (res is t).k (res is t).pmin ∧
@@ -255,17 +275,20 @@ inductive Tw where
   | one (c : Nat) (rest : List (Bool × Nat))
   | ann (c : Nat) (rest : List (Bool × Nat))
   | ovf
+  | pt (c : Nat) (rest : List (Bool × Nat))
 
 def toT : Tw → Tn
   | .one c r => .one c (encW r)
   | .ann c r => .ann c (encW r)
   | .ovf => .ovf
+  | .pt c r => .pt c (encW r)
 
 /-- The walls of a visit that passes `is` and turns at `t`. -/
 def wIn : List It → Tw → List (Bool × Nat)
   | [], .one c r => (true, c + 1) :: r
   | [], .ann c r => (false, 0) :: (true, c + 1) :: r
   | [], .ovf => []
+  | [], .pt c r => (false, 0) :: (false, 0) :: (true, c + 1) :: r
   | .one m :: is, t => (false, m + 1) :: wIn is t
   | .pair b :: is, t => (false, 0) :: (false, b + 1) :: wIn is t
 
@@ -284,6 +307,7 @@ def wT : Tw → WR
   | .one c r => ⟨1, 0, (false, c) :: r⟩
   | .ann c r => ⟨c + 2, 0, r⟩
   | .ovf => ⟨0, 0, [(true, 1)]⟩
+  | .pt c r => ⟨0, 1, (true, 2) :: (false, 0) :: (false, c) :: r⟩
 
 def wI : It → St → WR → WR
   | .one m, st, w =>
@@ -316,6 +340,9 @@ theorem G_eq (t : Tw) : ∀ is : List It, (res is (toT t)).ok →
       congr 1
       show cons true (cons true (cons false (cons false blank))) = cons true (cons true (cons false blank))
       rw [cons_false_blank, cons_false_blank]
+    | pt c r =>
+      refine ⟨rfl, fun p _ => ?_⟩
+      rfl
   | i :: is, hok => by
     have hres : res (i :: is) (toT t) = resI i (res is (toT t)) := rfl
     have hw : wres t (i :: is) = wI i (res is (toT t)).st (wres t is) := rfl
@@ -390,6 +417,7 @@ def wparse : List (Bool × Nat) → Option (List It × Tw)
   | (false, m + 1) :: r => (wparse r).map fun x => (.one m :: x.1, x.2)
   | (false, 0) :: (true, c + 1) :: r => some ([], .ann c r)
   | (false, 0) :: (false, b + 1) :: r => (wparse r).map fun x => (.pair b :: x.1, x.2)
+  | (false, 0) :: (false, 0) :: (true, c + 1) :: r => some ([], .pt c r)
   | (false, 0) :: _ => none
 
 theorem wparse_wIn : ∀ (ws : List (Bool × Nat)) (is : List It) (t : Tw), wparse ws = some (is, t) → wIn is t = ws
@@ -405,7 +433,11 @@ theorem wparse_wIn : ∀ (ws : List (Bool × Nat)) (is : List It) (t : Tw), wpar
   | [(false, 0)], _, _, h => by simp [wparse] at h
   | (false, 0) :: (true, 0) :: _, _, _, h => by simp [wparse] at h
   | (false, 0) :: (true, c + 1) :: r, is, t, h => by simp [wparse] at h; obtain ⟨rfl, rfl⟩ := h; rfl
-  | (false, 0) :: (false, 0) :: _, _, _, h => by simp [wparse] at h
+  | (false, 0) :: (false, 0) :: (true, 0) :: _, _, _, h => by simp [wparse] at h
+  | (false, 0) :: (false, 0) :: (true, c + 1) :: r, is, t, h => by
+    simp [wparse] at h; obtain ⟨rfl, rfl⟩ := h; rfl
+  | (false, 0) :: (false, 0) :: (false, _) :: _, _, _, h => by simp [wparse] at h
+  | [(false, 0), (false, 0)], _, _, h => by simp [wparse] at h
   | (false, 0) :: (false, b + 1) :: r, is, t, h => by
     simp only [wparse, Option.map_eq_some_iff] at h
     obtain ⟨⟨is', t'⟩, h1, h2⟩ := h

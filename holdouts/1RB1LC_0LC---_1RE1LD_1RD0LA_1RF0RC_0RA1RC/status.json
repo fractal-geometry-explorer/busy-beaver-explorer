@@ -137,6 +137,12 @@
    "where": "<code>c/list_acc.c</code>, <code>c/list_table.c 1e11 3</code>, <code>py/table_check.py</code>, <code>py/table_random.py 2 60000</code>"
   },
   {
+   "level": "kernel",
+   "title": "The wall-counter word map decides it",
+   "text": "This machine is <code>1RB0RE_0RC1RE_1RD1LE_0LE---_1RA1LF_1RF0LC</code> with the states renamed (A B C D E F of that table are E F A B C D here), started in that table's state C. Lean proves the whole visit rule of that table as a map on wall words, and here: this machine never halts if the map can be applied for ever from the word <code>(0, [0]1 [1]1)</code> reached at step 26. The first 300 visits are defined (<code>decide</code>), and 200,000 in a trusted run. The map fails only where a halt can start, so the question is now whether it is always defined.",
+   "where": "<code>never_halts_C_of_wIter</code>, <code>holdouts/1RB0RE_0RC1RE_1RD1LE_0LE---_1RA1LF_1RF0LC/lean/Kin.lean</code>"
+  },
+  {
    "level": "open",
    "title": "Does it halt from blank tape?",
    "text": "Not known. The machine is a map on lists of numbers with five rules: the drain step is proved in Lean, the other four are exact on every trip checked but not proved. It halts exactly if two neighbouring counters run out together, and nothing found rules that out or reaches it in 10<sup>11</sup> trips.",

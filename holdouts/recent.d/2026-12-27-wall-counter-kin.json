@@ -1,0 +1,9 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "structure",
+ "title": "One wall-counter word map for three holdouts",
+ "text": "1RB1LF_1RC0RA_0RD1RA_1RE1LA_0LA---_1RF0LD and 1RB1LC_0LC---_1RE1LD_1RD0LA_1RF0RC_0RA1RC have the table of the wall counter 1RB0RE_0RC1RE_1RD1LE_0LE---_1RA1LF_1RF0LC with the states renamed and other start states. Lean now carries the proved visit map over to both: each never halts as long as the map stays defined from its own first visit word. The map needed one more case for this (a 000 pair right before a wall). All three stay open.",
+ "rests": "Lean kernel; the long runs of the map are trusted computation",
+ "machines": ["1RB1LF_1RC0RA_0RD1RA_1RE1LA_0LA---_1RF0LD", "1RB1LC_0LC---_1RE1LD_1RD0LA_1RF0RC_0RA1RC", "1RB0RE_0RC1RE_1RD1LE_0LE---_1RA1LF_1RF0LC"]
+}

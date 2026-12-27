@@ -97,7 +97,8 @@ whose gaps were frozen early (29,573 at visit 10^37, 786,881 at 2.7*10^31; the s
 - the return mode is just the state at a 1: E (normal) or F (D-mode). Ten short runs (`rfl`) and the crossings give
   the four return steps: a wall in either mode (`ret_one_E`, `ret_one_F`), a pair in D-mode (back to normal, the gaps
   merge: `ret_pair_F`), a pair in normal mode with gap at least 2 in front (to D-mode, `a [0] 0 [0] b -> (a-1) [1] 2 [0]
-  b`: `ret_pair_E`); the overflow returns in D-mode (`ret_overflow`), and a D-mode return adds a new lowest wall at
+  b`: `ret_pair_E`), a pair right before a wall `1` (gap at least 1 in front, the head turns at the wall at once and
+  returns over the pair to D-mode: `ret_pt`); the overflow returns in D-mode (`ret_overflow`), and a D-mode return adds a new lowest wall at
   the left end (`end_D`, `visit_F`);
 - `visit_word_E`, `visit_word_F`: the visit as a rule on wall words, for any walls, gaps and turn; `wstep` is the
   resulting map on `(a0, walls)` (trailing empty walls dropped), `wstep_sound` its proof;
@@ -109,6 +110,14 @@ walls `0` with no gaps, and on words that do not occur. `py/word_twin.py` (trust
 on 13,920 random wall words (word and step count, all equal) and iterates it 200,000 visits from `w0` (3.3·10^10 steps,
 always defined). Not in Lean: that the undefined cases really halt (the converse), and any invariant on the gaps.
 
+`lean/Kin.lean` (kernel; axioms propext, Quot.sound) carries this over to the two holdouts with the same table and other
+start states, by the renaming lemma `halts_rename` of the library: `never_halts_from` (any start state, any reached visit
+word), `never_halts_180268_of_wIter` for `1RB1LF_1RC0RA_0RD1RA_1RE1LA_0LA---_1RF0LD` (start E of this table, first visit
+word `wE = (0, [0]4 [1]1)` at step 71) and `never_halts_C_of_wIter` for `1RB1LC_0LC---_1RE1LD_1RD0LA_1RF0RC_0RA1RC`
+(start C, `wC = (0, [0]1 [1]1)` at step 26); `first_visits_E`, `first_visits_C`: 300 visits each by `decide`. From both
+words `py/word_twin.py` iterates the map 200,000 visits (2.8·10^10 and 2.6·10^10 steps), always defined; the start E run
+needs the `ret_pt` case at its 17th visit.
+
 ## Status
 
 Open. Decoded: a binary counter of domain walls (above). Halting needs three walls `00` in a row, which needs the
@@ -119,8 +128,8 @@ all parameters, the crossing rules, the halting configurations, no halt in 10^4 
 ## For later
 
 Done (27 December): every visit is in Lean, and the machine never halts if the word map `wstep` is defined for
-ever (`lean/Visit.lean`). Next: the converse (the undefined words halt), and the two relatives with this table
-(`1RB1LF_1RC0RA_0RD1RA_1RE1LA_0LA---_1RF0LD`, `1RB1LC_0LC---_1RE1LD_1RD0LA_1RF0RC_0RA1RC`) carried over by renaming. A non-halting proof needs an invariant on the gaps at the moment a `000` pair forms; the gaps
+ever (`lean/Visit.lean`), and the same for the two relatives with this table (`lean/Kin.lean`). Next: the converse
+(the undefined words halt). A non-halting proof needs an invariant on the gaps at the moment a `000` pair forms; the gaps
 there look like frozen arithmetic of the early run, not like random numbers, so a proof is not hopeless.
 
 ## Reproduce

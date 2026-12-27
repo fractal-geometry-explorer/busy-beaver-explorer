@@ -151,6 +151,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>Four steps before any halting configuration the head is in state A on <code>0 0 0 0 1</code> (E is entered only from D on 0, D next to a 1 only from C on 0, C only from B on 0, B only from A on 0).</p>
         <p class="where"><code>halt_needs_four_zeros</code>, <code>lean/Halting.lean</code></p>
       </div>
+      <div class="card">
+        <h3>The wall-counter word map decides it</h3>
+        <p>This machine is <code>1RB0RE_0RC1RE_1RD1LE_0LE---_1RA1LF_1RF0LC</code> with the states renamed (A B C D E F of that table are B C D E A F here), started in that table's state E. Lean proves the whole visit rule of that table as a map on wall words, and here: this machine never halts if the map can be applied for ever from the word <code>(0, [0]4 [1]1)</code> reached at step 71. The first 300 visits are defined (<code>decide</code>), and 200,000 in a trusted run. The map fails only where a halt can start, so the question is now whether it is always defined.</p>
+        <p class="where"><code>never_halts_180268_of_wIter</code>, <code>holdouts/1RB0RE_0RC1RE_1RD1LE_0LE---_1RA1LF_1RF0LC/lean/Kin.lean</code></p>
+      </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
     <div class="cards">

@@ -47,12 +47,15 @@ def parse(ws):
         if s2==1:
             if g2==0: return None
             return its,('ann',g2-1,ws[i+2:])
-        if g2==0: return None
+        if g2==0:
+            if i+2<len(ws) and ws[i+2][0]==1 and ws[i+2][1]>=1: return its,('pt',ws[i+2][1]-1,ws[i+3:])
+            return None
         its.append(('pair',g2-1)); i+=2
 def resT(t):
     k,c,r=t
     if k=='ovf': return dict(st='F',k=10,pmin=0,ok=True), (0,0,[(1,1)])
     if k=='one': return dict(st='E',k=6,pmin=0,ok=True),(1,0,[(0,c)]+r)
+    if k=='pt': return dict(st='F',k=22,pmin=1,ok=True),(0,1,[(1,2),(0,0),(0,c)]+r)
     return dict(st='E',k=6,pmin=0,ok=True),(c+2,0,r)
 def res(its,t):
     if not its: return resT(t)

@@ -119,6 +119,14 @@ the perturbation test above.
 | 3,615,800,087 | 16381, 2076, 484, 12450, 12898, 12072, 6262, 1268, 14430, 960, 106, 104, 142 |
 | 4,521,240,425 | 12541, 4636, 12868, 12528, 12386, 11816, 6134, 1204, 14398, 944, 98, 100, 140 |
 
+## The wall-counter word map (27 December 2026)
+
+This table is the table of `1RB0RE_0RC1RE_1RD1LE_0LE---_1RA1LF_1RF0LC` with the states renamed (A B C D E F of that table are B C D E A F here), started in that table's state E. The word
+map of that machine's `lean/Visit.lean` (every visit as a rule on wall words) therefore applies here; its
+`lean/Kin.lean` (kernel) proves `never_halts_180268_of_wIter`: **this machine never halts if the map can be applied for ever from the word
+reached at step 71.** The first 300 visits are checked by `decide`, and its `py/word_twin.py` follows the map 200,000
+visits from here, always defined.
+
 ## For later
 
 Where this stopped: the left-end macro state (x; bits; blocks) and its decrement are exact and in Lean for every

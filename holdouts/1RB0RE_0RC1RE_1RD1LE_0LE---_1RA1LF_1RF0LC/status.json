@@ -103,8 +103,8 @@
   {
    "level": "kernel",
    "title": "Every visit, and no halt while the word map is defined",
-   "text": "Lean proves the whole rule table of the visit for every list of walls and gaps: walls and <code>000</code> pairs passed on the way out, a turn at a wall <code>1</code>, an annihilation or the overflow, and the way back in normal mode or in D-mode (a pair switches the mode, the overflow returns in D-mode, a D-mode return adds a new lowest wall). The result is a map on wall words; the machine never halts if this map can be applied for ever from the word reached at step 38. The map is undefined only where a halt can start (a pair returned in normal mode with a gap of 1 in front, or three walls <code>00</code> with no gaps). Checked against the machine on 13,920 random words and for 200,000 visits from blank tape.",
-   "where": "<code>wstep_sound</code>, <code>never_halts_of_wIter</code>, <code>lean/Visit.lean</code>; <code>py/word_twin.py</code>"
+   "text": "Lean proves the whole rule table of the visit for every list of walls and gaps: walls and <code>000</code> pairs passed on the way out, a turn at a wall <code>1</code>, an annihilation or the overflow, and the way back in normal mode or in D-mode (a pair switches the mode, the overflow returns in D-mode, a D-mode return adds a new lowest wall). The result is a map on wall words; the machine never halts if this map can be applied for ever from the word reached at step 38. The map is undefined only where a halt can start (a pair returned in normal mode with a gap of 1 in front that is not right before a wall <code>1</code>, or three walls <code>00</code> with no gaps). The same map decides the two holdouts with this table and other start states (<code>lean/Kin.lean</code>). Checked against the machine on 14,045 random words and for 200,000 visits from blank tape.",
+   "where": "<code>wstep_sound</code>, <code>never_halts_of_wIter</code>, <code>lean/Visit.lean</code>; <code>py/word_twin.py</code>, <code>never_halts_from</code>, <code>lean/Kin.lean</code>"
   },
   {
    "level": "trusted",
