@@ -671,6 +671,10 @@ at width 64,543,873,025 the old block has lost one digit and a new, far longer b
 old form one level up by width 64,543,873,302; the other 24 were followed for about 45 to 285 widths behind the filling, without a halt, and then given up. This is computed, not proved in Lean. Details:
 [`tools/trio/`](../../tools/trio/README.md#the-real-tape-of-the-third-machine-passes-its-filling-27-december-2026).
 
+**The state of the new counter does not matter.** It cannot be computed (it depends on the wipes of all earlier widths), but starting from all 81 states
+and trying every remainder of the unknown number of looks gives a closed list of 411 forms, none of which halts (`tools/trio/tailsys.py`). So, as a
+computation and not a proof, the machine does not halt before the new block fills, near width 2^64,543,873,030.
+
 ## Pages
 
 - [`pages/holdouts/1RB1RF_1LC0LB_1RE1LD_1RE0LB_1RA0RE_---0RC/explainer.html`](../../pages/holdouts/1RB1RF_1LC0LB_1RE1LD_1RE0LB_1RA0RE_---0RC/explainer.html)

@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "computation",
+ "title": "Behind the filling, every state of the new counter is harmless",
+ "text": "After its filling near width 6.45·10^10, 1RB1RF_1LC0LB_1RE1LD_1RE0LB_1RA0RE_---0RC has a new 4-digit counter in one of 81 states, and which one cannot be computed. A closed list of 411 forms, found by trying every remainder of the unknown numbers from every state, contains no halt. So the machine does not halt before its new block fills, near width 2^64,543,873,030. It stays open.",
+ "rests": "a computation with sampled block lengths; not a Lean proof",
+ "machines": [
+  "1RB1RF_1LC0LB_1RE1LD_1RE0LB_1RA0RE_---0RC"
+ ]
+}

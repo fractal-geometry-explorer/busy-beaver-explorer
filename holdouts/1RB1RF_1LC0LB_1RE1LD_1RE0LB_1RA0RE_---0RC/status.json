@@ -268,6 +268,12 @@
    "where": "<code>tools/trio/pow3.cpp</code>, <code>tools/trio/symjoints.py</code>, <code>tools/trio/README.md</code>"
   },
   {
+   "level": "trusted",
+   "title": "No state of the new counter halts: the machine runs on until its new block fills",
+   "text": "Which of the 81 states the new counter is in cannot be computed: it depends on the wipes of all 6.45&middot;10<sup>10</sup> earlier widths. But it does not matter. In every width the new long block sends on nothing or 5 visits in E, and then a very large number of looks. Trying every remainder of that number from all 81 states, and again from every form that comes out, gives a closed list of 411 forms, and none halts. So the machine does not halt before the new block fills, near width 2<sup>64,543,873,030</sup>. This is a computation with sampled lengths, not a proof; three choices of remainders give the same list, and the tapes of the real run are in it.",
+   "where": "<code>tools/trio/tailsys.py</code>, <code>tools/trio/README.md</code>"
+  },
+  {
    "level": "open",
    "title": "Does it halt from blank tape?",
    "added": true,

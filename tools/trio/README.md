@@ -389,9 +389,9 @@ from other digits (K = 64,543,872,960) and other lengths of the last block gives
 **Behind the filling.** The state of the new 4-digit counter depends on the exact length of the last block modulo 81, that is on the wipes of all
 earlier widths, which cannot be computed this way. So all 81 cases were run on, and none was seen to halt. In 57 of them, by width 64,543,873,302, the counter comes to at most 3 digits: the form of `Width.lean` one level up, where the same argument would keep the machine
 running until the new block fills, near width 2^(6.45·10^10). (`Width.lean` is not stated for two long blocks, so that is not proved.)
-In the other 24 the 4-digit counter breaks at a half-cleared digit and the tape takes other forms; these were given up between widths
-64,543,873,072 and 64,543,873,310, where the last block holds a number that mixes many widths and is too long for `pow3`. So what happens
-in them is open.
+In the other 24 the 4-digit counter breaks at a half-cleared digit and the tape takes other forms; these runs were given up between widths
+64,543,873,072 and 64,543,873,310, where the last block holds a number that mixes many widths and is too long for `pow3`. The next section
+covers them.
 
 **Checks.** `symjoints.py test` compares it with `joints.py` on shortened tapes, digit for digit over 52 widths, on random lengths and on five tapes
 that halt: no disagreement (it leaves out about 1 in 50). `symjoints.py server` compares the answers of `pow3` with Python integers on
@@ -405,6 +405,37 @@ g++ -O3 -march=native -fopenmp -o pow3 pow3.cpp
 python3 symjoints.py test 30 1                                          # half a minute
 ./pow3 build DIR 100003 && python3 symjoints.py server DIR 100003 100   # pow3 against Python
 python3 symjoints.py real DIR 64543872960 40722649898 360 split 64543873020     # makes the digits first; hours
+```
+
+## The state of the new counter does not matter (27 December 2026)
+
+**Which of the 81 states is the real one** is out of reach. It depends on the length of the last block modulo 81, which is a sum over all 6.45·10^10
+earlier widths, and each term needs all base-3 digits of its own power of 2: about 10^21 digits in total. No linear count that
+is kept by both visits and looks gives a short cut: such a count modulo m would have to weigh all digits alike, and then it is 0.
+
+**But all states behave.** A long block that is wiped sends on either nothing or 5 visits in `E`, and then a very large number n of looks. `tailsys.py`
+puts this in front of every state of the counter and tries every remainder of n modulo 1458, with many lengths of the blocks, then does the same with
+every form that comes out. **The list closes after 5 steps with 411 forms, and nothing halts:**
+
+| forms | behind the new long block (`[4]`: a block of 4 digits, `[L]`: a long block) |
+|---|---|
+| 81 | `011 [4] 011 [L]`, the start |
+| 27, 9 | `011 [3] 011 [L]`, `011 [2] 011 [L]`: the counter has become shorter |
+| 45 | `011 [2]`, one of five words such as `01100111011`, `[L]`: the counter has broken; a passing form |
+| 6 | `011 [1] (011)^5 [L]` |
+| 243 | `011 [1] (011)^5 [L] 011 [4] 011 [L]` |
+
+So the tape ends in the old form with a shorter counter, in `011 [1] (011)^5 [L]`, or in the last form, whose 4-digit counter is never looked at again.
+It leaves none of these before a long block fills. Together with the run through the filling this says: **the machine does not halt
+before its new block fills**, near width 2^64,543,873,030, that is not in its first 2^(2^64,543,873,000) steps.
+
+This is a computation, not a proof. It takes for granted that n matters only through its remainders and its size against the block lengths, and tries
+these by sampling: other seeds and all remainders modulo 4374 and 5040 give the same 411 forms. All 63 tapes in the logs of the two real
+runs that show the digits of the counter are in the list, and the 24 cases that were given up had only the shapes in it. On 10,423 random runs of up to 4,000 widths with
+random n nothing halts either. The halts of made-up fillings come from a short block that fills again soon; the real new block is not short.
+
+```sh
+python3 tailsys.py                     # half a minute; other remainders: tailsys.py 4374 11
 ```
 
 ## Checks
