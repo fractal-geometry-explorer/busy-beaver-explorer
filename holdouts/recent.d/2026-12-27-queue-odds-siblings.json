@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "analysis",
+ "title": "Two holdouts get the halting outlook of their shared table",
+ "text": "1RB0LC_1LA0RD_0RB0LF_1RA1RE_1RC---_1LC0LB and 1RB0LC_1LA0RD_1LB1LF_0LA0RE_1RD0RA_1LD--- are the table of 1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC started in other states, and the queue model there was measured for all three starts. Their halting outlook now matches it: probably halts, but far out of reach (a rough estimate of about 10^150 steps). A heuristic, not a proof.",
+ "rests": "heuristic",
+ "machines": [
+  "1RB0LC_1LA0RD_0RB0LF_1RA1RE_1RC---_1LC0LB",
+  "1RB0LC_1LA0RD_1LB1LF_0LA0RE_1RD0RA_1LD---"
+ ]
+}
