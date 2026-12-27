@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "structure",
+ "title": "A return through a long gap needs many blocks",
+ "text": "For 1RB0LE_1RC0RF_0RD0RB_1RE0RC_1LA0LA_1RA--- a halt needs the head to come back to the first word of the tape through a long gap. Lean now proves that a gap of 6*10^m pairs of cells can only be crossed after the head has passed at least m separators between blocks, however long the blocks are. The proof is a closed list of 2,786 weighted cases and an induction. A search suggests that the true factor is 3 instead of 10. The machine is still open.",
+ "rests": "Lean kernel",
+ "machines": [
+  "1RB0LE_1RC0RF_0RD0RB_1RE0RC_1LA0LA_1RA---"
+ ]
+}

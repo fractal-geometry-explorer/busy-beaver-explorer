@@ -72,6 +72,7 @@ passes over the prefix.
 - `gap_trip`, `gap_law`, `stay0`, `stay2` (`lean/Walls.lean`): the same rule for long gaps inside the word (see "Long gaps are walls");
 - `way_back`, `after_trip`, `never_halts` (`lean/WayBack.lean`): only a trip into the first word can halt (see "The way back cannot halt");
 - `far_back` (`lean/GapBound.lean`): a long gap is safe from a short stretch behind it (see "How far the head can come back");
+- `blocks_needed` (`lean/BlockCount.lean`): a return through a long gap needs many blocks behind it, however long they are (same section);
 - `turn_join`, `sweep_join`, `sweeps_join` (`lean/Short.lean`) and `left_table` (`lean/LeftTable.lean`): see "A gap that is too short".
 
 **Lean, native_decide**: `blank_runs_native`, no halt in 10^7 steps (`lean/Blank.lean`).
@@ -98,6 +99,7 @@ python3 holdouts/1RB0LE_1RC0RF_0RD0RB_1RE0RC_1LA0LA_1RA---/py/check_map.py far 6
 python3 holdouts/1RB0LE_1RC0RF_0RD0RB_1RE0RC_1LA0LA_1RA---/py/check_walls.py   # the rule for gaps inside the word, 10 seconds
 python3 holdouts/1RB0LE_1RC0RF_0RD0RB_1RE0RC_1LA0LA_1RA---/py/way_back.py   # the 374 cases of the way back, 2 seconds
 python3 holdouts/1RB0LE_1RC0RF_0RD0RB_1RE0RC_1LA0LA_1RA---/py/gap_bound.py   # the 834 weighted cases behind the bound for returns, 1 second
+python3 holdouts/1RB0LE_1RC0RF_0RD0RB_1RE0RC_1LA0LA_1RA---/py/block_count.py   # the 2,786 weighted cases that count blocks, 2 seconds
 g++ -O2 -pthread -o leftparts holdouts/1RB0LE_1RC0RF_0RD0RB_1RE0RC_1LA0LA_1RA---/c/leftparts.cpp && ./leftparts test && ./leftparts 3000   # 693,470 left parts, no halt, 10 seconds
 python3 holdouts/1RB0LE_1RC0RF_0RD0RB_1RE0RC_1LA0LA_1RA---/py/no_cut_works.py 65 67 5 3 5 1 5 3 3 1 7 1 7 7 3 5 3 1 5   # no table with cut 65, 15 seconds
 holdouts/1RB0LE_1RC0RF_0RD0RB_1RE0RC_1LA0LA_1RA---/lean/check_table.sh          # the 83 words, 3 minutes
@@ -117,6 +119,8 @@ g++ -O2 -o exactcycles holdouts/1RB0LE_1RC0RF_0RD0RB_1RE0RC_1LA0LA_1RA---/c/exac
 | `lean/WayBack.lean` | the way back over any blocks: closed list of 374 cases without a halt |
 | `py/way_back.py` | finds that list, compares it with the Lean file and tests it on random runs |
 | `lean/GapBound.lean` | how far the head can come back into a gap: closed list of 834 cases with weights |
+| `lean/BlockTable.lean`, `lean/BlockCount.lean` | the same with only the pairs `00` between the blocks counted: list of 2,786 cases, and the induction (in `check_table.sh`) |
+| `py/block_count.py` | finds that list and compares it with the Lean file |
 | `py/gap_bound.py` | finds that list, compares it with the Lean file and tests the bound on rows of blocks |
 | `lean/LeftTable.lean`, `lean/check_table.sh` | the closed table of 83 words for the leftmost word (3 minutes) |
 | `py/left_words.py` | finds the 83 words |
@@ -326,12 +330,20 @@ A halt needs the head to come back to the first word, so it has to cross the fir
   So each further block allows about three times as much. All blocks up to size 12 were tried for k <= 5; the larger ones come from a search that builds longer rows from shorter ones. In that search a block
   at least as long as the return from behind it always stopped the head at once. If this pattern goes on, a gap of 10,000 zeros (5,000 pairs) needs at least eight blocks behind it,
   each fitted to the ones after it. In the complete lists up to that size at most two neighbouring blocks run out together, and the head went back at most 5 pairs.
-* **What is left.** The theorem allows a return when the stretch behind the gap is long, and in the real run it is. It has to be combined with the way the gaps change from cycle to cycle.
+* **Many blocks are needed** (`blocks_needed` in `lean/BlockCount.lean`, kernel only, 27 December 2026). Long blocks do not help. Let the head stand in state D behind a gap of G pairs `00`, with G + 2 >= 6 * 10^m.
+  If the machine halts from there, then at some time the head stands at an untouched pair with at least m pairs `00` of the right side behind it. These are the pairs that separate the blocks.
+  So a gap of 12,000 zeros needs three of them, and every factor of 10 needs one more. The proof has three parts:
+  - A list of 2,786 weighted cases (`lean/BlockTable.lean`, `py/block_count.py`) in which only two things cost anything: a separating pair costs 14, and a pair `10` costs 9 if the head runs over it in state C or D.
+  - In both states the head runs through the whole rest of the block. State D leaves a gap of that length. State C first turns the pairs into `01`, and soon after that the head runs over the same pairs in state D (`run_c`).
+  - So a long run gives a new long gap that protects itself, by induction. If all runs are short, the costs are too small for the first gap.
+
+  The true factor seems to be 3 instead of 10 (table above).
+* **What is left.** Both theorems allow a return when the blocks behind the gap fit together. They have to be combined with the way the gaps change from cycle to cycle.
 
 ## For later
 
-- **The bound by the number of blocks.** Prove that a block at least as long as the return from behind it stops the head, and that k blocks allow at most 3^k - 1 pairs. `far_back` alone is not enough, because the
-  head may touch a part of a long block.
+- **Which rows of blocks bring the head back?** `blocks_needed` only counts them. In the search every block that let the head through was shorter than the return from behind it. Prove that with the sharp factor 3, and
+  write the condition as inequalities between the block sizes. Then compare it with the block sizes that the gaps g' = (3g - h)/2 can produce.
 - **Which numbers can occur?** The gaps follow g' = (3g - h)/2 plus a constant from a short list. Look for a reason modulo powers of 3 why three neighbouring gaps never run out together.
 
 ## Remainder classes (family survey)
