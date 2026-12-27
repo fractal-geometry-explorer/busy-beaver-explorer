@@ -7,7 +7,8 @@ where to cut the tape, when to read the tape in).
 
 It is an exact simulator, not a reduced game: it keeps the whole tape and the exact number of steps. The leaps are
 checked by comparison with the machine and argued below. Proved in Lean: the counter left of the seam for every width
-(`lean/Clock.lean`) and the rule for a full block of any length (`lean/FullBlock.lean`).
+(`lean/Clock.lean`), the rule for a full block of any length (`lean/FullBlock.lean`), and for the third machine the first
+twelve cells right of the seam (`lean/Prefix3.lean`, below).
 
 ## Result (25 December 2026)
 
@@ -132,6 +133,25 @@ the form of the tape alone is not enough. This is a guess from about a thousand 
 An older experiment (`cut`, table in `cuts.txt`) cut the long block at an early width and ran on: 98 lengths, no halt. Most of
 those runs stopped at a time limit before anything could be said about the new block, and on the first machine
 the small counter still had its old, longer form.
+
+## The first layer of the third machine, in Lean (27 December 2026)
+
+`lean/Prefix3.lean` (kernel only) peels the first twelve cells off the right half of `1RB1RF_1LC0LB_1RE1LD_1RE0LB_1RA0RE_---0RC`, for every width
+and whatever stands behind them. From width 2 on they read `P0 = 0110 1100 1101`, and they divide the clock's visits by three:
+
+| phase | the twelve cells | visits into the tape `X` behind |
+|---|---|---|
+| `A` | `0110`, `0010`, `1110` in the first word (`a0`, `a1`, `a2`), then `P0` again | every third visit: two in `E` |
+| `E` | `P0`, `0110 1101 1101`, `0110 1100 0101` (`e0`, `e1`, `e2`), then `P0` again | the second and third of each three: one in `F` |
+
+Every visit into `X` has to come back in `C`. So (`never_halts3`, `machine3_of_answers`) the machine never halts if `X`
+answers, for every width `k ≥ 2`, `2 * 2^k` visits in `E` and then `2 * 2^k` visits in `F`, each back in `C`. From blank tape
+the machine reaches width 2 after 508 steps with `X0 = 1001 1001 1001 1` behind `P0` (`start3'`, `machine3'`), and halts
+exactly if it halts from there. `X0` is a block of `nd` digits of `FullBlock.lean` (`0, 0, 0`, then a top digit `1000`),
+which counts the `E` visits (`nblock`). What the `F` visits do to it, the wipe, is the next layer and is not proved.
+
+The other two machines do not have this layer: the first has a counter word and two cells that turn each `E` visit into
+two `F` visits, the second a block of three `pd` digits. The table was read off their runs to width 11 and is not in Lean.
 
 ## Checks
 

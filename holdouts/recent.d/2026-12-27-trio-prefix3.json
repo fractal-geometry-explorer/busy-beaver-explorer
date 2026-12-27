@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "proof",
+ "title": "The first layer of the right half divides the clock by three",
+ "text": "For 1RB1RF_1LC0LB_1RE1LD_1RE0LB_1RA0RE_---0RC, Lean proves for every width that the twelve cells right of the clock pass on two E visits for every three A visits and two F visits for every three E visits. The machine never halts if the tape behind answers that schedule. What the F visits do to the block of digits there is still open, so the machine stays open.",
+ "rests": "kernel proof; the rest of the right half is not proved",
+ "machines": [
+  "1RB1RF_1LC0LB_1RE1LD_1RE0LB_1RA0RE_---0RC"
+ ]
+}

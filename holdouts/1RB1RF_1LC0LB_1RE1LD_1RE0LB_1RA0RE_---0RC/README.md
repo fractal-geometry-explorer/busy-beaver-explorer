@@ -621,6 +621,14 @@ block starts behind it with a new small counter, which is the old form one level
 `1RB0RA_1RC1RF_1LD0LC_1RA1LE_1RA0LC_---0RD` halts, and 0 of 201 and 0 of 150 of the other two machines. Every later filling has
 new leading digits, so each may be another chance to halt. Details: [`tools/trio/`](../../tools/trio/README.md#when-the-long-block-fills-up).
 
+### The first twelve cells right of the seam, in Lean (27 December 2026)
+
+[`Prefix3.lean`](../../tools/trio/lean/Prefix3.lean) (kernel only) proves that from width 2 on the twelve cells right of the
+seam divide the clock's visits by three, for every width: of the `3 * 2^k` visits in `A`, every third goes on twice in `E`;
+of the `3 * 2^k` visits in `E`, two of each three go on in `F`. So the machine never halts if the tape behind them,
+`1001 1001 1001 1` after 508 steps, answers `2 * 2^k` visits in `E` and then `2 * 2^k` in `F`, each coming back in `C`
+(`machine3_of_answers`). The `E` visits only count in that block (`FullBlock.lean`); what the `F` visits do is still open.
+
 ## Pages
 
 - [`pages/holdouts/1RB1RF_1LC0LB_1RE1LD_1RE0LB_1RA0RE_---0RC/explainer.html`](../../pages/holdouts/1RB1RF_1LC0LB_1RE1LD_1RE0LB_1RA0RE_---0RC/explainer.html)
