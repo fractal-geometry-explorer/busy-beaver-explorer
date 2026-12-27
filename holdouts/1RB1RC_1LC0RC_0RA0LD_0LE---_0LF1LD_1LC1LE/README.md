@@ -185,6 +185,18 @@ Observed, not proved: the accelerated simulator `rsim.py` ran 5.60x10^23 steps f
 python3 holdouts/1RB0LC_1RC1RA_1LD0RE_1LA1LD_0RA1RF_0LC---/py/rsim_screen.py 1RB1RC_1LC0RC_0RA0LD_0LE---_0LF1LD_1LC1LE 400
 ```
 
+## Exact separator rules, and a run past 10^231 sweeps (27 December 2026)
+
+The rules above are now one exact map on lists of gaps, collisions included, in the folder of [`1RB0LB_0LC0RD_1LA1LB_0RE---_0RF1RD_1RB1RE`](../1RB0LB_0LC0RD_1LA1LB_0RE---_0RF1RD_1RB1RE/README.md)
+(same table, started in state B): `py/separators.py` checks them against the machine, and `c/wallev.cpp` runs them from one collision to the next. For the start of this machine, **no halt in the
+first 10^231 sweeps** (before: 6.5·10^20 bounces); every wall met so far was `00` or `001`. The hunt goes on (longrun job `1RB1RC_1LC0RC_0RA0LD_0LE---_0LF1LD_1LC1LE-wall-hunt`).
+
+**Other starts halt often.** Of 120 random starting lists (1 to 8 gaps of 1 to 40, 10^7 events each) 39 halted, after 10^3 to 10^85 sweeps, every one by a `00` wall
+meeting a frozen `01` wall. Another 11,010 meetings of two `00` walls in these runs were harmless. For 12 starts with an early halt the raw machine was run cell by cell: it halted in the predicted sweep each time.
+So nothing in the rules forbids a halt. The number still running falls slowly, roughly like (log10 of the sweeps)^-0.2.
+If the two real runs behave like these starts, each halts at some time with probability near 1, but every tenfold increase of the *exponent* catches only about a third of the runs that are left. This is a heuristic estimate.
+
+
 ## Pages
 
 - [`pages/holdouts/1RB1RC_1LC0RC_0RA0LD_0LE---_0LF1LD_1LC1LE/explainer.html`](../../pages/holdouts/1RB1RC_1LC0RC_0RA0LD_0LE---_0LF1LD_1LC1LE/explainer.html)

@@ -76,6 +76,31 @@ So the open step is an arithmetic invariant of the marker stack: no counter runs
 
 The table is the mirror image of 1RB1RC_1LC0RC_0RA0LD_0LE---_0LF1LD_1LC1LE, started in its state C. No decision.
 
+## Exact separator rules, and a run past 10^224 sweeps (27 December 2026)
+
+Read in a mirror, this is the table of [`1RB1RC_1LC0RC_0RA0LD_0LE---_0LF1LD_1LC1LE`](../1RB1RC_1LC0RC_0RA0LD_0LE---_0LF1LD_1LC1LE/README.md) started in its state B. That folder describes the tape as blocks
+`(10)^g` with separators between them: single `0`s that move, and walls `00` / `01`. Here are the rules for one sweep (left end to the first wall and back) as an exact map on the
+list of gaps, `bounce` in `py/separators.py`:
+
+- Let `s` be the number of single separators in front of the first wall. If `s` is even, a new gap 1 and a separator are added at the left end; if odd, `g0` grows by 2. Every second separator, the last one before the wall included,
+  moves one block to the right, so the gaps change by +1 and -1 in turn.
+- The first wall goes `00` to `01`, and `01` to `00` while it moves one block to the right. Without a wall, a separator and a gap 1 are added at the right end.
+- A gap that reaches 0 joins its two separators: `0`+`0` is a new wall `00`, `0`+`01` is `001`, `00`+`0` is `000`, `00`+`00` is `0000`, `00`+`01` is `0001`.
+- `001` becomes `011`, then `0`. `000` becomes `0`. `000r` becomes `0`, a gap of 1, and `r`.
+- **When the first wall is `1`, the machine halts in that sweep.** A `1` comes from `0001`: a `00` wall that meets a frozen `01` wall.
+
+Trusted computation: the rules agree with the machine cell by cell on all 42,990 sweeps of the first 3·10^8 steps of both runs and on more than 5 million sweeps of random lists. The only wall
+met without a rule is `0011`, which never came up in either run (the simulator would stop there).
+
+**Deep run.** `c/wallev.cpp` goes from one collision to the next (gaps in a balanced tree, integers of 2,048 bits). It agrees with plain simulation at 359 checkpoints up to 3·10^10 steps. From blank tape **there is no halt in the first 10^224 sweeps**,
+so none in that many steps; the run before went to 2.66·10^23 steps. Every wall met so far was `00` or `001`. The hunt goes on (longrun job `1RB0LB_0LC0RD_1LA1LB_0RE---_0RF1RD_1RB1RE-wall-hunt`).
+
+**Other starts halt often.** Of 120 random starting lists (1 to 8 gaps of 1 to 40, 10^7 events each) 39 halted, after 10^3 to 10^85 sweeps, every one by a `00` wall
+meeting a frozen `01` wall. Another 11,010 meetings of two `00` walls in these runs were harmless. For 12 starts with an early halt the raw machine was run cell by cell: it halted in the predicted sweep each time.
+So nothing in the rules forbids a halt. The number still running falls slowly, roughly like (log10 of the sweeps)^-0.2.
+If the two real runs behave like these starts, each halts at some time with probability near 1, but every tenfold increase of the *exponent* catches only about a third of the runs that are left. This is a heuristic estimate.
+
+
 ## Pages
 
 - [`pages/holdouts/1RB0LB_0LC0RD_1LA1LB_0RE---_0RF1RD_1RB1RE/explainer.html`](../../pages/holdouts/1RB0LB_0LC0RD_1LA1LB_0RE---_0RF1RD_1RB1RE/explainer.html)

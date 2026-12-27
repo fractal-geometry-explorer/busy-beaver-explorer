@@ -15,16 +15,16 @@
   "<b>The question is open.</b> The tape is a lattice of <code>10</code>s cut by separators; the head bounces between the left end and the first <em>wall</em> (two separators side by side). Lean proves whole bounces for every list of blocks; collisions between separators are described from simulation only, and nothing yet rules out the short-block pattern that halts. New 14 December 2026: the halt needs the first wall to run into a wall frozen in phase <code>01</code>; the run has met a frozen wall three times, each a <code>00</code> wall, and shortening one real block by two cells already makes it halt, so no closed shape can prove it."
  ],
  "halting_odds": {
-  "asof": "15 December 2026",
-  "log10_p_ever": null,
-  "p_ever": "small but real: a halt needs a triple merge in front of a wall frozen in phase 01 (about 1 in 6 triple merges off the real orbit); the real run had 2 distinct triple merges up to 6·10^20 bounces, both into 00 walls",
-  "p_hunt": "small: no 01 exposure up to 6.5·10^20 bounces (9.1·10^40 steps)",
-  "outlook": "unlikely",
-  "route": "proof",
+  "asof": "27 December 2026",
+  "log10_p_ever": -0.1,
+  "p_ever": "likely, if this run behaves like random starts",
+  "p_hunt": "about 1 in 5 each time the exponent of the number of sweeps triples",
+  "outlook": "probably-halts-unreachable",
+  "route": "hunt",
   "target": "coin",
-  "model": "Separators move like particles on a lattice of 10s. The machine halts when the first wall runs into a frozen wall in phase 01. Walls exposed by two collisions in one bounce are 00 by construction; only a triple merge (gaps x = y + 1 at a wall's birth) exposes a wall that can be 01, about 1 in 6 times in perturbed runs.",
-  "proof": "No coarse closed shape (a two-cell change halts) and no exact phase law (perturbed runs expose 01 walls by triple merges). A proof must show that the real orbit never makes a triple merge in front of a wall frozen in phase 01.",
-  "basis": "Status claims 'Halting needs a wall to run into a frozen 01 wall', 'Three wall meetings so far, all harmless', 'A two-cell change to the real tape halts'.",
+  "model": "A sweep is an exact map on a list of gaps. The machine halts when a 00 wall meets a frozen 01 wall. No halt in 10^231 sweeps, but 39 of 120 random starts halted this way within 10^85 sweeps, and the number left falls roughly like (log10 of the sweeps)^-0.2.",
+  "proof": "Nothing in the rules forbids a halt: random starts reach it by the same collisions. A proof of non-halting would need a law special to this start.",
+  "basis": "holdouts/1RB0LB_0LC0RD_1LA1LB_0RE---_0RF1RD_1RB1RE/c/wallev.cpp and py/separators.py, 27 December 2026",
   "confidence": "low"
  },
  "claims": [
@@ -135,6 +135,24 @@
    "title": "A two-cell change to the real tape halts",
    "text": "At the bounce at step 100,774,289, shortening the 18th block from 9 to 7 copies of <code>10</code> makes the machine halt 286,863,009 steps later, through a wall meeting a frozen <code>01</code> wall (C simulator, confirmed by a second plain simulator from the dumped tape). So no closed set that cannot tell a block of 9 from one of 7 excludes halting: a proof must follow the orbit. 1 of 185 one-block changes by &plusmn;1 or &plusmn;2 halted within 3&middot;10<sup>8</sup> steps.",
    "where": "<code>c/pert.c</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "Exact rules for the list of gaps, and what halts",
+   "text": "One sweep acts on the list of gaps between separators by a short list of exact rules, collisions included. They agree with the machine cell by cell on every sweep of the first 3&middot;10<sup>8</sup> steps and on millions of random lists. The machine halts when a wall in phase 00 meets a frozen wall in phase 01.",
+   "where": "<code>py/separators.py</code>, <code>c/wallev.cpp</code> in the folder of <code>1RB0LB_0LC0RD_1LA1LB_0RE---_0RF1RD_1RB1RE</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "No halt in the first 10<sup>231</sup> sweeps",
+   "text": "A simulator that goes from one collision to the next, checked against plain simulation up to 3&middot;10<sup>10</sup> steps, finds no halt in the first 10<sup>231</sup> sweeps over the tape. Every sweep takes at least one step.",
+   "where": "<code>c/wallev.cpp</code>"
+  },
+  {
+   "level": "heuristic",
+   "title": "A third of random starts halt",
+   "text": "Of 120 random starting lists, 39 halted within 10<sup>85</sup> sweeps, all by a 00 wall meeting a frozen 01 wall. The others keep running, and the number left falls very slowly. So a halt is likely in the end, but perhaps far out of reach.",
+   "where": "README, section of 27 December 2026"
   },
   {
    "level": "open",

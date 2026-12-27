@@ -162,6 +162,16 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>python3 holdouts/1RB0LB_0LC0RD_1LA1LB_0RE---_0RF1RD_1RB1RE/py/sweepcov.py 1e9</code> (about 2 minutes)</p>
       </div>
       <div class="card">
+        <h3>Exact rules for the list of gaps, and what halts</h3>
+        <p>One sweep acts on the list of gaps between separators by a short list of exact rules, collisions included. They agree with the machine cell by cell on every sweep of the first 3&middot;10<sup>8</sup> steps and on millions of random lists. The machine halts when a wall in phase 00 meets a frozen wall in phase 01.</p>
+        <p class="where"><code>py/separators.py</code>, <code>c/wallev.cpp</code></p>
+      </div>
+      <div class="card">
+        <h3>No halt in the first 10<sup>224</sup> sweeps</h3>
+        <p>A simulator that goes from one collision to the next, checked against plain simulation up to 3&middot;10<sup>10</sup> steps, finds no halt in the first 10<sup>224</sup> sweeps over the tape. Every sweep takes at least one step.</p>
+        <p class="where"><code>c/wallev.cpp</code></p>
+      </div>
+      <div class="card">
         <h3>Related holdouts</h3>
         <p>The same table as 1RB1RC_1LC0RC_0RA0LD_0LE---_0LF1LD_1LC1LE up to renaming and mirroring, started in another state; no common configuration in the first 10<sup>7</sup> steps of each.</p>
         <p class="where"><code>holdouts/related.json</code>, written by <code>holdouts/related.py compute</code> (<code>tools/c/cfgmatch.c</code>, <code>tools/c/lockstep.c</code>)</p>
@@ -193,6 +203,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>The marker stack (observed map)</h3>
         <p>Only the rightmost marker (00 or 10) is active. Per sweep its counters change: a and b<sub>1</sub> lose one in turn, b<sub>i</sub> gains (&minus;1)<sup>i</sup> for 2 &le; i &lt; k, and the last gains 2. An odd counter that reaches 3 becomes a new marker and a 4 is appended; when a or b<sub>1</sub> reaches 3 it is deleted with its marker, the marker before becomes active, and a 4 is appended. With no marker left, the left wall acts as one. Of 281 events between 9.2&middot;10<sup>8</sup> and 4&middot;10<sup>9</sup> steps the model reproduces the markers at 230 (counts within 13); the misses are transients, double events and the wall. Not proved, no decision.</p>
         <p class="where"><code>python3 holdouts/1RB0LB_0LC0RD_1LA1LB_0RE---_0RF1RD_1RB1RE/py/stack.py</code></p>
+      </div>
+      <div class="card">
+        <h3>A third of random starts halt</h3>
+        <p>Of 120 random starting lists, 39 halted within 10<sup>85</sup> sweeps, all by a 00 wall meeting a frozen 01 wall. The others keep running, and the number left falls very slowly. So a halt is likely in the end, but perhaps far out of reach.</p>
+        <p class="where">README, section of 27 December 2026</p>
       </div>
     </div>
     <h3><span class="tag t-open">open</span> Open</h3>
