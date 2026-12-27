@@ -10,9 +10,10 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 26 December 2026.",
+ "asof": "Status as of 27 December 2026.",
  "verdict": [
-  "<b>The question is open, and it is now exactly a question about an explicit walk.</b> Lean proves, for every size, what happens between two batches of sweeps: one number k, half the length of the last block of the tape, is multiplied by about 5/2 or by about 1/2, depending on its last binary digit. If k never comes back to a small value and no segment of ones is used up before the next push, the machine never halts; if a push leaves k = 5 with two extra ones, it halts. This machine is the table of <a href=\"../1RB0RE_1LC0RA_0LD0LB_1RE0LB_1RF---_0RB0RC/explainer.html\">1RB0RE_1LC0RA_0LD0LB_1RE0LB_1RF---_0RB0RC</a> started in state E; the proof is in that folder. In 100,000,008 rounds (more than 10<sup>9.6·10<sup>6</sup></sup> steps) neither happened and k kept growing, but no proof that this goes on forever is known."
+  "<b>The question is open, and it is now exactly a question about an explicit walk.</b> Lean proves, for every size, what happens between two batches of sweeps: one number k, half the length of the last block of the tape, is multiplied by about 5/2 or by about 1/2, depending on its last binary digit. If k never comes back to a small value and no segment of ones is used up before the next push, the machine never halts; if a push leaves k = 5 with two extra ones, it halts. This machine is the table of <a href=\"../1RB0RE_1LC0RA_0LD0LB_1RE0LB_1RF---_0RB0RC/explainer.html\">1RB0RE_1LC0RA_0LD0LB_1RE0LB_1RF---_0RB0RC</a> started in state E; the proof is in that folder. In 100,000,008 rounds (more than 10<sup>9.6·10<sup>6</sup></sup> steps) neither happened and k kept growing, but no proof that this goes on forever is known.",
+  "<b>Falling back is rare, and that is proved.</b> Counted over all starting numbers of size n, at most a share of about (40000/n)<sup>1/3</sup> ever leaves the map within the window of rounds that n's digits control (Lean, kernel). For numbers as large as the present one that is at most one in 10<sup>1,614,000</sup>. Which kind the real number is stays unknown."
  ],
  "halting_odds": {
   "asof": "26 December 2026",
@@ -23,7 +24,7 @@
   "route": "proof",
   "target": "walk",
   "model": "Proved walk (lean/Walk.lean): each round k is multiplied by about 5/2 or 1/2, by its last binary digit. A halt needs k to come back to a small value (k = 5 after a push halts), or a segment of about 4k ones to be used up.",
-  "proof": "Random-walk model: log k takes steps log 2.5 and -log 2 with probability 1/2 each; the chance of ever falling by a factor F is about F^-0.349. With k about 2^(1.6*10^7) this gives about 10^-(1.7*10^6).",
+  "proof": "Random-walk model: log k takes steps log 2.5 and -log 2 with probability 1/2 each; the chance of ever falling by a factor F is about F^-0.349. With k about 2^(1.6*10^7) this gives about 10^-(1.7*10^6). Proved in Lean over all starting numbers, with exponent 1/3 (rare, lean/Rare.lean); that the real number is typical is not.",
   "basis": "c/walkfast.cpp in the folder of 1RB0RE_1LC0RA_0LD0LB_1RE0LB_1RF---_0RB0RC, 100,000,008 rounds, about as many pushes as continues",
   "confidence": "medium"
  },
@@ -113,6 +114,12 @@
    "where": "<code>not_halts_sib1</code>, <code>halts_sib1</code>, <code>halts_fatal</code>, <code>holdouts/1RB0RE_1LC0RA_0LD0LB_1RE0LB_1RF---_0RB0RC/lean/Halt.lean</code>"
   },
   {
+   "level": "kernel",
+   "title": "Only a small share of large numbers ever fall back",
+   "text": "Take states right after a push, with a segment at least as long as the number n of the tail (n = 2k + 2 or 2k + 3). For all v and K: among any 2<sup>K</sup> numbers in a row from 40000&middot;v<sup>3</sup> on, at most one in v leaves the map within K rounds. This counts starting numbers and does not say which kind the real one is.",
+   "where": "<code>rare</code>, <code>holdouts/1RB0RE_1LC0RA_0LD0LB_1RE0LB_1RF---_0RB0RC/lean/Rare.lean</code>"
+  },
+  {
    "level": "trusted",
    "title": "100,000,008 rounds of the walk",
    "text": "50,002,468 pushes and 49,997,540 continues; k then has 16,090,690 binary digits, which takes more than 10<sup>9.6·10<sup>6</sup></sup> steps. The walk never left the map. The program agrees with a plain version of the map every 2,700 rounds up to 54,000.",
@@ -159,6 +166,11 @@
     "text": "k never came back down; it now has 16,090,690 binary digits, after more than 10<sup>9.6·10<sup>6</sup></sup> steps."
    },
    {
+    "level": "kernel",
+    "value": "1 in v",
+    "text": "At most this share of starting numbers from 40000&middot;v<sup>3</sup> on ever falls back within the window of rounds counted. Proved in Lean for every v."
+   },
+   {
     "level": "trusted",
     "value": "2.09&middot;10<sup>11,595</sup> steps",
     "text": "No halt in the run-length accelerator (proved cycle jumps, best-mode driver: every block size, back window, motif tape and rule option tried, switched when the run stalls)."
@@ -193,6 +205,16 @@
      "<p>This machine enters the walk after 17,201 steps. In 100,000,008 rounds there were 50,002,468 pushes and 49,997,540 continues, like fair coin flips. A factor 5/2 up outweighs a factor 2 down, so k grows.</p>",
      "<p><b>What a halt needs.</b> As long as k is not small and the segment has ones left, the rule applies and the machine goes on. If a push leaves k = 5 with two extra ones in the tail, the machine halts 4,869 steps later. A segment starts with about 4k ones and loses four every few rounds, so using it up would take about k growing rounds in a row; no segment has lost more than 64 so far. So the open question is mainly whether k can ever fall all the way back. If its digits behave like coin flips the chance is about 1 in 10<sup>1.7·10<sup>6</sup></sup>, but nobody knows how to prove it is zero.</p>",
      "<p>Three holdouts follow this same walk from different starts: <code>1RB0RE_1LC0RA_0LD0LB_1RE0LB_1RF---_0RB0RC</code>, <code>1RB---_0RC0RD_1LD0RF_0LE0LC_1RA0LC_1RC0RA</code> and <code>1RB0LD_1RC---_0RD0RE_1LE0RF_0LA0LD_1RD0RB</code>.</p>"
+    ]
+   },
+   {
+    "id": "rare",
+    "eyebrow": "27 December 2026",
+    "heading": "How rarely the walk falls back",
+    "html": [
+     "<p>In every round the number is multiplied by about 5/2 or by about 1/2, and its last binary digit decides which. Over many starting numbers in a row, the two cases are equally frequent in every round, like a fair coin. Two such steps multiply the number by 5/4 on average luck, so the walk drifts upward, and a deep fall needs a long streak of bad luck.</p>",
+     "<p>Lean turns this into a bound. Of all starting numbers of a million, at most about one in three can fall back, of a billion at most one in 29, and each further factor of 1,000 makes it ten times rarer. For a number as large as the present one, it is at most one in 10<sup>1,614,000</sup>.</p>",
+     "<p>This counts starting numbers, over as many rounds as the count has binary digits. The real machine has one particular number, and no proof says that it is not one of the rare ones.</p>"
     ]
    },
    {

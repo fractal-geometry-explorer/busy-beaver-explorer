@@ -83,7 +83,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB---_1RC0RD_1RD1RA_1LE1RB_0LF0LE_1RF0RD</p>
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state machine halts from blank tape. Its run is a pair of binary counters: one written as a long block of 1s at the right end, whose full count takes about 22·2<sup>j</sup> steps, and one written in the single 0s that separate the blocks on the left, which receives 2<sup>j</sup> at each full count. This page lists what has been established, sorted by what each result rests on.</p>
-    <p class="asof">Status as of 22 November 2026.</p>
+    <p class="asof">Status as of 27 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
@@ -169,6 +169,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>Where the family can be entered</h3>
         <p>Inside a phase the event branch keeps Y − 2<sup>d+1</sup> fixed, so the family can only be entered through an overflow. <code>halts_iff_lands</code>: the machine halts from blank tape if and only if some overflow phase of the orbit returns a configuration (d, M, 2<sup>d+1</sup> + 1) with d + 2 ≤ M, i.e. leaves the string 1<sup>j</sup> (j ones, j = d + 1) below a counter of length j. No <code>sorry</code>; axioms propext, Classical.choice, Quot.sound.</p>
         <p class="where"><code>halts_iff_lands</code>, <code>lean/Landing.lean</code></p>
+      </div>
+      <div class="card">
+        <h3>No halt in the first 10<sup>50,606</sup> steps</h3>
+        <p>One whole round, from an overflow to the next, is a few additions and shifts on (d, M, Y) (<code>round_spec</code>): behind a J junction the right side is one counter with a known end, and behind a K junction only its low digits are read. A round on an M-bit string that has at least one event takes at least 2<sup>M&minus;2</sup> steps (<code>chain</code>). Lean's kernel runs 32,769 rounds from the 66th phase on and reaches M = 168,112, so the machine runs for at least 10<sup>50,606</sup> steps.</p>
+        <p class="where"><code>long_run</code>, <code>lean/LongRunCheck.lean</code>; <code>round_spec</code>, <code>chain</code>, <code>arun_J</code>, <code>arun_K</code>, <code>lean/LongRun.lean</code></p>
       </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>

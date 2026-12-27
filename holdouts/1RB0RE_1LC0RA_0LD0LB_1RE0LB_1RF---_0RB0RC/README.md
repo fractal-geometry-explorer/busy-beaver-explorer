@@ -212,6 +212,36 @@ python3 holdouts/1RB0RE_1LC0RA_0LD0LB_1RE0LB_1RF---_0RB0RC/py/walk_lean.py machi
 g++ -O3 -march=native -o walkfast holdouts/1RB0RE_1LC0RA_0LD0LB_1RE0LB_1RF---_0RB0RC/c/walkfast.cpp && ./walkfast A 100000008    # also E, D; 5 to 10 minutes each, 3000000 takes 1 s
 ```
 
+## How rarely the walk falls back (27 December 2026)
+
+**Lean (`rare`, `lean/Rare.lean`, kernel).** At a tail Q the walk has one number n = 2k + 2 or 2k + 3 (`Qn`). Take a state right after a push,
+with a segment of at least n ones. For every v ≥ 1 and every K: among any 2^K numbers n in a row from 40000·v³ on, **at most one
+in v** leaves the map within K rounds. All the others run on for more than K steps without a halt (`runs`). So the share of starts of size n
+that ever get into trouble within the window is at most about (40000/n)^(1/3).
+
+**Why.**
+
+* The parity of n decides between a push, n → ⌊n/2⌋ - 3 or - 4, and a continue, n → 5⌊n/2⌋ + (3 to 7) (`rd_go`, `rd_push`). Over 2^K
+  numbers in a row the parities of K rounds are exact coin flips.
+* Give a start the weight w with w³ n = 5000. A push multiplies it by 1.261 (cube above 2), a continue by 0.738 (cube above
+  2/5). The two add up to 1.999, so the weight falls on average, and only starts of weight 1 or more can be small.
+* What is missing to 2 pays for the other way to leave the map, a segment used up: a segment after a push has about 2n ones and
+  loses at most 8 in a round (`w_new`).
+
+The random-walk estimate has the exponent 0.349, so the proved 1/3 is close to the best this argument can give. By sampling 20,000 numbers between n and 2n (`py/rare_count.py`):
+
+| n from | share that leaves the map in 400 rounds | proved bound |
+|---|---|---|
+| 10^4 | 0.082 | 1 |
+| 10^5 | 0.035 | 0.74 |
+| 10^6 | 0.016 | 0.34 |
+| 10^7 | 0.0076 | 0.16 |
+| 10^8 | 0.0032 | 0.074 |
+
+After the 100,000,008 rounds followed above, n has about 16 million binary digits. Among starts of that size at most one in
+10^1,614,000 leaves the map within the window. This counts starting numbers. It does not say anything about the one number of the real
+run, so the three machines stay open.
+
 ## Pages
 
 - [`pages/holdouts/1RB0RE_1LC0RA_0LD0LB_1RE0LB_1RF---_0RB0RC/explainer.html`](../../pages/holdouts/1RB0RE_1LC0RA_0LD0LB_1RE0LB_1RF---_0RB0RC/explainer.html)

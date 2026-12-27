@@ -10,6 +10,8 @@
 // "HALT ... BOTTOM" is a reachable zone whose next round halts; the chain of rounds that leads to it is printed (WITNESS).
 // With RISKY_FILE (lines "weight blocks...": endings that often halt behind random left parts) the strings set aside are then taken
 // up again, those first whose ending leads to a risky one.
+// With -DCHEAP_RUNS, D bounds a cost in place of the cells: 3 to 8 for a block, 2m for a run of m <= 4 blocks 2 and 8 + 4 log2(m/4) for a longer
+// one. Strings of more than 1,100 cells are then set aside too ("too long").
 // Each rule is simulated once, on a body of 16 or more units; that longer bodies act the same is checked, not proved.
 #include <bits/stdc++.h>
 using namespace std;
@@ -31,7 +33,7 @@ R rnd(const S& s, int r, bool bot) {
   int len = 0;
   for (int x : s) len += x + 1;
   int n = 16 + r + 8 * (len / 24);
-  const int lo = 600;
+  const int lo = 1300;
   static thread_local int top = 65535;
   fill(T, T + min(65535, top + 8), 0);
   int p = lo;
@@ -102,6 +104,28 @@ int cells(const S& s) {
   for (int x : s) l += x + 1;
   return l;
 }
+#ifdef CHEAP_RUNS
+const int MAX_CELLS = 1100;
+int cost(const S& s) {
+  int l = 0, m = 0;
+  auto run = [&] {
+    l += m <= 4 ? 2 * m : 8 + (int)(4 * log2(m / 4.) + .5);
+    m = 0;
+  };
+  for (int x : s)
+    if (x == 2)
+      m++;
+    else {
+      run();
+      l += 3 + (x > 5) + (x > 11) + (x > 20) + (x > 40) + (x > 80);
+    }
+  run();
+  return l;
+}
+#else
+const int MAX_CELLS = 450;
+int cost(const S& s) { return cells(s); }
+#endif
 string sh(const S& s) {
   string o;
   for (int x : s) o += to_string(x) + " ";
@@ -175,20 +199,23 @@ int main(int c, char** v) {
   vector<S> why;
   unordered_map<string, array<char, 8>> memE;
   unordered_map<string, array<S, 8>> memU;
-  long nh = 0, cut = 0, rules = 0, err = 0;
+  long too_long = 0, nh = 0, cut = 0, rules = 0, err = 0;
   vector<long> cutl;
   function<int(const S&, int)> node;
   auto pushI = [&](int nd, const S& s, unsigned char need) {
-    if (cells(s) > 450) return;
+    if (cells(s) > MAX_CELLS) {
+      too_long++;
+      return;
+    }
     if (!vis[nd].insert({s, need}).second) return;
     its.push_back({nd, s, need, (int)its.size()});
     pa.push_back(nextPa);
-    if (VV.empty() && cells(s) > D) {
+    if (VV.empty() && cost(s) > D) {
       cut++;
       cutl.push_back(its.size() - 1);
       return;
     }
-    pq.push({cells(s) - (int)bon(s), (long)its.size() - 1});
+    pq.push({cost(s) - (int)bon(s), (long)its.size() - 1});
   };
   auto ext = [&](const Item& i, const Edge& e) {
     S s;
@@ -483,5 +510,5 @@ stage2:
       D, pq.empty() ? "COMPLETE" : "time", nm.size(), es.size(), its.size(), pq.size(), memE.size(), (long)sims, rules, nh, cut,
       err, Tm());
   for (auto& x : depth) printf(" %d:%ld", x.first, x.second);
-  puts("");
+  printf(" | too long: %ld\n", too_long);
 }

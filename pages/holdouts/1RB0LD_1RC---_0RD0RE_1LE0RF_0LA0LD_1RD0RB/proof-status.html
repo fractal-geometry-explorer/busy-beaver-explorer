@@ -83,12 +83,13 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB0LD_1RC---_0RD0RE_1LE0RF_0LA0LD_1RD0RB</p>
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state machine halts from blank tape. This page describes what its run looks like at the level of words and counters, what a halt would need, and what is still missing. The description comes from simulation (first look, about an hour of study); nothing beyond the bounded runs is proved.</p>
-    <p class="asof">Status as of 26 December 2026.</p>
+    <p class="asof">Status as of 27 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
       <p><b>The question is open, and it is now exactly a question about an explicit walk.</b> Lean proves, for every size, what happens between two batches of sweeps: one number k, half the length of the last block of the tape, is multiplied by about 5/2 or by about 1/2, depending on its last binary digit. If k never comes back to a small value and no segment of ones is used up before the next push, the machine never halts; if a push leaves k = 5 with two extra ones, it halts. This machine is the table of <a href="../1RB0RE_1LC0RA_0LD0LB_1RE0LB_1RF---_0RB0RC/explainer.html">1RB0RE_1LC0RA_0LD0LB_1RE0LB_1RF---_0RB0RC</a> started in state D; the proof is in that folder. In 100,000,008 rounds (more than 10<sup>9.6·10<sup>6</sup></sup> steps) neither happened and k kept growing, but no proof that this goes on forever is known.</p>
+      <p><b>Falling back is rare, and that is proved.</b> Counted over all starting numbers of size n, at most a share of about (40000/n)<sup>1/3</sup> ever leaves the map within the window of rounds that n's digits control (Lean, kernel). For numbers as large as the present one that is at most one in 10<sup>1,614,000</sup>. Which kind the real number is stays unknown.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -134,6 +135,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>The walk is what the machine does, for every size</h3>
         <p>Tail P c becomes tail Q k with k about c/2; tail Q k becomes P c with c = 5k + 9 or 5k + 11 (continue), or freezes the segment and starts a new one with 4k − 6, 4k − 8 or 4k − 10 ones and k about k/2 (push). Proved from 17 tape rules, for all lengths and any tape to the left, as long as the segment has four ones left when it ticks and k is at least 5.</p>
         <p class="where"><code>next_ok</code>, <code>holdouts/1RB0RE_1LC0RA_0LD0LB_1RE0LB_1RF---_0RB0RC/lean/Walk.lean</code>; rules in <code>holdouts/1RB0RE_1LC0RA_0LD0LB_1RE0LB_1RF---_0RB0RC/lean/Events.lean</code></p>
+      </div>
+      <div class="card">
+        <h3>Only a small share of large numbers ever fall back</h3>
+        <p>Take states right after a push, with a segment at least as long as the number n of the tail (n = 2k + 2 or 2k + 3). For all v and K: among any 2<sup>K</sup> numbers in a row from 40000&middot;v<sup>3</sup> on, at most one in v leaves the map within K rounds. This counts starting numbers and does not say which kind the real one is.</p>
+        <p class="where"><code>rare</code>, <code>holdouts/1RB0RE_1LC0RA_0LD0LB_1RE0LB_1RF---_0RB0RC/lean/Rare.lean</code></p>
       </div>
       <div class="card">
         <h3>Visit-to-visit rules (3, Lean)</h3>

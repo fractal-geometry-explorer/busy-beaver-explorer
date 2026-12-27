@@ -2,4 +2,4 @@
 # Check this machine's Lean files with the shared library (tools/lean). LEAN, LEANLIB as for tools/lean/check.sh.
 set -e
 cd "$(dirname "$0")"
-../../../tools/lean/check.sh . Machine.lean Blank.lean Rules.lean Union.lean GroupsRaw.lean Groups.lean Pass.lean Front.lean Counter.lean Slot.lean NearEnd.lean FarEnd.lean ExcursionRaw.lean Excursion.lean ExcursionFam.lean XPass.lean Link.lean Start.lean Scan.lean Turns.lean Close.lean Clock.lean Value.lean GroupPot.lean FarEnd2.lean Window.lean FarTail.lean TailInv.lean OldTape.lean OldRead.lean
+../../../tools/lean/check.sh . Machine.lean Blank.lean Rules.lean Union.lean GroupsRaw.lean Groups.lean Pass.lean Front.lean Counter.lean Slot.lean NearEnd.lean FarEnd.lean ExcursionRaw.lean Excursion.lean ExcursionFam.lean XPass.lean Link.lean Start.lean Scan.lean Turns.lean Close.lean Clock.lean Value.lean GroupPot.lean ReadCert.lean FarEnd2.lean Window.lean FarTail.lean TailInv.lean OldTape.lean OldRead.lean

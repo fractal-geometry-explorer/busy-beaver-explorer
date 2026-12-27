@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "bound",
+ "title": "No halt in the first 10^50606 steps",
+ "text": "One round of 1RB---_1RC0RD_1RD1RA_1LE1RB_0LF0LE_1RF0RD, from one overflow of its left string to the next, is now a few additions and shifts, proved in Lean. The kernel runs 32,769 rounds, which puts the first possible halt after 10^50606 steps. Before, the kernel had 10,000 steps. The machine stays open: it halts only if the map meets one exact pattern.",
+ "rests": "Lean, kernel (LongRun.lean, LongRunCheck.lean)",
+ "machines": [
+  "1RB---_1RC0RD_1RD1RA_1LE1RB_0LF0LE_1RF0RD"
+ ]
+}

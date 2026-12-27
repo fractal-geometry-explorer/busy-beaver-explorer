@@ -266,6 +266,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>A program learns a finite automaton that accepts zones the machine builds and rejects zones that halt, then corrects it with random zones. At first 14 to 23 states are enough and more than 99% of unseen built zones are accepted. But after more than 40 corrections a third to a half of the rounds still lead out of the rule, so it is no proof and shows no sign of becoming one.</p>
         <p class="where"><code>c/learn_rule.cpp</code>; README, &ldquo;A learned rule does not close&rdquo;</p>
       </div>
+      <div class="card">
+        <h3>No reachable halt among zones with long regular runs either</h3>
+        <p>The search over all reachable zones was repeated with a bound that counts long runs of <code>11</code> blocks cheaply, so that it follows rounds that read up to about 1,100 cells. It ends after 318,791 rounds without a halt; 226 strings were set aside for being longer. 33,294 of the 146,064 collected halting zones are within this bound, and the search meets none of them. A second program collects all short pieces that zones can contain: zones made only of such pieces of up to 5 tokens can halt, so a proof cannot rest on pieces that short.</p>
+        <p class="where"><code>c/zone_stack.cpp</code> (<code>-DCHEAP_RUNS</code>, bound 62), <code>c/pieces.cpp</code>; README, &ldquo;Long runs of 2s counted cheaply&rdquo;</p>
+      </div>
     </div>
     <h3><span class="tag t-open">open</span> Open</h3>
     <div class="cards">

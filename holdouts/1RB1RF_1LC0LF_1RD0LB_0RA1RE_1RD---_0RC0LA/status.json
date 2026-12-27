@@ -247,14 +247,20 @@
   {
    "level": "trusted",
    "title": "Later epochs: the old tape is always used up, but walls cluster",
-   "text": "An exact simulator that jumps whole stretches of passes carries start A through its overflow near pass 2<sup>161</sup> and start E through the one near pass 2<sup>333</sup>, with no halt; every overflow finds the old tape used up. In these epochs clusters of three and more adjacent walls appear deep in the counter, so the old-tape rule of the 221-state invariant (<code>lean/OldRead.lean</code>) fails there and cannot serve every epoch. A certificate that does not depend on where the walls are (a potential of the groups against the requirement of the unread old tape) holds from the first pass in all nine epochs tried. Lean proves its potential (next claim), not yet its requirement, and that every later old tape meets it is open.",
+   "text": "An exact simulator that jumps whole stretches of passes carries start A through its overflow near pass 2<sup>161</sup> and start E through the one near pass 2<sup>333</sup>, with no halt; every overflow finds the old tape used up. In these epochs clusters of three and more adjacent walls appear deep in the counter, so the old-tape rule of the 221-state invariant (<code>lean/OldRead.lean</code>) fails there and cannot serve every epoch. A certificate that does not depend on where the walls are (a potential of the groups against the requirement of the unread old tape) holds from the first pass in all nine epochs tried. Lean proves the certificate (next two claims). That every later old tape meets it is open.",
    "where": "<code>py/epoch_jump.py</code>, <code>py/race_cert.py</code> in the folder of <code>1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RD---_0RC0LA</code>"
   },
   {
    "level": "kernel",
    "title": "A potential for every group list",
-   "text": "Give each group of the tape a map x to 2<sup>D</sup>x + B, with D the digits hidden in it and B from a table, and compose the maps from the far end. Lean proves for all lists of groups p.q with 2 &le; p &le; 9 and 1 &le; q &le; 12 in front of a far group that a pass whose carry turns inside them lowers the result by at most 1, that groups read from the old tape do not lower it, and that an overflow needs it to be at most 0. One condition remains: beyond a turn at 3.1, 4.1, 6.1 or 7.1 the potential must be at least 1. It held wherever the runs were checked.",
+   "text": "Give each group of the tape a map x to 2<sup>D</sup>x + B, with D the digits hidden in it and B from a table, and compose the maps from the far end. Lean proves for all lists of groups p.q with 2 &le; p &le; 9 and 1 &le; q &le; 12 in front of a far group that a pass whose carry turns inside them lowers the result by at most 1, that groups read from the old tape do not lower it, and that an overflow needs it to be at most 0.",
    "where": "<code>pot_core</code>, <code>pot_ovf</code>, <code>pot_read</code>, <code>spass_pot</code>, <code>lean/GroupPot.lean</code> in the folder of <code>1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RD---_0RC0LA</code>"
+  },
+  {
+   "level": "kernel",
+   "title": "Enough potential uses up the old tape",
+   "text": "Read the old tape knowing only a lower bound of the potential and whether the front group is p.1, and check that the bound stays at least 1 at every carry through the groups. Lean proves that if this certificate holds at one pass of an epoch, the old tape is used up at the next overflow, whatever the groups are. So none of the four machines halts if the certificate holds after every overflow. Nothing about walls or distances is assumed. That it always holds is the open part.",
+   "where": "<code>cert_run</code>, <code>never_halt_A_cert</code>, <code>never_halt_E_cert</code>, <code>lean/ReadCert.lean</code> in the folder of <code>1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RD---_0RC0LA</code>"
   },
   {
    "level": "open",

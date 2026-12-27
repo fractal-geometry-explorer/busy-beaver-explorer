@@ -6,17 +6,17 @@ composed from the far end (1.q, worth `far(q)`) to the head:
 
 - D(p, q) counts the digits hidden in a group (2.1, 2.5, 3.4, 4.3, 3.5 count 1, 2.2, 2.3, 3.3 count 0, 3.7 counts 2);
 - the table B is the largest solution of the inequalities "a pass lowers x by at most 1" (one for each way a group
-  passes a carry, turns it, or stands before a turn), with B(2.1) = 1 and B <= 0 for passing groups.
+  passes a carry, turns it, or stands before a turn), with B(2.1) = 1 and B <= 0 for passing groups. B(3.1) = B(4.1) = 0 is lower than needed: then a potential of at
+  least 1 in front of a turn at 3.1 or 4.1 gives at least 1 beyond it, which a turn there needs.
 
-lean/GroupPot.lean proves that a pass lowers the potential by at most 1 (one condition: beyond a turn at 3.1, 4.1, 6.1
-or 7.1 the potential must be at least 1; in random lists of large groups it can fail). `check` looks at every single pass.
+lean/GroupPot.lean proves that a pass lowers the potential by at most 1. `check` looks at every single pass.
 
 At an overflow every group passes and the far group is 1.4, 1.7, ..., so x <= 0: while x >= 1 there is no overflow.
 
 Requirement of an unread old tape: reading is followed as an automaton (the 01's in front of the unread cells, the
 place in the old tape, whether the front group is p.1), taking the worst case wherever the front group is not known.
 `need` is the least x with which every pass until the tape is used up has x >= 1. If x >= need holds once, the epoch
-uses up its old tape. The requirement and this argument are not proved in Lean.
+uses up its old tape. lean/ReadCert.lean proves this, for reads whose groups lie in the set `CL`.
 
     python3 race_cert.py run A|E N    # x and need after the first pass of each of N epochs, and the least margin later
     python3 race_cert.py check        # potential and certificate on 1,200 random old tapes (6 s)
@@ -46,7 +46,7 @@ def compose(gs, B):
 
 def solve():
     B = {(p, q): 40 for p in range(2, N + 4) for q in range(1, N + 4)}
-    B[2, 1] = 1; todo = True
+    B[2, 1] = 1; B[3, 1] = B[4, 1] = 0; todo = True
     while todo:
         todo = False
 
@@ -76,6 +76,9 @@ def solve():
 
 
 B = solve()
+
+
+def CL(p, q): return 2 <= p <= 7 and 1 <= q <= 12 or p == 8 and 2 <= q <= 12 or (p, q) == (9, 3)
 
 
 def far(q):
@@ -150,7 +153,8 @@ def need(y, fr):
             r = read(2, 0, y1) if P == 0 else read(P, 2, y1)
             if r is None:
                 assert pos + 400 > end; res.append(1); continue
-            acc, p1, i = r; pos1 = pos + i - 2 * p0 - 1; f1 = 0
+            acc, p1, i = r; assert all(CL(a, b) for a, b, _ in acc)
+            pos1 = pos + i - 2 * p0 - 1; f1 = 0
             assert pos1 > pos
             if acc:
                 f1 = front(acc)
