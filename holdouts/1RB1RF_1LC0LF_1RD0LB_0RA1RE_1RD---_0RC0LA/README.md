@@ -592,8 +592,9 @@ the language (the five clusters are the only close digits).
 `lean/OldRead.lean` (kernel) proves the step: `scanL_sound` (a scan over every continuation of the old tape covers the
 real one), `spass_window` (every pass over near groups, a deep part and a far part is one of the listed outcomes, or
 overflows at the far end), `RS_ok` (the 221 states are closed; 12 s) and `rs_step` (a frame in a state with a nonempty
-deep part goes by one pass to a frame in a state, or overflows). Still open: that the deep part stays nonempty, that
-the frame enters a state after each epoch start, and that later old tapes are in the language.
+deep part goes by one pass to a frame in a state, or overflows). `ep_entry` proves that the four known epoch starts enter a state with a nonempty deep part (after 66, 32,
+38 and 27 passes) for every old tape beyond their windows that is in the language. Still open: that the deep part
+stays nonempty, and that later old tapes are in the language.
 
 ### Each epoch start reads only a short window of the old tape (27 December 2026)
 
@@ -662,7 +663,7 @@ applies whole sweeps symbolically, so that the run can go beyond 10^11.
 - `lean/OldTape.lean`: a pass over the old tape keeps the far invariant if the groups it reads lie in `Dset2`
   (`core_pass1`, `core_far`, `xf_step`).
 - `lean/OldRead.lean`, `py/old_read.py`, `py/old_read_emit.py`: the reading position tied to the near groups, 221
-  states (`scanL_sound`, `spass_window`, `RS_ok`, `rs_step`).
+  states (`scanL_sound`, `spass_window`, `RS_ok`, `rs_step`, `ep_entry`).
 - `py/excursion_moves.py`, `py/excursion_families.txt`, `py/excursion_lean.py`, `py/excursion_fam_lean.py`: the end-move
   catalogue and the generators of `lean/ExcursionRaw.lean` and `lean/ExcursionFam.lean`; `lean/Excursion.lean`,
   `lean/XPass.lean`: the extended pass (`xpass_sound`); `py/xpass.py`: its Python twin, checked against the macro model.

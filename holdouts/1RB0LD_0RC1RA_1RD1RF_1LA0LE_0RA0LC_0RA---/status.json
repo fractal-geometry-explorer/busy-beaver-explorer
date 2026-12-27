@@ -163,8 +163,8 @@
   {
    "level": "kernel",
    "title": "The pass type tied to the reading position",
-   "text": "While an epoch reads the old tape, Lean follows the near groups and the reading position together: with the old tape described by a language (groups of the deep set, digits at least 4 W's apart except five wall clusters, then blanks), 221 states are closed, and a pass from any of them with a nonempty deep part leads to one of them or overflows at the far end. Every pass of the four known epochs over their first 20,000 old groups is in one of these states from the epoch-start fit on, and their old tapes are in the language beyond the start. Still open: that the deep part stays nonempty, that the frame enters a state after each epoch start, and that later old tapes are in the language.",
-   "where": "<code>scanL_sound</code>, <code>spass_window</code>, <code>RS_ok</code>, <code>rs_step</code>, <code>lean/OldRead.lean</code>"
+   "text": "While an epoch reads the old tape, Lean follows the near groups and the reading position together: with the old tape described by a language (groups of the deep set, digits at least 4 W's apart except five wall clusters, then blanks), 221 states are closed, and a pass from any of them with a nonempty deep part leads to one of them or overflows at the far end. Every pass of the four known epochs over their first 20,000 old groups is in one of these states from the epoch-start fit on, and their old tapes are in the language beyond the start. Lean also proves that the four known epoch starts enter a state with a nonempty deep part, for every old tape beyond their windows that is in the language. Still open: that the deep part stays nonempty, and that later old tapes are in the language.",
+   "where": "<code>scanL_sound</code>, <code>spass_window</code>, <code>RS_ok</code>, <code>rs_step</code>, <code>ep_entry</code>, <code>lean/OldRead.lean</code>"
   },
   {
    "level": "open",

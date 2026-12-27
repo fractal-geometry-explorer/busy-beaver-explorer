@@ -20,6 +20,10 @@ the next pass an E-pass, which reads differently. Here the reading is tied to th
 * `rs_step`: a frame in a state of `RS` with a nonempty deep part goes by one pass over the old tape to a frame in a
   state of `RS`, or overflows at the far end.
 
+* `entry`, `ep_entry`: the four known later epoch starts (start A after 11,853 and 94,887,319, start E after 2,210
+  and 13,988,797) reach a state of `RS` with a nonempty deep part after 66, 32, 38 and 27 passes, for every old tape
+  beyond their windows that is in `OL` from 4 W's after a digit.
+
 Not shown here: that the new deep part stays nonempty (in the runs it holds at least 10 groups), and that later
 old tapes are in `OL`.
 -/
@@ -886,4 +890,129 @@ theorem rs_step (st : List Grp × List Bool × Option GS) (hst : st ∈ RS) (f f
         · exact hdrop z hz
         · exact hd' z hz
       · exact hxT
+/-! ## Entry of the known epoch starts -/
+
+
+def findS {α β : Type} (f : α → Option β) : List α → Option β
+  | [] => none
+  | a :: l => match f a with
+    | some b => some b
+    | none => findS f l
+
+theorem findS_spec {α β : Type} (f : α → Option β) : ∀ (l : List α) (b : β), findS f l = some b → ∃ a ∈ l, f a = some b
+  | [], _, h => by simp [findS] at h
+  | a :: l, b, h => by
+    simp only [findS] at h
+    cases ha : f a with
+    | some b' => rw [ha] at h; simp only [Option.some.injEq] at h; subst h; exact ⟨a, by simp, ha⟩
+    | none =>
+      rw [ha] at h
+      obtain ⟨a', ha', h'⟩ := findS_spec f l b h
+      exact ⟨a', by simp [ha'], h'⟩
+
+def genPath : GS → List Grp → Option GS
+  | g, [] => some g
+  | g, d :: ds => (genNext g d).bind (genPath · ds)
+
+def entryFind (f : XF) (old : List Grp) : Option ((List Grp × List Bool × Option GS) × GS) :=
+  findS (fun st => match st.2.2 with
+    | none => none
+    | some g => findS (fun j =>
+        if f.y == st.2.1 ++ ((old.drop j).map cvw).flatten && st.1 == f.gs.take st.1.length &&
+            ((f.gs.drop st.1.length).head?.any inD2) && tailFit ((f.gs.drop st.1.length).drop 1)
+        then (genPath g (old.drop j)).map (fun g2 => (st, g2)) else none) (List.range (old.length + 1))) RS
+
+theorem padN_zs : ∀ (n : Nat) (r : List Bool), padN n r = r ++ zs (4 * n)
+  | 0, r => by simp [padN, zs]
+  | n + 1, r => by
+    rw [padN, padN_zs n, pad_zs, List.append_assoc, ← zs_add]; congr 2; omega
+
+theorem OL_path : ∀ (ds : List Grp) (g g2 : GS) (r : List Bool), genPath g ds = some g2 → OL g2 r →
+    OL g ((ds.map cvw).flatten ++ r)
+  | [], g, g2, r, h, hr => by simp only [genPath, Option.some.injEq] at h; subst h; simpa using hr
+  | d :: ds, g, g2, r, h, hr => by
+    simp only [genPath] at h
+    cases hg : genNext g d with
+    | none => simp [hg] at h
+    | some g' =>
+      simp only [hg, Option.bind_some] at h
+      have := OL_path ds g' g2 r h hr
+      simp only [List.map_cons, List.flatten_cons, List.append_assoc]
+      exact OL.cons g g' d _ hg this
+
+/-- **Entry**: if the epoch start `old` reaches, after `P` passes read from its window, a state of `RS` found by
+`entryFind`, then for every deeper old tape `r` in the language from the generator state `g2`, the real frame after
+`P` passes is in that state with a nonempty deep part. -/
+theorem entry (old : List Grp) (P : Nat) (st : List Grp × List Bool × Option GS) (g2 : GS)
+    (h : (tIter P ⟨[], epWin old⟩).bind (fun f => entryFind f old) = some (st, g2)) :
+    st ∈ RS ∧ ∀ r, OL g2 r → ∃ f, sIter P ⟨[], epWin old ++ r⟩ = some f ∧ XS st f := by
+  cases hT : tIter P ⟨[], epWin old⟩ with
+  | none => simp [hT] at h
+  | some f =>
+    simp only [hT, Option.bind_some] at h
+    obtain ⟨st', hst', hst⟩ := findS_spec _ _ _ h
+    split at hst
+    · simp at hst
+    · rename_i g hg
+      obtain ⟨j, -, hj⟩ := findS_spec _ _ _ hst
+      split at hj
+      · rename_i hc
+        simp only [Bool.and_eq_true, beq_iff_eq, Option.any_eq_true] at hc
+        obtain ⟨⟨⟨hy, hw⟩, x, hx, hxD⟩, hfit⟩ := hc
+        cases hp : genPath g (old.drop j) with
+        | none => simp [hp] at hj
+        | some g2' =>
+          simp only [hp, Option.map_some, Option.some.injEq, Prod.mk.injEq] at hj
+          obtain ⟨rfl, rfl⟩ := hj
+          refine ⟨hst', fun r hr => ⟨⟨f.gs, f.y ++ padN P r⟩, tIter_window P [] (epWin old) r f hT, ?_⟩⟩
+          obtain ⟨d0, rest, hl, hd0, hrest⟩ := tailFit_spec _ hfit
+          have hdrop : f.gs.drop st'.1.length = x :: d0 ++ rest := by
+            cases h' : f.gs.drop st'.1.length with
+            | nil => rw [h'] at hx; simp at hx
+            | cons a l => rw [h'] at hx hl; simp only [List.head?_cons, Option.some.injEq] at hx; subst hx
+                          simp only [List.drop_one, List.tail_cons] at hl; rw [hl]; rfl
+          refine ⟨x :: d0, rest, ?_, ?_, by simp, hrest, ?_⟩
+          · show f.gs = _
+            conv => lhs; rw [← List.take_append_drop st'.1.length f.gs]
+            rw [← hw, hdrop]; simp
+          · intro z hz; simp only [List.mem_cons] at hz
+            rcases hz with rfl | hz
+            · exact hxD
+            · exact hd0 z hz
+          · rw [hg]
+            refine ⟨((old.drop j).map cvw).flatten ++ (r ++ zs (4 * P)), ?_, OL_path _ _ _ _ hp (OL_zs _ _ _ hr)⟩
+            show f.y ++ padN P r = _
+            rw [hy, padN_zs]; simp
+      · simp at hj
+
+def entryRes (old : List Grp) (P : Nat) : Option ((List Grp × List Bool × Option GS) × GS) :=
+  (tIter P ⟨[], epWin old⟩).bind (fun f => entryFind f old)
+
+theorem epA3_entry_c : entryRes oldA3 66 =
+    some (([], [false, true, false, true, false, true, false, false, false, true, false], some (4, [])), 4, []) :=
+  eq_of_beq (by decide +kernel : (entryRes oldA3 66 == some (([], [false, true, false, true, false, true, false, false, false, true, false], some (4, [])), 4, [])) = true)
+theorem epA4_entry_c : entryRes oldA4 32 =
+    some (([], [false, true, false, true, false, true, false, false, false, true, false], some (4, [])), 4, []) :=
+  eq_of_beq (by decide +kernel : (entryRes oldA4 32 == some (([], [false, true, false, true, false, true, false, false, false, true, false], some (4, [])), 4, [])) = true)
+theorem epE3_entry_c : entryRes oldE3 38 =
+    some (([], [false, true, false, true, false, true, false, false, false, true, false], some (4, [])), 4, []) :=
+  eq_of_beq (by decide +kernel : (entryRes oldE3 38 == some (([], [false, true, false, true, false, true, false, false, false, true, false], some (4, [])), 4, [])) = true)
+theorem epE4_entry_c : entryRes oldE4 27 =
+    some (([(2, 2), (7, 3)], [false, true, false, true, false, true, false, false, false, true, false], some (4, [])),
+      4, []) :=
+  eq_of_beq (by decide +kernel : (entryRes oldE4 27 == some (([(2, 2), (7, 3)], [false, true, false, true, false, true, false, false, false, true, false], some (4, [])),
+      4, [])) = true)
+
+/-- The four known later epoch starts enter a state of `RS` (with a nonempty deep part) whenever the old tape beyond
+their window is in the language from 4 W's after a digit. -/
+theorem ep_entry (r : List Bool) (hr : OL (4, []) r) :
+    (∃ st ∈ RS, ∃ f, sIter 66 ⟨[], epWin oldA3 ++ r⟩ = some f ∧ XS st f) ∧
+    (∃ st ∈ RS, ∃ f, sIter 32 ⟨[], epWin oldA4 ++ r⟩ = some f ∧ XS st f) ∧
+    (∃ st ∈ RS, ∃ f, sIter 38 ⟨[], epWin oldE3 ++ r⟩ = some f ∧ XS st f) ∧
+    (∃ st ∈ RS, ∃ f, sIter 27 ⟨[], epWin oldE4 ++ r⟩ = some f ∧ XS st f) := by
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · obtain ⟨h1, h2⟩ := entry _ _ _ _ epA3_entry_c; exact ⟨_, h1, h2 r hr⟩
+  · obtain ⟨h1, h2⟩ := entry _ _ _ _ epA4_entry_c; exact ⟨_, h1, h2 r hr⟩
+  · obtain ⟨h1, h2⟩ := entry _ _ _ _ epE3_entry_c; exact ⟨_, h1, h2 r hr⟩
+  · obtain ⟨h1, h2⟩ := entry _ _ _ _ epE4_entry_c; exact ⟨_, h1, h2 r hr⟩
 end U89727
