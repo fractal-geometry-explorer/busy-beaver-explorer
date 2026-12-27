@@ -18,7 +18,7 @@
   "asof": "26 December 2026",
   "log10_p_ever": null,
   "p_ever": "likely about 1, but extremely slowly (the chance per factor 10 of moves falls like 0.8/(number of digits))",
-  "p_hunt": "5 to 7% between 10^13 and 10^14 moves (about 6 days on one core)",
+  "p_hunt": "5 to 7% between 10^13 and 10^14 moves (running, about 5 days on one core)",
   "outlook": "probably-halts-unreachable",
   "route": "hunt",
   "target": "power",
