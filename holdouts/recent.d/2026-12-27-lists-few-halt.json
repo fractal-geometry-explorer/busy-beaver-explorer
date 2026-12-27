@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "structure",
+ "title": "Halting starts are rare for two machines that work on growing lists",
+ "text": "The twins 1RB0RB_1RC0LE_1LD1LA_---0LC_1RF1LE_1RA0RA and 1RB1LA_1LA0RC_1RD1RC_1LE0RC_---0LF_1LE0LA halve the blocks of one growing list. Take any starting list and vary the length of one block. Lean now proves that two starts with the same history cannot both halt. Of the lengths below 2^1,000,000, fewer than one in 10^30,000 halts within 450,000 halvings.",
+ "rests": "The common list map of the pair, proved in Lean before (kernel only). It counts starts and does not decide the machines.",
+ "machines": [
+  "1RB0RB_1RC0LE_1LD1LA_---0LC_1RF1LE_1RA0RA",
+  "1RB1LA_1LA0RC_1RD1RC_1LE0RC_---0LF_1LE0LA"
+ ]
+}

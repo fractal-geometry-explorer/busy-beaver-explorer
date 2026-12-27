@@ -14,7 +14,8 @@
  "verdict": [
   "<b>The question is open.</b> The tape is a list of even blocks of 1s; at the left wall the leftmost block is halved again and again (the machine halts if it ever reaches 2, i.e. if a chain starts from a power of two), then a long sweep redistributes the blocks; open, number-theoretic.",
   "Lean proves the halving at the wall for every block size and every tape (<code>halve_W</code>), that a chain starting from a power of two halts (<code>W_pow_halts</code>), that a chain from 2<sup>j</sup>·q stops at q, and that the blank tape reaches the wall shape; also no halt in the first 10<sup>31</sup> steps (<code>native_decide</code>). The long sweep from an odd block back to the wall (the sandpile part) is observation only, so halting is not reduced to a number question in Lean.",
-  "Lean proves that this machine halts from blank tape if and only if <a href=\"../1RB1LA_1LA0RC_1RD1RC_1LE0RC_---0LF_1LE0LA/explainer.html\"><code>1RB1LA_1LA0RC_1RD1RC_1LE0RC_---0LF_1LE0LA</code></a> does (<code>F10.halts_iff</code>): both reduce to the same map on lists of block lengths, so the two holdouts are one open question, and halting of both is reduced in Lean to a question about that map."
+  "Lean proves that this machine halts from blank tape if and only if <a href=\"../1RB1LA_1LA0RC_1RD1RC_1LE0RC_---0LF_1LE0LA/explainer.html\"><code>1RB1LA_1LA0RC_1RD1RC_1LE0RC_---0LF_1LE0LA</code></a> does (<code>F10.halts_iff</code>): both reduce to the same map on lists of block lengths, so the two holdouts are one open question, and halting of both is reduced in Lean to a question about that map.",
+  "<b>Halting starts are rare, and that is proved.</b> Take any starting list of blocks and vary the length of one block. Of the lengths below 2<sup>1,000,000</sup>, fewer than one in 10<sup>30,000</sup> halts within 450,000 halvings (Lean, kernel). The theorem does not decide the list of the real run."
  ],
  "halting_odds": {
   "asof": "9 December 2026",
@@ -25,7 +26,7 @@
   "route": "neither",
   "target": "power",
   "model": "Both F10 machines halt iff the common list map reaches a wall chain that starts at a power of two. Chain starts w behave like random numbers next to powers of two (near-miss counts match), so each chain counts 1/(w ln 2). Chains come at about 0.49/(log2 r + 3.3) per record: long blocks are born only at the wall (4.00 per chain) and die after about log2 of their length in records. So the expected hits per doubling fall like 1/n, fitted 0.999/(n + 3.0) for n = 18..33 (misfit under 0.4%). That is neither the 'converges' of the old README nor the steady 0.05 per doubling of the 8 December runs.",
-  "proof": "The halting set is a residue-type condition (a power of 2 or a relative), so an invariant on the low digits could in principle exclude it; this is where a structural proof is most plausible. Hunting can add only about 1/(n + 3) expected hits per doubling.",
+  "proof": "The halting set is a residue-type condition (a power of 2 or a relative), so an invariant on the low digits could in principle exclude it; this is where a structural proof is most plausible. Hunting can add only about 1/(n + 3) expected hits per doubling. Lean bounds the number of values of one entry of a record that halt within R + 1 halvings by 4^(R + 1) (holdouts/F10-doubling/lean/Few.lean); nothing is proved about the record [3, 1] of the real run.",
   "basis": "new O(1)-per-frame engine holdouts/F10-doubling/cpp/f10hunt.cpp (agrees with listmap.py at 250,000 records): no stop frame in 2^34 = 1.7*10^10 records, 237,823,226 wall chains, none at a power of two; 0.58 expected hits from 2^18 to 2^34, 2.66 in all. See the hunt section of holdouts/F10-doubling/README.md. The longrun job then reached 1.507*10^12 records (17.7 billion wall chains, none at a power of two), and the 1/(n+3) law held to n = 39; it was stopped there.",
   "confidence": "medium"
  },
@@ -151,6 +152,12 @@
    "where": "<code>holdouts/F10-doubling/py/listmap.py run 20000</code>, <code>node holdouts/F10-doubling/py/check_layers.js</code>"
   },
   {
+   "level": "kernel",
+   "title": "Few starting lists halt: fewer than 4<sup>R + 1</sup> of all lengths of a block",
+   "text": "For every record list with one entry varied and the others fixed, fewer than 4<sup>R + 1</sup> of all its values lead to a halt within R + 1 halvings. Two starts whose halvings have the same kinds stay in order entry by entry and never become equal, and a halt fixes all the numbers still to be halved. The blank tape gives the record [3, 1]. This counts starts and does not decide the machine.",
+   "where": "<code>F10.Few.few</code>, <code>haltsX</code>, <code>haltsY</code>, <code>runsX</code>, <code>runsY</code>, <code>holdouts/F10-doubling/lean/Few.lean</code>; <code>count_all</code>, <code>tools/lean/TM/History.lean</code>; counts in <code>holdouts/F10-doubling/py/few.py</code>"
+  },
+  {
    "level": "trusted",
    "title": "What the December screens found",
    "text": "The best-mode accelerator (<code>rleaccel_rec.py auto</code>, 120 s, every block size and back width raced) reached 5.9&middot;10<sup>13</sup> steps with no halt and no proved cycle (<code>auto-sweep.tsv</code>). Order splits take the accelerator from 3.9&middot;10<sup>7</sup> to 1.5&middot;10<sup>8</sup> steps (<code>order-splits.tsv</code>). Drain jumps: 1.0&middot;10<sup>8</sup> steps in 30 s (<code>drain-jumps.tsv</code>). No whole-tape translated cycle (<code>globcycle</code>, K = 1, K = 2). Quick_Sim's proof system leaves it undecided (stopped at its loop limit after 50,000 loops; <code>iqs-sweep.tsv</code>). The level screen does not pass (no counter with levels at a tape end; <code>holdouts/levgram.json</code>). Closed-language searches (token grammars, one-counter closed languages, weighted FAR) do not close. Random-tape screen: defects placed on a lattice mod 5 never halt (off the lattice 30% halt) (<code>fuzzscreen-sweep.tsv</code>; a signal, not a proof).",
@@ -178,7 +185,8 @@
   "g++ -O2 -o rleaccel tools/c/rleaccel.cpp && timeout 1800 ./rleaccel 1RB0RB_1RC0LE_1LD1LA_---0LC_1RF1LE_1RA0RA 6 1000000000000000 run.ck 300    # 30 minutes",
   "holdouts/F10-doubling/lean/check.sh    # F10.halts_iff, the doubled pair halts together",
   "node holdouts/F10-doubling/py/check_layers.js    # the explainer's four-layer panel against both machines and listmap.py",
-  "holdouts/F10-doubling/lean/check_long.sh    # F10.long_run, 10^31 steps for both machines, 16 minutes on 4 cores"
+  "holdouts/F10-doubling/lean/check_long.sh    # F10.long_run, 10^31 steps for both machines, 16 minutes on 4 cores",
+  "python3 holdouts/F10-doubling/py/few.py bound"
  ],
  "explainer": {
   "lede": "Nobody knows. Started on a blank tape, this Turing machine has run for 10<sup>9</sup> steps without stopping. It is now the same question as for <code>1RB1LA_1LA0RC_1RD1RC_1LE0RC_---0LF_1LE0LA</code>: Lean proves that the two halt together, because both run one map on lists of block lengths and this machine writes every block twice as long. This page runs both machines in your browser, shows the map layer by layer, and lists what is known, each result marked by what it rests on.",
@@ -256,6 +264,17 @@
      "<h3>How the proof is put together</h3>",
      "<ol><li><b>Start.</b> From blank tape Y reaches the frame <code>rd [3, 1]</code> in 21 steps and X in 155 (<code>startY</code>, <code>startX</code>): frame 0 of the panel.</li><li><b>Every rule is a run of each machine.</b> For every frame the runs can meet (<code>Good</code>: no empty block) and each of the rules R1 to R4, the machine goes from the frame's tape to the next frame's tape in at least one step (<code>soundY</code>, <code>soundX</code>), for all numbers and all lists. The fixed-shape pieces are generated by symbolic simulation (<code>RulesY.lean</code>, <code>RulesX.lean</code>), and the sweeps across a whole list of blocks are proved by induction on the list (<code>sweepY</code>, <code>sweepX</code>).</li><li><b>Stop frames halt.</b> Where the map is undefined (H1, H2) both machines halt (<code>stopY</code>, <code>stopX</code>).</li><li><b>From frames to halting.</b> <code>TM.frames_halts_iff</code> turns these into: the machine halts from blank tape if and only if some iterate of <code>nxt</code> from <code>rd [3, 1]</code> is a stop frame (<code>haltsY_iff</code>, <code>haltsX_iff</code>).</li><li><b>The pair.</b> The two right-hand sides are the same statement, so <code>halts_iff</code> is one line. <code>#print axioms F10.halts_iff</code> lists only <code>propext</code>, <code>Classical.choice</code> and <code>Quot.sound</code>.</li></ol>",
      "<p>Steps are never paired: between two frames X makes short trips that Y does not (layer 1), so no step-by-step simulation exists, and the proof pairs frames instead. What it does not do is decide halting. By the rules, the map can stop only at a record made of blocks of one 1 (H1, never seen) or at the wall, when a wall chain starts at a power of two (H2, layer 3). In the first 20,000 records there are 625 wall chains, the largest start is 18,073, and none is a power of two (<code>holdouts/F10-doubling/py/check_layers.js</code>). Whether one ever is remains the open question for both machines.</p>"
+    ]
+   },
+   {
+    "id": "few",
+    "eyebrow": "27 December 2026",
+    "heading": "Few starting lists lead to a halt",
+    "html": [
+     "<p>The run works on a list of blocks that grows for ever. One can take any starting list, change the length of any one block, and ask how many lengths lead to a halt.</p>",
+     "<p>Take two starts whose halvings go the same way. The two lists then always have equally many blocks, and each block of the first is at most as long as the block of the second. The two lists never become equal, because a halved block hands its difference on to the block on its left. A halt needs exact lengths at the left end. This cannot happen in both runs, so each history belongs to at most one halting start.</p>",
+     "<p>There are three kinds of halvings, so there are few histories. Lean adds them up. Of the lengths below 2<sup>1,000,000</sup>, fewer than one in 10<sup>30,000</sup> halts within 450,000 halvings.</p>",
+     "<p>A computer count finds that 296 of the 4,096 shortest starts halt within 1,000 halvings. This counts starts. The machine itself comes from one fixed list, and no proof says that it is not one of the rare ones.</p>"
     ]
    },
    {
