@@ -23,7 +23,7 @@
   "route": "proof",
   "target": "receding",
   "model": "A base-4 wall counter. In all small cases tried, a halt needs the first and third digit at the left end to run out in the same cycle with a gap of exactly 11. Between merges the right end repeats every 14 cycles and leaves evenly spaced digits, inside which this cannot happen. The left end is followed to 5.6*10^24 cycles without a halt.",
-  "proof": "The run looks like a list of timers with a period of 14 cycles inside a period of 8,476 cycles. A proof could state each period as one rule and exclude the gap 11; what happens after an older digit runs out is still to be classified.",
+  "proof": "The run looks like a list of timers with a period of 14 cycles inside a period of 8,476 cycles. One kind of merge multiplies all waiting times behind it by 4. The rule for the other kind, where it meets an irregular digit, is still missing; after that the gap 11 has to be excluded.",
   "basis": "py/leftend.py (cases, inner, follow, check) and py/bottom.py (steady, phases, kinds); README section of 27 December 2026.",
   "confidence": "medium"
  },
@@ -171,6 +171,12 @@
    "title": "A second period of 8,476 cycles, found by following the whole tape as a list of timers",
    "text": "A program follows all digits from the state at 4.79&middot;10<sup>63</sup> steps, births included; at a merge it runs only a small tape exactly. The full tape run alongside agrees with it through ten merges (17,776 cycles, 1,305 digits; lives to within 10<sup>-12</sup>). From cycle 19,148 to 53,052 the merges repeat every 8,476 cycles, and each round adds the same block of 596 digits. Measured, not proved.",
    "where": "<code>py/timers.py check</code>, <code>run</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "48 merges with exact lengths, and a simple rule for one kind of merge",
+   "text": "Every digit is kept as a whole number of full size and every merge is run on the whole tape, from the state at 4.79&middot;10<sup>63</sup> steps to cycle 85,015 (6,040 digits), without a halt. If a digit runs out at cycle d with a run of 1 mod 4, each digit behind it that was due at cycle t is then due at d + 4(t &minus; d). This held in all 21 such merges after the first. The period of 8,476 cycles is broken when an older digit runs out, came back once for a full round, and was broken again. Computed, not proved.",
+   "where": "<code>py/exact_merges.py run</code>, <code>maps</code>, <code>stretches</code>, <code>check</code>; <code>c/wall.cpp</code>"
   },
   {
    "level": "open",
