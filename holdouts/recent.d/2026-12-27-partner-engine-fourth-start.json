@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "bound",
+ "title": "The fourth machine of a table runs past 10^1090 steps in Lean",
+ "text": "Four open machines share one table and differ only in the state they start in. A fast engine proved in Lean already followed three of them. The fourth, 1RB1RA_1LC0RD_1LD1LB_1LE0LF_0RA---_0LB0LF, has no partner machine to start from, but after 103 steps it stands in a position that the engine can take over. Lean now shows that it does not halt in its first 10^1090 steps. It stays open.",
+ "rests": "checked by Lean with compiled evaluation",
+ "machines": [
+  "1RB1RA_1LC0RD_1LD1LB_1LE0LF_0RA---_0LB0LF"
+ ]
+}

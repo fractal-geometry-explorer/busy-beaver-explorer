@@ -14,7 +14,7 @@ bbchallenge id 123029. One of the six-state holdouts whose halting from blank ta
 ## Status
 
 Open. Lean (`lean/Blank.lean`): the halting configurations (`step_none_iff`), no halt in 10,000 steps by
-the kernel, in 10,000,000 by `native_decide`. Lean (`lean/Rules.lean`, kernel only): 10 sweep rules for all n.
+the kernel, in 10<sup>1090</sup> by `native_decide` (section below). Lean (`lean/Rules.lean`, kernel only): 10 sweep rules for all n.
 C (`tools/c/triage.c`): no halt in 1,000,000,000 steps.
 Lean (`lean/Halt.lean`, kernel only): a halt needs state B reading 0 with 0, 0, 1 to its left
 (`halt_needs_pattern`). Coq (`coq/`): a halting proof built from busycoq pull request 93 that compiles with one
@@ -112,6 +112,21 @@ gets stuck. Three searches found no stuck shape and did not close:
   keeps producing new left-side 10-run patterns (about 3,700 after 20 million macro steps, still growing with each
   doubling of the run). A next try would describe the left side by the words the rules write there instead of by
   runs. Observed, not proved.
+
+## No halt in 10<sup>1090</sup> steps, in Lean (27 December 2026)
+
+Mirrored, with its states renamed, this machine is table W, the table of [`1RB0LC_1RC1RA_1RD0RF_0LE---_1LA1LE_0RA0RF`](../1RB0LC_1RC1RA_1RD0RF_0LE---_1LA1LE_0RA0RF/README.md),
+started in state E. The three other starts of that table are followed by a macro engine that is proved in Lean for the table of
+[`1RB1LD_1RC0LA_0RD1RB_1RE0RF_0LA1LE_---0RA`](../1RB1LD_1RC0LA_0RD1RB_1RE0RF_0LA1LE_---0RA/README.md) ([`Partner.lean`](../1RB1LD_1RC0LA_0RD1RB_1RE0RF_0LA1LE_---0RA/lean/Partner.lean)). Each of them has a partner machine
+that runs in step with it from blank tape. This machine has no such partner, but the engine only needs one position from which the two tables are in step. After
+103 steps table W stands in state F on a 0 with `0 0` to its left, and that is one (`PartnerE.reach`, `followsE`). From there the engine follows this machine.
+
+**Proved** (`PartnerELong.longE`, `native_decide`; the rest kernel only): this machine does not halt in its first 10<sup>1090</sup> steps. The engine
+applies 450,000,000 rules and ends on a tape of more than 2<sup>3622</sup> cells. The run of 10<sup>7765</sup> steps above goes further, but is not proved.
+
+```sh
+holdouts/1RB1LD_1RC0LA_0RD1RB_1RE0RF_0LA1LE_---0RA/lean/check_long.sh PartnerELong.lean      # 9 minutes
+```
 
 ## Pages
 
