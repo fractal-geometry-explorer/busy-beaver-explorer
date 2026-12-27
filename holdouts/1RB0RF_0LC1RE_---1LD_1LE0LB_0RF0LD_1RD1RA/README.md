@@ -56,6 +56,11 @@ from A(103), 15 minutes: **6,841,280 rounds, no halt**, numbers of 1,873,174 bit
 the tape, so more than 10^563,000 machine steps). Branch counts: odd A 2,159,236; even A 1,165,463; push
 1,269,141; sweep ends 907,228 / 631,081 / 450,897 / 258,234 (odd last / odd with more / even last / last pair).
 
+**No halt in 10^300,000 steps, proved** (27 December 2026, `lean/Far.lean`, `lean/FarLong.lean`). Lean iterates the proved map itself for
+3,650,000 rounds. The steps are not counted: in A(a) and S(a; ...) the tape has a 1 more than a cells from the head, which takes
+at least a steps (`len_le`), and a gets larger than 10^300,000. Compiled evaluation (`native_decide`, about nine minutes, `lean/check_long.sh`);
+the kernel alone checks 10,000 rounds, 10^845 steps (`no_halt_kernel`). The 6,841,280 rounds above stay a trusted computation.
+
 Check: `holdouts/1RB0RF_0LC1RE_---1LD_1LE0LB_0RF0LD_1RD1RA/lean/check.sh` (StackRules, Stack, Sweep, Orbit);
 `python3 py/stackrules.py > lean/StackRules.lean` regenerates the rules.
 
@@ -193,6 +198,7 @@ no invariant mod 2..12.
 ```sh
 . /etc/profile.d/lean.sh && holdouts/1RB0RF_0LC1RE_---1LD_1LE0LB_0RF0LD_1RD1RA/lean/check.sh
 python3 holdouts/1RB0RF_0LC1RE_---1LD_1LE0LB_0RF0LD_1RD1RA/py/few.py            # stopping starts against the bound of lean/Few.lean
+holdouts/1RB0RF_0LC1RE_---1LD_1LE0LB_0RF0LD_1RD1RA/lean/check_long.sh      # 10^300,000 steps, about nine minutes
 ```
 
 ## The stack map T in closed form, and a run to 10^51,839 steps (4 December 2026)

@@ -12,7 +12,7 @@
  ],
  "asof": "Status as of 27 December 2026.",
  "verdict": [
-  "<b>The question is open, and now exactly a question about an explicit map.</b> At every left-end visit the tape is <code>A(a) = E&gt; 0 (10)<sup>a</sup> 1</code> or <code>S(a; c<sub>1</sub>..c<sub>k</sub>) = E&gt; 0 (10)<sup>a</sup> 1 1 0 [0 (10)<sup>c<sub>1</sub></sup>] &hellip; [0 (10)<sup>c<sub>k</sub></sup>] 1</code>, and Lean proves the round for every size (kernel, <code>lean/Orbit.lean</code>): A(a) odd &rarr; A((3a+5)/2), A(a) even &rarr; S(a/2&minus;1; a/2), a push for odd a, and for even a one sweep over the stack in pairs with four ways to end. So the machine halts from blank tape if and only if the orbit of this map from A(103) stops, which happens when a run of pushes a &rarr; (a&minus;3)/2 starts with a + 3 a power of two. The proved map was iterated 6,841,280 rounds on the GMP engine (numbers of 1.87 million bits) without a halt. Whether it ever halts is a Collatz-like question.",
+  "<b>The question is open, and now exactly a question about an explicit map.</b> At every left-end visit the tape is <code>A(a) = E&gt; 0 (10)<sup>a</sup> 1</code> or <code>S(a; c<sub>1</sub>..c<sub>k</sub>) = E&gt; 0 (10)<sup>a</sup> 1 1 0 [0 (10)<sup>c<sub>1</sub></sup>] &hellip; [0 (10)<sup>c<sub>k</sub></sup>] 1</code>, and Lean proves the round for every size (kernel, <code>lean/Orbit.lean</code>): A(a) odd &rarr; A((3a+5)/2), A(a) even &rarr; S(a/2&minus;1; a/2), a push for odd a, and for even a one sweep over the stack in pairs with four ways to end. So the machine halts from blank tape if and only if the orbit of this map from A(103) stops, which happens when a run of pushes a &rarr; (a&minus;3)/2 starts with a + 3 a power of two. The proved map was iterated 6,841,280 rounds on the GMP engine (numbers of 1.87 million bits) without a halt, and Lean itself proves that there is no halt in the first 10<sup>300,000</sup> steps. Whether it ever halts is a Collatz-like question.",
   "<b>Halting starts are rare, and that is proved.</b> Of the starts A(a) with a below 2<sup>1,000,000</sup>, fewer than one in 10<sup>26,000</sup> halts within 40,000 stages (Lean, kernel). Whether the real start a = 103 is one of the rare ones stays unknown."
  ],
  "halting_odds": {
@@ -58,6 +58,18 @@
    "title": "Few starts A(a) halt: fewer than (7(m + R) + 1)<sup>R + 1</sup> below 2<sup>m</sup>",
    "text": "Start the stack map at any A(a). Of the a with 2a + 5 &lt; 2<sup>m</sup>, fewer than (7(m + R) + 1)<sup>R + 1</sup> halt, or meet a block too small for the proved rules, within R + 1 stages, where a stage is a row of pushes and the turn after it. Two starts with the same history stay in order, block by block, so they cannot both stop. This counts starts and does not say which kind a = 103 of the real run is.",
    "where": "<code>few</code>, <code>runs</code>, <code>lt_turn</code>, <code>lt_stop</code>, <code>lean/Few.lean</code>; <code>tools/lean/TM/History.lean</code>; counts in <code>py/few.py</code>"
+  },
+  {
+   "level": "kernel",
+   "title": "No halt in the first 10<sup>845</sup> steps",
+   "text": "10,000 rounds of the stack map, evaluated by Lean's kernel. In the states A(a) and S(a; &hellip;) the tape has a 1 more than a cells from the head, which takes at least a steps from blank tape.",
+   "where": "<code>no_halt_kernel</code>, <code>len_le</code>, <code>lean/Far.lean</code>"
+  },
+  {
+   "level": "native",
+   "title": "No halt in the first 10<sup>300,000</sup> steps (stack map)",
+   "text": "The same with 3,650,000 rounds, evaluated by compiled code (about nine minutes). It says nothing about later steps.",
+   "where": "<code>no_halt_long</code>, <code>lean/FarLong.lean</code>"
   },
   {
    "level": "trusted",
@@ -154,6 +166,7 @@
   ". /etc/profile.d/lean.sh      # after scripts/setup-lean.sh",
   "holdouts/1RB0RF_0LC1RE_---1LD_1LE0LB_0RF0LD_1RD1RA/lean/check.sh",
   "python3 holdouts/1RB0RF_0LC1RE_---1LD_1LE0LB_0RF0LD_1RD1RA/py/few.py",
+  "holdouts/1RB0RF_0LC1RE_---1LD_1LE0LB_0RF0LD_1RD1RA/lean/check_long.sh      # 10^300,000 steps, about nine minutes",
   "python3 holdouts/1RB0RF_0LC1RE_---1LD_1LE0LB_0RF0LD_1RD1RA/py/stackrules.py > holdouts/1RB0RF_0LC1RE_---1LD_1LE0LB_0RF0LD_1RD1RA/lean/StackRules.lean",
   "python3 holdouts/1RB0RF_0LC1RE_---1LD_1LE0LB_0RF0LD_1RD1RA/py/rules.py > holdouts/1RB0RF_0LC1RE_---1LD_1LE0LB_0RF0LD_1RD1RA/lean/Rules.lean",
   "gcc -O2 -o triage tools/c/triage.c && ./triage 1RB0RF_0LC1RE_---1LD_1LE0LB_0RF0LD_1RD1RA 1000000000",
@@ -162,6 +175,11 @@
  "explainer": {
   "lede": "Nobody knows. Started on a blank tape, this Turing machine has run for 10<sup>9</sup> steps without stopping. This page runs the real machine in your browser, shows the shape of its run, and lists what is known, each result marked by what it rests on.",
   "facts": [
+   {
+    "level": "native",
+    "value": "10<sup>300,000</sup> steps",
+    "text": "No halt, proved in Lean by iterating the proved stack map."
+   },
    {
     "level": "trusted",
     "value": "4.36&middot;10<sup>17,950</sup> steps",
@@ -249,7 +267,7 @@
    }
   ]
  },
- "summary": "A stack machine on block counts. Lean proves the whole round map (A(a) odd -> A((3a+5)/2), even -> S(a/2-1; a/2), push for odd a, one sweep over the stack in pairs for even a) and the halts-iff: it halts iff the orbit from A(103) stops, i.e. a run of pushes starts with a+3 a power of two. No halt in 6.84 million rounds of the proved map (1.87-million-bit numbers).",
+ "summary": "A stack machine on block counts. Lean proves the whole round map (A(a) odd -> A((3a+5)/2), even -> S(a/2-1; a/2), push for odd a, one sweep over the stack in pairs for even a) and the halts-iff: it halts iff the orbit from A(103) stops, i.e. a run of pushes starts with a+3 a power of two. No halt in 6.84 million rounds of the proved map (1.87-million-bit numbers). Proved in Lean: no halt in 10^300000 steps.",
  "family": "Collatz-like phase map (3/2)",
  "decision": "open"
 }

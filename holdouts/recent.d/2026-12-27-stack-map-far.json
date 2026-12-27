@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "progress",
+ "title": "A stack of block counts: no halt in 10^300,000 steps, proved",
+ "text": "This machine is a proved map on a stack of numbers. Lean now iterates the map itself, 3,650,000 rounds, until the tape is more than 10^300,000 cells long: no halt in the first 10^300,000 steps (10^845 in the kernel). Before, the proved bound was 10^8,580. The machine stays open.",
+ "rests": "Lean kernel; the long run uses native_decide (compiled evaluation, about nine minutes)",
+ "machines": [
+  "1RB0RF_0LC1RE_---1LD_1LE0LB_0RF0LD_1RD1RA"
+ ]
+}
