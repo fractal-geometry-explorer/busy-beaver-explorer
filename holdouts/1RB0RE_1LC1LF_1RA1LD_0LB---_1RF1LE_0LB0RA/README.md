@@ -127,15 +127,39 @@ the run of `1RB1LA_0LC0RE_1LD1LB_1RE1LF_1RC0RA_0RC---` to 10^1104, with no halt.
   has had 6,278 overflows, and its first digits live between 10^3 and 10^8 more. The gaps "above 10^98" of the section before belong to the bulk.
 - **What comes next at the left end.** The third digit from the left has K = 1 and runs out after about 47,000 more overflows, with Δ = 4.9·10^8 to its
   right. Δ changes only by small constants while its neighbours stay, so that death does not halt. A halt there needs new pairs, made by later deaths.
-- **Rough odds.** With chance about 12/Δ at a dangerous death, and Δ at least about 4^i times the overflows so far, the chance of a halt from here is
-  about 10^-6, and it falls like one over the number of overflows. For the other start the forecast of its left end already covers 1.09·10^6
-  overflows, which leaves about 10^-7. Both are guesses at the order of magnitude, not bounds.
+- **Rough odds.** With chance about 12/Δ at a dangerous death, and Δ at least about 4^i times the overflows so far, the exact runs alone would leave a
+  chance of about 10^-6 here and 10^-7 for the other start. The next section follows the left end itself, which removes nearly all of it.
 - **No sign or size rule for births.** The hope was that births set Δ to large numbers of one sign, so that sums could not come down to 2, 6 or 10. Of
   7,832 births here 2,597 have Δ > 0 and 5,235 have Δ < 0, and births with a run as short as 191 still occur at 1,066 digits.
 - **One congruence.** From the definitions Δ(x, z) ≡ 4·K(x, z) − 6 mod 16; it held at all 72 million pairs looked at. The three halting values 2, 6, 10
   are K(x, z) = 2, 3, 0, and all of these occur, so it does not exclude a halt.
 
-Next: the forecast of the left end (`py/forecast.py` of the other folder) from a deep tape of this run would test the overflows where the danger is.
+## The left end for 10^27 more overflows (27 December 2026)
+
+`py/leftend.py` follows the leftmost 40 digits of a deep tape on their own (trusted computation of a reduced tape, not a proof). No halt:
+
+| start | from the tape after | overflows of the left end followed | merges | dangerous ones (K = 1, Δ > 0) | smallest Δ |
+|---|---|---|---|---|---|
+| this machine | 10^200 sweeps | 1.6·10^27 | 30 | 6 | 2.5·10^6, at overflow 774 |
+| `1RB1LA_0LC0RE_1LD1LB_1RE1LF_1RC0RA_0RC---` | 10^200 sweeps | 3.3·10^25 | 30 | 4 | 10^18, at overflow 3.4·10^16 |
+
+- **Method.** A digit sees the digits below it only through carries. So the lower digits are replaced by zero digits with huge runs, and whole overflow
+  cycles are done at once while every run moves by a constant. This is the top-part forecast of `1RB0LF_1LC0RC_1RA1LD_0RB0LE_1LC0LB_---1LA` (`py/forecast.py` there),
+  with two changes. The lower part is made new after every overflow, so its made-up digits never run out and never reach the digits that are reported.
+  And the program knows how many digits are exact.
+- **What is exact.** When a digit x runs out, either x disappears, or its neighbours y and z become one digit with the sum of their runs (up to a small
+  constant). So a digit never loses from what happens below it, and the last kept digit lives at least as long as its run says. While it lives, every
+  digit left of it is exact. When it is the next to run out, it is dropped and its left neighbour takes its part. The 40 digits last until only four are left.
+- **Why so few merges go so far.** Merging adds runs, and digit i loses 4^(i−1) per overflow, so each merge multiplies lives. The time between merges
+  grows by about a factor 10 each time, and Δ grows with it. The dangerous death announced above, Δ = 4.9·10^8 at the third digit, came at overflow 5·10^4.
+- **Check** (`leftend.py check own|twin`). From the tape after 10^20 sweeps, with 7 and 9 merges on the way, all 21 digits (own) and 23 digits (other
+  start) that the program calls exact agree with the event engine's tapes after 10^200 sweeps (1,053 and 1,122 overflows) and, for this machine,
+  10^300 sweeps (1,628 overflows). For the other start it also gives the run-out at cycle 15,807 seen by the exact run.
+- **Deeper starts** reach 3.9·10^29 (from a tape with 554 digits) and 6.1·10^26 overflows (from the tape after 10^700 sweeps, other start), again without a halt.
+  The merges they share with the runs above are the same.
+- **Rough odds.** What is left is the digits further right, which leave the exact part one by one. With n overflows done and g exact digits, the next
+  dangerous Δ out there is about n·4^g: 9·10^7·4^32 early on, 5·10^14·4^19 in the middle, 1.6·10^27·4^3 at the end. That leaves a chance of about 10^-24,
+  and about 10^-23 for the other start. These are guesses at the order of magnitude. This is still not a proof: nothing shows that the pattern goes on.
 
 ## A second, independent decoding agrees, and no residue forbids the halt (25 December 2026)
 
@@ -153,7 +177,7 @@ rule the halt out. The smallest |d| with x = 1 mod 4 is 498, at an early visit.
 
 Open. Lean: the halting configurations and no halt in 10^7 steps (`lean/Blank.lean`), the two shift rules of a sweep
 (`lean/Rules.lean`), the 17 sweep rules (`lean/Sweeps.lean`) and the tie to `1RB1LA_0LC0RE_1LD1LB_1RE1LF_1RC0RA_0RC---`
-(`lean/Twin.lean`). Exact digit model: no halt in 10^503 steps.
+(`lean/Twin.lean`). Exact digit model: no halt in 10^503 steps. Left end followed alone: no halt for 1.6·10^27 overflows.
 
 ## For later
 
@@ -169,6 +193,7 @@ Open. Lean: the halting configurations and no halt in 10^7 steps (`lean/Blank.le
 python3 holdouts/1RB0RE_1LC1LF_1RA1LD_0LB---_1RF1LE_0LB0RA/lean/rules.py | diff - holdouts/1RB0RE_1LC1LF_1RA1LD_0LB---_1RF1LE_0LB0RA/lean/Rules.lean
 python3 holdouts/1RB0RE_1LC1LF_1RA1LD_0LB---_1RF1LE_0LB0RA/py/sweeps.py | diff - holdouts/1RB0RE_1LC1LF_1RA1LD_0LB---_1RF1LE_0LB0RA/lean/Sweeps.lean
 python3 holdouts/1RB0RE_1LC1LF_1RA1LD_0LB---_1RF1LE_0LB0RA/py/digits.py check 1e7
+python3 holdouts/1RB0RE_1LC1LF_1RA1LD_0LB---_1RF1LE_0LB0RA/py/leftend.py own 200 40       # about 4 minutes; also: twin 200 40, check own, check twin
 python3 holdouts/1RB0RE_1LC1LF_1RA1LD_0LB---_1RF1LE_0LB0RA/py/hunt.py test 60
 python3 holdouts/1RB0RE_1LC1LF_1RA1LD_0LB---_1RF1LE_0LB0RA/py/hunt.py mergers       # about 1 min
 python3 holdouts/1RB0RE_1LC1LF_1RA1LD_0LB---_1RF1LE_0LB0RA/py/hunt.py run 45 1e5

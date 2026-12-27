@@ -343,8 +343,13 @@ python3 holdouts/1RB1LA_0LC0RE_1LD1LB_1RE1LF_1RC0RA_0RC---/py/drift_events.py to
 **Correction (27 December 2026): the gaps do not simply grow with the run.** Measured to 10^1104 sweeps with `py/gaps.py` of
 [`1RB0RE_1LC1LF_1RA1LD_0LB---_1RF1LE_0LB0RA`](../1RB0RE_1LC1LF_1RA1LD_0LB---_1RF1LE_0LB0RA/README.md): a dangerous Δ(x, z) has the size of sweeps/4^p, where z has p digits
 on its right, and is spread evenly up to that size. In the bulk of the tape this is huge, but near the left end the sizes
-are only about 4^i times the number of overflows a digit lives (i the index from the left). So nearly all of the remaining chance lies in the top digits. With the forecast to 1.09·10^6 overflows it is about 10^-7,
-falling like one over the number of overflows, not the 10^-11 that a sum over the pairs already seen suggests.
+are only about 4^i times the number of overflows a digit lives (i the index from the left). So nearly all of the remaining chance lies in the top digits. The left end has now been followed much further, see the next note.
+
+**The left end for 10^25 overflows (27 December 2026).** `py/leftend.py` of [`1RB0RE_1LC1LF_1RA1LD_0LB---_1RF1LE_0LB0RA`](../1RB0RE_1LC1LF_1RA1LD_0LB---_1RF1LE_0LB0RA/README.md)
+(section "The left end for ...") follows the 40 leftmost digits without a halt and leaves a rough chance of about 10^-23. It also limits the forecast of 21
+November above: after each merge one digit of the made-up lower part moves up among the P reported digits, runs out too early there, and is counted as a
+timer event. Of the 117 events up to cycle 1.09·10^6 only six are merges of the real top digits, at cycles 222, 821, 15,816, 63,562, 203,006 and
+584,646 (each up to a few cycles). The conclusion, no halt, stays.
 
 ## Event engine to the next top digit (14 December 2026)
 
