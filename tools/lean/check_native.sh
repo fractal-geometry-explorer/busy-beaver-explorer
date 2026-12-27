@@ -43,6 +43,7 @@ cc() {  # cc SRC_DIR FILE NAME
 for f in Basic Fin CTL ListFrame Sync Insert Shield Resync Rounds RLE MapOrbit RSim MacroRules Tame MacroRun PdsExit DfaPair; do cc "$HERE" "TM/$f.lean" "TM_$f"; done
 cc "$HERE" TM.lean TM_all
 if (cd "$DIR" && grep -q "^import TM.PairBlocks" $MODS); then cc "$HERE" TM/PairBlocks.lean TM_PairBlocks; fi
+if (cd "$DIR" && grep -q "^import TM.ResidueWalk" $MODS); then cc "$HERE" TM/ResidueWalk.lean TM_ResidueWalk; fi
 if (cd "$DIR" && grep -q "^import TM.Multiplier" $MODS); then cc "$HERE" TM/Multiplier.lean TM_Multiplier; fi
 if (cd "$DIR" && grep -q "^import TM.PowSieve" $MODS); then cc "$HERE" TM/PowSieve.lean TM_PowSieve; fi
 if (cd "$DIR" && grep -q "^import TM.CarryRun" $MODS); then cc "$HERE" TM/CarryRun.lean TM_CarryRun; fi

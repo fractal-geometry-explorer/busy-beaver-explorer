@@ -11,22 +11,22 @@
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape. It is the machine the bbchallenge community calls <b>Antihydra</b>, a cryptid: a machine whose halting is equivalent to an open Collatz-like problem.",
   "Lean proves the equivalence here, for every step of the run: the machine halts from blank tape exactly when a simple arithmetic walk on two numbers reaches its halting case."
  ],
- "asof": "Status as of 3 December 2026.",
+ "asof": "Status as of 27 December 2026.",
  "verdict": [
   "<b>The question is open, and is now a question about numbers.</b> Lean proves (<code>halts_iff</code>, kernel) that the machine halts from blank tape if and only if the orbit of (2, 7) under the map <i>(p, a) ↦ (p + 2, 3k + 4)</i> for <i>a = 2k + 1</i>, <i>(p − 1, 3k + 2)</i> for <i>a = 2k</i> ever meets an even <i>a</i> with <i>p = 0</i>.",
-  "<b>Why nobody expects a halt.</b> The parity of <i>a</i> behaves like a fair coin, so <i>p</i> is a random walk with steps +2 and −1 and an upward drift of ½ per step. After 10<sup>6</sup> steps of the walk (a computation, not a proof) <i>p</i> is 498,505; a walk of that kind started at height <i>p</i> ever reaches −1 with probability about 0.618<sup><i>p</i>+1</sup>. Deciding it would need control of the parity sequence of <i>⌊3x/2⌋</i> iterates, a famously hard problem (Mahler's 3/2 problem is of this kind)."
+  "<b>Why nobody expects a halt.</b> The parity of <i>a</i> behaves like a fair coin, so <i>p</i> is a random walk with steps +2 and −1 and an upward drift of ½ per step. A run checked in Lean shows that <i>p</i> is above 2,147,000,000 after 4,294,967,296 steps of the walk, and that the machine makes more than 10<sup>2,266,641,874</sup> steps without a halt; a walk of that kind started at height <i>p</i> ever reaches −1 with probability about 0.618<sup><i>p</i>+1</sup>. Deciding it would need control of the parity sequence of <i>⌊3x/2⌋</i> iterates, a famously hard problem (Mahler's 3/2 problem is of this kind)."
  ],
  "halting_odds": {
-  "asof": "6 December 2026",
-  "log10_p_ever": -104000,
-  "p_ever": "about 10^-104,000",
+  "asof": "27 December 2026",
+  "log10_p_ever": -448000000,
+  "p_ever": "about 10^-448,000,000",
   "p_hunt": "negligible",
   "outlook": "negligible",
   "route": "proof",
   "target": "walk",
   "model": "p walks +2 / -1 by the parity of floor(3x/2) iterates; from p it reaches -1 with chance 0.618^(p+1).",
   "proof": "An upward-drifting counter must return to 0 (Antihydra-type); a proof needs the parity sequence of a 3/2 map, which no known method controls.",
-  "basis": "status claim, at p = 498,505 after 10^6 steps"
+  "basis": "Lean run: p above 2,147,000,000 after 4,294,967,296 steps"
  },
  "claims": [
   {
@@ -58,6 +58,18 @@
    "title": "No halt in the first 10<sup>7</sup> steps",
    "text": "The same run, evaluated by compiled code.",
    "where": "<code>blank_runs_native</code>, <code>lean/Blank.lean</code>"
+  },
+  {
+   "level": "kernel",
+   "title": "Many rounds at once, and rounds that are safe",
+   "text": "A run of s rounds sees only the last s base-2 digits of the growing number, and adding 2<sup>s</sup>b to the number adds 3<sup>s</sup>b to the result; so long runs can be done by halving. A round takes at most 1 off the counter and only a counter of 0 can halt, so a counter above C is good for C more rounds, during which the number keeps growing. A round takes at least about the square of the number in steps.",
+   "where": "<code>go_shift</code>, <code>fast_sound</code>, <code>go_safe</code>, <code>far_sound</code>, <code>tools/lean/TM/ResidueWalk.lean</code>; <code>orbit_go</code>, <code>round_time</code>, <code>far_steps</code>, <code>lean/Walk.lean</code>"
+  },
+  {
+   "level": "native",
+   "title": "No halt in the first 6,441,967,288 rounds, nor in the first 10<sup>2,266,641,874</sup> steps",
+   "text": "4,294,967,296 rounds are evaluated by <code>native_decide</code> with compiled code loaded; the counter is then above 2,147,000,000 and the number has more than 2,512,394,000 bits, so the remaining rounds are safe by the kernel theorem. This is a bounded run and says nothing about later rounds. The bbchallenge wiki reports a longer computed run of the walk, 2<sup>38</sup> steps; this one is a Lean theorem about the machine.",
+   "where": "<code>long_walk</code>, <code>lean/WalkLong.lean</code> (<code>lean/check_long.sh</code>); 2<sup>20</sup> rounds: <code>million_rounds</code>, <code>lean/WalkMillion.lean</code>"
   },
   {
    "level": "native",
@@ -107,20 +119,21 @@
   "holdouts/1RB1RA_0LC1LE_1LD1LC_1LA0LB_1LF1RE_---0RA/lean/check.sh",
   "python3 holdouts/1RB1RA_0LC1LE_1LD1LC_1LA0LB_1LF1RE_---0RA/py/gen_rules.py | diff - holdouts/1RB1RA_0LC1LE_1LD1LC_1LA0LB_1LF1RE_---0RA/lean/Rules.lean",
   "python3 holdouts/1RB1RA_0LC1LE_1LD1LC_1LA0LB_1LF1RE_---0RA/py/walk.py check 3e6 && python3 holdouts/1RB1RA_0LC1LE_1LD1LC_1LA0LB_1LF1RE_---0RA/py/walk.py run 1000000",
-  "holdouts/1RB1RA_0LC1LE_1LD1LC_1LA0LB_1LF1RE_---0RA/lean/check_big.sh"
+  "holdouts/1RB1RA_0LC1LE_1LD1LC_1LA0LB_1LF1RE_---0RA/lean/check_big.sh",
+  "holdouts/1RB1RA_0LC1LE_1LD1LC_1LA0LB_1LF1RE_---0RA/lean/check_long.sh"
  ],
  "explainer": {
-  "lede": "Nobody knows whether it halts. Lean proves that this machine halts exactly when a simple walk on numbers does: a number is multiplied by 3/2 again and again, and a counter goes up 2 for every even result and down 1 for every odd one. The machine halts only if the counter ever drops below zero. It has climbed past 500,000 and keeps climbing, but nobody can prove it never comes back.",
+  "lede": "Nobody knows whether it halts. Lean proves that this machine halts exactly when a simple walk on numbers does: a number is multiplied by 3/2 again and again, and a counter goes up 2 for every even result and down 1 for every odd one. The machine halts only if the counter ever drops below zero. It has climbed past two billion and keeps climbing, but nobody can prove it never comes back.",
   "facts": [
    {
-    "level": "trusted",
-    "value": "3.83&middot;10<sup>82,866</sup> steps",
-    "text": "No halt in the run-length accelerator (proved cycle jumps, blocks of 1, a back symbol)."
+    "level": "native",
+    "value": "10<sup>2,266,641,874</sup> steps",
+    "text": "No halt, checked in Lean: 4,294,967,296 rounds of the walk, and as many more as the counter allows (compiled evaluation)."
    },
    {
     "level": "native",
-    "value": "10<sup>49,500</sup> steps",
-    "text": "No halt, proved in Lean by the checked accelerated simulator (compiled evaluation)."
+    "value": "2 billion",
+    "text": "The counter is above this after 4,294,967,296 steps of the walk."
    },
    {
     "level": "kernel",
@@ -128,13 +141,8 @@
     "text": "Proved in Lean for the whole run, both directions."
    },
    {
-    "level": "trusted",
-    "value": "10<sup>6</sup> walk steps",
-    "text": "No stop; the counter ends near 500,000."
-   },
-   {
     "level": "heuristic",
-    "value": "≈ 0.618<sup>500000</sup>",
+    "value": "≈ 0.618<sup>2,147,000,000</sup>",
     "text": "The chance a fair ±walk like this ever comes back down."
    }
   ],
@@ -167,6 +175,16 @@
     ]
    },
    {
+    "id": "blocks-of-rounds",
+    "eyebrow": "27 December 2026",
+    "heading": "Billions of rounds, from the last digits",
+    "html": [
+     "<p>One round looks only at the last digit of the number, written in base 2. So a hundred rounds look only at the last hundred digits, and the rest of the number just gets multiplied along. A long run can be cut in half again and again: do the first half on the last digits, multiply the rest once, and do the second half.</p>",
+     "<p>Lean proves this shortcut and uses it to follow the walk for 4,294,967,296 rounds in about 15 minutes. The number then has more than 2,512,394,000 binary digits, and the counter stands above 2,147,000,000.</p>",
+     "<p>Such a counter is worth something: each round lowers it by at most 1, and only a counter of 0 can stop the machine. So the next 2,147,000,000 rounds are safe whatever their digits are. Together this gives more than 10<sup>2,266,641,874</sup> steps without a halt. It is still a bounded run, and the question for all later rounds stays open.</p>"
+    ]
+   },
+   {
     "id": "rules",
     "eyebrow": "The recursion, rule by rule",
     "heading": "Exact tapes, exact step counts",
@@ -181,5 +199,5 @@
  },
  "family": "Collatz-like walk (Antihydra)",
  "decision": "open",
- "summary": "Antihydra: halts iff the walk x → ⌊3x/2⌋, with a counter +2 for even x and −1 for odd x, ever drives the counter below 0 (proved equivalent in Lean); open, and heuristically never. Deepest run so far: no halt in 1.60&middot;10<sup>203,416</sup> steps (region-memo accelerator)."
+ "summary": "Antihydra: halts iff the walk x → ⌊3x/2⌋, with a counter +2 for even x and −1 for odd x, ever drives the counter below 0 (proved equivalent in Lean); open, and heuristically never. No halt in the first 10<sup>2,266,641,874</sup> steps (checked in Lean)."
 }

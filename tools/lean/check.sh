@@ -118,6 +118,9 @@ build "$HERE" TM/MultiplierUnits.lean
 # TM.PairBlocks (whole blocks of rounds for the maps that subtract the smaller count and triple it) is imported directly too.
 echo "== tools/lean/TM/PairBlocks.lean"
 build "$HERE" TM/PairBlocks.lean
+# TM.ResidueWalk (walks steered by the remainders of a growing number, many rounds at once) is imported directly too.
+echo "== tools/lean/TM/ResidueWalk.lean"
+build "$HERE" TM/ResidueWalk.lean
 # TM.MovingShield (two runs that differ in a finite part of a growing end halt together) is imported directly too.
 echo "== tools/lean/TM/MovingShield.lean"
 build "$HERE" TM/MovingShield.lean
