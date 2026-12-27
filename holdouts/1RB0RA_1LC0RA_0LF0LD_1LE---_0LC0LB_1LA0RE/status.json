@@ -125,6 +125,12 @@
    "where": "<code>holdouts/1RB0RA_1LC0RA_0LF0LD_1LE---_0LC0LB_1LA0RE/c/gaps.cpp</code>; tested, not proved"
   },
   {
+   "level": "heuristic",
+   "title": "A rule for the irregular side that held in every test",
+   "text": "In 1RB0RA_1LC0RA_0LF0LD_1LE---_0LC0LB_1LA0RE, whenever the head turns on the right, the distances between neighbouring 1s on that side are 1, 2 or 3, and a 1 never follows a 1 or a 3. The rule held in 960,000 sweeps in which the right side was swapped at random after every sweep, keeping its first two distances, and none of them halted. Thirty automata built from it do not close, so it is not a proof.",
+   "where": "<code>holdouts/1RB0RA_1LC0RA_0LF0LD_1LE---_0LC0LB_1LA0RE/py/sweep_rule.py</code>; tested, not proved"
+  },
+  {
    "level": "open",
    "title": "Does it halt from blank tape?",
    "text": "The only halting transition is D reading 1: the left-moving head (C, D, E, B rotating over the 10s) meeting two adjacent 1s. None of the generic sweep rules does that; whether a sweep over short blocks (counts below 4, the empty blocks that sometimes appear) or the arrival of a carry at the left end can do it is not settled. <b>Next step (5 December 2026).</b> The only open point is the halting transition D reading 1 in sweeps the ten Lean rules do not cover (blocks shorter than 4, empty blocks, a carry reaching the left end). Enumerate those short-block sweeps symbolically and show none of them puts D on 11; with the ten rules that would close it. Markov block resamples never halt while i.i.d. ones do, which points the same way: the halt needs a block order the counter never makes. It runs the same tapes as 1RB---_0RC0RF_0RD0RA_1RE0LB_1LF0LE_1RC0LE up to one block 4 cells longer (<code>EQUIVALENCES.md</code>), so the result transfers.",

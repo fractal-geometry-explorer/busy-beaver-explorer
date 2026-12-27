@@ -119,6 +119,12 @@
    "where": "<code>holdouts/1RB0RA_1LC0RA_0LF0LD_1LE---_0LC0LB_1LA0RE/c/gaps.cpp</code>; tested, not proved"
   },
   {
+   "level": "heuristic",
+   "title": "A rule for the irregular side that held in every test",
+   "text": "In 1RB0RA_1LC0RA_0LF0LD_1LE---_0LC0LB_1LA0RE, whenever the head turns on the right, the distances between neighbouring 1s on that side are 1, 2 or 3, and a 1 never follows a 1 or a 3. The rule held in 960,000 sweeps in which the right side was swapped at random after every sweep, keeping its first two distances, and none of them halted. Thirty automata built from it do not close, so it is not a proof.",
+   "where": "<code>holdouts/1RB0RA_1LC0RA_0LF0LD_1LE---_0LC0LB_1LA0RE/py/sweep_rule.py</code>; tested, not proved"
+  },
+  {
    "level": "open",
    "title": "Does it halt from blank tape?",
    "text": "Not known. The decider pipeline of bbchallenge left it open; no proof either way is recorded here yet. <b>Next step (5 December 2026).</b> It runs the same tapes as 1RB0RA_1LC0RA_0LF0LD_1LE---_0LC0LB_1LA0RE, up to one block of the sweep counter being 4 cells longer (<code>EQUIVALENCES.md</code>), so one decoding serves both. Write the defect region's change per sweep as a rewrite on the defects (the head moves them one cell at a time, so it has bounded reach) and test it against the run; the level screen's histogram falls off roughly by halves past depth 8 although it does not pass, which hints that the region counts.",

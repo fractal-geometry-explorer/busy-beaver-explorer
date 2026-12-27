@@ -209,6 +209,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>Take a tape of 1RB0RA_1LC0RA_0LF0LD_1LE---_0LC0LB_1LA0RE in which neighbouring 1s are always 2 or 3 cells apart. All 8,192 such tapes with 12 gaps in front of a growing block ran 10<sup>6</sup> steps without a halt, while other gaps halt often. The real run reaches such a tape, so a proof of the conjecture would show that this pair never halts.</p>
         <p class="where"><code>holdouts/1RB0RA_1LC0RA_0LF0LD_1LE---_0LC0LB_1LA0RE/c/gaps.cpp</code>; tested, not proved</p>
       </div>
+      <div class="card">
+        <h3>A rule for the irregular side that held in every test</h3>
+        <p>In 1RB0RA_1LC0RA_0LF0LD_1LE---_0LC0LB_1LA0RE, whenever the head turns on the right, the distances between neighbouring 1s on that side are 1, 2 or 3, and a 1 never follows a 1 or a 3. The rule held in 960,000 sweeps in which the right side was swapped at random after every sweep, keeping its first two distances, and none of them halted. Thirty automata built from it do not close, so it is not a proof.</p>
+        <p class="where"><code>holdouts/1RB0RA_1LC0RA_0LF0LD_1LE---_0LC0LB_1LA0RE/py/sweep_rule.py</code>; tested, not proved</p>
+      </div>
     </div>
     <h3><span class="tag t-open">open</span> Open</h3>
     <div class="cards">

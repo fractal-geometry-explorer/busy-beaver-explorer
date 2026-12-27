@@ -32,7 +32,7 @@ struct Wt{int q,y,i;}; vector<Wt> wait_[MX][2]; vector<pair<int,int>> wtr; vecto
 size_t qh=0; int haltat=-1;
 inline uint64_t key(int c,int x,int y){return ((uint64_t)c<<60)|((uint64_t)x<<30)|y;}
 void add(int c,int x,int y,int p1=-1,int p2=-1,int ds=-1,int dw=0){if(!E.emplace(key(c,x,y),(int)tr.size()).second)return;if(c<2)out[c][x].push_back(y);else epsin[y].push_back(x);
- if(c==0&&isctl(x)&&(x-1)%18==5&&haltat<0)haltat=tr.size();tr.push_back({c,x,y,p1,p2,ds,dw});}
+ if(c<2&&isctl(x)&&N[(x-1)%18][c]<0&&haltat<0)haltat=tr.size();tr.push_back({c,x,y,p1,p2,ds,dw});}
 int idx(int c,int x,int y){return E.at(key(c,x,y));}
 void step(int i,int c,int x,int y){
  if(c==2){for(int k=0;k<2;k++)for(size_t j=0;j<out[k][y].size();j++)add(k,x,out[k][y][j],i,idx(k,y,out[k][y][j]));return;}
