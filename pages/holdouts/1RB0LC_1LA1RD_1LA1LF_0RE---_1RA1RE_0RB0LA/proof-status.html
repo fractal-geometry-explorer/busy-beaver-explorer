@@ -256,6 +256,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>step_clean</code>, <code>stays_clean</code>, <code>lean/CleanEnd.lean</code>, <code>py/clean_end.py</code></p>
       </div>
       <div class="card">
+        <h3>After one wall over a clean right end, two walls at once cannot pass there</h3>
+        <p>Lean proves when walls that leave together get through. A group of j walls passes exactly when every pair of tokens 0 0 in line with it is followed by a token j or more. A wall that goes over a clean right end leaves 0 0 0 1 there, and this stops two walls or more, whichever way the pairs lie. In the run 135 groups of two walls or more were looked at, and in each one a wall was held up (computed, not proved). Single walls clean the end again: in small tests at most the first 5 met a bad place when they came 3, 5 or 7 tokens apart (computed, not proved). This does not show that the machines run for ever.</p>
+        <p class="where"><code>clears_iff</code>, <code>next_group</code>, <code>no_two_after_wall</code>, <code>lean/TwoTogether.lean</code>, <code>py/together.py</code></p>
+      </div>
+      <div class="card">
         <h3>A token that is one pair too long is taken in by the wall behind it</h3>
         <p>Most odd pieces in the runs are a token with one pair 01 too many. Lean proves what becomes of it, for tokens of every size. Each visit makes it a good token and the next one long, so the odd place moves on by one token. A wall in step moves on by two, so it comes nearer with each visit, and when one token is left between them it takes the long one in and nothing odd remains. This holds for any number of tokens between the two, if none of them from the third on is empty. A wall doubled by a second bad meeting turns into a long token in one visit.</p>
         <p class="where"><code>next_long</code>, <code>heals</code>, <code>catches</code>, <code>next_twice</code>, <code>lean/LongToken.lean</code></p>
@@ -640,6 +645,7 @@ python3 holdouts/1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA/py/two_walls.py   # a
 python3 holdouts/1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA/py/plain_walls.py   # about 1 minute
 python3 holdouts/1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA/py/clean_walls.py   # about 1 minute
 python3 holdouts/1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA/py/clean_end.py   # about 30 seconds
+python3 holdouts/1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA/py/together.py   # about 80 seconds
 python3 holdouts/1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA/py/end_table.py table   # also: control, family</code></pre>
   </section>
   <footer>

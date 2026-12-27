@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "structure",
+ "title": "Two token queue machines: why two walls at once get stuck at the right end (Lean proof)",
+ "text": "1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA and 1RB1LC_1LA0RE_0LD---_1LB1LD_1RB1RF_0LA0RB: a group of j walls passes exactly when every pair of tokens 0 0 in line with it is followed by a token j or more. Every wall that goes over a clean right end leaves 0 0 0 1 there, which stops any group of two or more. All 135 such groups looked at in the run were held up, and in small tests at most five single walls, three tokens or more apart, met a bad place before the end was clean again (both computed). Both machines stay open.",
+ "rests": "Lean kernel (TwoTogether.lean) for the rule and the mark; computed for the run and the clean-up",
+ "machines": [
+  "1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA",
+  "1RB1LC_1LA0RE_0LD---_1LB1LD_1RB1RF_0LA0RB"
+ ]
+}
