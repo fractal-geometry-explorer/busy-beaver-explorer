@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "proof",
+ "title": "Past width 36: the reduction for layers of blocks",
+ "text": "1RB1RF_1LC0LB_1RE1LD_1RE0LB_1RA0RE_---0RC: the digit map breaks at width 36, where a pair 2 1 walks the whole long block. Past that the tape is a list of layers of digit blocks, and Lean now proves the reduction for any list of layers. Run in Python with one more step (a small block losing its top digit, not yet in Lean), the layered map goes on with no break through width 14,286. The machine stays open.",
+ "rests": "the start at width 13 by native_decide; the layered run and the shortening step are Python",
+ "machines": [
+  "1RB1RF_1LC0LB_1RE1LD_1RE0LB_1RA0RE_---0RC"
+ ]
+}

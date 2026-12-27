@@ -218,6 +218,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>From width 13 on, the rest of the tape is the word (011)<sup>6</sup>, which multiplies every visit by 8, and one long block of base-3 digits. A visit in E adds 1 to it; a look clears the lowest nonzero digit (a 1 in two looks, a 2 at once while adding 4 to the digits above), or adds a digit 0 at the end of the tape. So the machine never halts if this map on lists of digits, started at width 13 from 2 1 2 2 1 0 2 0<sup>2668</sup>, never breaks off. The start (31,860,224 steps) is evaluated by compiled code; the rest is checked by the kernel.</p>
         <p class="where"><code>machine3_of_model</code>, <code>tools/trio/lean/Long4.lean</code></p>
       </div>
+      <div class="card">
+        <h3>The same reduction for any list of layers, past width 36</h3>
+        <p>At width 36 the wipe of the low digits leaves a pair 2 1 that walks the whole long block, and the carries run past the end of the tape. From then on the tape is a list of layers, each copies of 011 and a block of base-3 digits. For any list of layers the block rules pass on looks and visits in E to the next layer, and an E past the end writes a new 011. So the machine never halts if this layered map answers every width from 13 on. The start at width 13 is evaluated by compiled code; the rest is checked by the kernel.</p>
+        <p class="where"><code>machine3_of_layers</code>, <code>tools/trio/lean/Layers.lean</code></p>
+      </div>
     </div>
     <h3><span class="tag t-comp">trusted</span> Computed, not proved</h3>
     <div class="cards">

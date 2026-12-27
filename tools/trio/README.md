@@ -8,7 +8,7 @@ where to cut the tape, when to read the tape in).
 It is an exact simulator, not a reduced game: it keeps the whole tape and the exact number of steps. The leaps are
 checked by comparison with the machine and argued below. Proved in Lean: the counter left of the seam for every width
 (`lean/Clock.lean`), the rule for a full block of any length (`lean/FullBlock.lean`), and for the third machine the first
-twelve cells right of the seam and the four words after them and the next four words (`lean/Prefix3.lean`, `lean/Digits3.lean`, `lean/Block3.lean`, `lean/ZCount.lean`, `lean/Long4.lean`, below).
+twelve cells right of the seam and the four words after them and the next four words (`lean/Prefix3.lean`, `lean/Digits3.lean`, `lean/Block3.lean`, `lean/ZCount.lean`, `lean/Long4.lean`, `lean/Layers.lean`, below).
 
 ## Result (25 December 2026)
 
@@ -222,6 +222,32 @@ The map agrees with the machine at widths 13 and 14 (whole long block, digit for
 no break through width 29, where the block has 636,288,725 digits and only its lowest 18 are not 0. A pair `2 1` at the
 bottom moves up one digit per look, so a break would come from such a pair, or a carry, reaching the top or meeting a hole.
 
+## Past width 36: layers of blocks, in Lean (27 December 2026)
+
+The digit map of `Long4.lean` breaks off at width 36. In each width the looks first wipe the low digits of the long
+block. Write the value they leave as v = 3^i·u; each wipe sends u to (u−1)/3 when u ≡ 1 mod 3 and to (u+10)/3 when
+u ≡ 2 mod 3, after taking out the factors of 3. Every orbit of this map ends at 0 or at its fixed point 5, which is a pair
+`2 1` that moves up one digit per look. Up to width 35 every orbit ends at 0; at width 36 it ends at 5, the pair walks
+the whole block of 40,722,649,898 digits and the carries run past the end of the tape. That is the change of regime at
+width 36 in the table above.
+
+Past the end the machine goes on in the same words: an `E` on blank tape writes `011` (5 steps) and later visits build
+digits behind it. So from then on the tape right of the third block is a list of **layers**, each k copies of `011` and then
+a block of these digits. `lean/Layers.lean` proves the block rules with what they pass on to the next layer (a look that
+passes the whole block, a carry out of its top, the 4 visits a cleared 2 adds above it) and puts them together for any list
+of layers: **the machine never halts if the layered map `runL` answers `sched3 (2^k)` in every width from 13 on**
+(`machine3_of_layers`). Only the start at width 13 is evaluated by compiled code, as in `Long4.lean`.
+
+`layers.py` runs the layered map with the long runs of visits counted in one go (a few seconds for 2,000 widths). It
+agrees with `model4.py` digit for digit through width 22. From width 36 on there are three layers: the long block, which
+no longer grows; a small block of 4 digits, the counter at the far end; and a third block that doubles in every width and
+is never more than its low digits. At width 74 a carry meets a half-cleared top digit `0000` of the small block, a case
+`runL` does not cover: the machine turns it into `0110`, which with the next `011` reads `011 0011`, so the small block
+loses its top digit and the third block gains a digit 0 at its bottom. With that step (not yet in Lean) the run goes on
+with no break through width 14,286, the small block shortening only at widths 74 and 317, the same two widths at which
+`trio.cpp` sees the counter at the far end get shorter. What stays open is an argument that the small block, now 2 digits,
+never meets a hole in any other place.
+
 ## Checks
 
 - **Against the machine, on the real tapes**: whole tape and step count equal at all 35 flips of the counter up to width 17
@@ -248,6 +274,7 @@ g++ -O2 -o trio trio.cpp -lgmpxx -lgmp            # needs GMP (libgmp-dev)
 python3 fill.py 3                                 # short blocks that behave like the real one
 python3 fill.py 2 survey 100 1                    # fillings with arbitrary leading digits
 python3 fill.py 3 99 10 25 8                      # 8 of the 162 fillings, about a minute
+python3 layers.py 400                             # the layered digit map of the third machine, from width 13
 ```
 
 The cost per width is a few hundred to a few thousand simulated visits, up to 50,000 on the first machine, where the small
