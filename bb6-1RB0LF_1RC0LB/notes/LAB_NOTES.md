@@ -634,3 +634,16 @@ numbers enter one at a time at the left end and leave at the right end or in pai
 flips, one frame per flip, as described on 4 November. A proof of non-halting would have to show that the few odd
 numbers in flight never line up on one frame created with value 2. The perturbed copies show that this depends on
 the exact even values around them, so the bookkeeping above, which only counts, cannot settle it on its own.
+
+## 27 December 2026: a normal form for the even part, and lazy evaluation does not help either
+
+**Normal form.**  Halve the numbers of an even configuration.  One R1 with everything its frame does is then a map `P` on stacks,
+`P(L, a, b) = P^b(L, 0), a + 1` (zeros below the bottom).  The result ends in a number of at least 1, while `L, 0` ends in 0, so
+`P` can be undone: undo `P` on what lies under the top until its top is 0 for the first time, and the number of undone steps is
+`b`.  Hence every stack is `P^k Z P^j Z …` in exactly one way (`Z` pushes 0), and in this form any power of `P` is free.
+
+**What it does not give.**  The danger lies in single numbers (the value of a frame at an R2), so tops of stacks have to be read
+off, and `top(P^k S) = 1 + top(rest(P^(k-1) S))` leads back through the run.  Worked out lazily, each distinct stack once
+(`py/normalform.py`, random stacks of 24 numbers): 382,090 tops for `P^22 S` where the direct run does 769,000 `P`, and the ratio
+does not grow with `k`.  So this is no faster than the run, like the memos of 4 and 5 November.  An accelerated run would need a
+relation between different stacks that is not just equality of what is read.

@@ -90,6 +90,7 @@ have never been more than 4 of them at once.
 | `c/twostack.c` | the two-stack form in C, frames followed by identity (flips, near misses); `perturb` runs the control |
 | `c/fastrun.c` | the two-stack form in plain C without frame identities, about twice as fast; saved states, near misses with their rows |
 | `py/accel.py` | the two-stack form with frames memoized on their inspected inputs: exact, but the memo grows almost as fast as the run |
+| `py/normalform.py` | the even part as powers of one map, undone uniquely; reading numbers off lazily costs about as much as the run |
 | `tests/test_accel.py` | `fastrun.c` and `accel.py` against `twostack.zstep` step by step, and against each other |
 | `py/callstack.py` | the two-stack form read as a recursive program; the counter Φ by kind of step; flips at the caller |
 | `c/macro.c` | the run and the macro machine side by side, the whole tape compared at every pass start |
