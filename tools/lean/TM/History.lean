@@ -12,7 +12,8 @@ size `2^m` it is shorter than `m`.  So with `K` kinds of other turns, and a roun
 `(K (m + g R) + 1)^(R + 1)` starts below the size `2^m` halt within `R + 1` rounds.
 
 Used by `lean/Few.lean` of 1RB1RF_1LC---_1LE1RD_1RA0RC_0LF0LA_0LD0RB, 1RB1LD_1RC0RA_1LA1RE_0LA0LB_0RB1RF_---1RD,
-1RB0RF_0LC1RE_---1LD_1LE0LB_0RF0LD_1RD1RA and 1RB1RE_1LC1RE_---1LD_1LE0LB_0RF0LD_1RD1RA.
+1RB0RF_0LC1RE_---1LD_1LE0LB_0RF0LD_1RD1RA, 1RB1RE_1LC1RE_---1LD_1LE0LB_0RF0LD_1RD1RA, 1RB1LA_1LC0RE_---0LD_1LA0LF_1RA1RE_1LA0LB,
+1RB1LA_1LC0RE_---0LD_1RE0LF_1RA1RE_1LA0LB and 1RB1RA_1LC1LB_1RE0LD_1RA0LB_---0RF_1RC0RA.
 -/
 
 namespace TM.History

@@ -12,7 +12,8 @@
  ],
  "asof": "Status as of 27 December 2026.",
  "verdict": [
-  "<b>Open, Collatz-like, reduced in Lean to an explicit map.</b> Lean proves no halt in the first 2&middot;10<sup>26</sup> steps (<code>no_halt_long</code>, <code>native_decide</code>, from the step counts of the map). It is a Lean theorem (kernel-checked) that the machine halts from blank tape if and only if the orbit of one configuration under an explicit map G on lists of block lengths halts. The tape is a list of blocks of 1s; the head splits each block in two halves, moving on to the next block when the length is odd and turning back when it is even. It halts exactly when it gets to the right end of the tape and the last block has 2<sup>k</sup> &minus; 1 ones. The orbit has been followed for 2&middot;10<sup>14</sup> applications of G (1.8&middot;10<sup>39</sup> steps of the machine) without a halt."
+  "<b>Open, Collatz-like, reduced in Lean to an explicit map.</b> Lean proves no halt in the first 2&middot;10<sup>26</sup> steps (<code>no_halt_long</code>, <code>native_decide</code>, from the step counts of the map). It is a Lean theorem (kernel-checked) that the machine halts from blank tape if and only if the orbit of one configuration under an explicit map G on lists of block lengths halts. The tape is a list of blocks of 1s; the head splits each block in two halves, moving on to the next block when the length is odd and turning back when it is even. It halts exactly when it gets to the right end of the tape and the last block has 2<sup>k</sup> &minus; 1 ones. The orbit has been followed for 2&middot;10<sup>14</sup> applications of G (1.8&middot;10<sup>39</sup> steps of the machine) without a halt.",
+  "<b>Early halts are rare among the starts, and that is proved.</b> Of all single blocks, however long, fewer than 8<sup>R + 1</sup> halt within R + 1 applications of G (Lean, kernel). This counts starts and does not decide the machine."
  ],
  "halting_odds": {
   "asof": "20 December 2026",
@@ -23,7 +24,7 @@
   "route": "neither",
   "target": "power",
   "model": "The last block at a right-end pass must be 2^k - 1; valuations of (last block + 1) look random.",
-  "proof": "The halting set is a residue-type condition (a power of 2 or a relative), so an invariant on the low digits could in principle exclude it; this is where a structural proof is most plausible.",
+  "proof": "The halting set is a residue-type condition (a power of 2 or a relative), so an invariant on the low digits could in principle exclude it; this is where a structural proof is most plausible. Lean bounds the number of single blocks that halt within R + 1 applications of G by 8^(R + 1) (few, lean/Few.lean); nothing is proved about the real start.",
   "basis": "near-miss counts of the 2·10^14-application run (tools/deep-hunts/unary-blocks/summary-2e14.json), which match the random model (0.92 expected halts among numbers of 16 bits or more, none seen)"
  },
  "claims": [
@@ -95,6 +96,12 @@
   },
   {
    "level": "kernel",
+   "title": "Few starts with one block halt: fewer than 8<sup>R + 1</sup> within R + 1 applications of G",
+   "text": "Of all single blocks of x &ge; 0 ones, fewer than 8<sup>R + 1</sup> lead to a halt within R + 1 applications of G. Two starts whose runs use the same rows of the map stay in order, block by block, so they cannot both halt. This counts starts and does not say which kind the real start x = 3 is.",
+   "where": "<code>few</code>, <code>runs</code>, <code>ord_step</code>, <code>lean/Few.lean</code>; <code>count_all</code>, <code>tools/lean/TM/History.lean</code>; counts in <code>py/few.py</code>"
+  },
+  {
+   "level": "kernel",
    "title": "No halt in the first 20,000 applications of G",
    "text": "Evaluated by the kernel.",
    "where": "<code>orbit_kernel</code>, <code>lean/Orbit.lean</code>"
@@ -149,7 +156,8 @@
   "gcc -O2 -o triage tools/c/triage.c && ./triage 1RB1RA_1LC1LB_1RE0LD_1RA0LB_---0RF_1RC0RA 1000000000",
   "python3 holdouts/1RB1RA_1LC1LB_1RE0LD_1RA0LB_---0RF_1RC0RA/py/rules.py | diff - holdouts/1RB1RA_1LC1LB_1RE0LD_1RA0LB_---0RF_1RC0RA/lean/Rules.lean   # the rules file is current",
   "cd holdouts/1RB1RA_1LC1LB_1RE0LD_1RA0LB_---0RF_1RC0RA && python3 py/leaves.py | diff - lean/Leaves.lean && python3 py/gmap.py check 1500   # the leaf rules are current; the map against the machine",
-  "cd holdouts/1RB1RA_1LC1LB_1RE0LD_1RA0LB_---0RF_1RC0RA && gcc -O2 -o gs c/gs.c && ./gs 1e10   # the orbit of G with step counts (45 s; 1e12 takes about 80 minutes)"
+  "cd holdouts/1RB1RA_1LC1LB_1RE0LD_1RA0LB_---0RF_1RC0RA && gcc -O2 -o gs c/gs.c && ./gs 1e10   # the orbit of G with step counts (45 s; 1e12 takes about 80 minutes)",
+  "python3 holdouts/1RB1RA_1LC1LB_1RE0LD_1RA0LB_---0RF_1RC0RA/py/few.py late"
  ],
  "explainer": {
   "lede": "Nobody knows. The tape is a list of blocks of 1s, and the head gives half of each block to its two neighbours. Lean proves that the machine halts exactly when one explicit orbit of block lists puts 2^k − 1 ones in the last block at the right moment: a question about the binary digits of a number, like Collatz.",
@@ -218,6 +226,17 @@
     "html": [
      "<p>The first row needs a block of length 0 under the head. Blocks to the right of the head are never empty, so this happens in one way only: a pass gets through every block (each one odd when the head arrives) to the last block of the tape, and that block has 2<sup>k</sup> &minus; 1 ones. Then 2<sup>k</sup> &minus; 1 &rarr; 2<sup>k&minus;1</sup> &minus; 1 &rarr; &hellip; &rarr; 3 &rarr; 1 &rarr; 0: each halving leaves an odd number, the head never turns back, and E reads 0 (Lean: <code>last_block_halts</code>). With any other last block an even number turns up and the head turns back.</p>",
      "<p>So the question is about the binary digits of one number at the moments a pass reaches the right end. That happens about once in 140 applications of G, and the number is then a large part of the tape (the median is 0.6 of all the 1s). If it behaved like a random number, the chance that it is all 1s in binary would add up to an expected 0.02 to 0.03 halts each time the tape doubles, for ever: a halt is not excluded by any residue argument we know, and it is not likely soon either. The closest call so far was at application 219,298, where the last block was 49,151 = <code>1011111111111111</code> in binary: one digit off.</p>"
+    ]
+   },
+   {
+    "id": "few",
+    "eyebrow": "27 December 2026",
+    "heading": "Few starts with one block halt",
+    "html": [
+     "<p>Blank tape leads to a single block of 3 at once. One can also start from a single block of any length x, and ask how many of these starts halt.</p>",
+     "<p>Take two starts whose runs use the same rows of the map. Their tapes then have the same number of blocks all the time, and the blocks of the smaller start never get longer than those of the other. A halt needs an empty block under the head, and that block always differs between the two. So two starts with the same history cannot both halt.</p>",
+     "<p>There are seven kinds of rows, so there are few histories. Lean adds them up: of all starts, however long, fewer than 8<sup>R + 1</sup> halt within R + 1 applications of the map. For x below 2<sup>1,000,000</sup> and 300,000 applications that is fewer than one in 10<sup>30,000</sup>.</p>",
+     "<p>A computer count finds that of the 4,096 starts below 2<sup>12</sup>, 177 halt within 1,000 applications and 585 within 10,000. The bound is about the early part of a run, long before the tape has doubled in length. No proof says that the real start is not among the rare ones.</p>"
     ]
    },
    {

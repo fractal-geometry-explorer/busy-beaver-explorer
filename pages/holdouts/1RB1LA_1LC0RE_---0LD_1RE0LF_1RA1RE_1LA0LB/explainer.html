@@ -192,7 +192,7 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
 <div class="wrap">
 <header class="hero">
   <p class="crumb"><a href="../index.html">Busy Beaver Explorer</a> / holdouts / 1RB1LA_1LC0RE_---0LD_1RE0LF_1RA1RE_1LA0LB / explained</p>
-  <span class="eyebrow">A 6-state Busy Beaver machine · Status as of 15 December 2026.</span>
+  <span class="eyebrow">A 6-state Busy Beaver machine · Status as of 27 December 2026.</span>
   <h1>Does this machine ever halt?</h1>
   <p class="machine-id">1RB1LA_1LC0RE_---0LD_1RE0LF_1RA1RE_1LA0LB</p>
   <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
@@ -241,7 +241,7 @@ Start: B([], 0, []), reached after 1 raw TM step</pre>
     <div><span class="ev h">Heuristic</span> evidence and estimates</div>
     <div><span class="ev o">Open</span> not known</div>
   </div>
-  <nav class="toc" aria-label="Sections"><a href="#machine">The machine</a><a href="#run">Watch it run</a><a href="#glance">The run at a glance</a><a href="#blocks">Two lists of blocks, the head between them</a><a href="#cascade">The map G, proved</a><a href="#halting">Running out of blocks on the left</a><a href="#shape">The shape of the run</a><a href="#ledger">What is known</a><a href="#check">Check it</a></nav>
+  <nav class="toc" aria-label="Sections"><a href="#machine">The machine</a><a href="#run">Watch it run</a><a href="#glance">The run at a glance</a><a href="#blocks">Two lists of blocks, the head between them</a><a href="#cascade">The map G, proved</a><a href="#halting">Running out of blocks on the left</a><a href="#few">Few starts with one block halt</a><a href="#shape">The shape of the run</a><a href="#ledger">What is known</a><a href="#check">Check it</a></nav>
 </header>
 <section id="machine">
   <span class="eyebrow">The machine</span>
@@ -350,6 +350,14 @@ Start: B([], 0, []), reached after 1 raw TM step</pre>
 <p>The typical way to get there: the left list is down to a single long block of x ones, with an empty block on the right. The dismantling turns x = 2j + 5 into a lone block of j + 1 (the half that went left), so x + 3 is halved; this repeats as long as the numbers stay odd. If x = 3&middot;(2<sup>m</sup> &minus; 1) (3, 9, 21, 45, 93, &hellip;) the chain ends on a lone <code>111</code>, which is erased, and the machine halts (Lean: <code>bottom_halts</code>). For any other x an even number turns up and the head goes back to the right.</p>
 <p>The left list is down to a single block about once in 180 applications of GA, with a block of the size of the tape. If these blocks behaved like random numbers, hitting 3&middot;(2<sup>m</sup> &minus; 1) exactly would add up to an expected number of halts of the order of 0.01 each time the tape doubles, for ever: a halt is not excluded by any residue argument we know, and it is not likely soon. This estimate is a heuristic.</p>
 </section>
+<section id="few">
+  <span class="eyebrow">27 December 2026</span>
+  <h2>Few starts with one block halt</h2>
+<p>Blank tape leads to a single block of 1 at once. One can also start from a single block of any length x, and ask how many of these starts halt.</p>
+<p>Take two starts whose runs use the same rows of the map. Their tapes then have the same number of blocks all the time, and the blocks of the smaller start never get longer than those of the other. A halt needs all blocks on the left to be gone. A block goes only at a length of 1, 2 or 3 that is the same in both runs, and one block on the left always differs. So two starts with the same history cannot both halt.</p>
+<p>There are seven kinds of rows, so there are few histories. Lean adds them up: of all starts, however long, fewer than 8<sup>R + 1</sup> halt within R + 1 applications of the map. For x below 2<sup>1,000,000</sup> and 300,000 applications that is fewer than one in 10<sup>30,000</sup>.</p>
+<p>A computer count finds that of the 4,096 starts below 2<sup>12</sup>, 119 halt within 1,000 applications and 324 within 10,000. The bound is about the early part of a run, long before the tape has doubled in length. No proof says that the real start is not among the rare ones.</p>
+</section>
 <section id="shape">
   <span class="eyebrow">First look</span>
   <h2>The shape of the run</h2>
@@ -362,7 +370,7 @@ Start: B([], 0, []), reached after 1 raw TM step</pre>
 <section id="ledger">
   <span class="eyebrow">What is known</span>
   <h2>Every result, by what it rests on</h2>
-  <div class="col"><p>Status as of 15 December 2026. The same list as the <a href="proof-status.html">proof-status page</a>, built from the same file.</p></div>
+  <div class="col"><p>Status as of 27 December 2026. The same list as the <a href="proof-status.html">proof-status page</a>, built from the same file.</p></div>
   <div class="lfilter" role="group" aria-label="Filter by evidence level">
     <button type="button" data-f="all" aria-pressed="true">All</button>
     <button type="button" data-f="kernel" aria-pressed="false">Kernel</button>
@@ -382,6 +390,7 @@ Start: B([], 0, []), reached after 1 raw TM step</pre>
     <div class="litem" data-level="kernel"><div><span class="ev k">Kernel</span><div class="w"><code>halts_iff</code>, <code>G_none_iff</code>, <code>lean/Map.lean</code></div></div><div><b>Halts iff the orbit of G halts</b><p>The machine halts from blank tape if and only if the orbit of <code>v [1] []</code> (the tape <code>1 B&gt; 0</code> after the first step) under G reaches a configuration where G is undefined. Those are exactly the configurations with no block (or an empty block) left of the head (<code>G_none_iff</code>).</p></div></div>
     <div class="litem" data-level="kernel"><div><span class="ev k">Kernel</span><div class="w"><code>round</code>, <code>loop</code>, <code>GA</code>, <code>GA_sem</code>, <code>halts_iff_fast</code>, <code>lean/Map.lean</code></div></div><div><b>The transfer loop, and the fast map GA</b><p>When the block next to the head has K &ge; 4 ones and the first block on the right is empty, two applications of G take two 1s from the block and give one to the next block on each side, and the situation repeats: the block is dismantled down to 2 (K even) or 3 (K odd) ones, half of it going left and half right (<code>loop</code>, proved by induction for every K). GA is G with this loop done in one application; <code>halts_iff_fast</code> is the same equivalence for GA: the machine halts from blank tape iff the orbit of <code>v [1] []</code> under GA halts.</p></div></div>
     <div class="litem" data-level="kernel"><div><span class="ev k">Kernel</span><div class="w"><code>bottom_step</code>, <code>bottom_halts</code>, <code>lean/Map.lean</code></div></div><div><b>A lone block of 3&middot;(2<sup>m</sup> &minus; 1) ones halts</b><p>If the left list is a single block of 3&middot;(2<sup>m+1</sup> &minus; 1) ones (3, 9, 21, 45, 93, &hellip;) and the first block on the right is empty, the orbit under GA halts 2m + 2 applications later: the loop turns a lone block of 2j + 5 ones into a lone block of j + 1, and a lone block of 3 is erased, which leaves nothing left of the head.</p></div></div>
+    <div class="litem" data-level="kernel"><div><span class="ev k">Kernel</span><div class="w"><code>few</code>, <code>runs</code>, <code>ord_step</code>, <code>lean/Few.lean</code>; <code>count_all</code>, <code>tools/lean/TM/History.lean</code>; counts in <code>../1RB1LA_1LC0RE_---0LD_1LA0LF_1RA1RE_1LA0LB/py/few.py sibling</code></div></div><div><b>Few starts with one block halt: fewer than 8<sup>R + 1</sup> within R + 1 applications of GA</b><p>Of all single blocks of x &ge; 0 ones, fewer than 8<sup>R + 1</sup> lead to a halt within R + 1 applications of GA. Two starts whose runs use the same rows of the map stay in order, block by block, so they cannot both halt. This counts starts and does not say which kind the real start x = 1 is.</p></div></div>
     <div class="litem" data-level="kernel"><div><span class="ev k">Kernel</span><div class="w"><code>orbit_kernel</code>, <code>lean/Orbit.lean</code></div></div><div><b>No halt in the first 20,000 applications of GA</b><p>Evaluated by the kernel.</p></div></div>
     <div class="litem" data-level="native"><div><span class="ev n">native_decide</span><div class="w"><code>orbit_native</code>, <code>lean/Orbit.lean</code></div></div><div><b>No halt in the first 10<sup>7</sup> applications of GA</b><p>The same by compiled evaluation. By the step counts of <code>c/vsa.c</code> (trusted) this is 1.9&middot;10<sup>18</sup> steps of the machine.</p></div></div>
     <div class="litem" data-level="kernel"><div><span class="ev k">Kernel</span><div class="w"><code>v_big_at</code>, <code>loop_at</code>, <code>go_at</code>, <code>lean/Far.lean</code></div></div><div><b>How long the transfer loop takes, at least</b><p>Taking down a block of K ones in j rounds costs the machine at least j&middot;K steps, for every K and every tape around it. So the steps grow with the squares of the block lengths, and an application of GA can be charged with a lower bound on its steps.</p></div></div>
@@ -401,7 +410,8 @@ holdouts/1RB1LA_1LC0RE_---0LD_1RE0LF_1RA1RE_1LA0LB/lean/check_far.sh     # the r
 gcc -O2 -o triage tools/c/triage.c &amp;&amp; ./triage 1RB1LA_1LC0RE_---0LD_1RE0LF_1RA1RE_1LA0LB 1000000000
 cd holdouts/1RB1LA_1LC0RE_---0LD_1RE0LF_1RA1RE_1LA0LB &amp;&amp; python3 py/vmap.py check 20000   # the maps G and GA against the machine
 cd holdouts/1RB1LA_1LC0RE_---0LD_1RE0LF_1RA1RE_1LA0LB &amp;&amp; gcc -O2 -o vsa c/vsa.c &amp;&amp; ./vsa 1e9 1   # the orbit of GA with step counts (6 s; 1e12 takes about 100 minutes)
-g++ -O2 -o rleaccel tools/c/rleaccel.cpp &amp;&amp; timeout 1800 ./rleaccel 1RB1LA_1LC0RE_---0LD_1RE0LF_1RA1RE_1LA0LB 1 1000000000000000 run.ck 300    # 30 minutes</code></pre>
+g++ -O2 -o rleaccel tools/c/rleaccel.cpp &amp;&amp; timeout 1800 ./rleaccel 1RB1LA_1LC0RE_---0LD_1RE0LF_1RA1RE_1LA0LB 1 1000000000000000 run.ck 300    # 30 minutes
+python3 holdouts/1RB1LA_1LC0RE_---0LD_1LA0LF_1RA1RE_1LA0LB/py/few.py late sibling</code></pre>
 </section>
 <footer class="foot">
   <p>Built by <code>tools/pages/build_explainer.py</code> from <code>holdouts/1RB1LA_1LC0RE_---0LD_1RE0LF_1RA1RE_1LA0LB/status.json</code>; edit that file and rebuild rather than editing this page.</p>

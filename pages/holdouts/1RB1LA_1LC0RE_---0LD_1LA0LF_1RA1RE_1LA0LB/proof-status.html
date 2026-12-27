@@ -83,12 +83,13 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB1LA_1LC0RE_---0LD_1LA0LF_1RA1RE_1LA0LB</p>
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.</p>
-    <p class="asof">Status as of 15 December 2026.</p>
+    <p class="asof">Status as of 27 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
       <p><b>Open, Collatz-like, reduced in Lean to an explicit map.</b> It is a Lean theorem (kernel-checked) that the machine halts from blank tape if and only if the orbit of one configuration under an explicit map G on two lists of block lengths halts. The tape is a list of blocks of 1s with the head between two of them; a long block next to an empty one is dismantled two 1s at a time, half going to each neighbour, down to 2 or 3 ones by its parity. The machine halts exactly when the blocks left of the head are used up, which needs every one of them to be <code>111</code> at the same moment; for a lone block that means 3&middot;(2<sup>m</sup> &minus; 1) ones. The orbit has been followed for 10<sup>14</sup> applications of GA (1.0&middot;10<sup>39</sup> steps of the machine) without a halt.</p>
+      <p><b>Early halts are rare among the starts, and that is proved.</b> Of all single blocks, however long, fewer than 8<sup>R + 1</sup> halt within R + 1 applications of GA (Lean, kernel). This counts starts and does not decide the machine.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -149,6 +150,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>A lone block of 3&middot;(2<sup>m</sup> &minus; 1) ones halts</h3>
         <p>If the left list is a single block of 3&middot;(2<sup>m+1</sup> &minus; 1) ones (3, 9, 21, 45, 93, &hellip;) and the first block on the right is empty, the orbit under GA halts 2m + 2 applications later: the loop turns a lone block of 2j + 5 ones into a lone block of j + 1, and a lone block of 3 is erased, which leaves nothing left of the head.</p>
         <p class="where"><code>bottom_step</code>, <code>bottom_halts</code>, <code>lean/Map.lean</code></p>
+      </div>
+      <div class="card">
+        <h3>Few starts with one block halt: fewer than 8<sup>R + 1</sup> within R + 1 applications of GA</h3>
+        <p>Of all single blocks of x &ge; 0 ones, fewer than 8<sup>R + 1</sup> lead to a halt within R + 1 applications of GA. Two starts whose runs use the same rows of the map stay in order, block by block, so they cannot both halt. This counts starts and does not say which kind the real start x = 1 is.</p>
+        <p class="where"><code>few</code>, <code>runs</code>, <code>ord_step</code>, <code>lean/Few.lean</code>; <code>count_all</code>, <code>tools/lean/TM/History.lean</code>; counts in <code>py/few.py</code></p>
       </div>
       <div class="card">
         <h3>No halt in the first 20,000 applications of GA</h3>
@@ -237,7 +243,8 @@ gcc -O2 -o triage tools/c/triage.c &amp;&amp; ./triage 1RB1LA_1LC0RE_---0LD_1LA0
 python3 holdouts/1RB1LA_1LC0RE_---0LD_1LA0LF_1RA1RE_1LA0LB/py/rules.py | diff - holdouts/1RB1LA_1LC0RE_---0LD_1LA0LF_1RA1RE_1LA0LB/lean/Rules.lean   # the rules file is current
 cd holdouts/1RB1LA_1LC0RE_---0LD_1LA0LF_1RA1RE_1LA0LB &amp;&amp; python3 py/vmap.py check 20000   # the maps G and GA against the machine
 cd holdouts/1RB1LA_1LC0RE_---0LD_1LA0LF_1RA1RE_1LA0LB &amp;&amp; gcc -O2 -o vsa c/vsa.c &amp;&amp; ./vsa 1e9 0   # the orbit of GA with step counts (6 s; 1e12 takes about 100 minutes)
-g++ -O2 -o rleaccel tools/c/rleaccel.cpp &amp;&amp; timeout 1800 ./rleaccel 1RB1LA_1LC0RE_---0LD_1LA0LF_1RA1RE_1LA0LB 1 1000000000000000 run.ck 300    # 30 minutes</code></pre>
+g++ -O2 -o rleaccel tools/c/rleaccel.cpp &amp;&amp; timeout 1800 ./rleaccel 1RB1LA_1LC0RE_---0LD_1LA0LF_1RA1RE_1LA0LB 1 1000000000000000 run.ck 300    # 30 minutes
+python3 holdouts/1RB1LA_1LC0RE_---0LD_1LA0LF_1RA1RE_1LA0LB/py/few.py late</code></pre>
   </section>
   <footer>
     <p>Built by <code>tools/pages/build_status.py</code> from <code>holdouts/1RB1LA_1LC0RE_---0LD_1LA0LF_1RA1RE_1LA0LB/status.json</code>; edit that file and rebuild rather than editing this page.</p>

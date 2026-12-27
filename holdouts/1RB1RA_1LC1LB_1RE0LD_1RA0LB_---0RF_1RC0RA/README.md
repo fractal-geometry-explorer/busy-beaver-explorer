@@ -90,6 +90,7 @@ was 49,151 = `1011111111111111` in binary.
     only if the orbit of `s [] 3 []` under G reaches a halting configuration. Nothing is assumed;
   - `G_none_iff`: the halting configurations of G are exactly `e fs 0 rest`;
   - `last_block_halts`: from `e fs (2^(k+1) − 1) []` the orbit halts after k + 2 applications.
+- `lean/Few.lean`: few starts with one block halt (`few`, `runs`).
 - `lean/Orbit.lean`: the orbit does not halt in its first 20,000 applications (kernel) and its first 10^7
   applications (`native_decide`); by the step counts of `c/gs.c` the latter is 5.3·10^17 steps of the machine.
 - `lean/Cost.lean`, `lean/Long.lean` (27 December 2026): step counts on G. A round of a block of n + 3 ones takes at
@@ -108,6 +109,28 @@ was 49,151 = `1011111111111111` in binary.
 - `py/gmap.py check 1500`: the first 1,500 configurations of the orbit agree with a direct run of the machine cell
   by cell, at the steps the map says (5.5·10^6 steps).
 
+## Few starts with one block halt (27 December 2026)
+
+Start the map at a single block of x ones, `s [] x []`. Blank tape is such a start, with x = 3.
+
+**Lean (`few`, `lean/Few.lean`, kernel).** For every R: of **all** x ≥ 0, fewer than **8^(R + 1)** halt within R + 1 applications of G, with no
+condition on the size of x. From every other x the machine makes at least R steps (`runs`). For example, of the x below 2^1,000,000 fewer
+than one in 10^30,000 halts within 300,000 applications.
+
+**Why few halt.** Take x < x' whose runs use the same rows of G. At every moment the two tapes have the same number of blocks on each side,
+and every block of the first run is shorter than the same block of the second (`Ord`). There is one exception: while the head goes right, the block
+just left behind it is new and equal in both runs, a lone 1 or a 2. The next row makes it longer by a number that differs.
+The machine halts when the block under the head is empty, and it cannot be empty in both runs. So at most one start belongs to each
+history. There are 7 kinds of rows (`kind`).
+The counting is `count_all` in `tools/lean/TM/History.lean`.
+
+**Counts** (`py/few.py late`). Of the 4,096 starts x < 2^12, 9, 51, 177 and 585 halt within 10, 100, 1,000 and 10,000 applications of G.
+Of 20,000 random x of 1,000 bits none halts within 1,000. The script also checks that no two halting starts have the same history (x < 2^16,
+up to 40 applications), and the order on 500 random pairs.
+
+The number of ones on the tape grows by at most a few per application, so it takes about x applications to double it. The bound therefore
+speaks about the early part of a run. It says nothing on the real start x = 3, whose tape has long outgrown it, and the machine stays open.
+
 ## Open
 
 Whether the orbit ever reaches a pass that ends on a last block `1^(2^k − 1)`. No invariant is known that would
@@ -117,6 +140,7 @@ random numbers), and the run so far has not found one.
 ## Reproduce
 
 ```sh
+python3 holdouts/1RB1RA_1LC1LB_1RE0LD_1RA0LB_---0RF_1RC0RA/py/few.py late   # halting starts against the bound of lean/Few.lean
 . /etc/profile.d/lean.sh && holdouts/1RB1RA_1LC1LB_1RE0LD_1RA0LB_---0RF_1RC0RA/lean/check.sh
 cd holdouts/1RB1RA_1LC1LB_1RE0LD_1RA0LB_---0RF_1RC0RA
 python3 py/rules.py | diff - lean/Rules.lean && python3 py/leaves.py | diff - lean/Leaves.lean   # generated files are current
