@@ -178,6 +178,27 @@ Each cycle can halt, and each is far longer than the one before.  Whether one of
 blocks at that moment.  They might be computable without running, because the lifetimes near the right end look self-similar in the visit
 number.
 
+### Which run-outs halt, and how often (27 December 2026)
+
+**Small lists** (`py/odometer/halting_case.py`, exact macro).  An irregular block (R = o mod 6, o = 1 to 5) runs out at the first or second
+place behind the first block, between walls of 1 to 4 and 1 to 6 merged walls, in both phases, with first blocks of 600 to 603 words:
+1,440 lists, each followed for 70 visits.
+
+- A halt **in the visit of the run-out** occurs in one case only: o = 1, first place, a **single wall** on its left, at least two merged
+  walls on its right, one of the two phases, and an even first block.  All ten such lists halt.
+- Four more lists halt 17 visits later (o = 4, first place, four merged walls on the left), so a run-out can also halt as a
+  late consequence.
+
+**Pieces of the real list** (`py/odometer/cycle_odds.py`).  A cycle is started by hand: a run-out of the second kind in front of the last 300 to
+900 blocks of the list at a random visit between 40,000 and 120,000.  Every irregular block that this makes is followed until it halts the machine
+or comes to the front, through the exact macro at its run-outs.  With 30 seconds per piece, 224 of 313 pieces came to an
+end: **4 halted**, 220 did not (seeds 1000 to 1315; seed 1059 halts at the fifth run-out, the other three at the first).  In all
+four the last run-out is of a block with o = 1 at the first place.
+
+So a cycle halts with a chance of about 2%, on this sample.  In 149 of 205 pieces some irregular block came to the front with length 0 mod 4,
+which starts the next cycle, so the chain of cycles can also end.  That gives very roughly 7% for a halt ever, if later cycles
+behave like these pieces, and if no other cycles start.  Neither is known.
+
 ## Status
 
 Open.  The only halt is D reading a 1.

@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "structure",
+ "title": "Which run-outs halt a base-4 counter, and how often",
+ "text": "1RB1LE_0RC---_1RD0LA_1RE0RB_0LA0LF_0LD1LF and 1RB0RD_0LC0LF_1RD1LB_0RE---_1RA0LC_0LA1LF share one table and can halt only when a block of irregular length runs out. For the first, the next such moment is at visit 4,210,158,235,081,628,613 of its left end: it does not halt there, and by the list model no irregular block is left after about visit 2^118. For the second, 4 of 224 cycles started on pieces of its own list halt, about 2% per cycle. The rules between those moments are measured, not proved, and both machines stay open.",
+ "rests": "heuristic",
+ "machines": [
+  "1RB1LE_0RC---_1RD0LA_1RE0RB_0LA0LF_0LD1LF",
+  "1RB0RD_0LC0LF_1RD1LB_0RE---_1RA0LC_0LA1LF"
+ ]
+}

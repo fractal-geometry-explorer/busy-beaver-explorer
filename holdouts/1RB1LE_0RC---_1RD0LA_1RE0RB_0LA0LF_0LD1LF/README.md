@@ -145,6 +145,24 @@ blocks whose R is not a multiple of 6.  This run has such blocks: one with 95 wo
 (both ran out harmlessly), and since visits 442 to 445 two of about 10^38 and 10^40 words (R = 2 and 3 mod 6), still there at
 visit 1,000 as blocks 57 and 58 of 135.
 
+### Its dangerous moments (27 December 2026)
+
+`py/odometer/dangerous.py` (74 s) follows the two irregular blocks with the lifetimes of the relative
+([README](../1RB0RD_0LC0LF_1RD1LB_0RE---_1RA0LC_0LA1LF/README.md#lifetimes-the-run-to-visit-258332-and-beyond-27-december-2026)).
+Between run-outs of irregular blocks this rests on the list model, which is measured, not proved: it gives the exact macro's tape at
+every visit from 601 to 1,200.
+
+| visit of the left end | what happens |
+|---|---|
+| 4,210,158,235,081,628,613 | the block with R = 2 mod 6 runs out between walls of 20 and 5 merged walls, for the first time since visit 600.  **No halt**: the two irregular blocks join into one, R = 5 mod 6 |
+| about 2^118 | that block becomes the first block, with length 14 mod 16 at the left end `110`.  Its own run-out is then an ordinary one, and no irregular block is left |
+
+At the first moment the exact macro runs on the complete list of blocks up to 40 places right of the irregular ones, so only
+the far right end is replaced.  Two different ends give the same list again.
+
+After that a new irregular block needs a run-out of the second kind (a first block of length 0 mod 4 at the left end `110`), as at visit 440.  Whether one comes is
+open.  On pieces of the relative's list about 2% of such cycles halt (its README, "Which run-outs halt, and how often").
+
 ## Status
 
 Open.  Lean (kernel): the odometer rules of `lean/Odometer.lean` (above).  Computed: the exact odometer macro, no
@@ -179,6 +197,7 @@ direct simulator after 2,000,013,776 steps (`python3 holdouts/1RB0LB_1RC0LA_1LB0
 ```sh
 python3 holdouts/1RB1LE_0RC---_1RD0LA_1RE0RB_0LA0LF_0LD1LF/py/odometer/validate.py 3e9     # macro vs direct, ~1 min
 python3 holdouts/1RB1LE_0RC---_1RD0LA_1RE0RB_0LA0LF_0LD1LF/py/odometer/far.py 600 /tmp/far  # 10 minutes of the long run
+python3 holdouts/1RB1LE_0RC---_1RD0LA_1RE0RB_0LA0LF_0LD1LF/py/odometer/dangerous.py          # the next dangerous moments, 74 s
 ```
 
 ```sh

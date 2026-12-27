@@ -17,14 +17,14 @@
  "halting_odds": {
   "asof": "27 December 2026",
   "log10_p_ever": null,
-  "p_ever": "not quantified: 7% of random starts of the same kind halt, nearly all of them early (before visit 100 of the left end)",
+  "p_ever": "very roughly 7%: about 2% per cycle (4 halts in 224 cycles started on pieces of the real list), and about 3 in 4 cycles start another; this assumes that later cycles behave like these pieces and that no others start",
   "p_hunt": "small",
   "outlook": "unknown",
   "route": "proof",
   "target": "regular",
   "model": "A base-4 odometer of walls. Halts come from blocks whose corrected length is not a multiple of 6 when they run out between two walls; the real run carries such blocks. In 400 random starts, 30 halted within 300 visits of the left end: 27 by visit 45, 3 between visits 76 and 83, none later. The first such run-out in the real run, at visit 258,332, does not halt on shortened tapes; the next one comes after visit 2^69,304.",
   "proof": "No closed set of wall shapes can prove it: ordinary lists of blocks and walls halt (Lean). A proof has to follow the block lengths modulo powers of 2.",
-  "basis": "Lean listStart_halts; c/kinds.cpp; py/odometer/hazard.py 300 400 12; py/odometer/listmodel.py; far.py run to 6.72·10^706 steps; c/lifetimes.cpp; py/odometer/irregular.py; py/odometer/frontlist.py",
+  "basis": "Lean listStart_halts; c/kinds.cpp; py/odometer/hazard.py 300 400 12; py/odometer/listmodel.py; far.py run to 6.72·10^706 steps; c/lifetimes.cpp; py/odometer/irregular.py; py/odometer/frontlist.py; py/odometer/halting_case.py; py/odometer/cycle_odds.py seeds 1000 to 1315",
   "confidence": "low"
  },
  "claims": [
@@ -159,6 +159,12 @@
    "title": "Does it halt?",
    "text": "Not known. The machine halts exactly when A reads <code>1 1</code> or C reads <code>0 1</code>. Ordinary lists of blocks and walls can get there, when an odd block (corrected length 1 mod 6) runs out between two walls with the wrong remainder modulo 96. In the real run this first happens at visit 258,332, and on shortened tapes it does no harm there. The next moment that could halt comes after visit 2<sup>69,304</sup>, and it depends on the last few dozen blocks at that time.",
    "where": "README, 'Run-outs of the second kind'"
+  },
+  {
+   "level": "heuristic",
+   "title": "Which run-outs halt, and how often",
+   "text": "In 1,440 small lists an irregular block halts the machine in the visit where it runs out in one case only: remainder 1, right behind the first block, a single wall on its left and a merged wall on its right, one of the two phases, an even first block. Four other lists halt 17 visits later. On pieces of the real list, 4 of 224 cycles started by hand ended in a halt.",
+   "where": "<code>py/odometer/halting_case.py</code>, <code>py/odometer/cycle_odds.py</code>, README"
   },
   {
    "level": "trusted",

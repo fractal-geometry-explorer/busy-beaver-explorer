@@ -234,6 +234,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>With the last 12, 20 or 60 inner blocks kept at the same lifetimes and remainders, the exact macro passes visit 258,332 without a halt and ends with two irregular blocks. By exact arithmetic on the blocks to the left, the next irregular moment is near visit 2<sup>69,304</sup>, when one of them becomes the first block.</p>
         <p class="where"><code>py/odometer/irregular.py</code>, <code>py/odometer/frontlist.py</code></p>
       </div>
+      <div class="card">
+        <h3>Which run-outs halt, and how often</h3>
+        <p>In 1,440 small lists an irregular block halts the machine in the visit where it runs out in one case only: remainder 1, right behind the first block, a single wall on its left and a merged wall on its right, one of the two phases, an even first block. Four other lists halt 17 visits later. On pieces of the real list, 4 of 224 cycles started by hand ended in a halt.</p>
+        <p class="where"><code>py/odometer/halting_case.py</code>, <code>py/odometer/cycle_odds.py</code>, README</p>
+      </div>
     </div>
     <h3><span class="tag t-open">open</span> Open</h3>
     <div class="cards">

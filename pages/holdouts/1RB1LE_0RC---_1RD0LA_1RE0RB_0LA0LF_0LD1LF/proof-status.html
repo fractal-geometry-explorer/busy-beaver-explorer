@@ -88,7 +88,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
-      <p><b>The question is open.</b> The run is decoded as a base-4 odometer of walls (rules proved in Lean for every block length) and followed exactly to 10<sup>1520</sup> steps with no halt; other tapes of the same counter do halt (one is proved in Lean on the relative's page), so what is left is whether a block with an irregular length ever runs out in a halting way here.</p>
+      <p><b>The question is open.</b> The run is decoded as a base-4 odometer of walls (rules proved in Lean for every block length) and followed exactly to 10<sup>1520</sup> steps with no halt; other tapes of the same counter do halt (one is proved in Lean on the relative's page), so what is left is whether a block with an irregular length ever runs out in a halting way here. By the list model the two irregular blocks of the run do no harm: the next run-out, at visit 4,210,158,235,081,628,613, does not halt, and none is left after about visit 2<sup>118</sup>.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -193,6 +193,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>The countdown, derived</h3>
         <p>If no block runs out during a period, a period is 2&middot;4<sup>k</sup> trips and the blocks change by &minus;4, &minus;12, &minus;48, &hellip;, &minus;12&middot;4<sup>k&minus;2</sup>, +12&middot;4<sup>k&minus;1</sup> (from the digit totals &minus;3, +6 per cycle). A wall of r merged walls is again a digit with the same totals.</p>
         <p class="where">README, <code>py/odometer/macro.py</code> (<code>learn</code>)</p>
+      </div>
+      <div class="card">
+        <h3>The next dangerous moments</h3>
+        <p>Followed with the lifetimes of the list model from visit 1,200, the block of remainder 2 runs out between two walls at visit 4,210,158,235,081,628,613. The exact macro on the complete front of the list does not halt there; two irregular blocks join into one, which comes to the front near visit 2<sup>118</sup> with a harmless length.</p>
+        <p class="where"><code>py/odometer/dangerous.py</code>, README</p>
       </div>
     </div>
     <h3><span class="tag t-open">open</span> Open</h3>
