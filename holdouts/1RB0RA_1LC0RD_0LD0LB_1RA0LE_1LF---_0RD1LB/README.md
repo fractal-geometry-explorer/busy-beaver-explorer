@@ -1318,12 +1318,30 @@ python3 closedset.py 12 0 /tmp/RL12_ L; grep -v '^000 \|^111 ' closed_units.txt 
 
 **What this means.** Nothing found halts, but these cases are only sampled or searched in part. The complete results stay those of the twenty-eighth pass: one pair just in front of the right end, or with one unit between.
 
-**What is left.** (1) A way to follow the units between a pair and the right end without keeping them all in one shape, for example by cutting units off the right end again, as `rightend.cpp` does, but remembering the state of the pair. (2) Two pairs.
+**What is left.** See the thirtieth pass. (1) A way to follow the units between a pair and the right end without keeping them all in one shape, for example by cutting units off the right end again, as `rightend.cpp` does, but remembering the state of the pair. (2) Two pairs.
 
 ```sh
 cd holdouts/1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LF---_0RD1LB/units
 /tmp/pairend2 /tmp/usual.txt 3 right_ends.txt 140 /tmp/RL12_0.txt 8.5e8          # 11 minutes; stops for lack of memory on 15 GB
 /tmp/pairend left_units.txt right_ends.txt 50000 21 2000000 4 3 2                 # 10 minutes each; pairend_out.txt
+```
+
+## Splitting units off the right end behind a pair (27 December 2026, thirtieth pass)
+
+The twenty-eighth pass kept the right end whole, so the units that it makes stay in it and the shapes soon pass the limit. Here they are split off, as in `rightend.cpp` (trusted computation, `units/pairend2_out.txt`).
+
+**Exact until the first split.** `pairend2.cpp` takes a new argument CUT. The pair and the right end are followed exactly until an ordinary unit stands CUT or more cells ahead of the rest of the right end. There the search stops and writes the shape that is left. With CUT = 28 and right ends up to 140 cells this part is complete: 49,589,833 states, no halt, 7,544 splits leaving 3,664 different shapes.
+
+**After a split, words are too coarse.** From then on there is a row, a colliding pair, and units that stay apart in front of the right end. The rhythms of such a row are the words of the eleventh pass (one colliding group anywhere). `rightend.cpp` started from the 3,664 shapes with these rhythms finds halts at once: 93 with words of 12 letters, 8 with words of 16 letters (stopped at 27 million states), some of them before any further split. A word of the set fits the moment, but the shape and the pair also depend on the trips before it, and the hand-over forgets them. So this way does not close.
+
+**Kept whole, but larger.** With the right end kept whole up to 170 cells, the search does not fit into 15 GB. The smaller rhythm set of the twentieth pass (words of 8 letters) gives more states, not fewer (88,597,297 up to 140 cells, against 73,311,272), and no halt either.
+
+**What is left.** A finer hand-over: keep the pair exact after a split and treat each unit split off as one more unit that stays apart, with its state (as the 372 states of one unit in `lean/Apart.lean`), as long as their number stays small; or a closed set of joint states of the pair and the words that leave the units behind it.
+
+```sh
+cd holdouts/1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LF---_0RD1LB/units
+/tmp/pairend2 /tmp/usual.txt 2 right_ends.txt 140 /tmp/RL12_0.txt 4e8 - 0 28 /tmp/seeds28.txt keep_shapes.txt      # 20 seconds
+/tmp/rightend /tmp/seeds28.txt /tmp/usual.txt /tmp/E12_1.txt 28 140 6e7 keep_shapes.txt                            # 5 minutes
 ```
 
 ## Evidence and how to reproduce
