@@ -30,11 +30,11 @@ Ordered by how much further DeepMind says it got. On the first 5 that is more th
 | `1RB1LD_1RC0RC_1LD0RE_0LB0LA_0RF1LA_---1RC` | no | no | no | 10^9.8 | - | 10^0.9 |
 | `1RB0RB_0LC0RA_1LE1LD_0LE---_1LF0LC_1RA1LB` | no | no | no | 10^15.0 | - | 10^5.9 |
 | `1RB0RE_1LC1RD_1LD0LD_0RE0LC_1RA1RF_0RA---` | no | no | no | 10^16.0 | - | 10^6.0 |
-| `1RB---_1RC1RB_1LD0RB_1LE0LD_0LF0LC_1LA1RA` | no | no | no | 10^12.7 | - | 10^2.7 |
-| `1RB1RA_1LC0RA_1LD0LC_0LE0LB_1LF1RF_1LA---` | no | no | no | 10^13.6 | - | 10^3.3 |
 | `1RB1RF_1RC0RA_1LD1RE_1LE0LE_0RA0LD_0RB---` | no | no | no | 10^16.0 | - | 10^5.4 |
-| `1RB1LC_1RC---_1LD1LC_1RE0LC_1RF0RE_1RA0RD` | no | no | no | 10^14.4 | 8,388,608 sweeps | 10^3.5 |
+| `1RB---_1RC1RB_1LD0RB_1LE0LD_0LF0LC_1LA1RA` | no | no | no | 10^14.0 | - | 10^2.7 |
 | `1RB1RD_0RC0RD_0LD1LE_1LC0RB_1LF---_1LA0LE` | no | no | no | 10^22.8 | - | 10^11.4 |
+| `1RB1LC_1RC---_1LD1LC_1RE0LC_1RF0RE_1RA0RD` | no | no | no | 10^15.0 | 8,388,608 sweeps | 10^3.5 |
+| `1RB1RA_1LC0RA_1LD0LC_0LE0LB_1LF1RF_1LA---` | no | no | no | 10^15.0 | - | 10^3.3 |
 | `1RB0RA_1RC0RF_1RD1LE_1RE---_1LF1LE_1RA0LE` | no | no | no | 10^15.3 | 51,478 sweeps | 10^3.4 |
 | `1RB0LF_1RC0RB_0RD0RA_1RE1LE_1RF---_1LA1LF` | no | no | no | 10^15.5 | 51,488 sweeps | 10^3.5 |
 | `1RB0RA_0LC0RF_0LB1RD_1LE---_1RA0LF_1LE0RC` | no | no | no | 10^40.8 | 8,253 sweeps | 10^28.6 |
