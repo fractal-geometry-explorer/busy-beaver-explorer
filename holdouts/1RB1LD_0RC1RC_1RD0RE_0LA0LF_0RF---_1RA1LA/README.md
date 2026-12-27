@@ -243,9 +243,9 @@ A round fixes n mod 4 for the next one. So with n = 4m + c a round reads only th
 and the change of the zone depend on b, c and the last blocks of the zone. The last K digits of m then decide the next K rounds, and K rounds are computed as K/2
 rounds twice, with products of long numbers. Each kind of round is simulated once, on a short body, and kept in a table that is a tree over the blocks read.
 
-- **Real run (`c/many_rounds.cpp`).** 352,321,160 rounds in 90 minutes **without a halt**; m has 206,094,673 binary digits, about 10^124,000,000 steps. (Before: 3,082,551 rounds.) The run agrees
+- **Real run (`c/many_rounds.cpp`).** 603,979,400 rounds in 2.6 hours **without a halt**; m has 353,305,306 binary digits, about 10^212,700,000 steps. (Before: 3,082,551 rounds.) The run agrees
   with the 17 rounds of the direct run from blank tape, and with a run of 400 rounds made one by one.
-- The table does not close: 258,061 different kinds of round so far, and new ones still come. The longest stretch of zone read in one round has 41,651 cells.
+- The table does not close: 296,742 different kinds of round so far, and new ones still come. The longest stretch of zone read in one round has 111,070 cells.
 - **Lean (`lean/Far.lean`, `lean/FarRun.lean`).** The same with a proof for every table entry (`Entry.ok`, by the proved round of `lean/Round.lean`); the jumps are those of
   `tools/lean/TM/MixedWalk.lean`. 37.7 million rounds: **no halt in the first 10^13,280,000 steps** (`no_halt_far`, `native_decide`, 27 minutes, `lean/check_far.sh`). Before: 10^35,190.
 
@@ -268,7 +268,7 @@ Open. Lean, `native_decide`: `lean/Stack160.lean` (no halt before a round starts
 zone halts for n = 1 mod 4. `lean/Blank.lean`: the halting configurations (`step_none_iff`), no halt in 10,000 steps by the kernel, in 10,000,000 by `native_decide`. C
 (`tools/c/triage.c`): no halt in 10^9 steps; `c/phases.c`: no halt in 1.5·10^10 steps (32 phases). `py/fastsim.py`
 (macro simulator with unproved linear-cycle jumps): no halt to about 6·10^15 steps, length 7·10^7. `c/round_map.cpp`: no
-halt in 3,082,551 rounds; `c/many_rounds.cpp`: none in 352,321,160 rounds, about 10^124,000,000 steps. `c/zone_stack.cpp`: no halt before a round reads more than 220 cells of the zone.
+halt in 3,082,551 rounds; `c/many_rounds.cpp`: none in 603,979,400 rounds, about 10^212,700,000 steps. `c/zone_stack.cpp`: no halt before a round reads more than 220 cells of the zone.
 
 ## Pages
 

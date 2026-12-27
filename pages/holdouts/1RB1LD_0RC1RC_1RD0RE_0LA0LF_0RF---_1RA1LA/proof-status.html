@@ -89,7 +89,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <h2 id="h-short">In short</h2>
     <div class="verdict">
       <p><b>The question is open.</b> The machine's two bulk phases are proved in Lean for every length (<code>growth_phase</code>, <code>stall_phase</code> in <code>lean/Phase.lean</code>): they cannot halt. What is left is the short zone at the left end of the tape, which the head rewrites in every round; it is the only place a halt could happen.</p>
-      <p>The rule for a whole round is now computed directly (27 December): the next zone depends only on the zone and on the length modulo 8. Many rounds can be made at once from the last digits of the length: the real run makes 352,321,160 rounds without a halt, about 10<sup>124,000,000</sup> steps. That program is checked against direct simulation. In Lean, with every kind of round proved, the run is followed for 37.7 million rounds, more than 10<sup>13,280,000</sup> steps.</p>
+      <p>The rule for a whole round is now computed directly (27 December): the next zone depends only on the zone and on the length modulo 8. Many rounds can be made at once from the last digits of the length: the real run makes 603,979,400 rounds without a halt, about 10<sup>212,700,000</sup> steps. That program is checked against direct simulation. In Lean, with every kind of round proved, the run is followed for 37.7 million rounds, more than 10<sup>13,280,000</sup> steps.</p>
       <p>The zone keeps coming back to a few short shapes, so it behaves like a random walk that starts again and again. Some zones do make the machine halt; the simplest, an empty zone with a length 1 mod 4, is proved in Lean (<code>pure_halts</code>). Whether the run can ever reach one is not known. A round only rewrites the right end of the zone, like a stack, so all reachable zones can be followed at once: no halt is possible before some round reads more than 220 cells of the zone (by program; Lean proves the same for 160 cells).</p>
     </div>
   </section>
@@ -229,8 +229,8 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>c/round_map.cpp</code> (<code>./round_map real 540 "6 3" 35</code>)</p>
       </div>
       <div class="card">
-        <h3>No halt in 352,321,160 rounds, about 10<sup>124,000,000</sup> steps (many rounds at once)</h3>
-        <p>A round reads one binary digit of the length and the last blocks of the zone. So the last K digits decide the next K rounds, and these are computed as two halves with products of long numbers. Each kind of round is simulated once and kept in a table. The real run was followed for 352,321,160 rounds, 90 minutes on one core; the length then has more than 206,094,673 binary digits. The program agrees with the first 17 rounds of the direct run from blank tape. It would have stopped at a halt.</p>
+        <h3>No halt in 603,979,400 rounds, about 10<sup>212,700,000</sup> steps (many rounds at once)</h3>
+        <p>A round reads one binary digit of the length and the last blocks of the zone. So the last K digits decide the next K rounds, and these are computed as two halves with products of long numbers. Each kind of round is simulated once and kept in a table. The real run was followed for 603,979,400 rounds, 2.6 hours on one core; the length then has more than 353,305,306 binary digits. The program agrees with the first 17 rounds of the direct run from blank tape. It would have stopped at a halt.</p>
         <p class="where"><code>c/many_rounds.cpp</code>; README, &ldquo;Many rounds at once&rdquo;</p>
       </div>
       <div class="card">
@@ -258,7 +258,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
       </div>
       <div class="card">
         <h3>A halt, if possible at all, is rarer than about 1 in 117 million rounds</h3>
-        <p>With the new bit of the length drawn at random, no halt came in 12,111,786 plain rounds, nor in 12,340,800 rounds of a weighted simulation that gives zones with up to 29 blocks other than <code>11</code> as much work as common ones. The real run has made 352,321,160 rounds without a halt. About 4 rounds in 1,000 read more than 220 cells of the zone, and by the complete search only those can halt. If some reachable zone halts, the machine halts with probability 1 in this model, typically after more than 10<sup>41,000,000</sup> steps; if none does, never. The estimate does not favour either.</p>
+        <p>With the new bit of the length drawn at random, no halt came in 12,111,786 plain rounds, nor in 12,340,800 rounds of a weighted simulation that gives zones with up to 29 blocks other than <code>11</code> as much work as common ones. The real run has made 603,979,400 rounds without a halt. About 4 rounds in 1,000 read more than 220 cells of the zone, and by the complete search only those can halt. If some reachable zone halts, the machine halts with probability 1 in this model, typically after more than 10<sup>41,000,000</sup> steps; if none does, never. The estimate does not favour either.</p>
         <p class="where"><code>c/halt_rate.cpp</code>; README, &ldquo;How likely is a halt?&rdquo;</p>
       </div>
       <div class="card">
