@@ -88,7 +88,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
-      <p><b>The question is open.</b> Lean proves no halt in the first 10,000 steps by the kernel alone and in the first 10<sup>18</sup> with <code>native_decide</code>; the C simulator finds no halt in the first 10<sup>9</sup> steps. An exact block macro run (validated against the direct simulator) finds no halt in the first 1.04&middot;10<sup>18</sup> steps; the irregular zone collapses at tape widths growing by a factor about 2.671. Lean proves that a halt needs the regular blocks at the left end of the tape to run out first; this has not happened in the first 2.2&middot;10<sup>10</sup> steps.</p>
+      <p><b>The question is open.</b> Lean proves no halt in the first 10,000 steps by the kernel alone and in the first 10<sup>18</sup> with <code>native_decide</code>; the C simulator finds no halt in the first 10<sup>9</sup> steps. An exact block macro run (validated against the direct simulator) finds no halt in the first 1.04&middot;10<sup>18</sup> steps; the irregular zone collapses at tape widths growing by a factor about 2.671. Lean proves that a halt needs the regular blocks at the left end of the tape to run out first; this has not happened in the first 2.2&middot;10<sup>10</sup> steps. Lean also proves that a halt needs the head to run through to the blank right end at a moment when the left end is not of the safe kind; all 114 arrivals there so far were safe.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -155,6 +155,16 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>There are lists that obey the law of the runs of three and have no two different letters side by side, from which the machine makes 14 alternating letters. So this law does not keep the repeats short. Whether the run from blank tape meets such lists is not known.</p>
         <p class="where"><code>repeats_grow</code>, <code>lean/ListMachine.lean</code></p>
       </div>
+      <div class="card">
+        <h3>A halt needs the right end of the tape</h3>
+        <p>There is a set of safe situations that no rule leaves, whatever stands to the right of the head, as long as the head is not at the blank right end. None of them is a halt. If the machine halts from blank tape, then at some moment the head stands at the blank right end while the runs of 1s at the far left do not begin with an odd number of single 1s followed by a longer run.</p>
+        <p class="where"><code>halts_needs</code>, <code>next_safe</code>, <code>lean/Safe.lean</code></p>
+      </div>
+      <div class="card">
+        <h3>One arrival at the right end in state E would prove that it never halts</h3>
+        <p>A trip to the right that reaches the blank right end in state E goes on for ever. Lean also gives a tape on which this happens 165 rules after a turn at the right end. In the 114 arrivals of the real run seen so far the state was never E.</p>
+        <p class="where"><code>not_halts_of_E</code>, <code>E_happens</code>, <code>lean/RightEnd.lean</code></p>
+      </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
     <div class="cards">
@@ -215,6 +225,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>Almost every arrival leaves the block alone</h3>
         <p>In the first 3&middot;10<sup>9</sup> steps 19,374 arrivals at a block of 2 words or more are in state D and 9 in state A; none is in B or D3.</p>
         <p class="where"><code>holdouts/1RB0LB_1RC1LC_1LD1RE_---0LA_1LE0RF_1RA0LF/c/arrivals.c</code></p>
+      </div>
+      <div class="card">
+        <h3>Every arrival at the right end so far was a safe one</h3>
+        <p>In 1.44&middot;10<sup>10</sup> rules of the map on two lists (2.30&middot;10<sup>11</sup> steps) the head came to the blank right end 114 times, each time with a left end of the safe kind.</p>
+        <p class="where"><code>holdouts/1RB0LB_1RC1LC_1LD1RE_---0LA_1LE0RF_1RA0LF/c/two_lists.cpp</code></p>
       </div>
       <div class="card">
         <h3>The longest repeat of 1001 grows slowly</h3>

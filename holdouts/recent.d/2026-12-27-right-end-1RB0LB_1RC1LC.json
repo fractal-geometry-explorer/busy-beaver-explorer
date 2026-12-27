@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "progress",
+ "title": "Two sister machines can halt only through the right end of the tape",
+ "text": "1RB0LB_1RC1LC_1LD1RE_---0LA_1LE0RF_1RA0LF and 1RB0LB_1RC1LC_1LD1RE_---0LA_1RE0RF_1RA0LF halt at the left end of the tape, and the worry was the irregular stretch in the middle. Lean now proves that no such stretch can cause a halt by itself, whatever it contains: the head must first run through to the blank right end while the left end is being rebuilt. In more than 10^11 steps of each machine all 457 arrivals at the right end were safe ones. For the second machine, one arrival there in state E would prove that it never halts. Both stay open.",
+ "rests": "Lean kernel (Safe.lean, RightEnd.lean); the arrivals are counted by a program",
+ "machines": [
+  "1RB0LB_1RC1LC_1LD1RE_---0LA_1LE0RF_1RA0LF",
+  "1RB0LB_1RC1LC_1LD1RE_---0LA_1RE0RF_1RA0LF"
+ ]
+}

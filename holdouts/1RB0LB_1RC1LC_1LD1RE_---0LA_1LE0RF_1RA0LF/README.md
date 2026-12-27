@@ -31,8 +31,8 @@ See [the decode notes](../1RB0LB_1RC1LC_1LD1RE_---0LA_1LE0RF_1RA0LF/decode/NOTES
 
 ## For later
 
-Find a property of the irregular field that every trip keeps and that rules out the halting fields of
-[The left end, proved for every block length](#the-left-end-proved-for-every-block-length-27-december-2026).
+Show that the head never runs from the left end to the blank right end while the block at the left end is being rebuilt; see
+[A halt needs the right end](#a-halt-needs-the-right-end-27-december-2026).
 
 ## First look
 
@@ -206,6 +206,25 @@ none in D or D3. After more than 300 million steps its step count and tape were 
   time (an expectation, not a result).
 
 So "the repeats stay below a fixed length" is probably false, and a proof that the machine never halts needs something else about the moment of a replacement.
+
+## A halt needs the right end (27 December 2026)
+
+**`lean/Safe.lean` (kernel).** In the map on two lists there is a set of *safe* situations that no rule leaves, **whatever the letters on the right are**, as long as the
+head does not stand at the blank right end (`next_safe`). None of them is a halt. Whether a situation is safe depends only on the state, the parity of the ones behind the head and
+a class of the left list.
+
+- **The class `z`** is settled at the far left end of the list: an odd number of runs of a single 1, then a run of two or more. Nothing put on top changes it (`cls_append`), and
+  with it every situation is safe, also at the right end (`right_end_z`).
+- `halts_needs`: **if the machine halts from blank tape, then at some moment the head stands at the blank right end and the left list is not of class `z`.**
+
+So from a safe situation a field of letters alone never halts the machine, however special it is. The halting tapes found after a replacement (above) halt only because the head runs past the end of their
+field to the blank right end while the block at the left end is being rebuilt.
+
+**In the run (`c/two_lists.cpp`; computed).** In 1.41·10^10 rules (2.25·10^11 steps) the head came to the right end 343 times, each time with a list of class `z`.
+
+**What is missing.** The class is lost for a short time while the left end is being rebuilt. A halt would need the head to run from there through the whole field to the right end before the
+class is back. That never happened, and the longer the field gets the less likely it looks (an expectation). A proof would have to show that a trip turns
+before the end of a long field, and that again depends on the letters of the field.
 
 ## No halt in the first 10^18 steps, proved in Lean (27 December 2026)
 
