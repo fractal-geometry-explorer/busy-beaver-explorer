@@ -146,6 +146,12 @@
    "where": "<code>py/nest.py</code>, <code>py/nestjob.py</code>, <code>runs/nest_from_1e127.txt</code>"
   },
   {
+   "level": "trusted",
+   "title": "A whole round from rebuild to rebuild is a direct computation, for 13 rounds",
+   "text": "Cut at the starts of the runs of 1s, every part of the tape turns an eventually periodic word of states into another one, as in the sibling <code>1RB1LC_1LA1RD_1LA0LA_1LD0RE_0RF1RB_---0RC</code>. This gives the word after a rebuild from the word before it. The first four rounds from step 161,244 equal the plain run (to step 5,745,421,968). In round 14 the way back of the head starts a new counter on top of old digits and does not end in reach, so the rule stops there.",
+   "where": "<code>py/rounds.py</code>; README, <i>A round from rebuild to rebuild, computed directly</i>"
+  },
+  {
    "level": "open",
    "title": "The restructures, and the question itself",
    "text": "Not known: the tick of the two counters for all words (Lean checks it only on the layouts of the run, so the overflow law for all z is not a theorem), the rule of a rebuild as a function of (z, L, W), why the rebuilt words are never entered by the right sweep in a way that reaches the end of the tape in F (from 5.5&middot;10<sup>73</sup> steps the rebuilds write irregular tails, so this is no longer a fixed-tail question), and whether the machine halts.",

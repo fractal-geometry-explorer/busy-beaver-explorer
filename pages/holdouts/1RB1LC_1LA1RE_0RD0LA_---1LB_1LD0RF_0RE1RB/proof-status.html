@@ -209,6 +209,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>From 9.07&middot;10<sup>182</sup> steps (epoch 36) the bases nest at least five levels deep, the counter of each level is the upper digits of the one below, and the bases of a pair move by a few cells from one cycle to the next. nest.py now forms the next level from a long tick inside a pair, lets batches of a lower level carry into the region an enclosing measured tick counts by reporting the steps they take there (learned from its own measured ticks), and rebuilds its anchors when they die. Re-run from 1.275&middot;10<sup>127</sup> it reproduces all 918 earlier events exactly and continues through rebuilds at 3.879&middot;10<sup>203</sup>, 7.960&middot;10<sup>255</sup>, 5.411&middot;10<sup>287</sup> and 4.141&middot;10<sup>347</sup> steps; over 3,865 events k is 3, 4, 6 or 7, never 2 mod 3, the right end is reached 14 times, in E or B, never in F, and there is no halt. The next epoch has three pairs taking turns with drifting bases, which stops the run at z = 33.</p>
         <p class="where"><code>py/nest.py</code>, <code>py/nestjob.py</code>, <code>runs/nest_from_1e127.txt</code></p>
       </div>
+      <div class="card">
+        <h3>A whole round from rebuild to rebuild is a direct computation, for 13 rounds</h3>
+        <p>Cut at the starts of the runs of 1s, every part of the tape turns an eventually periodic word of states into another one, as in the sibling <code>1RB1LC_1LA1RD_1LA0LA_1LD0RE_0RF1RB_---0RC</code>. This gives the word after a rebuild from the word before it. The first four rounds from step 161,244 equal the plain run (to step 5,745,421,968). In round 14 the way back of the head starts a new counter on top of old digits and does not end in reach, so the rule stops there.</p>
+        <p class="where"><code>py/rounds.py</code>; README, <i>A round from rebuild to rebuild, computed directly</i></p>
+      </div>
     </div>
     <h3><span class="tag t-heur">heuristic</span> Evidence only</h3>
     <div class="cards">

@@ -187,6 +187,29 @@ this machine's tick start (A reads 0 and turns right onto a 1). The anchors, the
 fences do not depend on the machine. To use it on another holdout whose run is counters around bases, change `M`, the
 tick-start test in `c/nest_fast.c` and the digit encoding in `measured_tick`/`batch`.
 
+## A round from rebuild to rebuild, computed directly (27 December 2026)
+
+`py/rounds.py` computes the word after a rebuild from the word before it, without running the steps between and without
+a tick model. It is the block method of the sibling `1RB1LC_1LA1RD_1LA0LA_1LD0RE_0RF1RB_---0RC`: cut the tape at the
+start of every run of 1s; as long as the head comes back in C, each part turns an eventually periodic word of states
+into another one, and big integers give the cells of every part at the moment of the rebuild.
+
+**The table is the sibling's in disguise.** C is entered only by A1 = 1LC, so it has a 1 on its right, and on a 0 it goes
+0RD, 1LB, 1LA: in effect C0 = 1LA, as in the sibling. The other difference (E and F change roles in E0 and F0) lets a head
+leave a run on the left in B; it then comes straight back in E. With these two rules every run of odd length tried
+(1 to 15, under 40 words of states) keeps to the protocol. The left end sends the head on in B every time, and after
+the n-th time its cells are the binary digits of n, each written twice, then `0 1`.
+
+**Check.** From the cut `0 0 V` at step 161,244 the first four rounds give the V of the plain run at steps 8,516,391,
+12,449,298, 17,682,485 and 5,745,421,968. That is the rule for a restructure that was missing, as a computation: what
+the rebuild writes depends on the binary digits of the number of sendings.
+
+**Where it stops.** 13 rounds take a second. In the 14th the way back of the head, run cell by cell, does not end within 4
+million steps: the head turns back inside old digits and a new counter starts on top of them, which overflows and
+restarts again and again. These are the nested bases of `py/nest.py`. In the sibling this has not happened in 52 rounds,
+which is why the same rule reaches 10^144000 steps there and gives no new bound here. To go on, a counter on top of old
+digits would have to become a block of its own.
+
 ## Status
 
 Open. Proved in Lean (kernel): the halting configurations, no halt in 10,000 steps, and the right sweep through the
@@ -286,8 +309,8 @@ To accept `B d` the checker trusts nothing from the simulator:
   rule for the tails it can produce, not a statement about one fixed tail.
 * Decode one tick (a sweep of L's last digit and R's last bit, then the carries) as shift rules and prove them in
   Lean; that would make the overflow law a theorem `(z, R) -> (z + 1, R + 2^z)` for all z.
-* The restructure: it is set off by R's overflow at a time fixed by R, and copies L. A rule for it, as a function of
-  (z, L, W), would give an epoch-to-epoch map and an accelerated run over many epochs.
+* The restructure: `py/rounds.py` computes it for the first 13 rounds. Missing: a rule for the counters that start on top
+  of old digits on the way back (from round 14 on).
 * Which words reach the halting configuration `D>0 1` at the right end, and whether a restructure can write one.
 
 ## Layout
@@ -295,6 +318,7 @@ To accept `B d` the checker trusts nothing from the simulator:
 | path | what it is |
 |---|---|
 | `lean/Machine.lean`, `lean/Blank.lean` | the machine, the halting configurations and bounded runs (generated) |
+| `py/rounds.py` | a whole round from one rebuild to the next, computed directly, compared with the plain run |
 | `py/overflows.py` | the overflow events as (z, W), the carry law check, the slot experiment, the end-of-epoch prediction |
 | `lean/Edge.lean`, `lean/EdgeHalt.lean` | the right sweep through the last block and the halt at the end of the tape |
 | `py/gen_edge.py` | generates `lean/Edge.lean` with `bbtools.symtm` |
