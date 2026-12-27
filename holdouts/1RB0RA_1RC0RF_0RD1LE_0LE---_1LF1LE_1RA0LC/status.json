@@ -204,8 +204,8 @@
   },
   {
    "level": "trusted",
-   "title": "Walls tidy the signal",
-   "text": "In the run of a machine with the same core (1RB1LD_1LC---_1RE0LD_1LC1LD_1RF0RE_1RA0RC) the irregular places in the order of the heads halve about every 19 walls. In samples of the same share of the run, 25 of them came through all single walls near sweep 2<sup>20</sup>, 21 near 2<sup>24</sup> and 4 near 2<sup>28</sup>. This is the likely reason why the visits before a halt get rarer. A measurement, not a theorem.",
+   "title": "Walls tidy the rhythm of the signal",
+   "text": "In the run of a machine with the same core (1RB1LD_1LC---_1RE0LD_1LC1LD_1RF0RE_1RA0RC) the places where the order of the heads (threes bbb or aaa) falls out of step halve about every 19 walls. In samples of the same share of the run, 25 of them came through all single walls near sweep 2<sup>20</sup>, 21 near 2<sup>24</sup> and 4 near 2<sup>28</sup>. This may be why the visits before a halt get rarer. The order of the threes among themselves does not become tidier. A measurement, not a theorem.",
    "where": "<code>holdouts/halving-cascade/c/front.cpp</code> (<code>slips</code>), section 15 of the README there; <a href=\"../halving-cascade/tidy-signal.html\">interactive page</a>"
   }
  ],

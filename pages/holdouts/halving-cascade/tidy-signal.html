@@ -54,10 +54,10 @@ neighbouring cells are equal. They can only halt when walls come together in the
 
 <h2>Send heads into a row of walls</h2>
 <p class="col">Each head comes from the left in one of two phases, <code>a</code> or <code>b</code>, and goes back in the end. So all that a row of walls ever learns is a word of
-these two letters. In the picture each line is the tape after one more head. Try the four signals on the same row.</p>
+these two letters. In the picture each line is the tape after one more head. Try the signals on the same row.</p>
 <div class="panel">
   <div class="row">
-    <label>Signal <select id="sig"><option value="tidy">tidy: bbb aaa bbb aaa …</option><option value="slip">tidy, but every 40th letter is missing</option><option value="threes">threes in any order: aaa or bbb</option><option value="free">free: a coin for each letter</option></select></label>
+    <label>Signal <select id="sig"><option value="tidy">tidy: bbb aaa bbb aaa …</option><option value="slip">tidy, but every 40th letter is missing</option><option value="b">tidy, but one b is missing</option><option value="ba">tidy, but one b and one a are missing</option><option value="threes">threes in any order: aaa or bbb</option><option value="free">free: a coin for each letter</option></select></label>
     <label>Walls <input id="nw" type="range" min="1" max="8" value="4"><span id="nwv">4</span></label>
     <button id="play" class="primary">Run</button><button id="step">One head</button><button id="new">New row</button>
   </div>
@@ -72,7 +72,7 @@ these two letters. In the picture each line is the tape after one more head. Try
 <p class="col">With the tidy signal the whole row slides to the left in step, four cells for six heads, and nothing else happens. With free letters the walls wander at their own
 speeds until two of them meet, and a few such meetings halt the machine: on the row that the page opens with, at head 188.</p>
 
-<h2>Every wall repairs a little</h2>
+<h2>The rhythm of three gets repaired</h2>
 <p class="col">In the real runs the signal starts out irregular at the left end, and then passes hundreds of walls one after another. About every 19 walls the number of slips halves, while letters in threes get through.</p>
 <div class="panel chart"><div id="chart"></div><div id="tip"></div>
 <details style="margin-top:8px"><summary>The numbers</summary><div class="scroll" id="tab"></div></details></div>
@@ -80,14 +80,21 @@ speeds until two of them meet, and a few such meetings halt the machine: on the 
 (125 at sweep 2<sup>20</sup>, 379 at sweep 2<sup>32</sup>) but also more sweeps in which something can slip through. In these samples the first effect is slightly stronger: a sixteenth of the run
 let 25 slips through at sweep 2<sup>20</sup>, 21 at 2<sup>24</sup> and 4 at 2<sup>28</sup>. At 2<sup>32</sup> only a hundredth was sampled, with a single slip.</p>
 
+<h2>What can never be repaired</h2>
+<p class="col">Count each <code>b</code> as 1 and each <code>a</code> as &minus;1, modulo 3. A tidy period has the total 0. This charge passes through every row of walls: what goes in comes out again, up to a sign and
+the change of the walls themselves. So if one <code>b</code> is missing from a tidy signal, no row of walls, however long, can make the signal tidy again, unless walls collide. If a <code>b</code> and an <code>a</code> are missing, it can. In a
+simulation of 120 random walls about 4 in 5 of such neutral places died out, and none of the charged ones. In the real run both kinds arrive at the far end.</p>
+<p class="col">The curves above count only places where the signal falls out of its rhythm of three. Places where a whole three is missing (<code>bbb bbb</code>) do not become rarer on the way.</p>
+
 <h2>What this rests on</h2>
 <div class="facts">
 <div class="fact"><span class="tag">◆ proved in Lean, kernel only</span><h3>A tidy signal cannot halt the machine</h3>One period <code>bbbaaa</code> moves any row of walls, however many and at any distances, four cells to the left and leaves it unchanged; the far end grows by one fixed block. So the machine does not halt as long as the signal stays tidy. This holds for walls in the right phases, in eight of the nine machines.</div>
+<div class="fact"><span class="tag">◆ proved in Lean, kernel only</span><h3>A charge passes every row of walls</h3>The number of <code>b</code> less the number of <code>a</code>, modulo 3, for any row and any order of heads, as long as walls <code>11</code>, <code>00</code>, <code>1111</code> stay apart. So an irregular place with a charge never vanishes by itself.</div>
 <div class="fact"><span class="tag">▲ complete search by a program</span><h3>Threes in any order do not halt two walls</h3>Two walls that start 14 or 25 pairs of cells apart never halt the machine when the letters come in threes, in any order. With free letters they can, after 37 and 65 heads.</div>
 <div class="fact"><span class="tag">▲ measured in the runs</span><h3>Slips halve about every 19 walls</h3>Counted in the run of <code>1RB1LD_1LC---_1RE0LD_1LC1LD_1RF0RE_1RA0RC</code> up to sweep 4.1 billion. A pattern in the data, not a theorem.</div>
-<div class="fact"><span class="tag">? open</span><h3>Whether any of the nine halts</h3>A slip can still reach the far end, and nobody has a bound for the number of slips over all time. If they keep getting rarer, the machines run for ever.</div>
+<div class="fact"><span class="tag">? open</span><h3>Whether any of the nine halts</h3>A slip can still reach the far end, and nobody has a bound for the number of slips over all time. It would also have to be shown that threes in any order do no harm at the far end.</div>
 </div>
-<p class="col">More, with the files to check: <a href="https://github.com/fractal-geometry-explorer/busy-beaver-explorer/blob/main/holdouts/halving-cascade/README.md">holdouts/halving-cascade</a>, section 15.</p>
+<p class="col">More, with the files to check: <a href="https://github.com/fractal-geometry-explorer/busy-beaver-explorer/blob/main/holdouts/halving-cascade/README.md">holdouts/halving-cascade</a>, sections 15 and 16.</p>
 <h2>The nine machines</h2>
 <ul class="m"><li>1RB1LD_1LC---_1RE0LD_1LC1LD_1RF0RE_1RA0RC</li><li>1RB0RD_1RC1LE_1LD---_1RF0LE_1LD1LE_1RA0RF</li><li>1RB0LF_1RC0RB_0RD0RA_1RE1LE_1RF---_1LA1LF</li><li>1RB1RA_1LC0RA_1LD0LC_0LE0LB_1LF1RF_1LA---</li><li>1RB0RA_1RC0RF_1RD1LE_1RE---_1LF1LE_1RA0LE</li><li>1RB1LC_1RC---_1LD1LC_1RE0LC_1RF0RE_1RA0RD</li><li>1RB0LF_1RC0RB_0RD0RA_1RE0LD_1LF---_1LA1LF</li><li>1RB---_1RC1RB_1LD0RB_1LE0LD_0LF0LC_1LA1RA</li><li>1RB0RA_1RC0RF_0RD1LE_0LE---_1LF1LE_1RA0LC (the one that the theorem leaves out)</li></ul>
 </main>
@@ -127,6 +134,8 @@ function nextLetter() {
   const k = letters.length, m = $('sig').value;
   if (m === 'tidy') return k % 6 < 3 ? 'b' : 'a';
   if (m === 'slip') return (k + Math.floor(k / 39)) % 6 < 3 ? 'b' : 'a';
+  if (m === 'b') return (k + (k >= 62 ? 1 : 0)) % 6 < 3 ? 'b' : 'a';
+  if (m === 'ba') return (k + (k >= 62 ? 2 : 0)) % 6 < 3 ? 'b' : 'a';
   if (m === 'threes') return k % 3 ? letters[k - 1] : flip() ? 'b' : 'a';
   return flip() ? 'b' : 'a';
 }

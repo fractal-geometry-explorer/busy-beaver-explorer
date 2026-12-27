@@ -242,7 +242,30 @@ static string full(); static bool frontdone = false;
 static ll frontcells() { ll n = 0; for (const Item &x : tailseq) n += x.w < 0 ? 1 : x.n * (ll)words[x.w].size(); return n; }
 static string history; // one line at each power of two
 /* how tidy a word of letters is: read as triples xxx or xxy (any order), a slip is a place where a triple begins with two different letters */
-struct Tidy { ll n = 0, slips = 0; int ph = 0, a = -1; void put(int b) { n++; if (ph == 0) a = b; else if (ph == 1 && b != a) { slips++; ph = 0; a = b; } ph = (ph + 1) % 3; } };
+/* The words between the walls.  slips: a three (bbb, bba, ...) that begins with two different letters.  Between two tidy stretches of 12 or more letters
+ * (bbbaaa...) the charge is counted, b as 1 and a as -1, modulo 3 (section 16 of the README): breaks counts the gaps between tidy stretches, charged those
+ * whose charge is not 0.  tidy counts the letters in those stretches. */
+struct Tidy {
+  ll n = 0, slips = 0, breaks = 0, charged = 0, tidy = 0;
+  int ph = 0, a = -1, len[6] = {0, 0, 0, 0, 0, 0}, c = 0, last = -1, lastc = 0;
+  void put(int b) {
+    static const int before[6] = {0, 1, 2, 0, 2, 1};   // the charge of the first i letters of bbbaaa, modulo 3
+    if (ph == 0) a = b;
+    else if (ph == 1 && b != a) { slips++; ph = 0; a = b; }
+    ph = (ph + 1) % 3;
+    c = (c + (b ? 1 : 2)) % 3;
+    for (int s = 0; s < 6; s++) {
+      int at = (n + s) % 6;
+      if ((at < 3) != (b == 1)) { len[s] = 0; continue; }
+      if (++len[s] < 12) continue;
+      tidy += len[s] == 12 ? 12 : 1;
+      int rel = (c - before[(at + 1) % 6] + 3) % 3;
+      if (len[s] == 12 && last >= 0) { breaks++; charged += rel != lastc; }
+      last = s; lastc = rel;
+    }
+    n++;
+  }
+};
 static bool counting = false; static vector<Tidy> tidyness(5000);
 static vector<Word> pool; static void need(size_t i) { if (pool.size() < i + 2) die("too many clusters", ""); }
 [[noreturn]] static void haltfound(size_t i, const string &w) { printf("HALT during the stretch after sweep %lld, in cluster %zu: %s\n%s\n", sweeps, i, w.substr(0, 3000).c_str(), full().c_str()); fflush(stdout); if (const char *d = getenv("LR_CKPT")) if (FILE *f = fopen((string(d) + "/HALT").c_str(), "w")) { fprintf(f, "HALT after sweep %lld in cluster %zu\n%s\n", sweeps, i, full().c_str()); fclose(f); } exit(0); }
@@ -317,7 +340,9 @@ int main(int c, char **v) {
     ll s; static char buf[1 << 26]; FILE *f = fopen(v[4], "r"); if (!f || fscanf(f, "%lld %lld %lld ", &s, &joins, &visits) != 3 || fscanf(f, "%67108863s", buf) != 1) die("state file", ""); fclose(f); setfull(buf); sweeps = s; counting = true;
     ll to = atoll(v[2]); double t0 = time(0); while (sweeps < to && time(0) - t0 < atof(v[3])) advance(std::min<ll>(to - sweeps, 1 << 18)), gc();
     size_t big = C.size() - 1; for (size_t i = C.size() - 1; i-- > 3;) if (name[C[i]].size() > 4) big = i;
-    printf("sweeps %lld to %lld; the first cluster of several walls is number %zu; slips/letters of the words that come to wall 20, 40, ...:", s, sweeps, big); for (size_t i = 20; i < big; i += 20) printf(" %lld/%lld", tidyness[i].slips, tidyness[i].n); printf(" and to that cluster %lld/%lld\n", tidyness[big].slips, tidyness[big].n); return 0; }
+    printf("sweeps %lld to %lld; the first cluster of several walls is number %zu; slips/letters of the words that come to wall 20, 40, ...:", s, sweeps, big); for (size_t i = 20; i < big; i += 20) printf(" %lld/%lld", tidyness[i].slips, tidyness[i].n);
+    printf("\nbreaks between tidy stretches/those with a charge/letters in tidy stretches:"); for (size_t i = 20; i < big; i += 20) printf(" %lld/%lld/%lld", tidyness[i].breaks, tidyness[i].charged, tidyness[i].tidy);
+    printf("\nslips and to that cluster %lld/%lld\n", tidyness[big].slips, tidyness[big].n); return 0; }
   if (cmd == "two") { // two CLASS K LIMIT [MACHINE START]: two walls K pairs apart, every word of a class: is a halt reachable?
     // class 0: triples xxx in any order; 1: bbbaaa...; 3: every word; 4: triples xxy in any order; 5: bba aab ...
     int cl = atoi(v[2]), K = atoi(v[3]), lim = atoi(v[4]); const char *W[3] = {"1", "0", "111"}; vector<string> q; std::unordered_map<string, int> from; Ev r; ll out = 0;

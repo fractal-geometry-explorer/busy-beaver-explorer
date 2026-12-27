@@ -182,7 +182,7 @@ with the same tape `R` behind, which contains a 1. This does not decide the mach
 ## The signal tidies itself (27 December 2026)
 
 A wall learns only the word of phases in which the heads arrive, and hands on a word to its right. In this run every 19 walls or so halve the number of
-irregular places in that word, and it comes close to `bbbaaabbbaaa…`. Lean proves (kernel only) that such a tidy signal moves a row of walls, however many, four cells to the left per period and changes nothing else, so the machine cannot halt while the signal is tidy (`H5380_tidy`, `holdouts/halving-cascade/lean/TidyNine.lean`). What stays open is whether the irregular places that get through can halt it. A new simulator built on this went to 2^32.8 sweeps, about 2·10^20 steps, without a halt (C++, unproved). Details: `holdouts/halving-cascade/README.md`, section 15.
+places where that word falls out of its rhythm of threes, and it consists more and more of stretches of `bbbaaabbbaaa…`. Lean proves (kernel only) that such a tidy signal moves a row of walls, however many, four cells to the left per period and changes nothing else, so the machine cannot halt while the signal is tidy (`H5380_tidy`, `holdouts/halving-cascade/lean/TidyNine.lean`). A second theorem (`holdouts/halving-cascade/lean/Charge.lean`, kernel only) sets a limit: the number of `b` less the number of `a`, modulo 3, passes every row of walls, so an irregular place that carries such a charge is never tidied away by walls. What stays open is whether the irregular places that get through can halt it. A new simulator built on this went to 2^32.8 sweeps, about 2·10^20 steps, without a halt (C++, unproved). Details: `holdouts/halving-cascade/README.md`, sections 15 and 16.
 
 ## Pages
 

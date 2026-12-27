@@ -215,9 +215,15 @@
    "where": "<code>H129932_tidy</code>, <code>holdouts/halving-cascade/lean/TidyNine.lean</code>; <code>Tidy.lean</code>; <a href=\"../halving-cascade/tidy-signal.html\">interactive page</a>"
   },
   {
+   "level": "kernel",
+   "title": "A charge that no row of walls can remove",
+   "text": "Count each head in phase b as 1 and each in phase a as &minus;1, modulo 3. For any row of the walls <code>11</code>, <code>00</code>, <code>1111</code> and any order of heads, this charge comes out behind the row, up to a sign and the change of the walls, as long as the walls stay apart. So an irregular place in the signal that carries a charge, such as one missing b, can never be tidied away by walls. This limits what a proof that the machine runs for ever can use.",
+   "where": "<code>charge</code>, <code>charge_comes_out</code>, <code>run_sound</code>, <code>H129932_walls</code>, <code>holdouts/halving-cascade/lean/Charge.lean</code>; section 16 of the README there"
+  },
+  {
    "level": "trusted",
-   "title": "Walls tidy the signal",
-   "text": "In the run of a machine with the same core (1RB1LD_1LC---_1RE0LD_1LC1LD_1RF0RE_1RA0RC) the irregular places in the order of the heads halve about every 19 walls. In samples of the same share of the run, 25 of them came through all single walls near sweep 2<sup>20</sup>, 21 near 2<sup>24</sup> and 4 near 2<sup>28</sup>. This is the likely reason why the visits before a halt get rarer. A measurement, not a theorem.",
+   "title": "Walls tidy the rhythm of the signal",
+   "text": "In the run of a machine with the same core (1RB1LD_1LC---_1RE0LD_1LC1LD_1RF0RE_1RA0RC) the places where the order of the heads (threes bbb or aaa) falls out of step halve about every 19 walls. In samples of the same share of the run, 25 of them came through all single walls near sweep 2<sup>20</sup>, 21 near 2<sup>24</sup> and 4 near 2<sup>28</sup>. This may be why the visits before a halt get rarer. The order of the threes among themselves does not become tidier. A measurement, not a theorem.",
    "where": "<code>holdouts/halving-cascade/c/front.cpp</code> (<code>slips</code>), section 15 of the README there; <a href=\"../halving-cascade/tidy-signal.html\">interactive page</a>"
   },
   {

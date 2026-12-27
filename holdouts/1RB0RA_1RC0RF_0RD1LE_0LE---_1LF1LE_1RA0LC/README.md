@@ -114,7 +114,7 @@ python3 holdouts/1RB0RA_1RC0RF_0RD1LE_0LE---_1LF1LE_1RA0LC/py/observe.py 1e7 B 6
 ## The signal tidies itself (27 December 2026)
 
 A wall learns only the word of phases in which the heads arrive, and hands on a word to its right. In the run of `1RB1LD_1LC---_1RE0LD_1LC1LD_1RF0RE_1RA0RC`, which has the same core, every 19 walls or so halve the number of
-irregular places in that word, and it comes close to `bbbaaabbbaaa…`. For the eight other machines with this core Lean proves that such a tidy signal only moves a row of walls and can never halt the machine; this table takes a detour on its way back and is not covered. What stays open is whether the irregular places that get through can halt it. Details: `holdouts/halving-cascade/README.md`, section 15.
+places where that word falls out of its rhythm of threes, and it consists more and more of stretches of `bbbaaabbbaaa…`. For the eight other machines with this core Lean proves that such a tidy signal only moves a row of walls and can never halt the machine; this table takes a detour on its way back and is not covered. What stays open is whether the irregular places that get through can halt it. Details: `holdouts/halving-cascade/README.md`, sections 15 and 16.
 
 ## Pages
 

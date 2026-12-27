@@ -1,0 +1,18 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "structure",
+ "title": "A charge that no row of defects can remove",
+ "text": "The nine machines with one core would never halt if their defects could wear down every irregularity in the order of the heads. Lean now proves that they cannot do this one irregularity at a time: a charge modulo 3 passes every row of defects, however long. Two out of three kinds of irregularity carry one. The machines stay open; a proof has to say how irregularities meet.",
+ "rests": "Lean, kernel only, for eight of the nine machines",
+ "machines": [
+  "1RB1LD_1LC---_1RE0LD_1LC1LD_1RF0RE_1RA0RC",
+  "1RB0RD_1RC1LE_1LD---_1RF0LE_1LD1LE_1RA0RF",
+  "1RB0LF_1RC0RB_0RD0RA_1RE1LE_1RF---_1LA1LF",
+  "1RB1RA_1LC0RA_1LD0LC_0LE0LB_1LF1RF_1LA---",
+  "1RB0RA_1RC0RF_1RD1LE_1RE---_1LF1LE_1RA0LE",
+  "1RB1LC_1RC---_1LD1LC_1RE0LC_1RF0RE_1RA0RD",
+  "1RB0LF_1RC0RB_0RD0RA_1RE0LD_1LF---_1LA1LF",
+  "1RB---_1RC1RB_1LD0RB_1LE0LD_0LF0LC_1LA1RA"
+ ]
+}
