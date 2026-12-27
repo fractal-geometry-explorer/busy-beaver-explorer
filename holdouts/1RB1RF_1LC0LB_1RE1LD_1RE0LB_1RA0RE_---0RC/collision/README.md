@@ -154,6 +154,9 @@ front at the top" for the real tape (true in every exact run so far), and that t
 
 ## The filling (25 December 2026)
 
+**Settled on 27 December 2026 for the real run:** with all digits computed it does not take the halting branch and passes the filling
+([`tools/trio/`](../../../tools/trio/README.md#the-real-tape-of-the-third-machine-passes-its-filling-27-december-2026)). What follows is the analysis before that.
+
 `filling/` (Python, exploratory except where Lean is named). The block keeps Z0 = 40,722,649,898 digits; the number
 that E-mode writes at width w is aE ≈ (32/81)·2^w.
 

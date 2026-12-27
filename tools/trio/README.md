@@ -355,8 +355,57 @@ up to 3,000, 30 widths behind the filling:
 Of the six lengths of the third machine, `trio.cpp` follows four (1428, 1787, 2040, 2146) for 31 widths behind the filling and one (2399) for about 20
 without a halt; the others, and the four of the first two machines, were not followed. So no halt was seen with nearly the real leading digits,
 but whether the real filling is of the harmless kind also depends on low digits of 2^k near k = 6.45·10^10, 2.11·10^15 and 2.4·10^74,
-which nobody has computed. For the third machine this agrees with the halting branch found earlier (`collision/README.md` in its folder,
-"The filling").
+which nobody had computed. For the third machine this agrees with the halting branch found earlier (`collision/README.md` in its folder,
+"The filling"). Its digits are computed in the next section.
+
+## The real tape of the third machine passes its filling (27 December 2026)
+
+**`1RB1RF_1LC0LB_1RE1LD_1RE0LB_1RA0RE_---0RC` does not halt when its long block fills.** This is a computation on the real tape with all digits, not a
+proof in Lean and not a shortened tape.
+
+**What decides the filling.** In every width the long block is wiped, and the counter behind it is told only how many looks are left. So the
+filling depends on the number of looks each wipe takes, which needs every base-3 digit of a number near 2^k. For this machine that is 4·10^10
+digits, 8 GB. (The other two would need 1.3·10^15 and 1.5·10^74 digits, so this does not work for them.)
+
+- `pow3.cpp` computes 2^K in base 3 by repeated squaring (two 61-bit primes, the last square through files): 2^64,543,872,940 in 10 minutes on
+  4 cores with 15 GB of memory. Every power is checked against 2^K modulo three other 61-bit numbers. It then counts the looks for any
+  (a·2^K + b)/c in about 10 seconds.
+- `symjoints.py` is `joints.py` with every long number kept as (a·2^K + b)/c. It asks `pow3` for the two things that need digits.
+
+**The run.** The start is the form that `Bound.lean` proves for every width before the filling, with a counter of 2 digits
+(its length since width 317). The state of the counter and the length of the last block are not known, so all 9 states and three lengths were
+started. After a few widths they are the same tape up to the length of the last block. Then:
+
+| width | right of `(011)^6` |
+|---|---|
+| to 64,543,873,015 | long block of 40,722,649,898 digits, `011`, counter of 2 digits, `011`, last block |
+| 64,543,873,016 to 024 | the counter is gone; the long block, a joint of 14 cells such as `01101100011011`, last block |
+| 64,543,873,025 to 027 | long block of 40,722,649,897 digits, `(011)^6`, a new block that grows |
+| from 64,543,873,028 | the same, the new block now fixed at about 2^64,543,873,029 digits, then `011`, a counter of 4 digits, `011`, last block |
+
+So this is the harmless kind of filling. The branch in 27 that halts at width 64,543,873,020 is not the one the machine takes. A second run
+from other digits (K = 64,543,872,960) and other lengths of the last block gives the same tapes.
+
+**Behind the filling.** The state of the new 4-digit counter depends on the exact length of the last block modulo 81, that is on the wipes of all
+earlier widths, which cannot be computed this way. So all 81 cases were run on, and none was seen to halt. In 57 of them, by width 64,543,873,302, the counter comes to at most 3 digits: the form of `Width.lean` one level up, where the same argument would keep the machine
+running until the new block fills, near width 2^(6.45·10^10). (`Width.lean` is not stated for two long blocks, so that is not proved.)
+In the other 24 the 4-digit counter breaks at a half-cleared digit and the tape takes other forms; these were given up between widths
+64,543,873,072 and 64,543,873,310, where the last block holds a number that mixes many widths and is too long for `pow3`. So what happens
+in them is open.
+
+**Checks.** `symjoints.py test` compares it with `joints.py` on shortened tapes, digit for digit over 52 widths, on random lengths and on five tapes
+that halt: no disagreement (it leaves out about 1 in 50). `symjoints.py server` compares the answers of `pow3` with Python integers on
+more than 1,000 random questions. The counter is first hit at width
+64,543,873,016, as `collision/filling/leading.txt` predicts from the leading digits alone.
+
+The commands (needs 35 GB of free disk and 15 GB of memory):
+
+```sh
+g++ -O3 -march=native -fopenmp -o pow3 pow3.cpp
+python3 symjoints.py test 30 1                                          # half a minute
+./pow3 build DIR 100003 && python3 symjoints.py server DIR 100003 100   # pow3 against Python
+python3 symjoints.py real DIR 64543872960 40722649898 360 split 64543873020     # makes the digits first; hours
+```
 
 ## Checks
 

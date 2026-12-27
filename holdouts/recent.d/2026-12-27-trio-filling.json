@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "computation",
+ "title": "The real tape of a clock machine passes the filling of its long block",
+ "text": "1RB1RF_1LC0LB_1RE1LD_1RE0LB_1RA0RE_---0RC fills its block of 40,722,649,898 digits near width 6.45·10^10, where one branch in 27 would halt. All 4·10^10 base-3 digits of 2^64,543,872,940 were computed and the real tape was followed through the filling: it does not halt, and a new block of about 2^64,543,873,029 digits forms. The new small counter can be in 81 states: 57 lead back to the old form one level up, 24 could be followed only part of the way, without a halt. The machine stays open: the new block will fill too.",
+ "rests": "a computation with an exact model, checked on shortened tapes; not a Lean proof",
+ "machines": [
+  "1RB1RF_1LC0LB_1RE1LD_1RE0LB_1RA0RE_---0RC"
+ ]
+}
