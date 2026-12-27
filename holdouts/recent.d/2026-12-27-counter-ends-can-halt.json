@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "progress",
+ "title": "Some tapes like this counter's do halt",
+ "text": "For 1RB---_1LC0LC_1RD1LB_1LE1RD_0LA1LF_1LD0RF, Lean had proved that a halt can only come at the end of a counter. Two tapes of the counter's own shape are now proved to halt there, and 27 of 1,600 random ones do so within 10^7 steps. So the shape of the tape cannot exclude a halt, and the earlier estimate that this machine almost surely never halts is withdrawn. The machine itself has run 1.57*10^20 steps without a halt.",
+ "rests": "Lean (kernel) for the two tapes; trusted computation (C) for the counts",
+ "machines": [
+  "1RB---_1LC0LC_1RD1LB_1LE1RD_0LA1LF_1LD0RF"
+ ]
+}

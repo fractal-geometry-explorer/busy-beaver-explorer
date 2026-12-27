@@ -21,7 +21,8 @@ two halting questions stay apart.
 
 ## Status
 
-**Open; block rules and the halting pattern proved (Lean, kernel), strong evidence that it never halts.** The
+**Open; block rules and the halting pattern proved (Lean, kernel). No halt in 1.57·10^20 steps, but similar tapes do halt when
+their counters end (last sections).** The
 counter itself (a chain of base-4 units that gains new top digits) is described from the run, not proved.
 **Odd runs (27 December 2026, Lean):** if the machine halts, then at some step after 2·10^8 at most two blocks of 1s
 lie right of the head cell, that is, the head has come back to the last block `1^10` of the tape. The counter does
@@ -211,6 +212,30 @@ after the first top-level overflow start in front of blank stretches of 2,464 ce
 this shape (checked on 6,019 sampled configurations of an inner epoch: all in the set, no exits). What is left is
 the events between epochs: the overflows, the crush of the 21-unit chain and the erasing of blocks into blank
 stretches. Check: `lean/check.sh` (5 minutes) or `tools/lean/check_native.sh` with `TM/DfaPairExit` (26 s).
+
+## Some counters do halt when they end (27 December 2026)
+
+`epoch_needs_end` leaves open what happens at the end of a counter. The hope that an end is always harmless for a tape of the
+counter's shape (odd blocks with single 0s, an even last block, blank tape on the left) is false.
+
+- **Lean, kernel (`lean/EpochHalt.lean`).** `round_start_halts`: B on the 0 left of the blocks 7, 1, 7, 1, 3, 3, 4, everything
+  else blank, halts after 409 steps. `round_start_halts'`: 7, 1, 1, 5, 5, 8 halts after 839 steps.
+- **Trusted (`py/ends.py`, `c/ends.c`).** A halt needs B at a gap of exactly four 0s, and in this machine's run every such gap was
+  odd as far as it was followed directly (2·10^10 steps). On other tapes of the same shape about 1 gap in 100 is even, and some are 4:
+
+  | starts | steps each | halt | with an even gap |
+  |---|---|---|---|
+  | all 5,456 words 7, then 1 to 5 blocks of 1 to 7, then a last block of 4 to 10 | 10^6 | 102 | 1,093 |
+  | 1,600 random words 7, 1, then 2 to 12 blocks, then a last block | 10^7 | 27 | 353 |
+  | the run's own tape at step 60,129 with one block changed by 2 (116 starts) | 3·10^8 | 0 | 10 |
+
+  The random starts halted at a steady rate, 4 of them in each tenfold of steps from 10^4 on; no fall-off with size is visible.
+- **Consequence.** No set that holds every tape of this shape can prove that the machine never halts. A proof has to follow what
+  the run writes at the right end of each counter. The other way round, "never halts by its structure" is not supported either:
+  if later ends of the real counters behave like those of similar tapes, each one carries a small chance of a halt. Such ends are
+  very rare (steps 1.9·10^8, then 1.37·10^15), so no computation will meet many of them.
+
+Reproduce: `python3 py/ends.py small` (8 s), `random` (20 s), `near` (50 s).
 
 ## Past the chain crush: no halt in 10^17 steps (27 December 2026)
 
