@@ -93,6 +93,11 @@ After 2,007 phases from gap 24 the map gives the end state recorded for the tabl
 bits, 12,469 tail cells in 1169 blocks). An unproved C++ version of the same map took about 129 steps of `run` per phase, at most 874 in one phase, and at most
 two bounces, over 200,000 phases.
 
+**A twin.** [`1RB1RF_1LC1RD_1LA1LC_1RA0RE_1RD1LA_---0LE`](../1RB1RF_1LC1RD_1LA1LC_1RA0RE_1RD1LA_---0LE/README.md) is this machine started in state B, up to
+renaming states and to how three steps through F are written (`halts_iff_twin` in its `lean/Twin.lean`, kernel). From
+gap 840 on the two runs have the same gaps and the same tails but for the last cells, proved for 2^23 phases. See the
+section on the twin there.
+
 ## Free residues: a halting word exists (26 November 2026)
 
 This machine was a candidate for the method of DeepMind's cryptids pull request 37 (prove that no tail at all can

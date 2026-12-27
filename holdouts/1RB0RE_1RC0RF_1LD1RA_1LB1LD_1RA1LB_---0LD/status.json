@@ -89,6 +89,18 @@
    "where": "<code>halts_of_gap</code>, <code>lean/PhaseHalt.lean</code>"
   },
   {
+   "level": "kernel",
+   "title": "The same machine as another holdout, started in another state",
+   "text": "Up to renaming states, this table and that of <code>1RB1RF_1LC1RD_1LA1LC_1RA0RE_1RD1LA_---0LE</code> differ only in how three steps through F are written. From every tape and every state but F, one machine halts if and only if the other does. So the two holdouts are one table started on blank tape in two states. This does not make their answers equal.",
+   "where": "<code>halts_iff_twin</code>, <code>holdouts/1RB1RF_1LC1RD_1LA1LC_1RA0RE_1RD1LA_---0LE/lean/Twin.lean</code>"
+  },
+  {
+   "level": "native",
+   "title": "The two runs stay in step for 8,388,608 epochs",
+   "text": "From gap 840 on, this run and the twin's have the same gaps and the same tails but for the last 36 and 18 cells. That is proved to be still so 2<sup>23</sup> epochs later. The runs can part only if the tail is one day worn down to those cells.",
+   "where": "<code>in_step_long</code>, <code>holdouts/1RB1RF_1LC1RD_1LA1LC_1RA0RE_1RD1LA_---0LE/lean/EpochLong.lean</code> (<code>lean/check_long.sh</code>)"
+  },
+  {
    "level": "native",
    "title": "No halt in the first 10<sup>4,290</sup> steps (checked accelerated simulator)",
    "text": "The accelerated simulator of <code>tools/lean/TM/RSim.lean</code>, in which every move is proved (runs of a word, crossing rules checked by a run of the machine, and jumps over many periods, each checked by running one period symbolically with the counts as linear forms), runs from blank tape past 10<sup>4,290</sup> steps without a halt. The theorem is <code>run_ok</code>: if the run accounts for N steps, the machine makes N steps from blank tape. Evaluated by <code>native_decide</code> with compiled code loaded (<code>lean/check_big.sh</code>). This is a bounded run and says nothing about later steps.",

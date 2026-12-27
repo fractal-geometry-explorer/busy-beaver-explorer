@@ -145,6 +145,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>From a phase start with tail <code>1<sup>8</sup></code>, the first tail of the real run, the machine halts after 171 phases for infinitely many gaps: X = 451590443559949330721227026494<wbr>2599033139437317347876 + 2<sup>174</sup> H for every H. So a proof that the machine runs forever has to use the gaps of the real run, not the tail alone.</p>
         <p class="where"><code>halts_of_gap</code>, <code>lean/PhaseHalt.lean</code></p>
       </div>
+      <div class="card">
+        <h3>The same machine as another holdout, started in another state</h3>
+        <p>Up to renaming states, this table and that of <code>1RB1RF_1LC1RD_1LA1LC_1RA0RE_1RD1LA_---0LE</code> differ only in how three steps through F are written. From every tape and every state but F, one machine halts if and only if the other does. So the two holdouts are one table started on blank tape in two states. This does not make their answers equal.</p>
+        <p class="where"><code>halts_iff_twin</code>, <code>holdouts/1RB1RF_1LC1RD_1LA1LC_1RA0RE_1RD1LA_---0LE/lean/Twin.lean</code></p>
+      </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
     <div class="cards">
@@ -157,6 +162,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>No halt in the first 10<sup>11,817,000</sup> steps</h3>
         <p>33,554,432 phases of the proved map pass without a halt. They are done by halving on the low bits of the gap, which is proved to give the same result. Evaluated by <code>native_decide</code> with compiled code loaded, in about 2 minutes and 7 GB. This is a bounded run and says nothing about later steps.</p>
         <p class="where"><code>no_halt_long</code>, <code>lean/PhaseLong.lean</code> (<code>lean/check_long.sh</code>)</p>
+      </div>
+      <div class="card">
+        <h3>The two runs stay in step for 8,388,608 epochs</h3>
+        <p>From gap 840 on, this run and the twin's have the same gaps and the same tails but for the last 36 and 18 cells. That is proved to be still so 2<sup>23</sup> epochs later. The runs can part only if the tail is one day worn down to those cells.</p>
+        <p class="where"><code>in_step_long</code>, <code>holdouts/1RB1RF_1LC1RD_1LA1LC_1RA0RE_1RD1LA_---0LE/lean/EpochLong.lean</code> (<code>lean/check_long.sh</code>)</p>
       </div>
       <div class="card">
         <h3>No halt in the first 10<sup>4,290</sup> steps (checked accelerated simulator)</h3>
