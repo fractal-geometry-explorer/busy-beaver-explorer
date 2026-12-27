@@ -1,6 +1,9 @@
 # 1RB0RF_1LC1LF_1RD1LC_---1RE_0RC1RF_1RA0LB
 
-bbchallenge id 39952. One of the six-state holdouts whose halting from blank tape is open. Family: binary counter
+<!-- decision note: written by holdouts/decision_banner.py -->
+> **Decided: it never halts**, by a proof made outside this repository. Text below may date from before the decision and call the machine open. The details are in [`status.json`](status.json).
+
+bbchallenge id 39952. A six-state holdout. Family: binary counter
 with rounds of growing width, nested in slower counters (exp/exp).
 
 | state | read 0 | read 1 |
@@ -11,6 +14,19 @@ with rounds of growing width, nested in slower counters (exp/exp).
 | D | --- | 1RE |
 | E | 0RC | 1RF |
 | F | 1RA | 0LB |
+
+## Decided outside: it never halts (27 December 2026)
+
+[cryptids pull request 123](https://github.com/google-deepmind/cryptids/pull/123) by Javier De Jesus proves in Lean that this machine and `1RB0LC_1RC0RA_1LD1LA_1RE1LD_---1RF_0RD1RA` (the same table started in
+another state) never halt. The author also reported it in [issue 1109](https://github.com/fractal-geometry-explorer/busy-beaver-explorer/issues/1109), with a standalone version,
+[bb6-block-words](https://github.com/javierdejesusda/bb6-block-words), and says that the work started from this repository's public notes on `1RB0LC_1RC0RA_1LD1LA_1RE1LD_---1RF_0RD1RA`.
+
+- **Checked here.** Both files of the pull request (commit `11393a4e`) built with Lean 4.35.0-rc4. `is_not_halt` uses only `propext`,
+  `Classical.choice` and `Quot.sound`; `leanchecker` accepts both modules; both transition tables equal ours.
+- **How it goes.** The proof cuts the tape left of the head into blocks of 1s and shows that they work as a binary counter. When the counter overflows, the machine could halt, unless the head meets `111` on its right. By induction on the number of steps, with explicit bounds on the time to each overflow, every overflow does meet `111`.
+- **Not checked.** The proof was not read line by line. The standalone version was read but not compiled. The pull request is open, not merged.
+
+The rest of this file is this repository's own work, written while the question was open.
 
 ## What it does
 
@@ -181,7 +197,7 @@ eat a left digit), and the blank right end, which is always there and has `0 1 0
 increments; the left blocks used up at the far-left visits; the
 two epochs and the rebuild at 920,431 steps.
 
-**Open:** whether it halts. The exact condition is proved (`halts_iff`); it is not known whether the run ever meets it.
+**Not proved by us:** that it never halts. The exact condition is proved (`halts_iff`); that the run never meets it follows from the outside proof.
 
 ## For later
 

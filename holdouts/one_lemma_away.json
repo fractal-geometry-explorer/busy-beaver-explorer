@@ -1195,19 +1195,6 @@
    "note": "Added 25 December. A complete search found no automaton with at most 6 states that proves it. No class measured. 25 December (evening): an ordinary-looking position does reach the crossing after 6,020 moves (Lean), so a proof must use which positions the machines reach from blank tape."
   },
   {
-   "tier": "lemma",
-   "title": "No turn at the left end faces a dead word",
-   "lead": [],
-   "machines": [
-    "1RB0RF_1LC1LF_1RD1LC_---1RE_0RC1RF_1RA0LB",
-    "1RB0LC_1RC0RA_1LD1LA_1RE1LD_---1RF_0RD1RA"
-   ],
-   "condition": "When the head turns at the very left end of the tape, a 1 1 comes before the first three 0s in a row. (Dead words, on which it halts, have only pairs 1 0 and single extra 0s before those three 0s.)",
-   "proved": "halts_iff and halts_iff_from_F (lean/HaltTurn.lean, folder of 1RB0RF_1LC1LF_1RD1LC_---1RE_0RC1RF_1RA0LB): each machine halts exactly when such a turn occurs. 25 December.",
-   "evidence": "1RB0RF_1LC1LF_1RD1LC_---1RE_0RC1RF_1RA0LB has made the turn 36 times between step 1,000 and step 4.35·10^27, each time with a 1 1 first. 25 December (evening): 1RB0LC_1RC0RA_1LD1LA_1RE1LD_---1RF_0RD1RA has a family of tapes that looks closed and free of halts; it passed 394,683 aimed starts.",
-   "note": "Added 25 December. No class measured."
-  },
-  {
    "tier": "pair",
    "title": "The link of two token counters never breaks",
    "lead": [],

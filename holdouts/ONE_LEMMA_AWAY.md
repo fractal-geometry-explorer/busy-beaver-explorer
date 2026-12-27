@@ -6,12 +6,12 @@ Every open holdout whose halting question is reduced to **one stated condition**
 
 | tier | what it means | entries | machines |
 |---|---|---|---|
-| [Structural lemmas](#structural-lemmas) | A structural lemma. Lean (or Coq) proves that the machine never halts if one statement about its run holds; the statement is an invariant of tapes or rounds, believed true, and no number theory is in the way. These are the cheapest wins. | 21 | 47 |
+| [Structural lemmas](#structural-lemmas) | A structural lemma. Lean (or Coq) proves that the machine never halts if one statement about its run holds; the statement is an invariant of tapes or rounds, believed true, and no number theory is in the way. These are the cheapest wins. | 20 | 45 |
 | [Conditions that merge two questions](#conditions-that-merge-two-questions) | One condition makes two open questions one. Proving it does not decide either machine, but halves the work. | 3 | 24 |
 | [Halts-iff arithmetic orbits](#halts-iff-arithmetic-orbits) | A proved halts-iff for an explicit arithmetic orbit, or a condition that runs have shown to be a global question about the whole run (entries moved here from the other tiers say so in their note). The condition is one sentence, but it is a Collatz-like question: only a halt found by computation, or a new number-theoretic idea, settles it. | 69 | 197 |
 | [One named piece missing](#one-named-piece-missing) | One named missing piece, but not yet a precise statement with a proved reduction. Writing the statement down (and proving the reduction) would move the entry up to the lemma tier. | 9 | 12 |
 
-In all, 258 of the <!-- n:undecided -->453<!-- /n --> undecided holdouts appear on the board. The cheapest wins are at the top of the first tier; orbit entries are listed for completeness, since one sentence there is a Collatz-like problem, not a lemma.
+In all, 256 of the <!-- n:undecided -->451<!-- /n --> undecided holdouts appear on the board. The cheapest wins are at the top of the first tier; orbit entries are listed for completeness, since one sentence there is a Collatz-like problem, not a lemma.
 
 **Lemma odds.** The class column says how close each condition comes to failing when the lemma's own model is perturbed ([LEMMA_ODDS.md](LEMMA_ODDS.md)); a dot means not measured.
 
@@ -55,7 +55,6 @@ A structural lemma. Lean (or Coq) proves that the machine never halts if one sta
 | [Every fork is safe](#every-fork-is-safe) | 2 | · |
 | [The long unit never runs out](#the-long-unit-never-runs-out) | 1 | · |
 | [The game on two lists never stops](#the-game-on-two-lists-never-stops) | 4 | · |
-| [No turn at the left end faces a dead word](#no-turn-at-the-left-end-faces-a-dead-word) | 2 | · |
 | [Every round of the two-word sweepers leaves a clean word](#every-round-of-the-two-word-sweepers-leaves-a-clean-word) | 1 | · |
 | [The stack is never emptied on a word that begins 011](#the-stack-is-never-emptied-on-a-word-that-begins-011) | 2 | · |
 | [The regular stretch is never used up](#the-regular-stretch-is-never-used-up) | 2 | · |
@@ -299,21 +298,6 @@ A structural lemma. Lean (or Coq) proves that the machine never halts if one sta
 **Evidence.** 10^12 rules from each start: the block grew once 263 times, each time in a way that Lean proves harmless, and never twice.
 
 **Note.** Added 25 December. A complete search found no automaton with at most 6 states that proves it. No class measured. 25 December (evening): an ordinary-looking position does reach the crossing after 6,020 moves (Lean), so a proof must use which positions the machines reach from blank tape.
-
-### No turn at the left end faces a dead word
-
-**Condition.** When the head turns at the very left end of the tape, a 1 1 comes before the first three 0s in a row. (Dead words, on which it halts, have only pairs 1 0 and single extra 0s before those three 0s.)
-
-**Machines (2).**
-
-- [1RB0RF_1LC1LF_1RD1LC_---1RE_0RC1RF_1RA0LB](1RB0RF_1LC1LF_1RD1LC_---1RE_0RC1RF_1RA0LB/)
-- [1RB0LC_1RC0RA_1LD1LA_1RE1LD_---1RF_0RD1RA](1RB0LC_1RC0RA_1LD1LA_1RE1LD_---1RF_0RD1RA/)
-
-**Proved.** halts_iff and halts_iff_from_F (lean/HaltTurn.lean, folder of 1RB0RF_1LC1LF_1RD1LC_---1RE_0RC1RF_1RA0LB): each machine halts exactly when such a turn occurs. 25 December.
-
-**Evidence.** 1RB0RF_1LC1LF_1RD1LC_---1RE_0RC1RF_1RA0LB has made the turn 36 times between step 1,000 and step 4.35·10^27, each time with a 1 1 first. 25 December (evening): 1RB0LC_1RC0RA_1LD1LA_1RE1LD_---1RF_0RD1RA has a family of tapes that looks closed and free of halts; it passed 394,683 aimed starts.
-
-**Note.** Added 25 December. No class measured.
 
 ### Every round of the two-word sweepers leaves a clean word
 
@@ -1834,7 +1818,6 @@ One named missing piece, but not yet a precise statement with a proved reduction
 | [1RB0LC_1LC0RD_1LF1LA_1LB1RE_1RB1LE_---0LE](1RB0LC_1LC0RD_1LF1LA_1LB1RE_1RB1LE_---0LE/) | Three- and four-counter budgets (orbit) | H |
 | [1RB0LC_1LC0RE_1LD1LC_1LA1RD_---0RF_0LB0RD](1RB0LC_1LC0RE_1LD1LC_1LA1RD_---0RF_0LB0RD/) | A carry of value 2^t - 1 or 2^t - 2 at the end (orbit) | V |
 | [1RB0LC_1RC0RA_1LA0LD_1LE0RB_1RB1LF_0LA---](1RB0LC_1RC0RA_1LA0LD_1LE0RB_1RB1LF_0LA---/) | No cursor stalls as a 1110 before a separator (lemma) | V |
-| [1RB0LC_1RC0RA_1LD1LA_1RE1LD_---1RF_0RD1RA](1RB0LC_1RC0RA_1LD1LA_1RE1LD_---1RF_0RD1RA/) | No turn at the left end faces a dead word (lemma) | · |
 | [1RB0LC_1RC1RA_0LD0LF_0LB0LE_1LA1LD_---0RA](1RB0LC_1RC1RA_0LD0LF_0LB0LE_1LA1LD_---0RA/) | A pass over an odd run meets a run of exactly two 1s (orbit) | · |
 | [1RB0LC_1RC1RE_1LA0LD_0RB0RA_1RB1RF_1RD---](1RB0LC_1RC1RE_1LA0LD_0RB0RA_1RB1RF_1RD---/) | The 3-adic phase orbit never reaches a halt (orbit) | V |
 | [1RB0LD_0LC0RE_1LA0RD_0RB0LD_1RC1RF_1RA---](1RB0LD_0LC0RE_1LA0RD_0RB0LD_1RC1RF_1RA---/) | A long P2 never carries through every counter level (lemma) | S |
@@ -1916,7 +1899,6 @@ One named missing piece, but not yet a precise statement with a proved reduction
 | [1RB0RE_1RC1RE_1LD1LC_0RB0LC_1RF0RB_---1RA](1RB0RE_1RC1RE_1LD1LC_0RB0LC_1RF0RB_---1RA/) | The zone never reaches the right end (orbit) | V |
 | [1RB0RF_0LC1RE_---1LD_1LE0LB_0RF0LD_1RD1RA](1RB0RF_0LC1RE_---1LD_1LE0LB_0RF0LD_1RD1RA/) | A push run starts at a + 3 = 2^m (orbit) | V |
 | [1RB0RF_1LC0RA_1LD1LB_0LE---_1LA0LA_1RE1LD](1RB0RF_1LC0RA_1LD1LB_0LE---_1LA0LA_1RE1LD/) | No block of zeros gets a halting size (orbit) | F |
-| [1RB0RF_1LC1LF_1RD1LC_---1RE_0RC1RF_1RA0LB](1RB0RF_1LC1LF_1RD1LC_---1RE_0RC1RF_1RA0LB/) | No turn at the left end faces a dead word (lemma) | · |
 | [1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_0LC---](1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_0LC---/) | The counter is never exactly 2^(B-1) at a one-block anomaly (orbit) | V |
 | [1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_0RB---](1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_0RB---/) | The counter is never exactly 2^(B-1) at a one-block anomaly (orbit) | V |
 | [1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RC---](1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RC---/) | The counter is never exactly 2^(B-1) at a one-block anomaly (orbit) | V |

@@ -1,16 +1,16 @@
 {
  "_source": "holdouts/progress.py: written from every status.json, external.json and triage.json; do not edit.",
- "asof": "26 December 2026",
+ "asof": "27 December 2026",
  "counts": {
   "total": 608,
   "list": 465,
-  "decided": 155,
-  "undecided": 453,
-  "undecided_on_list": 444,
+  "decided": 157,
+  "undecided": 451,
+  "undecided_on_list": 442,
   "decided_here": 31,
-  "decided_outside": 124,
+  "decided_outside": 126,
   "halts": 55,
-  "nonhalting": 100
+  "nonhalting": 102
  },
  "groups": {
   "here": "This repository",
@@ -3365,6 +3365,44 @@
    "here_date": "2026-12-26",
    "tech": "H",
    "basis": "default",
+   "up": {
+    "merged": "",
+    "pr": null,
+    "off_list": false
+   }
+  },
+  {
+   "m": "1RB0LC_1RC0RA_1LD1LA_1RE1LD_---1RF_0RD1RA",
+   "v": "nonhalting",
+   "st": "outside",
+   "p": "1RB0LC_1RC0RA_1LD1LA_1RE1LD_---1RF_0RD1RA/proof-status.html",
+   "date": "2026-12-27",
+   "who": "Javier De Jesus",
+   "group": "deepmind",
+   "src": "DeepMind cryptids PR 123",
+   "also": [],
+   "here_date": "",
+   "tech": "N",
+   "basis": "default",
+   "up": {
+    "merged": "",
+    "pr": null,
+    "off_list": false
+   }
+  },
+  {
+   "m": "1RB0RF_1LC1LF_1RD1LC_---1RE_0RC1RF_1RA0LB",
+   "v": "nonhalting",
+   "st": "outside",
+   "p": "1RB0RF_1LC1LF_1RD1LC_---1RE_0RC1RF_1RA0LB/proof-status.html",
+   "date": "2026-12-27",
+   "who": "Javier De Jesus",
+   "group": "deepmind",
+   "src": "DeepMind cryptids PR 123",
+   "also": [],
+   "here_date": "",
+   "tech": "NC",
+   "basis": "keywords",
    "up": {
     "merged": "",
     "pr": null,

@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "nonhalting",
+ "title": "1RB0LC_1RC0RA_1LD1LA_1RE1LD_---1RF_0RD1RA and 1RB0RF_1LC1LF_1RD1LC_---1RE_0RC1RF_1RA0LB never halt: Javier De Jesus's Lean proof, compiled here",
+ "text": "Javier De Jesus submitted a Lean proof to DeepMind's cryptids repository (pull request 123, still open) that two machines on the official list of 465 never halt. We compiled both files: standard axioms only, and Lean's separate checker accepts them. The second machine is the first one started in another state. The proof treats the tape as a binary counter and bounds the time of every overflow, so each one meets a safe part of the tape. The author says the work started from our public notes.",
+ "rests": "outside Lean proof, compiled here (standard axioms)",
+ "machines": [
+  "1RB0LC_1RC0RA_1LD1LA_1RE1LD_---1RF_0RD1RA",
+  "1RB0RF_1LC1LF_1RD1LC_---1RE_0RC1RF_1RA0LB"
+ ]
+}

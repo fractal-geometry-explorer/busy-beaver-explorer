@@ -2,6 +2,10 @@
 
 Collected by `tools/outside/folders.py` on 25 December 2026. These are other people's results, quoted; they are checked here only where the text says so. Our own results are in `README.md` and `status.json`.
 
+## Decisions and proofs
+
+- **Outside proof:** nonhalting, by Javier De Jesus: https://github.com/google-deepmind/cryptids/pull/123 (open), standalone version https://github.com/javierdejesusda/bb6-block-words. The pull request was compiled here on 27 December 2026; see `README.md`.
+
 ## DeepMind (google-deepmind/cryptids, Lean 4, Apache 2.0)
 
 - [M_1RB0RF_1LC1LF_1RD1LC_HHH1RE_0RC1RF_1RA0LB.lean](https://github.com/google-deepmind/cryptids/blob/3392f63/BusyBeaver/BB6/Accelerations/OneSidedWordStackReduction/M_1RB0RF_1LC1LF_1RD1LC_HHH1RE_0RC1RF_1RA0LB.lean) (pull request 109, open at `3392f63`): reduction to two stacks of (word, repeat count) pairs.
