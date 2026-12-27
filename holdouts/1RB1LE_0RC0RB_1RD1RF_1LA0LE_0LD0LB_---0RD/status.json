@@ -9,25 +9,25 @@
  "source": "holdouts/1RB1LE_0RC0RB_1RD1RF_1LA0LE_0LD0LB_---0RD/status.json",
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.",
-  "The right part of the tape is a chain of counters, each counting the carries of the one before: a base-3 stretch, a binary counter with 6-cell digits, and at the right end a base-3 odometer with 4-cell digits whose law is proved in Lean for every size. The rest of the tape, of copies of <code>110</code> separated by <code>0</code>, <code>000</code> or <code>100</code>, is not decoded."
+  "After about two million steps the tape is a fixed left end and a long word on its right. The left end repeats two fixed patterns of visits to the word, so the run is two maps on a word applied in turn. The word is built from the digits of base-3 counters and from pieces that double the number of visits; at the far right it is a base-3 odometer whose law is proved in Lean for every size."
  ],
- "asof": "Status as of 16 November 2026.",
+ "asof": "Status as of 27 December 2026.",
  "verdict": [
-  "<b>The question is open.</b> No halt in 30,000,000,000 steps of the C simulator; Lean proves no halt in the first 10<sup>7</sup> steps (<code>native_decide</code>), the run-length frame map for 10<sup>6</sup> frames, and the law of the odometer at the right end for every size.",
-  "<b>Where a halt would come from.</b> Only F0 halts and F is entered only from C reading 1 (<code>1RF</code>), millions of times (5,555,291 in 10<sup>8</sup> steps), always onto a 1.",
-  "<b>What is missing.</b> The left and middle part of the tape, and an invariant explaining why C never reads 1 with a 0 to its right."
+  "<b>The question is open, and a halt looks unlikely.</b> The run is two fixed maps on a word, applied in turn. No halt in 136 rounds, more than 10<sup>22175</sup> steps.",
+  "<b>Where a halt would come from.</b> Inside the word, when the visits of a round run out at a place where the word is out of step. With random digits this happens now and then in early rounds and no longer in rounds 29 to 41.",
+  "<b>What is missing.</b> The exact words that let a round halt, and a reason why the run never makes one."
  ],
  "halting_odds": {
-  "asof": "8 December 2026",
+  "asof": "27 December 2026",
   "log10_p_ever": null,
-  "p_ever": "no model yet",
-  "p_hunt": "unknown",
-  "outlook": "unknown",
-  "route": "decode",
-  "target": "unknown",
-  "model": "A halt needs C to read a 1 with a 0 to its right; only the right-end odometer is decoded, the left and middle parts that feed it are not, so there is nothing to randomize.",
-  "proof": "No random model yet.",
-  "basis": "digest VERDICT (5,555,291 entries to F in 10^8 steps, all onto a 1) and open question; run to 3*10^10 steps",
+  "p_ever": "very small, no number: it falls with the length of the last block of digits",
+  "p_hunt": "negligible",
+  "outlook": "negligible",
+  "route": "proof",
+  "target": "exact",
+  "model": "Digits of the word replaced by random ones, doubling pieces kept: 57 halts in 16,478 rounds of the first kind at rounds 19 to 27, none in 9,300 at rounds 29 to 41.",
+  "proof": "Would need control of the digits of the last block in every round.",
+  "basis": "c/rounds.cpp test mode",
   "confidence": "medium"
  },
  "claims": [
@@ -92,9 +92,27 @@
    "where": "<code>python3 tools/outside/run_maps.py 200 1RB1LE_0RC0RB_1RD1RF_1LA0LE_0LD0LB_---0RD</code>"
   },
   {
+   "level": "trusted",
+   "title": "The run is two fixed maps on a word, in turn",
+   "text": "From step 2,064,048 the tape is a fixed left end of 73 cells and a word. In one round the head enters the word once in state D and seven times in state B, in the next round (D, B) four times and then B eight times; each round puts <code>011011</code> in front of the word. The left end does this for every word whose answers to D and B are A and D.",
+   "where": "<code>py/left.py</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "No halt in 136 rounds, more than 10<sup>22175</sup> steps",
+   "text": "An exact program applies very many entries at once. It agrees with plain steps on 3,000 random words, 23 halts included, and with the first seven rounds of the run. After 136 rounds the word has 2,206,773 cells and nothing has halted.",
+   "where": "<code>c/rounds.cpp</code>"
+  },
+  {
+   "level": "heuristic",
+   "title": "A halt looks unlikely",
+   "text": "With random digits in the word, a round of the first kind halts in 57 of 16,478 tries at rounds 19 to 27, and in none of 9,300 at rounds 29 to 41. Halts stop as the block of digits at the end of the word gets long, and in the run that block has 14,043 digits at round 133. This is an estimate, not a proof.",
+   "where": "<code>README.md</code>"
+  },
+  {
    "level": "open",
    "title": "Does it halt from blank tape?",
-   "text": "Not known. Needed: the rules of the left and middle part of the tape and of how they feed the chain on the right, then why C never reads 1 with a 0 to its right.",
+   "text": "Not known. Needed: which words let a round halt, and whether the run ever makes one.",
    "where": ""
   }
  ],
@@ -103,15 +121,16 @@
   "holdouts/1RB1LE_0RC0RB_1RD1RF_1LA0LE_0LD0LB_---0RD/lean/check.sh",
   "gcc -O2 -o longrun holdouts/1RB1LE_0RC0RB_1RD1RF_1LA0LE_0LD0LB_---0RD/c/longrun.c && ./longrun 1RB1LE_0RC0RB_1RD1RF_1LA0LE_0LD0LB_---0RD 100000000000",
   "gcc -O2 -o cross holdouts/1RB1LE_0RC0RB_1RD1RF_1LA0LE_0LD0LB_---0RD/c/cross.c && ./cross 1RB1LE_0RC0RB_1RD1RF_1LA0LE_0LD0LB_---0RD 1000000000",
-  "gcc -O2 -o vislaws holdouts/1RB1LE_0RC0RB_1RD1RF_1LA0LE_0LD0LB_---0RD/c/vislaws.c && ./vislaws 1RB1LE_0RC0RB_1RD1RF_1LA0LE_0LD0LB_---0RD 1000000000 R 359 4"
+  "gcc -O2 -o vislaws holdouts/1RB1LE_0RC0RB_1RD1RF_1LA0LE_0LD0LB_---0RD/c/vislaws.c && ./vislaws 1RB1LE_0RC0RB_1RD1RF_1LA0LE_0LD0LB_---0RD 1000000000 R 359 4",
+  "g++ -O2 -std=c++17 -o rounds holdouts/1RB1LE_0RC0RB_1RD1RF_1LA0LE_0LD0LB_---0RD/c/rounds.cpp -lgmpxx -lgmp -lpthread && ROUNDS=./rounds python3 holdouts/1RB1LE_0RC0RB_1RD1RF_1LA0LE_0LD0LB_---0RD/py/left.py check 3000"
  ],
  "explainer": {
-  "lede": "Nobody knows. Started on a blank tape, this machine builds a chain of counters at its right end, the last of them proved in Lean, fed by a part of the tape nobody has decoded yet. This page runs the real machine in your browser and lists what is known.",
+  "lede": "Nobody knows. After a while this machine repeats two fixed patterns of visits to a growing word of digits. This page runs the real machine in your browser and lists what is known.",
   "facts": [
    {
     "level": "trusted",
-    "value": "10<sup>222</sup> steps",
-    "text": "No halt in an accelerated run (DeepMind's reduction, run as a program)."
+    "value": "10<sup>22175</sup> steps",
+    "text": "No halt in 136 rounds of an exact program that makes many visits at once."
    },
    {
     "level": "trusted",
@@ -129,9 +148,9 @@
     "text": "No halt, proved in Lean; the first 10,000 by the kernel alone."
    },
    {
-    "level": "open",
-    "value": "The left part",
-    "text": "Most of the tape is not decoded."
+    "level": "heuristic",
+    "value": "0 of 9,300",
+    "text": "Random words that halt in rounds 29 to 41; earlier rounds have a few."
    }
   ],
   "presets": [
@@ -149,7 +168,7 @@
     "heading": "A chain of counters",
     "html": [
      "<p>The right part of the tape is a chain of counters, each counting the overflows of the one before it; the crossing profile, the number of times the head moves from each cell to the next one (<code>c/cross.c</code>, 10<sup>9</sup> steps, cells -174 to 398), shows them as stretches of constant ratio:</p>",
-     "<div style=\"overflow-x:auto\"><table class=\"tbl\"><tr><th>cells at 10<sup>9</sup> steps</th><th>crossings</th><th>part</th></tr><tr><td>355 to 398</td><td>×1/3 every 4 cells going right (172,414 at 355 … 57,470 at 359 … 1 at 398)</td><td>the <b>odometer</b>, base 3, 4-cell digits (proved)</td></tr><tr><td>319 to 354</td><td>×2 every 6 cells going right (13,xxx at 331-336, 26,xxx at 337-342, 51,7xx at 343-348, 103,4xx at 349-354)</td><td>a binary counter with 6-cell digits (observed)</td></tr><tr><td>302 to 318</td><td>×1/3 every 4 cells going right (370,307 at 302 … 13,730 at 314)</td><td>another base-3 stretch (observed)</td></tr><tr><td>-174 to 302</td><td>up to about 10 million, several bumps</td><td>not decoded</td></tr></table></div>"
+     "<div style=\"overflow-x:auto\"><table class=\"tbl\"><tr><th>cells at 10<sup>9</sup> steps</th><th>crossings</th><th>part</th></tr><tr><td>355 to 398</td><td>×1/3 every 4 cells going right (172,414 at 355 … 57,470 at 359 … 1 at 398)</td><td>the <b>odometer</b>, base 3, 4-cell digits (proved)</td></tr><tr><td>319 to 354</td><td>×2 every 6 cells going right (13,xxx at 331-336, 26,xxx at 337-342, 51,7xx at 343-348, 103,4xx at 349-354)</td><td>a binary counter with 6-cell digits (observed)</td></tr><tr><td>302 to 318</td><td>×1/3 every 4 cells going right (370,307 at 302 … 13,730 at 314)</td><td>another base-3 stretch (observed)</td></tr><tr><td>-174 to 302</td><td>up to about 10 million, several bumps</td><td>the left end and the first part of the word</td></tr></table></div>"
     ]
    },
    {
@@ -173,8 +192,8 @@
     "eyebrow": "Open",
     "heading": "What is left",
     "html": [
-     "<ul><li>The rest of the tape (cells -174 to 302 at 10<sup>9</sup>): which counters it holds and how they feed the chain on the right.</li><li>Why C never reads 1 with a 0 to its right.</li></ul>",
-     "<ul><li>Direct C simulation (<code>c/longrun.c</code>): 30,000,000,000 steps, no halt; at the end cells -186 to 512 (699 cells), 302 ones.</li><li>The frame map (<code>py/frames.py</code>, <code>bbtools.listframe</code>) is checked for 10<sup>6</sup> frames in Lean.</li><li>No macro-level accelerator.</li></ul>"
+     "<ul><li>Which words let a round halt, and whether the run ever makes one.</li></ul>",
+     "<ul><li>Direct C simulation (<code>c/longrun.c</code>): 30,000,000,000 steps, no halt; at the end cells -186 to 512 (699 cells), 302 ones.</li><li>The frame map (<code>py/frames.py</code>, <code>bbtools.listframe</code>) is checked for 10<sup>6</sup> frames in Lean.</li><li>The program <code>c/rounds.cpp</code>: 136 rounds, more than 10<sup>22175</sup> steps, no halt.</li></ul>"
     ]
    },
    {
@@ -191,7 +210,7 @@
    }
   ]
  },
- "family": "chain of counters on the right",
- "summary": "A chain of counters on the right (the last one, a base-3 odometer with 4-cell digits, proved in Lean for every size) fed by an undecoded part; grows about 100 cells per tenfold time. Deepest run so far: no halt in 30,000,000,000 steps. Accelerated run: no halt in 1.00e222 steps.",
+ "family": "two maps on a word",
+ "summary": "Two fixed maps on a word of base-3 digits and doubling pieces, applied in turn by a left end that never changes. No halt in 136 rounds, more than 10^22175 steps. Random digits halt now and then in early rounds and no longer in later ones.",
  "decision": "open"
 }

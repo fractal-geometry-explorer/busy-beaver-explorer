@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "structure",
+ "title": "One machine's whole run decoded as two maps on a word",
+ "text": "The left end of this machine repeats two fixed patterns of visits, so its run is two maps applied in turn to a word. No halt in 136 rounds, more than 10<sup>22175</sup> steps (before: 10<sup>222</sup>). Random words halt now and then in early rounds and no longer in later ones, so a halt looks unlikely. This is not proved.",
+ "rests": "heuristic",
+ "machines": [
+  "1RB1LE_0RC0RB_1RD1RF_1LA0LE_0LD0LB_---0RD"
+ ]
+}
