@@ -52,6 +52,12 @@
    "where": "<code>tools/lean/far/Runs.lean</code>, <code>tools/lean/TM/CarryRun.lean</code>"
   },
   {
+   "level": "native",
+   "title": "No halt in the first 10<sup>10000</sup> steps",
+   "text": "A simulator that makes whole rounds, with numbers of calls of any size: rows of doublers and rows of digits take all their calls at once, a defect in front of a run of <code>110</code> takes one call by its port rule. Every rule is proved for every word behind it, and Lean checks each use. 16,700 rounds, 3.5 minutes of compiled code, counting one step for every call. It says nothing about later steps.",
+   "where": "<code>blank_runs_long</code>, <code>lean/RoundLong.lean</code>; <code>go_sound</code>, <code>rounds_sound</code>, <code>lean/RoundRun.lean</code>; rules with step bounds in <code>lean/Timed.lean</code>; checked by <code>lean/check_long.sh</code>"
+  },
+  {
    "level": "kernel",
    "title": "The sweeps of the run",
    "text": "The shift rules the machine uses in its run (every sweep met when the symbolic simulator runs from many configurations of the run), each for every number of copies.",
@@ -181,6 +187,7 @@
  "check": [
   ". /etc/profile.d/lean.sh      # after scripts/setup-lean.sh",
   "holdouts/1RB0LA_0RC---_1RD0LE_0LC0RE_1RF0RB_1LA1RD/lean/check.sh",
+  "holdouts/1RB0LA_0RC---_1RD0LE_0LC0RE_1RF0RB_1LA1RD/lean/check_long.sh   # 10^10000 steps, compiled code, 4 min",
   "gcc -O2 -o triage tools/c/triage.c && ./triage 1RB0LA_0RC---_1RD0LE_0LC0RE_1RF0RB_1LA1RD 1000000000",
   "python3 holdouts/1RB0LA_0RC---_1RD0LE_0LC0RE_1RF0RB_1LA1RD/py/rounds.py check"
  ],
@@ -188,9 +195,9 @@
   "lede": "Nobody knows. Each round, this machine writes 10 in front of its tape and sends one call through it. The tape is a word of doublers, which pass every call on twice, and digits in base 3/2, which pass on 2 calls for every 3. It halts only if a call ever meets three 1s in a bad place, and in more than 10<sup>4800</sup> steps that never happens.",
   "facts": [
    {
-    "level": "trusted",
-    "value": "10<sup>4809</sup> steps",
-    "text": "No halt: exact round-by-round simulation (8,000 rounds)."
+    "level": "native",
+    "value": "10<sup>10000</sup> steps",
+    "text": "No halt, proved in Lean: 16,700 rounds, each computed from proved rules."
    },
    {
     "level": "trusted",
@@ -296,7 +303,7 @@
    }
   ]
  },
- "summary": "Each round inserts 10 and makes one call through a word of doublers (1010) and base-3/2 digits (100/010/110), Long49b's frame; no halt in 10^4809 steps (exact round simulator).",
+ "summary": "Each round inserts 10 and makes one call through a word of doublers (1010) and base-3/2 digits (100/010/110), Long49b's frame; no halt in 10^10000 steps (proved round simulator, Lean).",
  "family": "G11-H base 3/2 (1RB0LA_0RC---)",
  "decision": "open"
 }
