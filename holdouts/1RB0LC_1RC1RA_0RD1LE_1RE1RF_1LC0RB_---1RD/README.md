@@ -101,6 +101,38 @@ g++ -O2 -o /tmp/breaks holdouts/1RB0LC_1RC1RA_0RD1LE_1RE1RF_1LC0RB_---1RD/c/brea
 /tmp/breaks 2002 8000000 3 6000   # 25 s: births on a shortened tape
 ```
 
+## Many round trips at once: no halt in 10^400 steps (27 December 2026)
+
+`lean/FarBreaks.lean` (kernel only) and `lean/FarRun.lean` (`native_decide`, `lean/check_far.sh`).
+
+**The idea.** A break is a small reader: it takes bits from the gap on its right and gives bits away to the gap on its
+left (`mv`, 16 moves; `mv_ok` proves each of them for all bits and every tape around them). It never touches the bits of
+the next gap. So a break can work through its whole gap first and only count the visits it owes to the breaks on its
+right; they are made when it runs out of bits (`Ch.node`, `pull`, `pull_loop`). Bits are kept as words with counts, and a
+word that brings the reader back to its state is crossed any number of times at once (`per`). Three things are run by the
+plain table on a window: the left end with its newest breaks, breaks that come close to each other, and the last steps
+of a break at the right end.
+
+**What it proves.** If the program `far i n P` finds a 1 at least `P` cells to the right, the machine has made `P` steps
+from blank tape without a halt (`far_ok`). With `P = 10^400` it does (`far_400`). The true step count is about the
+square of that.
+
+**What the long run shows** (observed with an earlier version of the program in Python, to a tape of about 10^157 cells):
+
+- Each gap is half as long as the next one, to better than 1 in 1,000 for the long gaps.
+- Almost all bits lie in repeats of one word, `10101` in one of its rotations. Between the repeats stand short words, and
+  there are few of them: about 3 to 5 runs and rests in each of the longest gaps, about 10 on average over all 490 gaps
+  of the longest tape. The average grew slowly along the run, from 3 at 14 gaps to 6 at 171.
+- From one death of a break at the right end to the next the tape becomes three times as long, and two or three breaks are
+  born at the left end.
+
+So the long gaps are regular, and the irregular part is the list of short words, which is made near the left end. The run
+does not say that breaks stay apart for ever: the question is still open.
+
+```sh
+. /etc/profile.d/lean.sh && holdouts/1RB0LC_1RC1RA_0RD1LE_1RE1RF_1LC0RB_---1RD/lean/check_far.sh   # 23 minutes, 1 GB
+```
+
 ## The left end evolves on its own (27 December 2026)
 
 Observed with `c/breaks.cpp`, reproduced by `py/left_end.py` (45 s); nothing in this section is proved.
