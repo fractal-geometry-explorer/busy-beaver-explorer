@@ -161,11 +161,6 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>tools/c/tmrun.c</code></p>
       </div>
       <div class="card">
-        <h3>No halt in the first 4.66&times;10<sup>12</sup> steps (exact macro run, 12-cell blocks)</h3>
-        <p>The macro simulator <code>tools/msim12/msim.c</code> (blocks of 12 cells, long runs of equal blocks crossed in one go; exact: every macro step is a run of the machine, counted step for step) ran from blank tape to step 4,660,840,514,106 without a halt, in 90 seconds. At this block size it gives the same state, head position and tape as the direct simulator <code>tools/c/tmrun.c</code> after 100,001,225 steps. This is a bounded run and says nothing about later steps.</p>
-        <p class="where"><code>python3 tools/msim12/run.py 90 1RB0RA_1LC0RD_---0LD_1LE1LF_1RA1LB_1RC0LD</code>; <code>tools/msim12/results.json</code></p>
-      </div>
-      <div class="card">
         <h3>Bounded crossing sequences</h3>
         <p>Cut the run into epochs at the visits that extend the left end: 5,719 epochs in the first 10<sup>8</sup> steps. No cell boundary is crossed more than 36 times in one epoch, and the second half of the run uses only 117 distinct crossing sequences, none of them new. So each epoch is a finite transduction of the tape, which is what the crossing-history automaton of the busycoq proof relies on. Of the 17 holdouts labelled Spaghetti, this is the only one with this property.</p>
         <p class="where"><code>tools/c/xseq.c</code></p>

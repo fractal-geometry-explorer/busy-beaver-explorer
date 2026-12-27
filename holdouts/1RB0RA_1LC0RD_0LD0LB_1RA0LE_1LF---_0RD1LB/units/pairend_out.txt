@@ -1,0 +1,40 @@
+# rhythmsets /tmp/usual.txt 12 1e6 1 /tmp/E12_ 1 2: CLOSED with at most 1 events: 2506 words of length 12, automaton 3051
+# rhythmsets /tmp/usual.txt 16 3e7 1 /tmp/E16_ 1 2: CLOSED with at most 1 events: 25473 words of length 16, automaton 32431
+# rightend right_ends.txt /tmp/usual.txt /tmp/E12_1.txt 20 140 6e7 keep_shapes.txt
+cut 20, length up to 140: NOT closed after 34 visits, states 74800407, shapes 7123950, longest 140, halts 15983, trouble 0, too long to follow 3909
+# rightend right_ends.txt /tmp/usual.txt /tmp/E12_1.txt 28 140 6e7 keep_shapes.txt
+cut 28, length up to 140: NOT closed after 32 visits, states 64320432, shapes 6515042, longest 140, halts 18751, trouble 0, too long to follow 2882
+# rightend right_ends.txt /tmp/usual.txt /tmp/E16_1.txt 28 140 6e7 keep_shapes.txt /dev/null path
+halt: the head comes with phase 3 to 11101010100100101010101110100101010; before (last first), with the phase that made each shape:
+  11101010100100101010101110100101010 (1)
+  111010100100101010101110100101010 (3)
+  1110100101101010101011100101010 (3)
+  11100111001010101010101010 (3)
+  11100001010110101010101010 (3)
+  111010000010101010101010 (1)
+  1110000010101010101010 (3)
+  1110000111010010101010 (3)
+  1110100101010 (1)
+  11100101010 (0)
+# rightend right_ends.txt /tmp/usual.txt /tmp/E12_1.txt 28 140 6e7 keep_shapes.txt /dev/null path
+halt: the head comes with phase 3 to 11101010100100101010101110100101010; before (last first), with the phase that made each shape:
+  11101010100100101010101110100101010 (1)
+  111010100100101010101110100101010 (3)
+  1110100101101010101011100101010 (3)
+  11100111001010101010101010 (3)
+  11100001010110101010101010 (3)
+  111010000010101010101010 (1)
+  1110000010101010101010 (3)
+  1110000111010010101010 (3)
+  1110100101010 (1)
+  11100101010 (0)
+# pairend tape.txt - 0 0 200000 0 0 tape   (tape: the first row of tenunits.py, G = 40, and 40 alternating cells)
+result 1 steps 86364
+# pairend left_units.txt right_ends.txt 50000 11 2000000 6 3
+rows 50000, halts 0, ran off left 0 right 0
+# pairend left_units.txt right_ends.txt 50000 12 2000000 2 1
+rows 50000, halts 0, ran off left 0 right 0
+# pairend left_units.txt right_ends.txt 50000 13 2000000 6 2
+rows 50000, halts 0, ran off left 0 right 0
+# pairend left_units.txt right_ends.txt 50000 14 2000000 2 3
+rows 50000, halts 0, ran off left 0 right 0

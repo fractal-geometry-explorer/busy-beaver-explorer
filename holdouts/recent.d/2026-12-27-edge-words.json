@@ -1,0 +1,14 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "evidence",
+ "title": "Four open machines: a short description that almost works",
+ "text": "Four open machines share one table. When the head reaches the left edge of the part of the tape it knows, the tape to its right always has the same simple form, and a small automaton with 60 states describes all 2.8 million cases found up to 52 cells. If one more trip never led out of that description, none of the four could halt. It almost holds: of 15.7 million cases up to 58 cells, 57 lead outside, and none halts. A slightly larger description is needed for a proof.",
+ "rests": "C++ runs: every case up to 58 cells, and 5.3 million longer random ones.",
+ "machines": [
+  "1RB1RE_1LC0LE_1RD0LB_0RA1RC_0RC0RF_1RA---",
+  "1RB0LD_0RC1RA_1RD1RE_1LA0LE_0RA0RF_1RC---",
+  "1RB---_1RC1RE_1LD0LE_1RF0LC_0RD0RA_0RB1RD",
+  "1RB0RE_1LC0RA_0LD1LB_1LA1LE_0LB0LF_1LD---"
+ ]
+}

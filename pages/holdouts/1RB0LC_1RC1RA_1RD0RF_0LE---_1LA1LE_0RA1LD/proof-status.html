@@ -240,6 +240,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where">direct simulation</p>
       </div>
       <div class="card">
+        <h3>No exact automaton for the halting tapes found</h3>
+        <p>A finite automaton that reads the tape at the left end and says whether it leads to a halt was learned from simulated tapes, for three random seeds. Each repair makes its errors rarer and its size larger (for example 21, 31, 45, 78, 200, then more than 3,000 states), and tapes that it calls safe still halt now and then. The same happens for a holdout that does have a finite-automaton proof, so this is no sign against such a proof here: it would need only some closed set around the real run, not the exact set of safe tapes.</p>
+        <p class="where"><code>c/leftend.cpp</code></p>
+      </div>
+      <div class="card">
         <h3>No 000 away from the head</h3>
         <p>In 30,000 samples of the direct run, one every 10<sup>7</sup> steps up to 3&middot;10<sup>11</sup>, the tape never holds a run of three or more 0s more than 8 cells from the head. That is the invariant a proof would need (then a pulse can never meet <code>0001</code>); the local deciders tried find no invariant of this kind.</p>
         <p class="where"><code>c/zeros.c</code></p>

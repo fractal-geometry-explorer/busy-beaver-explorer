@@ -131,6 +131,12 @@
    "where": "sweeps of 13 November 2026 (family F11); the tagged and run-length deciders are not in the repository yet"
   },
   {
+   "level": "heuristic",
+   "title": "No exact automaton for the halting tapes found",
+   "text": "A finite automaton that reads the tape at the left end and says whether it leads to a halt was learned from simulated tapes, for three random seeds. Each repair makes its errors rarer and its size larger (for example 21, 31, 45, 78, 200, then more than 3,000 states), and tapes that it calls safe still halt now and then. The same happens for a holdout that does have a finite-automaton proof, so this is no sign against such a proof here: it would need only some closed set around the real run, not the exact set of safe tapes.",
+   "where": "<code>c/leftend.cpp</code>"
+  },
+  {
    "level": "trusted",
    "title": "No halt in the first 6.2&middot;10<sup>9</sup> steps",
    "text": "The accelerated simulator <code>rsim.py</code>, validated against direct simulation at 5 points up to 3&middot;10<sup>9</sup> steps, runs 6,232,238,054 steps from blank tape without a halt (20 minutes, 199 jumps; tape-level jumps validated, not proved).",

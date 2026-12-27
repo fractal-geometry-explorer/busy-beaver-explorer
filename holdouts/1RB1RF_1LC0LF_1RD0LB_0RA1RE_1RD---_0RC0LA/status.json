@@ -10,7 +10,7 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 26 December 2026.",
+ "asof": "Status as of 27 December 2026.",
  "verdict": [
   "<b>The question is open.</b> The tape is a binary counter written with four-valued digits on a periodic background (the reading of its same-table sister 1RB---_0RC1RA_1RD1RF_1LE0LF_1RB0LD_0RE0LC), with a short irregular part at the left end; when a carry runs off the top, the whole tape is re-encoded and the counter runs again over it, each old digit becoming a new one (a counter of counters). Tapes of the counter shape did not halt in a screen of 4,400 scrambled and random tapes, so the open part seems to be the left end alone; no closed set has been found. The machine can only stop when the head in state D reads two 1s. One pass of the counter, from one B-at-the-right moment to the next, is now a single rule on groups (01)<sup>p</sup>(11)<sup>q</sup>, proved in Lean for every tape; the overflow pass and every move seen in the excursion after it are proved as well. What is left is to show that no other move ever comes up. No halt in 10<sup>11</sup> steps (plain run) or 2.17&middot;10<sup>13</sup> (accelerated)."
  ],
@@ -177,6 +177,12 @@
    "title": "Every end move by four token rules",
    "text": "After each return the head reads the old tape on its right in four kinds of pieces (10, 0100, 0010, and 0101 or blank, which ends the move) and keeps one open group on its left. Lean proves this reading for every tape. It replaces the 26 end-move families found before, which missed some moves: on 69,000 random counter tapes (240,000 overflows) the old list was stuck about once in a hundred tapes, the token reading never. So neither machine of the pair halts if the token pass can be repeated for ever from the start frame, and Lean also proves that the turns on the groups are always defined, so it can fail only on an old tape that does not split into these pieces.",
    "where": "<code>scan_sound_aux</code>, <code>spass_sound</code>, <code>never_halt_A'</code>, <code>lean/Scan.lean</code>; <code>spass_total</code>, <code>never_halt_A''</code>, <code>lean/Turns.lean</code>"
+  },
+  {
+   "level": "kernel",
+   "title": "Only the overflows are left",
+   "text": "The token pass is defined at every pass whose groups are well formed and whose old tape reads as tokens after its first cell, and every pass keeps both properties. The one exception is the overflow, when the carry runs through every group: there the old tape must also read as tokens from its first cell. So neither machine of the pair halts if that holds at every overflow. In 600 million passes from each start there are 14 overflows, and at each the old tape is blank or 0101.",
+   "where": "<code>step_ok</code>, <code>never_halt_A_ovf</code>, <code>lean/Close.lean</code>"
   },
   {
    "level": "open",

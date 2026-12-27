@@ -497,6 +497,26 @@ these parts, each a lemma:
 `cycle` glues them for any b-block `3i+y+6 = 10q+r` with r odd, `main_loop` checks that y = i+1 gives (x+6, y+1, z-2).
 Not proved: the transition phases between loops (z < 2), and anything about the halting pattern.
 
+## The pass in Lean (27 December 2026)
+
+Three more Lean files (kernel; axioms propext, Quot.sound) prove the rounds of "The pass, decoded" for any tape
+around them, and the closed form of one pass built from them.
+
+- `lean/Pass.lean`: `tripsL`, `uitersL`, the trips and the second-phase sweeps of the main loop with any tape `L` to
+  the left of the block of 1s (what a nested pass needs).
+- `lean/Rounds.lean`: with `EAT k r Y` = `L 1^k B> 0 a^r 0 a b^Y R` and `UNW k X Y` = `L 1^k C> 1 a^X 0 a b^Y R`,
+  for all `L`, `R`: `eats` (j eat rounds), `close_round` (r = 2), `convE_round` and `convO_round` (r = 1, the b-block
+  even or odd: `b^(2Y+4)` in front of `a^(z+3)` becomes `a^(3Y+10)`, and `b^(2Y+5) a^(z+3) 0 a b^(w+2)` becomes
+  `a^(3Y+z+14) 0 a b^(w+3)`), and `unwinds` (three 1s become one b per round).
+- `lean/PassForm.lean`: the pass from a left-end tape `0^inf B> 0 a^x 0 a b^y R`. `pass_even` (x = 2n+2, n >= 6),
+  `pass_oddE` and `pass_oddO` (x = 2n+1, n >= 7, Y = y+n even or odd) give the next left-end tape with the counts
+  of `c/pass/pass_model.py`: with k = n-4 (even) or n-5 (odd) = 3q+r, the b-count y+n+q+3 for even x, the new head
+  `a^(3Y/2+4)` and segment (q+2, z-2) for even Y, the head `a^((3Y+7)/2+z)` and q+2 more b's in the next block for
+  odd Y, and the head shortened, kept or preceded by a 0 for r = 0, 1, 2 (`LEA`, `LEB`, `unw_endA`, `unw_endB`).
+
+Not covered in Lean: the short heads (x < 14), the heads `a^2 b^m a^x`, the tail as first block, and the nested
+passes of the transitions.
+
 ## Later
 
 - Model the nested pass (Y even, z < 2) and the six under-run and episode head forms, so that `pass_model.py` covers

@@ -162,6 +162,43 @@ tapes. The excursions of the real run cross the whole block of units, far more t
 statement about them; for those the evidence is the proved rules (uniform in the block lengths) and the symbolic
 class search below. A proof needs the excursions with *blocks of arbitrary length*, for arbitrary depth.
 
+## The tape at the left edge of an excursion (27 December 2026)
+
+Look at an excursion only at its **edge moments**, when the head is about to read a left cell that the excursion has not
+read yet. Nothing is known about that cell, so the future depends only on the state (B, C or E) and on the tape right of
+the head, the **edge word**. `c/edge_words.cpp` lists all edge words that can be reached through edge words of at most N
+cells, for every tape to the left. For N = 52 there are 2,759,618, no continuation halts, and all have one form:
+
+* a list of blocks `(01)^a0 0 (01)^a1 0 (01)^a2 ...` (after an overhang `1` in state C, `0` in state E);
+* never two empty blocks next to each other, and an empty block always has a block of at least 3 before it.
+
+They are also described exactly by a small automaton. Reading from the head outwards, call two prefixes equivalent when
+the same endings of at most 22 cells complete them to a listed word: there are 60 classes, and the 60-state automaton
+`c/edge_set.txt` made of them accepts the 2,759,618 listed words and no other word of at most 52 cells.
+
+This would settle all four machines of the table if one trip (from an edge word and a value of the unread cell to the
+next edge word) never led out of the set. **It nearly holds, but not quite** (`c/edge_set.cpp`, trips by plain simulation):
+
+    words of the set tested, both cells each        halts    trips that leave the set
+    all with at most 51 cells        2,065,559      0        0
+    all with at most 58 cells       15,693,800      0        57
+    random, up to about 100 cells    5,000,000      0        14
+    random, up to about 1,000 cells    300,000      0        3
+
+The first words outside have 53 cells, such as B with the blocks 18, 3, 1, 3, 0, 1: an empty block after `3, 1, 3` needs a
+much longer block in front than any word of 52 cells has room for. In 200 million further trips `3, 1, 3, 0, 1` appeared
+in state B only behind a first block of 26 or more, while shorter contexts of an empty block were seen behind 8 or 10. So the exact
+set probably needs an unbounded memory of the first block, and a proof needs a somewhat larger, simpler set that is
+closed. Two candidates fail: "an empty block has at least 3 before it" (a trip can turn `3, 0` into `2, 0`) and the
+60-state set.
+
+Searches for a closed description of the inside of a trip also failed. With the tape between the edge and the head
+reduced to a finite class and the rest exact (pushdown reachability), run-length classes with caps from 6 to 28 cells and
+1 to 9 remembered pieces reach a false halt or do not close within 12 million transitions; classes learned from
+counterexamples (on either side of the head, also with the 60-state set as the target) were still growing at 1,400
+classes; and a search that merges classes and learns from each false halt closed neither with few classes nor with
+40,000. (These programs were exploratory and are not kept.)
+
 ## Certificate searches that fail
 
 A regular (finite-automaton) certificate would be a set of pairs (language of the tape left of the head, language
@@ -221,6 +258,9 @@ python3 $M/py/macro.py check 14                 # the twelve rules against the p
 gcc -O2 -o /tmp/excursion_tree $M/c/excursion_tree.c
 /tmp/excursion_tree 1RB1RE_1LC0LE_1RD0LB_0RA1RC_0RC0RF_1RA--- 48    # 3 s; 60 takes 3 minutes
 python3 $M/py/far.py 6                          # no last-k-cells FAR certificate
+g++ -O2 -std=c++17 -o /tmp/edge_words $M/c/edge_words.cpp && /tmp/edge_words 52 22 /tmp/edge_set.txt   # half a minute, 1 GB
+cmp /tmp/edge_set.txt $M/c/edge_set.txt
+g++ -O2 -std=c++17 -o /tmp/edge_set $M/c/edge_set.cpp && /tmp/edge_set $M/c/edge_set.txt all 58    # half a minute
 ```
 
 <!-- related machines: written by holdouts/related.py -->

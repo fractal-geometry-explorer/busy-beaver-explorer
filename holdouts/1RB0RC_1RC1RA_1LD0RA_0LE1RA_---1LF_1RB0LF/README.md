@@ -99,6 +99,48 @@ and in the drain phase Lean proves the rounds run without halting.
   (y+2k) (z+2k) R`). The run is at `cfgD 6259 65 77 2 R` at step 1,018,027,141 (computed), so Lean then carries it
   through the next 210 rounds.
 
+## Kinds of tape ends, and a search for a small proof (27 December 2026)
+
+The same table started in another state is `1RB1RD_1LC0RD_0LE1RD_1RA0RB_---1LF_1RA0LF`; everything here was tried for both
+runs. Cells and words are the same in both, only the state names differ.
+
+**Two made-up families that never halted** (`c/wordtapes.cpp`). Blank left of the head, state F on a 0, then a 0 and a
+row of words. S = `001010000` is `00 101 00 00`, so counters `(101)^c` and most separators are rows of `00` and `101`.
+
+| words | rows tried | halt |
+|---|---|---|
+| 00, 101 | every row of at most 16 words (131,070), 10^5 steps | 0 |
+| 00, 101 | 3,000 random rows, 5*10^6 steps | 0 |
+| 00, 101, 1011010 | 6,000 random rows, 3*10^5 steps | 0 |
+| 00, 101, 101001011 | 6,000 random rows, 3*10^5 steps | 0 |
+| 00, 101, 1011010, 101001011 | 6,000 random rows, 3*10^5 steps | 5 |
+| 0, 101 | 6,000 random rows, 3*10^5 steps | 55 |
+
+The conjecture "no row of 00 and 101 halts" is open; the family is not closed under the machine (words such as `1011010`
+appear by themselves), and with both extra words rows can halt:
+`101001011 1011010 101001011 00 101 1011010` is the only one among the 5,460 rows of at most 6 of the four words
+(10^6 steps).
+
+**Few kinds of tape ends** (`c/tailkinds.cpp`). Cut the tape of the run anywhere right of the head. Call two right ends
+the same kind if no sampled context (left part, state, a few cells) halts within N steps with one and not with the other.
+Thousands of different ends of the run fall into only 11 to 21 kinds (100 contexts), and the kind of a longer end is
+given by the kind of the shorter one and the new cell, with few or no exceptions. That is an automaton, almost complete:
+a handful of transitions never occur in the run.
+
+If those could be filled in so that no halt is reachable (left parts kept exactly, right parts known by their kind), the
+machine would be proved not to halt. They cannot, with the kinds seen in these samples: the search over all completions
+is exhaustive for the runs below.
+
+| machine | kinds in the sample | extra free kinds | completions that avoid the halt |
+|---|---|---|---|
+| `1RB1RD_1LC0RD_0LE1RD_1RA0RB_---1LF_1RA0LF` | 18 | 0 | none (exhaustive) |
+| `1RB0RC_1RC1RA_1LD0RA_0LE1RA_---1LF_1RB0LF` | 13 | 1 | none (exhaustive) |
+
+Other samples and sizes (24 to 30 kinds, or two or three extra kinds) ran out of time without a set. A learning loop that
+splits kinds at every false alarm did not settle either: after 80 to 100 seconds it was at 1,000 to 7,000 kinds and still
+growing, from the right end and from the left. So there is no proof of this type with the kinds of these samples; a larger one is not
+excluded.
+
 ## Status
 
 Open. The macro behaviour is decoded (computed, and proved in Lean for the drain phase), the halting condition is
@@ -118,6 +160,7 @@ known exactly, and no halt occurs in 9.1·10^35 steps.
 - Write the epoch map: the counters (X, Y, Z, W, ...) at the start of each epoch, with the junction form and the
   parities, as a finite rule table, and prove each rule in Lean with `symtm` as `drain10` is proved. With it the run
   can be followed to the W rebuild with exact big-integer arithmetic.
+- Find out why a row of 00 and 101 never halts: the smallest question left (section 'Kinds of tape ends').
 - Look for an invariant on the separator words (they all hand state A to the next counter).
 
 ## Pages
@@ -131,6 +174,10 @@ known exactly, and no halt occurs in 9.1·10^35 steps.
 . /etc/profile.d/lean.sh && holdouts/1RB0RC_1RC1RA_1LD0RA_0LE1RA_---1LF_1RB0LF/lean/check.sh
 g++ -O2 -o macro holdouts/1RB0RC_1RC1RA_1LD0RA_0LE1RA_---1LF_1RB0LF/c/macro.cpp && JUMP=10 ./macro 4000000000 1000000000
 python3 holdouts/1RB0RC_1RC1RA_1LD0RA_0LE1RA_---1LF_1RB0LF/py/gen_macro.py > Macro.lean   # regenerates lean/Macro.lean
+g++ -O3 -fopenmp -o /tmp/wordtapes holdouts/1RB0RC_1RC1RA_1LD0RA_0LE1RA_---1LF_1RB0LF/c/wordtapes.cpp && /tmp/wordtapes all 16 100000 00 101          # 15 s
+g++ -O3 -fopenmp -o /tmp/tailkinds holdouts/1RB0RC_1RC1RA_1LD0RA_0LE1RA_---1LF_1RB0LF/c/tailkinds.cpp
+/tmp/tailkinds 1RB0RC_1RC1RA_1LD0RA_0LE1RA_---1LF_1RB0LF 80 4000 5000 300000 6 1 40 11       # 13 kinds, none, 40 s
+/tmp/tailkinds 1RB1RD_1LC0RD_0LE1RD_1RA0RB_---1LF_1RA0LF 100 6000 5000 300000 6 0 60 3      # 18 kinds, none, 60 s
 ```
 
 <!-- related machines: written by holdouts/related.py -->

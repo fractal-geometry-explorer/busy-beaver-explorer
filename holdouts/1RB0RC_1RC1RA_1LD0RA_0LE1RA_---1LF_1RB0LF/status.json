@@ -10,7 +10,7 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 9 December 2026.",
+ "asof": "Status as of 27 December 2026.",
  "verdict": [
   "<b>The question is open; the macro behaviour is decoded.</b> The left end moves 16 cells per round, the middle is a run of 11-cell blocks, and the right end is a list of counters (runs of <code>110</code>) that drain into each other in epochs, with slower counters that tick once per epoch. Lean proves ten rounds of the drain phase for every counter value; the run, followed with a run-length simulator and cycle jumps, has no halt in 9.1&middot;10<sup>35</sup> steps, and no new local word has appeared since round 1.64&middot;10<sup>8</sup>."
  ],
@@ -123,6 +123,18 @@
    "title": "No halt in 9.1&middot;10<sup>35</sup> steps (run-length simulator with cycle jumps)",
    "text": "<code>c/macro.cpp</code>: run-length tape with shift rules found and checked by window simulation, and ten-round cycle jumps used only when four round ends ten rounds apart have the same words and constant count differences. Checked against direct simulation (record times to 5.2&middot;10<sup>6</sup> steps, whole-tape hashes at 770 checkpoints to 3&middot;10<sup>8</sup> steps) and against itself without jumps (round 225,361, step 2,576,019,457,943). It reaches round 258,644,570,606,619,664 at step 910,373,108,489,007,266,355,143,718,592,621,383 without a halt; no new separator word appears after round 1.64&middot;10<sup>8</sup>.",
    "where": "<code>g++ -O2 -o macro c/macro.cpp &amp;&amp; JUMP=10 ./macro 258644570606619664 1000000000000000 4</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "Rows of the words 00 and 101 that were tried do not halt",
+   "text": "With blank to the left, state F on a 0, then a 0 and a row of words 00 and 101: none of the 131,070 rows of at most 16 words halts within 10<sup>5</sup> steps, and none of 3,000 random rows within 5&middot;10<sup>6</sup>. Counters and most separators are rows of these words. That no such row ever halts is a conjecture.",
+   "where": "<code>c/wordtapes.cpp</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "No proof with the kinds of tape ends seen in two samples",
+   "text": "Right ends of the tape that no sampled context tells apart form 11 to 21 kinds in the samples taken from this run and from the run of its twin. For one sample of this machine (13 kinds and 1 free one) and one of the twin (18 kinds), every way to complete the rules between the kinds lets the machine reach a halt, so these kinds give no proof. Larger sets were searched only in part.",
+   "where": "<code>c/tailkinds.cpp</code>"
   },
   {
    "level": "open",
@@ -296,6 +308,16 @@
      "<p>After 10<sup>9</sup> steps the tape spans 70,681 cells (51,623 left of the start, 129 right), with a density of 1s of 0.497.</p>",
      "<p>The tape (run-length coded, <code>1^5</code> is five 1s, <code>C&gt;0</code> the head in state C on a 0) at some of the last moments the head reached a new cell, cut to 400 characters:</p><div style=\"overflow-x:auto\"><table class=\"tbl\"><thead><tr><th>side</th><th>step</th><th>tape</th></tr></thead><tbody><tr><td>left</td><td>958,666,764</td><td><code>F&gt;0 0^7 1 0 1 0^4 1 0 1^2 0 1^2 0 1 0^6 1 0 1 0^12 1 0 1 0^8 1 0 1 0^8 1 0 1 0^8 1 0 1 0^8 1 0 1 0^8 1 0 1 0^8 1 0 1 0^8 1 0 1 0^8 1 0 1 0^8 1 0 1 0^8 1 0 1 0^8 1 0 1 0^8 1 0 1 0^8 1 0 1 0^8 1 0 1 0^8 1 0 1 0^8 1 0 1 0^8 1 0 1 0^8 1 0 1 0^8 1 0 1 0^8 1 0 1 0^8 1 0 1 0^8 1 0 1 0^8 1 0 1 0^8 1 0 1 0^8 1 0 1 0^8 1 0 1 0^8 1 0 1 0^8 1 0 1 0^8 1 0 1 0^8 1 0 1 0^8 1 0 1 0^8 1 0 1 0^8 1 0 1 0^8 1 0 1 0^</code></td></tr><tr><td>left</td><td>974,587,388</td><td><code>F&gt;0 0^7 1 0 1 0^4 1 0 1^2 0 1^2 0 1 0^6 1 0 1 0^12 1 0 1 0^8 1 0 1 0^8 1 0 1 0^8 1 0 1 0^8 1 0 1 0^8 1 0 1 0^8 1 0 1 0^8 1 0 1 0^8 1 0 1 0^8 1 0 1 0^8 1 0 1 0^8 1 0 1 0^8 1 0 1 0^8 1 0 1 0^8 1 0 1 0^8 1 0 1 0^8 1 0 1 0^8 1 0 1 0^8 1 0 1 0^8 1 0 1 0^8 1 0 1 0^8 1 0 1 0^8 1 0 1 0^8 1 0 1 0^8 1 0 1 0^8 1 0 1 0^8 1 0 1 0^8 1 0 1 0^8 1 0 1 0^8 1 0 1 0^8 1 0 1 0^8 1 0 1 0^8 1 0 1 0^8 1 0 1 0^8 1 0 1 0^</code></td></tr><tr><td>left</td><td>990,633,138</td><td><code>F&gt;0 0^7 1 0 1 0^4 1 0 1^2 0 1^2 0 1 0^6 1 0 1 0^12 1 0 1 0^8 1 0 1 0^8 1 0 1 0^8 1 0 1 0^8 1 0 1 0^8 1 0 1 0^8 1 0 1 0^8 1 0 1 0^8 1 0 1 0^8 1 0 1 0^8 1 0 1 0^8 1 0 1 0^8 1 0 1 0^8 1 0 1 0^8 1 0 1 0^8 1 0 1 0^8 1 0 1 0^8 1 0 1 0^8 1 0 1 0^8 1 0 1 0^8 1 0 1 0^8 1 0 1 0^8 1 0 1 0^8 1 0 1 0^8 1 0 1 0^8 1 0 1 0^8 1 0 1 0^8 1 0 1 0^8 1 0 1 0^8 1 0 1 0^8 1 0 1 0^8 1 0 1 0^8 1 0 1 0^8 1 0 1 0^8 1 0 1 0^</code></td></tr><tr><td>right</td><td>515,417,283</td><td><code>1^6 0 1^4 0^2 1^6 0 1^8 0 1^14 0 1^10 0 1^10 0 1^10 0 1^10 0 1^10 0 1^10 0 1^10 0 1^10 0 1^10 0 1^10 0 1^10 0 1^10 0 1^10 0 1^10 0 1^10 0 1^10 0 1^10 0 1^10 0 1^10 0 1^10 0 1^10 0 1^10 0 1^10 0 1^10 0 1^10 0 1^10 0 1^10 0 1^10 0 1^10 0 1^10 0 1^10 0 1^10 0 1^10 0 1^10 0 1^10 0 1^10 0 1^10 0 1^10 0 1^10 0 1^10 0 1^10 0 1^10 0 1^10 0 1^10 0 1^10 0 1^10 0 1^10 0 1^10 0 1^10 0 1^10 0 1^10 0 1^10 0 1^</code></td></tr></tbody></table></div>",
      "<p>These are measurements of one bounded run, sorted by <code>tools/py/bbtools/triage.py</code>; the macro structure behind them is decoded in the sections above.</p>"
+    ]
+   },
+   {
+    "id": "kinds",
+    "eyebrow": "A search for a proof",
+    "heading": "Few kinds of tape ends",
+    "html": [
+     "<p>Cut the tape somewhere to the right of the head and look at the far piece. Thousands of different pieces appear in the run, but they behave in only about ten to twenty ways: pieces of the same kind lead to a halt, or do not, in the same situations. If a short list of kinds with fixed rules between them left no way to halt, that would prove that the machine runs forever.</p>",
+     "<p>A program tried every way to complete the rules for the kinds seen in one sample, and none works. Longer lists were searched only in part, and a program that keeps refining the kinds went into the thousands without an end. So this road is not closed, but a proof of this type, if there is one, is not small.</p>",
+     "<p>One smaller question came out of it. Write a tape as a row of the two words <code>00</code> and <code>101</code>. None of the 131,070 rows of at most 16 words halts in the time tried, while many random tapes do. Nobody has shown why.</p>"
     ]
    },
    {

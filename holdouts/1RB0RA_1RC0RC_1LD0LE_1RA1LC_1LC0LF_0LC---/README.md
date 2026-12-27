@@ -153,6 +153,21 @@ can halt only after a round in which the C-calls die out before the last V or Q 
 nowhere near dying out. After the first 16 tokens, the C-count never drops below 2^15 (rounds 5 to 30). At the far end of
 the word it is about 2^710 at round 30, and it falls by at most 316 bits along the word.
 
+**The round theorem for the other starts (27 December 2026).** `lean/RoundStarts.lean` (kernel) carries
+`nonhalt_of_rounds` to the three holdouts that are this table started in another state: each never halts if the
+round map is defined on every round word from its own first round word, and the map is defined for 50 rounds from
+each (`native_decide`):
+
+| holdout | start | first round word | theorem | tokens at round 50 |
+|---|---|---|---|---:|
+| `1RB0RB_1LC0LE_1RD1LB_1RA0RD_1LB0LF_0LB---` | B | `KQ`, step 8 | `startB_nonhalt_of_rounds` | 39,592 |
+| `1RB0RE_1LC1RA_1LD0LC_1LA0LA_1RA0RF_0RA---` | C | `KVQ`, step 22 | `startC_nonhalt_of_rounds` | 42,978 |
+| `1RB0RF_1RC0RA_1LD1RB_1LE0LD_1LB0LB_0RB---` | E | `VQQ`, step 34 | `startE_nonhalt_of_rounds` | 49,576 |
+
+`next_sound` is about the table, not the start, so only the first round word (by `rfl` from blank tape) and the
+renaming or mirror of `Starts.lean` are new. The four orbits are different (no common round word in the first
+3·10^5 steps of the runs from A and B), so the potential argument has to hold for each.
+
 **The deep run.** `python3 py/roundmap.py run 62` follows the run for 61 rounds in about half an hour. Round 61
 starts after about 10^22,683 steps, so there is no halt in the first 10^22,682 steps. The word of round 61 has
 254,324 tokens. In every round of the run, exactly half of the tokens
@@ -615,6 +630,60 @@ those bits come from the losses and roundings before it.
     python3 py/floor.py all 11 15          # 40 seconds
     python3 py/floor.py random 80 24 1
 
+**A weight that bounds the losses, and what is left (27 December).** Two pieces were missing: a number for the
+losses, and a reason why they shrink. The first is now there; the second is reduced to one statement about words.
+
+*The weight.* Call a K free if it stands directly behind a V that itself stands directly behind a K or Q. Give every
+other K or Q the weight 2^−h, h being the height of the path behind it, and let W be the sum over the word in front of
+its last V. Then a round loses at most 13/16·W of its calls before the last V. So every V gets its call if W < 16/13.
+Measured as a part of the calls that would be there without losses, 2^(1+h+3c) at height h after c gains, a token loses
+as follows. By hand:
+
+- A K or Q that is not free loses at most 1/4 of its weight: 2^−(h+2) if it acts as K, half of that if it gains as a Q,
+  nothing if it acts as a Q without a gain.
+- A free K always acts as a Q (x is odd behind a V), so it loses something only when it gains. Then its left neighbour
+  is not a V but a K or Q that is not free, one step lower, and the loss is at most 1/16 of the weight of that token.
+- A V loses only if its left neighbour answers B, so only in front of a K that acts as a Q, and only if n is even; the
+  loss is half of 2^−h, h being the height in front of the V. If that K is not free, this is at most half of its weight.
+  If it is free, the token in front of the V ends at height h. If that token is not free, the loss is half of its weight.
+  If it is free, n is already odd behind it, and nothing is lost. The same holds behind a K that is not free but
+  follows a V, so no token pays for two such losses.
+- Together: 1/4 + 1/16 + 1/2 = 13/16.
+
+On 20,000 random words the largest loss is 0.60 W, and every word without a next one weighs more than 16/13.
+
+*The low end.* Cut each round word at the last place where its path is at height H. `c/lowend.cpp` lists every form that
+the part behind the cut can take in later rounds, for every number of gains in front of the cut up to G (more gains add
+nothing new in the cases tried), if the units and calls that arrive at the cut are nearly the full ones. The lists
+close: 80 forms for H = 6 (x off by up to 1, calls short by up to 2 of 128) and 362 for H = 8 (up to 2, and 4 of 512),
+and no form in them
+breaks a round. `py/weights.py lowend` compares this with real words: in 28,269 and 23,496 rounds within these bounds
+the next low end was in the list each time. (A first version left out the gains in front of the cut and gave other
+counts; the run itself showed the mistake.)
+
+*What is left:* the weight in front of a cell has to shrink from round to round. This is not proved.
+
+- It cannot be asked of the whole word in a fixed number of rounds: behind a long climb V^a Q, one V at the bottom of
+  the last fall makes the whole fall count, and the weight jumps by a large factor. This is why the word is cut.
+- For the part in front of a cell, a search for the worst word (ratio of the weight after k rounds to the weight now
+  plus 2^−a, a being the number of leading Vs) found 1.5 after four rounds, 1/2 after five, 3/4 after six and 3/8 after
+  eight. These are the largest values found, not bounds.
+- A first attempt to prove this with a finite automaton that knows only the lowest bits of the registers failed for 3, 4 and 5
+  rounds with 1 to 3 bits. Real words built like the ones it fails on do lose their weight, so it seems that the
+  automaton forgets too much.
+- Along the run the weight falls by a factor of 2 every two rounds: 0.0039 in round 7, 4.8·10^−7 in round 31.
+
+If the weight in front of the cut did shrink by a fixed factor every few rounds, up to what the low end feeds back,
+then the two parts could be joined, and these four machines would never halt. The join itself would still have to be
+checked.
+
+    python3 py/weights.py lemma 20000 1
+    python3 py/weights.py run 33
+    for k in 4 5 6 8; do python3 py/weights.py prefix $k; done
+    g++ -O2 -std=c++17 -o lowend c/lowend.cpp
+    ./lowend 6 1 2 4 list | python3 py/weights.py lowend 6 1 2 4000 1
+    ./lowend 8 2 4 4 list | python3 py/weights.py lowend 8 2 4 4000 1
+
 What a proof needs is still the tree-automaton description proposed above: Im³ described by the subtree registers
 g and γ mod 2^k with bounded attributes, together with a bound of the form inner + descent < 1 on that description.
 
@@ -692,6 +761,8 @@ Open.
   `patterns L [PART PARTS]`: the loss per copy, by round, of every repeating pattern of L tokens;
   `fate L [PART PARTS]`: after how many rounds each of them gains or becomes (VK)^m.
 - `py/floor.py all L ROUNDS` / `random SECONDS ROUNDS SEED`: the lowest height of the path in front of its last fall, by round.
+- `py/weights.py lemma N SEED` / `run N` / `prefix K [WORD..]` / `lowend H X N WORDS SEED < LIST`: the weight that bounds the losses of a round, along the run and in front of a cell; real words against the list of low ends.
+- `c/lowend.cpp`: `H X N G [list]`: every form of the last part of a round word, from height H down, if the part in front loses little.
 - `c/stretches.cpp`: `run J [BITS HIGH]`, no stretch without a gain in 12 rounds keeps losing; `check WORDS SEED`.
 - `py/descent.py exhaustive L D` / `random N LMAX R SEED` / `hill D RESTARTS SEED`: at which round after an arbitrary start word a death can happen (0, 1 or 2 so far).
 - `py/potential.py rounds N` / `random N` / `laws N` / `margin N` / `structure N` / `psi N`: the potential σ and the sum Λ on the round words, the claim

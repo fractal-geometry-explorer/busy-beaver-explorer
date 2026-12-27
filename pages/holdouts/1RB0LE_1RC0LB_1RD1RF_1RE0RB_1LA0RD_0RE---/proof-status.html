@@ -83,12 +83,12 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB0LE_1RC0LB_1RD1RF_1RE0RB_1LA0RD_0RE---</p>
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.</p>
-    <p class="asof">Status as of 25 December 2026.</p>
+    <p class="asof">Status as of 27 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
-      <p><b>The question is open.</b> The tape is a row of blocks (10)<sup>n</sup> separated by <code>S = 01100</code>, with one <em>defect</em> (a single 0 or 1 in place of an S). Every time the head reaches a new cell at the right end (an <em>E-record</em>) one sweep has run left to the defect and back. Lean proves (kernel) the four generic sweep rules, for every block size and every tape left of the defect, and that the run from blank tape reaches such a record. The rare events are proved too, for zones of any length, and so is a way to halt: a cluster of old defects at the left end, which the run has not formed in about 10<sup>1830</sup> steps of a simulator on the block lengths. A Python macro simulator built from symbolic one-sweep runs, checked tape for tape against direct simulation, runs 5.69&middot;10<sup>6</sup> sweeps (2.96&middot;10<sup>13</sup> steps) without a halt. With <code>native_decide</code>: no halt in the first 10<sup>7</sup> steps.</p>
+      <p><b>The question is open.</b> The tape is a row of blocks (10)<sup>n</sup> separated by <code>S = 01100</code>, with one <em>defect</em> (a single 0 or 1 in place of an S). Every time the head reaches a new cell at the right end (an <em>E-record</em>) one sweep has run left to the defect and back. Lean proves (kernel) the four generic sweep rules, for every block size and every tape left of the defect, and that the run from blank tape reaches such a record. The rare events are proved too, for zones of any length, and so is a way to halt: a cluster of old defects at the left end, which the run has not formed in about 10<sup>1830</sup> steps of a simulator on the block lengths. A Python macro simulator built from symbolic one-sweep runs, checked tape for tape against direct simulation, runs 5.69&middot;10<sup>6</sup> sweeps (2.96&middot;10<sup>13</sup> steps) without a halt. With <code>native_decide</code>: no halt in the first 10<sup>7</sup> steps. Lean also proves that a halt can come only from a tape with <code>111100</code> on it at the right end's last visit, or from one that ends in a single <code>01</code> and has four 1s in a row.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -119,6 +119,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>The halting configurations</h3>
         <p>The machine stops exactly when it reads the symbol of a halting transition (F1); the generated statement covers every configuration.</p>
         <p class="where"><code>step_none_iff</code>, <code>lean/Blank.lean</code></p>
+      </div>
+      <div class="card">
+        <h3>A halt needs four 1s in a row</h3>
+        <p>Take the visits of the right end: state E on a 1, blank tape to the right. If the run from blank tape halts, then at its last such visit the tape has four 1s in a row, and either they have two 0s right of them (<code>111100</code>, or <code>11110</code> next to the head) or the tape ends in a single <code>01</code>. The proof covers every tape: two closed sets of 7,213 and 6,258 local situations, checked by the kernel.</p>
+        <p class="where"><code>halt_four_ones</code>, <code>lean/FourOnes.lean</code>, <code>tools/lean/TM/FourOnes.lean</code>, <code>tools/foursweep/gen_four_ones.py</code></p>
       </div>
       <div class="card">
         <h3>The cell gadgets</h3>
@@ -187,6 +192,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>holdouts/triage.json</code></p>
       </div>
       <div class="card">
+        <h3>No four 1s in a row at the right end in 8&middot;10<sup>9</sup> steps</h3>
+        <p>At none of the 89,749 visits of the right end in state E does the tape have four 1s in a row.</p>
+        <p class="where"><code>c/ends.c</code></p>
+      </div>
+      <div class="card">
         <h3>Related holdouts</h3>
         <p>The same table as 1RB1RF_1RC0RE_1LD0RB_1RE0LC_1RA0LE_0RC--- up to renaming, started in another state; no common configuration in the first 10<sup>7</sup> steps of each. The same table as 1RB0LE_1LC0RA_1LD0RC_1LE1LF_1LA0LC_0LA--- up to renaming and mirroring, started in another state; no common configuration in the first 10<sup>7</sup> steps of each.</p>
         <p class="where"><code>holdouts/related.json</code>, written by <code>holdouts/related.py compute</code> (<code>tools/c/cfgmatch.c</code>, <code>tools/c/lockstep.c</code>)</p>
@@ -226,7 +236,8 @@ python3 holdouts/1RB0LE_1RC0LB_1RD1RF_1RE0RB_1LA0RD_0RE---/py/check_events.py 3e
 python3 holdouts/1RB0LE_1RC0LB_1RD1RF_1RE0RB_1LA0RD_0RE---/py/gen_gadgets.py      # rewrites lean/Gadgets.lean
 gcc -O2 -o erec holdouts/1RB0LE_1RC0LB_1RD1RF_1RE0RB_1LA0RD_0RE---/c/erec.c &amp;&amp; ./erec 1RB0LE_1RC0LB_1RD1RF_1RE0RB_1LA0RD_0RE--- 200000000 &gt; e2e8.txt
 cd holdouts/1RB0LE_1RC0LB_1RD1RF_1RE0RB_1LA0RD_0RE---/py &amp;&amp; python3 mac15b.py 12400 m.txt &amp;&amp; python3 cmpm.py ../../../e2e8.txt m.txt
-cd holdouts/1RB0LE_1RC0LB_1RD1RF_1RE0RB_1LA0RD_0RE---/py &amp;&amp; python3 long15.py 3e13 long15.log</code></pre>
+cd holdouts/1RB0LE_1RC0LB_1RD1RF_1RE0RB_1LA0RD_0RE---/py &amp;&amp; python3 long15.py 3e13 long15.log
+gcc -O3 -o ends holdouts/1RB0LE_1RC0LB_1RD1RF_1RE0RB_1LA0RD_0RE---/c/ends.c &amp;&amp; ./ends 8e9      # 40 seconds</code></pre>
   </section>
   <footer>
     <p>Built by <code>tools/pages/build_status.py</code> from <code>holdouts/1RB0LE_1RC0LB_1RD1RF_1RE0RB_1LA0RD_0RE---/status.json</code>; edit that file and rebuild rather than editing this page.</p>

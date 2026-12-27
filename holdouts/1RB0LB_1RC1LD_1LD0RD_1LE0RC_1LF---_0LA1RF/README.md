@@ -47,6 +47,24 @@ Colliding gliders can halt the machine: three gliders placed 3 and 2 words apart
 
 The particle model run for 35 million returns, tape mirrored (so the right of the picture is this machine's left end): one dot per glider every 20,000 returns, by distance from that end (log scale); time runs down. Orange: births.
 
+
+### Do three gliders ever meet? (27 December 2026)
+
+Three colliding gliders are the only known way to a halt. `py/close.py 35e6` runs the particle model from this
+machine's start for 35 million returns (trusted, Python) and logs births and close approaches (within 6 background
+words):
+
+- close triples: 6, at returns 321, 721, 725, 1,864, 1,868 and 5,017, and none in the remaining 35 million returns;
+- close pairs: 105 in all (73 of them in the first 3 million returns);
+- births: 100. 82 came from odd returns at the slow end, one glider each; 18 came in 9 double births at merged pairs,
+  and in two of them (returns 3,724,633 and 34,861,748) the two new gliders started 8 words apart while the glider
+  ahead was 189,140 and 315,104 words away. Every other birth after return 35,000 started at least 543 words behind
+  the glider ahead.
+
+This is the same picture as for 1RB0LB_1RC0LA_1RD---_0RE1LD_1LF0RF_1LA1RB: close triples only while the tape was
+short, and new gliders starting ever further apart. A proof would still have to show that the odd returns at the slow
+end get ever rarer and that pairs far out merge before a third glider comes.
+
 ## What is established
 
 | level | claim | where |

@@ -515,6 +515,38 @@ g++ -O2 -o turnset holdouts/1RB1RF_1RC0RA_1LD1RE_1LE0LE_0RA0LD_0RB---/c/turnset.
 ./turnset 1 8000000 6; ./turnset 2 8000000 20; ./turnset 3 8000000 60; ./turnset 4 8000000 300    # up to 10 minutes each
 ```
 
+## The same set at every turn, with two short digits (27 December 2026, fourth pass)
+
+Computed, not proved. [`c/shiftset.cpp`](c/shiftset.cpp) extends the set of the third pass from the clean digit lists to every turn with R = `1...`,
+that is, also to the tapes in the middle of a carry that were read as "skipped cells" and half-done digits before.
+
+- *Reading.* Almost all of these tapes are clean lists again if two short digits are allowed next to `0001`, `0011`, `0010`: `m` = `000` and
+  `n` = `001`. A short digit shifts everything behind it by one cell. Of 516,618 different turns collected from the runs of set members, 3 have no
+  such reading and 0.2% need a `0000`.
+- *Before the first short digit* the inequality of the third pass holds as it stands: 254 of the 516,618 turns break it.
+- *Behind a short digit* a digit 1 or 2 needs enough sea between it and the previous short digit (or the head): with the short digit at place j and
+  the digit at distance k from it, G, the sum of w_i 3^(i-j) over the places in between, is at least 3d for k = 0, 3^(k+1) for a 1 and 3^(k+1) + 4
+  for a 2 farther away, up to a constant of at most 2 that depends on `m` or `n` and on the ending of L.
+- *Parity.* The pairs `10` and walls in L plus the digits 1 before the first short digit are odd in number before `m` and even before `n`, and the
+  other way round if L ends in `111`. The program asks this only where the data are nearly free of exceptions (see its header).
+
+What was tested:
+
+- 10,500,000 random tapes of the set, 6,467,536 of them with a short digit: all come back, none halts. 8,694,267 (83%) are in the set at the very
+  next turn with R = `1...`, the rest at most 1,517 such turns later.
+- 495,962 of the 516,618 collected turns are in the set, and 1,411,908 of 1,488,063 turns from runs that start with all digits 0.
+- The conditions behind a short digit matter. Earlier versions without the sum G, or with a G that counts L, let 5 to 50 of about 11 million tapes
+  halt, nearly all with the word `0 1 000 0011` or its other readings (a 1 directly behind a short digit whose own sea is one pair).
+
+*What is missing.* The set is not closed under one turn. Most of the 17% that leave it do so in a few ways: a short digit right at the head is used up
+and L ends in a wall sequence with the wrong parity, or the seas behind it are one unit too short. A set closed under one turn would make the proof a
+finite list of sweep rules plus an inequality for each; that is the version to look for before writing Lean.
+
+```sh
+g++ -O2 -o shiftset holdouts/1RB1RF_1RC0RA_1LD1RE_1LE0LE_0RA0LD_0RB---/c/shiftset.cpp
+./shiftset 1 3000000 12 0; ./shiftset 2 3000000 40 1; ./shiftset 3 3000000 9 3; ./shiftset 4 1500000 100 2    # up to 10 minutes each
+```
+
 ## Pages
 
 - [`pages/holdouts/1RB1RF_1RC0RA_1LD1RE_1LE0LE_0RA0LD_0RB---/explainer.html`](../../pages/holdouts/1RB1RF_1RC0RA_1LD1RE_1LE0LE_0RA0LD_0RB---/explainer.html)

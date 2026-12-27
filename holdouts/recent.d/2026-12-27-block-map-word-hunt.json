@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "structure",
+ "title": "The halt hunt of 1RB1LA_1RC0RF_1RD---_0LE1RB_---0LA_1LD1RF goes on, about 1.5 times as fast",
+ "text": "The machine halts when a single block whose length is a power of two is left on its left side. A new program takes a whole word of moves of its block-length map with one table lookup and agrees with the older one. It continues the finished run of 10^13 moves to 10^14, with a chance of a halt of about 5 to 7% (heuristic). The machine stays open.",
+ "rests": "C++ (hunt/hunt.cpp, hunt/listhunt.h); the map is proved in Lean",
+ "machines": [
+  "1RB1LA_1RC0RF_1RD---_0LE1RB_---0LA_1LD1RF"
+ ]
+}

@@ -1,0 +1,9 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "structure",
+ "title": "One pass of a block-rewriting holdout proved in closed form",
+ "text": "1RB---_1RC0LD_0LB0RE_1LB1LC_1RD1RF_1RD1RA moves from one return to the left end to the next by a pass of rounds: words 10 are eaten into words 110, the 110-block is closed or converted back into words 10, and a block of 1s is unwound. Lean now proves every kind of round for any tape around it, and the closed form of a whole pass for every long head, with the counts found earlier by simulation. Short heads and the nested passes between loops are not covered, and the machine stays open.",
+ "rests": "Lean kernel",
+ "machines": ["1RB---_1RC0LD_0LB0RE_1LB1LC_1RD1RF_1RD1RA"]
+}

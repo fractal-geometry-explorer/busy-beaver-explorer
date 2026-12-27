@@ -83,7 +83,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB0RE_1LC0RA_0LD1LB_1LA1LF_0LB0RD_0LB---</p>
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.</p>
-    <p class="asof">Status as of 26 December 2026.</p>
+    <p class="asof">Status as of 27 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
@@ -144,6 +144,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>Every end move by four token rules</h3>
         <p>After each return the head reads the old tape on its right in four kinds of pieces (10, 0100, 0010, and 0101 or blank, which ends the move) and keeps one open group on its left. Lean proves this reading for every tape. It replaces the 26 end-move families found before, which missed some moves: on 69,000 random counter tapes (240,000 overflows) the old list was stuck about once in a hundred tapes, the token reading never. So neither machine of the pair halts if the token pass can be repeated for ever from the start frame, and Lean also proves that the turns on the groups are always defined, so it can fail only on an old tape that does not split into these pieces.</p>
         <p class="where"><code>scan_sound_aux</code>, <code>spass_sound</code>, <code>never_halt_A'</code>, <code>holdouts/1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RD---_0RC0LA/lean/Scan.lean</code></p>
+      </div>
+      <div class="card">
+        <h3>Only the overflows are left</h3>
+        <p>The token pass is defined at every pass whose groups are well formed and whose old tape reads as tokens after its first cell, and every pass keeps both properties. The one exception is the overflow, when the carry runs through every group: there the old tape must also read as tokens from its first cell. So neither machine of the pair halts if that holds at every overflow. In 600 million passes from each start there are 14 overflows, and at each the old tape is blank or 0101.</p>
+        <p class="where"><code>step_ok</code>, <code>never_halt_A_ovf</code>, <code>holdouts/1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RD---_0RC0LA/lean/Close.lean</code></p>
       </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>

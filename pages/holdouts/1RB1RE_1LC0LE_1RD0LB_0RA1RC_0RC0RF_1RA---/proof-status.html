@@ -83,7 +83,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB1RE_1LC0LE_1RD0LB_0RA1RC_0RC0RF_1RA---</p>
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.</p>
-    <p class="asof">Status as of 8 December 2026.</p>
+    <p class="asof">Status as of 27 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
@@ -187,6 +187,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>c/excursion_tree.c</code></p>
       </div>
       <div class="card">
+        <h3>The tape at the left edge of an excursion has a simple form (up to 52 cells)</h3>
+        <p>When the head is about to read a left cell for the first time in an excursion, only the state and the tape right of the head matter. All 2,759,618 such words that can be reached through words of at most 52 cells, for every tape to the left, are lists of blocks <code>(01)<sup>a</sup></code> separated by single 0s, never with two empty blocks in a row, and always with a block of at least 3 before an empty one. An automaton with 60 states accepts exactly these words. It is not a closed set: of the 15,693,800 words it accepts up to 58 cells, 57 lead to a word outside it. None halts.</p>
+        <p class="where"><code>c/edge_words.cpp</code>, <code>c/edge_set.cpp</code>, <code>c/edge_set.txt</code></p>
+      </div>
+      <div class="card">
         <h3>Certificate searches that fail</h3>
         <p>No closed tape language was found by: windows around the head (K up to 8, n-gram CPS up to width 7); &ldquo;any tape beyond the last k cells on the left, right tape exact&rdquo; (pushdown reachability, k up to 10); direct FAR with a last-k-cells automaton on either side (k up to 8, <code>py/far.py</code>); run-length blocks with capped counts on the left and an exact right tape. Each abstraction reaches a halt. The reason found: inside an excursion the pair that state B meets on the left is tied to the shape of the right tape across an alternating stretch of unbounded length (with right tape <code>01 01 0001</code> B meets <code>10</code> or <code>11</code>, never <code>01</code>), and the set of reachable configurations from all tapes does not look regular (the number of left-tape classes keeps growing with the length).</p>
         <p class="where"><code>README.md</code>, <code>py/far.py</code>; the other programs were exploratory and are not kept</p>
@@ -242,6 +247,7 @@ python3 holdouts/1RB1RE_1LC0LE_1RD0LB_0RA1RC_0RC0RF_1RA---/py/epochs.py 12 check
 python3 holdouts/1RB1RE_1LC0LE_1RD0LB_0RA1RC_0RC0RF_1RA---/py/macro.py check 14      # the twelve rules against the plain machine
 gcc -O2 -o /tmp/excursion_tree holdouts/1RB1RE_1LC0LE_1RD0LB_0RA1RC_0RC0RF_1RA---/c/excursion_tree.c &amp;&amp; /tmp/excursion_tree 1RB1RE_1LC0LE_1RD0LB_0RA1RC_0RC0RF_1RA--- 48    # 60: 3 minutes
 python3 holdouts/1RB1RE_1LC0LE_1RD0LB_0RA1RC_0RC0RF_1RA---/py/far.py 6               # no last-k-cells FAR certificate
+g++ -O2 -std=c++17 -o /tmp/edge_set holdouts/1RB1RE_1LC0LE_1RD0LB_0RA1RC_0RC0RF_1RA---/c/edge_set.cpp &amp;&amp; /tmp/edge_set holdouts/1RB1RE_1LC0LE_1RD0LB_0RA1RC_0RC0RF_1RA---/c/edge_set.txt all 58    # half a minute
 holdouts/1RB1RE_1LC0LE_1RD0LB_0RA1RC_0RC0RF_1RA---/lean/check_big.sh</code></pre>
   </section>
   <footer>

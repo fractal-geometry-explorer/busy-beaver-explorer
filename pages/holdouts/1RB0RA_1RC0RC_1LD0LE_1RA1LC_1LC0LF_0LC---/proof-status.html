@@ -259,6 +259,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>After a leading block 3 the word is a short binary counter in the digits <code>1 1</code> / <code>3</code>, followed by a long block (1^9, 1^7, …) that shrinks by 2 each time the short counter wraps — a second clock inside the word. The longer blocks 1^17, 1^29 … are such second-level clocks; a P-step can contain whole ticks of them (the accelerator does those at once too).</p>
         <p class="where">the accelerated run</p>
       </div>
+      <div class="card">
+        <h3>A weight that bounds the losses of a round</h3>
+        <p>Give every K or Q of a round word the weight 2<sup>−height</sup>, except a K behind a single V. A short argument by hand shows that the calls lost before the last V are at most 13/16 of the total weight in front of it, so every V gets its call while that weight is below 16/13. The part of a word below a fixed height can only take finitely many forms, none of which breaks a round, as long as the part in front of it loses little (complete lists for heights 6 and 8, agreeing with 51,765 rounds of other words). Still open: that the weight shrinks from round to round. The worst words found keep 3/8 of it after eight rounds; a first attempt to prove such a bound with a finite automaton failed.</p>
+        <p class="where"><code>py/weights.py</code>, <code>c/lowend.cpp</code>, README "A weight that bounds the losses, and what is left"</p>
+      </div>
     </div>
     <h3><span class="tag t-open">open</span> Open</h3>
     <div class="cards">

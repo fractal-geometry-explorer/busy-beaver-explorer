@@ -167,6 +167,12 @@
    "where": "<code>c/stretches.cpp</code>, <code>py/floor.py</code>, README \"The same for every word\" and \"The path rises from every start\""
   },
   {
+   "level": "heuristic",
+   "title": "A weight that bounds the losses of a round",
+   "text": "Give every K or Q of a round word the weight 2<sup>−height</sup>, except a K behind a single V. A short argument by hand shows that the calls lost before the last V are at most 13/16 of the total weight in front of it, so every V gets its call while that weight is below 16/13. The part of a word below a fixed height can only take finitely many forms, none of which breaks a round, as long as the part in front of it loses little (complete lists for heights 6 and 8, agreeing with 51,765 rounds of other words). Still open: that the weight shrinks from round to round. The worst words found keep 3/8 of it after eight rounds; a first attempt to prove such a bound with a finite automaton failed.",
+   "where": "<code>py/weights.py</code>, <code>c/lowend.cpp</code>, README \"A weight that bounds the losses, and what is left\""
+  },
+  {
    "level": "trusted",
    "title": "A word that breaks down after three rounds",
    "text": "The conjecture that no round word breaks down after three or more rounds is false: a word of 29 tokens does, after three. The machine does not halt there within 2·10<sup>10</sup> steps, it only leaves the form of a round word. No word was found that breaks down after four rounds, so a four-round version still stands, but without a margin: a word of 977 tokens gets 0.963 of the way after four rounds (short words stop at 45/64). After five rounds no word found gets past one half, which makes the five-round version the better target. Of all 17 million repeating patterns of 20 tokens, 49 still lose anything in round five and none in round six; up to 20 tokens a copy never loses more in round five than a quarter of what it lost in an earlier round. The reason seems to be a dichotomy: within seven rounds every one of these patterns either gains (which makes later losses eight times smaller) or turns into plain VKVKVK…, which loses nothing.",

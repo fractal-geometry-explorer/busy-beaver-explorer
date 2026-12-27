@@ -83,7 +83,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB0RB_1LC0LE_1RD1LB_1RA0RD_1LB0LF_0LB---</p>
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. Its run is a <em>clock</em>: a block of 1s at the left end grows by two cells per tick, and tick k rewrites the word to the right of the block by applying one fixed map P to it exactly 2<sup>k</sup> times. P is a single trip of the head into the word and back. This page lists what has been established, sorted by what each result rests on.</p>
-    <p class="asof">Status as of 25 December 2026.</p>
+    <p class="asof">Status as of 27 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
@@ -149,6 +149,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>One phase map for the four machines with this table</h3>
         <p>The machine halts from blank tape if and only if the orbit of the phase map, started in state B, reaches a halt. No hypothesis. The table is that of 1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC0LF_0LC--- with the states renamed. The same map from other start states decides the other machines with the table.</p>
         <p class="where"><code>startB_halts_iff</code>, <code>holdouts/1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC0LF_0LC---/lean/Starts.lean</code></p>
+      </div>
+      <div class="card">
+        <h3>A round-map question</h3>
+        <p>This machine never halts if the round map of 1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC0LF_0LC--- is defined on every round word from <code>KQ</code>, the word its run reaches at step 8; the map is defined for 50 rounds (<code>native_decide</code>).</p>
+        <p class="where"><code>startB_nonhalt_of_rounds</code>, <code>holdouts/1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC0LF_0LC---/lean/RoundStarts.lean</code></p>
       </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>

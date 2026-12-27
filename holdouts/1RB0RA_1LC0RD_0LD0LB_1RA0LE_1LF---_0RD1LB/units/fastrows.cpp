@@ -33,7 +33,7 @@ struct Sim{ int W[6][2],D[6][2],S[6][2]; Stack L,R; ll n=0,p=0,lo=0,moves=0; int
       if(w[i][2]&&w[i][1]==3&&i+1<w.size()&&!w[i+1][2]&&(w[i+1][1]==2||w[i+1][1]==4)){ ll at=w[i][0]; i++; u.push_back({g,(int)w[i][1],w[i][0]-e,at}); e=w[i][0]+w[i][1]; }
       else u.push_back({g,w[i][2]?(w[i][1]==2?1:9):w[i][1]==2?0:w[i][1]==4?3:9,0,w[i][0]}); } }
   void print(){ read(); ll e=0; printf("%lld",n-1); for(auto&x:w){ if(x[0]>e) printf(" %lld",x[0]-e); printf(" %c%lld",x[2]?'I':'O',x[1]); e=x[0]+x[1]; } if(cells>e) printf(" %lld",cells-e); puts(""); } };
-static map<array<int,6>,ll> H; static map<string,ll> lone; static map<int,ll> G; static map<string,ll> Tr; static map<pair<int,int>,ll> Fr; static map<int,ll> Ahead,First,Last; static map<string,ll> Ex; static map<pair<int,int>,ll> Behind; static map<pair<int,int>,ll> End; static map<string,array<ll,5>> Mid; static map<string,ll> Tails; static int cl(ll g){ return g<20?g:20+g%4; } static bool whole(const U&x){ return x.kind==2||x.kind==4; }
+static map<array<int,6>,ll> H; static map<string,ll> lone; static map<int,ll> G; static map<string,ll> Tr; static map<pair<int,int>,ll> Fr; static map<int,ll> Ahead,First,Last; static map<string,ll> Ex; static map<pair<int,int>,ll> Behind; static map<pair<int,int>,ll> End; static map<string,array<ll,5>> Mid; static map<string,ll> Tails; static map<array<int,3>,ll> Pairs; static int cl(ll g){ return g<20?g:20+g%4; } static bool whole(const U&x){ return x.kind==2||x.kind==4; }
 static void note(const U&x,const U&y){ if(whole(x)&&whole(y)) H[{x.kind,(int)min(x.mid,2ll),y.kind,(int)min(y.mid,4ll),(int)(y.gap%4),cl(y.gap)}]++; }
 static void table(){ for(auto&h:H){ for(int x:h.first) printf("%d ",x); printf("%lld\n",h.second); } for(auto&l:lone) printf("lone %s %lld\n",l.first.c_str(),l.second); H.clear(); lone.clear(); fflush(stdout); }
 static bool settled(const string&a,const string&b,int g){ bool f=a.substr(a.size()-4)=="0000"; if(b=="11100") return g==(f?0:2); if(b=="1110100"||b=="1110000") return a=="11100"?g==2:g%2==0; return g==(f?2:0); }  // the table
@@ -55,7 +55,9 @@ int main(int c,char**v){ if(c<2) return 1; vector<U> u;
         if(j>=i+2){ string q=nm(u[i]); for(size_t t=i+1;t<=j;t++) q+=" "+to_string(u[t].gap)+" "+nm(u[t]); Tr[q]++;
           if(front){ int close=0,pieces=0,ahead=0;               // in front: close groups (two or more whole units), pieces that are no whole unit, whole units
             for(size_t t=0;t<i;t++){ if(!whole(u[t])){ pieces++; continue; } size_t e=t; while(e+1<i&&whole(u[e+1])&&u[e+1].gap<14) e++; close+=e>t; ahead+=e-t+1; t=e; }
-            Fr[{close,pieces}]++; { int behind=0,d=0; for(size_t t=j+1;t<u.size();t++) behind+=whole(u[t]); for(ll q=z.n-1;q>=10;q/=10) d++; Behind[{d,min(behind,9)}]++;
+            Fr[{close,pieces}]++;
+            if(close&&z.n-1>=(ll)1e10){ int behind=0,between=0; size_t last=0; for(size_t t=j+1;t<u.size();t++) behind+=whole(u[t]);    // the last close pair in front, and the whole units between it and the group
+              for(size_t t=1;t<i;t++) if(whole(u[t])&&whole(u[t-1])&&u[t].gap<14) last=t; for(size_t t=last+1;t<i;t++) between+=whole(u[t]); Pairs[{close,behind>0,min(between,20)}]++; } { int behind=0,d=0; for(size_t t=j+1;t<u.size();t++) behind+=whole(u[t]); for(ll q=z.n-1;q>=10;q/=10) d++; Behind[{d,min(behind,9)}]++;
               if(z.n-1>=(ll)1e10){ if(!behind){ size_t k=u.size()-1;
                   { ll e=0; string o; for(auto&x:z.w){ if(x[0]>=z.cells-450){ o+=o.empty()?" 1000":x[0]>e?" "+to_string(x[0]-e):""; o+=string(" ")+(x[2]?'I':'O')+to_string(x[1]); } e=x[0]+x[1]; }   // snap.c format
                     if(z.cells>e) o+=" "+to_string(z.cells-e); Tails[o]++; } while(k>0&&u[k].gap<26) k--; ll len=z.cells-u[k].at; End[{(int)((z.n-1)/(ll)1e11),len>140}]++; }   // the right end as in rightend.cpp (CUT 28): from the last gap of 26 or more free cells
@@ -73,5 +75,7 @@ int main(int c,char**v){ if(c<2) return 1; vector<U> u;
       for(auto&x:End) printf("  %d to %d times 10^11: %s 140 cells: %lld\n",x.first.first,x.first.first+1,x.first.second?"longer than":"at most",x.second);
       printf("from 10^10 steps, groups of 3 or more with whole units behind: times, first and last step, units behind, most close groups in front\n");
       for(auto&x:Mid) printf("  %s: %lld, %lld to %lld, %lld, %lld\n",x.first.c_str(),x.second[0],x.second[1],x.second[2],x.second[3],x.second[4]);
+      printf("from 10^10 steps, groups of 3 or more with close groups in front: close groups, in the middle (1) or the right end (0), whole units between the last of them and the group (20: 20 or more): times\n");
+      for(auto&x:Pairs) printf("  %d %d %d: %lld\n",x.first[0],x.first[1],x.first[2],x.second);
       if(c>3){ FILE*t=fopen(v[3],"w"); for(auto&x:Tails) fprintf(t,"%lld%s\n",x.second,x.first.c_str()); fclose(t); }
       for(auto&e:Ex) printf("with 4 or more close groups in front, %lld times: %s\n",e.second,e.first.c_str()); } } }

@@ -41,12 +41,6 @@
    "where": "<code>holdouts/triage.json</code>"
   },
   {
-   "level": "trusted",
-   "title": "No halt in the first 4.20&times;10<sup>11</sup> steps (exact macro run, 12-cell blocks)",
-   "text": "The macro simulator <code>tools/msim12/msim.c</code> (blocks of 12 cells, long runs of equal blocks crossed in one go; exact: every macro step is a run of the machine, counted step for step) ran from blank tape to step 420,407,475,771 without a halt, in 90 seconds. At this block size it gives the same state, head position and tape as the direct simulator <code>tools/c/tmrun.c</code> after 100,000,005 steps. This is a bounded run and says nothing about later steps.",
-   "where": "<code>python3 tools/msim12/run.py 90 1RB0RA_0RC0LE_1LC0LD_1RA1LF_---1LD_1LD1LB</code>; <code>tools/msim12/results.json</code>"
-  },
-  {
    "level": "kernel",
    "title": "Sweep rules",
    "text": "The self-loops of the table cross runs of any length: <code>sweep_A1</code>, <code>sweep_C0</code>, for every length and every tape around.",

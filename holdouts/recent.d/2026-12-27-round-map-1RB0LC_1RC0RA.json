@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "structure",
+ "title": "1RB0LC_1RC0RA_1LD1LA_1RE1LD_---1RF_0RD1RA: one statement about words would show that it never halts",
+ "text": "When the head of 1RB0LC_1RC0RA_1LD1LA_1RE1LD_---1RF_0RD1RA reaches a new cell on the right in state C, the tape is a word (blocks of ones, single 0s) and then 0 1 0 1 1. One round makes the next word. In every test the round halts exactly when the blocks of the word are odd, 2 or 3, odd, 2 or 3, and so on, ending in 2 or 3; and otherwise the next word never ends in a block of 2 or 3. If this holds for every word, the machine never halts. It was tested on all words of up to 21 cells and about 31 million random words, some with blocks of up to 240 ones, with an exact simulator that skips whole clocks. A list of 176 cases, closed under reading one more cell in every test, describes the head while it reads a clock. Not proved: a clock can be broken at nearly every tick, and a broken clock can hold another one.",
+ "rests": "computation",
+ "machines": [
+  "1RB0LC_1RC0RA_1LD1LA_1RE1LD_---1RF_0RD1RA"
+ ]
+}

@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "measurement",
+ "title": "Do three gliders of 1RB0LB_1RC1LD_1LD0RD_1LE0RC_1LF---_0LA1RF ever meet?",
+ "text": "In the particle model run from this machine's start, three gliders came within 6 words of each other only 6 times, all by return 5,017, and never in the rest of 35 million returns; new gliders start ever further apart.",
+ "rests": "trusted (Python, exact particle model)",
+ "machines": [
+  "1RB0LB_1RC1LD_1LD0RD_1LE0RC_1LF---_0LA1RF"
+ ]
+}

@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "analysis",
+ "title": "1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LF---_0RD1LB: a colliding pair just in front of the right end does not make it halt",
+ "text": "In 1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LF---_0RD1LB a search that follows a colliding pair and the right end together finds no halt, with the pair just in front of the right end or one unit between (right ends up to 140 and 150 cells). The halts that a coarser search had found came from that method. The machine stays open.",
+ "rests": "trusted computation",
+ "machines": [
+  "1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LF---_0RD1LB"
+ ]
+}

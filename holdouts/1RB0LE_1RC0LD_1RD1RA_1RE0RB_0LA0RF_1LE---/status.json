@@ -83,12 +83,6 @@
    "where": "<code>g++ -O2 -o rleaccel tools/c/rleaccel.cpp && ./rleaccel 1RB0LE_1RC0LD_1RD1RA_1RE0RB_0LA0RF_1LE--- 6b 315000000</code>"
   },
   {
-   "level": "trusted",
-   "title": "No halt in the first 1.59&times;10<sup>19</sup> steps (exact macro run, 12-cell blocks)",
-   "text": "The macro simulator <code>tools/msim12/msim.c</code> (blocks of 12 cells, long runs of equal blocks crossed in one go; exact: every macro step is a run of the machine, counted step for step) ran from blank tape to step 15,907,880,008,543,718,225 without a halt, in 90 seconds. At this block size it gives the same state, head position and tape as the direct simulator <code>tools/c/tmrun.c</code> after 100,005,398 steps. This is a bounded run and says nothing about later steps.",
-   "where": "<code>python3 tools/msim12/run.py 90 1RB0LE_1RC0LD_1RD1RA_1RE0RB_0LA0RF_1LE---</code>; <code>tools/msim12/results.json</code>"
-  },
-  {
    "level": "heuristic",
    "title": "The rest of a nested run",
    "text": "Passed digits 3, 5, &hellip; are eaten in another phase pattern; the inner counter has its own left-end events, including nested runs inside the nested run; the run ends with the right end in its other phase when the passed region is used up. Seen in simulation (on both machines), not formalized. In this run nested runs come at sweeps 5, 28 and 258,075.",

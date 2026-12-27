@@ -47,12 +47,6 @@
    "where": "<code>python3 tools/py/bbtools/rleaccel_auto.py 1RB0LE_0RC---_1RD0LA_1RE0RA_0LF1LD_1LC1RF --replay '8b3:c@0,12b2:c@6726000,12b2:co@13838000' --macro 14661000</code>"
   },
   {
-   "level": "trusted",
-   "title": "No halt in the first 8.29&times;10<sup>18</sup> steps (exact macro run, 12-cell blocks)",
-   "text": "The macro simulator <code>tools/msim12/msim.c</code> (blocks of 12 cells, long runs of equal blocks crossed in one go; exact: every macro step is a run of the machine, counted step for step) ran from blank tape to step 8,289,905,110,690,873,109 without a halt, in 90 seconds. At this block size it gives the same state, head position and tape as the direct simulator <code>tools/c/tmrun.c</code> after 100,008,050 steps. This is a bounded run and says nothing about later steps.",
-   "where": "<code>python3 tools/msim12/run.py 90 1RB0LE_0RC---_1RD0LA_1RE0RA_0LF1LD_1LC1RF</code>; <code>tools/msim12/results.json</code>"
-  },
-  {
    "level": "kernel",
    "title": "The two sweeps over the background",
    "text": "Going right, A crosses <code>(000100110011)^n</code> in 28n steps and leaves <code>(101011111010)^n</code>, a rotation of <code>(01)^4 1^4</code>; going left, D crosses <code>((01)^4 1^4)^n</code> in 60n steps and leaves a rotation of the background.",

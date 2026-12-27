@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "kernel",
+ "title": "The round frame and the letters in Lean",
+ "text": "For 1RB0LA_0RC---_1RD0LE_0LC0RE_1RF0RB_1LA1RD, Lean now proves the round frame (the machine never halts if every round's call returns) and what one call does to each of 11 letters for every word behind them, plus closed forms for many calls on the doubler 1010 and on the base-3/2 digit. What is left is a condition on round words that rules out the halting letters and survives every round.",
+ "rests": "Lean kernel, standard axioms (Rounds.lean, Letters.lean, Gears.lean)",
+ "machines": [
+  "1RB0LA_0RC---_1RD0LE_0LC0RE_1RF0RB_1LA1RD"
+ ]
+}

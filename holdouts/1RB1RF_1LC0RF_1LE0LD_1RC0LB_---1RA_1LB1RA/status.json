@@ -47,12 +47,6 @@
    "where": "<code>python3 tools/py/bbtools/rleaccel_auto.py 1RB1RF_1LC0RF_1LE0LD_1RC0LB_---1RA_1LB1RA --replay '6b3:c@0,10b2:c@8892000,10b2:co@9828000' --macro 10391000</code>"
   },
   {
-   "level": "trusted",
-   "title": "No halt in the first 5.79&times;10<sup>16</sup> steps (exact macro run, 20-cell blocks)",
-   "text": "The macro simulator <code>tools/msim12/msimc.c</code> (blocks of 20 cells, long runs of equal blocks crossed in one go; exact: every macro step is a run of the machine, counted step for step) ran from blank tape to step 57,938,320,143,762,920 without a halt, in 90 seconds. At this block size it gives the same state, head position and tape as the direct simulator <code>tools/c/tmrun.c</code> after 100,001,532 steps. Blocks of 20 cells were the best of 12, 16, 18, 20, 24 and 30 in a short screen. This is a bounded run and says nothing about later steps.",
-   "where": "<code>python3 tools/msim12/run.py 90 1RB1RF_1LC0RF_1LE0LD_1RC0LB_---1RA_1LB1RA:20</code>; <code>tools/msim12/results.json</code>"
-  },
-  {
    "level": "heuristic",
    "title": "Growth shape: sqrt/sqrt",
    "text": "Left of the start, the visited part of the tape grows like the square root of the step count, the signature of a head sweeping back and forth across the whole tape and adding a cell or a few at the end of each sweep (a <em>bouncer</em>-like shape) (fitted exponent 0.52). Right of the start it grows like the square root of the step count, the signature of a head sweeping back and forth across the whole tape and adding a cell or a few at the end of each sweep (a <em>bouncer</em>-like shape) (fitted exponent 0.412).",

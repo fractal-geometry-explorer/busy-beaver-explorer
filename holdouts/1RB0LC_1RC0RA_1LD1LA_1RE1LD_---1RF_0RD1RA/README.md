@@ -326,6 +326,56 @@ configurations). The false halts are all of one kind: a short left part and a sh
 together into a small tape that really halts. So an invariant has to tie the block at the left end to the tail at the
 right end exactly, which a product of two side languages does not do.
 
+## One round, and what is left to prove (tested, 27 December 2026)
+
+This section states the plan above in a simpler form: one statement about one map on words. `c/round_map.cpp` is an exact
+simulator that skips whole clocks (it agrees with plain steps on all 9.0 million random trips compared).
+
+**The round map.** From the first such visit of the run on, when the head reaches a new cell on the right in state C,
+the tape is `v 0 1 0 1 1 C>0`, with v a word (blocks of ones, single 0s). Two new cells later, with state B at
+the cell between, it has the same form again, with a new word G(v) that is two cells longer. In 200,000,000 steps this happens
+88 times, and G gives every one of the words from the one before (`round_map run`).
+
+**When a round halts.** Call v a full row if its blocks, from the left end, are odd, 2 or 3, odd, 2 or 3, ..., and the
+last one is 2 or 3. On every word tested the round halts if v is a full row, and otherwise it returns with G(v) ending
+in a block of 1, 4, 5 or more ones, never 2 or 3.
+
+> **The statement to prove.** If v is a word and not a full row, then G(v) exists and its last block is not 2 or 3.
+
+It would settle the machine: a full row ends in 2 or 3, so G(v) is never one, and no round after the first would halt.
+If the last two blocks of v have p ones and 1 one, no work is needed: G(v) has one block of p + 4 ones in their place. All words of up to 21 cells and about 31 million random words agree, 100,000 of them with blocks of up to 60, 150
+or 240 ones; a few thousand of these were too long to finish. Following the rounds from random starts, up to words
+of 272 cells, gave another 650,000 words and no exception.
+
+The statement speaks about every word, and step 13 above warns that such a statement may fail for very long words that
+nobody has tested. Then it would have to be restricted to words like those of the real run, which are the ones G makes
+out of the single block `1`.
+
+**Trips, by the last block of the word** (`round_map table`, 26 million words, no exception). Give each block a label for
+the row before it: o if it is (odd, 2 or 3) repeated, t if it is the same and one more odd block, x otherwise.
+
+| the head enters in | last block b | it leaves in |
+|---|---|---|
+| A | odd, label o | D or E |
+| A | anything else | B or C |
+| D, label not t | b = 4k + 3 | B, new last block 1, or C, new last block 2 |
+| D, label not t | b = 4k + 4 | A, after `... 0 1 0` |
+| D, label not t | b = 4k + 5 | B |
+| D, label not t | b = 4k + 6 | A, after `... 0 1^m 0` with m >= 5 |
+
+**A list of 176 cases** (`c/case_list.cpp`). While the head reads a clock (`1010`, then blocks of three or more ones),
+the state never is D, E or F after the first pair of ones. The case of a tape is the state, the label and size of the last
+block (exact up to 6, then modulo 4; one more block if the last has 1 or 2), whether the word ends in a 0, and how many
+ones were read last. Starting from the clocks, the cases reached form a list of 176 that is closed under reading one more
+cell, for a random word of that case on the left: four seeds give the same list, and 17 million reads find no way out
+of it and no D, E or F.
+
+**Why this is not a proof yet.** The trip into the word is itself one of these statements for a shorter word, so an induction on the
+word looks natural. What stands in the way is that a clock can be broken at nearly every tick number, by an answer D or E
+of the word on its left, and the word made in this way can hold another broken clock. So no short table of clock states is enough.
+An abstract search that allows blocks of any size (sound, but it forgets all blocks except the last few) closes with one or two blocks remembered
+and then contains false halts. With three to five it had false halts too, and did not finish.
+
 ## A trip past a block of any length (Lean, 25 December 2026)
 
 `lean/Chain.lean` proves the carry through a separator of 4m+5 cells with a last block of 4n+1 cells. `lean/Device.lean`
@@ -389,10 +439,15 @@ for an odd length, and an answer D starts the walk of F through the clocks (`wal
 - `py/level_grammar.py`, `c/right_sides.c`, `c/level_growth.cpp`, `c/level_dfa.h`, `c/level_closure.cpp`: the grammar of
   right sides, its tests and the automaton built from it (steps 9 to 11).
 - `c/triplemma.cpp`: aimed tests of the trip lemma (step 13).
+- `c/round_map.cpp`: the exact simulator that skips clocks, with the tests of the round map, the halting condition, the table
+  of trips and the real run. `c/case_list.cpp`: the closed list of 176 cases.
 - `c/hopscan.c` (every walk of F over 0s in the real run), `c/smallwords.c` (all small words with a clock) and
   `c/acps.cpp` (the closed-set search with marked cells; does not close).
 
 ## Next steps
+
+Prove the statement in "One round, and what is left to prove": if v is not a full row, the next word does not end in a
+block of 2 or 3. It needs an induction that carries what a broken clock leaves behind. The older steps:
 
 Prove the clock: find how one tick decomposes (the counter inside the block, then the trips into the word) and
 write the induction for it, as `lean/Clock.lean` does for the machines of `holdouts/1RB0RA_0LC0RE_1LE1LD_0LE---_1LF0LC_1RA1LE`;
@@ -415,6 +470,8 @@ halting is what the left end looks like at the start of each period.
 holdouts/1RB0LC_1RC0RA_1LD1LA_1RE1LD_---1RF_0RD1RA/lean/check.sh
 gcc -O2 -o tmrun tools/c/tmrun.c && ./tmrun 1RB0LC_1RC0RA_1LD1LA_1RE1LD_---1RF_0RD1RA 20000000000
 gcc -O2 -o ctxcount holdouts/1RB---_1LC1RF_0LE0RD_0RB0LC_1RD0LD_0RC0RA/c/ctxcount.c && ./ctxcount 1RB0LC_1RC0RA_1LD1LA_1RE1LD_---1RF_0RD1RA 1e10 F 3
+g++ -O2 -std=c++17 -o round_map holdouts/1RB0LC_1RC0RA_1LD1LA_1RE1LD_---1RF_0RD1RA/c/round_map.cpp && ulimit -s unlimited && ./round_map trips 5 25 24 && ./round_map round 5 25 24 0 && ./round_map table 1 30 24 && ./round_map run 200000000
+g++ -O2 -std=c++17 -o case_list holdouts/1RB0LC_1RC0RA_1LD1LA_1RE1LD_---1RF_0RD1RA/c/case_list.cpp && ./case_list 1 15 45
 ```
 
 <!-- related machines: written by holdouts/related.py -->

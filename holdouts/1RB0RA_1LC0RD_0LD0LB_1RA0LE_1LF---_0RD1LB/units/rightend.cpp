@@ -6,8 +6,9 @@
 // does every unit whose splitting off leaves a shape listed in KEEP (used to remove halts that come only from forgetting it).
 // Shapes longer than MAXLEN are not followed.  Everything else is exact, so "closed, halts 0" covers any number of visits.
 // For each halt the shape split off last is printed: these are the candidates for KEEP.
-// usage: rightend right_ends.txt ordinary_units.txt R.txt CUT MAXLEN MAXSTATES [KEEP.txt [CHECK.txt]]
+// usage: rightend right_ends.txt ordinary_units.txt R.txt CUT MAXLEN MAXSTATES [KEEP.txt [CHECK.txt [path]]]
 // CHECK.txt: shapes to look up in the result (rightrun.py writes those of the real run); those not found go to stderr
+// path: stop at the first halt before any splitting off and print the shapes that lead to it (keeps every state in memory)
 // build: g++ -O3 -march=native -fopenmp -o rightend rightend.cpp
 #include "groupvisits.h"
 static thread_local vector<u8> T;
@@ -27,22 +28,25 @@ int main(int c,char**v){
   if(LM>400){ puts("MAXLEN at most 400"); return 1; }
   set<string> ord,keep; { ifstream g(v[2]); while(g>>s>>sd) if(sd==0) ord.insert(cells(s)); } if(c>7){ ifstream g(v[7]); while(g>>s) keep.insert(cells(s)); }
   vector<array<int,4>> R; { ifstream r(v[3]); int n; r>>n; R.resize(n); for(auto&a:R) for(int&x:a) r>>x; }
-  struct St{ string c; short j; char q; uint32_t split; }; vector<string> split;      // split: the last shape after splitting off (0: none yet)
+  struct St{ string c; short j; char q; uint32_t split; long par=-1; char by=0; long self=-1; }; vector<St> all; const bool PATH=c>9&&!strcmp(v[9],"path"); vector<string> split;      // split: the last shape after splitting off (0: none yet)
   struct H{ size_t operator()(const K&k)const{ return (size_t)(k>>64)^(size_t)k; } }; unordered_set<K,H> seen,shapes; map<string,uint32_t> sid; split.push_back("none"); map<string,long> shed;
   vector<St> cur; long halts=0,trouble=0,dropped=0; size_t longest=0; set<uint32_t> blame;
-  auto add=[&](St&&x,vector<St>&to){ if(seen.insert(key(x.c,x.j*8+x.q)).second){ shapes.insert(key(x.c,0)); longest=max(longest,x.c.size()); to.push_back(move(x)); } };
+  auto add=[&](St&&x,vector<St>&to){ if(seen.insert(key(x.c,x.j*8+x.q)).second){ shapes.insert(key(x.c,0)); longest=max(longest,x.c.size()); if(PATH) all.push_back(x); to.push_back(move(x)); to.back().self=PATH?all.size()-1:-1; } };
   { ifstream f(v[1]); while(f>>s){ s=cells(s); while(s.size()&&!s.back()) s.pop_back(); s+=string(1,0); size_t i=0; while(i+1<s.size()&&s[i]!=s[i+1]) i++; add({s.substr(i),0,4,0},cur); } }
+  auto report=[&](const St&x,int idx){
+    #pragma omp critical
+    { printf("halt: the head comes with phase %d to %s; before (last first), with the phase that made each shape:\n",idx,show(x.c).c_str()); long p=x.self; while(p>=0){ printf("  %s (%d)\n",show(all[p].c).c_str(),all[p].by); p=all[p].par; } fflush(stdout); _exit(0); } };
   int layer=0; for(;cur.size()&&seen.size()<=cap;layer++){ vector<St> nx; const size_t B=200000;
     for(size_t a=0;a<cur.size();a+=B){ size_t e=min(cur.size(),a+B); struct Re{ vector<St> out; vector<char> cut; vector<string> shed; int halts=0,trouble=0,dropped=0; }; vector<Re> res(e-a);
       #pragma omp parallel for schedule(dynamic,200)
       for(size_t i=a;i<e;i++){ const St&x=cur[i]; Re&r=res[i-a]; int h=1-x.c[0];
         for(int z=0;z<2;z++){ int idx=h?2*z:2*z+1,now=(idx+1)%4,j=0; if(x.q<4){ j=R[x.j][((now-x.q)%4+4)%4]; if(j<0) continue; }
-          Out o=visitEnd(x.c,idx); if(o.kind==0){ r.halts++; continue; } if(o.kind==2){ r.trouble++; continue; }
+          Out o=visitEnd(x.c,idx); if(o.kind==0){ r.halts++; if(PATH&&!x.split) report(x,idx); continue; } if(o.kind==2){ r.trouble++; continue; }
           string w=o.raw; int q=(now+o.dx)%4; bool cut=false,again=true;
           while(again){ again=false; for(size_t b=0;b<w.size();){ size_t y=b; while(y+1<w.size()&&w[y+1]!=w[y]) y++;
               if((int)(y-b+1)>=CUT&&(b==0||ord.count(w.substr(0,b+1)))&&!keep.count(w.substr(y))){ if(b) r.shed.push_back(w.substr(0,b+1)); w=w.substr(y); cut=again=true; q=4; j=0; break; }
               b=y+1; } }
-          if(w.size()>LM){ r.dropped++; continue; } r.out.push_back({w,(short)j,(char)q,x.split}); r.cut.push_back(cut); } }
+          if(w.size()>LM){ r.dropped++; continue; } r.out.push_back({w,(short)j,(char)q,x.split,x.self,(char)idx}); r.cut.push_back(cut); } }
       for(size_t i=0;i<e-a;i++){ Re&r=res[i]; if(r.halts) blame.insert(cur[a+i].split); halts+=r.halts; trouble+=r.trouble; dropped+=r.dropped; for(auto&u:r.shed) shed[u]++;
         for(size_t k=0;k<r.out.size();k++){ St&u=r.out[k]; if(r.cut[k]){ auto it=sid.emplace(u.c,(uint32_t)split.size()); if(it.second) split.push_back(u.c); u.split=it.first->second; } add(move(u),nx); } } }
     cur.swap(nx); }

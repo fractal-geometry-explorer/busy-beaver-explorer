@@ -169,11 +169,6 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>The C simulator <code>tools/c/triage.c</code> runs 10<sup>9</sup> steps without a halt; at the end 25,612 cells have been visited and 15,549 of them hold a 1.</p>
         <p class="where"><code>holdouts/triage.json</code></p>
       </div>
-      <div class="card">
-        <h3>No halt in the first 2.69&times;10<sup>11</sup> steps (exact macro run, 12-cell blocks)</h3>
-        <p>The macro simulator <code>tools/msim12/msim.c</code> (blocks of 12 cells, long runs of equal blocks crossed in one go; exact: every macro step is a run of the machine, counted step for step) ran from blank tape to step 268,566,563,529 without a halt, in 90 seconds. At this block size it gives the same state, head position and tape as the direct simulator <code>tools/c/tmrun.c</code> after 100,000,007 steps. This is a bounded run and says nothing about later steps.</p>
-        <p class="where"><code>python3 tools/msim12/run.py 90 1RB0LC_1LC0RE_1RF1LD_1LA0LB_1RD1RA_1LB---</code>; <code>tools/msim12/results.json</code></p>
-      </div>
     </div>
     <h3><span class="tag t-heur">heuristic</span> Evidence only</h3>
     <div class="cards">

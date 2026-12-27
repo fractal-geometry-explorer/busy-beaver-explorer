@@ -5,7 +5,8 @@ exact macro machine on lists of numbers (a fuel counter, done blocks, a window w
 (kernel) proves one sweep for any list of done blocks and twelve window rules. The full macro machine has been
 checked against the real run and runs 187,450 sweeps without meeting a case outside its rules. A run-length version
 (`py/blockmap.py`) runs it 10^2708 sweeps (55,882 refills): the fuel never runs out, and six rarer window rules had to
-be added on the way (see [Running the fuel counter out](#running-the-fuel-counter-out-24-november-2026)).
+be added on the way (see [Running the fuel counter out](#running-the-fuel-counter-out-24-november-2026)). Lean also
+proves that a halt needs four 1s in a row on the tape (see [What a halt needs](#what-a-halt-needs-four-1s-in-a-row-27-december-2026)).
 
 | state | read 0 | read 1 |
 |---|---|---|
@@ -110,6 +111,11 @@ python3 holdouts/1RB0LE_1LC0RA_1LD0RC_1LE1LF_1LA0LC_0LA---/py/far.py 1e12 300 60
 python3 holdouts/1RB0LE_1LC0RA_1LD0RC_1LE1LF_1LA0LC_0LA---/py/check_rules.py 3000 1 mid   # also fold, fold2, mid0, merge!!
 python3 holdouts/1RB0LE_1LC0RA_1LD0RC_1LE1LF_1LA0LC_0LA---/py/check_jump.py 112          # about a minute
 python3 holdouts/1RB0LE_1LC0RA_1LD0RC_1LE1LF_1LA0LC_0LA---/py/run_far.py 3000 500        # 50 minutes, to 10^2708 sweeps
+python3 tools/foursweep/gen_four_ones.py 1RB0LE_1LC0RA_1LD0RC_1LE1LF_1LA0LC_0LA---   # rewrites lean/FourOnes.lean
+g++ -O2 -fopenmp -o all_tapes holdouts/1RB0LE_1LC0RA_1LD0RC_1LE1LF_1LA0LC_0LA---/c/all_tapes.cpp && ./all_tapes 23
+python3 holdouts/1RB0LE_1LC0RA_1LD0RC_1LE1LF_1LA0LC_0LA---/py/four_ones.py run 4800    # 40 seconds
+python3 holdouts/1RB0LE_1LC0RA_1LD0RC_1LE1LF_1LA0LC_0LA---/py/four_ones.py lists 1 60 1500   # seeds 1, 2, 3: three minutes each
+python3 holdouts/1RB0LE_1LC0RA_1LD0RC_1LE1LF_1LA0LC_0LA---/py/list_closure.py 12 4 3 70
 ```
 
 ## Accelerated run (13 November 2026)
@@ -166,7 +172,45 @@ turning a run of 4^k − 2 into a run of 4^(k+1) − 2 as it passes, and a tail 
 
 **What this means for halting.** Nothing is settled. Halting needs a window outside every rule whose sweep reaches F1.
 The run keeps producing rare new windows (six in the first 10^873 sweeps), so more may come. None found so far leads to
-the halting move.
+the halting move. What such a window must contain is now known: see the next section.
+
+## What a halt needs: four 1s in a row (27 December 2026)
+
+**Proved** (Lean, kernel only, `lean/FourOnes.lean`; axioms `propext`, `Classical.choice`, `Quot.sound`). Take any tape
+that is blank on the left, with the head at the left end in state A on a 1. The machine comes back to the left end before it
+can halt
+- if the tape has no four 1s in a row (`sweep_returns_any`), and also
+- if the fuel is not 1 and no four 1s stand behind two 0s, that is, no `001111` on the right and no `01111` right behind
+  the head (`sweep_returns_two`).
+
+So if the run from blank tape halts, then at its last visit of the left end the tape has four 1s in a row, and either the
+fuel is 1 or four 1s stand behind two 0s (`halt_four_ones`). This holds for every tape, not only for tapes that are lists of
+blocks, and it needs none of the window rules. In list form, `001111` is `. 0 ! 0 ! 0 !`.
+
+The proof is two closed sets of local situations for one sweep: 6 cells left of the head, 7 on the right, with a mark on
+cells the head has not visited yet; 7,226 and 6,258 situations (`tools/foursweep/gen_four_ones.py` writes them). The general
+argument is `tools/lean/TM/OneSweep.lean` and `tools/lean/TM/FourOnes.lean`; the two holdouts with the same table have the
+same theorem. With 5 cells on the left or 6 on the right both sets meet the halting move.
+
+**The condition is needed, not sufficient** (computed, trusted):
+- `c/all_tapes.cpp 23`: of all 8,388,608 tapes of 23 cells, 18,461 halt in the first sweep. All of them have four 1s in a
+  row, and all but 130 have them behind two 0s; those 130 have fuel 1.
+- The machine's own run gets four 1s in a row, but rarely, and so far never behind two 0s: in its first 4,800 refills (10^264
+  sweeps) the window has them twice, at refills 3,829 (about 10^203 sweeps) and 4,674 (about 10^256). Both times it reads
+  `10 ! 0 ! 0 ! 1 . 2`, with a 1 and a 0 before the four 1s, which returns normally (`py/four_ones.py run 4800`).
+- 180 random lists of done blocks, up to 1,500 refills each: four in a row at 61 visits, always `x ! 0 ! 0 ! 1 .`, and no
+  halt. Two of the lists stopped early at the right end of the tape, at `x . 0 ! 0 ! 0` and `x . 0 ! 1 ! 0`, for which
+  `py/blockmap.py` has no rule; the machine itself comes back normally from both (`py/tmsweep.py`).
+
+**What did not work.** "No four 1s in a row" is not an invariant, as the run itself shows. A finite set of local pieces of
+the block list (values exact below C, larger ones modulo M, pieces of G + 1 tokens, `py/list_closure.py`) did not close
+either: at C, M, G = 12, 4, 3 and 12, 4, 4 it meets a halting window; at 16, 4, 7 it meets a chain of 2-blocks with no end
+in view; at 12, 2, 5 and 12, 4, 5 and 8, 4, 6 and 10, 4, 6 it passed 9 million states in 70 seconds without closing. Whether the halting
+windows it met can really be reached is not known.
+
+**What is left.** Show that at every visit of the left end the tape has no `. 0 ! 0 ! 0 !`, and no four 1s in a row at all
+when the fuel is 1. The run has kept to the first part, as far as its windows show. It is not true from every tape: some
+random tapes without four 1s in a row do halt after a while. So a proof must use something about this run.
 
 ## Pages
 
@@ -177,6 +221,8 @@ the halting move.
 
 Several days of work remain.
 
+0. Show that four 1s in a row never stand behind two 0s in this run (see
+   [What a halt needs](#what-a-halt-needs-four-1s-in-a-row-27-december-2026)).
 1. Finish the Lean macro machine:
    - the fuel-1 sweep (after `endA_s` with fuel 1 the head runs on into a second pass);
    - window lemmas for small x;

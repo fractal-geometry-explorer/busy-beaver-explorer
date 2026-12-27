@@ -1,0 +1,14 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "structure",
+ "title": "A shared counter can only fail at an overflow",
+ "text": "For the four holdouts that follow one seven-state table (1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RD---_0RC0LA and three others), Lean now proves that the counter's pass is defined forever except possibly at an overflow, when the carry runs through every group: there the old tape must read as tokens from its first cell. So none of the four halts if that holds at every overflow. In 600 million passes from each start there are 14 overflows, and at each the old tape is blank or 0101. All four stay open.",
+ "rests": "Lean kernel; the overflow observation is a trusted run",
+ "machines": [
+  "1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RD---_0RC0LA",
+  "1RB0RE_1LC0RA_0LD1LB_1LA1LF_0LB0RD_0LB---",
+  "1RB---_0RC1RA_1RD1RF_1LE0LF_1RB0LD_0RE0LC",
+  "1RB0LD_0RC1RA_1RD1RF_1LA0LE_0RA0LC_0RA---"
+ ]
+}
