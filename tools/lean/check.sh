@@ -236,6 +236,9 @@ build "$HERE" TM/ClimbRun.lean
 # TM.DigitVisit (counters on digit words, many visits at once) is imported directly too.
 echo "== tools/lean/TM/DigitVisit.lean"
 build "$HERE" TM/DigitVisit.lean
+# TM.PassWord (rounds of nested visits on a word, with a lower bound for the steps) is imported directly too.
+echo "== tools/lean/TM/PassWord.lean"
+build "$HERE" TM/PassWord.lean
 if [ $# -eq 0 ]; then
   mkdir -p "$HERE/out/Test"
   for f in BB2 BB4 Loop2 Loop2Cert Examples ListFrame Sync Cycle PdsBB4 Cover DfaPair; do

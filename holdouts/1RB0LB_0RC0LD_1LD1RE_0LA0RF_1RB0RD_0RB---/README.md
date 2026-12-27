@@ -398,6 +398,15 @@ for every size; the left carry takes 14n steps where the reference takes 12n. Co
 the first 10^8 steps (the uncovered ones are the reference's uncovered right events). Halting needs D1 followed by a
 1, as in the reference.
 
+## 40,000 rounds in Lean: no halt in 10^6,020 steps (27 December 2026)
+
+`lean/FarRun.lean` (`still_running`, `native_decide`, `lean/check_far.sh`, about 8 minutes) runs the word program for 40,000
+rounds from blank tape. The program is `rounds` in `tools/lean/TM/PassWord.lean`, shared by the three machines of this kind and
+proved right for every machine with the same rules of visits (`rounds_sound`, kernel). It keeps the number of visits as
+2^e − c and passes over the word once a round. `lean/Far.lean` proves the rules for this machine with a step count
+(`law`, kernel). In the last rounds places of the word are visited 2^19,999 times, and each visit takes a step.
+`lean/WordRun.lean` had 2,000 rounds and no step count.
+
 ## Status
 
 Open. Lean, kernel only: the halting configurations and 10^4 steps (`lean/Blank.lean`), the sweeps of the run (`lean/Rules.lean`), the left-and-right increments in one pass, 8 theorems (`lean/Events.lean`). The pass over the word in deficit form, the count as 2^e − c, and the gap between two rounds over the same digit blocks (`lean/Deficit.lean`). Every junk shape behind a round's last doubler, for every length j: junk exactly when the doubler sends 2^j to 2^(j+1) − 1 visits, harmless exactly at 2^j, so j = 1 (all 113 junk events so far) is always harmless (`lean/JunkShapes.lean`). `native_decide`: 10^7 steps and the first 2,000 rounds. C: no halt in
@@ -443,6 +452,7 @@ start, 153 right), 82 ones.
 
 ```sh
 . /etc/profile.d/lean.sh && holdouts/1RB0LB_0RC0LD_1LD1RE_0LA0RF_1RB0RD_0RB---/lean/check.sh
+holdouts/1RB0LB_0RC0LD_1LD1RE_0LA0RF_1RB0RD_0RB---/lean/check_far.sh    # 40,000 rounds, about 8 minutes
 ```
 
 <!-- related machines: written by holdouts/related.py -->
