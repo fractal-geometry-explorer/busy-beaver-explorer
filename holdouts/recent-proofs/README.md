@@ -173,3 +173,5 @@ found by `rleaccel_rec` a Lean theorem with no hand work. `tools/lean/TM/MacroRu
 move proved, and `tools/py/bbtools/rleaccel_halt.py` writes the certificate. All 63 known five- and six-state halters
 that `rleaccel_rec` reaches were certified, up to 10^197282 steps. No holdout was decided: none of the 39 halting
 holdouts is reached by `rleaccel_rec`.
+
+**Hit screen, 27 December 2026:** 445 open machines were tested for the two facts that made cryptids PR 123 possible: rare dangerous trips, and regular times between them. 63 open machines have the first, none was found with the second for the trips that decide it. Its fuel induction and its size-limited class of words are the parts to reuse ([`hit-screen-dec27.md`](hit-screen-dec27.md)).
