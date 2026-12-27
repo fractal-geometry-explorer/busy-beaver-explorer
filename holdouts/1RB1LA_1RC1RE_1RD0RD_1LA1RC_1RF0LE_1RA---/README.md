@@ -161,9 +161,13 @@ do not apply to it yet, and the 10^688695 steps stay as they are. Stocks that le
 in the runs, with other lists of carries.
 
 **What follows, seen but not proved.** A Python run that applies the rounds and conversions as jumps and simulates the carries
-between them cell by cell followed the real tape through 15 stocks, to 1,723,637 levels, with no halt and no collapse. The stocks it met had 6291405, 2287790, 69316, 2087, 651, 70, 23163, 7592,
-759504, 23352, 698, 169, 7706, 2803 and 895 words (it counts one more word w for the first two than Lean's statements). Each time the
-next block or an old run of w on the left became the stock. The scripts are not in the repository.
+between them cell by cell followed the real tape through 8 stocks, to 1,577,236 levels, with no halt and no collapse. The stocks it met
+had 6291405, 2287790, 69316, 2087, 651, 70, 181 and 23076 words (it counts one more word w for the first two than Lean's statements). Each
+time the next block or an old run of w on the left became the stock. The scripts are not in the repository.
+
+*Correction (27 December 2026).* An earlier version of this section listed 15 stocks. The list was wrong from the seventh on: the script
+shortened long runs of w to save time and could give the words it had cut off back to the wrong run. The 8 stocks above come out the same
+in a run that never shortens a run. Nothing proved in Lean used this list.
 
 ## The second counter (24 December 2026)
 
