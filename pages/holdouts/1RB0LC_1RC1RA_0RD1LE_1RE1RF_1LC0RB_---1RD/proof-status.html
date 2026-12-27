@@ -205,9 +205,9 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <h3><span class="tag t-heur">heuristic</span> Evidence only</h3>
     <div class="cards">
       <div class="card">
-        <h3>No halt in 52,054 births of a break</h3>
-        <p>A new break appears beside the left-end counter each time the head gets there, 3 to 22 bits from older ones; this is the likeliest place for two breaks to touch. On a tape kept short by cutting it at the right (not the machine's own run) 52,054 births passed without a halt, and the bits beside the counter were always one of two words, in turn, after the tenth birth. The real run has about three births each time its tape becomes four times longer.</p>
-        <p class="where"><code>c/breaks.cpp</code>, mode 3</p>
+        <h3>The left end repeats, with periods that double; 15,806 births without a halt</h3>
+        <p>New breaks appear beside the left-end counter, 3 to 22 bits from older ones. On a tape kept short by cutting it at the right, the left end behaves as in the real run (all 25 births compared agree) and does not depend on the data written in at the right (three random choices, 1,923 births, first 762 letters the same). The first 20, 40, 54, 60, 80 and 200 letters beside the counter repeat every 2, 4, 8, 16, 32 and 64 births. Observed, not proved.</p>
+        <p class="where"><code>py/left_end.py</code>, <code>c/breaks.cpp</code> modes 3 and 4</p>
       </div>
       <div class="card">
         <h3>Domains and gliders</h3>
@@ -229,7 +229,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <div class="cards">
       <div class="card open">
         <h3>Does it halt from blank tape?</h3>
-        <p>Not known. A halt needs two breaks to come together. Next step: show that newborn breaks at the left end always separate, or find data that brings two together.</p>
+        <p>Not known. A halt needs two breaks to come together. Next step: prove by induction over the distance that the periods at the left end keep doubling.</p>
         <p class="where">README.md, Further work</p>
       </div>
     </div>
@@ -242,7 +242,8 @@ gcc -O2 -o triage tools/c/triage.c &amp;&amp; ./triage 1RB0LC_1RC1RA_0RD1LE_1RE1
 python3 holdouts/1RB0LC_1RC1RA_0RD1LE_1RE1RF_1LC0RB_---1RD/py/rules.py      # rewrites lean/Rules.lean
 python3 holdouts/1RB0LC_1RC1RA_0RD1LE_1RE1RF_1LC0RB_---1RD/py/analyse.py image   # the defect picture
 python3 holdouts/1RB0LC_1RC1RA_0RD1LE_1RE1RF_1LC0RB_---1RD/py/route.py        # rewrites lean/Route.lean
-g++ -O2 -o /tmp/breaks holdouts/1RB0LC_1RC1RA_0RD1LE_1RE1RF_1LC0RB_---1RD/c/breaks.cpp &amp;&amp; /tmp/breaks 2002 6000 5   # compares with the plain table</code></pre>
+g++ -O2 -o /tmp/breaks holdouts/1RB0LC_1RC1RA_0RD1LE_1RE1RF_1LC0RB_---1RD/c/breaks.cpp &amp;&amp; /tmp/breaks 2002 6000 5   # compares with the plain table
+python3 holdouts/1RB0LC_1RC1RA_0RD1LE_1RE1RF_1LC0RB_---1RD/py/left_end.py   # the periods at the left end</code></pre>
   </section>
   <footer>
     <p>Built by <code>tools/pages/build_status.py</code> from <code>holdouts/1RB0LC_1RC1RA_0RD1LE_1RE1RF_1LC0RB_---1RD/status.json</code>; edit that file and rebuild rather than editing this page.</p>

@@ -10,6 +10,9 @@
 //   ./breaks R0 N 3 LEN    a shortened tape: whenever it is LEN + 400 cells long with the last break far from the end, 800
 //                          cells are cut off at the right and the last 400 replaced by (1101)^100.  Not the machine's
 //                          own run; it shows many births in a short time
+//   ./breaks R0 N 4 [LEN SEED P1 P2]   at every birth the bits right of the counter, "|" for a break (first 900 letters).
+//                          With LEN the tape is shortened as in mode 3, but random words 10 (P1 percent), 110 (P2 percent)
+//                          and 1110 are written in at the right
 //   ./breaks R0 N 5        run the plain table alongside and compare the whole tape after every round trip
 // STOP HALT would be printed if a window halted.  Memory: 4 N bytes.
 #include <cstdio>
@@ -21,7 +24,9 @@
 #include <algorithm>
 using namespace std; typedef long long ll; typedef unsigned char u8;
 static const int WR[6][2]={{1,0},{1,1},{0,1},{1,1},{1,0},{9,1}},MV[6][2]={{1,-1},{1,1},{1,-1},{1,1},{-1,1},{0,1}},NX[6][2]={{1,2},{2,0},{3,4},{4,5},{2,1},{0,3}};
-static u8*T; static ll cur; static ll CUT=0; ll lo,hi; // cells lo..hi-1 ; T[lo] data, T[hi-1] lattice
+static u8*T; static ll cur; static unsigned long long rs_=1; static int P1=-1,P2=0;
+static unsigned rnd(){rs_^=rs_<<13;rs_^=rs_>>7;rs_^=rs_<<17;return rs_>>20;}
+ static ll CUT=0; ll lo,hi; // cells lo..hi-1 ; T[lo] data, T[hi-1] lattice
 vector<ll> L,R; // L: kinks left of head (increasing), R: kinks right of head, stack (back = nearest)
 ll events=0,ret=0,births=0;
 int W=30; int wmax=30; ll retry=0; static u8 t[1<<20]; static ll kb[1<<16];
@@ -98,7 +103,7 @@ static char ev(int kind,ll pos){ // kind 1: from right at kink pos ; 0: from lef
   return out;
 }
  
-int main(int c,char**v){ ll r0=atoll(v[1]),N=atoll(v[2]); int mode=atoi(v[3]); if(c>4)CUT=atoll(v[4]);
+int main(int c,char**v){ ll r0=atoll(v[1]),N=atoll(v[2]); int mode=atoi(v[3]); if(c>4)CUT=atoll(v[4]); if(c>7){rs_=atoll(v[5])*7919+1;P1=atoi(v[6]);P2=atoi(v[7]);}
  size_t cap=CUT?400000000ull:4*N+r0*3+100000; vector<u8> buf(cap,0); T=buf.data()+(CUT?200000000ull:20000);
  {// direct run until record r0 in state E
   ll h=0,l=0,H=0,rec=0;int q=0; while(1){int b=T[h];T[h]=WR[q][b];ll m=MV[q][b];q=NX[q][b];h+=m;if(h<l)l=h;if(h>H){H=h;rec++;if(rec>=r0&&q==4)break;}} lo=l;hi=H;
@@ -109,13 +114,17 @@ int main(int c,char**v){ ll r0=atoll(v[1]),N=atoll(v[2]); int mode=atoi(v[3]); i
   bool goL=true;
   while(1){
    if(goL){ if(L.empty()){ if(mode==2){printf("birth %lld ret %lld before:",births,ret);ll p=lo;for(int j=(int)R.size()-1;j>=0&&j>=(int)R.size()-4;j--){printf(" %lld:",(R[j]-p)/2+1);if(R[j]-p<80||true)for(ll x=max(p,R[j]-60);x<=R[j];x+=2)putchar('0'+T[x]);p=R[j]+1;}puts("");}
-        if(CUT){string k;ll p=lo;int nb=0;for(int j=(int)R.size()-1;j>=0&&nb<3;j--,nb++){if(nb){for(ll x=p;x<=R[j]&&x<p+100;x+=2)k+=char('0'+T[x]);k+='|';}p=R[j]+1;}if(!birthlog.count(k)&&birthlog.size()<200000)lastnew=births;birthlog[k]++;}
+        if(mode==4){string k;ll p=lo;for(int j=(int)R.size()-1;j>=-1&&k.size()<1000;j--){ll e=j>=0?R[j]:hi-2;if(p!=lo){for(ll x=p;x<=e;x+=2)k+=char('0'+T[x]);k+='|';}p=e+1;}printf("B %lld %s\n",births,k.substr(0,900).c_str());}
+       if(CUT&&mode==3){string k;ll p=lo;int nb=0;for(int j=(int)R.size()-1;j>=0&&nb<3;j--,nb++){if(nb){for(ll x=p;x<=R[j]&&x<p+100;x+=2)k+=char('0'+T[x]);k+='|';}p=R[j]+1;}if(!birthlog.count(k)&&birthlog.size()<200000)lastnew=births;birthlog[k]++;}
         ev(2,lo); goL=false;
         if(mode==2){printf("   after:");ll p=lo;for(size_t j=0;j<L.size();j++){printf(" %lld:",(L[j]-p)/2+1);for(ll x=max(p,L[j]-60);x<=L[j];x+=2)putchar('0'+T[x]);p=L[j]+1;}printf(" | ");for(ll x=p;x<p+40;x+=2)putchar('0'+T[x]);puts("");}
         continue;}
       char o=ev(1,L.back()); if(o=='R')goL=false; }
    else { ll seg=L.empty()?lo:L.back()+1; 
-      if(R.empty()&&(hi-seg)/2>=6){ T[hi]=1;T[hi+1]=1;T[hi+2]=0;T[hi+3]=1;hi+=4;ret++; if(CUT&&hi-lo>CUT+400&&hi-seg>1300){ hi-=800; for(ll y=hi-400;y<hi;y+=4){T[y]=1;T[y+1]=1;T[y+2]=0;T[y+3]=1;} } break;}
+      if(R.empty()&&(hi-seg)/2>=6){ T[hi]=1;T[hi+1]=1;T[hi+2]=0;T[hi+3]=1;hi+=4;ret++; if(CUT&&P1>=0&&hi-lo>CUT+400&&hi-seg>2300){ hi-=800; ll y=hi-1200,e=hi-240; if((y-seg)&1)y++;
+        while(y<e-8){int x=rnd()%100,k=x<P1?1:x<P1+P2?2:3; while(k--){T[y]=1;T[y+1]=1;y+=2;} T[y]=0;T[y+1]=1;y+=2;}
+        while(y<hi-3){T[y]=1;T[y+1]=1;T[y+2]=0;T[y+3]=1;y+=4;} hi=y; }
+      else if(CUT&&P1<0&&hi-lo>CUT+400&&hi-seg>1300){ hi-=800; for(ll y=hi-400;y<hi;y+=4){T[y]=1;T[y+1]=1;T[y+2]=0;T[y+3]=1;} } break;}
       ll e=R.empty()?hi-2:R.back(); ll p=e-14; if(p<cur)p=cur; if(p<cur)p=cur; if((e-p)&1)p++; if(p<cur)die("cur"); 
       char o=ev(0,p); goL=(o!='R'); }
   }
@@ -128,6 +137,6 @@ int main(int c,char**v){ ll r0=atoll(v[1]),N=atoll(v[2]); int mode=atoi(v[3]); i
  // final check dump
  if(mode==0){for(ll i=lo;i<hi;i++)putchar('0'+T[i]);puts("");}
  if(mode==5)printf("tape identical to the plain run at %lld of %lld round trips\n",cmp,ret);
- printf("max window %d retries %lld\n",wmax,retry); if(CUT){printf("distinct births %zu last new at %lld\n",birthlog.size(),lastnew);vector<pair<ll,string>>q;for(auto&x:birthlog)q.push_back({-x.second,x.first});sort(q.begin(),q.end());for(size_t i=0;i<q.size()&&i<12;i++)printf("%lld %s\n",-q[i].first,q[i].second.c_str());}
+ printf("max window %d retries %lld\n",wmax,retry); if(CUT&&mode==3){printf("distinct births %zu last new at %lld\n",birthlog.size(),lastnew);vector<pair<ll,string>>q;for(auto&x:birthlog)q.push_back({-x.second,x.first});sort(q.begin(),q.end());for(size_t i=0;i<q.size()&&i<12;i++)printf("%lld %s\n",-q[i].first,q[i].second.c_str());}
  printf("done ret %lld ev %lld len %lld births %lld kinks %zu\n",ret,events,hi-lo,births,L.size());
 }

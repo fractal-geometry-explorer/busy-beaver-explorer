@@ -91,10 +91,7 @@ from record 2002 (mode 5: five births, two deaths), and it runs 300,000,000 roun
 A finite proof was looked for and not found: the bits between the breaks become irregular as breaks pass over them, so
 the set of words of a fixed length did not stay closed (it kept growing until the search was stopped), and in a long stretch `(10)^n` a break that arrives
 in the wrong phase jumps across the whole stretch in one visit. New breaks start 3 to 22 bits apart, so births are the
-likeliest place for a halt. To see many of them, mode 3 keeps the tape short by cutting it at the right
-(not the machine's own run): **no halt in 52,054 births** (tapes of 3,000, 6,000, 12,000 and 24,000 cells, 8,000,000
-round trips each). The real run has about three births each time its tape becomes four times longer (14 births at 10^6 cells, 24 at
-6.7·10^7).
+likeliest place for a halt; the next section shows that they are orderly.
 
 ```sh
 g++ -O2 -o /tmp/breaks holdouts/1RB0LC_1RC1RA_0RD1LE_1RE1RF_1LC0RB_---1RD/c/breaks.cpp
@@ -102,6 +99,39 @@ g++ -O2 -o /tmp/breaks holdouts/1RB0LC_1RC1RA_0RD1LE_1RE1RF_1LC0RB_---1RD/c/brea
 /tmp/breaks 2002 30000000 1       # 30 s, 120 MB
 /tmp/breaks 2002 8000000 3 6000   # 25 s: births on a shortened tape
 ```
+
+## The left end evolves on its own (27 December 2026)
+
+Observed with `c/breaks.cpp`, reproduced by `py/left_end.py` (45 s); nothing in this section is proved.
+
+- **It forgets the data on its right.** On a tape kept short by cutting it at the right and writing random words of
+  `10`, `110` and `1110` there, three different choices of random data gave the same first 762 letters beside the
+  left-end counter at every one of 1,923 births. The real run (25 births in 30,000,000 round trips) has the same births as
+  the shortened one, on at least the first 900 letters printed. So the shortened tape shows what the left end of the
+  real machine will do later: **15,806 births without a halt**, where the real run has had 30.
+- **It repeats, with periods that double.** Bits and breaks beside the counter, by distance:
+
+| first letters | repeat every | from birth |
+|---:|---:|---:|
+| 20 | 2 births | 3 |
+| 40 | 4 | 14 |
+| 54 | 8 | 20 |
+| 60 | 16 | 53 |
+| 80 | 32 | 259 |
+| 130 | 32 | 354 |
+| 200 | 64 | 636 |
+| 250 | 64 | 888 |
+
+So close to the counter two breaks never meet, as far as this periodicity goes on. Further out, a break could only
+catch up with the next one by the jump over a stretch `(10)^n`. Such stretches become about half as frequent with every
+further `10` (longest seen within 800 letters: 13), while the gaps there are more than 160 bits.
+
+**What a proof would need.** The periods double without an end, and the number of different words of 48 bits keeps
+growing with the distance, so neither one period nor one finite set of words is enough; the doubling itself would have to be
+proved, by induction over the distance.
+
+*Correction:* an earlier version counted 52,054 births on shortened tapes of four lengths. They are the same births,
+seen up to four times; the longest of these runs has 15,806.
 
 ## The wedge at the right end triples each cycle (23 December 2026)
 
@@ -220,7 +250,7 @@ section adds is that the unknown is a bounded correction per domain on top of an
 
 ## Further work
 
-Show that the breaks next to the left end always separate, or find data that brings two of them together (see "Data and breaks").
+Prove the doubling of periods at the left end (see "The left end evolves on its own"), or find data that brings two of them together (see "Data and breaks").
 
 ## First look
 
