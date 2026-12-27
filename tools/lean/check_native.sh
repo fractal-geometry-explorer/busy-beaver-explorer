@@ -53,6 +53,7 @@ if (cd "$DIR" && grep -q "^import TM.Multiplier" $MODS); then cc "$HERE" TM/Mult
 if (cd "$DIR" && grep -q "^import TM.MultiplierBlocks" $MODS); then cc "$HERE" TM/MultiplierBlocks.lean TM_MultiplierBlocks; fi
 if (cd "$DIR" && grep -q "^import TM.Hybrid" $MODS); then cc "$HERE" TM/Hybrid.lean TM_Hybrid; fi
 if (cd "$DIR" && grep -q "^import TM.PowSieve" $MODS); then cc "$HERE" TM/PowSieve.lean TM_PowSieve; fi
+if (cd "$DIR" && grep -q "^import TM.Hybrid" $MODS); then cc "$HERE" TM/Hybrid.lean TM_Hybrid; fi
 if (cd "$DIR" && grep -q "^import TM.CarryRun" $MODS); then cc "$HERE" TM/CarryRun.lean TM_CarryRun; fi
 if (cd "$DIR" && grep -q "^import TM.Tiling" $MODS); then cc "$HERE" TM/Tiling.lean TM_Tiling; fi
 if (cd "$DIR" && grep -q "^import TM.DigitWord" $MODS); then cc "$HERE" TM/DigitWord.lean TM_DigitWord; fi

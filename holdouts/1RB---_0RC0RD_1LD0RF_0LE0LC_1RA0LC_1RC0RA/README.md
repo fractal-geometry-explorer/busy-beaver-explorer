@@ -97,6 +97,12 @@ started in state E; at step 17,201 it is at the state (6, 3, 12, 2, P 69) of the
 leaves the tail `Q 1 5`, it halts. Kernel only. Trusted: 100,000,008 rounds of the walk without leaving the map (more than 10^(9.6 * 10^6) steps). Open:
 whether it ever does.
 
+## No halt in 10^250000 steps, in Lean (27 December 2026)
+
+4,000,000 rounds of the proved walk from this machine's start, each with a proved lower bound on its steps:
+`blank_runs_long1` ([`lean/FarLongE.lean`, `lean/Far.lean`](../1RB0RE_1LC0RA_0LD0LB_1RE0LB_1RF---_0RB0RC/README.md), `lean/check_long.sh` there, 5 minutes for the
+three machines with this table, `native_decide`).
+
 ## How rarely the walk falls back (27 December 2026)
 
 Lean now bounds how often the walk of this table leaves its map (`rare`, [`lean/Rare.lean`](../1RB0RE_1LC0RA_0LD0LB_1RE0LB_1RF---_0RB0RC/README.md) in the folder of

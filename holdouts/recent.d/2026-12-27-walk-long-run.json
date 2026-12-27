@@ -1,0 +1,13 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "progress",
+ "title": "Three machines with one table: no halt in 10^250000 steps, proved in Lean",
+ "text": "These three machines share a table and follow one proved rule on a few numbers, a Collatz-like walk. Now each round of the rule also has a proved minimum number of steps. 4,000,000 rounds, run with exact numbers inside Lean, give 10^250000 steps without a halt for each machine; before, Lean had 10^14 to 10^22. Whether they ever halt stays open.",
+ "rests": "Lean, compiled evaluation (native_decide)",
+ "machines": [
+  "1RB0RE_1LC0RA_0LD0LB_1RE0LB_1RF---_0RB0RC",
+  "1RB---_0RC0RD_1LD0RF_0LE0LC_1RA0LC_1RC0RA",
+  "1RB0LD_1RC---_0RD0RE_1LE0RF_0LA0LD_1RD0RB"
+ ]
+}

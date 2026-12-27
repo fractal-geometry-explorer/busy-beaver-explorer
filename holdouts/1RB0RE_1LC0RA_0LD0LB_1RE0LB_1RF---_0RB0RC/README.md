@@ -212,6 +212,14 @@ python3 holdouts/1RB0RE_1LC0RA_0LD0LB_1RE0LB_1RF---_0RB0RC/py/walk_lean.py machi
 g++ -O3 -march=native -o walkfast holdouts/1RB0RE_1LC0RA_0LD0LB_1RE0LB_1RF---_0RB0RC/c/walkfast.cpp && ./walkfast A 100000008    # also E, D; 5 to 10 minutes each, 3000000 takes 1 s
 ```
 
+## No halt in 10^250000 steps, in Lean (27 December 2026)
+
+`lean/Walk.lean` now also bounds the steps: a round that ends in tail `Q h k` has made `k` sweeps whose lengths grow by 16
+steps each, so it takes at least `k * k` steps (`sw`, `Ok`, `orbit_lo`; kernel, every size). `lean/Far.lean` runs the walk with
+exact integers and turns the last `k` into a number of steps without a halt (`count_sound`, `count_sound1`, `count_sound2`:
+this machine and the two others with the table). `check_long.sh` (5 minutes, `native_decide`): 4,000,000 rounds for each of
+the three, 10^250000 steps. The time grows like the square of the number of rounds; the exponent grows by 0.065 a round.
+
 ## How rarely the walk falls back (27 December 2026)
 
 **Lean (`rare`, `lean/Rare.lean`, kernel).** At a tail Q the walk has one number n = 2k + 2 or 2k + 3 (`Qn`). Take a state right after a push,

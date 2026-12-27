@@ -48,16 +48,16 @@
    "where": "<code>blank_runs_native</code>, <code>lean/Blank.lean</code>"
   },
   {
-   "level": "native",
-   "title": "No halt in the first 10<sup>151</sup> steps",
-   "text": "A run that keeps the lengths of long runs of equal blocks as unknowns. What the head does between two visits of the same place is worked out once, for all lengths that meet its conditions, and used again whenever they are met; a pattern that only changes the lengths by fixed amounts is taken as many times as it fits in one step. Blocks of 8 cells. Every such rule carries its proof, and the theorem holds for any machine. Evaluated by compiled code. It says nothing about later steps.",
-   "where": "<code>tools/lean/far/Runs.lean</code>, <code>tools/lean/TM/SymFact.lean</code>, <code>tools/lean/TM/SymRun.lean</code>"
-  },
-  {
    "level": "kernel",
    "title": "No halt in the first 10<sup>100</sup> steps, by Lean&rsquo;s kernel alone",
    "text": "Lean&rsquo;s kernel checks a table of 118 rules, each for a stretch of tape of any length around the head, and then runs the table for 17,408 uses of rules from the blank tape. This is further than the compiled runs above, and it does not trust the compiler.",
    "where": "<code>long_run</code>, <code>lean/LongKernel.lean</code>; <code>Tab.Reached.runs</code>, <code>tools/lean/TM/RuleTable.lean</code>"
+  },
+  {
+   "level": "native",
+   "title": "No halt in the first 10<sup>250000</sup> steps",
+   "text": "4,000,000 rounds of the proved walk, run with exact integers from the state that the machine reaches from blank tape. A round that ends with the number <code>k</code> takes at least <code>k&sup2;</code> steps (proved for every size), and in the last round <code>k</code> has more than 125,000 decimal digits. 100 seconds of compiled code. It says nothing about later steps.",
+   "where": "<code>blank_runs_long1</code>, <code>lean/FarLongE.lean</code>; <code>orbit_lo</code>, <code>lean/Walk.lean</code>; <code>count_sound1</code>, <code>lean/Far.lean</code>; checked by <code>lean/check_long.sh</code>, all in the folder of <code>1RB0RE_1LC0RA_0LD0LB_1RE0LB_1RF---_0RB0RC</code>"
   },
   {
    "level": "trusted",
@@ -154,6 +154,7 @@
   ". /etc/profile.d/lean.sh      # after scripts/setup-lean.sh",
   "holdouts/1RB---_0RC0RD_1LD0RF_0LE0LC_1RA0LC_1RC0RA/lean/check.sh",
   "holdouts/1RB0RE_1LC0RA_0LD0LB_1RE0LB_1RF---_0RB0RC/lean/check.sh   # the walk, for all three machines with this table",
+  "holdouts/1RB0RE_1LC0RA_0LD0LB_1RE0LB_1RF---_0RB0RC/lean/check_long.sh   # 10^250000 steps for the three machines, compiled code, 5 min",
   "g++ -O3 -march=native -o walkfast holdouts/1RB0RE_1LC0RA_0LD0LB_1RE0LB_1RF---_0RB0RC/c/walkfast.cpp && ./walkfast E 3000000",
   "python3 holdouts/1RB---_0RC0RD_1LD0RF_0LE0LC_1RA0LC_1RC0RA/py/rules.py   # re-proves the modes (symtm)",
   "python3 holdouts/1RB---_0RC0RD_1LD0RF_0LE0LC_1RA0LC_1RC0RA/py/modes.py 1e9   # the modes against the C simulator"
@@ -182,9 +183,9 @@
     "text": "At most this share of starting numbers from 40000&middot;v<sup>3</sup> on ever falls back within the window of rounds counted. Proved in Lean for every v."
    },
    {
-    "level": "trusted",
-    "value": "2.09&middot;10<sup>11,595</sup> steps",
-    "text": "No halt in the run-length accelerator (proved cycle jumps, best-mode driver: every block size, back window, motif tape and rule option tried, switched when the run stalls)."
+    "level": "native",
+    "value": "10<sup>250000</sup> steps",
+    "text": "No halt, proved in Lean: 4,000,000 rounds of the proved rule. The first 10,000 steps are checked by the kernel alone."
    },
    {
     "level": "kernel",
