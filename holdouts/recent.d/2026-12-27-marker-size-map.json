@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "lean",
+ "title": "A marker machine as a map on sizes: no halt in 10^4000 steps",
+ "text": "In 1RB1RF_1LC1LF_---1LD_1LE0RA_1RE1LB_1RD0LD one passage of the head past a marker is now a single operation on block sizes: divide by 4, multiply by 5, and the remainder decides the next marker. The map is proved in Lean for all sizes. With it Lean proves that the machine does not halt in the first 10^4000 steps (before: 10^360). It stays open.",
+ "rests": "Lean (kernel for the map, native_decide with compiled code for the long run)",
+ "machines": [
+  "1RB1RF_1LC1LF_---1LD_1LE0RA_1RE1LB_1RD0LD"
+ ]
+}

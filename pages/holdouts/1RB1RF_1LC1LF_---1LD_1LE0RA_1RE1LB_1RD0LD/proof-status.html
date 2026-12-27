@@ -141,6 +141,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>eat</code>, <code>walk</code>, <code>reflect</code>, <code>carry_reset</code>, <code>mark3_even</code>, <code>mark3_odd</code>, <code>mark6_even</code>, <code>mark6_odd</code>, <code>lean/Excursion.lean</code></p>
       </div>
       <div class="card">
+        <h3>The map on sizes</h3>
+        <p>One passage of the head past a marker is one operation on numbers: with a gap of x digits 2 in front of the marker and b = 4k + r digits 2 on the other side, either b is used up and leaves 5k + 0, 2, 3 or 5 digits and a new marker, or the gap and the marker are used up and give 5x + m + 4 digits. Proved for all sizes.</p>
+        <p class="where"><code>stop0</code> to <code>stop3</code>, <code>pass</code>, <code>sig_go</code>, <code>lean/SizeMap.lean</code></p>
+      </div>
+      <div class="card">
         <h3>It can only halt on untouched tape at the left end</h3>
         <p>Mark the cells the head has never visited. If the run from blank tape halts, then at the halt the cell under the head and every cell to its left have never been visited. The proof is a certificate of 880 local situations, checked by the kernel against a general theorem.</p>
         <p class="where"><code>halt_untouched</code>, <code>lean/Untouched.lean</code>, <code>tools/lean/TM/Untouched.lean</code></p>
@@ -154,9 +159,9 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>blank_runs_native</code>, <code>lean/Blank.lean</code></p>
       </div>
       <div class="card">
-        <h3>No halt in the first 10<sup>360</sup> steps</h3>
-        <p>A simulator on whole blocks, proved in Lean for every start, runs 15 million operations from blank tape. The kernel alone gives 10<sup>9</sup> steps.</p>
-        <p class="where"><code>long_run</code>, <code>lean/LongBound.lean</code>; <code>go_run</code>, <code>short_run</code>, <code>lean/LongRun.lean</code></p>
+        <h3>No halt in the first 10<sup>4000</sup> steps</h3>
+        <p>A simulator on sizes of whole blocks, proved in Lean for every start, runs 110 million operations from blank tape (compiled code). The kernel alone gives 10<sup>9</sup> steps.</p>
+        <p class="where"><code>long_run</code>, <code>lean/LongBound.lean</code>; <code>frun_counts</code>, <code>lean/SizeMap.lean</code>; <code>short_run</code>, <code>lean/LongRun.lean</code></p>
       </div>
     </div>
     <h3><span class="tag t-comp">trusted</span> Computed, not proved</h3>

@@ -173,7 +173,7 @@ tie the two halting questions. All pairs of this kind: [`two-starts`](../two-sta
 ## The excursions, exactly (27 December 2026)
 
 **What is new.** An excursion is no longer a black box. It is a short list of operations on whole blocks, proved in Lean for blocks of every size; from them follow one
-excursion that resets the tape and four that halt, for every size, and a proved run of more than 10^360 steps. The machine stays **open**.
+excursion that resets the tape and four that halt, for every size, and a proved run (now 10^4000 steps, see the next section). The machine stays **open**.
 
 **The map** (`lean/StackMap.lean`, kernel). Write each half of the tape as the list of its digits, each less by 1, nearest first: the digit 2 (`110`) is the number 1, the signal is
 the number 0, the marker 3 is the number 2. Twenty-two rules of at most 13 steps, on two such lists, are the whole machine. `halts_iff_map`: the machine halts from blank tape iff the
@@ -207,14 +207,41 @@ The first line was known from 38 sizes, the others from the table of halting tai
 n below 4x + 40 that halt before the head is back at the left end (`py/excursions.py law`).
 
 **A long run** (`lean/LongRun.lean`). A simulator that uses `eat` and `walk` on whole blocks, proved for every start (`go_run`). No halt in 10^9 steps by the kernel alone (`short_run`),
-in 10^100 steps with `native_decide` (`medium_run`, in `check.sh`), and in **10^360 steps** with `native_decide` (`long_run`, `lean/LongBound.lean`, 15 million operations, about 100
-seconds, `check_big.sh`). The same simulator, compiled, went on past 10^1650 steps (300 million operations, 6 minutes; `lean/FarRun.lean`) without a halt (computed, not a Lean theorem). The step counts are lower bounds.
+in 10^100 steps with `native_decide` (`medium_run`, in `check.sh`), and in 10^360 steps with 15 million operations (now 10^4000, see the next section). The same simulator, compiled, went on past 10^1650 steps (300 million operations, 6 minutes; `lean/FarRun.lean`) without a halt (computed, not a Lean theorem). The step counts are lower bounds.
 
 **What is still open.** Whether the run ever meets one of the exact sizes. The halting sizes are single values of n, next to values that do no harm, so no inequality keeps the run away from them.
 
     holdouts/1RB1RF_1LC1LF_---1LD_1LE0RA_1RE1LB_1RD0LD/lean/check.sh && holdouts/1RB1RF_1LC1LF_---1LD_1LE0RA_1RE1LB_1RD0LD/lean/check_big.sh
     python3 holdouts/1RB1RF_1LC1LF_---1LD_1LE0RA_1RE1LB_1RD0LD/py/excursions.py check
     python3 holdouts/1RB1RF_1LC1LF_---1LD_1LE0RA_1RE1LB_1RD0LD/py/excursions.py law
+
+## The map on sizes, and no halt in 10^4000 steps (27 December 2026, later)
+
+**The map** (`lean/SizeMap.lean`, kernel, for all sizes). At most turns the head has a marker 3, a block of x digits 2 and the next marker m on one side, and a block of
+b digits 2 on the other. Then the whole passage up to the next such turn is one operation on the sizes. Write b = 4k + r with r = 0, 1, 2, 3.
+
+| case | the gap x in front of the marker becomes | the other side | Lean |
+|---|---|---|---|
+| k < x, r = 0 | 5k digits, a new 6, x − k − 1 digits | b is used up | `stop0` |
+| k < x, r = 1 | 5k + 2 digits, a new 6, x − k − 1 digits | b is used up, the next block loses 1 | `stop1` |
+| k < x, r = 2 | 5k + 3 digits, a new 3, x − k − 1 digits | b is used up | `stop2` |
+| k < x, r = 3 | 5k + 5 digits, a new 3, x − k − 1 digits | b is used up, the next block loses 1 | `stop3` |
+| b ≥ 4x + 2m/3 + 4, m = 3, 6, 9, ... | gap and marker are gone, the next gap is in front | a new block of 5x + m + 4 digits, behind it the other b − 4x − 2m/3 − 4 | `pass` |
+
+(In the last row the digit directly behind the new block grows by 1: a 2 becomes a 3.) So the tape is two stacks of
+numbers, and each operation divides the top number of one stack by 4 and multiplies by 5. The remainder decides which marker is written. In a run of
+20 million operations this map covers 95% of them; the rest are walks and turns at the two ends.
+
+**No halt in 10^4000 steps** (`long_run`, `lean/LongBound.lean`, `native_decide` with compiled code, 110 million operations, `check_big.sh`). The bound before was 10^360. The step count is a lower
+bound, taken from the walks alone. The work grows like the square of the number of digits: the tape has about as many markers as its length has binary digits, and an excursion visits a good part of them.
+
+**How close it comes.** In the four halting kinds above, the block on the growing side is the last one there and b − 4x is 6, 7, 8 or 9. In a run of 20 million
+operations (`py/sizes.py run 40`, blocks of up to 2^2966 digits) the last block was in use 9,904 times, and 5,769 times it was long enough for the gap (b ≥ 4x). The smallest values of
+b − 4x were 3, 10, 39, 48, 176, 537, 622 and 985, all with gaps x below 100. This supports the guess that the machine never halts, and proves nothing.
+
+    holdouts/1RB1RF_1LC1LF_---1LD_1LE0RA_1RE1LB_1RD0LD/lean/check.sh && holdouts/1RB1RF_1LC1LF_---1LD_1LE0RA_1RE1LB_1RD0LD/lean/check_big.sh
+    python3 holdouts/1RB1RF_1LC1LF_---1LD_1LE0RA_1RE1LB_1RD0LD/py/sizes.py check        # 30 s
+    python3 holdouts/1RB1RF_1LC1LF_---1LD_1LE0RA_1RE1LB_1RD0LD/py/sizes.py run 40
 
 ## Pages
 
