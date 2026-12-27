@@ -38,6 +38,7 @@ F0 is the only halting transition. F is entered only from B1 (`enter_F`). B is e
   `outR_eq_LT`, `outWord_running_xor`, `round_trip`, `left_sweep2`, `round_trip2`, `outWord2_running_xor`).
 - **Kernel / native** (`lean/Blank.lean`): the halting configurations; no halt in 10^4 / 10^7 steps.
 - **Kernel** (`lean/ListProg.lean`): the whole machine as a list program of two rules, and `halts_iff`.
+- **Kernel** (`lean/FoldMany.lean`): 2^j round trips as one operation; **native** (`lean/FoldFar.lean`): no halt in 10^17 steps.
 - **Trusted** (C): no halt in 1.01·10^13 steps (`c/listprog.c`); no halt in 10^11 steps (`c/longrun.c`); what A sees when it reads 0 (`c/evt.c`); the round trip is
   a running XOR on 4-cell letters (`py/xor_check.py`, 2·10^8 steps).
 - **Heuristic**: the 4k+3 block form at the left end.
@@ -182,8 +183,28 @@ This is a measurement; it is not proved that a halt must come this way.
 
 `lean/Far.lean` gives every step of the list program its exact number of machine steps (`nextT_sound`, for every stack and every list).
 `lean/ListFar.lean` then runs the list program for 2,240,000 stops with compiled code: **no halt within the first 10^12 steps**
-(`runs_1e12`, `native_decide`; before this, Lean had 10^7). The count agrees with `c/listprog.c`, whose own run of 1.01·10^13 steps stays the longest
-one, but rests on a C program.
+(`runs_1e12`, `native_decide`; before this, Lean had 10^7). The count agrees with `c/listprog.c`, whose own run of 1.01·10^13 steps
+rests on a C program.
+
+### Many round trips at once: a proved run of 10^17 steps
+
+One round trip replaces the word of letters by its running XOR (above), and a running XOR is linear. So 2^j round trips of a long word
+can be done with a short one. Cut the word into chunks of 2^j letters, leaving out some letters at each end. The two ends only ever see the XOR of
+all chunks. Run the machine for 2^j trips with that XOR as the whole middle part. Then the new chunks of the long word are the
+running XOR of the old ones, chunk by chunk, started from (old XOR) xor (new XOR). The short word is treated in the same way with chunks of half
+the length, so the work for 2^j trips is close to 2^j trips of a word of a few hundred letters.
+
+* `lean/Fold.lean` is the program. `lean/FoldWord.lean`, `lean/FoldTrip.lean`, `lean/FoldMany.lean` prove it for every tape of this
+  shape (`trip_ok`, `run_ok`, `big_ok`; kernel): both modes of the way back, both ends of the tape, and a lower bound for the number of steps
+  (at least 12 for each letter in each trip).
+* A million trips take about 10 seconds, and the time grows only in proportion to the number of trips. The run of 10^12 steps of the previous section
+  takes 5 seconds this way (40 minutes before).
+* `lean/FoldFar.lean`: **no halt within the first 10^17 steps** (`runs_1e17`, `native_decide`, 26 minutes). The plain simulator makes the first 3,005,323
+  steps; the fast run takes over with a word of 485 letters.
+* At the end of that run the word has 128,917,300 letters (142,605,856 trips), and there are 88 cells left of it.
+  Between the big operations these left ends never had more than 179 cells. They were looked at after each operation of 2^j trips only, not after every trip.
+
+The method does not decide the machine: it needs the ends to be run trip by trip, and nothing in it bounds the stack.
 
 ## Open, and next steps
 
@@ -208,6 +229,9 @@ happens before the blocks run out.
 | `lean/OneBlock.lean` | one long block turns into a row of blocks 3 and halts (kernel) |
 | `lean/Far.lean` | the list program with exact step counts (kernel) |
 | `lean/ListFar.lean`, `lean/check_far.sh` | no halt within 10^12 steps (compiled code, about 40 minutes) |
+| `lean/Fold.lean` | the fast run: 2^j round trips as one operation on the word |
+| `lean/FoldWord.lean`, `lean/FoldTrip.lean`, `lean/FoldMany.lean` | its proof, for every tape of this shape (kernel) |
+| `lean/FoldFar.lean`, `lean/check_fold.sh` | no halt within 10^17 steps (compiled code, about 25 minutes) |
 | `c/uniform.c` | the longest uniform stretch of the tape along the run |
 | `c/listprog.c` | the list program with exact step counts: against the machine, or alone for a long run |
 | `py/invariants.py` | the search for a conserved quantity of the list program |
@@ -236,6 +260,7 @@ of: A with 0 under the head, 1 right, 0 two right.
 ```sh
 . /etc/profile.d/lean.sh && holdouts/1RB0LC_1LC0RF_1LD1RC_1LA0RE_1LB1RD_---0RD/lean/check.sh
 holdouts/1RB0LC_1LC0RF_1LD1RC_1LA0RE_1LB1RD_---0RD/lean/check_far.sh      # the run of 10^12 steps, about 40 minutes
+holdouts/1RB0LC_1LC0RF_1LD1RC_1LA0RE_1LB1RD_---0RD/lean/check_fold.sh     # the fast run of 10^17 steps, about 25 minutes
 cd holdouts/1RB0LC_1LC0RF_1LD1RC_1LA0RE_1LB1RD_---0RD/c
 gcc -O2 -o longrun longrun.c && ./longrun 1RB0LC_1LC0RF_1LD1RC_1LA0RE_1LB1RD_---0RD 100000000000      # about 20 minutes
 gcc -O2 -o runhist runhist.c && ./runhist 1RB0LC_1LC0RF_1LD1RC_1LA0RE_1LB1RD_---0RD 10000000000
