@@ -1,0 +1,14 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "bound",
+ "title": "Four one-bit chains: no halt in 10^55 to 10^58 steps",
+ "text": "In four holdouts a round trip of the head is one signal sent through a chain of identical one-bit cells. Lean now runs whole periods of that chain with the signals packed four to a byte and eight cells at a time. The bounds rise from about 10^40 steps to 2.7*10^55 for three of them and to 2.8*10^58 for 1RB0RB_1RC1RA_0LD1LC_0RA1LE_1LF0LC_---1LA. For 1RB1LD_1RC0RC_1LD1RB_1LF0LE_0LA1LE_---1LB a model halts at about 1 in 20 of the times the signal reaches the left end, so it probably halts, far out of reach. All four stay open.",
+ "rests": "Lean with native_decide (blank_runs_packed); the chance per arrival rests on a model",
+ "machines": [
+  "1RB1LD_1RC0RC_1LD1RB_1LF0LE_0LA1LE_---1LB",
+  "1RB0RB_1LC1RA_1LF0LD_0LE1LD_1LA1LC_---1LA",
+  "1RB0RB_1LC1RA_1LF0LD_0LE1LD_1RA1LC_---1LA",
+  "1RB0RB_1RC1RA_0LD1LC_0RA1LE_1LF0LC_---1LA"
+ ]
+}

@@ -230,6 +230,8 @@ work.
 |---|---|---|
 | the method: `m` cells fed `r · 2^d` copies of `W` are back where they started and let through `r` copies of what `wfold` computes; if that, run through the rest of the word, lets nothing out, nothing leaves the word in the first `3 · 2^d` sweeps | kernel | `wfold_run`, `window_quiet`, `window_of_check`, `lean/Window.lean` |
 | at zone step 3·10^7, cut after 135 cells: `d = 63` and nothing leaves the word, so no halt and no reset in the next `3 · 2^63` sweeps; every sweep takes at least `4n` steps, so **no halt in the first 1.5·10^39 steps from blank tape** | native | `window_runs`, `blank_runs_window`, `lean/WindowRun.lean` |
+| the same with four events to a byte and eight cells at a time by a table that the check itself compares with the definition; the last stream is fed several times to the rest of the word (`N` rounds) | kernel | `stage_ok`, `drains_ok`, `packed_quiet`, `lean/PackedWindow.lean` |
+| at zone step 3·10^6, cut after 184 cells, 8 rounds: nothing leaves the word in the next `3 · 2^90` sweeps, so **no halt in the first 2.7·10^55 steps from blank tape** (about 11 minutes, 7 GB) | native | `packed_runs`, `blank_runs_packed`, `lean/PackedRun.lean` |
 | cut after 161 cells: `d = 77`, nothing leaves the word in the next `3 · 2^77` ≈ 4.5·10^23 sweeps (about 4·10^47 steps from blank tape) | trusted | `c/window.c` in the folder of `1RB0RB_1LC1RA_1LF0LD_0LE1LD_1LA1LC_---1LA` |
 | the window run agrees with the sweep-by-sweep run of `c/window.c check` (the number of events reaching every cut, over `3 · 2^29` sweeps), and on random words with `c/xs.c` on the first event that leaves | trusted | `c/window.c` |
 
@@ -260,8 +262,27 @@ reaches the left end (`mstep_ok`, `mstep_halt`); the length of the block of word
 first 1.7·10^15 steps. Proved in Lean (kernel): the zone orbit is a cascade of one-bit cells, periodic on every prefix
 of its word, so one period of the word decides halting (`never_halts_of_quiet`). Trusted runs from the Lean state, with an extrapolated
 speed of the disturbance: the next arrival at the left end comes at the 17,532nd sweep that gets through the new zone,
-and it is not a halt. Compiled evaluation by windows of the cascade (`lean/WindowRun.lean`): **no halt in the first 1.5·10^39 steps**; trusted C windows reach `3 · 2^77` sweeps from zone step 3·10^7. Nothing is known that keeps the leftmost block from
+and it is not a halt. Compiled evaluation by windows of the cascade, on packed streams (`lean/PackedRun.lean`): **no halt in the first 2.7·10^55 steps**. Nothing is known that keeps the leftmost block from
 being a lone 1 when a pass arrives, and nothing that forces it.
+
+## How likely an arrival is to halt (measured on a model)
+
+An event leaves the last cell either as a reset or as a halt, so every arrival at the left end is a chance to halt. How often it does was measured
+with the zone-alone model (`c/zone.c` in the folder of `1RB0RB_1LC1RA_1LF0LD_0LE1LD_1LA1LC_---1LA`), started from trigger 1,000 with two blocks of
+the word swapped (`MUT=1` to `120`). In 114 of the 120 runs the model halted within the 60 seconds given. Many swaps lead to the same run: the 114
+halts are 59 different ones, with 1,090 arrivals that did not halt before them, so **about 1 arrival in 20 halts** (59 of 1,149).
+
+For comparison, feed events to a row of cells whose bits are independent fair coins. From the table of *The cascade* the numbers of `P 1`, `P 0` and
+`F` that go on are `(P1 + P0)/2`, `P1/2` and `P0/2`. The stream that survives shrinks by the factor `(1 + √5)/4 ≈ 0.809` per cell, which is the 19%
+absorbed per cell found in *Windows of the cascade*, and with a last cell of the same kind 19% of the events that leave would be an `F`. The
+arrivals halt less often than that, so the leftmost letters are not random coins.
+
+If the real arrivals behave like the model's and never stop coming, the machine halts in the end. The next arrival is a reset (*Two zones*,
+extrapolated), and the halt would lie far beyond any run. This is a heuristic, not a proof.
+
+```sh
+for s in $(seq 1 120); do MUT=$s timeout 60 ./zone 1RB1LD_1RC0RC_1LD1RB_1LF0LE_0LA1LE_---1LB E C 1111 1000 1e8 quiet | tail -1; done
+```
 
 ## What is proved
 
@@ -287,6 +308,7 @@ being a lone 1 when a pass arrives, and nothing that forces it.
 | the disturbance from the new zone moves about two cells per pass (first differing event at cell 156: 42); the old zone alone first lets a sweep through at its tick 17,532, a reset | trusted | `c/cascade.c` in the folder of `1RB0RB_1LC1RA_1LF0LD_0LE1LD_1LA1LC_---1LA`, from `lean/DumpState.lean` |
 | one period at a time: the window method (`wfold`) | kernel | `wfold_run`, `window_quiet`, `window_of_check`, `lean/Window.lean` |
 | nothing leaves the word for `3 · 2^63` sweeps from zone step 3·10^7; no halt in the first 1.5·10^39 steps | native | `window_runs`, `blank_runs_window`, `lean/WindowRun.lean` |
+| nothing leaves the word for `3 · 2^90` sweeps from zone step 3·10^6; no halt in the first 2.7·10^55 steps | native | `packed_runs`, `blank_runs_packed`, `lean/PackedRun.lean` |
 | nothing leaves the word for `3 · 2^77` sweeps (cut after 161 cells); the front moves about 3.3 cells per doubling; the old zone gets only background events (79 so far, about 1.35 per doubling) | trusted | `c/window.c`, `c/passtimes.c` in the folder of `1RB0RB_1LC1RA_1LF0LD_0LE1LD_1LA1LC_---1LA` |
 
 ## For later
@@ -314,6 +336,7 @@ gcc -O2 -o z1 holdouts/1RB0RB_1LC1RA_1LF0LD_0LE1LD_1LA1LC_---1LA/c/z1.c && ./z1 
 gcc -O2 -o window holdouts/1RB0RB_1LC1RA_1LF0LD_0LE1LD_1LA1LC_---1LA/c/window.c && ./window /tmp/state.txt 161 timeline    # windows of the cascade, CAP=2.3e9 for this cut
 ./window /tmp/state.txt 56 check 1610612736    # against the sweep-by-sweep run
 gcc -O2 -o passtimes holdouts/1RB0RB_1LC1RA_1LF0LD_0LE1LD_1LA1LC_---1LA/c/passtimes.c && ./passtimes /tmp/state.txt 129    # the sweeps of the events into the old zone
+tools/lean/check_native.sh holdouts/1RB1LD_1RC0RC_1LD1RB_1LF0LE_0LA1LE_---1LB/lean "Machine.lean Blank.lean Rules.lean Sweep.lean Reduce.lean Xor.lean Bits.lean Zone.lean Cascade.lean ZoneCascade.lean Window.lean PackedWindow.lean" PackedRun.lean    # the long run: about 11 minutes, 7 GB
 ```
 
 ## Pages

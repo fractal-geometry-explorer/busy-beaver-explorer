@@ -201,6 +201,8 @@ work.
 |---|---|---|
 | the method: `m` cells fed `r · 2^d` copies of `W` are back where they started and let through `r` copies of what `wfold` computes; if that, run through the rest of the word, lets nothing out, nothing leaves the word in the first `3 · 2^d` sweeps | kernel | `wfold_run`, `window_quiet`, `window_of_check`, `lean/Window.lean` |
 | at zone step 3·10^7, cut after 138 cells: `d = 66` and nothing leaves the word, so no halt and no reset in the next `3 · 2^66` sweeps; every sweep takes at least `4n` steps, so **no halt in the first 1.4·10^40 steps from blank tape** | native | `window_runs`, `blank_runs_window`, `lean/WindowRun.lean` |
+| the same with four events to a byte and eight cells at a time by a table that the check itself compares with the definition; the last stream is fed several times to the rest of the word (`N` rounds) | kernel | `stage_ok`, `drains_ok`, `packed_quiet`, `lean/PackedWindow.lean` |
+| at zone step 3·10^6, cut after 192 cells, 16 rounds: nothing leaves the word in the next `3 · 2^95` sweeps, so **no halt in the first 2.8·10^58 steps from blank tape** (about 11 minutes, 5 GB) | native | `packed_runs`, `blank_runs_packed`, `lean/PackedRun.lean` |
 | cut after 170 cells: `d = 81`, nothing leaves the word in the next `3 · 2^81` ≈ 7.3·10^24 sweeps (about 1·10^50 steps from blank tape) | trusted | `c/window.c` in the folder of `1RB0RB_1LC1RA_1LF0LD_0LE1LD_1LA1LC_---1LA` |
 | the window run agrees with the sweep-by-sweep run of `c/window.c check` (the number of events reaching every cut, over `3 · 2^29` sweeps), and on random words with `c/xs.c` on the first event that leaves | trusted | `c/window.c` |
 
@@ -222,7 +224,7 @@ reaches the left end (`mstep_ok`, `mstep_halt`); the length of the block of word
 first 1.7·10^15 steps. Proved in Lean, with one compiled evaluation: the zone orbit is a cascade of one-bit cells,
 periodic on every prefix of its word; the stranded block stops every event within five cells, so the old zone is
 frozen until the new zone has sent 80,767 events into it, which takes more than 5.3·10^13 sweeps: **no halt in the first
-5.5·10^27 steps**. Compiled evaluation by windows of the cascade (`lean/WindowRun.lean`): **no halt in the first 1.4·10^40 steps**; trusted C windows reach `3 · 2^81` sweeps from zone step 3·10^7. Nothing is known that keeps the leftmost block from
+5.5·10^27 steps**. Compiled evaluation by windows of the cascade, on packed streams (`lean/PackedRun.lean`): **no halt in the first 2.8·10^58 steps**. Nothing is known that keeps the leftmost block from
 being a lone 1 when a pass arrives, and nothing that forces it.
 
 ## What is proved
@@ -250,6 +252,7 @@ being a lone 1 when a pass arrives, and nothing that forces it.
 | **no halt in the first 5.5·10^27 steps** | native | `blank_runs_shield`, `lean/Shield.lean` |
 | one period at a time: the window method (`wfold`) | kernel | `wfold_run`, `window_quiet`, `window_of_check`, `lean/Window.lean` |
 | nothing leaves the word for `3 · 2^66` sweeps from zone step 3·10^7; no halt in the first 1.4·10^40 steps | native | `window_runs`, `blank_runs_window`, `lean/WindowRun.lean` |
+| nothing leaves the word for `3 · 2^95` sweeps from zone step 3·10^6; no halt in the first 2.8·10^58 steps | native | `packed_runs`, `blank_runs_packed`, `lean/PackedRun.lean` |
 | nothing leaves the word for `3 · 2^81` sweeps (cut after 170 cells); the front moves about 3.3 cells per doubling | trusted | `c/window.c`, `c/passtimes.c` in the folder of `1RB0RB_1LC1RA_1LF0LD_0LE1LD_1LA1LC_---1LA` |
 
 ### Exact reduction (Lean)
@@ -286,6 +289,7 @@ gcc -O2 -o xs holdouts/1RB0RB_1LC1RA_1LF0LD_0LE1LD_1LA1LC_---1LA/c/xs.c && ./xs 
 gcc -O2 -o z1 holdouts/1RB0RB_1LC1RA_1LF0LD_0LE1LD_1LA1LC_---1LA/c/z1.c && ./z1 /tmp/state.txt    # the old zone alone while the stranded block lasts
 gcc -O2 -o window holdouts/1RB0RB_1LC1RA_1LF0LD_0LE1LD_1LA1LC_---1LA/c/window.c && ./window /tmp/state.txt 170 timeline    # windows of the cascade, CAP=2.3e9 for this cut
 ./window /tmp/state.txt 56 check 1610612736    # against the sweep-by-sweep run
+tools/lean/check_native.sh holdouts/1RB0RB_1RC1RA_0LD1LC_0RA1LE_1LF0LC_---1LA/lean "Machine.lean Blank.lean Rules.lean Sweep.lean Reduce.lean Xor.lean Bits.lean Zone.lean Cascade.lean ZoneCascade.lean Window.lean PackedWindow.lean" PackedRun.lean    # the long run: about 11 minutes, 5 GB
 ```
 
 ## Pages
