@@ -34,6 +34,12 @@ The explainer page replays this map in the browser (rule viewer on the real mach
 
 The sections below are the earlier, partial description (a different phase of the same rounds); the event map above supersedes it.
 
+**No halt in the first 10^10,000,000 steps, proved** (27 December 2026, `lean/Walk.lean`, `lean/WalkRun.lean`). An event only looks at the last two binary digits
+of the blocks and at whether they are small. So all blocks can be kept as m·n + b with one common number n, whose digits are read from the end, two at a time (`ev_ok`);
+when every m is a multiple of the smallest one, that block becomes the new n. This makes the run a walk on one number (`tools/lean/TM/CommonWalk.lean`, shared with the
+other machine of the pair), and `tools/lean/TM/FallWalk.lean` does many events at once: the last half of the digits decides the first half of the events, and so on down.
+The first 30,000 events are made one by one, the rest in jumps, until a block is longer than 10^10,000,000 (`native_decide`, 20 minutes, `lean/check_walk.sh`).
+
 ## What it does
 
 After the start the tape is always a handful of long blocks of 1s, separated by gaps of one, two or four 0s, e.g. `1^1840 0 1^1387 0 1^1041 0^2 1^780 0^4 1^2338 0 1` at step 298,989,466. Everything the machine does is arithmetic on these block lengths.
@@ -95,4 +101,5 @@ start, 169 right), 12,317 ones.
 
 ```sh
 . /etc/profile.d/lean.sh && holdouts/1RB1LD_1LC0RC_0RF1RA_0LE1LA_1RC0LA_---0RB/lean/check.sh
+holdouts/1RB1LD_1LC0RC_0RF1RA_0LE1LA_1RC0LA_---0RB/lean/check_walk.sh      # 10^10,000,000 steps, 20 minutes
 ```
