@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "analysis",
+ "title": "1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LF---_0RD1LB: one colliding pair in front of the right end",
+ "text": "In 1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LF---_0RD1LB a colliding pair in front of the right end is not yet covered. A search that only knows which rhythms a pair can send finds a halt after 10 visits. But 200,000 random real tapes of this kind do not halt on the plain machine. The machine stays open.",
+ "rests": "trusted computation for the search, plain simulation for the tapes",
+ "machines": [
+  "1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LF---_0RD1LB"
+ ]
+}

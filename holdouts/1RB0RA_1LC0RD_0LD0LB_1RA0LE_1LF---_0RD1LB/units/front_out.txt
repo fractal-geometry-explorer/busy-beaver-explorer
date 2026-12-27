@@ -54,5 +54,16 @@ from 10^10 steps, groups of 3 or more with whole units behind: times, first and 
   3v 6 6u 12 4v: 4772, 1232114198399 to 1249077016601, 8, 0
   5u 12 1u 12 4v: 1199, 1227866774247 to 1232105946047, 8, 0
   6u 12 4v 8 1u: 1164, 629868729173 to 632896027681, 11, 0
+from 10^10 steps, groups of 3 or more with close groups in front: close groups, in the middle (1) or the right end (0), whole units between the last of them and the group (20: 20 or more): times
+  1 0 0: 415
+  1 0 1: 87
+  1 0 3: 770
+  1 0 5: 371
+  1 0 6: 91
+  1 0 9: 672
+  1 0 15: 595
+  1 0 20: 715
+  2 0 0: 341
+  2 1 1: 268
 with 4 or more close groups in front, 1 times: 0u 232 1v 468 0u 12 4v 112 1u 146 0v 6 2u 74 0u 62 0v 10 2v 46 3v 2 6u 20 5u 8 1u 12 4u
 with 4 or more close groups in front, 1 times: 2u 232 1v 468 0u 12 4v 112 1u 146 0v 6 2u 74 0u 62 0v 10 2v 46 3v 2 6u 20 5u 8 1u 12 4u

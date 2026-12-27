@@ -1238,13 +1238,45 @@ sed -n '/in front of a group/,$p' /tmp/front.txt                                
 
 **What this means.** From 10^10 to 10^14 steps every close group of three at the right end is in a state from which the right end, behind a row of units that stay apart and do not come back once they are 20 cells ahead, never halts. With the twenty-fifth pass, the other close groups of this time (12,812 moments) stand in the middle with nothing close in front. So **every close group of three from 10^10 to 10^14 steps is in a situation that is known not to halt as long as the units in front stay apart**: the twentieth and twenty-first passes for the groups in the middle, the right-end search for the others. No result here is a proof, because the units in front do not stay apart for ever.
 
-**What is left.** (1) The collisions in front: the rhythm they send, and that they do not come during the life of a close group, or that the rhythm they send cannot make one halt. (2) The groups before 10^10 steps, which are covered only by the plain run.
+**What is left.** See the twenty-seventh pass. (1) The collisions in front: the rhythm they send, and that they do not come during the life of a close group, or that the rhythm they send cannot make one halt. (2) The groups before 10^10 steps, which are covered only by the plain run.
 
 ```sh
 cd holdouts/1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LF---_0RD1LB/units
 g++ -O3 -march=native -std=c++17 -o /tmp/fastrows fastrows.cpp; /tmp/fastrows 1e14 front /tmp/tails.txt > /tmp/front.txt   # 13 minutes
 g++ -O3 -march=native -fopenmp -o /tmp/rightend rightend.cpp; python3 rowrhythms.py 12 L long /tmp/L_
 for c in 28 20 18 16; do python3 righttails.py /tmp/tails.txt $c /tmp/shapes$c.txt; /tmp/rightend right_ends.txt left_units.txt /tmp/L_words.txt $c 140 4e7 /dev/null /tmp/shapes$c.txt 2> /tmp/missing$c.txt; python3 righttails.py /tmp/tails.txt $c /tmp/shapes$c.txt /tmp/missing$c.txt; done   # 15 minutes; righttails_out.txt
+```
+
+## Collisions in front of the right end (27 December 2026, twenty-seventh pass)
+
+The twenty-sixth pass covers the close groups of 10^10 to 10^14 steps as long as the units in front stay apart. This pass looks at the moments when they do not.
+
+**How often (observation).** `fastrows 1e14 front` now lists, for each close group of three from 10^10 steps on, the close pairs in front of it and the whole units between the last pair and the group (`units/front_out.txt`). 4,325 of the 112,889 moments have a close pair in front, all before 3.4·10^12 steps (twenty-fourth pass):
+
+| close pairs in front | where the group is | whole units between the last pair and the group | moments |
+|---|---|---|---|
+| 1 | right end | 0 | 415 |
+| 1 | right end | 1 to 9 | 1,991 |
+| 1 | right end | 15 or more | 1,310 |
+| 2 | right end | 0 | 341 |
+| 2 | middle | 1 | 268 |
+
+**Groups in the middle.** The eleventh pass showed that one colliding pair just in front of three units never halts (`units/tworows.cpp`, complete). The 268 moments in the middle have two pairs, so that result does not cover them.
+
+**The right end behind one colliding pair: the search finds halts (trusted computation).** The set of rhythms behind a row with one colliding pair anywhere is known from the eleventh pass: 2,506 words of 12 letters, or 25,473 of 16 (`units/rhythmsets.cpp`). Fed with these rhythms instead of those of a row that stays apart, the right-end search does not close: 15,983 halts with the cut at 20, 18,751 with the cut at 28. With the new last argument `path`, `rightend.cpp` prints the first one. It starts from the right end `11100101010` of the real run and halts on the 10th visit, with words of 12 and of 16 letters alike (`units/pairend_out.txt`). The search only knows which words a pair can send, not whether a real pair sends them just when the right end is in these shapes. So this is a halt of the method, not yet of the machine.
+
+**Random tapes do not halt (plain simulation).** `units/pairend.cpp` builds rows of blank, up to 6 units far apart, two units with 4 to 15 free cells between them, up to 3 units, and one of the 7 right ends, and runs the plain machine from the left for 2 million steps. 200,000 rows: no halt. The same program halts the ten-unit row of the twenty-second pass after 86,364 steps, as `tenunits.py` does.
+
+**What this means.** The 4,057 moments with one or two pairs in front of the right end (and the 268 in the middle) are not covered by any search so far. For the right end, sets of words are too coarse: the halt above uses a word that a pair can send, but a real pair would also have to send it at the right moment. No real tape has done this.
+
+**What is left.** (1) A search that follows the pair and the right end together, as `tworows.cpp` does for a pair and three units. (2) The groups before 10^10 steps.
+
+```sh
+cd holdouts/1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LF---_0RD1LB/units
+g++ -O3 -march=native -fopenmp -o /tmp/rhythmsets rhythmsets.cpp; g++ -O3 -march=native -fopenmp -o /tmp/rightend rightend.cpp
+grep -v '^000 \|^111 ' closed_units.txt > /tmp/usual.txt; /tmp/rhythmsets /tmp/usual.txt 12 1e6 1 /tmp/E12_ 1 2
+/tmp/rightend right_ends.txt /tmp/usual.txt /tmp/E12_1.txt 28 140 6e7 keep_shapes.txt /dev/null path       # 2 minutes
+g++ -O3 -march=native -o /tmp/pairend pairend.cpp; /tmp/pairend left_units.txt right_ends.txt 50000 11 2000000 6 3   # 9 minutes; pairend_out.txt
 ```
 
 ## Evidence and how to reproduce
