@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "bound",
+ "title": "No halt in the first 10^30,000 steps of 1RB0LA_0RC1RD_0LD1RE_1LA0RF_0RD0LD_1RD---, checked in Lean",
+ "text": "The checked accelerated simulator of the shared Lean library runs 1RB0LA_0RC1RD_0LD1RE_1LA0RF_0RD0LD_1RD--- from blank tape for 10^30,000 steps without a halt. Lean had 10^7 steps for it before. The machine stays open.",
+ "rests": "Lean with native_decide (rsim_long)",
+ "machines": [
+  "1RB0LA_0RC1RD_0LD1RE_1LA0RF_0RD0LD_1RD---"
+ ]
+}
