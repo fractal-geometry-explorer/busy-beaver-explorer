@@ -27,7 +27,7 @@
   "route": "proof",
   "target": "receding",
   "model": "An exact ternary counter of run pairs read mod 4 with transfers that move a long run to the right end; a halt needs D to read 1 after a 1 on an alternating stretch of one cell, i.e. several long runs short at once, and the runs grow while the closest approaches (stretches of 2 or 3 cells) become rarer per trip.",
-  "proof": "An invariant is needed that excludes an x-run and the last run at 2 cells together with certain remainders. Finite automata that see lengths of 16 or more only mod 4 are excluded, because a halt is reachable for them. The same holds for a bound of c + 4 or 1.5 c + 4 cells, c the number of runs behind; 1.75 c + 4 fails as well. The best lead is a rule on short inner runs: at least 4 places apart. It gives no halt up to 17 runs, and the real run keeps it as far as followed. A tighter list of places where a run may get short gives no halt up to 22 runs; a finite automaton for it is being looked for.",
+  "proof": "An invariant is needed that excludes an x-run and the last run at 2 cells together with certain remainders. Finite automata that see lengths of 16 or more only mod 4 are excluded, because a halt is reachable for them. The same holds for a bound of c + 4 or 1.5 c + 4 cells, c the number of runs behind; 1.75 c + 4 fails as well. The best lead is a rule on short inner runs: at least 4 places apart. It gives no halt up to 17 runs, and the real run keeps it as far as followed. A simpler rule does better: a long run gets short only if its left neighbour is long and its right neighbour does not have exactly 2 cells. It gives no halt in 15 million tapes with up to 22 runs, dropping either half gives a halt, and the real run keeps it for 539 million trips. A finite automaton for it has not been found.",
   "basis": "status claims 'How close it comes to halting' (158 of length 2, 17 of length 3 in 3*10^12 steps), 'Every transfer of the first 10^14 steps ends saturated' (218 and 21 in 3,153,668 trips), and 'Tapes with the same residues and short runs halt' (no halt with every long run at least 8); my ratio: 2.2*10^-4 per trip to 3*10^12 steps, 2.5*10^-5 per trip after; one table with three sister machines started in other states; no halt to 10^79 steps, and none of 20,000 runs from blank tape halts when every run of 16 or more cells is redrawn mod 4 at every move",
   "confidence": "low"
  },
@@ -233,8 +233,14 @@
   {
    "level": "heuristic",
    "title": "Runs get short only in a few places",
-   "text": "In 16.2 million trips of the real run, an inner run got below 8 cells only in 19 surroundings (three runs on each side), and only runs of at most 11 cells ever decided how a trip ends. If runs may get short in the listed surroundings only, a search over 27.4 million tapes with up to 22 runs finds no halt, and the last run never gets below 4 cells. A finite automaton that proves this for all tapes was looked for and not found so far. That the real run always keeps to the list is observed, not proved.",
+   "text": "In 16.2 million trips of the real run, an inner run got below 8 cells only in 19 surroundings (three runs on each side), and only runs of at most 11 cells ever decided how a trip ends. If runs may get short in the listed surroundings only, a search over 27.4 million tapes with up to 22 runs finds no halt, and the last run never gets below 4 cells. The list is not complete: the real run used another place in trips 22,746,719, 22,858,256 and 164,442,593. The next claim replaces it by a simple rule.",
    "where": "<code>c/short_contexts.cpp</code>, <code>c/hunt.cpp</code>, <code>c/rule_set.cpp</code>"
+  },
+  {
+   "level": "heuristic",
+   "title": "A simple rule for runs that get short",
+   "text": "Rule: in a trip, a run of 8 or more cells gets short only if the run to its left has 8 or more cells and the run to its right does not have exactly 2. A search over 15 million tapes with up to 22 runs under this rule finds no halt, and the last run never gets below 4 cells. With only one half of the rule there is a halt. The real run keeps the rule in its first 538,836,992 trips (121,711,241 runs tested). That it always does, and that no tape under the rule halts, is not proved.",
+   "where": "<code>c/hunt.cpp</code> (<code>NEXT</code>), <code>c/short_contexts.cpp</code>, <code>py/trip_check.py</code>"
   },
   {
    "level": "open",
