@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "lean",
+ "title": "1RB0RE_1LC0LE: no halt in 10^100000 steps",
+ "text": "The run is made on lists of block sizes. When the tape repeats with only its large numbers changed, one round is replayed with variables and then many rounds are made at once. Lean proves this step with exact step counts, and an evaluation by native_decide shows that the machine does not halt in its first 10^100000 steps. The drain, build and rebuild rounds are now also proved for any list behind them. The machine stays open.",
+ "rests": "native",
+ "machines": [
+  "1RB0RE_1LC0LE_---1LD_1LE1LB_1RA0LF_0RD1LA"
+ ]
+}

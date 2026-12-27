@@ -95,6 +95,18 @@
    "where": "<code>lean/Lists.lean</code> (<code>halts_iff</code>, <code>next_reach</code>, <code>cross</code>, <code>turn0</code>, <code>turn1</code>, <code>crossC</code>), <code>py/lists.py</code>, <code>c/lists.cpp</code>"
   },
   {
+   "level": "native",
+   "title": "No halt in the first 10<sup>100000</sup> steps",
+   "text": "A fast run on lists of runs, proved correct by the kernel with exact step counts: it replays a round once with variables for the large numbers and then makes K rounds at once. The evaluation to 10<sup>100000</sup> steps is by <code>native_decide</code>; 10<sup>6</sup> steps are checked by the kernel alone.",
+   "where": "<code>lean/Fast.lean</code>, <code>lean/FastRun.lean</code>, <code>lean/FastLong.lean</code> (<code>check_big.sh</code>)"
+  },
+  {
+   "level": "kernel",
+   "title": "Drain, build and the rebuild rounds for any lists",
+   "text": "On lists of block sizes: a visit of the left end moves words over any number of separators, two more at the near end, three fewer at the far end, 15 more ones behind; the opening cuts a block of any size into fives; every pass of a rebuild makes one word of two fives. Whatever stands behind can be any list.",
+   "where": "<code>lean/Phases.lean</code> (<code>visit</code>, <code>drain</code>, <code>build</code>, <code>cut_ones</code>, <code>rounds</code>)"
+  },
+  {
    "level": "trusted",
    "title": "The proved rules cover 67% of the first 10<sup>9</sup> steps",
    "text": "Drain, build, the end of a build and the rebuild rules, chosen along the direct run; every predicted tape was met. The rest is mostly the same phases in front of a block that starts with short junk, a different one nearly every time.",
@@ -169,7 +181,7 @@
   {
    "level": "open",
    "title": "Does it halt from blank tape?",
-   "text": "Not known. A halt needs the head in B at the left end with the prefix broken, which none of the observed phase changes does. Next step: the rebuild and the end of a build phase are proved; write the phase rules on the lists of <code>lean/Lists.lean</code>, where any list may stand behind the ones, and find a grammar of level lists (junk words, barriers, the three tails) closed under the rules; with <code>halts_iff_left_edge</code> it would prove non-halting. New small-number shapes still appear (927 local shapes in 15,962 phase changes), so the closure is not yet in sight.",
+   "text": "Not known. A halt needs the head in B at the left end with the prefix broken, which none of the observed phase changes does. Next step: the rebuild and the end of a build phase are proved; write the closing of a rebuild on lists as well, so that a whole phase is one map on lists, and find a grammar of level lists (junk words, barriers, the three tails) closed under the rules; with <code>halts_iff_left_edge</code> it would prove non-halting. New small-number shapes still appear (927 local shapes in 15,962 phase changes), so the closure is not yet in sight.",
    "where": ""
   },
   {
