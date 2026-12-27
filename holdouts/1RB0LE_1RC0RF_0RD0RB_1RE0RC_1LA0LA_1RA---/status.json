@@ -23,7 +23,7 @@
   "route": "proof",
   "target": "unknown",
   "model": "One cycle is a map on the prefix P that uses only K mod 4 (proved) and the remainders of the large gaps inside P. With those remainders taken at random, 5.9 million cycles gave no halt, and the word before the first large gap took only 209 values.",
-  "proof": "Show that the head visits the first word only once per cycle. Lean proves that a halt needs a trip into the first word, and that a return through a gap of G pairs needs about 2G/7 touched pairs and about log10(G) blocks behind it. One visit per cycle is checked for all left parts with gaps below 30,000 zeros (35,853,324 words, computed). For longer gaps it would be enough that the block to the left of a stretch that sends the head back is always at least as long as the return.",
+  "proof": "Show that the head visits the first word only once per cycle. Lean proves that a halt needs a trip into the first word, and that a return through a gap of G pairs needs about 2G/7 touched pairs and about log10(G) blocks behind it. One visit per cycle is checked for all left parts with gaps below 30,000 zeros (35,853,324 words, computed). For longer gaps it would be enough to exclude three neighbouring gaps in the ratio 9 : 3 : 1, up to small constants; the sizes come close to it (8,509, 3,015, 1,005), so an inequality between sizes is not enough.",
   "basis": "claims 'The leftmost word has a closed table of 83 words' (kernel), 'Only a trip into the first word can halt' (kernel), 'A long gap is safe from a short stretch behind it' (kernel), 'A return through a long gap needs many blocks' (kernel), 'Every block passed before a halt is fitted to what comes after it' (kernel), 'No halt in 125,000 cycles' (computed) and 'The run looks regular, but not by parities alone' (heuristic), 'Complete lists of left parts up to a gap of 30,000 zeros, no halt' (computed)",
   "confidence": "medium"
  },
@@ -211,7 +211,7 @@
   {
    "level": "trusted",
    "title": "The next block always stops the head, and it gets longer",
-   "text": "A block stops the head exactly when it is at least as long as the return from behind it (no exception in 200,000 random rows). In the complete lists for gaps below 30,000 zeros there are 5,079 different places where a stretch of blocks sends the head back: 8 pairs in six of them, 2 pairs in all others. The next block stops it every time. The 1,525 places that are new compared with 10,000 zeros all have a next block of at least 1,458 pairs. This suggests that the head never comes back over a long gap, but it is not a proof.",
+   "text": "A block stops the head exactly when it is at least as long as the return from behind it (no exception in 200,000 random rows). In the complete lists for gaps below 30,000 zeros there are 5,079 different places where a stretch of blocks sends the head back: 8 pairs in six of them, 2 pairs in all others. The next block stops it every time. The 1,525 places that are new compared with 10,000 zeros all have a next block of at least 1,458 pairs. The next block would fail only if three gaps in a row had almost exactly the ratio 9 : 3 : 1; the closest case is 8,509, 3,015 and 1,005 zeros. No inequality between the sizes seems to exclude this, so this is evidence and not a proof.",
    "where": "<code>c/leftparts.cpp</code>, <code>py/block_rows.py</code>"
   },
   {

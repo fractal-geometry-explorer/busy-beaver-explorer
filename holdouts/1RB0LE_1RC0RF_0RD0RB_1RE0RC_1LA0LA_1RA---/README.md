@@ -367,14 +367,27 @@ Two stretches are different if the stretch, a block to its left or a block to it
   | 30,000 | 213 | 1,753 | 29 | 73 | 164 | 411 | 2,430 | 5,073 |
 
 * **The columns fill up.** Tripling B from 10,000 to 30,000 added 1,525 stretches, and all of them have a next block of at least 1,458 pairs. So a larger B seems to add only stretches with a much longer guard, while the return
-  stays at 2. This is evidence that the head never comes back over a long gap, not a proof.
+  stays at 2. This is evidence that the head never comes back over a long gap, not a proof. A part of the effect comes from the bound itself: for gaps z, h, g in a row with h = 3g the next block has about (3h - z)/4 pairs,
+  and z stays below B in the list, so a short next block needs h below about B/3.
+* **No rule of sizes keeps the next block long.** It fails to stop the head only if z is about 3h and h about 3g at the same time. The last lines of the program count the used-up pairs h, g and give the largest z/h (B = 30,000):
+
+  | h | cases | z/h at least 2 | largest z/h | gaps z, h, g |
+  |---|---|---|---|---|
+  | below 300 | 77 | 0 | 1.111 | 319, 287, 95 |
+  | 300 to 899 | 191 | 23 | 2.638 | 1005, 381, 127 |
+  | 900 to 2,699 | 480 | 17 | 2.560 | 2373, 927, 309 |
+  | 2,700 to 8,099 | 663 | 11 | 2.822 | 8509, 3015, 1005 |
+
+  Larger h are not complete, because z would have to be above 30,000. In the closest case the next block still had 134 pairs, where 2 are enough. The ratio does not stay away from 3, so an inequality between the sizes will not prove it.
+  What helps is that the chance of an exact hit falls. If the ratios near 3 were spread evenly, the rows of the table would give about 0.3, 0.2 and 0.02 cases with a failing block (heuristic). One failing block is also
+  far from a halt: the head would then need a fitted block at every further level.
 * **Correction.** The program used to measure some returns too short, because it left out zeros that already stood in front of a used-up block. The deepest return is 15 zeros, not 10. Whether a whole gap is crossed was counted in
   another way and is not affected.
 
 ## For later
 
-- **Why is the guard so long?** Prove that the block to the left of a stretch that sends the head back is always at least as long as the return, for example because it grows with the sizes
-  of the gaps. With the exact rule above this would exclude every crossing.
+- **Exclude three gaps in ratio 9 : 3 : 1.** The next block stops the head unless three neighbouring gaps are almost exactly in this ratio. Sizes alone allow it, so look for an arithmetic reason, or for a bound that adds up the chances
+  over all cycles.
 - **The sharp factor.** `run_fitted` has the factor 7/2 where the tests show 2, and `blocks_needed` has 10 where they show 3. Prove the sharp factors, and
   write the condition as inequalities between the block sizes. Then compare it with the block sizes that the gaps g' = (3g - h)/2 can produce.
 - **Which numbers can occur?** The gaps follow g' = (3g - h)/2 plus a constant from a short list. Look for a reason modulo powers of 3 why three neighbouring gaps never run out together.

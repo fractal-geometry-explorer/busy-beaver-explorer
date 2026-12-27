@@ -7,6 +7,8 @@
 // the number of blocks that are exactly empty when the way back starts, and by the longest row of neighbouring ones among them.
 // "return r": the head comes back r pairs from behind a stretch of blocks.  Such a stretch ends at the next block of at least r pairs, which
 // stops the head.  For every different stretch (with all blocks to its left) the quotient of that block and r is counted; below 1 is impossible.
+// "used up": gaps h, g with h within 14 of 3g, whose block sends the head back in this cycle, and the gap z to the left of h.  The next block then has
+// (3h - z)/4 pairs, up to a few, so it fails to stop the head only if z is about 3h.  Counted by the size of h, with the largest z/h.
 // build: g++ -O2 -std=c++17 -pthread -o leftparts leftparts.cpp
 // usage: leftparts B [M]   (1000: 1 second, 3000: 10 seconds, 10000: 30 seconds, 30000 60: 4 minutes; the second number is the size of the table in millions of slots)
 //        leftparts random  (300,000 random chains: halts and other ends by number of visits to the first word)
@@ -68,15 +70,17 @@ int back(const vector<int>&b){const int G=4000;string l(G,'0'),r(400,'0');for(si
   int q=3;size_t low=G;while(r.size()>100){if(l.empty()){puts("return too long");exit(1);}const char*a=T+6*q+3*(r.back()-'0');if(a[0]=='-'){puts("halt behind a gap");exit(1);}
     r.back()=a[0];if(a[1]=='R'){l+=r.back();r.pop_back();}else{r+=l.back();l.pop_back();}q=a[2]-65;low=min(low,l.size());}
   return (G-low+1)/2;}
-struct Fit{mutex mx;unordered_set<uint64_t> seen;struct Row{long n[7]={},open=0;double best=1e30;string ex;};map<int,Row> rows;
+struct Fit{mutex mx;unordered_set<uint64_t> seen;struct Row{long n[7]={},open=0;double best=1e30;string ex;};map<int,Row> rows;struct Used{long n=0,near=0;double most=-1;Z z=0,h=0,g=0;};map<int,Used> used;
   // Blocks of FAR or more pairs are cut to an endless one; that is right as long as every return is much shorter, which is checked.
   static const int FAR=300;
   static int cached(const vector<int>&t){static thread_local unordered_map<string,int> M;string k((const char*)t.data(),4*t.size());auto f=M.find(k);if(f!=M.end())return f->second;
     int r=back(t);if(r>FAR/3){puts("a long return: raise FAR");exit(1);}return M[k]=r;}
-  void add(){int n=bs0.size(),r=1;uint64_t h=7;vector<uint64_t> left(n+1);for(int i=n;i-->0;)left[i]=h=Prints::mix(h*31+bs0[i]+1);
+  void add(const W&w0){int n=bs0.size(),r=1;uint64_t h=7;vector<uint64_t> left(n+1);for(int i=n;i-->0;)left[i]=h=Prints::mix(h*31+bs0[i]+1);
     vector<int> t;for(int j=1;j<n;j++){Z b=bs0[j];
       if(b>=r){if(r>1){lock_guard<mutex> q(mx);string e;for(int x:t)e+=" "+to_string(x);
-          if(seen.insert(Prints::mix(left[j]^hash<string>()(e))).second){Row&w=rows[r];double m=(double)b/r;int k=0;for(double x=3;k<6&&m>=x;x*=3)k++;w.n[k]++;if(m<w.best){w.best=m;w.ex=to_string(b)+" before"+e;}}}
+          if(seen.insert(Prints::mix(left[j]^hash<string>()(e))).second){Row&w=rows[r];double m=(double)b/r;int k=0;for(double x=3;k<6&&m>=x;x*=3)k++;w.n[k]++;if(m<w.best){w.best=m;w.ex=to_string(b)+" before"+e;}
+            if(b>=20){vector<Z> a;for(Z x:w0)if(x>=5)a.push_back(x);for(size_t i=0;i+1<a.size();i++){Z z=i?a[i-1]:0;if(llabs(a[i]-3*a[i+1])>14||llabs(3*a[i]-z-4*b)>32)continue;
+                int o=0;for(Z x=300;a[i]>=x;x*=3)o++;Used&u=used[o];u.n++;double q=(double)z/a[i];if(q>=2)u.near++;if(q>u.most){u.most=q;u.z=z;u.h=a[i];u.g=a[i+1];}break;}}}}
         r=1;if(b>=FAR)t.clear();else t.insert(t.begin(),(int)b);}
       else{t.insert(t.begin(),(int)b);r=cached(t);}}
     if(r>1){lock_guard<mutex> q(mx);rows[r].open++;}}} fit;
@@ -95,10 +99,11 @@ int main(int c,char**v){
  Prints seen(c>2?(size_t)(atof(v[2])*1e6):min<size_t>(12000000,3000+400*B));vector<string> cur={pk(l)};size_t total=1;seen.add(cur[0]);
  long halts=0,vis=0,pass=0,emp=0;map<Z,long> D;map<Z,string> DE;map<pair<int,int>,long> E;map<pair<int,int>,string> EE;mutex g;int lev=0;atomic<long> evn{0};
  while(cur.size()){vector<string> nx;vector<thread> th;atomic<size_t> ix{0};
-  for(int t=0;t<4;t++)th.emplace_back([&]{vector<string> my;map<Z,long> d;map<Z,string> de;map<pair<int,int>,long> e;map<pair<int,int>,string> ee;long h=0,vi=0,pa=0,em=0;while(true){size_t a=ix.fetch_add(256);if(a>=cur.size())break;for(size_t i=a;i<min(cur.size(),a+256);i++)for(int r:{1,3}){W w=up(cur[i]);Res R=cyc(w,r);if(R.st){h++;continue;}if(R.visits>1)vi++;if(npass)pa++;fit.add();{int k=0,run=0,best=0;for(Z b:bs0){run=b==0?run+1:0;k+=b==0;best=max(best,run);}if(k&&!e[{k,best}]++)ee[{k,best}]=sh(up(cur[i]))+" with "+to_string(r)+" left";}if(R.emp){em++;if(!d[depth]++)de[depth]=sh(up(cur[i]));}cut(w,B);if(!odd)evn++;string s=pk(w);if(seen.add(s))my.push_back(s);}}
+  for(int t=0;t<4;t++)th.emplace_back([&]{vector<string> my;map<Z,long> d;map<Z,string> de;map<pair<int,int>,long> e;map<pair<int,int>,string> ee;long h=0,vi=0,pa=0,em=0;while(true){size_t a=ix.fetch_add(256);if(a>=cur.size())break;for(size_t i=a;i<min(cur.size(),a+256);i++)for(int r:{1,3}){W w=up(cur[i]);const W w0=w;Res R=cyc(w,r);if(R.st){h++;continue;}if(R.visits>1)vi++;if(npass)pa++;fit.add(w0);{int k=0,run=0,best=0;for(Z b:bs0){run=b==0?run+1:0;k+=b==0;best=max(best,run);}if(k&&!e[{k,best}]++)ee[{k,best}]=sh(up(cur[i]))+" with "+to_string(r)+" left";}if(R.emp){em++;if(!d[depth]++)de[depth]=sh(up(cur[i]));}cut(w,B);if(!odd)evn++;string s=pk(w);if(seen.add(s))my.push_back(s);}}
     lock_guard<mutex> q(g);halts+=h;vis+=vi;pass+=pa;emp+=em;for(auto&x:d){if(!D[x.first])DE[x.first]=de[x.first];D[x.first]+=x.second;}for(auto&x:e){if(!E[x.first])EE[x.first]=ee[x.first];E[x.first]+=x.second;}for(auto&s:my)nx.push_back(move(s));});
   for(auto&t:th)t.join();total+=nx.size();cur.swap(nx);lev++;if(c>2)fprintf(stderr,"level %d: %zu words, %zu new\n",lev,total,cur.size());}
  printf("B %lld: even gaps %ld, %zu words %s after %d levels, halts %ld, second visits %ld, with empty blocks %ld, a gap crossed on the way back %ld\n",B,(long)evn,total,cur.empty()?"CLOSED":"open",lev,halts,vis,emp,pass);
  for(auto&x:D)printf("  deepest bounce %lld zeros: %ld cases, e.g. %s\n",x.first,x.second,DE[x.first].c_str());
  for(auto&x:E)printf("  %d empty blocks, %d in a row: %ld cases, e.g. %s\n",x.first.first,x.first.second,x.second,EE[x.first].c_str());
- for(auto&[r,w]:fit.rows){printf("  return %d: next block / return below 3, 9, 27, 81, 243, 729, larger:",r);for(long x:w.n)printf(" %ld",x);printf("; no next block %ld; smallest %.1f, %s\n",w.open,w.best,w.ex.c_str());}}
+ for(auto&[r,w]:fit.rows){printf("  return %d: next block / return below 3, 9, 27, 81, 243, 729, larger:",r);for(long x:w.n)printf(" %ld",x);printf("; no next block %ld; smallest %.1f, %s\n",w.open,w.best,w.ex.c_str());}
+ for(auto&[o,u]:fit.used)printf("  used up, h below %lld: %ld cases, z/h at least 2 in %ld, at most %.3f (z %lld, h %lld, g %lld)\n",(long long)(300*pow(3,o)+.5),u.n,u.near,u.most,u.z,u.h,u.g);}

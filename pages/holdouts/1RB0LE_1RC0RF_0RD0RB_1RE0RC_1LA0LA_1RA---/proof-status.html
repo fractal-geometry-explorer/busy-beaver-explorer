@@ -258,7 +258,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
       </div>
       <div class="card">
         <h3>The next block always stops the head, and it gets longer</h3>
-        <p>A block stops the head exactly when it is at least as long as the return from behind it (no exception in 200,000 random rows). In the complete lists for gaps below 30,000 zeros there are 5,079 different places where a stretch of blocks sends the head back: 8 pairs in six of them, 2 pairs in all others. The next block stops it every time. The 1,525 places that are new compared with 10,000 zeros all have a next block of at least 1,458 pairs. This suggests that the head never comes back over a long gap, but it is not a proof.</p>
+        <p>A block stops the head exactly when it is at least as long as the return from behind it (no exception in 200,000 random rows). In the complete lists for gaps below 30,000 zeros there are 5,079 different places where a stretch of blocks sends the head back: 8 pairs in six of them, 2 pairs in all others. The next block stops it every time. The 1,525 places that are new compared with 10,000 zeros all have a next block of at least 1,458 pairs. The next block would fail only if three gaps in a row had almost exactly the ratio 9 : 3 : 1; the closest case is 8,509, 3,015 and 1,005 zeros. No inequality between the sizes seems to exclude this, so this is evidence and not a proof.</p>
         <p class="where"><code>c/leftparts.cpp</code>, <code>py/block_rows.py</code></p>
       </div>
       <div class="card">
