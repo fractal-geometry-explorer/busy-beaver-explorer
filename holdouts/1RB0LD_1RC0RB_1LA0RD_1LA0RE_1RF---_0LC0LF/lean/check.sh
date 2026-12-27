@@ -11,4 +11,5 @@ export LEAN_PATH="$LEANLIB:$(cd ../../../tools/lean && pwd)/out:$(pwd)/out"
 O="$(pwd)/out"
 for f in Tokens Total; do echo "== $S/$f.lean"; (cd $S && $LEAN $f.lean -o "$O/$f.olean"); done
 echo "== Defect.lean"; $LEAN Defect.lean -o out/Defect.olean
+echo "== Lane.lean"; $LEAN Lane.lean -o out/Lane.olean
 echo "ALL CHECKED"
