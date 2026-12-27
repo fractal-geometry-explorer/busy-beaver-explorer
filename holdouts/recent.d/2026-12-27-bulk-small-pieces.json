@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "progress",
+ "title": "The bulk of a pair-list machine keeps its small pieces",
+ "text": "For 1RB1RE_1LC0RA_---1LD_1LA0LF_0LB0LC_1RB0LB an exhaustive check shows that the bulk round map turns lists with k = 1 only as (4, 1) and no k = 0, 2, 4 into such lists again (after the first two pieces, while every a is even). The ends of the tape are not covered.",
+ "rests": "trusted computation (exhaustive, Python)",
+ "machines": [
+  "1RB1RE_1LC0RA_---1LD_1LA0LF_0LB0LC_1RB0LB"
+ ]
+}

@@ -138,6 +138,35 @@ gcc -O2 -o /tmp/bulklaw holdouts/1RB1RE_1LC0RA_---1LD_1LA0LF_0LB0LC_1RB0LB/c/bul
 gcc -O2 -o /tmp/turnmix holdouts/1RB1RE_1LC0RA_---1LD_1LA0LF_0LB0LC_1RB0LB/c/turnmix.c && /tmp/turnmix 2 0 200 7 < /tmp/arrivals.txt          # 30 s a row
 ```
 
+## The bulk keeps k = 1 only as (4, 1): an exhaustive check (27 December 2026)
+
+`py/bulkinv.py` (our Python, exhaustive over a finite abstraction; not in Lean). Call I0 the pieces (a, k) with a even,
+k at least 1, k not 2 or 4, and k = 1 only as (4, 1). The round map away from the ends is `left_sweep` then
+`right_sweep` of `py/pairmap.py`, whose local rules are the theorems of `lean/Rules.lean`.
+
+**Claim.** For every list of pieces in I0, and whatever state the rightward sweep is in at a piece boundary, every piece
+it finishes from the third on is in I0 or has a odd. As every finished a is even in the run (section "The pair-list
+map"), the bulk sweeps can never make a piece (a, 1) other than (4, 1), nor k = 0, 2 or 4, out of pieces in I0. This is
+the law of the previous section, and it is not a property of the pieces one by one (k = 2, which I0 excludes, is what makes
+(2, 1)).
+
+**How it is checked.** The cells that `left_sweep` makes from a list in I0 are accepted by a small automaton (per piece:
+for a = 0 mod 4 two runs of 1 and any number of runs of 3, none if k = 1; for a = 2 mod 4 any number of runs of 3; then the
+run of 2k + 1 + 2e cells, e = 1 iff the next piece has a = 2 mod 4, for k = 1, 3 or at least 5). `right_sweep` branches
+only on the cells, so the program runs it exactly on that automaton, with its counters cut off (a exact below 6 and
+otherwise kept mod 2, k exact below 7), which still decides membership in I0. The product has 12,115 states from all
+starts at a piece boundary, and two cyclic components: one of 1,065 states that is closed and finishes only (4, 1),
+(2, 3), (4, 3), (4, 5) and pieces with larger a or k inside I0; and one of 179 states that finishes nothing (a piece
+that never ends; what comes after it has a odd). At most 2 pieces are finished before one of them is entered.
+`python3 py/bulkinv.py validate` checks the two modelling steps on 3,000 random lists in I0: the automaton accepts every
+cell string of `left_sweep`, and the cut-off sweep finishes the same pieces as `right_sweep` (233,159 pieces).
+
+**What it does not cover.** The two ends. At the right end the turns rewrite the last pieces and make `(2, 1)` and
+`(8, 1)` (within 17 pieces of the end in the run); at the left end the sweep starts in its own way. So a proof that the
+law holds for all time needs (1) that the damage of a turn stays within a bounded distance of the right end until the
+bulk repairs it, and (2) the left end; and a proof that the machine never halts would still need, beyond that, that no
+cascade reaches an `(8, 1)` (previous section).
+
 ## First look
 
 Growth class **sqrt/sqrt** (left: sqrt, exponent 0.501; right: sqrt,

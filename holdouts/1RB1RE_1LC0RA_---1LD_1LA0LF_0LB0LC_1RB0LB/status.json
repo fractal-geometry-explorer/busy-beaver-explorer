@@ -131,6 +131,12 @@
    "where": "<code>holdouts/1RB1RE_1LC0RA_---1LD_1LA0LF_0LB0LC_1RB0LB/c/arrivals.c</code>, <code>c/bulklaw.c</code>, <code>c/turnmix.c</code>; README, &ldquo;What keeps the turns from halting&rdquo;"
   },
   {
+   "level": "trusted",
+   "title": "The bulk keeps k = 1 only as (4, 1)",
+   "text": "For every list of pieces with a even, k &ge; 1, k not 2 or 4 and k = 1 only as (4, 1), the bulk round map (left sweep, then right sweep) finishes, from the third piece on, only pieces of the same kind or pieces with a odd; in the run every a is even. Checked exhaustively on a finite abstraction (an automaton for the cells of the left sweep, the right sweep run exactly with its counters cut off): the product has two cyclic components, one closed that finishes only such pieces, one that finishes none. The two ends of the tape are not covered.",
+   "where": "<code>holdouts/1RB1RE_1LC0RA_---1LD_1LA0LF_0LB0LC_1RB0LB/py/bulkinv.py</code>"
+  },
+  {
    "level": "open",
    "title": "Does it halt from blank tape?",
    "text": "Not known. Two statements would be needed: the endings the map produces at the right end never lead to a halt inside the tape, and no turn reaches the leftmost piece. <b>Next step (24 December 2026).</b> Describe the endings as a closed set: on the real tape the last piece is very restricted, and inside halts were not seen after the second turn from a random start.",

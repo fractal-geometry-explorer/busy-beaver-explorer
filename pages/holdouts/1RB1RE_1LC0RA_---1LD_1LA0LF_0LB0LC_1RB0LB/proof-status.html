@@ -185,6 +185,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>After every completed rightward sweep the tape is <code>P1 ... Pn 1 00 1</code> with <code>Pi = 1^a 00 (10)^k</code>, a even and k at least 1 (11,584 of 11,584 sweeps on tapes over 200 cells in 10<sup>10</sup> steps). The leftward sweep turns a piece with a = 0 mod 4 into runs 1, 1, 3, ..., 3 and a run of 2k + 1, and a piece with a = 2 mod 4 into runs of 3, giving two ones to the run on its left. The rightward sweep reads two cells at a time (<code>0 1</code>: k + 1; <code>1 1</code> and <code>0 0</code>: a bounce off the block, a + 1; <code>1 0</code>: the piece is finished), so a run of r ones acts by (r − 1) mod 3. Both rules agree with direct simulation on every sweep checked (141 leftward, 142 rightward, up to the turn at the right end). Derived by hand from the transition table and checked by simulation; not proved in Lean.</p>
         <p class="where"><code>holdouts/1RB1RE_1LC0RA_---1LD_1LA0LF_0LB0LC_1RB0LB/PAIR_LIST_MAP.md</code>, <code>py/pairmap.py</code>, <code>c/evencheck.c</code></p>
       </div>
+      <div class="card">
+        <h3>The bulk keeps k = 1 only as (4, 1)</h3>
+        <p>For every list of pieces with a even, k &ge; 1, k not 2 or 4 and k = 1 only as (4, 1), the bulk round map (left sweep, then right sweep) finishes, from the third piece on, only pieces of the same kind or pieces with a odd; in the run every a is even. Checked exhaustively on a finite abstraction (an automaton for the cells of the left sweep, the right sweep run exactly with its counters cut off): the product has two cyclic components, one closed that finishes only such pieces, one that finishes none. The two ends of the tape are not covered.</p>
+        <p class="where"><code>holdouts/1RB1RE_1LC0RA_---1LD_1LA0LF_0LB0LC_1RB0LB/py/bulkinv.py</code></p>
+      </div>
     </div>
     <h3><span class="tag t-heur">heuristic</span> Evidence only</h3>
     <div class="cards">
