@@ -448,8 +448,31 @@ method, words read from the right end) instead of being built from false alarms.
 - For the neighbour rule an automaton with 363 states is closed for all tapes with up to 11 runs that it accepts. For up to 13 runs it already
   needs about 770 states and is not closed yet, so it is open whether a finite one exists.
 
-**What is missing.** (1) No tape under the neighbour rule leads to a halt, for any number of runs. (2) The real run keeps the rule for ever.
-Both are only observed.
+### Is the rule an invariant? (27 December 2026)
+
+**Not as stated.** `c/long_starts.cpp` takes 1,000 trip starts of the real run, replaces every long run by a random length (at least 16, 20, 24 or 28 cells) with the same
+remainder mod 4, and follows each tape for 8,000 trips. In 254,993 tapes a run got short 5.0 million times. The rule was broken 16 times,
+always near the right end: the left neighbour had 5 cells (14 times) or 6 cells (twice), as in `28001 5 [8] 1341`. No tape halted. So a tape with
+only long runs can break the rule later, and a proof by induction cannot start from this version of it.
+
+**The corrected rule.** The left neighbour has at least 5 cells, and the right neighbour does not have exactly 2. All 5.0 million cases fit. `c/hunt.cpp` with
+`NEXT=1 LEFT=N` asks for at least N cells on the left (`LOW=1`: a last run of 3 cells or less counts as a failure):
+
+| left neighbour at least | result |
+|---|---|
+| 5 | no failure: 142,299 tapes with at most 12 runs, all seen (`FULL=2`); 1,486,823 tapes (`FULL=1`); 7,094,306 tapes with up to 22 runs (`FULL=0`) |
+| 4 | no failure in 2,117,575 tapes with up to 19 runs (`FULL=1`) |
+| 3 | no failure in 2,102,316 tapes with up to 19 runs (`FULL=1`) |
+| 2 | the last run gets below 4 cells after 5,788 and after 6,817 trips (`FULL=1`, two searches) |
+
+So what matters seems to be that a run never gets short next to a run of 2 cells (or 1 cell on its left).
+
+**How close the real run comes.** In its first 192 million trips a run got short 253 times. The left neighbour had at least 13 cells each time.
+
+**What is missing.** (1) No tape under the corrected rule leads to a halt, for any number of runs. (2) The rule follows from
+lengths: from a suitable set of tapes that contains the first one, every trip keeps it. For (2) one has to bound the lengths of neighbours through whole nested transfers. Neither
+is proved, and there is no Lean statement about the rule yet. One easy invariant does hold, the number of runs of even length is odd, but
+it only says that the last cell of the tape is a 1.
 
 ## Halting
 

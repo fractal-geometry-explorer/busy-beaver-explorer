@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "structure",
+ "title": "The rule for short runs, corrected",
+ "text": "The simple rule for this ternary counter asked for at least 8 cells on the left of a run that gets short. Tapes that start with only long runs broke it 16 times in 5 million cases, always with 5 or 6 cells there. With at least 5 cells it fits all cases, and 8.7 million tapes under it give no halt. Neither the rule nor its consequence is proved.",
+ "rests": "heuristic",
+ "machines": [
+  "1RB0RA_1LC0RE_0LD0LB_1LA1LF_1RA0LF_1LC---"
+ ]
+}

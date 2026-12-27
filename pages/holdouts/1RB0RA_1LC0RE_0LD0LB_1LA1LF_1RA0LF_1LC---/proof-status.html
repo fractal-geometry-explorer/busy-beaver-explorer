@@ -302,8 +302,8 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
       </div>
       <div class="card">
         <h3>A simple rule for runs that get short</h3>
-        <p>Rule: in a trip, a run of 8 or more cells gets short only if the run to its left has 8 or more cells and the run to its right does not have exactly 2. A search over 15 million tapes with up to 22 runs under this rule finds no halt, and the last run never gets below 4 cells. With only one half of the rule there is a halt. The real run keeps the rule in its first 538,836,992 trips (121,711,241 runs tested). That it always does, and that no tape under the rule halts, is not proved.</p>
-        <p class="where"><code>c/hunt.cpp</code> (<code>NEXT</code>), <code>c/short_contexts.cpp</code>, <code>py/trip_check.py</code></p>
+        <p>Rule: in a trip, a run of 8 or more cells gets short only if the run to its left has 8 or more cells and the run to its right does not have exactly 2. A search over 15 million tapes with up to 22 runs under this rule finds no halt, and the last run never gets below 4 cells. With only one half of the rule there is a halt. The real run keeps the rule in its first 538,836,992 trips (121,711,241 runs tested). Other tapes with only long runs broke it 16 times in 5 million cases, with 5 or 6 cells on the left. With at least 5 cells on the left in place of 8, all cases fit and the search still finds no halt (8.7 million tapes). Not proved: that the corrected rule always holds, and that no tape under it halts.</p>
+        <p class="where"><code>c/hunt.cpp</code> (<code>NEXT</code>), <code>c/short_contexts.cpp</code>, <code>c/long_starts.cpp</code>, <code>py/trip_check.py</code></p>
       </div>
     </div>
     <h3><span class="tag t-open">open</span> Open</h3>
