@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "structure",
+ "title": "The left end works like a stack",
+ "text": "A round of 1RB1LD_0RC1RC_1RD0RE_0LA0LF_0RF---_1RA1LA only rewrites the right end of its short zone, so the zone is a stack and all zones the machine can reach can be followed at once. The search is complete for rounds that read at most 125 cells of the zone: 6,752,477 rounds, none halts. So a halt needs a round that reads further than that. The strings read keep getting more varied, so this is no proof that it never halts. The machine stays open.",
+ "rests": "a program (zone_stack.cpp); that longer bodies act like the short ones simulated is checked, not proved",
+ "machines": [
+  "1RB1LD_0RC1RC_1RD0RE_0LA0LF_0RF---_1RA1LA"
+ ]
+}

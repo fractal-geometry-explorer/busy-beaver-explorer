@@ -110,12 +110,36 @@ The extension is checked, not proved.
 So halting zones exist, and the question is whether the run can reach one. If it can, the returning zone makes a halt very likely in the end; if it
 cannot, the reason must be a property of the whole zone and not of a few neighbouring blocks.
 
+## The zone is a stack (27 December 2026)
+
+A round rewrites only the right end of the zone: it takes some blocks off that end and puts others on. The blocks further left are not read. So the
+zone is a stack, and all zones the machine can reach, for every sequence of remainders, can be followed at once as a pushdown system.
+`c/zone_stack.cpp` does this. Its only limit is D, the number of zone cells one round may read.
+
+| D | nodes | rounds tried | halts |
+|---|---|---|---|
+| 40 | 3,419 | 10,955 | 0 |
+| 60 | 24,814 | 109,256 | 0 |
+| 85 | 153,542 | 776,772 | 0 |
+| 125 | 1,178,126 | 6,752,477 | 0 |
+
+Every search ran to its end (D = 125: 22 minutes on 4 cores). So the machine cannot halt before some round reads more than 125 cells of its zone,
+whatever the remainders are and however long the zone is. This rests on a program: each round is simulated on a body of 16 units or
+more, and longer bodies are taken to act the same. With 40 units more, the search for D = 60 gives the same automaton.
+
+- **Check.** The automaton for D = 60 contains all 2,488 zones that a direct search finds up to 45 cells.
+- **Short halting zones.** No zone up to 41 cells without an empty block, whose first block is a multiple of 3, whose other blocks are 0 or 2 mod 3
+  and whose last is at least 3, halts in the next round, reachable or not.
+- **Not a proof for all D.** The strings a round can read keep getting more varied: 23,606 different patterns between 70 and 85 cells even after
+  repeated 2s are merged. So there is no finite list of cases yet, and a halt that needs a longer read is not excluded.
+- **Aimed search.** 820,000 rounds from zones of the D = 85 automaton, aimed at long reads: no halt.
+
 ## For later
 
 Stopped at: the round map is computed (see above) but not proved, and no reachable halting zone is known. Next steps:
 
-1. Search backwards: list the shortest zones that halt and compute which zones lead to them.
-2. Look for a property of the whole zone that every reachable zone has and every halting zone lacks.
+1. Search for a halt among reads longer than 125 cells, inside the automaton of `c/zone_stack.cpp`.
+2. Look for a property that every string readable from the right end has and every halting one lacks.
 3. Prove the round map: the zone visits are finite runs with the body as a repeat, to be chained with `lean/Phase.lean`.
 
 ## Status
@@ -125,7 +149,7 @@ Open. Lean, kernel only: `lean/Rules.lean` (`growth_two_sweeps`, `stall_two_swee
 zone halts for n = 1 mod 4. `lean/Blank.lean`: the halting configurations (`step_none_iff`), no halt in 10,000 steps by the kernel, in 10,000,000 by `native_decide`. C
 (`tools/c/triage.c`): no halt in 10^9 steps; `c/phases.c`: no halt in 1.5·10^10 steps (32 phases). `py/fastsim.py`
 (macro simulator with unproved linear-cycle jumps): no halt to about 6·10^15 steps, length 7·10^7. `c/round_map.cpp`: no
-halt in 3,082,551 rounds, about 10^1,085,600 steps.
+halt in 3,082,551 rounds, about 10^1,085,600 steps. `c/zone_stack.cpp`: no halt before a round reads more than 125 cells of the zone.
 
 ## Pages
 
