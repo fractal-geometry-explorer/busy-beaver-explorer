@@ -10,9 +10,10 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 4 December 2026.",
+ "asof": "Status as of 27 December 2026.",
  "verdict": [
-  "<b>The question is open, and it is now exactly a question about numbers.</b> Lean proves that the machine halts from blank tape <em>if and only if</em> the orbit of one event under an explicit map on 13 shapes of run lists (natural-number parameters, 107 cases by residues) reaches a halting case (<code>halts_iff</code>). The tape is two growing blocks followed by a short list of counters; the first counter loses 1 every few epochs, and when it runs out the machine either halts or turns one of its blocks into a new, much larger counter, depending on remainders of numbers produced by a Collatz-like map. The first run-out, at step 2.995&middot;10<sup>23</sup>, did not halt; the second is due after about 10^(10<sup>11</sup>) steps, far beyond exact simulation: a cryptid."
+  "<b>The question is open, and it is now exactly a question about numbers.</b> Lean proves that the machine halts from blank tape <em>if and only if</em> the orbit of one event under an explicit map on 13 shapes of run lists (natural-number parameters, 107 cases by residues) reaches a halting case (<code>halts_iff</code>). The tape is two growing blocks followed by a short list of counters; the first counter loses 1 every few epochs, and when it runs out the machine either halts or turns one of its blocks into a new, much larger counter, depending on remainders of numbers produced by a Collatz-like map. The first run-out, at step 2.995&middot;10<sup>23</sup>, did not halt; the second is due after about 10^(10<sup>11</sup>) steps, far beyond exact simulation: a cryptid.",
+  "<b>The present countdown cannot end soon.</b> Lean proves that none of the first 131,245,843,155 events halts (kernel), and that the machine makes 10<sup>65,293,406</sup> steps without halting (<code>native_decide</code>)."
  ],
  "halting_odds": {
   "asof": "8 December 2026",
@@ -51,6 +52,18 @@
    "title": "No halt in the first 10<sup>20,000</sup> steps, in Lean",
    "text": "The checked accelerated simulator of the shared library, in which every move and every jump is proved, runs this machine from blank tape past 10<sup>20,000</sup> steps without a halt, evaluated by compiled code.",
    "where": "<code>rsim_long</code>, <code>lean/RSimLong.lean</code>, checked by <code>lean/check_big.sh</code>"
+  },
+  {
+   "level": "native",
+   "title": "No halt in the first 10<sup>65,293,406</sup> steps (2<sup>28</sup> rounds of the walk)",
+   "text": "While the first counter lasts, the events are a walk on two numbers steered by n mod 4. 2<sup>28</sup> = 268,435,456 rounds are made by halving, with compiled code; at the end the block of 2s has a length n of more than 216,900,000 bits, and writing it takes at least 3n steps. A run of 2<sup>20</sup> rounds (2 seconds, in <code>lean/check.sh</code>) gives 10<sup>255,273</sup> steps.",
+   "where": "<code>no_halt_long</code>, <code>lean/PlaneLong.lean</code> (<code>lean/check_big.sh</code>); <code>no_halt_million</code>, <code>lean/PlaneRun.lean</code>; <code>tools/lean/TM/PlaneWalk.lean</code>"
+  },
+  {
+   "level": "kernel",
+   "title": "No halting event among the first 131,245,843,155",
+   "text": "After event 62 the first counter is 131,245,843,096. Each round of the walk (one to three events) takes at most 1 from it, and as long as it is at least 4 no event halts, whatever the remainders are.",
+   "where": "<code>events_safe</code>, <code>lean/PlaneRun.lean</code>; <code>round_ok</code>, <code>lean/Plane.lean</code>"
   },
   {
    "level": "trusted",
@@ -136,7 +149,7 @@
  "check": [
   ". /etc/profile.d/lean.sh      # after scripts/setup-lean.sh",
   "holdouts/1RB1RF_1LC1LB_1RD1LD_1RE0RA_---0LB_0LF0RC/lean/check.sh",
-  "holdouts/1RB1RF_1LC1LB_1RD1LD_1RE0RA_---0LB_0LF0RC/lean/check_big.sh      # 10^20000 steps, about 6 minutes",
+  "holdouts/1RB1RF_1LC1LB_1RD1LD_1RE0RA_---0LB_0LF0RC/lean/check_big.sh   # 10^20000 steps by the shared simulator and 2^28 rounds, about 16 minutes",
   "cd holdouts/1RB1RF_1LC1LB_1RD1LD_1RE0RA_---0LB_0LF0RC/py",
   "python3 halt_iff/gen.py             # regenerates lean/Ev*.lean, the event map and its cases (no change expected)",
   "python3 runlist.py check 3e9        # run lists against the plain machine, every visit",
@@ -146,17 +159,12 @@
   "python3 runlist.py halt \"0 3 2^9 3^21 1 3^9 1\"   # a marker in front of the last counter: halts"
  ],
  "explainer": {
-  "lede": "Nobody knows, and this machine is a good candidate for never being decided. Started on a blank tape it has not stopped in 10<sup>210</sup> steps. It keeps a countdown; each time the countdown reaches zero it either stops for good or starts a far longer countdown, and which of the two happens depends on remainders nobody can predict. The first countdown ended at step 3&middot;10<sup>23</sup> without a stop; the second will end after about 10^(10<sup>11</sup>) steps.",
+  "lede": "Nobody knows, and this machine is a good candidate for never being decided. Started on a blank tape it does not stop in its first 10<sup>65,293,406</sup> steps. It keeps a countdown; each time the countdown reaches zero it either stops for good or starts a far longer countdown, and which of the two happens depends on remainders nobody can predict. The first countdown ended at step 3&middot;10<sup>23</sup> without a stop; the second will end after about 10^(10<sup>11</sup>) steps.",
   "facts": [
    {
-    "level": "trusted",
-    "value": "10<sup>218,719</sup> steps",
-    "text": "No halt in an accelerated run (DeepMind's reduction, run as a program)."
-   },
-   {
-    "level": "trusted",
-    "value": "10<sup>210</sup> steps",
-    "text": "No halt in an exact accelerated simulation."
+    "level": "native",
+    "value": "10<sup>65,293,406</sup> steps",
+    "text": "No halt, proved in Lean: 268 million rounds of the countdown made at once."
    },
    {
     "level": "kernel",
@@ -172,11 +180,6 @@
     "level": "heuristic",
     "value": "10^(10<sup>11</sup>)",
     "text": "Rough step count of the next run-out."
-   },
-   {
-    "level": "heuristic",
-    "value": "6.44&times;10<sup>2890</sup> steps",
-    "text": "No halt in the accelerated simulator (observed, not proved; checked against direct simulation up to 2.56&times;10<sup>10</sup> steps)."
    }
   ],
   "presets": [
@@ -225,6 +228,16 @@
     ]
    },
    {
+    "id": "walk",
+    "eyebrow": "27 December 2026",
+    "heading": "Why the present countdown is safe for long",
+    "html": [
+     "<p>The present countdown started at 131,245,843,096. Lean proves that each round takes at most 1 from it and that no round can halt while it lasts. So more than 131 billion events are safe, no matter how the numbers in between turn out.</p>",
+     "<p>During the countdown only two other numbers matter, n and p. What a round does with them depends only on the remainder of n after division by 4. That makes a shortcut possible: a thousand rounds see only the last two thousand binary digits of n and p, and the digits above just get multiplied. Doing this at every scale, a computer makes 268 million rounds in minutes.</p>",
+     "<p>After those rounds n has more than 65 million decimal digits. The machine writes n as a row on its tape, so it must have made at least that many steps: more than 10<sup>65,293,406</sup>, without a halt. The countdown is then only about a thousandth of the way down, and what happens when it ends is still unknown.</p>"
+    ]
+   },
+   {
     "id": "shape",
     "eyebrow": "First look",
     "heading": "The shape of the run",
@@ -238,7 +251,7 @@
    }
   ]
  },
- "summary": "Two growing blocks rebuilt by a Collatz-like map (K' = 3K/4 or 3K/4 + X) drive a short list of counters; when the first counter runs out the machine halts or builds much larger counters, depending on remainders; the first run-out (step 3.0&middot;10<sup>23</sup>) did not halt, the next is due after about 10^(10<sup>11</sup>) steps; open. Lean: halts if and only if the orbit of one event under an explicit 13-shape event map stops (a cryptid). Accelerated run: no halt in 1.00e218719 steps.",
+ "summary": "Two growing blocks rebuilt by a Collatz-like map (K' = 3K/4 or 3K/4 + X) drive a short list of counters; when the first counter runs out the machine halts or builds much larger counters, depending on remainders; the first run-out (step 3.0&middot;10<sup>23</sup>) did not halt, the next is due after about 10^(10<sup>11</sup>) steps; open. Lean: halts if and only if the orbit of one event under an explicit 13-shape event map stops (a cryptid). No halt in the first 10<sup>65,293,406</sup> steps (proved in Lean).",
  "family": "nested counters driven by a Collatz-like block map",
  "decision": "open",
  "reduced": {

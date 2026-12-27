@@ -166,6 +166,9 @@ build "$HERE" TM/PowSieve.lean
 # TM.CarryWave (a row of digits, each fed by the one below and settled for all time) is imported directly too.
 echo "== tools/lean/TM/CarryWave.lean"
 build "$HERE" TM/CarryWave.lean
+# TM.PlaneWalk (walks on two growing numbers steered by n mod 4, many rounds at once) is imported directly too.
+echo "== tools/lean/TM/PlaneWalk.lean"
+build "$HERE" TM/PlaneWalk.lean
 # TM.FuelRun (a machine that burns fuel cannot halt before the fuel is gone) is imported directly too.
 echo "== tools/lean/TM/FuelRun.lean"
 build "$HERE" TM/FuelRun.lean

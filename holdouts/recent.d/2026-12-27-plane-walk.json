@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "structure",
+ "title": "A countdown from 131 billion, followed for 268 million rounds at once",
+ "text": "While its present counter lasts, 1RB1RF_1LC1LB_1RD1LD_1RE0RA_---0LB_0LF0RC is a walk on two numbers steered by a remainder mod 4. Lean proves that no event before the end of the countdown can halt (more than 131 billion events), and that the machine does not halt in its first 10^65,293,406 steps. The best bounds before were 10^218,719 steps (computed) and 10^7 (Lean). What happens when the counter runs out is still open.",
+ "rests": "Lean kernel for the walk and the events; native_decide for the 2^28 rounds (TM/PlaneWalk.lean, Plane.lean, PlaneLong.lean)",
+ "machines": [
+  "1RB1RF_1LC1LB_1RD1LD_1RE0RA_---0LB_0LF0RC"
+ ]
+}
