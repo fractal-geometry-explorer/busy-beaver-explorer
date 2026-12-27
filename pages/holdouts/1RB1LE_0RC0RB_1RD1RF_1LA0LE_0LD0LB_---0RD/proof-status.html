@@ -129,6 +129,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>blank_runs_kernel</code>, <code>lean/Blank.lean</code></p>
       </div>
       <div class="card">
+        <h3>The left end works by itself, for every word</h3>
+        <p>A round starts with one of two fixed left ends of 73 cells and any word w behind it. If w answers each entry in state D with A and each entry in state B with D, the left end enters it in the order D B<sup>7</sup> or (D B)<sup>4</sup> B<sup>8</sup>, becomes the other left end and puts <code>011011</code> in front of w.</p>
+        <p class="where"><code>round_sound</code>, <code>left_false</code>, <code>left_true</code>, <code>lean/Halves.lean</code></p>
+      </div>
+      <div class="card">
         <h3>The odometer at the right end, for every size</h3>
         <p>Read the cells right of its low end four at a time, <code>0111</code> = 0, <code>0000</code> = 1, <code>0110</code> = 2. A visit in state B adds one in base 3 and always comes back out in state D. Blank tape is an endless row of digits 1, so a carry always stops. Proved from three token rows by induction on the number of digits.</p>
         <p class="where"><code>o_carry</code>, <code>o_inc0</code>, <code>o_inc1</code>, <code>o_inc_blank</code>, <code>lean/Odometer.lean</code> (rows in <code>lean/VisitR.lean</code>)</p>
@@ -145,6 +150,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>No halt in the first 10<sup>9</sup> steps</h3>
         <p>A run on blocks of 9 cells that takes the block behind the head along and crosses equal blocks in one move. Every move comes from a table that Lean checks, and the theorem that such a run stands for the machine's own steps holds for any machine. Evaluated by compiled code. It says nothing about later steps.</p>
         <p class="where"><code>tools/lean/far/Runs.lean</code>, <code>tools/lean/TM/CarryRun.lean</code></p>
+      </div>
+      <div class="card">
+        <h3>No halt in the first 10<sup>8,980</sup> steps (121 rounds)</h3>
+        <p>From step 3,154,988 on the run goes in rounds, and 121 of them are followed in Lean, the last one on a word of 823,269 cells. In each round the left end enters the word a few times, and places inside the word are visited more than 10<sup>8,980</sup> times in the last one. The visits at each border between blocks of nine cells are kept as a short list of repeated words. An unproved program proposes these lists, and a checker that is proved right for every machine (<code>Dialogue.lean</code>, <code>chain_sound</code>) checks them block by block. Evaluated by <code>native_decide</code> with compiled code loaded. This is a bounded run and says nothing about later rounds.</p>
+        <p class="where"><code>still_running</code>, <code>lean/HalvesFar.lean</code> (<code>lean/check_far.sh</code>), <code>lean/Halves.lean</code></p>
       </div>
       <div class="card">
         <h3>The frame map for 10&lt;sup&gt;6&lt;/sup&gt; frames</h3>
@@ -218,7 +228,8 @@ holdouts/1RB1LE_0RC0RB_1RD1RF_1LA0LE_0LD0LB_---0RD/lean/check.sh
 gcc -O2 -o longrun holdouts/1RB1LE_0RC0RB_1RD1RF_1LA0LE_0LD0LB_---0RD/c/longrun.c &amp;&amp; ./longrun 1RB1LE_0RC0RB_1RD1RF_1LA0LE_0LD0LB_---0RD 100000000000
 gcc -O2 -o cross holdouts/1RB1LE_0RC0RB_1RD1RF_1LA0LE_0LD0LB_---0RD/c/cross.c &amp;&amp; ./cross 1RB1LE_0RC0RB_1RD1RF_1LA0LE_0LD0LB_---0RD 1000000000
 gcc -O2 -o vislaws holdouts/1RB1LE_0RC0RB_1RD1RF_1LA0LE_0LD0LB_---0RD/c/vislaws.c &amp;&amp; ./vislaws 1RB1LE_0RC0RB_1RD1RF_1LA0LE_0LD0LB_---0RD 1000000000 R 359 4
-g++ -O2 -std=c++17 -o rounds holdouts/1RB1LE_0RC0RB_1RD1RF_1LA0LE_0LD0LB_---0RD/c/rounds.cpp -lgmpxx -lgmp -lpthread &amp;&amp; ROUNDS=./rounds python3 holdouts/1RB1LE_0RC0RB_1RD1RF_1LA0LE_0LD0LB_---0RD/py/left.py check 3000</code></pre>
+g++ -O2 -std=c++17 -o rounds holdouts/1RB1LE_0RC0RB_1RD1RF_1LA0LE_0LD0LB_---0RD/c/rounds.cpp -lgmpxx -lgmp -lpthread &amp;&amp; ROUNDS=./rounds python3 holdouts/1RB1LE_0RC0RB_1RD1RF_1LA0LE_0LD0LB_---0RD/py/left.py check 3000
+holdouts/1RB1LE_0RC0RB_1RD1RF_1LA0LE_0LD0LB_---0RD/lean/check_far.sh</code></pre>
   </section>
   <footer>
     <p>Built by <code>tools/pages/build_status.py</code> from <code>holdouts/1RB1LE_0RC0RB_1RD1RF_1LA0LE_0LD0LB_---0RD/status.json</code>; edit that file and rebuild rather than editing this page.</p>

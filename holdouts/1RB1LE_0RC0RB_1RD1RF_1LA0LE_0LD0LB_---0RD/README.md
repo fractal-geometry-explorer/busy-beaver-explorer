@@ -16,7 +16,8 @@ bbchallenge id 65208. One of the six-state holdouts whose halting from blank tap
 Open. Proved in Lean (kernel): the halting configurations and the first 10,000 steps (`lean/Blank.lean`, 10^7 with
 `native_decide`); the run-length frame map of `bbtools.listframe` for the first 10^6 frames (`lean/Frames.lean`,
 `native_decide`, with `no_halt_of_total`: if the frame map is defined forever, the machine never halts); and the
-law of the counter at the right end for every size (`lean/Odometer.lean`, below). C: no halt in 30,000,000,000 steps.
+law of the counter at the right end for every size (`lean/Odometer.lean`, below). Lean also follows 121 rounds of the
+run, with no halt in the first 10^8,980 steps (`lean/HalvesFar.lean`, `native_decide`). C: no halt in 30,000,000,000 steps.
 
 ## What it does
 
@@ -63,6 +64,16 @@ step, so a round is not a plain sum.
 words, 23 halts included (`py/left.py check 3000`). From step 3,154,988 it went through 136 rounds without a halt. The word then has
 2,206,773 cells and one place in it was crossed more than 2^73665 times, so this is more than 10^22175 steps. The first seven
 rounds also agree with the plain run, up to step 142,095,828; `py/left.py run` repeats this up to step 10,257,532 (trusted).
+
+**121 rounds in Lean.** `lean/Halves.lean` proves the two rounds of the left end for every w (`round_sound`, kernel). What the
+entries do to w is followed as a *dialogue*: the list of visits at a place of the tape, each with the state in which the head
+enters and the state in which it comes back. At every border between blocks of nine cells this list is short once repeated
+words are counted: about 4 runs of words of at most 8 visits, with counts up to 10^8,980. `lean/Dialogue.lean` proves, for any
+machine, that such lists may be checked block by block (`Seg.pow`: a word that leaves the block as it was may be repeated;
+`chain_sound`: through a whole tape). `lean/DialogueFind.lean` finds the lists. It guesses the answers from behind and
+puts wrong guesses right, and nothing about it has to be proved. `lean/HalvesFar.lean` (`still_running`, `native_decide`,
+`lean/check_far.sh`, about 10 minutes) then does 121 rounds from step 3,154,988, the last one on a word of 823,269 cells. The
+lengths of the words agree with `c/rounds.cpp` at every eighth round up to round 112.
 
 **A halt looks unlikely.** Random words can halt. Take the word of a round, replace every digit by a random one and keep the G
 where they are; then one round of the first kind halts this often:
@@ -130,6 +141,7 @@ that region showing the right stack never starts with `010` in rightward mode.
 - Direct C simulation (`c/longrun.c`): 30,000,000,000 steps, no halt; at the end cells -186 to 512 (699 cells), 302 ones.
 - The frame map (`py/frames.py`, `bbtools.listframe`) is checked for 10^6 frames in Lean.
 - `c/rounds.cpp`: 136 rounds from step 3,154,988, more than 10^22175 steps, no halt (trusted).
+- `lean/HalvesFar.lean`: 121 rounds, no halt in the first 10^8,980 steps (Lean, native).
 
 ## Open questions
 
@@ -171,4 +183,5 @@ start, 393 right), 281 ones.
 
 ```sh
 . /etc/profile.d/lean.sh && holdouts/1RB1LE_0RC0RB_1RD1RF_1LA0LE_0LD0LB_---0RD/lean/check.sh
+holdouts/1RB1LE_0RC0RB_1RD1RF_1LA0LE_0LD0LB_---0RD/lean/check_far.sh    # 121 rounds, about 10 minutes
 ```
