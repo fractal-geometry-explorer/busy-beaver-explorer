@@ -9,7 +9,7 @@ It is an exact simulator, not a reduced game: it keeps the whole tape and the ex
 checked by comparison with the machine and argued below. Proved in Lean: the counter left of the seam for every width
 (`lean/Clock.lean`), the rule for a full block of any length (`lean/FullBlock.lean`), and for the third machine the first
 twelve cells right of the seam and the four words after them and the next four words (`lean/Prefix3.lean`, `lean/Digits3.lean`, `lean/Block3.lean`, `lean/ZCount.lean`, `lean/Long4.lean`, `lean/Layers.lean`, below; and for the first two machines `lean/Uni.lean`), and that none of the three halts before its long block fills
-(`lean/Bound.lean`).
+(`lean/Bound.lean`), and that the third one, once it has a tape of the form that comes after that filling, runs until its second long block fills (`lean/Behind.lean`).
 
 ## Result (25 December 2026)
 
@@ -388,7 +388,7 @@ from other digits (K = 64,543,872,960) and other lengths of the last block gives
 
 **Behind the filling.** The state of the new 4-digit counter depends on the exact length of the last block modulo 81, that is on the wipes of all
 earlier widths, which cannot be computed this way. So all 81 cases were run on, and none was seen to halt. In 57 of them, by width 64,543,873,302, the counter comes to at most 3 digits: the form of `Width.lean` one level up, where the same argument would keep the machine
-running until the new block fills, near width 2^(6.45·10^10). (`Width.lean` is not stated for two long blocks, so that is not proved.)
+running until the new block fills, near width 2^(6.45·10^10). (`Behind.lean`, below, now proves this step.)
 In the other 24 the 4-digit counter breaks at a half-cleared digit and the tape takes other forms; these runs were given up between widths
 64,543,873,072 and 64,543,873,310, where the last block holds a number that mixes many widths and is too long for `pow3`. The next section
 covers them.
@@ -429,7 +429,7 @@ So the tape ends in the old form with a shorter counter, in `011 [1] (011)^5 [L]
 It leaves none of these before a long block fills. Together with the run through the filling this says: **the machine does not halt
 before its new block fills**, near width 2^64,543,873,030, that is not in its first 2^(2^64,543,873,000) steps.
 
-This is a computation, not a proof. It takes for granted that n matters only through its remainders and its size against the block lengths, and tries
+This is a computation, not a proof (the next section proves the closed list). It takes for granted that n matters only through its remainders and its size against the block lengths, and tries
 these by sampling: other seeds and all remainders modulo 4374 and 5040 give the same 411 forms. All 63 tapes in the logs of the two real
 runs that show the digits of the counter are in the list, and the 24 cases that were given up had only the shapes in it. On 10,423 random runs of up to 4,000 widths with
 random n nothing halts either. The halts of made-up fillings come from a short block that fills again soon; the real new block is not short.
@@ -437,6 +437,34 @@ random n nothing halts either. The halts of made-up fillings come from a short b
 ```sh
 python3 tailsys.py                     # half a minute; other remainders: tailsys.py 4374 11
 ```
+
+## The closed list, in Lean (27 December 2026)
+
+`lean/Behind.lean` proves that the list of the last section is closed, for every number of looks and every length of the blocks, and draws the
+conclusion. All of it is checked by the kernel, in about half a minute; nothing is compiled.
+
+The tape is `(011)^6 [M digits] (011)^6 [D digits]` and then one of the forms (`Form4`): the first block may show any number, the second one (the new
+long block) a number z with z·3^M ≤ 4·2^k, and the last block has at least B digits while it can come to show a long number, at most 2·2^k.
+
+**`second_block_reaches`, `second_block_runs`: from such a tape at width k the machine reaches every width W with 2^(W+3) ≤ 3^M · 3^(D-4) and
+2^(W+2) ≤ 3^(B-4), with the tape still of this form, and does not halt on the way** (at least 2^W - 2^k steps). It asks for 5 ≤ M, 8 ≤ B and
+100 M + 10 D + 10000 ≤ 2^k. The first condition on W is, up to a few widths, that the new block has not filled.
+
+- `Words.lean`: `vis` runs the machine on a finite word with nothing known about the tape behind it, and notes each time the head
+  leaves at the right end. `vis_ok` and `wrun_ok` say that this is right for every tape behind that answers those visits.
+- `Behind.lean`: the forms with a broken or 4-digit counter are 129 words of 22 cells in front of one block. In place of the remainders of n, the
+  proof uses that sets of these words are closed under single looks. The first visits of a width (nothing or `E^5`, then 18 looks) are computed for each
+  word and for the lowest 8 digits of the last block. After them the word stays in one set, and there all looks send on only looks, or
+  only visits in `E`, at a rate that is computed from 54 looks at a time. That makes the last block grow, count, or be wiped.
+- `behind_step` is the closed list, `step4` one width with two long blocks, `climb4` the induction.
+
+**What this does not prove** is that the machine started on blank tape comes to such a tape. That is the passage through the filling, which needs all
+4·10^10 base-3 digits of a power of 2 and is computed (`symjoints.py`, above). The computed tape does meet the conditions
+at the start of width 64,543,873,034, whichever of the 81 states its counter had at first: M = 40,722,649,897 and the new block has D digits with
+2^64,543,873,029 ≤ D < 2^64,543,873,030. In all 81 runs the last block shows 0 until then and has at least 1.2·2^64,543,873,030 digits, more than M + D, or the counter has at
+most 3 digits, a form that asks nothing of the last block. (The length is estimated from the last two widths, in which n looks on a counter of 4 digits
+add 2n/81 digits, and a broken counter adds more.) So with that computation the machine reaches every width up to about 1.58·D, and does not halt in its first
+2^(2^64,543,873,029) steps.
 
 ## Checks
 

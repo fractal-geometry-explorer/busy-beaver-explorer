@@ -675,6 +675,10 @@ old form one level up by width 64,543,873,302; the other 24 were followed for ab
 and trying every remainder of the unknown number of looks gives a closed list of 411 forms, none of which halts (`tools/trio/tailsys.py`). So, as a
 computation and not a proof, the machine does not halt before the new block fills, near width 2^64,543,873,030.
 
+**The closed list is now a proof.** `second_block_runs` in [`Behind.lean`](../../tools/trio/lean/Behind.lean) (checked by the kernel, nothing compiled): from any tape of the
+form that comes after the filling, whichever of the forms stands behind the new long block, the machine does not halt before that block fills. That
+the machine comes to such a tape from blank tape is still a computation, so the whole statement is not proved.
+
 ## Pages
 
 - [`pages/holdouts/1RB1RF_1LC0LB_1RE1LD_1RE0LB_1RA0RE_---0RC/explainer.html`](../../pages/holdouts/1RB1RF_1LC0LB_1RE1LD_1RE0LB_1RA0RE_---0RC/explainer.html)
