@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "lean",
+ "title": "A 4/3 counter can halt only by spending its whole main run",
+ "text": "We proved in Lean the exact round map of this machine, for every length of its main run of 1s and every tail, and the exact halting condition that follows. We also proved that a round cannot halt while any of the main run is left, whatever the rest of the tape holds. In the real run a round uses at most 12 blocks of three in the first 30,000 rounds, while the main run grows by a third every round. The proved map also gives no halt in the first 10^16,768,000 steps. The machine is still open.",
+ "rests": "Lean: round_spec, halts_iff and halts_needs_short by the kernel, no_halt_long by native_decide; the 12 blocks are measured by blocks.py",
+ "machines": [
+  "1RB0LE_1LC0RD_0RA1LD_0LC1RA_1LF1LA_---1LA"
+ ]
+}

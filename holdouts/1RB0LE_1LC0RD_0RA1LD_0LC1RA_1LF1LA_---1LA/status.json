@@ -66,6 +66,30 @@
    "where": "<code>tools/py/bbtools/triage.py</code>"
   },
   {
+   "level": "kernel",
+   "title": "The round map, for every main run and every tail",
+   "text": "The map from (m, T) to the next round start, from <code>0<sup>&infin;</sup> E&gt; 1 00 1<sup>m</sup> T 0<sup>&infin;</sup></code>, is a program with no measured table in it: the main run becomes &lfloor;m/3&rfloor; blocks <code>011</code>, and the rest of the round is a run of the machine on two finite words over that stack. It is proved to be what the machine does, for every m and every finite tail T.",
+   "where": "<code>round_spec</code>, <code>lean/RoundMap.lean</code>"
+  },
+  {
+   "level": "kernel",
+   "title": "Exact halting condition",
+   "text": "The machine halts from blank tape if and only if the orbit of the round map from m = 11, T = <code>011</code> halts.",
+   "where": "<code>halts_iff</code>, <code>lean/RoundMap.lean</code>"
+  },
+  {
+   "level": "kernel",
+   "title": "A round halts only after it has used up its whole main run",
+   "text": "While a block of the main run is left, the machine cannot halt, whatever stands to the right of the head: the cells between the blocks and the head fall into 12 classes, and F reading 0 is possible in none of them. If the machine halts from blank tape, the run comes to a round whose tail takes all &lfloor;m/3&rfloor; blocks.",
+   "where": "<code>run_ne_halt</code>, <code>halts_needs_short</code>, <code>lean/BlocksLast.lean</code>"
+  },
+  {
+   "level": "native",
+   "title": "No halt in the first 10<sup>16,768,000</sup> steps",
+   "text": "2<sup>26</sup> = 67,108,864 rounds of the proved map, done by halving on the low base-3 digits of m, evaluated by compiled code.",
+   "where": "<code>no_halt_long</code>, <code>lean/RoundLong.lean</code>, <code>lean/check_long.sh</code>"
+  },
+  {
    "level": "trusted",
    "title": "The round map matches the direct run",
    "text": "EL(m, T) = <code>E&gt; 1 00 1^m T</code> (head at the left end, reading 1). From EL(11, <code>0 1^2</code>) at step 213, every one of the 30 EL events of the direct C run up to 5&middot;10<sup>9</sup> steps is the one the round map predicts, step count included.",
@@ -160,6 +184,12 @@
    "title": "A halt needs the regular stretch at the left end to run out first",
    "text": "If the machine halts from blank tape, then at some step from 20,000 on the head is at most 25 cells from the blank tape on the left, no listed regular stretch of 24 cells (period 3) lies between, and the situation is none of 588 listed turns, each of which has a regular stretch close by on the right. The proof is a closed set of 4,996 situations with exits, checked by compiled evaluation. A separate direct run finds no such situation up to step 1.5&middot;10<sup>10</sup> (trusted).",
    "where": "<code>halts_needs_short_end</code>, <code>lean/ShieldProof.lean</code>, <code>tools/py/shield_exit.py</code>"
+  },
+  {
+   "level": "heuristic",
+   "title": "A tail takes few blocks",
+   "text": "At most 3 blocks for every tail of up to 14 cells, about a/12 for one run of a ones, and at most 12 in the first 30,000 rounds from blank tape, while m grows to 12,456 bits. No bound in terms of the length of the tail is proved.",
+   "where": "<code>py/blocks.py</code>"
   },
   {
    "level": "open",
@@ -282,6 +312,6 @@
   ]
  },
  "family": "4/3 Bell with a draining second counter (lottery)",
- "summary": "A 4/3 map on a run of 1s whose tail list holds a second counter that drains the main one: it halts exactly if that counter reaches four times the main run, which needs an astronomically long streak of m mod 3 ≠ 1; probviously non-halting, and no regular invariant can prove it. Deepest run so far: no halt in 1.13&middot;10<sup>113,280</sup> steps (region-memo accelerator).",
+ "summary": "A 4/3 map on a run of 1s whose tail list holds a second counter that drains the main one: it halts exactly if that counter reaches four times the main run, which needs an astronomically long streak of m mod 3 ≠ 1; probviously non-halting, and no regular invariant can prove it. The round map and the exact halting condition are proved in Lean, and so is that a round can halt only after it has used up its whole main run. Proved: no halt in the first 10<sup>16,768,000</sup> steps.",
  "decision": "open"
 }
