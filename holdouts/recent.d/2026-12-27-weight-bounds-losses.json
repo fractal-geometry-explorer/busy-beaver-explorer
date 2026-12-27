@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "structure",
+ "title": "A weight bounds what a round can lose",
+ "text": "The question for 1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC0LF_0LC--- and its three sisters is whether the calls of a round can all get lost. Each round word now has a weight, and a short argument by hand shows that the losses before its last V never exceed 13/16 of it. The last part of the word can take only finitely many forms if the part in front loses little. Not proved: that the weight shrinks from round to round. The machines stay open.",
+ "rests": "hand proof, with complete lists computed for the last part",
+ "machines": [
+  "1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC0LF_0LC---"
+ ]
+}
