@@ -41,6 +41,8 @@ with our folders, and a screen of the open holdouts for transfer (script in [`to
 
 **Update, 23 December 2026:** DeepMind's cryptids PR 121 reduces `1RB0RB_1RC0LE_1LD1LA_---0LC_1RF1LE_1RA0RA` to a power-of-two test on one number, `1 + V(L)`. Only a short tail of the stack matters, and no small modulus rules out a halt ([`deepmind-pr121-dec23.md`](deepmind-pr121-dec23.md)).
 
+**Update, 27 December 2026:** cryptids PR 123 proves that `1RB0LC_1RC0RA_1LD1LA_1RE1LD_---1RF_0RD1RA` and its renamed table started in B, `1RB0RF_1LC1LF_1RD1LC_---1RE_0RC1RF_1RA0LB`, never halt. Its reusable parts are an induction on fuel that never needs "the counter reaches its overflow", frames split by how many hits fall inside, and time windows for the next hit. Best next target for the method: `1RB1RE_1LC0RF_1LA0LD_1LE1LC_0RA0LC_1RA---` (timers that must not run out together). See [`cryptids-pr123-dec27.md`](cryptids-pr123-dec27.md).
+
 **Technique matching, 23 December 2026:** [`technique-matching-dec23.md`](technique-matching-dec23.md) ranks the 466 open machines by how close their run to 10^8 steps is to a machine decided since 1 December. The similarity recovers proofs mostly between near-identical tables. The three closest open machines are known relatives; twelve more are new leads at about three in ten, in two clusters (PR 136 next to the clock-and-word-map machines, the Sk1Class1 proofs next to the wall counters). Tools: [`../../tools/technique-match/`](../../tools/technique-match/).
 
 **Survey, 26 November 2026:** [`technique-survey-nov26.md`](technique-survey-nov26.md) classifies every technique
