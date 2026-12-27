@@ -60,7 +60,7 @@ def rows(D):
         ran = "deep" if deep or m in D["wordrun"] else "short" if run or m in D["counters"] else "no"
         yield {"m": m, "map": m in D["maps"] or m in D["counters"], "ran": ran, "own": m in D["ownmap"], "cites": cites(D["dir"][m]),
                "ours": ours, "rounds": in_rounds(D["dir"][m]), "theirs": theirs,
-               "model": f"{x['found']} {x['unit']}" if model else "", "gap": theirs - max(ours, model)}
+               "model": f"{x['found']} {x['unit']}" if model else "", "gap": theirs - min(max(ours, model), 1e15)}
 
 
 def table(rs):
