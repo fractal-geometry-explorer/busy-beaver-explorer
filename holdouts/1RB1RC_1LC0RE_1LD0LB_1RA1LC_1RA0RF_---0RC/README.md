@@ -92,6 +92,28 @@ of about 2n.
   first 84,442,906,615 steps** (`no_halt_kernel`, axioms `propext` and `Quot.sound`), in 336 runs of `vrun` of at
   most 500 visits each, chained by `vrun_sound`. The states between them come from the compiled simulator. The event itself is out of reach of the kernel: its result holds a list of 335,807 cells.
 
+### The events as a rule over sizes
+
+With the simulator the events read as follows (visits counted from the first one, after 5 steps):
+
+| event at visit | pairs in the block | region after | visits since the last event |
+|---|---|---|---|
+| 9 | 3 | 35 | 4 |
+| 29 | 19 | 83 | 20 |
+| 137 | 107 | 303 | 108 |
+| 167,887 | 167,749 | 335,807 | 167,750 |
+
+The block gains one pair per visit and is reset at each event, so at an event it has one pair fewer than the number of
+visits since the last one. The event itself is `visit_event`: the block of n+1 pairs becomes the reservoir `(01)^(n+1) 0` in
+front of the old region, and the next visit has one pair. So the whole question is how long the counter at the left
+of the region takes to eat a reservoir of 2n+1 cells. Measured after the event at visit 167,887 (4 million visits,
+3.4e13 steps, `vstep`): the counter reaches cell 214 of the reservoir at visit 188,278 and cell 322 at visit
+3,424,802, about 17 cells per doubling of the visit count (least squares over 14 samples). Its 335,809 cells then
+take about 2^20,000 visits, so no run reaches the next event, and a rule that jumps to it would have to predict the
+counter's state at overflow. That is the open part: the counter has no regular digits (see above), so the event map
+`n -> next n` is about `2^(2n/17)` in size but its outcome at the far end (event or halt) is not computable from the
+sizes alone.
+
 ## Status
 
 Open (cryptid-like: a chaotic counter, and something like a coin toss at each of an unbounded sequence of ever
