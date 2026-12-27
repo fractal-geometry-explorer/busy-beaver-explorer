@@ -115,8 +115,8 @@ where it could happen.
 
 ## Notes for later
 
-- With `phase` (`lean/EndTable.lean`) and `drain`/`build` (`lean/Phases.lean`) a phase is a map on lists. Next: what happens when the far block is too short
-  for all the passes, and which junk can stand at the front of X.
+- With `phase`, `phase_short` (`lean/EndTable.lean`, `lean/ShortEnd.lean`) and `drain`/`build` (`lean/Phases.lean`) a phase is a map on lists, also when the far block
+  runs out of words once. Next: which junk can stand at the front of X, starting from the ends of the rows in `lean/ShortTable.lean`, and small N.
 - Find an invariant grammar of the level lists (the junk words J_r and the three tails) closed under the rules; with
   the edge theorem it would prove non-halting.
 
@@ -309,6 +309,29 @@ Compared with the older tables, the list behind no longer has to be `w^c 00`, an
 **Not covered**: N < 72, fewer than 4 words in front of the separator, a list X whose far block is too short for all the passes, and other junk than `6 10` at the
 front of X. The last two are where new small-number shapes come from, so this is not yet a closed system and says nothing about halting.
 
+## A far block that runs out of words (27 December 2026)
+
+`phase` needs a list X that allows all its passes. A list of words with separators allows as many passes as there are words at its far end.
+`lean/Short.lean`, `lean/ShortTable.lean` and `lean/ShortEnd.lean` (kernel) say what the passes after the last word do, for a far end
+
+    6^K  sep  0 0 N  X_0          or          6^K  sep  0 0 N 6 10  X_0          with sep = 4 or 4 4
+
+**A pass over the far end is a calculation of its own.** The head comes with some number y + 2 on its left and goes back with y + 1, whatever y is and
+whatever stands behind it (`Step`). Words and separators in front of the far end do not change this (`Step.over`, `Step.words`). So the evaluation of
+`lean/Endings.lean` is used again, now with a left end that stays open and the unknown number written as `y + c`.
+
+**After at most 4 passes plain words stand there again** (`short`): for K ≥ 6 and N ≥ 72, in each of the 48 cases (two separators, barrier or not, N mod 12)
+the far end becomes words, at least K − 6 of them, and then two empty blocks or X itself. The last separator is used up and the ones N turn into words or
+pieces, which stand behind the two empty blocks. The table is written by `py/short.py`. Over X_0 there are at most N/12 + 14 passes in this time.
+
+**Lists keep counting** (`far_short`): with C words behind the last separator and m + 1 in front of it, the list allows C passes, then n ≤ 4 of the new
+kind, and then T more for every T ≤ m − 5 that X allows. `phase_short` puts this into the endings: a phase with N ones needs C + m ≥ N/12 + 19 words on both
+sides of the last separator together, and no longer N/12 + 14 words at the far end alone.
+
+**Not covered**: lists that need two separators in one phase (what stands behind the empty blocks after the first is not of the form N or N 6 10 any more),
+separators of three or more fours (by calculation the same happens for three and four fours in all but one of the twelve remainders), N < 72, and other junk
+than `6 10` in front of X. This is no closed system yet and says nothing about halting.
+
 ## Pages
 
 - [`pages/holdouts/1RB0RE_1LC0LE_---1LD_1LE1LB_1RA0LF_0RD1LA/explainer.html`](../../pages/holdouts/1RB0RE_1LC0LE_---1LD_1LE1LB_1RA0LF_0RD1LA/explainer.html)
@@ -329,6 +352,7 @@ python3 lists.py                                                       # the rul
 g++ -O2 -std=c++17 -o /tmp/lists ../c/lists.cpp && /tmp/lists 1e9      # the run on lists alone, 1 s
 python3 fastrun.py 2000 60                                             # the fast run in Python, 20 s
 python3 endings.py | diff - ../lean/EndTable.lean                       # the table of all endings, 1 s
+python3 short.py | diff - ../lean/ShortTable.lean                         # the table of the short far block, 1 s
 python3 ends.py                                                        # the tables of Ends.lean, 9 s
 python3 fronts.py 12                                                   # no short front breaks the prefix
 ```

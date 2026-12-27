@@ -1,0 +1,21 @@
+import Short
+
+/-!
+# The table of the short far block
+
+Written by `py/short.py`; every row is one evaluation of `chain`, checked by the kernel (`short_table`).
+-/
+
+namespace H39050.Endings
+
+def shorts : List Row := [
+ROWS]
+
+set_option maxRecDepth 1000000 in
+/-- Every row, by the kernel. -/
+theorem short_table : ∀ e ∈ shorts, e.good = true := by decide +kernel
+
+theorem short_rows : ∀ d : Bool, ∀ b : Bool, ∀ s < 12,
+    fitsS d b s shorts[(if d then 24 else 0) + (if b then 12 else 0) + s]? = true := by decide +kernel
+
+end H39050.Endings
