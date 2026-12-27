@@ -119,8 +119,8 @@ where it could happen.
   runs out of words once, and `phase_junk`, `phase_far` (`lean/Junk.lean`) do the same for 36 kinds of junk in front of X. `next_home`
   (`lean/CaseRun.lean`) has 165 kinds without lower limits on the sizes. Next: a set of lists that the phases do not leave. The candidate is "the
   front number is at least 60 or so, with strings of a finite set behind it" (see "A search for a closed set of lists"); a rule for a head that
-  goes through any number of short levels in one phase is there, but that search has not finished (see "Levels as steps, and what a halt needs"). Or allow any list behind N ≥ 100 (see "Any list behind the front"); then what is missing
-  is a bound on the words such a list can eat.
+  goes through any number of short levels in one phase is there, but that search has not finished (see "Levels as steps, and what a halt needs"). Allowing any list behind
+  a big N cannot work: some lists halt behind N = 2,373 (see "Lists that halt behind a big front"). What stands behind N has to be restricted, for example to the entries that the machine writes.
 - Find an invariant grammar of the level lists (the junk words J_r and the three tails) closed under the rules; with
   the edge theorem it would prove non-halting.
 
@@ -426,7 +426,7 @@ The next step is a rule for such a pass through any number of short levels, or a
 The search above keeps the strings of the run behind the front number N. These tests drop that and put any list there. They are computed on random lists
 (`c/anylist.cpp`), nothing here is proved.
 
-**N ≥ 100 seems to be enough for any list.** With the fixed prefix, N between 100 and 299 and up to twelve random pieces behind it (numbers below 16, rows of 6, rows of 5, `0 0`),
+**Random lists behind N ≥ 100 do not halt.** (This was first read as "N ≥ 100 is enough for any list". That is false: see "Lists that halt behind a big front".) With the fixed prefix, N between 100 and 299 and up to twelve random pieces behind it (numbers below 16, rows of 6, rows of 5, `0 0`),
 none of 300,000 lists halted within 100,000 rules. With N from 24 a few do, for example `0 0 0 6 4 5 0 0 51 6 1 0 0 6^10 4` after 5,163 rules. One list with N = 80 also halted.
 
 **Five words hide the list behind them.** Put I words `6` in front of a random list Y and let the head make one pass from the left. For I = 5, 6 and 7 all 60,000,000 passes ended the same way:
@@ -480,6 +480,38 @@ numbers behind a big front were mostly 0 or 3 mod 5. This is a smaller goal than
 **Checks.** The moves and case splits are those of `c/closure.cpp`, which were compared with the rules. With N ≥ 18 instead of 150 the program does find halts. The new parts (calls, returns, the graph) have no
 test of their own yet: the direct test is to run real lists out of a finished set, and no set has finished.
 
+## Lists that halt behind a big front (27 December 2026)
+
+The two sections above leave open whether a big front number N alone keeps the machine from halting. It does not. Everything here is computed (`c/bigfront_halts.cpp`), nothing is proved.
+
+**Halts behind a big N.** These lists behind the fixed prefix and N halt, by the fourteen rules and by the machine itself, cell by cell:
+
+| N | Y | rules | steps |
+|---|---|---|---|
+| 201 | `(8 0 4)^28 5 7 2 5 6 1` | 46,381 | 430,733 |
+| 401 | `(6 5 1)^39` | 68,034 | 652,273 |
+| 559 | `(6 5 1)^58 0 0 0 8 4 6` | 158,546 | 1,446,365 |
+| 1281 | `(8 0 4)^118 13` | 646,310 | 5,797,771 |
+| 2373 | `(8 0 4)^209 0 4 0 5` | 1,741,909 | 15,848,939 |
+
+With about N/12 to N/7 repeats and a short random tail, about 2 to 3 in 10,000 such lists halt, with no sign that a larger N makes it rarer (N up to 2,400 was tried). So "a visit never leads from a big front number to
+the lists seen before a halt" is false when any list may stand behind N, and no bound on the words that Y eats can rescue it.
+
+**What goes wrong.** The big number is split over many levels. Behind N = 327, the list `(6 5 1)^45 9 3 0 2` leads to a visit that starts `0 0 5 6 0 0 18 5 5 0 0 10 (6 0 0 5)^11`: the front number is 18, and the rest of N is spread
+over the levels behind it. A front that small can halt.
+
+**Which lists do this.** Y = u^k was tried for all 1,463 patterns u of up to three entries between 0 and 10 and all 2,401 patterns of four entries from 0, 4, 5, 6, 8, 10, 15, with 40 pairs of N and k each. Only
+two patterns ever left a next front (15 for each word, plus the first large number) below N/2: `6 5 1` and `8 0 4`.
+
+**The run stays away from them.** In 10^10 rules from blank tape (53,422 visits) neither `6 5 1` nor `8 0 4` occurs at a visit, not even once. Nor do the entries 1, 2, 3 and 7. Of 45,284 lists built from long rows of the short pieces
+that the machine writes (`6 0 0 5`, `0 0 10`, `4 5 5`, `6 10` and twelve more) none halted, none left a next front below N/2, and none wrote an entry 1, 2, 3 or 7 at the first visit.
+
+**How much a list can eat.** With an endless row of words in front, no list found by hill climbing or by choosing its entries when they are read ate more than p + 9 words in p passes, or 2p + 3. How long a list stays
+unsettled has no fixed limit: `0 1^m 0` takes about m passes. So the bound asked for above may well hold, but it does not give what was wanted from it.
+
+**Next.** The statement to prove needs a condition on the list behind N. A candidate that fits all the data: a big front, and behind it only entries that the machine writes at visits (0, 4, 5, 6, 8, 10 and larger ones, never 1, 2, 3 or 7).
+First show that a phase keeps this condition; then that the next front stays big.
+
 ## Pages
 
 - [`pages/holdouts/1RB0RE_1LC0LE_---1LD_1LE1LB_1RA0LF_0RD1LA/explainer.html`](../../pages/holdouts/1RB0RE_1LC0LE_---1LD_1LE1LB_1RA0LF_0RD1LA/explainer.html)
@@ -513,6 +545,8 @@ python3 walks.py 1 60 12 3000                                          # random 
 (cd ../c && g++ -O2 -o /tmp/ct closure_test.cpp && /tmp/ct 60000)      # the moves of the exhaustive search, 6 s; the others have their usage on top
 g++ -O2 -o /tmp/anylist ../c/anylist.cpp && /tmp/anylist row 1 500000    # what a random list answers behind 1 to 7 words, 8 s
 for s in 1 2 3; do /tmp/anylist far $s 100000 100 100000; done         # random lists behind a front number from 100, 3 minutes
+g++ -O3 -o /tmp/bfh ../c/bigfront_halts.cpp && /tmp/bfh check           # five lists that halt behind a big front, 1 s
+/tmp/bfh search 7 100 400 900; /tmp/bfh written 7 100 200 800; /tmp/bfh units 7 300; /tmp/bfh blank 10000000000   # 100 s, 100 s, 4 minutes, 4 minutes
 python3 ends.py                                                        # the tables of Ends.lean, 9 s
 (cd ../c && g++ -O3 -o /tmp/lev levels.cpp && echo '0 0 10 6 0 0 5 $' | PROV=1 /tmp/lev 150 3 40 1000 0 2 9 6)   # levels as steps, 40 s, does not finish
 (cd ../c && g++ -O3 -o /tmp/lv last_visits.cpp) && (cd /tmp && for s in 1 2 3 4; do ./lv 48 2 $s; done) && python3 last_visits.py /tmp/gh?   # starts before a halt, 4 minutes

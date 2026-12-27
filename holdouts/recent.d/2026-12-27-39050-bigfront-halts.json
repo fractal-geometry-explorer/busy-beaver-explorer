@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "search",
+ "title": "1RB0RE_1LC0LE: some lists halt behind a big front number",
+ "text": "A big front number alone does not keep this machine from halting: 39 lists built from long repeats of 6 5 1 or 8 0 4 halt behind numbers up to 2,373. The run from blank tape shows neither pattern at its visits. So a proof has to restrict what stands behind the front. The machine stays open.",
+ "rests": "computed",
+ "machines": [
+  "1RB0RE_1LC0LE_---1LD_1LE1LB_1RA0LF_0RD1LA"
+ ]
+}

@@ -138,9 +138,15 @@
   },
   {
    "level": "heuristic",
-   "title": "Any list seems to do behind a front number of 100",
-   "text": "With the fixed prefix and a front number from 100 to 299, none of 300,000 random lists behind it halted within 100,000 rules. Five words <code>1111110</code> already hide what stands behind them: in 60 million random passes the head always came back in the same way. What is missing for a proof is a bound on how many words a list can use up.",
+   "title": "Random lists behind a front number of 100 do not halt, but special lists do",
+   "text": "With the fixed prefix and a front number from 100 to 299, none of 300,000 random lists behind it halted within 100,000 rules. Five words <code>1111110</code> already hide what stands behind them: in 60 million random passes the head always came back in the same way. This does not hold for every list: see the next entry.",
    "where": "<code>c/anylist.cpp</code>; the twin 1RB1RD_1LC0RF_1LD0LB_1RE0RB_---1RA_0LA1RC would be settled by the same proof"
+  },
+  {
+   "level": "trusted",
+   "title": "Some lists halt behind a big front number",
+   "text": "Behind the prefix and N = 2,373, the list (8 0 4)<sup>209</sup> 0 4 0 5 halts after 15,848,939 steps, and 38 more such lists halt with N from 199 up. They split the big number over many levels. So a proof cannot allow every list behind a big front. Of 3,864 short patterns only 6 5 1 and 8 0 4 do this when repeated, and the run from blank tape shows neither at its first 53,422 visits.",
+   "where": "<code>c/bigfront_halts.cpp</code>, checked cell by cell for five lists; the patterns are only sampled"
   },
   {
    "level": "heuristic",
