@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "run",
+ "title": "Two machines that probably halt, run much further",
+ "text": "1RB0LB_0LC0RD_1LA1LB_0RE---_0RF1RD_1RB1RE runs for more than 10^1120 sweeps over its tape without halting, and 1RB1RC_1LC0RC_0RA0LD_0LE---_0LF1LD_1LC1LE for more than 10^890. Both follow one table, started in two states, and both should halt one day if they behave like random starts. A new program follows their collisions five times faster than before.",
+ "rests": "trusted C++ computation, compared with an earlier simulator",
+ "machines": [
+  "1RB0LB_0LC0RD_1LA1LB_0RE---_0RF1RD_1RB1RE",
+  "1RB1RC_1LC0RC_0RA0LD_0LE---_0LF1LD_1LC1LE"
+ ]
+}
