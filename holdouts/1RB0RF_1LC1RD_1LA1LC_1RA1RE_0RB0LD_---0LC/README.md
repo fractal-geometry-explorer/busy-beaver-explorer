@@ -94,6 +94,33 @@ The whole machine is now a short map, left end included: between moves it stands
 and only if that map some time finds the cells `010` (`lean/Three.lean`, `halts_iff`, kernel; `100` acts as `110` and `101` as `111` here).
 The table of the rules is in the [README](../1RB0RF_1LC1RD_1LA1LC_1RA1RE_1RB0RB_---0LC/README.md) of 1RB0RF_1LC1RD_1LA1LC_1RA1RE_1RB0RB_---0LC.
 
+## Does it halt? Probably, but late (27 December 2026)
+
+`c/fast.cpp` (trusted) runs the three-cell map at about 10^10 machine steps a second, with a table for moves inside a small window and with jumps over
+stretches that repeat. It was compared with a plain simulation of the machine: the whole tape is the same at step 5,000,000,146 here, and near step 2·10^9 for
+the table's start in state C and for the three starts of 1RB0RF_1LC1RD_1LA1LC_1RA1RE_1RB0RB_---0LC.
+
+**Risky moves happen here.** A halt needs a single 1 between blanks. The harmless kind is made with exactly one 1 left of the head. A *risky* one is made by
+the cells `100` or `110` before a blank with more than one 1 left of the head, or by `011` on a run of three ones. (For the relative
+1RB0RF_1LC1RD_1LA1LC_1RA1RE_1RB0RB_---0LC Lean proves that a halt needs such a move, and its run has made none; here this is not proved.) The real run has made 9 in 7.5·10^11
+steps and 15 in 1.1·10^13.
+
+**Made-up tapes halt** (`./fast G R1 1e10` and so on: a gap and 60 random frames right of the head).
+
+| tapes | steps each | halts | risky moves |
+|---|---|---|---|
+| 390 | 10^10 | 19 | 1,353 |
+| 40 | 3·10^11 | 4 | 272 |
+
+The halt of tape R61 after 42,128,222 steps was confirmed with a plain simulation. So about 1.4% of the risky moves lead to a halt. Their number per
+tape grows by a factor of 1.6 to 1.7 when the number of steps grows tenfold (0.9, 2.0, 3.3, 5.4 up to 10^8, 10^9, 10^10, 10^11 steps).
+
+**Heuristic.** If the real tape behaves like these and the growth goes on, the chance of a halt before 10^15 steps is about 1 in 3, and even odds come near 10^16.
+This is a guess from samples, not a proof. The older estimate for 1RB1RA_1LC0LF_1RA1LD_1LB1LE_0LC0RD_---0RA (this table started in state C, mirrored) assumed that the chances
+come at a constant rate per tenfold of steps, and is much more pessimistic.
+
+The run goes on as the job `1RB0RF_1LC1RD_1LA1LC_1RA1RE_0RB0LD_---0LC-three-cell-halt-hunt`.
+
 ## For later
 
 Decode the left end: the base cases of the recursion, where the leftmost block `1^(3e)` is consumed and rebuilt and
