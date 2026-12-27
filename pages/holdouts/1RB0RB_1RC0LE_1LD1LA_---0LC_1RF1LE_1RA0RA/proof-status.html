@@ -89,7 +89,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <h2 id="h-short">In short</h2>
     <div class="verdict">
       <p><b>The question is open.</b> The tape is a list of even blocks of 1s; at the left wall the leftmost block is halved again and again (the machine halts if it ever reaches 2, i.e. if a chain starts from a power of two), then a long sweep redistributes the blocks; open, number-theoretic.</p>
-      <p>Lean proves the halving at the wall for every block size and every tape (<code>halve_W</code>), that a chain starting from a power of two halts (<code>W_pow_halts</code>), that a chain from 2<sup>j</sup>·q stops at q, and that the blank tape reaches the wall shape; also no halt in the first 10<sup>7</sup> steps. The long sweep from an odd block back to the wall (the sandpile part) is observation only, so halting is not reduced to a number question in Lean.</p>
+      <p>Lean proves the halving at the wall for every block size and every tape (<code>halve_W</code>), that a chain starting from a power of two halts (<code>W_pow_halts</code>), that a chain from 2<sup>j</sup>·q stops at q, and that the blank tape reaches the wall shape; also no halt in the first 10<sup>31</sup> steps (<code>native_decide</code>). The long sweep from an odd block back to the wall (the sandpile part) is observation only, so halting is not reduced to a number question in Lean.</p>
       <p>Lean proves that this machine halts from blank tape if and only if <a href="../1RB1LA_1LA0RC_1RD1RC_1LE0RC_---0LF_1LE0LA/explainer.html"><code>1RB1LA_1LA0RC_1RD1RC_1LE0RC_---0LF_1LE0LA</code></a> does (<code>F10.halts_iff</code>): both reduce to the same map on lists of block lengths, so the two holdouts are one open question, and halting of both is reduced in Lean to a question about that map.</p>
     </div>
   </section>
@@ -171,9 +171,9 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>blank_runs_native</code>, <code>lean/Blank.lean</code></p>
       </div>
       <div class="card">
-        <h3>No halt in the first 10<sup>12</sup> steps</h3>
-        <p>A run on blocks of 6 cells that takes the block behind the head along and crosses equal blocks in one move. Every move comes from a table that Lean checks, and the theorem that such a run stands for the machine's own steps holds for any machine. Evaluated by compiled code. It says nothing about later steps.</p>
-        <p class="where"><code>tools/lean/far/Runs.lean</code>, <code>tools/lean/TM/CarryRun.lean</code></p>
+        <h3>No halt in the first 10<sup>31</sup> steps</h3>
+        <p>The map on block lengths that this machine and <code>1RB1LA_1LA0RC_1RD1RC_1LE0RC_---0LF_1LE0LA</code> both follow is run inside Lean, with each halving of a block done in one division. Lean proves that the program follows both machines and counts at least 2k<sup>2</sup> steps for each block of 2k ones. The run is cut into pieces that are checked one by one. One theorem covers both machines.</p>
+        <p class="where"><code>F10.long_run</code>, <code>holdouts/F10-doubling/lean/MapLong.lean</code> and <code>MapRun.lean</code>; check with <code>check_long.sh</code></p>
       </div>
       <div class="card">
         <h3>A halt can happen only at the left end of the tape</h3>
@@ -254,7 +254,8 @@ python3 holdouts/1RB0RB_1RC0LE_1LD1LA_---0LC_1RF1LE_1RA0RA/py/halving.py
 python3 holdouts/1RB0RB_1RC0LE_1LD1LA_---0LC_1RF1LE_1RA0RA/py/rules.py  # regenerates lean/HalvingRules.lean
 g++ -O2 -o rleaccel tools/c/rleaccel.cpp &amp;&amp; timeout 1800 ./rleaccel 1RB0RB_1RC0LE_1LD1LA_---0LC_1RF1LE_1RA0RA 6 1000000000000000 run.ck 300    # 30 minutes
 holdouts/F10-doubling/lean/check.sh    # F10.halts_iff, the doubled pair halts together
-node holdouts/F10-doubling/py/check_layers.js    # the explainer&#x27;s four-layer panel against both machines and listmap.py</code></pre>
+node holdouts/F10-doubling/py/check_layers.js    # the explainer&#x27;s four-layer panel against both machines and listmap.py
+holdouts/F10-doubling/lean/check_long.sh    # F10.long_run, 10^31 steps for both machines, 16 minutes on 4 cores</code></pre>
   </section>
   <footer>
     <p>Built by <code>tools/pages/build_status.py</code> from <code>holdouts/1RB0RB_1RC0LE_1LD1LA_---0LC_1RF1LE_1RA0RA/status.json</code>; edit that file and rebuild rather than editing this page.</p>
