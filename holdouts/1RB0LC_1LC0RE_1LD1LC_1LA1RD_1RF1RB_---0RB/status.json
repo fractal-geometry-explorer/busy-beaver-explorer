@@ -12,7 +12,7 @@
  ],
  "asof": "Status as of 27 December 2026.",
  "verdict": [
-  "<b>The question is open.</b> Lean proves no halt in the first 10<sup>7</sup> steps; the C simulator shows none in 10<sup>9</sup>, run-length acceleration none in 1.6&middot;10<sup>26</sup>.",
+  "<b>The question is open.</b> Lean proves no halt in the first 10<sup>105</sup> steps, by residue classes of the tape size; run-length acceleration, which follows the machine itself, reached 1.6&middot;10<sup>26</sup>.",
   "<b>The era map is decoded</b> (from DeepMind&rsquo;s stack reduction, checked against the machine): the orbit runs along a trunk C0(k) = [72k+8, 36k+2], reached at era 27k + 2 for every k it does not skip, and a halt needs an era of odd weight first. A computation on residue classes shows that every k &lt; 2<sup>64</sup> returns to the trunk with even weight: no halt in the first 27&middot;2<sup>64</sup> eras, at least 6.7&middot;10<sup>59</sup> steps (trusted). ",
   "<b>A halt needs seven blocks or more</b> (27 December, computer-checked argument on the era map). The tape has never had more than five blocks. A linear quantity of the block lengths is conserved for any number of blocks, the total is always 0 mod 4, and together they limit how often the last block can shrink: with at most six blocks it keeps at least a fixed share of the tape, and then no halt is possible. The same map on two-block tapes covers every size below 2<sup>120</sup>: no halt in the first 3&middot;2<sup>118</sup> &asymp; 10<sup>36</sup> eras, about 10<sup>108</sup> steps, still with at most five blocks."
  ],
@@ -50,9 +50,15 @@
   },
   {
    "level": "native",
-   "title": "No halt in the first 10<sup>12</sup> steps",
-   "text": "A run on blocks of 6 cells that takes the block behind the head along and crosses equal blocks in one move. Every move comes from a table that Lean checks, and the theorem that such a run stands for the machine's own steps holds for any machine. Evaluated by compiled code. It says nothing about later steps.",
-   "where": "<code>tools/lean/far/Runs.lean</code>, <code>tools/lean/TM/CarryRun.lean</code>"
+   "title": "No halt in the first 10<sup>105</sup> steps",
+   "text": "Call a tape of two blocks [x, y] flat if x + y is a multiple of 4 and 2y &minus; 6 &le; x &le; 2y + 20. A program follows all flat tapes with 1024 &le; y &lt; 2<sup>120</sup> at once, by residue classes of y: each block is a form a + b&middot;u, and a class is split in two when a parity depends on u. Every one leads to a flat tape again, at most 1000 cells longer, and Lean proves that the program is right. The first pass over the tape takes at least (y &minus; 4)<sup>2</sup> steps, so the steps grow like the cube of the size. Evaluated by compiled code. It replaces the earlier run of 10<sup>12</sup> steps (<code>tools/lean/far</code>).",
+   "where": "<code>no_halt_10_105</code>, <code>lean/EraFar.lean</code> (<code>lean/check_far.sh</code>, ten minutes on 4 cores); <code>check_sound</code>, <code>climb</code>, <code>lean/EraClasses.lean</code>"
+  },
+  {
+   "level": "kernel",
+   "title": "The machine runs the era map",
+   "text": "One era is a run of the machine, for all block lists on which the scan stops at a block of two or more 1s, the case that the run meets: from the list [m0, m1, &hellip;] to the next one, in at least (m0/2 &minus; 1)<sup>2</sup> steps. Before, this step rested on DeepMind&rsquo;s Lean proof in their repository.",
+   "where": "<code>era_sound</code>, <code>lean/EraRun.lean</code>"
   },
   {
    "level": "trusted",
@@ -146,7 +152,7 @@
   {
    "level": "trusted",
    "title": "No halt before size 2<sup>120</sup>: 3&middot;2<sup>118</sup> eras, about 10<sup>108</sup> steps",
-   "text": "<code>c/classes.cpp</code> follows every two-block tape [2B + D, B] with D from &minus;5 to 21, W = 0 mod 4 and B &lt; 2<sup>120</sup> to the next two-block tape, by residue classes of B (affine lists, split where a parity depends on the class variable). Every trip ends in a two-block tape with D again in this range, after at most 171 eras, with at most five blocks and no block running out. Only D = 0, 8 and 16 branch; the other 24 values take one to three eras. The run therefore goes from two-block tape to two-block tape up to W = 3&middot;2<sup>120</sup>, era 3&middot;2<sup>118</sup> &asymp; 10<sup>36</sup>; the step count uses steps &asymp; eras<sup>3</sup>, measured on the first 10<sup>10</sup> eras.",
+   "text": "<code>c/classes.cpp</code> follows every two-block tape [2B + D, B] with D from &minus;5 to 21, W = 0 mod 4 and B &lt; 2<sup>120</sup> to the next two-block tape, by residue classes of B (affine lists, split where a parity depends on the class variable). Every trip ends in a two-block tape with D again in this range, after at most 171 eras, with at most five blocks and no block running out. Only D = 0, 8 and 16 branch; the other 24 values take one to three eras. The run therefore goes from two-block tape to two-block tape up to W = 3&middot;2<sup>120</sup>, era 3&middot;2<sup>118</sup> &asymp; 10<sup>36</sup>; the step count uses steps &asymp; eras<sup>3</sup>, measured on the first 10<sup>10</sup> eras. Lean proves the same for sizes below 2<sup>120</sup> with its own program (above).",
    "where": "<code>g++ -O2 -fopenmp -o classes holdouts/1RB0LC_1LC0RE_1LD1LC_1LA1RD_1RF1RB_---0RB/c/classes.cpp && ./classes 120</code> (30 s on 4 cores; 100 takes 3 s)"
   },
   {
@@ -177,6 +183,7 @@
  "check": [
   ". /etc/profile.d/lean.sh      # after scripts/setup-lean.sh",
   "holdouts/1RB0LC_1LC0RE_1LD1LC_1LA1RD_1RF1RB_---0RB/lean/check.sh",
+  "holdouts/1RB0LC_1LC0RE_1LD1LC_1LA1RD_1RF1RB_---0RB/lean/check_far.sh      # ten minutes",
   "gcc -O2 -o triage tools/c/triage.c && ./triage 1RB0LC_1LC0RE_1LD1LC_1LA1RD_1RF1RB_---0RB 1000000000",
   "gcc -O2 -o tmrun tools/c/tmrun.c && ./tmrun 1RB0LC_1LC0RE_1LD1LC_1LA1RD_1RF1RB_---0RB 1000000000 records 100000 > rec.txt && python3 holdouts/1RB0LC_1LC0RE_1LD1LC_1LA1RD_1RF1RB_---0RB/py/shape.py rec.txt a=10 && python3 holdouts/1RB0LC_1LC0RE_1LD1LC_1LA1RD_1RF1RB_---0RB/py/switches.py rec.txt a=10",
   "g++ -O2 -o rleaccel tools/c/rleaccel.cpp && timeout 1800 ./rleaccel 1RB0LC_1LC0RE_1LD1LC_1LA1RD_1RF1RB_---0RB 2 1000000000000000 run.ck 300    # 30 minutes",
@@ -196,9 +203,9 @@
     "text": "Most blocks at any time in the first 10<sup>36</sup> trips."
    },
    {
-    "level": "trusted",
-    "value": "10<sup>108</sup>",
-    "text": "Steps without a halt, about (by residue classes, not by running them)."
+    "level": "native",
+    "value": "10<sup>105</sup>",
+    "text": "Steps without a halt, proved in Lean (by residue classes, not by running them one by one)."
    }
   ],
   "presets": [
