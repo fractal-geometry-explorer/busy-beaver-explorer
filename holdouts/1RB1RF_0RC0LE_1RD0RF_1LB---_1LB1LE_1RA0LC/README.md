@@ -164,6 +164,14 @@ contacts are local events run on the machine. Checked on this machine's run (`py
 for cell in 89% (3·10^8) and 94% (10^10) of the cases and never differs; the rest (a second wall reaching the left end during an absorption,
 sweeps to the right end, rare contacts) it flags as not covered yet. `lean/Row.lean` here is that file with the states renamed (written by `py/rowgen.py` of 1RB0RE_1LC---_0RA0LD_1LC1LD_1RF0LA_1RC1RE): one cycle with any row of active walls, kernel only, for this machine's table.
 
+## A proved fast run: no halt in 10^16 steps (27 December 2026)
+
+The particle picture of the shared table is now a program with a proof (`WallRows.lean`, described in the
+[README of `1RB0RE_1LC---_0RA0LD_1LC1LD_1RF0LA_1RC1RE`](../1RB0RE_1LC---_0RA0LD_1LC1LD_1RF0LA_1RC1RE/README.md#a-proved-fast-run-no-halt-in-1016-steps-27-december-2026)): rows
+of walls of any length and flights of the runner are one move each, and all meetings are computed on the machine. This machine is
+state F of that table, the states renamed; Lean transfers the run (`noHalt_rename`). Result: no halt in the first 10^16 steps
+(`far_F`, `WallRunF.lean` in that folder, `native_decide`; check with `check_far.sh WallRunF.lean` there).
+
 <!-- related machines: written by holdouts/related.py -->
 
 ## Related machines

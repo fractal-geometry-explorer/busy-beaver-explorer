@@ -1,0 +1,13 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "bound",
+ "title": "Three machines of runners and walls: no halt in 10^16 steps, proved in Lean",
+ "text": "1RB0RE_1LC---_0RA0LD_1LC1LD_1RF0LA_1RC1RE, 1RB1RF_0RC0LE_1RD0RF_1LB---_1LB1LE_1RA0LC and 1RB1RA_0LC0RA_1LF0LD_1LE0RC_1LB1LD_1RB--- share one table, started in three states. Their tapes are rows of walls crossed by runners. A program that moves a whole row of walls, and a whole flight of a runner, in one move is now proved in Lean, for rows and flights of any length; its runs from blank tape show no halt in the first 10^16 steps of each (10^9 before). All three stay open.",
+ "rests": "Lean with native_decide (far_A, far_F, far_D); the moves themselves are checked by the kernel",
+ "machines": [
+  "1RB0RE_1LC---_0RA0LD_1LC1LD_1RF0LA_1RC1RE",
+  "1RB1RF_0RC0LE_1RD0RF_1LB---_1LB1LE_1RA0LC",
+  "1RB1RA_0LC0RA_1LF0LD_1LE0RC_1LB1LD_1RB---"
+ ]
+}

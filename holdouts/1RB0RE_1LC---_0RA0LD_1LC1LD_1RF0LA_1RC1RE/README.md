@@ -494,6 +494,37 @@ The three runs (this table from A, from F, and mirrored from D) never share a co
 steps (translation-invariant hash at every sweep start, about 35 million in all): they are three halting questions
 with one mechanism, not one.
 
+## A proved fast run: no halt in 10^16 steps (27 December 2026)
+
+`lean/WallRows.lean` turns the particle picture into a program and proves it. At a sweep start the tape is cut into a front
+word, k background blocks, *rows* of walls, a small window with the runner, and the frozen part.
+
+- **Words can be put side by side.** `Cyc w v n` says that the head crosses `w` in F, crosses what it left there back in D,
+  and leaves `v` one cell to the left, in at least n steps, whatever is around it. If this holds for two words it holds for
+  the two together (`Cyc.app`).
+- **A wall, or a group of touching walls, has two forms** and comes back to itself after two cycles, one background block
+  further left (`Ent`). The forms of a group are found by running the machine on it (`mkC`, `mkM`), so no list of groups is needed.
+- **Rows of any length move as one piece.** `rows_ok` gives one cycle for any list of rows, `rows_two` two cycles: only one
+  background block goes from the front of the rows to their back.
+- **The runner's flight is one move** (`fly`, `fly0`), and so is the freezing of everything when a new runner is born: the
+  rows go to the frozen part whole and come back whole when two runners merge.
+- **All other meetings** (a runner and walls, a frozen `2 0`, the right end, the gadget) are run on the machine in the window. If
+  the window is too short the program takes more of the tape and tries again; every way of cutting the tape comes with the
+  proof that it is the same tape.
+
+The step count kept is a lower bound (two steps for each cell crossed; the machine needs about 2.5).
+
+| start | theorem | steps without a halt |
+|---|---|---|
+| A (this machine) | `far_A`, `lean/WallRunA.lean` | 10^16 |
+| F ([`1RB1RF_0RC0LE_1RD0RF_1LB---_1LB1LE_1RA0LC`](../1RB1RF_0RC0LE_1RD0RF_1LB---_1LB1LE_1RA0LC/README.md)) | `far_F`, `lean/WallRunF.lean` | 10^16 |
+| D, mirrored ([`1RB1RA_0LC0RA_1LF0LD_1LE0RC_1LB1LD_1RB---`](../1RB1RA_0LC0RA_1LF0LD_1LE0RC_1LB1LD_1RB---/README.md)) | `far_D`, `lean/WallRunD.lean` | 10^16 |
+
+The run takes about 8 million moves to 10^12 steps, 25 million to 10^13 and 75 million to 10^14 and 1.1 billion to 10^16. The kernel
+checks all moves; `native_decide` is used only to evaluate the runs (`lean/check_far.sh`, 17 to 27 minutes each). This
+reaches as far as the particle model of `particle-model/`, which was checked against the machine but not proved. A halt is
+still not excluded; the program would find one at any depth it can reach.
+
 <!-- related machines: written by holdouts/related.py -->
 
 ## Related machines

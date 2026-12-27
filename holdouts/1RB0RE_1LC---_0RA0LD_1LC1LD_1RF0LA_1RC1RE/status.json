@@ -10,7 +10,7 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 9 December 2026.",
+ "asof": "Status as of 27 December 2026.",
  "verdict": [
   "<b>The question is open.</b> A particle system on the background <code>(1110)<sup>n</sup></code>: walls drift left and become runners at the left end, the head shuttles between the left end and the first runner, runners pass walls and merge in pairs into new walls; a halt needs three 0s in a row inside the tape, never seen in 1.2·10<sup>11</sup> steps. Lean proves the sweep rules, the eleven one-cycle particle rules (for every gap size and every frozen tape to the right) and the only local pattern that leads to a halt; the missing piece is a closed description of the frozen part of the tape. Shapes of particles alone cannot give one: Lean also proves that a frozen <code>2 0</code>, which the run does produce, leads to a halt when the walls left of it sit at suitable distances, so the description has to keep the gaps that time the emissions. Timing alone cannot either: Lean proves that a plain row (a fresh runner and frozen walls, nothing else) halts, through four runners in a row stopping at one place, so what has to be excluded is such a resonant row. Lean also proves that a frozen <code>2 0</code> whose gaps satisfy the 3/2 relation halts at every scale, so no bound on gaps can exclude a halt; resonant rows are 2/3 progressions of walls, and what is left is a Collatz-type question about exact coincidences along one orbit. The map from one frozen row to the next is now exact (a crossed wall refreezes at 3/2 of its distance from the absorbed wall), checked against the machine with no difference, and Lean proves every cycle of it for any row of walls. A cycle-level particle model of the table (exact against the machine wherever compared) runs it to 10<sup>15</sup> steps with no halt and no inside-000 near miss; it shares its table with two other holdouts, and no two of the three runs meet in 10<sup>11</sup> steps."
  ],
@@ -57,6 +57,18 @@
    "title": "No halt in the first 10<sup>9</sup> steps",
    "text": "A run on blocks of 8 cells that takes the block behind the head along and crosses equal blocks in one move. Every move comes from a table that Lean checks, and the theorem that such a run stands for the machine's own steps holds for any machine. Evaluated by compiled code. It says nothing about later steps.",
    "where": "<code>tools/lean/far/Runs.lean</code>, <code>tools/lean/TM/CarryRun.lean</code>"
+  },
+  {
+   "level": "native",
+   "title": "No halt in the first 10<sup>16</sup> steps",
+   "text": "The particle picture as a program with a proof: a row of walls of any length is crossed in one move, the runner's flight over background is one move however long it is, and every meeting of a runner with walls is computed on the machine itself. Lean proves for each move that the machine makes at least the number of steps counted, so the run from blank tape is a proof. The run is evaluated by compiled code and has about a billion moves. It says nothing about later steps.",
+   "where": "<code>TM.WallRows.far_A</code>, <code>holdouts/1RB0RE_1LC---_0RA0LD_1LC1LD_1RF0LA_1RC1RE/lean/WallRunA.lean</code>"
+  },
+  {
+   "level": "kernel",
+   "title": "Rows of walls move as one piece",
+   "text": "For any list of rows of walls, of any length and with any background between them, one cycle of the head changes each row to its other form and moves background blocks from the front of the rows to their back; after two cycles all rows are as before, one block further left. Proved for every group of touching walls that comes back to itself after two cycles.",
+   "where": "<code>rows_ok</code>, <code>rows_two</code>, <code>holdouts/1RB0RE_1LC---_0RA0LD_1LC1LD_1RF0LA_1RC1RE/lean/WallRows.lean</code>"
   },
   {
    "level": "trusted",
@@ -199,11 +211,17 @@
   "python3 holdouts/1RB0RE_1LC---_0RA0LD_1LC1LD_1RF0LA_1RC1RE/py/particles.py 10069300 1 64   # the tape in block notation at each sweep start",
   "python3 holdouts/1RB0RE_1LC---_0RA0LD_1LC1LD_1RF0LA_1RC1RE/py/passes.py blocks 2   # how each state handles two cells",
   "gcc -O2 -o triage tools/c/triage.c && ./triage 1RB0RE_1LC---_0RA0LD_1LC1LD_1RF0LA_1RC1RE 1000000000",
-  "python3 holdouts/1RB0RE_1LC---_0RA0LD_1LC1LD_1RF0LA_1RC1RE/py/route.py        # rewrites lean/Route.lean"
+  "python3 holdouts/1RB0RE_1LC---_0RA0LD_1LC1LD_1RF0LA_1RC1RE/py/route.py        # rewrites lean/Route.lean",
+  "holdouts/1RB0RE_1LC---_0RA0LD_1LC1LD_1RF0LA_1RC1RE/lean/check_far.sh        # the runs to 10^16 steps, 17 to 27 minutes each"
  ],
  "explainer": {
   "lede": "Nobody knows yet. A particle system on the background (1110)^n: walls drift left and become runners at the left end, the head shuttles between the left end and the first runner, runners pass walls and merge in pairs into new walls; a halt needs three 0s in a row inside the tape, never seen in 1.2·10<sup>11</sup> steps. This page runs the real machine, explains the particles and the rules they follow, and lists what is proved.",
   "facts": [
+   {
+    "level": "native",
+    "value": "10<sup>16</sup> steps",
+    "text": "No halt, proved in Lean: rows of walls and runner flights in one move each."
+   },
    {
     "level": "trusted",
     "value": "10<sup>15</sup> steps",
