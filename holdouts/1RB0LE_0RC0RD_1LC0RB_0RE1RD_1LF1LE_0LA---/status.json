@@ -12,7 +12,7 @@
  ],
  "asof": "Status as of 27 December 2026.",
  "verdict": [
-  "<b>The question is open, and it is now proved in Lean to be a question about a simple map on lists of numbers.</b> At the moments the head, in A, is at the left wall, the tape is a list of blocks of 1s separated by <code>00</code>. From one such moment to the next the list changes by a <em>halving cascade</em>: halve the first block, carry the other half into the next block, and go on halving while the value halved was even. Lean proves that the machine halts from blank tape <b>iff</b> the orbit of (1, 1) under this map reaches a cascade that runs past the last block with a carry that is a power of 2 (<code>halts_iff</code>). Iterating the map 2.45&middot;10<sup>12</sup> times from the start finds none. A random model says that it halts in the end, but that the chance grows extremely slowly: about 50% by 10<sup>37</sup> steps of the map."
+  "<b>The question is open, and it is now proved in Lean to be a question about a simple map on lists of numbers.</b> At the moments the head, in A, is at the left wall, the tape is a list of blocks of 1s separated by <code>00</code>. From one such moment to the next the list changes by a <em>halving cascade</em>: halve the first block, carry the other half into the next block, and go on halving while the value halved was even. Lean proves that the machine halts from blank tape <b>iff</b> the orbit of (1, 1) under this map reaches a cascade that runs past the last block with a carry that is a power of 2 (<code>halts_iff</code>). Iterating the map 2.45&middot;10<sup>12</sup> times from the start finds none. With the exact step count of every round, Lean proves no halt in the first 6.1&middot;10<sup>26</sup> steps (<code>native_decide</code>). A random model says that it halts in the end, but that the chance grows extremely slowly: about 50% by 10<sup>37</sup> steps of the map."
  ],
  "halting_odds": {
   "asof": "27 December 2026",
@@ -95,6 +95,18 @@
    "where": "<code>tailM</code>, <code>even_halt</code>, <code>past_end</code>, <code>lean/Cascade.lean</code>"
   },
   {
+   "level": "kernel",
+   "title": "The exact step count of every round",
+   "text": "The pieces of the reduction, chained with their step counts: a merge takes 2x + 21 steps (x the second block); otherwise the round takes 4 steps at the wall, u + 2r<sup>2</sup> + 2er + 9r for each value u + 2 that is halved (r = &lfloor;u/2&rfloor;, e = u mod 2), 7 more for each even halving that goes on into the next block, and 2N + 29 plus the sweep back over the halved blocks (3 for a block 1, h + 2 for a block h &ge; 2) when an odd halving ends it. Lean proves this for every list (<code>round_cost</code>), and adding the counts along the orbit from blank tape gives a run of the machine of that length (<code>runs_of_go</code>); 10,000 rounds, 154,758,604,807 steps, are evaluated by the kernel.",
+   "where": "<code>roundC</code>, <code>round_cost</code>, <code>runs_of_go</code>, <code>no_halt_kernel</code>, <code>lean/Cost.lean</code>"
+  },
+  {
+   "level": "native",
+   "title": "No halt in the first 6.1&middot;10<sup>26</sup> steps",
+   "text": "2&middot;10<sup>9</sup> rounds of the cascade map from blank tape, with their exact step counts added up, evaluated by compiled code: 610,453,046,200,560,644,716,699,625 steps, all without a halt. About 11 minutes; not part of <code>check.sh</code>. <code>c/steps.c</code> computes the same number.",
+   "where": "<code>no_halt_long</code>, <code>lean/Long.lean</code>, <code>lean/check_long.sh</code>, <code>c/steps.c</code>"
+  },
+  {
    "level": "trusted",
    "title": "No halt in 6·10<sup>10</sup> rounds",
    "text": "Iterating the map from (1, 1) for 6&middot;10<sup>10</sup> steps (<code>c/cascade.c</code>, about 13 minutes) never makes a block 0; 778,155,275 cascades ran past the end of the list, and the smallest odd part of a carry there is 3. By the theorem above this is a run of the machine of that many wall visits without a halt (trusting the C program's arithmetic).",
@@ -128,6 +140,8 @@
  "check": [
   ". /etc/profile.d/lean.sh      # after scripts/setup-lean.sh",
   "holdouts/1RB0LE_0RC0RD_1LC0RB_0RE1RD_1LF1LE_0LA---/lean/check.sh",
+  "holdouts/1RB0LE_0RC0RD_1LC0RB_0RE1RD_1LF1LE_0LA---/lean/check_long.sh   # about 11 minutes",
+  "gcc -O2 -o steps holdouts/1RB0LE_0RC0RD_1LC0RB_0RE1RD_1LF1LE_0LA---/c/steps.c && ./steps 2000000000   # the same step count, 35 s",
   "gcc -O2 -o cascade holdouts/1RB0LE_0RC0RD_1LC0RB_0RE1RD_1LF1LE_0LA---/c/cascade.c && ./cascade 20000000000 1000000000",
   "gcc -O2 -o triage tools/c/triage.c && ./triage 1RB0LE_0RC0RD_1LC0RB_0RE1RD_1LF1LE_0LA--- 1000000000",
   "python3 holdouts/1RB0LE_0RC0RD_1LC0RB_0RE1RD_1LF1LE_0LA---/py/rules.py > holdouts/1RB0LE_0RC0RD_1LC0RB_0RE1RD_1LF1LE_0LA---/lean/Rules.lean   # regenerate the rules",
@@ -144,8 +158,8 @@
    },
    {
     "level": "native",
-    "value": "10<sup>12</sup> steps",
-    "text": "No halt, proved in Lean; the first 10,000 by the kernel alone."
+    "value": "6.1&middot;10<sup>26</sup> steps",
+    "text": "No halt, proved in Lean: 2&middot;10<sup>9</sup> rounds of the cascade map with their exact step counts; the first 1.5&middot;10<sup>11</sup> by the kernel alone."
    },
    {
     "level": "heuristic",
@@ -232,7 +246,7 @@
    }
   ]
  },
- "summary": "A halving cascade on a list of numbers (blocks of 1s): halve the first, carry half into the next while the halved value is even; Lean proves the machine halts iff a carry that runs past the last block is a power of 2. No such carry in 2.45*10^12 map steps; a random model puts a halt at 50% by 10^37 map steps.",
+ "summary": "A halving cascade on a list of numbers (blocks of 1s): halve the first, carry half into the next while the halved value is even; Lean proves the machine halts iff a carry that runs past the last block is a power of 2. No such carry in 2.45*10^12 map steps; proved in Lean: no halt in 6.1*10^26 machine steps; a random model puts a halt at 50% by 10^37 map steps.",
  "family": "halving cascade (carry while even) on a list of blocks",
  "decision": "open"
 }

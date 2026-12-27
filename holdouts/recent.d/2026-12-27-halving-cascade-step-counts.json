@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "bound",
+ "title": "1RB0LE_0RC0RD: no halt in 6.1·10^26 steps, proved",
+ "text": "Lean already proved that 1RB0LE_0RC0RD_1LC0RB_0RE1RD_1LF1LE_0LA--- halts exactly when its halving cascade runs past the end of the list with a power of 2, but its proved run was only 10^12 steps. Every round of the map now has an exact step count in Lean, and 2,000,000,000 rounds from blank tape add up to 610,453,046,200,560,644,716,699,625 steps with no halt. The machine stays open; trusted runs of the map go further (2.45·10^12 rounds).",
+ "rests": "Lean, native_decide (compiled evaluation of 2,000,000,000 rounds)",
+ "machines": [
+  "1RB0LE_0RC0RD_1LC0RB_0RE1RD_1LF1LE_0LA---"
+ ]
+}
