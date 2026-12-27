@@ -341,6 +341,24 @@ the tools that are not proved go further.
 holdouts/1RB1RA_1LC0RD_1LD1LB_1LE0LF_0RA---_0LB1LF/lean/check_big.sh      # about 6 minutes
 ```
 
+## No halt in 9.8·10<sup>17</sup> steps, in Lean (27 December 2026)
+
+`runs_far` (`lean/RSimFar.lean`, `native_decide`): no halt in the first 9.8·10<sup>17</sup> steps from blank tape
+(984,085,572,384,414,455 counted). It is the checked simulator of the section above, run further and in parts:
+
+- `lean/RSimCut.lean` proves that parts of its run may be joined. A part starts the simulator afresh at a given
+  configuration, with nothing learned, and makes 10,000,000 moves; it counts only if it ends exactly in the configuration
+  where the next part starts (`far_runs`).
+- `lean/RSimCutGen.lean` (a program, not part of the proof) finds the 39 configurations; Lean then makes the 39 parts at the
+  same time.
+
+Most of the time goes into the stretch from 4·10<sup>13</sup> to 10<sup>14</sup> steps, where the jumps hardly ever fire. After it a few
+jumps bring the run to about 10<sup>18</sup>, where the next slow stretch begins; `c/rsim_fast.cpp` slows down in the same places.
+
+```sh
+holdouts/1RB1RA_1LC0RD_1LD1LB_1LE0LF_0RA---_0LB1LF/lean/check_far.sh      # about 14 minutes on 4 cores
+```
+
 ## Pages
 
 - [`pages/holdouts/1RB1RA_1LC0RD_1LD1LB_1LE0LF_0RA---_0LB1LF/explainer.html`](../../pages/holdouts/1RB1RA_1LC0RD_1LD1LB_1LE0LF_0RA---_0LB1LF/explainer.html)

@@ -88,7 +88,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
-      <p><b>The question is open.</b> The tape is an irregular list of runs with one long periodic block in it, <code>(001111111001)^3766</code> at the left end at step 882,788,555 (and its translation <code>(011011101011)^2687</code> at the right end), which grows steadily while the rest stays irregular. Measured, not proved. Halting needs E on a 1, entered only from D on a 0; E has always found a 0. DeepMind's PR 93 engine does not carry over: the table is PR 93's T3 with one transition changed, and that change breaks the engine's batched calls (Lean proves the changed rules). No halt in 10<sup>12</sup> steps (direct C simulation), nor in 1.05&middot;10<sup>33</sup> steps (accelerated simulator with chain-phase macro steps, counter skips and period skips); an exact engine with no jumps and proved rules reaches 2&middot;10<sup>17</sup> (halving-chain engine, 22 November 2026).</p>
+      <p><b>The question is open.</b> The tape is an irregular list of runs with one long periodic block in it, <code>(001111111001)^3766</code> at the left end at step 882,788,555 (and its translation <code>(011011101011)^2687</code> at the right end), which grows steadily while the rest stays irregular. Measured, not proved. Halting needs E on a 1, entered only from D on a 0; E has always found a 0. DeepMind's PR 93 engine does not carry over: the table is PR 93's T3 with one transition changed, and that change breaks the engine's batched calls (Lean proves the changed rules). No halt in 10<sup>12</sup> steps (direct C simulation), nor in 1.05&middot;10<sup>33</sup> steps (accelerated simulator with chain-phase macro steps, counter skips and period skips); an exact engine with no jumps and proved rules reaches 2&middot;10<sup>17</sup> (halving-chain engine, 22 November 2026). Lean proves no halt in the first 9.8&middot;10<sup>17</sup> steps, with a simulator whose jumps are all proved.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -157,6 +157,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>No halt in the first 10<sup>13</sup> steps</h3>
         <p>The checked accelerated simulator of the shared library, in which every move and every jump is proved, runs this machine from blank tape past 10<sup>13</sup> steps without a halt, evaluated by compiled code. <code>rsim_1e8</code> is a shorter run that is checked with every change.</p>
         <p class="where"><code>rsim_long</code>, <code>lean/RSimLong.lean</code>, checked by <code>lean/check_big.sh</code></p>
+      </div>
+      <div class="card">
+        <h3>No halt in the first 9.8&middot;10<sup>17</sup> steps</h3>
+        <p>The same checked simulator, further. The run is cut into 39 parts of ten million moves each, and compiled code follows them at the same time: every part starts afresh at a given configuration and has to end exactly in the one where the next part starts. Together they make 984,085,572,384,414,455 steps from blank tape. It says nothing about later steps.</p>
+        <p class="where"><code>runs_far</code>, <code>lean/RSimFar.lean</code>, checked by <code>lean/check_far.sh</code>; <code>far_runs</code>, <code>lean/RSimCut.lean</code></p>
       </div>
     </div>
     <h3><span class="tag t-comp">trusted</span> Computed, not proved</h3>
@@ -253,7 +258,8 @@ gcc -O2 -o triage tools/c/triage.c &amp;&amp; ./triage 1RB1RA_1LC0RD_1LD1LB_1LE0
 python3 holdouts/1RB1RA_1LC0RD_1LD1LB_1LE0LF_0RA---_0LB1LF/py/observe.py 1e7 B 6      # the tape at the last moments each end grew
 g++ -O2 -std=c++17 -o hce holdouts/1RB1RA_1LC0RD_1LD1LB_1LE0LF_0RA---_0LB1LF/c/hce.cpp &amp;&amp; NOBLK=1 ./hce check 1e5 1e7 1e8 3e8
 NOBLK=1 NOCYC=1 ./hce export 1e13 rules13.txt &amp;&amp; python3 holdouts/1RB1RA_1LC0RD_1LD1LB_1LE0LF_0RA---_0LB1LF/py/prove_prules.py rules13.txt LearnedRules.lean 100
-D=holdouts/1RB1RA_1LC0RD_1LD1LB_1LE0LF_0RA---_0LB1LF; g++ -O2 -std=c++17 -o rest_automaton $D/c/rest_automaton.cpp &amp;&amp; ./rest_automaton $D/data/rest_automaton.txt test 77 40000 20000</code></pre>
+D=holdouts/1RB1RA_1LC0RD_1LD1LB_1LE0LF_0RA---_0LB1LF; g++ -O2 -std=c++17 -o rest_automaton $D/c/rest_automaton.cpp &amp;&amp; ./rest_automaton $D/data/rest_automaton.txt test 77 40000 20000
+holdouts/1RB1RA_1LC0RD_1LD1LB_1LE0LF_0RA---_0LB1LF/lean/check_far.sh      # no halt in 9.8*10^17 steps, about 14 minutes on 4 cores</code></pre>
   </section>
   <footer>
     <p>Built by <code>tools/pages/build_status.py</code> from <code>holdouts/1RB1RA_1LC0RD_1LD1LB_1LE0LF_0RA---_0LB1LF/status.json</code>; edit that file and rebuild rather than editing this page.</p>
