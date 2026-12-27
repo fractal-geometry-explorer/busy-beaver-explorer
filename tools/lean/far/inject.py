@@ -13,6 +13,7 @@ ROOT = os.path.join(HERE, "..", "..", "..")
 WHERE = "<code>tools/lean/far/Runs.lean</code>, <code>tools/lean/TM/CarryRun.lean</code>"
 WHERE_TREE = "<code>tools/lean/far/Runs.lean</code>, <code>tools/lean/TM/Memo.lean</code>"
 WHERE_SYM = "<code>tools/lean/far/Runs.lean</code>, <code>tools/lean/TM/SymFact.lean</code>, <code>tools/lean/TM/SymRun.lean</code>"
+WHERE_FLAT = "<code>tools/lean/far/Runs.lean</code>, <code>tools/lean/TM/FlatRun.lean</code>"
 
 
 def claim(r):
@@ -26,10 +27,7 @@ def claim(r):
                     "Every such rule carries its proof, and the theorem holds for any machine. Evaluated by compiled code. It says nothing "
                     "about later steps.",
             "where": WHERE_SYM,
-WHERE_FLAT = "<code>tools/lean/far/Runs.lean</code>, <code>tools/lean/TM/FlatRun.lean</code>"
-
-
-def claim(r):
+        }
     if r["K"].startswith("flat"):
         return {
             "level": "native",
@@ -70,8 +68,7 @@ def reach(c):
 
 
 def inject(j, r):
-    c = [x for x in j["claims"] if x.get("where") not in (WHERE, WHERE_TREE, WHERE_SYM)]
-    c = [x for x in j["claims"] if x.get("where") not in (WHERE, WHERE_TREE, WHERE_FLAT)]
+    c = [x for x in j["claims"] if x.get("where") not in (WHERE, WHERE_TREE, WHERE_SYM, WHERE_FLAT)]
     if max(map(reach, c)) >= int(r["e"]):
         j["claims"] = c
         return

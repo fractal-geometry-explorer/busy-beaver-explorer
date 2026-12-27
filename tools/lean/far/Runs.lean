@@ -4,10 +4,9 @@ import Far
 # No halt for a long time, machine by machine
 
 Each theorem says that the machine in its name makes `10^e` steps from blank tape without halting, by the run on blocks of
-`K` cells (`no_halt K`) by the run that remembers parts of the tape (`no_halt_tree B cap`) or by the run with unknown
-lengths (`no_halt_sym K mirrored rounds`), see `Far.lean`. Evaluated by compiled code: `check.py` checks the theorems one by one and writes `results.csv`.
-`K` cells (`no_halt K`) or by the run that remembers parts of the tape (`no_halt_tree B cap`), or by the run in a flat array of `size`
-blocks of 12 cells (`no_halt_flat size`), see `Far.lean`. Evaluated by compiled code: `check.py` checks the theorems one by one and writes `results.csv`.
+`K` cells (`no_halt K`), by the run that remembers parts of the tape (`no_halt_tree B cap`), by the run with unknown
+lengths (`no_halt_sym K mirrored rounds`) or by the run in a flat array of `size` blocks of 12 cells (`no_halt_flat size`),
+see `Far.lean`. Evaluated by compiled code: `check.py` checks the theorems one by one and writes `results.csv`.
 -/
 
 namespace Far
@@ -88,10 +87,8 @@ theorem «1RB0LC_1RC0RF_1LA0LD_0LE0RA_0RB1LD_0LA---» : NoHalt "1RB0LC_1RC0RF_1L
 theorem «1RB0LC_1RC1RA_0RD1LE_1RE1RF_1LC0RB_---1RD» : NoHalt "1RB0LC_1RC1RA_0RD1LE_1RE1RF_1LC0RB_---1RD" 11 := no_halt_flat 1048576 (by native_decide)
 theorem «1RB0LC_1RC1RA_1RD0RF_0LE---_1LA1LE_0RA1LD» : NoHalt "1RB0LC_1RC1RA_1RD0RF_0LE---_1LA1LE_0RA1LD" 11 := no_halt_flat 1048576 (by native_decide)
 theorem «1RB0LD_0LB1RC_0RD---_1RE0RF_1LF0RA_0LA0LF» : NoHalt "1RB0LD_0LB1RC_0RD---_1RE0RF_1LF0RA_0LA0LF" 16 := no_halt 8 (by native_decide)
-theorem «1RB0LD_0RC1RA_1RD1RB_1RE1LE_1LF0LA_---1LA» : NoHalt "1RB0LD_0RC1RA_1RD1RB_1RE1LE_1LF0LA_---1LA" 9 := no_halt 10 (by native_decide)
 theorem «1RB0LD_0RC1RA_1RD1RF_1LA0LE_0RA0LC_0RA---» : NoHalt "1RB0LD_0RC1RA_1RD1RF_1LA0LE_0RA0LC_0RA---" 33 := no_halt_sym 8 true 430 (by native_decide)
 theorem «1RB0LD_0RC1RA_1RD1RB_1RE1LE_1LF0LA_---1LA» : NoHalt "1RB0LD_0RC1RA_1RD1RB_1RE1LE_1LF0LA_---1LA" 11 := no_halt_flat 1048576 (by native_decide)
-theorem «1RB0LD_0RC1RA_1RD1RF_1LA0LE_0RA0LC_0RA---» : NoHalt "1RB0LD_0RC1RA_1RD1RF_1LA0LE_0RA0LC_0RA---" 16 := no_halt 8 (by native_decide)
 theorem «1RB0LD_0RC1RB_0RD0RA_1LE0RD_1LF---_0LA1LA» : NoHalt "1RB0LD_0RC1RB_0RD0RA_1LE0RD_1LF---_0LA1LA" 12 := no_halt 6 (by native_decide)
 theorem «1RB0LD_1LC1RE_1LF0RA_1LA1LD_1RC0RE_---1LC» : NoHalt "1RB0LD_1LC1RE_1LF0RA_1LA1LD_1RC0RE_---1LC" 403 := no_halt_tree 8 150 (by native_decide)
 theorem «1RB0LD_1RC---_0RD0RE_1LE0RF_0LA0LD_1RD0RB» : NoHalt "1RB0LD_1RC---_0RD0RE_1LE0RF_0LA0LD_1RD0RB" 99 := no_halt_sym 8 false 47159 (by native_decide)
@@ -99,11 +96,8 @@ theorem «1RB0LD_1RC0RB_1LA0RD_1LA0RE_1RF---_0LC0LF» : NoHalt "1RB0LD_1RC0RB_1L
 theorem «1RB0LD_1RC0RB_1RD1RF_1LE0LD_1RB1LA_---0RE» : NoHalt "1RB0LD_1RC0RB_1RD1RF_1LE0LD_1RB1LA_---0RE" 13 := no_halt 12 (by native_decide)
 theorem «1RB0LD_1RC0RD_1LA0RC_1RE1LB_1LF0LA_---0LE» : NoHalt "1RB0LD_1RC0RD_1LA0RC_1RE1LB_1LF0LA_---0LE" 10 := no_halt 9 (by native_decide)
 theorem «1RB0LD_1RC0RF_0LD0LE_1RF1LC_0LB1LE_0RA---» : NoHalt "1RB0LD_1RC0RF_0LD0LE_1RF1LC_0LB1LE_0RA---" 56 := no_halt_sym 6 true 770 (by native_decide)
-theorem «1RB0LD_1RC1RB_1RD0RA_0LE1LF_---1LA_1LA0LC» : NoHalt "1RB0LD_1RC1RB_1RD0RA_0LE1LF_---1LA_1LA0LC" 9 := no_halt 8 (by native_decide)
 theorem «1RB0LD_1RC1RE_1LA0LD_1LB1LC_0RA1RF_1RA---» : NoHalt "1RB0LD_1RC1RE_1LA0LD_1LB1LC_0RA1RF_1RA---" 126 := no_halt_sym 4 false 350 (by native_decide)
-theorem «1RB0LD_1RC0RF_0LD0LE_1RF1LC_0LB1LE_0RA---» : NoHalt "1RB0LD_1RC0RF_0LD0LE_1RF1LC_0LB1LE_0RA---" 16 := no_halt 6 (by native_decide)
 theorem «1RB0LD_1RC1RB_1RD0RA_0LE1LF_---1LA_1LA0LC» : NoHalt "1RB0LD_1RC1RB_1RD0RA_0LE1LF_---1LA_1LA0LC" 11 := no_halt_flat 1048576 (by native_decide)
-theorem «1RB0LD_1RC1RE_1LA0LD_1LB1LC_0RA1RF_1RA---» : NoHalt "1RB0LD_1RC1RE_1LA0LD_1LB1LC_0RA1RF_1RA---" 15 := no_halt 8 (by native_decide)
 theorem «1RB0LE_0LC0RA_1LE0RD_0RB---_0LF0LD_1LA0LF» : NoHalt "1RB0LE_0LC0RA_1LE0RD_0RB---_0LF0LD_1LA0LF" 148 := no_halt_tree 8 150 (by native_decide)
 theorem «1RB0LE_0LC0RF_1LD1LC_1RA0RD_0LA1LA_1RD---» : NoHalt "1RB0LE_0LC0RF_1LD1LC_1RA0RD_0LA1LA_1RD---" 10 := no_halt 8 (by native_decide)
 theorem «1RB0LE_0RC---_1RD0LA_1RE0RA_1LC0LF_0RC1LC» : NoHalt "1RB0LE_0RC---_1RD0LA_1RE0RA_1LC0LF_0RC1LC" 12 := no_halt 8 (by native_decide)
@@ -165,8 +159,6 @@ theorem «1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA1RF_0RE---» : NoHalt "1RB0RC_1LC0RD_0L
 theorem «1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA1RF_1RE---» : NoHalt "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA1RF_1RE---" 16 := no_halt 8 (by native_decide)
 theorem «1RB0RC_1LC0RE_0LD0LB_1RA1LE_1LB1RF_---0RD» : NoHalt "1RB0RC_1LC0RE_0LD0LB_1RA1LE_1LB1RF_---0RD" 487 := no_halt_tree 8 150 (by native_decide)
 theorem «1RB0RD_0LC0LF_1RD1LB_0RE---_1RA0LC_0LA1LF» : NoHalt "1RB0RD_0LC0LF_1RD1LB_0RE---_1RA0LC_0LA1LF" 108 := no_halt_sym 12 true 1500 (by native_decide)
-theorem «1RB0RD_0LC1LD_1RA1LA_1RE1LB_---0RF_1RA1RF» : NoHalt "1RB0RD_0LC1LD_1RA1LA_1RE1LB_---0RF_1RA1RF" 9 := no_halt 8 (by native_decide)
-theorem «1RB0RD_0LC0LF_1RD1LB_0RE---_1RA0LC_0LA1LF» : NoHalt "1RB0RD_0LC0LF_1RD1LB_0RE---_1RA0LC_0LA1LF" 15 := no_halt 6 (by native_decide)
 theorem «1RB0RD_0LC1LD_1RA1LA_1RE1LB_---0RF_1RA1RF» : NoHalt "1RB0RD_0LC1LD_1RA1LA_1RE1LB_---0RF_1RA1RF" 11 := no_halt_flat 1048576 (by native_decide)
 theorem «1RB0RD_1LC0RA_1LA0LB_1RE0LC_1LC1RF_0RB---» : NoHalt "1RB0RD_1LC0RA_1LA0LB_1RE0LC_1LC1RF_0RB---" 11 := no_halt 14 (by native_decide)
 theorem «1RB0RD_1LC0RA_1LA0LB_1RE0LC_1LD1RF_0RB---» : NoHalt "1RB0RD_1LC0RA_1LA0LB_1RE0LC_1LD1RF_0RB---" 11 := no_halt 14 (by native_decide)
@@ -201,7 +193,6 @@ theorem «1RB0RF_1RC0LE_1LD0LC_1RE0RD_1LB0RA_1RC---» : NoHalt "1RB0RF_1RC0LE_1L
 theorem «1RB0RF_1RC0RA_1LD1RB_1LE0LD_1LB0LB_0RB---» : NoHalt "1RB0RF_1RC0RA_1LD1RB_1LE0LD_1LB0LB_0RB---" 415 := no_halt_tree 8 150 (by native_decide)
 theorem «1RB1LA_0LC0RE_1LD1LB_1RE1LF_1RC0RA_0RC---» : NoHalt "1RB1LA_0LC0RE_1LD1LB_1RE1LF_1RC0RA_0RC---" 163 := no_halt_sym 3 true 554 (by native_decide)
 theorem «1RB0RF_1RC0RD_1LD1LB_1RE0LC_1RA1RD_1RD---» : NoHalt "1RB0RF_1RC0RD_1LD1LB_1RE0LC_1RA1RD_1RD---" 11 := no_halt_flat 1048576 (by native_decide)
-theorem «1RB1LA_0LC0RE_1LD1LB_1RE1LF_1RC0RA_0RC---» : NoHalt "1RB1LA_0LC0RE_1LD1LB_1RE1LF_1RC0RA_0RC---" 15 := no_halt 6 (by native_decide)
 theorem «1RB1LA_1LA0RC_1RD1RC_1LE0RC_---0LF_1LE0LA» : NoHalt "1RB1LA_1LA0RC_1RD1RC_1LE0RC_---0LF_1LE0LA" 12 := no_halt 6 (by native_decide)
 theorem «1RB1LA_1LC0RA_0LF0LD_1RE1LD_1RE0RB_---0LC» : NoHalt "1RB1LA_1LC0RA_0LF0LD_1RE1LD_1RE0RB_---0LC" 12 := no_halt 7 (by native_decide)
 theorem «1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RB0RF_0RB---» : NoHalt "1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RB0RF_0RB---" 408 := no_halt_tree 8 150 (by native_decide)
@@ -228,8 +219,6 @@ theorem «1RB1LD_1RC0RB_1LA1RC_1LE0LA_1LF---_1LC---» : NoHalt "1RB1LD_1RC0RB_1L
 theorem «1RB1LD_1RC0RC_1LD0RE_0LB0LA_0RF1LA_---1RC» : NoHalt "1RB1LD_1RC0RC_1LD0RE_0LB0LA_0RF1LA_---1RC" 8 := no_halt 6 (by native_decide)
 theorem «1RB1LE_0LC0RF_1RD0LB_1RE1RD_1RA0RC_1LB---» : NoHalt "1RB1LE_0LC0RF_1RD0LB_1RE1RD_1RA0RC_1LB---" 9 := no_halt 8 (by native_decide)
 theorem «1RB1LE_0RC---_1RD0LA_1RE0RB_0LA0LF_0LD1LF» : NoHalt "1RB1LE_0RC---_1RD0LA_1RE0RB_0LA0LF_0LD1LF" 66 := no_halt_sym 6 true 735 (by native_decide)
-theorem «1RB1LE_0RC0RA_0RD1RF_1LD1LA_0LA0LE_0LB---» : NoHalt "1RB1LE_0RC0RA_0RD1RF_1LD1LA_0LA0LE_0LB---" 9 := no_halt 10 (by native_decide)
-theorem «1RB1LE_0RC---_1RD0LA_1RE0RB_0LA0LF_0LD1LF» : NoHalt "1RB1LE_0RC---_1RD0LA_1RE0RB_0LA0LF_0LD1LF" 15 := no_halt 6 (by native_decide)
 theorem «1RB1LE_0RC0RA_0RD1RF_1LD1LA_0LA0LE_0LB---» : NoHalt "1RB1LE_0RC0RA_0RD1RF_1LD1LA_0LA0LE_0LB---" 11 := no_halt_flat 1048576 (by native_decide)
 theorem «1RB1LE_0RC0RB_1RD1RF_1LA0LE_0LD0LB_---0RD» : NoHalt "1RB1LE_0RC0RB_1RD1RF_1LA0LE_0LD0LB_---0RD" 9 := no_halt 9 (by native_decide)
 theorem «1RB1LE_1LC0LF_1LA1RD_1LB0RD_0LC0LA_---1RA» : NoHalt "1RB1LE_1LC0LF_1LA1RD_1LB0RD_0LC0LA_---1RA" 311 := no_halt_tree 8 150 (by native_decide)
@@ -268,8 +257,6 @@ theorem «1RB1RD_1LC1RA_---1LD_1LE0RA_1LF0LE_0RB0LB» : NoHalt "1RB1RD_1LC1RA_--
 theorem «1RB1RE_0LC1RF_---1LD_1LE0LD_1LA1LB_1RF0RA» : NoHalt "1RB1RE_0LC1RF_---1LD_1LE0LD_1LA1LB_1RF0RA" 14 := no_halt 16 (by native_decide)
 theorem «1RB1RE_0RC---_1RD0RD_1LE0LF_1RA0LD_1LC1RB» : NoHalt "1RB1RE_0RC---_1RD0RD_1LE0LF_1RA0LD_1LC1RB" 16 := no_halt 8 (by native_decide)
 theorem «1RB1RE_1LC0LD_1RA0LD_1LA1LB_0RC1RF_1RC---» : NoHalt "1RB1RE_1LC0LD_1RA0LD_1LA1LB_0RC1RF_1RC---" 114 := no_halt_sym 4 false 350 (by native_decide)
-theorem «1RB1RE_1LC0RA_---1LD_1LA0LF_0LB0LC_1RB0LB» : NoHalt "1RB1RE_1LC0RA_---1LD_1LA0LF_0LB0LC_1RB0LB" 9 := no_halt 9 (by native_decide)
-theorem «1RB1RE_1LC0LD_1RA0LD_1LA1LB_0RC1RF_1RC---» : NoHalt "1RB1RE_1LC0LD_1RA0LD_1LA1LB_0RC1RF_1RC---" 15 := no_halt 8 (by native_decide)
 theorem «1RB1RE_1LC0RA_---1LD_1LA0LF_0LB0LC_1RB0LB» : NoHalt "1RB1RE_1LC0RA_---1LD_1LA0LF_0LB0LC_1RB0LB" 11 := no_halt_flat 1048576 (by native_decide)
 theorem «1RB1RE_1LC0RA_1LD1LB_1LE0LF_1LA0LB_1LB---» : NoHalt "1RB1RE_1LC0RA_1LD1LB_1LE0LF_1LA0LB_1LB---" 11 := no_halt_flat 1048576 (by native_decide)
 theorem «1RB1RE_1LC0RF_1LA0LD_1LE1LC_0RA0LC_1RA---» : NoHalt "1RB1RE_1LC0RF_1LA0LD_1LE1LC_0RA0LC_1RA---" 15 := no_halt 6 (by native_decide)
