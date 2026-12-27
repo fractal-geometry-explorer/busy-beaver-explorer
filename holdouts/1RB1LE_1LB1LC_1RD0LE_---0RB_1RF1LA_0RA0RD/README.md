@@ -93,7 +93,8 @@ long as the numbers themselves.
 
 **Heuristic:** the fraction of even n that halt falls from 13% (n < 64) to 4%, 1.1%, 0.3% (4,096 to 20,000) and 0.1%
 (around 100,000), roughly like n^-0.5. The orbit grows by about 2 per visit, so the chance of a halt after
-n = 1.4·10^9 is of order 10^-4: probviously non-halting.
+n = 1.4·10^9 is of order 10^-4: probviously non-halting. At the size reached since (more than 10^50,000,000, below) the same rule gives about
+10^-25,000,000.
 
 **Open:** whether it halts.
 
@@ -126,6 +127,11 @@ belongs to each history. The counting is `count_all` in `tools/lean/TM/History.l
 
 The theorem counts starts. It does not say whether the numbers on the run from blank tape are among the rare ones. The machine stays open.
 
+**No halt in 10^50,000,000 steps, proved** (27 December 2026, `lean/Walk.lean`, `lean/WalkRun.lean`). A step of `J` only looks at the last binary
+digit of a count and at whether counts are small. So all four counts can be kept as m·n + b with one common number n, whose binary digits are read from the end
+(`trJ`). `tools/lean/TM/CommonWalk.lean` makes many such steps at once: the last half of the digits decides the first half of the steps, and so on down. Followed until a
+hub state has its last 1 more than 10^50,000,000 cells out (`native_decide`, 14 minutes, `lean/check_walk.sh`).
+
 ## For later
 
 - Derive the even map in closed form (the nested block rules mod 4 suggest a recursion on the 2-adic digits of n).
@@ -148,6 +154,7 @@ holdouts/1RB1LE_1LB1LC_1RD0LE_---0RB_1RF1LA_0RA0RD/lean/check_big.sh      # abou
 ```sh
 . /etc/profile.d/lean.sh && holdouts/1RB1LE_1LB1LC_1RD0LE_---0RB_1RF1LA_0RA0RD/lean/check.sh
 holdouts/1RB1LE_1LB1LC_1RD0LE_---0RB_1RF1LA_0RA0RD/lean/check_long.sh    # 10^320000 steps, about 20 minutes
+holdouts/1RB1LE_1LB1LC_1RD0LE_---0RB_1RF1LA_0RA0RD/lean/check_walk.sh    # 10^50,000,000 steps, 14 minutes
 cd holdouts/1RB1LE_1LB1LC_1RD0LE_---0RB_1RF1LA_0RA0RD && python3 py/gen_rules.py | diff - lean/Rules.lean
 gcc -O2 -o /tmp/rle_test c/rle_test.c && /tmp/rle_test 1RB1LE_1LB1LC_1RD0LE_---0RB_1RF1LA_0RA0RD 300000
 gcc -O2 -o /tmp/orbit c/orbit.c && /tmp/orbit 30000000000

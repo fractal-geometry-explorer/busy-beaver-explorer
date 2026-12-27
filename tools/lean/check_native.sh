@@ -85,6 +85,7 @@ if (cd "$DIR" && grep -q "^import TM.FuelRun" $MODS); then cc "$HERE" TM/PairBlo
 if (cd "$DIR" && grep -q "^import TM.DigitVisit" $MODS); then cc "$HERE" TM/DigitVisit.lean TM_DigitVisit; fi
 if (cd "$DIR" && grep -q "^import TM.DigitPower" $MODS "$@"); then cc "$HERE" TM/DigitVisit.lean TM_DigitVisit; cc "$HERE" TM/DigitPower.lean TM_DigitPower; fi
 if (cd "$DIR" && grep -q "^import TM.ParitySweep" $MODS); then cc "$HERE" TM/ParitySweep.lean TM_ParitySweep; fi
+if (cd "$DIR" && grep -q "^import TM.CommonWalk" $MODS); then for f in MixedWalk FallWalk PowSieve CommonWalk; do cc "$HERE" "TM/$f.lean" "TM_$f"; done; fi
 "$LEANC" -shared -o "$NAT/lib.so" "$NAT"/*.o -Wl,--no-gc-sections
 for f in "$@"; do
   echo "== $f (compiled code loaded)"

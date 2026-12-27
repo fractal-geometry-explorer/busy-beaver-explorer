@@ -89,8 +89,8 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
-      <p><b>The question is open.</b> Lean proves no halt in the first 10<sup>320,000</sup> steps (<code>no_halt_long</code>, <code>native_decide</code>: DeepMind's proved map makes the tape that wide, and a wide tape takes as many steps to write). The run from blank tape has been followed exactly, on a run-length simulator tested against the plain one, to step 1.88&middot;10<sup>18</sup> and through the visits Y(n) for n = 2, 5, 8, 14, 39, 110, 232, 357, 1064, 1614, 4539, 13610, 23544, 67275, 201818, 576606, 1243308, 1864956, 2797428, 4196136, 8162799, 24488390, 37736994, 129867393, 389602172, 584403252, 876604872, 1397089014 without a halt.</p>
-      <p><b>Why it is hard.</b> An even n halts with a probability that falls slowly with n (13% of even n below 64, 1% around 2,000, 0.1% around 100,000), so the run has survived real risks; along the orbit the chance of a future halt is small (heuristically of order 10<sup>&minus;4</sup>), but the map is a Collatz-like map with infinitely many residue classes and no proof method is known.</p>
+      <p><b>The question is open.</b> Lean proves no halt in the first 10<sup>50,000,000</sup> steps (<code>no_halt_walk</code>, <code>native_decide</code>: DeepMind's proved map makes the tape that wide, and a wide tape takes as many steps to write). The run from blank tape has been followed exactly, on a run-length simulator tested against the plain one, to step 1.88&middot;10<sup>18</sup> and through the visits Y(n) for n = 2, 5, 8, 14, 39, 110, 232, 357, 1064, 1614, 4539, 13610, 23544, 67275, 201818, 576606, 1243308, 1864956, 2797428, 4196136, 8162799, 24488390, 37736994, 129867393, 389602172, 584403252, 876604872, 1397089014 without a halt.</p>
+      <p><b>Why it is hard.</b> An even n halts with a probability that falls slowly with n (13% of even n below 64, 1% around 2,000, 0.1% around 100,000), so the run has survived real risks; along the orbit the chance of a future halt is small (heuristically about 10<sup>&minus;25,000,000</sup> at the size now reached), but the map is a Collatz-like map with infinitely many residue classes and no proof method is known.</p>
       <p><b>Halting blocks are rare, and that is proved.</b> Of the single blocks shorter than 2<sup>1,000,000</sup>, fewer than one in 10<sup>22,000</sup> halts within 250,000 turns of the map (Lean, kernel). This does not decide the machine.</p>
     </div>
   </section>
@@ -176,6 +176,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>rsim_long</code>, <code>lean/RSimLong.lean</code>, checked by <code>lean/check_big.sh</code></p>
       </div>
       <div class="card">
+        <h3>No halt in the first 10<sup>50,000,000</sup> steps</h3>
+        <p>DeepMind's proved map, many steps at once. A step only looks at the last binary digit of a count and at whether counts are small. So the four counts are kept as m n + b with one common number n whose digits are read from the end, and its last digits decide many steps together. Followed until the last 1 of the tape is more than 10<sup>50,000,000</sup> cells out, and writing it takes at least as many steps. Compiled code, 14 minutes. It says nothing about later steps.</p>
+        <p class="where"><code>no_halt_walk</code>, <code>lean/WalkRun.lean</code> (<code>lean/check_walk.sh</code>); <code>far_sound</code>, <code>lean/Walk.lean</code>; <code>tools/lean/TM/CommonWalk.lean</code></p>
+      </div>
+      <div class="card">
         <h3>No halt in the first 10<sup>320,000</sup> steps</h3>
         <p>A 1 in cell i of either side of the tape takes at least i steps from blank tape (<code>TM.PowSieve.time_ge</code>). <code>J</code> is DeepMind's map with a whole even sweep (<code>sweep</code>) and a whole run of odd hub states <code>E true (2j+3) b c</code> to <code>E true 3 (b+6j) c</code> (<code>odd_run</code>) in one step; every state it reaches is the configuration of some step of the run from blank tape (<code>reach</code>), and at a hub state the last 1 of the tape is <code>lastE</code> cells right of the head (<code>E_last</code>). With compiled code (<code>lean/check_long.sh</code>, about 20 minutes) 1.2&middot;10<sup>7</sup> steps of <code>J</code> reach a hub state whose last 1 is more than 10<sup>320,000</sup> cells out, so the machine does not halt in its first 10<sup>320,000</sup> steps; 10<sup>5</sup> steps already give 10<sup>2,700</sup> (<code>no_halt_native</code>, in <code>check.sh</code>).</p>
         <p class="where"><code>no_halt_long</code>, <code>lean/Long.lean</code>; <code>sweep</code>, <code>odd_run</code>, <code>E_last</code>, <code>reach</code>, <code>runs_of_reachW</code>, <code>no_halt_native</code>, <code>lean/Width.lean</code></p>
@@ -256,6 +261,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
 holdouts/1RB1LE_1LB1LC_1RD0LE_---0RB_1RF1LA_0RA0RD/lean/check.sh
 holdouts/1RB1LE_1LB1LC_1RD0LE_---0RB_1RF1LA_0RA0RD/lean/check_big.sh      # 10^40000 steps, about 4 minutes
 holdouts/1RB1LE_1LB1LC_1RD0LE_---0RB_1RF1LA_0RA0RD/lean/check_long.sh      # 1.2·10^7 steps of the jumped map: no halt in 10^320000 steps (compiled, about 20 minutes)
+holdouts/1RB1LE_1LB1LC_1RD0LE_---0RB_1RF1LA_0RA0RD/lean/check_walk.sh      # no halt in 10^50,000,000 steps (compiled, 14 minutes)
 cd holdouts/1RB1LE_1LB1LC_1RD0LE_---0RB_1RF1LA_0RA0RD &amp;&amp; python3 py/gen_rules.py | diff - lean/Rules.lean
 gcc -O2 -o rle_test c/rle_test.c &amp;&amp; ./rle_test 1RB1LE_1LB1LC_1RD0LE_---0RB_1RF1LA_0RA0RD 300000
 gcc -O2 -o orbit c/orbit.c &amp;&amp; ./orbit 30000000000

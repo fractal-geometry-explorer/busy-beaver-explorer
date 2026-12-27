@@ -241,6 +241,9 @@ build "$HERE" TM/FewStarts.lean
 # TM.PowSieve (tripling against thresholds 5·2^k - k - 6, walked backwards by remainders) is imported directly too.
 echo "== tools/lean/TM/PowSieve.lean"
 build "$HERE" TM/PowSieve.lean
+# TM.CommonWalk (maps on several numbers as a walk on one number, needs TM.FallWalk) is imported directly too.
+echo "== tools/lean/TM/CommonWalk.lean"
+build "$HERE" TM/CommonWalk.lean
 # TM.DigitWord (one counter model for two tables: words of digits, trips over them, and a program that answers for a word) likewise.
 echo "== tools/lean/TM/DigitWord.lean"
 build "$HERE" TM/DigitWord.lean
