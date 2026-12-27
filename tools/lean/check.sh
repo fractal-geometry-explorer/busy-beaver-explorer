@@ -139,6 +139,9 @@ build "$HERE" TM/FrontStop.lean
 # TM.DfaPair (closed sets given by two deterministic automata, for large certificates) is imported directly too.
 echo "== tools/lean/TM/DfaPair.lean"
 build "$HERE" TM/DfaPair.lean
+# TM.CarryRun (a fast run on blocks of 8 cells, one block carried behind the head) is imported directly too.
+echo "== tools/lean/TM/CarryRun.lean"
+build "$HERE" TM/CarryRun.lean
 # TM.DfaPairExit (the same with exits: a halt comes only after an exit) is imported directly too.
 echo "== tools/lean/TM/DfaPairExit.lean"
 build "$HERE" TM/DfaPairExit.lean

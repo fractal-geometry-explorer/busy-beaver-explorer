@@ -206,3 +206,11 @@ none in D or D3. After more than 300 million steps its step count and tape were 
   time (an expectation, not a result).
 
 So "the repeats stay below a fixed length" is probably false, and a proof that the machine never halts needs something else about the moment of a replacement.
+
+## No halt in the first 10^18 steps, proved in Lean (27 December 2026)
+
+`far_no_halt` (`lean/FarLong.lean`, `native_decide`; `lean/check_far.sh`, about half an hour, not part of `check.sh`). The run reads blocks of 8 cells, takes the block
+behind the head along, and crosses a whole run of equal blocks in one move (`tools/lean/TM/CarryRun.lean`, for any machine). Taking a block along is what makes it fast here:
+the head steps back up to 9 cells on its way, and without that block it would turn at every edge. All moves come from one table of about 50 situations with
+256 blocks each, and Lean checks every entry. It does not go through the two lists of `lean/ListMachine.lean`, which take one rule for every run or letter.
+The exact C run above goes a little further (3.43·10^18 steps) but is not proved.

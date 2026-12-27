@@ -45,6 +45,7 @@ cc "$HERE" TM.lean TM_all
 if (cd "$DIR" && grep -q "^import TM.PairBlocks" $MODS); then cc "$HERE" TM/PairBlocks.lean TM_PairBlocks; fi
 if (cd "$DIR" && grep -q "^import TM.Multiplier" $MODS); then cc "$HERE" TM/Multiplier.lean TM_Multiplier; fi
 if (cd "$DIR" && grep -q "^import TM.PowSieve" $MODS); then cc "$HERE" TM/PowSieve.lean TM_PowSieve; fi
+if (cd "$DIR" && grep -q "^import TM.CarryRun" $MODS); then cc "$HERE" TM/CarryRun.lean TM_CarryRun; fi
 for f in $MODS; do m="${f%.lean}"; cc "$DIR" "$f" "M_${m//\//_}"; done
 "$LEANC" -shared -o "$NAT/lib.so" "$NAT"/*.o -Wl,--no-gc-sections
 for f in "$@"; do
