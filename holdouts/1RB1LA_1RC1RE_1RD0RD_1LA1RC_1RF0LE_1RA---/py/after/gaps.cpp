@@ -84,10 +84,11 @@ struct Item{bool lev;long k;S m;}; // m: marker at digit 3, or the inert string;
 struct Seg{vector<Item>it;long rep;long v;}; // in reading order from the left
 static S rv(S s){reverse(s.begin(),s.end());return s;}
 static vector<Seg> segs;static size_t gs=0,gi=0;static long gr=0;
-static bool eof=false;static long digits=0;static bool GROW=false; // GROW: blocks get longer with every digit, so that whole_row.cpp can tell them apart
+static bool eof=false;static long digits=0;static vector<long>KD(1,0);static bool GROW=false; // KD[i]: the words u in front of digit i
+// GROW: blocks get longer with every digit, so that whole_row.cpp can tell them apart
 static S passed(const S&m){static unordered_map<S,S>M;auto it=M.find(m);if(it!=M.end())return it->second;W w=mk(m+uL,pk,4);long f=100000;char c=run(w,f);S o;if(c=='L'&&w.q==4&&startsR(w,pk1))o=right(w).substr(10);else{fprintf(stderr,"not passed: %s\n",m.c_str());exit(1);}return M[m]=o;}
 static S cellsOf(const Item&t){long n=t.lev?40+((t.k+1)&1)+(GROW?2*(digits%100):0):t.k;if(!t.lev&&n>41)n=40+(n&1);S o=passed(t.m);for(long i=1;i<n;i++)o+="111110";return o;}
-static S pull(){if(gs>=segs.size()){eof=true;return "";}Seg&s=segs[gs];const Item&t=s.it[gi];if(t.lev)digits++;S o=cellsOf(t);if(++gi==s.it.size()){gi=0;if(++gr==s.rep){gr=0;gs++;}}return o;}
+static S pull(){if(gs>=segs.size()){eof=true;return "";}Seg&s=segs[gs];const Item&t=s.it[gi];if(t.lev){digits++;KD.push_back(t.k);}S o=cellsOf(t);if(++gi==s.it.size()){gi=0;if(++gr==s.rep){gr=0;gs++;}}return o;}
 static S rv2(S s){reverse(s.begin(),s.end());return s;}
 const S LEFT=[]{S a;for(int i=0;i<12;i++){a+="10101010101010";for(int j=0;j<20;j++)a+="101011";}for(int i=0;i<5;i++){a+=rv2("111111110111111101");for(int j=0;j<20;j++)a+="101011";}return a;}();
 const int NB=40;
