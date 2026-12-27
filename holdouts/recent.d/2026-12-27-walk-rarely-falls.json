@@ -1,0 +1,13 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "structure",
+ "title": "Three machines whose walk almost never falls back",
+ "text": "1RB0RE_1LC0RA_0LD0LB_1RE0LB_1RF---_0RB0RC, 1RB---_0RC0RD_1LD0RF_0LE0LC_1RA0LC_1RC0RA and 1RB0LD_1RC---_0RD0RE_1LE0RF_0LA0LD_1RD0RB share one table and one walk: a number is multiplied by about 5/2 or 1/2 in every round, and a halt needs it to come all the way back down. Lean now proves that this is rare: among any 2^K starting numbers in a row from 40000 v^3 on, at most one in v gets into trouble within K rounds. For numbers as large as the present one that is at most one in 10^1,614,000.",
+ "rests": "The walk itself, proved in Lean on 26 December, and exact coin flips over blocks of starting numbers (kernel only). It counts starting numbers and decides none of the three machines.",
+ "machines": [
+  "1RB0RE_1LC0RA_0LD0LB_1RE0LB_1RF---_0RB0RC",
+  "1RB---_0RC0RD_1LD0RF_0LE0LC_1RA0LC_1RC0RA",
+  "1RB0LD_1RC---_0RD0RE_1LE0RF_0LA0LD_1RD0RB"
+ ]
+}

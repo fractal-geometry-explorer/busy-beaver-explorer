@@ -48,6 +48,12 @@
    "where": "<code>blank_runs_native</code>, <code>lean/Blank.lean</code>"
   },
   {
+   "level": "native",
+   "title": "No halt in the first 10<sup>12</sup> steps",
+   "text": "A run on blocks of 6 cells that takes the block behind the head along and crosses equal blocks in one move. Every move comes from a table that Lean checks, and the theorem that such a run stands for the machine's own steps holds for any machine. Evaluated by compiled code. It says nothing about later steps.",
+   "where": "<code>tools/lean/far/Runs.lean</code>, <code>tools/lean/TM/CarryRun.lean</code>"
+  },
+  {
    "level": "kernel",
    "title": "The block map",
    "text": "Write the tape as blocks of 1s, each followed by one 0 (a block may be empty, so <code>0 0</code> holds an empty block). A frame is a state and the lists of block lengths left and right of the head; every configuration is a frame. The map <code>next</code> runs the machine until the head first needs a cell beyond the first block on either side. It is a finite table on the state and the first block of each side (47 cases), each case one symbolic run valid for all block lengths in its range and every tape around, and every value of <code>next</code> is proved to be a run of the machine.",
@@ -190,7 +196,7 @@
    },
    {
     "level": "native",
-    "value": "10<sup>7</sup> steps",
+    "value": "10<sup>12</sup> steps",
     "text": "No halt, proved in Lean; the first 10,000 by the kernel alone."
    },
    {

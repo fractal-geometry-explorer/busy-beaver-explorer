@@ -47,6 +47,12 @@
    "where": "<code>blank_runs_native</code>, <code>lean/Blank.lean</code>"
   },
   {
+   "level": "native",
+   "title": "No halt in the first 10<sup>15</sup> steps",
+   "text": "A run on blocks of 6 cells that takes the block behind the head along and crosses equal blocks in one move. Every move comes from a table that Lean checks, and the theorem that such a run stands for the machine's own steps holds for any machine. Evaluated by compiled code. It says nothing about later steps.",
+   "where": "<code>tools/lean/far/Runs.lean</code>, <code>tools/lean/TM/CarryRun.lean</code>"
+  },
+  {
    "level": "kernel",
    "title": "Shift rules, for every length",
    "text": "Going right: A turns <code>(100)^n</code> into <code>(001)^n</code> and <code>(1010)^n</code> into <code>(0101)^n</code>; D turns <code>(001)^n</code> into <code>(010)^n</code> and <code>(0101)^n</code> into <code>(1010)^n</code>; E turns <code>(0101)^n</code> into <code>(1010)^n</code>; each for every n and every tape around.",
@@ -199,7 +205,7 @@
    },
    {
     "level": "native",
-    "value": "10<sup>7</sup> steps",
+    "value": "10<sup>15</sup> steps",
     "text": "No halt, proved in Lean; the first 10,000 by the kernel alone."
    }
   ],

@@ -164,6 +164,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>blank_runs_native</code>, <code>lean/Blank.lean</code></p>
       </div>
       <div class="card">
+        <h3>No halt in the first 10<sup>10</sup> steps</h3>
+        <p>A run on blocks of 14 cells that takes the block behind the head along and crosses equal blocks in one move. Every move comes from a table that Lean checks, and the theorem that such a run stands for the machine's own steps holds for any machine. Evaluated by compiled code. It says nothing about later steps.</p>
+        <p class="where"><code>tools/lean/far/Runs.lean</code>, <code>tools/lean/TM/CarryRun.lean</code></p>
+      </div>
+      <div class="card">
         <h3>And again after 7,677,126 steps, with 125 blocks</h3>
         <p>After 7,677,126 steps the configuration is <code>T 714 ks4 0</code>, where <code>ks4</code> is 8, then 3, 11 fifty-seven times, then 16, 123, 35, 123, 35, 123, 35, 123, 35, 235; so 714 round trips follow, to <code>T 0 ks4 714</code>. The bounded run is evaluated with <code>native_decide</code>.</p>
         <p class="where"><code>reach2</code>, <code>reach2_end</code>, <code>lean/Reach.lean</code></p>

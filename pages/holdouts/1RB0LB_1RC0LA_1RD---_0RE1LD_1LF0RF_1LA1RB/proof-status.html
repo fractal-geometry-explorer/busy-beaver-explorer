@@ -144,6 +144,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>blank_runs_native</code>, <code>lean/Blank.lean</code></p>
       </div>
       <div class="card">
+        <h3>No halt in the first 10<sup>16</sup> steps</h3>
+        <p>A run on blocks of 10 cells that takes the block behind the head along and crosses equal blocks in one move. Every move comes from a table that Lean checks, and the theorem that such a run stands for the machine's own steps holds for any machine. Evaluated by compiled code. It says nothing about later steps.</p>
+        <p class="where"><code>tools/lean/far/Runs.lean</code>, <code>tools/lean/TM/CarryRun.lean</code></p>
+      </div>
+      <div class="card">
         <h3>Three colliding gliders can halt it</h3>
         <p>A tape with the left end, 6 background words, gliders g0, g1, g2 (<code>1^16 00</code>, <code>1^4 00 1^12 00</code>, <code>1^20 00</code>) 3 and 2 words apart, and the right end 40 words further halts after 140,316 steps: the three gliders merge, the merged defect sends the head back shifted (an odd return) and then becomes <code>1^8 0000 1^8 0 1^4 00</code>, and on the next visit state C reads a 1 in the middle of the tape. Checked on the list simulator of the shared library by compiled evaluation. Halting defects therefore exist; whether the run from blank tape ever builds one is the open question.</p>
         <p class="where"><code>collide_halts</code>, <code>lean/Collide.lean</code>, written by <code>py/collide.py lean</code></p>

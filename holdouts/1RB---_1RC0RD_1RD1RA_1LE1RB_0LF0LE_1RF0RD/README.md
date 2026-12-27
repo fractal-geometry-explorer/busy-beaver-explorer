@@ -190,6 +190,18 @@ bound is not closed under the map by residues either: from an overflow start (M 
 (Y = Y0 + 2^M - 2^(d0+1), Y0 < 2^(d0+1), d0 < M - 1) the output breaks it exactly when Y0 mod 32 is 1, 9, 17, 23,
 25 or 31 (all 16,320 such starts with M = 14, by `phase`).
 
+**A long run, proved (27 December 2026, `lean/LongRun.lean`, `lean/LongRunCheck.lean`, kernel).** From (d, M, Y) with
+Y < 2^(d+1) the events run to (M - 1, M, R) with R = Y + 2^M - 2^(d+1), and if there is at least one event they take
+at least 2^(M-2) steps (`chain`). The overflow then needs no loop over the string:
+
+- R even: (M, M + 1, R + 1);
+- R odd: a K junction with the counter H = 2^(M+1) + 1 - R. `kgo` reads H from its lowest digit until the block of
+  zeros it has read is of even length (`arun_K`); from there the junction is J, and the right side is one counter that
+  stops at a known power of two (`arun_J`).
+
+`round_spec` proves this from `phase`. Lean's kernel then runs 32,769 rounds from phase 66, (45, 46, 35183822576035),
+to M = 168,112 (46 s, 3.7 GB at most), so (`long_run`) **the machine does not halt in the first 10^50606 steps**.
+
 So the whole halting question is now a question about the integer map `phase`: does its orbit from (0, 2, 2) ever
 reach (m, m + 2, 2^(m+1) + 1)? In the README's event terms that is the all-ones string with j = M, the pattern of
 `Shapes.lean`. The map behaves like a random process on growing strings; a halt needs k >= M/2 and the k seen thin
@@ -204,7 +216,8 @@ halt in 10^7 steps), `lean/Rules.lean` (shift rules `erase`, `fill`, `pairs`, `s
 `lean/Bits.lean` (bit strings as numbers), `lean/Junction.lean`, `lean/Overflow.lean`, `lean/Phase.lean`,
 `lean/Orbit.lean` (the overflow phase for every size and `not_halts_of_orbit`, kernel), `lean/OrbitCheck.lean` (the
 first 9 overflows, `#guard`), `lean/Invariant.lean`, `lean/Start.lean`, `lean/Family.lean`, `lean/Converse.lean`
-(**`halts_iff_stuck`, `halts_iff_family`**, kernel). Not proved: that the orbit never meets the family.
+(**`halts_iff_stuck`, `halts_iff_family`**, kernel),
+`lean/LongRun.lean`, `lean/LongRunCheck.lean` (`long_run`: no halt in the first 10^50606 steps, kernel). Not proved: that the orbit never meets the family.
 Computed: no halt in 4·10^11 steps (`tools/c/tmrun.c`); 10^10 phases of the map (`c/phasefast.c`, which agrees with
 `py/macro.py`, which agrees with `phase`) without meeting it or getting stuck, about 10^(1.5·10^10) steps.
 

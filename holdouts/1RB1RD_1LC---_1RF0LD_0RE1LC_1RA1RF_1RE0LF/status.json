@@ -50,6 +50,12 @@
    "where": "<code>blank_runs_native</code>, <code>lean/Blank.lean</code>"
   },
   {
+   "level": "native",
+   "title": "No halt in the first 10<sup>9</sup> steps",
+   "text": "A run on blocks of 9 cells that takes the block behind the head along and crosses equal blocks in one move. Every move comes from a table that Lean checks, and the theorem that such a run stands for the machine's own steps holds for any machine. Evaluated by compiled code. It says nothing about later steps.",
+   "where": "<code>tools/lean/far/Runs.lean</code>, <code>tools/lean/TM/CarryRun.lean</code>"
+  },
+  {
    "level": "kernel",
    "title": "The token map decides the machine (halts_iff)",
    "text": "A token state is a phase (C starting a left sweep, or F, D, E at the start of a zero run) with the stack of closed blocks on the left and the zero runs on the right. <code>next_sound</code>: each value of the token map <code>next</code> is a run of at least one machine step. <code>halts_iff</code>: the machine halts from blank tape iff the orbit of <code>start</code> stops; <code>next_none_iff</code>: it stops exactly at F on a run of three 0s or E on a run of two 0s.",
@@ -167,7 +173,7 @@
    },
    {
     "level": "native",
-    "value": "10<sup>7</sup> steps",
+    "value": "10<sup>9</sup> steps",
     "text": "No halt, proved in Lean; the first 10<sup>6</sup> by the kernel alone (token map)."
    },
    {

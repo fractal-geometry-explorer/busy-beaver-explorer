@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "analysis",
+ "title": "The alternation of 3 and 21 as one finite closure",
+ "text": "For 1RB0LE_0RC0RA_1RD1RB_0LA0RB_1LF---_1LD1LF the hand argument that 3 and 21 alternate is now one closure computed by a script, exact in the group sizes and including the left end: 29 words, 118 triples, 8 left-end states, and no failing case except an r reaching the left end. It is about the chain of groups, whose link to the proved chain of units is checked, not proved. The machine stays open.",
+ "rests": "Python closure",
+ "machines": [
+  "1RB0LE_0RC0RA_1RD1RB_0LA0RB_1LF---_1LD1LF"
+ ]
+}

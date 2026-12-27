@@ -11,7 +11,8 @@ is a table (`py/race_cert.py` computes it).  The far group `1.q` is a constant, 
 from the far end to the head.
 
 * `pot_core`: a pass whose carry turns inside the groups lowers `pot` by at most one, as long as it is at least 1.  A
-  turn at `3.1`, `4.1`, `6.1` or `7.1` (`P = 4, 5, 7, 8`) also needs potential at least 1 in the groups beyond it.
+  turn at `3.1`, `4.1`, `6.1` or `7.1` needs potential at least 1 in the groups beyond it; the constants of these four
+  groups are at most 0, which gives that.
 * `pot_ovf`: at an overflow `pot ≤ 0`.  So while `pot ≥ 1` there is no overflow (`no_ovf`).
 * `pot_read`: groups written in front never bring a potential of at least 1 down.  `spass_pot` puts these together for
   a pass over any old tape, except when the front group itself is `p.1` and turns the carry at the end.
@@ -32,8 +33,8 @@ def dg (g : Grp) : Nat :=
 
 def tbl : List (List Int) :=
   [[1, 0, 0, 1, 0, 0, 2, 0, 0, 4, 0, 0, 8],
-   [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
-   [1, 0, -1, 0, 0, -2, 0, 0, -4, 0, 0, -8, 0],
+   [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+   [0, 0, -1, 0, 0, -2, 0, 0, -4, 0, 0, -8, 0],
    [-1, -1, -1, 0, -2, -2, 0, -4, -4, 0, -8, -8, 0],
    [-1, -1, -1, -2, -2, -2, -4, -4, -4, -8, -8, -8, -16],
    [-1, -1, -3, -2, -2, -6, -4, -4, -12, -8, -8, -24, -16],
@@ -119,6 +120,9 @@ theorem sign {g : Grp} (h : inT g = true) :
   exact ⟨fun hp => by rcases this.1.1 with h | h; · rw [hp] at h; cases h
                       · exact h, this.1.2, this.2⟩
 
+/-- The constants that give potential at least 1 beyond a turn at `p.1`, `p` not 2, 5, 8. -/
+theorem all_deep : ((List.range 8).all fun p => (p + 2) % 3 = 2 || decide (bg (p + 2, 1) ≤ 0)) = true := by decide +kernel
+
 theorem ne_one {g : Grp} (h : inT g = true) : g.1 ≠ 1 := by
   simp only [inT, Bool.and_eq_true, decide_eq_true_eq] at h; omega
 
@@ -191,9 +195,22 @@ theorem core_split (g : Grp) (L o : List Grp) (hg : isPass g = true) (h : core (
         · exact Or.inl ⟨rfl, by rw [← h, List.append_nil]⟩
         · exact Or.inr ⟨p, r, rfl, hp, h.symm⟩
 
-/-- Groups beyond a turn at `3.1`, `4.1`, `6.1`, `7.1` hold potential at least 1. -/
-def Deep (gs : List Grp) : Prop :=
-  ∀ P r, turn (gs.dropWhile isPass) = some (.inr (P, r)) → P ≠ 1 → P % 3 ≠ 0 → 1 ≤ pot r
+/-- When the group in front turns the carry in state C. -/
+theorem core_nonpass {g : Grp} {t o : List Grp} (hp : isPass g = false) (h : core (g :: t) = some o) :
+    o = cturn g ++ t ∧ 4 ≤ g.2 ∧ g.2 % 3 = 1 := by
+  obtain ⟨p, q⟩ := g
+  simp only [core, List.takeWhile_cons, List.dropWhile_cons, hp, Bool.false_eq_true, ite_false, turn] at h
+  split at h
+  · cases h
+  · rename_i out hh
+    split at hh
+    · simp at hh
+    · split at hh
+      · rename_i hc
+        simp only [Option.some.injEq, Sum.inl.injEq] at hh h
+        exact ⟨by rw [← h, ← hh]; simp [cturn], hc.2.1, hc.2.2⟩
+      · simp at hh
+  · simp [splitLast] at h
 
 theorem ne_of_all {l : List Grp} (h : l.all (fun x => x.1 != 1) = true) : ∀ g ∈ l, g.1 ≠ 1 := fun g hg => by
   have := List.all_eq_true.mp h g hg; simpa using this
@@ -202,9 +219,9 @@ theorem mul_mono {A x y : Int} (hA : 1 ≤ A) (h : x ≤ y) : A * x ≤ A * y :=
   Int.mul_le_mul_of_nonneg_left h (by omega)
 
 /-- **A pass lowers the potential by at most one**, for every list of table groups. -/
-theorem pot_core : ∀ (gs o : List Grp), Good gs → Deep gs → 1 ≤ pot gs → core gs = some o → pot gs - 1 ≤ pot o
-  | [], _, h, _, _, _ => h.elim
-  | g :: t, o, hG, hD, h1, h => by
+theorem pot_core : ∀ (gs o : List Grp), Good gs → 1 ≤ pot gs → core gs = some o → pot gs - 1 ≤ pot o
+  | [], _, h, _, _ => h.elim
+  | g :: t, o, hG, h1, h => by
     rcases hG.cases with ⟨rfl, hf⟩ | ⟨hT, hGt⟩
     · -- the far group alone
       obtain ⟨p, q⟩ := g
@@ -229,7 +246,7 @@ theorem pot_core : ∀ (gs o : List Grp), Good gs → Deep gs → 1 ≤ pot gs �
           refine Int.not_lt.mp fun hx => ?_
           have := map_neg hT hp (x := pot t) (by omega); omega
         rcases core_split _ _ _ hp h with ⟨o', ho, rfl⟩ | ⟨rfl, -⟩ | ⟨p, r, rfl, hp2, rfl⟩
-        · have ih := pot_core t o' hGt (fun P r hh => hD P r (by rwa [Clock.dropWhile_cons_pass t hp])) ht1 ho
+        · have ih := pot_core t o' hGt ht1 ho
           have hc := List.all_eq_true.mp all_pass g (mem_table hT)
           simp only [okPass, hp, Bool.not_true, Bool.false_or, Bool.and_eq_true, beq_iff_eq, decide_eq_true_eq] at hc
           rw [pot_append _ _ (ne_of_all hc.1.1), hc.1.2]
@@ -264,28 +281,19 @@ theorem pot_core : ∀ (gs o : List Grp), Good gs → Deep gs → 1 ≤ pot gs �
             omega
           · rename_i hP
             simp only [decide_eq_true_eq] at hc3
-            have hr1 : 1 ≤ pot r := hD (p + 1) r (by
-              rw [Clock.dropWhile_cons_pass _ hp, List.dropWhile_cons, show isPass (p, 1) = false by simp [isPass]]
-              simp [turn, hp2]) (by omega) hP
+            have hb := List.all_eq_true.mp all_deep (p - 2) (List.mem_range.mpr (by omega))
+            rw [show p - 2 + 2 = p by omega] at hb
+            simp only [Bool.or_eq_true, decide_eq_true_eq] at hb
+            have hb : bg (p, 1) ≤ 0 := by omega
+            have hr1 : 1 ≤ pot r := by
+              refine Int.not_lt.mp fun hx => ?_
+              rw [show pot r = 0 by omega, Int.mul_zero] at ht1
+              omega
             have := Int.mul_le_mul_of_nonneg_right hle (show 0 ≤ pot r - 1 by omega)
             rw [Int.mul_sub, Int.mul_sub] at this
             omega
       · have hp' : isPass g = false := by simpa using hp
-        have hcore : o = cturn g ++ t ∧ 4 ≤ g.2 ∧ g.2 % 3 = 1 := by
-          obtain ⟨p, q⟩ := g
-          simp only [core, List.takeWhile_cons, List.dropWhile_cons, hp', Bool.false_eq_true, ite_false, turn] at h
-          split at h
-          · cases h
-          · rename_i out hh
-            split at hh
-            · simp at hh
-            · split at hh
-              · rename_i hc
-                simp only [Option.some.injEq, Sum.inl.injEq] at hh h
-                exact ⟨by rw [← h, ← hh]; simp [cturn], hc.2.1, hc.2.2⟩
-              · simp at hh
-          · simp [splitLast] at h
-        obtain ⟨rfl, hq4, hq3⟩ := hcore
+        obtain ⟨rfl, hq4, hq3⟩ := core_nonpass hp' h
         have hc := List.all_eq_true.mp all_C g (mem_table hT)
         simp only [okC, hq4, hq3, decide_true, beq_self_eq_true, Bool.and_self, Bool.not_true, Bool.false_or, Bool.and_eq_true,
           beq_iff_eq, decide_eq_true_eq] at hc
@@ -330,11 +338,11 @@ theorem pot_read : ∀ (acc r : List Grp), (∀ g ∈ acc, inT g = true) → 1 �
 
 /-- **One pass over the old tape with a carry that turns inside the groups**: the potential drops by at most one,
 whatever groups of the table the end reads. -/
-theorem spass_pot (f f' : XF) (o : List Grp) (hG : Good f.gs) (hD : Deep f.gs) (h2 : 2 ≤ pot f.gs)
+theorem spass_pot (f f' : XF) (o : List Grp) (hG : Good f.gs) (h2 : 2 ≤ pot f.gs)
     (hc : core f.gs = some o) (h : spass f = some f')
     (hr : ∀ t r, pad f.y = false :: t → scan 2 0 [] t = some r → ∀ g ∈ r.1, inT g = true) :
     pot f.gs - 1 ≤ pot f'.gs := by
-  have h1 := pot_core f.gs o hG hD (by omega) hc
+  have h1 := pot_core f.gs o hG (by omega) hc
   simp only [spass, hc, scanC] at h
   split at h
   · rename_i t ht

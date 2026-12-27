@@ -164,6 +164,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>blank_runs_native</code>, <code>lean/Blank.lean</code></p>
       </div>
       <div class="card">
+        <h3>No halt in the first 10<sup>15</sup> steps</h3>
+        <p>A run on blocks of 12 cells that takes the block behind the head along and crosses equal blocks in one move. Every move comes from a table that Lean checks, and the theorem that such a run stands for the machine's own steps holds for any machine. Evaluated by compiled code. It says nothing about later steps.</p>
+        <p class="where"><code>tools/lean/far/Runs.lean</code>, <code>tools/lean/TM/CarryRun.lean</code></p>
+      </div>
+      <div class="card">
         <h3>Odd runs: a halt needs the head back at the right end</h3>
         <p>Away from the head every run of 0s and of 1s stays odd, and right of the head every gap is a single 0. Each half tape is read by an automaton that keeps its three runs nearest the head (lengths below 6 exact, longer ones by parity) and checks that the rest has this shape. Lean runs the machine 2&middot;10<sup>8</sup> steps from blank tape, computes the 41,118 abstract configurations reachable from there and checks that they are closed and contain no halt, except where the head is near the right end. So if the machine halts, then at some step after 2&middot;10<sup>8</sup> at most two blocks of 1s lie right of the head cell: the head has come back to the last block <code>1^10</code>, which happens only at a top-level overflow of the counter (the last at step 193,765,310, the next at about 1.37&middot;10<sup>15</sup>).</p>
         <p class="where"><code>halts_needs_few_blocks</code>, <code>lean/OddRunsProof.lean</code> (data in <code>lean/OddRuns.lean</code>, written by <code>py/oddruns.py</code>)</p>

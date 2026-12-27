@@ -154,6 +154,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>blank_runs_native</code>, <code>lean/Blank.lean</code></p>
       </div>
       <div class="card">
+        <h3>No halt in the first 10<sup>8</sup> steps</h3>
+        <p>A run on blocks of 6 cells that takes the block behind the head along and crosses equal blocks in one move. Every move comes from a table that Lean checks, and the theorem that such a run stands for the machine's own steps holds for any machine. Evaluated by compiled code. It says nothing about later steps.</p>
+        <p class="where"><code>tools/lean/far/Runs.lean</code>, <code>tools/lean/TM/CarryRun.lean</code></p>
+      </div>
+      <div class="card">
         <h3>The window can eat a stream that looks like the real one</h3>
         <p>The real left side and window at the turning point of step 1,014,413,205, followed by 241 cells of another stream, halt after 411,815 steps, whatever lies further left than the 419 cells written in the file. Every 24 neighbouring cells of that stream also occur in the real streams at steps 10<sup>9</sup>, 2&middot;10<sup>9</sup> and 3&middot;10<sup>9</sup> (checked by program). So a closed set that describes the stream only by words of up to 24 cells, and lets it get as short as 241 cells, cannot show that the machine never halts. The tape does not occur in the run, whose stream has had more than 18,000 cells since step 10<sup>9</sup>.</p>
         <p class="where"><code>halts_eaten</code>, <code>lean/EatenStream.lean</code>; <code>py/eaten.py</code>, <code>c/eaten.cpp</code></p>

@@ -192,8 +192,13 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
       </div>
       <div class="card">
         <h3>A potential for every group list</h3>
-        <p>Give each group of the tape a map x to 2<sup>D</sup>x + B, with D the digits hidden in it and B from a table, and compose the maps from the far end. Lean proves for all lists of groups p.q with 2 &le; p &le; 9 and 1 &le; q &le; 12 in front of a far group that a pass whose carry turns inside them lowers the result by at most 1, that groups read from the old tape do not lower it, and that an overflow needs it to be at most 0. One condition remains: beyond a turn at 3.1, 4.1, 6.1 or 7.1 the potential must be at least 1. It held wherever the runs were checked.</p>
+        <p>Give each group of the tape a map x to 2<sup>D</sup>x + B, with D the digits hidden in it and B from a table, and compose the maps from the far end. Lean proves for all lists of groups p.q with 2 &le; p &le; 9 and 1 &le; q &le; 12 in front of a far group that a pass whose carry turns inside them lowers the result by at most 1, that groups read from the old tape do not lower it, and that an overflow needs it to be at most 0.</p>
         <p class="where"><code>pot_core</code>, <code>pot_ovf</code>, <code>pot_read</code>, <code>spass_pot</code>, <code>lean/GroupPot.lean</code> in the folder of <code>1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RD---_0RC0LA</code></p>
+      </div>
+      <div class="card">
+        <h3>Enough potential uses up the old tape</h3>
+        <p>Read the old tape knowing only a lower bound of the potential and whether the front group is p.1, and check that the bound stays at least 1 at every carry through the groups. Lean proves that if this certificate holds at one pass of an epoch, the old tape is used up at the next overflow, whatever the groups are. So none of the four machines halts if the certificate holds after every overflow. Nothing about walls or distances is assumed. That it always holds is the open part.</p>
+        <p class="where"><code>cert_run</code>, <code>never_halt_A_cert</code>, <code>never_halt_E_cert</code>, <code>lean/ReadCert.lean</code> in the folder of <code>1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RD---_0RC0LA</code></p>
       </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
@@ -202,6 +207,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>No halt in the first 10<sup>7</sup> steps</h3>
         <p>The same run, evaluated by compiled code.</p>
         <p class="where"><code>blank_runs_native</code>, <code>lean/Blank.lean</code></p>
+      </div>
+      <div class="card">
+        <h3>No halt in the first 10<sup>16</sup> steps</h3>
+        <p>A run on blocks of 8 cells that takes the block behind the head along and crosses equal blocks in one move. Every move comes from a table that Lean checks, and the theorem that such a run stands for the machine's own steps holds for any machine. Evaluated by compiled code. It says nothing about later steps.</p>
+        <p class="where"><code>tools/lean/far/Runs.lean</code>, <code>tools/lean/TM/CarryRun.lean</code></p>
       </div>
     </div>
     <h3><span class="tag t-comp">trusted</span> Computed, not proved</h3>
@@ -258,7 +268,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
       </div>
       <div class="card">
         <h3>Later epochs: the old tape is always used up, but walls cluster</h3>
-        <p>An exact simulator that jumps whole stretches of passes carries start A through its overflow near pass 2<sup>161</sup> and start E through the one near pass 2<sup>333</sup>, with no halt; every overflow finds the old tape used up. In these epochs clusters of three and more adjacent walls appear deep in the counter, so the old-tape rule of the 221-state invariant (<code>lean/OldRead.lean</code>) fails there and cannot serve every epoch. A certificate that does not depend on where the walls are (a potential of the groups against the requirement of the unread old tape) holds from the first pass in all nine epochs tried. Lean proves its potential (next claim), not yet its requirement, and that every later old tape meets it is open.</p>
+        <p>An exact simulator that jumps whole stretches of passes carries start A through its overflow near pass 2<sup>161</sup> and start E through the one near pass 2<sup>333</sup>, with no halt; every overflow finds the old tape used up. In these epochs clusters of three and more adjacent walls appear deep in the counter, so the old-tape rule of the 221-state invariant (<code>lean/OldRead.lean</code>) fails there and cannot serve every epoch. A certificate that does not depend on where the walls are (a potential of the groups against the requirement of the unread old tape) holds from the first pass in all nine epochs tried. Lean proves the certificate (next two claims). That every later old tape meets it is open.</p>
         <p class="where"><code>py/epoch_jump.py</code>, <code>py/race_cert.py</code> in the folder of <code>1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RD---_0RC0LA</code></p>
       </div>
       <div class="card">

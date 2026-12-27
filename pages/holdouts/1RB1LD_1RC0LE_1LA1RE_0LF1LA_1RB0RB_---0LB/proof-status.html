@@ -162,6 +162,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>blank_runs_native</code>, <code>lean/Blank.lean</code></p>
       </div>
       <div class="card">
+        <h3>No halt in the first 10<sup>16</sup> steps</h3>
+        <p>A run on blocks of 12 cells that takes the block behind the head along and crosses equal blocks in one move. Every move comes from a table that Lean checks, and the theorem that such a run stands for the machine's own steps holds for any machine. Evaluated by compiled code. It says nothing about later steps.</p>
+        <p class="where"><code>tools/lean/far/Runs.lean</code>, <code>tools/lean/TM/CarryRun.lean</code></p>
+      </div>
+      <div class="card">
         <h3>The present era is a 540-bit counter started at 0</h3>
         <p>At step 1,081,420 (turn 543) the tape is <code>W 0 1^7 C&gt;0</code> with W the top <code>aabbabbaabbbbaaaaaaaaaaaaaab</code> above 512 blocks <code>a</code> (compiled evaluation of the first 1,081,420 steps). With the kernel-checked rules above: while the counter has not overflowed, the machine reaches every tick's turnaround and does not halt; if a D or an F overflows the top, the machine halts.</p>
         <p class="where"><code>era_start</code>, <code>present_era_reach</code>, <code>present_era_halts</code>, <code>lean/Era.lean</code></p>

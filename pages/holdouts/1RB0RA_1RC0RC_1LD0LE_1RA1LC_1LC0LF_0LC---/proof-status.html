@@ -169,6 +169,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>blank_runs_native</code>, <code>lean/Blank.lean</code></p>
       </div>
       <div class="card">
+        <h3>No halt in the first 10<sup>11</sup> steps</h3>
+        <p>A run on blocks of 16 cells that takes the block behind the head along and crosses equal blocks in one move. Every move comes from a table that Lean checks, and the theorem that such a run stands for the machine's own steps holds for any machine. Evaluated by compiled code. It says nothing about later steps.</p>
+        <p class="where"><code>tools/lean/far/Runs.lean</code>, <code>tools/lean/TM/CarryRun.lean</code></p>
+      </div>
+      <div class="card">
         <h3>Lean reaches round 61 without a halt</h3>
         <p><code>reaches_round61</code>: the Lean round map runs 61 rounds from VKQ (by <code>native_decide</code>) and ends in a word of 254,324 tokens. So the machine reaches that configuration without halting. By the step count of <code>roundmap.py</code>, about 10<sup>22,683</sup> steps have passed by then.</p>
         <p class="where"><code>lean/Round.lean</code></p>

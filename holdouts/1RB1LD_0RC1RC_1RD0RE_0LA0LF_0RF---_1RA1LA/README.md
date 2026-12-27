@@ -216,6 +216,27 @@ cannot build them. Then it learns again.
 
 So there is no sign of a small rule of this kind. This is a trial by sampling, not a proof that none exists.
 
+## Long runs of 2s counted cheaply, and short pieces (27 December 2026)
+
+Halting zones often contain long runs of 2s, which cost 3 cells each in the search with a bound on cells. Built with `-DCHEAP_RUNS`, `c/zone_stack.cpp` bounds
+a cost instead: 3 to 8 for a block, 2m for a run of m <= 4 blocks 2, 8 + 4 log2(m/4) for a longer run. This reaches rounds that read up to about 1,100 cells.
+
+| bound on the cost | nodes | rounds tried | halts | strings over 1,100 cells, set aside | time, 4 cores |
+|---|---|---|---|---|---|
+| 40 | 13,723 | 18,935 | 0 | 0 | 9 s |
+| 46 | 33,826 | 47,041 | 0 | 5 | 56 s |
+| 52 | 78,130 | 107,808 | 0 | 9 | 168 s |
+| 62 | 223,783 | 318,791 | 0 | 226 | 800 s |
+
+Of the 146,064 collected halting zones, 33,294 have a cost of at most 62. The search meets none of them, so apart from what lies behind the 226
+strings set aside they are not reachable with rounds of at most this cost.
+
+**Short pieces do not exclude a halt.** `c/pieces.cpp` writes a zone as tokens (a block other than 2 with the number of 2s next to it, exact below 8, then only
+its remainder modulo 4) and collects all pieces of K tokens that occur: first from random runs, then from zones that rounds make out of zones built of
+collected pieces. In runs of 4 minutes the collection kept growing for K = 4, 5 and 6 (about 230,000 to 360,000 pieces, 21 to 44% of the last results brought a new
+one). For K = 4 and 5 some zones built of such pieces halt, for example 3 3 8 2^29 3 2^6 5 3 2 2 2 3 (n = 1 mod 4; found with K = 5 and remainders modulo 8).
+For K = 6 none of about 530,000 sampled zones did. So a rule needs pieces of 6 tokens or more, and there is no sign that the collection ends.
+
 ## For later
 
 Stopped at: the round map is computed and each round used in the search is proved, but no reachable halting zone is known. Next steps:

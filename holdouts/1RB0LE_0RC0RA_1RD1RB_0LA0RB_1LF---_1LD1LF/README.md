@@ -412,3 +412,26 @@ is still not proved is the pairing of letters and the alternation of 3 and 21 (a
 by hand above under the assumption that no r reaches the left end), and that the long unit never runs out.
 
 Check: `lean/check.sh` (includes `Chain.lean`).
+
+### The alternation as one finite closure (27 December 2026)
+
+`py/group_streams.py` replaces the hand steps 1 to 3 of "Groups of two units" by one closure that a script computes.
+In the chain of groups (`py/unit_groups.py`) a group acts only through its b and whether it holds an r, and b never
+grows, so each group is one of finitely many states (b from 1 to 4, holds or not, or gone). d and x are left out;
+nothing else is abstracted. For every boundary the script keeps the last 3 letters that crossed it and collects,
+letter by letter, the 4-letter words that cross boundaries, the triples (letters into a group, its state, letters out),
+and the pairs (letters into the left end, state of the left end). A group may read any letter that keeps its input
+among the words found, so the closure covers every input, not only the run's. An input `r r` means that every group to
+its right is gone, so the group is now the first.
+
+- Started from rounds 30 to 400 of the run from step 20,520, it closes at **29 words, 118 triples and 8 left-end
+  pairs**. No word has `bb` or `aaa`; the units waiting at the left end for a partner are 3 or 12, so every new group
+  is (3, 12), (3, 21), (12, 12) or (12, 21); and **no case fails except an r reaching the left end** (no `r r` away from
+  the long unit, no group with d < 0). Rounds 400 to 3,000 stay inside the closed set. 12 seconds.
+- So in the chain of groups 3 and 21 alternate for ever unless an r reaches the left end.
+
+What this does not cover. That the chain of groups describes the proved chain of units (`lean/Chain.lean`) is checked
+on 375 rounds, not proved. That no r reaches the left end is open: an r passes one group per letter behind it and dies
+at a group with b = 1 when that letter is a; whether that always happens before the left end compares the letters now
+with the groups written from the letters thousands of rounds ago, and no closed pattern of neighbouring units or groups
+captures that (states stitched from windows of up to 12 units of the run break the left end in 23 to 55% of trials).

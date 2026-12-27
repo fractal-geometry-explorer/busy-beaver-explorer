@@ -199,6 +199,12 @@
    "where": "<code>c/learn_rule.cpp</code>; README, &ldquo;A learned rule does not close&rdquo;"
   },
   {
+   "level": "heuristic",
+   "title": "No reachable halt among zones with long regular runs either",
+   "text": "The search over all reachable zones was repeated with a bound that counts long runs of <code>11</code> blocks cheaply, so that it follows rounds that read up to about 1,100 cells. It ends after 318,791 rounds without a halt; 226 strings were set aside for being longer. 33,294 of the 146,064 collected halting zones are within this bound, and the search meets none of them. A second program collects all short pieces that zones can contain: zones made only of such pieces of up to 5 tokens can halt, so a proof cannot rest on pieces that short.",
+   "where": "<code>c/zone_stack.cpp</code> (<code>-DCHEAP_RUNS</code>, bound 62), <code>c/pieces.cpp</code>; README, &ldquo;Long runs of 2s counted cheaply&rdquo;"
+  },
+  {
    "level": "open",
    "title": "The zone and the halting question",
    "text": "A halt needs the right-moving zigzag (states A, B, C, E, F) to find <code>1 1</code> where the 3-periodic tape has its 0; in the body the proved rules exclude it. The next zone is now computable from the zone and the length modulo 8, and zones that halt exist, but whether the run from blank tape can reach one is open.",

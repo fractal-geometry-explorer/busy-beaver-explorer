@@ -66,6 +66,13 @@ started in state D; at step 260,579 it is at the state (434, 8, 0, 3, Q 0 53) of
 leaves the tail `Q 1 5`, it halts. The first 260,579 steps are evaluated with `native_decide`, the rest is kernel only. Trusted: 100,000,008 rounds of the walk without leaving the map (more than 10^(9.6 * 10^6) steps). Open:
 whether it ever does.
 
+## How rarely the walk falls back (27 December 2026)
+
+Lean now bounds how often the walk of this table leaves its map (`rare`, [`lean/Rare.lean`](../1RB0RE_1LC0RA_0LD0LB_1RE0LB_1RF---_0RB0RC/README.md) in the folder of
+`1RB0RE_1LC0RA_0LD0LB_1RE0LB_1RF---_0RB0RC`): among any 2^K numbers in a row from 40000·v³ on, at most one in v leaves the map within K
+rounds, for every v and K. For numbers as large as the one after the 100,000,008 rounds followed so far, that is at most one in 10^1,614,000.
+It counts starting numbers and does not decide this machine.
+
 ## Pages
 
 - [`pages/holdouts/1RB0LD_1RC---_0RD0RE_1LE0RF_0LA0LD_1RD0RB/explainer.html`](../../pages/holdouts/1RB0LD_1RC---_0RD0RE_1LE0RF_0LA0LD_1RD0RB/explainer.html)

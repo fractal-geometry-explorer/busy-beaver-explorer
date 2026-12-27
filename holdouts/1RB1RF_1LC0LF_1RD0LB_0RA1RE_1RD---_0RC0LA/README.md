@@ -691,16 +691,13 @@ show that it stays away from the digits cannot close the proof.
 ### A race certificate that does not ask where the walls are (27 December 2026)
 
 What a proof needs is only that the old tape is used up before the next overflow (`lean/Close.lean`). `py/race_cert.py`
-(trusted) tests that directly, with two ingredients, the first of which is now proved:
+(trusted) tests that directly, with two ingredients, both now proved in Lean:
 
 - **A potential for every group list**, not only counter tokens: each group is a map x to 2^D x + B, composed from the
   far end. A pass lowers x by at most 1, and an overflow needs x <= 0. The table B solves the inequalities for the
   ways a group can pass or turn a carry. `lean/GroupPot.lean` (kernel) proves this for all lists of groups `p.q` with
   2 <= p <= 9 and 1 <= q <= 12 in front of a far group `1.q` (`pot_core`, `pot_ovf`, `no_ovf`), and that groups read
-  from the old tape never bring a potential of at least 1 down (`pot_read`, `spass_pot`). One condition: when the
-  carry turns at `3.1`, `4.1`, `6.1` or `7.1` inside the list, the groups beyond must have potential at least 1. In the
-  runs through four epochs of each start this and the bounds on p and q held at every pass done one at a time
-  (43,987 passes with potential at least 1). That they always hold is not proved.
+  from the old tape never bring a potential of at least 1 down (`pot_read`, `spass_pot`).
 - **The requirement of the unread old tape**: the least x that lasts until the tape is used up, taking the worst case
   wherever the front group is not known. The reading position, the leftover 01's and the front group take only 12
   combinations at the reading ends, in a scan of 3,000 old tapes with walls and digits placed at random (script not in
@@ -710,9 +707,15 @@ If x is at least the requirement once, the epoch uses up its old tape. **In all 
 113 to its overflow near 2^161, start E's from pass 35 to its overflow near 2^333) this holds from the first pass on**:
 x = 2 with requirement 2. On 1,200 random old tapes the certificate held 653 times, and the tape was used up each time.
 
-What is left for a proof: the reading automaton in Lean (passes where the front group itself is `p.1`), and that every real old tape meets the
-requirement. The second part is the hard one. It does not follow from the certificate of the epoch before: in a
-separate test of about 24,000 random old tapes (script not in the repository), 3 to 7% of those that pass led to one
+**The certificate is proved** (`lean/ReadCert.lean`, kernel). `cert n fr y v` reads the old tape y for at most n passes and
+knows only a lower bound v of the potential and whether the front group is `p.1`. If it holds at one pass of an epoch,
+the old tape is used up at the next overflow, for any groups in a finite set that every pass keeps (`cert_run`,
+`core_gc`). So none of the four machines halts if the certificate holds after every overflow (`never_halt_A_cert`,
+`never_halt_E_cert`), with no condition on walls, clusters or distances. The kernel checks the certificate itself for the
+new old tapes of start E at pass 35 and start A at pass 113 (`known_ep`); for the later epochs the check is the script's.
+
+What is left for a proof: that every real old tape meets the requirement. This is the hard part. It does not follow
+from the certificate of the epoch before: in a separate test of about 24,000 random old tapes (script not in the repository), 3 to 7% of those that pass led to one
 that does not. The dangerous case is several `3.3` near the far end with few walls around them, before a long run of
 W: they let the run grow, but reading them writes no new digit. The run bound of `lean/Value.lean` limits those runs.
 
@@ -786,6 +789,7 @@ applies whole sweeps symbolically, so that the run can go beyond 10^11.
   `cells_atc`, `sv_atc`, `run_val`, `run_val_le`, `laws_iter`, `sv_run`).
 - `py/epoch_jump.py`: whole epochs in jumps, checks against `xpass_fast`, wall clusters at each overflow.
 - `lean/GroupPot.lean`: the potential of a whole group list (`pot_core`, `pot_ovf`, `no_ovf`, `pot_read`, `spass_pot`).
+- `lean/ReadCert.lean`: the certificate (`cert`, `cert_run`) and what follows for the machines (`never_halt_A_cert`, `never_halt_E_cert`).
 - `py/race_cert.py`: the race certificate (potential of the groups against the requirement of the unread old tape).
 - `lean/OldRead.lean`, `py/old_read.py`, `py/old_read_emit.py`: the reading position tied to the near groups, 221
   states (`scanL_sound`, `spass_window`, `RS_ok`, `rs_step`, `ep_entry`).
