@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "bound",
+ "title": "BMO problem 8: no halt in 7·10^27 steps, proved",
+ "text": "Lean already proved that 1RB0LD_0RC1RB_0RD0RA_1LE0RD_1LF---_0LA1LA halts exactly when its round map stops, but its proved run was only 10^7 steps. Every round now has an exact step count in Lean (about 4x^2 for x zeros), and 2·10^9 rounds from blank tape add up to 7.42·10^27 steps with no halt. The best earlier run, a trusted accelerated simulation, reached 2.8·10^23 steps. The machine stays open.",
+ "rests": "Lean, native_decide (compiled evaluation of 2·10^9 rounds)",
+ "machines": [
+  "1RB0LD_0RC1RB_0RD0RA_1LE0RD_1LF---_0LA1LA"
+ ]
+}
