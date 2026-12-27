@@ -343,6 +343,39 @@ patterns with a 1 behind.
 So the stage logs above miss no way to halt, and a stage 1 with only 0s behind it can be ignored. This does not
 decide a machine: the theorem says what a halt needs, not that it never comes.
 
+## 8. The stages on made-up tapes (27 December 2026)
+
+Section 7 rests on eight runs. `tools/c/meetrun.cpp` (tape as a list of irregular spots and gaps, each meeting of the head with a spot run once and remembered)
+is fast enough to repeat the count on many tapes: take the tape of the run at step 10^8 or 10^12, change every gap above 40 cells at random by an even number (to
+between half and one and a half times its length), and go on. Eight of the nine machines, about equally many tapes each (`1RB0RA_1RC0RF_0RD1LE_0LE---_1LF1LE_1RA0LC` does
+not work with this program). S1, S2, S3 are the three configurations of the chain, with a 1 somewhere in `R`.
+
+| steps | tapes | S1 per tape | S2 per tape | S3 per tape | halts |
+|---|---|---|---|---|---|
+| 10^8 to 10^9 (just after the change) | 1,445 | 7.0 | 3.0 | 1.2 | 1 |
+| 10^9 to 10^10 | 1,444 | 6.5 | 2.1 | 0.24 | 1 |
+| 10^10 to 10^11 | 1,443 | 7.0 | 1.8 | 0.19 | 2 |
+| 10^11 to 10^12 | 1,441 | 6.7 | 1.3 | 0.14 | 0 |
+| 10^12 to 10^13 (just after the change) | 79 | 5.6 | 1.4 | 0.90 | 0 |
+| 10^13 to 10^14 | 79 | 3.7 | 0.51 | 0.05 (4 events) | 0 |
+
+* **These machines can halt from tapes close to their own.** Four of the 1,445 tapes do. Two of the halts, within 10^9 steps, were repeated on a plain
+  simulator and come at the same step.
+* **The stages do get rarer with size.** Leaving out the first tenfold after each change, S2 and S3 fall by about a third per tenfold of steps. S3 follows S2 in about one case
+  in ten at every size, and one S3 in about 270 led to a halt.
+* **The odds are lower than thought.** At this pace the S3 events still to come from 10^15 steps on add up to well under one per machine, so the chance that one of them ever halts is
+  of the order of 1 in 1,000 or less (before: a few percent). This is an extrapolation of a trend over five tenfolds of steps, with only four S3 events in the last line, not a proof.
+
+Checked: tape equal to a plain simulator after 10^9 steps for all eight, and the three counts equal to those of a plain simulator up to 10^10 steps for all eight.
+
+```sh
+g++ -O3 -march=native -std=c++17 -o meetrun tools/c/meetrun.cpp
+./meetrun 1RB0LF_1RC0RB_0RD0RA_1RE1LE_1RF---_1LA1LF stages AC 1e8 4 5 1 2 100     # A, C: the states a, c of the core
+./meetrun 1RB0LF_1RC0RB_0RD0RA_1RE1LE_1RF---_1LA1LF stages AC 0 5 0 1 2 100       # the run itself, to 10^10 steps
+```
+
+For the two machines marked "mirror image" in section 7, give the mirrored table (L and R exchanged).
+
 ## Files
 
 * `c/cascade.c`: plain simulator with three outputs (defect lists per sweep, depth per sweep, wall entries).

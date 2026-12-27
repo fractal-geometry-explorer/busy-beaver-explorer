@@ -1,0 +1,18 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "measurement",
+ "title": "Eight machines are less likely to halt than thought",
+ "text": "Eight open machines share one core, and a halt needs a chain of four visits to one place. The chain was counted on 1,524 made-up tapes close to the real ones instead of on eight runs. Four of them halt, so the machines can halt, but the visits get about a third rarer with every tenfold of steps. That puts the chance that one of them ever halts near 1 in 1,000 or below, where it was put at a few percent. All stay open.",
+ "rests": "programs, checked against plain simulation; the odds are an extrapolation",
+ "machines": [
+  "1RB0LF_1RC0RB_0RD0RA_1RE1LE_1RF---_1LA1LF",
+  "1RB1RA_1LC0RA_1LD0LC_0LE0LB_1LF1RF_1LA---",
+  "1RB0RA_1RC0RF_1RD1LE_1RE---_1LF1LE_1RA0LE",
+  "1RB1LC_1RC---_1LD1LC_1RE0LC_1RF0RE_1RA0RD",
+  "1RB1LD_1LC---_1RE0LD_1LC1LD_1RF0RE_1RA0RC",
+  "1RB0RD_1RC1LE_1LD---_1RF0LE_1LD1LE_1RA0RF",
+  "1RB---_1RC1RB_1LD0RB_1LE0LD_0LF0LC_1LA1RA",
+  "1RB0LF_1RC0RB_0RD0RA_1RE0LD_1LF---_1LA1LF"
+ ]
+}

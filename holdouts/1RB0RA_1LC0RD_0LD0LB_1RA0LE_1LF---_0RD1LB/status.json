@@ -16,16 +16,16 @@
   "Lean proves that it halts if and only if a head meets <code>1100</code> in state C (kernel), the 556 meetings of the head with clusters that make up the first 10<sup>12</sup> steps, the 21 collisions of the head with single defects, no halt in the first 10<sup>7</sup> steps and 8 shift rules of the sweeps; the gear train and the rest of the description are computations on the run, marked as such."
  ],
  "halting_odds": {
-  "asof": "8 December 2026",
+  "asof": "27 December 2026",
   "log10_p_ever": null,
-  "p_ever": "no model yet",
+  "p_ever": "not known; no halt on 20,000 made-up tapes close to the real one",
   "p_hunt": "unknown",
   "outlook": "unknown",
   "route": "decode",
   "target": "unknown",
   "model": "A bouncer over a 10 background with a gas of defects. Lean: it halts iff a head moving left meets 1100 in state C; the gas dynamics are not decoded, so there is no model of how often that happens. In 10^10 steps the dangerous block was met never.",
   "proof": "No random model yet.",
-  "basis": "Claims 'Where a halt can happen (closed tape language, 5-cell windows)' and 'Macro structure'; Markov resamples of its own tape almost never halt while i.i.d. ones do (random-tape screen).",
+  "basis": "Claims 'Where a halt can happen (closed tape language, 5-cell windows)' and 'Macro structure'; Markov resamples of its own tape almost never halt while i.i.d. ones do (random-tape screen).; made-up tapes of 27 December 2026 (tools/c/meetrun.cpp)",
   "confidence": "low"
  },
  "claims": [
@@ -382,6 +382,12 @@
    "title": "The first two gaps between units always grow",
    "text": "The left edge with its first one, two or three units is a deterministic system, and all its cycles were listed, for every kind of unit and every gap class. With one unit the gap grows by 4 per cycle; with two, both gaps grow; with three, only the third gap can shrink. No start halts. The phase words that the sampled cycles send to units one to six are few (185 of length 16); over all choices of units they keep growing with depth.",
    "where": "<code>units/prefixorbits.py</code>, <code>units/cyclewords.py</code>, <code>units/prefixorbits_out.txt</code>"
+  },
+  {
+   "level": "heuristic",
+   "title": "20,000 made-up tapes close to the real one, none halts",
+   "text": "The long gaps of the tape of the run were changed at random by even numbers, to between half and one and a half times their length, and each tape was followed for two tenfolds of steps: 17,740 tapes from step 10<sup>6</sup>, 1,700 from 10<sup>8</sup>, 540 from 10<sup>9</sup> and 150 from 10<sup>10</sup>. None halts, so at these sizes a halt comes less than about once in 13,000 tenfolds of steps (95%). Its sister 1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LF---_0RA1LB does halt on such tapes.",
+   "where": "<code>tools/c/meetrun.cpp</code>, <code>./meetrun 1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LF---_0RD1LB tapes 1e6 1e8 17740 3 2</code>"
   },
   {
    "level": "open",

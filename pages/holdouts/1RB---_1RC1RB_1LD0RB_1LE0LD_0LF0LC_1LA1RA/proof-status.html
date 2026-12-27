@@ -240,6 +240,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>Almost all of the tape is the two-cell word <code>10</code> repeated. The head sweeps right across it in states C and B (each copy of <code>10</code> becomes <code>01</code> or back: the whole background slides by one cell per pass) and returns left in D/E. The right end grows like the square root of the step count, as in any bouncer.</p>
         <p class="where">README; <code>tmrun</code>, <code>tokrun</code> runs</p>
       </div>
+      <div class="card">
+        <h3>The visits before a halt get rarer with size, on 1,500 made-up tapes</h3>
+        <p>The tape of the run with its long gaps changed at random was followed for eight machines with the same core. Four of 1,445 tapes halt between 10<sup>8</sup> and 10<sup>12</sup> steps, none of 79 between 10<sup>12</sup> and 10<sup>14</sup>. The second and third of the four visits that a halt needs become about a third rarer with every tenfold of steps. At this pace the chance that this machine ever halts is of the order of 1 in 1,000 or less. An extrapolation, not a proof.</p>
+        <p class="where"><code>holdouts/halving-cascade/README.md</code>, section 8; <code>tools/c/meetrun.cpp</code>, <code>stages</code></p>
+      </div>
     </div>
     <h3><span class="tag t-open">open</span> Open</h3>
     <div class="cards">
