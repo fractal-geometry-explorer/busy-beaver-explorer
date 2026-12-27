@@ -107,6 +107,12 @@
    "where": "<code>lean/Phases.lean</code> (<code>visit</code>, <code>drain</code>, <code>build</code>, <code>cut_ones</code>, <code>rounds</code>)"
   },
   {
+   "level": "kernel",
+   "title": "Every ending of a rebuild and of a build phase, for any list behind",
+   "text": "What stands far to the right only counts the passes of the head, so an ending is a calculation on a few numbers. A table of 168 rows covers a rebuild and the end of a build phase (separator <code>4</code> or <code>4 4</code>, 0 to 2 words left), with or without a barrier, for every block of N &ge; 72 ones and every list of words behind that allows N/12 + 14 passes.",
+   "where": "<code>lean/Endings.lean</code> (<code>far_lev</code>, <code>ending</code>), <code>lean/EndTable.lean</code> (<code>table</code>, <code>phase</code>, <code>phase_lev</code>), <code>py/endings.py</code>"
+  },
+  {
    "level": "trusted",
    "title": "The proved rules cover 67% of the first 10<sup>9</sup> steps",
    "text": "Drain, build, the end of a build and the rebuild rules, chosen along the direct run; every predicted tape was met. The rest is mostly the same phases in front of a block that starts with short junk, a different one nearly every time.",
@@ -181,7 +187,7 @@
   {
    "level": "open",
    "title": "Does it halt from blank tape?",
-   "text": "Not known. A halt needs the head in B at the left end with the prefix broken, which none of the observed phase changes does. Next step: the rebuild and the end of a build phase are proved; write the closing of a rebuild on lists as well, so that a whole phase is one map on lists, and find a grammar of level lists (junk words, barriers, the three tails) closed under the rules; with <code>halts_iff_left_edge</code> it would prove non-halting. New small-number shapes still appear (927 local shapes in 15,962 phase changes), so the closure is not yet in sight.",
+   "text": "Not known. A halt needs the head in B at the left end with the prefix broken, which none of the observed phase changes does. Next step: the rebuild and the end of a build phase are proved; every ending is now a map on lists; describe what happens when the far block is too short for all the passes, and find a grammar of level lists (junk words, barriers, the three tails) closed under the rules; with <code>halts_iff_left_edge</code> it would prove non-halting. New small-number shapes still appear (927 local shapes in 15,962 phase changes), so the closure is not yet in sight.",
    "where": ""
   },
   {

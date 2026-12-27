@@ -115,7 +115,8 @@ where it could happen.
 
 ## Notes for later
 
-- Write the closings of a rebuild and of a build phase on lists too (`lean/Phases.lean` has the rest), and then one whole phase as a map on lists.
+- With `phase` (`lean/EndTable.lean`) and `drain`/`build` (`lean/Phases.lean`) a phase is a map on lists. Next: what happens when the far block is too short
+  for all the passes, and which junk can stand at the front of X.
 - Find an invariant grammar of the level lists (the junk words J_r and the three tails) closed under the rules; with
   the edge theorem it would prove non-halting.
 
@@ -282,6 +283,32 @@ The earlier run (`py/far.py`, 2^6063 steps) was a computation; this bound is a t
 The rules `drain_c`, `build_c` and `build2_c` of `lean/Chain.lean` are the cases with no separator, `4` and `4 4`. The closings, where a rebuild or
 a build phase ends and the remainders decide, are not rewritten: they are still the tables of `lean/Rebuild.lean` and `lean/Ends.lean`.
 
+## Every ending, for any list behind (27 December 2026)
+
+The endings of a rebuild and of a build phase were tables in `lean/Rebuild.lean` and `lean/Ends.lean`, each for a few fixed tapes behind the ones. On lists
+they are one calculation (`lean/Endings.lean`, `lean/EndTable.lean`, kernel).
+
+**What stands far to the right only counts.** `Far X M` says that one pass of the head over the list `X n` leaves `X (n+1)` behind, for n < M. Every list of
+words with any separators is of this kind (`far_lev`): a pass takes a word off its far end and adds 5 to the block after it. So everything that
+decides what comes next happens on the few numbers to the left of X, and X only has to say how many passes it allows.
+
+**One evaluation is a theorem** (`ending`). `play` calculates with these few numbers. Blocks and rows whose size varies stand in it as `6(2j+3) + c`,
+`5j + c`, `6^k`, `6^(2j)`, `6^j` and `5^(2j+2)`. Every move is proved for all j and k and all X.
+
+**The table** (`rows`, 168 rows, written by `py/endings.py`): seven fronts (a rebuild, or the end of a build phase with separator `4` or `4 4` and 0, 1 or 2 words
+left), with and without a barrier `6 10` in front of X, and the twelve remainders of N mod 12. For the rebuild it gives the twelve junk words J_r known before.
+
+**Every block size at once** (`phase`): for N ≥ 72, K ≥ 4 words in front of the separator, and any X that allows N/12 + 14 passes, the visit
+
+    front 0 0 N X_0          or          front 0 0 N 6 10 X_0
+
+is followed by the visit that a row of the table gives, after at most N/12 + 14 passes over X. `phase_lev` is the case where X is a list of words with any
+separators and at least N/12 + 14 words at its far end.
+
+Compared with the older tables, the list behind no longer has to be `w^c 00`, and the `4 4` and barrier cases are treated in the same way.
+**Not covered**: N < 72, fewer than 4 words in front of the separator, a list X whose far block is too short for all the passes, and other junk than `6 10` at the
+front of X. The last two are where new small-number shapes come from, so this is not yet a closed system and says nothing about halting.
+
 ## Pages
 
 - [`pages/holdouts/1RB0RE_1LC0LE_---1LD_1LE1LB_1RA0LF_0RD1LA/explainer.html`](../../pages/holdouts/1RB0RE_1LC0LE_---1LD_1LE1LB_1RA0LF_0RD1LA/explainer.html)
@@ -301,6 +328,7 @@ python3 visits.py 240 | python3 phases.py > /tmp/ph.txt && python3 fit.py /tmp/p
 python3 lists.py                                                       # the rules on lists against the machine, 3 s
 g++ -O2 -std=c++17 -o /tmp/lists ../c/lists.cpp && /tmp/lists 1e9      # the run on lists alone, 1 s
 python3 fastrun.py 2000 60                                             # the fast run in Python, 20 s
+python3 endings.py | diff - ../lean/EndTable.lean                       # the table of all endings, 1 s
 python3 ends.py                                                        # the tables of Ends.lean, 9 s
 python3 fronts.py 12                                                   # no short front breaks the prefix
 ```
