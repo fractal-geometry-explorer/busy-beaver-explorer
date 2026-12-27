@@ -28,7 +28,7 @@ snapshot seen). The left end is made of the words `1110`, `11100`, `1100` with a
 
 **Proved in Lean with `native_decide`:**
 
-- **No halt in the first 998,953,811,284,152,454 steps** (`no_halt_far`, `lean/Bound.lean`): 400 rounds of the round program proved in `lean/Round.lean` (kernel only; section "The round program in Lean").
+- **No halt in the first 10^594 steps** (`no_halt_big`, `lean/BoundBig.lean`, about 18 minutes; 1.58·10^64 in `lean/Bound.lean`, about a minute): 20,000 rounds of the round program proved in `lean/Round.lean` (kernel only; section "The round program in Lean").
 
 - **No halt in the first 10^7 steps.** The same run, evaluated by compiled code. (`blank_runs_native`, `lean/Blank.lean`)
 
@@ -157,15 +157,26 @@ which the rest of the tape is never read. Each time the head would enter the res
 the rest; each time it stands in state A on a final `110` of the window that is a port `P` on the rest; the calls are
 applied to the rest afterwards, in order (`crun`, proved by `crun_sound` for every tape on both sides). Runs of k
 calls go through a doubler as 2k calls, through `01110` unchanged and through a digit as a binary addition at once
-(`calls_D`, `calls_o`, `calls_dig`, each from one window run). `ev` evaluates calls on a word and counts the steps,
-`ev_sound` proves it right, and `round` is one round `0^inf C> 0 w -> 0^inf C> 0 w'` (`round_sound`); all kernel
+(`calls_D`, `calls_o`, `calls_dig`, each from one window run). `evo` evaluates runs of calls on a word and counts the steps,
+`evo_sound` proves it right, and `round` is one round `0^inf C> 0 w -> 0^inf C> 0 w'` (`round_sound`); all kernel
 only. The first round starts at step 54 with `w = 1110 1110 000 01` (`start`), and the round starts it computes
 (54, 229, 820, 1971, 3722, ..., 24288) are those of the direct run.
 
-`lean/Bound.lean`: 400 rounds by compiled evaluation (`native_decide`, about a minute) give **no halt in the first
-998,953,811,284,152,454 steps** (`no_halt_far`). The evaluator takes about 29 million piece steps for the first 400 rounds (as
-`model.py` does), so going much further needs a faster program (`c/rounds.cpp` reaches 100,000 rounds, but it is
-not proved). The kernel alone gets through 40 rounds (1,008,344 steps; 40 s, 5 GB), less than `lean/Blank.lean`.
+`evo` also works on a stretch with the tape beyond it unread (`closed = false`): it hands on, in order, the calls
+that reach beyond. That gives the speed-up of `c/rounds.cpp`: a stretch at the left of the word that the calls
+coming in leave unchanged, passing the same calls on, does so in every later round, so it is checked once (`Seg`)
+and then skipped (`walk`, `fround`, `frounds`, proved by `walk_sound`, `fround_sound`, `frounds_sound`). Every 100
+rounds the largest of 9/10, then 7/8 of that, ... of the non-digit part that freezes is frozen, as in `rounds.cpp`.
+The fast rounds give the same step counts as the plain ones (400 rounds: 998,953,811,284,152,400 after step 54).
+
+- `lean/Bound.lean` (in `check.sh`): 2,000 rounds by compiled evaluation (`native_decide`, about a minute):
+  **no halt in the first 54 + 15,839,264,961,312,841,432,542,764,532,025,747,431,237,669,548,227,733,411,087,631,168
+  steps** (more than 1.58·10^64, `no_halt_far`).
+- `lean/BoundBig.lean` (`lean/check_big.sh`, not in `check.sh`): 20,000 rounds (about 18 minutes): **no halt in the
+  first 10^594 steps** (`no_halt_big`). At the end 34,727 pieces are frozen in 200 stretches and 2,011 are active; a
+  thousand rounds then take about a minute, growing with the active part (mostly the digits at the right end).
+
+The kernel alone gets through 40 plain rounds (1,008,344 steps; 40 s, 5 GB), less than `lean/Blank.lean`.
 
 ## For later
 

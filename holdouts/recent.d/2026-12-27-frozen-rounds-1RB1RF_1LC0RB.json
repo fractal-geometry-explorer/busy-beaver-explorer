@@ -1,0 +1,9 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "bound",
+ "title": "No halt in 10^594 steps, proved in Lean with frozen stretches",
+ "text": "For 1RB1RF_1LC0RB_1RD0LC_1LE1RA_0RC1LB_---1RE the proved round program now also runs on a stretch with the rest unread, so the left part of the word, which stops changing, is checked once and skipped. 20,000 rounds give no halt in the first 10^594 steps (native_decide, 18 minutes; 1.58e64 in a minute in the weekly check). The machine stays open.",
+ "rests": "Lean kernel (the program), native_decide (the rounds)",
+ "machines": ["1RB1RF_1LC0RB_1RD0LC_1LE1RA_0RC1LB_---1RE"]
+}
