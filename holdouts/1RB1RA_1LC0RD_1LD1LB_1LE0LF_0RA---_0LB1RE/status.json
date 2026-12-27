@@ -24,7 +24,7 @@
   "outlook": "unknown",
   "route": "proof",
   "target": "unknown",
-  "model": "The run is known exactly (ten rules, Lean). No random model: a halt needs a pattern of blocks right of a leftover 00 that was absent at all 31,475 stops in 6*10^9 steps, and that random tapes without it almost never grow (8 of 6,864,510 stops, none of the 8 halting).",
+  "model": "The run is known exactly (ten rules, Lean). No random model: a halt needs a pattern of blocks right of a leftover 00 that was absent at all 31,475 stops in 6*10^9 steps, and that random tapes without it almost never grow (10 of 6,845,301 stops, none of the 10 halting).",
   "proof": "Look for a closed set of tapes: the pattern is absent, plus a matching condition on the runs right of the head. Searches with the last few pieces on each side and lengths mod 8 still reach a halt, so the set needs one more condition.",
   "basis": "status claims 'Ten rules cover the whole run' (Lean) and 'The pattern a halt needs'",
   "confidence": "low"
@@ -183,13 +183,13 @@
   {
    "level": "heuristic",
    "title": "The pattern a halt needs",
-   "text": "At rest, cut the tape between equal neighbours into maximal alternating pieces and list their lengths (a block <code>S_k</code> is an odd piece of length 2k+3, a wall is a row of 1s, a leftover <code>00</code> is two neighbouring even pieces). The pattern, right of a leftover <code>00</code>: the piece just after it, any number of pieces of length 1 mod 4, then a piece of length 3 mod 4 followed by a piece of length 1, or a piece of length 2 mod 4 that ends in another <code>00</code>. A piece of length 1 straight after the first piece also counts. Of 20,000 random tapes without the pattern none halts within 200,000 steps; of 20,000 with it 3,992 do. The run from blank tape has the pattern at none of its 31,475 stops in 6&middot;10<sup>9</sup> steps, start B at none of 20,200 and start C at none of 24,819 in 3&middot;10<sup>9</sup>.",
+   "text": "At rest, cut the tape between equal neighbours into maximal alternating pieces and list their lengths (a block <code>S_k</code> is an odd piece of length 2k+3, a wall is a row of 1s, a leftover <code>00</code> is two neighbouring even pieces). Let d be the length of the piece just right of a leftover <code>00</code>. The pattern: d is 2 mod 4 and the next piece has length 1; or d is 0 mod 4, then any number of pieces of length 1 mod 4, then either a piece of length 3 mod 4 and a piece of length 1, or a piece of length 2 mod 4 that ends in another <code>00</code>; or d = 1. Of 20,000 random tapes without the pattern none halts within 200,000 steps; of 20,000 with it 6,236 do. The run from blank tape has the pattern at none of its 31,475 stops in 6&middot;10<sup>9</sup> steps, start B at none of 20,200 and start C at none of 24,819 in 3&middot;10<sup>9</sup>.",
    "where": "<code>c/pattern.cpp</code>: <code>./pattern random 7 20000 200000</code>, <code>./pattern run A 6000000000</code>"
   },
   {
    "level": "heuristic",
    "title": "Tapes without the pattern almost always stay without it",
-   "text": "From 60,000 random tapes without the pattern, followed for 300,000 steps each, the pattern was absent at one stop and present at the next only 8 times in 6,864,510, and none of those 8 tapes halted in 6 million further steps. So &ldquo;the pattern is absent&rdquo; is not quite a closed set as it stands. Searches for one that keep the last 1 to 3 pieces on each side, with lengths mod 8 and a flag for how far the pattern has formed, still reach <code>1000&lt;B</code> through tapes that do not occur; the condition that links the two sides of the head is still missing.",
+   "text": "From 60,000 random tapes without the pattern, followed for 300,000 steps each, the pattern was absent at one stop and present at the next only 10 times in 6,845,301, and none of those 10 tapes halted in 6 million further steps. In a second test with many blocks of length 5 it appeared 110 times in 15.6 million, almost always as <code>4 4 5 5 3 1</code> at the right end, and was gone again within 1 to 36 stops every time. So &ldquo;the pattern is absent&rdquo; is not quite a closed set as it stands. Automatic searches for a closed set still reach <code>1000&lt;B</code> through tapes that do not occur.",
    "where": "<code>./pattern carry 11 60000 300000</code>; README section <i>Ten rules and the pattern a halt needs</i>"
   },
   {
@@ -313,7 +313,7 @@
     "heading": "Ten rules, and the pattern a halt needs",
     "html": [
      "<p>The whole run can be told with ten short rules, proved in Lean for every tape. They cover the visits that turn at a leftover <code>100</code>, which had no rule before. Only one case is left over: the head comes back to the left and meets <code>1000</code>. There the machine halts, and it halts nowhere else.</p>",
-     "<p>Which tapes lead there? Testing thousands of random tapes gave one pattern. Just right of a leftover <code>00</code> there must be a block, then blocks whose length leaves 1 when divided by 4, then a block whose length leaves 3, then a 1 that belongs to a wall. Tapes with the pattern halt about one time in five. None of 20,000 without it halted.</p>",
+     "<p>Which tapes lead there? Testing thousands of random tapes gave one pattern. What counts is the length d of the piece just right of a leftover <code>00</code>. If d leaves 2 when divided by 4, only a wall directly behind it is dangerous. If d is divisible by 4, the danger is a block whose length leaves 3, followed by a wall, with nothing in between except blocks whose length leaves 1. Tapes with the pattern halt about three times in ten. None of 20,000 without it halted.</p>",
      "<p>In this machine's run the pattern has not been there at any stop so far. A proof that it can never form would settle the machine, and probably the two holdouts that are the same table from other starts. That proof is not done: on random tapes the pattern does appear out of nothing about once in a million stops, so the condition has to be made a little sharper first.</p>"
     ]
    },
