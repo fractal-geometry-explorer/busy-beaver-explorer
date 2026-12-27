@@ -80,6 +80,13 @@ tape has one dominant periodic block.
   is the same 2-adic statement. Halting lists exist, for example `[12, 18, 12, 20, 6, 2]` (after 8,298 steps); in it the
   last block is not the largest.
 
+## No halt in 10^528,000 steps, proved (27 December 2026)
+
+`H126070.no_halt_long` in `lean/ModelLongC.lean` of [`1RB1LF_1LC1RD_1RA1LA_0RA0RE_0RC---_1RF0LC`](../1RB1LF_1LC1RD_1RA1LA_0RA0RE_0RC---_1RF0LC/README.md): Lean runs the integer model of the shared
+table for 3,000,000 steps from this machine's start, with every check the reduction asks for. The block of copies of 110 then reaches more
+than 10^528,000 cells from the head, which takes at least that many steps. Compiled evaluation (`native_decide`, about nine minutes,
+`lean/check_model_long.sh ModelLongC.lean`). It says nothing about later steps.
+
 <!-- related machines: written by holdouts/related.py -->
 
 ## Related machines

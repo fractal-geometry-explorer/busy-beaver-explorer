@@ -120,6 +120,13 @@ Lean for this machine too (`lean/Siblings.lean`, section "The same reduction for
 check with `../1RB1LB_1RC1LD_1LA1RE_1RD0LA_0RB0RF_0RA---/py/prefixwalk.py` (`orbit 1RB1LE_1LC1RC_1LA1RD_1LD0RB_0LC0LF_0LB--- 6 R BC 5000`): the learned map on (prefix, main block) agrees with the true run
 at all 28,382 stages compared, until the block has 5,000 digits, and the map alone meets no halting class up to 30,000 digits.
 
+## No halt in 10^528,000 steps, proved (27 December 2026)
+
+`H22465.no_halt_long` in `lean/ModelLongB.lean` of [`1RB1LF_1LC1RD_1RA1LA_0RA0RE_0RC---_1RF0LC`](../1RB1LF_1LC1RD_1RA1LA_0RA0RE_0RC---_1RF0LC/README.md): Lean runs the integer model of the shared
+table for 3,000,000 steps from this machine's start, with every check the reduction asks for. The block of copies of 110 then reaches more
+than 10^528,000 cells from the head, which takes at least that many steps. Compiled evaluation (`native_decide`, about nine minutes,
+`lean/check_model_long.sh ModelLongB.lean`). It says nothing about later steps.
+
 <!-- related machines: written by holdouts/related.py -->
 
 ## Related machines
