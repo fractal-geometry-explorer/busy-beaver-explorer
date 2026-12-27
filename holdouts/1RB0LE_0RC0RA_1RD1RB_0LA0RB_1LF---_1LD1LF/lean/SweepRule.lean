@@ -919,11 +919,25 @@ theorem dstep_S {q q₂ : Dq} {a : Bool} (h : dstep q a = some (.S, q₂)) (hq :
 theorem dstep_T {q q₂ : Dq} {a : Bool} (h : dstep q a = some (.T, q₂)) : q = .D ∧ a = false ∧ q₂ = .t0 := by
   cases q <;> cases a <;> simp_all [dstep]
 
+/-- The cells that the right part of a sweep crosses in its leading units with boundaries. -/
+def idist : List Item → Nat
+  | ⟨.I, u⟩ :: r => 2 * u + 1 + idist r
+  | _ => 0
+
+theorem alt_length {α : Type} (x y : α) (n : Nat) : (alt x y n).length = 2 * n := by
+  induction n with
+  | zero => rfl
+  | succ n ih => simp [alt, ih]; omega
+
 theorem go_ok (us : List Nat) (its : List Item) {its' : List Item} {w : List Bool} (h : go us its = some its')
     (hd : dec .A w = some (lfs us ++ enc its, .t0)) :
-    ∃ N c, 0 < N ∧ steps N ⟨blank, app w blank, .A⟩ = some c ∧ Rep its' c := by
+    ∃ N c, 0 < N ∧ (lfs us).length + idist its ≤ N ∧ steps N ⟨blank, app w blank, .A⟩ = some c ∧ Rep its' c := by
   fun_induction go us its with
-  | case1 us u r ih => exact ih h (by simpa [lfs, enc, Mark.txt] using hd)
+  | case1 us u r ih =>
+    obtain ⟨N, c, h0, h1, h2, h3⟩ := ih h (by simpa [lfs, enc, Mark.txt] using hd)
+    refine ⟨N, c, h0, ?_, h2, h3⟩
+    simp only [lfs, List.length_append, List.length_cons, List.length_nil] at h1
+    simp only [idist]; rw [alt_length] at h1; omega
   | case2 => simp at h
   | case3 us m v r hv =>
     have e : lfs us ++ enc (⟨.S, 0⟩ :: ⟨m, v⟩ :: r) = lfs us ++ .S :: (pairs v ++ (m.txt ++ enc r)) := by
@@ -935,7 +949,7 @@ theorem go_ok (us : List Nat) (its : List Item) {its' : List Item} {w : List Boo
     obtain ⟨N, c, h1, h2⟩ := back_run (x := []) (x' := []) (vb := lft us) (v := [false, false, true, true] ++ v') h (.nil _) tileS
       ⟨_, by simp only [List.nil_append, List.cons_append, dec, dstep, Z.q, hv']; rfl, by simp [Z.r, alt, Mark.txt, enc], by simp⟩
       (by rintro u us' rfl; simp [lft, Z.tl])
-    refine ⟨_, c, ?_, steps_seq trans hN (b := N) ?_, h2⟩
+    refine ⟨_, c, ?_, by simp only [idist]; omega, steps_seq trans hN (b := N) ?_, h2⟩
     · exact (by cases us <;> simp [back, lfs] at h ⊢ <;> omega)
     simpa [bit_lfs, Dq.st] using h1
   | case4 us u m v r hv hu =>
@@ -948,7 +962,7 @@ theorem go_ok (us : List Nat) (its : List Item) {its' : List Item} {w : List Boo
     obtain ⟨N, c, h1, h2⟩ := back_run (x := []) (x' := []) (vb := lft us ++ bits u) (v := [false, false, true, true] ++ v') h (.nil _) tileS
       ⟨_, by simp only [List.nil_append, List.cons_append, dec, dstep, Z.q, hv']; rfl, by simp [Z.r, alt, Mark.txt, enc], by simp⟩
       (by rintro u' us' e; cases e; simp [Z.tl])
-    refine ⟨_, c, ?_, steps_seq trans hN (b := N) ?_, h2⟩
+    refine ⟨_, c, ?_, by simp only [idist, List.length_append]; omega, steps_seq trans hN (b := N) ?_, h2⟩
     · exact (by cases u <;> simp [alt] at hu ⊢ <;> omega)
     simpa [bit_lfs, bit_pairs, Dq.st] using h1
   | case5 us m v r ht =>
@@ -962,7 +976,7 @@ theorem go_ok (us : List Nat) (its : List Item) {its' : List Item} {w : List Boo
       (v := [true, true] ++ v') h (walk_path (by decide)) tileT
       ⟨_, by simp only [List.nil_append, List.cons_append, dec, dstep, Z.q, hv']; rfl, by simp [Z.r, alt, Mark.txt, enc], by simp⟩
       (by rintro u us' rfl; simp [lft, Z.tl])
-    refine ⟨_, c, ?_, steps_seq trans hN (b := N) ?_, h2⟩
+    refine ⟨_, c, ?_, by simp only [idist, List.length_append]; omega, steps_seq trans hN (b := N) ?_, h2⟩
     · exact (by simp <;> omega)
     simpa [bit_lfs, Sy.bit, Dq.st] using h1
   | case6 us m v r ht =>
@@ -976,7 +990,7 @@ theorem go_ok (us : List Nat) (its : List Item) {its' : List Item} {w : List Boo
       (v := [true, true] ++ v') h (walk_path (by decide)) tileT
       ⟨_, by simp only [List.nil_append, List.cons_append, dec, dstep, Z.q, hv']; rfl, by simp [Z.r, alt, Mark.txt, enc], fun _ => ⟨_, rfl⟩⟩
       (by rintro u us' rfl; simp [lft, Z.tl])
-    refine ⟨_, c, ?_, steps_seq trans hN (b := N) ?_, h2⟩
+    refine ⟨_, c, ?_, by simp only [idist, List.length_append]; omega, steps_seq trans hN (b := N) ?_, h2⟩
     · exact (by simp <;> omega)
     simpa [bit_lfs, Sy.bit, Dq.st] using h1
   | case7 us u m v r hu =>
@@ -990,7 +1004,7 @@ theorem go_ok (us : List Nat) (its : List Item) {its' : List Item} {w : List Boo
       (v := [true, true] ++ v') h (.nil _) tileT
       ⟨_, by simp only [List.nil_append, List.cons_append, dec, dstep, Z.q, hv']; rfl, by simp [Z.r, alt], by simp⟩
       (by rintro u' us' e; cases e; simp [Z.tl])
-    refine ⟨_, c, ?_, steps_seq trans hN (b := N) ?_, h2⟩
+    refine ⟨_, c, ?_, by simp only [idist, List.length_append]; omega, steps_seq trans hN (b := N) ?_, h2⟩
     · exact (by simp <;> omega)
     simpa [bit_lfs, bit_pairs, Sy.bit, Dq.st] using h1
   | case8 us u =>
@@ -1001,7 +1015,7 @@ theorem go_ok (us : List Nat) (its : List Item) {its' : List Item} {w : List Boo
     obtain ⟨rfl, -⟩ := dec_nil hr
     obtain ⟨N, c, h1, h2⟩ := back_run (x := []) (x' := []) (vb := lft us ++ bits u ++ [true])
       (v := [false, false]) h (.nil _) tileE ⟨_, rfl, rfl, by simp⟩ (by rintro u' us' e; cases e; simp [Z.tl])
-    refine ⟨_, c, ?_, steps_seq trans hN (b := N) ?_, h2⟩
+    refine ⟨_, c, ?_, by simp only [idist, List.length_append]; omega, steps_seq trans hN (b := N) ?_, h2⟩
     · exact (by simp <;> omega)
     have hb : app [false, false, false] (app [false, false] blank) = app [false] blank := by
       rw [app_app]; exact (app_blank 5).trans (app_blank 1).symm
@@ -1014,7 +1028,16 @@ after some positive number of steps and without halting, to a tape that reads as
 theorem sweep_ok {its its' : List Item} {c : Config} (h : sweep its = some its') (hc : Rep its c) :
     ∃ N c', 0 < N ∧ steps N c = some c' ∧ Rep its' c' := by
   obtain ⟨w, rfl, hd⟩ := hc
-  exact go_ok [] its h (by simpa [lfs] using hd)
+  obtain ⟨N, c, h0, -, h2, h3⟩ := go_ok [] its h (by simpa [lfs] using hd)
+  exact ⟨N, c, h0, h2, h3⟩
+
+/-- The sweep rule with a step count: a sweep takes at least as many steps as the cells it crosses on its way right
+through units that end with a boundary. -/
+theorem sweep_steps {its its' : List Item} {c : Config} (h : sweep its = some its') (hc : Rep its c) :
+    ∃ N c', idist its ≤ N ∧ steps N c = some c' ∧ Rep its' c' := by
+  obtain ⟨w, rfl, hd⟩ := hc
+  obtain ⟨N, c, -, h1, h2, h3⟩ := go_ok [] its h (by simpa [lfs] using hd)
+  exact ⟨N, c, by simpa [lfs] using h1, h2, h3⟩
 
 /-! ## From blank tape, and halting -/
 

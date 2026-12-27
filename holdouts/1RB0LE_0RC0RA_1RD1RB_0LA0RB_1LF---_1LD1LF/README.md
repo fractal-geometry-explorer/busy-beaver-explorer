@@ -34,8 +34,10 @@ end is one long growing run, `... (01)^3 0 (01)^126 (10)^16 1 D>0` at step 2·10
 
 ## What is proved (Lean)
 
-Only the generated `lean/Blank.lean`: the halting configurations, no halt in 10^4 steps (kernel) and 10^7
-(`native_decide`).
+The generated `lean/Blank.lean` (the halting configurations, no halt in 10^4 steps by the kernel and 10^7 by
+`native_decide`); the sweep rule on lists of units (`lean/SweepRule.lean`); that a halt needs the long unit to be used
+up (`lean/Closed.lean`); and no halt in the first 9.8·10^10 steps (`lean/Bound.lean`, `native_decide`). See the
+sections of 24 and 27 December below.
 
 ## Computed / observed
 
@@ -361,3 +363,21 @@ longer rests on anything measured.
 **What is left** for this machine is one statement: the long unit never shrinks to 3 or less. It loses 1 per round and
 is fed by the units that arrive from the left; see "An exact count for the supply" and "Can the incoming tape
 starve the long unit?".
+
+### No halt in the first 9.8·10^10 steps: proved from the sweep rule (Lean, 27 December 2026)
+
+`lean/SweepRule.lean` now also counts steps: `sweep_steps` says that a sweep takes at least as many steps as the cells
+it crosses on its way right through the leading units that end with a boundary (`idist`; the proof threads the exact
+count of `right_sweep` through `go_ok`). `lean/SweepBound.lean` runs the rule `k` times from `start` (step 18,219)
+and adds these counts (`runB`, `runs_of_runB`). `lean/Bound.lean` evaluates 300,000 sweeps with `native_decide`: the
+sum is 98,984,918,465, so
+
+    theorem runs_bound : ∃ c, steps (98 * 10 ^ 9) init = some c
+
+This rests on Lean with the `native_decide` axiom only (no simulator outside Lean), and it is above the trusted
+accelerated run of 2.89·10^10 steps. The count is a floor: it leaves out the way back and the cells past the first
+unit that is not a boundary. The run takes 161 s with compiled code: `lean/check_long.sh` (it needed one line in
+`tools/lean/check_native.sh`, to compile `TM.Tiling` when a module imports it). The Python rule `py/unit_rule.py`
+gives the same sum after 10,000 sweeps (110,964,026).
+
+Check: `lean/check.sh` (includes `SweepBound.lean`), `lean/check_long.sh` (about 3 minutes).
