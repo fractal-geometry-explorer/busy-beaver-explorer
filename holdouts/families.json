@@ -4320,7 +4320,7 @@
      "pr": [],
      "map": false,
      "dm": "",
-     "route": "neither",
+     "route": "hunt",
      "tier": "",
      "threads": []
     },
@@ -4496,7 +4496,7 @@
      "pr": [],
      "map": false,
      "dm": "",
-     "route": "neither",
+     "route": "hunt",
      "tier": "",
      "threads": []
     },
@@ -4690,7 +4690,7 @@
      "pr": [],
      "map": false,
      "dm": "",
-     "route": "neither",
+     "route": "hunt",
      "tier": "",
      "threads": []
     },
@@ -6854,7 +6854,7 @@
      "pr": [],
      "map": false,
      "dm": "",
-     "route": "",
+     "route": "proof",
      "tier": "",
      "threads": []
     },

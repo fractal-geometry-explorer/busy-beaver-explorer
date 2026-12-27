@@ -53,12 +53,6 @@
    "where": "<code>H124153.runs_far</code>, <code>lean/FarA.lean</code> (with <code>far_runs</code>, <code>lean/WallWalk.lean</code>, <code>lean/WallGroups.lean</code>, <code>lean/WallWords.lean</code>)"
   },
   {
-   "level": "native",
-   "title": "No halt in the first 10<sup>11</sup> steps",
-   "text": "A run on blocks of 12 cells in one array, changed in place, about 10<sup>9</sup> steps a second. Every move comes from a table that Lean checks, and the theorem that such a run stands for the machine's own steps holds for any machine. Evaluated by compiled code. It says nothing about later steps.",
-   "where": "<code>tools/lean/far/Runs.lean</code>, <code>tools/lean/TM/FlatRun.lean</code>"
-  },
-  {
    "level": "kernel",
    "title": "A round trip carries every token list",
    "text": "Write t<sub>k</sub> = (01)<sup>k</sup>0. A sweep to the right in state A with <code>011</code> just behind the head crosses t<sub>3j+2</sub> in 32j+5 steps and leaves (01)<sup>3j+1</sup>111 with <code>011</code> again behind the head; a sweep to the left in state A turns each <code>01</code> into <code>10</code> and each <code>111</code> into <code>010</code> (6j+5 steps a token); and <code>010</code> w = t <code>010</code> for the result w of a token. So for every list of tokens t<sub>k</sub> with k = 2 mod 3 the two sweeps cross the whole list, and a round trip gives the same list back, shifted.",
