@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "lean",
+ "title": "The long excursions of a marker machine, exactly",
+ "text": "In 1RB1RF_1LC1LF_---1LD_1LE0RA_1RE1LB_1RD0LD a marker sometimes turns into a signal, and one long excursion rebuilds the tape. Each excursion is now a list of operations on whole blocks, proved in Lean for every size. One kind resets the tape and four kinds halt, for every size. A simulator proved in Lean shows no halt in 10^360 steps. The machine stays open.",
+ "rests": "Lean (kernel for the rules, native_decide for the long run)",
+ "machines": [
+  "1RB1RF_1LC1LF_---1LD_1LE0RA_1RE1LB_1RD0LD"
+ ]
+}
