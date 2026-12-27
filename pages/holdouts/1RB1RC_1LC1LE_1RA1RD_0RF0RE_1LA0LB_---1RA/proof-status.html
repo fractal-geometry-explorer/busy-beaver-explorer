@@ -89,6 +89,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <h2 id="h-short">In short</h2>
     <div class="verdict">
       <p><b>The question is open, and reduced to an Antihydra-like map.</b> Lean's kernel proves that the machine halts from blank tape iff the orbit of an explicit map (<code>n ↦ 3n/2 + 2</code>, counter <code>+2</code>, for even <code>n</code>; <code>n ↦ (3n+7)/2</code>, counter <code>−1</code>, for odd <code>n</code>) drives the counter below zero, and that the first 10,000 rounds do not. Compiled evaluation in Lean takes this to 2<sup>29</sup> rounds, more than 10<sup>189,076,000</sup> steps, where the counter is above 268 million. A random-walk model gives a chance of about 10<sup>&minus;56,000,000</sup> that it ever comes back below zero.</p>
+      <p><b>Running out is rare, and that is proved.</b> Counted over all starting numbers with the counter at m, at most a share (34/55)<sup>m+2</sup> halts (Lean, kernel; within k steps for any 2<sup>k</sup> numbers in a row). That is below 10<sup>&minus;55,900,000</sup> for a counter as high as the present one, above 268,000,000. Which kind the real number is stays unknown.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -148,6 +149,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>Many rounds at once</h3>
         <p>With the round start written as a number n and a counter c, k rounds see only n mod 2<sup>k</sup> and c: 2<sup>k</sup>b more in n at the start is 3<sup>k</sup>b more at the end. So rounds are made in bulk by halving. The kernel evaluates 2,048 rounds this way: no halt in 10<sup>700</sup> steps.</p>
         <p class="where"><code>go_shift</code>, <code>fast_sound</code>, <code>no_halt_kernel</code>, <code>lean/RoundsFast.lean</code></p>
+      </div>
+      <div class="card">
+        <h3>The counter runs out for at most a share (34/55)<sup>m+2</sup> of all starting numbers</h3>
+        <p>With the counter at m: of any 2<sup>k</sup> starting numbers in a row, at most a share (34/55)<sup>m+2</sup> halts within k machine steps, for every k. Counting shows that the long-run share is within 0.0002 of this bound for small counters. This counts starting numbers and does not say which kind the real one is.</p>
+        <p class="where"><code>rare</code>, <code>lean/Rare.lean</code>; <code>tools/lean/TM/WalkShare.lean</code>; counts in <code>holdouts/1RB1RA_0LC1LE_1LD1LC_1LA0LB_1LF1RE_---0RA/py/rare_count.py</code></p>
       </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>

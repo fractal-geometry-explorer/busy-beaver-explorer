@@ -89,6 +89,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <h2 id="h-short">In short</h2>
     <div class="verdict">
       <p><b>Open, and probably never halting.</b> The run from blank tape is, provably, the orbit of a Collatz-like map E(a, m) &rarr; E(a', m') with m' &asymp; 4m/3 and a counter a that changes by +6, &minus;1 or +4 according to m mod 3 (Lean, kernel-checked for all a &ge; 1 and m &ge; 2). The machine can only halt if the counter runs out; Lean checks that it does not in the first 2<sup>29</sup> map steps (more than 10<sup>134,151,000</sup> machine steps, compiled evaluation). The counter drifts up by 3 per step, so the chance that it ever comes back down to 0 is about 10<sup>&minus;765,000,000</sup>: the same kind of question as Antihydra.</p>
+      <p><b>Running out is rare, and that is proved.</b> Counted over all starting numbers with the counter at a, at most a share 0.335<sup>a</sup> halts (Lean, kernel; within k steps for any 3<sup>k</sup> numbers in a row). That is about 10<sup>&minus;759,000,000</sup> for a counter of 1.6&middot;10<sup>9</sup>, the size it is expected to have by now. Which kind the real number is stays unknown.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -143,6 +144,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>No halt in the first 1,000 map steps (more than 10<sup>250</sup> machine steps)</h3>
         <p>The counter stays positive for the first 1,000 E-steps, evaluated by the kernel; the step count reached has more than 250 digits.</p>
         <p class="where"><code>orbit_kernel</code>, <code>no_halt_kernel</code>, <code>kernel_bound</code>, <code>lean/Orbit.lean</code></p>
+      </div>
+      <div class="card">
+        <h3>The counter runs out for at most a share 0.335<sup>a</sup> of all starting numbers</h3>
+        <p>With the counter at a: of any 3<sup>k</sup> starting numbers in a row, at most a share 0.335<sup>a</sup> halts within k machine steps, for every k. Counting shows that the long-run share is within 0.0002 of this bound for small counters. This counts starting numbers and does not say which kind the real one is.</p>
+        <p class="where"><code>rare</code>, <code>lean/Rare.lean</code>; <code>tools/lean/TM/WalkShare.lean</code>; counts in <code>holdouts/1RB1RA_0LC1LE_1LD1LC_1LA0LB_1LF1RE_---0RA/py/rare_count.py</code></p>
       </div>
       <div class="card">
         <h3>Halts if and only if DeepMind's map stops</h3>

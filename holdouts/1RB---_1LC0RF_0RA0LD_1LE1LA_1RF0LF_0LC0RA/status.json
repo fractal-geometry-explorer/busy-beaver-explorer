@@ -12,7 +12,8 @@
  ],
  "asof": "Status as of 27 December 2026.",
  "verdict": [
-  "<b>The question is open.</b> The engine is decoded and proved in Lean for every size: a base-3 counter N on the left gets 1 per event, and the right side is a binary counter Z followed by a <i>chain</i> of items, each a pair of binary words Q and P. When Z wraps it sends one unit into the chain; a unit adds 3 to an item's Q, every wrap of Q adds 3 to its P, and every wrap of P sends a unit into the next item. This one <b>layer law</b> covers every layout the run has shown (the plain cascade is one item, the late layout <code>Z2 d c a d c a X14 d C2 R13</code> is three) and is proved in Lean for every number of items and every width (<code>lean/Layers.lean</code>); all 1,169,737 consecutive full events of a 3·10<sup>8</sup>-step run that stay in one layout follow it. No event can halt. A halt can only come at an <i>overflow of R</i>, a carry leaving the last word: 7 in that run, each rebuilding the chain (and sometimes taking digits of N). What an overflow hands on is the open part."
+  "<b>The question is open.</b> The engine is decoded and proved in Lean for every size: a base-3 counter N on the left gets 1 per event, and the right side is a binary counter Z followed by a <i>chain</i> of items, each a pair of binary words Q and P. When Z wraps it sends one unit into the chain; a unit adds 3 to an item's Q, every wrap of Q adds 3 to its P, and every wrap of P sends a unit into the next item. This one <b>layer law</b> covers every layout the run has shown (the plain cascade is one item, the late layout <code>Z2 d c a d c a X14 d C2 R13</code> is three) and is proved in Lean for every number of items and every width (<code>lean/Layers.lean</code>); all 1,169,737 consecutive full events of a 3·10<sup>8</sup>-step run that stay in one layout follow it. No event can halt. A halt can only come at an <i>overflow of R</i>, a carry leaving the last word: 7 in that run, each rebuilding the chain (and sometimes taking digits of N). What an overflow hands on is the open part.",
+  "<b>There is only one way to halt left.</b> Lean proves that a halt needs a round whose front, the part that is out of step, gets through almost the whole last block of digits. After 1,500 rounds the block has more than 1,800 digits, and the front has never passed more than a few of them where it came closest."
  ],
  "halting_odds": {
   "asof": "8 December 2026",
@@ -213,6 +214,18 @@
    "title": "Hostile digits in the last block do not stop it",
    "text": "Before most rounds, all but the last few digits of the last block were overwritten with random strings of the kind a stop needs. In 199,620 rounds nothing stopped, so the last block's digits do not seem to decide the question. With the earlier blocks overwritten as well there was 3 stops in 68,083 rounds.",
    "where": "<code>tools/py/bbtools/token_weights.py</code>, README"
+  },
+  {
+   "level": "kernel",
+   "title": "A halt needs a front that almost reaches the end of the word",
+   "text": "Call the part of a round that is out of step with the digits its <em>front</em>. If this machine halts, then in some round r from 200 on the front comes to a place with g tokens left, 3<sup>g</sup> &lt; 250 (r + 1)<sup>2</sup>: it gets through the whole last block of digits but about 2 log<sub>3</sub> r + 5 of them. So visits cannot run low there by a slow loss.",
+   "where": "<code>halt_near_end</code>, <code>lean/End.lean</code>; the general part is <code>tools/lean/TM/FrontEnd.lean</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "The front has never come close to that",
+   "text": "In rounds 200 to 1,500 the closest was round 201: 232 of the 235 digits of the last block were left, and a halt needs 14 or fewer. After 1,500 rounds the block has 1,824 digits. That the front never gets that far is the open point.",
+   "where": "<code>cd tools/py &amp;&amp; python3 -m bbtools.front_end near 1RB---_1LC0RF_0RA0LD_1LE1LA_1RF0LF_0LC0RA 1500</code> (seconds)"
   },
   {
    "level": "trusted",

@@ -12,7 +12,8 @@
  ],
  "asof": "Status as of 27 December 2026.",
  "verdict": [
-  "<b>The question is open, and Lean reduces it to a Collatz-like orbit.</b> The machine follows the map (3k, y) &rarr; (4k+1, y+4), (3k+1, y) &rarr; (4k+5, y+6), (3k+2, y) &rarr; (4k+8, y&minus;1) on its walls, and never halts as long as that orbit, started at (0, 0), never reaches y = 0 with z not a multiple of 3 (<code>not_halts_of_orbit</code>, kernel). What happens after such an exit is now proved too, so the machine halts exactly if an explicit map stops (<code>deepmind_halts_iff</code>, kernel). The orbit stays inside the rules for its first 2<sup>29</sup> steps, so there is no halt in the first 10<sup>134,151,000</sup> machine steps (compiled evaluation). The counter y behaves like a random walk with drift +3 per step, so an exit looks hopeless, but proving that is a Collatz-type problem, like bbchallenge's Antihydra."
+  "<b>The question is open, and Lean reduces it to a Collatz-like orbit.</b> The machine follows the map (3k, y) &rarr; (4k+1, y+4), (3k+1, y) &rarr; (4k+5, y+6), (3k+2, y) &rarr; (4k+8, y&minus;1) on its walls, and never halts as long as that orbit, started at (0, 0), never reaches y = 0 with z not a multiple of 3 (<code>not_halts_of_orbit</code>, kernel). What happens after such an exit is now proved too, so the machine halts exactly if an explicit map stops (<code>deepmind_halts_iff</code>, kernel). The orbit stays inside the rules for its first 2<sup>29</sup> steps, so there is no halt in the first 10<sup>134,151,000</sup> machine steps (compiled evaluation). The counter y behaves like a random walk with drift +3 per step, so an exit looks hopeless, but proving that is a Collatz-type problem, like bbchallenge's Antihydra.",
+  "<b>Running out is rare, and that is proved.</b> Counted over all starting numbers with the counter at y, at most a share 0.335<sup>y</sup> halts (Lean, kernel; within k steps for any 3<sup>k</sup> numbers in a row). That is about 10<sup>&minus;759,000,000</sup> for a counter of 1.6&middot;10<sup>9</sup>, the size it is expected to have by now. Which kind the real number is stays unknown."
  ],
  "halting_odds": {
   "asof": "27 December 2026",
@@ -23,7 +24,7 @@
   "route": "proof",
   "target": "walk",
   "model": "y is a walk with steps +4, +6, -1 (drift +3); from height y it ever reaches 0 with chance 0.335^y.",
-  "proof": "An upward-drifting counter must return to 0 (Antihydra-type); a proof needs the parity sequence of a 3/2 map, which no known method controls.",
+  "proof": "An upward-drifting counter must return to 0 (Antihydra-type); a proof needs the parity sequence of a 3/2 map, which no known method controls. The chance in the model is now a theorem about starting numbers (rare, lean/Rare.lean); that the real number is typical is not proved.",
   "basis": "no exit in 2^29 macro steps (Lean, native_decide); y grows by 3 per step on average, so it is then about 1.6*10^9, and 0.335^y is about 10^-765,000,000"
  },
  "claims": [
@@ -112,6 +113,12 @@
    "where": "<code>python3 tools/outside/run_maps.py 200 1RB0LD_1RC1RF_1LA0RA_0LA0LE_1LD1LA_0RB---</code>"
   },
   {
+   "level": "kernel",
+   "title": "The counter runs out for at most a share 0.335<sup>y</sup> of all starting numbers",
+   "text": "With the counter at y: of any 3<sup>k</sup> starting numbers in a row, at most a share 0.335<sup>y</sup> halts within k machine steps, for every k. Counting shows that the long-run share is within 0.0002 of this bound for small counters. This counts starting numbers and does not say which kind the real one is.",
+   "where": "<code>rare</code>, <code>lean/Rare.lean</code>; <code>tools/lean/TM/WalkShare.lean</code>; counts in <code>holdouts/1RB1RA_0LC1LE_1LD1LC_1LA0LB_1LF1RE_---0RA/py/rare_count.py</code>"
+  },
+  {
    "level": "heuristic",
    "title": "Why an exit looks hopeless",
    "text": "If z mod 3 behaves like a fair die, y is a random walk with steps +4, +6, &minus;1 (drift +3). From height y it ever reaches 0 with probability about 0.335<sup>y</sup>; y is 2,999,377 after 10<sup>6</sup> steps and was never below 4. Every exit would still have to halt from <code>C z 0</code>, which only some do (C 92 0 halts after 54,805 steps; C 8 0 does not in 10<sup>6</sup>).",
@@ -167,6 +174,11 @@
     "level": "kernel",
     "value": "(3k+r, y) &rarr; (4k+c, y+d)",
     "text": "The machine follows this map; it halts only if y reaches 0 (Lean, kernel)."
+   },
+   {
+    "level": "kernel",
+    "value": "0.335<sup>y</sup>",
+    "text": "At most this share of all starting numbers ever lets the counter run out. Proved in Lean; the true share is nearly the same."
    }
   ],
   "presets": [
@@ -248,6 +260,17 @@
      "<p>The machine halts on F reading a 1. Inside the walls that never happens. It could only happen after the map breaks down: a wall with y = 0 (no 10s left on the right) and z not a multiple of 3. Then the head uses up the final <code>0 1</code> and the tape takes another shape; from such a configuration the machine sometimes halts (from <code>C 92 0</code> after 54,805 steps) and sometimes not (from <code>C 8 0</code>, no halt in 10<sup>6</sup> steps).</p>",
      "<p>Lean proves (<code>not_halts_of_orbit</code>, <code>orb_exit</code>): <b>if the orbit of (0, 0) never reaches y = 0 with z not divisible by 3, the machine never halts.</b> y can only go down one step at a time, by the digit 2, so it would need a run of about y more 2s than 0s and 1s. If the digits are like dice, the chance of ever getting from height y down to 0 is about 0.335<sup>y</sup>: after a million steps, about 10<sup>&minus;1,400,000</sup>. Turning &ldquo;like dice&rdquo; into a proof is the open Collatz-type problem.</p>",
      "<p>What the machine does after an exit is proved as well (<code>deepmind_halts_iff</code>). The tape then holds a block of 10s, a gap of m 0s and a short ending, and the gap is eaten three cells at a time as before. Depending on m mod 3 the ending changes, a wall returns, or the head runs away to the left forever. Three of the cases halt.</p>"
+    ]
+   },
+   {
+    "id": "rare",
+    "eyebrow": "27 December 2026",
+    "heading": "How rarely the counter runs out",
+    "html": [
+     "<p>The machine cannot halt as long as its counter has not run out. In each round the remainder of the big number decides whether the counter goes up, or down by one. One can ask for how many starting numbers the counter ever runs out.</p>",
+     "<p>Over many starting numbers in a row the remainders behave exactly like fair dice. Lean uses this for a bound: each further unit of the counter multiplies the share of bad starting numbers by at most 0.335. With the counter at y, at most a share 0.335<sup>y</sup> halts.</p>",
+     "<p>This is nearly the exact answer. For a counter one step above the end, counting gives 0.33489, and the proof gives 0.335.</p>",
+     "<p>The share is about 10<sup>&minus;759,000,000</sup> for a counter of 1.6&middot;10<sup>9</sup>, the size it is expected to have by now. This counts starting numbers. No proof says that the number of the real machine is not one of the rare ones.</p>"
     ]
    },
    {

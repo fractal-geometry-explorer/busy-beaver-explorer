@@ -1,0 +1,14 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "analysis",
+ "title": "Later epochs of the counter of counters pass the test too, as far as followed",
+ "text": "For the four holdouts that follow the table of 1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RD---_0RC0LA: the proof that none halts now needs the certificate at just one pass of each epoch. Followed for 20 to 28 epochs with shortened tapes, the old tape was always used up in time, and the certificate held as far as the tape was kept. A proof for every epoch is missing, and all four stay open.",
+ "rests": "Lean kernel for the reduction; shortened tapes by script",
+ "machines": [
+  "1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RD---_0RC0LA",
+  "1RB0RE_1LC0RA_0LD1LB_1LA1LF_0LB0RD_0LB---",
+  "1RB---_0RC1RA_1RD1RF_1LE0LF_1RB0LD_0RE0LC",
+  "1RB0LD_0RC1RA_1RD1RF_1LA0LE_0RA0LC_0RA---"
+ ]
+}

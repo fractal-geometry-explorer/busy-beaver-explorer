@@ -195,6 +195,33 @@ real runs. A proof has to remember more of the earlier rounds.
 
 Reproduce: `cd tools/py && python3 -m bbtools.token_weights hostile 1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_0LA--- 25` (also `inside`, `weights`).
 
+<!-- sweeper end -->
+
+### A halt needs a front that almost reaches the end of the word (27 December 2026)
+
+**Proved in Lean (kernel only, `lean/End.lean`, from `tools/lean/TM/FrontEnd.lean`).** Call a round's *front* the part of it that
+is out of step with the digits. `halt_near_end`: if this machine halts, then in some round `r` from 200 on the front comes to a
+place with `g` tokens left, where 3^g < 250 (r + 1)^2. So it must get through the whole last block of digits but about
+2 log_3 r + 5 of them.
+
+This removes the first half of the open point above: visits cannot run low at the last block by a slow loss.
+
+- Two estimates of the count of visits at each place, one from below and one from above, depend only on where the separators are.
+  When a round is back in step, both have been multiplied by 36 on the rest of the word. So the errors of rounding do not add up.
+- If the last block has been visited `A` times and `l` visits arrive there, a round turns `A / l` into about 1 + (A / l) / 36. It
+  settles near 36/35. A block of `d` digits ending in 2 has `3^d` below about `6 A`, so `3^d / l` stays near 6 · 36/35 = 6.171 or
+  below. A stop needs 9. Measured in rounds 81 to 800: at most 6.1710.
+- Only the digits that the front takes from the last block add an error, and it is small while many visits are left there.
+
+**What is open now:** that the front never gets that far. Computed, not proved: in rounds 200 to 1,500 the closest was round 200, with
+226 of the 231 digits of the last block left, and a halt needs 14 or fewer. After 1,500 rounds the block has 1,866 digits. The front needs
+the right digit at almost every place, so for random digits the chance is far below 10^-300 from there on. The digits come from
+adding up the visits of all earlier rounds, and no proof is known that they never line up.
+
+Reproduce: `cd tools/py && python3 -m bbtools.front_end near 1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_0LA--- 1500` (seconds; also `weight`, `write`).
+
+<!-- end sweeper end -->
+
 ## Scripts
 
 - `c/cross.c`, `c/longrun.c`, `c/d1ev.c`, `c/vislaws.c` (as in 1RB0LE_1LC0RE_0RA0LD_1LA0LF_0LC0RA_0RE---).

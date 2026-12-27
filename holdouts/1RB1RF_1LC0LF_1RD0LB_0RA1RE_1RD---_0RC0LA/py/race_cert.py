@@ -19,6 +19,7 @@ place in the old tape, whether the front group is p.1), taking the worst case wh
 uses up its old tape. lean/ReadCert.lean proves this, for reads whose groups lie in the set `CL`.
 
     python3 race_cert.py run A|E N    # x and need after the first pass of each of N epochs, and the least margin later
+    python3 race_cert.py late A|E T N # N epochs, words cut to T tokens: used up? certificate at some pass?
     python3 race_cert.py check        # potential and certificate on 1,200 random old tapes (6 s)
 """
 import bisect, random, sys
@@ -199,6 +200,35 @@ def run(S, n):
     return ok
 
 
+def late(S, tokens, n):
+    """Later epochs of a real start, each overflow word cut to its first tokens. An epoch passes if the certificate
+    holds at one of its passes 1 to 60. The last run of a cut word grows without bound, since the tokens that would
+    break it up are missing. So the certificate is also tried with that run shortened to one W: this asks whether the
+    old tape is read safely up to the cut."""
+    from read_graph import cut
+    t, w = START[S]; w = word(w); fails = []; before = []
+    for e in range(1, n + 1):
+        gs, y = after_overflow(w, Old([], [])); held = []; short = []
+
+        def trace(k, g, u):
+            if 1 <= k <= 60 and g and u.runs:
+                u = look(u); u.cell(8); x, m = certificate(g, u); held.append(x >= m)
+                if u.runs and u.runs[0][:2] == (2, 2):
+                    u.runs[0] = (2, 2, 1); x, m = certificate(g, u)
+                short.append(x >= m)
+        _, gs, y = epoch(gs, y, trace)
+        if not used_up(y):
+            print('epoch %d: overflow with the old tape NOT used up' % e); return False
+        if not any(held):
+            fails.append(e)
+        if not any(short):
+            before.append(e)
+        w = cut(gs, tokens)
+    print('start %s, words cut to %d tokens, epochs 1 to %d: old tape used up every time; no certificate in epochs %s, '
+          'up to the cut in epochs %s' % (S, tokens, n, fails or 'none', before or 'none'))
+    return True
+
+
 def check():
     random.seed(27); ok = True; bad = low = n = 0
 
@@ -229,5 +259,6 @@ def check():
 
 
 if __name__ == '__main__':
-    good = run(sys.argv[2], int(sys.argv[3])) if sys.argv[1:2] == ['run'] else check()
+    a = sys.argv[1:]
+    good = run(a[1], int(a[2])) if a[:1] == ['run'] else late(a[1], int(a[2]), int(a[3])) if a[:1] == ['late'] else check()
     print('OK' if good else 'FAILED'); sys.exit(0 if good else 1)

@@ -98,6 +98,27 @@ python3 holdouts/1RB0LD_1RC1RF_1LA0RA_0LA0LE_1LD1LA_0RB---/py/check.py 1e9     #
 python3 holdouts/1RB0LD_1RC1RF_1LA0RA_0LA0LE_1LD1LA_0RB---/py/orbit.py 1e6     # about 45 seconds
 ```
 
+## How rarely the counter runs out (27 December 2026)
+
+**Lean (`rare`, `lean/Rare.lean`, kernel).** Fix the counter y ≥ 1. For every k and every N ≥ 2: of any 3^k numbers z in a row
+from N on, **at most a share 0.335^y halts within k machine steps**. The general theorem is `tools/lean/TM/WalkShare.lean`, shared by the five
+open machines of this kind.
+
+**Why.** The number z moves the counter +4, +6, −1 as z mod 3 is 0, 1, 2. Over 3^k numbers in a row these remainders are exact dice for k rounds. Take a factor x
+such that the average of x^(step) over one throw is at most 1. Then x^height cannot grow on average, so at most a share x^height ever comes
+down to 0. Here the height is the counter y, and the best x is 0.33489…, the root of x⁷ + x⁵ + 1 = 3x, rounded up to 67/200.
+
+**It is nearly exact.** The walk goes down by one at a time, so the long-run share is the best x to the power of the height. Counting
+agrees ([`py/rare_count.py`](../1RB1RA_0LC1LE_1LD1LC_1LA0LB_1LF1RE_---0RA/py/rare_count.py) in the folder of Antihydra, for all five machines):
+
+| height | share after 10 rounds, all 59,049 starts followed | after 200 rounds, from fair dice | proved bound |
+|---|---|---|---|
+| 1 | 0.33486 | 0.33489 | 0.33500 |
+| 2 | 0.11213 | 0.11215 | 0.11223 |
+| 5 | 0.00420 | 0.00421 | 0.00422 |
+
+The counter is expected to be about 1.6·10⁹ after the 2²⁹ macro steps proved above (it was not proved that high). For a counter of 1.6·10⁹ the share is below one in 10^759,000,000. This counts starting numbers. It does not say which kind the one number of the real run is, so the machine stays open.
+
 ## Pages
 
 - [`pages/holdouts/1RB0LD_1RC1RF_1LA0RA_0LA0LE_1LD1LA_0RB---/explainer.html`](../../pages/holdouts/1RB0LD_1RC1RF_1LA0RA_0LA0LE_1LD1LA_0RB---/explainer.html)

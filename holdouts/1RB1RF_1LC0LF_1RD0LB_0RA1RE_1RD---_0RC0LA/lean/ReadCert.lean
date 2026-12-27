@@ -11,7 +11,8 @@ only two things known about the groups: a lower bound `v` of the potential, and 
   bound stays at least 1 wherever a carry goes through the groups, until `y` is used up (`usd`: `0101...` then blank).
 * `cert_run`: if it holds, the old tape is used up at the next overflow, whatever the groups are.
 * `never_halt_A_cert`, `never_halt_E_cert`: if after every overflow whose old tape was used up the certificate holds for
-  the new old tape, none of the four machines halts.  Walls, their distance to digits and clusters play no part.
+  the new old tape at some pass before the next overflow (`El`), none of the four machines halts.  Walls, their
+  distance to digits and clusters play no part.
 
 The groups stay in a finite set `cl` (`core_gc`), so no condition on the run is left except the certificate.
 -/
@@ -404,6 +405,27 @@ theorem cert_run : ∀ (j : Nat) (f f' : XF), Ep f → sIter j f = some f' →
 
 /-! ## From epoch to epoch -/
 
+/-- The certificate holds at this pass or at a later one, with no overflow before. -/
+def El (f : XF) : Prop := ∃ k, (∀ i g, i < k → sIter i f = some g → ¬ Ovf g) ∧ ∀ g, sIter k f = some g → Ep g
+
+theorem Ep.el {f : XF} (h : Ep f) : El f :=
+  ⟨0, fun _ _ hi => absurd hi (Nat.not_lt_zero _), fun g hg => by
+    simp only [sIter, Option.some.injEq] at hg; subst hg; exact h⟩
+
+theorem el_ovf (f : XF) (h : El f) (ho : Ovf f) : usd f.y = true := by
+  obtain ⟨k, h1, h2⟩ := h
+  cases k with
+  | zero => exact ep_ovf f (h2 f rfl) ho
+  | succ k => exact absurd ho (h1 0 f (by omega) rfl)
+
+theorem el_step (f f' : XF) (h : El f) (hn : ¬ Ovf f) (hs : spass f = some f') : El f' := by
+  obtain ⟨k, h1, h2⟩ := h
+  cases k with
+  | zero => exact (ep_step f f' (h2 f rfl) hn hs).el
+  | succ k =>
+    refine ⟨k, fun i g hi hg => h1 (i + 1) g (by omega) ?_, fun g hg => h2 g ?_⟩ <;>
+      simp only [sIter, hs, Option.bind_some] <;> exact hg
+
 /-- What an overflow leaves: `1.1` alone, on which the next pass overflows again, or no groups. -/
 theorem ovf_next (f f' : XF) (ho : Ovf f) (h : spass f = some f') :
     f'.gs = [] ∨ f.gs ≠ [(1, 1)] ∧ f'.gs = [(1, 1)] ∧ (K f.y → K f'.y) := by
@@ -434,8 +456,8 @@ def post (f : XF) : Option XF :=
   (spass f).bind fun f1 => if f1.gs = [] then spass f1 else (spass f1).bind spass
 
 def Mid (f : XF) : Prop :=
-  (f.gs = [] ∧ ∀ g, spass f = some g → Ep g) ∨
-    (f.gs = [(1, 1)] ∧ K f.y ∧ ∀ f1 g, spass f = some f1 → spass f1 = some g → Ep g)
+  (f.gs = [] ∧ ∀ g, spass f = some g → El g) ∨
+    (f.gs = [(1, 1)] ∧ K f.y ∧ ∀ f1 g, spass f = some f1 → spass f1 = some g → El g)
 
 theorem not_ovf_nil {f : XF} (h : f.gs = []) : ¬ Ovf f := by rintro ⟨q, hq⟩; rw [h] at hq; cases hq
 
@@ -447,34 +469,34 @@ theorem sIter_snoc : ∀ (j : Nat) (s : XF), sIter (j + 1) s = (sIter j s).bind 
     | none => simp [sIter, h]
     | some f => simp only [sIter, h, Option.bind_some]; rw [← sIter_snoc j f]; rfl
 
-theorem inv_run (s : XF) (h0 : Ep s)
-    (H : ∀ j f, sIter j s = some f → Ovf f → usd f.y = true → ∀ g, post f = some g → Ep g) :
-    ∀ (j : Nat) (f : XF), sIter j s = some f → Ep f ∨ Mid f
+theorem inv_run (s : XF) (h0 : El s)
+    (H : ∀ j f, sIter j s = some f → Ovf f → usd f.y = true → ∀ g, post f = some g → El g) :
+    ∀ (j : Nat) (f : XF), sIter j s = some f → El f ∨ Mid f
   | 0, f, h => by simp only [sIter, Option.some.injEq] at h; subst h; exact Or.inl h0
   | j + 1, f', h => by
     rw [sIter_snoc, Option.bind_eq_some_iff] at h
     obtain ⟨f, hf, h⟩ := h
     rcases inv_run s h0 H j f hf with hE | ⟨-, hM⟩ | ⟨h1, hK, hM⟩
     · by_cases ho : Ovf f
-      · have hu := ep_ovf f hE ho
+      · have hu := el_ovf f hE ho
         have hp := H j f hf ho hu
         simp only [post, h, Option.bind_some] at hp
         rcases ovf_next f f' ho h with h2 | ⟨-, h2, h3⟩
         · refine Or.inr (Or.inl ⟨h2, fun g hg => hp g ?_⟩); rw [ite_eq_left h2]; exact hg
         · refine Or.inr (Or.inr ⟨h2, h3 (usd_K hu), fun f1 g hf1 hg => hp g ?_⟩)
           rw [ite_eq_right (by rw [h2]; simp), hf1]; exact hg
-      · exact Or.inl (ep_step f f' hE ho h)
+      · exact Or.inl (el_step f f' hE ho h)
     · exact Or.inl (hM f' h)
     · rcases ovf_next f f' ⟨1, by rw [h1]; rfl⟩ h with h2 | ⟨h2, -⟩
       · exact Or.inr (Or.inl ⟨h2, fun g hg => hM f' g h hg⟩)
       · exact absurd h1 h2
 
-/-- If the certificate holds after every overflow whose old tape was used up, every overflow finds a readable tape. -/
-theorem all_K (s : XF) (h0 : Ep s)
-    (H : ∀ j f, sIter j s = some f → Ovf f → usd f.y = true → ∀ g, post f = some g → Ep g) (j : Nat) (f : XF)
+/-- If the certificate holds at some pass after every overflow whose old tape was used up, every overflow finds a readable tape. -/
+theorem all_K (s : XF) (h0 : El s)
+    (H : ∀ j f, sIter j s = some f → Ovf f → usd f.y = true → ∀ g, post f = some g → El g) (j : Nat) (f : XF)
     (h : sIter j s = some f) (ho : Ovf f) : K f.y := by
   rcases inv_run s h0 H j f h with hE | ⟨h1, -⟩ | ⟨-, hK, -⟩
-  · exact usd_K (ep_ovf f hE ho)
+  · exact usd_K (el_ovf f hE ho)
   · exact absurd ho (not_ovf_nil h1)
   · exact hK
 
@@ -508,16 +530,17 @@ theorem ep_startA : Ep Start.startA :=
   Or.inr ⟨1, 6, pot [(5, 1), (2, 3), (6, 8), (1, 3)], Or.inr (Or.inr ⟨by decide, _, rfl, by decide +kernel, Int.le_refl _⟩),
     by decide +kernel⟩
 
-/-- **Neither machine with start A halts if after every overflow with a used-up old tape the certificate holds.** -/
+/-- **Neither machine with start A halts if after every overflow with a used-up old tape the certificate holds
+at some pass before the next overflow.** -/
 theorem never_halt_A_cert
-    (H : ∀ j f, sIter j Start.startA = some f → Ovf f → usd f.y = true → ∀ g, post f = some g → Ep g) :
+    (H : ∀ j f, sIter j Start.startA = some f → Ovf f → usd f.y = true → ∀ g, post f = some g → El g) :
     ¬ H89727.HaltsFromBlank ∧ ¬ Halts Link.H71717 (blankCfg .A) :=
-  never_halt_A_ovf (all_K _ ep_startA H)
+  never_halt_A_ovf (all_K _ ep_startA.el H)
 
 /-- **The same for the two machines with start E.** -/
 theorem never_halt_E_cert
-    (H : ∀ j f, sIter j Start.startE = some f → Ovf f → usd f.y = true → ∀ g, post f = some g → Ep g) :
+    (H : ∀ j f, sIter j Start.startE = some f → Ovf f → usd f.y = true → ∀ g, post f = some g → El g) :
     ¬ Halts Link.H87823 (blankCfg .A) ∧ ¬ Halts Link.H149064 (blankCfg .A) :=
-  never_halt_E_ovf (all_K _ ep_startE H)
+  never_halt_E_ovf (all_K _ ep_startE.el H)
 
 end U89727.ReadCert

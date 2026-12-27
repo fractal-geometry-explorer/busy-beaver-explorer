@@ -103,6 +103,27 @@ then has more than 2,512,394,000 bits and the counter is above 2,147,000,000, so
 The bbchallenge wiki reports a run of 2^38 steps of the walk (https://wiki.bbchallenge.org/wiki/Antihydra), so this is not the longest computation; it is one whose result is a Lean theorem about the machine.
 `lean/check.sh` does the same for 2^20 rounds (`million_rounds`). A bounded run says nothing about later rounds.
 
+## How rarely the counter runs out (27 December 2026)
+
+**Lean (`rare`, `lean/Rare.lean`, kernel).** Fix the counter p ≥ 0. For every k and every N ≥ 2: of any 2^k numbers a in a row
+from N on, **at most a share (34/55)^(p + 1) halts within k machine steps**. The general theorem is `tools/lean/TM/WalkShare.lean`, shared by the five
+open machines of this kind.
+
+**Why.** The number a moves the counter +2 when a is odd and −1 when a is even. Over 2^k numbers in a row these remainders are exact dice for k rounds. Take a factor x
+such that the average of x^(step) over one throw is at most 1. Then x^height cannot grow on average, so at most a share x^height ever comes
+down to 0. Here the height is p + 1, since the halt comes one step below 0, and the best x is 0.61803…, one over the golden ratio, the root of x³ + 1 = 2x, rounded up to 34/55.
+
+**It is nearly exact.** The walk goes down by one at a time, so the long-run share is the best x to the power of the height. Counting
+agrees ([`py/rare_count.py`](py/rare_count.py), for all five machines):
+
+| height | share after 16 rounds, all 65,536 starts followed | after 200 rounds, from fair dice | proved bound |
+|---|---|---|---|
+| 1 | 0.6085 | 0.61803 | 0.61818 |
+| 2 | 0.3632 | 0.38197 | 0.38215 |
+| 5 | 0.0709 | 0.09017 | 0.09028 |
+
+After the long run proved above the counter is about 2.147·10⁹. For a counter that high the share is below one in 10^448,000,000. This counts starting numbers. It does not say which kind the one number of the real run is, so the machine stays open.
+
 ## Pages
 
 - [`pages/holdouts/1RB1RA_0LC1LE_1LD1LC_1LA0LB_1LF1RE_---0RA/explainer.html`](../../pages/holdouts/1RB1RA_0LC1LE_1LD1LC_1LA0LB_1LF1RE_---0RA/explainer.html)

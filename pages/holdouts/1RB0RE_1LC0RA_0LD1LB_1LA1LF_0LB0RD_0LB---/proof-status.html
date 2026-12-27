@@ -197,7 +197,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
       </div>
       <div class="card">
         <h3>Enough potential uses up the old tape</h3>
-        <p>Read the old tape knowing only a lower bound of the potential and whether the front group is p.1, and check that the bound stays at least 1 at every carry through the groups. Lean proves that if this certificate holds at one pass of an epoch, the old tape is used up at the next overflow, whatever the groups are. So none of the four machines halts if the certificate holds after every overflow. Nothing about walls or distances is assumed. That it always holds is the open part.</p>
+        <p>Read the old tape knowing only a lower bound of the potential and whether the front group is p.1, and check that the bound stays at least 1 at every carry through the groups. Lean proves that if this certificate holds at one pass of an epoch, the old tape is used up at the next overflow, whatever the groups are. So none of the four machines halts if it holds at some pass of every epoch. Nothing about walls or distances is assumed. That it always holds is the open part.</p>
         <p class="where"><code>cert_run</code>, <code>never_halt_A_cert</code>, <code>never_halt_E_cert</code>, <code>lean/ReadCert.lean</code> in the folder of <code>1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RD---_0RC0LA</code></p>
       </div>
     </div>
@@ -273,8 +273,13 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
       </div>
       <div class="card">
         <h3>Reading any old tape at least keeps the digits</h3>
-        <p>For an old tape made of any row of the usual tokens, the reading is a finite graph of 73 states, so bounds hold for every such tape at once: the digits written are at least the digits read minus 2, and at least twice the digits read minus 4 if every digit is followed by a W. Deep in the tape the certificate therefore has growing room; only the first dozen tokens are close. Of 823 random tapes that survived three epochs, none failed in the next nine. Not proved in Lean.</p>
+        <p>For an old tape made of any row of the usual tokens, the reading is a finite graph of 73 states, so bounds hold for every such tape at once: the digits written are at least the digits read minus 2, and at least twice the digits read minus 4 if every digit is followed by a W. Later epochs do not keep their digits that far apart, so this does not settle them. Of 823 random tapes that survived three epochs, none failed in the next nine. Not proved in Lean.</p>
         <p class="where"><code>py/read_graph.py</code> in the folder of <code>1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RD---_0RC0LA</code></p>
+      </div>
+      <div class="card">
+        <h3>The certificate holds in later epochs, as far as the tape was kept</h3>
+        <p>Both starts were followed for 20 to 28 epochs, with each overflow word cut to its first 60, 100 or 160 tokens. The old tape was used up every time, and in every epoch the certificate holds at some pass up to the cut. It can fail in the last run of W's, which grows without bound only because the tokens behind it were cut off. Cut tapes are not the real ones, so it is still open whether the certificate holds in every real epoch.</p>
+        <p class="where"><code>py/race_cert.py late</code> in the folder of <code>1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RD---_0RC0LA</code></p>
       </div>
       <div class="card">
         <h3>Related holdouts</h3>

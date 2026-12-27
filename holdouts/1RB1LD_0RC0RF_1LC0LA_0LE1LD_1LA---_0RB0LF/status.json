@@ -10,22 +10,22 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 26 November 2026.",
+ "asof": "Status as of 27 December 2026.",
  "verdict": [
-  "<b>The question is open; the event map, now proved in Lean, suggests a halt far beyond any run.</b> The tape is a list of blocks of 1s. At each visit to the left end the first block is divided by 3: remainder 1 passes two thirds on and deals the next block too, remainders 0 and 2 end the visit. Lean's kernel checks that this map is what the machine does (<code>visit_sound</code>), and that the machine halts when the dealing meets a block of value 5, for instance from the lists that begin 4, 3 or 7, 1. Run for 1.8&middot;10<sup>13</sup> events the map never gets there, but it keeps coming close at a steady rate, 15 to 20 times per doubling of the run with a second block below 100, so a halt looks more likely than not, at a time no run can reach."
+  "<b>The question is open; a halt now looks very unlikely.</b> The tape is a list of blocks of 1s, and the machine is a short list of rules on their sizes. Lean's kernel checks that the machine halts from blank tape exactly when that rule list, started from the blocks 7 and 2, stops, and that it stops only when the head, in state D, stands on a 0 with a block directly on each side. That needs small blocks side by side at the left end. Followed for 1.8&middot;10<sup>13</sup> visits of the left end the run does not halt, and since the first few hundred visits the blocks there have never again been small enough together: the closest approach gets wider as the tape grows. An earlier version of this page called a halt likely; that came from a fit that does not hold for blocks this small."
  ],
  "halting_odds": {
-  "asof": "8 December 2026",
-  "log10_p_ever": 0,
-  "p_ever": "about 1 (about 0.01 halting lists per doubling of the event count)",
-  "p_hunt": "about 0.07 for 100 times the 1.1*10^12 events run (6.6 more doublings at about 0.01 each)",
-  "outlook": "probably-halts-unreachable",
-  "route": "neither",
+  "asof": "27 December 2026",
+  "log10_p_ever": -10,
+  "p_ever": "about 10^-10 or less (a rough guess: the smallest second block met grows about like the square root of the number of visits, from 97 at 2^12 to more than 17,000 at 2^32 visits, and a halt needs at most 79)",
+  "p_hunt": "negligible",
+  "outlook": "unlikely",
+  "route": "proof",
   "target": "exact",
-  "model": "The event map (proved in Lean) halts when two small blocks meet at the left end (a later value 5, or 3 with a block after it); near misses with a small second block come at a steady rate per doubling of the run, so the expected number of halts diverges.",
-  "proof": "Two growing numbers must coincide exactly; no congruence can exclude that, so a proof needs control of sizes along a chaotic orbit (Collatz-hard).",
-  "basis": "Status claim 'Near misses come at a steady rate' and README power-law fit (about 20*(x/100)^2.3 states with second block <= x per doubling, of the order of 0.01 halting lists per doubling; an even chance after something like 2^70 events). p_hunt is my calculation: log2(100) = 6.6 doublings at 0.01.",
-  "confidence": "low"
+  "model": "Complete rule list on block sizes, proved in Lean with halts_iff. It stops only after two small blocks meet at the left end (53 pairs, first block at most 124, second at most 79) or a row of tiny blocks further right. The run last came that close before visit 2^8.",
+  "proof": "Show that once the tape is large, the first two blocks (and any row of blocks further right) are never small together. A first block x takes about log_3 x visits to be used up and feeds the second one on each. Halting lists exist for every size, so the statement has to use the run.",
+  "basis": "lean/Complete.lean (halts_iff, kernel); c/halt_rate.cpp on the run from blank tape to 2^32 visits and on random starts. Replaces the power-law fit of 26 November, which gave 0.01 halts per doubling.",
+  "confidence": "medium"
  },
  "claims": [
   {
@@ -102,6 +102,12 @@
    "where": "<code>C_five_halts</code>, <code>visitHalts_sound</code>, <code>halts_of_reach</code> in <code>lean/EventMap.lean</code>"
   },
   {
+   "level": "kernel",
+   "title": "It halts exactly when the complete rule list stops",
+   "text": "A list of rules on the block sizes covers every tape the run can meet, small blocks included. Each rule is proved for all sizes. The machine halts from blank tape if and only if the rule list, started from the blocks 7 and 2, stops; and it stops only when state D stands on a 0 with a block directly on each side.",
+   "where": "<code>halts_iff</code>, <code>next_sound</code>, <code>next_none_iff</code> in <code>lean/Complete.lean</code>"
+  },
+  {
    "level": "trusted",
    "title": "Where it halts: two small blocks at the left end",
    "text": "Outside the map's domain the machine was run directly on 8,569 lists. A later value 5 halts every time (3,777 lists; proved in Lean, next entry); a later value 3 with a block after it halts every time (2,209); a 4 or 7 at the last block halts (383); a later value 1 with a block after it halts in 446 lists and not in 551; a later value 2 never halts. A bad value needs the first block to be 1, 4 or 7 and the second at most 5, or three small blocks in a row.",
@@ -121,20 +127,22 @@
   },
   {
    "level": "heuristic",
-   "title": "Near misses come at a steady rate",
-   "text": "Among the states whose first block is 1, 4 or 7, each doubling of the event count from 2<sup>13</sup> to 2<sup>38</sup> brings about 100 with a second block at most 200, about 20 at most 100 and about 2 at most 50; the smallest in the last ten doublings is 28. A power-law fit gives of the order of 0.01 halting lists per doubling, a sum that does not converge. So a halt looks more likely than not, but only after something like 2<sup>70</sup> events or more.",
-   "where": "<code>c/passrun.c</code>; README, section \"The event map\""
+   "title": "The blocks a halt needs have not come back since the first 2<sup>8</sup> visits",
+   "text": "A halt needs a first block of at most 124 ones with a second of at most 79 (53 pairs), or a row of tiny blocks further right. At the moments when a new first block has at most 124 ones, the smallest second block is 6 in the first 2<sup>8</sup> visits, 97 up to 2<sup>12</sup>, 263 up to 2<sup>16</sup>, 4,369 between 2<sup>24</sup> and 2<sup>28</sup>, and 17,023 between 2<sup>28</sup> and 2<sup>32</sup>. Random starts halt less and less often as the tape grows: 0.9% at about 2<sup>8</sup> ones, 0.03% at 2<sup>10</sup>, 31 in 5.6 million at 2<sup>12</sup>. This replaces a power-law fit that predicted a halt.",
+   "where": "<code>c/halt_rate.cpp</code>, <code>py/complete.py pairs</code>; README, section \"The complete rule list\""
   },
   {
    "level": "open",
    "title": "Does it halt from blank tape?",
-   "text": "Not known. By the event map a halt needs two small blocks side by side at the left end; the run comes near at a steady rate and has not got there in 1.8&middot;10<sup>13</sup> events. The map and the halt at a later value 5 are proved in Lean; what the machine does at a later value 1, 2 or 3 is known only from runs.",
+   "text": "Not known. The machine halts exactly when a proved rule list stops, which needs small blocks side by side; the run has moved ever further from that. What is missing is a proof that they never meet again.",
    "where": ""
   }
  ],
  "check": [
   ". /etc/profile.d/lean.sh      # after scripts/setup-lean.sh",
   "holdouts/1RB1LD_0RC0RF_1LC0LA_0LE1LD_1LA---_0RB0LF/lean/check.sh",
+  "python3 holdouts/1RB1LD_0RC0RF_1LC0LA_0LE1LD_1LA---_0RB0LF/py/complete.py check",
+  "g++ -O2 -o halt_rate holdouts/1RB1LD_0RC0RF_1LC0LA_0LE1LD_1LA---_0RB0LF/c/halt_rate.cpp && ./halt_rate real 28    # 10 seconds",
   "gcc -O2 -o triage tools/c/triage.c && ./triage 1RB1LD_0RC0RF_1LC0LA_0LE1LD_1LA---_0RB0LF 1000000000",
   "g++ -O2 -o rleaccel tools/c/rleaccel.cpp && timeout 1800 ./rleaccel 1RB1LD_0RC0RF_1LC0LA_0LE1LD_1LA---_0RB0LF 6 1000000000000000 run.ck 300    # 30 minutes"
  ],
@@ -145,6 +153,11 @@
     "level": "trusted",
     "value": "7.43&middot;10<sup>20</sup> steps",
     "text": "No halt in the run-length accelerator (proved cycle jumps, blocks of 1, a back symbol)."
+   },
+   {
+    "level": "kernel",
+    "value": "halts iff",
+    "text": "The machine halts exactly when a short rule list on block sizes stops (<code>halts_iff</code>)."
    },
    {
     "level": "kernel",
@@ -205,7 +218,7 @@
      "<div style=\"overflow-x:auto\"><table class=\"tbl\"><thead><tr><th>remainder</th><th>what happens</th></tr></thead><tbody><tr><td>r = 1</td><td>the block keeps j + 1; the next block gets 2j and is dealt in turn</td></tr><tr><td>r = 2</td><td>the block keeps j &minus; 1, the next block gets 2j + 5, the visit ends</td></tr><tr><td>r = 0</td><td>the block keeps j, the next block gets 2j, the one after gets 2, the visit ends</td></tr></tbody></table></div>",
      "<p>At the end the first block gets one more; a first block of 2 vanishes. Blocks past the end of the list count as 0. For example 16, 77, 91, 182, 2 becomes 7, 29, 149, 184, 2. Lean's kernel checks that the machine does exactly this wherever no value after the first is 2, 3 or 5 (<code>visit_sound</code>), starting from the list 7, 2 at step 66.</p>",
      "<p>It also checks one way to halt: if a value after the first is 5, the head comes back in state E onto a 1 and the machine stops. That needs two small blocks side by side at the left end, such as 4 then 3, or 7 then 1.</p>",
-     "<p>Does the run get there? The first block is cut by 3 at every visit, so it is small all the time; the second block is usually large. Run on 64-bit counts for 1.8&middot;10<sup>13</sup> events, the map has not reached a halting list. But among the moments when the first block is 1, 4 or 7, each doubling of the run brings 15 to 20 with a second block below 100, and that rate does not fall; below 50 there were one or two per doubling up to 2<sup>41</sup> events and none in the three doublings since. So a halt looks more likely than not, far beyond any run. That last part is a fit, not a proof.</p>"
+     "<p>Does the run get there? The lists this map leaves out, those with small blocks, are covered by a longer rule list, also proved in Lean: the machine halts exactly when that list stops (<code>halts_iff</code>). For that the first two blocks must be small together. When a new first block has at most 124 ones, the second would have to have at most 79. In the first 2<sup>8</sup> visits it once had 6; up to 2<sup>16</sup> visits it had at least 97 after that, and between 2<sup>28</sup> and 2<sup>32</sup> visits at least 17,023. So a halt looks very unlikely. That is a measurement, not a proof.</p>"
     ]
    },
    {
@@ -222,7 +235,7 @@
    }
   ]
  },
- "summary": "Abacus of 1-blocks with a base-3 dealing cascade. The event map is proved in Lean: the first block is divided by 3 at each left-end visit, and the machine halts when the dealing meets a block of value 5 (two small blocks at the left end). 1.1·10^12 events without a halt; near misses at a steady rate, so a halt far beyond any run looks likely. Accelerated run: no halt in 7.43e20 steps.",
+ "summary": "Abacus of 1-blocks with a base-3 dealing cascade. Lean: it halts exactly when a short rule list on the block sizes stops, which needs small blocks side by side at the left end. No halt in 1.8·10^13 visits, and the blocks there have not been small enough together since the first 2^8 visits, so a halt looks very unlikely. Accelerated run: no halt in 7.43e20 steps.",
  "family": "abacus of 1-blocks with a base-3 dealing cascade (chaotic)",
  "decision": "open"
 }

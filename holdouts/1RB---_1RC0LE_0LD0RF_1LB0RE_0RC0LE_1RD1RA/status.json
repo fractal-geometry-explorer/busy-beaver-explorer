@@ -13,7 +13,8 @@
  ],
  "asof": "Status as of 27 December 2026.",
  "verdict": [
-  "<b>The question is open.</b> The events follow seven rules proved in Lean for every size (97.9% of the 92 million events of the first 3&middot;10<sup>9</sup> steps; 99.8% with 176 rarer rules, also proved); none halts (each ends at the next event). Halting needs C on <code>1 1 1</code> (from the table); C has even seen <code>1 1</code> only 9 times in 3&middot;10<sup>9</sup> steps, 7 before the first event and 2 during reorganizations (steps 2,425,727 and 153,303,845)."
+  "<b>The question is open.</b> The events follow seven rules proved in Lean for every size (97.9% of the 92 million events of the first 3&middot;10<sup>9</sup> steps; 99.8% with 176 rarer rules, also proved); none halts (each ends at the next event). Halting needs C on <code>1 1 1</code> (from the table); C has even seen <code>1 1</code> only 9 times in 3&middot;10<sup>9</sup> steps, 7 before the first event and 2 during reorganizations (steps 2,425,727 and 153,303,845).",
+  "<b>There is only one way to halt left.</b> Lean proves that a halt needs a round whose front, the part that is out of step, gets through almost the whole last block of digits. After 1,500 rounds the block has more than 1,800 digits, and the front has never passed more than a few of them where it came closest."
  ],
  "halting_odds": {
   "asof": "26 December 2026",
@@ -178,6 +179,18 @@
    "title": "Hostile digits in the last block do not stop it",
    "text": "Before most rounds, all but the last few digits of the last block were overwritten with random strings of the kind a stop needs. In 198,420 rounds nothing stopped, so the last block's digits do not seem to decide the question. With the earlier blocks overwritten as well there was 4 stops in 64,069 rounds.",
    "where": "<code>tools/py/bbtools/token_weights.py</code>, README"
+  },
+  {
+   "level": "kernel",
+   "title": "A halt needs a front that almost reaches the end of the word",
+   "text": "Call the part of a round that is out of step with the digits its <em>front</em>. If this machine halts, then in some round r from 200 on the front comes to a place with g tokens left, 3<sup>g</sup> &lt; 250 (r + 1)<sup>2</sup>: it gets through the whole last block of digits but about 2 log<sub>3</sub> r + 5 of them. So visits cannot run low there by a slow loss.",
+   "where": "<code>halt_near_end</code>, <code>lean/End.lean</code>; the general part is <code>tools/lean/TM/FrontEnd.lean</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "The front has never come close to that",
+   "text": "In rounds 200 to 1,500 the closest was round 200: 236 of the 239 digits of the last block were left, and a halt needs 14 or fewer. After 1,500 rounds the block has 1,829 digits. That the front never gets that far is the open point.",
+   "where": "<code>cd tools/py &amp;&amp; python3 -m bbtools.front_end near 1RB---_1RC0LE_0LD0RF_1LB0RE_0RC0LE_1RD1RA 1500</code> (seconds)"
   },
   {
    "level": "trusted",

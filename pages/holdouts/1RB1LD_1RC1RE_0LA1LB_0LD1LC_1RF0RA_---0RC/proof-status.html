@@ -89,6 +89,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <h2 id="h-short">In short</h2>
     <div class="verdict">
       <p><b>The question is open, and reduced to a Collatz-like map.</b> Lean proves (kernel only, <code>halts_iff</code> in <code>lean/Round.lean</code>) that the machine halts from blank tape exactly when the orbit of (8, 1) under the map <code>(3t, k) &rarr; (4t+4, k&minus;1)</code>, <code>(3t+1, k) &rarr; (4t+4, k+1)</code>, <code>(3t+2, k) &rarr; (4t+5, k+1)</code> reaches a pair (3t+2, 0). The counter k goes up on two residues of three and down on one; a run checked in Lean shows that it is above 715,000,000 after 2,147,483,648 rounds, and that the machine makes more than 10<sup>714,734,353</sup> steps without a halt. Halting would need this upward-drifting walk to come back to 0: almost surely never, but not proved.</p>
+      <p><b>Running out is rare, and that is proved.</b> Counted over all starting numbers with the counter at k, at most a share 2<sup>&minus;k</sup> halts (Lean, kernel; within j steps for any 3<sup>j</sup> numbers in a row). That is below 10<sup>&minus;215,000,000</sup> for a counter as high as the present one, about 7.15&middot;10<sup>8</sup>. Which kind the real number is stays unknown.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -148,6 +149,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>Many rounds at once, and rounds that are safe</h3>
         <p>A run of s rounds sees only the last s base-3 digits of the growing number, and adding 3<sup>s</sup>b to the number adds 4<sup>s</sup>b to the result; so long runs can be done by halving. A round takes at most 1 off the counter and only a counter of 0 can halt, so a counter above C is good for C more rounds, during which the number keeps growing. A round takes at least about the square of the number in steps.</p>
         <p class="where"><code>go_shift</code>, <code>fast_sound</code>, <code>go_safe</code>, <code>far_sound</code>, <code>tools/lean/TM/ResidueWalk.lean</code>; <code>orbit_go</code>, <code>round_time</code>, <code>far_steps</code>, <code>lean/Walk.lean</code></p>
+      </div>
+      <div class="card">
+        <h3>The counter runs out for at most a share 2<sup>&minus;k</sup> of all starting numbers</h3>
+        <p>With the counter at k: of any 3<sup>j</sup> starting numbers in a row, at most a share 2<sup>&minus;k</sup> halts within j machine steps, for every j. Counting shows that the long-run share is within 0.0002 of this bound for small counters. This counts starting numbers and does not say which kind the real one is.</p>
+        <p class="where"><code>rare</code>, <code>lean/Rare.lean</code>; <code>tools/lean/TM/WalkShare.lean</code>; counts in <code>holdouts/1RB1RA_0LC1LE_1LD1LC_1LA0LB_1LF1RE_---0RA/py/rare_count.py</code></p>
       </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>

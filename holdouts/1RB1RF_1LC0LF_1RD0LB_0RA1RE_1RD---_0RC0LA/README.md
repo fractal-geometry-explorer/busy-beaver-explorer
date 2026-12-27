@@ -710,7 +710,7 @@ x = 2 with requirement 2. On 1,200 random old tapes the certificate held 653 tim
 **The certificate is proved** (`lean/ReadCert.lean`, kernel). `cert n fr y v` reads the old tape y for at most n passes and
 knows only a lower bound v of the potential and whether the front group is `p.1`. If it holds at one pass of an epoch,
 the old tape is used up at the next overflow, for any groups in a finite set that every pass keeps (`cert_run`,
-`core_gc`). So none of the four machines halts if the certificate holds after every overflow (`never_halt_A_cert`,
+`core_gc`). So none of the four machines halts if in every epoch the certificate holds at some pass (`never_halt_A_cert`,
 `never_halt_E_cert`), with no condition on walls, clusters or distances. The kernel checks the certificate itself for the
 new old tapes of start E at pass 35 and start A at pass 113 (`known_ep`); for the later epochs the check is the script's.
 
@@ -730,20 +730,51 @@ used up is then a question about cycles of this graph:
 - With at least one W after every digit, they are at least twice the digits read minus 4, wherever the walls are.
 - A `3.3` writes no digit, although it doubles the runs behind it. This is the only way to lose the race.
 
-So deep in the old tape the potential grows like 4^k and the runs like 2^k in the number k of digits read. In seven
+So where the digits stand apart the potential grows like 4^k and the runs like 2^k in the number k of digits read. In seven
 known epochs (three from start A, four from start E; script not in the repository) the potential was more than 16 times
 the run at every run of W's read in the steady way, and this ratio grows with depth.
-Only the first dozen tokens are close.
+Later epochs look different, see the next section.
 
 The first tokens settle by themselves. Random old tapes were followed for 12 epochs, cut to 16 tokens each time
 (`read_graph.py orbits 50`). Of 1,862 starts, 1,039 did not use up a tape within the first three epochs. Of the 823
 others none failed later, and their words begin with `1.4 a w f` or `1.4 2.6` and two digits.
 
-A plan for the open part, with the invariant to carry from one overflow word to the next: (1) the bounds above in Lean;
+A plan for the open part, made before the later epochs were looked at, with the invariant to carry from one overflow word to the next: (1) the bounds above in Lean;
 (2) each run of W's is at most C times 2 to the number of digits and `3.3` before it (`lean/Value.lean` has this for
 counters without `3.3`); (3) the `3.3` before any place are outnumbered by the digits, up to a constant; (4) digits
 beyond the first few are at least one W apart (`lean/Clock.lean`, part 4, bounds these gaps); (5) a finite check of the
 first tokens. Step 5 has the least room: the potential there is only about twice what is needed.
+
+### Later epochs, followed with shortened tapes (27 December 2026)
+
+The nine epochs above are the easy ones. `race_cert.py late S T N` (trusted) follows N epochs of a real start and keeps
+only the first T tokens of each overflow word, with the run after them. The cut tapes are not the real ones, so this is a
+hint, not a check of the real run. The old tape was used up in every epoch tried. The certificate was tried at passes 1 to
+60 of each epoch:
+
+| start | tokens kept | epochs | epochs without a certificate | the same up to the cut |
+| --- | --- | --- | --- | --- |
+| E | 60 | 20 | 12, 13, 14, 17 to 20 | none |
+| E | 100 | 28 | 13, 19 to 28 | none |
+| E | 160 | 20 | 17, 20 | none |
+| A | 60 | 28 | 25 | none |
+| A | 100 | 28 | 18 to 28 | none |
+| A | 160 | 20 | 19, 20 | none |
+
+- **The failures come from the cut.** The last run of a cut word keeps growing, because the tokens that would break it up
+  are missing (139,657 W's after a stretch of runs below 70). With that run shortened to one W the certificate holds in
+  every epoch of the table, so the old tape is read safely as far as it was kept.
+- At the first passes alone it fails more often: for start E at the first pass after overflow 9, whatever the length kept.
+  So the Lean statement asks for the certificate at any one pass of the epoch, not at the first.
+- Whether the uncut tapes ever fail is not known, but nothing here points to it.
+- The later words settle to a fixed head, `1.4 a w f w w f w^4 f ...` or `1.4 2.6 f f w^4 f w^8 f ...`. Behind it comes a stretch
+  of walls and `3.3` with hardly any digit, and it moves outward slowly. So digits do not stay one W apart, and the
+  `3.3` are not rare. This is where the race is close, and the plan above does not cover it.
+
+The certificate is one-sided: a failure does not mean an early overflow.
+
+A sharper potential was tried too. It counts a `3.3` as a doubling once a digit and a wall lie beyond it, and it passed 550,000
+random single passes (script not in the repository). It held and failed in the same epochs wherever both were compared, so it is not needed so far.
 
 ### Each epoch start reads only a short window of the old tape (27 December 2026)
 

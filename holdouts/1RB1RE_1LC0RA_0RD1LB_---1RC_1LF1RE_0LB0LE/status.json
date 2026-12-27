@@ -10,9 +10,10 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 3 December 2026.",
+ "asof": "Status as of 27 December 2026.",
  "verdict": [
-  "<b>The question is open, and reduced to a map on pairs of numbers.</b> Lean proves (kernel, no <code>native_decide</code>) that the machine halts from blank tape if and only if the orbit of (2, 1) under the map <i>f</i> below reaches a pair with r = p + 1. Iterating the map 3,000,000 times, the orbit never does; by then p and r have about 650,000 binary digits, so the machine has run for more than 2<sup>650000</sup> steps. A probability argument says a hit becomes ever less likely (the chance at each decision is about 1/p), so the machine is expected never to halt, but no proof is known."
+  "<b>The question is open, and reduced to a map on pairs of numbers.</b> Lean proves (kernel, no <code>native_decide</code>) that the machine halts from blank tape if and only if the orbit of (2, 1) under the map <i>f</i> below reaches a pair with r = p + 1. Iterating the map 3,000,000 times, the orbit never does; by then p and r have about 650,000 binary digits, so the machine has run for more than 2<sup>650000</sup> steps. A probability argument says a hit becomes ever less likely (the chance at each decision is about 1/p), so the machine is expected never to halt, but no proof is known.",
+  "<b>Halting pairs are rare, and that is proved.</b> Of all pairs with p + r between N and N + 2<sup>k</sup>, at most a share of 10/N halts within k steps of the map (Lean, kernel). For numbers as large as those after 3&middot;10<sup>7</sup> map steps that is at most one in 10<sup>1,966,900</sup>. Which kind the real pair is stays unknown."
  ],
  "halting_odds": {
   "asof": "6 December 2026",
@@ -23,7 +24,7 @@
   "route": "proof",
   "target": "exact",
   "model": "At the end of a doubling run r is spread over about 2p values; r = p + 1 halts.",
-  "proof": "Two growing numbers must coincide exactly; no congruence can exclude that, so a proof needs control of sizes along a chaotic orbit (Collatz-hard).",
+  "proof": "Two growing numbers must coincide exactly; no congruence can exclude that, so a proof needs control of sizes along a chaotic orbit (Collatz-hard). Lean bounds the share of pairs of size N that halt within the window by 10/N (rare, lean/Rare.lean); that the real pair is typical is not proved.",
   "basis": "status claim, evaluated after 3*10^7 map steps (about 6.5*10^6 bits)"
  },
  "claims": [
@@ -74,6 +75,12 @@
    "title": "Halts if and only if the orbit hits r = p + 1",
    "text": "From blank tape the machine reaches W 2 0 1 in 27 steps; so it halts if and only if the orbit of (2, 1) under the map reaches a pair (p, p+1).",
    "where": "<code>blank_27</code>, <code>halts_iff_orbit</code>, <code>lean/Map.lean</code>"
+  },
+  {
+   "level": "kernel",
+   "title": "Very few pairs halt: a share below 10/N",
+   "text": "Of all pairs (p, r) with N &le; p + r &lt; N + 2<sup>k</sup>, more than N&middot;2<sup>k</sup> of them, at most 10&middot;2<sup>k</sup> halt within k steps of the map, for all N and k. The starts with the same moves up to the halt lie on one line, and the sum of 1/(a + b) over all these lines is below 4. This counts pairs and does not say which kind the real one is.",
+   "where": "<code>rare</code>, <code>count</code>, <code>pairs</code>, <code>lean/Rare.lean</code>; counts in <code>py/count_pairs.py</code>"
   },
   {
    "level": "native",
@@ -151,6 +158,11 @@
     "text": "Lean: the machine halts iff the orbit of (2, 1) reaches a pair (p, p+1)."
    },
    {
+    "level": "kernel",
+    "value": "10 in N",
+    "text": "At most this share of the pairs of size N halts, within the steps counted. Proved in Lean for every N."
+   },
+   {
     "level": "trusted",
     "value": "3·10<sup>6</sup> map steps",
     "text": "No hit; p has about 650,000 bits by then."
@@ -211,6 +223,17 @@
      "<p>Lean proves the reduction both ways (<code>halts_iff_orbit</code> in <code>lean/Map.lean</code>, checked by the kernel): the machine halts from blank tape if and only if some point of the orbit of (2, 1) is a pair (p, p+1).</p>",
      "<p>A run of doublings ends when r drops below p+2. Just before the last doubling r lies between p+2 and 3p+4 or so; after it, the leftover r is spread over about 2p values and halting needs one particular value. If the leftover behaves like a random number, the chance is about 1/(2p) at each decision, and since p grows exponentially the total chance left is astronomically small. That is the usual shape of a <em>cryptid</em>: almost certainly it runs forever, but proving it would mean controlling the digits of an orbit, as in the Collatz problem.</p>",
      "<p>Checked: 3,000,000 steps of the map (p reaching about 650,000 bits) without a hit; the nearest miss had |r − p − 1| / p ≈ 3·10<sup>−6</sup>, about what chance predicts for the small values early on.</p>"
+    ]
+   },
+   {
+    "id": "rare",
+    "eyebrow": "27 December 2026",
+    "heading": "How few pairs halt",
+    "html": [
+     "<p>The machine has one starting pair. One can also ask how many of all pairs (p, r) lead to a halt. Call p + r the size of a pair. There are N + 1 pairs of size N, and the size grows at every step of the map.</p>",
+     "<p>Choose a sequence of doublings and resets, and ask which pairs make exactly these moves and then halt. They all lie on one straight line, and the longer the sequence, the further apart they are. Lean adds this up over all sequences: of the pairs with a size from N on, at most a share of 10/N halts, over as many steps as the block of sizes allows.</p>",
+     "<p>Counting shows the same picture. About three or four pairs of each size halt, for sizes near 64 as well as for sizes near 2,000, where there are thousands of pairs.</p>",
+     "<p>For numbers as large as those after 30 million map steps, that is at most one pair in 10<sup>1,966,900</sup>. This counts pairs. No proof says that the pair of the real machine is not one of the rare ones.</p>"
     ]
    },
    {

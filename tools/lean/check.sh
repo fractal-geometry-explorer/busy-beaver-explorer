@@ -145,6 +145,9 @@ build "$HERE" TM/FrontRun.lean
 # TM.FrontStop (where that program can stop: a short list of digit strings) is imported directly too.
 echo "== tools/lean/TM/FrontStop.lean"
 build "$HERE" TM/FrontStop.lean
+# TM.FrontEnd (a stop needs a front that almost reaches the end of the word) is imported directly too.
+echo "== tools/lean/TM/FrontEnd.lean"
+build "$HERE" TM/FrontEnd.lean
 # TM.DfaPair (closed sets given by two deterministic automata, for large certificates) is imported directly too.
 echo "== tools/lean/TM/DfaPair.lean"
 build "$HERE" TM/DfaPair.lean
@@ -178,6 +181,9 @@ build "$HERE" TM/FuelRun.lean
 # TM.FairShare (over q^k starts in a row all remainder sequences are equally frequent) is imported directly too.
 echo "== tools/lean/TM/FairShare.lean"
 build "$HERE" TM/FairShare.lean
+# TM.WalkShare (how rarely a walk that moves down by one comes down to 0) is imported directly too.
+echo "== tools/lean/TM/WalkShare.lean"
+build "$HERE" TM/WalkShare.lean
 if [ $# -eq 0 ]; then
   mkdir -p "$HERE/out/Test"
   for f in BB2 BB4 Loop2 Loop2Cert Examples ListFrame Sync Cycle PdsBB4 Cover DfaPair; do

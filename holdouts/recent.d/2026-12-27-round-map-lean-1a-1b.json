@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "lean",
+ "title": "The round map of a pair of counter machines, in Lean",
+ "text": "1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RB0RF_0RB--- and 1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RB0RF_1RC--- follow one round map, so far tied to their tables only in Coq and in DeepMind's Lean reduction. Lean now proves it from the tables, without Mathlib and with a bound on the steps. The kernel runs 4,096 rounds for each: no halt in the first 10^180711 steps. Before, the kernel had 10,000 steps. Both stay open.",
+ "rests": "Lean, kernel (RoundMap.lean, RoundMapCheck.lean)",
+ "machines": [
+  "1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RB0RF_0RB---",
+  "1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RB0RF_1RC---"
+ ]
+}

@@ -89,6 +89,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <h2 id="h-short">In short</h2>
     <div class="verdict">
       <p><b>The question is open.</b> In its first regime the machine is exactly two counters fed by one engine: per pair of visits the left side gets 3 (binary) and the right side gets 1 (base 3); these event rules are proved in Lean for every size (kernel), and a simulator built on them reproduces the run step for step through the first regime (computed, <code>py/phase1.py</code>). Each overflow of the left counter changes the layout and writes junk into the base-3 side; halting needs one of the sweeps after an overflow to find three 1s, which has not happened in 3.02&middot;10<sup>119</sup> steps (an exact accelerator that jumps from overflow to overflow, checked against direct simulation; 704 close calls, every one <code>1 1 0</code>).</p>
+      <p><b>There is only one way to halt left.</b> Lean proves that a halt needs a round whose front, the part that is out of step, gets through almost the whole last block of digits. After 1,500 rounds the block has more than 1,800 digits, and the front has never passed more than a few of them where it came closest.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -209,6 +210,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>If this machine halts, some round of the program on digits and separators stops. In the last block of digits it can stop only after some 0s, a middle piece (nothing, or the digits 1 2) and then only 2s. If the block has d digits and ends in 2, fewer than 3<sup>d - 2</sup> visits may arrive.</p>
         <p class="where"><code>stop_of_halts</code>, <code>stop_shape</code>, <code>stop_few</code>, <code>lean/Front.lean</code>; the general part is <code>tools/lean/TM/FrontStop.lean</code></p>
       </div>
+      <div class="card">
+        <h3>A halt needs a front that almost reaches the end of the word</h3>
+        <p>Call the part of a round that is out of step with the digits its <em>front</em>. If this machine halts, then in some round r from 200 on the front comes to a place with g tokens left, 3<sup>g</sup> &lt; 250 (r + 1)<sup>2</sup>: it gets through the whole last block of digits but about 2 log<sub>3</sub> r + 5 of them. So visits cannot run low there by a slow loss.</p>
+        <p class="where"><code>halt_near_end</code>, <code>lean/End.lean</code>; the general part is <code>tools/lean/TM/FrontEnd.lean</code></p>
+      </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
     <div class="cards">
@@ -314,6 +320,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>Hostile digits in the last block do not stop it</h3>
         <p>Before most rounds, all but the last few digits of the last block were overwritten with random strings of the kind a stop needs. In 178,080 rounds nothing stopped, so the last block's digits do not seem to decide the question. With the earlier blocks overwritten as well there was 3 stops in 66,778 rounds.</p>
         <p class="where"><code>tools/py/bbtools/token_weights.py</code>, README</p>
+      </div>
+      <div class="card">
+        <h3>The front has never come close to that</h3>
+        <p>In rounds 200 to 1,500 the closest was round 201: 235 of the 239 digits of the last block were left, and a halt needs 14 or fewer. After 1,500 rounds the block has 1,848 digits. That the front never gets that far is the open point.</p>
+        <p class="where"><code>cd tools/py &amp;&amp; python3 -m bbtools.front_end near 1RB0LD_0LC0RE_1LA0RD_0RB0LD_1RC1RF_1RA--- 1500</code> (seconds)</p>
       </div>
       <div class="card">
         <h3>Related holdouts</h3>
