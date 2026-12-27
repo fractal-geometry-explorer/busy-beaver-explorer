@@ -5,7 +5,7 @@ usage: . /etc/profile.d/lean.sh; python3 tools/lean/far/check.py [--jobs 4] [--l
 
 Each theorem is checked exactly as it stands in Runs.lean, after the lines above the first theorem. The results go to results.csv
 (machine, cells in a block or "tree B CAP" or "sym K MIRRORED ROUNDS", exponent, seconds, ok); a theorem that is already there with "ok" is skipped unless --redo is given.
-A theorem with no_halt_sym can need up to 6 GB of memory; use --jobs 2 for those on a machine with 16 GB.
+A theorem with no_halt_sym can need up to 8 GB of memory; use --jobs 2 for those on a machine with 16 GB.
 Lean can also check Runs.lean in one go (tools/lean/check_native.sh tools/lean/far Far.lean Runs.lean), one theorem after the other.
 """
 import argparse, csv, os, re, shutil, subprocess, sys, tempfile, time

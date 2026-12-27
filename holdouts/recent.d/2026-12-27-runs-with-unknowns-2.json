@@ -1,0 +1,17 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "bound",
+ "title": "Seven more open machines: no halt in 10^18 to 10^117 steps, proved in Lean",
+ "text": "The program that follows a run with the lengths of long repeated stretches of tape as unknowns now goes on where one of its rules cannot be used, instead of stopping, and was tried with more block lengths on the 166 open machines whose proved bound was at most 10^30. Seven gain: no halt in the first 10^18 to 10^117 steps, before 10^15 to 10^24. A bound says nothing about later steps: all seven stay open.",
+ "rests": "Lean with native_decide (compiled evaluation, at most about two minutes a machine)",
+ "machines": [
+  "1RB---_0RC1RA_1RD1RF_1LE0LF_1RB0LD_0RE0LC",
+  "1RB0LC_0RC0RF_1RD0LE_1LA1RA_1LC1RB_0RB---",
+  "1RB0LD_0RC1RA_1RD1RF_1LA0LE_0RA0LC_0RA---",
+  "1RB0RA_1LC0RA_0LD0LC_1RD1RE_1LF0LE_---0LB",
+  "1RB0RD_0LC0LF_1RD1LB_0RE---_1RA0LC_0LA1LF",
+  "1RB0RE_1LC0RE_1LA1LD_0LB1LF_1RC1RA_1LB---",
+  "1RB1LB_1LC0RE_0LE0LD_0LC---_1LA0RF_1RE1LC"
+ ]
+}

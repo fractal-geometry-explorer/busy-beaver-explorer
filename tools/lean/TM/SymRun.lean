@@ -1,6 +1,7 @@
 import TM.SymFact
 import TM.Insert
 import Std.Data.HashMap
+import Std.Data.HashSet
 import Std.Data.DHashMap
 
 /-!
@@ -26,6 +27,15 @@ deriving instance Hashable for CarryRun.Node
 /-- Runs of so many blocks have an unknown as their length. -/
 def long : Int := 6
 
+/-- Moves in one go without a call. -/
+def stretch : Nat := 1000
+/-- Calls inside one call. -/
+def calls : Nat := 300
+/-- Calls inside calls, at most. -/
+def depth : Nat := 3000
+/-- Moves inside one call of the outermost loop, at most. A call that needs more comes to nothing, and the run goes on move by move. -/
+def budget : Nat := 1000000
+
 variable (δ : Q6 → Bool → Option (Bool × Dir × Q6)) (K : Nat)
 
 structure Cell where
@@ -40,6 +50,10 @@ structure S where
   memo : Std.HashMap UInt64 (Cell δ K) := {}
   nf : Nat := 0
   jumps : Nat := 0
+  /-- Places where a call came to nothing. -/
+  bad : Std.HashSet UInt64 := {}
+  /-- Moves left for the present call of the outermost loop. -/
+  left : Nat := 0
 
 abbrev M := StateM (S δ K)
 
@@ -203,13 +217,16 @@ def Fr.andThen (f : Fr δ K) (h : VF δ K) : Option (Fr δ K) :=
 inductive O (δ : Q6 → Bool → Option (Bool × Dir × Q6)) (K : Nat) where
   | exit (f : Fr δ K)
   | call (f : Fr δ K)
+  /-- Neither of these after so many moves. -/
+  | more (f : Fr δ K)
   | stop
 
 /-- Moves until the head comes out on the right or stands before a long run on its left. -/
 def walk : Nat → Bool → Fr δ K → M δ K (O δ K)
-  | 0, _, _ => return .stop
+  | 0, _, f => return .more f
   | n + 1, fresh, f => do
     if !fresh && f.g.1.cn.left && (match f.g.1.cl with | t :: _ => decide (long ≤ t.v) | [] => false) then return .call f
+    modify fun s => {s with left := s.left - 1}
     let was := f.g.1.rho.size
     match ← step f.g with
     | .stop => return .stop
@@ -228,7 +245,7 @@ def call : Nat → Node Q6 → List (Nat × Int) → M δ K (Option (VF δ K))
     match ← lookup x toks with
     | some g => return some g
     | none =>
-      match ← loop n 1000000 true ⟨init' x false false, toks, false⟩ {} 0 with
+      match ← loop n calls true ⟨init' x false false, toks, false⟩ {} 0 with
       | some f =>
         if !f.dirty then insert f.g toks
         return some f.g
@@ -248,18 +265,24 @@ def loop : Nat → Nat → Bool → Fr δ K → Std.HashMap UInt64 Nat → Nat �
   | 0, _, _, _, _, _ => return none
   | _, 0, _, f, _, _ => return some f
   | n + 1, m + 1, fresh, f, seen, i => do
-    match ← walk 100000 fresh f with
+    if n + 1 = depth then modify fun s => {s with left := budget}
+    else if (← get).left = 0 then return none
+    match ← walk stretch fresh f with
     | .stop => return none
     | .exit f => return some f
+    | .more f => loop (n + 1) m false f seen (i + 1)
     | .call f =>
       let h := sig f.g.1
+      if (← get).bad.contains h then loop (n + 1) m true f seen (i + 1) else
       let (f, seen) ← match seen[h]? with
         | none => pure (f, seen.insert h i)
         | some j => match ← jump n f (i - j) with
           | some f => pure (f, {})
           | none => pure (f, seen.insert h i)
       match ← docall n f with
-      | none => return none
+      | none =>
+        modify fun s => {s with bad := s.bad.insert h}
+        loop (n + 1) m true f seen (i + 1)
       | some f => loop (n + 1) m false f seen (i + 1)
 termination_by n m => (n, m)
 
@@ -304,7 +327,7 @@ def period : Nat → Nat → Fr δ K → M δ K (Option (Fr δ K))
   | n + 1, k + 1, f => do
     match ← docall n f with
     | none => return none
-    | some f => match ← walk 100000 false f with
+    | some f => match ← walk stretch false f with
       | .call f => period n k f
       | _ => return none
 termination_by n => (n, 0)
@@ -314,7 +337,7 @@ variable (δ K)
 
 /-- The run from blank tape, for so many calls of the outermost loop. -/
 def top (rounds : Nat) : Option (VF δ K) :=
-  match (loop 3000 rounds true ⟨init' ⟨false, 0, 0⟩ true true, [], true⟩ {} 0 : M δ K _).run' {} with
+  match (loop depth rounds true ⟨init' ⟨false, 0, 0⟩ true true, [], true⟩ {} 0 : M δ K _).run' {} with
   | some f => conc f.g
   | none => none
 
