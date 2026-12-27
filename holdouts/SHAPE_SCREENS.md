@@ -1,6 +1,6 @@
-# Two screens of all open machines: spliced tapes and counting laws (27 December 2026)
+# Three screens of all open machines: spliced tapes, counting laws and flipped cells (27 December 2026)
 
-Both were run on the 450 machines that were open on 27 December. Results per machine: [`shape_screens.tsv`](shape_screens.tsv).
+The first two were run on the 450 machines that were open on 27 December, the third (part 3) on the 448 open later that day. Results of the first two per machine: [`shape_screens.tsv`](shape_screens.tsv).
 
 ## 1. Spliced tapes: could the look of the tape alone prove it?
 
@@ -95,3 +95,52 @@ The laws are cheap checks for simulators
 and for claimed rules: a rule that breaks the machine's law is wrong.
 
     cd tools/py && python3 -m bbtools.ones_law MACHINE
+
+## 3. One flipped cell: which machines go on halting? (27 December 2026)
+
+**The test** (`tools/c/flip.c`, trusted computation). Run the machine to step 10^6, flip one random cell of the visited tape, run on to step 10^8.
+200 flips for each of the 448 machines that are open and the 154 that are decided. What counts is *when* a run halts. A halt right after the flip only shows the damage.
+A *late* halt, after step 10^7, shows that an ordinary-looking tape of this machine can still halt long after the odd cell is gone. Results per machine:
+[`flip_screen.tsv`](flip_screen.tsv). `tools/c/flipcheck.c` repeated 143 of the halts of four machines cell by cell: all 143 at the same step.
+
+| machines | number | some run halts | some run halts late | at least 4 of 200 halt late |
+|---|---|---|---|---|
+| proved to halt | 54 | 52 | 28 (52%) | 8 |
+| proved never to halt | 100 | 83 | 13 (13%) | 5 |
+| open | 448 | 365 | 66 (15%) | 22 |
+
+**What it says.** Late halts are four times as common among the machines that halt as among those that never do. The open machines look like the second
+group, not the first. If the decided machines were typical, only a few percent of the open ones would halt. They are not typical (halts that come early were found first),
+so this is a hint and not an estimate. The screen decides no single machine: 13 machines that never halt show late halts, and 26 that halt show none.
+
+**Late halts by the recorded route of the machine** ([HALTING_ODDS.md](HALTING_ODDS.md)); the two were made independently:
+
+| route | machines | with a late halt |
+|---|---|---|
+| a halt hunt pays (`hunt`) | 15 | 9 |
+| probably halts, out of reach (`neither`) | 55 | 18 |
+| a proof is the only route (`proof`) | 272 | 35 |
+| work out the model (`model`) | 39 | 3 |
+| no model yet (`decode`) | 67 | 1 |
+
+**Most late halts among the open machines** (halts of 200 after step 10^7):
+
+| machine | late halts |
+|---|---|
+| `1RB0LC_0LC0RF_1RD1LC_0RA1LE_---0LD_1LF1LA` | 56 |
+| `1RB0LE_0RC0RA_1RD1RB_0LA0RB_1LF---_1LD1LF` | 43 |
+| `1RB0RF_1LC0RA_0LD0LB_1RD1LE_0RC0RA_1RA---` | 43 |
+| `1RB0RB_1RC0LE_1LD1LA_---0LC_1RF1LE_1RA0RA` | 34 |
+| `1RB1RF_0LC0RF_1RD1LC_---0LE_0RC1LF_1RA0LE` | 32 |
+| `1RB0RC_1LC1RE_1RA1LD_0LC0LA_1RF1RD_---0RD` | 26 |
+| `1RB1LA_1LC0RA_0LF0LD_1RE1LD_1RE0RB_---0LC` | 24 |
+| `1RB---_1LC0RB_0LD0LC_1RE1RB_1RD1LF_1LA0LE` | 23 |
+| `1RB1RA_1LC0RB_1LE0LD_0LB1LD_0RA0LF_---0RE` | 23 |
+| `1RB0LE_1LB1RC_0RF0RD_1RE0LA_1LA1RE_---0RB` | 21 |
+
+All ten already have a model or a hunt of their own. **No neglected machine stands out**, so the screen gives no new target for a hunt.
+Of the 46 open machines whose deepest run is 10^9 to 10^13 steps, 43 never halted late in 200 flips. A longer plain run of those is unlikely to pay.
+A machine whose halting shape is made only by its own rare events can still be missed, and so can one whose hazard sets in after step 10^8.
+
+    gcc -O3 -march=native -o flip tools/c/flip.c && ./flip MACHINE 1e6 1e8 200          # about 5 seconds
+    gcc -O2 -o flipcheck tools/c/flipcheck.c && ./flip MACHINE 1e6 1e8 60 LIST | grep HALT | ./flipcheck MACHINE
