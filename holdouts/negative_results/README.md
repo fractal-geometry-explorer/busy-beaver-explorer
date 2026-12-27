@@ -61,6 +61,13 @@ Notes on reading it:
   (`extracts/cell-histories.tsv`). Up to 7 larger settings each there (up to 14 visits, windows up to 14, 2 million configurations, 4 s) close only
   `1RB0RC_1LC0RB_1LD0LD_1RA1LE_---0LF_1LB1LF`, which is solved. So few histories per cell is not enough: what is missing is how
   histories far apart on the tape go together. Controls: 0 of 100 halting machines closed, 40 of 40 random ones that ran 1,500 steps.
+- histpair and histcegar (27 Dec, `tools/c/histpair.cpp`, `tools/c/histcegar.cpp`) link distant cells. histpair reads each half of the tape with a finite automaton over
+  cell histories (counts mod 2 to 6, the last 1 to 16 different or unusual cells) behind an exact window of 1 to 7 cells, up to 920 settings. On the 158 machines of
+  `extracts/cell-histories.tsv` 219,667 runs reach an abstract halt and 17,167 stop at 60,000 configurations or 0.4 s. histcegar lets
+  the window grow only where the closed set leaves the real run. On the same 158 with 5, 8 and 12 visits, up to 14 s and 600,000 configurations, only the solved
+  `1RB0RC_1LC0RB_1LD0LD_1RA1LE_---0LF_1LB1LF` closes (in seconds, also with 5 or 6 visits). 84 of them with 110 s and 2 million configurations, and the other 417
+  machines with 8 visits and 11 s: none closes, the windows keep growing (up to 67 cells). All these runs end at a limit, so they are no proof
+  that no such set exists. Controls for both: 0 of 100 halting machines closed, 40 of 40 random ones that ran 1,500 steps.
 - nerodefar (24 Dec) guesses the automaton from halting tests on short words and then checks it, so it can prove but not
   refute. 0 of 608 closed: most pass 1,500 classes at test words of 2 to 5 cells; on 50 machines the classes were
   still finite at 8 cells, and 16 of those were run on to 13 cells before time ran out. As a control it proves two easy
