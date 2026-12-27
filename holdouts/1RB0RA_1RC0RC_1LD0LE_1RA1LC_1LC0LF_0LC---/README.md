@@ -822,6 +822,26 @@ last fall, and with them these gains. This gives some 11 gains per round as long
     python3 py/gains.py check 50 1
     python3 py/gains.py search 12 24 100 2
 
+**Three ways to prove the eight gains that do not work (27 December, late night).** The open point stays open. What was tried:
+
+- *Where the gains come from.* On the run, nearly all gains lie in the part of the word added in the last few rounds: in round 38, 625 of 754 behind the last V of the word
+  before, 118 in the next two parts, 11 in all older ones (`gains.py ages 38`). Older parts can still gain, but do so rarely. So a proof has to work with the young end of the word. The front does not decide the number: start words with 8 to 80 leading Vs
+  have about the same least numbers of gains in rounds 8 to 11, and no fewer in rounds 12 to 15 with a longer front.
+- *A complete search with smaller automata.* The automata for "round N has no gain" were made as small as possible (deterministic, all states with the same future joined), and
+  restricted to words that are the next word of another one, or of another next word. Registers were cut off at 4, so more was allowed than the machine does. They have 1026 states after four more rounds
+  (4859 with the second restriction), and the one after that could not be built within 3.6 GB. With at most one gain it already fails at the second round.
+  Allowing up to 7 gains over some 12 rounds is far out of reach this way. (This program is not part of this folder.)
+- *The path does not fall.* If the path, some fixed number of rounds later, could only fall by a bounded amount on the cells of an old word, the old part would stay as high as
+  the front and only the young end would be left. This is false. For V^a VQV K^(a+1) one long run of a single closer is used up only slowly, from its front end: 12 rounds later the path still falls
+  by a − 26, and 14 rounds later by a − 49, for a = 80, 160 and 320 (`gains.py drop`). So no fixed number of rounds is enough for words of every length. Such words do no harm by themselves,
+  as the height at their end still rises, to 42 after 12 rounds; but an argument about all words has to follow long runs without a gain.
+
+What is left is an argument that uses more than one local part of the word: the registers at the start of the last fall come from the whole word in front of it, and they
+decide how many gains the fall has in a single round.
+
+    python3 py/gains.py ages 38
+    python3 py/gains.py drop 80 14
+
 What a proof needs is still the tree-automaton description proposed above: Im³ described by the subtree registers
 g and γ mod 2^k with bounded attributes, together with a bound of the form inner + descent < 1 on that description.
 

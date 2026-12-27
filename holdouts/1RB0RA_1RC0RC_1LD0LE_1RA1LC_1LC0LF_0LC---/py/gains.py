@@ -6,7 +6,10 @@ its path behind the leading Vs and in front of its last V.  The last fall is the
 usage: python3 gains.py run ROUNDS [START]        gains, floor and last fall along the run (START = A, B, C or E: the four machines)
        python3 gains.py check SECONDS SEED        the steps of the argument on random words
        python3 gains.py search ROUND LETTERS SECONDS SEED   look for a start word with few gains in the given round
+       python3 gains.py ages ROUNDS               gains along the run by the age of the part of the word they lie in
+       python3 gains.py drop A ROUNDS             how far the path falls on the cells of the start word V^A VQV K^(A+1), round by round
 """
+import itertools
 import random
 import sys
 import time
@@ -33,8 +36,6 @@ def floor(w):
 
 def last_fall(w, new, gain):
     """(height behind the token, gains in front of it) for the tokens from the last V of w to the last V of the next word."""
-    def cells(word):
-        return sum(4 if t == "V" else 2 for t in word)
     last = w.rfind("V")
     height, gains = 2 * w.count("V") - last - 1, sum(gain[:last + 1])
     cell, end = cells(w[:last + 1]), cells(new[:new.rfind("V") + 1]) - 3
@@ -143,6 +144,44 @@ def search(r, letters, seconds, seed):
     print("round %d, %d words tried: at least %s gains, for example from %s" % (r, tried, best[0], best[2]))
 
 
+def cells(w):
+    return sum(4 if t == "V" else 2 for t in w)
+
+
+def ages(rounds):
+    """Part 0 of a round word is what lies behind the last V of the word before, part 1 what lay there one round ago, and so on."""
+    w, ends = "VKQ", []                                      # ends: places of the last Vs, first cell of the present word = 0
+    for r in range(rounds + 1):
+        w = closed(w)
+        new, gain = one_round(w)
+        counts, cell = [0] * (len(ends) + 1), 0
+        for i, g in enumerate(gain):
+            cell += cells(w[i]) if i < len(w) else 2
+            if g:
+                counts[sum(cell <= e for e in ends)] += 1
+        print("round %2d: %s" % (r, " ".join(map(str, counts))))
+        ends = [e + 3 for e in ends] + [cells(w[:w.rfind("V") + 1]) + 3]
+        w = new
+
+
+def drop(a, rounds):
+    w = closed("V" * a + "VQV")
+    end = cells(w)
+    for r in range(rounds + 1):
+        cell = height = top = fall = 0
+        for t in w:
+            cell += cells(t)
+            if cell > end:
+                break
+            height += 1 if t == "V" else -1
+            top = max(top, height)
+            fall = max(fall, top - height)
+        runs = max(len(list(g)) for t, g in itertools.groupby(w[:w.rfind("V")]) if t != "V")
+        print("round %2d: falls by %d, height %d at the end of the start word, longest run of one closer in front of the last V %d" % (r, fall, height, runs))
+        w = closed(one_round(w)[0])
+        end += 3
+
+
 if __name__ == "__main__":
     a = sys.argv[1:]
     if len(a) in (2, 3) and a[0] == "run":
@@ -151,5 +190,9 @@ if __name__ == "__main__":
         check(float(a[1]), int(a[2]))
     elif len(a) == 5 and a[0] == "search":
         search(int(a[1]), int(a[2]), float(a[3]), int(a[4]))
+    elif len(a) == 2 and a[0] == "ages":
+        ages(int(a[1]))
+    elif len(a) == 3 and a[0] == "drop":
+        drop(int(a[1]), int(a[2]))
     else:
         sys.exit(__doc__)

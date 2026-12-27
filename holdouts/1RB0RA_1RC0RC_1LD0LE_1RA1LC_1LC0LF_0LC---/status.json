@@ -193,7 +193,7 @@
   {
    "level": "trusted",
    "title": "Eight gains in every round would be enough",
-   "text": "A gain is a K or Q whose left neighbour answers B; it lifts everything behind it by 3. If the path of a round word stays at height 12 or more between its leading Vs and its last V, and every round from there on has at least 8 gains, the machine never halts. This is an argument by hand on top of two complete searches; its steps were tested on 326,000 random rounds. The height 12 is reached at round 13. From there on every computed round has at least 17 gains, 754 at round 38. That there are always at least 8 is not proved. No start word is known with fewer than 8 gains after 12 rounds; the least found is 9.",
+   "text": "A gain is a K or Q whose left neighbour answers B; it lifts everything behind it by 3. If the path of a round word stays at height 12 or more between its leading Vs and its last V, and every round from there on has at least 8 gains, the machine never halts. This is an argument by hand on top of two complete searches; its steps were tested on 326,000 random rounds. The height 12 is reached at round 13. From there on every computed round has at least 17 gains, 754 at round 38. That there are always at least 8 is not proved. No start word is known with fewer than 8 gains after 12 rounds; the least found is 9. A smaller complete search still grows too fast. The idea that the path can only fall by a bounded amount on old cells is false: start words with a long run of one closer are counterexamples for every length tried.",
    "where": "<code>py/gains.py</code>, <code>c/weight12.cpp</code>, README \"Eight gains in every round are enough\""
   },
   {
