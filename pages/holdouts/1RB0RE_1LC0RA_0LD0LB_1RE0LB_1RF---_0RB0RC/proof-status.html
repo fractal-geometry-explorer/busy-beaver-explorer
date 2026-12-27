@@ -88,7 +88,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
-      <p><b>The question is open, and it is now exactly a question about an explicit walk.</b> Lean proves, for every size, what happens between two batches of sweeps: one number k, half the length of the last block of the tape, is multiplied by about 5/2 or by about 1/2, depending on its last binary digit. If k never comes back to a small value and no segment of ones is used up before the next push, the machine never halts; if a push leaves k = 5 with two extra ones, it halts. In 100,000,008 rounds (more than 10<sup>9.6·10<sup>6</sup></sup> steps) neither happened and k kept growing, but no proof that this goes on forever is known.</p>
+      <p><b>The question is open, and it is now exactly a question about an explicit walk.</b> Lean proves, for every size, what happens between two batches of sweeps: one number k, half the length of the last block of the tape, is multiplied by about 5/2 or by about 1/2, depending on its last binary digit. If k never comes back to a small value and no segment of ones is used up before the next push, the machine never halts; if a push leaves k = 5 with two extra ones, it halts. In 100,000,008 rounds (more than 10<sup>9.6·10<sup>6</sup></sup> steps) neither happened and k kept growing, but no proof that this goes on forever is known. In Lean the run is followed further, without a halt in the first 10<sup>50,000,000</sup> steps.</p>
       <p><b>Falling back is rare, and that is proved.</b> Counted over all starting numbers of size n, at most a share of about (40000/n)<sup>1/3</sup> ever leaves the map within the window of rounds that n's digits control (Lean, kernel). For numbers as large as the present one that is at most one in 10<sup>1,614,000</sup>. Which kind the real number is stays unknown.</p>
     </div>
   </section>
@@ -160,9 +160,9 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>rsim_long</code>, <code>lean/RSimLong.lean</code>, checked by <code>lean/check_big.sh</code></p>
       </div>
       <div class="card">
-        <h3>No halt in the first 10<sup>250000</sup> steps</h3>
-        <p>4,000,000 rounds of the proved walk, run with exact integers from the state that the machine reaches from blank tape. A round that ends with the number <code>k</code> takes at least <code>k&sup2;</code> steps (proved for every size), and in the last round <code>k</code> has more than 125,000 decimal digits. 100 seconds of compiled code. It says nothing about later steps.</p>
-        <p class="where"><code>blank_runs_long</code>, <code>lean/FarLongA.lean</code>; <code>orbit_lo</code>, <code>lean/Walk.lean</code>; <code>count_sound</code>, <code>lean/Far.lean</code>; checked by <code>lean/check_long.sh</code></p>
+        <h3>No halt in the first 10<sup>50,000,000</sup> steps</h3>
+        <p>The proved walk is followed from the state that the machine reaches from blank tape until its number <code>k</code> has 25 million decimal digits. Many rounds are made at once: the last K binary digits of <code>k</code> decide the next K rounds, and what they do is computed by halving K (proved for any walk of this kind, <code>run_sound</code>). A round that ends with <code>k</code> takes at least <code>k&sup2;</code> steps (proved for every size). Compiled code. It says nothing about later steps.</p>
+        <p class="where"><code>blank_runs_jump</code>, <code>lean/JumpA.lean</code>; <code>far_sound</code>, <code>lean/Jump.lean</code>; <code>tools/lean/TM/FallWalk.lean</code>; <code>orbit_lo</code>, <code>lean/Walk.lean</code>; checked by <code>lean/check_jump.sh</code></p>
       </div>
       <div class="card">
         <h3>If the walk never leaves the map, the machine never halts</h3>
@@ -234,7 +234,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <pre><code>. /etc/profile.d/lean.sh      # after scripts/setup-lean.sh
 holdouts/1RB0RE_1LC0RA_0LD0LB_1RE0LB_1RF---_0RB0RC/lean/check.sh
 holdouts/1RB0RE_1LC0RA_0LD0LB_1RE0LB_1RF---_0RB0RC/lean/check_big.sh      # 10^22 steps, about 2 minutes
-holdouts/1RB0RE_1LC0RA_0LD0LB_1RE0LB_1RF---_0RB0RC/lean/check_long.sh   # 10^250000 steps for the three machines, compiled code, 5 min
+holdouts/1RB0RE_1LC0RA_0LD0LB_1RE0LB_1RF---_0RB0RC/lean/check_jump.sh   # 10^50,000,000 steps for the three machines, compiled code, 20 min
 python3 holdouts/1RB0RE_1LC0RA_0LD0LB_1RE0LB_1RF---_0RB0RC/py/walk_lean.py machine
 g++ -O3 -march=native -o walkfast holdouts/1RB0RE_1LC0RA_0LD0LB_1RE0LB_1RF---_0RB0RC/c/walkfast.cpp &amp;&amp; ./walkfast A 3000000
 gcc -O2 -o triage tools/c/triage.c &amp;&amp; ./triage 1RB0RE_1LC0RA_0LD0LB_1RE0LB_1RF---_0RB0RC 1000000000

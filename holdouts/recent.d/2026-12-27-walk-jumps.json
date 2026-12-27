@@ -1,0 +1,13 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "bound",
+ "title": "Three machines with one table: no halt in 10^50,000,000 steps, proved in Lean",
+ "text": "These three machines share a table and follow one proved rule, a Collatz-like walk that makes a number k 5/2 times larger or halves it, by its last binary digit. A new Lean library makes many rounds of such a walk at once, also when the number falls. It follows each machine until k has 25 million decimal digits: no halt in the first 10^50,000,000 steps. Before, Lean had 10^250000 steps and an unproved program 10^9,600,000. Whether they ever halt stays open.",
+ "rests": "Lean with native_decide (blank_runs_jump, blank_runs_jump1, blank_runs_jump2)",
+ "machines": [
+  "1RB0RE_1LC0RA_0LD0LB_1RE0LB_1RF---_0RB0RC",
+  "1RB---_0RC0RD_1LD0RF_0LE0LC_1RA0LC_1RC0RA",
+  "1RB0LD_1RC---_0RD0RE_1LE0RF_0LA0LD_1RD0RB"
+ ]
+}
