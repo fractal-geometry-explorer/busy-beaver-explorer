@@ -245,6 +245,11 @@ build "$HERE" TM/PassWord.lean
 # TM.DigitPower (the same with repeated pieces, through the events at the last digit) is imported directly too.
 echo "== tools/lean/TM/DigitPower.lean"
 build "$HERE" TM/DigitPower.lean
+# TM.Dialogue, TM.DialogueFind, TM.Duet (half tapes visited very many times, as short lists of visits) are imported directly too.
+for f in Dialogue DialogueFind Duet; do
+  echo "== tools/lean/TM/$f.lean"
+  build "$HERE" "TM/$f.lean"
+done
 if [ $# -eq 0 ]; then
   mkdir -p "$HERE/out/Test"
   for f in BB2 BB4 Loop2 Loop2Cert Examples ListFrame Sync Cycle PdsBB4 Cover DfaPair; do

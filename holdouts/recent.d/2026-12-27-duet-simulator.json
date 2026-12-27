@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "bound",
+ "title": "Two halves of the tape that answer each other: a simulator proved for every machine, and up to 10^451 steps for two clock machines",
+ "text": "1RB0LC_1LC0RB_0LE1LD_1LB1LA_0RA1LF_0LA--- and 1RB0LA_0RC1RF_0LD1RE_1LA0RB_0RD---_1RA1RD tick like clocks inside clocks. Cut their tape anywhere, and the visits of the head to each side form a short list of repeated words. A new Lean program follows the two halves by these lists; it is proved right for every machine. From blank tape it shows no halt in the first 10^300 steps for the first and 10^451 for the second (10^10 before). Unchecked runs had reached 10^899 and 10^924. Tried for a few seconds on 46 other open machines, it helps only the clock-like ones, whose tape grows like the logarithm of time. Both machines stay open.",
+ "rests": "Lean with native_decide (FarRun.lean); the program itself by the kernel (TM/Duet.lean)",
+ "machines": [
+  "1RB0LC_1LC0RB_0LE1LD_1LB1LA_0RA1LF_0LA---",
+  "1RB0LA_0RC1RF_0LD1RE_1LA0RB_0RD---_1RA1RD"
+ ]
+}

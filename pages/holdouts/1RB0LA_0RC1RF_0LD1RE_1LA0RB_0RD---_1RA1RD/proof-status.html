@@ -155,9 +155,9 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>blank_runs_native</code>, <code>lean/Blank.lean</code></p>
       </div>
       <div class="card">
-        <h3>No halt in the first 10<sup>78</sup> steps</h3>
-        <p>A run that remembers what the head does in each part of the tape it has met before. The tape is a tree of blocks of 8 cells, so counters inside counters are crossed one digit at a time. Every remembered run carries its proof, and the theorem holds for any machine. Evaluated by compiled code. It says nothing about later steps.</p>
-        <p class="where"><code>tools/lean/far/Runs.lean</code>, <code>tools/lean/TM/Memo.lean</code></p>
+        <h3>No halt in the first 10<sup>451</sup> steps</h3>
+        <p>The tape is cut in front of the head and the two halves answer each other. Where the visits at the cut repeat a short word very many times, all of them are taken at once, and each half is followed from block to block as a short list of visits. The program that does this is proved right for every machine by the kernel. The run from blank tape gets as far as 2<sup>1500</sup> repetitions at one place. Evaluated by <code>native_decide</code> with compiled code loaded. This is a bounded run and says nothing about later steps.</p>
+        <p class="where"><code>still_running</code>, <code>lean/FarRun.lean</code> (<code>lean/check_far.sh</code>); <code>farBlank_sound</code>, <code>tools/lean/TM/Duet.lean</code></p>
       </div>
     </div>
     <h3><span class="tag t-comp">trusted</span> Computed, not proved</h3>
@@ -238,6 +238,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <h2 id="h-check">Check it yourself</h2>
     <pre><code>. /etc/profile.d/lean.sh      # after scripts/setup-lean.sh
 holdouts/1RB0LA_0RC1RF_0LD1RE_1LA0RB_0RD---_1RA1RD/lean/check.sh
+holdouts/1RB0LA_0RC1RF_0LD1RE_1LA0RB_0RD---_1RA1RD/lean/check_far.sh
 gcc -O2 -o tmrun tools/c/tmrun.c &amp;&amp; ./tmrun 1RB0LA_0RC1RF_0LD1RE_1LA0RB_0RD---_1RA1RD 20000000000
 gcc -O2 -o ctxcount holdouts/1RB---_1LC1RF_0LE0RD_0RB0LC_1RD0LD_0RC0RA/c/ctxcount.c &amp;&amp; ./ctxcount 1RB0LA_0RC1RF_0LD1RE_1LA0RB_0RD---_1RA1RD 1e9 B 3</code></pre>
   </section>

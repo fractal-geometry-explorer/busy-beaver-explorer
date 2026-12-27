@@ -68,9 +68,9 @@ rounds also agree with the plain run, up to step 142,095,828; `py/left.py run` r
 **121 rounds in Lean.** `lean/Halves.lean` proves the two rounds of the left end for every w (`round_sound`, kernel). What the
 entries do to w is followed as a *dialogue*: the list of visits at a place of the tape, each with the state in which the head
 enters and the state in which it comes back. At every border between blocks of nine cells this list is short once repeated
-words are counted: about 4 runs of words of at most 8 visits, with counts up to 10^8,980. `lean/Dialogue.lean` proves, for any
+words are counted: about 4 runs of words of at most 8 visits, with counts up to 10^8,980. `tools/lean/TM/Dialogue.lean` proves, for any
 machine, that such lists may be checked block by block (`Seg.pow`: a word that leaves the block as it was may be repeated;
-`chain_sound`: through a whole tape). `lean/DialogueFind.lean` finds the lists. It guesses the answers from behind and
+`chain_sound`: through a whole tape). `tools/lean/TM/DialogueFind.lean` finds the lists. It guesses the answers from behind and
 puts wrong guesses right, and nothing about it has to be proved. `lean/HalvesFar.lean` (`still_running`, `native_decide`,
 `lean/check_far.sh`, about 10 minutes) then does 121 rounds from step 3,154,988, the last one on a word of 823,269 cells. The
 lengths of the words agree with `c/rounds.cpp` at every eighth round up to round 112.

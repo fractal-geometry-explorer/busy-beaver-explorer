@@ -48,12 +48,6 @@
   },
   {
    "level": "native",
-   "title": "No halt in the first 10<sup>15</sup> steps",
-   "text": "A run on blocks of 6 cells that takes the block behind the head along and crosses equal blocks in one move. Every move comes from a table that Lean checks, and the theorem that such a run stands for the machine's own steps holds for any machine. Evaluated by compiled code. It says nothing about later steps.",
-   "where": "<code>tools/lean/far/Runs.lean</code>, <code>tools/lean/TM/CarryRun.lean</code>"
-  },
-  {
-   "level": "native",
    "title": "No halt in the first 10<sup>5000</sup> steps",
    "text": "About 8,300 phases of the proved program on block lengths, with exact integers. What a group of blocks next to the long block does until something behind it is read depends on the group and on K mod 4 only; it is computed once and kept, and every kept result carries its proof for every list behind the group. n sweeps from a sample take at least n&sup2; steps. 12 minutes of compiled code. It says nothing about later steps.",
    "where": "<code>blank_runs_long</code>, <code>lean/MemoLong.lean</code>; <code>rnd_ok</code>, <code>go</code>, <code>ops_reach</code>, <code>count_sound</code>, <code>lean/MemoRun.lean</code>; checked by <code>lean/check_long.sh</code>"

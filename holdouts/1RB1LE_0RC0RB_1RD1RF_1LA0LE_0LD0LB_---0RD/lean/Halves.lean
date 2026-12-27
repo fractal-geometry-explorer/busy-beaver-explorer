@@ -1,5 +1,5 @@
 import Machine
-import DialogueFind
+import TM.DialogueFind
 
 /-!
 # The two rounds of 1RB1LE_0RC0RB_1RD1RF_1LA0LE_0LD0LB_---0RD, followed in Lean
@@ -7,7 +7,7 @@ import DialogueFind
 At the start of a round the tape is a fixed left end of 73 cells (`left false` or `left true`), then a word `w`, then blank
 tape, and the head is on the ninth cell in state E (`rcfg`).  The left end works by itself (`leftRun`): it enters `w` with a
 fixed dialogue (`visits`), adds `011011` in front of `w` and becomes the other left end.  What the dialogue does to `w` is
-followed by `half` (`Dialogue.lean`).  `far_sound`: if `far` does its rounds, the machine is still running
+followed by `half` (`TM.Dialogue`).  `far_sound`: if `far` does its rounds, the machine is still running
 after them, and one of them alone took at least 2^M - 1 steps.
 -/
 
@@ -127,7 +127,7 @@ theorem wordAt_sound (n : Nat) (w : List Bool) (h : wordAt n = some w) : steps n
 /-- `r` rounds from step `n` on, with blocks of nine cells. -/
 def farBlank (n r : Nat) : Option Nat :=
   match wordAt n with
-  | some w => far (env 9) r true w ⟨{}, #[.D, .D, .E, .A, .A, .D, .D, .D, .E, .A, .A, .D], #[], 0⟩ 0
+  | some w => far (env 9) r true w { pred := {}, dflt := #[.D, .D, .E, .A, .A, .D, .D, .D, .E, .A, .A, .D], lev := #[] } 0
   | none => none
 
 theorem farBlank_sound (n₀ r M : Nat) (hM : M ≠ 0) (h : farBlank n₀ r = some M) :

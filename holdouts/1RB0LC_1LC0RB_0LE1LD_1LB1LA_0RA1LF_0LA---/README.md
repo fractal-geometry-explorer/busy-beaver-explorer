@@ -64,6 +64,17 @@ the old run, and the same whole tape after each of its 58 jumps, up to step 3·1
 **Open:** a closed form for P on the words that occur, for the counter of the cycles, and whether
 `1 1 C>0` can ever occur.
 
+## A long run in Lean: no halt in 10^300 steps (27 December 2026)
+
+`lean/FarRun.lean` (`still_running`, `native_decide`, `lean/check_far.sh`, about 2 minutes) follows the run from blank tape. The
+tape is cut in front of the head, and the visits of the head to the right half and to the left half are two lists that answer
+each other. On this machine these lists are very short once repeated words are counted: after 10^7 steps the list at any
+place has at most about 170 letters. Where the visits at the cut repeat a word, all the copies are taken at once and each half
+is followed through its blocks of eight cells. The program is `tools/lean/TM/Duet.lean` with `TM/Dialogue.lean`, proved right
+for every machine (`farBlank_sound`, kernel); only the choice of the cuts and words is unproved, and a wrong choice can only make
+the check fail. The number of repetitions doubles about every two such jumps, and the time grows roughly like its exponent
+to the power 2.8.
+
 ## Status
 
 Open.
@@ -113,6 +124,7 @@ in closed form.
 
 ```sh
 . /etc/profile.d/lean.sh && holdouts/1RB0LC_1LC0RB_0LE1LD_1LB1LA_0RA1LF_0LA---/lean/check.sh
+holdouts/1RB0LC_1LC0RB_0LE1LD_1LB1LA_0RA1LF_0LA---/lean/check_far.sh    # 10^300 steps, about 2 minutes
 ./tmrun 1RB0LC_1LC0RB_0LE1LD_1LB1LA_0RA1LF_0LA--- 20000000000 at B L 1500
 ```
 
