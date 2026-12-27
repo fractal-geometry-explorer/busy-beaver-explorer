@@ -1,0 +1,14 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "proof",
+ "title": "Lookalike tapes of the counter of counters that halt",
+ "text": "For the four holdouts that follow the table of 1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RD---_0RC0LA: the last open condition does not hold for every tape. Lean proves that made-up tapes which begin exactly like the two real ones halt, after 65,051 and 34,393 steps. So a proof that these machines run for ever has to use more than the far end of the tape and the rules of a round. The real tapes look different behind their far ends, and all four machines stay open.",
+ "rests": "Lean kernel; later rounds by script",
+ "machines": [
+  "1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RD---_0RC0LA",
+  "1RB0RE_1LC0RA_0LD1LB_1LA1LF_0LB0RD_0LB---",
+  "1RB---_0RC1RA_1RD1RF_1LE0LF_1RB0LD_0RE0LC",
+  "1RB0LD_0RC1RA_1RD1RF_1LA0LE_0RA0LC_0RA---"
+ ]
+}

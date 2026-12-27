@@ -909,11 +909,45 @@ A and 2 of E have another far end). The certificate of `lean/FarCert.lean` or th
 a tape without them. So in the part of the next tape that `tau` writes, at most that many clusters end in `3.3` (`ends_few`). In 12 rounds
 of both starts (words cut to 60 tokens) there was at most one, with up to 6 of these digits in the tape before.
 
-**What is still open.** The race is now a condition on one word: the margin along `T` must last in every round. For that a gap must be shorter
+**What is left.** The race is now a condition on one word: the margin along `T` must last in every round. For that a gap must be shorter
 than the margin in front of it. `run_bound` bounds a gap by a constant times 2 to the size beyond it, and the margin grows by the same powers
 of 2 and once more for every cluster that does not end in `3.3`. So deep in the tape there is room, as long as the good clusters
-outnumber the bad ones. Bad ones are now bounded by the digits, but the good ones are not yet bounded from below: near the far end the gaps close
-and clusters merge.
+outnumber the bad ones. Bad ones are now bounded by the digits, but the good ones are not bounded from below: near the far end the gaps close
+and clusters merge. The next section shows that no bound holds for every tape.
+
+### Made-up tapes with the real far ends that halt (27 December 2026)
+
+Do enough other clusters come before each long gap in every round? **Not for every tape of the usual tokens, and there the machine can really
+halt.** The tapes below are overflow frames `1.4 T` on a used-up old tape, written farthest first.
+
+**In the kernel** (`lean/Halting.lean`, run step by step on finite lists):
+
+| tape behind `1.4` | halts after |
+|---|---|
+| `P W` | 801 steps |
+| `a w f w w f` W^40 `P` W^3 `P` W^2 `P W` (`halts_A`) | 65,051 steps |
+| `g f f` W^30 `P W P W` (`halts_G`) | 34,393 steps |
+
+The last two begin with the two far ends of `race_far`, the ones both real starts have in every later round we computed. Behind them comes one long gap,
+which uses up the margin of 15 or 13, and then clusters that end in `3.3`. So `not_all`: for neither far end does the machine run for ever from
+every overflow that begins with it. Longer real far ends do not help: `a w f w w f w w w` W^42 `P W P P W` halts after 68,387 steps, and
+`g f f w w w w f` W^56 `P` W^4 `P W P W` after 115,349 (`py/halting_tapes.py steps`).
+
+**Later rounds are not safe either** (by script, `py/halting_tapes.py rounds`):
+
+- `w a` W^10 `d` W^9 `F` W^10 `w F` W^3 wins the race in three rounds and loses it in the fourth, after 50 passes. By then the
+  tape begins with `a w f P P W P W w f w w P`: several clusters in a row that end in `3.3`. The result is the same with 36, 60 or 90 runs kept
+  between the rounds.
+- `F` W^8 `a d` W^2 `P` W^10 `d d` W^5 `P` W^10 `w P` W^2 `P w` W^2 `P w` W^5 `f` W^2 loses round 1 but stays readable, wins round 2, and in round 3
+  the old tape becomes unreadable. The machine itself, run step by step, halts after 1,192,966,687 steps.
+
+A lost race alone is not a halt. In samples of made-up tapes most lost rounds left an old tape that still reads (`K` of `lean/Close.lean`),
+and the machine went on. We have no tape that wins every round before the one in which it halts, and none was found in about 2,000 tries.
+
+**What this means for a proof.** Two things are certain now. The tokens, the far end and the rules of a pass or a round cannot be
+enough, because all of them also hold for tapes that halt. And a proof that the two starts run for ever must use what stands behind their far ends:
+long walls with mostly single `3.3`'s in them, where a token follows most of the `3.3`'s, so that they do double the margin. `far_margin` checks exactly
+this for the words of round 16. What is missing is a property of these words that one round hands on to the next and that the tapes above do not have.
 
 ### Each epoch start reads only a short window of the old tape (27 December 2026)
 
