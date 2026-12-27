@@ -116,7 +116,14 @@ with N the long block. For example at step 547,364,700: `1^1 [19] 1^19 [13] 1^25
   `lean/NewBlock.lean` has the other round end, where a gap with a flaw turns into the next block, in two of its six cases (three remainders of the
   gap mod 3, two forms): behind a row that ends in a run, `(10)^(3a+4) 11 01010 1011` and `(10)^(3a+3) 111 01010 11` both become the block `1^(6a+14)`, and the run
   gets a new mark. So a block of 6m+14 ones becomes a gap of 4m+10 pairs, and n pairs become a block of about 2n ones: 4/3 per round. In the other four cases a second
-  mark appears inside the new block (the real run meets such a case at step 346,890). These cases, and rows with more than one mark, are not done.
+  mark appears inside the new block (the real run meets such a case at step 346,890).
+- **Rows with several marks (Lean, 27 December 2026).** `lean/ManyMarks.lean`, for all sizes. Let `L (10)^(g+4) 110 (10)^y` be a mark with a used-up run. If L sends the
+  head back in B, the head bounces off the mark and goes into L a second time. Back in B again, the mark goes and the gaps join: `L'' (10)^(g+y+3)` (`turn_merge`; in the real run
+  gaps 26 and 21 become 46 this way). Back in E with `(100)^2` at the end of L'', the gap becomes a run with a new mark left of it (`turn_split0/1`), and with a second mark
+  inside if g is 2 mod 3 (`turn_split2`). A single `100` behind a gap that is 0 mod 3, left out above, also gives two marks (`turn_two_marks`). `block_H0`, `block_H2`,
+  `block_K1`, `block_K2` are the four other cases of the step from the last gap to the next block. `py/check_many_marks.py` compares all of them with the plain machine.
+  Not covered: marks side by side, a mark with a gap below 4 (3 if the head comes back in E) left of it, runs with an odd number of `100` that the head has to cross,
+  and the second return in E when L does not end in a run.
 - **Small numbers matter exactly (heuristic).** `c/redraw.cpp` redraws all long stretches `1^n`, `(10)^n`, `(100)^n` on the
   tape again and again during a run, keeping remainders (mod 6, 6 and 2). With numbers kept exactly only below 7, 6 and 3,
   45 runs halt in 8.9·10^10 steps. Below 13, 12 and 6: none in 8.5·10^10 steps (one run in five or six was stopped
@@ -142,7 +149,7 @@ with N the long block. For example at step 547,364,700: `1^1 [19] 1^19 [13] 1^25
   a few continuations that all seem safe. A proof would have to show this for all sizes of the numbers.
 
 What is left: exact rules for the steps of this table (they depend on where in the list the marks are when the block is used
-up), the four cases of the round end that leave a second mark in the new block, and rows with several marks.
+up), the short list of row shapes not covered by `lean/ManyMarks.lean`, and an argument that these rules never lead to the halt.
 
 ## A fast exact simulator, and no late halt (26 December 2026)
 
