@@ -83,12 +83,12 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB0LC_0RC0RB_1LD0RE_0LE0LB_1LA1RF_0LD---</p>
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.</p>
-    <p class="asof">Status as of 20 November 2026.</p>
+    <p class="asof">Status as of 27 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
-      <p><b>The question is open.</b> The machine runs a base-5 counter written as markers between blocks; Lean proves its regular sweeps for all block lengths, and an exact fast simulator finds no halt in 10<sup>16</sup> steps. No tape is known on which it halts, and nothing here shows that the run never reaches one.</p>
+      <p><b>The question is open.</b> The machine runs a base-5 counter written as markers between blocks; Lean proves its regular sweeps for all block lengths, and an exact fast simulator finds no halt in 10<sup>16</sup> steps. Tapes of the same shape that halt are known, but they need two rare coincidences side by side, and the run has stayed far from even one.</p>
       <p><b>Proved bound.</b> Lean shows no halt in the first 10<sup>100</sup> steps: a run-length simulator, proved correct, that jumps over whole visits by the proved visit rule (<code>native_decide</code>).</p>
     </div>
   </section>
@@ -193,6 +193,16 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>python3 tools/py/bbtools/regaccel.py 1RB0LC_0RC0RB_1LD0RE_0LE0LB_1LA1RF_0LD--- 4 3601 mirror</code>; <code>holdouts/regaccel.json</code></p>
       </div>
       <div class="card">
+        <h3>No halt in 2,500 returns to the left end, nor later in the first blocks</h3>
+        <p>The family's exact map, extended to this table and checked against a step-by-step run to 10<sup>10</sup> steps, finds no halt in the first 2,500 returns of the head to the left end (about 10<sup>904</sup> steps). From there only the first 150 blocks were followed, to return number 10<sup>49.4</sup>: no halt there either. The smallest new drift b(i+1) &minus; 5&middot;b(i) made on the way is 557,182,948.</p>
+        <p class="where"><code>holdouts/1RB0LC_0RC0RB_1LD0RE_0LE0LB_1LA1RF_0LD---/py/detour.py</code>, <code>holdouts/1RB0LC_0RC0RB_1LD0RE_0LE0LB_1LA1RF_0LD---/data/front.json</code></p>
+      </div>
+      <div class="card">
+        <h3>Tapes that halt, and what they have in common</h3>
+        <p>Written as a list of blocks, the tape [6, 14, 64, 324] halts at step 1,292,284 (frame A, run step by step). A halt needs two neighbouring drifts near 0 at the same time: with one, none of 8,000 pairs halts; with two, exactly 10 of 7,749 combinations do, all with the first drift from &minus;8 to 0 and the second from &minus;10 to 4. In the 40 related machines one near-cancellation is enough.</p>
+        <p class="where"><code>holdouts/1RB0LC_0RC0RB_1LD0RE_0LE0LB_1LA1RF_0LD---/data/double.json</code>, <code>danger.json</code>, <code>c/leftend.c</code></p>
+      </div>
+      <div class="card">
         <h3>Related holdouts</h3>
         <p>The same table as 1RB1LF_1LC0RD_0LD0LC_1RE0LA_0RA0RC_0RE--- up to renaming and mirroring, started in another state; no common configuration in the first 10<sup>7</sup> steps of each. The same table as 1RB0LC_0RC0RE_1RD1LF_1LE0RA_0LA0LE_0RB--- up to renaming and mirroring, started in another state; no common configuration in the first 10<sup>7</sup> steps of each.</p>
         <p class="where"><code>holdouts/related.json</code>, written by <code>holdouts/related.py compute</code> (<code>tools/c/cfgmatch.c</code>, <code>tools/c/lockstep.c</code>)</p>
@@ -206,16 +216,16 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>tools/py/bbtools/triage.py</code></p>
       </div>
       <div class="card">
-        <h3>No halting configuration known</h3>
-        <p>None of 2,000 random short tapes of the same shape halts within 20,000 steps, and no merge of separated markers halts. Here F is entered on the detour of every regular E1 step and has read a 0 every time; nothing here shows a tape on which it would read a 1, nor that none is ever reached.</p>
-        <p class="where"><code>clusters.py</code></p>
+        <h3>A later halt has a chance below about 10<sup>-15</sup></h3>
+        <p>If merges make drifts spread evenly over their size, one later drift comes within 10 of 0 with a chance of about 2e-08. A halt needs two neighbours to do so together, about the square of that. This treats the two as independent.</p>
+        <p class="where">README, section of 27 December 2026</p>
       </div>
     </div>
     <h3><span class="tag t-open">open</span> Open</h3>
     <div class="cards">
       <div class="card open">
         <h3>Does it halt from blank tape?</h3>
-        <p>Only if two merges ever meet; a question about the long-run arithmetic of the counter.</p>
+        <p>Not known. It halts only if two neighbouring drifts nearly cancel at the same time, a question about the long-run arithmetic of the counter.</p>
       </div>
     </div>
   </section>
@@ -225,7 +235,8 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
 holdouts/1RB0LC_0RC0RB_1LD0RE_0LE0LB_1LA1RF_0LD---/lean/check.sh
 python3 holdouts/1RB0LC_0RC0RB_1LD0RE_0LE0LB_1LA1RF_0LD---/py/check.py
 python3 holdouts/1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0LC---/py/far.py 1RB0LC_0RC0RB_1LD0RE_0LE0LB_1LA1RF_0LD--- 1e16
-holdouts/1RB0LC_0RC0RB_1LD0RE_0LE0LB_1LA1RF_0LD---/lean/check_big.sh          # 10^100 steps, about 25 s</code></pre>
+holdouts/1RB0LC_0RC0RB_1LD0RE_0LE0LB_1LA1RF_0LD---/lean/check_big.sh          # 10^100 steps, about 25 s
+python3 holdouts/1RB0LC_0RC0RB_1LD0RE_0LE0LB_1LA1RF_0LD---/py/detour.py check 3e6</code></pre>
   </section>
   <footer>
     <p>Built by <code>tools/pages/build_status.py</code> from <code>holdouts/1RB0LC_0RC0RB_1LD0RE_0LE0LB_1LA1RF_0LD---/status.json</code>; edit that file and rebuild rather than editing this page.</p>
