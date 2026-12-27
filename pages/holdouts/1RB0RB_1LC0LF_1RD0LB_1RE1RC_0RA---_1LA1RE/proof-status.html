@@ -83,12 +83,12 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB0RB_1LC0LF_1RD0LB_1RE1RC_0RA---_1LA1RE</p>
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.</p>
-    <p class="asof">Status as of 5 December 2026.</p>
+    <p class="asof">Status as of 27 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
-      <p><b>Open, Collatz-like.</b> Between resets the machine is a plain bouncer, and Lean proves that every reset starts from a tape <code>1 1 0 (10)<sup>y</sup></code> and runs ternary rounds (the middle block grows 2, 8, 26, 80, &hellip;). How a reset ends (rounds nested inside gaps of 0s) is read off runs, not proved. Resets from y = 1461, 3158 and 5834 halt (no other y &lt; 3000); the orbit from blank tape (4, 38, 55, 144, &hellip;, 19656, 39352) avoids them as far as it has been followed.</p>
+      <p><b>Open, Collatz-like.</b> Between resets the machine is a plain bouncer, and Lean proves that every reset starts from a tape <code>1 1 0 (10)<sup>y</sup></code> and runs ternary rounds (the middle block grows 2, 8, 26, 80, &hellip;). How a reset ends (rounds nested inside gaps of 0s) is read off runs, not proved. Resets from y = 1461, 3158 and 5834 halt (no other y &lt; 3000); the orbit from blank tape (4, 38, 55, 144, &hellip;, 19656, 39352) avoids them as far as it has been followed. Since 27 December 2026 Lean proves that this run does not halt in the first 10<sup>20000</sup> steps.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -154,6 +154,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>This table is the table of 1RB0RF_1LC0RA_1LD1LB_0LE---_1LA0LA_1RE1LD in a mirror, states renamed, so the run from blank tape is that machine's run started in state E. That run reaches the round start <code>1 (01)^5 1 B&gt; 1 01</code> at step 76, and the block rules proved there apply: if they can be applied forever from it, this machine never halts (<code>not_halts_of_blocks</code>); if they reach a fatal word <code>W 0 0 | (q, 0)</code>, it halts (<code>halts_of_blocks</code>). Exactly (<code>halts_iff_blocks</code>): it halts if and only if those rules reach a word that no rule covers and the table halts from that word.</p>
         <p class="where"><code>lean/Mirror.lean</code>, with <code>lean/P10442/</code> copied from 1RB0RF_1LC0RA_1LD1LB_0LE---_1LA0LA_1RE1LD by its <code>py/port_siblings.py</code></p>
       </div>
+      <div class="card">
+        <h3>A whole block of zeros, and a whole block of 01, in one step</h3>
+        <p>The run of a fresh head block on endless zeros, computed once with a bottom that counts the zeros used, gives the state of every block with more zeros than that, whatever stands on its left. On a long block of 01 the head block restarts three times as big each time, and all restarts are one step (<code>x_chain</code>). Proved for every size.</p>
+        <p class="where"><code>jumpTo_next</code>, <code>x_chain</code>, <code>lean/ZeroRun.lean</code> of <code>holdouts/1RB0RF_1LC0RA_1LD1LB_0LE---_1LA0LA_1RE1LD</code></p>
+      </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
     <div class="cards">
@@ -161,6 +166,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>No halt in the first 10<sup>7</sup> steps</h3>
         <p>The same run, evaluated by compiled code.</p>
         <p class="where"><code>blank_runs_native</code>, <code>lean/Blank.lean</code></p>
+      </div>
+      <div class="card">
+        <h3>No halt in the first 10<sup>20000</sup> steps, in Lean</h3>
+        <p>About 2.1 million leaps of the block rules with these two jumps, evaluated by compiled code. The shared table is run from state E and carried over to this machine's own table (<code>mirror_run</code>, kernel).</p>
+        <p class="where"><code>long_run_mirrorE</code>, <code>lean/LongBound.lean</code> of <code>holdouts/1RB0RF_1LC0RA_1LD1LB_0LE---_1LA0LA_1RE1LD</code>, <code>check_long.sh</code></p>
       </div>
     </div>
     <h3><span class="tag t-comp">trusted</span> Computed, not proved</h3>
@@ -222,7 +232,8 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <pre><code>. /etc/profile.d/lean.sh      # after scripts/setup-lean.sh
 holdouts/1RB0RB_1LC0LF_1RD0LB_1RE1RC_0RA---_1LA1RE/lean/check.sh
 gcc -O2 -o triage tools/c/triage.c &amp;&amp; ./triage 1RB0RB_1LC0LF_1RD0LB_1RE1RC_0RA---_1LA1RE 1000000000
-gcc -O2 -o nq holdouts/1RB0RB_1LC0LF_1RD0LB_1RE1RC_0RA---_1LA1RE/c/nq.c &amp;&amp; ./nq 1RB0RB_1LC0LF_1RD0LB_1RE1RC_0RA---_1LA1RE 2 0 3000 | grep -v &#x27; Q &#x27;</code></pre>
+gcc -O2 -o nq holdouts/1RB0RB_1LC0LF_1RD0LB_1RE1RC_0RA---_1LA1RE/c/nq.c &amp;&amp; ./nq 1RB0RB_1LC0LF_1RD0LB_1RE1RC_0RA---_1LA1RE 2 0 3000 | grep -v &#x27; Q &#x27;
+holdouts/1RB0RF_1LC0RA_1LD1LB_0LE---_1LA0LA_1RE1LD/lean/check_long.sh   # about 3 minutes, 5 GB of memory</code></pre>
   </section>
   <footer>
     <p>Built by <code>tools/pages/build_status.py</code> from <code>holdouts/1RB0RB_1LC0LF_1RD0LB_1RE1RC_0RA---_1LA1RE/status.json</code>; edit that file and rebuild rather than editing this page.</p>

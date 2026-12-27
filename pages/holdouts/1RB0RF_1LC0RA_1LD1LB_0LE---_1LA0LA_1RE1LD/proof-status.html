@@ -83,12 +83,12 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB0RF_1LC0RA_1LD1LB_0LE---_1LA0LA_1RE1LD</p>
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.</p>
-    <p class="asof">Status as of 7 December 2026.</p>
+    <p class="asof">Status as of 27 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
-      <p><b>Open, reduced to a question about words of blocks.</b> The run is a sequence of cycles, from one block of n ones to the next: n = 2, 42, 160, &hellip;, about 10<sup>2102</sup> so far (3,641 cycles, no halt to about 10<sup>4205</sup> steps). Seen at the moments when a small head block <code>1 (01)^q 1^r</code> sits at the right end, the whole run, cycles, inner counters and E-phases alike, is a sequence of 30 block rules, each proved in Lean for every size; none of them can halt. A halt could only come from a configuration that no rule covers, and the run has not reached one. Every block of zeros in the run lives the beginning of one fixed run T (a fresh head block on endless zeros), so it halts the machine exactly when its size is one of a sparse list read off T (2, 28, 74, 114, 288, &hellip;); the question is whether the sizes the run makes ever hit that list.</p>
+      <p><b>Open, reduced to a question about words of blocks.</b> The run is a sequence of cycles, from one block of n ones to the next: n = 2, 42, 160, &hellip;, about 10<sup>2102</sup> so far (3,641 cycles, no halt to about 10<sup>4205</sup> steps). Seen at the moments when a small head block <code>1 (01)^q 1^r</code> sits at the right end, the whole run, cycles, inner counters and E-phases alike, is a sequence of 30 block rules, each proved in Lean for every size; none of them can halt. A halt could only come from a configuration that no rule covers, and the run has not reached one. Every block of zeros in the run lives the beginning of one fixed run T (a fresh head block on endless zeros), so it halts the machine exactly when its size is one of a sparse list read off T (2, 28, 74, 114, 288, &hellip;); the question is whether the sizes the run makes ever hit that list. Since 27 December 2026 Lean proves that this run does not halt in the first 10<sup>20000</sup> steps.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -155,6 +155,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>Words of blocks and (q, r) encode the round starts <code>0^inf W 1 B&gt; 1 (01)^q 1^r 0^inf</code>; the block rules are a Lean relation <code>Move</code>, each case proved to be a positive run of the machine (<code>Move.reaches</code>), and the run reaches the first round start (<code>1 (01)^3</code>, 1, 0) at step 39. <code>not_halts_of_blocks</code>: if the block rules can be applied forever from there (up to rewriting the word without changing the tape), the machine never halts. <code>halts_of_blocks</code>: if they reach a fatal word <code>W 0 0 | (q, 0)</code> with W ending in 1, it halts (4q+8 steps later). Exactly (<code>halts_iff_blocks</code>): the machine halts if and only if the rules from there reach a word that no rule covers and the machine halts from that word; the fatal words are such words. So a halt can only happen at an uncovered word. The same two theorems hold for the holdouts 1RB1RE_0RC---_1RD0RD_1LE0LF_1RA0LD_1LC1RB and 1RB0RB_1LC0LF_1RD0LB_1RE1RC_0RA---_1LA1RE (this table started in C and E, mirrored), from their round starts at steps 126 and 76.</p>
         <p class="where"><code>lean/Blocks.lean</code>; <code>lean/Mirror.lean</code> of the two relatives, written by <code>py/port_siblings.py</code></p>
       </div>
+      <div class="card">
+        <h3>A whole block of zeros, and a whole block of 01, in one step</h3>
+        <p>The run of a fresh head block on endless zeros, computed once with a bottom that counts the zeros used, gives the state of every block with more zeros than that, whatever stands on its left. On a long block of 01 the head block restarts three times as big each time, and all restarts are one step (<code>x_chain</code>). Proved for every size.</p>
+        <p class="where"><code>jumpTo_next</code>, <code>x_chain</code>, <code>lean/ZeroRun.lean</code> of <code>holdouts/1RB0RF_1LC0RA_1LD1LB_0LE---_1LA0LA_1RE1LD</code></p>
+      </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
     <div class="cards">
@@ -162,6 +167,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>No halt in the first 10<sup>7</sup> steps</h3>
         <p>The same run, evaluated by compiled code.</p>
         <p class="where"><code>blank_runs_native</code>, <code>lean/Blank.lean</code></p>
+      </div>
+      <div class="card">
+        <h3>No halt in the first 10<sup>20000</sup> steps, in Lean</h3>
+        <p>About 2.1 million leaps of the block rules with these two jumps, evaluated by compiled code.</p>
+        <p class="where"><code>long_run_A</code>, <code>lean/LongBound.lean</code> of <code>holdouts/1RB0RF_1LC0RA_1LD1LB_0LE---_1LA0LA_1RE1LD</code>, <code>check_long.sh</code></p>
       </div>
     </div>
     <h3><span class="tag t-comp">trusted</span> Computed, not proved</h3>
@@ -255,7 +265,8 @@ holdouts/1RB0RF_1LC0RA_1LD1LB_0LE---_1LA0LA_1RE1LD/lean/check.sh
 gcc -O2 -o triage tools/c/triage.c &amp;&amp; ./triage 1RB0RF_1LC0RA_1LD1LB_0LE---_1LA0LA_1RE1LD 1000000000
 gcc -O2 -o cycles holdouts/1RB0RF_1LC0RA_1LD1LB_0LE---_1LA0LA_1RE1LD/c/cycles.c &amp;&amp; ./cycles 60000000000
 g++ -O2 -o wrsim holdouts/1RB0RF_1LC0RA_1LD1LB_0LE---_1LA0LA_1RE1LD/c/wrsim.cpp &amp;&amp; ./wrsim 1RB0RF_1LC0RA_1LD1LB_0LE---_1LA0LA_1RE1LD 01 1e30 1500 10000000 &gt; ev.txt &amp;&amp; python3 holdouts/1RB0RF_1LC0RA_1LD1LB_0LE---_1LA0LA_1RE1LD/py/counter.py ev.txt
-gcc -O2 -o plainev holdouts/1RB0RF_1LC0RA_1LD1LB_0LE---_1LA0LA_1RE1LD/c/plainev.c &amp;&amp; ./plainev 1RB0RF_1LC0RA_1LD1LB_0LE---_1LA0LA_1RE1LD 3000000000 100000 &gt; p.txt &amp;&amp; ./wrsim 1RB0RF_1LC0RA_1LD1LB_0LE---_1LA0LA_1RE1LD 01 3e9 100 100000 0 1000000000 &gt; w.txt &amp;&amp; python3 holdouts/1RB0RF_1LC0RA_1LD1LB_0LE---_1LA0LA_1RE1LD/py/wrcheck.py w.txt p.txt</code></pre>
+gcc -O2 -o plainev holdouts/1RB0RF_1LC0RA_1LD1LB_0LE---_1LA0LA_1RE1LD/c/plainev.c &amp;&amp; ./plainev 1RB0RF_1LC0RA_1LD1LB_0LE---_1LA0LA_1RE1LD 3000000000 100000 &gt; p.txt &amp;&amp; ./wrsim 1RB0RF_1LC0RA_1LD1LB_0LE---_1LA0LA_1RE1LD 01 3e9 100 100000 0 1000000000 &gt; w.txt &amp;&amp; python3 holdouts/1RB0RF_1LC0RA_1LD1LB_0LE---_1LA0LA_1RE1LD/py/wrcheck.py w.txt p.txt
+holdouts/1RB0RF_1LC0RA_1LD1LB_0LE---_1LA0LA_1RE1LD/lean/check_long.sh   # about 3 minutes, 5 GB of memory</code></pre>
   </section>
   <footer>
     <p>Built by <code>tools/pages/build_status.py</code> from <code>holdouts/1RB0RF_1LC0RA_1LD1LB_0LE---_1LA0LA_1RE1LD/status.json</code>; edit that file and rebuild rather than editing this page.</p>

@@ -73,6 +73,12 @@ that word. Its `py/handsim.py` with START = E follows them (no uncovered word in
 
 * 7 December 2026: every block of zeros of this run lives the beginning of one fixed run T, and halts exactly when its size is c+2 for a restart or spawn point c of T (see [1RB0RF_1LC0RA_1LD1LB_0LE---_1LA0LA_1RE1LD](../1RB0RF_1LC0RA_1LD1LB_0LE---_1LA0LA_1RE1LD/README.md), section "One trajectory behind every near miss"). With that exact jump the shared block rules run from this machine's start through 3,710 cycles, to about 10^4196 steps, with no block of a halting size (`py/farrun.py E` there, `runs/tgram-far-E.json`).
 
+## Whole blocks of zeros in Lean: 10^20000 steps for three machines (27 December 2026)
+
+**Lean, with compiled code: this machine does not halt in its first 10^20000 steps from blank tape** (`long_run_mirrorE` in `lean/LongBound.lean` of [1RB0RF_1LC0RA_1LD1LB_0LE---_1LA0LA_1RE1LD](../1RB0RF_1LC0RA_1LD1LB_0LE---_1LA0LA_1RE1LD/README.md)). Before this, Lean had 10^7 steps. The proof runs the
+shared table from state E, with two jumps that are theorems for every size: over a whole block of zeros, and over all restarts on a block of 01. `mirror_run` carries the run over to this machine's own table.
+It stays open, and the odds do not change. Details are in the section with the same title there.
+
 ## For later
 
 - Prove the nested phase from N(P, M) (the end of the top-level rounds is done, `lean/Reset.lean`): the same rounds

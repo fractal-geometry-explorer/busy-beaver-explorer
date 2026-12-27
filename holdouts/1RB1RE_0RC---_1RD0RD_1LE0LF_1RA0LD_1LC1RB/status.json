@@ -10,9 +10,9 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 14 December 2026.",
+ "asof": "Status as of 27 December 2026.",
  "verdict": [
-  "<b>The question is open, and Collatz-like.</b> The machine is a single drain mechanism used at every scale, and every rule of it is proved in Lean for all sizes and chained into one map, together with the two ways it can halt: a drain that ends exactly three cells short of the block on its right. At the top level that cannot happen; inside the gaps the run makes it happens for a sparse set of gap sizes (3, 29, 75, 115, 289, &hellip;), and whether the run ever makes a gap of such a size is a question about its own counter. Since 12 November there is also a reduction with nothing assumed: the machine halts from blank tape if and only if a <em>hybrid</em> map halts, which is the chained map wherever its rules apply and plain machine steps on the nodes they do not cover (<code>halts_iff_hybrid</code>). The chained map was stuck for the first time at move 98,042,680, a node the copy of the run inside every large gap meets again; since 14 December five more cases cover that node (Lean), and the orbit has been followed to 2.7&middot;10<sup>20</sup> moves with no other uncovered node."
+  "<b>The question is open, and Collatz-like.</b> The machine is a single drain mechanism used at every scale, and every rule of it is proved in Lean for all sizes and chained into one map, together with the two ways it can halt: a drain that ends exactly three cells short of the block on its right. At the top level that cannot happen; inside the gaps the run makes it happens for a sparse set of gap sizes (3, 29, 75, 115, 289, &hellip;), and whether the run ever makes a gap of such a size is a question about its own counter. Since 12 November there is also a reduction with nothing assumed: the machine halts from blank tape if and only if a <em>hybrid</em> map halts, which is the chained map wherever its rules apply and plain machine steps on the nodes they do not cover (<code>halts_iff_hybrid</code>). The chained map was stuck for the first time at move 98,042,680, a node the copy of the run inside every large gap meets again; since 14 December five more cases cover that node (Lean), and the orbit has been followed to 2.7&middot;10<sup>20</sup> moves with no other uncovered node. Since 27 December 2026 Lean proves that this run does not halt in the first 10<sup>20000</sup> steps."
  ],
  "halting_odds": {
   "asof": "8 December 2026",
@@ -185,6 +185,18 @@
    "where": "<code>holdouts/1RB0RF_1LC0RA_1LD1LB_0LE---_1LA0LA_1RE1LD/py/farrun.py C</code>, <code>runs/tgram-far-C.json</code> there"
   },
   {
+   "level": "kernel",
+   "title": "A whole block of zeros, and a whole block of 01, in one step",
+   "text": "The run of a fresh head block on endless zeros, computed once with a bottom that counts the zeros used, gives the state of every block with more zeros than that, whatever stands on its left. On a long block of 01 the head block restarts three times as big each time, and all restarts are one step (<code>x_chain</code>). Proved for every size.",
+   "where": "<code>jumpTo_next</code>, <code>x_chain</code>, <code>lean/ZeroRun.lean</code> of <code>holdouts/1RB0RF_1LC0RA_1LD1LB_0LE---_1LA0LA_1RE1LD</code>"
+  },
+  {
+   "level": "native",
+   "title": "No halt in the first 10<sup>20000</sup> steps, in Lean",
+   "text": "About 2.1 million leaps of the block rules with these two jumps, evaluated by compiled code. The shared table is run from state C and carried over to this machine's own table (<code>mirror_run</code>, kernel).",
+   "where": "<code>long_run_mirrorC</code>, <code>lean/LongBound.lean</code> of <code>holdouts/1RB0RF_1LC0RA_1LD1LB_0LE---_1LA0LA_1RE1LD</code>, <code>check_long.sh</code>"
+  },
+  {
    "level": "open",
    "title": "Does it halt from blank tape?",
    "text": "Not known, and Collatz-like. It halts if and only if a drain somewhere ends exactly three cells short of the block to its right; at the top level that cannot happen, so it needs one of the gaps the run makes to have a fatal size for a run started from scratch, and both sequences come from the same counter. The fatal sizes thin out while the gaps grow, so a hit looks unlikely; nothing proves it never comes. The rules are chained in Lean (<code>lean/Chain.lean</code>): the orbit of that map does reach a node no rule covers (move 98,042,680, and again in every large gap), so the question is whether the <em>hybrid</em> run (<code>halts_iff_hybrid</code>), which falls back to machine steps on such nodes, reaches <code>halt</code>.",
@@ -200,15 +212,16 @@
  "check": [
   ". /etc/profile.d/lean.sh      # after scripts/setup-lean.sh",
   "holdouts/1RB1RE_0RC---_1RD0RD_1LE0LF_1RA0LD_1LC1RB/lean/check.sh",
-  "gcc -O2 -o triage tools/c/triage.c && ./triage 1RB1RE_0RC---_1RD0RD_1LE0LF_1RA0LD_1LC1RB 1000000000"
+  "gcc -O2 -o triage tools/c/triage.c && ./triage 1RB1RE_0RC---_1RD0RD_1LE0LF_1RA0LD_1LC1RB 1000000000",
+  "holdouts/1RB0RF_1LC0RA_1LD1LB_0LE---_1LA0LA_1RE1LD/lean/check_long.sh   # about 3 minutes, 5 GB of memory"
  ],
  "explainer": {
   "lede": "Nobody knows, but the question is now sharp. Every move of this machine is one rule, proved in Lean for all sizes, and the run is a copy of itself nested in the gaps it makes. It halts only if one of those gaps has one of a few fatal sizes. This page runs the real machine in your browser and explains the mechanism.",
   "facts": [
    {
-    "level": "trusted",
-    "value": "1.60&middot;10<sup>38</sup> steps",
-    "text": "No halt in the run-length accelerator (proved cycle jumps, blocks of 2, a back symbol)."
+    "level": "native",
+    "value": "10<sup>20000</sup> steps",
+    "text": "No halt, proved in Lean with compiled code."
    },
    {
     "level": "kernel",
@@ -308,6 +321,16 @@
     ]
    },
    {
+    "id": "zeros",
+    "eyebrow": "The long run",
+    "heading": "Two jumps, and 10^20000 steps",
+    "html": [
+     "<p>Every block of zeros is born in the same way, with a fresh small head block beside it. What happens next does not depend on the size of the block until its zeros run out. So one run on endless zeros, kept in a log, tells what becomes of every block.</p>",
+     "<p>On a long row of 01 the head block starts again and again, each time three times as big. All of these restarts are one step as well.</p>",
+     "<p>Lean proves both jumps for every size. With them the machine is followed for more than 10<sup>20000</sup> steps in about a minute. It does not halt there, but nothing here says that it never will.</p>"
+    ]
+   },
+   {
     "id": "related-machines",
     "eyebrow": "Family",
     "heading": "Related machines",
@@ -318,7 +341,7 @@
    }
   ]
  },
- "summary": "One drain mechanism at every scale: a block of 1s is drained into pairs, the same sweep runs a ternary counter, and a drain of the wrong parity wipes its block into a gap where a copy of the whole run restarts; it halts only if a gap has one of a sparse set of fatal sizes (3, 29, 75, 115, 289, ...), open and Collatz-like. Accelerated run: no halt in 1.60e38 steps.",
+ "summary": "One drain mechanism at every scale: a block of 1s is drained into pairs, the same sweep runs a ternary counter, and a drain of the wrong parity wipes its block into a gap where a copy of the whole run restarts; it halts only if a gap has one of a sparse set of fatal sizes (3, 29, 75, 115, 289, ...), open and Collatz-like. Accelerated run: no halt in 1.60e38 steps. No halt in 10^20000 steps (Lean, compiled code).",
  "family": "self-similar drain (nested ternary counter)",
  "decision": "open"
 }

@@ -264,6 +264,34 @@ exact, one fixed run, but that run is not a substitution.
   10^-1000. A decision has to be a proof; the route is to control where T's restart positions c fall against the
   sizes T and the outer cycle make, which are both values of the same ternary map.
 
+## Whole blocks of zeros in Lean: 10^20000 steps for three machines (27 December 2026)
+
+**Lean, with compiled code: none of the three machines with this table halts in its first 10^20000 steps from blank tape.** They are this machine, `1RB1RE_0RC---_1RD0RD_1LE0LF_1RA0LD_1LC1RB` (this table
+in a mirror, started in state C) and `1RB0RB_1LC0LF_1RD0LB_1RE1RC_0RA---_1LA1RE` (started in state E). Until now Lean had 10^7 steps, and the unproved program `py/farrun.py` about 10^4200.
+All three stay open.
+
+Two jumps make this possible. Both are theorems for every size:
+
+* **A block of zeros at once** (`jumpTo_next`). This is the run T of the section above. `lean/ZeroRun.lean` runs T once with a *bottom* `H c` in place of the endless zeros, where c counts the zeros used
+  so far, and keeps its states in a log. A state of the log is right for every block of more than c zeros and for every word on its left (`Life`). So a new block of zeros goes straight to
+  the last state of the log that it can reach. T uses its own log for the blocks born inside it.
+* **A block of 01 at once** (`x_chain`). A head block (1, 2u − 2) on a long block of copies of 01 uses up its ones, restarts three times as big, and so on: after k restarts it is
+  (1, 2·3^k·u − 2), and u(3^k − 1) − k copies are gone. The older programs made these restarts one by one, and nearly all of their time went there.
+
+With both jumps the work grows only in proportion to the number of digits: about 31 leaps for each doubling of the step count, over the whole range that was run, and T needs about 9 states in its log
+for each doubling. The word on the left of the head block stays very short (0 to 7 blocks at the moments printed).
+
+- `lean/ZeroRun.lean` (kernel): `move_next` (the 30 block rules as one function on words, bottom included, with a lower bound for the steps of the rounds), the two jumps, and `Outer.steps_of`, which turns a
+  computed run into a number of steps without a halt. Every state is stored together with the proof that it is reached.
+- `lean/LongBound.lean` (compiled code, `check_long.sh`): `long_run_A`, `long_run_mirrorC` and `long_run_mirrorE`, about 2.1 million leaps each. The two mirrored machines are stated with their own tables.
+
+The limit is now memory (4 GB at 10^20000 steps, because T's log holds 600,000 states with numbers of up to 10,000 digits) and not time (one minute per machine). A halt still needs a block of zeros of
+exactly a halting size, so the odds of the section above do not change, and a longer run would not decide the machine.
+
+```sh
+holdouts/1RB0RF_1LC0RA_1LD1LB_0LE---_1LA0LA_1RE1LD/lean/check_long.sh   # about 3 minutes, 5 GB of memory
+```
+
 ## For later
 
 * A decision. The only halting round start found among small words is a stretch of exactly two zeros after a `1`
