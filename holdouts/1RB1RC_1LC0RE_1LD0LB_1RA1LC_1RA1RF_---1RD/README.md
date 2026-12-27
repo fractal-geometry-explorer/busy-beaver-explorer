@@ -109,11 +109,36 @@ of about 2n.
 - `lean/Bound.lean`: the first visit comes after 5 steps (kernel); 400,000 visits by compiled evaluation
   (`native_decide`) give **no halt in the first 476,559,944,612 steps** (`no_halt_far`).
 
+## The chain in Lean, and a bound of 10^(5.6*10^34) steps (27 December 2026)
+
+What the region does at every second visit can be told as questions and answers. The head part `aaa` asks the tape behind it once per
+double visit, and the answer is one of two patterns of crossings (`lean/Answer.lean`):
+
+    Al:  in A out D,  in A out D,  in C out B,  in E out B
+    Be:  in A out B,  in E out B,  in A out B,  in E out B,  in C out D
+
+- **One counter** (`lean/ChainCells.lean`, `ask_counter`): in front of any tape that answers in one of these ways, a counter in state s
+  answers too (Al for s = 0, 2; Be for s = 1, 3), moves on to s + 1 mod 4, and asks the tape behind it once, unless s = 0.
+- **The chain** (`chain_run`): of t questions a counter in state s hands on `pass s t = t + (s+3)/4 - (t+s+3)/4`, so what t questions do to
+  a chain of any length is a formula, and the junk behind it only sees how often it is asked.
+- **A fresh reservoir** (`far_chain`): M counters in state 3 let the first question through. After that the first counter is asked t times before
+  the junk is asked again, with 3^M (t + 1) >= 4^M.
+
+`plan` (`lean/Epoch.lean`) uses this from visit 1,482 on: it runs the 221 cells of junk alone through their 25,741,417 questions (about 4*10^9
+machine steps, instead of a pass over 2,987 cells each time), computes the 1,401,334,736,299,245,476,158,394,051,679,739,583 double visits this takes, and
+runs the visit of the event on the exact region. The block becomes 467,111,578,766,415,158,719,464,683,893,246,527 counters in state 3, the number
+that `c/chainrun.c` gives, and the new junk answers its first question. `plan_sound` proves in the kernel that this is a run of the
+machine; `lean/Far.lean` evaluates it (`native_decide`, two minutes, `lean/check_far.sh`): **no halt in the first 10^(56*10^33) steps**
+(`no_halt_far_far`).
+
+The junk of epoch 4 was also run on its own for 10^7 questions with a scratch C program: the head came no further than 180 of its 2,995 cells.
+
 ## Status
 
 Open (cryptid-like, but with an exact description of everything except the junk).
 
-- **Proved:** no halt in the first 476,559,944,612 steps (`native_decide`, `lean/Bound.lean`, above).
+- **Proved:** no halt in the first 10^(56*10^33) steps (`native_decide`, `lean/Far.lean`, above); the older bound of 476,559,944,612 steps is in
+  `lean/Bound.lean`.
 - **Kernel:** `lean/Blank.lean` (halting configurations; no halt in 10^4 steps).
 - **native_decide:** `lean/Blank.lean` (10^7 steps); `lean/Edge.lean`: every halt from blank tape is in state F with
   blank tape from the head on (`halt_at_edge`, `halts_iff_edge`). The closure check of the certificate is by
