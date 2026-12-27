@@ -89,7 +89,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <h2 id="h-short">In short</h2>
     <div class="verdict">
       <p><b>The question is open.</b> Lean proves the passes of the base-5 counter (each phase of the first gadget, and a carry into the second); the round ends follow a radix-5 pattern seen in simulation, but the step from one round end to the next, where blocks run out and are rebuilt, is not derived, so halting is not reduced to a map.</p>
-      <p><b>Proved bound.</b> Lean shows no halt in the first 10<sup>600</sup> steps: a run-length simulator, proved correct, that jumps over whole visits by the proved visit rule (<code>native_decide</code>).</p>
+      <p><b>Proved bound.</b> Lean shows no halt in the first 10<sup>5000</sup> steps: a run on lists of blocks, proved correct, in which a visit to all blocks is one operation (<code>native_decide</code>).</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -153,6 +153,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>No halt in the first 10<sup>600</sup> steps (run-length simulator with the proved visit rule)</h3>
         <p>A run-length simulator in Lean (<code>tools/lean/TM/RLE.lean</code>), proved to agree with the machine's semantics: the tape is kept as runs of words, a whole run is crossed at once when one copy is crossed by a bounded simulation, and a whole visit of the block counter is one jump by the proved closed form (<code>visit_closed</code>), counted as at least the visit's steps. Evaluated by compiled code (<code>native_decide</code>): 10<sup>30</sup> steps in <code>lean/Bound.lean</code> (part of <code>check.sh</code>, a few seconds), 10<sup>100</sup> in <code>lean/BoundBig.lean</code> (<code>check_big.sh</code>, about 30 s with the compiled code loaded by <code>tools/lean/check_native.sh</code>) and 10<sup>600</sup> in <code>lean/BoundFar.lean</code> (<code>check_far.sh</code>, about 30 minutes).</p>
         <p class="where"><code>bound_1e30</code>, <code>lean/Bound.lean</code>; <code>bound_big</code>, <code>lean/BoundBig.lean</code>; <code>bound_far</code>, <code>lean/BoundFar.lean</code></p>
+      </div>
+      <div class="card">
+        <h3>No halt in the first 10<sup>5000</sup> steps</h3>
+        <p>The run on lazy block lists of the family of forty, extended to this table: each block carries the change that the blocks after it still have to undergo, so a visit costs one operation however long the list is. Every move is proved to be a run of the machine, the detour E1 &rarr; F0 &rarr; D1 of this table included (<code>move_spec</code>). One evaluation by compiled code (<code>native_decide</code>, about 20 minutes); 10<sup>100</sup> steps take a second, and 10<sup>12</sup> steps are checked by Lean's kernel alone. It says nothing about later steps.</p>
+        <p class="where"><code>wall_far</code>, <code>lean/WallRunFar.lean</code>; <code>wall_native</code>, <code>wall_kernel</code>, <code>lean/WallRun.lean</code>; <code>tools/lean/TM/WallBlocks.lean</code>; checked by <code>lean/check_wall_far.sh</code></p>
       </div>
     </div>
     <h3><span class="tag t-comp">trusted</span> Computed, not proved</h3>
@@ -231,6 +236,7 @@ holdouts/1RB1LF_1LC0RD_0LD0LC_1RE0LA_0RA0RC_0RE---/lean/check.sh
 python3 holdouts/1RB1LF_1LC0RD_0LD0LC_1RE0LA_0RA0RC_0RE---/py/accel.py 1RB1LF_1LC0RD_0LD0LC_1RE0LA_0RA0RC_0RE--- 4 A 1.1e10 --hash 1e7 1e9 1e10
 gcc -O2 -I tools/c -o tapehash holdouts/1RB1LF_1LC0RD_0LD0LC_1RE0LA_0RA0RC_0RE---/c/tapehash.c &amp;&amp; ./tapehash 1RB1LF_1LC0RD_0LD0LC_1RE0LA_0RA0RC_0RE--- 10000636 1000004885 10000047652
 python3 holdouts/1RB1LF_1LC0RD_0LD0LC_1RE0LA_0RA0RC_0RE---/py/rounds.py 1e12 300
+holdouts/1RB1LF_1LC0RD_0LD0LC_1RE0LA_0RA0RC_0RE---/lean/check_wall_far.sh     # 10^5000 steps, about 20 minutes
 holdouts/1RB1LF_1LC0RD_0LD0LC_1RE0LA_0RA0RC_0RE---/lean/check_big.sh          # 10^100 steps, about 30 s
 holdouts/1RB1LF_1LC0RD_0LD0LC_1RE0LA_0RA0RC_0RE---/lean/check_far.sh          # 10^600 steps, about 30 minutes
 python3 holdouts/1RB0LC_0RC0RB_1LD0RE_0LE0LB_1LA1RF_0LD---/py/detour.py check 3e6</code></pre>

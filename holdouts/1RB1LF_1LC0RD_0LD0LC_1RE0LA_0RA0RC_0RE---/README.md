@@ -133,6 +133,12 @@ A run-length simulator in Lean (`tools/lean/TM/RLE.lean`), proved to agree with 
 - `lean/BoundBig.lean`: no halt in 10^100 steps (`bound_big`; `lean/check_big.sh`, about 30 s).
 - `lean/BoundFar.lean`: no halt in 10^600 steps (`bound_far`; `lean/check_far.sh`, about 30 minutes).
 
+- `lean/WallRun.lean` and `lean/WallRunFar.lean`: **no halt in 10^5000 steps** (`wall_far`; `lean/check_wall_far.sh`, about 20 minutes),
+  10^100 steps in a second (`wall_native`) and 10^12 by the kernel alone (`wall_kernel`). This is the lazy run of the family of forty
+  (`tools/lean/TM/WallBlocks.lean`): one visit is one operation, whatever the length of the list. Its table now has a second form with
+  this machine's detour (`OnD.detour`), and all its rules are proved for both forms. A halt needs `E` on a 1 with a 1 on its right; the run takes
+  every step outside the rules one by one, so such a moment would have stopped it.
+
 `check_big.sh` and `check_far.sh` compile the shared library and this folder's modules to C and load them into Lean (`tools/lean/check_native.sh`), which makes the evaluation about ten times faster; the proof is the same.
 
 <!-- end Lean runs -->
@@ -150,6 +156,7 @@ python3 holdouts/1RB0LC_0RC0RB_1LD0RE_0LE0LB_1LA1RF_0LD---/py/detour.py check 3e
 python3 holdouts/1RB1LF_1LC0RD_0LD0LC_1RE0LA_0RA0RC_0RE---/py/accel.py 1RB1LF_1LC0RD_0LD0LC_1RE0LA_0RA0RC_0RE--- 4 A 1.1e10 --hash 1e7 1e9 1e10
 gcc -O2 -I tools/c -o tapehash holdouts/1RB1LF_1LC0RD_0LD0LC_1RE0LA_0RA0RC_0RE---/c/tapehash.c && ./tapehash 1RB1LF_1LC0RD_0LD0LC_1RE0LA_0RA0RC_0RE--- 10000636 1000004885 10000047652
 python3 holdouts/1RB1LF_1LC0RD_0LD0LC_1RE0LA_0RA0RC_0RE---/py/rounds.py 1e12 300
+holdouts/1RB1LF_1LC0RD_0LD0LC_1RE0LA_0RA0RC_0RE---/lean/check_wall_far.sh     # 10^5000 steps, about 20 minutes
 holdouts/1RB1LF_1LC0RD_0LD0LC_1RE0LA_0RA0RC_0RE---/lean/check_big.sh     # 10^100 steps, about 30 s
 holdouts/1RB1LF_1LC0RD_0LD0LC_1RE0LA_0RA0RC_0RE---/lean/check_far.sh     # 10^600 steps, about 30 minutes
 ```

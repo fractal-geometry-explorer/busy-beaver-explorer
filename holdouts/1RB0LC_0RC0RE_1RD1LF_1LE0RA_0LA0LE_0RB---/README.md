@@ -79,6 +79,12 @@ A run-length simulator in Lean (`tools/lean/TM/RLE.lean`), proved to agree with 
 - `lean/Bound.lean`: no halt in 10^30 steps (`bound_1e30`, `native_decide`, a few seconds; part of `check.sh`).
 - `lean/BoundBig.lean`: no halt in 10^100 steps (`bound_big`; `lean/check_big.sh`, about 25 s).
 
+- `lean/WallRun.lean` and `lean/WallRunFar.lean`: **no halt in 10^5000 steps** (`wall_far`; `lean/check_wall_far.sh`, about 20 minutes),
+  10^100 steps in a second (`wall_native`) and 10^12 by the kernel alone (`wall_kernel`). This is the lazy run of the family of forty
+  (`tools/lean/TM/WallBlocks.lean`): one visit is one operation, whatever the length of the list. Its table now has a second form with
+  this machine's detour (`OnD.detour`), and all its rules are proved for both forms. A halt needs `E` on a 1 with a 1 on its right; the run takes
+  every step outside the rules one by one, so such a moment would have stopped it.
+
 `check_big.sh` and `check_far.sh` compile the shared library and this folder's modules to C and load them into Lean (`tools/lean/check_native.sh`), which makes the evaluation about ten times faster; the proof is the same.
 
 <!-- end Lean runs -->
@@ -93,6 +99,7 @@ A run-length simulator in Lean (`tools/lean/TM/RLE.lean`), proved to agree with 
 ```sh
 python3 holdouts/1RB0LC_0RC0RB_1LD0RE_0LE0LB_1LA1RF_0LD---/py/detour.py check 3e6      # a few seconds; also: events, danger, double, front
 . /etc/profile.d/lean.sh && holdouts/1RB0LC_0RC0RE_1RD1LF_1LE0RA_0LA0LE_0RB---/lean/check.sh
+holdouts/1RB0LC_0RC0RE_1RD1LF_1LE0RA_0LA0LE_0RB---/lean/check_wall_far.sh     # 10^5000 steps, about 20 minutes
 holdouts/1RB0LC_0RC0RE_1RD1LF_1LE0RA_0LA0LE_0RB---/lean/check_big.sh     # 10^100 steps, about 25 s
 ```
 

@@ -4,7 +4,8 @@ import TM.RLE
 # The marker counter `1RB0LC_0RC0RB_1LD0RE_0LE?LF_1LA0LB_???---`: a proved run with one operation per visit
 
 Forty holdouts (family F05) run this table, seen in frame A (states renamed, some mirrored); they differ in the cell `D`
-writes on a 1, in what `F` does on a 0, and in the state they start in.  The right half of the tape is mostly a list of
+writes on a 1, in what `F` does on a 0, and in the state they start in.  Three more run `1RB0LC_0RC0RB_1LD0RE_0LE0LB_1LA1RF_0LD---`
+(`OnD.detour`): there `E` on a 1 goes one cell right and comes back, which takes two steps more and halts if that cell is a 1.  The right half of the tape is mostly a list of
 blocks `(10)^b 1`, and the machine makes *visits* to it.  A visit to `[b1, ..., bk]` with large enough blocks of the
 right parity leaves `[b1 - 5, b2 - 18, b3 - 90, ..., bk + 12·5^(k-2)]` (`visit_closed`; proved before for each machine on
 its own in `lean/Family.lean`, here once for every table of the family).
@@ -31,10 +32,21 @@ inductive St where
   | A | B | C | D | E | F
   deriving DecidableEq, Repr
 
-/-- What the machines of the family differ in: the cell `D` writes on a 1, and what `F` does on a 0. -/
+/-- What `D` does on a 1: it writes a cell and goes left in `F`; or, in the table with the detour, it is `0LB`, and then
+`E` on a 1 is `1RF`. -/
+inductive OnD where
+  | wr (b : Bool)
+  | detour
+
+instance : Coe Bool OnD := ⟨.wr⟩
+
+/-- What the machines of the family differ in: what `D` does on a 1, and what `F` does on a 0. -/
 structure Var where
-  d1 : Bool
+  d1 : OnD
   f0 : Bool × Dir × St
+
+/-- The table with the detour (`f0` is not used then). -/
+def Var.det : Var := ⟨.detour, (false, .L, .D)⟩
 
 /-- The shared table (frame A) `1RB0LC_0RC0RB_1LD0RE_0LE?LF_1LA0LB_???---`. -/
 def trans (v : Var) : St → Bool → Option (Bool × Dir × St)
@@ -45,10 +57,16 @@ def trans (v : Var) : St → Bool → Option (Bool × Dir × St)
   | .C, false => some (true, .L, .D)
   | .C, true => some (false, .R, .E)
   | .D, false => some (false, .L, .E)
-  | .D, true => some (v.d1, .L, .F)
+  | .D, true => match v.d1 with
+    | .wr b => some (b, .L, .F)
+    | .detour => some (false, .L, .B)
   | .E, false => some (true, .L, .A)
-  | .E, true => some (false, .L, .B)
-  | .F, false => some v.f0
+  | .E, true => match v.d1 with
+    | .wr _ => some (false, .L, .B)
+    | .detour => some (true, .R, .F)
+  | .F, false => match v.d1 with
+    | .wr _ => some v.f0
+    | .detour => some (false, .L, .D)
   | .F, true => none
 
 variable (v : Var)
@@ -58,11 +76,16 @@ abbrev steps := TM.steps (trans v)
 variable {v : Var}
 
 
+/-- The two more steps that `E` on a 1 takes with the detour. -/
+def ex (v : Var) : Nat := match v.d1 with
+  | .wr _ => 0
+  | .detour => 2
+
 /-! ## The seven rules as bbtools.symtm proves them -/
 
 theorem push_raw (k : Nat) (L R : Tape) :
-    steps v (6 * k + 15) ⟨L, cons false (cons true (cons false (rep (k + 1) [true, false, true, false] (cons true (cons true (cons false (R))))))), .A⟩ = some ⟨rep (k + 1) [false, true, false, false] (cons true (L)), cons false (cons true (cons false (cons true (cons false (R))))), .A⟩ := by
-  have hn : 1 + (0 + ((k + 1) * 6 + (8))) = 6 * k + 15 := by omega
+    steps v (6 * k + 15 + ex v) ⟨L, cons false (cons true (cons false (rep (k + 1) [true, false, true, false] (cons true (cons true (cons false (R))))))), .A⟩ = some ⟨rep (k + 1) [false, true, false, false] (cons true (L)), cons false (cons true (cons false (cons true (cons false (R))))), .A⟩ := by
+  have hn : 1 + (0 + ((k + 1) * 6 + (8 + ex v))) = 6 * k + 15 + ex v := by omega
   have h0 : steps v 1 ⟨L, cons false (cons true (cons false (rep (k + 1) [true, false, true, false] (cons true (cons true (cons false (R))))))), .A⟩ = some ⟨cons true (L), cons true (cons false (rep (k + 1) [true, false, true, false] (cons true (cons true (cons false (R)))))), .B⟩ := rfl
   have h1 : steps v 0 ⟨cons true (L), cons true (cons false (rep (k + 1) [true, false, true, false] (cons true (cons true (cons false (R)))))), .B⟩ = some ⟨cons true (L), rep (k + 1) [true, false, true, false] (cons true (cons false (cons true (cons true (cons false (R)))))), .B⟩ := by
     simp only [steps_zero, show cons true (cons false (rep (k + 1) [true, false, true, false] (cons true (cons true (cons false (R)))))) = rep (k + 1) [true, false, true, false] (cons true (cons false (cons true (cons true (cons false (R)))))) from
@@ -70,7 +93,7 @@ theorem push_raw (k : Nat) (L R : Tape) :
   have c2 : ∀ L R : Tape, steps v 6 ⟨app [] L, app [true, false, true, false] R, .B⟩ = some ⟨app [] (app [false, true, false, false] L), R, .B⟩ := fun _ _ => rfl
   have h2 : steps v ((k + 1) * 6) ⟨cons true (L), rep (k + 1) [true, false, true, false] (cons true (cons false (cons true (cons true (cons false (R)))))), .B⟩ = some ⟨rep (k + 1) [false, true, false, false] (cons true (L)), cons true (cons false (cons true (cons true (cons false (R))))), .B⟩ :=
     cross_r (trans v) c2 (k + 1) (cons true (L)) (cons true (cons false (cons true (cons true (cons false (R))))))
-  have h3 : steps v 8 ⟨rep (k + 1) [false, true, false, false] (cons true (L)), cons true (cons false (cons true (cons true (cons false (R))))), .B⟩ = some ⟨rep (k + 1) [false, true, false, false] (cons true (L)), cons false (cons true (cons false (cons true (cons false (R))))), .A⟩ := rfl
+  have h3 : steps v (8 + ex v) ⟨rep (k + 1) [false, true, false, false] (cons true (L)), cons true (cons false (cons true (cons true (cons false (R))))), .B⟩ = some ⟨rep (k + 1) [false, true, false, false] (cons true (L)), cons false (cons true (cons false (cons true (cons false (R))))), .A⟩ := by rcases v with ⟨_ | _, _⟩ <;> rfl
   exact steps_congr (trans v) hn (steps_seq (trans v) h0 (steps_seq (trans v) h1 (steps_seq (trans v) h2 (h3))))
 
 theorem turn_raw (k : Nat) (L : Tape) :
@@ -94,33 +117,33 @@ theorem turn_raw (k : Nat) (L : Tape) :
   exact steps_congr (trans v) hn (steps_seq (trans v) h0 (steps_seq (trans v) h1 (steps_seq (trans v) h2 (steps_seq (trans v) h3 (steps_seq (trans v) h4 (steps_seq (trans v) h5 (h6)))))))
 
 theorem tail1_raw (q x : Nat) (L R : Tape) :
-    steps v (9) ⟨cons false (cons true (rep (q + 1) [false, false, false, true] (cons false (cons false (cons true (L)))))), cons true (cons false (rep (x + 1) [true, false] (cons true (R)))), .E⟩ = some ⟨cons true (rep (q) [false, false, false, true] (cons false (cons false (cons true (L))))), cons false (cons true (cons false (cons true (cons false (cons true (cons false (rep (x + 1) [true, false] (cons true (R))))))))), .A⟩ := by
-  have hn : 9 = 9 := by omega
-  have h0 : steps v 9 ⟨cons false (cons true (rep (q + 1) [false, false, false, true] (cons false (cons false (cons true (L)))))), cons true (cons false (rep (x + 1) [true, false] (cons true (R)))), .E⟩ = some ⟨cons true (rep (q) [false, false, false, true] (cons false (cons false (cons true (L))))), cons false (cons true (cons false (cons true (cons false (cons true (cons false (rep (x + 1) [true, false] (cons true (R))))))))), .A⟩ := rfl
+    steps v (9 + 2 * ex v) ⟨cons false (cons true (rep (q + 1) [false, false, false, true] (cons false (cons false (cons true (L)))))), cons true (cons false (rep (x + 1) [true, false] (cons true (R)))), .E⟩ = some ⟨cons true (rep (q) [false, false, false, true] (cons false (cons false (cons true (L))))), cons false (cons true (cons false (cons true (cons false (cons true (cons false (rep (x + 1) [true, false] (cons true (R))))))))), .A⟩ := by
+  have hn : 9 + 2 * ex v = 9 + 2 * ex v := by omega
+  have h0 : steps v (9 + 2 * ex v) ⟨cons false (cons true (rep (q + 1) [false, false, false, true] (cons false (cons false (cons true (L)))))), cons true (cons false (rep (x + 1) [true, false] (cons true (R)))), .E⟩ = some ⟨cons true (rep (q) [false, false, false, true] (cons false (cons false (cons true (L))))), cons false (cons true (cons false (cons true (cons false (cons true (cons false (rep (x + 1) [true, false] (cons true (R))))))))), .A⟩ := by rcases v with ⟨_ | _, _⟩ <;> rfl
   exact steps_congr (trans v) hn (h0)
 
 theorem tail2_raw (q x : Nat) (L R : Tape) :
-    steps v (15) ⟨cons true (rep (q + 1) [false, false, false, true] (cons false (cons false (cons true (L))))), cons true (cons false (rep (x + 1) [true, false] (cons true (R)))), .E⟩ = some ⟨cons true (cons false (cons false (cons true (rep (q) [false, false, false, true] (cons false (cons false (cons true (L)))))))), cons false (cons true (cons false (cons true (cons false (rep (x) [true, false] (cons true (R))))))), .A⟩ := by
-  have hn : 15 = 15 := by omega
-  have h0 : steps v 15 ⟨cons true (rep (q + 1) [false, false, false, true] (cons false (cons false (cons true (L))))), cons true (cons false (rep (x + 1) [true, false] (cons true (R)))), .E⟩ = some ⟨cons true (cons false (cons false (cons true (rep (q) [false, false, false, true] (cons false (cons false (cons true (L)))))))), cons false (cons true (cons false (cons true (cons false (rep (x) [true, false] (cons true (R))))))), .A⟩ := rfl
+    steps v (15 + 2 * ex v) ⟨cons true (rep (q + 1) [false, false, false, true] (cons false (cons false (cons true (L))))), cons true (cons false (rep (x + 1) [true, false] (cons true (R)))), .E⟩ = some ⟨cons true (cons false (cons false (cons true (rep (q) [false, false, false, true] (cons false (cons false (cons true (L)))))))), cons false (cons true (cons false (cons true (cons false (rep (x) [true, false] (cons true (R))))))), .A⟩ := by
+  have hn : 15 + 2 * ex v = 15 + 2 * ex v := by omega
+  have h0 : steps v (15 + 2 * ex v) ⟨cons true (rep (q + 1) [false, false, false, true] (cons false (cons false (cons true (L))))), cons true (cons false (rep (x + 1) [true, false] (cons true (R)))), .E⟩ = some ⟨cons true (cons false (cons false (cons true (rep (q) [false, false, false, true] (cons false (cons false (cons true (L)))))))), cons false (cons true (cons false (cons true (cons false (rep (x) [true, false] (cons true (R))))))), .A⟩ := by rcases v with ⟨_ | _, _⟩ <;> rfl
   exact steps_congr (trans v) hn (h0)
 
 theorem tail3_raw (q x : Nat) (L R : Tape) :
-    steps v (15) ⟨cons true (cons false (cons false (cons true (rep (q) [false, false, false, true] (cons false (cons false (cons true (L)))))))), cons true (cons false (rep (x + 1) [true, false] (cons true (R)))), .E⟩ = some ⟨cons true (cons false (cons true (rep (q) [false, false, false, true] (cons false (cons false (cons true (L))))))), cons false (cons true (cons false (cons true (cons false (rep (x) [true, false] (cons true (R))))))), .A⟩ := by
-  have hn : 15 = 15 := by omega
-  have h0 : steps v 15 ⟨cons true (cons false (cons false (cons true (rep (q) [false, false, false, true] (cons false (cons false (cons true (L)))))))), cons true (cons false (rep (x + 1) [true, false] (cons true (R)))), .E⟩ = some ⟨cons true (cons false (cons true (rep (q) [false, false, false, true] (cons false (cons false (cons true (L))))))), cons false (cons true (cons false (cons true (cons false (rep (x) [true, false] (cons true (R))))))), .A⟩ := rfl
+    steps v (15 + 2 * ex v) ⟨cons true (cons false (cons false (cons true (rep (q) [false, false, false, true] (cons false (cons false (cons true (L)))))))), cons true (cons false (rep (x + 1) [true, false] (cons true (R)))), .E⟩ = some ⟨cons true (cons false (cons true (rep (q) [false, false, false, true] (cons false (cons false (cons true (L))))))), cons false (cons true (cons false (cons true (cons false (rep (x) [true, false] (cons true (R))))))), .A⟩ := by
+  have hn : 15 + 2 * ex v = 15 + 2 * ex v := by omega
+  have h0 : steps v (15 + 2 * ex v) ⟨cons true (cons false (cons false (cons true (rep (q) [false, false, false, true] (cons false (cons false (cons true (L)))))))), cons true (cons false (rep (x + 1) [true, false] (cons true (R)))), .E⟩ = some ⟨cons true (cons false (cons true (rep (q) [false, false, false, true] (cons false (cons false (cons true (L))))))), cons false (cons true (cons false (cons true (cons false (rep (x) [true, false] (cons true (R))))))), .A⟩ := by rcases v with ⟨_ | _, _⟩ <;> rfl
   exact steps_congr (trans v) hn (h0)
 
 theorem tail4_raw (q x : Nat) (L R : Tape) :
-    steps v (15) ⟨cons true (cons false (cons true (rep (q) [false, false, false, true] (cons false (cons false (cons true (L))))))), cons true (cons false (rep (x + 1) [true, false] (cons true (R)))), .E⟩ = some ⟨cons true (cons true (rep (q) [false, false, false, true] (cons false (cons false (cons true (L)))))), cons false (cons true (cons false (cons true (cons false (rep (x) [true, false] (cons true (R))))))), .A⟩ := by
-  have hn : 15 = 15 := by omega
-  have h0 : steps v 15 ⟨cons true (cons false (cons true (rep (q) [false, false, false, true] (cons false (cons false (cons true (L))))))), cons true (cons false (rep (x + 1) [true, false] (cons true (R)))), .E⟩ = some ⟨cons true (cons true (rep (q) [false, false, false, true] (cons false (cons false (cons true (L)))))), cons false (cons true (cons false (cons true (cons false (rep (x) [true, false] (cons true (R))))))), .A⟩ := rfl
+    steps v (15 + 2 * ex v) ⟨cons true (cons false (cons true (rep (q) [false, false, false, true] (cons false (cons false (cons true (L))))))), cons true (cons false (rep (x + 1) [true, false] (cons true (R)))), .E⟩ = some ⟨cons true (cons true (rep (q) [false, false, false, true] (cons false (cons false (cons true (L)))))), cons false (cons true (cons false (cons true (cons false (rep (x) [true, false] (cons true (R))))))), .A⟩ := by
+  have hn : 15 + 2 * ex v = 15 + 2 * ex v := by omega
+  have h0 : steps v (15 + 2 * ex v) ⟨cons true (cons false (cons true (rep (q) [false, false, false, true] (cons false (cons false (cons true (L))))))), cons true (cons false (rep (x + 1) [true, false] (cons true (R)))), .E⟩ = some ⟨cons true (cons true (rep (q) [false, false, false, true] (cons false (cons false (cons true (L)))))), cons false (cons true (cons false (cons true (cons false (rep (x) [true, false] (cons true (R))))))), .A⟩ := by rcases v with ⟨_ | _, _⟩ <;> rfl
   exact steps_congr (trans v) hn (h0)
 
 theorem pop_raw (q : Nat) (L X : Tape) :
-    steps v (4 * q + 9) ⟨cons true (cons true (rep (q) [false, false, false, true] (cons false (cons false (cons true (L)))))), cons true (cons false (X)), .E⟩ = some ⟨L, cons true (cons false (cons true (cons false (cons true (cons false (cons true (rep (q) [false, true, false, true] (X)))))))), .E⟩ := by
-  have hn : 3 + (0 + ((q) * 4 + (6))) = 4 * q + 9 := by omega
-  have h0 : steps v 3 ⟨cons true (cons true (rep (q) [false, false, false, true] (cons false (cons false (cons true (L)))))), cons true (cons false (X)), .E⟩ = some ⟨cons false (cons false (cons true (rep (q) [false, false, false, true] (cons false (cons false (cons true (L))))))), cons false (X), .C⟩ := rfl
+    steps v (4 * q + 9 + ex v) ⟨cons true (cons true (rep (q) [false, false, false, true] (cons false (cons false (cons true (L)))))), cons true (cons false (X)), .E⟩ = some ⟨L, cons true (cons false (cons true (cons false (cons true (cons false (cons true (rep (q) [false, true, false, true] (X)))))))), .E⟩ := by
+  have hn : 3 + ex v + (0 + ((q) * 4 + (6))) = 4 * q + 9 + ex v := by omega
+  have h0 : steps v (3 + ex v) ⟨cons true (cons true (rep (q) [false, false, false, true] (cons false (cons false (cons true (L)))))), cons true (cons false (X)), .E⟩ = some ⟨cons false (cons false (cons true (rep (q) [false, false, false, true] (cons false (cons false (cons true (L))))))), cons false (X), .C⟩ := by rcases v with ⟨_ | _, _⟩ <;> rfl
   have h1 : steps v 0 ⟨cons false (cons false (cons true (rep (q) [false, false, false, true] (cons false (cons false (cons true (L))))))), cons false (X), .C⟩ = some ⟨rep (q) [false, false, true, false] (cons false (cons false (cons true (cons false (cons false (cons true (L))))))), cons false (X), .C⟩ := by
     simp only [steps_zero, show cons false (cons false (cons true (rep (q) [false, false, false, true] (cons false (cons false (cons true (L))))))) = rep (q) [false, false, true, false] (cons false (cons false (cons true (cons false (cons false (cons true (L))))))) from
       rep_rotate (q) [false, false, true] [false, false, false, true] [false, false, true, false] rfl (cons false (cons false (cons true (L))))]
@@ -181,7 +204,7 @@ def ctxL (q p : Nat) (L : Tape) : Tape :=
 /-- PUSH: the head crosses the first plain block `(10)^(2k+3)` and leaves it spread, `(1000)^k`, phase 1; the next
 block gains one. -/
 theorem push (k c : Nat) (L R : Tape) :
-    steps v (6 * k + 15) ⟨L, cons false (rep (2 * k + 3) [true, false] (cons true (rep (c + 1) [true, false] R))), .A⟩ =
+    steps v (6 * k + 15 + ex v) ⟨L, cons false (rep (2 * k + 3) [true, false] (cons true (rep (c + 1) [true, false] R))), .A⟩ =
       some ⟨ctxL k 1 L, cons false (rep (c + 2) [true, false] R), .A⟩ := by
   have e1 : rep (2 * k + 3) [true, false] (cons true (rep (c + 1) [true, false] R)) =
       cons true (cons false (rep (k + 1) [true, false, true, false] (cons true (cons true (cons false (rep c [true, false] R)))))) := by
@@ -209,31 +232,31 @@ theorem turn (k : Nat) (L : Tape) :
 
 /-- TAIL 1: back at a spread block of phase 1, one more `1000` is used, the phase becomes 2, the first block gains 3. -/
 theorem tail1 (q x : Nat) (L R : Tape) :
-    steps v 9 ⟨ctxL (q + 1) 1 L, cons true (cons false (rep (x + 1) [true, false] (cons true R))), .E⟩ =
+    steps v (9 + 2 * ex v) ⟨ctxL (q + 1) 1 L, cons true (cons false (rep (x + 1) [true, false] (cons true R))), .E⟩ =
       some ⟨ctxL q 2 L, cons false (rep (x + 4) [true, false] (cons true R)), .A⟩ :=
   tail1_raw q x L R
 
 /-- TAIL 2: phase 2 to 3, one `1000` used, the first block gains 1. -/
 theorem tail2 (q x : Nat) (L R : Tape) :
-    steps v 15 ⟨ctxL (q + 1) 2 L, cons true (cons false (rep (x + 1) [true, false] (cons true R))), .E⟩ =
+    steps v (15 + 2 * ex v) ⟨ctxL (q + 1) 2 L, cons true (cons false (rep (x + 1) [true, false] (cons true R))), .E⟩ =
       some ⟨ctxL q 3 L, cons false (rep (x + 2) [true, false] (cons true R)), .A⟩ :=
   tail2_raw q x L R
 
 /-- TAIL 3: phase 3 to 4, the first block gains 1. -/
 theorem tail3 (q x : Nat) (L R : Tape) :
-    steps v 15 ⟨ctxL q 3 L, cons true (cons false (rep (x + 1) [true, false] (cons true R))), .E⟩ =
+    steps v (15 + 2 * ex v) ⟨ctxL q 3 L, cons true (cons false (rep (x + 1) [true, false] (cons true R))), .E⟩ =
       some ⟨ctxL q 4 L, cons false (rep (x + 2) [true, false] (cons true R)), .A⟩ :=
   tail3_raw q x L R
 
 /-- TAIL 4: phase 4 to 5, the first block gains 1. -/
 theorem tail4 (q x : Nat) (L R : Tape) :
-    steps v 15 ⟨ctxL q 4 L, cons true (cons false (rep (x + 1) [true, false] (cons true R))), .E⟩ =
+    steps v (15 + 2 * ex v) ⟨ctxL q 4 L, cons true (cons false (rep (x + 1) [true, false] (cons true R))), .E⟩ =
       some ⟨ctxL q 5 L, cons false (rep (x + 2) [true, false] (cons true R)), .A⟩ :=
   tail4_raw q x L R
 
 /-- POP: at a spread block of phase 5 the head keeps going left; the block becomes plain again, `(10)^(2q+2)`. -/
 theorem pop (q : Nat) (L X : Tape) :
-    steps v (4 * q + 9) ⟨ctxL q 5 L, cons true (cons false X), .E⟩ =
+    steps v (4 * q + 9 + ex v) ⟨ctxL q 5 L, cons true (cons false X), .E⟩ =
       some ⟨L, cons true (cons false (rep (2 * q + 2) [true, false] (cons true X))), .E⟩ := by
   rw [rep_succ, alt_odd, rot01]
   exact pop_raw q L X
@@ -258,7 +281,7 @@ def go : Nat → List Nat → List Nat
   | n + 1, b :: c :: bs =>
     (b - 5) :: go n (bump 1 (go n (bump 1 (go n (bump 1 (go n (bump 3 (go n ((c + 1) :: bs)))))))))
 
-/-- Its exact step count. -/
+/-- Its step count: exact without the detour, and a lower bound with it. -/
 def goT : Nat → List Nat → Nat
   | _, [] => 0
   | _, [b] => 5 * b + 9
@@ -307,9 +330,9 @@ theorem go_pos : ∀ n l, clean n l → ∃ x X, go n l = (x + 1) :: X := by
     exact ⟨b - 6, _, by simp only [go]; congr 1; omega⟩
 
 /-- **The round rule for every depth.**  A clean visit to the plain blocks `l` turns them into `go n l` in
-`goT n l` steps, whatever the tape on the left. -/
+`goT n l` steps (or more, with the detour), whatever the tape on the left. -/
 theorem go_spec : ∀ n l, clean n l → ∀ L : Tape,
-    steps v (goT n l) ⟨L, cons false (enc l), .A⟩ = some ⟨L, cons true (cons false (enc (go n l))), .E⟩ := by
+    ReachGe (trans v) ⟨L, cons false (enc l), .A⟩ ⟨L, cons true (cons false (enc (go n l))), .E⟩ (goT n l) := by
   intro n
   induction n with
   | zero =>
@@ -321,7 +344,7 @@ theorem go_spec : ∀ n l, clean n l → ∀ L : Tape,
       have := turn (v := v) k L
       simp only [goT, go]
       rw [show 5 * (2 * k + 1) + 9 = 10 * k + 14 by omega]
-      exact this
+      exact .of_steps _ this
   | succ n ih =>
     intro l h L
     match l, h with
@@ -331,7 +354,7 @@ theorem go_spec : ∀ n l, clean n l → ∀ L : Tape,
       have := turn (v := v) k L
       simp only [goT, go]
       rw [show 5 * (2 * k + 1) + 9 = 10 * k + 14 by omega]
-      exact this
+      exact .of_steps _ this
     | b :: c :: bs, h =>
       have h' := h
       obtain ⟨hb, h7, hc, c0, c1, c2, c3, c4⟩ := h'
@@ -348,21 +371,21 @@ theorem go_spec : ∀ n l, clean n l → ∀ L : Tape,
       obtain ⟨x3, X3, e3⟩ := go_pos n l3 c3
       generalize hl4 : bump 1 (go n l3) = l4 at c4
       -- the pieces
-      have s0 := push (v := v) (j + 2) c' L (cons true (enc bs))
+      have s0 := ReachGe.of_steps _ (push (v := v) (j + 2) c' L (cons true (enc bs)))
       have r0 := ih l0 c0 (ctxL (j + 2) 1 L)
       rw [e0] at r0
-      have t1 := tail1 (v := v) (j + 1) x0 L (enc X0)
+      have t1 := ReachGe.of_steps _ (tail1 (v := v) (j + 1) x0 L (enc X0))
       have r1 := ih l1 c1 (ctxL (j + 1) 2 L)
       rw [e1] at r1
-      have t2 := tail2 (v := v) j x1 L (enc X1)
+      have t2 := ReachGe.of_steps _ (tail2 (v := v) j x1 L (enc X1))
       have r2 := ih l2 c2 (ctxL j 3 L)
       rw [e2] at r2
-      have t3 := tail3 (v := v) j x2 L (enc X2)
+      have t3 := ReachGe.of_steps _ (tail3 (v := v) j x2 L (enc X2))
       have r3 := ih l3 c3 (ctxL j 4 L)
       rw [e3] at r3
-      have t4 := tail4 (v := v) j x3 L (enc X3)
+      have t4 := ReachGe.of_steps _ (tail4 (v := v) j x3 L (enc X3))
       have r4 := ih l4 c4 (ctxL j 5 L)
-      have p5 := pop (v := v) j L (enc (go n l4))
+      have p5 := ReachGe.of_steps _ (pop (v := v) j L (enc (go n l4)))
       -- the lists the tails produce
       have f1 : cons false (rep (x0 + 4) [true, false] (cons true (enc X0))) = cons false (enc l1) := by
         rw [← hl1, e0]; rfl
@@ -394,9 +417,9 @@ theorem go_spec : ∀ n l, clean n l → ∀ L : Tape,
         rw [hl0, hl1, hl2, hl3, hl4]
         omega
       rw [hgo, hT]
-      have := steps_seq (trans v) s0 (steps_seq (trans v) r0 (steps_seq (trans v) t1 (steps_seq (trans v) r1 (steps_seq (trans v) t2
-        (steps_seq (trans v) r2 (steps_seq (trans v) t3 (steps_seq (trans v) r3 (steps_seq (trans v) t4 (steps_seq (trans v) r4 p5)))))))))
-      exact this
+      have := s0.trans _ (r0.trans _ (t1.trans _ (r1.trans _ (t2.trans _ (r2.trans _ (t3.trans _ (r3.trans _
+        (t4.trans _ (r4.trans _ p5)))))))))
+      exact this.mono _ (by omega)
 
 
 /-! ## The closed form -/
@@ -642,10 +665,9 @@ theorem go_closed : ∀ n l, l.length ≤ n + 1 → big l → clean n l ∧ go n
           rw [e1, e2, e3, e4, g4, cfl_cons _ _ (by simp), tailEff_cc 0 c _ nr]
           congr 2
 
-/-- The closed form on the tape: a `big` list of k blocks is visited in `goT k l` steps and leaves `cfl l`. -/
+/-- The closed form on the tape: a `big` list of k blocks is visited in `goT k l` steps or more and leaves `cfl l`. -/
 theorem visit_closed (l : List Nat) (h : big l) (L : Tape) :
-    steps v (goT l.length l) ⟨L, cons false (enc l), .A⟩ =
-      some ⟨L, cons true (cons false (enc (cfl l))), .E⟩ := by
+    ReachGe (trans v) ⟨L, cons false (enc l), .A⟩ ⟨L, cons true (cons false (enc (cfl l))), .E⟩ (goT l.length l) := by
   obtain ⟨hc, hg⟩ := go_closed l.length l (Nat.le_succ _) h
   rw [← hg]
   exact go_spec _ l hc L
@@ -1387,7 +1409,7 @@ def jump (c : C) : Option C :=
 
 theorem jump_spec {c c' : C} (hi : Inv c.r.s) (h : jump c = some c') :
     ∃ l L, c.den = ⟨L, cons false (enc l), .A⟩ ∧ l = lst c.r.s ∧ big l ∧
-      steps v (goT l.length l) c.den = some c'.den ∧ Inv c'.r.s := by
+      ReachGe (trans v) c.den c'.den (goT l.length l) ∧ Inv c'.r.s := by
   unfold jump at h
   split at h
   · rename_i l s
@@ -1438,14 +1460,18 @@ theorem add0_inv (m : Nat) {R : RT} (h : Inv R.s) : Inv (add0 m R).s := by
   · exact h
   · exact h
 
-theorem t1 (L R : Tape) : steps v 9 ⟨app [false, true, false, false, false, true] L, app [true, false, true, false] R, .E⟩ =
-    some ⟨app [true] L, cons false (app [true, false, true, false, true, false, true, false] R), .A⟩ := rfl
-theorem t2 (L R : Tape) : steps v 15 ⟨app [true, false, false, false, true] L, app [true, false, true, false] R, .E⟩ =
-    some ⟨app [true, false, false, true] L, cons false (app [true, false, true, false] R), .A⟩ := rfl
-theorem t3 (L R : Tape) : steps v 15 ⟨app [true, false, false, true] L, app [true, false, true, false] R, .E⟩ =
-    some ⟨app [true, false, true] L, cons false (app [true, false, true, false] R), .A⟩ := rfl
-theorem t4 (L R : Tape) : steps v 15 ⟨app [true, false, true] L, app [true, false, true, false] R, .E⟩ =
-    some ⟨app [true, true] L, cons false (app [true, false, true, false] R), .A⟩ := rfl
+theorem t1 (L R : Tape) : steps v (9 + 2 * ex v) ⟨app [false, true, false, false, false, true] L, app [true, false, true, false] R, .E⟩ =
+    some ⟨app [true] L, cons false (app [true, false, true, false, true, false, true, false] R), .A⟩ := by
+  rcases v with ⟨_ | _, _⟩ <;> rfl
+theorem t2 (L R : Tape) : steps v (15 + 2 * ex v) ⟨app [true, false, false, false, true] L, app [true, false, true, false] R, .E⟩ =
+    some ⟨app [true, false, false, true] L, cons false (app [true, false, true, false] R), .A⟩ := by
+  rcases v with ⟨_ | _, _⟩ <;> rfl
+theorem t3 (L R : Tape) : steps v (15 + 2 * ex v) ⟨app [true, false, false, true] L, app [true, false, true, false] R, .E⟩ =
+    some ⟨app [true, false, true] L, cons false (app [true, false, true, false] R), .A⟩ := by
+  rcases v with ⟨_ | _, _⟩ <;> rfl
+theorem t4 (L R : Tape) : steps v (15 + 2 * ex v) ⟨app [true, false, true] L, app [true, false, true, false] R, .E⟩ =
+    some ⟨app [true, true] L, cons false (app [true, false, true, false] R), .A⟩ := by
+  rcases v with ⟨_ | _, _⟩ <;> rfl
 
 def tails (c : C) : Option C :=
   match c.q with
@@ -1476,22 +1502,22 @@ theorem tails_spec {c c' : C} (hi : Inv c.r.s) (h : tails c = some c') : OK v c 
   split at h
   · rename_i n L
     simp at h; subst h
-    refine ⟨⟨9, ?_⟩, add0_inv _ hi⟩
+    refine ⟨⟨9 + 2 * ex v, ?_⟩, add0_inv _ hi⟩
     simp only [C.den, dL, pushS_den, h1, e2]
     exact t1 (v := v) (rep n w4 (dL L)) (rep x [true, false] T)
   · rename_i n L
     simp at h; subst h
-    refine ⟨⟨15, ?_⟩, add0_inv _ hi⟩
+    refine ⟨⟨15 + 2 * ex v, ?_⟩, add0_inv _ hi⟩
     simp only [C.den, dL, pushS_den, h1, e0]
     exact t2 (v := v) (rep n w4 (dL L)) (rep x [true, false] T)
   · rename_i L
     simp at h; subst h
-    refine ⟨⟨15, ?_⟩, add0_inv _ hi⟩
+    refine ⟨⟨15 + 2 * ex v, ?_⟩, add0_inv _ hi⟩
     simp only [C.den, dL, h1, e0]
     exact t3 (v := v) (dL L) (rep x [true, false] T)
   · rename_i L
     simp at h; subst h
-    refine ⟨⟨15, ?_⟩, add0_inv _ hi⟩
+    refine ⟨⟨15 + 2 * ex v, ?_⟩, add0_inv _ hi⟩
     simp only [C.den, dL, h1, e0]
     exact t4 (v := v) (dL L) (rep x [true, false] T)
   · cases h
@@ -1508,7 +1534,7 @@ theorem popC_spec {c c' : C} (hi : Inv c.r.s) (h : popC c = some c') : OK v c c'
   split at h
   · rename_i n L x a r t
     simp at h; subst h
-    refine ⟨⟨4 * (n + 1) + 9, ?_⟩, push1_inv _ (R := ⟨[], .blk x a r t⟩) hi⟩
+    refine ⟨⟨4 * (n + 1) + 9 + ex v, ?_⟩, push1_inv _ (R := ⟨[], .blk x a r t⟩) hi⟩
     simp only [C.den, push1_den]
     have := pop (v := v) (n + 1) (dL L) (rep x [true, false] (cons true (enc (sub a (lst t)))))
     exact this
@@ -1540,7 +1566,7 @@ theorem pushC_spec {c c' : C} (hi : Inv c.r.s) (h : pushC c = some c') : OK v c 
   have hl := lst_pull a t
   have ip := inv_pull a hi.2
   rw [hp] at hl ip
-  refine ⟨⟨6 * ((x - 3) / 2) + 15, ?_⟩, ip⟩
+  refine ⟨⟨6 * ((x - 3) / 2) + 15 + ex v, ?_⟩, ip⟩
   have := push (v := v) ((x - 3) / 2) y (dL l) (cons true (enc (sub b (lst u))))
   rw [show 2 * ((x - 3) / 2) + 3 = x by omega] at this
   simp only [C.den, RT.den, dp, dL, pushS_den, lst, ← hl]
@@ -1558,7 +1584,7 @@ theorem move_spec {c c' : C} (hi : Inv c.r.s) (h : move v c = some c') : OK v c 
   unfold move at h
   split at h
   · rcases orL_cases h with h | h
-    · obtain ⟨_, _, _, _, _, h, hi'⟩ := jump_spec (v := v) hi h
+    · obtain ⟨_, _, _, _, _, ⟨_, _, h⟩, hi'⟩ := jump_spec (v := v) hi h
       exact ⟨⟨_, h⟩, hi'⟩
     rcases orL_cases h with h | h
     · exact pushC_spec hi h
@@ -1636,11 +1662,11 @@ theorem long_spec {K N : Nat} : ∀ (f : Nat) {c : C}, Inv c.r.s → long v K N 
       split at hc
       case isFalse => cases hc
       have hN := of_decide_eq_true hc
-      obtain ⟨l, L, _, h2, h3, h4, _⟩ := jump_spec (v := v) hi hj
+      obtain ⟨l, L, _, h2, h3, ⟨m, hm, h4⟩, _⟩ := jump_spec (v := v) hi hj
       subst h2
       have hne : lst c.r.s ≠ [] := by intro e; rw [e] at h3; exact h3
       have hge := goT_ge (lst c.r.s).length _ hne (Nat.le_succ _)
-      rw [show goT (lst c.r.s).length (lst c.r.s) = N + (goT (lst c.r.s).length (lst c.r.s) - N) by omega] at h4
+      rw [show m = N + (m - N) by omega] at h4
       exact steps_le _ h4
     · split at h
       · cases h
