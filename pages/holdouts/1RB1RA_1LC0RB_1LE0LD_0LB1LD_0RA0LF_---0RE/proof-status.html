@@ -83,12 +83,12 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB1RA_1LC0RB_1LE0LD_0LB1LD_0RA0LF_---0RE</p>
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.</p>
-    <p class="asof">Status as of 13 November 2026.</p>
+    <p class="asof">Status as of 27 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
-      <p><b>The question is open.</b> The run is a sequence of levels (b, tail); the level map is known symbolically for twelve of the fourteen level types met (trusted code, no halting case), the four cycles it uses are proved in Lean, and the run from blank tape passes nine levels in 1.6 × 10<sup>15</sup> steps without halting. Two level types contain a counter, and there the next level depends on the digits of a block length.</p>
+      <p><b>The question is open.</b> The run is a sequence of levels (b, tail); the level map is known symbolically for twelve of the fourteen level types met (trusted code, no halting case), the four cycles it uses are proved in Lean, and the run from blank tape passes nine levels in 1.6 × 10<sup>15</sup> steps without halting. Two level types contain a counter, and there the next level depends on the digits of a block length. <b>One rare outcome of the counter levels leads to a halt</b> (27 December 2026): if the digits of the counters behave like random digits, the machine halts, but only after hundreds of millions of levels.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -158,6 +158,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>The same run, evaluated by compiled code.</p>
         <p class="where"><code>blank_runs_native</code>, <code>lean/Blank.lean</code></p>
       </div>
+      <div class="card">
+        <h3>A level that halts</h3>
+        <p>The level with b = 60 and tail <code>1001111011110 (111100)^17 1111000111</code> halts after exactly 447,797 steps (stated for the first machine of the table; this machine is the same table started in another state). This says nothing about the run from blank tape.</p>
+        <p class="where"><code>holdouts/1RB0RE_0LC0RF_1LD1LC_1RA0LD_0RD1RE_---0LB/lean/HaltExample.lean</code></p>
+      </div>
     </div>
     <h3><span class="tag t-comp">trusted</span> Computed, not proved</h3>
     <div class="cards">
@@ -192,6 +197,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>holdouts/1RB1RA_1LC0RB_1LE0LD_0LB1LD_0RA0LF_---0RE/TRANSDUCERS.md</code>, <code>tools/sweep-transducer/</code></p>
       </div>
       <div class="card">
+        <h3>A counter that leads to a halt</h3>
+        <p>A counter level that ends with the 38 digits 10001111111111111111111111011010111010 leads to that tail and halts: plain simulation from the end of the count halts after step 12,597,129.</p>
+        <p class="where"><code>holdouts/1RB0RE_0LC0RF_1LD1LC_1RA0LD_0RD1RE_---0LB/c/levels.cpp</code> (<code>check</code>)</p>
+      </div>
+      <div class="card">
         <h3>Related holdouts</h3>
         <p>The same table as 1RB0LA_1RC0RE_0LD0RF_1LA1LD_0RA1RE_---0LC up to renaming and mirroring, started in another state; no common configuration in the first 10<sup>7</sup> steps of each. The same table as 1RB0RE_0LC0RF_1LD1LC_1RA0LD_0RD1RE_---0LB up to renaming and mirroring, started in another state; no common configuration in the first 10<sup>7</sup> steps of each.</p>
         <p class="where"><code>holdouts/related.json</code>, written by <code>holdouts/related.py compute</code> (<code>tools/c/cfgmatch.c</code>, <code>tools/c/lockstep.c</code>)</p>
@@ -213,6 +223,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>No exact growth cycle; counter levels depend on digits</h3>
         <p>The second round of levels repeats the types of the first, but growth is multiplicative and the next type depends on b mod 4 and, after a counter level, on the digits of the counter length m: with b = 400 and m = 1..48 every level reaches a next one without halting, but the new b is not monotone in m.</p>
         <p class="where"><code>py/levels.py</code></p>
+      </div>
+      <div class="card">
+        <h3>How often a counter level leads to a halt</h3>
+        <p>With random digits the tail with u units comes about five times less often for every two more units; u &ge; 17 has a chance of about 3&middot;10<sup>-8</sup> per counter level, about 2&middot;10<sup>-9</sup> per level.</p>
+        <p class="where"><code>holdouts/1RB0RE_0LC0RF_1LD1LC_1RA0LD_0RD1RE_---0LB/LEVELS.md</code></p>
       </div>
     </div>
     <h3><span class="tag t-open">open</span> Open</h3>

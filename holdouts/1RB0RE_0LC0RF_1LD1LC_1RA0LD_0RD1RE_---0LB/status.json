@@ -2,7 +2,7 @@
  "generated": false,
  "group": "G09",
  "family": "level machine with a binary counter (nested drain/copy)",
- "summary": "Works in levels: a block (10111)^b is moved word by word to the left end, drained, and recycled as the next block, 2 to 6.6 times as long. For the four short tails the level map is exact (b' = (9b+c)/2 with the next tail chosen by b mod 4; proved visit by visit in Lean, composed symbolically for all b). Other levels count in binary between the blocks, and the next level then depends on the digits. No growth cycle; no halt in 5.6e15 steps (12 levels); open.",
+ "summary": "Works in levels: a block (10111)^b is moved word by word to the left end, drained, and recycled as the next block, 2 to 6.6 times as long. For the four short tails the level map is exact (b' = (9b+c)/2 with the next tail chosen by b mod 4; proved visit by visit in Lean, composed symbolically for all b). Other levels count in binary between the blocks, and the next level then depends on the digits. No growth cycle; no halt in 5.6e15 steps (12 levels); open. A rare outcome of the counter levels leads to a halt (about 2e-9 per level with random digits), so it probably halts, far out of reach.",
  "decision": "open",
  "title": "What is known about 1RB0RE_0LC0RF_1LD1LC_1RA0LD_0RD1RE_---0LB",
  "description": "Proof status of the six-state BB(6) holdout 1RB0RE_0LC0RF_1LD1LC_1RA0LD_0RD1RE_---0LB.",
@@ -13,22 +13,22 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 13 November 2026.",
+ "asof": "Status as of 27 December 2026.",
  "verdict": [
-  "<b>The question is open.</b> The run is a sequence of <em>levels</em>, each about 2 to 6.6 times as long as the one before. Every single visit of the left end in the common phases is a Lean theorem for all block sizes, and for the four common level types the map from one level to the next is an exact formula. But some levels contain a binary counter, and what follows them depends on the binary digits of a block length; no closed description of those levels has been found. The machine halts exactly when the head, in state A, stands on a 0 followed by 1 0; that has not happened in 5.6&middot;10<sup>15</sup> steps."
+  "<b>The question is open.</b> The run is a sequence of <em>levels</em>, each about 2 to 6.6 times as long as the one before. Every single visit of the left end in the common phases is a Lean theorem for all block sizes, and for the four common level types the map from one level to the next is an exact formula. But some levels contain a binary counter, and what follows them depends on the binary digits of a block length; no closed description of those levels has been found. The machine halts exactly when the head, in state A, stands on a 0 followed by 1 0; that has not happened in 5.6&middot;10<sup>15</sup> steps. <b>One rare outcome of the counter levels leads to a halt</b> (27 December 2026): if the digits of the counters behave like random digits, the machine halts, but only after hundreds of millions of levels."
  ],
  "halting_odds": {
-  "asof": "8 December 2026",
-  "log10_p_ever": null,
-  "p_ever": "no model yet",
-  "p_hunt": "unknown",
-  "outlook": "unknown",
-  "route": "decode",
-  "target": "unknown",
-  "model": "The level map is exact for 12 of 14 level types and never halts; the other two contain a binary counter whose digits set the next level. The halting pattern A> 0 1 0 has not been located in any level type (about 25,000 random level starts and 69 counter levels never halt), so there is a random element but no halting mechanism to attach a chance to.",
-  "proof": "No random model yet.",
-  "basis": "digest claims 'The level map for every b (12 of 14 level types)', 'No level start that was tried halts', 'Twelve levels of the real run'; no halt in 5.6*10^15 steps",
-  "confidence": "medium"
+  "asof": "27 December 2026",
+  "log10_p_ever": 0,
+  "p_ever": "about 1 if the digits of the counters behave like random digits (about 2*10^-9 per level)",
+  "p_hunt": "about 10^-9: 100 times the compute reaches one or two more levels",
+  "outlook": "probably-halts-unreachable",
+  "route": "neither",
+  "target": "coin",
+  "model": "The run is a sequence of levels, most of them a few times as long as the one before. 7% of the levels are counters whose digits decide the next tail. The tail B(u) = 1001111011110 (111100)^u 1111000111 halts for every u >= 17 tried, and random digits give u >= 17 with a chance of about 3*10^-8.",
+  "proof": "If the model is right the machine halts, so no non-halting proof exists, and the halt is far beyond any computation. A level of the run's form does halt (Lean), so no invariant shared by all levels can prove non-halting.",
+  "basis": "Claims 'A level that halts' and 'How often a counter level leads to a halt'; the chance is extrapolated from 3,369 samples with u <= 11, so it may be off by a factor of about 3.",
+  "confidence": "low"
  },
  "claims": [
   {
@@ -144,6 +144,24 @@
    "title": "Does it halt from blank tape?",
    "text": "Not known. A proof that it runs for ever needs a closed description of the counter levels: a set of tapes with an arbitrary string of the two digit words between the blocks. Nothing suggests a halt.",
    "where": ""
+  },
+  {
+   "level": "native",
+   "title": "A level that halts",
+   "text": "The level with b = 60 and tail <code>1001111011110 (111100)^17 1111000111</code> halts after exactly 447,797 steps. This says nothing about the run from blank tape.",
+   "where": "<code>holdouts/1RB0RE_0LC0RF_1LD1LC_1RA0LD_0RD1RE_---0LB/lean/HaltExample.lean</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "A counter that leads to a halt",
+   "text": "A counter level that ends with the 38 digits 10001111111111111111111111011010111010 leads to that tail and halts: plain simulation from the end of the count halts after step 12,597,129.",
+   "where": "<code>holdouts/1RB0RE_0LC0RF_1LD1LC_1RA0LD_0RD1RE_---0LB/c/levels.cpp</code> (<code>check</code>)"
+  },
+  {
+   "level": "heuristic",
+   "title": "How often a counter level leads to a halt",
+   "text": "With random digits the tail with u units comes about five times less often for every two more units; u &ge; 17 has a chance of about 3&middot;10<sup>-8</sup> per counter level, about 2&middot;10<sup>-9</sup> per level.",
+   "where": "<code>holdouts/1RB0RE_0LC0RF_1LD1LC_1RA0LD_0RD1RE_---0LB/LEVELS.md</code>"
   },
   {
    "level": "trusted",
