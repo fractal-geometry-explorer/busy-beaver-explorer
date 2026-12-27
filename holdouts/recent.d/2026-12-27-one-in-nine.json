@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "structure",
+ "title": "A countdown that ends in a halt exactly one time in nine",
+ "text": "1RB1RF_1LC1LB_1RD1LD_1RE0RA_---0LB_0LF0RC runs a countdown again and again, and each time it runs out the machine halts or builds a far larger counter. Lean proves that the share of starting numbers for which it halts tends to exactly 1/9, for every value of the counters, and that both endings always occur. This explains the 11% seen in earlier samples. The real run has one particular number, so the machine stays open.",
+ "rests": "Lean kernel (Ending.lean, EndingRun.lean)",
+ "machines": [
+  "1RB1RF_1LC1LB_1RD1LD_1RE0RA_---0LB_0LF0RC"
+ ]
+}

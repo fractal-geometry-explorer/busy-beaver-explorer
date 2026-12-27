@@ -90,6 +90,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <div class="verdict">
       <p><b>The question is open, and it is a Collatz-type question.</b> Lean proves (kernel) that the machine halts from blank tape exactly when an explicit four-counter map, started at (15, 7, 7, 1), reaches its halting case. The map has survived four ends of its budget; the budget now holds a number of pairs with 399,947 binary digits, and whether the machine halts when that runs out depends on two parities that behave like coin flips.</p>
       <p><b>A halt is far away, and that is proved.</b> Lean shows that the fifth budget lasts for more than 10<sup>10<sup>120,394</sup></sup> steps without a halt (<code>no_halt_fuel</code>, <code>native_decide</code> for the start).</p>
+      <p><b>A budget ends in a halt for exactly one start in four.</b> This share, counted over all starting numbers, is proved (Lean, kernel). Which kind the real number is stays unknown.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -129,6 +130,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>No halt in the first 10,000 steps</h3>
         <p>The list simulator of the shared library, proved to agree with the machine's semantics, runs 10,000 steps from blank tape without a halt, evaluated by Lean's kernel.</p>
         <p class="where"><code>blank_runs_kernel</code>, <code>lean/Blank.lean</code></p>
+      </div>
+      <div class="card">
+        <h3>A budget ends in a halt for exactly one start in four</h3>
+        <p>Fix the number c &ge; 1 of pairs left and let the first block a run over 2<sup>j</sup> numbers in a row, with 2j &ge; c + 3. Exactly a quarter of them halt when the budget runs out, and exactly three quarters refill it. So the budget alone never tells how it ends. This counts starting numbers and does not say which kind the real one is.</p>
+        <p class="where"><code>share</code>, <code>both_ends</code>, <code>lean/Share.lean</code>; <code>count</code>, <code>tools/lean/TM/FairShare.lean</code></p>
       </div>
       <div class="card">
         <h3>Thirty macro rules</h3>
@@ -196,7 +202,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
       </div>
       <div class="card">
         <h3>A coin flip per budget</h3>
-        <p>When the last pair is reached the machine halts if the phase ends with a = 1 (rather than 0) and b is even. If those parities behave like fair coins each budget end halts with probability about 1/4, so the machine would halt with probability 1, but only after a time beyond any computation.</p>
+        <p>When the last pair is reached the machine halts if the phase ends with a = 1 (rather than 0) and b is even. If those parities behave like fair coins each budget end halts with probability about 1/4, so the machine would halt with probability 1, but only after a time beyond any computation. The share over all starting numbers is proved (see the kernel claim on the exact share); that the numbers of the real run behave like typical ones is the heuristic part.</p>
         <p class="where">README</p>
       </div>
     </div>

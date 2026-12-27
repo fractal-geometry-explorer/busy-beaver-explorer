@@ -135,8 +135,8 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
       </div>
       <div class="card">
         <h3>The round as a program, proved sound, with step counts</h3>
-        <p>Lean's kernel proves a round program right: laws are found by running the machine on a window of the first pieces of the word (the rest is never read; entering it in state A is a call on it, standing on a final <code>110</code> in state A a port call), runs of calls pass doublers, transparent letters and binary digits at once, and the steps are counted. The first round starts at step 54; one round takes <code>0^inf C&gt; 0 w</code> to <code>0^inf C&gt; 0 w'</code>.</p>
-        <p class="where"><code>crun_sound</code>, <code>ev_sound</code>, <code>round_sound</code>, <code>start</code>, <code>lean/Round.lean</code></p>
+        <p>Lean's kernel proves a round program right: laws are found by running the machine on a window of the first pieces of the word (the rest is never read; entering it in state A is a call on it, standing on a final <code>110</code> in state A a port call), runs of calls pass doublers, transparent letters and binary digits at once, and the steps are counted. The first round starts at step 54; one round takes <code>0^inf C&gt; 0 w</code> to <code>0^inf C&gt; 0 w'</code>. It also runs on a stretch with the tape beyond it unread, handing on the calls that reach beyond; a stretch that comes back unchanged is then skipped in every later round.</p>
+        <p class="where"><code>crun_sound</code>, <code>evo_sound</code>, <code>round_sound</code>, <code>fround_sound</code>, <code>frounds_sound</code>, <code>start</code>, <code>lean/Round.lean</code></p>
       </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
@@ -147,9 +147,9 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>blank_runs_native</code>, <code>lean/Blank.lean</code></p>
       </div>
       <div class="card">
-        <h3>No halt in the first 998,953,811,284,152,454 steps</h3>
-        <p>400 rounds of the proved round program from step 54, evaluated by compiled code (about a minute).</p>
-        <p class="where"><code>no_halt_far</code>, <code>lean/Bound.lean</code></p>
+        <h3>No halt in the first 10<sup>594</sup> steps</h3>
+        <p>20,000 rounds of the proved round program from step 54, with the frozen stretches of the left part checked once and then skipped, evaluated by compiled code (about 18 minutes). 2,000 rounds (about a minute, in the weekly check) give more than 1.58&middot;10<sup>64</sup> steps.</p>
+        <p class="where"><code>no_halt_big</code>, <code>lean/BoundBig.lean</code>; <code>no_halt_far</code>, <code>lean/Bound.lean</code></p>
       </div>
     </div>
     <h3><span class="tag t-comp">trusted</span> Computed, not proved</h3>

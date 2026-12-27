@@ -11,9 +11,11 @@ state A and comes back one cell to its left in state C, a *port* `P` does the sa
 Nothing here lists the laws.  A law is found by a run of the machine on a finite *window* (the first few letters), in
 which the rest of the tape is never read: each time the head would enter the rest in state A it makes a call there,
 and the calls are applied to the rest afterwards, in order (`crun`, `crun_sound`).  Runs of calls are passed through
-doublers, transparent letters and binary digits at once (`calls_D`, `calls_o`, `calls_dig`).  `ev` puts this
-together and counts the steps; `ev_sound` proves that what it computes is what the machine does.  `round` is one
-round, `K w -> K w'` (`round_sound`).  Kernel only.  Written by hand.
+doublers, transparent letters and binary digits at once (`calls_D`, `calls_o`, `calls_dig`).  `evo` puts this
+together and counts the steps, on a word followed by blank tape or by a tape it never reads (then it hands on the
+calls that reach it); `evo_sound` proves that what it computes is what the machine does.  `round` is one round,
+`K w -> K w'` (`round_sound`).  `frounds` runs rounds with frozen stretches: a stretch at the left that the calls
+coming in leave unchanged is checked once and then skipped (`frounds_sound`).  Kernel only.  Written by hand.
 -/
 
 namespace H147183
@@ -351,33 +353,38 @@ theorem calls_dig : ∀ (k b : Nat) {T T' : Tape} {m : Nat}, b < 2 →
 def winFuel : Nat := 2000
 
 /-- Find a law for the call `op` on the word `w`: run the window of the first `n` pieces, for `n = 1..6`, the
-smallest that works; if it is all of `w`, the blank beyond is read.  The result: the window's new pieces, the calls
-on the rest (in order), the steps on the window, and `n`. -/
-def law (op : Op) (w : Word) : Option (Word × List Op × Nat × Nat) :=
-  lawRev op w [1, 2, 3, 4, 5, 6]
+smallest that works.  If the word is `closed` (blank beyond it) and the window is all of it, the blank is read;
+otherwise what lies beyond the window is never read.  The result: the window's new pieces, the calls on what lies
+beyond (in order), the steps on the window, and `n`. -/
+def law (closed : Bool) (op : Op) (w : Word) : Option (Word × List Op × Nat × Nat) :=
+  lawRev closed op w [1, 2, 3, 4, 5, 6]
 where
-  lawRev (op : Op) (w : Word) : List Nat → Option (Word × List Op × Nat × Nat)
+  lawRev (closed : Bool) (op : Op) (w : Word) : List Nat → Option (Word × List Op × Nat × Nat)
     | [] => none
     | n :: ns =>
       let bits := (if op = .P then p110 else []) ++ (w.take n).flatten
-      let atEnd := (w.drop n).isEmpty
+      let last := (w.drop n).isEmpty
+      let atEnd := closed && last
       match crun winFuel false atEnd ⟨[], bits, .A⟩ with
       | some (out, os, k) =>
         if atEnd then (if os = [] then some (tok (strip out), [], k, n) else none)
         else some (tok out, os, k, n)
-      | none => if atEnd then none else lawRev op w ns
+      | none => if last then none else lawRev closed op w ns
 
-theorem law_sound {op : Op} {w pre : Word} {os : List Op} {k n : Nat} (h : law op w = some (pre, os, k, n))
-    {T' : Tape} {m : Nat} (hc : Calls os (tape (w.drop n)) T' m) : Call op (tape w) (app pre.flatten T') (k + m) := by
+theorem law_sound {closed : Bool} {op : Op} {w pre : Word} {os : List Op} {k n : Nat}
+    (h : law closed op w = some (pre, os, k, n)) {R : Tape} (hR : closed = true → R = blank)
+    {T' : Tape} {m : Nat} (hc : Calls os (app (w.drop n).flatten R) T' m) :
+    Call op (app w.flatten R) (app pre.flatten T') (k + m) := by
   unfold law at h
   generalize [1, 2, 3, 4, 5, 6] = ns at h
   induction ns with
   | nil => simp [law.lawRev] at h
   | cons n' ns ih =>
     simp only [law.lawRev] at h
+    have hw : app w.flatten R = app (w.take n').flatten (app (w.drop n').flatten R) := by
+      rw [app_app, ← List.flatten_append, List.take_append_drop]
     split at h
     · rename_i out os' k' hrun
-      have hw := tape_take_drop n' w
       split at h
       · rename_i hae
         split at h
@@ -385,12 +392,13 @@ theorem law_sound {op : Op} {w pre : Word} {os : List Op} {k n : Nat} (h : law o
           simp only [Option.some.injEq, Prod.mk.injEq] at h
           obtain ⟨rfl, rfl, rfl, rfl⟩ := h
           subst hos
-          have hd : w.drop n' = [] := List.isEmpty_iff.mp hae
+          simp only [Bool.and_eq_true] at hae
+          have hd : w.drop n' = [] := List.isEmpty_iff.mp hae.2
+          have hb := hR hae.1
+          subst hb
           obtain ⟨rfl, rfl⟩ := hc
           rw [hd] at hw
-          have hb : tape [] = blank := rfl
-          rw [hb] at hw
-          rw [tok_flatten, hd, hb, app_strip, Nat.add_zero]
+          rw [tok_flatten, hd, List.flatten_nil, app_nil, app_strip, Nat.add_zero, hw]
           cases op <;>
           · intro L
             have := crun_sound winFuel false _ _ out [] k' hrun blank (fun _ => rfl) blank 0 ⟨rfl, rfl⟩ L
@@ -398,136 +406,198 @@ theorem law_sound {op : Op} {w pre : Word} {os : List Op} {k n : Nat} (h : law o
         · cases h
       · simp only [Option.some.injEq, Prod.mk.injEq] at h
         obtain ⟨rfl, rfl, rfl, rfl⟩ := h
-        rw [tok_flatten]
+        rw [tok_flatten, hw]
         cases op <;>
         · intro L
-          have := crun_sound winFuel false _ _ out os' k' hrun (tape (w.drop n'))
+          have := crun_sound winFuel false _ _ out os' k' hrun (app (w.drop n').flatten R)
             (fun e => by simp_all) T' m hc L
           simp_all [over, Fin', p110, app_app]
     · split at h
       · cases h
       · exact ih h
 
-/-- What to evaluate: `v k w` is `k` calls on `w`, `p w` one port call on `w`, `ops os w` the calls `os` in order. -/
-inductive Task where
-  | v (k : Nat) (w : Word)
-  | p (w : Word)
-  | ops (os : List Op) (w : Word)
+/-- Runs of calls: `(V, k)` is `k` calls `V`, `(P, k)` is `k` port calls. -/
+abbrev Runs := List (Op × Nat)
 
-/-- The number of `V`s at the start of a list of calls. -/
-def countV : List Op → Nat
-  | .V :: os => countV os + 1
-  | _ => 0
+/-- The calls, one by one. -/
+def expand : Runs → List Op
+  | [] => []
+  | (o, k) :: rs => List.replicate k o ++ expand rs
 
-theorem replicate_countV : ∀ os : List Op, List.replicate (countV os) .V ++ os.drop (countV os) = os
+theorem expand_append : ∀ a b : Runs, expand (a ++ b) = expand a ++ expand b
+  | [], _ => rfl
+  | (o, k) :: a, b => by simp [expand, expand_append a b]
+
+theorem expand_ones : ∀ os : List Op, expand (os.map fun o => (o, 1)) = os
   | [] => rfl
-  | .P :: _ => rfl
-  | .V :: os => by
-    simp only [countV, List.replicate_succ, List.cons_append, List.drop_succ_cons]
-    rw [replicate_countV os]
+  | o :: os => by simp [expand, expand_ones os]
 
-/-- The evaluator: the new word and the number of steps. -/
-def ev : Nat → Task → Option (Word × Nat)
-  | 0, _ => none
-  | _ + 1, .ops [] w => some (w, 0)
-  | f + 1, .ops (.P :: os) w => do
-    let (w₁, n₁) ← ev f (.p w)
-    let (w₂, n₂) ← ev f (.ops os w₁)
-    pure (w₂, n₁ + n₂)
-  | f + 1, .ops (.V :: os) w => do
-    let j := countV (.V :: os)
-    let (w₁, n₁) ← ev f (.v j w)
-    let (w₂, n₂) ← ev f (.ops ((Op.V :: os).drop j) w₁)
-    pure (w₂, n₁ + n₂)
-  | _ + 1, .v 0 w => some (w, 0)
-  | _ + 1, .v (_ + 1) [] => none
-  | f + 1, .v (k + 1) (t :: rest) =>
-    if t = LD then
-      (ev f (.v (2 * (k + 1)) rest)).map fun x => (LD :: x.1, (k + 1) * 25 + x.2)
-    else if t = Lo then
-      (ev f (.v (k + 1) rest)).map fun x => (Lo :: x.1, (k + 1) * 14 + x.2)
-    else if (t = L0 ∨ t = L1) ∧ rest ≠ [] then
+theorem calls_split : ∀ (a b : List Op) {T T'' : Tape} {n : Nat}, Calls (a ++ b) T T'' n →
+    ∃ T' n₁ n₂, Calls a T T' n₁ ∧ Calls b T' T'' n₂ ∧ n = n₁ + n₂
+  | [], _, T, _, n, h => ⟨T, 0, n, ⟨rfl, rfl⟩, h, by omega⟩
+  | _ :: a, b, _, _, _, ⟨U, m₁, m₂, hc, h, hn⟩ => by
+    obtain ⟨T', n₁, n₂, h1, h2, rfl⟩ := calls_split a b h
+    exact ⟨T', m₁ + n₁, n₂, ⟨U, m₁, n₁, hc, h1, rfl⟩, h2, by omega⟩
+
+/-- The evaluator: the runs of calls `rs`, in order, on the word `w`.  If `closed`, the tape beyond `w` is blank;
+otherwise it is not read, and the calls that reach it are returned (in order).  The result: the new word, the calls
+passed on beyond it, and the number of steps (those beyond not counted). -/
+def evo (closed : Bool) : Nat → Runs → Word → Option (Word × Runs × Nat)
+  | 0, _, _ => none
+  | _ + 1, [], w => some (w, [], 0)
+  | f + 1, (_, 0) :: rs, w => evo closed f rs w
+  | _ + 1, rs@(_ :: _), [] => if closed then none else some ([], rs, 0)
+  | f + 1, (.V, k + 1) :: rs, t :: rest =>
+    if t = LD then do
+      let (r₁, p₁, n₁) ← evo closed f [(.V, 2 * (k + 1))] rest
+      let (w₂, p₂, n₂) ← evo closed f rs (LD :: r₁)
+      pure (w₂, p₁ ++ p₂, (k + 1) * 25 + n₁ + n₂)
+    else if t = Lo then do
+      let (r₁, p₁, n₁) ← evo closed f [(.V, k + 1)] rest
+      let (w₂, p₂, n₂) ← evo closed f rs (Lo :: r₁)
+      pure (w₂, p₁ ++ p₂, (k + 1) * 14 + n₁ + n₂)
+    else if (t = L0 ∨ t = L1) ∧ (closed = false ∨ rest ≠ []) then do
       let b := if t = L1 then 1 else 0
-      (ev f (.v ((b + (k + 1)) / 2) rest)).map fun x =>
-        (dig ((b + (k + 1)) % 2) :: x.1, 8 * ((b + (k + 1)) / 2) + 3 * ((k + 1) - (b + (k + 1)) / 2) + x.2)
+      let (r₁, p₁, n₁) ← evo closed f [(.V, (b + (k + 1)) / 2)] rest
+      let (w₂, p₂, n₂) ← evo closed f rs (dig ((b + (k + 1)) % 2) :: r₁)
+      pure (w₂, p₁ ++ p₂, 8 * ((b + (k + 1)) / 2) + 3 * ((k + 1) - (b + (k + 1)) / 2) + n₁ + n₂)
     else do
-      let (pre, os, k₁, n) ← law .V (t :: rest)
-      let (w₁, n₁) ← ev f (.ops os ((t :: rest).drop n))
-      let (w₂, n₂) ← ev f (.v k (pre ++ w₁))
-      pure (w₂, k₁ + n₁ + n₂)
-  | f + 1, .p w => do
-    let (pre, os, k₁, n) ← law .P w
-    let (w₁, n₁) ← ev f (.ops os (w.drop n))
-    pure (pre ++ w₁, k₁ + n₁)
+      let (pre, os, k₁, n) ← law closed .V (t :: rest)
+      let (w₁, p₁, n₁) ← evo closed f (os.map fun o => (o, 1)) ((t :: rest).drop n)
+      let (w₂, p₂, n₂) ← evo closed f ((.V, k) :: rs) (pre ++ w₁)
+      pure (w₂, p₁ ++ p₂, k₁ + n₁ + n₂)
+  | f + 1, (.P, k + 1) :: rs, w@(_ :: _) => do
+    let (pre, os, k₁, n) ← law closed .P w
+    let (w₁, p₁, n₁) ← evo closed f (os.map fun o => (o, 1)) (w.drop n)
+    let (w₂, p₂, n₂) ← evo closed f ((.P, k) :: rs) (pre ++ w₁)
+    pure (w₂, p₁ ++ p₂, k₁ + n₁ + n₂)
 
-/-- What a result of `ev` means. -/
-def Spec : Task → Word → Nat → Prop
-  | .v k w, w', n => Calls (List.replicate k .V) (tape w) (tape w') n
-  | .p w, w', n => Call .P (tape w) (tape w') n
-  | .ops os w, w', n => Calls os (tape w) (tape w') n
+/-- What a result of `evo` means: for every tape `R` beyond the word (blank if `closed`), if the calls passed on
+take `R` to `R'`, the calls `rs` take the word followed by `R` to the new word followed by `R'`. -/
+def OSpec (closed : Bool) (rs : Runs) (w w' : Word) (ps : Runs) (n : Nat) : Prop :=
+  (closed = true → ps = []) ∧
+  ∀ R, (closed = true → R = blank) → ∀ R' m, Calls (expand ps) R R' m →
+    Calls (expand rs) (app w.flatten R) (app w'.flatten R') (n + m)
 
-theorem ev_sound : ∀ (f : Nat) (t : Task) (w' : Word) (n : Nat), ev f t = some (w', n) → Spec t w' n
-  | 0, _, _, _, h => by simp [ev] at h
-  | f + 1, .ops [] w, w', n, h => by
-    simp only [ev, Option.some.injEq, Prod.mk.injEq] at h
-    obtain ⟨rfl, rfl⟩ := h; exact ⟨rfl, rfl⟩
-  | f + 1, .ops (.P :: os) w, w', n, h => by
-    simp only [ev, Option.bind_eq_bind, Option.bind_eq_some_iff, Option.pure_def, Option.some.injEq] at h
-    obtain ⟨⟨w₁, n₁⟩, h₁, ⟨w₂, n₂⟩, h₂, he⟩ := h
-    simp only [Prod.mk.injEq] at he; obtain ⟨rfl, rfl⟩ := he
-    exact ⟨tape w₁, n₁, n₂, ev_sound f _ _ _ h₁, ev_sound f _ _ _ h₂, rfl⟩
-  | f + 1, .ops (.V :: os) w, w', n, h => by
-    simp only [ev, Option.bind_eq_bind, Option.bind_eq_some_iff, Option.pure_def, Option.some.injEq] at h
-    obtain ⟨⟨w₁, n₁⟩, h₁, ⟨w₂, n₂⟩, h₂, he⟩ := h
-    simp only [Prod.mk.injEq] at he; obtain ⟨rfl, rfl⟩ := he
-    have := calls_append _ _ (ev_sound f _ _ _ h₁) (ev_sound f _ _ _ h₂)
-    simp only [Spec]
-    rwa [replicate_countV] at this
-  | f + 1, .v 0 w, w', n, h => by
-    simp only [ev, Option.some.injEq, Prod.mk.injEq] at h
-    obtain ⟨rfl, rfl⟩ := h; exact ⟨rfl, rfl⟩
-  | f + 1, .v (k + 1) [], w', n, h => by simp [ev] at h
-  | f + 1, .v (k + 1) (t :: rest), w', n, h => by
-    simp only [ev] at h
+theorem ospec_seq {closed : Bool} {a b : Runs} {w w₁ w₂ : Word} {p₁ p₂ : Runs} {n₁ n₂ : Nat}
+    (h₁ : OSpec closed a w w₁ p₁ n₁) (h₂ : OSpec closed b w₁ w₂ p₂ n₂) :
+    OSpec closed (a ++ b) w w₂ (p₁ ++ p₂) (n₁ + n₂) := by
+  refine ⟨fun hc => by rw [h₁.1 hc, h₂.1 hc]; rfl, fun R hR R' m hm => ?_⟩
+  rw [expand_append] at hm ⊢
+  obtain ⟨R₁, m₁, m₂, hm₁, hm₂, rfl⟩ := calls_split _ _ hm
+  have hR₁ : closed = true → R₁ = blank := fun hc => by
+    have := h₁.1 hc; subst this; obtain ⟨rfl, -⟩ := hm₁; exact hR hc
+  have := calls_append _ _ (h₁.2 R hR R₁ m₁ hm₁) (h₂.2 R₁ hR₁ R' m₂ hm₂)
+  rw [show n₁ + n₂ + (m₁ + m₂) = n₁ + m₁ + (n₂ + m₂) by omega]; exact this
+
+theorem ospec_head {closed : Bool} {o : Op} {k : Nat} {rs : Runs} {w w' : Word} {ps : Runs} {n : Nat} :
+    OSpec closed ((o, k) :: rs) w w' ps n ↔ OSpec closed ([(o, k)] ++ rs) w w' ps n := Iff.rfl
+
+theorem evo_sound (closed : Bool) : ∀ (f : Nat) (rs : Runs) (w w' : Word) (ps : Runs) (n : Nat),
+    evo closed f rs w = some (w', ps, n) → OSpec closed rs w w' ps n
+  | 0, _, _, _, _, _, h => by simp [evo] at h
+  | f + 1, [], w, w', ps, n, h => by
+    simp only [evo, Option.some.injEq, Prod.mk.injEq] at h
+    obtain ⟨rfl, rfl, rfl⟩ := h
+    exact ⟨fun _ => rfl, fun R _ R' m hm => by obtain ⟨rfl, rfl⟩ := hm; exact ⟨rfl, by omega⟩⟩
+  | f + 1, (o, 0) :: rs, w, w', ps, n, h => by
+    simp only [evo] at h
+    have := evo_sound closed f rs w w' ps n h
+    exact ⟨this.1, fun R hR R' m hm => by simpa [expand] using this.2 R hR R' m hm⟩
+  | f + 1, (o, k + 1) :: rs, [], w', ps, n, h => by
+    simp only [evo] at h
+    split at h
+    · cases h
+    · rename_i hc
+      simp only [Option.some.injEq, Prod.mk.injEq] at h
+      obtain ⟨rfl, rfl, rfl⟩ := h
+      exact ⟨fun h' => absurd h' hc, fun R _ R' m hm => by simpa using hm⟩
+  | f + 1, (.V, k + 1) :: rs, t :: rest, w', ps, n, h => by
+    simp only [evo] at h
     split at h
     · rename_i hD; subst hD
-      simp only [Option.map_eq_some_iff] at h
-      obtain ⟨⟨w₁, n₁⟩, h₁, he⟩ := h
-      simp only [Prod.mk.injEq] at he; obtain ⟨rfl, rfl⟩ := he
-      simp only [Spec, tape_cons]
-      exact calls_D (k + 1) (ev_sound f _ _ _ h₁)
+      simp only [Option.bind_eq_bind, Option.bind_eq_some_iff, Option.pure_def, Option.some.injEq] at h
+      obtain ⟨⟨r₁, p₁, n₁⟩, h₁, ⟨w₂, p₂, n₂⟩, h₂, he⟩ := h
+      simp only [Prod.mk.injEq] at he; obtain ⟨rfl, rfl, rfl⟩ := he
+      have s₁ := evo_sound closed f _ _ _ _ _ h₁
+      have s₂ := evo_sound closed f _ _ _ _ _ h₂
+      have s₀ : OSpec closed [(.V, k + 1)] (LD :: rest) (LD :: r₁) p₁ ((k + 1) * 25 + n₁) := by
+        refine ⟨s₁.1, fun R hR R' m hm => ?_⟩
+        have := calls_D (k + 1) (by simpa [expand] using s₁.2 R hR R' m hm)
+        simp only [expand, List.append_nil, List.flatten_cons, ← app_app]
+        rw [show (k + 1) * 25 + n₁ + m = (k + 1) * 25 + (n₁ + m) by omega]; exact this
+      have := ospec_seq s₀ s₂
+      rw [show (k + 1) * 25 + n₁ + n₂ = (k + 1) * 25 + n₁ + n₂ from rfl]; exact this
     · split at h
       · rename_i _ ho; subst ho
-        simp only [Option.map_eq_some_iff] at h
-        obtain ⟨⟨w₁, n₁⟩, h₁, he⟩ := h
-        simp only [Prod.mk.injEq] at he; obtain ⟨rfl, rfl⟩ := he
-        simp only [Spec, tape_cons]
-        exact calls_o (k + 1) (ev_sound f _ _ _ h₁)
+        simp only [Option.bind_eq_bind, Option.bind_eq_some_iff, Option.pure_def, Option.some.injEq] at h
+        obtain ⟨⟨r₁, p₁, n₁⟩, h₁, ⟨w₂, p₂, n₂⟩, h₂, he⟩ := h
+        simp only [Prod.mk.injEq] at he; obtain ⟨rfl, rfl, rfl⟩ := he
+        have s₁ := evo_sound closed f _ _ _ _ _ h₁
+        have s₂ := evo_sound closed f _ _ _ _ _ h₂
+        have s₀ : OSpec closed [(.V, k + 1)] (Lo :: rest) (Lo :: r₁) p₁ ((k + 1) * 14 + n₁) := by
+          refine ⟨s₁.1, fun R hR R' m hm => ?_⟩
+          have := calls_o (k + 1) (by simpa [expand] using s₁.2 R hR R' m hm)
+          simp only [expand, List.append_nil, List.flatten_cons, ← app_app]
+          rw [show (k + 1) * 14 + n₁ + m = (k + 1) * 14 + (n₁ + m) by omega]; exact this
+        exact ospec_seq s₀ s₂
       · split at h
         · rename_i _ _ hd
-          simp only [Option.map_eq_some_iff] at h
-          obtain ⟨⟨w₁, n₁⟩, h₁, he⟩ := h
-          simp only [Prod.mk.injEq] at he; obtain ⟨rfl, rfl⟩ := he
+          simp only [Option.bind_eq_bind, Option.bind_eq_some_iff, Option.pure_def, Option.some.injEq] at h
+          obtain ⟨⟨r₁, p₁, n₁⟩, h₁, ⟨w₂, p₂, n₂⟩, h₂, he⟩ := h
+          simp only [Prod.mk.injEq] at he; obtain ⟨rfl, rfl, rfl⟩ := he
+          have s₁ := evo_sound closed f _ _ _ _ _ h₁
+          have s₂ := evo_sound closed f _ _ _ _ _ h₂
           have ht : t = dig (if t = L1 then 1 else 0) := by
             rcases hd.1 with rfl | rfl <;> decide
-          simp only [Spec, tape_cons]
-          rw [ht]
-          have := calls_dig (k + 1) (if t = L1 then 1 else 0) (by split <;> omega) (ev_sound f _ _ _ h₁)
-          rw [← ht] at this ⊢
-          exact this
+          have s₀ : OSpec closed [(.V, k + 1)] (t :: rest)
+              (dig (((if t = L1 then 1 else 0) + (k + 1)) % 2) :: r₁) p₁
+              (8 * (((if t = L1 then 1 else 0) + (k + 1)) / 2) +
+                3 * ((k + 1) - ((if t = L1 then 1 else 0) + (k + 1)) / 2) + n₁) := by
+            refine ⟨s₁.1, fun R hR R' m hm => ?_⟩
+            have := calls_dig (k + 1) (if t = L1 then 1 else 0) (by split <;> omega)
+              (by simpa [expand] using s₁.2 R hR R' m hm)
+            rw [← ht] at this
+            simp only [expand, List.append_nil, List.flatten_cons, ← app_app]
+            rw [Nat.add_assoc]; exact this
+          exact ospec_seq s₀ s₂
         · simp only [Option.bind_eq_bind, Option.bind_eq_some_iff, Option.pure_def, Option.some.injEq] at h
-          obtain ⟨⟨pre, os, k₁, n'⟩, hl, ⟨w₁, n₁⟩, h₁, ⟨w₂, n₂⟩, h₂, he⟩ := h
-          simp only [Prod.mk.injEq] at he; obtain ⟨rfl, rfl⟩ := he
-          have hc := law_sound hl (ev_sound f _ _ _ h₁)
-          rw [← tape_append] at hc
-          exact ⟨_, _, _, hc, ev_sound f _ _ _ h₂, by omega⟩
-  | f + 1, .p w, w', n, h => by
-    simp only [ev, Option.bind_eq_bind, Option.bind_eq_some_iff, Option.pure_def, Option.some.injEq] at h
-    obtain ⟨⟨pre, os, k₁, n'⟩, hl, ⟨w₁, n₁⟩, h₁, he⟩ := h
-    simp only [Prod.mk.injEq] at he; obtain ⟨rfl, rfl⟩ := he
-    have hc := law_sound hl (ev_sound f _ _ _ h₁)
-    rw [← tape_append] at hc
-    exact hc
+          obtain ⟨⟨pre, os, k₁, n'⟩, hl, ⟨w₁, p₁, n₁⟩, h₁, ⟨w₂, p₂, n₂⟩, h₂, he⟩ := h
+          simp only [Prod.mk.injEq] at he; obtain ⟨rfl, rfl, rfl⟩ := he
+          have s₁ := evo_sound closed f _ _ _ _ _ h₁
+          have s₂ := evo_sound closed f _ _ _ _ _ h₂
+          have s₀ : OSpec closed [(.V, 1)] (t :: rest) (pre ++ w₁) p₁ (k₁ + n₁) := by
+            refine ⟨s₁.1, fun R hR R' m hm => ?_⟩
+            have hc := s₁.2 R hR R' m hm
+            rw [expand_ones] at hc
+            have := law_sound hl hR hc
+            rw [List.flatten_append, ← app_app]
+            rw [show k₁ + n₁ + m = k₁ + (n₁ + m) by omega]
+            exact calls_one this
+          have := ospec_seq s₀ s₂
+          have e : ([(Op.V, 1)] ++ (Op.V, k) :: rs : Runs) = [(.V, 1)] ++ [(.V, k)] ++ rs := rfl
+          refine ⟨this.1, fun R hR R' m hm => ?_⟩
+          have := this.2 R hR R' m hm
+          simpa [expand, List.replicate_succ] using this
+  | f + 1, (.P, k + 1) :: rs, t :: rest, w', ps, n, h => by
+    simp only [evo] at h
+    simp only [Option.bind_eq_bind, Option.bind_eq_some_iff, Option.pure_def, Option.some.injEq] at h
+    obtain ⟨⟨pre, os, k₁, n'⟩, hl, ⟨w₁, p₁, n₁⟩, h₁, ⟨w₂, p₂, n₂⟩, h₂, he⟩ := h
+    simp only [Prod.mk.injEq] at he; obtain ⟨rfl, rfl, rfl⟩ := he
+    have s₁ := evo_sound closed f _ _ _ _ _ h₁
+    have s₂ := evo_sound closed f _ _ _ _ _ h₂
+    have s₀ : OSpec closed [(.P, 1)] (t :: rest) (pre ++ w₁) p₁ (k₁ + n₁) := by
+      refine ⟨s₁.1, fun R hR R' m hm => ?_⟩
+      have hc := s₁.2 R hR R' m hm
+      rw [expand_ones] at hc
+      have := law_sound hl hR hc
+      rw [List.flatten_append, ← app_app]
+      rw [show k₁ + n₁ + m = k₁ + (n₁ + m) by omega]
+      exact calls_one this
+    have := ospec_seq s₀ s₂
+    refine ⟨this.1, fun R hR R' m hm => ?_⟩
+    have := this.2 R hR R' m hm
+    simpa [expand, List.replicate_succ] using this
 
 /-! ## Rounds -/
 
@@ -543,7 +613,8 @@ def round : Word → Option (Word × Nat)
   | [] => none
   | t :: rest =>
     match crun winFuel true false ⟨[false, false, false], false :: t, .C⟩ with
-    | some (false :: u, os, k) => (ev evFuel (.ops os rest)).map fun x => (tok u ++ x.1, k + x.2)
+    | some (false :: u, os, k) =>
+      (evo true evFuel (os.map fun o => (o, 1)) rest).map fun x => (tok u ++ x.1, k + x.2.2)
     | _ => none
 
 theorem round_sound {w w' : Word} {n : Nat} (h : round w = some (w', n)) : steps n (Kc w) = some (Kc w') := by
@@ -553,9 +624,12 @@ theorem round_sound {w w' : Word} {n : Nat} (h : round w = some (w', n)) : steps
     split at h
     · rename_i u os k hrun
       simp only [Option.map_eq_some_iff] at h
-      obtain ⟨⟨w₁, n₁⟩, h₁, he⟩ := h
+      obtain ⟨⟨w₁, p₁, n₁⟩, h₁, he⟩ := h
       simp only [Prod.mk.injEq] at he; obtain ⟨rfl, rfl⟩ := he
-      have hc := ev_sound _ _ _ _ h₁
+      have s₁ := evo_sound true _ _ _ _ _ _ h₁
+      have hp := s₁.1 rfl; subst hp
+      have hc := s₁.2 blank (fun _ => rfl) blank 0 ⟨rfl, rfl⟩
+      rw [expand_ones, Nat.add_zero] at hc
       have := crun_sound winFuel true false _ _ os k hrun (tape rest) (by simp) (tape w₁) n₁ hc blank
       simp only [over, Fin', app_cons, app_nil, cons_false_blank, ite_true] at this
       rw [Kc, Kc, tape_cons, tape_append, tok_flatten]
@@ -596,6 +670,228 @@ theorem start : steps 54 init = some (Kc w0) := blank_reaches trans start_fin
 theorem no_halt_of_rounds {r : Nat} {w : Word} {n : Nat} (h : rounds r w0 0 = some (w, n)) :
     steps (54 + n) init ≠ none := by
   have := (rounds_sound r h start).1
+  rw [Nat.sub_zero] at this; rw [this]; simp
+
+/-- Merge neighbouring runs of the same call and drop empty runs. -/
+def norm : Runs → Runs
+  | [] => []
+  | (o, k) :: rs =>
+    if k = 0 then norm rs else
+    match norm rs with
+    | (o', k') :: rs' => if o = o' then (o, k + k') :: rs' else (o, k) :: (o', k') :: rs'
+    | [] => [(o, k)]
+
+theorem expand_norm : ∀ rs : Runs, expand (norm rs) = expand rs
+  | [] => rfl
+  | (o, k) :: rs => by
+    simp only [norm]
+    split
+    · rename_i hk; subst hk; simp [expand, expand_norm rs]
+    · have ih := expand_norm rs
+      split
+      · rename_i o' k' rs' he
+        rw [he] at ih
+        split
+        · rename_i ho; subst ho
+          simp only [expand] at ih ⊢
+          rw [← ih, ← List.append_assoc, List.replicate_append_replicate]
+        · simp only [expand] at ih ⊢; rw [ih]
+      · rename_i he
+        rw [he] at ih
+        simp only [expand] at ih ⊢; rw [← ih]
+
+/-! ## Rounds with frozen stretches
+
+The left part of the word stops changing (README, "100,000 rounds"): a stretch `s` that the calls coming into it
+leave unchanged, passing the same calls on, does so in every later round.  Such a stretch is checked once, with the
+tape beyond it unread (`evo false`), and then skipped: a round costs only the rest. -/
+
+/-- A frozen stretch: the calls `inR` coming in leave `s` unchanged, pass `outR` on, and take `c` steps in `s`. -/
+structure Seg where
+  s : Word
+  inR : Runs
+  outR : Runs
+  c : Nat
+  ok : evo false evFuel inR s = some (s, outR, c)
+
+/-- The word of a chain of stretches. -/
+def chainWord : List Seg → Word
+  | [] => []
+  | g :: gs => g.s ++ chainWord gs
+
+/-- Pass the calls `cur` along a chain: the calls that come out at its end, and the steps in the chain. -/
+def walk : List Seg → Runs → Option (Runs × Nat)
+  | [], cur => some (cur, 0)
+  | g :: gs, cur =>
+    if g.inR = cur then (walk gs (norm g.outR)).map fun x => (x.1, g.c + x.2) else none
+
+theorem walk_sound : ∀ (gs : List Seg) {cur out : Runs} {c : Nat}, walk gs cur = some (out, c) →
+    ∀ R R' m, Calls (expand out) R R' m →
+      Calls (expand cur) (app (chainWord gs).flatten R) (app (chainWord gs).flatten R') (c + m)
+  | [], cur, out, c, h, R, R', m, hm => by
+    simp only [walk, Option.some.injEq, Prod.mk.injEq] at h
+    obtain ⟨rfl, rfl⟩ := h; simpa [chainWord] using hm
+  | g :: gs, cur, out, c, h, R, R', m, hm => by
+    simp only [walk] at h
+    split at h
+    · rename_i he
+      simp only [Option.map_eq_some_iff] at h
+      obtain ⟨⟨o, c'⟩, h₁, hx⟩ := h
+      simp only [Prod.mk.injEq] at hx; obtain ⟨rfl, rfl⟩ := hx
+      have h2 := walk_sound gs h₁ R R' m hm
+      rw [expand_norm] at h2
+      have h3 := (evo_sound false _ _ _ _ _ _ g.ok).2 _ (fun e => by cases e) _ _ h2
+      subst he
+      simp only [chainWord, List.flatten_append, ← app_app]
+      rw [show g.c + c' + m = g.c + (c' + m) by omega]; exact h3
+    · cases h
+
+/-- The state of the fast rounds: the first piece, the frozen chain and the active rest. -/
+structure FState where
+  t : List Bool
+  gs : List Seg
+  z : Word
+
+/-- The word of a state. -/
+def FState.word (q : FState) : Word := q.t :: (chainWord q.gs ++ q.z)
+
+/-- One round on a state; the first piece must come back unchanged. -/
+def fround (q : FState) : Option (FState × Nat) :=
+  match crun winFuel true false ⟨[false, false, false], false :: q.t, .C⟩ with
+  | some (false :: u, os, k) =>
+    if tok u = [q.t] then
+      match walk q.gs (os.map fun o => (o, 1)) with
+      | some (cur, c) => (evo true evFuel cur q.z).map fun x => (⟨q.t, q.gs, x.1⟩, k + c + x.2.2)
+      | none => none
+    else none
+  | _ => none
+
+theorem fround_sound {q q' : FState} {n : Nat} (h : fround q = some (q', n)) :
+    steps n (Kc q.word) = some (Kc q'.word) := by
+  obtain ⟨t, gs, z⟩ := q
+  simp only [fround] at h
+  split at h
+  · rename_i u os k hrun
+    split at h
+    · rename_i hu
+      split at h
+      · rename_i cur c hw
+        simp only [Option.map_eq_some_iff] at h
+        obtain ⟨⟨z', p, n'⟩, h₁, he⟩ := h
+        simp only [Prod.mk.injEq] at he; obtain ⟨rfl, rfl⟩ := he
+        have s₁ := evo_sound true _ _ _ _ _ _ h₁
+        have hp := s₁.1 rfl; subst hp
+        have hz := s₁.2 blank (fun _ => rfl) blank 0 ⟨rfl, rfl⟩
+        have hc := walk_sound gs hw _ _ _ hz
+        rw [expand_ones, Nat.add_zero] at hc
+        have := crun_sound winFuel true false _ _ os k hrun _ (by simp) _ _ hc blank
+        simp only [over, Fin', app_cons, app_nil, cons_false_blank, ite_true] at this
+        have hu' : u = t := by
+          have := tok_flatten u; rw [hu] at this; simpa using this.symm
+        subst hu'
+        simp only [FState.word, Kc, tape, List.flatten_cons, List.flatten_append, ← app_app]
+        rw [show k + c + n' = k + (c + n') by omega]; exact this
+      · cases h
+    · cases h
+  · cases h
+
+/-- Try to freeze the first `m` pieces of the active rest. -/
+def tryFreeze (q : FState) (m : Nat) : Option FState :=
+  if m < q.z.length then
+    match walk q.gs [(.P, 1)] with
+    | some (cur, _) =>
+      match h : evo false evFuel cur (q.z.take m) with
+      | some (s', outR, c) =>
+        if hs : s' = q.z.take m then
+          some ⟨q.t, q.gs ++ [⟨q.z.take m, cur, outR, c, by rw [h, hs]⟩], q.z.drop m⟩
+        else none
+      | none => none
+    | none => none
+  else none
+
+theorem chainWord_append : ∀ (a b : List Seg), chainWord (a ++ b) = chainWord a ++ chainWord b
+  | [], _ => rfl
+  | g :: a, b => by simp [chainWord, chainWord_append a b]
+
+theorem tryFreeze_word {q q' : FState} {m : Nat} (h : tryFreeze q m = some q') : q'.word = q.word := by
+  simp only [tryFreeze] at h
+  split at h
+  · split at h
+    · split at h
+      · split at h
+        · simp only [Option.some.injEq] at h; subst h
+          simp [FState.word, chainWord_append, chainWord]
+        · cases h
+      · cases h
+    · cases h
+  · cases h
+
+/-- The digits at the end of the active rest (before its last piece). -/
+def endDigits (z : Word) : Nat :=
+  ((z.dropLast.reverse.takeWhile fun t => t = L0 ∨ t = L1)).length
+
+/-- Freeze as `c/rounds.cpp` does: the largest of `m = 9/10, then 7/8 of that, ...` of the non-digit part that
+works. -/
+def freeze (q : FState) : FState :=
+  go 64 ((q.z.length - endDigits q.z) * 9 / 10)
+where
+  go : Nat → Nat → FState
+    | 0, _ => q
+    | f + 1, m => if m ≤ 20 then q else
+      match tryFreeze q m with
+      | some q' => q'
+      | none => go f (m * 7 / 8)
+
+theorem freeze_word (q : FState) : (freeze q).word = q.word := by
+  unfold freeze
+  generalize (q.z.length - endDigits q.z) * 9 / 10 = m
+  induction 64 generalizing m with
+  | zero => rfl
+  | succ f ih =>
+    simp only [freeze.go]
+    split
+    · rfl
+    · split
+      · rename_i q' h; exact tryFreeze_word h
+      · exact ih _
+
+/-- `r` fast rounds, freezing every 100 rounds, with the steps added to `a`. -/
+def frounds : Nat → Nat → FState → Nat → Option (FState × Nat)
+  | 0, _, q, a => some (q, a)
+  | r + 1, i, q, a =>
+    match fround q with
+    | none => none
+    | some (q', n) =>
+      let q'' := if (i + 1) % 100 = 0 then freeze q' else q'
+      frounds r (i + 1) q'' (a + n)
+
+theorem frounds_sound : ∀ (r i : Nat) {q q' : FState} {a n : Nat}, frounds r i q a = some (q', n) →
+    ∀ {t : Nat}, steps t init = some (Kc q.word) → steps (t + (n - a)) init = some (Kc q'.word) ∧ a ≤ n
+  | 0, _, q, q', a, n, h, t, ht => by
+    simp only [frounds, Option.some.injEq, Prod.mk.injEq] at h
+    obtain ⟨rfl, rfl⟩ := h; simpa using ht
+  | r + 1, i, q, q', a, n, h, t, ht => by
+    simp only [frounds] at h
+    split at h
+    · cases h
+    · rename_i q₁ n₁ hr
+      have h1 := steps_seq trans ht (fround_sound hr)
+      have hw : (if (i + 1) % 100 = 0 then freeze q₁ else q₁).word = q₁.word := by
+        split
+        · exact freeze_word q₁
+        · rfl
+      rw [← hw] at h1
+      obtain ⟨h2, h3⟩ := frounds_sound r (i + 1) h h1
+      refine ⟨?_, by omega⟩
+      rw [show t + (n - a) = t + n₁ + (n - (a + n₁)) by omega]; exact h2
+
+/-- The start as a state. -/
+def q0 : FState := ⟨LD, [], [LD, L0, [false, true]]⟩
+
+/-- If `r` fast rounds from the start succeed, the machine runs `54 + n` steps without halting. -/
+theorem no_halt_of_frounds {r : Nat} {q : FState} {n : Nat} (h : frounds r 0 q0 0 = some (q, n)) :
+    steps (54 + n) init ≠ none := by
+  have := (frounds_sound r 0 h (t := 54) start).1
   rw [Nat.sub_zero] at this; rw [this]; simp
 
 end H147183

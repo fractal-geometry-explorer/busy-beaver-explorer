@@ -24,6 +24,9 @@ static inline void put(int b) {
 }
 static inline void run(int k) { Lr[nl++] = k; }
 static void bs(int j) { while (j-- > 0) put(1); }
+// The class of the left list (lean/Safe.lean): true if it is z, that is, from the far end an odd number of runs of one 1, then a longer run.
+static u64 classZ;
+static bool isZ() { int i = 0; while (i < nl && Lr[i] == 1) i++; return i % 2 && i < nl; }
 
 int main(int argc, char **argv) {
     if (argc < 3) return puts("usage: two_lists L|R SECONDS [RULES]"), 1;
@@ -74,7 +77,7 @@ int main(int argc, char **argv) {
                 m = 0, s = B, left = false, steps += 28;
             } else run(k - 3), run(2), m = 0, steps += s == lD ? 30 : 36, s = s == lD ? E : F6, left = false;
         } else if (!nr) {
-            rightEnd[s]++;
+            rightEnd[s]++, classZ += isZ();
             switch (s) {
             case A: run(m + 1), run(2), m = 2, steps += 60; break;
             case B: if (L) m += 2; else run(m + 2), m = 2; steps += 25; break;
@@ -112,6 +115,7 @@ done:
     printf("arrivals at the left end in A, B, D, D3: %llu %llu %llu %llu\n", leftEnd[0], leftEnd[1], leftEnd[2], leftEnd[3]);
     printf("arrivals at the right end in A, B, C, E, F4, F5, F6:");
     for (u64 x : rightEnd) printf(" %llu", x);
+    printf("\nof these with a left list of class z: %llu", classZ);
     printf("\nD3 at a run of 1: %llu\nstretches of alternating letters, length: how often written\n", d3one);
     for (int i = 1; i < 4096; i++) if (stretches[i]) printf("%d: %llu\n", i, stretches[i]);
     if (limit != ~0ull) {

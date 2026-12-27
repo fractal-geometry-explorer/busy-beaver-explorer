@@ -97,6 +97,17 @@ The start of the fifth budget is evaluated by `native_decide`; the rest is the g
 (`tools/lean/TM/FuelRun.lean`, kernel), shared by seven machines that burn a fuel counter. The bounds before were
 10^102,000 (Lean) and 10^130,534 (computed) steps. This says nothing about what happens when the supply is gone.
 
+## A budget ends in a halt for exactly one start in four (27 December 2026)
+
+Lean (`lean/Share.lean`, kernel): let a phase start at `X a 7 c (k+1)`, with c ≥ 1 pairs left, and let a run over 2^j numbers in a row with
+2j ≥ c + 3. Then exactly **a quarter** of them halt when the budget runs out and exactly three quarters refill it (`share`). Both endings
+occur for every budget, for arbitrarily large a (`both_ends`). For even c the last phase starts with the pair that is taken from the
+suffix; that case is included.
+
+**Why.** The parities are exact coin flips. If the first number is α t + β with α odd and t runs over 2^j numbers in a row, then half are even and half are odd, and after a round the number has this form again for each half. So all orders of even and odd are equally frequent, and the number of starts with each ending follows from the supply alone. The shared theorem is `tools/lean/TM/FairShare.lean`.
+
+This counts starting numbers. It does not say which kind the number of the real run is, so the question of halting stays open.
+
 ## Pages
 
 - [`pages/holdouts/1RB0LC_1LC0RD_1LF1LA_1LB1RE_1RB1LE_---0LE/explainer.html`](../../pages/holdouts/1RB0LC_1LC0RD_1LF1LA_1LB1RE_1RB1LE_---0LE/explainer.html)

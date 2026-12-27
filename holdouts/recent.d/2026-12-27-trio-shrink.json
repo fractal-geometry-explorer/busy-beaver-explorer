@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "proof",
+ "title": "Why the layered map runs until the long block overflows",
+ "text": "1RB1RF_1LC0LB_1RE1LD_1RE0LB_1RA0RE_---0RC: the step where a small block loses its top digit is now in Lean. On paper (checked to width 600 in Python), the layered map never breaks before the 40.7-billion-digit block overflows near width 6.45·10^10: every width wipes the long block clean, the small counter can only get shorter, and the third block is wiped clean. Past that point is open, so the machine stays open.",
+ "rests": "the start at width 13 by native_decide; the bound to width 6.45·10^10 is a paper argument with Python checks",
+ "machines": [
+  "1RB1RF_1LC0LB_1RE1LD_1RE0LB_1RA0RE_---0RC"
+ ]
+}

@@ -96,6 +96,23 @@ The start of the fifth budget is evaluated by `decide` in the kernel; the rest i
 (`tools/lean/TM/FuelRun.lean`, kernel), shared by seven machines that burn a fuel counter. The bounds before were
 10^118,000 (Lean) and 10^136,781 (computed) steps. This says nothing about what happens when the supply is gone.
 
+## A budget ends in a halt for exactly half of all starts (27 December 2026)
+
+Lean (`lean/Share.lean`, kernel): let a round start at `X a 4 c`, with c pairs left, and let a run over 2^j numbers in a row. After j rounds
+
+* exactly as many starts have halted as have refilled the budget (`share`);
+* at most 2^(c+2) starts are undecided (`undecided`).
+
+So the share of halts and the share of refills both tend to **1/2** as j grows, for every c. Both endings occur for every budget, for
+arbitrarily large a (`both_ends`).
+
+With no pair left the machine goes on for as long as the first block is odd. At the first even block the parity of the second block
+decides. This decision counts as one more round.
+
+**Why.** The parities are exact coin flips. If the first number is α t + β with α odd and t runs over 2^j numbers in a row, then half are even and half are odd, and after a round the number has this form again for each half. So all orders of even and odd are equally frequent, and the number of starts with each ending follows from the supply alone. The shared theorem is `tools/lean/TM/FairShare.lean`.
+
+This counts starting numbers. It does not say which kind the number of the real run is, so the question of halting stays open.
+
 ## Pages
 
 - [`pages/holdouts/1RB0LC_0LC0RF_1RD1LC_0RA1LE_---0LD_1LF1LA/explainer.html`](../../pages/holdouts/1RB0LC_0LC0RF_1RD1LC_0RA1LE_---0LD_1LF1LA/explainer.html)

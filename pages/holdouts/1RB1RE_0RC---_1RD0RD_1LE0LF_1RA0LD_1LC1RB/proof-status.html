@@ -83,12 +83,12 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB1RE_0RC---_1RD0RD_1LE0LF_1RA0LD_1LC1RB</p>
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.</p>
-    <p class="asof">Status as of 14 December 2026.</p>
+    <p class="asof">Status as of 27 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
-      <p><b>The question is open, and Collatz-like.</b> The machine is a single drain mechanism used at every scale, and every rule of it is proved in Lean for all sizes and chained into one map, together with the two ways it can halt: a drain that ends exactly three cells short of the block on its right. At the top level that cannot happen; inside the gaps the run makes it happens for a sparse set of gap sizes (3, 29, 75, 115, 289, &hellip;), and whether the run ever makes a gap of such a size is a question about its own counter. Since 12 November there is also a reduction with nothing assumed: the machine halts from blank tape if and only if a <em>hybrid</em> map halts, which is the chained map wherever its rules apply and plain machine steps on the nodes they do not cover (<code>halts_iff_hybrid</code>). The chained map was stuck for the first time at move 98,042,680, a node the copy of the run inside every large gap meets again; since 14 December five more cases cover that node (Lean), and the orbit has been followed to 2.7&middot;10<sup>20</sup> moves with no other uncovered node.</p>
+      <p><b>The question is open, and Collatz-like.</b> The machine is a single drain mechanism used at every scale, and every rule of it is proved in Lean for all sizes and chained into one map, together with the two ways it can halt: a drain that ends exactly three cells short of the block on its right. At the top level that cannot happen; inside the gaps the run makes it happens for a sparse set of gap sizes (3, 29, 75, 115, 289, &hellip;), and whether the run ever makes a gap of such a size is a question about its own counter. Since 12 November there is also a reduction with nothing assumed: the machine halts from blank tape if and only if a <em>hybrid</em> map halts, which is the chained map wherever its rules apply and plain machine steps on the nodes they do not cover (<code>halts_iff_hybrid</code>). The chained map was stuck for the first time at move 98,042,680, a node the copy of the run inside every large gap meets again; since 14 December five more cases cover that node (Lean), and the orbit has been followed to 2.7&middot;10<sup>20</sup> moves with no other uncovered node. Since 27 December 2026 Lean proves that this run does not halt in the first 10<sup>20000</sup> steps.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -174,6 +174,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>This table is the table of 1RB0RF_1LC0RA_1LD1LB_0LE---_1LA0LA_1RE1LD in a mirror, states renamed, so the run from blank tape is that machine's run started in state C. That run reaches the round start <code>1 (01)^7 1 B&gt; 1 01</code> at step 126, and the block rules proved there apply: if they can be applied forever from it, this machine never halts (<code>not_halts_of_blocks</code>); if they reach a fatal word <code>W 0 0 | (q, 0)</code>, it halts (<code>halts_of_blocks</code>). Exactly (<code>halts_iff_blocks</code>): it halts if and only if those rules reach a word that no rule covers and the table halts from that word.</p>
         <p class="where"><code>lean/Mirror.lean</code>, with <code>lean/P10442/</code> copied from 1RB0RF_1LC0RA_1LD1LB_0LE---_1LA0LA_1RE1LD by its <code>py/port_siblings.py</code></p>
       </div>
+      <div class="card">
+        <h3>A whole block of zeros, and a whole block of 01, in one step</h3>
+        <p>The run of a fresh head block on endless zeros, computed once with a bottom that counts the zeros used, gives the state of every block with more zeros than that, whatever stands on its left. On a long block of 01 the head block restarts three times as big each time, and all restarts are one step (<code>x_chain</code>). Proved for every size.</p>
+        <p class="where"><code>jumpTo_next</code>, <code>x_chain</code>, <code>lean/ZeroRun.lean</code> of <code>holdouts/1RB0RF_1LC0RA_1LD1LB_0LE---_1LA0LA_1RE1LD</code></p>
+      </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
     <div class="cards">
@@ -191,6 +196,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>The first 1.2&middot;10<sup>8</sup> macro moves</h3>
         <p>The same for 120,000,000 nodes, evaluated by compiled code (30,000,000 before 14 December). Node 3&middot;10<sup>7</sup> is D(7,667,001, 2,848,404) next to a block <code>0 (10)^7,629,577 1</code>; node 1.2&middot;10<sup>8</sup> is D(2,619,809, 853,254) next to <code>0 (10)^1,738,643 1 (10)^31,954,565 1</code>. Node 98,042,679 needs the cases added on 14 December.</p>
         <p class="where"><code>orbit_native</code>, <code>lean/Chain.lean</code></p>
+      </div>
+      <div class="card">
+        <h3>No halt in the first 10<sup>20000</sup> steps, in Lean</h3>
+        <p>About 2.1 million leaps of the block rules with these two jumps, evaluated by compiled code. The shared table is run from state C and carried over to this machine's own table (<code>mirror_run</code>, kernel).</p>
+        <p class="where"><code>long_run_mirrorC</code>, <code>lean/LongBound.lean</code> of <code>holdouts/1RB0RF_1LC0RA_1LD1LB_0LE---_1LA0LA_1RE1LD</code>, <code>check_long.sh</code></p>
       </div>
     </div>
     <h3><span class="tag t-comp">trusted</span> Computed, not proved</h3>
@@ -276,7 +286,8 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <h2 id="h-check">Check it yourself</h2>
     <pre><code>. /etc/profile.d/lean.sh      # after scripts/setup-lean.sh
 holdouts/1RB1RE_0RC---_1RD0RD_1LE0LF_1RA0LD_1LC1RB/lean/check.sh
-gcc -O2 -o triage tools/c/triage.c &amp;&amp; ./triage 1RB1RE_0RC---_1RD0RD_1LE0LF_1RA0LD_1LC1RB 1000000000</code></pre>
+gcc -O2 -o triage tools/c/triage.c &amp;&amp; ./triage 1RB1RE_0RC---_1RD0RD_1LE0LF_1RA0LD_1LC1RB 1000000000
+holdouts/1RB0RF_1LC0RA_1LD1LB_0LE---_1LA0LA_1RE1LD/lean/check_long.sh   # about 3 minutes, 5 GB of memory</code></pre>
   </section>
   <footer>
     <p>Built by <code>tools/pages/build_status.py</code> from <code>holdouts/1RB1RE_0RC---_1RD0RD_1LE0LF_1RA0LD_1LC1RB/status.json</code>; edit that file and rebuild rather than editing this page.</p>

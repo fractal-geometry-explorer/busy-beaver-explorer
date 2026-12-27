@@ -23,7 +23,7 @@
   "route": "proof",
   "target": "receding",
   "model": "A base-4 wall counter. In all small cases tried, a halt needs the first and third digit at the left end to run out in the same cycle with a gap of exactly 11. Between merges the right end repeats every 14 cycles and leaves evenly spaced digits, inside which this cannot happen. The left end is followed to 5.6*10^24 cycles without a halt.",
-  "proof": "The run looks like a list of timers with a period of 14 cycles inside a period of 8,476 cycles. One kind of merge multiplies all waiting times behind it by 4. The rule for the other kind, where it meets an irregular digit, is still missing; after that the gap 11 has to be excluded.",
+  "proof": "The run looks like a list of timers with periods inside periods (14, 8,476, 75,516 and 295,196 cycles). Rules for every kind of merge away from the left end are now known and checked, not proved. What is left is a proof of these rules and a reason why the gap at the left end is never 11.",
   "basis": "py/leftend.py (cases, inner, follow, check) and py/bottom.py (steady, phases, kinds); README section of 27 December 2026.",
   "confidence": "medium"
  },
@@ -177,6 +177,12 @@
    "title": "48 merges with exact lengths, and a simple rule for one kind of merge",
    "text": "Every digit is kept as a whole number of full size and every merge is run on the whole tape, from the state at 4.79&middot;10<sup>63</sup> steps to cycle 85,015 (6,040 digits), without a halt. If a digit runs out at cycle d with a run of 1 mod 4, each digit behind it that was due at cycle t is then due at d + 4(t &minus; d). This held in all 21 such merges after the first. The period of 8,476 cycles is broken when an older digit runs out, came back once for a full round, and was broken again. Computed, not proved.",
    "where": "<code>py/exact_merges.py run</code>, <code>maps</code>, <code>stretches</code>, <code>check</code>; <code>c/wall.cpp</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "Rules for every kind of merge, checked against exact tapes",
+   "text": "The tape is a list of timers. If a digit runs out with a run of 1 mod 4, all times behind it become 4 times as long. With a run of 3 mod 4 it stalls while the digits behind live on by the same rules, and then all times behind become 16 times as long. With a few extra cases these rules give every length exactly after 14 merges of the real tape (1,896 digits) and after every cycle of 21,191 made-up tapes. The rules alone follow the tape to cycle 4,718,838 with 331,817 digits. They do not cover the first places of the tape. Measured, not proved.",
+   "where": "<code>py/timer_rules.py random</code>, <code>real</code>; <code>c/timers.cpp</code>"
   },
   {
    "level": "open",

@@ -13,7 +13,8 @@
  "asof": "Status as of 27 December 2026.",
  "verdict": [
   "<b>The question is open, and reduced to a parity question about one fixed integer sequence.</b> Lean proves (kernel) that the machine halts from blank tape <em>if and only if</em> some epoch ends with an even number of <code>1 0</code> pairs (<code>halts_iff</code>), and (<code>native_decide</code>) that the first three epochs end odd, so a halt can come at the end of the fourth epoch at the earliest, after more than 10<sup>9&middot;10<sup>39,989</sup></sup> steps; its outcome depends on the parity of a term of the sequence with an index of 39,991 digits, which nobody can compute.",
-  "<b>A halt is far away, and that is proved.</b> Lean shows that the fourth epoch lasts for more than 10<sup>9&middot;10<sup>39,989</sup></sup> steps without a halt (<code>no_halt_fuel</code>, <code>native_decide</code> for the start)."
+  "<b>A halt is far away, and that is proved.</b> Lean shows that the fourth epoch lasts for more than 10<sup>9&middot;10<sup>39,989</sup></sup> steps without a halt (<code>no_halt_fuel</code>, <code>native_decide</code> for the start).",
+  "<b>An epoch ends in a halt for exactly half of all starts.</b> Counted over all starting numbers, the share that halts is known exactly (Lean, kernel). Which kind the real number is stays unknown."
  ],
  "halting_odds": {
   "asof": "6 December 2026",
@@ -23,7 +24,7 @@
   "outlook": "probably-halts-unreachable",
   "route": "neither",
   "target": "coin",
-  "model": "The parity of K at the end of each epoch decides: a fair coin per epoch.",
+  "model": "The parity of K at the end of each epoch decides: a fair coin per epoch. The share is proved over all starting numbers (lean/Share.lean); that the real numbers are typical is not.",
   "proof": "If the model is right the machine halts, so no non-halting proof exists, and the halt is far beyond any computation.",
   "basis": "status claim 'Probably halts, unimaginably late'"
  },
@@ -71,6 +72,12 @@
    "where": "<code>blank_runs_kernel</code>, <code>lean/Blank.lean</code>"
   },
   {
+   "level": "kernel",
+   "title": "An epoch ends in a halt for exactly half of all starts",
+   "text": "Fix the wall a and let K run over 2<sup>i</sup> numbers in a row, with i &gt; a. Exactly half of them halt when the wall is used up, and exactly half build a new wall (<code>share</code>). So the wall alone never tells how an epoch ends (<code>both_ends</code>). This counts starting numbers and does not say which kind the real one is.",
+   "where": "<code>share</code>, <code>both_ends</code>, <code>lean/Share.lean</code>; <code>count</code>, <code>tools/lean/TM/FairShare.lean</code>"
+  },
+  {
    "level": "native",
    "title": "No halt in the first 10<sup>9&middot;10<sup>39,989</sup></sup> steps: the present fuel lasts",
    "text": "After three epochs the machine is in the fourth epoch, with a wall whose length has 39,991 digits. A phase costs one cell of the wall, only an almost used up supply can lead to a halt, and each round multiplies a number written on the tape by at least 3/2. So the machine makes more than 10<sup>9&middot;10<sup>39,989</sup></sup> steps before a halt is possible. The first part of the run is evaluated by <code>native_decide</code>, the rest is a kernel proof. This is a bound, not a decision: it says nothing about the end of the supply.",
@@ -103,7 +110,7 @@
   {
    "level": "heuristic",
    "title": "Probably halts, unimaginably late",
-   "text": "If the parity of K at the end of each epoch behaves like a fair coin, the machine halts at the end of epoch 4 with probability 1/2, of epoch 5 with probability 1/4, and so on: it halts with probability 1, but no one can compute when, nor prove it.",
+   "text": "If the parity of K at the end of each epoch behaves like a fair coin, the machine halts at the end of epoch 4 with probability 1/2, of epoch 5 with probability 1/4, and so on: it halts with probability 1, but no one can compute when, nor prove it. The share 1/2 over all starting numbers is proved (see the kernel claim on the exact share); that the numbers of the real run behave like typical ones is the heuristic part.",
    "where": ""
   },
   {
@@ -127,6 +134,11 @@
     "level": "native",
     "value": "10<sup>9&middot;10<sup>39,989</sup></sup> steps",
     "text": "No halt, proved in Lean: the fourth epoch lasts at least this long."
+   },
+   {
+    "level": "kernel",
+    "value": "1/2",
+    "text": "Share of all starting numbers that halt when the supply runs out. Proved in Lean."
    },
    {
     "level": "kernel",
@@ -229,6 +241,15 @@
      "<p>The machine pays for every round from a supply, and it can halt only when the supply is almost gone. At the moment it is in the fourth epoch, with a wall whose length has 39,991 digits. A phase costs one cell of the wall. So nothing can go wrong for a very long time, no matter how the numbers in between turn out.</p>",
      "<p>Meanwhile a number on the tape is multiplied by at least 3/2 in every round. Writing a number as a row of cells takes at least as many steps as the row is long. Lean puts the two facts together: the machine runs for more than 10<sup>9&middot;10<sup>39,989</sup></sup> steps without halting. No simulation could ever get there.</p>",
      "<p>This does not settle the machine. When the supply does run out, it may halt or start again with an even larger one, and nobody knows how to tell.</p>"
+    ]
+   },
+   {
+    "id": "share",
+    "eyebrow": "27 December 2026",
+    "heading": "An epoch ends in a halt for exactly half of all starts",
+    "html": [
+     "<p>Every phase uses up one cell of the wall. When none is left, the parity of the last number K decides: even halts, odd builds a new wall. Over all starting numbers, even and odd are equally frequent at every step. So for a wall of any length exactly half of the starts end in a halt.</p>",
+     "<p>This counts all starting numbers. The real machine has one particular number, and nobody knows its kind. If it behaves like a typical one, these shares are its odds, but that is a guess and not a proof.</p>"
     ]
    }
   ]

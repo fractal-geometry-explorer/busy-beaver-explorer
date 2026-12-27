@@ -90,6 +90,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <div class="verdict">
       <p><b>The question is open, and it is now exactly a question about numbers.</b> Lean proves that the machine halts from blank tape <em>if and only if</em> the orbit of one event under an explicit map on 13 shapes of run lists (natural-number parameters, 107 cases by residues) reaches a halting case (<code>halts_iff</code>). The tape is two growing blocks followed by a short list of counters; the first counter loses 1 every few epochs, and when it runs out the machine either halts or turns one of its blocks into a new, much larger counter, depending on remainders of numbers produced by a Collatz-like map. The first run-out, at step 2.995&middot;10<sup>23</sup>, did not halt; the second is due after about 10^(10<sup>11</sup>) steps, far beyond exact simulation: a cryptid.</p>
       <p><b>The present countdown cannot end soon.</b> Lean proves that none of the first 131,245,843,155 events halts (kernel), and that the machine makes 10<sup>65,293,406</sup> steps without halting (<code>native_decide</code>).</p>
+      <p><b>The end of a countdown halts with chance exactly 1/9.</b> Counted over all starting numbers n of a given length, the share that halts tends to 1/9, for every value of the counters (Lean, kernel). Which case the real run is in stays unknown.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -130,6 +131,16 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>No halting event among the first 131,245,843,155</h3>
         <p>After event 62 the first counter is 131,245,843,096. Each round of the walk (one to three events) takes at most 1 from it, and as long as it is at least 4 no event halts, whatever the remainders are.</p>
         <p class="where"><code>events_safe</code>, <code>lean/PlaneRun.lean</code>; <code>round_ok</code>, <code>lean/Plane.lean</code></p>
+      </div>
+      <div class="card">
+        <h3>The chance that a countdown ends in a halt is exactly 1/9</h3>
+        <p>Fix the first counter f, the second number p and the last counter, and let the first number n run over all numbers with 2k+1 binary digits. After k rounds at most 1/9 of these starts have halted, at least 1/9 less 5/9 of the undecided ones, and the undecided ones are at most (4f + 14)/k of all. So the share tends to 1/9 for every f and p. This counts starting numbers; it does not decide the one number of the real run.</p>
+        <p class="where"><code>share</code>, <code>lean/Ending.lean</code>; <code>fate_halts</code>, <code>lean/EndingRun.lean</code></p>
+      </div>
+      <div class="card">
+        <h3>The counters never tell how a countdown ends</h3>
+        <p>For every first counter f, second number p and last counter e, the machine halts from the event <code>k3 n p f e</code> for some n, and empties the first counter without a halt for some other n.</p>
+        <p class="where"><code>both_ends</code>, <code>lean/EndingRun.lean</code></p>
       </div>
       <div class="card">
         <h3>The two growth phases</h3>

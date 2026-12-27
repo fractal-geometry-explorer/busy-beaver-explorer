@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "bound",
+ "title": "1RB1LA_1LC0RA_0LF0LD_1RE1LD_1RE0RB_---0LC: no halt in 5·10^26 steps, proved",
+ "text": "Lean already proved that this machine halts if and only if its halving map stops. Now each case of the map carries its exact number of machine steps (a halving round from a block of M ones takes 4M + 5), all rounds of a block are taken at once, and a compiled run of 8·10^9 map steps proves no halt in the first 5·10^26 steps. The proved bound was 10^7.",
+ "rests": "native",
+ "machines": [
+  "1RB1LA_1LC0RA_0LF0LD_1RE1LD_1RE0RB_---0LC"
+ ]
+}

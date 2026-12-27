@@ -8,7 +8,7 @@ where to cut the tape, when to read the tape in).
 It is an exact simulator, not a reduced game: it keeps the whole tape and the exact number of steps. The leaps are
 checked by comparison with the machine and argued below. Proved in Lean: the counter left of the seam for every width
 (`lean/Clock.lean`), the rule for a full block of any length (`lean/FullBlock.lean`), and for the third machine the first
-twelve cells right of the seam and the four words after them and the next four words (`lean/Prefix3.lean`, `lean/Digits3.lean`, `lean/Block3.lean`, `lean/ZCount.lean`, `lean/Long4.lean`, below).
+twelve cells right of the seam and the four words after them and the next four words (`lean/Prefix3.lean`, `lean/Digits3.lean`, `lean/Block3.lean`, `lean/ZCount.lean`, `lean/Long4.lean`, `lean/Layers.lean`, below; and for the first two machines `lean/Uni.lean`).
 
 ## Result (25 December 2026)
 
@@ -222,6 +222,84 @@ The map agrees with the machine at widths 13 and 14 (whole long block, digit for
 no break through width 29, where the block has 636,288,725 digits and only its lowest 18 are not 0. A pair `2 1` at the
 bottom moves up one digit per look, so a break would come from such a pair, or a carry, reaching the top or meeting a hole.
 
+## Past width 36: layers of blocks, in Lean (27 December 2026)
+
+The digit map of `Long4.lean` breaks off at width 36. In each width the looks first wipe the low digits of the long
+block. Write the value they leave as v = 3^i·u; each wipe sends u to (u−1)/3 when u ≡ 1 mod 3 and to (u+10)/3 when
+u ≡ 2 mod 3, after taking out the factors of 3. Every orbit of this map ends at 0 or at its fixed point 5, which is a pair
+`2 1` that moves up one digit per look. Up to width 35 every orbit ends at 0; at width 36 it ends at 5, the pair walks
+the whole block of 40,722,649,898 digits and the carries run past the end of the tape. That is the change of regime at
+width 36 in the table above.
+
+Past the end the machine goes on in the same words: an `E` on blank tape writes `011` (5 steps) and later visits build
+digits behind it. So from then on the tape right of the third block is a list of **layers**, each k copies of `011` and then
+a block of these digits. `lean/Layers.lean` proves the block rules with what they pass on to the next layer (a look that
+passes the whole block, a carry out of its top, the 4 visits a cleared 2 adds above it) and puts them together for any list
+of layers: **the machine never halts if the layered map `runL` answers `sched3 (2^k)` in every width from 13 on**
+(`machine3_of_layers`). Only the start at width 13 is evaluated by compiled code, as in `Long4.lean`.
+
+`layers.py` runs the layered map with the long runs of visits counted in one go (a few seconds for 2,000 widths). It
+agrees with `model4.py` digit for digit through width 22. From width 36 on there are three layers: the long block, which
+no longer grows; a small block of 4 digits, the counter at the far end; and a third block that doubles in every width and
+is never more than its low digits. At width 74 a carry meets the half-cleared top digit `0000` of the small block. The
+machine writes `0110` there (`hole_E`), which with the next `011` reads `011 0011` (`w6_U`): the small block loses its top
+digit and the third block gains a digit 0 at its bottom. `Layers.lean` covers this step too (the marker `A` in what a block
+passes on, `ZT`), so the only way the layered map can fail is a visit in `E` meeting a half-cleared digit below the top of
+its block. The run goes on with no break through width 14,286, the small block shortening only at widths 74 and 317, the
+same two widths at which `trio.cpp` sees the counter at the far end get shorter.
+
+## Why the layered map goes on (27 December 2026; on paper, checked by `layers.py --invariant`)
+
+From width 37 on, each width does the same three things, so the layered map cannot break off until the long block
+overflows.
+
+1. **The long block is wiped clean in every width.** Its visits arrive through `(011)^6`, which multiplies each by 8 and keeps
+   its letter. Before the looks it holds v' = 8·(⌊bE(N/2)/81⌋ + |W3(vst N)|), with no half-cleared digit. Each look acts on the
+   lowest nonzero digit, and in terms of u = v/3^p this is the map u → (u−1)/3 or (u+10)/3. Every orbit ends at 0, or at 5
+   (`2 1`), which then walks up one digit per look and leaves the top with 5 visits in `E`. That takes fewer than 2k + 4.1·10^10
+   looks, and the width brings about 2^(k−1) of them, so the block ends at 0. The rest of the looks go on to the small block.
+   After that the long block holds 8·⌊bE(N)/81⌋ and no hole. So the small block gets either `C^c` or `E^5 C^c` with c about
+   2^(k−1): `E^5` exactly when the orbit of v' ends at 5 (widths 38, 41, 44, 46, 57, 71, 74, ...).
+2. **The small block can only get shorter.** Through its one `011` it sees 5 looks in those widths, and then 2c visits in `E`.
+   These carry through every digit, so a hole the looks leave is always met. On a block of at most 3 digits, 5 looks leave a
+   hole only at the top digit (all 39 cases), and a hole at the top shortens the block. The small block had 3 digits from
+   width 74 (2 from 317), so it never breaks. Between 36 and 74 it had 4 digits, which is a finite run.
+3. **The third block is wiped in every width.** It sees a few visits from the small block, then about 2^(k−7) looks, which
+   clear it. The leftover looks pass to the blank tape and add digits 0.
+
+So the layered map, and with `machine3_of_layers` the machine, runs without halting until the long block overflows. That is
+the first width where 8·⌊bE(2^k)/81⌋ ≥ 3^40,722,649,898, about k = 6.45·10^10, the width at which the table above sees a new
+block. Past that point, carries from the long block reach the small block in every width, and a new argument is needed.
+This bound is on paper: the pieces are proved in Lean (`runL_ok`, `zcount_all`, the block rules), but the wipe of v' and the
+three facts are not yet stated there.
+
+## The first two machines are the same layered map, in Lean (27 December 2026)
+
+All three right halves start with the word `011`. A visit in `A` counts in it modulo 3 and every third one sends a visit in
+`E` on (`ia0`, `ia1`, `ia2`); a visit in `E` sends a look on (`u_E`). So in width k the tape behind that word is asked
+`E^(2^k) C^(3·2^k)` (`sched1`, `never_halts_sched`). For `1RB0LD_1RC0RB_1RD1RF_1LE0LD_1RB1LA_---0RE` and `1RB0RA_1RC1RF_1LD0LC_1RA1LE_1RA0LC_---0RD` that tape is already a list of layers at
+width 1: `(011)^2 (0011)^5` and `0011 0011`. `lean/Uni.lean` proves, by the kernel alone: **each of the two never halts if the
+layered map of `Layers.lean`, started there, answers `sched1 (2^k)` in every width** (`machine1_of_layers`,
+`machine2_of_layers`). (For the third machine the same map from width 1 breaks off at width 7, which is why its first
+layers were peeled off one by one above.)
+
+`layers.py --machine 1` and `--machine 2` run it. They give the forms of the table above exactly: for the first machine a
+block of 31 digits and a counter of 4, then from width 54 a long block of 1,334,399,889,591,203 digits and a small counter
+that shortens at 116 and 247; for the second a block of 149 digits, small counters shortening at 14 and 41, then from width
+246 a long block of about 1.508·10^74 digits and a small counter shortening at 325 and 756. Both run without a break
+through width 1,500.
+
+**The general form of the argument** (`layers.py --invariant`, all three machines). Look at every run of looks a block
+gets. In each of the three runs, from the width after the last shortening of a 4-digit counter (117, 326 and 75), every
+such run either meets a block of zeros (and passes on), or wipes its block clean, or is exactly 5 looks (the glider leaving
+the long block) on a counter of at most 3 digits with no half-cleared digit. Five looks on such a counter leave a
+half-cleared digit only at its top (checked for all 39 counters), and the visits in `E` that follow carry through it, so
+the counter shortens. Visits in `E` can then never meet a hole below the top of a block, the only way the map can fail. This
+form lasts while the long block does not fill: until then the blocks in front of it are wiped or overflow in every width,
+it is wiped in every width, and only the glider leaves it. So on paper none of the three machines halts before its long
+block fills, near width 6.45·10^10, 2.11·10^15 and 2.4·10^74. What the filling does is the open question of the section on
+fillings above.
+
 ## Checks
 
 - **Against the machine, on the real tapes**: whole tape and step count equal at all 35 flips of the counter up to width 17
@@ -248,6 +326,8 @@ g++ -O2 -o trio trio.cpp -lgmpxx -lgmp            # needs GMP (libgmp-dev)
 python3 fill.py 3                                 # short blocks that behave like the real one
 python3 fill.py 2 survey 100 1                    # fillings with arbitrary leading digits
 python3 fill.py 3 99 10 25 8                      # 8 of the 162 fillings, about a minute
+python3 layers.py 400 --invariant                 # the layered digit map of the third machine, from width 13
+python3 layers.py 1500 --machine 1 --invariant    # the first machine, from width 1 (--machine 2: the second)
 ```
 
 The cost per width is a few hundred to a few thousand simulated visits, up to 50,000 on the first machine, where the small

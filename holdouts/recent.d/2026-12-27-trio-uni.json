@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "proof",
+ "title": "Two more holdouts reduced to the layered digit map",
+ "text": "1RB0LD_1RC0RB_1RD1RF_1LE0LD_1RB1LA_---0RE and 1RB0RA_1RC1RF_1LD0LC_1RA1LE_1RA0LC_---0RD are, after one 3-cell word, exactly the layered digit map found for 1RB1RF_1LC0LB_1RE1LD_1RE0LB_1RA0RE_---0RC, from width 1. Lean (kernel only) proves that each never halts if that map answers every width. Run in Python, the map reproduces the earlier whole-tape runs block for block. Both stay open.",
+ "rests": "the layered runs and the bound until the long block fills are Python and paper",
+ "machines": [
+  "1RB0LD_1RC0RB_1RD1RF_1LE0LD_1RB1LA_---0RE",
+  "1RB0RA_1RC1RF_1LD0LC_1RA1LE_1RA0LC_---0RD"
+ ]
+}

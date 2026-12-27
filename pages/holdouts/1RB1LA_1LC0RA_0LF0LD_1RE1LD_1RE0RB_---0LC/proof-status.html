@@ -83,12 +83,12 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB1LA_1LC0RA_0LF0LD_1RE1LD_1RE0RB_---0LC</p>
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. Its tape is almost all 1s: a few long solid blocks separated by single 0s. This page lists what has been established about it, sorted by what each result rests on.</p>
-    <p class="asof">Status as of 15 December 2026.</p>
+    <p class="asof">Status as of 27 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
-      <p><b>The question is open.</b> Lean (kernel) reduces it to F10's list map with other constants: the machine halts iff the halving map stops, and in every run so far a stop would need a wall chain starting at a power of two. Lean (kernel) reduces it to a rewriting system on lists of block lengths: the machine halts iff the block map reaches one of 3 critical frames; the map runs 10<sup>8</sup> frames without one in Lean (native) and 10<sup>10</sup> in C, and a proved-equivalent halving map runs 10<sup>14</sup> steps in C without stopping. Lean proves no halt in the first 10,000 steps by the kernel alone and in the first 10<sup>7</sup> with <code>native_decide</code>; the C simulator finds no halt in the first 10<sup>9</sup> steps; an exact macro simulator (blocks of 16 cells) finds no halt in the first 10<sup>12</sup> steps.</p>
+      <p><b>The question is open.</b> Lean proves no halt in the first 5&middot;10<sup>26</sup> steps (<code>no_halt_long</code>, <code>native_decide</code>, from step counts on the halving map). Lean (kernel) reduces it to F10's list map with other constants: the machine halts iff the halving map stops, and in every run so far a stop would need a wall chain starting at a power of two. Lean (kernel) reduces it to a rewriting system on lists of block lengths: the machine halts iff the block map reaches one of 3 critical frames; the map runs 10<sup>8</sup> frames without one in Lean (native) and 10<sup>10</sup> in C, and a proved-equivalent halving map runs 10<sup>14</sup> steps in C without stopping. Lean proves no halt in the first 10,000 steps by the kernel alone and in the first 10<sup>7</sup> with <code>native_decide</code> by plain simulation; the C simulator finds no halt in the first 10<sup>9</sup> steps; an exact macro simulator (blocks of 16 cells) finds no halt in the first 10<sup>12</sup> steps.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -152,6 +152,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>No critical frame among the first 10<sup>8</sup> frames</h3>
         <p>The block map is defined 10<sup>8</sup> times in a row from the first frame, evaluated by compiled code.</p>
         <p class="where"><code>frames_100000000</code>, <code>no_halt_frames</code>, <code>lean/Blocks.lean</code></p>
+      </div>
+      <div class="card">
+        <h3>No halt in the first 5&middot;10<sup>26</sup> steps</h3>
+        <p><code>lean/Cost.lean</code> (kernel) gives each case of the halving map its exact number of machine steps, taken from the rule of <code>lean/RulesH.lean</code> it uses (<code>nxtC_sound</code>); a halving round from a block of M ones takes 4M + 5 steps, and <code>rounds</code> does all rounds of one block at once. <code>runC</code> follows the map and adds the counts, and <code>runs_of_reachesT</code> turns the total into a run from blank tape with no halt. With compiled code (<code>lean/check_long.sh</code>, about 28 minutes) 8&middot;10<sup>9</sup> steps of the map total 6.9&middot;10<sup>26</sup> machine steps, so the machine does not halt in its first 5&middot;10<sup>26</sup> steps; 10<sup>5</sup> map steps already give 10<sup>12</sup> (<code>no_halt_native</code>, in <code>check.sh</code>).</p>
+        <p class="where"><code>Halving.no_halt_long</code>, <code>lean/Long.lean</code>; <code>nxtC_sound</code>, <code>rounds</code>, <code>runs_of_reachesT</code>, <code>no_halt_native</code>, <code>lean/Cost.lean</code></p>
       </div>
     </div>
     <h3><span class="tag t-comp">trusted</span> Computed, not proved</h3>
@@ -227,6 +232,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <h2 id="h-check">Check it yourself</h2>
     <pre><code>. /etc/profile.d/lean.sh      # after scripts/setup-lean.sh
 holdouts/1RB1LA_1LC0RA_0LF0LD_1RE1LD_1RE0RB_---0LC/lean/check.sh
+holdouts/1RB1LA_1LC0RA_0LF0LD_1RE1LD_1RE0RB_---0LC/lean/check_long.sh      # 8·10^9 map steps with step counts: no halt in 5·10^26 steps (compiled, about 28 minutes)
 python3 holdouts/1RB1LA_1LC0RA_0LF0LD_1RE1LD_1RE0RB_---0LC/py/blockmap.py check 2000000      # the block map against the machine, step by step
 python3 holdouts/1RB1LA_1LC0RA_0LF0LD_1RE1LD_1RE0RB_---0LC/py/halving.py check 1e9      # the halving map against the machine
 gcc -O2 -o triage tools/c/triage.c &amp;&amp; ./triage 1RB1LA_1LC0RA_0LF0LD_1RE1LD_1RE0RB_---0LC 1000000000

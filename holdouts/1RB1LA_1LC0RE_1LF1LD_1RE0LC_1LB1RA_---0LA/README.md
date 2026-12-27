@@ -117,6 +117,17 @@ The start of phase 3 is evaluated by `decide` in the kernel; the rest is the gen
 (`tools/lean/TM/FuelRun.lean`, kernel), shared by seven machines that burn a fuel counter. The bounds before were
 10^108,000 (Lean) and 10^186,632 (computed) steps. This says nothing about what happens when the supply is gone.
 
+## A phase ends in a halt for exactly one start in four (27 December 2026)
+
+Lean (`lean/Share.lean`, kernel): let a phase stand at `S_t(x, c)`, with t = 3 or 6, and let x ≥ 2 run over 2^j numbers in a row with j ≥ c + 3.
+Then exactly **a quarter** of them halt at the end of the phase and exactly three quarters start a new phase (`share`). Both endings occur
+for every countdown c and both t, for arbitrarily large x (`both_ends`). This holds from any countdown, while the table of residues
+above describes only the last steps.
+
+**Why.** The parities are exact coin flips. If the first number is α t + β with α odd and t runs over 2^j numbers in a row, then half are even and half are odd, and after a round the number has this form again for each half. So all orders of even and odd are equally frequent, and the number of starts with each ending follows from the supply alone. The shared theorem is `tools/lean/TM/FairShare.lean`.
+
+This counts starting numbers. It does not say which kind the number of the real run is, so the question of halting stays open.
+
 ## Pages
 
 - [`pages/holdouts/1RB1LA_1LC0RE_1LF1LD_1RE0LC_1LB1RA_---0LA/explainer.html`](../../pages/holdouts/1RB1LA_1LC0RE_1LF1LD_1RE0LC_1LB1RA_---0LA/explainer.html)

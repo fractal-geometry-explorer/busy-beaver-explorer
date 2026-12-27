@@ -226,6 +226,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>Every digit is kept as a whole number of full size and every merge is run on the whole tape, from the state at 4.79&middot;10<sup>63</sup> steps to cycle 85,015 (6,040 digits), without a halt. If a digit runs out at cycle d with a run of 1 mod 4, each digit behind it that was due at cycle t is then due at d + 4(t &minus; d). This held in all 21 such merges after the first. The period of 8,476 cycles is broken when an older digit runs out, came back once for a full round, and was broken again. Computed, not proved.</p>
         <p class="where"><code>py/exact_merges.py run</code>, <code>maps</code>, <code>stretches</code>, <code>check</code>; <code>c/wall.cpp</code></p>
       </div>
+      <div class="card">
+        <h3>Rules for every kind of merge, checked against exact tapes</h3>
+        <p>The tape is a list of timers. If a digit runs out with a run of 1 mod 4, all times behind it become 4 times as long. With a run of 3 mod 4 it stalls while the digits behind live on by the same rules, and then all times behind become 16 times as long. With a few extra cases these rules give every length exactly after 14 merges of the real tape (1,896 digits) and after every cycle of 21,191 made-up tapes. The rules alone follow the tape to cycle 4,718,838 with 331,817 digits. They do not cover the first places of the tape. Measured, not proved.</p>
+        <p class="where"><code>py/timer_rules.py random</code>, <code>real</code>; <code>c/timers.cpp</code></p>
+      </div>
     </div>
     <h3><span class="tag t-heur">heuristic</span> Evidence only</h3>
     <div class="cards">

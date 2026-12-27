@@ -287,6 +287,12 @@
    "where": "<code>machine3_of_model</code>, <code>tools/trio/lean/Long4.lean</code>"
   },
   {
+   "level": "native",
+   "title": "The same reduction for any list of layers, past width 36",
+   "text": "At width 36 the wipe of the low digits leaves a pair 2 1 that walks the whole long block, and the carries run past the end of the tape. From then on the tape is a list of layers, each copies of 011 and a block of base-3 digits. For any list of layers the block rules pass on looks and visits in E to the next layer, an E past the end writes a new 011, and an E on a half-cleared top digit moves that digit into the next block. So the machine never halts if this layered map answers every width from 13 on. The start at width 13 is evaluated by compiled code; the rest is checked by the kernel.",
+   "where": "<code>machine3_of_layers</code>, <code>tools/trio/lean/Layers.lean</code>"
+  },
+  {
    "level": "trusted",
    "title": "Related holdouts",
    "text": "The same table as 1RB0LD_1RC0RB_1RD1RF_1LE0LD_1RB1LA_---0RE up to renaming, started in another state; no common configuration in the first 10<sup>7</sup> steps of each. The same table as 1RB0RA_1RC1RF_1LD0LC_1RA1LE_1RA0LC_---0RD up to renaming, started in another state; no common configuration in the first 10<sup>7</sup> steps of each.",

@@ -13,7 +13,8 @@
  "asof": "Status as of 27 December 2026.",
  "verdict": [
   "<b>The question is open, and it is a Collatz-type question.</b> Lean proves (kernel) that the machine halts from blank tape exactly when an explicit four-counter map, started at (15, 7, 7, 1), reaches its halting case. The map has survived four ends of its budget; the budget now holds a number of pairs with 399,947 binary digits, and whether the machine halts when that runs out depends on two parities that behave like coin flips.",
-  "<b>A halt is far away, and that is proved.</b> Lean shows that the fifth budget lasts for more than 10<sup>10<sup>120,394</sup></sup> steps without a halt (<code>no_halt_fuel</code>, <code>native_decide</code> for the start)."
+  "<b>A halt is far away, and that is proved.</b> Lean shows that the fifth budget lasts for more than 10<sup>10<sup>120,394</sup></sup> steps without a halt (<code>no_halt_fuel</code>, <code>native_decide</code> for the start).",
+  "<b>A budget ends in a halt for exactly one start in four.</b> This share, counted over all starting numbers, is proved (Lean, kernel). Which kind the real number is stays unknown."
  ],
  "halting_odds": {
   "asof": "6 December 2026",
@@ -23,7 +24,7 @@
   "outlook": "probably-halts-unreachable",
   "route": "neither",
   "target": "coin",
-  "model": "Two parities decide each budget end: halts with chance 1/4.",
+  "model": "Two parities decide each budget end: halts with chance 1/4. The share is proved over all starting numbers (lean/Share.lean); that the real numbers are typical is not.",
   "proof": "If the model is right the machine halts, so no non-halting proof exists, and the halt is far beyond any computation.",
   "basis": "status claim 'A coin flip per budget'"
  },
@@ -45,6 +46,12 @@
    "title": "No halt in the first 10<sup>10<sup>120,394</sup></sup> steps: the present fuel lasts",
    "text": "After 683,748 phases the machine is in the fifth budget, with a 399,947-bit number of pairs. A phase costs two pairs, only an almost used up supply can lead to a halt, and each round multiplies a number written on the tape by at least 3/2. So the machine makes more than 10<sup>10<sup>120,394</sup></sup> steps before a halt is possible. The first part of the run is evaluated by <code>native_decide</code>, the rest is a kernel proof. This is a bound, not a decision: it says nothing about the end of the supply.",
    "where": "<code>no_halt_fuel</code>, <code>lean/Fuel.lean</code>; <code>burn_steps</code>, <code>tools/lean/TM/FuelRun.lean</code>"
+  },
+  {
+   "level": "kernel",
+   "title": "A budget ends in a halt for exactly one start in four",
+   "text": "Fix the number c &ge; 1 of pairs left and let the first block a run over 2<sup>j</sup> numbers in a row, with 2j &ge; c + 3. Exactly a quarter of them halt when the budget runs out, and exactly three quarters refill it. So the budget alone never tells how it ends. This counts starting numbers and does not say which kind the real one is.",
+   "where": "<code>share</code>, <code>both_ends</code>, <code>lean/Share.lean</code>; <code>count</code>, <code>tools/lean/TM/FairShare.lean</code>"
   },
   {
    "level": "native",
@@ -109,7 +116,7 @@
   {
    "level": "heuristic",
    "title": "A coin flip per budget",
-   "text": "When the last pair is reached the machine halts if the phase ends with a = 1 (rather than 0) and b is even. If those parities behave like fair coins each budget end halts with probability about 1/4, so the machine would halt with probability 1, but only after a time beyond any computation.",
+   "text": "When the last pair is reached the machine halts if the phase ends with a = 1 (rather than 0) and b is even. If those parities behave like fair coins each budget end halts with probability about 1/4, so the machine would halt with probability 1, but only after a time beyond any computation. The share over all starting numbers is proved (see the kernel claim on the exact share); that the numbers of the real run behave like typical ones is the heuristic part.",
    "where": "README"
   },
   {
@@ -132,6 +139,11 @@
     "level": "native",
     "value": "10<sup>10<sup>120,394</sup></sup> steps",
     "text": "No halt, proved in Lean: the fifth budget lasts at least this long."
+   },
+   {
+    "level": "kernel",
+    "value": "1/4",
+    "text": "Share of all starting numbers that halt when the budget runs out. Proved in Lean."
    },
    {
     "level": "kernel",
@@ -194,6 +206,15 @@
      "<p>The machine pays for every round from a supply, and it can halt only when the supply is almost gone. At the moment it is in the fifth budget, with a 399,947-bit number of pairs. A phase costs two pairs. So nothing can go wrong for a very long time, no matter how the numbers in between turn out.</p>",
      "<p>Meanwhile a number on the tape is multiplied by at least 3/2 in every round. Writing a number as a row of cells takes at least as many steps as the row is long. Lean puts the two facts together: the machine runs for more than 10<sup>10<sup>120,394</sup></sup> steps without halting. No simulation could ever get there.</p>",
      "<p>This does not settle the machine. When the supply does run out, it may halt or start again with an even larger one, and nobody knows how to tell.</p>"
+    ]
+   },
+   {
+    "id": "share",
+    "eyebrow": "27 December 2026",
+    "heading": "A budget ends in a halt for exactly one start in four",
+    "html": [
+     "<p>Every phase costs two pairs, whatever the numbers are. The last phase halts only when its first block is odd and its second block then turns out even. Over all starting numbers, even and odd are equally frequent at every step, so this happens for exactly one start in four, for every budget.</p>",
+     "<p>This counts all starting numbers. The real machine has one particular number, and nobody knows its kind. If it behaves like a typical one, this share is its odds, but that is a guess and not a proof.</p>"
     ]
    },
    {
