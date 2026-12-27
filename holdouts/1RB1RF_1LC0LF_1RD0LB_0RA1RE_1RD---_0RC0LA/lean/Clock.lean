@@ -1121,4 +1121,214 @@ cells) is at least that value less one. -/
 theorem gap_of_bv (p s : Nat) (g : Int) : g + gb p s - 1 ≤ g := by
   simp only [gb]; split <;> omega
 
+/-! ## Part 5: each carry that reaches a digit pushes its next neighbour away
+
+Part 4 says gaps do not shrink; this part says how fast they grow.  Count only the `W`s between two neighbouring
+digits as their gap (walls are not cells here) and give the pair the value `8 * gap + ph`, where the table `ph`
+(0 to 14) depends on the two digits' states.  A carry that reaches the nearer digit raises the value by at least
+one, so in the wall-free part of a run the gap grows by one W for every eight carries that reach the nearer
+digit.  The one exception is a b that stops the carry by eating a wall (`w b → f`, `f b → b f`): its two pairs
+may lose up to 3 each.  Each wall passes each digit once, outward.  `hv_atc`, `hb_asstep`: in every pass, the
+pairs the carry reaches gain at least one, except these two, and no other pair loses.  The table was found by a
+longest-path search over the 25 state pairs (`py/pair_phase.py`).
+-/
+
+/-- Phase table: states a b c d f (0..4) of the nearer and the farther digit. -/
+def ph : Nat → Nat → Int
+  | 0, 0 => 10 | 0, 1 => 8 | 0, 2 => 14 | 0, 3 => 12 | 0, 4 => 2
+  | 1, 0 => 5 | 1, 1 => 3 | 1, 2 => 9 | 1, 3 => 7 | 1, 4 => 0
+  | 2, 0 => 6 | 2, 1 => 4 | 2, 2 => 10 | 2, 3 => 8 | 2, 4 => 1
+  | 3, 0 => 7 | 3, 1 => 5 | 3, 2 => 11 | 3, 3 => 9 | 3, 4 => 2
+  | 4, 0 => 2 | 4, 1 => 0 | 4, 2 => 6 | 4, 3 => 4 | 4, 4 => 0
+  | _, _ => 0
+
+def hv : Nat → Int → List ATk → List Int
+  | _, _, [] => []
+  | p, n, .W :: t => hv p (n + 1) t
+  | p, n, .w :: t => hv p n t
+  | p, n, .ca _ _ :: t => (8 * n + ph p 0) :: (-8 + ph 0 2) :: hv 2 0 t
+  | p, n, .a _ :: t => (8 * n + ph p 0) :: hv 0 0 t
+  | p, n, .b _ :: t => (8 * n + ph p 1) :: hv 1 0 t
+  | p, n, .c _ :: t => (8 * n + ph p 2) :: hv 2 0 t
+  | p, n, .d _ :: t => (8 * n + ph p 3) :: hv 3 0 t
+  | p, n, .f _ :: t => (8 * n + ph p 4) :: hv 4 0 t
+
+/-- The first entry may lose up to 3, the others do not lose. -/
+def LE3 : List Int → List Int → Prop
+  | [], [] => True
+  | x :: s, y :: t => x ≤ y + 3 ∧ LE s t
+  | _, _ => False
+
+/-- What a pass does to the pair values: a run of pairs that each gain at least one (the carry reached their
+nearer digit), then possibly two pairs that lose at most 3 (the carry stopped at a b that ate a wall), then pairs
+that do not lose. -/
+inductive Gro : List Int → List Int → Prop
+  | rest {s t : List Int} : LE s t → Gro s t
+  | lift {x y : Int} {s t : List Int} : x + 1 ≤ y → Gro s t → Gro (x :: s) (y :: t)
+  | wall {x y : Int} {s t : List Int} : x ≤ y + 3 → LE3 s t → Gro (x :: s) (y :: t)
+
+/-- After the nearer digit, only the farther digits matter: the values from the second pair on do not depend on
+the state of the digit in front. -/
+theorem hv_tail (p q : Nat) : ∀ (t : List ATk) (n m : Int), (hv p n t).tail = (hv q m t).tail
+  | [], _, _ => rfl
+  | .W :: t, n, m => by simp only [hv]; exact hv_tail p q t _ _
+  | .w :: t, n, m => by simp only [hv]; exact hv_tail p q t _ _
+  | .ca _ _ :: t, n, m => by simp only [hv, List.tail_cons]
+  | .a _ :: t, n, m => by simp only [hv, List.tail_cons]
+  | .b _ :: t, n, m => by simp only [hv, List.tail_cons]
+  | .c _ :: t, n, m => by simp only [hv, List.tail_cons]
+  | .d _ :: t, n, m => by simp only [hv, List.tail_cons]
+  | .f _ :: t, n, m => by simp only [hv, List.tail_cons]
+
+theorem hv_one (q q' : Nat) (h : ∀ s, s < 5 → ph q s + 1 ≤ ph q' s) :
+    ∀ (t : List ATk) (n : Int), Gro (hv q n t) (hv q' n t)
+  | [], _ => .rest trivial
+  | .W :: t, n => by simp only [hv]; exact hv_one q q' h t _
+  | .w :: t, n => by simp only [hv]; exact hv_one q q' h t _
+  | .ca _ _ :: t, n => by simp only [hv]; exact .lift (by have := h 0 (by omega); omega) (.rest (LE_refl _))
+  | .a _ :: t, n => by simp only [hv]; exact .lift (by have := h 0 (by omega); omega) (.rest (LE_refl _))
+  | .b _ :: t, n => by simp only [hv]; exact .lift (by have := h 1 (by omega); omega) (.rest (LE_refl _))
+  | .c _ :: t, n => by simp only [hv]; exact .lift (by have := h 2 (by omega); omega) (.rest (LE_refl _))
+  | .d _ :: t, n => by simp only [hv]; exact .lift (by have := h 3 (by omega); omega) (.rest (LE_refl _))
+  | .f _ :: t, n => by simp only [hv]; exact .lift (by have := h 4 (by omega); omega) (.rest (LE_refl _))
+
+theorem hv_three (q q' : Nat) (h : ∀ s, s < 5 → ph q s ≤ ph q' s + 3) :
+    ∀ (t : List ATk) (n : Int), LE3 (hv q n t) (hv q' n t)
+  | [], _ => trivial
+  | .W :: t, n => by simp only [hv]; exact hv_three q q' h t _
+  | .w :: t, n => by simp only [hv]; exact hv_three q q' h t _
+  | .ca _ _ :: t, n => by simp only [hv, LE3]; exact ⟨by have := h 0 (by omega); omega, LE_refl _⟩
+  | .a _ :: t, n => by simp only [hv, LE3]; exact ⟨by have := h 0 (by omega); omega, LE_refl _⟩
+  | .b _ :: t, n => by simp only [hv, LE3]; exact ⟨by have := h 1 (by omega); omega, LE_refl _⟩
+  | .c _ :: t, n => by simp only [hv, LE3]; exact ⟨by have := h 2 (by omega); omega, LE_refl _⟩
+  | .d _ :: t, n => by simp only [hv, LE3]; exact ⟨by have := h 3 (by omega); omega, LE_refl _⟩
+  | .f _ :: t, n => by simp only [hv, LE3]; exact ⟨by have := h 4 (by omega); omega, LE_refl _⟩
+
+def PassW (p p' : Nat) (δ : Int) : Prop := (p = 3 ∧ p' = 0 ∧ δ = 0) ∨ (p = 0 ∧ p' = 1 ∧ δ = 1) ∨ (p = 4 ∧ p' = 1 ∧ δ = 0)
+
+theorem hvW (p : Nat) (n : Int) (t : List ATk) : hv p n (.W :: t) = hv p (n + 1) t := by simp only [hv]
+theorem hvw (p : Nat) (n : Int) (t : List ATk) : hv p n (.w :: t) = hv p n t := by simp only [hv]
+
+macro "fin_tac" : tactic => `(tactic| (simp only [hv]; first
+  | exact .lift (by simp only [ph]; omega) (hv_one _ _ (by decide) _ _)
+  | exact .wall (by simp only [ph]; omega) (hv_three _ _ (by decide) _ _)
+  | exact .lift (by simp only [ph]; omega) (.lift (by simp only [ph]; omega) (hv_one _ _ (by decide) _ _))
+  | exact .lift (by simp only [ph]; omega) (.wall (by simp only [ph]; omega) (hv_three _ _ (by decide) _ _))))
+
+/-- **Each pass raises the pair values it reaches.**  Let a digit in state `p` (d, a or f) pass the carry to the
+tokens `ts` behind it, which turn into `u`.  Then the pairs reached by the carry gain at least one each, except
+that a b which stops the carry by eating a wall costs its two pairs at most 3, and the pairs beyond do not lose. -/
+theorem hv_atc : ∀ (ts u : List ATk) (p p' : Nat) (n δ : Int), atc ts = some u → PassW p p' δ →
+    Gro (hv p n ts) (hv p' (n + δ) u) := by
+  intro ts
+  induction ts with
+  | nil => intro u p p' n δ h; simp [atc] at h
+  | cons x t ih =>
+    intro u p p' n δ h hP
+    have nb : (∃ k s, t = .b k :: s) ∨ (∀ k s, t ≠ .b k :: s) := by
+      by_cases hb : ∃ k s, t = .b k :: s
+      · exact .inl hb
+      · exact .inr fun k s e => hb ⟨k, s, e⟩
+    cases x with
+    | b k => simp [atc] at h
+    | c k =>
+      simp only [atc, Option.some.injEq] at h; subst h
+      rcases hP with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ <;> fin_tac
+    | ca ka kc =>
+      simp only [atc, Option.some.injEq] at h; subst h
+      rcases hP with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ <;> fin_tac
+    | W =>
+      rcases nb with ⟨k, s, rfl⟩ | nb
+      · simp only [atc, Option.some.injEq] at h; subst h
+        rcases hP with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ <;> fin_tac
+      · rw [atc_W t nb] at h
+        obtain ⟨a, ha, rfl⟩ := Option.map_eq_some_iff.mp h
+        rw [hvW, hvW]
+        rcases hP with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩
+        · rw [show n + 0 + 1 = n + 1 + 0 by omega]; exact ih _ 3 0 _ 0 ha (by unfold PassW; omega)
+        · exact ih _ 0 1 _ 1 ha (by unfold PassW; omega)
+        · rw [show n + 0 + 1 = n + 1 + 0 by omega]; exact ih _ 4 1 _ 0 ha (by unfold PassW; omega)
+    | w =>
+      rcases nb with ⟨k, s, rfl⟩ | nb
+      · simp only [atc, Option.some.injEq] at h; subst h
+        rcases hP with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ <;> fin_tac
+      · rw [atc_w t nb] at h
+        obtain ⟨a, ha, rfl⟩ := Option.map_eq_some_iff.mp h
+        rw [hvw, hvw]
+        rcases hP with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩
+        · exact ih _ 3 0 _ 0 ha (by unfold PassW; omega)
+        · exact ih _ 0 1 _ 1 ha (by unfold PassW; omega)
+        · exact ih _ 4 1 _ 0 ha (by unfold PassW; omega)
+    | a j =>
+      rcases nb with ⟨k, s, rfl⟩ | nb
+      · simp only [atc, Option.some.injEq] at h; subst h
+        rcases hP with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ <;> fin_tac
+      · rw [atc_a j t nb] at h
+        obtain ⟨a, ha, rfl⟩ := Option.map_eq_some_iff.mp h
+        have := ih a 0 1 0 1 ha (by unfold PassW; omega)
+        rcases hP with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ <;>
+          (simp only [hv]; exact .lift (by simp only [ph]; omega) this)
+    | d j =>
+      rcases nb with ⟨k, s, rfl⟩ | nb
+      · simp only [atc, Option.some.injEq] at h; subst h
+        rcases hP with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ <;> fin_tac
+      · rw [atc_d j t nb] at h
+        obtain ⟨a, ha, rfl⟩ := Option.map_eq_some_iff.mp h
+        have := ih a 3 0 0 0 ha (by unfold PassW; omega)
+        rcases hP with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ <;>
+          (simp only [hv]; exact .lift (by simp only [ph]; omega) this)
+    | f j =>
+      rcases nb with ⟨k, s, rfl⟩ | nb
+      · simp only [atc, Option.some.injEq] at h; subst h
+        rcases hP with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ <;> fin_tac
+      · rw [atc_f j t nb] at h
+        obtain ⟨a, ha, rfl⟩ := Option.map_eq_some_iff.mp h
+        have := ih a 4 1 0 0 ha (by unfold PassW; omega)
+        rcases hP with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ <;>
+          (simp only [hv]; exact .lift (by simp only [ph]; omega) this)
+
+theorem LE_LE3 : ∀ {s t : List Int}, LE s t → LE3 s t
+  | [], [], _ => trivial
+  | _ :: _, _ :: _, h => ⟨by have := h.1; omega, h.2⟩
+  | [], _ :: _, h => h.elim
+  | _ :: _, [], h => h.elim
+
+theorem LE_tail' : ∀ {l m : List Int}, LE l m → LE l.tail m.tail
+  | [], [], _ => trivial
+  | _ :: _, _ :: _, h => h.2
+  | [], _ :: _, h => h.elim
+  | _ :: _, [], h => h.elim
+
+theorem Gro_tail {l m : List Int} (h : Gro l m) : Gro l.tail m.tail := by
+  cases h with
+  | rest h => exact .rest (LE_tail' h)
+  | lift _ r => exact r
+  | @wall x y s t _ h =>
+    match s, t, h with
+    | [], [], _ => exact .rest trivial
+    | _ :: _, _ :: _, h => exact .wall h.1 (LE_LE3 h.2)
+
+/-- The pair values of a body, nearest pair first: `8 * gap + ph`, the gap counting the `W`s between the two
+digits (walls do not count) and `ph` read off the states of the two digits. -/
+def hb (ts : List ATk) : List Int := (hv 1 0 ts).tail
+
+/-- The same for a pass with the end. -/
+theorem hb_asstep (ts u : List ATk) (e e' : Bool) (h : asstep ts e = some (u, e')) : Gro (hb ts) (hb u) := by
+  unfold asstep at h
+  split at h
+  · simp only [Option.some.injEq, Prod.mk.injEq] at h; obtain ⟨rfl, -⟩ := h
+    simp only [hb, hv, List.tail_cons]; exact hv_one 1 2 (by decide) _ _
+  · simp at h
+  · simp only [Option.map_eq_some_iff] at h
+    obtain ⟨v, hv', hu⟩ := h
+    have := Gro_tail (hv_atc _ _ 3 0 0 0 hv' (by unfold PassW; omega))
+    rw [hv_tail 3 1 _ 0 0, hv_tail 0 1 v (0 + 0) 0] at this
+    cases e <;> simp only [Bool.false_eq_true, ↓reduceIte, Prod.mk.injEq] at hu <;> obtain ⟨rfl, -⟩ := hu
+    · exact this
+    · simp only [hb, hv]; rwa [hv_tail 1 1 v (0 + 1) 0]
+
+/-- A pair value pins its gap down to within two W's: `8 * gap ≤ value ≤ 8 * gap + 14`. -/
+theorem ph_range (p s : Nat) : 0 ≤ ph p s ∧ ph p s ≤ 14 := by
+  unfold ph; split <;> omega
+
 end U89727.Clock

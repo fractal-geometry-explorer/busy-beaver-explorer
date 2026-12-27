@@ -611,6 +611,21 @@ epochs of both starts. Every close pair in the middle involves a wall `2.3`. Wal
 (`w b → f`, then `f → b w`), and the lemma counts them as cells. The open parts are a separation rate for pairs born
 close at the near end, and a bound on how close walls come at overflow.
 
+### How fast neighbouring digits separate (27 December 2026)
+
+`lean/Clock.lean` part 5 (`hv_atc`, `hb_asstep`) gives the rate. Count only the W's between two neighbouring digits
+and give the pair the value `8 * gap + ph`, with a table `ph` (0 to 14) of the two digits' states, found by
+`py/pair_phase.py`. Every carry that reaches the nearer digit raises the value by at least one, so the gap grows by
+one W per eight such carries. The exception is a b that stops the carry by eating a wall: its two pairs may lose
+up to 3 each. Each wall passes each digit only once, moving outward. Digits are born close at the near end, and a pair is 4 W's apart once its nearer
+digit has received about 40 carries, minus 4 for each wall that has crossed it.
+
+Walls at overflow, measured just before the four known overflows: every pair closer than 4 W's lies within the
+first 13, 21, 56 and 50 groups from the far end (E 2,209 and 13,988,796; A 11,852 and 94,887,318). Those epochs have
+1,086 to 47 million groups. The close pairs there are mostly walls `2.3` and `3.5` digits, the digits that got the
+fewest carries, and the reader closure already checks them. What is left is to turn "a pair outside the first few
+dozen far groups has had at least 40 carries" into a count that the clock bounds.
+
 ### Each epoch start reads only a short window of the old tape (27 December 2026)
 
 At an epoch start the frame is `⟨[], y⟩`: no groups, and the old tape `y` = `00101 010010` followed by the converted
@@ -689,6 +704,7 @@ applies whole sweeps symbolically, so that the run can go beyond 10^11.
   against `xpass_fast -frames` and the runs from blank tape, and the potential of `lean/Clock.lean`.
 - `py/xpass_fast.cpp -chain E0 E1`: the race test at an epoch start (cut the old tape where it is opened; the cut run
   must not overflow before the real run opens more).
+- `py/pair_phase.py`: the phase table of the pair values in `lean/Clock.lean` part 5.
 - `lean/Clock.lean`: the pass on counter tokens, the reading of the old tape at an epoch start (`run_dig`, `ep_a`,
   `ep_d`, `ep_w`), the exact clock without walls (`run_clock`) and the potential with
   walls (`run_pot`).
