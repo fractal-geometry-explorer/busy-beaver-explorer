@@ -96,8 +96,8 @@ The table of the rules is in the [README](../1RB0RF_1LC1RD_1LA1LC_1RA1RE_1RB0RB_
 
 ## Does it halt? Probably, but late (27 December 2026)
 
-`c/fast.cpp` (trusted) runs the three-cell map at about 10^10 machine steps a second, with a table for moves inside a small window and with jumps over
-stretches that repeat. It was compared with a plain simulation of the machine: the whole tape is the same at step 5,000,000,146 here, and near step 2·10^9 for
+`c/fast.cpp` (trusted) runs the three-cell map at 1 to 7·10^10 machine steps a second, with a table for moves inside a small window and with jumps over
+stretches that repeat, which are kept as a count. It was compared with a plain simulation of the machine: the whole tape is the same at step 5,000,000,146 here, and near step 2·10^9 for
 the table's start in state C and for the three starts of 1RB0RF_1LC1RD_1LA1LC_1RA1RE_1RB0RB_---0LC.
 
 **Risky moves happen here.** A halt needs a single 1 between blanks. The harmless kind is made with exactly one 1 left of the head. A *risky* one is made by
