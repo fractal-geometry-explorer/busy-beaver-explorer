@@ -171,7 +171,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
       <div class="card">
         <h3>No halt in the first 2<sup>10,723,000,000</sup> steps</h3>
         <p>30,000,000 overflows (M = 10,723,435,547), evaluated with compiled code (<code>native_decide</code>, 17 minutes). An overflow eats the lowest digits of H and writes one 1 at its top, so H is run as a queue; <code>loc_sound</code> proves that this agrees with the map. The kernel alone checks 3,000 overflows, 2<sup>250,000</sup> steps (<code>no_halt_queue</code>).</p>
-        <p class="where"><code>no_halt_far</code>, <code>lean/FarRun.lean</code>, <code>lean/QueueRun.lean</code>, <code>lean/Queue.lean</code>, <code>lean/check_far.sh</code></p>
+        <p class="where"><code>no_halt_far</code>, <code>lean/FarRun.lean</code>, <code>lean/QueueRun.lean</code>, <code>tools/lean/TM/BlockQueue.lean</code>, <code>lean/check_far.sh</code></p>
       </div>
     </div>
     <h3><span class="tag t-comp">trusted</span> Computed, not proved</h3>

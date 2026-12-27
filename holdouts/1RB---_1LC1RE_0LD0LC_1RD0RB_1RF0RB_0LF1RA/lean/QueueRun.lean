@@ -1,5 +1,5 @@
 import Steps
-import Queue
+import TM.BlockQueue
 
 /-!
 # 1RB---_1LC1RE_0LD0LC_1RD0RB_1RF0RB_0LF1RA: the overflow map, run with a queue
@@ -7,14 +7,14 @@ import Queue
 At each overflow the machine depends on `H = C + 2^(M-1) - Y / 2` and the parity of `Y` alone (`phase`, `Phase.lean`).
 The tokens read low digits of `H`, and the next `H` is what is left of it, minus the small number `Y' / 2`, plus one
 digit 1 at the new top.  `loc` is one overflow on a window of low digits of `H`; `loc_sound` proves that it agrees with
-`phase` whatever stands above the window.  So `Queue.lean` can run the map in constant time per overflow on
+`phase` whatever stands above the window.  So `TM/BlockQueue.lean` can run the map in constant time per overflow on
 average.  `loc` answers `no`, and so asks for more digits, when the window runs out, when it is smaller than `Y' / 2`,
 and when it might be all of `H = 2^(M-1)`, the only case in which the machine can halt.
 -/
 
 namespace H132322
 
-open TM Queue
+open TM BlockQueue
 
 /-! ## Tokens on a window -/
 
@@ -60,11 +60,11 @@ def wrun : Nat → Win → WOut
     | o => o
 
 /-- One overflow on the window; the flag says whether `Y` is odd. -/
-def loc (b : Bool) (L w : Nat) : Loc :=
+def loc (b : Bool) (L w : Nat) : Loc Bool :=
   if w = 0 ∨ w = 1 <<< (L - 1) then .no
   else match wrun (L + 1) (if b then ⟨true, 0, 0, L + 1, 2 * w⟩ else ⟨false, 1, 1, L, w⟩) with
     | .done d Y L' c =>
-      if L' + 1 ≤ L ∧ c >>> L' = 0 ∧ Y / 2 ≤ c then .ok (Y % 2 == 1) (d - 1) L' (c - Y / 2) else .no
+      if L' + 1 ≤ L ∧ 2 ≤ d ∧ c >>> L' = 0 ∧ Y / 2 ≤ c then .ok (Y % 2 == 1) (d - 2 + (L - L')) L' (c - Y / 2) else .no
     | _ => .no
 
 /-! ## Soundness -/
@@ -174,7 +174,7 @@ def At (b : Bool) (H n : Nat) : Prop :=
   ∃ i Y C, orbit i = some (n + 1, Y, C) ∧ H = C + 2 ^ n - Y / 2 ∧ b = (Y % 2 == 1) ∧ Y / 2 ≤ C ∧ 2 * C ≤ 2 ^ n
 
 theorem loc_sound : Sound loc At := by
-  intro b L w b' p L' w' Z n h hw hL hZ hp _ ⟨i, Y, C, ho, hH, hb, hY, hC⟩
+  intro b L w b' g L' w' Z n h hw hL hZ _ ⟨i, Y, C, ho, hH, hb, hY, hC⟩
   unfold loc at h
   split at h
   · cases h
@@ -200,9 +200,11 @@ theorem loc_sound : Sound loc At := by
     · rename_i d Y' L1 c hr
       split at h
       · rename_i hc
-        obtain ⟨hc1, hc2, hc3⟩ := hc
+        obtain ⟨hc1, hd2, hc2, hc3⟩ := hc
         simp only [Loc.ok.injEq] at h
         obtain ⟨rfl, hd, rfl, rfl⟩ := h
+        obtain ⟨p, hp, e⟩ : ∃ p, 1 ≤ p ∧ d = p + 1 := ⟨d - 1, by omega, by omega⟩
+        rw [show n + 1 + g - (L - L1) = n + p by omega]
         have hc4 : c < 2 ^ L1 := by
           rw [Nat.shiftRight_eq_div_pow] at hc2
           exact (Nat.div_eq_zero_iff_lt (Nat.two_pow_pos L1)).mp hc2
@@ -238,12 +240,12 @@ theorem loc_sound : Sound loc At := by
 /-! ## Long runs -/
 
 /-- The state for a configuration of the orbit, all of `H` in the window. -/
-def ofConf (p : Nat × Nat × Nat) : Queue.St :=
+def ofConf (p : Nat × Nat × Nat) : BlockQueue.St Bool :=
   ⟨p.2.1 % 2 == 1, p.1 - 1, p.2.2 + 2 ^ (p.1 - 1) - p.2.1 / 2, p.1, .nil, []⟩
 
 /-- Overflow 42 of the orbit.  Overflow 40 leaves a counter `C` less than `Y / 2`, so that the subtraction reaches the new top
 digit, which the window cannot follow. -/
-def start : Queue.St := ofConf ((orbit 42).getD (0, 0, 0))
+def start : BlockQueue.St Bool := ofConf ((orbit 42).getD (0, 0, 0))
 
 theorem start_at : start.Ok ∧ At start.fl start.N start.n := by
   obtain ⟨⟨M, Y, C⟩, ho, h1, h2, h3⟩ :
@@ -265,7 +267,7 @@ theorem start_at : start.Ok ∧ At start.fl start.N start.n := by
 
 /-- `k` overflows from there; the answer says whether `M` is more than `n` then. -/
 def far (k n : Nat) : Bool :=
-  match Queue.run loc k start with
+  match BlockQueue.run loc k start with
   | some s => decide (n + 2 ≤ s.n)
   | none => false
 

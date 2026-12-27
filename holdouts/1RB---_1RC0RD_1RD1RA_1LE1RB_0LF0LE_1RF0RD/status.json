@@ -113,6 +113,13 @@
    "where": "<code>long_run</code>, <code>lean/LongRunCheck.lean</code>; <code>round_spec</code>, <code>chain</code>, <code>arun_J</code>, <code>arun_K</code>, <code>lean/LongRun.lean</code>"
   },
   {
+   "level": "native",
+   "title": "No halt in the first 2<sup>1,019,000,000</sup> steps (more than 10<sup>306,749,000</sup>)",
+   "text": "With D = 2<sup>d+1</sup> &minus; Y the round map is a queue: a round eats a few low digits of D, subtracts a small number and writes one digit 1 at the top, and never looks at the digits in between. A program that keeps D as a window and a queue of gaps is proved to follow the map (<code>loc_sound</code>, kernel) and runs 200,000,000 rounds with compiled code (<code>native_decide</code>, 4 minutes).",
+   "where": "<code>no_halt_far</code>, <code>lean/FarRun.lean</code>, <code>lean/QueueRun.lean</code>, <code>tools/lean/TM/BlockQueue.lean</code>, <code>lean/check_far.sh</code>",
+   "hand": true
+  },
+  {
    "level": "trusted",
    "title": "The map checked against the machine",
    "text": "<code>py/phasemap.py</code>, a line-for-line transcription of <code>phase</code>, agrees with the machine at all 2,000 overflows of strings of at most 9 bits and is stuck at exactly the 8 that halt. (That the map is stuck only at the family, and that the family halts, is now proved for every size: see below.)",
@@ -188,6 +195,7 @@
  "check": [
   ". /etc/profile.d/lean.sh      # after scripts/setup-lean.sh",
   "holdouts/1RB---_1RC0RD_1RD1RA_1LE1RB_0LF0LE_1RF0RD/lean/check.sh",
+  "holdouts/1RB---_1RC0RD_1RD1RA_1LE1RB_0LF0LE_1RF0RD/lean/check_far.sh      # 4 minutes",
   "gcc -O2 -o triage tools/c/triage.c && ./triage 1RB---_1RC0RD_1RD1RA_1LE1RB_0LF0LE_1RF0RD 1000000000",
   "python3 holdouts/1RB---_1RC0RD_1RD1RA_1LE1RB_0LF0LE_1RF0RD/py/bitmodel.py exhaust 1RB---_1RC0RD_1RD1RA_1LE1RB_0LF0LE_1RF0RD B 6",
   "./tmrun 1RB---_1RC0RD_1RD1RA_1LE1RB_0LF0LE_1RF0RD 400000000000 at B R 400 > log && python3 holdouts/1RB---_1RC0RD_1RD1RA_1LE1RB_0LF0LE_1RF0RD/py/bitmodel.py events 1RB---_1RC0RD_1RD1RA_1LE1RB_0LF0LE_1RF0RD B log"
@@ -201,9 +209,9 @@
     "text": "No halt in the run-length accelerator (proved cycle jumps, blocks of 2, a back symbol)."
    },
    {
-    "level": "kernel",
-    "value": "10<sup>50,606</sup> steps",
-    "text": "No halt, proved in Lean: its kernel runs the map through 32,769 more overflows."
+    "level": "native",
+    "value": "2<sup>1,019,000,000</sup> steps",
+    "text": "No halt, proved in Lean from 200,000,000 overflows (compiled code; 10<sup>50,606</sup> by the kernel alone)."
    },
    {
     "level": "kernel",
@@ -318,7 +326,7 @@
    }
   ]
  },
- "summary": "Two binary counters: a right counter in 3-cell digits and a bit string in the left separators that gains 4 per count; everything is proved in Lean for every size: the machine halts iff the computable phase map reaches (m, m+2, 2^(m+1)+1) (halts_iff_family); iterated for 100,000 phases (about 10^153,000 steps) it never does. Accelerated run: no halt in 9.52e9 steps. Lean kernel: no halt in the first 10^50606 steps.",
+ "summary": "Two binary counters: a right counter in 3-cell digits and a bit string in the left separators that gains 4 per count; everything is proved in Lean for every size: the machine halts iff the computable phase map reaches (m, m+2, 2^(m+1)+1) (halts_iff_family); iterated for 100,000 phases (about 10^153,000 steps) it never does. Accelerated run: no halt in 9.52e9 steps. Proved in Lean: no halt in the first 2^1,019,000,000 steps (compiled code; 10^50606 by the kernel).",
  "family": "separator counter",
  "decision": "open"
 }

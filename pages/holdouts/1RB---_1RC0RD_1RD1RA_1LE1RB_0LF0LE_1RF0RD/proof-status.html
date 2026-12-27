@@ -183,6 +183,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>The same run, evaluated by compiled code.</p>
         <p class="where"><code>blank_runs_native</code>, <code>lean/Blank.lean</code></p>
       </div>
+      <div class="card">
+        <h3>No halt in the first 2<sup>1,019,000,000</sup> steps (more than 10<sup>306,749,000</sup>)</h3>
+        <p>With D = 2<sup>d+1</sup> &minus; Y the round map is a queue: a round eats a few low digits of D, subtracts a small number and writes one digit 1 at the top, and never looks at the digits in between. A program that keeps D as a window and a queue of gaps is proved to follow the map (<code>loc_sound</code>, kernel) and runs 200,000,000 rounds with compiled code (<code>native_decide</code>, 4 minutes).</p>
+        <p class="where"><code>no_halt_far</code>, <code>lean/FarRun.lean</code>, <code>lean/QueueRun.lean</code>, <code>tools/lean/TM/BlockQueue.lean</code>, <code>lean/check_far.sh</code></p>
+      </div>
     </div>
     <h3><span class="tag t-comp">trusted</span> Computed, not proved</h3>
     <div class="cards">
@@ -262,6 +267,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <h2 id="h-check">Check it yourself</h2>
     <pre><code>. /etc/profile.d/lean.sh      # after scripts/setup-lean.sh
 holdouts/1RB---_1RC0RD_1RD1RA_1LE1RB_0LF0LE_1RF0RD/lean/check.sh
+holdouts/1RB---_1RC0RD_1RD1RA_1LE1RB_0LF0LE_1RF0RD/lean/check_far.sh      # 4 minutes
 gcc -O2 -o triage tools/c/triage.c &amp;&amp; ./triage 1RB---_1RC0RD_1RD1RA_1LE1RB_0LF0LE_1RF0RD 1000000000
 python3 holdouts/1RB---_1RC0RD_1RD1RA_1LE1RB_0LF0LE_1RF0RD/py/bitmodel.py exhaust 1RB---_1RC0RD_1RD1RA_1LE1RB_0LF0LE_1RF0RD B 6
 ./tmrun 1RB---_1RC0RD_1RD1RA_1LE1RB_0LF0LE_1RF0RD 400000000000 at B R 400 &gt; log &amp;&amp; python3 holdouts/1RB---_1RC0RD_1RD1RA_1LE1RB_0LF0LE_1RF0RD/py/bitmodel.py events 1RB---_1RC0RD_1RD1RA_1LE1RB_0LF0LE_1RF0RD B log</code></pre>
