@@ -1,4 +1,5 @@
 import Tables
+import Chain
 
 /-!
 # 1RB0LF_1LC0LA_1RA0RD_---1RE_1LA1RC_0LB0RC does not halt
@@ -34,6 +35,14 @@ def endOK (t : Nat) : Bool :=
   auto trans .B (norm ((tplAt (endT.getD t 0)).subst [⟨endC1.getD t 0, [0, 1]⟩, ⟨endC2.getD t 0, []⟩]).r)
     200000 false ((tplAt t).subst σE)
 
+/-- What an end of epoch must do: the statement of `endOK t`, as a reachability fact. -/
+def EndReach (t : Nat) : Prop :=
+  Reach ((tplAt t).subst σE) ⟨[], norm ((tplAt (endT.getD t 0)).subst [⟨endC1.getD t 0, [0, 1]⟩, ⟨endC2.getD t 0, []⟩]).r, .B⟩
+
+/-- What the start must do: the statement of `start_ok`, as a reachability fact. -/
+def StartReach : Prop :=
+  Reach ⟨[], [], .A⟩ ⟨[], norm ((tplAt 31).subst [⟨38, []⟩, ⟨163, []⟩]).r, .B⟩
+
 /-- The table facts the glue needs. -/
 def tablesOK (t : Nat) : Bool :=
   (tplAt t).l.isEmpty && decide ((tplAt t).st = .B) && decide (nxt.getD t 0 < nT) && decide (endT.getD t 0 < nT) &&
@@ -56,7 +65,7 @@ theorem tablesAt {t : Nat} (ht : t < nT) : tablesOK t = true :=
 def Good (c : Config) : Prop :=
   ∃ t k j, t < nT ∧ c = (tplAt t).den [k, j] ∧ 215 ≤ j + 2 * k + pot t
 
-theorem good_step (rounds : ∀ t, t < nT → roundOK t = true) (ends : ∀ t, t < nT → endOK t = true)
+theorem good_step (rounds : ∀ t, t < nT → roundOK t = true) (ends : ∀ t, t < nT → EndReach t)
     (c : Config) (hc : Good c) : ∃ n c', 1 ≤ n ∧ steps n c = some c' ∧ Good c' := by
   obtain ⟨t, k, j, ht, rfl, hp⟩ := hc
   have tb := tablesAt ht
@@ -76,7 +85,7 @@ theorem good_step (rounds : ∀ t, t < nT → roundOK t = true) (ends : ∀ t, t
     exact hsteps
   | zero =>
     obtain ⟨j', rfl⟩ : ∃ j', j = j' + 200 := ⟨j - 200, by omega⟩
-    obtain ⟨n, hn1, hsteps⟩ := auto_reach trans _ _ _ _ (ends t ht) [0, j']
+    obtain ⟨n, hn1, hsteps⟩ := ends t ht [0, j']
     have tl := tablesAt he
     simp only [tablesOK, Bool.and_eq_true, List.isEmpty_iff, decide_eq_true_eq] at tl
     rw [tgt_den _ tl.1.1.1.1.1.1 tl.1.1.1.1.1.2, MC.den_subst] at hsteps
@@ -88,8 +97,8 @@ theorem good_step (rounds : ∀ t, t < nT → roundOK t = true) (ends : ∀ t, t
     rw [e1, e2] at hsteps
     exact hsteps
 
-theorem start_good : ∃ n c, steps n init = some c ∧ Good c := by
-  obtain ⟨n, -, h⟩ := auto_reach trans _ _ _ _ start_ok []
+theorem start_good (start : StartReach) : ∃ n c, steps n init = some c ∧ Good c := by
+  obtain ⟨n, -, h⟩ := start []
   have tl := tablesAt (show 31 < nT by decide)
   simp only [tablesOK, Bool.and_eq_true, List.isEmpty_iff, decide_eq_true_eq] at tl
   rw [tgt_den _ tl.1.1.1.1.1.1 tl.1.1.1.1.1.2] at h
@@ -228,13 +237,13 @@ theorem rounds : ∀ t, t < nT → roundOK t = true := by
   | 61, _ => exact round_61
   | _ + 62, h => exact absurd h (by simp [nT])
 
-theorem nonhalting_of (ends : ∀ t, t < nT → endOK t = true) : ¬ HaltsFromBlank := by
+theorem nonhalting_of (start : StartReach) (ends : ∀ t, t < nT → EndReach t) : ¬ HaltsFromBlank := by
   apply not_halts_of_forall
   apply forall_of_unbounded trans (fun m => ∃ c, steps m init = some c ∧ Good c)
   · intro N
     induction N with
     | zero =>
-      obtain ⟨n, c, h1, h2⟩ := start_good
+      obtain ⟨n, c, h1, h2⟩ := start_good start
       exact ⟨n, Nat.zero_le _, c, h1, h2⟩
     | succ N ih =>
       obtain ⟨m, hm, c, h1, h2⟩ := ih
@@ -247,6 +256,7 @@ theorem nonhalting_of (ends : ∀ t, t < nT → endOK t = true) : ¬ HaltsFromBl
 theorem ends_ok : (List.range nT).all endOK = true := by native_decide
 
 theorem nonhalting : ¬ HaltsFromBlank :=
-  nonhalting_of (fun t ht => List.all_eq_true.mp ends_ok t (List.mem_range.mpr ht))
+  nonhalting_of (reach_of_auto start_ok)
+    (fun t ht => reach_of_auto (List.all_eq_true.mp ends_ok t (List.mem_range.mpr ht)))
 
 end H36670
