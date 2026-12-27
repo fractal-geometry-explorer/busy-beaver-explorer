@@ -1,6 +1,9 @@
 # 1RB0LC_1RC0RA_1LD1LA_1RE1LD_---1RF_0RD1RA
 
-bbchallenge id 133770. One of the six-state holdouts whose halting from blank tape is open (group G11, family **blocks of 4m+1 ones, binary clock**). The pages are built from [`status.json`](status.json).
+<!-- decision note: written by holdouts/decision_banner.py -->
+> **Decided: it never halts**, by a proof made outside this repository. Text below may date from before the decision and call the machine open. The details are in [`status.json`](status.json).
+
+bbchallenge id 133770. A six-state holdout (group G11, family **blocks of 4m+1 ones, binary clock**). The pages are built from [`status.json`](status.json).
 
 | state | read 0 | read 1 |
 |---|---|---|
@@ -11,9 +14,22 @@ bbchallenge id 133770. One of the six-state holdouts whose halting from blank ta
 | E | --- | 1RF |
 | F | 0RD | 1RA |
 
+## Decided outside: it never halts (27 December 2026)
+
+[cryptids pull request 123](https://github.com/google-deepmind/cryptids/pull/123) by Javier De Jesus proves in Lean that this machine and `1RB0RF_1LC1LF_1RD1LC_---1RE_0RC1RF_1RA0LB` (the same table started in
+another state) never halt. The author also reported it in [issue 1109](https://github.com/fractal-geometry-explorer/busy-beaver-explorer/issues/1109), with a standalone version,
+[bb6-block-words](https://github.com/javierdejesusda/bb6-block-words), and says that the work started from this repository's public notes on `1RB0LC_1RC0RA_1LD1LA_1RE1LD_---1RF_0RD1RA`.
+
+- **Checked here.** Both files of the pull request (commit `11393a4e`) built with Lean 4.35.0-rc4. `is_not_halt` uses only `propext`,
+  `Classical.choice` and `Quot.sound`; `leanchecker` accepts both modules; both transition tables equal ours.
+- **How it goes.** The proof cuts the tape left of the head into blocks of 1s and shows that they work as a binary counter. When the counter overflows, the machine could halt, unless the head meets `111` on its right. By induction on the number of steps, with explicit bounds on the time to each overflow, every overflow does meet `111`.
+- **Not checked.** The proof was not read line by line. The standalone version was read but not compiled. The pull request is open, not merged.
+
+The rest of this file is this repository's own work, written while the question was open.
+
 ## Status
 
-Open. Trusted: the clock test (tick k = 2^k applications of a map on the word, see below). Lean: the halting configurations and bounded runs (`lean/Blank.lean`); the halting context `F> 0 0 0`, the 21-step rule at the right end and 8 shift rules (`lean/Rules.lean`, kernel); that every halt passes through `F> 0 0 0` (`lean/HaltPred.lean`, kernel). C: no halt in 30,000,000,000 steps. Tested, not proved: an exact rule for the word (an odometer of binary counters) and an accelerated run through four phase changes, no halt up to a clock of 241 digits (section "The trip map"). Lean (kernel): the carry of that rule through a separator, for every width (`lean/Chain.lean`). The halt needs F to walk from the very left end of the tape to three 0s before it meets two 1s; a class V of right-end visits is closed and free of halts in every test (3,400,000 visits), with an exact boundary; it is not proved (section "What the halt needs").
+Never halts (outside proof, section above). Our own part. Trusted: the clock test (tick k = 2^k applications of a map on the word, see below). Lean: the halting configurations and bounded runs (`lean/Blank.lean`); the halting context `F> 0 0 0`, the 21-step rule at the right end and 8 shift rules (`lean/Rules.lean`, kernel); that every halt passes through `F> 0 0 0` (`lean/HaltPred.lean`, kernel). C: no halt in 30,000,000,000 steps. Tested, not proved: an exact rule for the word (an odometer of binary counters) and an accelerated run through four phase changes, no halt up to a clock of 241 digits (section "The trip map"). Lean (kernel): the carry of that rule through a separator, for every width (`lean/Chain.lean`). The halt needs F to walk from the very left end of the tape to three 0s before it meets two 1s; a class V of right-end visits is closed and free of halts in every test (3,400,000 visits), with an exact boundary; it is not proved (section "What the halt needs").
 
 ## What it does
 

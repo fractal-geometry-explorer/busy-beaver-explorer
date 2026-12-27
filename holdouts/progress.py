@@ -176,7 +176,7 @@ def proofs(row, ext, prs):
         out.append((iso(q["date"]), "busycoq BB6 branch", "busycoq", f"busycoq PR {q['pr']} (equivalence)"))
     d = ext.get("deepmind")
     if d and d.get("kind") == dec:
-        out.append((iso(d.get("date")) or "2026-11-12", "DeepMind", "deepmind",
+        out.append((iso(d.get("date")) or "2026-11-12", d.get("author") or "DeepMind", "deepmind",
                     "DeepMind cryptids" + (f" PR {d['pr']}" if d.get("pr") else "")))
     x = ext.get("external_proof")
     if x and x.get("claim") == dec:
