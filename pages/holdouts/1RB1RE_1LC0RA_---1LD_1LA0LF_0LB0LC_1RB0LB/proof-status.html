@@ -218,6 +218,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>At every arrival at the right end the end of the tape is 1<sup>a</sup> 00 (10)<sup>j</sup> 1 with a odd, and in state E with a = 3 mod 4 a is at least 11. More than 20 pieces from the right end every piece with k = 1 is (4, 1), and k = 0, 2, 4 never occur (23 million pieces in 10<sup>10</sup> steps); the only other pieces (a, 1), 507 times (2, 1) and 33 times (8, 1), are within 17 pieces of the end. Real arrivals followed by made-up pieces halt now and then, but never in 2.3 million turns when the made-up pieces have no (a, 1) other than (2, 1) and (4, 1); with (8, 1) allowed, 37 halts, each through an (8, 1). So an inside halt needs a cascade to reach a piece (a, 1) with a other than 2 or 4.</p>
         <p class="where"><code>holdouts/1RB1RE_1LC0RA_---1LD_1LA0LF_0LB0LC_1RB0LB/c/arrivals.c</code>, <code>c/bulklaw.c</code>, <code>c/turnmix.c</code>; README, &ldquo;What keeps the turns from halting&rdquo;</p>
       </div>
+      <div class="card">
+        <h3>The two ends and the cascades</h3>
+        <p>Left end: after the left turn the tape starts with 0110 or 01101010, then the cells of the left sweep (all 1,038 long leftward sweeps to 10<sup>8</sup> steps); from these two starts the bulk check finishes one junk piece and then only pieces of the bulk kind (exhaustive). Right end: one bad piece among 99 good ones is gone from the bulk within 6 rounds (18,000 tests on the machine, no halt); in the run no bad piece is more than 18 pieces from the right end. Cascades: on every list of 3 to 5 small pieces with stoppers on the left, one defect halts inside only if the list has a piece (a, 1) with a not 2 or 4 and another (a', 1) with a' = 2 mod 4 (exhaustive, up to 26.9 million lists); in 11,525 sweeps to 10<sup>10</sup> steps that happened twice, with no halt.</p>
+        <p class="where"><code>py/ends.py</code>, <code>c/heal.c</code>, <code>c/defect4.c</code>, <code>c/danger.c</code> in <code>holdouts/1RB1RE_1LC0RA_---1LD_1LA0LF_0LB0LC_1RB0LB/</code></p>
+      </div>
     </div>
     <h3><span class="tag t-open">open</span> Open</h3>
     <div class="cards">

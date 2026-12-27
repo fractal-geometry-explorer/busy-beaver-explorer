@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "progress",
+ "title": "Both tape ends of a pair-list machine, and what a cascade needs to halt",
+ "text": "For 1RB1RE_1LC0RA_---1LD_1LA0LF_0LB0LC_1RB0LB: the left end makes no bad piece (exhaustive, from the two left-end prefixes seen in the run); the bulk removes a single bad piece within 6 rounds on the machine; and one defect halts inside the tape only if two pieces (a, 1) other than (4, 1) are present, one with a not 2, one with a = 2 mod 4 (exhaustive on short lists), which the run showed twice in 11,525 sweeps without halting.",
+ "rests": "trusted computation (exhaustive, Python and C) and heuristic tests",
+ "machines": [
+  "1RB1RE_1LC0RA_---1LD_1LA0LF_0LB0LC_1RB0LB"
+ ]
+}

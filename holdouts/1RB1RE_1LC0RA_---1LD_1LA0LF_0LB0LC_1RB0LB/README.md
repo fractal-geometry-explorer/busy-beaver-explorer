@@ -167,6 +167,68 @@ law holds for all time needs (1) that the damage of a turn stays within a bounde
 bulk repairs it, and (2) the left end; and a proof that the machine never halts would still need, beyond that, that no
 cascade reaches an `(8, 1)` (previous section).
 
+## The two ends and the cascades (27 December 2026)
+
+This continues the two sections above: what the bulk law needs at the two ends, and which pieces a cascade must find
+to halt inside the tape.
+
+**The left end, checked exhaustively.** After a leftward sweep the tape starts with `0110` when the first piece had
+a = 0 mod 4, and with `01101010` when it had a = 2 mod 4. After that it is what `left_sweep` makes of the pieces. All
+1,038 leftward-sweep tapes of 1,000 cells or more up to 10^8 steps fit this: the automaton of `py/bulkinv.py` started
+from the two prefixes accepts each of them up to at most 211 cells before its right end (`python3 py/ends.py run 1e8`).
+From these two starts the cut-off rightward sweep finishes one junk piece (0, 0) at the left end. Every piece after it
+is in I0 or has a odd (3,981 product states, `python3 py/ends.py`). So the left end makes no bad piece, if the pieces
+behind it are in I0. That the prefixes always come is checked on the run, not proved.
+
+**The right end: the bulk repairs one bad piece within a few rounds.** `c/heal.c` puts one piece outside I0 in the
+middle of 99 random pieces in I0 and runs the machine round by round. The 18 bad pieces tried were (a, 1) for a = 2, 6,
+8, 10, 12, then (a, 2) and (a, 4) for small a. With 1,000 tapes for each, every tape had no piece outside I0 left in the
+bulk after at most 6 rounds, and none halted. (4, 2), (2, 4), (4, 4), (6, 4), (8, 4), (12, 4) and (14, 4) were always
+gone after one round. In the run (`c/danger.c`, 11,525 completed rightward sweeps to 10^10 steps) a sweep has 0 to 5
+pieces outside I0 (none in 9,852 sweeps, one in 1,399). None of them is more than 18 pieces from the right end. The list is rebuilt each round, so a
+bad piece has no lineage to follow. What can be said is that damage from a turn dies out in the bulk long before it
+could reach far from the end.
+
+**One cascade halts inside only on one pattern.** `c/defect4.c` takes every list of 3, 4 or 5 pieces from a set of
+small pieces (I0 plus every (a, 1), (a, 2), (a, 4) with a even). It puts three stoppers (8, 3) on the left and sends
+one defect in from the right, as `defect_pass` in `py/pairmap.py` does. It finds:
+
+| pieces | lists | inside halts | halts with all pieces in I0 | halts without the pattern | without the weak condition |
+|---|---|---|---|---|---|
+| 3 of 110 (a ≤ 20, k ≤ 11) | 1,331,000 | 24 | 0 | 0 | 0 |
+| 4 of 42 (a ≤ 12, k ≤ 7) | 3,111,696 | 612 | 0 | 0 | 0 |
+| 4 of 72 (a ≤ 16, k ≤ 9) | 26,873,856 | 1,617 | 0 | 0 | 0 |
+| 5 of 25 (a ≤ 10, k ≤ 5) | 9,765,625 | 7,242 | 0 | 4 | 0 |
+
+The pattern is a piece (a, 1) with a other than 2 and 4, then only passable pieces (a = 2 mod 4, or (4, 1)), then a
+piece (a', 1) with a' = 2 mod 4. The four halts without it in the last row end in (2, 1) (6, 1). The weak condition
+covers every halt: the list has a piece (a, 1) with a other than 2 and 4, and a different piece (a', 1) with
+a' = 2 mod 4. Both are necessary conditions, not sufficient ones: (8, 1) (2, 5) (2, 1) halts, (8, 1) (14, 5) (2, 1)
+does not. In particular no list of pieces in I0 with (2, 1) added ever halts this way. The pattern explains the turn tests of the section "What keeps the turns from halting":
+with only (2, 1) allowed besides I0 there were no halts, and with (2, 1) and (8, 1) every halt had an (8, 1).
+
+**The pattern in the run.** `c/danger.c` searches every completed rightward sweep to 10^10 steps (11,525 sweeps). It
+found 34 pieces (a, 1) with a other than 2 and 4. The weak condition held on 2 sweeps, and the pattern itself came once, at step 1,679,385,182: (8, 1) at 7 pieces
+from the right end and (2, 1) at 5, with (14, 5) between, the same as the harmless list above. A defect sent into
+the last 7 pieces of that tape comes back out (`defect_pass` returns `('back', 2)`). The pattern with exactly one
+stopper between came once too.
+
+**What this leaves.** For a proof that the machine never halts, three things remain:
+1. the left-end prefixes for all time;
+2. a bound on how deep the right-end damage goes. The repair seen here would need to become a statement about the
+   round map on lists with a few bad pieces near the end;
+3. a description of the cascades that come from the arrivals, sharp enough to show that they never meet a halting
+   case of the pattern.
+
+The last is now a question about a few pieces near the end, not about the whole list.
+
+```sh
+python3 holdouts/1RB1RE_1LC0RA_---1LD_1LA0LF_0LB0LC_1RB0LB/py/ends.py && python3 holdouts/1RB1RE_1LC0RA_---1LD_1LA0LF_0LB0LC_1RB0LB/py/ends.py run 1e8   # 20 s
+gcc -O2 -o /tmp/heal holdouts/1RB1RE_1LC0RA_---1LD_1LA0LF_0LB0LC_1RB0LB/c/heal.c && /tmp/heal 1000          # 6 s
+gcc -O2 -o /tmp/defect4 holdouts/1RB1RE_1LC0RA_---1LD_1LA0LF_0LB0LC_1RB0LB/c/defect4.c && /tmp/defect4 4 12 7   # 10 s (4 16 9: 2 min)
+gcc -O2 -o /tmp/danger holdouts/1RB1RE_1LC0RA_---1LD_1LA0LF_0LB0LC_1RB0LB/c/danger.c && /tmp/danger 10000000000   # 1 min
+```
+
 ## First look
 
 Growth class **sqrt/sqrt** (left: sqrt, exponent 0.501; right: sqrt,
