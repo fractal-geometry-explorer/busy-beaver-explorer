@@ -57,7 +57,7 @@ but only if a parity condition holds (V(3q+1) is even, V(3q) and V(3q+2) are odd
 doubler zone: 150 digits in round 50, 302 in round 100, 828 in round 250, where random digits would fail about every
 second digit. The counts are huge (about 2^486 at the left of the counter in round 250).
 
-So the counter part can never halt, for any number of calls (gears followed by blank tape), and the "calls that
+So the counter part can never halt, for any number of calls: `chain_calls` in `lean/Counter.lean` proves that any number of calls on a row of digits followed by blank tape returns and leaves such a row (kernel), and the "calls that
 reach the end" of the fifth round are just this counter carrying into fresh digits; no budget argument is needed for
 them. What is left for a proof is the doubler zone (`1010` with sparse digits) and its seam with the counter, where
 ports appear. Random starts that are doublers and digits settle into the round shape within two rounds and then never

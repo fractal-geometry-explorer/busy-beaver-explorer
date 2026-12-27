@@ -100,6 +100,12 @@
    "where": "<code>py/counter.py</code>"
   },
   {
+   "level": "kernel",
+   "title": "A row of digits followed by blank tape never halts",
+   "text": "Any number of calls on a row of digits (<code>100</code>, <code>010</code>, <code>110</code>, any phases) followed by blank tape returns and leaves such a row again: a blank cell takes a call by becoming <code>100</code>, and a digit passes on at most as many calls as it gets. So the counter part of every round word can never make the machine halt.",
+   "where": "<code>chain_calls</code>, <code>lean/Counter.lean</code>"
+  },
+  {
    "level": "trusted",
    "title": "No halt in the first 10<sup>4809</sup> steps",
    "text": "The exact round simulator, which applies doublers and digits to any number of calls in closed form and runs everything else on the machine, completes 8,000 rounds with no halt; round 8,000 ends at step 10<sup>4809.86</sup>, with a 146,009-cell word.",
