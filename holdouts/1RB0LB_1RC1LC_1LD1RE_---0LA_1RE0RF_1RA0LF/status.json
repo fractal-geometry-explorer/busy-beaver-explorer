@@ -10,12 +10,12 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 25 December 2026.",
+ "asof": "Status as of 27 December 2026.",
  "verdict": [
   "<b>The question is open.</b> Lean proves no halt in the first 10,000 steps by the kernel alone and in the first 10<sup>7</sup> with <code>native_decide</code>; the C simulator finds no halt in the first 10<sup>9</sup> steps. An exact block macro run (validated against the direct simulator) finds no halt in the first 1.04&middot;10<sup>18</sup> steps; the irregular zone collapses at tape widths growing by a factor about 2.671. Lean proves that a halt needs the regular blocks at the left end of the tape to run out first; this has not happened in the first 2.2&middot;10<sup>10</sup> steps."
  ],
  "halting_odds": {
-  "asof": "25 December 2026",
+  "asof": "27 December 2026",
   "log10_p_ever": null,
   "p_ever": "no model yet",
   "p_hunt": "not estimated",
@@ -23,7 +23,7 @@
   "route": "proof",
   "target": "unknown",
   "model": "A regular block at the left end protects the only place where the machine can halt. Now and then it is replaced by a new block, always in the same way. A halt needs a new block to start while the last ones are still short.",
-  "proof": "Show that a new block starts only after the last one has become long.",
+  "proof": "Find a property of the irregular field that every trip keeps and that rules out the few fields behind which a replacement leads to a halt.",
   "basis": "status claims 'A halt needs the regular blocks at the left end to run out first' and 'Blocks are replaced in one fixed way'",
   "confidence": "low"
  },
@@ -129,6 +129,30 @@
    "title": "Blocks are replaced in one fixed way",
    "text": "From time to time the block (10110101)^n at the left end becomes (11111110)^n and a new block starts in front of it: 10 times in 3&middot;10<sup>10</sup> steps, with 195, 469, 1,093, 3,309, 903, 10,579, 100, 28,401 and 409 visits to the left end between them. Each time the first 40 cells of the tape run through the same seven words. Nothing shows yet that the next replacement always comes late enough.",
    "where": "<code>c/births.c</code> in the folder of <code>1RB0LB_1RC1LC_1LD1RE_---0LA_1LE0RF_1RA0LF</code>"
+  },
+  {
+   "level": "kernel",
+   "title": "What an arrival at the left end does, for every block length",
+   "text": "The left end of the tape is a block (10110101)^n 101101. A trip of the head to the left arrives there in one of four states. For every n and every tape on the right: in D the block is crossed twice and stays the same (112n + 136 steps); in B it loses its last word; in D3 the head turns at the last word; in A the whole block is replaced, every 10110101 by a rotation of 11111110. None of these halts.",
+   "where": "<code>visit_D</code>, <code>visit_B</code>, <code>visit_D3</code>, <code>visit_A</code>, <code>left_end_safe</code>, <code>lean/LeftEnd.lean</code>"
+  },
+  {
+   "level": "kernel",
+   "title": "Trips of the head as small automata",
+   "text": "On a tape of runs of 1s between single 0s (left of the head) and of the letters 01 and 10 (right of it), a trip to the right is an automaton with seven states that reads letters, and a trip to the left one with four states that reads run lengths. Every rule holds for all surrounding tapes; the rules for words of letters and for runs of any length are proved by induction.",
+   "where": "<code>right_word</code>, <code>turn_F4</code>, <code>turn_F6</code>, <code>left_A_odd</code> and the other <code>left_*</code>, <code>lean/LeftEnd.lean</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "Almost every arrival leaves the block alone",
+   "text": "In the first 3&middot;10<sup>9</sup> steps 19,374 arrivals at a block of 2 words or more are in state D and 9 in state A; none is in B or D3.",
+   "where": "<code>holdouts/1RB0LB_1RC1LC_1LD1RE_---0LA_1LE0RF_1RA0LF/c/arrivals.c</code>"
+  },
+  {
+   "level": "heuristic",
+   "title": "A new block nearly always grows at once, but not behind every field",
+   "text": "Started right after a replacement with a random field without a period, the machine has a new block of 6 words after 9 visits to the left end in all but 16 of 4,000,000 cases, and never halted. Some periodic fields do make it halt: one such tape halts after 13,574 steps. So a proof has to use a property of the field.",
+   "where": "<code>holdouts/1RB0LB_1RC1LC_1LD1RE_---0LA_1LE0RF_1RA0LF/c/after_replacement.cpp</code>, README"
   },
   {
    "level": "open",
