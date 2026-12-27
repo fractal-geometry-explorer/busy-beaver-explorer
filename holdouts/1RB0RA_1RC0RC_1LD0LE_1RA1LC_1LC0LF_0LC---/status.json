@@ -187,8 +187,14 @@
   {
    "level": "trusted",
    "title": "After 12 rounds the weight is bounded, whatever the length",
-   "text": "A piece of a round word on which no token gained in 12 rounds weighs at most 64·2<sup>−m</sup>, m being the lowest height of its path. This is a complete search over a finite automaton (2.2 million states at the last step). Every gain lifts what follows by 3, so for every word the weight in front of a cell 12 rounds later is at most 85·2<sup>−m</sup>, m being the lowest height of the old path in front of it, behind the leading Vs. The next round is defined if the weight is below 16/13, so this part of the word is safe once its path stays at height 7. Two things are missing for a proof that the machine never halts: that the path stays up, and the same for the end of the word, which grows out of the last fall.",
+   "text": "A piece of a round word on which no token gained in 12 rounds weighs at most 64·2<sup>−m</sup>, m being the lowest height of its path. This is a complete search over a finite automaton (2.2 million states at the last step). Every gain lifts what follows by 3, so for every word the weight in front of a cell 12 rounds later is at most 85·2<sup>−m</sup>, m being the lowest height of the old path in front of it, behind the leading Vs. The next round is defined if the weight is below 16/13, so this part of the word is safe once its path stays at height 7. The end of the word and the height of the path are treated in the next claim.",
    "where": "<code>c/weight12.cpp</code>, README \"Proved: after 12 rounds the weight is bounded\""
+  },
+  {
+   "level": "trusted",
+   "title": "Eight gains in every round would be enough",
+   "text": "A gain is a K or Q whose left neighbour answers B; it lifts everything behind it by 3. If the path of a round word stays at height 12 or more between its leading Vs and its last V, and every round from there on has at least 8 gains, the machine never halts. This is an argument by hand on top of two complete searches; its steps were tested on 326,000 random rounds. The height 12 is reached at round 13. From there on every computed round has at least 17 gains, 754 at round 38. That there are always at least 8 is not proved. No start word is known with fewer than 8 gains after 12 rounds; the least found is 9.",
+   "where": "<code>py/gains.py</code>, <code>c/weight12.cpp</code>, README \"Eight gains in every round are enough\""
   },
   {
    "level": "trusted",

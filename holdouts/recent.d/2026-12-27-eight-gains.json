@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "reduction",
+ "title": "Four machines never halt if every round has eight gains",
+ "text": "For 1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC0LF_0LC--- and its three sisters, non-halting now comes down to one number per round: once the word's path has reached height 12, it is enough that every round has at least 8 gains. The run has 17 or more in every round computed from there on, 754 at round 38, and grows. That it never falls below 8 is not proved. The machines stay open.",
+ "rests": "computed (complete searches over finite automata) and an argument by hand",
+ "machines": [
+  "1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC0LF_0LC---"
+ ]
+}

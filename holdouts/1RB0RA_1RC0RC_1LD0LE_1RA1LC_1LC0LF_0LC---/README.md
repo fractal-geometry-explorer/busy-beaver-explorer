@@ -772,12 +772,55 @@ there 12 rounds ago can no longer do harm once its path stays at height 7 or mor
 *What is missing for non-halting.* First, that the path does stay up: `py/floor.py` finds that it rises by one every two rounds, but this is not proved.
 Second, the end of the word. The last V of a round word sits on cells that belonged to the last fall, or lay beyond the end, in the word before.
 Twelve rounds earlier this place is far beyond the end (more than 7,000 heights below it at round 36 of the run), where the old height says nothing.
-These parts have to be treated by themselves, as words that grow out of a fall.
+These parts have to be treated by themselves, as words that grow out of a fall. The next section does this.
 
     g++ -O3 -std=c++17 -o weight12 c/weight12.cpp
     ./weight12 run 12 3 64
     ./weight12 law
     ./weight12 check 20000 1
+
+**Eight gains in every round are enough (27 December, night).** The two points that were missing above come down to one number per
+round. A *gain* is a K or Q whose left neighbour answers B. The *floor* of a round word is the lowest height of its path behind the leading Vs and in front of
+its last V. The *last fall* is what follows the last V.
+
+> If the floor of a round word is at least 12, and every round from there on has at least 8 gains, the machine never halts.
+
+The floor reaches 12 at round 13 (`1RB0RB_1LC0LE_1RD1LB_1RA0RD_1LB0LF_0LB---`: 23, `1RB0RE_1LC1RA_1LD0LC_1LA0LA_1RA0RF_0RA---`: 25,
+`1RB0RF_1RC0RA_1LD1RB_1LE0LD_1LB0LB_0RB---`: 24). From there on there are at least 17 gains in every round computed (754 at round 38), and the numbers grow
+by about 15% per round. That there are always at least 8 is **not proved**; it is the one open point of this route.
+
+*Proof of the statement.* By induction over the rounds: the floor stays at 12 or more, and the weight W in front of the last V stays below 16/13, so that the next round is defined.
+
+1. *The last fall.* At height 0 the register x is at most the weight of the whole word, below 16/13 + 2, so x ≤ 3. Behind it only Ks follow, and x is 0 after two of them. So the last
+   V of the next word is completed at height −3 at the latest, and nothing gains behind that place.
+2. *Gains in the last fall.* Two neighbours never both gain. So behind a place of height h in the last fall at most ⌈(h+3)/2⌉ gains follow, and with 8 gains in
+   the round at least 8 − ⌈(h+3)/2⌉ lie in front of it. So h + 3·(gains in front) ≥ 12 at every place of the fall down to height −3.
+3. *The floor.* By the height law a new token ends no lower than its old token, plus 3 for each gain in front. In front of the old last V this is at least the old
+   floor, and in the last fall at least 12 by point 2. So the new floor is at least 12.
+4. *The weight.* Compare a word with the one 12 rounds before, and cut it at the places of the last Vs of the words in between.
+   - In front of the first of these places: at most 85·2^−12 by the section above, and 20·2^−12 for what the last leading V completes.
+   - Between the last Vs of word s and word s + 1 (s = 0, ..., 11) word s is a last fall. Cut it at the gains. Behind c gains of round s the path is at height max(12, 3c − 3) or more,
+     and later gains lift it further. A piece without a gain weighs at most 20.75 times its scale if it was part of a last fall 1 to 11 rounds ago (`weight12 fall 11 3 64`), and 54.25 for 12 rounds.
+     A cut adds 20. The sum of 2^−max(12, 3c−3) over c is below 6.15·2^−12. So such a part weighs at most (20.75 + 20)·8/7·6.15·2^−12, or (54.25 + 20)·8/7·6.15·2^−12 for s = 0.
+   - Together at most (105 + 11·287 + 522)·2^−12 < 0.93 < 16/13.
+
+The first 12 rounds after the start of the induction are computed directly (the machine is known to survive 61 rounds, its three sisters 39 at least, `gains.py run 39 B`, `C`, `E`).
+
+*Checks.* `py/gains.py check` tests points 1 to 3 on random words: 326,000 rounds, 207,000 of them with 8 gains or more, no exception. Point 4 has room of a quarter.
+
+*Why the open point is plausible.* No start word is known that has fewer than 8 gains after 12 rounds. A search by random changes over 35,000 words found 9 as the least
+number in round 12, from the start word VVQQ, and 15 in round 14; longer words do worse than short ones. So the open point may even hold for every word: *after 12 rounds, every round has at least 8 gains.*
+A complete search for this in the style of `c/stretches.cpp` was tried (not part of this folder) and is out of reach as it stands: the automata grow about tenfold per round,
+because the rounds before the last one may gain as often as they like.
+
+What the run itself shows: near its end the last fall has gains at the same heights every two rounds. From round 24 on, with a the number of leading Vs, even rounds have them at a+79, a+77, ..., a+7, a
+and once at height −1, odd rounds at a+89 or a+84, ..., a+28 and at −1. The front of the word, which comes back every two rounds, fixes the leading digits of the registers in the
+last fall, and with them these gains. This gives some 11 gains per round as long as the path behind the front stays above a + 89, but that needs more gains as a grows, so it is not a proof yet.
+
+    ./weight12 fall 11 3 64
+    python3 py/gains.py run 38
+    python3 py/gains.py check 50 1
+    python3 py/gains.py search 12 24 100 2
 
 What a proof needs is still the tree-automaton description proposed above: Im³ described by the subtree registers
 g and γ mod 2^k with bounded attributes, together with a bound of the form inner + descent < 1 on that description.
@@ -860,7 +903,8 @@ Open.
 - `py/onestep.py prove` / `check WORDS SEED`: in one round the weight in front of a cell grows by at most 2·2^−h (complete search, exact).
 - `py/sixrounds.py follow S [ROUNDS]` / `search ROUNDS LETTERS SECONDS SEED` / `oneround`: the weight on the cells of a stretch over several rounds; why weights by neighbours cannot shrink in every round.
 - `c/lowend.cpp`: `H X N G [list]`: every form of the last part of a round word, from height H down, if the part in front loses little.
-- `c/weight12.cpp`: `run 12 3 64`, a piece without a gain in 12 rounds weighs at most 64·2^−(lowest height); `law`, the height law; `check WORDS SEED`.
+- `c/weight12.cpp`: `run 12 3 64`, a piece without a gain in 12 rounds weighs at most 64·2^−(lowest height); `fall 11 3 64`, the same for pieces of a last fall; `law`, the height law; `check WORDS SEED`.
+- `py/gains.py run ROUNDS [START]` / `check SECONDS SEED` / `search ROUND LETTERS SECONDS SEED`: gains, floor and last fall by round; the argument "eight gains are enough" on random words; start words with few gains.
 - `c/stretches.cpp`: `run J [BITS HIGH]`, no stretch without a gain in 12 rounds keeps losing; `check WORDS SEED`.
 - `py/descent.py exhaustive L D` / `random N LMAX R SEED` / `hill D RESTARTS SEED`: at which round after an arbitrary start word a death can happen (0, 1 or 2 so far).
 - `py/potential.py rounds N` / `random N` / `laws N` / `margin N` / `structure N` / `psi N`: the potential σ and the sum Λ on the round words, the claim
