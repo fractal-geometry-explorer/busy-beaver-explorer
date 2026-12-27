@@ -101,7 +101,6 @@ Ordered by how much further DeepMind says it got. On the first 5 that is more th
 | `1RB0RF_1RC0RA_1LD1RB_1LE0LD_1LB0LB_0RB---` | no | no | no | 10^24,484 | - | 10^2,498 |
 | `1RB0RB_1LC0LE_1RD1LB_1RA0RD_1LB0LF_0LB---` | no | no | no | 10^26,210 | - | 10^617.1 |
 | `1RB0RF_0LC1RE_---1LD_1LE0LB_0RF0LD_1RD1RA` | no | no | no | 10^51,839 | 84,000,000 rounds | 10^7,365 |
-| `1RB0LE_1LC0RD_0RA1LD_0LC1RA_1LF1LA_---1LA` | no | no | no | 10^113,280 | 100,000 rounds | 10^50,314 |
 | `1RB---_1RC1RF_1LD1RA_1LB0LE_1LF1LF_0RB0LD` | no | no | no | 10^314.5 | 10^70,168 steps | 10^573.3 |
 | `1RB1RE_1LC0RF_1LA0LD_1LE1LC_0RA0LC_1RA---` | no | no | no | 10^70,169 | 205,632 overflows | 10^46.9 |
 | `1RB0LA_0RC1RD_0LD1RE_1LA0RF_0RD0LD_1RD---` | no | no | no | 10^78,596 | - | 10^5,826 |
@@ -115,6 +114,7 @@ Ordered by how much further DeepMind says it got. On the first 5 that is more th
 | `1RB0LF_0RC1RD_0LD0RA_1RC0RE_1RF---_1LA0LB` | no | no | no | 10^756,304 | - | 10^3,303 |
 | `1RB1LC_1LC0RD_0LE1LA_0RF1RA_1LA0LA_---0RB` | no | no | no | 10^1,000,003 | - | 10^1,261 |
 | `1RB1LD_0RC1RC_1RD0RE_0LA0LF_0RF---_1RA1LA` | no | no | no | 10^1,085,600 | 3,082,551 rounds | 10^2,321 |
+| `1RB0LE_1LC0RD_0RA1LD_0LC1RA_1LF1LA_---1LA` | no | no | no | 10^16,768,000 | 67,108,864 rounds | 10^50,314 |
 
 ## Cited but not run
 
