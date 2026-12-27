@@ -683,6 +683,27 @@ too much away there: it keeps the fewest hits before each kind of event, but not
 g++ -O2 -o marknumber holdouts/1RB1RF_1RC0RA_1LD1RE_1LE0LE_0RA0LD_0RB---/c/marknumber.cpp && ./marknumber 1 50 words && ./marknumber 1 50 lists
 ```
 
+### All short words, and the exact carry
+
+Within one round the carry can be followed exactly: with d = 0, 1, 2 for the digits a, b, c, h hits and then an event at a digit leave (h + d) / 3 hits, rounded down, for the rest
+(one more for R if 2 is left over), and the remainder says which event follows. [`c/shortwords.cpp`](c/shortwords.cpp) uses this and tests every short word instead of random ones.
+
+*How many pairs a word needs* (`pairs 13 150`). For each of the 2,047 words t of up to 13 cells that do not start with a pair, (`01`)^k t was run for 12 rounds, k = 0..150. For 935 of them the
+largest k that halts is at most 16. The other 1,112 halt for at least 147 of the 151 values of k. Nothing lies between. Digits alone are safe for every k up to three digits. With four digits the largest k that halts goes up to 11 (c b b b),
+with five up to 47 (c b a b b), and only a few k halt for each word (at most 6 of 301).
+
+*A condition without look ahead* (`test 15 16`). At each place it asks for a number: a pair pays 2, a digit d costs 3d and multiplies what is needed behind it by 3; a mark is fine if the number behind it is small against the hits
+that it gets in this round, and if these do not finish it, that number must be 0. All 30,000 round starts tested from all-zero lists satisfy it. Of the 50,160 words with up to 15 cells behind a
+first run of 1 to 16 pairs, 17,293 satisfy it: none of these halts in the next round, 28 lose it. The shortest are s c z c, s s c c a and s z z s z `!`.
+
+*What is missing.* In the all-zero lists tested, the only event that had to be allowed at an unfinished mark is R at m or n; forbidding D and F there cost no round start. Fitting the 18 constants of the condition by a random search removed every exception up to
+14 cells, but at 16 cells at least 22 of about 18,000 words were still lost. So no choice of constants tried closes the set. The words lost end in a single b or a single mark deep in the counter: after an event at an
+unfinished mark the number behind it grows by one, and the condition has no price for that which is right at every depth. The three machines stay open.
+
+```sh
+g++ -O2 -o shortwords holdouts/1RB1RF_1RC0RA_1LD1RE_1LE0LE_0RA0LD_0RB---/c/shortwords.cpp && ./shortwords test 15 16 && ./shortwords pairs 13 150
+```
+
 ## Pages
 
 - [`pages/holdouts/1RB1RF_1RC0RA_1LD1RE_1LE0LE_0RA0LD_0RB---/explainer.html`](../../pages/holdouts/1RB1RF_1RC0RA_1LD1RE_1LE0LE_0RA0LD_0RB---/explainer.html)
