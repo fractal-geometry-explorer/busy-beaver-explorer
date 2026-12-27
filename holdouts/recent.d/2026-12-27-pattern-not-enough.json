@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "lean",
+ "title": "Two list machines: the pattern alone cannot decide them",
+ "text": "For the open machines 1RB1RE_0LC0LF_0LA0LD_1LE1LC_1RA0LB_---0RE and 1RB0LC_1RC1RA_0LD0LF_0LB0LE_1LA1LD_---0RA, a halt needs a contact of two long runs. Lean now shows that this cannot be turned into a proof by the pattern alone: there are tapes of the same pattern and shape from which the machine halts, whatever stands further away. In 27,696 encounters in the real runs, the two counts that would have to match look unrelated. What is left is a question of the Collatz kind. Both stay open.",
+ "rests": "Lean kernel for the halting tapes; the counts by program",
+ "machines": [
+  "1RB1RE_0LC0LF_0LA0LD_1LE1LC_1RA0LB_---0RE",
+  "1RB0LC_1RC1RA_0LD0LF_0LB0LE_1LA1LD_---0RA"
+ ]
+}

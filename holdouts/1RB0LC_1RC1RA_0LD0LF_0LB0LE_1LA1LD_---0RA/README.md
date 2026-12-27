@@ -94,6 +94,8 @@ From the lists [2] and [] it runs ten million moves without a halt: **this machi
 while it stands directly on a run that is even or, for the bottom run, 3 mod 6 (`sister_contact_native`; `sister_contact_kernel` for 2^68 steps by the kernel alone). See "A halt needs a contact, proved" in
 [`1RB1RE_0LC0LF_0LA0LD_1LE1LC_1RA0LB_---0RE`](../1RB1RE_0LC0LF_0LA0LD_1LE1LC_1RA0LB_---0RE/README.md).
 
+The pattern behind this theorem is not enough to decide the machine: stages that have it can halt (`pattern_halts`, `lean/CanHalt.lean` there), see "The pattern alone cannot decide it" in the same README.
+
 <!-- related machines: written by holdouts/related.py -->
 
 ## Related machines

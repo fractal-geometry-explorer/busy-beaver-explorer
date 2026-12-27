@@ -131,6 +131,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>inv_step</code>, <code>halt_needs_contact</code>, <code>sister_contact_kernel</code>, <code>holdouts/1RB1RE_0LC0LF_0LA0LD_1LE1LC_1RA0LB_---0RE/lean/Contact.lean</code></p>
       </div>
       <div class="card">
+        <h3>The pattern alone does not exclude a halt</h3>
+        <p>There are stages with the same pattern, and of the shape met in the real runs, from which the machine halts, whatever stands further back in the second list. So a proof has to use the numbers of the real run, not only the pattern. Whether the run ever reaches such a stage is not known.</p>
+        <p class="where"><code>pattern_halts</code>, <code>holdouts/1RB1RE_0LC0LF_0LA0LD_1LE1LC_1RA0LB_---0RE/lean/CanHalt.lean</code></p>
+      </div>
+      <div class="card">
         <h3>No halt in the first 10<sup>20</sup> steps</h3>
         <p>The same program, 10,000 moves evaluated by the kernel itself: more than 2<sup>68</sup> steps, without trust in a compiler.</p>
         <p class="where"><code>sister_kernel</code>, <code>holdouts/1RB1RE_0LC0LF_0LA0LD_1LE1LC_1RA0LB_---0RE/lean/Leap.lean</code></p>
@@ -219,6 +224,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     </div>
     <h3><span class="tag t-heur">heuristic</span> Evidence only</h3>
     <div class="cards">
+      <div class="card">
+        <h3>The two counts that a contact compares look unrelated</h3>
+        <p>A contact usually needs two counts of single 1s to differ by exactly 1. In 27,696 encounters in the first 150,000 moves of the two holdouts with this table the difference takes every remainder that was tried, and the counts agree in their leading binary digits about as often as random numbers do. No remainder or size keeps them apart.</p>
+        <p class="where"><code>python3 holdouts/1RB1RE_0LC0LF_0LA0LD_1LE1LC_1RA0LB_---0RE/py/near.py near 150000</code></p>
+      </div>
       <div class="card">
         <h3>A halt is very unlikely</h3>
         <p>The pattern seems to break only after a contact, when no ones are left between two runs. From move 10<sup>6</sup> on, 302,946 levels were pushed and the number of ones left below the pushed run always had at least 2,811 binary digits. If the leftovers behave like random numbers of that size, the chance of ever halting is below 10<sup>-800</sup>.</p>
