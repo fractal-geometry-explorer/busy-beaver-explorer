@@ -620,11 +620,29 @@ About 1 in 2,000 random all-zero lists do this. The reason is one form, e(`00101
 are used up without giving x a hit. No halt followed in 5 million rounds from random all-zero lists, and the three runs from blank tape satisfy the
 condition at each of their first 170 round starts.
 
-*There is room to spare.* After e(`1` e^v(Z)), at most 7 hits were ever needed to make the next round safe, for every v up to 60 and 25,000 random lists Z, against v or more
-that it gets. So the next thing to look for is a looser condition that survives the lost pairs, not a sharper one.
+*A looser condition.* The condition asks for more than safety needs. Two things may be allowed: digits that stay, if the hits in hand cover the number
+they show, and a mark (`0000` or a single `1`) that stays unfinished, if the number behind it is at most 4. Both were read off from the exceptions. At the round starts from random
+all-zero lists, with short gaps chosen so that the lost pairs are common:
+
+| condition | round starts | not satisfied |
+|---|---|---|
+| as above | 3,037,800 | 149 |
+| digits may stay | 3,037,800 | 3 |
+| and a mark may stay before a number up to 4 | 2,344,200 | 1 |
+
+No start halted. This is still not a closed set. Among random words that never came from an all-zero list, some satisfy the looser condition and halt
+(for example 7 pairs and then `000000100100011`), so it also needs a statement about which words can occur.
+
+*How much room there is.* At 281,120 such round starts, 0, 1 or 2 pairs were taken from every run of pairs `01`: none halted within 6 rounds. Cutting only the first run
+to 1/2, 1/3, 1/4 or 1/5 of its length: none halted either. At 1/6, 38 did. So a lost pair here and there does no harm, and a proof may give away a factor of
+up to about 5 in the first run. What the proof still has to carry along is the reason why the runs are long enough: the first run is at least the number that the round has counted.
+
+*Where a halt would come from.* The head halts on `11`. A `1` comes to stand right behind a digit `0001` when a word `0011`x is read one cell early, since `0` followed by `0011`x is
+`0001` followed by `1`x. One hit at that digit makes it harmless. This happens in a run of digits with no pairs between them, 2, .., 2, 1 from the low end, and a number that shows j twos and then a 1 needed at least
+2 * 3^j - 1 hits to be written.
 
 ```sh
-python3 holdouts/1RB1RF_1RC0RA_1LD1RE_1LE0LE_0RA0LD_0RB---/py/wordmap.py rules 20000     # then: zeros 400, orbit 170, gap (seconds each)
+python3 holdouts/1RB1RF_1RC0RA_1LD1RE_1LE0LE_0RA0LD_0RB---/py/wordmap.py rules 20000     # then: zeros 400, orbit 170, gap, loose 4000, cut 1500 (up to a minute each)
 ```
 
 ## Pages
