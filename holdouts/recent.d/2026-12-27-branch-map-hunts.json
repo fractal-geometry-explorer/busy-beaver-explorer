@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "structure",
+ "title": "Two halt hunts made three to four times as fast: 1RB0RC_1LC1RE_1RA1LD_0LC0LA_1RF1RD_---0RD and 1RB0LE_1LC1RA_1RA1LD_0LC0LA_0RE1RF_0RC---",
+ "text": "Both machines follow a map that stretches one ratio by 4/3 or by 4, and halt when it lands on 3/4 to the cell. A new program takes 5 to 7 steps of such a map with one table lookup, whatever their order. It reproduces checkpoints of the older programs. No halt so far: 1RB0RC_1LC1RE_1RA1LD_0LC0LA_1RF1RD_---0RD is past 3.7e41 steps (1.5e14 passes), 1RB0LE_1LC1RA_1RA1LD_0LC0LA_0RE1RF_0RC--- past 1.0e41 steps (2.11e13 walls). Both stay open.",
+ "rests": "C++ (tools/c/branchmap.h, c/hunt.cpp of each machine); the maps are proved in Lean",
+ "machines": [
+  "1RB0RC_1LC1RE_1RA1LD_0LC0LA_1RF1RD_---0RD",
+  "1RB0LE_1LC1RA_1RA1LD_0LC0LA_0RE1RF_0RC---"
+ ]
+}

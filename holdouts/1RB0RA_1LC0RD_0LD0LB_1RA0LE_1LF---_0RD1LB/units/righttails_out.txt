@@ -1,0 +1,20 @@
+# cut 28
+cut 28, length up to 140: closed after 843 visits, states 5744680, shapes 2312868, longest 140, halts 0, trouble 0, too long to follow 298553
+shapes to look up, within the length: 32, found 30
+moments 100077 shapes 33 moments with shape <= 140: 100056
+moments whose shape is at most 140 cells and not in the searched set: 1197
+# cut 20
+cut 20, length up to 140: closed after 548 visits, states 2515076, shapes 1006689, longest 140, halts 0, trouble 0, too long to follow 116484
+shapes to look up, within the length: 25, found 25
+moments 100077 shapes 25 moments with shape <= 140: 100077
+moments whose shape is at most 140 cells and not in the searched set: 0
+# cut 18
+cut 18, length up to 140: closed after 536 visits, states 1408467, shapes 586238, longest 140, halts 0, trouble 0, too long to follow 62139
+shapes to look up, within the length: 24, found 24
+moments 100077 shapes 24 moments with shape <= 140: 100077
+moments whose shape is at most 140 cells and not in the searched set: 0
+# cut 16
+cut 16, length up to 140: closed after 434 visits, states 973634, shapes 406910, longest 140, halts 0, trouble 0, too long to follow 45448
+shapes to look up, within the length: 4, found 4
+moments 100077 shapes 4 moments with shape <= 140: 100077
+moments whose shape is at most 140 cells and not in the searched set: 0

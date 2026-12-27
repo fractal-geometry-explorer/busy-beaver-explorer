@@ -83,6 +83,12 @@
    "where": "<code>python3 tools/py/bbtools/rleaccel_auto.py 1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RD---_0RC0LA --replay '8b:c@0' --macro 22063000</code>"
   },
   {
+   "level": "trusted",
+   "title": "No halt in the first 1.15&times;10<sup>18</sup> steps (exact macro run, 24-cell blocks)",
+   "text": "The macro simulator <code>tools/msim12/msimc.c</code> (blocks of 24 cells, long runs of equal blocks crossed in one go; exact: every macro step is a run of the machine, counted step for step) ran from blank tape to step 1,148,795,489,577,012,723 without a halt, in 90 seconds. At this block size it gives the same state, head position and tape as the direct simulator <code>tools/c/tmrun.c</code> after 100,023,637 steps. Blocks of 24 cells were the best of 12, 16, 18, 20, 24 and 30 in a short screen. This is a bounded run and says nothing about later steps.",
+   "where": "<code>python3 tools/msim12/run.py 90 1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RD---_0RC0LA:24</code>; <code>tools/msim12/results.json</code>"
+  },
+  {
    "level": "heuristic",
    "title": "Two regions and a few defects",
    "text": "Tapes sampled up to 1.6&middot;10<sup>9</sup> steps consist of the two periodic regions (4,483 to 14,968 single 1s, 3,727 to 5,309 blocks of five) and only 21 to 48 defect blocks.",

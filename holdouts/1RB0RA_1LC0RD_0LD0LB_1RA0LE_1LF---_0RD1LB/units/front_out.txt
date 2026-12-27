@@ -36,20 +36,17 @@ whole units behind a group of 3 or more (9: 9 or more), by decade of steps:
   10^12 to 10^13: 0 behind: 44121
   10^12 to 10^13: 8 behind: 7168
   10^13 to 10^14: 0 behind: 112
-from 10^10 steps, groups of 3 or more with no whole unit behind: the right end from its last gap of 28 or more free cells to the last cell, by 10^11 steps:
-  0 to 1 times 10^11: at most 140 cells: 13083
-  0 to 1 times 10^11: longer than 140 cells: 3001
+from 10^10 steps, groups of 3 or more with no whole unit behind: the right end from its last gap of 26 or more free cells (a wall 28 cells away, as in rightend.cpp) to the last cell, by 10^11 steps:
+  0 to 1 times 10^11: at most 140 cells: 16063
+  0 to 1 times 10^11: longer than 140 cells: 21
   1 to 2 times 10^11: at most 140 cells: 39447
   4 to 5 times 10^11: at most 140 cells: 313
   16 to 17 times 10^11: at most 140 cells: 462
-  29 to 30 times 10^11: at most 140 cells: 896
-  29 to 30 times 10^11: longer than 140 cells: 896
-  31 to 32 times 10^11: longer than 140 cells: 7515
-  32 to 33 times 10^11: longer than 140 cells: 17670
-  33 to 34 times 10^11: at most 140 cells: 336
-  33 to 34 times 10^11: longer than 140 cells: 16346
-  496 to 497 times 10^11: at most 140 cells: 103
-  496 to 497 times 10^11: longer than 140 cells: 9
+  29 to 30 times 10^11: at most 140 cells: 1792
+  31 to 32 times 10^11: at most 140 cells: 7515
+  32 to 33 times 10^11: at most 140 cells: 17670
+  33 to 34 times 10^11: at most 140 cells: 16682
+  496 to 497 times 10^11: at most 140 cells: 112
 from 10^10 steps, groups of 3 or more with whole units behind: times, first and last step, units behind, most close groups in front
   0v 6 3u 12 4v: 268, 636880078029 to 637576431197, 11, 2
   1u 12 1u 12 4v: 1197, 1223630464537 to 1227860785053, 8, 0

@@ -389,6 +389,22 @@ at pass 753,741,147,295 (d = −1) and y(5,286,351,837,766, 0, 1,762,117,279,258
 With the hazard of 0.24 expected hits per tenfold of passes estimated above, this stretch was worth about a quarter
 of a hit.
 
+### Past 1.5·10^14 passes, and a faster program (27 December)
+
+`crun` went on from its checkpoint to **1.5·10^14 passes** (18 December 2026): no halt in 8.8·10^27 frames, 3.7·10^41 machine steps.
+There was no zigzag start within 3 of a halting row after the one at pass 3,393,707,585,686. The state there is
+y(95,036,009,611,036, 0, 216,502,457,343,130).
+
+`c/hunt.cpp` goes on from this state. It uses [`tools/c/branchmap.h`](../../tools/c/branchmap.h), which takes 5 to 7 passes with one
+table lookup, whatever the order of growth and drain passes: the leading digits of x choose the order, and one remainder mod 3^5
+of a mix of a and a + r fixes all the constants. It does about 4·10^8 passes a second, four times as many as `crun`; it does not
+count frames and steps. Checks: from y(3, 0, 5) it gives the state of `crun lean` after 10^6 passes, and from the `crun` state at
+149,580,000,000,001 passes it gives the state above at 1.5·10^14. 40 starts of about 10^12 cells, built by going back
+30 passes from a halting row, all halt after exactly 30 passes.
+
+At 0.24 expected hits per tenfold of passes, a week of one core is now worth about 0.1 expected hits (0.03 with `crun`). About 3.5 hits were expected
+by 1.5·10^14 passes and none came, so the estimate may be too high.
+
 ## Halting copies against merging copies (27 November)
 
 The same test as for [1RB1RF_0LC0RF_1RD1LC_---0LE_0RC1LF_1RA0LE](../1RB1RF_0LC0RF_1RD1LC_---0LE_0RC1LF_1RA0LE/README.md)
@@ -476,6 +492,8 @@ python3 holdouts/1RB0RC_1LC1RE_1RA1LD_0LC0LA_1RF1RD_---0RD/py/gen_pass.py ./prun
 python3 holdouts/1RB0RC_1LC1RE_1RA1LD_0LC0LA_1RF1RD_---0RD/py/gen_close.py ./prun ./crun holdouts/1RB0RC_1LC1RE_1RA1LD_0LC0LA_1RF1RD_---0RD/lean/Close.lean && git diff --exit-code holdouts/1RB0RC_1LC1RE_1RA1LD_0LC0LA_1RF1RD_---0RD/lean
 gcc -O3 -march=native -o crun holdouts/1RB0RC_1LC1RE_1RA1LD_0LC0LA_1RF1RD_---0RD/c/crun.c -lm && ./crun check 20000000000   # every table step against the pass-by-pass map
 ./crun run 1000000000000000 10000000000 state.txt   # the long run of the closed map (c/run_crun.txt); resumes from state.txt
+g++ -O3 -march=native -I tools/c -o hunt holdouts/1RB0RC_1LC1RE_1RA1LD_0LC0LA_1RF1RD_---0RD/c/hunt.cpp
+echo "0 95036009611036 0 216502457343130 150000000000000" > hunt.txt && ./hunt run 1000000000000000 hunt.txt   # goes on from 1.5e14 passes
 python3 holdouts/1RB0RC_1LC1RE_1RA1LD_0LC0LA_1RF1RD_---0RD/py/page_jumps.py && python3 holdouts/1RB0RC_1LC1RE_1RA1LD_0LC0LA_1RF1RD_---0RD/py/page_pass.py && python3 holdouts/1RB0RC_1LC1RE_1RA1LD_0LC0LA_1RF1RD_---0RD/py/page_close.py && python3 holdouts/build_pages.py 1RB0RC_1LC1RE_1RA1LD_0LC0LA_1RF1RD_---0RD
 ```
 
@@ -483,4 +501,4 @@ python3 holdouts/1RB0RC_1LC1RE_1RA1LD_0LC0LA_1RF1RD_---0RD/py/page_jumps.py && p
 
 - Find an invariant of the closed pass map (residues of `a`, `r`, `N`) that keeps the orbit off the two rows; random
   orbits do reach them (`prun rate`).
-- Keep `crun` running (the median of the heuristic is around 10^14 passes, 10^41 steps); `state.txt` resumes it.
+- Keep `hunt` running (it resumes from its state file).

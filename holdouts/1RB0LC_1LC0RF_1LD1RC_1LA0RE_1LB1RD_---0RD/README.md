@@ -37,7 +37,8 @@ F0 is the only halting transition. F is entered only from B1 (`enter_F`). B is e
   ends, in both modes of the leftward sweep (`block_C`, `block_D`, `pair_D`, `pair_D2`, `right_sweep`, `left_sweep`,
   `outR_eq_LT`, `outWord_running_xor`, `round_trip`, `left_sweep2`, `round_trip2`, `outWord2_running_xor`).
 - **Kernel / native** (`lean/Blank.lean`): the halting configurations; no halt in 10^4 / 10^7 steps.
-- **Trusted** (C): no halt in 10^11 steps (`c/longrun.c`); what A sees when it reads 0 (`c/evt.c`); the round trip is
+- **Kernel** (`lean/ListProg.lean`): the whole machine as a list program of two rules, and `halts_iff`.
+- **Trusted** (C): no halt in 1.01·10^13 steps (`c/listprog.c`); no halt in 10^11 steps (`c/longrun.c`); what A sees when it reads 0 (`c/evt.c`); the round trip is
   a running XOR on 4-cell letters (`py/xor_check.py`, 2·10^8 steps).
 - **Heuristic**: the 4k+3 block form at the left end.
 - **Failed**: window CTL (K <= 7), n-gram CPS (`tools/c/ngramcps.c`): plain at widths 4, 6, 8, and with LRU history (`-U`) or fixed history 2 and 4
@@ -98,15 +99,78 @@ The next aim was to read each end as a small machine fed by the blocks, as for t
   outcomes and 89 have three to eight. So the cells within 80 of the left end receive more than one bit per trip.
   At w = 120 almost every key occurs once, so the count no longer says anything.
 
-So a halts-iff in terms of two small end machines is not available: the left end is fed by the mode bit, whose value
+(Answered on 27 December, see the next section: the left end is a stack.) So a halts-iff in terms of two small end machines is not available: the left end is fed by the mode bit, whose value
 depends on the whole tape (the pairing of the blocks seen from the right end), and also by more than that bit.
+
+## The whole machine as a list program (27 December 2026)
+
+Both ends of the tape and every turn inside it are now covered. At the stops used here A reads a 0, and the tape is two
+lists of numbers, the lengths of its runs of 1s with one 0 before each run (runs of length 0 are allowed): the **stack**
+on the left of the head, nearest run first, and on the right the **first block** m and the **other blocks**. A list that
+runs out is read as 0, 0, 0, ... One step:
+
+* **m = 3**: go into the stack. Take its nearest run t and the next block b, and do `pop(t, b + 4)`.
+* **m ≥ 4**: put 1, 0, 0 on the stack and read the blocks m - 4, x1, x2, ... in turn. A block x in the 1st, 3rd, 5th, ...
+  place leaves x/2 (rounded down) runs of length 1 on the stack. A block y in the 2nd, 4th, ... place leaves one run of
+  length y + 2. The head turns at the first *even* block in an odd place (the blank tape after the last block is the block 0).
+  Then take the nearest run t and the next block b, and do `pop(t, b + 1)`.
+* **pop(c, n)**: take two runs d and e off the stack. If d is even, stop: e + 1 goes back on the stack and the new first block
+  is n + c + d + 1. If d is odd, a finished block n + c + d - 1 goes in front of the blocks, and `pop(e, 2)` follows.
+
+`lean/ListProg.lean` proves this from the machine table, for every stack and every list (`conf_next`; kernel, no
+`native_decide`). After 20 steps from blank tape the machine is at the stop with stack 1, first block 3 and no other blocks. **The machine
+halts if and only if the list program from there reaches the first block 4 with no other blocks** (`halts_iff`); the stack does
+not matter. So the question is about a program of two rules, with one bit of each number deciding what happens.
+
+This replaces the picture in the two sections above. The mode of the way back is the parity of d. The left end was not a small
+machine because it is a stack: every trip leaves a few runs there, and some trips take many of them off again. The running XOR is what
+the two rules do to a long list of odd blocks. Most blocks have length 3 mod 4, but the rules need nothing about the lengths.
+
+Checks: `py/listprog.py check` (random tapes against the machine), and `c/listprog.c check`, which runs both side by side from blank tape
+and compares the whole tape and the step count at every stop.
+
+DeepMind's file for this machine (see `OUTSIDE.md`) has the single moves as rules on two lists of pairs. The list program here has them put
+together into complete steps, the turns included, with the halting condition as an "if and only if".
+
+### How likely is a halt?
+
+A halt needs every block on the right to be used up, so the stack would have to hold the whole tape. `c/listprog.c run 1024000`
+followed the machine to 1.01·10^13 steps (1,024,000 trips to the right end, 7,071,431 stops) without a halt. The tape is then 3,711,236 cells
+long with 463,505 blocks, and the stack was never higher than 296 cells. The share of trips that end with a stack of at least
+h cells falls by a factor of 10 for about every 55 cells:
+
+| h | share of trips |
+|---|---|
+| 0 | 1 |
+| 40 | 0.22 |
+| 80 | 0.04 |
+| 120 | 0.0073 |
+| 160 | 0.0013 |
+| 200 | 0.00027 |
+| 240 | 5e-05 |
+| 280 | 8.8e-06 |
+
+If that goes on, a stack as long as the present tape has a chance of about 10^-68,000 per trip, and the tape grows by 3.6 cells per trip. This
+is an extrapolation from 296 cells to 3,711,236, not a proof.
+
+Small tapes do halt often. With random stacks and one block 51% halt within 300 stops, with 5 blocks 4%, with 10 blocks 0.2%
+(`py/listprog.py small`). So no simple rule of parity or remainder keeps the machine from halting: it had its chance in the
+first few hundred steps. A proof that it never halts would have to bound the height of the stack along this one irregular run.
+
+### Two proof ideas that cannot work
+
+* **"The list is too long to run out."** Take the first block 6, then any number of blocks 3, then a last block 2. Each step moves one block
+  to the stack, and the machine halts, whatever the stack is (`threes_halt`, kernel). So halting tapes have lists of every length, and a
+  proof has to use more about the run than how long its list is.
+* **"Some quantity stays fixed and rules out the last stop."** `py/invariants.py` searches all linear combinations, modulo 2, 3, 5 and 7, of 37
+  features of a stop (lengths, sums, alternating and weighted sums, counts by remainder mod 4, squares, products). None is conserved
+  along the run from blank tape. This covers those features only.
 
 ## Open, and next steps
 
-Open. The map of one round trip on the list of blocks is proved (the running XOR above, `lean/Bulk.lean`). The ends
-are coupled by the mode bit (above). Both modes of the leftward sweep are proved. Next: describe the left end in letters, with the mode bit as
-an input. Then see whether the
-walk `A>0 1 (10)^n` can only end in `1 1`.
+Open. The machine is now two rules on lists of numbers, proved in Lean with an exact halting condition. A halt is not to be expected.
+A proof would need a bound on the stack: it shrinks as soon as two of its runs in the right places are odd, and what is needed is that this
+happens before the blocks run out.
 
 ## Files
 
@@ -121,6 +185,10 @@ walk `A>0 1 (10)^n` can only end in `1 1`.
 | `c/evt.c` | the tape around the head each time a given state reads a given symbol |
 | `lean/Sweep.lean`, `py/ca.py` | the four macro rules of the round trip, both modes (kernel), generated |
 | `lean/Bulk.lean` | the round trip on any list of blocks is a running XOR, in both modes (kernel) |
+| `lean/ListProg.lean` | the whole machine as a list program, for every tape, and `halts_iff` (kernel) |
+| `c/listprog.c` | the list program with exact step counts: against the machine, or alone for a long run |
+| `py/invariants.py` | the search for a conserved quantity of the list program |
+| `py/listprog.py` | the list program against the machine on random tapes; how often small tapes halt |
 | `py/xor_check.py` | the running-XOR rule checked letter by letter on the run (uses `tools/cafit/snapturn.c`) |
 | `c/endpert.c` | one letter changed near the right end: when the left end changes |
 | `c/leftvisits.c` | the leftmost cells at every left visit (the determinism count) |

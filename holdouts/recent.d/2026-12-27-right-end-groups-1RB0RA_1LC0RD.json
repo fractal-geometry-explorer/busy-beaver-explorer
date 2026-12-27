@@ -2,8 +2,8 @@
  "date": "2026-12-27",
  "prs": [],
  "kind": "analysis",
- "title": "1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LF---_0RD1LB: the close groups of three are mostly the right end",
- "text": "In 1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LF---_0RD1LB, from 10^10 steps on, nearly 9 in 10 moments with three close units have them as the last three units of the row. About half of those fit in the right end that was searched completely without a halt. The rest come while a regular stretch grows, and that is now the open case. The machine stays open.",
+ "title": "1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LF---_0RD1LB: the close groups of three are mostly the right end, and all those right ends were searched",
+ "text": "In 1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LF---_0RD1LB, from 10^10 to 10^14 steps, nearly 9 in 10 moments with three close units have them as the last three units of the row. Every one of those right ends lies in the set that a complete search found never halts, as long as the units in front stay apart. The other moments are groups in the middle with nothing close in front. The machine stays open.",
  "rests": "trusted computation for the census",
  "machines": [
   "1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LF---_0RD1LB"

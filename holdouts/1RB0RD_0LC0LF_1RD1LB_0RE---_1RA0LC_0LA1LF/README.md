@@ -125,11 +125,79 @@ list of the first kind can get there by itself: `a^7 1010 a^54 110` (the shape o
 (`py/odometer/hazard.py`): 22 of them by visit 31, 5 between visits 34 and 45, 3 between
 76 and 83 (all 8 that were checked cell by cell do halt).
 
-**What comes next here** (from the list model, not computed as a run): the first block runs out near visit 30,985; the odd
-block is still long then and becomes the first block, with length 1 mod 4 at the left end `10`.  So its own run-out, more
-than 10^5 visits later, is again of the second kind and makes a new odd block.  Whether one of these odd blocks ever runs out
-between two walls with the wrong remainder is the open question.  It is arithmetic of the block lengths; no closed set of
-wall shapes can settle it.
+**What comes next here** is worked out in the next section.
+
+### Lifetimes: the run to visit 258,332 and beyond (27 December 2026)
+
+Visits are counted from step 59,567 here: 7 fewer than in the text above.  Everything in this section rests on the list
+model, which is measured, not proved.
+
+**One visit at a time** (`py/odometer/visits.py`).  The list model can jump from one move of the first wall to the next.  It
+gives the exact macro's tape at all 992 visits compared (up to the macro's visit 1,000), in seconds where the macro needed
+minutes to hours.
+
+**Small numbers behind the huge blocks** (`c/lifetimes.cpp`).  Number the inner blocks 0, 1, 2, ... from the left and write
+R = 6·4^(i-1)·y + o for block i, with o = 0 for a regular block.  In this run y is always a whole number, and the rules
+become:
+
+- y falls by 1 per move of the first wall (8 moves per ordinary visit, 2 per folding);
+- at y = 0 the block goes away, its two walls merge, and y of **every block to its right is multiplied by 4**;
+- every second visit a new block starts at the right end, with y = the moves since the last birth (times 4 for every run-out since).
+
+So a block is affected only by blocks to its left.  The program does 250,000 visits in 0.1 s.  At visit 24,717 (2,954 walls) all
+walls, blocks and phases equal those of the visit model.
+
+**The run:**
+
+| visit | what happens |
+|---|---|
+| 30,980 | the odd block of visit 39 becomes the first block, 909,268 words (the forecast of the section above); no harm |
+| 258,299 | that block runs out: a run-out of the second kind, as forecast |
+| 258,301 | a new odd block (R = 1 mod 6) is born; its lifetime is only 64 moves |
+| **258,332** | it **runs out between two walls** (2 and 6 merged walls), for the first time in this run |
+
+The list then has 34,658 walls and its last blocks have more than 4^34,656 words, so this is beyond 10^20,865 steps.
+
+**It does not halt there, on shortened lists** (`py/odometer/irregular.py`).  The full tape is far too long for the macro.  The script
+keeps the last 12, 20 or 60 inner blocks with the same lifetimes and remainders, behind the real first block, and runs the exact macro.
+All three agree: no halt; the walls 2 and 6 become one wall of 4 and the irregularity passes to a neighbour; at visit 258,378 it runs
+out again; from visit 258,379 the list model holds again, with **two** irregular blocks, R = 1 and R = 2 mod 6.  That the full tape
+does the same is very plausible (the lengths only enter through their lifetimes and remainders) but not proved.
+
+In smaller lists the same run-out obeys a simple rule: walls of p and q cancel to a wall of |p - q|, the irregularity goes to the
+left block if p < q and to the right one if p > q, and if p = q both neighbours join.
+
+**The next time** (`py/odometer/frontlist.py`).  Only blocks to the left matter, so the 34,660 blocks up to the irregular ones are a closed
+system with finitely many run-outs, and exact integers follow it to the end: 19,313 run-outs between walls and 15,346 of the first
+block later, **near visit 2^69,304**, the block with R = 1 becomes the first block, with length 0 mod 4 at the left end `110`.  That is
+the situation of visit 30,980 again, so the run-out after it is again of the second kind and makes a new short-lived odd block.  The
+same script started at visit 1,000 gives visit 30,980 and 909,268 words correctly.
+
+So the dangerous moments come in cycles: an odd block reaches the front, runs out, and a new odd block runs out soon after near the right end.
+Each cycle can halt, and each is far longer than the one before.  Whether one of them does depends on the last few dozen
+blocks at that moment.  They might be computable without running, because the lifetimes near the right end look self-similar in the visit
+number.
+
+### Which run-outs halt, and how often (27 December 2026)
+
+**Small lists** (`py/odometer/halting_case.py`, exact macro).  An irregular block (R = o mod 6, o = 1 to 5) runs out at the first or second
+place behind the first block, between walls of 1 to 4 and 1 to 6 merged walls, in both phases, with first blocks of 600 to 603 words:
+1,440 lists, each followed for 70 visits.
+
+- A halt **in the visit of the run-out** occurs in one case only: o = 1, first place, a **single wall** on its left, at least two merged
+  walls on its right, one of the two phases, and an even first block.  All ten such lists halt.
+- Four more lists halt 17 visits later (o = 4, first place, four merged walls on the left), so a run-out can also halt as a
+  late consequence.
+
+**Pieces of the real list** (`py/odometer/cycle_odds.py`).  A cycle is started by hand: a run-out of the second kind in front of the last 300 to
+900 blocks of the list at a random visit between 40,000 and 120,000.  Every irregular block that this makes is followed until it halts the machine
+or comes to the front, through the exact macro at its run-outs.  With 30 seconds per piece, 224 of 313 pieces came to an
+end: **4 halted**, 220 did not (seeds 1000 to 1315; seed 1059 halts at the fifth run-out, the other three at the first).  In all
+four the last run-out is of a block with o = 1 at the first place.
+
+So a cycle halts with a chance of about 2%, on this sample.  In 149 of 205 pieces some irregular block came to the front with length 0 mod 4,
+which starts the next cycle, so the chain of cycles can also end.  That gives very roughly 7% for a halt ever, if later cycles
+behave like these pieces, and if no other cycles start.  Neither is known.
 
 ## Status
 
@@ -160,7 +228,9 @@ Open.  The only halt is D reading a 1.
 - A closed set of run-out shapes cannot be the proof: ordinary lists halt (`lean/HaltingList.lean`).  A proof would have to
   follow the block lengths modulo powers of 2.  In the real run all old walls have even r and the lengths of old blocks are
   divisible by high powers of 2; whether that keeps the odd block harmless is not known.
-- Add the run-out of an odd block between two walls to `listmodel.py` (the two walls cancel and the neighbouring blocks join).
+- Find the right end of the list near visit 2^69,304 from the visit number alone (its lifetimes look like a base-4 pattern), and run
+  `irregular.py` on it: that decides the next dangerous moment.
+- Prove the lifetime rules in Lean, and that a shortened list behaves like the full one at an irregular run-out.
 
 ## Deep exact run
 

@@ -12,19 +12,19 @@
  ],
  "asof": "Status as of 27 December 2026.",
  "verdict": [
-  "<b>The question is open.</b> The run is decoded as a base-4 odometer of walls (rules proved in Lean for every block length) and followed exactly to 10<sup>1520</sup> steps with no halt; other tapes of the same counter do halt (one is proved in Lean on the relative's page), so what is left is whether a block with an irregular length ever runs out in a halting way here."
+  "<b>The question is open.</b> The run is decoded as a base-4 odometer of walls (rules proved in Lean for every block length) and followed exactly to 10<sup>1520</sup> steps with no halt; other tapes of the same counter do halt (one is proved in Lean on the relative's page), so what is left is whether a block with an irregular length ever runs out in a halting way here. By the list model the two irregular blocks of the run do no harm: the next run-out, at visit 4,210,158,235,081,628,613, does not halt, and none is left after about visit 2<sup>118</sup>."
  ],
  "halting_odds": {
   "asof": "27 December 2026",
   "log10_p_ever": null,
-  "p_ever": "not quantified: 7% of random starts of the same kind halt, nearly all of them early (before visit 100 of the left end)",
+  "p_ever": "not quantified: the irregular blocks now in the run do no harm (list model); each later cycle that makes new ones would halt with a chance of about 2%, measured on the relative",
   "p_hunt": "small",
   "outlook": "unknown",
   "route": "proof",
   "target": "regular",
   "model": "A base-4 odometer of walls. Halts come from blocks whose corrected length is not a multiple of 6 when they run out between two walls; the real run carries such blocks. In 400 random starts, 30 halted within 300 visits of the left end: 27 by visit 45, 3 between visits 76 and 83, none later.",
   "proof": "No closed set of wall shapes can prove it: ordinary lists of blocks and walls halt (Lean). A proof has to follow the block lengths modulo powers of 2.",
-  "basis": "The relative 1RB0RD_0LC0LF_1RD1LB_0RE---_1RA0LC_0LA1LF: Lean listStart_halts, c/kinds.cpp, py/odometer/hazard.py (random starts of its kind); this machine's far.py run to 6.4·10^1520 steps",
+  "basis": "The relative 1RB0RD_0LC0LF_1RD1LB_0RE---_1RA0LC_0LA1LF: Lean listStart_halts, c/kinds.cpp, py/odometer/hazard.py (random starts of its kind); this machine's far.py run to 6.4·10^1520 steps; py/odometer/dangerous.py",
   "confidence": "low"
  },
  "claims": [
@@ -114,6 +114,12 @@
    "title": "Does it halt from blank tape?",
    "text": "Not known. It halts exactly at A&gt;0 1 or D&gt;1 1. No rule of the odometer writes that by itself, but ordinary lists of blocks and walls can get there when a block of irregular length runs out between two walls: with this table, <code>a^7 1010 a^54 1 D&gt;1 0</code> halts after 9,592,168 steps (Lean, in the folder of 1RB0RD_0LC0LF_1RD1LB_0RE---_1RA0LC_0LA1LF). This run has carried two such blocks since visits 442 to 445 of the left end.",
    "where": "README, 'Halting lists'"
+  },
+  {
+   "level": "heuristic",
+   "title": "The next dangerous moments",
+   "text": "Followed with the lifetimes of the list model from visit 1,200, the block of remainder 2 runs out between two walls at visit 4,210,158,235,081,628,613. The exact macro on the complete front of the list does not halt there; two irregular blocks join into one, which comes to the front near visit 2<sup>118</sup> with a harmless length.",
+   "where": "<code>py/odometer/dangerous.py</code>, README"
   },
   {
    "level": "trusted",

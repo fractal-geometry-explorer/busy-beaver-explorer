@@ -48,14 +48,19 @@ of 3, and recurses (O(M(T) log T)). It agrees with plain iteration on epochs up 
   (`deepmind_halts_iff`; it used to be a cited axiom). Each clause of the map is a rule of `lean/DMRules.lean`,
   written by `tools/deepmind/dmproof.py` from DeepMind's configuration templates. Axioms: propext, Classical.choice,
   Quot.sound.
+* Lean (`lean/Epoch.lean`, kernel): **the machine halts iff the epoch game stops** (`epoch_halts_iff`). `game` is
+  the table above on (n, m); every `X(n, m)` is a state of DeepMind's map with a = b = 0 (`E`), and the map's inner
+  loops (`T (a+1) b ↦ T a (b+1)`, lemmas `i7` … `i296`) and outer loops (two from c, three to b: `o77`, `o231`, `o75`,
+  `o230`) add up between two of them to one case of the table (`ch0a` … `ch3b`, eight cases). So the macro rules hold
+  for every n and m, and the halt happens only at `X(n, 0)` with n ≡ 2 (mod 4). Same axioms as `deepmind_halts_iff`.
 * Heuristic: with fair-coin parities an epoch halts with probability 1/3, so the machine halts with probability 1,
   after about 10^(10^7.39) macro steps or more.
 * Open: the fourth epoch's end.
 
 ## Next steps
 
-Done: "halts iff DeepMind's map stops" is a kernel theorem (`lean/DMMap.lean`). Still open: a Lean link from that map
-to the epoch game above. Deciding the machine is out of reach.
+Done: "halts iff DeepMind's map stops" (`lean/DMMap.lean`) and "halts iff the epoch game stops" (`lean/Epoch.lean`,
+27 December 2026) are kernel theorems. Deciding the machine is out of reach: it is the end of the fourth epoch.
 
 ## Pages
 

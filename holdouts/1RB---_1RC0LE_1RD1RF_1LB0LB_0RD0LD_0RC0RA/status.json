@@ -83,6 +83,12 @@
    "where": "<code>python3 tools/msim12/run.py 90 1RB---_1RC0LE_1RD1RF_1LB0LB_0RD0LD_0RC0RA</code>; <code>tools/msim12/results.json</code>"
   },
   {
+   "level": "trusted",
+   "title": "No halt in the first 9.47&times;10<sup>17</sup> steps (exact macro run, 18-cell blocks)",
+   "text": "The macro simulator <code>tools/msim12/msimc.c</code> (blocks of 18 cells, long runs of equal blocks crossed in one go; exact: every macro step is a run of the machine, counted step for step) ran from blank tape to step 946,649,237,622,523,612 without a halt, in 90 seconds. At this block size it gives the same state, head position and tape as the direct simulator <code>tools/c/tmrun.c</code> after 100,007,848 steps. Blocks of 18 cells were the best of 12, 16, 18, 20, 24 and 30 in a short screen. This is a bounded run and says nothing about later steps.",
+   "where": "<code>python3 tools/msim12/run.py 90 1RB---_1RC0LE_1RD1RF_1LB0LB_0RD0LD_0RC0RA:18</code>; <code>tools/msim12/results.json</code>"
+  },
+  {
    "level": "open",
    "title": "Does it halt from blank tape? (this repository’s own ledger)",
    "text": "Not decided by the results on this page alone. It is decided outside: busycoq pull request 81 proves that it halts (see the verdict).",

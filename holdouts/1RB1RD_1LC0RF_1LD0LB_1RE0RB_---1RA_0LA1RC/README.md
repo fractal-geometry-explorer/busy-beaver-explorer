@@ -84,6 +84,31 @@ blank past the end in state B. The last run is short (`... 11111 0 1111 0 1^12` 
 `1^11`, `1^6`, `1`), so a halt needs the head to come to that short tail in the wrong phase, which is what the
 remainders of the rebuilds would have to arrange.
 
+## Local shape does not exclude the halt (27 December 2026)
+
+The last three entries of the tape (runs and repeated words, as `py/ws.py` stores them) take only 24 shapes at the visits of the right end up to
+2^1419 steps, and the head never comes to the last run in a halting phase. Is there a closed set of tapes given by
+its neighbourhoods? `py/gramtest.py` tests this. It takes all windows of K neighbouring entries of the real run (numbers from 16
+and multiplicities from 3 on count as "any"), builds random tapes from them, runs each tape, adds the new windows it shows, and
+repeats.
+
+| K | tapes run | halts | windows, real run / at the end |
+|---|---|---|---|
+| 3 | 19,872 | 289 | 289 / 2,693 |
+| 4 | 19,948 | 5 | 568 / 6,307 |
+| 5 | 52,375 and 51,732 | 1 and 0 | 995 / 19,749 and 19,488 |
+| 6 | 50,692 | 0 | 1,614 / 30,427 |
+| 7 | 50,876 | 1 | 2,529 / 45,804 |
+
+The sets do not stop growing, and tapes that halt come up for K = 3, 4, 5 and 7, for example with the entries
+`10 0 0 4 6^2 5 0 0 5 0 0^2 0 1` at the right end. So windows of up to seven entries, with free numbers, do not exclude
+the halt. An invariant has to use the numbers (their remainders) or something further away. The halting tapes are rare, which fits a
+run that has not halted in 2^17783 steps, but it also means that "structurally excluded" is not supported by this test. The
+real run shows new windows of seven entries until the end of the test too. All of this is measured on random samples;
+nothing here is proved.
+
+    cd py && python3 gramtest.py 5 30 530 12      # about 10 minutes; sampling by time, so the counts vary
+
 ## Status
 
 Open.

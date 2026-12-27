@@ -83,7 +83,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB0RE_1RC0RE_1LD1RB_1LA0LA_1RF0LC_---0RC</p>
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state machine halts from blank tape. This page describes what its run looks like at the level of words and counters, what a halt would need, and what is still missing. The description comes from simulation (first look, about an hour of study); nothing beyond the bounded runs is proved.</p>
-    <p class="asof">Status as of 24 December 2026.</p>
+    <p class="asof">Status as of 27 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
@@ -232,12 +232,17 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>Of 144 possible endings of a random list of numbers in front of blank tape, only <code>2 1</code> ever leads to a halt.</p>
         <p class="where"><code>c/ends.cpp</code></p>
       </div>
+      <div class="card">
+        <h3>The right end keeps to 13 words, but the list is not closed</h3>
+        <p>Read whenever the head is 60 cells away after a visit, the last 14 cells of the tape are one of 13 words at all 382 readings from step 2,618 to step 27,000,000. This is not true for every tape in front of the end: with 27 or 30 cells of the real end kept, a left tape of 606 or 455 cells leads to another word, and with 21 cells kept a left tape of 44 cells makes the machine halt. With 40 cells kept, 574,000 guided runs found no way out. Measured, not proved.</p>
+        <p class="where"><code>py/right_end.py</code> (checks the tapes), <code>c/escape.cpp</code> (finds them)</p>
+      </div>
     </div>
     <h3><span class="tag t-open">open</span> Open</h3>
     <div class="cards">
       <div class="card open">
         <h3>Does it halt from blank tape?</h3>
-        <p>Not known. A halt needs the head to come back over the whole visited tape to its right end, which the measured trips make extremely unlikely. <b>Next step (24 December 2026).</b> Prove that the trips back to the right stay short compared with the tape; this needs a rule for the irregular numbers that turn the head.</p>
+        <p>Not known. A halt needs the head to come back over the whole visited tape to its right end, which the measured trips make extremely unlikely. <b>Next step (24 December 2026).</b> Prove that the trips back to the right stay short compared with the tape; this needs a rule for the irregular numbers that turn the head. <b>27 December 2026.</b> Another way would be to show that the last 40 cells of the real end are safe for every tape in front of them. For the last 21 cells this is false.</p>
       </div>
     </div>
   </section>

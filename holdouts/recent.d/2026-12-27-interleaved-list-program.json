@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "structure",
+ "title": "A two-sided bouncer is a program of two rules, with an exact halting condition",
+ "text": "Lean proves, for every tape, that 1RB0LC_1LC0RF_1LD1RC_1LA0RE_1LB1RD_---0RD is a list program of two rules: a stack of numbers on the left, a list of blocks on the right. It halts if and only if the first block is 4 and no other block is left. The earlier description stopped at the two ends of the tape; the left end is a stack, which is why it could not be read as a small machine. The program was followed to 1.01&middot;10<sup>13</sup> steps without a halt. The stack never held more than 296 of the 3,711,236 cells, so a halt is not expected. The machine stays open.",
+ "rests": "the Lean kernel for the program and the halting condition; a C run and an extrapolation for the odds",
+ "machines": [
+  "1RB0LC_1LC0RF_1LD1RC_1LA0RE_1LB1RD_---0RD"
+ ]
+}

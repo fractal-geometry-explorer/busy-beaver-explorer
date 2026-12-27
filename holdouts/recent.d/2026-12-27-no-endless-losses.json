@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "structure",
+ "title": "Losses without a gain die out in every word",
+ "text": "The question for 1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC0LF_0LC--- and its three sisters is whether the calls of a round can all get lost. A complete computer search now shows, for words of every length, that a stretch without a gain in 12 rounds in a row cannot go on losing calls. What is missing for a proof is a number for the losses that remain, and the last part of the word. The machines stay open.",
+ "rests": "computed (complete search over a finite automaton)",
+ "machines": [
+  "1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC0LF_0LC---"
+ ]
+}

@@ -10,22 +10,23 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 7 December 2026.",
+ "asof": "Status as of 27 December 2026.",
  "verdict": [
   "<b>The question is open.</b> The machine keeps a long block of identical words and, right of it, a row of unary counters. For long stretches each period of 160 new cells does the same thing (block +14 words, first counter &minus;6, the next two +4 each); when the first counter runs out the row is reorganised in a way that depends on the counters' residues, as in a Collatz-type map.",
-  "An exact accelerated simulator followed it through 100,000 such regimes without a halt: the machine does not halt in its first 9.53&middot;10<sup>2780</sup> steps (trusted computation, validated against a plain simulator and against a second implementation). Whether it ever halts is not known."
+  "An exact accelerated simulator followed it through 100,000 such regimes without a halt: the machine does not halt in its first 9.53&middot;10<sup>2780</sup> steps (trusted computation, validated against a plain simulator and against a second implementation). Whether it ever halts is not known.",
+  "One counter deep in the row only falls, by about 1.3 a regime. It ran out once, at regime 1,938, and the row changed shape; the counter that took its place starts at 4.19&middot;10<sup>28</sup>, so the next change of shape should be about 3&middot;10<sup>28</sup> regimes away, far beyond the simulation. None of 120 made-up rows about to run out, and none of 55,845 short rows, halts, while two thirds of random tapes do."
  ],
  "halting_odds": {
-  "asof": "8 December 2026",
+  "asof": "27 December 2026",
   "log10_p_ever": null,
   "p_ever": "no model yet (no halting residue combination identified; 100,000 reorganisations passed without one)",
   "p_hunt": "unknown",
   "outlook": "unknown",
   "route": "model",
   "target": "unknown",
-  "model": "A cascade of unary counters reorganised Collatz-like by residues each time the first counter runs out (about 73 regimes per tenfold of events); a halt needs B to read 1 1 0 during a reorganisation, but no map from residues to that pattern has been written, so the chance per reorganisation is not known. If it were a fixed chance p per regime, 100,000 clean regimes put p below about 3*10^-5.",
+  "model": "A cascade of unary counters reorganised Collatz-like by residues each time the first counter runs out (about 73 regimes per tenfold of events); a halt needs B to read 1 1 0 during a reorganisation, but no map from residues to that pattern has been written, so the chance per reorganisation is not known. If it were a fixed chance p per regime, 100,000 clean regimes put p below about 3*10^-5. But regimes are not alike: the row changed shape only once in the run (regime 1,938), and the next change is expected after about 3*10^28 regimes, so the clean run is weak evidence about those moments. 120 random rows at such a moment and 55,845 short rows gave no halt.",
   "proof": "No random model yet.",
-  "basis": "Claims 'Where it can halt', 'The linear regime' and 'Two exact accelerated simulators' (no halt in 9.53*10^2780 steps, 100,000 regimes); the bound on p is my own (no hit in 10^5 trials).",
+  "basis": "Claims 'Where it can halt', 'The linear regime' and 'Two exact accelerated simulators' (no halt in 9.53*10^2880 steps, 100,000 regimes); the bound on p is my own (no hit in 10^5 trials).",
   "confidence": "low"
  },
  "claims": [
@@ -82,6 +83,30 @@
    "title": "Draft rule table (batch decode pass, 2026-12-21): open-ended",
    "text": "At 10^9 steps the 4584 visits to the tape ends show 1152 different kinds of change (574 of them first seen in the second half); the 10 most common cover only 75%. Changes stay near the ends (only 18% of visits reach the far half; median 6 words changed). The accelerated run (rleaccel_rec, setting 6b) reached about 10^6 steps. Commonest kinds: L-end visits F→F (573 times): x0 at N1 → x0 − 4; x1 at N3 → x1 + 1; z0 → 3, rewriting d^* to b^* at N2 | L-end visits F→F (573 times): x0 at N1 → x0 + 2; x1 at N2 → x1 − 1; x2 at N3 → x2 − 2; x3 at N5 → x3 − 3; x4 at N7 → x4 − 4; z0 → 2; z1 → 2; z2 → 6; z3 → 2, rewriting b^* to d^* 0 b^* c^* d^* at N4 | L-end visits F→F (573 times): x0 at N1 → x0 − 2; z0 → 2; z1 → 5; z2 → 2; z3 → 9; z4 → 2, rewriting b^* c^* d^* 0 b^* c^* to d^* c^* d^* c^* b^* 0 at N2.",
    "where": "<code>holdouts/1RB1RD_1LC0RD_0LE1RD_1RA0RB_---1LF_1RA0LF/DRAFT_RULES.md</code>, <code>tools/ruledraft/</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "One counter that only falls",
+   "text": "With S = 001010000, the row at the start of a regime is: first a S b (S c) 00 m S M 00 2. From regime 3 on, m falls from 2,520 by about 1.3 a regime and is gone at regime 1,938; then the row is: first a S b (S c) 00 m' 00 2 S N 0000 2, with m' = 4.19&middot;10<sup>28</sup>. Read off the exact simulation.",
+   "where": "<code>py/lists.py run</code>, <code>c/accbig.c</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "Rows of these shapes that were tried do not halt",
+   "text": "No halt in any of the 32,805 rows of the first shape with counters below 9 and 23,040 rows of three counters below 8 (2&middot;10<sup>6</sup> steps each), nor in 1,500 random rows (6&middot;10<sup>6</sup> steps), nor in 120 random rows at the moment the slow counter runs out (14 regimes each; one timed out). Of 1,500 random tapes 1,028 halt.",
+   "where": "<code>c/smalllists.cpp</code>, <code>c/randomtails.cpp</code>, <code>py/lists.py epochs</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "A natural invariant that fails",
+   "text": "\"Only words 00 and 101 right of the front\" does not keep the machine from halting: with the usual prefix and no bulk, 000000 101101 00 101101 00 101101101 halts after 134,839 steps.",
+   "where": "README"
+  },
+  {
+   "level": "heuristic",
+   "title": "The next change of shape",
+   "text": "If m' falls as steadily as m did, it runs out after about 3&middot;10<sup>28</sup> more regimes.",
+   "where": "README"
   },
   {
    "level": "open",
@@ -156,6 +181,15 @@
     "html": [
      "<p>Each stretch between two rearrangements is longer than the one before, so the machine cannot be followed step by step for long. But a stretch is completely regular, and its length and its effect can be computed exactly in one go. A simulator that crosses repeated words in one move and whole stretches in one move, with exact big-number arithmetic, followed the machine through 100,000 rearrangement stretches. It did not halt: the first 9.53&middot;10<sup>2780</sup> steps (a number with 2,781 digits) contain no halt.</p>",
      "<p>The simulator was checked against a plain step-by-step simulator as far as that can go, and against a second, differently built version further out. It is a trusted computation, not a proof: and it cannot say what happens later.</p>"
+    ]
+   },
+   {
+    "id": "slow-counter",
+    "eyebrow": "A closer look",
+    "heading": "One counter that only falls",
+    "html": [
+     "<p>Most counters in the row keep growing. One of them, deep in the row, only falls: it starts at 2,520 and loses a little more than 1 in each stretch. After 1,937 stretches it is gone, and the row changes its shape. A new slow counter takes its place, and this one starts at about 41,900,000,000,000,000,000,000,000,000. If it falls at the same speed, the next change of shape is about 3&middot;10<sup>28</sup> stretches away. The simulation covered 100,000.</p>",
+     "<p>So the long run has seen this kind of moment only once. To learn more, we made up 120 rows in which the slow counter is about to run out, and also tried 55,845 short rows, every one of its kind with small counters. None of them halts. Two thirds of random tapes do halt, so the rows the machine makes are special. What keeps them safe is not known.</p>"
     ]
    },
    {

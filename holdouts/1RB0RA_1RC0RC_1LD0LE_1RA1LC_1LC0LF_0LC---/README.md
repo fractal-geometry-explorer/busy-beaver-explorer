@@ -541,6 +541,80 @@ answers B, and it gains itself.)
 
     for p in 0 1 2 3; do ./late_death patterns 18 $p 4 & done; wait    # 20 seconds on 4 cores; add the counts, take the largest ratio
 
+**Why the losses stop: every pattern gains or becomes VKVKVK… (27 December 2026).** Follow the same repeated patterns
+until a copy gains, or until the word reads (VK)^m. All 20,119,506 patterns of at most 20 tokens do one of the two
+within **7 rounds** (computed, `fate L`):
+
+| tokens in x | patterns | gain at round 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | become (VK)^m |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 14 | 54,912 | 46,354 | 6,418 | 1,498 | 365 | 191 | 84 | 0 | 0 | 2 |
+| 16 | 366,080 | 324,494 | 34,243 | 5,570 | 1,093 | 409 | 228 | 13 | 20 | 10 |
+| 18 | 2,489,344 | 2,283,246 | 180,249 | 21,134 | 3,308 | 1,003 | 392 | 6 | 4 | 2 |
+| 20 | 17,199,104 | 16,161,386 | 942,981 | 80,916 | 10,628 | 2,306 | 816 | 68 | 0 | 3 |
+
+An aimed search over patterns of 22, 26, 32 and 40 tokens (50 seconds each) found no exception and no pattern that takes more than 7 rounds.
+
+The word (VK)^m is harmless. Its V sends an odd number of D-units, so its K is Q-like and answers B; the V then
+makes the number of calls n odd, and the K passes n on. So n drops by at most 1 over the whole stretch, whatever m is, there
+is no gain, and the next word reads (VK)^m again. (By hand, from the rules in `py/roundmap.py`.)
+
+For words that do not repeat, see the next section.
+
+    for p in 0 1 2 3; do ./late_death fate 18 $p 4 & done; wait        # 5 seconds on 4 cores
+
+**The same for every word: 12 rounds without a gain (27 December 2026).** Computed by a complete search over a finite
+automaton, not by sampling (`c/stretches.cpp`):
+
+> Take a stretch of the tape in which no token gains in any of 12 rounds in a row. If the path of the last of these
+> round words stays at or above some height m there, and returns to m without end, then only finitely many C-calls are lost in the
+> stretch in the last round.
+
+In a finite stretch this means: of the pieces between two returns to height m, at most a fixed number lose anything, however long
+the stretch is and however high the path climbs in between. The number is at most the number of states of the automaton; no good value is known.
+
+- *How it is found.* One round, read from the head to the left, is a transducer. It needs x and n only modulo a small power of 2;
+  two bits are enough, and bits that are not known are guessed both ways, so the automaton allows more than the machine does.
+  A_0 reads the stretches that have no gain but losses without end; A_(j+1) reads the words without a gain whose next word A_j reads. Only cycles with
+  a loss and a visit of the lowest height are kept. A_10 still has 59,251 states, A_11 has none. The path is
+  followed exactly up to 2 above its lowest height, and above that any path is allowed; with 3 in place of 2 the result is the same.
+- *Checks.* Two programs written separately give an empty A_11. `stretches check` finds each round of
+  300 random words, with its losses, gains and new tokens, among the runs of the transducer, and its rounds agree with
+  `formulas()` of `py/roundmap.py` on 2,978 random words.
+- *Why these stretches are the ones that matter.* Follow a cell of the tape from round to round. The height of
+  the path there after a round is the exponent E of the round, up to the shift by one token at a peak, so each gain between the head and the cell raises it by 3 and
+  makes every later loss there 8 times smaller. Losses can add up only where nothing gains.
+
+It does not decide the machine. Two things are missing. *A number:* in searched words the loss in such a stretch, in units of a call at its lowest height, still
+reaches 9 after 7 rounds and 3.75 after 11, so a bound that holds for any start word needs more than this. *The end of the word:* in the
+run the path stays high from the leading V^a to the last V (10 or more above 0 in rounds 9 to 39), where losses weigh little, and
+then falls to 0 in one long run of Q. A proof along these lines has to show that new Vs written into this last fall do not bring
+the path down again.
+
+    g++ -O3 -std=c++17 -o stretches c/stretches.cpp
+    ./stretches run 14            # A_11 is empty, 7 seconds
+    ./stretches run 14 2 3        # the same with the path followed up to height 3
+    ./stretches check 300 1
+
+**The path rises from every start (27 December 2026, computed).** Call the lowest height of the path between the leading
+Vs and the last V the *floor* of a word; the last fall, a run of K and Q, does not count. Lowest floor F(r) found after r rounds:
+
+| r | 0 | 2 | 4 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 18 | 20 | 24 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| all 13,529 start words of up to 11 tokens (from r = 16 on: 2,045 of up to 9) | 0 | 0 | 1 | 1 | 2 | 3 | 4 | 4 | 5 | 6 | 6 | 6 | 7 | 8 | 8 | 10 | |
+| 13,577 random words v xⁿ s, up to a few hundred tokens | 1 | 1 | 1 | 1 | 4 | 4 | 5 | 5 | 6 | 7 | 7 | 7 | 8 | 9 | 9 | 11 | 13 |
+
+Words that grew past 1,500 tokens were not followed further. The low values come from tiny words such as `V` and `VKVKVV`, not from long ones. So the data fit
+
+> *for every start word and every r ≥ 8, if round r exists, its floor is at least r/2 − 1.*
+
+This is a guess, not a theorem. The late losses of a round then all happen high up, where they weigh at most 2^(−r/2); together with a
+bound on how many there are, that would settle the four machines. The losses inside a stretch are the subject of the section above.
+The two statements may need each other: the last fall writes new Vs where x still has nonzero low bits, and
+those bits come from the losses and roundings before it.
+
+    python3 py/floor.py all 11 15          # 40 seconds
+    python3 py/floor.py random 80 24 1
+
 What a proof needs is still the tree-automaton description proposed above: Im³ described by the subtree registers
 g and γ mod 2^k with bounded attributes, together with a bound of the form inner + descent < 1 on that description.
 
@@ -615,7 +689,10 @@ Open.
 - `c/cascade.cpp`: `all` / `beam` / `digits`: breakdowns after D rounds over all start words at once.
 - `c/late_death.cpp`: `follow WORD`, `all L`, `search D SECONDS SEED MAXLEN ITER`: aimed search for words that die late;
   `repeat D SECONDS SEED MAXREP [X]`: the same for long words a xⁿ b;
-  `patterns L [PART PARTS]`: the loss per copy, by round, of every repeating pattern of L tokens.
+  `patterns L [PART PARTS]`: the loss per copy, by round, of every repeating pattern of L tokens;
+  `fate L [PART PARTS]`: after how many rounds each of them gains or becomes (VK)^m.
+- `py/floor.py all L ROUNDS` / `random SECONDS ROUNDS SEED`: the lowest height of the path in front of its last fall, by round.
+- `c/stretches.cpp`: `run J [BITS HIGH]`, no stretch without a gain in 12 rounds keeps losing; `check WORDS SEED`.
 - `py/descent.py exhaustive L D` / `random N LMAX R SEED` / `hill D RESTARTS SEED`: at which round after an arbitrary start word a death can happen (0, 1 or 2 so far).
 - `py/potential.py rounds N` / `random N` / `laws N` / `margin N` / `structure N` / `psi N`: the potential σ and the sum Λ on the round words, the claim
   "Λ < 2 gives a next round" on random words, the token and height laws of the map, the survival margin, the subtree laws of the two registers, and the monotonicity of the inner weight Ψ.

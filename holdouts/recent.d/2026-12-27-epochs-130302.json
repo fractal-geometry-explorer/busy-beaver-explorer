@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "lemma",
+ "title": "A nested counter: every inner counter is halt-free until it ends",
+ "text": "1RB---_1LC0LC_1RD1LB_1LE1RD_0LA1LF_1LD0RF builds counters inside counters. New automata fit every one of them: a run of 16 or more 0s counts as blank, and any even last block is allowed. Lean checks the 74,972 abstract configurations reached from step 2·10^8 and proves that from any round start of the counter's shape the machine can halt only after the head reaches the last block or a blank stretch. What is left open are the events between counters: overflows and the crush of the chain of units.",
+ "rests": "Lean: the closed set and four small tables by compiled evaluation (native_decide), the rest by the kernel",
+ "machines": [
+  "1RB---_1LC0LC_1RD1LB_1LE1RD_0LA1LF_1LD0RF"
+ ]
+}

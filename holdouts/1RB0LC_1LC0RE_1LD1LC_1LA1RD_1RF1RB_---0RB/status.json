@@ -10,22 +10,23 @@
  "intro": [
   "Nobody knows whether this six-state machine halts from blank tape. Seen from the left end, its tape is a few long blocks of 1s separated by single 0s; the block lengths keep being cut into halves and thirds (2,666 and 1,332; 1,318, 1,975 and 655; 332, 1,489, 1,652 and 494). Seen from the right end, the left part of the tape is an alternating stretch <code>1 0 1 0 …</code> and the rest a solid block."
  ],
- "asof": "Status as of 4 December 2026.",
+ "asof": "Status as of 27 December 2026.",
  "verdict": [
   "<b>The question is open.</b> Lean proves no halt in the first 10<sup>7</sup> steps; the C simulator shows none in 10<sup>9</sup>, run-length acceleration none in 1.6&middot;10<sup>26</sup>.",
-  "<b>The era map is decoded</b> (from DeepMind&rsquo;s stack reduction, checked against the machine): the orbit runs along a trunk C0(k) = [72k+8, 36k+2], reached at era 27k + 2 for every k it does not skip, and a halt needs an era of odd weight first. A computation on residue classes shows that every k &lt; 2<sup>64</sup> returns to the trunk with even weight: no halt in the first 27&middot;2<sup>64</sup> eras, at least 6.7&middot;10<sup>59</sup> steps (trusted). The excursions are a 2-adic halving tower; a proof for all k needs its self-similar structure."
+  "<b>The era map is decoded</b> (from DeepMind&rsquo;s stack reduction, checked against the machine): the orbit runs along a trunk C0(k) = [72k+8, 36k+2], reached at era 27k + 2 for every k it does not skip, and a halt needs an era of odd weight first. A computation on residue classes shows that every k &lt; 2<sup>64</sup> returns to the trunk with even weight: no halt in the first 27&middot;2<sup>64</sup> eras, at least 6.7&middot;10<sup>59</sup> steps (trusted). ",
+  "<b>A halt needs seven blocks or more</b> (27 December, computer-checked argument on the era map). The tape has never had more than five blocks. A linear quantity of the block lengths is conserved for any number of blocks, the total is always 0 mod 4, and together they limit how often the last block can shrink: with at most six blocks it keeps at least a fixed share of the tape, and then no halt is possible. The same map on two-block tapes covers every size below 2<sup>120</sup>: no halt in the first 3&middot;2<sup>118</sup> &asymp; 10<sup>36</sup> eras, about 10<sup>108</sup> steps, still with at most five blocks."
  ],
  "halting_odds": {
-  "asof": "8 December 2026",
+  "asof": "27 December 2026",
   "log10_p_ever": null,
-  "p_ever": "small, not quantified: a halt needs an odd-weight era, which no residue class of k below 2^64 produces",
-  "p_hunt": "negligible: every trunk index k < 2^64 is already covered (27*2^64 eras, at least 6.7*10^59 steps), far beyond any direct run",
+  "p_ever": "tiny, not quantified: a halt needs a tape of at least seven blocks, and no two-block tape below 2^120 leads to more than five",
+  "p_hunt": "none: every tape of the run below size 2^120 is covered (about 10^108 steps)",
   "outlook": "unlikely",
   "route": "proof",
   "target": "power",
-  "model": "The orbit runs along a trunk C0(k) = [72k+8, 36k+2] visited in order of k; a halt needs an era of odd weight, so it would have to come from a 2-adic residue class of k whose first member exceeds 2^64. The open classes shrink in measure (3.9*10^-8 at 2^32, 4.7*10^-16 at 2^64) and none has ever produced odd weight.",
-  "proof": "The halting set is a residue-type condition (a power of 2 or a relative), so an invariant on the low digits could in principle exclude it; this is where a structural proof is most plausible.",
-  "basis": "Claims 'Every k < 2^64 returns to the trunk' (trusted, py/trunk.py), 'The trunk return for every k >= 64 outside four classes mod 128' (Lean) and 'A halving tower'; no odd-weight era in 10^10 eras of c/erarun.c. No per-class hazard is measurable, so no number is given.",
+  "model": "A halt needs the last block to run out. Only an end pass shortens it, never twice in a row, and with at most six blocks it keeps at least W/2^37 (py/blocks.py). So a halt needs seven blocks or more; the run has had at most five up to size 2^120, and six appear only after descents of hundreds of eras, that is at sizes of hundreds of binary digits.",
+  "proof": "Bound the number of blocks, or show that the last block stays long for any number of them. The map is self-similar ([4, 7+...] shadows the run itself), so an induction on the depth of the descents is the natural route.",
+  "basis": "py/blocks.py (at most six blocks: no halt), c/classes.cpp (every two-block tape below 2^120), py/deep.py (descents of 250 to 1,400 eras: at most six blocks).",
   "confidence": "medium"
  },
  "claims": [
@@ -125,6 +126,30 @@
    "text": "Classes still open shrink in measure (3.9&middot;10<sup>-8</sup> at 2<sup>32</sup>, 4.7&middot;10<sup>-16</sup> at 2<sup>64</sup>) but grow in number (336, 17,248): the jump d is unbounded along 2-adic limits of k. A proof needs the self-similar structure of these deep classes (a level map, as for the H2 proofs of PR 64 and PR 66) or a closed set of hub families with the even-weight shield. Since every k is visited in order, a single halting class would make the machine halt at its first member."
   },
   {
+   "level": "trusted",
+   "title": "A quantity conserved for any number of blocks",
+   "text": "Write the block list as R = [R0, &hellip;, R(n-1)] and put a_0 = R0 &minus; 4, a_i = R_i &minus; 7 &minus; a_(i-1)/2. An era that crosses j blocks is then a linear map with no negative entry plus a constant, and the last coordinate c = a_(n-1) only changes to c, &minus;c/2 or c/4 plus a constant. So c takes finitely many values for each number of blocks. For two blocks, [2B + D, B], it says that D stays between &minus;5 and 21. The total W = &sum;(R_i + 1) grows by 4 in every era and is always 0 mod 4. Checked for lists of up to six blocks as identities on random lists (the map is affine for each n and j).",
+   "where": "<code>py/blocks.py</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "A halt needs seven blocks or more",
+   "text": "The machine can only halt after the last block has run out (R = 0) with every inner block odd. Only an <i>end pass</i>, an era that crosses all blocks but the last, shortens the last block, and it halves it. Two end passes never follow each other from three or more blocks, because W = 0 mod 4. Between two eras that refill the last k blocks (k = 1, 2, 3, 4) the values of c allow at most 13, 7, 4 and 1 end passes. So as long as the tape has at most six blocks the last one is at least W/2<sup>37</sup> minus a constant, which is far above 0 at every size not yet covered. The argument is written out in the README; its finite parts are checked by the program. It rests on the era map (DeepMind's Lean for even weight). With seven blocks allowed the program no longer bounds the constants, so nothing is claimed there.",
+   "where": "<code>python3 holdouts/1RB0LC_1LC0RE_1LD1LC_1LA1RD_1RF1RB_---0RB/py/blocks.py</code> (1 s)"
+  },
+  {
+   "level": "trusted",
+   "title": "No halt before size 2<sup>120</sup>: 3&middot;2<sup>118</sup> eras, about 10<sup>108</sup> steps",
+   "text": "<code>c/classes.cpp</code> follows every two-block tape [2B + D, B] with D from &minus;5 to 21, W = 0 mod 4 and B &lt; 2<sup>120</sup> to the next two-block tape, by residue classes of B (affine lists, split where a parity depends on the class variable). Every trip ends in a two-block tape with D again in this range, after at most 171 eras, with at most five blocks and no block running out. Only D = 0, 8 and 16 branch; the other 24 values take one to three eras. The run therefore goes from two-block tape to two-block tape up to W = 3&middot;2<sup>120</sup>, era 3&middot;2<sup>118</sup> &asymp; 10<sup>36</sup>; the step count uses steps &asymp; eras<sup>3</sup>, measured on the first 10<sup>10</sup> eras.",
+   "where": "<code>g++ -O2 -fopenmp -o classes holdouts/1RB0LC_1LC0RE_1LD1LC_1LA1RD_1RF1RB_---0RB/c/classes.cpp && ./classes 120</code> (30 s on 4 cores; 100 takes 3 s)"
+  },
+  {
+   "level": "heuristic",
+   "title": "The map contains a copy of itself, and longer tapes are possible in principle",
+   "text": "If the first block is exactly 4 the map acts on the other blocks as the whole map does, with the first of them shifted by 3: next([4, r+3, &hellip;]) = [4, r'+3, &hellip;] where [r', &hellip;] = next([r, &hellip;]). A tape whose first block is 4 + 2<sup>s</sup>&middot;odd copies this for s eras, so its trip replays the run of the machine itself from a small size, with one block more. That is why the tape gets longer only at enormous sizes: of 800 tapes built to descend for 250 to 1,400 eras most reach six blocks, none seven. A search over symbolic states (one representative per class mod 2<sup>m</sup>, m up to 11) finds four and five blocks within 4 free binary digits of the starting size and six blocks only after 258; seven were not reached. The number of states doubles with each digit of precision, so their list for a given total length stays short on average (about 60).",
+   "where": "<code>python3 holdouts/1RB0LC_1LC0RE_1LD1LC_1LA1RD_1RF1RB_---0RB/py/deep.py</code>, <code>py/states.py 7</code>"
+  },
+  {
    "level": "heuristic",
    "title": "Draft rule table (batch decode pass, 2026-12-21): mostly",
    "text": "At 10^9 steps the visits to the tape ends follow 43 kinds of change, and the 10 most common cover 82% of them, so the run inside a phase is a short rule table (below). A visit often changes the tape far from the end the head came from (77% of visits change a word in the far half; median 2 words changed, 90th percentile 4): the interior is rewritten all the time, as in a gas of moving defects, not only at the ends. The accelerated run (rleaccel_rec, setting 4b) reached about 10^11 steps. Commonest kinds: L-end visits D→C (998 times): x0 at N0 → x0 − 1; x1 at N2 → x1 + 1 | L-end visits C→D (253 times): x0 at N0 → 1/2·x0 + x1 + 4; x1 at N2 → 1/2·x0 + y0, rewriting 0 a^* to nothing at N3 | L-end visits C→D (252 times): x0 at N0 → 1/2·x0 + 5/2; x1 at N2 → 1/2·x1 + 1/2·x0 + 3; z0 → 1/2·x1 − 3/2, rewriting nothing to 0 a^* at N2.",
@@ -139,7 +164,7 @@
   {
    "level": "open",
    "title": "Does it halt from blank tape?",
-   "text": "Not known. The shapes above hold at every extension printed; what rule cuts the blocks, and why B never meets a 1 followed by two 0s, are open.",
+   "text": "Not known. What is missing is a bound on the number of blocks, or a lower bound for the last block that holds for any number of blocks.",
    "where": ""
   }
  ],
@@ -148,25 +173,26 @@
   "holdouts/1RB0LC_1LC0RE_1LD1LC_1LA1RD_1RF1RB_---0RB/lean/check.sh",
   "gcc -O2 -o triage tools/c/triage.c && ./triage 1RB0LC_1LC0RE_1LD1LC_1LA1RD_1RF1RB_---0RB 1000000000",
   "gcc -O2 -o tmrun tools/c/tmrun.c && ./tmrun 1RB0LC_1LC0RE_1LD1LC_1LA1RD_1RF1RB_---0RB 1000000000 records 100000 > rec.txt && python3 holdouts/1RB0LC_1LC0RE_1LD1LC_1LA1RD_1RF1RB_---0RB/py/shape.py rec.txt a=10 && python3 holdouts/1RB0LC_1LC0RE_1LD1LC_1LA1RD_1RF1RB_---0RB/py/switches.py rec.txt a=10",
-  "g++ -O2 -o rleaccel tools/c/rleaccel.cpp && timeout 1800 ./rleaccel 1RB0LC_1LC0RE_1LD1LC_1LA1RD_1RF1RB_---0RB 2 1000000000000000 run.ck 300    # 30 minutes"
+  "g++ -O2 -o rleaccel tools/c/rleaccel.cpp && timeout 1800 ./rleaccel 1RB0LC_1LC0RE_1LD1LC_1LA1RD_1RF1RB_---0RB 2 1000000000000000 run.ck 300    # 30 minutes",
+  "python3 holdouts/1RB0LC_1LC0RE_1LD1LC_1LA1RD_1RF1RB_---0RB/py/blocks.py && g++ -O2 -fopenmp -o classes holdouts/1RB0LC_1LC0RE_1LD1LC_1LA1RD_1RF1RB_---0RB/c/classes.cpp && ./classes 100"
  ],
  "explainer": {
-  "lede": "Nobody knows. The tape is a few long blocks of 1s with single 0s between them, and on each trip the block lengths are cut in halves or thirds and rejoined. Each trip crosses the whole tape and costs about the width squared, for a few cells of growth: the width grows like the cube root of the time.",
+  "lede": "Nobody knows, but it would take a tape of a kind never seen. The tape is a few long blocks of 1s with single 0s between them, and each trip cuts the blocks in halves and rejoins them. The machine can only stop after the last block has run out. With six blocks or fewer that cannot happen, and the tape has never had more than five.",
   "facts": [
    {
     "level": "trusted",
-    "value": "4,002",
-    "text": "Width of the tape at its last extension before step 10<sup>9</sup>."
+    "value": "7",
+    "text": "Blocks a tape needs at least before the machine could halt."
    },
    {
     "level": "trusted",
-    "value": "1401",
-    "text": "Side switches in the first 10<sup>9</sup> steps."
+    "value": "5",
+    "text": "Most blocks at any time in the first 10<sup>36</sup> trips."
    },
    {
-    "level": "heuristic",
-    "value": "t<sup>1/3</sup>",
-    "text": "Growth of the width (fitted exponent 0.335)."
+    "level": "trusted",
+    "value": "10<sup>108</sup>",
+    "text": "Steps without a halt, about (by residue classes, not by running them)."
    }
   ],
   "presets": [
@@ -186,6 +212,17 @@
      "<p>The tape at a few left-end extensions near the end of the first 10<sup>9</sup> steps (head at the far left):</p>",
      "<pre>step 959,766,361   0 1^1318 0 1^1975 0 1^655\nstep 972,952,841   0 1^661 0 1^2312 0 1^989\nstep 974,655,988   0 1^332 0 1^1489 0 1^1652 0 1^494\nstep 978,900,620   0 1^2651 0 1^1323\nstep 999,181,386   0 1^2666 0 1^1332</pre>",
      "<p>The first block keeps being halved (1,318, 661, 332) and then the blocks merge back into a 2:1 pair (2,651 and 1,323). At the right end the left part of the tape reads as an alternating stretch: <code>(10)^1333 1^1336 0</code> at step 999,185,396, about a third of the width alternating, then a solid block.</p>"
+    ]
+   },
+   {
+    "id": "last-block",
+    "eyebrow": "Why it has not halted",
+    "heading": "The last block cannot run out with six blocks or fewer",
+    "html": [
+     "<p>Write the tape as its list of block lengths. Each trip crosses some of the blocks from the left, halves the ones it crossed, passes each half on to its neighbour, and moves the rest one place to the left. For example <code>[78, 116, 35]</code> becomes <code>[41, 136, 56]</code> and then <code>[161, 77]</code> (the machine's blocks are one longer).</p>",
+     "<p>The machine can halt only after the last block has shrunk to nothing. Three facts work against that:</p>",
+     "<ul><li>Only one kind of trip shortens the last block: the one that crosses every other block. It halves the last block and adds a new one behind it.</li><li>The total length is always a multiple of 4, and this rules out two such trips in a row.</li><li>A weighted sum of the block lengths, with weights 1, &minus;1/2, 1/4, &hellip;, stays within a small fixed range for ever. It allows at most 13 halvings before some trip has to pour a large block into the last one again.</li></ul>",
+     "<p>So with at most six blocks the last one always keeps a fixed share of the tape. A halt would need seven blocks. The tape gains blocks only when the first block is halved very many times in a row, and that needs enormous numbers: up to size 2<sup>120</sup> there are never more than five. Whether seven ever come is open.</p>"
     ]
    },
    {
@@ -223,6 +260,6 @@
   ]
  },
  "family": "blocks of 1s split in halves and thirds",
- "summary": "At the left end the tape is two to four blocks of 1s separated by single 0s, with lengths in ratios near 2:1 or halved again; at the right end it is an alternating stretch followed by a solid block. Width ~ t^(1/3).",
+ "summary": "The tape is a list of blocks of 1s that are halved and rejoined on every trip. A halt needs seven blocks or more; there are at most five up to size 2^120, about 10^108 steps. Width ~ t^(1/3).",
  "decision": "open"
 }

@@ -81,6 +81,46 @@ The particle model run for 35 million returns (about 4·10^15 steps): one dot pe
 
 **Halting.** In this model the machine can halt only inside one of the local runs. None of the about 200 distinct local runs met in the run from blank tape halts. But that set is not closed: colliding gliders make new defects, and some of them halt. Two gliders that meet merged into ordinary shapes in every case tried (all 242 pairs of shapes and phases), but three need not. In `lean/Collide.lean`, gliders g0, g1, g2 placed 3 and 2 words apart merge into one defect, which sends the head back shifted (an odd return, so the left end emits a new glider) and then becomes `1^8 0000 1^8 0 1^4 00`. On the next visit state C reads a 1 in the middle of the tape, after 140,316 steps (`collide_halts`, checked with `native_decide`). A search over all 16,807 placements of three gliders with gaps of 0 to 6 words finds 143 that halt (`py/collide.py search`). So no bound on glider shapes alone can prove non-halting: a proof has to show that the glider gun never lines up three gliders like this. Some intermediate shapes of these halting paths do occur in the run (for example `1^12 0 1^4 00`, 9 times in 10 million returns), each time without the third glider.
 
+## Do three gliders ever meet? (27 December 2026)
+
+Three colliding gliders are the only known way to a halt (143 of the 16,807 placements of `py/collide.py search`,
+gaps 0 to 6 words, halt within 2·10^6 steps; 13 of the 8,575 with both gaps at least 2). `py/triples.py` runs the
+exact particle model freely and counts, at every return of the head to the left end, the places where gliders come
+within G = 6 background words of each other (trusted, Python):
+
+| returns | pair episodes (a gap of at most 6 words) | triple episodes (two consecutive gaps of at most 6) |
+|---:|---:|---:|
+| 1 to 3·10^6 | 86 | 7, at returns 72, 166, 489, 493, 7,275, 34,940, 34,998 |
+| 3·10^6 to 3.5·10^7 | 42 | 0 |
+
+So in the run every close approach of three gliders happened while the tape was short (the last at return 34,998,
+before step 10^10); in the 35 million returns after that (to about 4·10^15 steps) two gliders came close 128 times
+in all and never a third. None of the seven early triples halted.
+This fits the speeds: glider k moves at (26/7)(2/7)^(k−1) cells per return, so a new glider overtakes the slow ones
+only after they have merged, and a pair stays close for only a few visits. A halt would need a third glider to
+arrive during one of these rare, short pair episodes, and their rate falls (86 in the first 3 million returns, 42 in
+the next 32 million). This is a measurement, not a bound: a proof still has to control the spacings the glider gun
+produces.
+
+**Where new gliders start** (`py/births.py 35e6`, same run). There were 112 births. 92 came from odd returns made by
+the right end in state `1^12`, one glider each (in the first 231 returns, while the tape was short, a few of them
+only 4 to 23 returns apart). The other 20 came in 10 *double births* at merged pairs near the left
+end (`1^12 0000 1^4 00` turning the head): a second odd return follows 4, 18 or 23 returns after the first. After 4
+returns the gaps are unchanged; after 18 or 23 returns the two new gliders stand 8 or 11 words apart, and they merge
+within about 20 returns (a close pair at gap 6, then one glider). So after the start-up the only births that start
+gliders close together are double births, and they start two, never three. Since return 35,000:
+
+- every other birth started its glider at least 532 words behind the glider ahead of it (at least 935 returns after
+  the previous birth, while that glider moves about 0.37 words a return);
+- in the double births that made a close pair (returns 678,374, 3,411,203 and 7,834,375), the glider ahead was
+  4,740, 547,288 and 645,819 words away.
+
+A triple therefore needs a third glider within a few words of a double birth, i.e. a birth within a few dozen returns
+of the previous one, or of two slow gliders far out while they merge. Neither happened after return 35,000: births
+get rarer as the right end grows (the intervals between them grow from thousands to millions of returns), so
+the gaps they leave grow too. To make this a proof, one would show that the right end makes odd returns ever more
+rarely, which is the counter at the slow end, and that pairs far out merge before a third glider can arrive.
+
 ## What is established
 
 | level | claim | where |

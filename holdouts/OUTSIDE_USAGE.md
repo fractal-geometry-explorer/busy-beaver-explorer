@@ -128,7 +128,7 @@ Ordered by how much further DeepMind says it got. On the first 5 that is more th
 | `1RB0LB_1RC1LC_1LD1RE_---0LA_1RE0RF_1RA0LF` | no | no | no | 10^18.0 | - | 10^1.0 |
 | `1RB0LB_1RC1LE_1LD0RF_---1LB_0LA0LC_1LB1RA` | no | no | no | 10^11.6 | - | not given |
 | `1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA` | no | no | no | 10^10.2 | 13,763 rounds | 10^1.3 |
-| `1RB0LC_1LC0RE_1LD1LC_1LA1RD_1RF1RB_---0RB` | no | no | no | 10^59.8 | - | 10^13.8 |
+| `1RB0LC_1LC0RE_1LD1LC_1LA1RD_1RF1RB_---0RB` | no | no | no | 10^108.0 | - | 10^13.8 |
 | `1RB0LC_1LC0RF_1LD1RC_1LA0RE_1LB1RD_---0RD` | no | no | no | 10^13.0 | - | 10^1.6 |
 | `1RB0LC_1RC0RA_1LA0LD_1LE0RB_1LC1LF_0LA---` | no | no | no | 10^2,091 | 6,000 rounds | 10^78.4 |
 | `1RB0LC_1RC0RF_1LA0LD_0LE0RA_0RB1LD_0LA---` | no | no | no | 10^57.0 | 77,075,018,636 rounds | 10^10.2 |
@@ -187,7 +187,7 @@ Ordered by how much further DeepMind says it got. On the first 5 that is more th
 | `1RB---_1LC1RE_0LD0LC_1RD0RB_1RF0RB_0LF1RA` | yes | deep | no | 10^219.0 | 30,000,000 overflows | 10^906.2 |
 | `1RB1LE_1LC0RA_0RF0LD_1LE1LA_1RC0LB_---1RC` | yes | short | no | 10^354.0 | - | 10^901.1 |
 | `1RB1RA_1LC0RB_1LE0LD_0LB1LD_0RA0LF_---0RE` | yes | short | no | 10^15.2 | 14,082 turns | 10^549.1 |
-| `1RB0LA_1RC0RE_0LD0RF_1LA1LD_0RA1RE_---0LC` | yes | short | no | 10^12.4 | - | 10^533.9 |
+| `1RB0LA_1RC0RE_0LD0RF_1LA1LD_0RA1RE_---0LC` | yes | short | no | 10^18.1 | - | 10^533.9 |
 | `1RB1LA_1RC1RE_1RD0RD_1LA1RC_1RF0LE_1RA---` | yes | short | no | 10^19.5 | - | 10^500.4 |
 | `1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_0LC---` | yes | deep | no | 10^147.3 | - | 10^573.6 |
 | `1RB0RE_0LC0RF_1LD1LC_1RA0LD_0RD1RE_---0LB` | yes | short | no | 10^15.7 | 15,515 turns | 10^441.9 |
@@ -210,13 +210,13 @@ Ordered by how much further DeepMind says it got. On the first 5 that is more th
 | `1RB---_0RC0RF_0RD0RA_1RE0LB_1LF0LE_1RC0LE` | no | no | no | 10^15.7 | - | 10^66.6 |
 | `1RB1LD_1RC0RA_1LA1RE_0LA0LB_0RB1RF_---1RD` | yes | short | yes | 10^3,513 | 9,500 rounds | 10^3,562 |
 | `1RB0LF_1RC1RB_1LD0RA_1LA0LE_0LC1LC_1LE---` | yes | deep | no | 10^15.0 | - | 10^56.4 |
-| `1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RD---_0RC0LA` | yes | short | no | 10^13.3 | 240,000 overflows | 10^38.5 |
 | `1RB0LD_0RC1RA_1RD1RF_1LA0LE_0RA0LC_0RA---` | yes | short | no | 10^13.4 | 240,000 overflows | 10^38.4 |
-| `1RB0RE_1LC0RA_0LD1LB_1LA1LF_0LB0RD_0LB---` | yes | short | no | 10^13.3 | 240,000 overflows | 10^33.3 |
+| `1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RD---_0RC0LA` | yes | short | no | 10^18.1 | 240,000 overflows | 10^38.5 |
 | `1RB---_0RC1RA_1RD1RF_1LE0LF_1RB0LD_0RE0LC` | yes | short | no | 10^13.5 | 240,000 overflows | 10^32.1 |
 | `1RB1RA_1RC0RE_0RD1LE_0LE---_1LF0LC_0RA1LC` | no | no | no | 10^14.2 | - | 10^31.7 |
 | `1RB1LB_1LC0RE_0LE0LD_0LC---_1LA0RF_1RE1LC` | yes | short | no | 10^22.9 | - | 10^38.8 |
 | `1RB0RA_1LC0RE_0LD0LB_1LA1LF_1RA0LF_1LC---` | yes | short | no | 10^15.1 | - | 10^30.7 |
+| `1RB0RE_1LC0RA_0LD1LB_1LA1LF_0LB0RD_0LB---` | yes | short | no | 10^18.0 | 240,000 overflows | 10^33.3 |
 | `1RB0RD_1LC0RA_1LF1LD_0RE0LC_---1LB_1RB1RC` | yes | short | no | 10^18.6 | 8,072,508,823 sweeps | 10^32.9 |
 | `1RB1RE_1LC1LA_1RA0LD_1LC0LE_0LF0RA_---1RC` | yes | short | no | 10^18.9 | 2,000,000 sweeps | 10^32.4 |
 | `1RB0LE_0RC0RA_1RD1RF_1LA0LD_1LD0RF_1RB---` | yes | short | no | 10^17.1 | 30,932 turns | 10^28.5 |

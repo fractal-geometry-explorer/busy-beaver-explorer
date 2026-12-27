@@ -35,6 +35,12 @@ Open, and now exactly a question about one orbit of a map on three numbers.
   counts, against a direct simulation of the machine to step 3e10: all agree.
   Earlier: `c/far.c`, 3.26e21 map steps (7.03e32 machine steps) in 56 minutes; `tools/collatz/c/dm9516.c`, 10^12
   accelerated steps.
+  `fastlr` later reached 2.11·10^13 walls (27 December 2026, 1.0·10^41 machine steps), still no halt.
+- **A faster program:** `c/hunt.cpp` takes 5 to 7 left steps and walls with one table lookup, whatever their order
+  ([`tools/c/branchmap.h`](../../tools/c/branchmap.h)): the leading digits of m / (m + 2k + b) choose the order, and one remainder mod 3^5
+  fixes the constants. It does about 10^8 walls a second, three times as many as `fastlr`. Checks: from C(0, 0, 2) it gives the state and the near
+  misses of `fastlr` at wall 2,097,152, and from the `fastlr` checkpoint at 21,109,510,504,448 walls it gives the one at 21,125,897,650,176.
+  It counts only walls. A week of one core is now worth about 0.17 expected hits.
 - **Near misses (heuristic):** m − 3b came within 2 of 1 at 16 sweep starts (values −1, 0, 2, 3), at sizes up
   to about 1.3e11, and at none in the 2.8 further decades of the fast runs (about 2.3 expected). Sweep starts with
   |m − 3b − 1| ≤ 100: 669 in all, 38 to 71 per decade of b, flat in d (about 3 per value of d; d = 1 is one of many
@@ -104,6 +110,8 @@ start, 1,213 right), 3,050 ones.
 ```sh
 . /etc/profile.d/lean.sh && holdouts/1RB0LE_1LC1RA_1RA1LD_0LC0LA_0RE1RF_0RC---/lean/check.sh
 gcc -O2 -march=native -o /tmp/fast holdouts/1RB0LE_1LC1RA_1RA1LD_0LC0LA_0RE1RF_0RC---/c/fast.c -lm && /tmp/fast 7000 /tmp/ck.bin  # repeat to resume
+g++ -O3 -march=native -I tools/c -o /tmp/hunt holdouts/1RB0LE_1LC1RA_1RA1LD_0LC0LA_0RE1RF_0RC---/c/hunt.cpp
+echo "0 80401645836884 88792257963184 21149243146240" > /tmp/hunt.txt && /tmp/hunt run 300000000000000 /tmp/hunt.txt  # goes on from 2.11e13 walls
 gcc -O2 -o /tmp/far holdouts/1RB0LE_1LC1RA_1RA1LD_0LC0LA_0RE1RF_0RC---/c/far.c && /tmp/far 3600
 gcc -O2 -o /tmp/tmrun tools/c/tmrun.c && /tmp/tmrun 1RB0LE_1LC1RA_1RA1LD_0LC0LA_0RE1RF_0RC--- 1000000000 records 100000 > /tmp/rec.txt
 python3 holdouts/1RB0LE_1LC1RA_1RA1LD_0LC0LA_0RE1RF_0RC---/py/shape.py /tmp/rec.txt a=10

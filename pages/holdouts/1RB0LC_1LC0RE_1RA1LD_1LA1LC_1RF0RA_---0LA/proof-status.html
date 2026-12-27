@@ -185,6 +185,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>c/zonemodel.c</code> with nothing cut</p>
       </div>
       <div class="card">
+        <h3>No halt in the first 6.95&times;10<sup>16</sup> steps (exact macro run, 20-cell blocks)</h3>
+        <p>The macro simulator <code>tools/msim12/msimc.c</code> (blocks of 20 cells, long runs of equal blocks crossed in one go; exact: every macro step is a run of the machine, counted step for step) ran from blank tape to step 69,460,455,713,692,119 without a halt, in 90 seconds. At this block size it gives the same state, head position and tape as the direct simulator <code>tools/c/tmrun.c</code> after 100,016,054 steps. Blocks of 20 cells were the best of 12, 16, 18, 20, 24 and 30 in a short screen. This is a bounded run and says nothing about later steps.</p>
+        <p class="where"><code>python3 tools/msim12/run.py 90 1RB0LC_1LC0RE_1RA1LD_1LA1LC_1RF0RA_---0LA:20</code>; <code>tools/msim12/results.json</code></p>
+      </div>
+      <div class="card">
         <h3>The zone model follows the real machine</h3>
         <p>With the body cut to 31 words at every right record, the zone, the state and the exact step count agree with the real machine at every 1,000th of the first 30,000 right records (4.55&middot;10<sup>9</sup> steps). After the first 1,000 right records, every right record so far has the right end that <code>trip</code> ends with; a symbolic run from real configurations (right records 3,000 and 20,000) with the body length as a variable uses only the two body crossings.</p>
         <p class="where"><code>c/zonemodel.c</code> (option <code>check</code>), <code>py/trip_check.py</code></p>

@@ -8,6 +8,7 @@
 //                                                  every run (random without it)
 //   late_death patterns L [PART PARTS]             every balanced pattern x of L tokens, repeated: what one copy loses in
 //                                                  each round, as long as the copies have no gain
+//   late_death fate L [PART PARTS]                 the same patterns: after how many rounds the copies gain or become (VK)^m
 #include <bits/stdc++.h>
 using namespace std;
 typedef unsigned __int128 u128;
@@ -15,6 +16,7 @@ typedef vector<unsigned char> Word;                       // 0 = V, 1 = K, 2 = Q
 enum { OK, DEAD, NO_DECODE, TOO_BIG };
 
 static double stretch_loss;                               // what the last round lost in front of its first gain
+static vector<unsigned char> gains_at;                    // which tokens gained in the last round
 
 static int next_round(const Word &u, Word &out, double &delta) {
   static vector<unsigned char> mid, mode, cell;
@@ -33,6 +35,8 @@ static int next_round(const Word &u, Word &out, double &delta) {
   size_t N = mid.size();
   mode.assign(N + 1, 0);                                  // 1 = answers B
   for (size_t i = N; i-- > 0;) mode[i] = mid[i] == 2 && !mode[i + 1];
+  gains_at.clear();
+  for (size_t i = 0; i < padded; i++) gains_at.push_back(mid[i] && mode[i + 1]);
   u128 n = 2;                                             // C-calls
   int gains = 0, height = 0;
   stretch_loss = 0;
@@ -219,6 +223,39 @@ static vector<double> loss_per_copy(const Word &x) {
   return out;
 }
 
+// The first round in which the middle fifth of many copies of x has a gain (then gain = true) or is V, K, V, K, ...
+// -1 if neither happens within 40 rounds, or if the word breaks down or gets too big first.
+static int rounds_to_fate(const Word &x, bool &gain) {
+  const int height = 26, copies = max(12, 200 / (int)x.size());
+  Word u(height, 0), v;
+  for (int i = 0; i < copies; i++) u.insert(u.end(), x.begin(), x.end());
+  u.insert(u.end(), height, 2);
+  double delta;
+  for (int d = 0; d < 40; d++, u.swap(v)) {
+    int r = next_round(u, v, delta);
+    size_t from = gains_at.size() * 2 / 5, to = gains_at.size() * 3 / 5;
+    gain = any_of(gains_at.begin() + from, gains_at.begin() + to, [](int g) { return g; });
+    bool plain = true;
+    for (size_t i = from; i < to; i++) plain = plain && u[i] + u[i + 1] == 1;
+    if (gain || plain) return d;
+    if (r != OK) break;
+  }
+  return -1;
+}
+
+static void fates(Word &w, size_t L, int h, int part, int parts, long &index, map<pair<int, bool>, pair<long, string>> &found) {
+  if (w.size() == L) {
+    if (index++ % parts != part) return;
+    bool gain = false;
+    int d = rounds_to_fate(w, gain);
+    auto &f = found[{d, gain}];
+    if (!f.first++) f.second = text(w);
+    return;
+  }
+  if (h < (int)(L - w.size())) { w.push_back(0); fates(w, L, h + 1, part, parts, index, found); w.pop_back(); }
+  if (h) for (int t : {1, 2}) { w.push_back(t); fates(w, L, h - 1, part, parts, index, found); w.pop_back(); }
+}
+
 struct PatternCount { long patterns = 0; double ratio = 0; string best; };
 
 static void patterns(Word &w, size_t L, int h, int part, int parts, long &index, map<int, PatternCount> &found) {
@@ -263,5 +300,12 @@ int main(int c, char **v) {
     patterns(w, atoi(v[2]), 0, c == 5 ? atoi(v[3]) : 0, c == 5 ? atoi(v[4]) : 1, index, found);
     for (auto &[d, f] : found)
       printf("round %d: %ld patterns lose, at most %.4f of the largest earlier loss: %s\n", d, f.patterns, f.ratio, f.best.c_str());
-  } else puts("late_death follow WORD | all L | search D SECONDS SEED MAXLEN ITER | repeat D SECONDS SEED MAXREP [X] | patterns L [PART PARTS]");
+  } else if (cmd == "fate" && (c == 3 || c == 5)) {
+    Word w;
+    long index = 0;
+    map<pair<int, bool>, pair<long, string>> found;
+    fates(w, atoi(v[2]), 0, c == 5 ? atoi(v[3]) : 0, c == 5 ? atoi(v[4]) : 1, index, found);
+    for (auto &[key, f] : found)
+      printf("round %d %s: %ld patterns, such as %s\n", key.first, key.first < 0 ? "neither" : key.second ? "gain" : "VK", f.first, f.second.c_str());
+  } else puts("late_death follow WORD | all L | search D SECONDS SEED MAXLEN ITER | repeat D SECONDS SEED MAXREP [X] | patterns L [PART PARTS] | fate L [PART PARTS]");
 }

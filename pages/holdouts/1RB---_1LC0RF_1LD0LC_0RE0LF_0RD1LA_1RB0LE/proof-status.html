@@ -186,6 +186,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>g++ -O2 -o rleaccel tools/c/rleaccel.cpp && ./rleaccel 1RB---_1LC0RF_1LD0LC_0RE0LF_0RD1LA_1RB0LE 5b 685200000</code></p>
       </div>
       <div class="card">
+        <h3>No halt in the first 1.28&times;10<sup>18</sup> steps (exact macro run, 30-cell blocks)</h3>
+        <p>The macro simulator <code>tools/msim12/msimc.c</code> (blocks of 30 cells, long runs of equal blocks crossed in one go; exact: every macro step is a run of the machine, counted step for step) ran from blank tape to step 1,279,487,217,542,297,420 without a halt, in 90 seconds. At this block size it gives the same state, head position and tape as the direct simulator <code>tools/c/tmrun.c</code> after 100,013,014 steps. Blocks of 30 cells were the best of 12, 16, 18, 20, 24 and 30 in a short screen. This is a bounded run and says nothing about later steps.</p>
+        <p class="where"><code>python3 tools/msim12/run.py 90 1RB---_1LC0RF_1LD0LC_0RE0LF_0RD1LA_1RB0LE:30</code>; <code>tools/msim12/results.json</code></p>
+      </div>
+      <div class="card">
         <h3>A wall of fixed length that counts</h3>
         <p>After 2&middot;10<sup>7</sup> steps the tape at each sweep is <code>C&gt;0 (01101)^n W</code> with W exactly 1,573 cells and n growing by one per four sweeps. Consecutive walls differ from cell 44 on; the deepest change reaches cells 252, 294, 319, 344, 369 at sweeps 274, 406, 2,296, 7,335, 20,772 (by 10<sup>10</sup> steps).</p>
         <p class="where"><code>python3 py/wall.py 2e10</code></p>

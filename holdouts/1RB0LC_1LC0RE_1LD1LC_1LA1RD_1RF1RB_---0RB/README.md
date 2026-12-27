@@ -19,6 +19,9 @@ below). **Trusted computation (December 2026): the orbit runs along a trunk `C0(
 k < 2^64 returns to the trunk with no odd-weight era, so no halt in the first 27·2^64 + 2 eras (at least 6.7·10^59
 steps, about 1.2·10^62).** See "The era map" below.
 
+**27 December 2026: a halt needs a tape of seven blocks or more, and there are at most five for every tape below size 2^120
+(no halt in the first 3·2^118 ≈ 10^36 eras, about 10^108 steps).** See "Why the last block does not run out" below.
+
 ## What it does
 
 At the left end the tape is two to four blocks of 1s split by single 0s, with lengths cut in halves and
@@ -113,3 +116,58 @@ of odd weight first, i.e. a scan that crosses an odd block and stops on a block 
   classes cannot cover all k. A proof needs the self-similar structure of those deep classes (a level map, as in the
   H2 proofs of PR 64 and PR 66), or a closed set of hub families with the even-weight shield. Since the trunk visits
   every k in order, a single halting class would make the machine halt at its first member.
+
+## Why the last block does not run out (27 December 2026)
+
+Everything here is about the era map of `py/era.py`. R = [R0, ..., R(n-1)] has n blocks, W = sum(R_i + 1). An era crosses
+j blocks (j = 0 if R0 is odd; else R0 even, R1..R(j-1) odd, Rj even) and is an affine map for each (n, j). With
+h_i = floor(k_i / 2), k_0 = R0 + 1, k_i = R_i, and a missing block read as -1:
+
+- j = 0: [R1 + 4 + h0, R2 + h0, R3, ...]
+- j >= 1: [h0 + 2, h1 + h0 + 2, h2 + h1 + 1, ..., R(j+1) + 3 + h_j + h_(j-1) (+1 if j = 1), R(j+2) + h_j - 1, R(j+3), ...]
+
+The number of blocks changes by +1 (j = n-1, an **end pass**), 0 (j = n-2) or -1 (j <= n-3); from two blocks j = 0 gives two.
+
+1. **When it can halt.** A halt needs odd W. W grows by 4 per era unless the scan stops on a block with R = 0, and W = 4 at
+   [3], so W = 0 mod 4 until an inner or last block is 0. New blocks other than the last are >= 1 by the formula, so
+   the last block has to reach 0. (R0 >= 5 is kept as well.)
+2. **Positive coordinates.** a_0 = R0 - 4, a_i = R_i - 7 - a_(i-1)/2. In these every (n, j) is a matrix without negative
+   entries plus a constant: crossed blocks give a_i' = (a_i + a_(i-1))/2, then a_j' = a_(j+1) + a_j + a_(j-1)/2 + 19/2, and
+   the rest move one place left. The last coordinate c = a_(n-1) is the **conserved quantity**: c' = c + const (j <= n-3),
+   -c/2 + const (j = n-2), c/4 + const (end pass). It lies in a fixed coset of 2^-(n-1) Z, so it takes finitely many
+   values for each n. For two blocks D = R0 - 2 R1 = -(2c + 10) stays in [-5, 21].
+3. **No two end passes in a row** from n >= 3 blocks: that would need R = [0, 3, ..., 3, 0] mod 4, so W = 2 mod 4.
+4. **Chains.** Let rho_k be the sum of the last k blocks. Eras with j <= n-k-3 do not touch them. An end pass at worst
+   halves rho_k (up to a constant). Every other era with n-1 > k gives rho_k' >= rho_(k+1)/6 - const, by the matrices. Between
+   two such refreshes only end passes and eras with j <= n-k-3 occur, and since c is divided by 4 at each end pass but has to stay
+   in its coset, a finite search over (n, c) bounds the end passes: 13, 7, 4, 1 for k = 1, 2, 3, 4 with n <= 6.
+5. **Result.** The offsets (lower bounds for the a_i, i < n-1) stay >= -8.2 for n <= 6. So while the list has at most six
+   blocks, R(n-1) >= W/2^36.9 - const, with W the total. All sizes below 2^120 are covered directly, so a halt needs a list of **seven
+   or more blocks** at some size above 2^120.
+
+`python3 py/blocks.py` checks 2 to 5 (1 s). With seven blocks allowed the chains are still finite but its offsets are not
+bounded, so nothing is claimed there. This is a computer-checked argument on paper, not a Lean proof.
+
+**The sizes covered.** `c/classes.cpp K` follows every [2B + D, B], D in [-5, 21], W = 0 mod 4, B < 2^K, to the next two-block
+list by residue classes of B. K = 120 (30 s, 4 cores): all return, D again in [-5, 21], at most 171 eras, at most five blocks. Only D = 0, 8,
+16 branch. Tapes with B < 2^25 that lose a block are skipped there (B <= 6 only) and belong to the start of the run, which is run directly.
+
+**Self-similarity.** Let T([r, ...]) = [4, r + 3, ...]. Then next(T(R)) = T(next(R)). A list [4 + 2^s·odd, ...] follows such a copy for s
+eras, and the copies met are T of the run itself, extended backwards: [4, 2] = T([-1]), [-1] -> [3, -1] -> [5, 1] -> [8, 2]. So the
+number of blocks at size W is one more than at sizes of about 4 log2 W, plus what comes after the descent. Six blocks need a descent of some
+hundreds of eras; `py/deep.py` builds such tapes (250 to 1,400 eras): most reach six blocks, none seven, W / last at most about 70.
+
+**What is missing.** A bound on the number of blocks (the copy T suggests an induction on the size, but after a descent the
+list has a new first block and is no longer a copy), or a bound for the last block that works for every n.
+
+**Can the tape reach seven blocks?** (follow-up, 27 December.) Not ruled out. What was found:
+
+- `py/states.py m` follows trips symbolically, one representative per class mod 2^m. It closes: 512 states for m = 5, 2,020 for m = 7,
+  31,418 for m = 11, doubling with each digit. Four and five blocks come within 4 free digits of the starting size, six only after 258,
+  seven not at all. One representative per class is not a proof.
+- After a descent the new list again follows a small copy: its total is a small integer (four times the number of eras in
+  the trip so far, plus a constant) modulo a power of two that grows with the digits used. If the copy has two blocks it is one of the
+  two-block tapes above. If it has three or more, its inner blocks are fractions rather than small integers, and
+  nothing proved here limits them. This is the step where an induction on the size breaks.
+- The number of classes of starting tapes still open at 2^K grows like 2^(K/6), so checking classes cannot reach the sizes (about 2^260)
+  where six blocks first appear.

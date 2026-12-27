@@ -19,7 +19,8 @@ Open. Lean (`lean/Blank.lean`): the halting configurations (`step_none_iff`), no
 
 - **Main loop.** With a = `10`, b = `110`: at left-end events `B>0 0 a^x 0 a b^y a^z 0 a b^c 1` goes to
   (x+6, y+1, z-2, c); 451 of 453 consecutive pairs in 10^9 steps (the others are phase changes). Steps per cycle grow
-  by 180 per cycle.
+  by 180 per cycle. **Proved in Lean** (27 December 2026, `lean/MainLoop.lean`, below) for every x = 6i+10 with
+  y = i+1 (the loops of the run all start at (10, 1) and keep this relation), every z and every tape beyond.
 - **Phases.** Loops start at (10,1,80,18) step 256,267; (10,1,319,71) step 8,230,627; (10,1,1232,274) step
   501,539,030. Between loops a less regular transition phase (with long 1-blocks) builds the next loop, ~3.9x larger.
 - **Halting.** A1 only; A <- F1 <- E1 <- C1, all moving right, so a halt needs C on four 1s in a row. Words 10/110 never
@@ -475,10 +476,29 @@ g++ -O2 -o one_step ../fourones/one_step.cpp && python3 fast_run.py plain   # th
 python3 fast_run.py run 60; python3 fast_run.py rule 400                 # the third block (pass 39,600); the step that adds a block
 ```
 
+## The main loop in Lean (27 December 2026)
+
+`lean/MainLoop.lean` (kernel; axioms propext, Quot.sound) proves `main_loop`: from the left-end event
+`0^inf B> 0 0 a^(6i+10) 0 a b^(i+1) a^(z+2) 0 a W` the machine reaches `0^inf B> 0 0 a^(6i+16) 0 a b^(i+2) a^z 0 a W`,
+for all i, z and every tape W; `main_loops`: m turns at once (z+2m to z). One turn takes about 3x^2 steps and has
+these parts, each a lemma:
+
+- `s0`: from the event to the first trip (10x+194 steps for a^(x+8));
+- `trip`, `trips`: going right the head turns the two words `a` next to it into a word `b` beyond them and walks back,
+  leaving one more 1 at the left end; x/2 trips, by induction;
+- `s2`: a short link (31 steps);
+- `bwalk`: going right the head rewrites ten words `b` into fifteen words `a` (a shift rule on a 30-cell word, which
+  is why the earlier attempt with words of up to 3 cells failed);
+- `link1` ... `link9`: the rest of the b-block, by its residue r mod 10 (r is odd here: the block has 4i+7 words),
+  and one word `a` of the z-block is used up;
+- `uiter`, `uiters`: the second phase, three 1s at the left end become one word `b` per sweep, by induction;
+- `fin`: the end, back at the next event, where `1 a^z` is `b a^(z-1)`.
+
+`cycle` glues them for any b-block `3i+y+6 = 10q+r` with r odd, `main_loop` checks that y = i+1 gives (x+6, y+1, z-2).
+Not proved: the transition phases between loops (z < 2), and anything about the halting pattern.
+
 ## Later
 
-- Prove the main loop for all x, y, z, c (the head crosses `a^x` in a zigzag that `bbtools.symtm` does not yet
-  cross with words of up to 3 cells; a 6-cell word or a hand-made shift rule may be needed).
 - Model the nested pass (Y even, z < 2) and the six under-run and episode head forms, so that `pass_model.py` covers
   every step; then the run is an exact map on (x, segments, c) and the counts that keep the halting pattern away can
   be stated as properties of that map.

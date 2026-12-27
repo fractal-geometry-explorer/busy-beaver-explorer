@@ -138,3 +138,25 @@ It is not a proof.
 
 This replaces the picture above for later times. The 158 turns of the section above are all from the first 5*10^6 steps, when the head still
 reached the right end once per period.
+
+## Is the right end safe for every tape in front of it? (27 December 2026)
+
+A halt needs the head to come back to the right end. If the end that the run left behind at step 26,891,824 were safe for every tape in front of it,
+the machine would never halt, and no bound on the depth of the trips would be needed. `py/right_end.py` and `c/escape.cpp` test this. They read the last 14
+cells whenever the head is 60 cells from the end after a visit.
+
+- **In the machine's own run the end is always one of 13 words.** This holds for all 382 readings from step 2,618 to step 27,000,000 (`py/right_end.py`).
+- **The 13 words are not a closed list.** With the last 27 cells of the real end kept, a left tape of 606 cells leads to a 14th word, `11011010101101`. With 30 cells
+  kept, a left tape of 455 cells does the same. Both tapes were continued about 43,000 times with random cells farther left, and no continuation halted.
+- **With only 21 cells kept there is a halt**: behind a left tape of 44 cells the machine halts at step 2,374. So a proof has to use more than the last 21 cells.
+- **With 40 cells kept, nothing was found**: 574,000 guided runs of `c/escape.cpp`, which continues the most promising tapes more often, never left the list and never halted.
+  This is no proof. The same search needed 198,000 and 328,000 runs for the two tapes above, and three other searches with 27 cells (497,000, 78,000 and 76,000 runs) found nothing.
+
+So the tempting statement "the end is always one of these 13 words, whatever is in front of it" is false for short ends and open for 40 cells. Checks that remember a
+window of up to 24 cells on each side, and treat the end as one cell with exact visits, reach a halt or run out of time (the program was not kept). This agrees with the results of
+`endgame.cpp` and `pieces.cpp` in [`END_SCREENS.md`](../END_SCREENS.md).
+
+```sh
+python3 -B py/right_end.py                                       # checks the three tapes and the 382 readings
+g++ -O2 -o /tmp/escape c/escape.cpp && /tmp/escape 18 60 1       # cells kept, seconds, seed; this one finds a halt
+```
