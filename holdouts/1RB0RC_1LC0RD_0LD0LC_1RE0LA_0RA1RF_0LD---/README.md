@@ -188,6 +188,25 @@ The (D1, F0) variants and their machines (runs marked with the same letter had t
 
 <!-- end F05 front -->
 
+<!-- F05 lazy run -->
+
+## No halt in 10^2000 steps (Lean, 27 December 2026)
+
+`tools/lean/TM/WallBlocks.lean` follows the table of all 40 machines of family F05 on lists of blocks, and proves every
+move. A visit changes every block of the list, but here a block only carries the change that the blocks after it still
+have to undergo, together with the number of further visits that are certainly clean. So a visit is one operation on the
+first block, however long the list is. `lean/WallRun.lean` carries this over to this machine's own table and start state
+(`step_wall`, `init_wall`, `bound_of_wall`; written by `holdouts/1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0RA---/py/gen_wallrun.py`).
+
+- `wall_kernel`: no halt in 10^12 steps, checked by Lean's kernel alone.
+- `wall_native`: no halt in 10^100 steps (`native_decide`, about a second).
+- `wall_far` in `lean/WallRunFar.lean`: no halt in 10^2000 steps (`native_decide` with compiled code,
+  `lean/check_wall_far.sh`, about two minutes; not part of `check.sh`).
+
+This is a bound only. Whether two drifts ever nearly cancel later on, which a halt needs, stays open.
+
+<!-- end F05 lazy run -->
+
 <!-- F05 twin -->
 
 ## Twin: one question with 1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_0RA---

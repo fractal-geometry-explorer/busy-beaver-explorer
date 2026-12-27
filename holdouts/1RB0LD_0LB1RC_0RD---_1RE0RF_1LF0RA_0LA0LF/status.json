@@ -12,7 +12,7 @@
  ],
  "asof": "Status as of 27 December 2026.",
  "verdict": [
-  "<b>The question is open.</b> The machine is a base-5 counter, incremented once per sweep, whose digits drift and collide; Lean proves the counting rule for all configurations, and an exact simulator of that structure finds no halt in the first 10<sup>17</sup> steps, and an exact map on block lists none in about 10<sup>904</sup>. Halting needs a crowded collision that the run has never produced, and nothing proves it never will."
+  "<b>The question is open.</b> The machine is a base-5 counter, incremented once per sweep, whose digits drift and collide; Lean proves the counting rule for all configurations, and an exact simulator of that structure finds no halt in the first 10<sup>17</sup> steps, and Lean proves that there is none in the first 10<sup>2000</sup>. Halting needs a crowded collision that the run has never produced, and nothing proves it never will."
  ],
  "halting_odds": {
   "asof": "27 December 2026",
@@ -48,9 +48,10 @@
   },
   {
    "level": "native",
-   "title": "No halt in the first 10<sup>16</sup> steps",
-   "text": "A run on blocks of 8 cells that takes the block behind the head along and crosses equal blocks in one move. Every move comes from a table that Lean checks, and the theorem that such a run stands for the machine's own steps holds for any machine. Evaluated by compiled code. It says nothing about later steps.",
-   "where": "<code>tools/lean/far/Runs.lean</code>, <code>tools/lean/TM/CarryRun.lean</code>"
+   "tag": "F05-lazy",
+   "title": "No halt in the first 10<sup>2000</sup> steps",
+   "text": "This machine is tied to a run of the forty-machine core, and that core runs in Lean on lazy lists of blocks, every move proved. The certificate of the tie, checked with the lengths of its segments, shows that the tied machine takes at most 5 steps for each step of this one, so 5&middot;10<sup>2000</sup> steps there give 10<sup>2000</sup> steps here. They are one evaluation by compiled code (<code>native_decide</code>, about two minutes); 10<sup>12</sup> steps are checked by Lean's kernel alone.",
+   "where": "<code>wall_far</code>, <code>holdouts/two-starts/lean/WallsAFar.lean</code>; <code>wall_kernel</code>, <code>WallsACore.lean</code>; <code>runs</code>, <code>TieRun.lean</code>; <code>tools/lean/TM/WallBlocks.lean</code>"
   },
   {
    "level": "trusted",
@@ -135,10 +136,11 @@
  "check": [
   ". /etc/profile.d/lean.sh      # after scripts/setup-lean.sh",
   "holdouts/1RB0LD_0LB1RC_0RD---_1RE0RF_1LF0RA_0LA0LF/lean/check.sh",
+  "holdouts/two-starts/lean/check_wall_far.sh     # 10^2000 steps, about two minutes",
   "cd holdouts/1RB0LD_0LB1RC_0RD---_1RE0RF_1LF0RA_0LA0LF/py && python3 vsim.py 1RB0LD_0LB1RC_0RD---_1RE0RF_1LF0RA_0LA0LF D 1e15 A     # about 3 minutes"
  ],
  "explainer": {
-  "lede": "A six-state machine that counts in base 5. Its digits are little defects in a periodic tape; each sweep of the head adds one to the number; the digits drift across the tape, overflow, and now and then crash into each other. Nobody knows whether one of those crashes will stop it. Deepest run so far: no halt in 2.03&middot;10<sup>218</sup> steps (region-memo accelerator).",
+  "lede": "A six-state machine that counts in base 5. Its digits are little defects in a periodic tape; each sweep of the head adds one to the number; the digits drift across the tape, overflow, and now and then crash into each other. Nobody knows whether one of those crashes will stop it. Deepest run so far: no halt in 10<sup>2000</sup> steps (proved in Lean).",
   "facts": [
    {
     "level": "kernel",
@@ -146,9 +148,9 @@
     "text": "One sweep = one increment, proved for all configurations."
    },
    {
-    "level": "trusted",
-    "value": "10<sup>904</sup> steps",
-    "text": "No halt in the exact map on block lists (step count estimated)."
+    "level": "native",
+    "value": "10<sup>2000</sup> steps",
+    "text": "No halt, proved in Lean (compiled code)."
    },
    {
     "level": "open",
@@ -263,6 +265,6 @@
   ]
  },
  "family": "base-5 counter with drifting, colliding digits",
- "summary": "A base-5 counter whose digits are defects in a 0001 background; each sweep adds one; the digits drift right and collide, and a near miss of the halt occurs inside some collisions.",
+ "summary": "A base-5 counter whose digits are defects in a 0001 background; each sweep adds one; the digits drift right and collide, and a near miss of the halt occurs inside some collisions. Deepest run so far: no halt in 10<sup>2000</sup> steps (proved in Lean).",
  "decision": "open"
 }

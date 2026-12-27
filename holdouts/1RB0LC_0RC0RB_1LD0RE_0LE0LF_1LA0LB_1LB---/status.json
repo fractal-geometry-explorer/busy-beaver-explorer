@@ -13,6 +13,7 @@
  "asof": "Status as of 27 December 2026.",
  "verdict": [
   "<b>The question is open.</b> This machine is written in <b>frame A</b>, the frame the analysis uses: states A to E do all the work, D1 = 0LF is the only way into F, F0 = 1LB is this machine's own transition, and F1 halts. The nested counter that drives the run is proved in Lean for every depth (<code>go_spec</code>), with its closed form, the birth of blocks and the F-event; the remaining exceptions (merges, the left end) are simulated exactly. No halt in 1.4&middot;10<sup>100</sup> steps: every F-event so far is of the proved harmless kind.",
+  "<b>Proved bound.</b> Lean shows no halt in the first 10<sup>2000</sup> steps: a run on block lists, proved correct, in which a whole visit is one operation (<code>native_decide</code>).",
   "<b>Twin.</b> Proved in Lean to share one question with <code>1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0RE---</code>: both runs meet a bad F-entry together, and if they never do, the two machines halt together.",
   "<b>Start twin.</b> Proved in Lean to share one question with <code>1RB0LC_0RC0RF_1RD0RE_1LE0RA_0LA0LE_1RE---</code> (the same table from another start), under a condition on the block lists of one run.",
   "<b>Family F05.</b> One of 40 holdouts on the same five-state core; the family's exact block-list map runs this machine for 5.4&middot;10<sup>200</sup> steps without a halt."
@@ -89,6 +90,13 @@
    "title": "No halt in 2,500 returns to the left end, nor later in the first blocks",
    "text": "The family's exact map, here without step counts, finds no halt in the first 2,500 returns of the head to the left end (about 10<sup>998</sup> steps): F is entered 1,582 times and always reads 0. From there only the first 150 blocks were followed, to return number 10<sup>46.1</sup> (rounds without a merge jumped in closed form): no halt there either. The smallest new drift b(i+1) &minus; 5&middot;b(i) made on the way is 65,436,230 in size; a halt needs one within about 10 of 0. If merges make drifts spread evenly over their size, the chance of a halt after return 2,500 is below about 6&middot;10<sup>-9</sup>; that last step is a heuristic, not a proof.",
    "where": "<code>holdouts/1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_0LB---/py/front.py</code>, <code>holdouts/1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0RA---/py/front_family.py</code>, <code>holdouts/1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0RA---/data/front_family.json</code>"
+  },
+  {
+   "level": "native",
+   "tag": "F05-lazy",
+   "title": "No halt in the first 10<sup>2000</sup> steps",
+   "text": "Lean proves it for all 40 machines of the family by one run on block lists that are kept <em>lazily</em>: each block carries the change that the blocks after it still have to undergo, so a visit costs one operation however long the list is. Every move of that run is proved to be a run of the machine (<code>move_spec</code>). The 10<sup>2000</sup> steps are one evaluation by compiled code (<code>native_decide</code>, about two minutes); 10<sup>100</sup> steps take a second, and 10<sup>12</sup> steps are checked by Lean's kernel alone.",
+   "where": "<code>wall_far</code>, <code>lean/WallRunFar.lean</code>; <code>wall_native</code>, <code>wall_kernel</code>, <code>lean/WallRun.lean</code>; <code>tools/lean/TM/WallBlocks.lean</code>"
   },
   {
    "level": "kernel",
@@ -211,7 +219,8 @@
   "cc -O2 -o family holdouts/1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0RA---/c/family.c && ./family events 1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_1LB---:A 1e8 > ev.txt && python3 holdouts/1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0RA---/py/check_rounds.py ev.txt",
   "python3 holdouts/1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0RA---/py/gen_twins.py --check    # the ten twin pairs and their windows",
   "python3 holdouts/1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0RA---/py/gen_starttwins.py --check    # the start relation and the first rounds",
-  "python3 holdouts/1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0RA---/py/f05_run.py 1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_1LB--- 1e200          # the exact block-list map; writes data/f05_run.json"
+  "python3 holdouts/1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0RA---/py/f05_run.py 1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_1LB--- 1e200          # the exact block-list map; writes data/f05_run.json",
+  "holdouts/1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_1LB---/lean/check_wall_far.sh     # 10^2000 steps, about two minutes"
  ],
  "explainer": {
   "lede": "Nobody knows, but the machinery is clear. In frame A the tape is a list of blocks <code>(10)^b</code>; the head works through them like a nested counter in base 5, and the only way to halt is a rare <em>F-event</em> going wrong. The counter is proved in Lean for every depth; run as an exact map on block lists it reaches 1.4&middot;10<sup>100</sup> steps and meets 128 F-events, all harmless.",
@@ -235,6 +244,11 @@
     "level": "trusted",
     "value": "same run",
     "text": "As 1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0RE--- from blank tape."
+   },
+   {
+    "level": "native",
+    "value": "10<sup>2000</sup> steps",
+    "text": "No halt, proved in Lean (compiled code)."
    }
   ],
   "presets": [
@@ -361,6 +375,6 @@
   ]
  },
  "family": "Nested block counter (core 1RB0LC_0RC0RB_1LD0RE_0LE?LF_1LA0LB, frames A/B/X)",
- "summary": "Block counter: in frame A the tape is a list of (10)^b blocks run like a base-5 nested counter (visit rule for every depth and its closed form in Lean); halting needs a rare F-event (D1) to read a 1. Same tapes as 1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0RE---, a few steps apart. No halt in 1.4·10^100 steps of the exact block-list map, all F-events clean. Deepest run so far: no halt in 5.4&middot;10<sup>200</sup> steps (exact block-list map).",
+ "summary": "Block counter: in frame A the tape is a list of (10)^b blocks run like a base-5 nested counter (visit rule for every depth and its closed form in Lean); halting needs a rare F-event (D1) to read a 1. Same tapes as 1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0RE---, a few steps apart. No halt in 1.4·10^100 steps of the exact block-list map, all F-events clean. Deepest run so far: no halt in 10<sup>2000</sup> steps (proved in Lean).",
  "decision": "open"
 }
