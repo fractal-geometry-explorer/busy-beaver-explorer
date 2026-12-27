@@ -1202,16 +1202,49 @@ The step proposed at the end of the twenty-fourth pass, to show that the units i
 
 Each of them stands still for thousands of visits while its first unit changes. The units in front of the second are never closer than 26 free cells.
 
-**The right end.** The ninth and tenth passes searched the right end behind a row of units that stay apart, measured from the last gap of 28 or more free cells, completely up to 140 cells: no halt. Of the 100,077 moments, 54,640 have a right end of at most 140 cells. The other 45,437 come in two stretches of time, 10^10 to 10^11 steps (3,001) and 2.9 to 3.4·10^12 steps (42,427), and 9 moments at 4.96·10^13 steps. Near 3·10^12 a regular stretch grows (seventeenth pass), and its gaps of 18 to 26 cells are below 28, so the whole stretch counts as part of the right end.
+**The right end.** The ninth and tenth passes searched the right end behind a row of units that stay apart, measured from the last gap of 28 or more free cells, completely up to 140 cells: no halt. Of the 100,077 moments, 54,640 have a right end of at most 140 cells (measured 2 cells differently from the search; see the correction in the twenty-sixth pass). The other 45,437 come in two stretches of time, 10^10 to 10^11 steps (3,001) and 2.9 to 3.4·10^12 steps (42,427), and 9 moments at 4.96·10^13 steps. Near 3·10^12 a regular stretch grows (seventeenth pass), and its gaps of 18 to 26 cells are below 28, so the whole stretch counts as part of the right end.
 
 **What this means.** The close groups of three of the real run, from 10^10 steps on, are of two kinds. (1) Most belong to the right end. About half of them are inside the right end that was searched without a halt; the rest come during a regular growth. (2) A few stand in the middle of the row with nothing close in front, the case covered by the twentieth and twenty-first passes while those units stay apart. **No result here is a proof.** But the question gets narrower: the right end while a regular stretch grows behind it.
 
-**What is left.** (1) The right end during a regular growth. The seventeenth pass shows that a right end fed with the rhythm 0222 for ever becomes a machine that makes one unit every 12 trips. In the cycle the last 50 cells show only three patterns of doubled cells. From 3.1 to 3.4·10^12 steps the real right end shows them at 10,748 visits, but at 41,419 visits it shows another one, always the same (doubled cells 44, 32, 23 and 15 cells before the last cell; these are the close groups of three above). So during this growth the right end does not simply run that cycle. (Checked with scratch copies of `rightgun.cpp` and `fastrows.cpp` that print these patterns; not saved.) (2) Each group in the middle: show that the units in front stay apart for as long as it lives.
+**What is left.** See the twenty-sixth pass, which corrects the length of the right end. (1) The right end during a regular growth. The seventeenth pass shows that a right end fed with the rhythm 0222 for ever becomes a machine that makes one unit every 12 trips. In the cycle the last 50 cells show only three patterns of doubled cells. From 3.1 to 3.4·10^12 steps the real right end shows them at 10,748 visits, but at 41,419 visits it shows another one, always the same (doubled cells 44, 32, 23 and 15 cells before the last cell; these are the close groups of three above). So during this growth the right end does not simply run that cycle. (Checked with scratch copies of `rightgun.cpp` and `fastrows.cpp` that print these patterns; not saved.) (2) Each group in the middle: show that the units in front stay apart for as long as it lives.
 
 ```sh
 cd holdouts/1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LF---_0RD1LB/units
 g++ -O3 -march=native -std=c++17 -o /tmp/fastrows fastrows.cpp; /tmp/fastrows 1e14 front > /tmp/front.txt   # 13 minutes
 sed -n '/in front of a group/,$p' /tmp/front.txt                                                          # front_out.txt
+```
+
+## Every close group of three at the right end is in the searched set (27 December 2026, twenty-sixth pass)
+
+**Correction to the twenty-fifth pass.** There the right end was measured from the last gap of 28 or more free cells. `rightend.cpp` and `rightrun.py` cut where the next wall is 28 cells away, that is 26 or more free cells. Measured in the same way as the search, 100,056 of the 100,077 moments have a right end of at most 140 cells, not 54,640; the other 21 come between 10^10 and 10^11 steps (`fastrows.cpp` now measures it so; `units/front_out.txt`). So the regular growth near 3·10^12 steps was not the reason; the measure was.
+
+**The search with a shorter cut (trusted computation, complete up to 140 cells).** The ninth and tenth passes drop a unit from the right end once it is 28 cells ahead of the rest, and assume that it does not come back. The units that the right end makes during a growth stay 20 to 28 cells apart. The search of the tenth pass (rhythms of a row of ordinary and long units, `/tmp/L_words.txt`) closes with smaller cuts too, with no halt:
+
+| cut | visits until closed | states | shapes | halts |
+|---|---|---|---|---|
+| 28 | 843 | 5,744,680 | 2,312,868 | 0 |
+| 20 | 548 | 2,515,076 | 1,006,689 | 0 |
+| 18 | 536 | 1,408,467 | 586,238 | 0 |
+| 16 | 434 | 973,634 | 406,910 | 0 |
+
+**The real right ends (observation).** `fastrows 1e14 front TAILS` writes the last 450 cells at each of the 100,077 moments from 10^10 to 10^14 steps when a close group of three is the right end, counted. `units/righttails.py` cuts out the right end as the search does, and `rightend.cpp` looks each one up (`units/righttails_out.txt`):
+
+| cut | different right ends | of them in the searched set | moments in the searched set |
+|---|---|---|---|
+| 28 | 33, 32 of them at most 140 cells | 30 | 98,859 of 100,077 |
+| 20 | 25 | 25 | all |
+| 18 | 24 | 24 | all |
+| 16 | 4 | 4 | all |
+
+**What this means.** From 10^10 to 10^14 steps every close group of three at the right end is in a state from which the right end, behind a row of units that stay apart and do not come back once they are 20 cells ahead, never halts. With the twenty-fifth pass, the other close groups of this time (12,812 moments) stand in the middle with nothing close in front. So **every close group of three from 10^10 to 10^14 steps is in a situation that is known not to halt as long as the units in front stay apart**: the twentieth and twenty-first passes for the groups in the middle, the right-end search for the others. No result here is a proof, because the units in front do not stay apart for ever.
+
+**What is left.** (1) The collisions in front: the rhythm they send, and that they do not come during the life of a close group, or that the rhythm they send cannot make one halt. (2) The groups before 10^10 steps, which are covered only by the plain run.
+
+```sh
+cd holdouts/1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LF---_0RD1LB/units
+g++ -O3 -march=native -std=c++17 -o /tmp/fastrows fastrows.cpp; /tmp/fastrows 1e14 front /tmp/tails.txt > /tmp/front.txt   # 13 minutes
+g++ -O3 -march=native -fopenmp -o /tmp/rightend rightend.cpp; python3 rowrhythms.py 12 L long /tmp/L_
+for c in 28 20 18 16; do python3 righttails.py /tmp/tails.txt $c /tmp/shapes$c.txt; /tmp/rightend right_ends.txt left_units.txt /tmp/L_words.txt $c 140 4e7 /dev/null /tmp/shapes$c.txt 2> /tmp/missing$c.txt; python3 righttails.py /tmp/tails.txt $c /tmp/shapes$c.txt /tmp/missing$c.txt; done   # 15 minutes; righttails_out.txt
 ```
 
 ## Evidence and how to reproduce

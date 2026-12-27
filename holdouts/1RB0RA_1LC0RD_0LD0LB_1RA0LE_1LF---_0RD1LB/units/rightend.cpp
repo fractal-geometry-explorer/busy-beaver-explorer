@@ -7,7 +7,7 @@
 // Shapes longer than MAXLEN are not followed.  Everything else is exact, so "closed, halts 0" covers any number of visits.
 // For each halt the shape split off last is printed: these are the candidates for KEEP.
 // usage: rightend right_ends.txt ordinary_units.txt R.txt CUT MAXLEN MAXSTATES [KEEP.txt [CHECK.txt]]
-// CHECK.txt: shapes to look up in the result (rightrun.py writes those of the real run)
+// CHECK.txt: shapes to look up in the result (rightrun.py writes those of the real run); those not found go to stderr
 // build: g++ -O3 -march=native -fopenmp -o rightend rightend.cpp
 #include "groupvisits.h"
 static thread_local vector<u8> T;
@@ -47,6 +47,6 @@ int main(int c,char**v){
         for(size_t k=0;k<r.out.size();k++){ St&u=r.out[k]; if(r.cut[k]){ auto it=sid.emplace(u.c,(uint32_t)split.size()); if(it.second) split.push_back(u.c); u.split=it.first->second; } add(move(u),nx); } } }
     cur.swap(nx); }
   printf("cut %d, length up to %zu: %s after %d visits, states %zu, shapes %zu, longest %zu, halts %ld, trouble %ld, too long to follow %ld\n",CUT,LM,cur.empty()?"closed":"NOT closed",layer,seen.size(),shapes.size(),longest,halts,trouble,dropped);
-  if(c>8){ ifstream g(v[8]); int n=0,k=0; while(g>>s) if(s.size()<=LM){ n++; k+=shapes.count(key(cells(s),0)); } printf("shapes to look up, within the length: %d, found %d\n",n,k); }
+  if(c>8){ ifstream g(v[8]); int n=0,k=0; while(g>>s) if(s.size()<=LM){ n++; bool f=shapes.count(key(cells(s),0)); k+=f; if(!f) fprintf(stderr,"missing %s\n",s.c_str()); } printf("shapes to look up, within the length: %d, found %d\n",n,k); }
   printf("units that joined the row:"); for(auto&t:shed) printf(" %s(%ld)",show(t.first).c_str(),t.second); puts("");
   for(uint32_t b:blame) printf("halt after splitting off, shape %s\n",b?show(split[b]).c_str():"none"); }
