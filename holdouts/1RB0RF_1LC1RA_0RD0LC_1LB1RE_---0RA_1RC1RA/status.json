@@ -53,12 +53,6 @@
    "where": "<code>holdouts/1RB0RF_1LC1RA_0RD0LC_1LB1RE_---0RA_1RC1RA/c/mrun.c</code>"
   },
   {
-   "level": "trusted",
-   "title": "No halt in the first 4.13&times;10<sup>14</sup> steps (exact macro run, 12-cell blocks)",
-   "text": "The macro simulator <code>tools/msim12/msim.c</code> (blocks of 12 cells, long runs of equal blocks crossed in one go; exact: every macro step is a run of the machine, counted step for step) ran from blank tape to step 413,397,352,967,016 without a halt, in 90 seconds. At this block size it gives the same state, head position and tape as the direct simulator <code>tools/c/tmrun.c</code> after 100,000,294 steps. This is a bounded run and says nothing about later steps.",
-   "where": "<code>python3 tools/msim12/run.py 90 1RB0RF_1LC1RA_0RD0LC_1LB1RE_---0RA_1RC1RA</code>; <code>tools/msim12/results.json</code>"
-  },
-  {
    "level": "heuristic",
    "title": "A marker counted in binary",
    "text": "At the moments the head first reaches a new cell on the right, the tape is <code>0 (10)^x 0 (10)^y</code> followed by a short tail; between consecutive such moments in one round, x grew by 64 (104 times), 32 (99), 128 (85), 16 (79), 8 (43), 256 (43), 4 (23) and a handful of other amounts in the first 10<sup>8</sup> steps, with 139 resets. Read as: one marker step per sweep, and a binary counter in the tail that gains a digit at powers of 2.",

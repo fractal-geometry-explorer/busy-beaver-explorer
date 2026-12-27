@@ -166,11 +166,6 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>g++ -O2 -o rleaccel tools/c/rleaccel.cpp && ./rleaccel 1RB1LB_1RC0RD_0LA1RE_0RF1LC_1LA0RB_---1LC 4b 790600000</code></p>
       </div>
       <div class="card">
-        <h3>No halt in the first 8.31&times;10<sup>18</sup> steps (exact macro run, 12-cell blocks)</h3>
-        <p>The macro simulator <code>tools/msim12/msim.c</code> (blocks of 12 cells, long runs of equal blocks crossed in one go; exact: every macro step is a run of the machine, counted step for step) ran from blank tape to step 8,305,135,922,533,455,582 without a halt, in 90 seconds. At this block size it gives the same state, head position and tape as the direct simulator <code>tools/c/tmrun.c</code> after 100,001,806 steps. This is a bounded run and says nothing about later steps.</p>
-        <p class="where"><code>python3 tools/msim12/run.py 90 1RB1LB_1RC0RD_0LA1RE_0RF1LC_1LA0RB_---1LC</code>; <code>tools/msim12/results.json</code></p>
-      </div>
-      <div class="card">
         <h3>The block grows by one word every two rounds</h3>
         <p>At the records in B the tape is <code>0^inf B&gt; 0 10 (1011)^N J T</code> with the junction J alternately <code>1010 1011</code> and <code>11 1011</code>; N goes up by one every two rounds and the left end moves out by two cells a round. Checked for the first 24,522 rounds (3&middot;10<sup>9</sup> steps).</p>
         <p class="where"><code>c/m3red.c</code>, records of the full machine</p>
