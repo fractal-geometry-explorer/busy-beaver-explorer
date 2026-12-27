@@ -10,7 +10,7 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 23 December 2026.",
+ "asof": "Status as of 27 December 2026.",
  "verdict": [
   "<b>The question is open.</b> The head sweeps the whole tape. The left part is a long run of the period-3 word <code>100</code>, and the sweeps over it are proved shift rules. The right part is a row of blocks of 1s separated by <code>00</code>, whose lengths are 7, 13, 19, 25, ... (6k+1), sorted by level, with the number of blocks falling at each level: it looks like a counter, but its carry rule has not been found. Lean proves no halt in the first 10,000 steps by the kernel alone and in the first 10<sup>7</sup> with <code>native_decide</code>, and proves the shift rules of the sweeps (<code>lean/Rules.lean</code>); the C simulator finds no halt in the first 10<sup>9</sup> steps. Proved in Lean (<code>H160345Sib.halts_iff</code>): it halts from blank tape if and only if the macro engine of <a href=\"../1RB1LD_1RC0LA_0RD1RB_1RE0RF_0LA1LE_---0RA/proof-status.html\">1RB1LD_1RC0LA_0RD1RB_1RE0RF_0LA1LE_---0RA</a>, started in state B, stops; this restates the question, it does not answer it."
  ],
@@ -105,6 +105,12 @@
    "title": "Halts if and only if the macro engine stops from state B",
    "text": "This table is that of 1RB1LD_1RC0LA_0RD1RB_1RE0RF_0LA1LE_---0RA started in its state B. The macro engine of that folder is proved for every tape and state, so this machine halts from blank tape if and only if the engine, started on the empty tape in state B, stops (H160345Sib.halts_iff, axioms propext and Quot.sound).",
    "where": "<code>lean/Siblings.lean</code> in the folder of <code>1RB1LD_1RC0LA_0RD1RB_1RE0RF_0LA1LE_---0RA</code>"
+  },
+  {
+   "level": "kernel",
+   "title": "In step with a machine of another table until one of three events",
+   "text": "This machine and 1RB1RE_1RC0RF_0LD---_1LE1LD_1RA0LB_0RE0RF have different tables. Their runs from blank tape come, for ever, to positions where the two tapes are the same except for one extra cell next to one of the heads (11 kinds of position, 50 with two more cells on each side), whatever stands farther out, unless the cells next to the heads show one of three events. At the first event one machine halts, at the second the other, after the third they can part. So either neither machine halts, or one of the events comes up first. No hypothesis; axioms <code>propext</code>, <code>Classical.choice</code> and <code>Quot.sound</code>. This is not a proof that the two halt together, and the question of each stays open. Observed, not proved: no event in the first 1.2&middot;10<sup>10</sup> steps of the pair.",
+   "where": "<code>StepPairs.PairJ.in_step</code>, <code>holdouts/1RB1LD_1RC0LA_0RD1RB_1RE0RF_0LA1LE_---0RA/lean/StepPairs.lean</code>"
   },
   {
    "level": "trusted",

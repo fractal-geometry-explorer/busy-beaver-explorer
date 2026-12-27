@@ -274,6 +274,17 @@ Follow-up to the coverage section: what a call lemma for "every right side of th
 
 So "a call lemma for every right side" is the whole problem again, one level down. The right side is a stack of nested runs, the separators are their left ends, and neither the nesting depth nor the tape length decreases from one call to the next (nested defect calls create new `10`s, and blank-end calls lengthen the tail). A proof along these lines needs a recursive model of the nested runs (what a run with fuel n does to a tail, as a function of the tail), proved by some induction that is not on length or depth. A fixed set of call rules plus a regular right-side grammar cannot work. This line is stopped here.
 
+## In step with a machine of another table (27 December 2026)
+
+This machine and [`1RB0LE_0RC1RA_1RD0RF_0LE1LD_1RA1LC_---0RE`](../1RB0LE_0RC1RA_1RD0RF_0LE1LD_1RA1LC_---0RE/README.md) have different tables, and their runs from blank tape stay in step: again and again the two
+tapes are the same except for one extra cell next to one of the heads. Lean proves (`PairJ.in_step`, [`StepPairs.lean`](../1RB1LD_1RC0LA_0RD1RB_1RE0RF_0LA1LE_---0RA/lean/StepPairs.lean)) that
+11 such positions follow one another for ever, whatever stands farther out on the tape, unless the cells next to the
+heads show one of three events: the first makes one machine halt, the second the other, and after the third they can
+part. So neither machine can halt before one of the three comes up. The two real runs show none of them in
+1.2·10<sup>10</sup> steps. This does not say that both halt or neither does: on made-up tapes, at an event where one of
+them halts, the other often runs on. The same holds for two more pairs of machines with these two tables; see
+[EQUIVALENCES.md](../EQUIVALENCES.md#two-tables-in-step-three-pairs-of-open-machines-27-december-2026).
+
 ## Pages
 
 - [`pages/holdouts/1RB1RE_1RC0RF_0LD---_1LE1LD_1RA0LB_0RE0RF/explainer.html`](../../pages/holdouts/1RB1RE_1RC0RF_0LD---_1LE1LD_1RA0LB_0RE0RF/explainer.html)
