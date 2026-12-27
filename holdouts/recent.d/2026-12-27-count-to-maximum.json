@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "progress",
+ "title": "1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA: no halt in 10^143 steps, proved in Lean",
+ "text": "The counter in front of this machine's wall is proved in Lean to count to its maximum from any state it can be in. A proved simulator uses that as a single move, and 2 minutes of computation then cover 10^143 steps, where Lean had 10^10. Whether the machine ever halts stays open.",
+ "rests": "Lean, compiled evaluation (native_decide)",
+ "machines": [
+  "1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA"
+ ]
+}
