@@ -151,6 +151,21 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>right_ends_ok</code>, <code>right_end_rounds</code>, <code>lean/RightEnds.lean</code>; <code>lifeA</code>, <code>lifeB</code>, <code>life_gap</code>, <code>any_stock2</code>, <code>lean/StockLife.lean</code>; README section 'Which strings can occur, and what they lead to'</p>
       </div>
       <div class="card">
+        <h3>The second new stock takes nothing from the first one</h3>
+        <p>A counter with L digits lets exactly (v + j) / 4<sup>L</sup> of j packets through, where v is the number that it shows. In the real run 35 digits stand between the first and the second new stock. So more than 10<sup>21</sup> packets have to cross the second stock before one reaches the first. It is proved that the second stock can make 2&middot;10<sup>21</sup> new digits while the first stock and all that stands left of it stay exactly as they are. The old row has 2,386,495 digits, so by a rough count it needs less than one in 100 million of that. The next claim holds for every tape on the right.</p>
+        <p class="where"><code>count_through</code>, <code>shield</code>, <code>second_takes_nothing</code>, <code>rounds_in_gap</code>, <code>lean/Shield.lean</code>; the tape was read off the computed run and is compared again by <code>py/after/between.py</code>; README section 'What the old row can take from the first new stock'</p>
+      </div>
+      <div class="card">
+        <h3>Only ordinary packets get through a stock</h3>
+        <p>This holds for every tape right of the stock and every state of the head there. Each time the head steps on the stock, the machine halts, or the head goes back, the stock has lost at most 13 words and at most two ordinary packets have crossed it. For the real run this means: at least 527,086,888,868,635,275,854 such touches of the second new stock are needed before the first one, or anything left of it, can change. The left edge is not visited earlier. Not proved: how many touches the rest of the old row needs. A rough count gives far less than 10<sup>15</sup>, if no string like the one in the next claim occurs.</p>
+        <p class="where"><code>touch_rule</code>, <code>held_for</code>, <code>counter_holds</code>, <code>second_holds</code>, <code>lean/Touch.lean</code>; cell by cell check <code>py/after/touch_small.py</code>; README section 'Whatever stands right of a stock, only ordinary packets get through'</p>
+      </div>
+      <div class="card">
+        <h3>Not every new stock would last long</h3>
+        <p>There is a string that turns the block left of a gap into a stock and then uses this stock up at a steady rate: 6 words for every 11 packets, with no new digit. A stock like that is gone before the gap ends. In random tests 10 of 1,169 strings that make a stock behave like this. In the real run and in 264 random rows with real strings K none did. Why the machine does not make such strings is not known, so the old row could in principle still use up a new stock.</p>
+        <p class="where"><code>steady</code>, <code>steady_gap</code>, <code>lean/Steady.lean</code>; the counts are computed; README section 'A string that uses its stock up at a steady rate'</p>
+      </div>
+      <div class="card">
         <h3>Two kinds of rounds, over any tape on the left</h3>
         <p>A stock is eaten in rounds. The first kind uses 11 words, adds 2 digits and sends one packet across the stock. The second kind uses 27 words, adds 4 digits and sends 5 packets across. A stock like the first one leads to the second kind if it ends with 12 or 17 words left, otherwise to the first. Both hold for any stock length and any tape on the left that answers the packets.</p>
         <p class="where"><code>roundsA</code>, <code>roundsB</code>, <code>enter12_ok</code>, <code>enter17_ok</code>, <code>far_any</code>, <code>lean/AnyStock.lean</code></p>

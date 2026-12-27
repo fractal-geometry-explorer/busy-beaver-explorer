@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "bound",
+ "title": "Whole round trips checked in Lean for two more XOR sweepers, no halt in 4.9·10^12 steps",
+ "text": "The round-trip simulator proved sound in Lean for 1RB1LE_0LC0RF_1RD0LB_1RE1RD_1RA0RC_1LB--- now runs 1RB1RA_1RC0RE_1RD1LB_0LE0RF_1RA0LD_1LD--- and 1RB0RD_1RC0RE_1RD1LB_0LE0RF_1RA0LD_1LD--- too. A million round trips give no halt in the first 4.9·10^12 steps for both, up from 10^7 in Lean. Both machines stay open.",
+ "rests": "Lean with native_decide (run_long in lean/BoundRun.lean; go_sound in lean/EndRun.lean, kernel)",
+ "machines": [
+  "1RB1RA_1RC0RE_1RD1LB_0LE0RF_1RA0LD_1LD---",
+  "1RB0RD_1RC0RE_1RD1LB_0LE0RF_1RA0LD_1LD---"
+ ]
+}

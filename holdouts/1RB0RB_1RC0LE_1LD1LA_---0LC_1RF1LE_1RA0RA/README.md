@@ -98,6 +98,11 @@ start, 4,216 right), 5,226 ones.
 - right, step 976,245,663: `1^2 0 1^1414 0 1^1410 0 1^1186 0 1^738 0 1^24 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 `
 - right, step 999,608,753: `1^2 0 1^750 0 1^746 0 1^864 0 1^1100 0 1^942 0 1^294 0 1^98 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 `
 
+## No halt in 10^31 steps (27 December 2026)
+
+Lean proves it for this machine and for `1RB1LA_1LA0RC_1RD1RC_1LE0RC_---0LF_1LE0LA` in one theorem (`F10.long_run`, `native_decide`), by running their common map on block lengths. See
+[`F10-doubling`](../F10-doubling/README.md).
+
 ## Pages
 
 - [`pages/holdouts/1RB0RB_1RC0LE_1LD1LA_---0LC_1RF1LE_1RA0RA/explainer.html`](../../pages/holdouts/1RB0RB_1RC0LE_1LD1LA_---0LC_1RF1LE_1RA0RA/explainer.html)

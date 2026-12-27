@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "bound",
+ "title": "Two machines that play a game on lists: no halt in 10^5000 steps, proved in Lean",
+ "text": "1RB0RC_1RC1RA_1LD0RA_0LE1RA_---1LF_1RB0LF and 1RB1RD_1LC0RD_0LE1RD_1RA0RB_---1LF_1RA0LF share one table, which plays a game on two lists of numbers. A fast simulator of that game, with jumps over repeated stretches, is proved exact in Lean. Neither machine halts in its first 10^5000 steps; the bound in Lean was 10^60. Both stay open.",
+ "rests": "Lean; native_decide for the long runs",
+ "machines": [
+  "1RB0RC_1RC1RA_1LD0RA_0LE1RA_---1LF_1RB0LF",
+  "1RB1RD_1LC0RD_0LE1RD_1RA0RB_---1LF_1RA0LF"
+ ]
+}

@@ -1,0 +1,13 @@
+// Starts of the visits in random runs: G = after a front number of at least 150, H n = n visits before a halt (small fronts).
+//   last_visits SECONDS BLOCKS SEED      writes ghSEED: the beginning of each list, up to BLOCKS numbers behind 0 0
+#include "runs.h"
+mt19937 r(1); static ll sz(){ int z=r()%4; return z==0?r()%2:z==1?r()%6:z==2?r()%30:r()%200; }
+static V junk(int m){ V x; for(int i=0;i<m;i++){ int z=r()%9; if(z<3)x.push_back({6,1+sz()}); else if(z<5)x.push_back({5,1+sz()}); else if(z==5)x.push_back({0,4}); else if(z==6){x.push_back({0,0});x.push_back({0,0});} else if(z==7)x.push_back({0,(ll)(r()%18)}); else x.push_back({0,18+sz()}); } return x; }
+// beginning of a list up to depth d blocks
+static string key(const V&p,int d){ string s; int n=p.size(); int z=0; for(int i=0;i<n&&i<24;i++){ const It&a=p[n-1-i]; ll c=a.c; if(a.k)s+=to_string(a.k)+"^"+to_string(c)+" "; else s+=to_string(c)+" "; if(!a.k&&c>=7&&z){ if(--d<=0)break; } if(!a.k&&c==0)z++; else if(a.k||c)z=z; } return s; }
+int main(int c,char**a){ double T=atof(a[1]); int D=atoi(a[2]); r.seed(atoi(a[3])); unordered_map<string,int> G,H; long nh=0,ng=0,n1=0,n2=0; auto t0=clock();
+  while((clock()-t0)/1e6<T){ bool big=r()%3==0; V x; if(big){ int f=r()%8; const char*F[]={"","6","64","644","6446","6464","646","6466"}; for(const char*q=F[f];*q;q++)x.push_back(*q=='6'?It{6,q==F[f]?3+sz():1}:It{0,4}); x.push_back({0,0});x.push_back({0,0});x.push_back({0,150+(ll)(r()%60)}); V j=junk(r()%12); x.insert(x.end(),j.begin(),j.end()); }
+    else { int f=r()%8; const char*F[]={"","6","64","644","6446","6464","646","6466"}; for(const char*q=F[f];*q;q++)x.push_back(*q=='6'?It{6,1+(ll)(r()%4)}:It{0,4}); x.push_back({0,0});x.push_back({0,0});x.push_back({0,7+(ll)(r()%50)}); V j=junk(r()%8); bool sm=r()%2; for(auto&i:j){ if(sm&&i.c>20)i.c=i.c%20+1; x.push_back(i);} }
+    V p; for(int i=x.size()-1;i>=0;i--)pu(p,x[i].k,x[i].c); while(p.size()&&!p[0].k&&!p[0].c)p.erase(p.begin()); M m; int e; vector<string> tr; int v=0; for(;;){ if(big?v>0:true)tr.push_back(key(p,D)); m.start(p); e=m.visit(m.st+300000); if(e)break; p=m.p; if(++v>=(big?25:40))break; int P=p.size(),i=0; while(i<P&&(p[P-1-i].k==6||(!p[P-1-i].k&&p[P-1-i].c==4)))i++; if(big&&P>=i+3&&Z(p,i)&&Z(p,i+1)&&!p[P-3-i].k&&p[P-3-i].c>=150)break; }
+    if(big){ ng++; if(e==1){nh++; printf("BIG HALT %s\n",key(x,3).c_str());} for(auto&s:tr)G[s]++; n1+=tr.size(); } else if(e==1){ n2++; int k=0; for(int i=tr.size()-1;i>=0&&k<25;i--,k++){ auto&q=H[tr[i]]; if(!q||q>k+1)q=k+1; } } }
+  ofstream o(string("gh")+a[3]); for(auto&g:G)o<<"G 0 "<<g.first<<"\n"; for(auto&h:H)o<<"H "<<h.second<<" "<<h.first<<"\n"; printf("big %ld halts %ld, halting %ld, keys %zu %zu\n",ng,nh,n2,G.size(),H.size()); }

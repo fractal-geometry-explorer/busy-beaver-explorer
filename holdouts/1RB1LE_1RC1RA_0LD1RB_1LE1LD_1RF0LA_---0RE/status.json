@@ -16,7 +16,8 @@
   "<b>What Lean proves.</b> The whole phase map, every case for all sizes (E(x, z) = <code>E&gt;0 (10)^x 1^z</code>, R(x, y) = <code>(10)^x 1^y C&gt;0</code> and the bounce frame Q(m, k, t) = <code>(10)^m 1 A&gt;0 0 (10)^k 1^t</code>), and <code>halts_iff</code>: the machine halts from blank tape if and only if the map, iterated from R(0, 2), which the blank tape reaches in 2 steps,, reaches E(x, 0) or E(x, 1). By <code>native_decide</code> the first 10<sup>8</sup> phases (about 4.1&middot;10<sup>21</sup> machine steps) do not. Lean also proves that the <em>even</em> phases lead only to even phases or to an all-ones tape, and checks, for every all-ones tape of length n &lt; 10<sup>5</sup>, that its run halts before the next even phase or all-ones tape exactly when n is 0, 6 or 32&middot;2<sup>k</sup> &minus; 2k &minus; 12 (20, 50, 112, 238, &hellip;). <code>lean/Fatal.lean</code> proves that list for every n, by the kernel (<code>ones_fatal_all</code>, <code>ones_safe_all</code>), and <code>lean/Ones.lean</code> puts this together (<code>halt_needs_ones</code>, strong induction on the number of phases): the machine halts from blank tape if and only if its run reaches an all-ones tape of fatal length. What is not proved: that the run never lands on a fatal length.",
   "<b>Where a halt would come from.</b> F0 halts, and F is entered only from E0: E stands on the 0 at the left end and walks right with F over <code>0101&hellip;</code>, so a halt needs at most one 1 after the alternating block. Probing every two-block tape with sizes below 150, a parity rule keeps that from happening except right after the tape has become all ones; from <code>1^n C&gt;0</code> it halts for n = 20, 50, 112, 238 (n = 32&middot;2<sup>k</sup> &minus; 2k &minus; 12) and for 15 values of n below 40 (all n &le; 400 checked).",
   "<b>Why it has not halted.</b> All-ones moments are rare: in the first 10<sup>9</sup> steps the tape was <code>1^n C&gt;0</code> at n = 2, 5, 10, 71, 279, 466, 763 and 3002, and between 10<sup>9</sup> and 10<sup>15</sup> steps only at n = 5882, 10234, 12114, 24455, 37818, 48395, 53042 and 405563. None is in the list. The machine very probably never halts, but nothing here proves it.",
-  "<b>The recurrence, in closed form (24 November 2026).</b> Lean proves (<code>lean/Doubling.lean</code>) that at its left and right stops the run is the doubling map s &#8614; 2s mod L, with a modulus L that grows by 2 a stop; the all-ones tapes of the fatal parity reached from a stop come only from its midpoint 2s = L + 2, and have length L &minus; 4. A halt needs that midpoint exactly when L = 32&middot;2<sup>k</sup> &minus; 2k &minus; 8 (the only other source of all-ones tapes, an all-ones tape straight after another one, gives lengths that are never fatal, checked for n &lt; 3&middot;10<sup>5</sup>). A residue search on the whole phase map (moduli up to 48, and 2-adic up to 256) finds no congruence that rules this out, and in the doubling coordinates there can be none."
+  "<b>The recurrence, in closed form (24 November 2026).</b> Lean proves (<code>lean/Doubling.lean</code>) that at its left and right stops the run is the doubling map s &#8614; 2s mod L, with a modulus L that grows by 2 a stop; the all-ones tapes of the fatal parity reached from a stop come only from its midpoint 2s = L + 2, and have length L &minus; 4. A halt needs that midpoint exactly when L = 32&middot;2<sup>k</sup> &minus; 2k &minus; 8 (the only other source of all-ones tapes, an all-ones tape straight after another one, gives lengths that are never fatal, checked for n &lt; 3&middot;10<sup>5</sup>). A residue search on the whole phase map (moduli up to 48, and 2-adic up to 256) finds no congruence that rules this out, and in the doubling coordinates there can be none.",
+  "<b>Starts that come near a halt are rare, and that is proved.</b> Of the starts <code>q 0 0 t</code> with t below 2<sup>1,000,000</sup>, fewer than one in 10<sup>19,000</sup> has a close call within 40,000 rounds (Lean, kernel). This does not decide the machine."
  ],
  "halting_odds": {
   "asof": "6 December 2026",
@@ -27,7 +28,7 @@
   "route": "proof",
   "target": "exact",
   "model": "An all-ones tape must have its midpoint at a fatal modulus L = 32*2^k - 2k - 8: chance 1/L at each stop.",
-  "proof": "Two growing numbers must coincide exactly; no congruence can exclude that, so a proof needs control of sizes along a chaotic orbit (Collatz-hard).",
+  "proof": "Two growing numbers must coincide exactly; no congruence can exclude that, so a proof needs control of sizes along a chaotic orbit (Collatz-hard). Lean bounds the number of starts below 2^m that come to a close call within R + 1 rounds by (10(m + 2R) + 1)^(R + 1) (few, lean/Few.lean); nothing is proved about the real run after its first close call.",
   "basis": "status claim 'The chance of a halt from here on' (10^11 phases run)"
  },
  "claims": [
@@ -182,6 +183,12 @@
    "where": "<code>python3 holdouts/1RB1LE_1RC1RA_0LD1RB_1LE1LD_1RF0LA_---0RE/py/doubling.py ones 20000000</code>"
   },
   {
+   "level": "kernel",
+   "title": "Few starts come near a halt: fewer than (10(m + 2R) + 1)<sup>R + 1</sup> below 2<sup>m</sup>",
+   "text": "Between its returns to a phase <code>q m 0 t</code> the machine follows a walk on two numbers: one doubles while the other pays for it, then they exchange. A halt needs a close call, where t &minus; 2m is one of &minus;1, ..., 5 or t = 0. Of the t with t + 4 &lt; 2<sup>m</sup>, fewer than (10(m + 2R) + 1)<sup>R + 1</sup> lead from <code>q 0 0 t</code> to a close call within R + 1 rounds. This counts starts and does not decide the machine.",
+   "where": "<code>few</code>, <code>runs</code>, <code>link</code>, <code>lean/Few.lean</code>; <code>tools/lean/TM/HalvingWalk.lean</code> (shared by five machines); counts in <code>py/few.py</code>"
+  },
+  {
    "level": "open",
    "title": "Does it halt from blank tape?",
    "text": "Not known. Lean proves that it halts if and only if the run reaches an all-ones tape whose length is in an explicit sparse list (<code>halt_needs_ones</code>); nothing rules out that the run hits one.",
@@ -194,7 +201,8 @@
   "holdouts/1RB1LE_1RC1RA_0LD1RB_1LE1LD_1RF0LA_---0RE/lean/check_long.sh    # no_halt_long, about 25 minutes",
   "gcc -O2 -o triage tools/c/triage.c && ./triage 1RB1LE_1RC1RA_0LD1RB_1LE1LD_1RF0LA_---0RE 1000000000",
   "gcc -O2 -o mrun holdouts/1RB1LE_1RC1RA_0LD1RB_1LE1LD_1RF0LA_---0RE/c/mrun.c && ./mrun 1RB1LE_1RC1RA_0LD1RB_1LE1LD_1RF0LA_---0RE 2 1000000000000",
-  "python3 holdouts/1RB1LE_1RC1RA_0LD1RB_1LE1LD_1RF0LA_---0RE/py/doubling.py check"
+  "python3 holdouts/1RB1LE_1RC1RA_0LD1RB_1LE1LD_1RF0LA_---0RE/py/doubling.py check",
+  "python3 holdouts/1RB1LE_1RC1RA_0LD1RB_1LE1LD_1RF0LA_---0RE/py/few.py late"
  ],
  "explainer": {
   "lede": "Nobody knows, but the mechanism is clear. The tape is an alternating block next to a solid block; the machine doubles one at the other's expense, back and forth. It can halt only right after the tape becomes all ones, and only if the number of ones is in a sparse list (20, 50, 112, 238, &hellip;, or a few small values).",
@@ -280,6 +288,18 @@
      "<p>Parity prevents that in the normal course of things: probing all two-block tapes with sizes below 150, if z is even in the left phase and y is odd in the right phase, the next two-block tape is again of that kind or the tape becomes all ones. From <code>1^n C&gt;0</code> the left phase restarts at E(4, n&minus;5); the alternating block goes 4, 12, 28, 60, &hellip;, using 14, 30, 62, &hellip; ones, and the run halts if exactly one is left: n = 20, 50, 112, 238, 496, &hellip; (n = 32&middot;2<sup>k</sup> &minus; 2k &minus; 12), besides 15 values below 40 (every n &le; 400 checked).</p>",
      "<p>All-ones moments are rare: n = 2, 5, 10, 71, 279, 466, 763, 3002 in the first 10<sup>9</sup> steps, and only 5882, 10234, 12114, 24455, 37818, 48395, 53042 and 405563 between 10<sup>9</sup> and 10<sup>15</sup>. None was in the list. A crude model (a phase change hits an exact value with chance about 1/width) makes such moments rarer and rarer, and each must also land on a list whose members double: the machine very probably never halts. A proof would have to control the exact remainders of a doubling map.</p>",
      "<p>The same mechanism, with other fatal lists, runs in <code>1RB1RD_0LC1RA_0RA1LC_1RA1LE_1RF0LD_---0RE</code> and its two near-duplicates.</p>"
+    ]
+   },
+   {
+    "id": "few",
+    "eyebrow": "27 December 2026",
+    "heading": "Few starts come near a halt",
+    "html": [
+     "<p>The run can be described by two numbers. One of them doubles again and again while the other one pays for it. When there is not enough left to pay, the two are exchanged and it starts anew.</p>",
+     "<p>A halt can only come when the second number is almost exactly twice the first, within a distance of five. Call that a close call. One can start from any size t and ask how many starts have a close call soon.</p>",
+     "<p>Take two starts whose runs make the same kinds of turns. The distance is then always smaller in the first run than in the second. So both cannot have the same close call, and each history belongs to at most one start.</p>",
+     "<p>There are few histories, and Lean adds them up: of all sizes t below 2<sup>1,000,000</sup>, fewer than one in 10<sup>19,000</sup> has a close call within 40,000 rounds of doubling. Four other machines follow the same kind of walk, and one proof covers all five.</p>",
+     "<p>A computer count finds that 23 of the 4,096 starts below 2<sup>12</sup> halt within 1,000 phases. This counts starts. The real run has had close calls already, and the theorem says nothing about what follows them.</p>"
     ]
    },
    {

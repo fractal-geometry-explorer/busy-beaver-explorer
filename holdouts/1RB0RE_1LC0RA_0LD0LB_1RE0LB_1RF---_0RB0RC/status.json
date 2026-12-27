@@ -49,6 +49,12 @@
   },
   {
    "level": "native",
+   "title": "No halt in the first 10<sup>128</sup> steps",
+   "text": "A run that keeps the lengths of long runs of equal blocks as unknowns. What the head does between two visits of the same place is worked out once, for all lengths that meet its conditions, and used again whenever they are met; a pattern that only changes the lengths by fixed amounts is taken as many times as it fits in one step. Blocks of 8 cells. Every such rule carries its proof, and the theorem holds for any machine. Evaluated by compiled code. It says nothing about later steps.",
+   "where": "<code>tools/lean/far/Runs.lean</code>, <code>tools/lean/TM/SymFact.lean</code>, <code>tools/lean/TM/SymRun.lean</code>"
+  },
+  {
+   "level": "native",
    "title": "No halt in the first 10<sup>22</sup> steps, in Lean",
    "text": "The checked accelerated simulator of the shared library, in which every move and every jump is proved, runs this machine from blank tape past 10<sup>22</sup> steps without a halt, evaluated by compiled code.",
    "where": "<code>rsim_long</code>, <code>lean/RSimLong.lean</code>, checked by <code>lean/check_big.sh</code>"
@@ -189,7 +195,7 @@
    },
    {
     "level": "native",
-    "value": "10<sup>22</sup> steps",
+    "value": "10<sup>128</sup> steps",
     "text": "No halt, proved in Lean by a simulator whose moves and jumps are proved; the first 10,000 by the kernel alone."
    }
   ],

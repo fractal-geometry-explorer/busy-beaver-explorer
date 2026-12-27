@@ -90,6 +90,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <div class="verdict">
       <p><b>The question is open.</b> Counting the steps of the map, Lean proves no halt in the first 10<sup>28</sup> steps (<code>no_halt_long</code>, <code>native_decide</code>). Every time the head reaches a new cell on the right in state B the tape is <code>S(c, a, b) = (10)^c 1^a 0 (10)^b 1 B&gt;0</code>, and a three-line rule (checked against direct simulation) gives the next one: the right block doubles while the pool can pay, a carry turns a pair of the left block into pool, and when the left block is empty the pool becomes the new left block (a reset). With u = b + 1 and v = a/2 + b + 2 this is exactly a doubling map, u ↦ 2u modulo v, whose modulus grows by one at every operation; c counts the wrap-arounds left before the next reset. The machine halts iff a reset happens with 2u = v exactly, and this equivalence is now a theorem checked by Lean's kernel, for the exact map and from blank tape, with nothing about the run assumed.</p>
       <p><b>Why a halt is unlikely.</b> The exact map run for 10<sup>11</sup> operations (5·10<sup>10</sup> visits, far beyond 10<sup>30</sup> machine steps) makes 54 resets, none halting; the left block now has tens of billions of pairs. At a reset 2u − v is spread over about v/2 values and one of them halts; the moduli grow geometrically from reset to reset, so the chance of any later halt is about 10<sup>−10</sup>. That same growth makes resets logarithmically rare (reset k needs about 1.47<sup>k</sup> operations), and the doubling map has no known shortcut or invariant, so neither a much longer run nor a proof is in sight.</p>
+      <p><b>Halting starts are rare, and that is proved.</b> Of the visits S(0, 4, b) with b below 2<sup>1,000,000</sup>, fewer than one in 10<sup>21,000</sup> leads to a halt within 400,000 operations of the doubling map (Lean, kernel). The blank tape leads to b = 1, and the theorem does not decide that one.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -145,6 +146,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>The odometer is a doubling map</h3>
         <p>With u = b + 1 and v = a/2 + b + 2: 2u &lt; v is a visit with (2u, v + 1); 2u &gt; v is a carry to (2u − v, v + 1) that uses one unit of c, or with c = 0 a reset to c = 2(v − u − 1), u = 2u − v, v = u + 3; 2u = v is a carry to (1, v + 2), or with c = 0 the halt. Proved for every visit (<code>F_op</code>), and evaluated: no halt in the first 10<sup>4</sup> operations (kernel) and 10<sup>7</sup> (<code>native_decide</code>). v + c = 5 + visits + resets + emptying carries.</p>
         <p class="where"><code>F_op</code>, <code>orbit_op</code>, <code>op_kernel</code>, <code>op_native</code>, <code>lean/Doubling.lean</code></p>
+      </div>
+      <div class="card">
+        <h3>Few starts halt: fewer than 5<sup>R + 1</sup> of all u</h3>
+        <p>Of all starts (0, u, u + 3) of the doubling map, that is of all visits S(0, 4, u &minus; 1), fewer than 5<sup>R + 1</sup> halt within R + 1 operations. Two starts whose runs make the same kinds of operations stay in order, so 2u = v cannot hold in both. The blank tape gives u = 2. This counts starts and does not decide the machine.</p>
+        <p class="where"><code>few</code>, <code>halts_from_iff</code>, <code>ord_step</code>, <code>lean/Few.lean</code>; <code>count_all</code>, <code>tools/lean/TM/History.lean</code>; counts in <code>py/few.py</code></p>
       </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
@@ -209,7 +215,8 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
 holdouts/1RB1RA_0LC0RE_1LF1LD_1LA0LA_1LC1RB_---1LC/lean/check.sh
 holdouts/1RB1RA_0LC0RE_1LF1LD_1LA0LA_1LC1RB_---1LC/lean/check_long.sh    # no_halt_long, about 35 minutes
 python3 holdouts/1RB1RA_0LC0RE_1LF1LD_1LA0LA_1LC1RB_---1LC/py/model.py check &amp;&amp; python3 holdouts/1RB1RA_0LC0RE_1LF1LD_1LA0LA_1LC1RB_---1LC/py/model.py resets 1e8
-gcc -O2 -o odo holdouts/1RB1RA_0LC0RE_1LF1LD_1LA0LA_1LC1RB_---1LC/c/odo.c &amp;&amp; ./odo 100000000000      # about 8 minutes</code></pre>
+gcc -O2 -o odo holdouts/1RB1RA_0LC0RE_1LF1LD_1LA0LA_1LC1RB_---1LC/c/odo.c &amp;&amp; ./odo 100000000000      # about 8 minutes
+python3 holdouts/1RB1RA_0LC0RE_1LF1LD_1LA0LA_1LC1RB_---1LC/py/few.py bound</code></pre>
   </section>
   <footer>
     <p>Built by <code>tools/pages/build_status.py</code> from <code>holdouts/1RB1RA_0LC0RE_1LF1LD_1LA0LA_1LC1RB_---1LC/status.json</code>; edit that file and rebuild rather than editing this page.</p>

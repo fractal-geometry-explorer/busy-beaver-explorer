@@ -12,9 +12,21 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.join(HERE, "..", "..", "..")
 WHERE = "<code>tools/lean/far/Runs.lean</code>, <code>tools/lean/TM/CarryRun.lean</code>"
 WHERE_TREE = "<code>tools/lean/far/Runs.lean</code>, <code>tools/lean/TM/Memo.lean</code>"
+WHERE_SYM = "<code>tools/lean/far/Runs.lean</code>, <code>tools/lean/TM/SymFact.lean</code>, <code>tools/lean/TM/SymRun.lean</code>"
 
 
 def claim(r):
+    if r["K"].startswith("sym"):
+        return {
+            "level": "native",
+            "title": f"No halt in the first 10<sup>{r['e']}</sup> steps",
+            "text": "A run that keeps the lengths of long runs of equal blocks as unknowns. What the head does between two visits of the same "
+                    "place is worked out once, for all lengths that meet its conditions, and used again whenever they are met; a pattern that "
+                    f"only changes the lengths by fixed amounts is taken as many times as it fits in one step. Blocks of {r['K'].split()[1]} cells. "
+                    "Every such rule carries its proof, and the theorem holds for any machine. Evaluated by compiled code. It says nothing "
+                    "about later steps.",
+            "where": WHERE_SYM,
+        }
     if r["K"].startswith("tree"):
         return {
             "level": "native",
@@ -46,7 +58,7 @@ def reach(c):
 
 
 def inject(j, r):
-    c = [x for x in j["claims"] if x.get("where") not in (WHERE, WHERE_TREE)]
+    c = [x for x in j["claims"] if x.get("where") not in (WHERE, WHERE_TREE, WHERE_SYM)]
     if max(map(reach, c)) >= int(r["e"]):
         j["claims"] = c
         return

@@ -233,5 +233,8 @@ first 10^E steps) and `lean/check_big.sh` (the check with compiled code loaded, 
 | `1RB0RD_1RC0RA_0LA0LE_1LC1RF_1LA1LC_0RB---` | 10^20 | 6 s |
 | `1RB0LD_1RC1RE_1LA0RA_1LE1LC_1RF1RC_---1RA` | 10^20 | 7 s |
 
+A later run of its twin's table (27 December): `1RB0LA_0RC1RD_0LD1RE_1LA0RF_0RD0LD_1RD---`, 10^30,000 steps, 326 s (10^40,161 in 600 s with the
+compiled sweep, not checked in Lean). Before, Lean had 10^7 steps for it.
+
 The trust level is "Lean (native)": the kernel checks the proofs of every move and of `run_ok`, and compiled
 code evaluates the run.

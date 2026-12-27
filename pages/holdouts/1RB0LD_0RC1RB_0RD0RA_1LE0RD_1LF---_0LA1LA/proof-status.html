@@ -88,12 +88,13 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB0LD_0RC1RB_0RD0RA_1LE0RD_1LF---_0LA1LA</p>
     <p class="stand cryptid"><b>Open: a cryptid</b><span>Its halting is thought to come down to a Collatz-like question that no known method decides (the community's label, not a result).</span></p>
     <p>Nobody knows whether this six-state machine halts from blank tape. At the left end its tape is two long blocks of 1s split by a single 0 (<code>0 0 1^1428 0 1^2925 0 1 1</code>); by the time the head reaches the right end, the left part has become a long run of 0s and the right part one long block of 1s (<code>1 1 1 1 0^476 1^3868 0 0</code>).</p>
-    <p class="asof">Status as of 9 December 2026.</p>
+    <p class="asof">Status as of 27 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
-      <p><b>The question is open; the dynamics are decoded.</b> In whole rounds, DeepMind's halts-iff map is a map on the pair (x zeros, c ones): (x, c) &rarr; (3x+3, c&minus;2x+2) when c &ge; 2x, and (x&minus;h&minus;2, 3h+5) or (x&minus;h&minus;2, 3h+8) when c = 2h or 2h+1 is smaller; it stops (the machine halts) exactly when c = 2x&minus;2 or 2x&minus;1 (Lean, kernel, proved from the machine itself with no axiom: <code>lean/RoundsTM.lean</code>). The total x + c grows by 3 or 5 a round, and the split point u = x/(x+c) follows the expanding map u &rarr; 3u (u &lt; 1/3), u &rarr; (3u&minus;1)/2 (u &gt; 1/3): the machine halts if the split point ever lands exactly on 1/3. A random model gives about 0.35 expected landings per tenfold of rounds, so it expects a halt eventually; none has occurred in the 8.9&middot;10<sup>12</sup> rounds run upstream (about 3.5 expected). A faster halt hunt on the round map is running toward 10<sup>15</sup> rounds (at 2.08&middot;10<sup>13</sup> on 9 December, no halt).</p>
+      <p><b>The question is open; the dynamics are decoded.</b> In whole rounds, DeepMind's halts-iff map is a map on the pair (x zeros, c ones): (x, c) &rarr; (3x+3, c&minus;2x+2) when c &ge; 2x, and (x&minus;h&minus;2, 3h+5) or (x&minus;h&minus;2, 3h+8) when c = 2h or 2h+1 is smaller; it stops (the machine halts) exactly when c = 2x&minus;2 or 2x&minus;1 (Lean, kernel, proved from the machine itself with no axiom: <code>lean/RoundsTM.lean</code>). With the exact step count of every round, Lean proves no halt in the first 7&middot;10<sup>27</sup> steps (<code>lean/Long.lean</code>, <code>native_decide</code>). The total x + c grows by 3 or 5 a round, and the split point u = x/(x+c) follows the expanding map u &rarr; 3u (u &lt; 1/3), u &rarr; (3u&minus;1)/2 (u &gt; 1/3): the machine halts if the split point ever lands exactly on 1/3. A random model gives about 0.35 expected landings per tenfold of rounds, so it expects a halt eventually; none has occurred in the 8.9&middot;10<sup>12</sup> rounds run upstream (about 3.5 expected). A faster halt hunt on the round map is running toward 10<sup>15</sup> rounds (at 2.08&middot;10<sup>13</sup> on 9 December, no halt).</p>
+      <p><b>Halting starts are rare, and that is proved.</b> Of the starts (x, 11) of the round map with x below 2<sup>1,000,000</sup>, fewer than one in 10<sup>12,000</sup> halts within 480,000 rounds (Lean, kernel). The blank tape gives x = 4, and the theorem does not decide that one.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -145,6 +146,16 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>The machine halts from blank tape if and only if the orbit of the round map from (4, 11) stops: proved directly from the transition table, without DeepMind's cited map (<code>#print axioms</code> lists only Lean's standard axioms). 14 tape lemmas, each a symbolic run checked by the kernel, cover the inner loop, the three round ends and every halting case; blank tape reaches <code>P(4, 0, 11)</code> in 233 steps. So any halt the hunt finds is a halt of the machine.</p>
         <p class="where"><code>halts_iff_rounds</code>, <code>round_sound</code>, <code>lean/RoundsTM.lean</code>; <code>lean/RoundRules.lean</code> (from <code>py/roundrules.py</code>)</p>
       </div>
+      <div class="card">
+        <h3>The exact step count of every round</h3>
+        <p>The machine goes from <code>P(x, 0, c)</code> to the next round in exactly <code>rcost x c</code> steps: 4j<sup>2</sup> + 14j + 38 when c &ge; 2x (x = j + 1; 28 for x = 0), 4h<sup>2</sup> + 11h + 34 or 4h<sup>2</sup> + 11h + 58 when c = 2h or 2h + 1 is below 2x &minus; 2. One turn of the inner loop with k words <code>111</code> takes 8k + 7 steps. Adding the counts along the orbit from blank tape gives a run of the machine of that length (<code>runs_of_go</code>).</p>
+        <p class="where"><code>round_cost</code>, <code>innerC</code>, <code>go_sound</code>, <code>runs_of_go</code>, <code>lean/Cost.lean</code></p>
+      </div>
+      <div class="card">
+        <h3>Few starts halt: fewer than 4<sup>R + 1</sup> of all x</h3>
+        <p>For every c, fewer than 4<sup>R + 1</sup> of all x halt from round (x, c) within R + 1 rounds. Two starts whose runs make the same kinds of rounds stay in order, and a halt needs 2x &minus; c = 1 or 2, which cannot hold in both. The blank tape gives (4, 11). This counts starts and does not decide the machine.</p>
+        <p class="where"><code>few</code>, <code>halts</code>, <code>runs</code>, <code>lean/Few.lean</code>; <code>count_all</code>, <code>tools/lean/TM/History.lean</code>; counts in <code>py/few.py</code></p>
+      </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
     <div class="cards">
@@ -154,9 +165,9 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>blank_runs_native</code>, <code>lean/Blank.lean</code></p>
       </div>
       <div class="card">
-        <h3>No halt in the first 10<sup>12</sup> steps</h3>
-        <p>A run on blocks of 6 cells that takes the block behind the head along and crosses equal blocks in one move. Every move comes from a table that Lean checks, and the theorem that such a run stands for the machine's own steps holds for any machine. Evaluated by compiled code. It says nothing about later steps.</p>
-        <p class="where"><code>tools/lean/far/Runs.lean</code>, <code>tools/lean/TM/CarryRun.lean</code></p>
+        <h3>No halt in the first 7&middot;10<sup>27</sup> steps</h3>
+        <p>2&middot;10<sup>9</sup> rounds of the round map from blank tape, with their exact step counts added up, evaluated by compiled code: they take 7,418,404,096,563,638,415,230,467,762 steps (7.42&middot;10<sup>27</sup>), all without a halt. About 7 minutes; not part of <code>check.sh</code>.</p>
+        <p class="where"><code>no_halt_long</code>, <code>lean/Long.lean</code>, <code>lean/check_long.sh</code></p>
       </div>
     </div>
     <h3><span class="tag t-cited">cited</span> Cited axiom: an outside Lean proof, assumed here</h3>
@@ -230,8 +241,10 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <h2 id="h-check">Check it yourself</h2>
     <pre><code>. /etc/profile.d/lean.sh      # after scripts/setup-lean.sh
 holdouts/1RB0LD_0RC1RB_0RD0RA_1LE0RD_1LF---_0LA1LA/lean/check.sh
+holdouts/1RB0LD_0RC1RB_0RD0RA_1LE0RD_1LF---_0LA1LA/lean/check_long.sh   # about 7 minutes
 gcc -O2 -o triage tools/c/triage.c &amp;&amp; ./triage 1RB0LD_0RC1RB_0RD0RA_1LE0RD_1LF---_0LA1LA 1000000000
-gcc -O2 -o tmrun tools/c/tmrun.c &amp;&amp; ./tmrun 1RB0LD_0RC1RB_0RD0RA_1LE0RD_1LF---_0LA1LA 1000000000 records 100000 &gt; rec.txt &amp;&amp; python3 holdouts/1RB0LD_0RC1RB_0RD0RA_1LE0RD_1LF---_0LA1LA/py/shape.py rec.txt a=10 &amp;&amp; python3 holdouts/1RB0LD_0RC1RB_0RD0RA_1LE0RD_1LF---_0LA1LA/py/switches.py rec.txt a=10</code></pre>
+gcc -O2 -o tmrun tools/c/tmrun.c &amp;&amp; ./tmrun 1RB0LD_0RC1RB_0RD0RA_1LE0RD_1LF---_0LA1LA 1000000000 records 100000 &gt; rec.txt &amp;&amp; python3 holdouts/1RB0LD_0RC1RB_0RD0RA_1LE0RD_1LF---_0LA1LA/py/shape.py rec.txt a=10 &amp;&amp; python3 holdouts/1RB0LD_0RC1RB_0RD0RA_1LE0RD_1LF---_0LA1LA/py/switches.py rec.txt a=10
+python3 holdouts/1RB0LD_0RC1RB_0RD0RA_1LE0RD_1LF---_0LA1LA/py/few.py bound</code></pre>
   </section>
   <footer>
     <p>Built by <code>tools/pages/build_status.py</code> from <code>holdouts/1RB0LD_0RC1RB_0RD0RA_1LE0RD_1LF---_0LA1LA/status.json</code>; edit that file and rebuild rather than editing this page.</p>

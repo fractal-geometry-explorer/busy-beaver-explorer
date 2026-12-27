@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "bound",
+ "title": "1RB0LE_1LC1RA: no halt in 1.3·10^27 steps, proved",
+ "text": "Lean already proved that 1RB0LE_1LC1RA_1RA1LD_0LC0LA_0RE1RF_0RC--- halts exactly when DeepMind's map stops, but its proved run was only 10^7 steps. Every clause of the map now has an exact step count in Lean, runs of sweeps are taken at once, and 4·10^9 moves from blank tape add up to 1,333,336,303,282,121,933,432,007,842 steps with no halt. The machine stays open; trusted runs of the map go much further (10^41 steps).",
+ "rests": "Lean, native_decide (compiled evaluation of 4·10^9 moves)",
+ "machines": [
+  "1RB0LE_1LC1RA_1RA1LD_0LC0LA_0RE1RF_0RC---"
+ ]
+}

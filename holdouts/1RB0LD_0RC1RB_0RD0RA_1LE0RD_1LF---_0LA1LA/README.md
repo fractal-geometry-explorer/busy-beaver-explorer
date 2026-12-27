@@ -13,8 +13,9 @@ bbchallenge id 12891. One of the six-state holdouts whose halting from blank tap
 
 ## Status
 
-Open. Lean: only the generated files (halting configurations; no halt in 10^4 steps by the kernel, 10^7 by
-`native_decide`). C: no halt in 10^9 steps.
+Open. Lean: the machine halts from blank tape if and only if the orbit of the round map stops
+(`lean/RoundsTM.lean`, kernel), and it does not halt in the first 7·10^27 steps (`lean/Long.lean`: the exact step
+counts of 2·10^9 rounds, `native_decide`; see "Exact step counts" below). C: no halt in 10^9 steps.
 
 ## What it does
 
@@ -25,6 +26,23 @@ Halting: E on a 1, entered only from D on a 0 (writing 1, moving left): a halt i
 
 Growth: 474 side switches in 10^9 steps; after 5·10^8 they are ≈ 0.246·w² steps apart and add ≈ 8 cells each, so
 width ~ t^(1/3) (fitted 0.327; 4,362 cells). `py/shape.py` and `py/switches.py` print all of this from a `tmrun ... records` log.
+
+## Few starts halt (27 December 2026)
+
+The run from blank tape comes to round (4, 11) of the round map `rnext` (`lean/RoundsTM.lean`). One can start at (x, 11) for any x, or at (x, c) for any c, and ask
+how many x lead to a halt.
+
+**Lean (`few`, `lean/Few.lean`, kernel).** For every c and R: of **all** x, fewer than **4^(R + 1)** halt from (x, c) within R + 1 rounds. For x + c ≥ 15 the
+machine does the same (`halts`, `runs`). For example, of the x below 2^1,000,000 fewer than one in 10^12,000 halts within 480,000 rounds.
+
+**Why few halt.** Take x < x' whose runs make the same kinds of rounds: up, down with even c, down with odd c. The first run always has the smaller x and at least
+as large a c (`Ord`). A halt needs 2x − c = 1 or 2, and 2x − c is always smaller in the first run. So the two runs cannot both halt in the same way, and
+at most one start belongs to each history.
+
+**Counts** (`py/few.py late`). Of the 4,096 starts x < 2^12, 18, 162, 853 and 1,508 halt within 10, 100, 1,000 and 10,000 rounds.
+
+The sum x + c grows by only a few per round, so a long tape needs very many rounds to double. The bound speaks about the early part of a run. It counts
+starts and does not say whether x = 4 is one of the rare ones. The machine stays open.
 
 ## Later
 
@@ -79,6 +97,19 @@ x = 0, the `c >= 2x` end, the two `c < 2x-2` ends, and the halts (for `c = 2x-2`
 3 a round, so only rounds with `x + c >= 15` are needed (which leaves out the two small exceptions). So a halt found by the hunt
 is a halt of the machine with no cited step in between.
 
+### Exact step counts and a long proved run (27 December)
+
+Every piece of a round has an exact step count (`lean/RoundRules.lean`), and they add up to closed forms
+(`lean/Cost.lean`, kernel): one turn of the inner loop with k words `111` on the right takes 8k + 7 steps, so a round
+with c >= 2x takes 4j^2 + 14j + 38 steps (x = j + 1; 28 for x = 0), and a round with c = 2h or 2h + 1 below 2x - 2
+takes 4h^2 + 11h + 34 or 4h^2 + 11h + 58 (`rcost`, `round_cost`: the machine goes from `P(x, 0, c)` to the next round
+in exactly that many steps). `go` runs the round map from blank tape and adds up the counts, and `runs_of_go` turns
+the total into a run of the machine (`no_halt_kernel`: 100 rounds take 986,847 steps, so no halt in 900,000, by the kernel). `lean/Long.lean`
+evaluates 2·10^9 rounds with compiled code (`check_long.sh`, about 7 minutes, not part of `check.sh`): they
+take 7,418,404,096,563,638,415,230,467,762 steps, so **the machine does not halt in its first 7·10^27 steps**
+(`no_halt_long`). x + c grows by 3 to 5 a round and a round costs about its square, so n rounds take about n^3
+steps; the 2.08·10^13 rounds of the halt hunt (a trusted C run) correspond to roughly 10^40 steps.
+
 **Random model.** With x uniform in [0, S], a round halts with probability (2/3)/S, so with S about 4.33n the
 expected number of halts in rounds n1..n2 is about 0.154 ln(n2/n1), or **0.35 per tenfold of rounds**: the sum
 diverges, so in this model the machine halts with probability 1, but slowly. The near misses fit the model: in
@@ -128,6 +159,7 @@ python3 holdouts/1RB0LD_0RC1RB_0RD0RA_1LE0RD_1LF---_0LA1LA/py/dm_rounds.py    # 
 
 ```sh
 . /etc/profile.d/lean.sh && holdouts/1RB0LD_0RC1RB_0RD0RA_1LE0RD_1LF---_0LA1LA/lean/check.sh
+holdouts/1RB0LD_0RC1RB_0RD0RA_1LE0RD_1LF---_0LA1LA/lean/check_long.sh   # 2·10^9 rounds with step counts, about 7 minutes
 gcc -O2 -o /tmp/tmrun tools/c/tmrun.c && /tmp/tmrun 1RB0LD_0RC1RB_0RD0RA_1LE0RD_1LF---_0LA1LA 1000000000 records 100000 > /tmp/rec.txt
 python3 holdouts/1RB0LD_0RC1RB_0RD0RA_1LE0RD_1LF---_0LA1LA/py/shape.py /tmp/rec.txt a=10
 python3 holdouts/1RB0LD_0RC1RB_0RD0RA_1LE0RD_1LF---_0LA1LA/py/switches.py /tmp/rec.txt a=10

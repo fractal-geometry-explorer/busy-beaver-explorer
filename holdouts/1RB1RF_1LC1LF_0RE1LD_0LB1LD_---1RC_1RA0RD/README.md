@@ -139,6 +139,28 @@ foregone conclusion. Running the map 1000 times longer would add a chance of the
 does not pay. A proof would have to show that the width at an odd-stretch start never takes one of the values
 2^(t+3) - 2t - 5, a statement about where a chaotic orbit lands, out of reach as it stands.
 
+## Few starts come near a halt (27 December 2026)
+
+The phase map returns again and again to a phase `q m 2 t`. From one such phase to the next it is a simple walk on the pair (m, t):
+
+- t ≥ 2m + 6: a **doubling**, (m, t) → (2m + 3, t − 2m − 4);
+- 1 ≤ t ≤ 2m − 2: an **exchange**, (m, t) → (m − n − 2, 4n + 8) for t = 2n + 1 and (m − n − 2, 4n + 6) for t = 2n + 2;
+- otherwise (t = 0 or −1 ≤ t − 2m ≤ 5): a **close call**. A halt comes only out of a close call.
+
+**Lean (`few`, `lean/Few.lean`, kernel).** For every m and R: of the t with t + 3 < 2^m, fewer than **(10 (m + 2R) + 1)^(R + 1)** lead from `q 0 2 t` to a close
+call within R + 1 rounds. A round is a row of doublings and the turn after it. From every other t the machine makes at least R steps (`runs`).
+For example, of the t below 2^1,000,000 fewer than one in 10^19,000 comes to a close call within 40,000 rounds.
+
+**Why few do.** Take t < t' whose runs make the same kinds of turns. The first run always has the smaller t and at least as large an m, so its t − 2m
+is smaller. A close call fixes t − 2m (or t = 0), so both runs cannot have the same one. At most one start belongs to each history. The proof is shared:
+`tools/lean/TM/HalvingWalk.lean` covers five machines, and `lean/Few.lean` shows that this one follows the walk (`link`).
+
+**Counts** (`../1RB1LE_1RC1RA_0LD1RB_1LE1LD_1RF0LA_---0RE/py/few.py`). Of the 4,096 starts t < 2^12, 4, 12 and 12 halt within 10, 100 and 1,000 phases. The script also checks the walk against the
+phase map and that no two starts with a close call have the same history.
+
+The number 2m + t grows by at most a few per turn, so a long tape needs very many rounds to double. The bound speaks about the early part of a
+run. The real run has had close calls, and the theorem says nothing on what follows them. The machine stays open.
+
 ## Later
 
 - Is there a closed form? In the plain case x = a + 2 doubles; the rebounds look like a reflection with modulus

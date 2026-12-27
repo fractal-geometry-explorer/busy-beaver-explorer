@@ -101,6 +101,12 @@ build "$HERE" TM/RLEIff.lean
 # TM.Tiling (sweep transducers as checked tilings) is imported directly too.
 echo "== tools/lean/TM/Tiling.lean"
 build "$HERE" TM/Tiling.lean
+# TM.GapQueue (maps that read low digits and write one digit at the top, run with a queue) is imported directly too.
+echo "== tools/lean/TM/GapQueue.lean"
+build "$HERE" TM/GapQueue.lean
+# TM.GapQueueLong (the same for maps that now and then read very many digits) is imported directly too.
+echo "== tools/lean/TM/GapQueueLong.lean"
+build "$HERE" TM/GapQueueLong.lean
 # TM.Untouched (machines that can only halt on untouched tape) is imported directly too.
 echo "== tools/lean/TM/Untouched.lean"
 build "$HERE" TM/Untouched.lean
@@ -151,6 +157,9 @@ build "$HERE" TM/History.lean
 # TM.PairWalk (a walk on pairs with doublings, counted with TM.History) is imported directly too.
 echo "== tools/lean/TM/PairWalk.lean"
 build "$HERE" TM/PairWalk.lean
+# TM.HalvingWalk (a walk on two numbers shared by five machines, counted with TM.History) is imported directly too.
+echo "== tools/lean/TM/HalvingWalk.lean"
+build "$HERE" TM/HalvingWalk.lean
 # TM.SameTable (the same table with the states renamed, or in a mirror, started in another state) is imported directly too.
 echo "== tools/lean/TM/SameTable.lean"
 build "$HERE" TM/SameTable.lean
@@ -178,6 +187,11 @@ build "$HERE" TM/CarryRun.lean
 # TM.Memo (a memoized run on a tree of blocks, for counters nested in counters) is imported directly too.
 echo "== tools/lean/TM/Memo.lean"
 build "$HERE" TM/Memo.lean
+# TM.SymFact, TM.SymRun (a run with the lengths of long runs as unknowns, repeated patterns taken at once) are imported directly too.
+echo "== tools/lean/TM/SymFact.lean"
+build "$HERE" TM/SymFact.lean
+echo "== tools/lean/TM/SymRun.lean"
+build "$HERE" TM/SymRun.lean
 # TM.DfaPairExit (the same with exits: a halt comes only after an exit) is imported directly too.
 echo "== tools/lean/TM/DfaPairExit.lean"
 build "$HERE" TM/DfaPairExit.lean
@@ -219,6 +233,9 @@ build "$HERE" TM/SubTripleCount.lean
 # TM.ClimbRun (a word next to a run of ones kept as a number, for the climbing-run pair) is imported directly too.
 echo "== tools/lean/TM/ClimbRun.lean"
 build "$HERE" TM/ClimbRun.lean
+# TM.DigitVisit (counters on digit words, many visits at once) is imported directly too.
+echo "== tools/lean/TM/DigitVisit.lean"
+build "$HERE" TM/DigitVisit.lean
 if [ $# -eq 0 ]; then
   mkdir -p "$HERE/out/Test"
   for f in BB2 BB4 Loop2 Loop2Cert Examples ListFrame Sync Cycle PdsBB4 Cover DfaPair; do

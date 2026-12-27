@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "bound",
+ "title": "Lists of head visits checked block by block: 121 rounds of a holdout in Lean",
+ "text": "1RB1LE_0RC0RB_1RD1RF_1LA0LE_0LD0LB_---0RD visits places of its tape more than 10^8,980 times in one round, but the visits come in a few repeating patterns. A new Lean checker, proved for every machine, follows such lists of visits from block to block. It gives no halt in the first 10^8,980 steps (10^9 before). An unchecked run had reached 10^22,175. The machine stays open.",
+ "rests": "Lean with native_decide (HalvesFar.lean); the checker itself by the kernel",
+ "machines": [
+  "1RB1LE_0RC0RB_1RD1RF_1LA0LE_0LD0LB_---0RD"
+ ]
+}

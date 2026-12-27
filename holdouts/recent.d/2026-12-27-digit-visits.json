@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "structure",
+ "title": "Counters on words of pairs: two machines run past 10^4450 and 10^295 steps in Lean",
+ "text": "The tape of 1RB1LF_1LC1RB_1LE1LD_1LB0RD_1LF---_1LA0LA and 1RB1LF_1LC1RB_1LF1LD_1LE0RD_1LB---_1LA0LA is a word, and each visit of the growing end applies one recursive map to it. Lean now has that map for every word, and a program that makes any number of visits at once, level by level. The first machine makes 10^4450 steps from blank tape without halting, the second 10^295. Before, the longest runs proved in Lean had 10^14 and 10^15 steps. Both machines stay open: a halt can only come from one of the rare visits that reach the right end, and the program stops before the next of these.",
+ "rests": "Lean with native_decide (no_halt_10_4450, no_halt_10_295); the recursion and the program are proved in the kernel",
+ "machines": [
+  "1RB1LF_1LC1RB_1LE1LD_1LB0RD_1LF---_1LA0LA",
+  "1RB1LF_1LC1RB_1LF1LD_1LE0RD_1LB---_1LA0LA"
+ ]
+}

@@ -2,7 +2,8 @@ import Tokens
 
 /-! The count rules of the round map (`py/roundmap.py`), for every number of calls, from the one-call rules of
 `Tokens.lean`.  `Seg ins outs w w'`: whatever the left side, if it answers the calls `outs` then the token `w`
-in front of it answers the calls `ins` and becomes `w'` (the form of busycoq PR 48).  `pw n cs` is `cs` repeated
+in front of it answers the calls `ins` and becomes `w'` (the form of busycoq PR 48), with at least one step more
+for each call of `ins`.  `pw n cs` is `cs` repeated
 `n` times.  Tokens are read from the head outwards: V = 1100, K = 00, Q = 10; Vp = 0110, Kp = 01, W = 0001,
 Wp = 0101 are the forms they take during a round. -/
 
@@ -11,7 +12,7 @@ namespace H130046
 open TM
 
 def Seg (ins outs : List Call) (w w' : List Bool) : Prop :=
-  ∀ L L', Side outs L L' → Side ins (app w L) (app w' L')
+  ∀ n L L', Side outs n L L' → Side ins (n + ins.length) (app w L) (app w' L')
 
 /-- `cs` repeated `n` times. -/
 def pw : Nat → List Call → List Call
@@ -35,16 +36,15 @@ theorem pw_succ_right (m : Nat) (cs : List Call) : pw (m + 1) cs = pw m cs ++ cs
   rw [pw_add]; simp [pw]
 
 theorem Seg.nil (w : List Bool) : Seg [] [] w w := by
-  intro L L' h
-  simp [Side] at h
-  subst h
-  rfl
+  rintro n L L' ⟨rfl, rfl⟩
+  exact ⟨rfl, rfl⟩
 
 theorem Seg.comp {i₁ o₁ i₂ o₂ : List Call} {w₁ w₂ w₃ : List Bool} (h₁ : Seg i₁ o₁ w₁ w₂) (h₂ : Seg i₂ o₂ w₂ w₃) :
     Seg (i₁ ++ i₂) (o₁ ++ o₂) w₁ w₃ := by
-  intro L L'' h
-  obtain ⟨L', ha, hb⟩ := Side.split h
-  exact Side.append (h₁ L L' ha) (h₂ L' L'' hb)
+  intro n L L'' h
+  obtain ⟨a, b, L', rfl, ha, hb⟩ := Side.split h
+  rw [List.length_append, show a + b + (i₁.length + i₂.length) = a + i₁.length + (b + i₂.length) by omega]
+  exact Side.append (h₁ a L L' ha) (h₂ b L' L'' hb)
 
 theorem Seg.pow {i o : List Call} {w : List Bool} (h : Seg i o w w) (n : Nat) : Seg (pw n i) (pw n o) w w := by
   induction n with
@@ -56,37 +56,35 @@ theorem Seg.congr {i o i' o' : List Call} {w w' : List Bool} (hi : i = i') (ho :
 
 /-! One call. -/
 
-theorem segC {t : St} {c : Call} (hc : ∀ l l', c.holds l l' ↔ CallC t l l') {o : List Call} {w w' : List Bool}
-    (h : ∀ L0 M, Side o L0 M → CallC t (app w L0) (app w' M)) : Seg [c] o w w' := by
-  intro L L' hs
-  exact ⟨app w' L', (hc _ _).2 (h L L' hs), rfl⟩
+theorem segC {t : St} {c : Call} (hc : ∀ n l l', c.holds n l l' ↔ CallC n t l l') {o : List Call} {w w' : List Bool}
+    (h : ∀ n L0 M, Side o n L0 M → CallC (n + 1) t (app w L0) (app w' M)) : Seg [c] o w w' := by
+  intro n L L' hs
+  exact ⟨n + 1, 0, rfl, app w' L', (hc _ _ _).2 (h n L L' hs), rfl, rfl⟩
 
 theorem segD {o : List Call} {w w' : List Bool}
-    (h : ∀ L0 M, Side o L0 M → CallD (app w L0) (app w' M)) : Seg [.d] o w w' := by
-  intro L L' hs
-  exact ⟨app w' L', h L L' hs, rfl⟩
+    (h : ∀ n L0 M, Side o n L0 M → CallD (n + 1) (app w L0) (app w' M)) : Seg [.d] o w w' := by
+  intro n L L' hs
+  exact ⟨n + 1, 0, rfl, app w' L', h n L L' hs, rfl, rfl⟩
 
-theorem hA : ∀ l l', Call.ca.holds l l' ↔ CallC .A l l' := fun _ _ => Iff.rfl
-theorem hB : ∀ l l', Call.cb.holds l l' ↔ CallC .B l l' := fun _ _ => Iff.rfl
-
-theorem sideNil (L : Tape) : Side [] L L := rfl
+theorem hA : ∀ n l l', Call.ca.holds n l l' ↔ CallC n .A l l' := fun _ _ _ => Iff.rfl
+theorem hB : ∀ n l l', Call.cb.holds n l l' ↔ CallC n .B l l' := fun _ _ _ => Iff.rfl
 
 theorem seg_K_c : Seg [.ca] [] [false, false] [false, true] :=
-  segC hA (fun _ _ h => by cases h; exact tok_K_c _)
+  segC hA (fun _ _ _ h => by obtain ⟨rfl, rfl⟩ := h; exact tok_K_c _)
 theorem seg_W_c : Seg [.ca] [] [false, false, false, true] [false, true, false, true] :=
-  segC hA (fun _ _ h => by cases h; exact tok_W_c _)
-theorem seg_Kp_cA : Seg [.ca] [.ca] [false, true] [false, false] := segC hA tok_Kp_cA
-theorem seg_Kp_cB : Seg [.ca] [.cb, .cb] [false, true] [false, true] := segC hA tok_Kp_cB
-theorem seg_Q_cA : Seg [.cb] [.ca] [true, false] [true, false] := segC hB tok_Q_cA
-theorem seg_Q_cB : Seg [.ca] [.cb] [true, false] [false, true] := segC hA tok_Q_cB
-theorem seg_V_cA : Seg [.ca] [.d, .ca, .ca] [true, true, false, false] [false, true, true, false] := segC hA tok_V_cA
-theorem seg_V_cB : Seg [.ca] [.d, .cb] [true, true, false, false] [false, false, false, true] := segC hA tok_V_cB
-theorem seg_Vp_cA : Seg [.ca] [.ca, .ca] [false, true, true, false] [false, true, true, false] := segC hA tok_Vp_cA
-theorem seg_Wp_cB : Seg [.ca] [.cb, .cb] [false, true, false, true] [false, false, false, true] := segC hA tok_Wp_cB
+  segC hA (fun _ _ _ h => by obtain ⟨rfl, rfl⟩ := h; exact tok_W_c _)
+theorem seg_Kp_cA : Seg [.ca] [.ca] [false, true] [false, false] := segC hA (fun _ => tok_Kp_cA)
+theorem seg_Kp_cB : Seg [.ca] [.cb, .cb] [false, true] [false, true] := segC hA (fun _ => tok_Kp_cB)
+theorem seg_Q_cA : Seg [.cb] [.ca] [true, false] [true, false] := segC hB (fun _ => tok_Q_cA)
+theorem seg_Q_cB : Seg [.ca] [.cb] [true, false] [false, true] := segC hA (fun _ => tok_Q_cB)
+theorem seg_V_cA : Seg [.ca] [.d, .ca, .ca] [true, true, false, false] [false, true, true, false] := segC hA (fun _ => tok_V_cA)
+theorem seg_V_cB : Seg [.ca] [.d, .cb] [true, true, false, false] [false, false, false, true] := segC hA (fun _ => tok_V_cB)
+theorem seg_Vp_cA : Seg [.ca] [.ca, .ca] [false, true, true, false] [false, true, true, false] := segC hA (fun _ => tok_Vp_cA)
+theorem seg_Wp_cB : Seg [.ca] [.cb, .cb] [false, true, false, true] [false, false, false, true] := segC hA (fun _ => tok_Wp_cB)
 theorem seg_K_d : Seg [.d] [] [false, false] [true, false] :=
-  segD (fun _ _ h => by cases h; exact tok_K_d _)
-theorem seg_Q_d : Seg [.d] [.d] [true, false] [false, false] := segD tok_Q_d
-theorem seg_V_d : Seg [.d] [.d, .d] [true, true, false, false] [true, true, false, false] := segD tok_V_d
+  segD (fun _ _ _ h => by obtain ⟨rfl, rfl⟩ := h; exact tok_K_d _)
+theorem seg_Q_d : Seg [.d] [.d] [true, false] [false, false] := segD (fun _ => tok_Q_d)
+theorem seg_V_d : Seg [.d] [.d, .d] [true, true, false, false] [true, true, false, false] := segD (fun _ => tok_V_d)
 
 /-! D-units: V doubles them, K and Q are a binary digit they are added to (K = 0, Q = 1). -/
 

@@ -1,0 +1,9 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "progress",
+ "title": "One flipped cell: which open machines go on halting?",
+ "text": "One cell of the tape at step 10^6 was flipped, 200 times for each of 448 open and 154 decided machines, and each run was followed to step 10^8. Halts after step 10^7 turn up in 52% of the machines proved to halt, in 13% of those proved never to halt, and in 15% of the open ones. The open machines with the most late halts all have a model or a hunt already, so no neglected machine stands out as a likely halter.",
+ "rests": "trusted computation (C); 143 halts repeated cell by cell",
+ "machines": []
+}

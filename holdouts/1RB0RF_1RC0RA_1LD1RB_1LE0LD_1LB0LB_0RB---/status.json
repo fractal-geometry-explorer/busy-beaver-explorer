@@ -48,9 +48,9 @@
   },
   {
    "level": "native",
-   "title": "No halt in the first 10<sup>415</sup> steps",
-   "text": "A run that remembers what the head does in each part of the tape it has met before. The tape is a tree of blocks of 8 cells, so counters inside counters are crossed one digit at a time. Every remembered run carries its proof, and the theorem holds for any machine. Evaluated by compiled code. It says nothing about later steps.",
-   "where": "<code>tools/lean/far/Runs.lean</code>, <code>tools/lean/TM/Memo.lean</code>"
+   "title": "No halt in the first 10<sup>3,616,500</sup> steps (97 rounds of the proved round map)",
+   "text": "The round map of this table, proved for every word, is run for 97 rounds from the first round word <code>VQQ</code>; the last one starts from a word of 35,319,238 tokens. The program (<code>RoundFast.lean</code>, proved to follow the machine) goes over the word with the two counts, which have millions of binary digits, and handles them in blocks, because a token sees only their low digits. Each round is proved to take more steps than the number of calls into its tokens, and the largest count of the last round alone gives 10<sup>3,616,500</sup> steps. Evaluated by <code>native_decide</code> with compiled code loaded. This is a bounded run and says nothing about later rounds.",
+   "where": "<code>startE_still_running</code>, <code>holdouts/1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC0LF_0LC---/lean/RoundFar.lean</code> (<code>check_big.sh</code> there), <code>RoundFast.lean</code>"
   },
   {
    "level": "kernel",
@@ -146,7 +146,8 @@
  "check": [
   ". /etc/profile.d/lean.sh      # after scripts/setup-lean.sh",
   "holdouts/1RB0RF_1RC0RA_1LD1RB_1LE0LD_1LB0LB_0RB---/lean/check.sh",
-  "gcc -O2 -o tmrun tools/c/tmrun.c && ./tmrun 1RB0RF_1RC0RA_1LD1RB_1LE0LD_1LB0LB_0RB--- 20000000000 at B R 100000"
+  "gcc -O2 -o tmrun tools/c/tmrun.c && ./tmrun 1RB0RF_1RC0RA_1LD1RB_1LE0LD_1LB0LB_0RB--- 20000000000 at B R 100000",
+  "holdouts/1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC0LF_0LC---/lean/check_big.sh      # the 97 rounds of all four machines with this table"
  ],
  "explainer": {
   "lede": "Nobody knows. Started on a blank tape, this machine writes a word of blocks of 1s whose last block grows by 2 at every record while the time between records doubles; it could only stop during rare rebuilds of the left end of the word, and none of the few seen so far did.",
@@ -158,7 +159,12 @@
    },
    {
     "level": "native",
-    "value": "10<sup>415</sup> steps",
+    "value": "10<sup>3,616,500</sup> steps",
+    "text": "No halt, proved in Lean: 97 rounds of the proved round map (compiled evaluation)."
+   },
+   {
+    "level": "native",
+    "value": "10<sup>7</sup> steps",
     "text": "No halt, proved in Lean; the first 10,000 by the kernel alone."
    },
    {

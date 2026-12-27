@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "structure",
+ "title": "The counter with timers comes down to one map on its timers, proved in Lean",
+ "text": "1RB1RE_1LC0RF_1LA0LD_1LE1LC_0RA0LC_1RA--- runs a base-4 counter whose digits carry timers. Lean now proves the whole run as one map on the digits and their timers: all ordinary sweeps up to the next event at once, then the event in closed form (an overflow, a top merge, one of four fusions of two digits, or the rare fusion whose carry runs off the top). If the map never gets stuck, the machine never halts. The Python version of the map matches the simulator at all 1,677 events up to 10^300 steps and does not get stuck up to about 10^13,194 steps. The machine stays open: what is left is the arithmetic statement that the map never gets stuck.",
+ "rests": "Lean, kernel only (not_halts_of_keymap); the run of the map past 10^300 steps rests on Python",
+ "machines": [
+  "1RB1RE_1LC0RF_1LA0LD_1LE1LC_0RA0LC_1RA---"
+ ]
+}

@@ -13,7 +13,8 @@
  "asof": "Status as of 27 December 2026.",
  "verdict": [
   "<b>The question is open.</b> Counting the steps of the map, Lean proves no halt in the first 10<sup>28</sup> steps (<code>no_halt_long</code>, <code>native_decide</code>). Every time the head reaches a new cell on the right in state B the tape is <code>S(c, a, b) = (10)^c 1^a 0 (10)^b 1 B&gt;0</code>, and a three-line rule (checked against direct simulation) gives the next one: the right block doubles while the pool can pay, a carry turns a pair of the left block into pool, and when the left block is empty the pool becomes the new left block (a reset). With u = b + 1 and v = a/2 + b + 2 this is exactly a doubling map, u ↦ 2u modulo v, whose modulus grows by one at every operation; c counts the wrap-arounds left before the next reset. The machine halts iff a reset happens with 2u = v exactly, and this equivalence is now a theorem checked by Lean's kernel, for the exact map and from blank tape, with nothing about the run assumed.",
-  "<b>Why a halt is unlikely.</b> The exact map run for 10<sup>11</sup> operations (5·10<sup>10</sup> visits, far beyond 10<sup>30</sup> machine steps) makes 54 resets, none halting; the left block now has tens of billions of pairs. At a reset 2u − v is spread over about v/2 values and one of them halts; the moduli grow geometrically from reset to reset, so the chance of any later halt is about 10<sup>−10</sup>. That same growth makes resets logarithmically rare (reset k needs about 1.47<sup>k</sup> operations), and the doubling map has no known shortcut or invariant, so neither a much longer run nor a proof is in sight."
+  "<b>Why a halt is unlikely.</b> The exact map run for 10<sup>11</sup> operations (5·10<sup>10</sup> visits, far beyond 10<sup>30</sup> machine steps) makes 54 resets, none halting; the left block now has tens of billions of pairs. At a reset 2u − v is spread over about v/2 values and one of them halts; the moduli grow geometrically from reset to reset, so the chance of any later halt is about 10<sup>−10</sup>. That same growth makes resets logarithmically rare (reset k needs about 1.47<sup>k</sup> operations), and the doubling map has no known shortcut or invariant, so neither a much longer run nor a proof is in sight.",
+  "<b>Halting starts are rare, and that is proved.</b> Of the visits S(0, 4, b) with b below 2<sup>1,000,000</sup>, fewer than one in 10<sup>21,000</sup> leads to a halt within 400,000 operations of the doubling map (Lean, kernel). The blank tape leads to b = 1, and the theorem does not decide that one."
  ],
  "halting_odds": {
   "asof": "6 December 2026",
@@ -24,7 +25,7 @@
   "route": "proof",
   "target": "exact",
   "model": "At a reset 2u - v is one of about v/2 values; moduli at resets grow by about 1.47.",
-  "proof": "Two growing numbers must coincide exactly; no congruence can exclude that, so a proof needs control of sizes along a chaotic orbit (Collatz-hard).",
+  "proof": "Two growing numbers must coincide exactly; no congruence can exclude that, so a proof needs control of sizes along a chaotic orbit (Collatz-hard). Lean bounds the number of starts (0, u, u + 3) that halt within R + 1 operations by 5^(R + 1) (few, lean/Few.lean); nothing is proved about u = 2.",
   "basis": "status claim 'A later halt has probability about 10^-10'"
  },
  "claims": [
@@ -95,6 +96,12 @@
    "where": "<code>F_op</code>, <code>orbit_op</code>, <code>op_kernel</code>, <code>op_native</code>, <code>lean/Doubling.lean</code>"
   },
   {
+   "level": "kernel",
+   "title": "Few starts halt: fewer than 5<sup>R + 1</sup> of all u",
+   "text": "Of all starts (0, u, u + 3) of the doubling map, that is of all visits S(0, 4, u &minus; 1), fewer than 5<sup>R + 1</sup> halt within R + 1 operations. Two starts whose runs make the same kinds of operations stay in order, so 2u = v cannot hold in both. The blank tape gives u = 2. This counts starts and does not decide the machine.",
+   "where": "<code>few</code>, <code>halts_from_iff</code>, <code>ord_step</code>, <code>lean/Few.lean</code>; <code>count_all</code>, <code>tools/lean/TM/History.lean</code>; counts in <code>py/few.py</code>"
+  },
+  {
    "level": "trusted",
    "title": "54 resets, no halt",
    "text": "The doubling map in C (the same first 50,000 visits and the same resets as the Python model) runs 10<sup>11</sup> operations, 50,000,165,924 visits, 54 resets, without a halt. Reset 54 happens at v = 35,143,437,691 with 2u − v = 1,095,845,857 and makes a left block of 34,047,591,832. The smallest (2u − v)/v at a reset is 0.028 (reset 11).",
@@ -124,7 +131,8 @@
   "holdouts/1RB1RA_0LC0RE_1LF1LD_1LA0LA_1LC1RB_---1LC/lean/check.sh",
   "holdouts/1RB1RA_0LC0RE_1LF1LD_1LA0LA_1LC1RB_---1LC/lean/check_long.sh    # no_halt_long, about 35 minutes",
   "python3 holdouts/1RB1RA_0LC0RE_1LF1LD_1LA0LA_1LC1RB_---1LC/py/model.py check && python3 holdouts/1RB1RA_0LC0RE_1LF1LD_1LA0LA_1LC1RB_---1LC/py/model.py resets 1e8",
-  "gcc -O2 -o odo holdouts/1RB1RA_0LC0RE_1LF1LD_1LA0LA_1LC1RB_---1LC/c/odo.c && ./odo 100000000000      # about 8 minutes"
+  "gcc -O2 -o odo holdouts/1RB1RA_0LC0RE_1LF1LD_1LA0LA_1LC1RB_---1LC/c/odo.c && ./odo 100000000000      # about 8 minutes",
+  "python3 holdouts/1RB1RA_0LC0RE_1LF1LD_1LA0LA_1LC1RB_---1LC/py/few.py bound"
  ],
  "explainer": {
   "lede": "Nobody knows whether it halts. The tape is an odometer with three wheels: a fast one that doubles, a middle one that ticks down, and a slow one that resets. In numbers it doubles a counter u modulo a modulus v that grows by one each time. The machine can only halt at a reset, and only if the doubling lands exactly on v at that moment. In 54 resets that has never happened, and the target keeps getting smaller. Below, each level of that description has its own interactive picture, and at the end the whole question is one five-line definition.",
@@ -797,6 +805,17 @@
      "  plot();",
      "})();",
      "</script>"
+    ]
+   },
+   {
+    "id": "few",
+    "eyebrow": "27 December 2026",
+    "heading": "Few starts lead to a halt",
+    "html": [
+     "<p>The blank tape leads to the doubling map with u = 2 and v = 5. One can also start it with any u and v = u + 3, and ask how many of these starts halt.</p>",
+     "<p>Take two starts whose runs do the same kinds of things in the same order: doublings, carries, resets. The smaller u then stays the smaller one, and its distance to v stays at least as large. A halt needs that distance to be exactly u. This cannot happen in both runs, so each history belongs to at most one halting start.</p>",
+     "<p>There are only four kinds of operations, so there are few histories. Lean adds them up: of all u, fewer than 5<sup>n</sup> halt within n operations. Of the u below 2<sup>1,000,000</sup>, that is fewer than one in 10<sup>21,000</sup> within 400,000 operations.</p>",
+     "<p>A computer count finds that 8 of the starts below 2<sup>14</sup> halt within 400 operations. This counts starts. The machine itself has the start u = 2, and no proof says that it is not one of the rare ones.</p>"
     ]
    },
    {

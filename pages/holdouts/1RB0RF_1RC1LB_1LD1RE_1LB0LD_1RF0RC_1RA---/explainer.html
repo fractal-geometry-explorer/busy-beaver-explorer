@@ -192,7 +192,7 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
 <div class="wrap">
 <header class="hero">
   <p class="crumb"><a href="../index.html">Busy Beaver Explorer</a> / holdouts / 1RB0RF_1RC1LB_1LD1RE_1LB0LD_1RF0RC_1RA--- / explained</p>
-  <span class="eyebrow">A 6-state Busy Beaver machine · Status as of 26 December 2026.</span>
+  <span class="eyebrow">A 6-state Busy Beaver machine · Status as of 27 December 2026.</span>
   <h1>Does this machine ever halt?</h1>
   <p class="machine-id">1RB0RF_1RC1LB_1LD1RE_1LB0LD_1RF0RC_1RA---</p>
   <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
@@ -201,7 +201,7 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
     <div class="fact"><span class="ev c">Computed</span><b>3.31&middot;10<sup>165</sup> steps</b><span class="small">No halt (chain2x, F08/shift-overflow screen); the deepest run in the ledger below.</span></div>
     <div class="fact"><span class="ev k">Kernel</span><b>digits 0 and 1</b><span class="small">A halt needs a number with only these digits in base 4.</span></div>
     <div class="fact"><span class="ev c">Computed</span><b>10<sup>9</sup> rebuilds</b><span class="small">No such number, more than 10<sup>2,570,000,000</sup> steps.</span></div>
-    <div class="fact"><span class="ev n">native_decide</span><b>2<sup>850,000</sup> steps</b><span class="small">No halt, checked in Lean through the proved map.</span></div>
+    <div class="fact"><span class="ev n">native_decide</span><b>10<sup>772,000,000</sup> steps</b><span class="small">No halt, checked in Lean: 300,000,000 rebuilds.</span></div>
     <div class="fact"><span class="ev c">Computed</span><b>L = 8, Z = 273</b><span class="small">A made-up number of this kind, from which the machine halts.</span></div>
   </div>
   <div class="else" aria-label="Other proofs and outside reports">
@@ -336,7 +336,7 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
 <section id="ledger">
   <span class="eyebrow">What is known</span>
   <h2>Every result, by what it rests on</h2>
-  <div class="col"><p>Status as of 26 December 2026. The same list as the <a href="proof-status.html">proof-status page</a>, built from the same file.</p></div>
+  <div class="col"><p>Status as of 27 December 2026. The same list as the <a href="proof-status.html">proof-status page</a>, built from the same file.</p></div>
   <div class="lfilter" role="group" aria-label="Filter by evidence level">
     <button type="button" data-f="all" aria-pressed="true">All</button>
     <button type="button" data-f="kernel" aria-pressed="false">Kernel</button>
@@ -359,6 +359,7 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
     <div class="litem" data-level="kernel"><div><span class="ev k">Kernel</span><div class="w"><code>halts_needs_low</code>, <code>lean/Rebuild.lean</code></div></div><div><b>What a halt needs</b><p>If the machine halts from blank tape, some number Z of the orbit of (6, 61) under this map has only the digits 0 and 1 in base 4. Not the other way round: from such a number the machine may also loop or go on.</p></div></div>
     <div class="litem" data-level="kernel"><div><span class="ev k">Kernel</span><div class="w"><code>far_kernel</code>, <code>lean/Rebuild.lean</code></div></div><div><b>No halt in the first 2<sup>8,000</sup> steps</b><p>1,000 rebuilds of the map, evaluated by Lean's kernel (more than 10<sup>2,400</sup> steps).</p></div></div>
     <div class="litem" data-level="native"><div><span class="ev n">native_decide</span><div class="w"><code>far_native</code>, <code>lean/RebuildRun.lean</code></div></div><div><b>No halt in the first 2<sup>850,000</sup> steps</b><p>100,000 rebuilds, evaluated by compiled code (more than 10<sup>255,000</sup> steps).</p></div></div>
+    <div class="litem" data-level="native"><div><span class="ev n">native_decide</span><div class="w"><code>stepQ_ok</code>, <code>lean/Queue.lean</code>; <code>far_queue_native</code>, <code>lean/QueueRun.lean</code></div></div><div><b>No halt in the first 2<sup>2,567,000,000</sup> steps</b><p>More than 10<sup>772,000,000</sup> steps. The number Z is kept as a queue of the gaps between its 1s, so a rebuild costs a few operations whatever the length of Z; one step of the queue is proved to be the map on the number. 300,000,000 rebuilds, evaluated by compiled code in 3 minutes.</p></div></div>
     <div class="litem" data-level="trusted"><div><span class="ev c">Computed</span><div class="w"><code>c/rebuild_queue.cpp</code>, <code>py/rebuild_map.py</code> (<code>queue</code>)</div></div><div><b>1,000,000,000 rebuilds without a halt</b><p>Z behaves as a queue of bits, so a rebuild costs a few operations however long Z is. After 10<sup>9</sup> rebuilds L = 8,558,114,276, so the machine has made more than 10<sup>2,570,000,000</sup> steps. The most digits read in one rebuild were 1,845; a halt would need billions. The program gives the same L as the map on whole numbers after each of the first 10,000 rebuilds. The map is proved, the program is not.</p></div></div>
     <div class="litem" data-level="trusted"><div><span class="ev c">Computed</span><div class="w"><code>c/run_from.c</code> (<code>8 273 60000000000</code>), <code>py/rebuild_map.py</code> (<code>low 24</code>)</div></div><div><b>A made-up number of this kind does halt</b><p>From the tape of L = 8, Z = 273 (base 4: 10101) the machine halts after 10,412,063,876 steps, run cell by cell. Following the rules on for all such numbers with top bit 24, 330 of 2,048 halt, one loops and the rest go on. So the form of the tape alone does not decide the machine.</p></div></div>
     <div class="litem" data-level="heuristic"><div><span class="ev h">Heuristic</span><div class="w"><code>holdouts/1RB0RF_1RC1LB_1LD1RE_1LB0LD_1RF0RC_1RA---/py/model.py</code> (<code>run 3792</code>), <code>c/trans.c</code></div></div><div><b>3,792 rebuilds without a halt (November, now replaced)</b><p>A run that takes the regular sub-rounds by arithmetic (any number at once, with the two rules above) and gives everything else to the machine itself, cell by cell: the transient after each single block. It passes 3,792 rebuilds; by then the counter has made more than 2<sup>31,736</sup> sub-rounds, so the machine more than 10<sup>9,553</sup> steps. A halt could only be found by the direct part and none was. The arithmetic part rests on the two rules above for all sizes, which are checked, not proved. The run stops there for a practical reason. Some transients contain a second kind of regular stretch (observed, not modelled): the block before the last one is 2l/5 + 1 instead of 1, the list counts the sub-rounds upwards in binary instead of downwards, and a gap of the zone of 5q + 4 cells is used up in about 2<sup>q+1</sup> sub-rounds. The 1,504th transient has one with q = 24, which the run simulates cell by cell (about 10<sup>9</sup> steps); after rebuild 3,792 comes one that is too long for that.</p></div></div>
@@ -369,6 +370,7 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
   <h2>Commands</h2>
   <pre><code>. /etc/profile.d/lean.sh      # after scripts/setup-lean.sh
 holdouts/1RB0RF_1RC1LB_1LD1RE_1LB0LD_1RF0RC_1RA---/lean/check.sh
+holdouts/1RB0RF_1RC1LB_1LD1RE_1LB0LD_1RF0RC_1RA---/lean/check_queue.sh     # the 300,000,000 rebuilds, 3 minutes, 7 GB
 gcc -O2 -o triage tools/c/triage.c &amp;&amp; ./triage 1RB0RF_1RC1LB_1LD1RE_1LB0LD_1RF0RC_1RA--- 1000000000
 python3 holdouts/1RB0RF_1RC1LB_1LD1RE_1LB0LD_1RF0RC_1RA---/py/model.py check 400000     # machine against model, sub-round by sub-round
 python3 holdouts/1RB0RF_1RC1LB_1LD1RE_1LB0LD_1RF0RC_1RA---/py/model.py rounds           # round ends after the first rebuild against a direct run

@@ -66,6 +66,7 @@ Not proved.
 |---|---|---|
 | kernel | the halting configurations (F1); no halt in 10⁴ steps | `lean/Blank.lean` (generated) |
 | native | no halt in 10⁷ steps | `lean/Blank.lean` |
+| native | no halt in the first 10^30,000 steps, by the checked accelerated simulator (5 min) | `lean/RSimLong.lean`, `rsim_long` (`lean/check_big.sh`) |
 | trusted | the two rules above hold at every blank-run event where they apply, up to 1.4·10¹⁰ steps (7 cases) | `py/events.py blank 1.4e10` |
 | trusted | X(2k+1) → Z, and three Z rules (3,060 cases with the two earlier rules) | `py/listrules.py 40` |
 | kernel | the run is the sweep transducer of the fourth pass; it halts iff the frame map reaches F reading 1 | `lean/Sweeps.lean`, `halts_iff` |
@@ -75,6 +76,7 @@ Not proved.
 
 ```sh
 . /etc/profile.d/lean.sh && holdouts/1RB0LA_0RC1RD_0LD1RE_1LA0RF_0RD0LD_1RD---/lean/check.sh
+holdouts/1RB0LA_0RC1RD_0LD1RE_1LA0RF_0RD0LD_1RD---/lean/check_big.sh    # 10^30,000 steps, 5 min
 python3 holdouts/1RB0LA_0RC1RD_0LD1RE_1LA0RF_0RD0LD_1RD---/py/events.py blank 1.4e10    # 2 min
 ```
 

@@ -83,10 +83,10 @@ theorem src1 (L R : Tape) : steps 7 ⟨L, app [true, false, false, false, false]
 theorem src2 (L R : Tape) : steps 1 ⟨L, app [true, true, true, false, false] R, .A⟩
     = some ⟨tail L, cons (L 0) (app [false, true, true, false, false] R), .E⟩ := rfl
 
-/-- One bit: the left tape answers `c d e e` with `D A F A`, and the right part gains a block. -/
+/-- One bit: the left tape answers `c d e e` with `D A F A`, and the right part gains a block. It takes at least `16 n + 60` steps. -/
 theorem round (L0 L1 L2 L3 L4 : Tape) (n : Nat) (h1 : Ans .C .D L0 L1) (h2 : Ans .D .A L1 L2)
     (h3 : Ans .E .F L2 L3) (h4 : Ans .E .A L3 L4) :
-    ∃ k, 0 < k ∧ steps k (cfgR L0 n) = some (cfgR L4 (n + 1)) := by
+    ∃ k, 16 * n + 60 ≤ k ∧ steps k (cfgR L0 n) = some (cfgR L4 (n + 1)) := by
   obtain ⟨k1, a1⟩ := h1 (app [true, false, false, false, false] (Rn n))
   obtain ⟨k2, a2⟩ := h2 (app [true, true, true, false, false] (Rn n))
   obtain ⟨k3, a3⟩ := h3 (app [false, true, true, false, false] (Rn n))

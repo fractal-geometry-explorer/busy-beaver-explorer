@@ -6,13 +6,14 @@ turns the margin X into 2^sl X - co.  While it stays at least 4, the old tape is
 
     python3 read_cost.py margin A 16   # the margin along the first 120 tokens of each round of start A (or E): about 50 s
     python3 read_cost.py ends          # clusters that end in 3.3 against the a's, d's and F's of the tape before
+    python3 read_cost.py near          # digits right behind a cluster (lean/Near.lean): real tapes and a made-up one, seconds
 """
 import os, random, re, sys
 from epoch_jump import word
 from far_table import cp
 from race_cert import START
 from read_graph import cut
-from tape_code import TOK, groups, round_, tau, tokens
+from tape_code import NAME, TOK, groups, round_, tau, tokens
 
 LEAN = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'lean', 'Cost.lean')
 ORDER = 'WadwfgPF'
@@ -47,6 +48,36 @@ def ends(T): return len(re.findall('PW', T))
 def digits(T): return sum(T.count(t) for t in 'adF')
 
 
+def near(T):
+    """`near` of lean/Near.lean: the digits right behind a cluster, and the F's."""
+    k = n = 0
+    for t in T:
+        n += t == 'F' or (t == 'a' and k == 2) or (t == 'd' and k in (1, 3))
+        k = (1 if k == 2 else 0) if t == 'W' else 3 if t == 'P' else 2
+    return n
+
+
+def near_table():
+    """(digits right behind a cluster, all digits, clusters ending in 3.3) of whole tapes, runs of W's cut to 3."""
+    from epoch_jump import Old, after_overflow, epoch, used_up
+    def row(gs):
+        T = ''.join(NAME.get((p, q), '?') * (min(m, 3) if (p, q) == (2, 2) else m) for p, q, m in gs[-2::-1])
+        return near(T), digits(T), ends(T)
+    real = []
+    for name, gs, n in (('start A', word(START['A'][1]), 4), ('start E', word(START['E'][1]), 4),
+                        ('made up', groups('wa' + 'W' * 10 + 'd' + 'W' * 9 + 'F' + 'W' * 10 + 'wFWWW'), 3)):
+        y = Old([], []); out = [row(gs)] if n == 3 else []
+        for _ in range(n):
+            g, y = after_overflow(gs, y); _, gs, y = epoch(g, y)
+            if n == 3:
+                gs = cut(gs, 60)
+            assert used_up(y); out.append(row(gs))
+        print('%s: %s' % (name, out)); real += out if n == 4 else []
+    print('real: %d of %d digits' % (sum(r[0] for r in real), sum(r[1] for r in real)))
+    rnd = random.Random(3)
+    return all(ends(tau(T + 'WWWw')) <= near(T) for T in (''.join(rnd.choice('WWWadwfgPF') for _ in range(rnd.randint(1, 30))) for _ in range(20000)))
+
+
 def rounds(S, n):
     gs = word(START[S][1])
     for e in range(1, n + 1):
@@ -72,6 +103,6 @@ def check():
 
 if __name__ == '__main__':
     a = sys.argv[1:] or ['ends']
-    good = rounds(a[1], int(a[2])) if a[0] == 'margin' else check()
+    good = rounds(a[1], int(a[2])) if a[0] == 'margin' else near_table() if a[0] == 'near' else check()
     print('OK' if good else 'FAILED')
     sys.exit(not good)

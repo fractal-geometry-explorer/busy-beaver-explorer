@@ -429,6 +429,16 @@ DeepMind's `M_1RB1LB_1LC0RD_0LE1LA_0RF1RA_1LE0LA_HHH0RB.lean` (PR 58) proves `Ha
 (`EL`, `AL0`, `AL1`, `AL2`) pair-stack: a closed description of the tapes (blocks `1^(a+1)` and `0`/`00` separators),
 not a transition rule and not a decision; the round-trip automaton of `lean/Trip.lean` is the finer rule.
 
+## The long run, proved (27 December 2026, `lean/Fast.lean`)
+
+At the start of a round trip everything left of the head is blank, so the tape is one number `X`, bit `i` the cell `i`
+places right of the head. With no lone 1 before the first `00`, `Trip.lean`'s automaton on `X` is about twenty shifts and
+bitwise operations (`fast`, proved a round trip in `fast_sound`), however long the tape is. The other round trips are run step
+by step on lists (`slow`): 55 in the first 4,000 and only 20 more up to 100,000, when the sweep reaches the right end of the
+tape. `far`: if the round trips add up to `N` steps, the machine runs `N` steps from blank tape without a halt.
+`lean/FastLong.lean` evaluates 1,750,000 round trips with compiled code (`native_decide`, run by `lean/check_long.sh`):
+**no halt in the first 10^12 steps**. `c/trips.c` goes further (5.2·10^13 steps) but is not a proof.
+
 ## The lone-1-free set is not closed; Pascal depth instead (7 December 2026, `py/pascal_depth.py`, `PD=1 c/trips.c`)
 
 Leads list of 7 December, item 8, asked whether "no lone 1 in the bulk" is a closed sliding-block language under the

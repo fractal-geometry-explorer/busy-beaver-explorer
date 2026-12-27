@@ -28,10 +28,13 @@ are in step again. With j digits before the stop
 - `next_none_iff`: `next` has no value exactly when Z has only the digits 0 and 1 in base 4.
 - `halts_needs_low`: **if the machine halts from blank tape, some number of the orbit of (6, 61) has only the digits 0 and 1 in base 4.**
 - `far_kernel`, `far_native`: no halt in the first 2^8000 steps (kernel), 2^850000 steps (`native_decide`, 100,000 rebuilds, 20 seconds).
+- `lean/Queue.lean`: the queue version below, proved. Z is kept as a small low part and the list of gaps between its 1s; `stepQ_ok`: one step of the queue is the map `next`;
+  `far_queue`: n + 1 steps to a state with L bits give 2^(L - 1) steps of the machine without a halt. `lean/QueueRun.lean`, `far_queue_native` (`native_decide`, 300,000,000 rebuilds,
+  L = 2,567,409,586; 3 minutes, 7 GB, with `lean/check_queue.sh`): **no halt in the first 2^2,567,000,000 steps**, more than 10^772,000,000.
 
 L is half the single block of the table below: 14, 37, 40, 48, 76, 84, 87, 95.
 
-**A billion rebuilds** (`c/rebuild_queue.cpp`; the map is proved, the program is not). Z is a queue of bits: 2j + 1 bits leave at the low end and one new 1 enters at the
+**A billion rebuilds** (`c/rebuild_queue.cpp`; the map is proved, this program is not; `lean/Queue.lean` proves the same idea and runs 3·10^8 rebuilds). Z is a queue of bits: 2j + 1 bits leave at the low end and one new 1 enters at the
 top, 7j + 4 places above the last one, so a rebuild costs a few operations however long Z is. After 10^9 rebuilds (45 seconds) L = 8,558,114,276: more than
 10^2,570,000,000 steps, no halt. j is 1.11 on average, at most 1,845, and odd in 35.4% of the rebuilds. Same L as the map on whole numbers after each of the first 10,000 rebuilds.
 

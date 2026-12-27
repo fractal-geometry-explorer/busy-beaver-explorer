@@ -101,6 +101,12 @@
    "where": "<code>rtok</code>, <code>trip_tok</code>, <code>ca3_diff</code>, <code>tok_halt</code>, <code>lean/Token.lean</code>; <code>py/trip_model.py</code>"
   },
   {
+   "level": "native",
+   "title": "No halt in the first 10<sup>12</sup> steps",
+   "text": "The tape at the start of a round trip is written as one number. A round trip without a lone 1 before the turn is then a fixed list of shifts and bitwise operations, proved to be what the machine does; the few other round trips are run step by step. Evaluated by compiled code, 1,750,000 round trips meet no halt and take at least 10<sup>12</sup> steps. This does not say whether the machine ever halts.",
+   "where": "<code>blank_runs_long</code>, <code>lean/FastLong.lean</code>; <code>fast_sound</code>, <code>slow_sound</code>, <code>far</code>, <code>lean/Fast.lean</code>; checked by <code>lean/check_long.sh</code> (about 10 minutes)"
+  },
+  {
    "level": "trusted",
    "title": "No halt in 5.2&middot;10<sup>13</sup> steps, no lone 1 after 8.5&middot;10<sup>6</sup>",
    "text": "<code>c/trips.c</code> does each round trip that <code>trip</code> covers with 64-bit word operations and runs every other trip (token mode, the trips that reach the right end) on the machine's table. 10<sup>7</sup> round trips, 52,496,781,276,447 steps: no halt; the 18 trips with a lone 1 before the turn all come before 8.5&middot;10<sup>6</sup> steps. In checking mode it also runs every trip on the machine and compares the whole tape and the step count (3&middot;10<sup>5</sup> trips, no difference).",
@@ -279,6 +285,7 @@
  "check": [
   ". /etc/profile.d/lean.sh      # after scripts/setup-lean.sh",
   "holdouts/1RB1LB_1LC0RD_0LE1LA_0RF1RA_1LE0LA_---0RB/lean/check.sh",
+  "holdouts/1RB1LB_1LC0RD_0LE1LA_0RF1RA_1LE0LA_---0RB/lean/check_long.sh   # the 10^12 step run, about 10 minutes",
   "gcc -O2 -o triage tools/c/triage.c && ./triage 1RB1LB_1LC0RD_0LE1LA_0RF1RA_1LE0LA_---0RB 1000000000",
   "python3 holdouts/1RB1LB_1LC0RD_0LE1LA_0RF1RA_1LE0LA_---0RB/py/route.py        # rewrites lean/Route.lean",
   "python3 holdouts/1RB1LB_1LC0RD_0LE1LA_0RF1RA_1LE0LA_---0RB/py/hop_rule.py",

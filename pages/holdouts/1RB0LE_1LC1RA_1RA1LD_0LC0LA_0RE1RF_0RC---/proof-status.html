@@ -88,8 +88,9 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
-      <p><b>The question is open, and it is now exactly a question about one orbit of a three-number map.</b> Lean proves (kernel, core Lean) that the machine halts if and only if DeepMind's map on C(m, k, b) = 0<sup>&infin;</sup> 1<sup>m</sup> (10)<sup>k</sup> C&gt; 1<sup>b</sup> 0<sup>&infin;</sup> stops, and that this happens exactly when the orbit visits a state with m = 3b + 1.</p>
+      <p><b>The question is open, and it is now exactly a question about one orbit of a three-number map.</b> Lean proves (kernel, core Lean) that the machine halts if and only if DeepMind's map on C(m, k, b) = 0<sup>&infin;</sup> 1<sup>m</sup> (10)<sup>k</sup> C&gt; 1<sup>b</sup> 0<sup>&infin;</sup> stops, and that this happens exactly when the orbit visits a state with m = 3b + 1. With the exact step count of every clause it proves no halt in the first 1.3&middot;10<sup>27</sup> steps (<code>lean/Long.lean</code>, <code>native_decide</code>).</p>
       <p><b>Where the run is.</b> Iterated from C(0, 0, 2) for 2.0&middot;10<sup>26</sup> steps of the map (1.07&middot;10<sup>40</sup> machine steps, 10<sup>13</sup> walls): no halt. Sizes reach about 8&middot;10<sup>13</sup>. The orbit came within 1 of the halting line m = 3b + 1 several times (m &minus; 3b = 0 or 2), last at m &asymp; 1.3&middot;10<sup>11</sup>; about 3.6 hits were expected so far if m &minus; 3b behaved like a random number of the size of b, and none came (chance about 3%). Heuristically each new decade of sizes has a chance of about 0.28 of a halt, so a halt may well come, far out of reach.</p>
+      <p><b>Halting starts are rare, and that is proved.</b> Of the starts C(m, 0, 2) with m below 2<sup>1,000,000</sup>, fewer than one in 10<sup>12,000</sup> halts within 320,000 turns of the map (Lean, kernel). The blank tape gives m = 0, and the theorem does not decide that one.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -137,9 +138,19 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>halts_iff_visits</code>, <code>next_none_iff</code>, <code>next_to_halting</code>, <code>sweep</code>, <code>lean/Criterion.lean</code></p>
       </div>
       <div class="card">
+        <h3>Few starts halt: fewer than 8<sup>R + 1</sup> of all m</h3>
+        <p>For all k and b, fewer than 8<sup>R + 1</sup> of all m halt from C(m, k, b) within R + 1 turns, a turn being a whole sweep of the map and the row after it. Two starts whose runs make the same kinds of turns stay in order, and a halt needs m = 2, which cannot hold in both. The blank tape gives C(0, 0, 2). This counts starts and does not decide the machine.</p>
+        <p class="where"><code>few</code>, <code>halts</code>, <code>runs</code>, <code>turn_iter</code>, <code>lean/Few.lean</code>; <code>count_all</code>, <code>tools/lean/TM/History.lean</code>; counts in <code>py/few.py</code></p>
+      </div>
+      <div class="card">
         <h3>The two shortcuts of the fast iterator</h3>
         <p><code>left_step</code>: for q &ge; 1 and r &lt; 3, q + 1 steps of the map take C(3q + r, k, q + 2 + c) to C(4q + 2k + 2 + (2 if r = 1 else 0), 1, c) (q sweeps, then the small-left clause). <code>wall_step</code>: b + 1 steps take C(3b + d, k, b) to C(d + 1, 0, 2(k + 2b) + 2) (b sweeps, then the wall).</p>
         <p class="where"><code>left_step</code>, <code>wall_step</code>, <code>lean/Batch.lean</code></p>
+      </div>
+      <div class="card">
+        <h3>The exact step count of every clause of the map</h3>
+        <p>Each clause of DeepMind's map is a run of the machine of a known length: for example the sweep C(m + 3, k, b + 1) &rarr; C(m, k + 2, b) takes 6k + 9 steps and the wall C(m, k, 0) &rarr; C(m + 1, 0, 2k + 2) takes 4k + 3, and j sweeps in a row take 6kj + 6j<sup>2</sup> + 3j. Adding the counts along the orbit from blank tape gives a run of the machine of that length (<code>runs_of_go</code>).</p>
+        <p class="where"><code>scost</code>, <code>cost_step</code>, <code>sweepC</code>, <code>go_sound</code>, <code>runs_of_go</code>, <code>lean/Cost.lean</code></p>
       </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
@@ -150,9 +161,9 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>blank_runs_native</code>, <code>lean/Blank.lean</code></p>
       </div>
       <div class="card">
-        <h3>No halt in the first 10<sup>12</sup> steps</h3>
-        <p>A run on blocks of 6 cells that takes the block behind the head along and crosses equal blocks in one move. Every move comes from a table that Lean checks, and the theorem that such a run stands for the machine's own steps holds for any machine. Evaluated by compiled code. It says nothing about later steps.</p>
-        <p class="where"><code>tools/lean/far/Runs.lean</code>, <code>tools/lean/TM/CarryRun.lean</code></p>
+        <h3>No halt in the first 1.3&middot;10<sup>27</sup> steps</h3>
+        <p>4&middot;10<sup>9</sup> moves of the map from blank tape (a whole run of sweeps, or one other clause, per move), with their exact step counts added up, evaluated by compiled code: 1,333,336,303,282,121,933,432,007,842 steps (1.33&middot;10<sup>27</sup>), all without a halt. About 10 minutes; not part of <code>check.sh</code>.</p>
+        <p class="where"><code>no_halt_long</code>, <code>lean/Long.lean</code>, <code>lean/check_long.sh</code></p>
       </div>
     </div>
     <h3><span class="tag t-comp">trusted</span> Computed, not proved</h3>
@@ -218,12 +229,14 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <h2 id="h-check">Check it yourself</h2>
     <pre><code>. /etc/profile.d/lean.sh      # after scripts/setup-lean.sh
 holdouts/1RB0LE_1LC1RA_1RA1LD_0LC0LA_0RE1RF_0RC---/lean/check.sh
+holdouts/1RB0LE_1LC1RA_1RA1LD_0LC0LA_0RE1RF_0RC---/lean/check_long.sh   # about 10 minutes
 gcc -O2 -march=native -o fast holdouts/1RB0LE_1LC1RA_1RA1LD_0LC0LA_0RE1RF_0RC---/c/fast.c -lm &amp;&amp; ./fast 7000 ck.bin   # repeat to resume
 gcc -O2 -march=native -o fastlr holdouts/1RB0LE_1LC1RA_1RA1LD_0LC0LA_0RE1RF_0RC---/c/fastlr.c -lm &amp;&amp; LR_CKPT=. STOPW=10000000000000 ./fastlr   # resumable; see the header
 gcc -O2 -o far holdouts/1RB0LE_1LC1RA_1RA1LD_0LC0LA_0RE1RF_0RC---/c/far.c &amp;&amp; ./far 3600
 gcc -O2 -o triage tools/c/triage.c &amp;&amp; ./triage 1RB0LE_1LC1RA_1RA1LD_0LC0LA_0RE1RF_0RC--- 1000000000
 gcc -O2 -o tmrun tools/c/tmrun.c &amp;&amp; ./tmrun 1RB0LE_1LC1RA_1RA1LD_0LC0LA_0RE1RF_0RC--- 1000000000 records 100000 &gt; rec.txt &amp;&amp; python3 holdouts/1RB0LE_1LC1RA_1RA1LD_0LC0LA_0RE1RF_0RC---/py/shape.py rec.txt a=10 &amp;&amp; python3 holdouts/1RB0LE_1LC1RA_1RA1LD_0LC0LA_0RE1RF_0RC---/py/switches.py rec.txt a=10
-g++ -O3 -march=native -I tools/c -o hunt holdouts/1RB0LE_1LC1RA_1RA1LD_0LC0LA_0RE1RF_0RC---/c/hunt.cpp &amp;&amp; echo &quot;0 80401645836884 88792257963184 21149243146240&quot; &gt; hunt.txt &amp;&amp; ./hunt run 300000000000000 hunt.txt   # goes on from 2.11e13 walls</code></pre>
+g++ -O3 -march=native -I tools/c -o hunt holdouts/1RB0LE_1LC1RA_1RA1LD_0LC0LA_0RE1RF_0RC---/c/hunt.cpp &amp;&amp; echo &quot;0 80401645836884 88792257963184 21149243146240&quot; &gt; hunt.txt &amp;&amp; ./hunt run 300000000000000 hunt.txt   # goes on from 2.11e13 walls
+python3 holdouts/1RB0LE_1LC1RA_1RA1LD_0LC0LA_0RE1RF_0RC---/py/few.py bound</code></pre>
   </section>
   <footer>
     <p>Built by <code>tools/pages/build_status.py</code> from <code>holdouts/1RB0LE_1LC1RA_1RA1LD_0LC0LA_0RE1RF_0RC---/status.json</code>; edit that file and rebuild rather than editing this page.</p>

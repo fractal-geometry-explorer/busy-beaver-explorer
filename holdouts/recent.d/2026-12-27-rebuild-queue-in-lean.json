@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "bound",
+ "title": "One open machine is followed for 10^772,000,000 steps in Lean",
+ "text": "1RB0RF_1RC1LB_1LD1RE_1LB0LD_1RF0RC_1RA--- is a map on a single huge number. Lean now has a fast version of that map: the number is kept as a queue of the gaps between its 1s, so one step costs the same however long the number is. It follows 300,000,000 steps of the map, which is more than 10^772,000,000 steps of the machine, without a halt. Before, Lean reached 10^255,000 steps. The machine stays open.",
+ "rests": "checked by Lean with compiled evaluation",
+ "machines": [
+  "1RB0RF_1RC1LB_1LD1RE_1LB0LD_1RF0RC_1RA---"
+ ]
+}

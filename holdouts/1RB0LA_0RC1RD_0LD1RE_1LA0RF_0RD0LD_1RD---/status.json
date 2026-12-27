@@ -50,9 +50,15 @@
   },
   {
    "level": "native",
-   "title": "No halt in the first 10<sup>15</sup> steps",
-   "text": "A run on blocks of 6 cells that takes the block behind the head along and crosses equal blocks in one move. Every move comes from a table that Lean checks, and the theorem that such a run stands for the machine's own steps holds for any machine. Evaluated by compiled code. It says nothing about later steps.",
-   "where": "<code>tools/lean/far/Runs.lean</code>, <code>tools/lean/TM/CarryRun.lean</code>"
+   "title": "No halt in the first 10<sup>34334</sup> steps",
+   "text": "A run that keeps the lengths of long runs of equal blocks as unknowns. What the head does between two visits of the same place is worked out once, for all lengths that meet its conditions, and used again whenever they are met; a pattern that only changes the lengths by fixed amounts is taken as many times as it fits in one step. Blocks of 6 cells. Every such rule carries its proof, and the theorem holds for any machine. Evaluated by compiled code. It says nothing about later steps.",
+   "where": "<code>tools/lean/far/Runs.lean</code>, <code>tools/lean/TM/SymFact.lean</code>, <code>tools/lean/TM/SymRun.lean</code>"
+  },
+  {
+   "level": "native",
+   "title": "No halt in the first 10<sup>30,000</sup> steps (checked accelerated simulator)",
+   "text": "The accelerated simulator of <code>tools/lean/TM/RSim.lean</code>, in which every move is proved (runs of a word, crossing rules checked by a run of the machine, and jumps over many periods, each checked by running one period symbolically with the counts as linear forms), runs from blank tape past 10<sup>30,000</sup> steps without a halt. The theorem is <code>run_ok</code>: if the run accounts for N steps, the machine makes N steps from blank tape. Evaluated by <code>native_decide</code> with compiled code loaded (<code>lean/check_big.sh</code>). This is a bounded run and says nothing about later steps.",
+   "where": "<code>rsim_long</code>, <code>lean/RSimLong.lean</code> (<code>lean/check_big.sh</code>)"
   },
   {
    "level": "kernel",
@@ -130,7 +136,8 @@
  "check": [
   ". /etc/profile.d/lean.sh      # after scripts/setup-lean.sh",
   "holdouts/1RB0LA_0RC1RD_0LD1RE_1LA0RF_0RD0LD_1RD---/lean/check.sh",
-  "python3 holdouts/1RB0LA_0RC1RD_0LD1RE_1LA0RF_0RD0LD_1RD---/py/events.py blank 1.4e10"
+  "python3 holdouts/1RB0LA_0RC1RD_0LD1RE_1LA0RF_0RD0LD_1RD---/py/events.py blank 1.4e10",
+  "holdouts/1RB0LA_0RC1RD_0LD1RE_1LA0RF_0RD0LD_1RD---/lean/check_big.sh"
  ],
  "explainer": {
   "lede": "Not known yet. The machine sweeps back and forth over a list of gaps between 1s, and each sweep is a tiny transducer: a four-state table on the gaps going right, one state going left. It can halt only if a sweep going right meets two adjacent 1s at the wrong moment, and two adjacent 1s can appear only after a rare kind of sweep that turns early. In the run so far that has never happened.",
@@ -139,6 +146,11 @@
     "level": "kernel",
     "value": "22 moves",
     "text": "The whole run is a transducer with 12 states and 22 moves; halts iff it reaches F reading 1."
+   },
+   {
+    "level": "native",
+    "value": "10<sup>30,000</sup> steps",
+    "text": "No halt, proved in Lean by the checked accelerated simulator (compiled evaluation)."
    },
    {
     "level": "trusted",

@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "progress",
+ "title": "A binary odometer followed for 1.7\u00b710^13 sweeps, and no shortcut beyond",
+ "text": "This machine is an odometer whose separators each work as a small automaton. A new program does whole periods of all of them at once and follows the run from blank tape for more than 1.4\u00b710^27 steps without a halt; before it was 1.58\u00b710^18. The program also shows why it cannot go much further: the letters passed between the far separators look random, so every doubling of the run costs 1.64 times as much as the one before. The machine stays open.",
+ "rests": "A computer run of an exact program (trusted), checked against the direct run up to sweep 21,000",
+ "machines": [
+  "1RB0RA_1LC0RC_1LF0RD_1RA1LE_0LC---_1LD0LA"
+ ]
+}

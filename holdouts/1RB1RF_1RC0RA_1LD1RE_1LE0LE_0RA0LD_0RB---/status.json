@@ -222,6 +222,12 @@
   },
   {
    "level": "trusted",
+   "title": "Ties between neighbouring counts",
+   "text": "In the streams of counts, a count h behind R is followed by at least h &minus; 3, behind D by at least 3h &minus; 3 and behind F by at least 3h + 1, apart from the first pair and from counts below 8. For counts of 1,000 and more these ties carried over in 3 million random lists. With small counts they can fail to protect: 2 of 255,879 short lists that keep the ties halt. Allowing only patterns of small counts seen before still let one halting list through, and an exhaustive check did not close. Not a proof.",
+   "where": "<code>holdouts/1RB1RF_1RC0RA_1LD1RE_1LE0LE_0RA0LD_0RB---/c/ties.cpp</code> (<code>large</code>, <code>small</code>, <code>windows</code>); README, &ldquo;Ties between neighbouring counts&rdquo;"
+  },
+  {
+   "level": "trusted",
    "title": "Related holdouts",
    "text": "The same table as 1RB0RE_1LC1RD_1LD0LD_0RE0LC_1RA1RF_0RA--- up to renaming, started in another state; no common configuration in the first 10<sup>7</sup> steps of each. The same table as 1RB0RB_0LC0RA_1LE1LD_0LE---_1LF0LC_1RA1LB up to renaming and mirroring, started in another state; no common configuration in the first 10<sup>7</sup> steps of each.",
    "where": "<code>holdouts/related.json</code>, written by <code>holdouts/related.py compute</code> (<code>tools/c/cfgmatch.c</code>, <code>tools/c/lockstep.c</code>)"

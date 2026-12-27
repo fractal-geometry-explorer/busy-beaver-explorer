@@ -128,15 +128,16 @@
   },
   {
    "level": "native",
-   "title": "No halt in the first 10<sup>7</sup> steps",
-   "text": "The same run, evaluated by compiled code.",
-   "where": "<code>blank_runs_native</code>, <code>lean/Blank.lean</code>"
+   "title": "No halt in the first 2<sup>1,000,000,000</sup> steps (more than 10<sup>301,029,995</sup>)",
+   "text": "7,500,000 rebuilds of the proved map with compiled code (8 minutes). A rebuild reads low digits of the up-counter and writes one digit 1 at the top, so the counter is kept as a window of low digits and a queue of the gaps between the ones above it; long stretches are read and written by halves, because this machine now and then reads millions of digits in one rebuild. Every rebuild from n digits of V lasts at least 2<sup>n</sup> steps, because it ends with V counting down. The fast version of the map and this step count are proved in the kernel; the evaluation uses <code>native_decide</code>.",
+   "where": "<code>no_halt_long</code>, <code>lean/LongRun.lean</code>, <code>lean/check_long.sh</code>; <code>loc_sound</code>, <code>lean/Far.lean</code>; <code>rebuild_lasts</code>, <code>lean/Count.lean</code>; <code>tools/lean/TM/GapQueueLong.lean</code>",
+   "hand": true
   },
   {
    "level": "native",
-   "title": "No halt in the first 10<sup>376</sup> steps",
-   "text": "A run that remembers what the head does in each part of the tape it has met before. The tape is a tree of blocks of 8 cells, so counters inside counters are crossed one digit at a time. Every remembered run carries its proof, and the theorem holds for any machine. Evaluated by compiled code. It says nothing about later steps.",
-   "where": "<code>tools/lean/far/Runs.lean</code>, <code>tools/lean/TM/Memo.lean</code>"
+   "title": "No halt in the first 10<sup>7</sup> steps",
+   "text": "The same run, evaluated by compiled code.",
+   "where": "<code>blank_runs_native</code>, <code>lean/Blank.lean</code>"
   },
   {
    "level": "trusted",
@@ -238,6 +239,7 @@
  "check": [
   ". /etc/profile.d/lean.sh      # after scripts/setup-lean.sh",
   "holdouts/1RB1LC_0RC0RB_1LD0LA_1LE---_1LF0LA_1LA0LB/lean/check.sh          # Machine, Blank, Rules (ticks), Rebuild (rebuild rules), Phase (any run of ticks), Family + FamilyRule (the family, every k), DeltaBound (delta < 2^((7j-1)/2)), StepPasses + StepRule (one walk step, every length), Glue + StepKit + Steps_* (100 walk steps), Walk* (the rebuild is the closed map, both directions), Orbit (blank tape to s4; halts only if the orbit stops), OrbitRun (100 rebuilds of the orbit, about 2 min), Wall (a top stretch with two upper-place ones stops every walk)",
+  "holdouts/1RB1LC_0RC0RB_1LD0LA_1LE---_1LF0LA_1LA0LB/lean/check_long.sh     # the long run with compiled code (8 minutes, 2 GB; 9 minutes more to compile the first time)",
   "python3 holdouts/1RB1LC_0RC0RB_1LD0LA_1LE---_1LF0LA_1LA0LB/py/delta_cases.py 3000 > /tmp/DeltaCheck.lean && (cd holdouts/1RB1LC_0RC0RB_1LD0LA_1LE---_1LF0LA_1LA0LB/lean && LEAN_PATH=$LEANLIB:out:../../../tools/lean/out lean /tmp/DeltaCheck.lean)   # the Lean walk = py/map.py walk",
   "python3 holdouts/1RB1LC_0RC0RB_1LD0LA_1LE---_1LF0LA_1LA0LB/py/gen_steps.py > holdouts/1RB1LC_0RC0RB_1LD0LA_1LE---_1LF0LA_1LA0LB/lean/StepPasses.lean",
   "(cd holdouts/1RB1LC_0RC0RB_1LD0LA_1LE---_1LF0LA_1LA0LB/py && python3 gen_all_steps.py && python3 gen_start.py)      # writes lean/Steps_*.lean",
@@ -260,6 +262,11 @@
  "explainer": {
   "lede": "Nobody knows. Started on a blank tape, this Turing machine has run for 10<sup>9</sup> steps without stopping. This page runs the real machine in your browser, shows the shape of its run, and lists what is known, each result marked by what it rests on.",
   "facts": [
+   {
+    "level": "native",
+    "value": "2<sup>1,000,000,000</sup> steps",
+    "text": "No halt, proved in Lean: 7,500,000 rebuilds of the proved map with compiled code."
+   },
    {
     "level": "kernel",
     "value": "one map",

@@ -16,7 +16,8 @@
   "<b>The question is open, and reduced to the map.</b> Lean proves, for all parameters, every case of the phase map (plain rounds, the end of a pass, the rebounds off the right end and the special small cases), and proves that the machine halts from blank tape <em>if and only if</em> iterating that map from the first pass start reaches <code>B&gt;0 0 (10)^a 1^c</code> with c &le; 1 (<code>halts_iff</code>). By <code>native_decide</code> the first 10<sup>8</sup> phases (about 2&middot;10<sup>7</sup> passes) do not; a Python copy of the map runs 10<sup>8</sup> passes without it. Counting the steps of the phase map, Lean proves no halt in the first 10<sup>27</sup> steps (<code>no_halt_long</code>, <code>native_decide</code>).",
   "<b>Where a halt can come from, exactly.</b> Lean (<code>halts_iff_start</code>, <code>lean/Odd.lean</code>) sharpens this: the machine halts from blank tape if and only if some pass start is <code>B&gt;0 0 1^h</code> with h = 2<sup>t+3</sup> &minus; 2t &minus; 5 (3, 9, 23, 53, 115, 241, 495, 1005, &hellip;). The parity of c changes only at rare end cases, every entry into odd c is such a pass start <code>B&gt;0 0 1^c<sub>0</sub></code>, and from there the run is a pure doubling chain that reaches c = 1 exactly when c<sub>0</sub> is in the family. In 10<sup>11</sup> phases there are 23 such odd starts, none in the family; the heuristic odds of a halt from here on are about 6&middot;10<sup>&minus;11</sup>.",
   "<b>Where a halt would come from.</b> From <code>B&gt;0 0 (10)^n</code> followed by blank tape the machine halts within a few steps (C and E zip right over the 10s and E reads a blank). That is the tape after a pass that ends with b = 0, which needs a coincidence of size about 1/width, and only in rare stretches where b is even.",
-  "<b>Why it has not halted.</b> b is odd for long stretches (an odd b can never become 0), and the even stretches are short chains of doublings, each with a chance of order 1/width to hit 0. Iterating the map for 10<sup>8</sup> passes (tape width 2&middot;10<sup>8</sup>) gives no halt; the closest pass ended with b = 2. A proof would have to control this arithmetic coincidence, as for a Collatz-type problem."
+  "<b>Why it has not halted.</b> b is odd for long stretches (an odd b can never become 0), and the even stretches are short chains of doublings, each with a chance of order 1/width to hit 0. Iterating the map for 10<sup>8</sup> passes (tape width 2&middot;10<sup>8</sup>) gives no halt; the closest pass ended with b = 2. A proof would have to control this arithmetic coincidence, as for a Collatz-type problem.",
+  "<b>Starts that come near a halt are rare, and that is proved.</b> Of the starts <code>q 0 2 t</code> with t below 2<sup>1,000,000</sup>, fewer than one in 10<sup>19,000</sup> has a close call within 40,000 rounds (Lean, kernel). This does not decide the machine."
  ],
  "halting_odds": {
   "asof": "6 December 2026",
@@ -27,7 +28,7 @@
   "route": "proof",
   "target": "exact",
   "model": "Lean: halts iff an odd stretch starts at width 2^(t+3) - 2t - 5; odd starts come 0.67 per doubling of the width, so each family member h is hit with chance about 0.67*2/(h ln 2).",
-  "proof": "Two growing numbers must coincide exactly; no congruence can exclude that, so a proof needs control of sizes along a chaotic orbit (Collatz-hard).",
+  "proof": "Two growing numbers must coincide exactly; no congruence can exclude that, so a proof needs control of sizes along a chaotic orbit (Collatz-hard). Lean bounds the number of starts below 2^m that come to a close call within R + 1 rounds by (10(m + 2R) + 1)^(R + 1) (few, lean/Few.lean); nothing is proved about the real run after its first close call.",
   "basis": "new (7 Dec): 23 odd-stretch starts in 10^11 phases (c/oddstarts.c, py/odds.py), summed over the family above the width 4*10^10"
  },
  "claims": [
@@ -60,6 +61,12 @@
    "title": "The phase map, all cases",
    "text": "Write <code>PS a c</code> for <code>0^inf B&gt;0 0 (10)^a 1^c 0^inf</code> (a pass start) and <code>Q R m c</code> for <code>0^inf (10)^R (11)^m A&gt; 1^c 0^inf</code> (inside a pass). For all parameters the machine goes: <code>PS (a+1) (c+2)</code> &rarr; <code>Q a 2 (c+2)</code>; <code>PS 0 2</code> &rarr; <code>PS 0 5</code>; <code>PS 0 (c+3)</code> &rarr; <code>PS 2 (c+1)</code>; j rounds <code>Q (R+j) (m+2) (c+2j+1)</code> &rarr; <code>Q R (m+2+2j) (c+1)</code>; end <code>Q 0 (m+2) (c+5)</code> &rarr; <code>PS (m+4) (c+1)</code>; the special ends <code>Q 0 (m+2) c</code> for c = 1, 2, 3, 4 &rarr; <code>PS 0 (2m+8)</code>, <code>PS 0 (2m+6)</code>, <code>PS 0 (2m+11)</code>, <code>PS 0 (2m+9)</code>; the rebounds <code>Q 1 (m+2) c</code> &rarr; <code>PS 2 (2m+6)</code>, <code>PS 2 (2m+4)</code> and <code>Q (R+2) (m+2) c</code> &rarr; <code>Q R 2 (2m+8)</code>, <code>Q R 2 (2m+6)</code> for c = 1, 2. Each case is one symbolic run (or an induction over rounds); <code>next</code> is this map.",
    "where": "<code>next</code>, <code>next_sound</code>, <code>q_rounds</code>, <code>lean/Phases.lean</code>; the runs in <code>lean/Pieces.lean</code> (generated by <code>lean/pieces.py</code>); tape normalisation <code>tape_eq</code>, <code>lean/Norm.lean</code>"
+  },
+  {
+   "level": "kernel",
+   "title": "Few starts come near a halt: fewer than (10(m + 2R) + 1)<sup>R + 1</sup> below 2<sup>m</sup>",
+   "text": "Between its returns to a phase <code>q m 2 t</code> the machine follows a walk on two numbers: one doubles while the other pays for it, then they exchange. A halt needs a close call, where t &minus; 2m is one of &minus;1, ..., 5 or t = 0. Of the t with t + 3 &lt; 2<sup>m</sup>, fewer than (10(m + 2R) + 1)<sup>R + 1</sup> lead from <code>q 0 2 t</code> to a close call within R + 1 rounds. This counts starts and does not decide the machine.",
+   "where": "<code>few</code>, <code>runs</code>, <code>link</code>, <code>lean/Few.lean</code>; <code>tools/lean/TM/HalvingWalk.lean</code> (shared by five machines); counts in <code>../1RB1LE_1RC1RA_0LD1RB_1LE1LD_1RF0LA_---0RE/py/few.py</code>"
   },
   {
    "level": "kernel",
@@ -154,7 +161,8 @@
   "python3 holdouts/1RB1RF_1LC1LF_0RE1LD_0LB1LD_---1RC_1RA0RD/py/passmap.py check 10000000000",
   "python3 holdouts/1RB1RF_1LC1LF_0RE1LD_0LB1LD_---1RC_1RA0RD/py/passmap.py lean 100000000",
   "python3 holdouts/1RB1RF_1LC1LF_0RE1LD_0LB1LD_---1RC_1RA0RD/py/passmap.py iterate 100000000",
-  "gcc -O2 -o oddstarts holdouts/1RB1RF_1LC1LF_0RE1LD_0LB1LD_---1RC_1RA0RD/c/oddstarts.c && ./oddstarts 100000000000 > o.txt && python3 holdouts/1RB1RF_1LC1LF_0RE1LD_0LB1LD_---1RC_1RA0RD/py/odds.py o.txt   # 5 minutes"
+  "gcc -O2 -o oddstarts holdouts/1RB1RF_1LC1LF_0RE1LD_0LB1LD_---1RC_1RA0RD/c/oddstarts.c && ./oddstarts 100000000000 > o.txt && python3 holdouts/1RB1RF_1LC1LF_0RE1LD_0LB1LD_---1RC_1RA0RD/py/odds.py o.txt   # 5 minutes",
+  "python3 holdouts/1RB1LE_1RC1RA_0LD1RB_1LE1LD_1RF0LA_---0RE/py/few.py late"
  ],
  "explainer": {
   "lede": "Nobody knows. Started on a blank tape, this machine runs a Collatz-like map on two counters, and it would halt only if one pass of that map ended exactly at zero. This page runs the real machine in your browser, explains the map, and lists what is known.",
@@ -249,6 +257,18 @@
      "<p>So the machine halts exactly when a pass ends with b = 0 and the closing <code>10</code> present. The width 2a + b + 2 has the parity of b, and the map changes that parity only at rare special passes; for long stretches b is odd and can never reach 0. In the short stretches where b is even, a goes through a chain of plain doublings and the next value of b is 0 only if 2a + 2 equals b exactly, a coincidence of probability about 1/width.</p>",
      "<p>Iterating the map (much faster than the machine) for 10<sup>8</sup> passes, out to a tape 2&middot;10<sup>8</sup> cells wide: only 166 passes end with an even b, the smallest b was 2, and no pass ends at 0. The expected number of future hits, summing 1/width over the even passes, is tiny and shrinking, so the machine very probably never halts; but proving it means controlling where the doubling map lands, a Collatz-type question. Lean proves that this is exactly the question: the machine halts if and only if the map reaches a pass start with at most one 1 in the right block (<code>halts_iff</code>).</p>",
      "<p><b>Exactly where (7 December 2026).</b> Write the pass start as <code>B&gt;0 0 (10)^a 1^c</code>. The parity of c only changes at a few rare end cases, and whenever c becomes odd the tape is <code>B&gt;0 0 1^c<sub>0</sub></code> (no 10s at all). From there each pass is a plain doubling: a = 0, 2, 6, 14, 30, &hellip; while c drops by 2, 6, 14, 30, &hellip;; the chain halts exactly when c<sub>0</sub> = 2<sup>t+3</sup> &minus; 2t &minus; 5, that is 3, 9, 23, 53, 115, 241, 495, 1005, &hellip;. Lean proves that this is the only way to halt (<code>halts_iff_start</code>). In 10<sup>11</sup> phases of the map there were 23 odd starts; the closest called at 989 and 1021 when 1005 was needed, and at 34,464,624,125 when 34,359,738,299 was needed. With about two thirds of an odd start per doubling of the width, the chance that one ever lands exactly on the family from here is about 6&middot;10<sup>&minus;11</sup>.</p>"
+    ]
+   },
+   {
+    "id": "few",
+    "eyebrow": "27 December 2026",
+    "heading": "Few starts come near a halt",
+    "html": [
+     "<p>The run can be described by two numbers. One of them doubles again and again while the other one pays for it. When there is not enough left to pay, the two are exchanged and it starts anew.</p>",
+     "<p>A halt can only come when the second number is almost exactly twice the first, within a distance of five. Call that a close call. One can start from any size t and ask how many starts have a close call soon.</p>",
+     "<p>Take two starts whose runs make the same kinds of turns. The distance is then always smaller in the first run than in the second. So both cannot have the same close call, and each history belongs to at most one start.</p>",
+     "<p>There are few histories, and Lean adds them up: of all sizes t below 2<sup>1,000,000</sup>, fewer than one in 10<sup>19,000</sup> has a close call within 40,000 rounds of doubling. Four other machines follow the same kind of walk, and one proof covers all five.</p>",
+     "<p>A computer count finds that 12 of the 4,096 starts below 2<sup>12</sup> halt within 1,000 phases. This counts starts. The real run has had close calls already, and the theorem says nothing about what follows them.</p>"
     ]
    },
    {

@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "bound",
+ "title": "1RB0RB_1RC0LE and 1RB1LA_1LA0RC: no halt in 10^31 steps",
+ "text": "These two machines follow one map on lists of block lengths. Lean now runs a fast version of this map that is proved to follow both machines, cut into pieces that can be checked at the same time. So neither halts in its first 10^31 steps. Before, 10^7 was proved. Both stay open.",
+ "rests": "native",
+ "machines": [
+  "1RB0RB_1RC0LE_1LD1LA_---0LC_1RF1LE_1RA0RA",
+  "1RB1LA_1LA0RC_1RD1RC_1LE0RC_---0LF_1LE0LA"
+ ]
+}

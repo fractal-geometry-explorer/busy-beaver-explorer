@@ -197,6 +197,21 @@ No halt in the first 5.93x10^18 steps: the macro simulator `holdouts/1RB0LB_1RC0
 from blank tape to step 5,931,313,351,842,280,547. It is exact, and at this block size it agrees with the
 direct simulator after 2,000,038,489 steps (`python3 holdouts/1RB0LB_1RC0LA_1LB0RD_1RE1RD_1RB1RF_1LA---/py/deep.py run 240`, then `verify`).
 
+## Halting is an explicit map coming to a stop (27 December 2026)
+
+`halts_iff_C` (`lean/Total.lean` of `1RB0RE_0RC1RE_1RD1LE_0LE---_1RA1LF_1RF0LC`, kernel only): **this machine halts from blank tape if and only if the map
+`vstep` on wall words, iterated from `(0, [0]1 [1]1)` (step 26), stops at some visit.** The map covers every word that occurs, in both directions; it stops
+only where the head meets exactly four 0s and then a 1. Its table is in that machine's README.
+
+## No halt in 10^2000 steps, in Lean (27 December 2026)
+
+The word map of `1RB0RE_0RC1RE_1RD1LE_0LE---_1RA1LF_1RF0LC` now has a fast program, proved right for every start word: all plain counting visits between two events are one
+move (its `lean/Count.lean`, `far_ok`). For this machine, with the states renamed:
+
+- `no_halt_kernel_C` (`lean/Far.lean` there, kernel only): no halt in the first 10^20 steps, 1,513 moves.
+- `no_halt_long_C` (`lean/FarLongC.lean` there, `native_decide`, about seven minutes with `check_far_long.sh FarLongC.lean`): **no halt in the first 10^2000 steps**,
+  176,023 moves. This goes past the run of `py/far.py` (6.80·10^999 steps, trusted), which stays as a second program.
+
 ## Pages
 
 - [`pages/holdouts/1RB1LC_0LC---_1RE1LD_1RD0LA_1RF0RC_0RA1RC/explainer.html`](../../pages/holdouts/1RB1LC_0LC---_1RE1LD_1RD0LA_1RF0RC_0RA1RC/explainer.html)

@@ -54,6 +54,11 @@ start, 3,953 right), 4,922 ones.
 
 
 
+## No halt in 10^31 steps (27 December 2026)
+
+Lean proves it for this machine and for `1RB0RB_1RC0LE_1LD1LA_---0LC_1RF1LE_1RA0RA` in one theorem (`F10.long_run`, `native_decide`), by running their common map on block lengths. See
+[`F10-doubling`](../F10-doubling/README.md).
+
 ## Pages
 
 - [`pages/holdouts/1RB1LA_1LA0RC_1RD1RC_1LE0RC_---0LF_1LE0LA/explainer.html`](../../pages/holdouts/1RB1LA_1LA0RC_1RD1RC_1LE0RC_---0LF_1LE0LA/explainer.html)

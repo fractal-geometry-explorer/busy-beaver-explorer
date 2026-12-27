@@ -201,14 +201,14 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
     <div class="cards">
       <div class="card">
+        <h3>No halt in the first 2<sup>1,000,000,000</sup> steps (more than 10<sup>301,029,995</sup>)</h3>
+        <p>7,500,000 rebuilds of the proved map with compiled code (8 minutes). A rebuild reads low digits of the up-counter and writes one digit 1 at the top, so the counter is kept as a window of low digits and a queue of the gaps between the ones above it; long stretches are read and written by halves, because this machine now and then reads millions of digits in one rebuild. Every rebuild from n digits of V lasts at least 2<sup>n</sup> steps, because it ends with V counting down. The fast version of the map and this step count are proved in the kernel; the evaluation uses <code>native_decide</code>.</p>
+        <p class="where"><code>no_halt_long</code>, <code>lean/LongRun.lean</code>, <code>lean/check_long.sh</code>; <code>loc_sound</code>, <code>lean/Far.lean</code>; <code>rebuild_lasts</code>, <code>lean/Count.lean</code>; <code>tools/lean/TM/GapQueueLong.lean</code></p>
+      </div>
+      <div class="card">
         <h3>No halt in the first 10<sup>7</sup> steps</h3>
         <p>The same run, evaluated by compiled code.</p>
         <p class="where"><code>blank_runs_native</code>, <code>lean/Blank.lean</code></p>
-      </div>
-      <div class="card">
-        <h3>No halt in the first 10<sup>376</sup> steps</h3>
-        <p>A run that remembers what the head does in each part of the tape it has met before. The tape is a tree of blocks of 8 cells, so counters inside counters are crossed one digit at a time. Every remembered run carries its proof, and the theorem holds for any machine. Evaluated by compiled code. It says nothing about later steps.</p>
-        <p class="where"><code>tools/lean/far/Runs.lean</code>, <code>tools/lean/TM/Memo.lean</code></p>
       </div>
     </div>
     <h3><span class="tag t-comp">trusted</span> Computed, not proved</h3>
@@ -303,6 +303,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <h2 id="h-check">Check it yourself</h2>
     <pre><code>. /etc/profile.d/lean.sh      # after scripts/setup-lean.sh
 holdouts/1RB1LC_0RC0RB_1LD0LA_1LE---_1LF0LA_1LA0LB/lean/check.sh          # Machine, Blank, Rules (ticks), Rebuild (rebuild rules), Phase (any run of ticks), Family + FamilyRule (the family, every k), DeltaBound (delta &lt; 2^((7j-1)/2)), StepPasses + StepRule (one walk step, every length), Glue + StepKit + Steps_* (100 walk steps), Walk* (the rebuild is the closed map, both directions), Orbit (blank tape to s4; halts only if the orbit stops), OrbitRun (100 rebuilds of the orbit, about 2 min), Wall (a top stretch with two upper-place ones stops every walk)
+holdouts/1RB1LC_0RC0RB_1LD0LA_1LE---_1LF0LA_1LA0LB/lean/check_long.sh     # the long run with compiled code (8 minutes, 2 GB; 9 minutes more to compile the first time)
 python3 holdouts/1RB1LC_0RC0RB_1LD0LA_1LE---_1LF0LA_1LA0LB/py/delta_cases.py 3000 &gt; /tmp/DeltaCheck.lean &amp;&amp; (cd holdouts/1RB1LC_0RC0RB_1LD0LA_1LE---_1LF0LA_1LA0LB/lean &amp;&amp; LEAN_PATH=$LEANLIB:out:../../../tools/lean/out lean /tmp/DeltaCheck.lean)   # the Lean walk = py/map.py walk
 python3 holdouts/1RB1LC_0RC0RB_1LD0LA_1LE---_1LF0LA_1LA0LB/py/gen_steps.py &gt; holdouts/1RB1LC_0RC0RB_1LD0LA_1LE---_1LF0LA_1LA0LB/lean/StepPasses.lean
 (cd holdouts/1RB1LC_0RC0RB_1LD0LA_1LE---_1LF0LA_1LA0LB/py &amp;&amp; python3 gen_all_steps.py &amp;&amp; python3 gen_start.py)      # writes lean/Steps_*.lean

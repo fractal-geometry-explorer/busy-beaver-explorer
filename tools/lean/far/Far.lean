@@ -1,5 +1,6 @@
 import TM.CarryRun
 import TM.Memo
+import TM.SymRun
 
 /-!
 # No halt in the first `10^e` steps, for many machines
@@ -7,6 +8,9 @@ import TM.Memo
 `NoHalt m e` is about the machine written as text. The run is `far` of `TM/CarryRun.lean`: blocks of `K` cells, one block carried behind
 the head, equal blocks crossed in one move. For machines with counters inside counters it is `reach` of `TM/Memo.lean`: the tape is a
 tree of blocks of `B` cells, and what the head does in a part of the tape it has met before is looked up (rounds of about `cap` moves).
+For machines whose long runs repeat a pattern it is `far` of `TM/SymRun.lean`: blocks of `K` cells again, but with the lengths of long
+runs as unknowns, so that a pattern is followed once and then taken as often as it fits (so many calls of the outermost loop; `true`:
+left and right exchanged).
 `Runs.lean` has one theorem for each machine.
 -/
 
@@ -25,5 +29,15 @@ def reachesTree (m : String) (B cap e : Nat) : Bool := decide (10 ^ e ≤ Memo.r
 
 theorem no_halt_tree {m : String} {e : Nat} (B cap : Nat) (h : reachesTree m B cap e = true) : NoHalt m e :=
   Memo.run_ok _ 0 B (10 ^ e) cap (15 * 10 ^ 7) (of_decide_eq_true h)
+
+def reachesSym (m : String) (K : Nat) (mirrored : Bool) (rounds e : Nat) : Bool :=
+  if mirrored then Sym.far (Sym.mir (CarryRun.ofText m)) K (10 ^ e) rounds else Sym.far (CarryRun.ofText m) K (10 ^ e) rounds
+
+theorem no_halt_sym {m : String} {e : Nat} (K : Nat) (mirrored : Bool) (rounds : Nat) (h : reachesSym m K mirrored rounds e = true) :
+    NoHalt m e := by
+  unfold reachesSym at h
+  split at h
+  · exact Sym.far_mir_ok h
+  · exact Sym.far_ok h
 
 end Far

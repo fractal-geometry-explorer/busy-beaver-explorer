@@ -41,6 +41,8 @@ cc() {  # cc SRC_DIR FILE NAME
   fi
 }
 if (cd "$DIR" && grep -q "^import TM.DigitRun" $MODS); then cc "$HERE" TM/DigitRun.lean TM_DigitRun; fi
+if (cd "$DIR" && grep -q "^import TM.GapQueue" $MODS); then cc "$HERE" TM/GapQueue.lean TM_GapQueue; fi
+if (cd "$DIR" && grep -q "^import TM.GapQueueLong" $MODS); then cc "$HERE" TM/GapQueueLong.lean TM_GapQueueLong; fi
 for f in Basic Fin CTL ListFrame Sync Insert Shield Resync Rounds RLE MapOrbit RSim MacroRules Tame MacroRun PdsExit DfaPair; do cc "$HERE" "TM/$f.lean" "TM_$f"; done
 cc "$HERE" TM.lean TM_all
 if (cd "$DIR" && grep -q "^import TM.FrontRun" $MODS); then for f in Push Front FrontRun FrontFar FrontStop; do cc "$HERE" "TM/$f.lean" "TM_$f"; done; fi
@@ -58,9 +60,11 @@ if (cd "$DIR" && grep -q "^import TM.WallBlocks" $MODS); then cc "$HERE" TM/Wall
 if (cd "$DIR" && grep -q "^import TM.SameTable" $MODS); then cc "$HERE" TM/SameTable.lean TM_SameTable; fi
 if (cd "$DIR" && grep -q "^import TM.Memo" $MODS); then cc "$HERE" TM/Memo.lean TM_Memo; fi
 if (cd "$DIR" && grep -q "^import TM.ClimbRun" $MODS); then cc "$HERE" TM/SameTable.lean TM_SameTable; cc "$HERE" TM/ClimbRun.lean TM_ClimbRun; fi
+if (cd "$DIR" && grep -q "^import TM.SymRun" $MODS); then cc "$HERE" TM/SymFact.lean TM_SymFact; cc "$HERE" TM/SymRun.lean TM_SymRun; fi
 for f in $MODS; do m="${f%.lean}"; cc "$DIR" "$f" "M_${m//\//_}"; done
 if (cd "$DIR" && grep -q "^import TM.PlaneWalk" $MODS); then cc "$HERE" TM/PlaneWalk.lean TM_PlaneWalk; fi
 if (cd "$DIR" && grep -q "^import TM.FuelRun" $MODS); then cc "$HERE" TM/PairBlocks.lean TM_PairBlocks; cc "$HERE" TM/FuelRun.lean TM_FuelRun; fi
+if (cd "$DIR" && grep -q "^import TM.DigitVisit" $MODS); then cc "$HERE" TM/DigitVisit.lean TM_DigitVisit; fi
 "$LEANC" -shared -o "$NAT/lib.so" "$NAT"/*.o -Wl,--no-gc-sections
 for f in "$@"; do
   echo "== $f (compiled code loaded)"

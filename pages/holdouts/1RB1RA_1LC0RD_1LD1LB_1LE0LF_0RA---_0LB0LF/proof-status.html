@@ -154,9 +154,9 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>blank_runs_native</code>, <code>lean/Blank.lean</code></p>
       </div>
       <div class="card">
-        <h3>No halt in the first 10<sup>9</sup> steps</h3>
-        <p>A run on blocks of 9 cells that takes the block behind the head along and crosses equal blocks in one move. Every move comes from a table that Lean checks, and the theorem that such a run stands for the machine's own steps holds for any machine. Evaluated by compiled code. It says nothing about later steps.</p>
-        <p class="where"><code>tools/lean/far/Runs.lean</code>, <code>tools/lean/TM/CarryRun.lean</code></p>
+        <h3>No halt in the first 10<sup>1090</sup> steps</h3>
+        <p>This machine is the mirrored table of 1RB0LC_1RC1RA_1RD0RF_0LE---_1LA1LE_0RA0RF started in state E. After 103 steps it stands in a position from which a macro engine, proved in Lean for another table, follows it (<code>PartnerE.followsE</code>, kernel only). 450,000,000 rules of the engine lead to a tape of more than 2<sup>3622</sup> cells, and that takes at least as many steps. The run is evaluated by <code>native_decide</code> (trusts Lean's compiler).</p>
+        <p class="where"><code>PartnerELong.longE</code>, <code>holdouts/1RB1LD_1RC0LA_0RD1RB_1RE0RF_0LA1LE_---0RA/lean/PartnerELong.lean</code> (<code>lean/check_long.sh PartnerELong.lean</code> there)</p>
       </div>
     </div>
     <h3><span class="tag t-comp">trusted</span> Computed, not proved</h3>
@@ -226,6 +226,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <h2 id="h-check">Check it yourself</h2>
     <pre><code>. /etc/profile.d/lean.sh      # after scripts/setup-lean.sh
 holdouts/1RB1RA_1LC0RD_1LD1LB_1LE0LF_0RA---_0LB0LF/lean/check.sh
+holdouts/1RB1LD_1RC0LA_0RD1RB_1RE0RF_0LA1LE_---0RA/lean/check_long.sh PartnerELong.lean      # 10^1090 steps, 9 minutes
 gcc -O2 -I tools/c -o blocks holdouts/1RB1RA_1LC0RD_1LD1LB_1LE0LF_0RA---_0LB0LF/c/blocks.c &amp;&amp; ./blocks 1RB1RA_1LC0RD_1LD1LB_1LE0LF_0RA---_0LB0LF 1000000000 L E 2 1000000</code></pre>
   </section>
   <footer>

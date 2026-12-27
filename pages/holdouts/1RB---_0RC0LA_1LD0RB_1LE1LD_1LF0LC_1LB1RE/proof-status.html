@@ -169,9 +169,9 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>blank_runs_native</code>, <code>lean/Blank.lean</code></p>
       </div>
       <div class="card">
-        <h3>No halt in the first 10<sup>10</sup> steps</h3>
-        <p>A run on blocks of 14 cells that takes the block behind the head along and crosses equal blocks in one move. Every move comes from a table that Lean checks, and the theorem that such a run stands for the machine's own steps holds for any machine. Evaluated by compiled code. It says nothing about later steps.</p>
-        <p class="where"><code>tools/lean/far/Runs.lean</code>, <code>tools/lean/TM/CarryRun.lean</code></p>
+        <h3>No halt in the first 4.9&middot;10<sup>12</sup> steps (whole round trips, through the mirror)</h3>
+        <p>Read in a mirror, the run from blank tape is the run of the table of 1RB1RA_1RC0RE_1RD1LB_0LE0RF_1RA0LD_1LD--- started in F. For that run the end reduction and the checked simulator of whole round trips of 1RB1LE_0LC0RF_1RD0LB_1RE1RD_1RA0RC_1LB--- are written out and proved in Lean; run for 10<sup>6</sup> round trips with compiled code, the result is carried back through the mirror. The steps are counted from below (about half the true count).</p>
+        <p class="where"><code>run_long</code>, <code>lean/BoundRun.lean</code> (<code>lean/check_big.sh</code>); <code>go_sound</code>, <code>lean/P54866/EndRun.lean</code>; <code>lean/P54866/EndReduce.lean</code></p>
       </div>
     </div>
     <h3><span class="tag t-comp">trusted</span> Computed, not proved</h3>
@@ -251,7 +251,8 @@ gcc -O2 -o triage tools/c/triage.c &amp;&amp; ./triage 1RB---_0RC0LA_1LD0RB_1LE1
 python3 holdouts/1RB---_0RC0LA_1LD0RB_1LE1LD_1LF0LC_1LB1RE/py/route.py        # rewrites lean/Route.lean
 python3 holdouts/1RB1LE_0LC0RF_1RD0LB_1RE1RD_1RA0RC_1LB---/py/ca_check.py 200000000 1RB---_0RC0LA_1LD0RB_1LE1LD_1LF0LC_1LB1RE   # the XOR rule on the run
 python3 holdouts/1RB1LE_0LC0RF_1RD0LB_1RE1RD_1RA0RC_1LB---/py/endrules.py write   # rewrites the EndRules.lean / EndMirror.lean files of all six machines
-python3 holdouts/1RB1LE_0LC0RF_1RD0LB_1RE1RD_1RA0RC_1LB---/py/endlaws.py cover 100000 2   # the end-layer laws alone give G on the first 100,000 reachable tails</code></pre>
+python3 holdouts/1RB1LE_0LC0RF_1RD0LB_1RE1RD_1RA0RC_1LB---/py/endlaws.py cover 100000 2   # the end-layer laws alone give G on the first 100,000 reachable tails
+holdouts/1RB---_0RC0LA_1LD0RB_1LE1LD_1LF0LC_1LB1RE/lean/check_big.sh   # BoundRun.lean: 10^6 whole round trips through the mirror, compiled code, about 11 minutes</code></pre>
   </section>
   <footer>
     <p>Built by <code>tools/pages/build_status.py</code> from <code>holdouts/1RB---_0RC0LA_1LD0RB_1LE1LD_1LF0LC_1LB1RE/status.json</code>; edit that file and rebuild rather than editing this page.</p>

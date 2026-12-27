@@ -60,6 +60,11 @@ block followed by a separator 1; in the run F always reads a 0.
 ## What is proved, and where
 
 - `lean/Blank.lean` (generated): the halting configurations; no halt in 10⁴ steps (kernel) and 10⁷ (`native_decide`).
+- `tools/lean/far/Runs.lean` (`native_decide`, `tools/lean/TM/SymRun.lean`): no halt in 10⁴⁸ steps. The run keeps the block
+  lengths as unknowns: a tick, a chain of ticks or a whole rebuild is worked out once and then used for all lengths that meet its
+  conditions, and one that repeats is taken as often as it fits. At the end the tape is about 160 runs of equal blocks of 4 cells.
+  It gives no rule for all time. The two machines `1RB0RA_1LC0RE_0LD0LB_1LA1LF_1RA0LF_1LC---` (10⁵¹) and
+  `1RB0LF_1RC0RB_1LD0RA_0LE0LC_1LB1LF_1LD---` (10⁵²) with the same table have such bounds too.
 - `lean/Rules.lean` (kernel, written by `py/rules.py`): the two sweeps for any length; two whole ticks for any
   lengths (`tick_last`, `tick_oo`); `halt_C`, `halt_E`.
 - `lean/Chain.lean` (kernel, written by `py/chain.py`): the two tick families for chains of any length and blocks of

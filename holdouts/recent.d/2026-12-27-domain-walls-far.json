@@ -1,0 +1,13 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "progress",
+ "title": "Three machines with one table (a counter made of walls): halting equals an explicit map stopping, and no halt in 10^2000 steps",
+ "text": "These three machines share one table and start in different states. Their tape is a binary counter whose digits are walls between two phases of a pattern. Lean now proves that each of them halts if and only if an explicit map on lists of numbers comes to a stop. Before, only one direction was proved, because the map was undefined on some words from which the machine goes on. A fast program for the map, also proved right, shows that none of the three halts in its first 10^2000 steps. Before, two of the bounds rested on Python programs (10^1199 and 10^999 steps) and one was a Lean theorem for 10^1000 steps. All three stay open.",
+ "rests": "Lean kernel for the equivalence and the program; the long runs use native_decide (compiled evaluation, about seven minutes each)",
+ "machines": [
+  "1RB0RE_0RC1RE_1RD1LE_0LE---_1RA1LF_1RF0LC",
+  "1RB1LF_1RC0RA_0RD1RA_1RE1LA_0LA---_1RF0LD",
+  "1RB1LC_0LC---_1RE1LD_1RD0LA_1RF0RC_0RA1RC"
+ ]
+}

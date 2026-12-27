@@ -151,6 +151,25 @@ What the map does not allow one to say, and why. None of this is a proof of non-
 * **The chance of a halt.** At a reset the modulus is V and 2u − V is spread over about V/2 values, one of which halts;
   V grows by about 1.47 per lap, so the remaining chance after lap 54 is about 2/(V (1 − 1/1.47)) ≈ 6/V ≈ 2·10^-10.
 
+## Few starts halt (27 December 2026)
+
+From blank tape the run reaches the visit `S(0, 4, 1)`, that is (c, u, v) = (0, 2, 5) of the doubling map. One can start at `S(0, 4, b)` for any b, that is
+at (0, u, u + 3) with u = b + 1, and ask how many u lead to a halt.
+
+**Lean (`few`, `lean/Few.lean`, kernel).** For every R: of **all** u, fewer than **5^(R + 1)** halt within R + 1 operations of the doubling map. Halting of
+the map from (0, b + 1, b + 4) is halting of the machine from `S(0, 4, b)` (`halts_from_iff`). For example, of the u below 2^1,000,000 fewer than one in
+10^21,000 halts within 400,000 operations.
+
+**Why few halt.** Take u < u' whose runs make the same kinds of operations: doubling, carry, exact hit, reset. The first run always has the smaller u, at least
+as large a gap v − u and at least as large a left block c (`Ord`). A halt needs u = v − u, and so does an exact hit. That cannot hold in both runs. So
+at most one start belongs to each history of four kinds, and two starts with the same history never have an exact hit.
+
+**Counts** (`py/few.py`). Of the u below 2^14, 8 halt within 400 operations. Of the u in [2^j, 2^(j+1)) for j = 1, ..., 8, each followed until v is 2^12 times
+larger, 1, 0, 5, 1, 0, 2, 1, 0 halt.
+
+One lap of the run takes about as many operations as v is large, so for a large u the theorem speaks only about the very beginning of the run. It counts starts
+and does not say whether u = 2 is one of the rare ones. The machine stays open.
+
 ## Next steps
 
 * A faster map: k operations at once are u ← 2^k u − Q v − R with Q = ⌊2^k u / v⌋ and R a table lookup in the bits of

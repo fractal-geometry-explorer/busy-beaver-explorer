@@ -290,7 +290,7 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
 <section id="next">
   <span class="eyebrow">Next</span>
   <h2>What to try next</h2>
-<p>The machine does not halt while it uses up its stocks (Lean, more than 10<sup>1436813</sup> steps), and it survives the collapse that follows. A halt can only follow a visit of the head to the left edge of the tape. After that collapse the head stays away from the edge while sweep after sweep erases the old row. On small model rows the whole old row is gone before the next visit, and the machine has a larger counter on larger stocks. Then everything starts again.</p><p>So the machine seems to go through the same cycle forever, larger each time. What a gap does can now be worked out for each string of cells next to it. All strings seen so far lead to stocks that are used up in one of two known rhythms. To prove the cycle one has to show that nothing else can occur, and that all of the old row together cannot use up the first new stock. Another way would be to show that the run reaches the one kind of left end that is proved to last forever (<code>regular_never_halts</code>).</p>
+<p>The machine does not halt while it uses up its stocks (Lean, more than 10<sup>1436813</sup> steps), and it survives the collapse that follows. A halt can only follow a visit of the head to the left edge of the tape. After that collapse the head stays away from the edge while sweep after sweep erases the old row. On small model rows the whole old row is gone before the next visit, and the machine has a larger counter on larger stocks. Then everything starts again.</p><p>So the machine seems to go through the same cycle forever, larger each time. What a gap does can now be worked out for each string of cells next to it. All strings seen so far lead to stocks that are used up in one of two known rhythms. The first new stock is shielded by the second one and a counter with 35 digits. Whatever happens further right, this shield holds for more than 5&middot;10<sup>20</sup> touches. To prove the cycle one has to show that the rest of the old row needs fewer. For that, strings that use a stock up quickly must be excluded. Another way would be to show that the run reaches the one kind of left end that is proved to last forever (<code>regular_never_halts</code>).</p>
 </section>
 <section id="shape">
   <span class="eyebrow">First look</span>
@@ -563,6 +563,83 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
   t.addEventListener("input", show); show();
 })();
 </script>
+<p><b>Why the older stock is safe.</b> Between two stocks stands a counter in base 4. Every packet that crosses the right stock counts one up. Only when all digits are 3 does a packet get through to the older stock. Choose the number of digits and send packets.</p>
+<div class="controls"><label class="small">Digits <input type="range" id="shL" min="1" max="8" value="3"></label> <button type="button" id="sh1">1 packet</button> <button type="button" id="sh2">50 packets</button> <button type="button" id="sh0">Start again</button></div>
+<div id="shB" style="display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin:10px 0;font-variant-numeric:tabular-nums"></div>
+<div id="shO" aria-live="polite"></div>
+<script>
+(function () {
+  // lean/Shield.lean, count_through: of j packets (v + j) / 4^L get through; here v = 0
+  var l = document.getElementById("shL"), b = document.getElementById("shB"), o = document.getElementById("shO"), j = 0;
+  function cell(t, c) { return '<span style="padding:4px 8px;border-radius:4px;color:#fff;background:' + c + '">' + t + "</span>"; }
+  function show() {
+    var L = +l.value, N = Math.pow(4, L), v = j % N, s = "", i;
+    for (i = L - 1; i >= 0; i--) { var d = Math.floor(v / Math.pow(4, i)) % 4; s += cell(d, d === 3 ? "#8a5a00" : "#555"); }
+    b.innerHTML = cell("older stock", "#2e6f8e") + s + cell("newer stock", "#3b6ea8");
+    o.innerHTML = "<p><b>" + j.toLocaleString("en-US") + "</b> packets have crossed the newer stock. <b>" + Math.floor(j / N).toLocaleString("en-US") + "</b> got through to the older one. With " + L + (L === 1 ? " digit" : " digits") + " it is one in " + N.toLocaleString("en-US") + ".</p>";
+  }
+  l.addEventListener("input", function () { j = 0; show(); });
+  document.getElementById("sh1").addEventListener("click", function () { j += 1; show(); });
+  document.getElementById("sh2").addEventListener("click", function () { j += 50; show(); });
+  document.getElementById("sh0").addEventListener("click", function () { j = 0; show(); });
+  show();
+})();
+</script>
+<p>In the real run this counter has 35 digits. More than 10<sup>21</sup> packets must cross the second new stock before one reaches the first. The rest of the old row needs far fewer, by a rough count.</p>
+<p><b>What if something else happens on the right?</b> It makes no difference. Set the 11 cells next to a stock as you like and let the head step on the stock. It takes a few words and goes back, or it halts, or it crosses the stock as an ordinary packet.</p>
+<div id="tcC" style="display:flex;flex-wrap:wrap;gap:3px;margin:10px 0"></div>
+<div class="controls"><label class="small">State <select id="tcQ"><option>A</option><option>E</option></select></label> <button type="button" id="tcR">Random cells</button> <button type="button" id="tcP">A crossing packet</button></div>
+<div id="tcO" aria-live="polite"></div>
+<script>
+(function () {
+  // lean/Touch.lean, touch: the head steps on the first cell of a stock with 11 cells right of it
+  var T = {A0:[1,1,"B"],A1:[1,-1,"A"],B0:[1,1,"C"],B1:[1,1,"E"],C0:[1,1,"D"],C1:[0,1,"D"],D0:[1,-1,"A"],D1:[1,1,"C"],E0:[1,1,"F"],E1:[0,-1,"E"],F0:[1,1,"A"]};
+  var x = [0,1,1,0,1,0,1,1,1,0,1], box = document.getElementById("tcC"), Q = document.getElementById("tcQ"), o = document.getElementById("tcO"), N = 12;
+  function run() {
+    var t = [], i, p = 8 * N - 1, q = Q.value, n = 0, W = [1,0,1,0,1,0,1,1];
+    for (i = 0; i < 8 * N; i++) t.push(W[i % 8]);
+    t = t.concat(x);
+    while (n < 5000) {
+      if (p < 0) return "It <b>crosses the stock</b> as an ordinary packet.";
+      if (p >= t.length) break;
+      var r = T[q + t[p]];
+      if (!r) return "The machine <b>halts</b> after " + n + " steps.";
+      t[p] = r[0]; p += r[1]; q = r[2]; n++;
+    }
+    var k = 0;
+    while (k < N && W.every(function (c, i) { return t[8 * k + i] === c; })) k++;
+    return "The head <b>goes back</b> after " + n + " steps. The stock has lost " + (N - k) + (N - k === 1 ? " word." : " words.");
+  }
+  function show() {
+    box.innerHTML = '<span style="padding:6px 8px;border-radius:4px;color:#fff;background:#3b6ea8">stock</span>';
+    x.forEach(function (c, i) {
+      var b = document.createElement("button"); b.type = "button"; b.textContent = c; b.style.padding = "6px 9px"; b.setAttribute("aria-label", "cell " + (i + 1) + " is " + c);
+      b.addEventListener("click", function () { x[i] = 1 - x[i]; show(); }); box.appendChild(b);
+    });
+    o.innerHTML = "<p>" + run() + "</p>";
+  }
+  Q.addEventListener("change", show);
+  document.getElementById("tcR").addEventListener("click", function () { x = x.map(function () { return Math.random() < 0.5 ? 0 : 1; }); show(); });
+  document.getElementById("tcP").addEventListener("click", function () { x = [1,1,1,1,1,1,1,0,0,0,0]; Q.value = "A"; show(); });
+  show();
+})();
+</script>
+<p>Lean proves it for every tape. So at least 5&middot;10<sup>20</sup> such touches of the second new stock are needed before the first one can change.</p>
+<p><b>Could a new stock be lost quickly?</b> Yes, if the wrong string stands right of it. Lean proves one example that takes 6 words with every 11 packets. Compare it with the usual rounds, which need four times as many packets for every new digit.</p>
+<div class="controls"><label class="small">Packets <input type="range" id="stP" min="1" max="24" step="0.1" value="6"></label></div>
+<div id="stO" aria-live="polite"></div>
+<script>
+(function () {
+  // lean/Steady.lean: 11 packets, 6 words; lean/StockLife.lean, lifeA: r rounds, 11 r words, 4^(2 r) <= 16 t + 1
+  var i = document.getElementById("stP"), o = document.getElementById("stO");
+  function show() {
+    var t = Math.round(Math.pow(10, +i.value)), a = 11 * Math.floor(Math.log(16 * t + 1) / Math.log(16)), b = 6 * Math.floor(t / 11), f = function (x) { return x < 1e15 ? x.toLocaleString("en-US") : "about 10<sup>" + Math.round(Math.log10(x)) + "</sup>"; };
+    o.innerHTML = "<p>After <b>" + f(t) + "</b> packets the usual rounds have used at most <b>" + f(a) + "</b> words, the steady ones <b>" + f(b) + "</b>.</p>";
+  }
+  i.addEventListener("input", show); show();
+})();
+</script>
+<p>No such string was seen in the real run or in 264 random rows. Why the machine does not make them is not known yet.</p>
 <p>The real row begins the same way, on another scale. Its first gaps leave a stock of 4,043,944,235,002,553,696,744 words, the next ones a stock of 80,878,884,700,051,073,938,702 words. After about 60 digits there are seven stocks, the largest with about 2&middot;10<sup>31</sup> words. The first stock of the machine had 6,291,404. The new stocks last far longer than what is left of the old row, so the row should be gone long before the head comes to the edge. The run was followed for about 60 of the 2,386,495 digits only, and that the whole row is erased is not proved.</p>
 </section>
 <section id="draft-rules">
@@ -618,6 +695,9 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
     <div class="litem" data-level="kernel"><div><span class="ev k">Kernel</span><div class="w"><code>first_gap</code>, <code>second_gap</code>, <code>second_gap_counter</code>, <code>second_words</code>, <code>second_rounds</code>, <code>lean/GapCopies.lean</code>; the checked runs with k copies: <code>exS_cost</code>, <code>lean/Copies.lean</code>; first gap compared with the real run by <code>py/after/copies.py</code>, second gap with small tapes by <code>py/after/copies_small.py</code>; README section 'Two gaps with many copies of a word on their left'</div></div><div><b>Two gaps with many copies of a word on their left</b><p>After that first K the next two gaps of this kind in the real run have k copies of a word left of them, with k about 4&middot;10<sup>29</sup> and 6&middot;10<sup>31</sup>. Both are decoded for every k &ge; 40 and every tape behind the copies that answers the packets. First gap: seven new digits, then a loop that uses up two copies for every 81,920 packets. The real gap is far too short for all copies, so no stock is made there. Second gap: every copy sends one packet to the block behind the copies, and 2,653 packets after the string K the block of N words is a stock of about 2N/3 words. The copies are then a second stock in front of it: 14 of them are used up for every 7 new digits.</p></div></div>
     <div class="litem" data-level="kernel"><div><span class="ev k">Kernel</span><div class="w"><code>any_gap</code>, <code>any_gap_counter</code>, <code>any_words</code>, <code>planOf_ok</code>, <code>lean/AnyGap.lean</code>; <code>place5</code>, <code>ones_gap</code>, <code>lean/GapPlaces.lean</code>; <code>behind_all</code>, <code>behind_counter</code>, <code>lean/Behind.lean</code>; small tapes: <code>py/after/places_small.py</code>; README section 'One rule for every string left of a gap'</div></div><div><b>One rule for every string left of a gap</b><p>The strings left of the gaps in the real run are all different. A procedure takes any such string and works out what the arriving packets do: the block behind the string becomes a stock after a number of packets that it gives, or the string becomes part of the counter, or the limit given to the procedure is reached. The result is proved right for every string, every block length and every tape behind that answers the packets, with the number of words of the stock. Together with the rule for the block behind a new stock (twelve cases, all covered) it explains all seven stocks seen in the real run. Not proved: which strings can occur later, so a halt at a later string is not excluded.</p></div></div>
     <div class="litem" data-level="kernel"><div><span class="ev k">Kernel</span><div class="w"><code>right_ends_ok</code>, <code>right_end_rounds</code>, <code>lean/RightEnds.lean</code>; <code>lifeA</code>, <code>lifeB</code>, <code>life_gap</code>, <code>any_stock2</code>, <code>lean/StockLife.lean</code>; README section 'Which strings can occur, and what they lead to'</div></div><div><b>New stocks are used up in one of two rounds</b><p>Right of a new stock stands a string of cells that depends on the gap before. 38 such strings are known, 36 from 139 random small rows and the others from the real run. For each of them it is proved that the stock, of any length from 100 words on, loses at most 57 words and then comes to one of the two known kinds of rounds: 11 words for 2 new digits or 27 words for 4. So m words last for about 2m/11 new digits, and the packets needed grow like 4 to the number of digits. The first new stock of the real run is enough for about 7&middot;10<sup>20</sup> digits, the old row has 2,386,495. Not proved: that no other string can occur.</p></div></div>
+    <div class="litem" data-level="kernel"><div><span class="ev k">Kernel</span><div class="w"><code>count_through</code>, <code>shield</code>, <code>second_takes_nothing</code>, <code>rounds_in_gap</code>, <code>lean/Shield.lean</code>; the tape was read off the computed run and is compared again by <code>py/after/between.py</code>; README section 'What the old row can take from the first new stock'</div></div><div><b>The second new stock takes nothing from the first one</b><p>A counter with L digits lets exactly (v + j) / 4<sup>L</sup> of j packets through, where v is the number that it shows. In the real run 35 digits stand between the first and the second new stock. So more than 10<sup>21</sup> packets have to cross the second stock before one reaches the first. It is proved that the second stock can make 2&middot;10<sup>21</sup> new digits while the first stock and all that stands left of it stay exactly as they are. The old row has 2,386,495 digits, so by a rough count it needs less than one in 100 million of that. The next claim holds for every tape on the right.</p></div></div>
+    <div class="litem" data-level="kernel"><div><span class="ev k">Kernel</span><div class="w"><code>touch_rule</code>, <code>held_for</code>, <code>counter_holds</code>, <code>second_holds</code>, <code>lean/Touch.lean</code>; cell by cell check <code>py/after/touch_small.py</code>; README section 'Whatever stands right of a stock, only ordinary packets get through'</div></div><div><b>Only ordinary packets get through a stock</b><p>This holds for every tape right of the stock and every state of the head there. Each time the head steps on the stock, the machine halts, or the head goes back, the stock has lost at most 13 words and at most two ordinary packets have crossed it. For the real run this means: at least 527,086,888,868,635,275,854 such touches of the second new stock are needed before the first one, or anything left of it, can change. The left edge is not visited earlier. Not proved: how many touches the rest of the old row needs. A rough count gives far less than 10<sup>15</sup>, if no string like the one in the next claim occurs.</p></div></div>
+    <div class="litem" data-level="kernel"><div><span class="ev k">Kernel</span><div class="w"><code>steady</code>, <code>steady_gap</code>, <code>lean/Steady.lean</code>; the counts are computed; README section 'A string that uses its stock up at a steady rate'</div></div><div><b>Not every new stock would last long</b><p>There is a string that turns the block left of a gap into a stock and then uses this stock up at a steady rate: 6 words for every 11 packets, with no new digit. A stock like that is gone before the gap ends. In random tests 10 of 1,169 strings that make a stock behave like this. In the real run and in 264 random rows with real strings K none did. Why the machine does not make such strings is not known, so the old row could in principle still use up a new stock.</p></div></div>
     <div class="litem" data-level="kernel"><div><span class="ev k">Kernel</span><div class="w"><code>roundsA</code>, <code>roundsB</code>, <code>enter12_ok</code>, <code>enter17_ok</code>, <code>far_any</code>, <code>lean/AnyStock.lean</code></div></div><div><b>Two kinds of rounds, over any tape on the left</b><p>A stock is eaten in rounds. The first kind uses 11 words, adds 2 digits and sends one packet across the stock. The second kind uses 27 words, adds 4 digits and sends 5 packets across. A stock like the first one leads to the second kind if it ends with 12 or 17 words left, otherwise to the first. Both hold for any stock length and any tape on the left that answers the packets.</p></div></div>
     <div class="litem" data-level="native"><div><span class="ev n">native_decide</span><div class="w"><code>blank_runs_native</code>, <code>lean/Blank.lean</code></div></div><div><b>No halt in the first 10<sup>7</sup> steps</b><p>The same run, evaluated by compiled code.</p></div></div>
     <div class="litem" data-level="native"><div><span class="ev n">native_decide</span><div class="w"><code>whole_run</code>, <code>left_edge</code>, <code>lean/WholeRun.lean</code>; <code>next_sound</code>, <code>lean/Chain.lean</code>; <code>chain_steps</code>, <code>lean/FromBlank.lean</code>; <code>lean/check_long.sh</code></div></div><div><b>No halt in the first 10<sup>1436813</sup> steps: all stocks are used up</b><p>A simulator whose moves are proved for every tape follows the run from blank tape through all of its stocks. It ends at a checkpoint where only one word u and 126 old cells are left of a row of 2,386,495 base-4 digits, so more than 4<sup>2386495</sup> steps have passed. One evaluation by compiled code, about 6 minutes.</p></div></div>

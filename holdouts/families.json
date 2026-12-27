@@ -3221,7 +3221,7 @@
      "pr": [],
      "map": false,
      "dm": "",
-     "route": "neither",
+     "route": "proof",
      "tier": "lemma",
      "threads": []
     },
@@ -3269,7 +3269,7 @@
      "pr": [],
      "map": false,
      "dm": "",
-     "route": "neither",
+     "route": "proof",
      "tier": "lemma",
      "threads": []
     },

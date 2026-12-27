@@ -81,6 +81,7 @@ invariant is known that excludes a halt.
     for the accelerated map GA;
   - `bottom_halts`: a lone block of 3·(2^(m+1) − 1) ones with an empty block on its right halts, 2m + 2
     applications of GA later.
+- `lean/Few.lean`: few starts with one block halt (`few`, `runs`).
 - `lean/Orbit.lean`: the orbit under GA does not halt in its first 20,000 applications (kernel) and its first 10^7
   applications (`native_decide`); by the step counts of `c/vsa.c` the latter is 1.9·10^18 steps of the machine.
 - `lean/Blank.lean` (generated): the halting configurations; no halt in 10^4 steps (kernel), 10^7 (`native_decide`).
@@ -98,6 +99,29 @@ invariant is known that excludes a halt.
 - `py/vmap.py check 20000`: the first 20,000 configurations of the orbit under G agree with a direct run of the
   machine cell by cell, at the steps the map says, and the orbit under GA is a subsequence of them.
 
+## Few starts with one block halt (27 December 2026)
+
+Start the map at a single block of x ones, `v [x] []`. Blank tape is such a start, with x = 1.
+
+**Lean (`few`, `lean/Few.lean`, kernel).** For every R: of **all** x ≥ 0, fewer than **8^(R + 1)** halt within R + 1 applications of GA, with no
+condition on the size of x. From every other x the machine makes at least R steps (`runs`). For example, of the x below 2^1,000,000 fewer
+than one in 10^30,000 halts within 300,000 applications.
+
+**Why few halt.** Take x < x' whose runs use the same rows of GA. At every moment the two tapes have the same number of blocks on each side,
+no block of the first run is longer than the same block of the second, and at least one block left of the head is shorter (`Ord`).
+The machine halts only when the left list is used up. A block leaves that list only when it has 1, 2 or 3 ones, and the
+row says which, so such a block is equal in both runs and the shorter one is still there. A longer block that is taken apart passes
+its difference on to the block it leaves behind or to its left neighbour. So the two runs cannot both halt, and at most one start belongs
+to each history. There are 7 kinds of rows (`kind`).
+The counting is `count_all` in `tools/lean/TM/History.lean`.
+
+**Counts** (`1RB1LA_1LC0RE_---0LD_1LA0LF_1RA1RE_1LA0LB/py/few.py late sibling`). Of the 4,096 starts x < 2^12, 7, 32, 119 and 324 halt within 10, 100, 1,000 and 10,000 applications of GA.
+Of 20,000 random x of 1,000 bits none halts within 1,000. The script also checks that no two halting starts have the same history (x < 2^16,
+up to 40 applications), and the order on 500 random pairs.
+
+The number of ones on the tape grows by at most a few per application, so it takes about x applications to double it. The bound therefore
+speaks about the early part of a run. It says nothing on the real start x = 1, whose tape has long outgrown it, and the machine stays open.
+
 ## Open
 
 Whether the orbit ever uses up the left list. It is a Collatz-like question about the binary digits of the lone
@@ -106,6 +130,7 @@ blocks: neither a proof that it never happens nor a halt has been found.
 ## Reproduce
 
 ```sh
+python3 holdouts/1RB1LA_1LC0RE_---0LD_1LA0LF_1RA1RE_1LA0LB/py/few.py late sibling   # halting starts against the bound of lean/Few.lean
 . /etc/profile.d/lean.sh && holdouts/1RB1LA_1LC0RE_---0LD_1RE0LF_1RA1RE_1LA0LB/lean/check.sh
 holdouts/1RB1LA_1LC0RE_---0LD_1RE0LF_1RA1RE_1LA0LB/lean/check_far.sh     # the run of 10^27 steps, about 9 minutes
 cd holdouts/1RB1LA_1LC0RE_---0LD_1RE0LF_1RA1RE_1LA0LB

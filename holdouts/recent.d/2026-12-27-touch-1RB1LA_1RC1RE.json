@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "progress",
+ "title": "1RB1LA_1RC1RE_1RD0RD_1LA1RC_1RF0LE_1RA---: only ordinary packets get through a stock",
+ "text": "The machine lives on stocks of a repeated word, and the danger is that something unusual gets through them to the left edge. Lean now proves, for every possible tape right of a stock, that nothing but ordinary packets gets through, at most two each time the head steps on the stock. So the first new stock and the left edge are out of reach until the second one has been touched more than 5*10^20 times. A rough count says that the rest of the old row needs far fewer than 10^15 touches; that is not proved yet. The machine stays open.",
+ "rests": "Lean, kernel only (lean/Touch.lean); the tape at the start is read off a computed run",
+ "machines": [
+  "1RB1LA_1RC1RE_1RD0RD_1LA1RC_1RF0LE_1RA---"
+ ]
+}

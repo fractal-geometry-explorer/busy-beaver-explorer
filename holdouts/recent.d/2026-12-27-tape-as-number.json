@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "progress",
+ "title": "1RB1LB_1LC0RD_0LE1LA_0RF1RA_1LE0LA_---0RB: no halt in 10^12 steps, proved in Lean",
+ "text": "The tape of this machine is written as one big number, and a whole round trip becomes about twenty shifts and bitwise operations, proved to be what the machine does. In Lean, 1,750,000 round trips meet no halt: at least 10^12 steps, where Lean had 10^7. Whether the machine ever halts stays open.",
+ "rests": "Lean, compiled evaluation (native_decide)",
+ "machines": [
+  "1RB1LB_1LC0RD_0LE1LA_0RF1RA_1LE0LA_---0RB"
+ ]
+}

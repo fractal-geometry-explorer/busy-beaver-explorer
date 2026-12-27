@@ -54,4 +54,4 @@ step_R_closed
 ## Used here
 
 - No runnable outside map, so no simulation here uses one.
-- Deepest run in our ledger: 10^26,210 steps (trusted).
+- Deepest run in our ledger: 10^2,906,000 steps (native).

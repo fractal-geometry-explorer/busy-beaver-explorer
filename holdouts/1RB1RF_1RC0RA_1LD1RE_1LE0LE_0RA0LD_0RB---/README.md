@@ -734,7 +734,7 @@ even closer. Only streams in which a small count follows a large one were seen t
 **What stops a proof.** One would like a rule "h' >= h - c behind R, h' >= 3h - c behind D and F" with constants that one step carries over to the next stream. `words SEC LEN` starts from the constants seen in real runs, makes random lists that just
 keep the rules, leaves out those that halt within 20 steps, and enlarges a constant whenever the next list needs it.
 
-- Rules on neighbours only (`LEN` 1): the constants grow past 50 in 8 minutes, as large as the counts tested. No use.
+- Rules on neighbours only (`LEN` 1): the constants grow past 50 in 8 minutes, as large as the counts tested. No use when small counts are allowed; for large counts alone they do settle (tenth pass).
 - Rules on blocks up to three apart (`LEN` 3): much slower growth (3 to 20 for a pair R, R; 1 to 5 for R, F), but it had not stopped after 11.5 million lists.
 - The reason is visible in the lists: a run of small counts behind a large one stays small while the large one grows by one at each step. The rules allow long runs of that kind; none of the real streams seen has them.
 
@@ -756,6 +756,44 @@ g++ -O2 -fopenmp -o letterstreams holdouts/1RB1RF_1RC0RA_1LD1RE_1LE0LE_0RA0LD_0R
 With 320 rounds the kernel alone gets past 10^9 steps ([`lean/ListBlank.lean`](lean/ListBlank.lean)); with 2,100,000 rounds `native_decide` gets past 10^21 ([`lean/ListLong.lean`](lean/ListLong.lean), about four minutes with `check_big.sh`). The count grows a little faster than
 the cube of the number of rounds: 4.3&middot;10^10 for 1,000, 5.8&middot;10^13 for 10,000 and 7.9&middot;10^16 for 100,000 rounds from blank tape in state D. All three holdouts with this table are covered; the other two by renaming the states, one of them in a mirror.
 These are bounded runs: the question stays open.
+
+## Ties between neighbouring counts (27 December 2026, tenth pass)
+
+The eighth pass looked for rules that tie a count to the one before it and found that the constants keep growing. [`c/ties.cpp`](c/ties.cpp) separates large counts from small ones. All of this is testing, nothing here is proved.
+
+**For large counts the ties settle.** Behind the front pair of the list the tie is h' >= w h - t, with w = 1 behind R, w = 3 behind D and F, and
+
+| t | next R | next D | next F |
+|---|---|---|---|
+| behind R | 3 | 2 | 1 |
+| behind D | 3 | 2 | 1 |
+| behind F | -1 | -1 | -1 |
+
+`large 3000000 1000` makes lists whose counts are all at least 1,000 and that only just keep the ties. The constants start from real streams; the last change came at list 23,420 of 3,000,000, and no list halted at the next step. So the growth seen in the eighth pass comes from small counts.
+
+**With small counts, lists that keep the ties almost never halt.** `small LO HI BLOCKS SLACK` tries every list of that many blocks whose next counts are the least the tie allows, plus 0 to SLACK, for 60 steps:
+
+- 5 blocks, first count 0 to 12, slack 0 to 2: 2 of 255,879 lists halt, both with first count 1, such as (1 R)(1 D)(2 D)(4 R)(4 F).
+- 6 blocks, first count 3 to 14, slack 0 or 1: none of 279,936.
+
+The halting lists seen all lead to (1 R)(0 F)(1 R)(0 F) close behind the front, where the tie behind R allows the count 0. The list before it has (1 D)(2 D)(4 R)(4 F) in that place.
+
+**Adding a list of allowed small patterns is not enough so far.** `windows SEC N K STEPS SEED` keeps the ties for counts of K or more and, for smaller ones, allows only runs of N blocks seen before, first in real streams and then in what the random lists turn into. Each run took a minute:
+
+| N | K | runs of N blocks, real streams | at the end | lists | halts |
+|---|---|---|---|---|---|
+| 4 | 8 | 2,320 | 25,167 | 2,261,737 | 1 |
+| 4 | 8 | 2,301 | 23,453 | 1,745,842 | 0 |
+| 5 | 8 | 3,866 | 49,463 | 1,782,271 | 0 |
+
+The ties behind the front pair never had to be widened; those of the front pair were. The one halt is (0 W)(1 D)(2 D)(4 R)(4 F)(25 D), so with N = 4 the set grown this way contains a halting list and is no invariant. With N = 5 no halt turned up, but new runs were still being added at the end.
+
+An exhaustive version was tried as well: for each run of blocks, every state of the cells that can go with it, instead of random lists. It did not close with up to 8 blocks and 5 to 11 letters e remembered. With 1 to 4 million states it still reached the halting pattern, because a longer past had been forgotten. A proof would need a reason
+why (1 D)(2 D)(4 R)(4 F) never stands right behind a small front, not only a longer memory.
+
+```sh
+g++ -O2 -fopenmp -o ties holdouts/1RB1RF_1RC0RA_1LD1RE_1LE0LE_0RA0LD_0RB---/c/ties.cpp && ./ties large 3000000 1000 && ./ties small 0 12 5 2 && ./ties small 3 14 6 1 && ./ties windows 60 4 8 8 1 && ./ties windows 60 5 8 8 3
+```
 
 ## Pages
 

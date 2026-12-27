@@ -186,13 +186,13 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
 <div class="wrap">
 <header class="hero">
   <p class="crumb"><a href="../index.html">Busy Beaver Explorer</a> / holdouts / 1RB1LF_1LC1RB_1LF1LD_1LE0RD_1LB---_1LA0LA / explained</p>
-  <span class="eyebrow">A 6-state Busy Beaver machine · Status as of 23 November 2026.</span>
+  <span class="eyebrow">A 6-state Busy Beaver machine · Status as of 27 December 2026.</span>
   <h1>One map on words, and a counter in base 4 inside it</h1>
   <p class="machine-id">1RB1LF_1LC1RB_1LF1LD_1LE0RD_1LB---_1LA0LA</p>
   <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
   <div class="col"><p class="lede">Nobody knows whether it halts. Cut the tape into pairs of cells: every visit of the growing left end applies one recursive map to the tape, which builds a ladder of counters in base 4 and feeds it with fuel. A program that jumps over the regular parts has followed the machine to step 2.97&middot;10<sup>297</sup> without a halt; the rare moments when the head reaches the other end of the tape keep coming and are not understood, and they decide the question.</p></div>
   <div class="facts">
-    <div class="fact"><span class="ev n">native_decide</span><b>10<sup>15</sup> steps</b><span class="small">No halt, proved in Lean; the deepest Lean bound in the ledger below.</span></div>
+    <div class="fact"><span class="ev n">native_decide</span><b>10<sup>295</sup> steps</b><span class="small">No halt, proved in Lean; the deepest Lean bound in the ledger below.</span></div>
     <div class="fact"><span class="ev k">Kernel</span><b>15 rules</b><span class="small">Pair moves and the four phases of the counter, proved in Lean for every tape.</span></div>
     <div class="fact"><span class="ev c">Computed</span><b>2.16&middot;10<sup>18</sup> steps</b><span class="small">No halt (exact macro run); the deepest run in the ledger below.</span></div>
     <div class="fact"><span class="ev k">Kernel</span><b>X Y^7 X X</b><span class="small">A word of pairs on which a visit halts: the structure alone does not decide.</span></div>
@@ -352,7 +352,7 @@ G(Y^a)           = X^a Y Y                     the blank right end, reached in B
 <section id="ledger">
   <span class="eyebrow">What is known</span>
   <h2>Every result, by what it rests on</h2>
-  <div class="col"><p>Status as of 23 November 2026. The same list as the <a href="proof-status.html">proof-status page</a>, built from the same file.</p></div>
+  <div class="col"><p>Status as of 27 December 2026. The same list as the <a href="proof-status.html">proof-status page</a>, built from the same file.</p></div>
   <div class="lfilter" role="group" aria-label="Filter by evidence level">
     <button type="button" data-f="all" aria-pressed="true">All</button>
     <button type="button" data-f="kernel" aria-pressed="false">Kernel</button>
@@ -364,7 +364,8 @@ G(Y^a)           = X^a Y Y                     the blank right end, reached in B
     <div class="litem" data-level="kernel"><div><span class="ev k">Kernel</span><div class="w"><code>step_none_iff</code>, <code>lean/Blank.lean</code></div></div><div><b>The halting configurations</b><p>The machine stops exactly when it reads the symbol of a halting transition (E1); the generated statement covers every configuration.</p></div></div>
     <div class="litem" data-level="kernel"><div><span class="ev k">Kernel</span><div class="w"><code>blank_runs_kernel</code>, <code>lean/Blank.lean</code></div></div><div><b>No halt in the first 10,000 steps</b><p>The list simulator of the shared library, proved to agree with the machine's semantics, runs 10,000 steps from blank tape without a halt, evaluated by Lean's kernel.</p></div></div>
     <div class="litem" data-level="native"><div><span class="ev n">native_decide</span><div class="w"><code>blank_runs_native</code>, <code>lean/Blank.lean</code></div></div><div><b>No halt in the first 10<sup>7</sup> steps</b><p>The same run, evaluated by compiled code.</p></div></div>
-    <div class="litem" data-level="native"><div><span class="ev n">native_decide</span><div class="w"><code>tools/lean/far/Runs.lean</code>, <code>tools/lean/TM/CarryRun.lean</code></div></div><div><b>No halt in the first 10<sup>15</sup> steps</b><p>A run on blocks of 12 cells that takes the block behind the head along and crosses equal blocks in one move. Every move comes from a table that Lean checks, and the theorem that such a run stands for the machine's own steps holds for any machine. Evaluated by compiled code. It says nothing about later steps.</p></div></div>
+    <div class="litem" data-level="native"><div><span class="ev n">native_decide</span><div class="w"><code>no_halt_10_295</code>, <code>lean/Far.lean</code> (<code>lean/check_far.sh</code>)</div></div><div><b>No halt in the first 10<sup>295</sup> steps</b><p>48,766,073 steps cell by cell, then more than 2<sup>493</sup> visits of the left end by a proved program for the word recursion. It treats each level of the counter in one step, whatever the number of visits. It stops at the seventh right-end event, which comes within 2<sup>494</sup> visits.</p></div></div>
+    <div class="litem" data-level="kernel"><div><span class="ev k">Kernel</span><div class="w"><code>moves</code>, <code>visit</code>, <code>lean/Visits.lean</code>; <code>Hit.pos</code>, <code>Rule.many</code>, <code>hits_sound</code>, <code>tools/lean/TM/DigitVisit.lean</code></div></div><div><b>The word recursion, for every word and every tape to the left</b><p>A visit of the growing end does what G(a T) = 0<sup>a</sup> h(T), h() = 2, h(0 a T) = (3 + a) T, h(k T) = 1 + G<sup>k</sup>(2 + T) says, unless a hit reaches the last digit. Short words that come back after a few hits with new units in front do so in front of any rest.</p></div></div>
     <div class="litem" data-level="trusted"><div><span class="ev c">Computed</span><div class="w"><code>holdouts/triage.json</code></div></div><div><b>No halt in the first 10<sup>9</sup> steps</b><p>The C simulator <code>tools/c/triage.c</code> runs 10<sup>9</sup> steps without a halt; at the end 56,686 cells have been visited and 39,117 of them hold a 1.</p></div></div>
     <div class="litem" data-level="trusted"><div><span class="ev c">Computed</span><div class="w"><code>python3 -m bbtools.ctl 1RB1LF_1LC1RB_1LF1LD_1LE0RD_1LB---_1LA0LA 6   # from tools/py</code></div></div><div><b>Where a halt can come from</b><p>A closed tape language from windows of 6 cells (closed: yes) covers the run; the only places it lets the halting transition E1 fire are E reading a 1 with the abstract left side in a window of 0s, followed by at least six 1s. With windows of 4 and 8 the same picture.</p></div></div>
     <div class="litem" data-level="native"><div><span class="ev n">native_decide</span><div class="w"><code>holdouts/1RB1LA_1RC1RE_1RD0RD_1LA1RC_1RF0LE_1RA---/lean/Edge.lean</code>; README section 'What it does'</div></div><div><b>No halt before the next right-end event</b><p>After step 48,737,243, the last visit to the right end so far, the machine does not halt before the head goes past that end again (<code>sister_edge</code>, <code>sister_halts_iff</code>). The run up to that step is evaluated by compiled code, the rest is proved in the kernel. The accelerated run finds no such event before wall visit 10<sup>8.73&middot;10<sup>146</sup></sup> (trusted). If it never comes, the machine never halts.</p></div></div>
@@ -394,6 +395,7 @@ G(Y^a)           = X^a Y Y                     the blank right end, reached in B
   <h2>Commands</h2>
   <pre><code>. /etc/profile.d/lean.sh      # after scripts/setup-lean.sh
 holdouts/1RB1LF_1LC1RB_1LF1LD_1LE0RD_1LB---_1LA0LA/lean/check.sh
+holdouts/1RB1LF_1LC1RB_1LF1LD_1LE0RD_1LB---_1LA0LA/lean/check_far.sh
 cd holdouts/1RB1LF_1LC1RB_1LF1LD_1LE0RD_1LB---_1LA0LA/py &amp;&amp; python3 rules.py &gt; ../lean/Rules.lean
 python3 gmodel.py 3000000
 gcc -O2 -o tmrun ../../../tools/c/tmrun.c &amp;&amp; TMRUN=./tmrun python3 bscheck.py 1RB1LF_1LC1RB_1LF1LD_1LE0RD_1LB---_1LA0LA 111010 F L 2000000

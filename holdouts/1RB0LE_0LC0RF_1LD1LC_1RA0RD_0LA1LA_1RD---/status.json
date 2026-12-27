@@ -10,9 +10,9 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. The head sweeps across the whole tape, which holds runs of one to three 1s with short gaps and no visible repeating word. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "25 December 2026",
+ "asof": "27 December 2026",
  "verdict": [
-  "<b>The question is open.</b> Lean proves the exact way a halt would happen (<code>D&gt;0 0 1 1</code>, D moving right) and that the other way in is harmless; the C simulator finds no halt in the first 10<sup>11</sup> steps, and a calculation modulo 2 finds none in the first 9&middot;10<sup>18</sup>. No closed set of left halves can exclude it, because some signals make the left half halt; whether the actual signal ever does is not known."
+  "<b>The question is open.</b> Lean proves the exact way a halt would happen (<code>D&gt;0 0 1 1</code>, D moving right) and that the other way in is harmless; there is no halt in the first 10<sup>17</sup> steps (Lean, compiled evaluation), and a C++ calculation modulo 2 finds none in the first 9&middot;10<sup>18</sup>. No closed set of left halves can exclude it, because some signals make the left half halt; whether the actual signal ever does is not known."
  ],
  "halting_odds": {
   "asof": "25 December 2026",
@@ -78,6 +78,24 @@
   },
   {
    "level": "kernel",
+   "title": "Many levels at once, modulo 2",
+   "text": "A level of the left half passes on a running sum modulo 2 of the signal it receives. Lean proves this for 2<sup>k</sup> levels at once and proves a program that follows the front with it. A signal of n bits that is answered in the normal way is at least 8n&sup2; steps without a halt.",
+   "where": "<code>peel</code>, <code>run_ok</code>, <code>good_runs</code>, <code>lean/Stream.lean</code>, <code>lean/Blocks.lean</code>"
+  },
+  {
+   "level": "kernel",
+   "title": "No halt in the first 4&middot;10<sup>8</sup> steps",
+   "text": "That program over 4,096 levels, evaluated by Lean's kernel.",
+   "where": "<code>runs_kernel</code>, <code>lean/StreamRun.lean</code>"
+  },
+  {
+   "level": "native",
+   "title": "No halt in the first 10<sup>17</sup> steps",
+   "text": "The same program over 2<sup>26</sup> levels, evaluated by compiled code (11 minutes).",
+   "where": "<code>runs_long</code>, <code>lean/StreamLong.lean</code> (<code>lean/check_long.sh</code>)"
+  },
+  {
+   "level": "kernel",
    "title": "No halt in the first 10,000 steps",
    "text": "The list simulator of the shared library, proved to agree with the machine's semantics, runs 10,000 steps from blank tape without a halt, evaluated by Lean's kernel.",
    "where": "<code>blank_runs_kernel</code>, <code>lean/Blank.lean</code>"
@@ -87,12 +105,6 @@
    "title": "No halt in the first 10<sup>7</sup> steps",
    "text": "The same run, evaluated by compiled code.",
    "where": "<code>blank_runs_native</code>, <code>lean/Blank.lean</code>"
-  },
-  {
-   "level": "native",
-   "title": "No halt in the first 10<sup>10</sup> steps",
-   "text": "A run on blocks of 8 cells that takes the block behind the head along and crosses equal blocks in one move. Every move comes from a table that Lean checks, and the theorem that such a run stands for the machine's own steps holds for any machine. Evaluated by compiled code. It says nothing about later steps.",
-   "where": "<code>tools/lean/far/Runs.lean</code>, <code>tools/lean/TM/CarryRun.lean</code>"
   },
   {
    "level": "trusted",
@@ -164,6 +176,7 @@
  "check": [
   ". /etc/profile.d/lean.sh      # after scripts/setup-lean.sh",
   "holdouts/1RB0LE_0LC0RF_1LD1LC_1RA0RD_0LA1LA_1RD---/lean/check.sh",
+  "holdouts/1RB0LE_0LC0RF_1LD1LC_1RA0RD_0LA1LA_1RD---/lean/check_long.sh      # 10^17 steps, 11 minutes",
   "gcc -O2 -o triage tools/c/triage.c && ./triage 1RB0LE_0LC0RF_1LD1LC_1RA0RD_0LA1LA_1RD--- 1000000000",
   "python3 holdouts/1RB0LE_0LC0RF_1LD1LC_1RA0RD_0LA1LA_1RD---/py/route.py        # rewrites lean/Route.lean"
  ],

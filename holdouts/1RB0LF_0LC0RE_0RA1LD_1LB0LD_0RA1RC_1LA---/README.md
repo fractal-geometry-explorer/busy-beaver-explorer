@@ -1,6 +1,7 @@
 # 1RB0LF_0LC0RE_0RA1LD_1LB0LD_0RA1RC_1LA---
 
-bbchallenge id 129771, a six-state holdout of group G05. **Open.** The tape is a binary counter on blocks
+bbchallenge id 129771, a six-state holdout of group G05. **Open, but almost surely it never halts** (see *6,800 phases, and a chance of halting that dies out* below; the
+twin likewise). The tape is a binary counter on blocks
 `(10)^D x`. Its phases grow by a Collatz-like 3/2 map. An exact block-level macro machine reproduces direct
 simulation record for record. Every crossing rule it used in the first 300,000 records is proved in Lean (kernel), for
 all block sizes and all surrounding tapes. The macro run finds no halt in 338,536,834,271,065 (3.39·10^14) steps, and a record-skipping version of it (`py/run_accel.py`) none in 8.86·10^40 steps (phase 106 of the reset map; the twin: phase 101, 2.59·10^39 steps). The reset map
@@ -334,7 +335,52 @@ Since a change of one carry per phase (X ± 4) can already be fatal, it would ha
 each reset modulo growing powers of 2, which is the Collatz-like core of the question. This route (a finite closed
 list of signatures) is closed; the board entry now says so.
 
+## 6,800 phases, and a chance of halting that dies out (27 December 2026)
+
+`c/graytail.cpp` runs the proved reset map with the tail as a plain binary counter. **Neither this machine nor its twin
+halts in the first 6,800 phases**, about 10^2,390 steps by the growth of 2.25 per phase (70 s and 1.8 GB each; the best
+run before went to about phase 370, 10^135 steps). This is a computation, not a Lean proof.
+
+**The rule.** Read the tail as blocks (10)^D s with s = 0 or 1, the longest runs of 10 first. One carry adds 1 to the
+first D and flips the first s. A flip 0 -> 1 adds 1 to the next D and ends the carry; a flip 1 -> 0 flips the next
+block too. This Gray-code rule holds as long as every block that flips is *right*: D even exactly when s = 1 (and the
+first D at least 1). A right block stays right, because flips and additions alternate at each block. So a prefix of j right
+blocks is a j-bit binary counter, and any number of carries is one addition. Only the carry that first reaches a
+wrong block has to be run cell by cell, with long blocks cut to the same parity; there are about 0.2 k of these in phase k.
+
+**Checks.** `py/check_graytail.py`: the same X and the same tail, block for block, as `py/tailhash.py` in phases 1 to
+30 of both runs (one minute; phases 100 and 170 were compared once with a second Python program), and the same result after
+1,000 phases when long blocks are cut at another length. The rule itself was found from the runs and is argued
+above, not proved in Lean.
+
+**The chance of halting falls with X.** The sections below measured 0.3% to 1% per reset in runs whose phase lengths jump
+around, and took from it that the machine probably halts some day. Those runs had X below 4,000, and they also changed the parity of X, which the
+real run never does relative to its tail (that alone may explain why their rate is higher than the one below). The same experiment for
+larger X (`graytail twin 1000 -steer RUNS SEED SIZE`: after phase 4 every X is replaced by a random one of the
+same parity below 36 + 2·SIZE):
+
+| SIZE | phases run | halts | halts per phase |
+|---|---|---|---|
+| 1,000 | 67,710 | 192 | 2.8·10^-3 |
+| 10,000 | 117,664 | 132 | 1.1·10^-3 |
+| 100,000 | 163,103 | 69 | 4.2·10^-4 |
+| 1,000,000 | 282,977 | 38 | 1.3·10^-4 |
+| 10,000,000 | 293,130 | 13 | 4.4·10^-5 |
+
+(This machine at 100,000: 28 halts in 88,561 phases, 3.2·10^-4.) So the rate falls about like X^-0.45. X grows
+by 3/2 per phase, so in a real run the rate falls by about 0.83 per phase and its sum over all phases is finite. Runs in
+which X grows as it should, with a random even number below X/2 added each time (SIZE 0), agree: of 4,000 such runs of this
+machine 208 halt, all in phases 4 to 15; of 6,000 of the twin 65 halt, all in phases 5 to 27; none of the
+10,000 halts in phases 28 to 45. The real runs are now at X = 2^3984, where the fitted rate is below 10^-500.
+
+So the earlier reading, a fixed small risk per phase and a halt some day, was wrong. If the power law goes on, a
+halt after phase 6,800 has a chance below 10^-500, and running further is pointless. What is missing is a proof, and the
+steered runs show what makes that hard: for every size of X some phase lengths do halt, so a proof has to say something
+about the parities of the 3/2 orbit.
+
 ## Is the tail safe on its own? (22 Nov, heuristic)
+
+*Read with the section above: the halting rate measured here belongs to small X and does not apply to the real run.*
 
 `reset_map` leaves one question: does every carry into the tail come back. Two C programs test whether the tail is
 safe **by itself**, or only for the phase lengths the 3/2 orbit actually produces. Both run the real machine; they
@@ -476,6 +522,8 @@ which lists the run can reach.
   with X = 3,335,644,625,007,427,579,461,373 (this machine) and X = 4,321,711,362,379,564,880,782,897 (the twin) at phase 130.
 
 **Computed (trusted)**:
+- `c/graytail.cpp` (the tail as a Gray-code counter, checked against `py/tailhash.py`): no halt in the first 6,800 phases of
+  both runs, about 10^2,390 steps.
 - `py/run_accel.py` (record skipping, checked against `py/run_macro.py`): no halt through phase 106, 8.86·10^40
   steps, here, and through phase 101, 2.59·10^39 steps, in the twin.
 - `py/check_macro.py`: the macro machine agrees with `c/recp.c` (direct simulation) at all 15,144 records up to
@@ -506,6 +554,9 @@ python3 $D/py/gen_rules.py 3e5              # rewrites lean/Rules.lean (a few mi
 python3 $D/py/gen_sweep.py                  # rewrites lean/Sweep.lean
 gcc -O2 -o recp $D/c/recp.c && ./recp 4000000 3e8 1 100000 > r3e8.txt && python3 $D/py/check_macro.py r3e8.txt
 python3 $D/py/run_macro.py 2e7 1e6          # the long macro run, about 40 minutes
+g++ -O2 -march=native -o graytail $D/c/graytail.cpp -lgmpxx -lgmp && ./graytail own 6800   # or twin; 70 s, 1.8 GB
+./graytail twin 1000 -steer 200 7 1000       # halting rate of steered runs
+python3 $D/py/check_graytail.py             # against py/tailhash.py, a minute
 python3 $D/py/random_check.py SEED 20000     # random block lists, one macro step each
 python3 $D/py/gen_resetmap.py               # rewrites lean/ResetMapRuns.lean and the generated parts of lean/ResetMap.lean (a minute)
 python3 $D/py/gen_rules_twin.py 3e5          # rewrites lean/RulesTwin1.lean, lean/RulesTwin2.lean (a few minutes)
@@ -537,6 +588,7 @@ python3 $D/py/reset_map.py twin3e8.txt       # the countdown map at every reset 
 | `py/tailhash.py` | the Python model of the Hashlife checker |
 | `c/recp.c`, `c/rec18.c` | direct simulators printing records in P-notation (any start state) / the old notation |
 | `py/accel.py`, `py/run_accel.py` | the carry-skipping run (Hashlife over records on the block macro machine) |
+| `c/graytail.cpp`, `py/check_graytail.py` | the run by phases with the tail as a Gray-code counter, and halting rates of steered runs; its comparison with `py/tailhash.py` |
 | `py/tail_counter.py` | the tail as a binary counter of blocks: depth of each carry, periods of the first w blocks |
 | `c/perturb.c`, `c/branch.c` | the real machine with the countdown replaced at resets: steered runs, and branches off the true run |
 | `py/carry_sigs.py`, `py/tail_steer.py`, `c/xscan.c`, `lean/NotTailOnly.lean` | carry signatures grow without bound; the steered tail model; X values that halt on a reached tail; two of them in Lean (kernel) |

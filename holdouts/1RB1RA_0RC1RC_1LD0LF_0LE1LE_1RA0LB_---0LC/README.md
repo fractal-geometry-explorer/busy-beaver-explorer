@@ -57,6 +57,33 @@ of 3, and recurses (O(M(T) log T)). It agrees with plain iteration on epochs up 
   after about 10^(10^7.39) macro steps or more.
 * Open: the fourth epoch's end.
 
+## The exact share of epochs that halt (27 December 2026)
+
+All in `lean/Share.lean` (kernel; uses `tools/lean/TM/FairShare.lean`). Write n = 2z + 4. A turn takes 1 off the countdown for even z and 2 for odd z, and
+sends z to 3z/2 + 3 or (3z + 7)/2.
+
+**The share (`share`).** Of any 2^j values of z in a row, with j > m, exactly **(2·2^j + (−1)^m 2^(j−m))/6** halt from `X(2z + 4, m)` at the end of the epoch.
+The share is 1/3 + (−1/2)^m/6. The others start a new epoch with a countdown of at least 11 (`fate`). For every m there is a start of each sort
+among any 2^(m+1) values of z in a row (`both_ends`). So "an epoch halts with chance 1/3" is exact over the starts n. The heuristic part that is
+left is that the run's own epochs behave like such starts.
+
+**One sequence decides every epoch.** The run starts every epoch with n = 4, that is z = 0. The numbers z of all epochs are therefore the same sequence
+`num` = 0, 3, 8, 15, 26, 42, 66, ... Let `cost t` = 0, 1, 3, 4, 6, 7, 8, ... be what its first t turns take off the countdown (`reads`). Then for the epoch
+`X(4, m)`:
+
+| countdown | end of the epoch | Lean |
+|---|---|---|
+| m = cost t, num t odd | **halt** | `halts_of` |
+| m = cost t, num t even | new epoch `X(4, 3 num t + 11)` | `next_of_even` |
+| m = cost t + 1, num t odd | new epoch `X(4, 3 num t + 12)` | `next_of_odd` |
+
+Every m is in exactly one row (`cover` proves at least one). Example: 5 = cost 3 + 1 and num 3 = 15, so the next countdown is 3·15 + 12 = 57. The
+halting question is whether the walk 5 → 57 → 210,273,201 → ... on this one table ever meets a halting row.
+
+**Counts** (`py/share.py bits`). Of the countdowns m below 100, 1,000, 10,000 and 100,000, 32, 328, 3,345 and 33,231 halt.
+
+This does not decide the machine. The run has so far met three countdowns, none in a halting row, and the fourth has 24.7 million digits.
+
 ## Next steps
 
 Done: "halts iff DeepMind's map stops" (`lean/DMMap.lean`) and "halts iff the epoch game stops" (`lean/Epoch.lean`,

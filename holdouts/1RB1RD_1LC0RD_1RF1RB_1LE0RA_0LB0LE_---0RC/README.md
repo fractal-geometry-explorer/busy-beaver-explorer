@@ -112,6 +112,26 @@ ones in state B, a recursion proved by strong induction (`drainB`, `B_drain`). A
   machine very probably never halts, but a proof would have to exclude repunit-like numbers on a `5/2`-type orbit,
   which is a Collatz-like question.
 
+## Few single blocks halt (27 December 2026)
+
+The map can be started from one block of a ones, `C(0, a, 0)`, for any a. The run from blank tape does this with a = 2.
+
+**Lean (`few`, `lean/Few.lean`, kernel).** For every R: of **all** a, fewer than **7^(R + 1)** halt within R + 1 turns. A turn is a row of DeepMind's map with
+its division by 6 done at once, or one level of the nested recursion. If a start never halts in turns, the machine runs for ever from it (`never`).
+For example, of the a below 2^1,000,000 fewer than one in 10^13,000 halts within 340,000 turns, and a random start grows by about 150,000 bits in that time.
+
+**Why few halt.** Take a < a' whose runs make the same kinds of turns (six kinds). The number k is then equal in both runs, the block a is smaller in the first
+run, and the second block b is smaller too, or 0 or 1 in both (`Ord`). A halt fixes a = 0, or a = 1 with b ≤ 1, or b = 5 inside the recursion. It cannot
+come in both runs. So at most one start belongs to each history. The counting is `count_all` in `tools/lean/TM/History.lean`.
+
+**Starts that never halt** (`eleven`). `C(0, 11, b)` becomes `C(0, 11, b + 2)`, for every b. So these tapes never halt, and neither do the
+starts that come to one of them, such as a = 4.
+
+**Counts** (`py/few.py`). Of the a in [2^j, 2^(j+1)) for j = 2, ..., 13: 1, 1, 2, 5, 5, 6, 3, 3, 9, 6, 5, 12 halt within 1,000 turns, and 1, 1, 0, ..., 0 come to
+`C(0, 11, b)`. A random a of 2,000 bits gains about 458 bits in 1,000 turns.
+
+The theorem counts starts. It does not say whether the blocks on the run from blank tape are among the rare ones. The machine stays open.
+
 ## For later
 
 1. Done differently: `lean/DMMap.lean` proves a halts-iff map one sweep at a time (see above), so the round map of

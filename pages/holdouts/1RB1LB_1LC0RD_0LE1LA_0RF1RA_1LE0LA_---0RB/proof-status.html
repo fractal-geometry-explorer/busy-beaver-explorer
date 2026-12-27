@@ -203,6 +203,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>A run on blocks of 8 cells that takes the block behind the head along and crosses equal blocks in one move. Every move comes from a table that Lean checks, and the theorem that such a run stands for the machine's own steps holds for any machine. Evaluated by compiled code. It says nothing about later steps.</p>
         <p class="where"><code>tools/lean/far/Runs.lean</code>, <code>tools/lean/TM/CarryRun.lean</code></p>
       </div>
+      <div class="card">
+        <h3>No halt in the first 10<sup>12</sup> steps</h3>
+        <p>The tape at the start of a round trip is written as one number. A round trip without a lone 1 before the turn is then a fixed list of shifts and bitwise operations, proved to be what the machine does; the few other round trips are run step by step. Evaluated by compiled code, 1,750,000 round trips meet no halt and take at least 10<sup>12</sup> steps. This does not say whether the machine ever halts.</p>
+        <p class="where"><code>blank_runs_long</code>, <code>lean/FastLong.lean</code>; <code>fast_sound</code>, <code>slow_sound</code>, <code>far</code>, <code>lean/Fast.lean</code>; checked by <code>lean/check_long.sh</code> (about 10 minutes)</p>
+      </div>
     </div>
     <h3><span class="tag t-comp">trusted</span> Computed, not proved</h3>
     <div class="cards">
@@ -337,6 +342,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <h2 id="h-check">Check it yourself</h2>
     <pre><code>. /etc/profile.d/lean.sh      # after scripts/setup-lean.sh
 holdouts/1RB1LB_1LC0RD_0LE1LA_0RF1RA_1LE0LA_---0RB/lean/check.sh
+holdouts/1RB1LB_1LC0RD_0LE1LA_0RF1RA_1LE0LA_---0RB/lean/check_long.sh   # the 10^12 step run, about 10 minutes
 gcc -O2 -o triage tools/c/triage.c &amp;&amp; ./triage 1RB1LB_1LC0RD_0LE1LA_0RF1RA_1LE0LA_---0RB 1000000000
 python3 holdouts/1RB1LB_1LC0RD_0LE1LA_0RF1RA_1LE0LA_---0RB/py/route.py        # rewrites lean/Route.lean
 python3 holdouts/1RB1LB_1LC0RD_0LE1LA_0RF1RA_1LE0LA_---0RB/py/hop_rule.py

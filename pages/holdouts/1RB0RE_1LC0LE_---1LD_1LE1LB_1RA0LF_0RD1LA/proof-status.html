@@ -212,6 +212,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>py/visits.py</code>, <code>py/phases.py</code>, <code>py/fit.py</code>; <code>c/lvis.c</code></p>
       </div>
       <div class="card">
+        <h3>Some lists halt behind a big front number</h3>
+        <p>Behind the prefix and N = 2,373, the list (8 0 4)<sup>209</sup> 0 4 0 5 halts after 15,848,939 steps, and 38 more such lists halt with N from 199 up. They split the big number over many levels. So a proof cannot allow every list behind a big front. Of 3,864 short patterns only 6 5 1 and 8 0 4 do this when repeated, and the run from blank tape shows neither at its first 53,422 visits.</p>
+        <p class="where"><code>c/bigfront_halts.cpp</code>, checked cell by cell for five lists; the patterns are only sampled</p>
+      </div>
+      <div class="card">
         <h3>The proved rules cover 67% of the first 10<sup>9</sup> steps</h3>
         <p>Drain, build, the end of a build and the rebuild rules, chosen along the direct run; every predicted tape was met. The rest is mostly the same phases in front of a block that starts with short junk, a different one nearly every time.</p>
         <p class="where"><code>c/cover.cpp</code></p>
@@ -265,9 +270,14 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>c/bigfront.cpp</code>, <code>c/closure.cpp</code>, <code>py/walks.py</code></p>
       </div>
       <div class="card">
-        <h3>Any list seems to do behind a front number of 100</h3>
-        <p>With the fixed prefix and a front number from 100 to 299, none of 300,000 random lists behind it halted within 100,000 rules. Five words <code>1111110</code> already hide what stands behind them: in 60 million random passes the head always came back in the same way. What is missing for a proof is a bound on how many words a list can use up.</p>
+        <h3>Random lists behind a front number of 100 do not halt, but special lists do</h3>
+        <p>With the fixed prefix and a front number from 100 to 299, none of 300,000 random lists behind it halted within 100,000 rules. Five words <code>1111110</code> already hide what stands behind them: in 60 million random passes the head always came back in the same way. This does not hold for every list: see the next entry.</p>
         <p class="where"><code>c/anylist.cpp</code>; the twin 1RB1RD_1LC0RF_1LD0LB_1RE0RB_---1RA_0LA1RC would be settled by the same proof</p>
+      </div>
+      <div class="card">
+        <h3>The last two visits before a halt look like nothing seen behind a big front number</h3>
+        <p>756,540 random runs from a front number of at least 150 did not halt; 193 random runs from small fronts did. The lists at the start of their last two visits, up to the second block number, never occurred behind a big front number. An exhaustive search that treats levels as steps found no halt in 1.35 billion moves at its best setting, but it did not finish; at coarser settings it reports halts, and those that were traced are false.</p>
+        <p class="where"><code>c/last_visits.cpp</code>, <code>c/levels.cpp</code>, <code>c/trail_test.cpp</code></p>
       </div>
       <div class="card">
         <h3>Growth 5/3 per phase; a Collatz-like register machine</h3>

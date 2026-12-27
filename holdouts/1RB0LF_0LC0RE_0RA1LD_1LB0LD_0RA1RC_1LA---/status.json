@@ -10,22 +10,22 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 7 December 2026.",
+ "asof": "Status as of 27 December 2026.",
  "verdict": [
-  "<b>The question is open.</b> At each left record the tape is <code>0^inf ell B&gt;c (10)^D1 x1 (10)^D2 x2 &hellip;</code> with single cells x = 1 or 0. The blocks form a binary counter, incremented once per long sweep while the first block counts down by 2. An exact <b>block macro machine</b> (<code>py/blockmm.py</code>) maps each record to the next by cached symbolic crossings; it agrees with direct simulation at all 15,144 records of the first 3&middot;10<sup>8</sup> steps. Its 387 crossing rules used in the first 300,000 records are proved in Lean (kernel) for every block size and tape, and so is the even long sweep over any list of blocks (<code>carry_even</code>). The composition of rules is trusted Python, not Lean. The macro run: no halt through 16,409,053 left records and 338,536,834,271,065 steps (3.39&middot;10<sup>14</sup>), across 28 resets. At the resets the countdown block follows X &rarr; 3X/2 + 1 (X even) or (3X + 5)/2 (X odd); this reset map is proved in Lean for the head of the tape, for this machine and its twin, given that every carry into the tail comes back (<code>lean/ResetMap.lean</code>); every carry of the first 130 phases of both runs is checked in Lean, by a proved Hashlife over the carries (<code>lean/TailHashLong.lean</code>, X &asymp; 3.3&middot;10<sup>24</sup>, about 6&middot;10<sup>49</sup> steps), so there the map holds with no assumption, so the long run is a Collatz-like question about the tail; random block lists that look like records can halt, so no simple invariant is available."
+  "<b>The question is open, but the machine almost surely never halts.</b> The run was followed through 6,800 phases of its 3/2 map, about 10<sup>2,390</sup> steps, without a halt, and the chance of halting in a phase falls so fast with the size that less than 10<sup>-500</sup> is left for all later phases together (measured, not proved). At each left record the tape is <code>0^inf ell B&gt;c (10)^D1 x1 (10)^D2 x2 &hellip;</code> with single cells x = 1 or 0. The blocks form a binary counter, incremented once per long sweep while the first block counts down by 2. An exact <b>block macro machine</b> (<code>py/blockmm.py</code>) maps each record to the next by cached symbolic crossings; it agrees with direct simulation at all 15,144 records of the first 3&middot;10<sup>8</sup> steps. Its 387 crossing rules used in the first 300,000 records are proved in Lean (kernel) for every block size and tape, and so is the even long sweep over any list of blocks (<code>carry_even</code>). The composition of rules is trusted Python, not Lean. The macro run: no halt through 16,409,053 left records and 338,536,834,271,065 steps (3.39&middot;10<sup>14</sup>), across 28 resets. At the resets the countdown block follows X &rarr; 3X/2 + 1 (X even) or (3X + 5)/2 (X odd); this reset map is proved in Lean for the head of the tape, for this machine and its twin, given that every carry into the tail comes back (<code>lean/ResetMap.lean</code>); every carry of the first 130 phases of both runs is checked in Lean, by a proved Hashlife over the carries (<code>lean/TailHashLong.lean</code>, X &asymp; 3.3&middot;10<sup>24</sup>, about 6&middot;10<sup>49</sup> steps), so there the map holds with no assumption, so the long run is a Collatz-like question about the tail; random block lists that look like records can halt, so no simple invariant is available."
  ],
  "halting_odds": {
-  "asof": "8 December 2026",
-  "log10_p_ever": 0,
-  "p_ever": "about 1 if the steered-run hazard (0.3 to 1% per reset) applies to the true orbit",
-  "p_hunt": "about 10^-2 or less: a few more phases, each at well under 1%",
-  "outlook": "probably-halts-unreachable",
-  "route": "neither",
-  "target": "coin",
-  "model": "The 3/2 reset map is proved for the head of the tape, so a halt can only happen when a carry into the tail fails to come back; steered runs with irregular phase lengths halt at a steady rate per reset, so in that model each phase carries a fixed small hazard and a halt eventually comes.",
-  "proof": "If the model is right the machine halts, so no non-halting proof exists, and the halt is far beyond any computation.",
-  "basis": "Status claim 'The tail is not safe by itself' (21 of 200 steered runs over 30 resets, 25 of 100 with large X: about 0.4% to 1% per reset by my calculation) and LEMMA_ODDS.md 'carry signatures', class H. The true run turns in the rough part of the tail 20 times less often (0.7% against 14.4% of records) and has survived about 370 phases (deepest run 9.48*10^134 steps at 2.25 times the steps per phase), so its hazard is probably lower. Twin of 1RB0RA_0RC0LE_0LD1RA_1LB0RF_0LD1LC_1RD---, same model.",
-  "confidence": "low"
+  "asof": "27 December 2026",
+  "log10_p_ever": -500,
+  "p_ever": "below 10^-500, if the measured power law goes on",
+  "p_hunt": "none: below 10^-500 for all further phases together",
+  "outlook": "negligible",
+  "route": "proof",
+  "target": "power",
+  "model": "The 3/2 reset map is proved for the head of the tape, so a halt can only happen when a carry into the tail fails to come back. In runs with random phase lengths that happens at a rate per phase that falls about like X^-0.45, and X grows by 3/2 per phase, so the rates have a finite sum, nearly all of it in the first 30 phases.",
+  "proof": "Some phase lengths halt for every size of X tried, so a proof has to use the parities of the 3/2 orbit; no such argument is known.",
+  "basis": "c/graytail.cpp -steer: 2.8e-3, 1.1e-3, 4.2e-4, 1.3e-4, 4.4e-5 halts per phase for X up to about 2e3, 2e4, ..., 2e7; with X growing as it should and random even additions, 273 of 10,000 runs halt, none in phases 28 to 45. Both real runs passed 6,800 phases (X = 2^3984) without a halt. This replaces the estimate of 8 December, which took the rate for X below 4,000 as constant.",
+  "confidence": "medium"
  },
  "claims": [
   {
@@ -198,6 +198,18 @@
   },
   {
    "level": "trusted",
+   "title": "No halt in the first 6,800 phases (about 10<sup>2,390</sup> steps)",
+   "text": "The tail, read as blocks (10)<sup>D</sup> s, is a Gray-code counter as long as each block that flips has D even exactly when s = 1, so any number of carries through such blocks is one addition; the few carries that reach another block are run cell by cell. The program gives the same tail as the carry-by-carry model in the first 30 phases. The step count is an estimate from the growth of 2.25 per phase.",
+   "where": "<code>c/graytail.cpp</code>, <code>py/check_graytail.py</code>"
+  },
+  {
+   "level": "heuristic",
+   "title": "The chance of halting dies out",
+   "text": "With random phase lengths the machine halts at 2.8&middot;10<sup>-3</sup> per phase for X up to about 2,000, and at 4.4&middot;10<sup>-5</sup> for X up to 2&middot;10<sup>7</sup>: about X<sup>-0.45</sup>. X grows by 3/2 per phase, so the rates have a finite sum; past phase 6,800 it is below 10<sup>-500</sup> if the law goes on. Of 10,000 runs whose X grows as it should with random even additions, 273 halt, all by phase 27.",
+   "where": "<code>c/graytail.cpp</code> with <code>-steer</code>"
+  },
+  {
+   "level": "trusted",
    "title": "No halt in the first 9.48&times;10<sup>134</sup> steps (region-memo accelerator)",
    "text": "The region-memo accelerator <code>tools/py/bbtools/regaccel.py</code> ran with blocks of 4 cells, from blank tape for 602 seconds and reached step 9.48&times;10<sup>134</sup> without a halt. It keeps the tape run-length coded and, for each stretch of tape from the left end, a macro (the run until the head first leaves that stretch) computed by a symbolic run of the machine with the long runs as variables; a macro is used only when the linear inequalities its symbolic run assumed hold, otherwise the stretch is run again by the same recursion. So the run is exact, step count included. Check: 5 configurations of this run (every time the head faced blank tape on the right, up to 2&times;10<sup>9</sup> steps) agree cell for cell with a direct run (<code>tools/py/regcheck.py</code>). This is a bounded run and says nothing about later steps.",
    "where": "<code>python3 tools/py/bbtools/regaccel.py 1RB0LF_0LC0RE_0RA1LD_1LB0LD_0RA1RC_1LA--- 4 602</code>; <code>holdouts/regaccel.json</code>"
@@ -217,7 +229,7 @@
   {
    "level": "heuristic",
    "title": "The tail is not safe by itself",
-   "text": "Steered runs of the real machine, with the countdown X replaced at each reset and the tail kept, halt when the phase lengths are irregular: 21 of 200 runs with X uniform in [36, 400] over 30 resets (20 of 100 for the twin), 25 of 100 with X in [2000, 4000], 4 of 40 with noise in [&minus;3, 3] on the true X. Constant X, a fixed growth ratio, and 400 single changes to the true orbit never halted. So the safety of the carries depends on the 3/2 orbit's phase lengths, not only on the head part. Every steered halt is at a sweep that turns in the rough part of the tail. The true run turns there at 0.7% of its records, against 14.4% in the steered runs, and its 1,864 rough turns so far would give about 0.2 halts at the steered rate.",
+   "text": "Steered runs of the real machine, with the countdown X replaced at each reset and the tail kept, halt when the phase lengths are irregular: 21 of 200 runs with X uniform in [36, 400] over 30 resets (20 of 100 for the twin), 25 of 100 with X in [2000, 4000], 4 of 40 with noise in [&minus;3, 3] on the true X. Constant X, a fixed growth ratio, and 400 single changes to the true orbit never halted. So the safety of the carries depends on the 3/2 orbit's phase lengths, not only on the head part. Every steered halt is at a sweep that turns in the rough part of the tail. The true run turns there at 0.7% of its records, against 14.4% in the steered runs, and its 1,864 rough turns so far would give about 0.2 halts at the steered rate. These rates belong to small X; they fall as X grows (see the claim on the halting rate).",
    "where": "<code>c/perturb.c</code>, <code>c/branch.c</code>"
   },
   {
@@ -408,6 +420,6 @@
   ]
  },
  "family": "binary counter on (10)^D x blocks with a countdown block; Collatz-like 3/2 reset map",
- "summary": "A binary counter on blocks (10)<sup>D</sup> x with a countdown block; an exact block macro machine (387 crossing rules, all kernel-proved in Lean for every block size) runs it with no halt in 3.39&middot;10<sup>14</sup> steps. The resets follow a Collatz-like 3/2 map, proved in Lean for the head of the tape given that the carries into the tail come back, and without that assumption for the first 130 phases (every carry checked in Lean by a proved Hashlife, about 6&middot;10<sup>49</sup> steps); no invariant excluding the halt is known. Deepest run so far: no halt in 9.48&middot;10<sup>134</sup> steps (region-memo accelerator).",
+ "summary": "A binary counter on blocks (10)<sup>D</sup> x with a countdown block; an exact block macro machine (387 crossing rules, all kernel-proved in Lean for every block size) runs it with no halt in 3.39&middot;10<sup>14</sup> steps. The resets follow a Collatz-like 3/2 map, proved in Lean for the head of the tape given that the carries into the tail come back, and without that assumption for the first 130 phases (every carry checked in Lean by a proved Hashlife, about 6&middot;10<sup>49</sup> steps); no invariant excluding the halt is known. Deepest run so far: no halt in 6,800 phases, about 10<sup>2,390</sup> steps; the chance of a later halt is negligible (measured, not proved).",
  "decision": "open"
 }

@@ -9,7 +9,7 @@ It is an exact simulator, not a reduced game: it keeps the whole tape and the ex
 checked by comparison with the machine and argued below. Proved in Lean: the counter left of the seam for every width
 (`lean/Clock.lean`), the rule for a full block of any length (`lean/FullBlock.lean`), and for the third machine the first
 twelve cells right of the seam and the four words after them and the next four words (`lean/Prefix3.lean`, `lean/Digits3.lean`, `lean/Block3.lean`, `lean/ZCount.lean`, `lean/Long4.lean`, `lean/Layers.lean`, below; and for the first two machines `lean/Uni.lean`), and that none of the three halts before its long block fills
-(`lean/Bound.lean`), and that the third one, once it has a tape of the form that comes after that filling, runs until its second long block fills (`lean/Behind.lean`).
+(`lean/Bound.lean`), and that the third one, once it has a tape of the form that comes after that filling, runs until its second long block fills (`lean/Behind.lean`), and that it comes to such a tape from blank tape, given 15 numbers that only a computation on all digits can tell (`lean/Passage.lean`).
 
 ## Result (25 December 2026)
 
@@ -458,13 +458,43 @@ long block) a number z with z·3^M ≤ 4·2^k, and the last block has at least B
   only visits in `E`, at a rate that is computed from 54 looks at a time. That makes the last block grow, count, or be wiped.
 - `behind_step` is the closed list, `step4` one width with two long blocks, `climb4` the induction.
 
-**What this does not prove** is that the machine started on blank tape comes to such a tape. That is the passage through the filling, which needs all
-4·10^10 base-3 digits of a power of 2 and is computed (`symjoints.py`, above). The computed tape does meet the conditions
+That the machine started on blank tape comes to such a tape is the passage through the filling, the subject of the next section. The computed tape does meet the conditions
 at the start of width 64,543,873,034, whichever of the 81 states its counter had at first: M = 40,722,649,897 and the new block has D digits with
 2^64,543,873,029 ≤ D < 2^64,543,873,030. In all 81 runs the last block shows 0 until then and has at least 1.2·2^64,543,873,030 digits, more than M + D, or the counter has at
 most 3 digits, a form that asks nothing of the last block. (The length is estimated from the last two widths, in which n looks on a counter of 4 digits
 add 2n/81 digits, and a broken counter adds more.) So with that computation the machine reaches every width up to about 1.58·D, and does not halt in its first
 2^(2^64,543,873,029) steps.
+
+## From blank tape to the closed list, in Lean (27 December 2026)
+
+`lean/Passage.lean` joins the parts: **`blank_reaches_list`: the third machine, started on blank tape, comes at one of the widths 64,543,873,027 to 029 to
+a tape of the closed list, and `blank_runs`: it does not halt in its first 2^(2^64,543,873,018) steps.** Both have one hypothesis, `WipeFacts`.
+
+**The hypothesis.** 15 statements about numbers, one for each of the widths 64,543,873,012 to 025 and 028: how many looks clear the long block, and how many
+visits they send on. The number in the block is (32·2^k + B)/81 cut to M digits (`shown_eq`; B for each k in `wipe_offsets`), and the count depends on all
+of its 4·10^10 digits. Lean cannot work it out here, because one such number takes 8 GB. `pow3` has, and `wipes15.py run` repeats it. So this is a proof with 15 computed
+numbers put in, not a complete one. They are written as a hypothesis, not as an axiom. Everything else is checked by the kernel, but for the 31,860,224 steps up
+to width 13, which are compiled code (`start13`).
+
+**No state of the counter is assumed.** The tape in front of the filling has a 2-digit counter in one of nine states. All nine lead to the same word when the counter
+breaks (`words_data`), and later states are covered by the closed list, which holds all of them.
+
+| widths | what is proved | where |
+| --- | --- | --- |
+| 13 to 320 | the tape, on numbers | `run3`, `run320` |
+| 320 to 64,543,873,011 | the counter keeps two digits, the long block has room | `Pass.lean`, `pre_climb` |
+| 012 to 023 | the full block breaks the counter; one word at the end for all nine states (12 numbers) | `pass_step`, `words_data` |
+| 024, 025 | the last block counts and becomes a second long block; the old one loses a digit (2 numbers) | `NewBlock.lean`, `pass24` |
+| 026, 027 | either the new block grows, or the glider writes the last pieces; no number needed | `open_step` |
+| 028 | the new block shows 8·484 = 3872 exactly, so the glider comes for certain (1 number) | `OpenRun.lean`, `sure_step` |
+| to 2^64,543,873,018 | the closed list | `climb4'` |
+
+`Digits.lean` has the count of looks as a function (`wc`), powers modulo a number by squaring, and bounds for 3^M / 2^s, all small enough for the kernel.
+
+```sh
+python3 tools/trio/wipes15.py small ./pow3                          # pow3 against the definition wc, 588 short numbers, 2 s
+./pow3 build DIR 64543872940 && python3 tools/trio/wipes15.py run ./pow3 DIR/digits.64543872940 64543872940    # the 15 numbers
+```
 
 ## Checks
 

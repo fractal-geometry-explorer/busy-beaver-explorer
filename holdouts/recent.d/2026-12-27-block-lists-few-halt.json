@@ -1,0 +1,13 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "structure",
+ "title": "Few starts halt for three machines that split and merge blocks",
+ "text": "The tapes of 1RB1LA_1LC0RE_---0LD_1LA0LF_1RA1RE_1LA0LB, 1RB1LA_1LC0RE_---0LD_1RE0LF_1RA1RE_1LA0LB and 1RB1RA_1LC1LB_1RE0LD_1RA0LB_---0RF_1RC0RA are lists of blocks with the head between them. Lean now proves that two single-block starts with the same history cannot both halt. So of all starts, however long, fewer than 8^R halt within R turns.",
+ "rests": "The block maps, proved in Lean before (kernel only). It counts starts, covers the early part of a run and does not decide the machines.",
+ "machines": [
+  "1RB1LA_1LC0RE_---0LD_1LA0LF_1RA1RE_1LA0LB",
+  "1RB1LA_1LC0RE_---0LD_1RE0LF_1RA1RE_1LA0LB",
+  "1RB1RA_1LC1LB_1RE0LD_1RA0LB_---0RF_1RC0RA"
+ ]
+}

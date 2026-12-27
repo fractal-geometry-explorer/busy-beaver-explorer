@@ -13,7 +13,8 @@
  "asof": "Status as of 27 December 2026.",
  "verdict": [
   "<b>The question is open.</b> Counting the steps of the map, Lean proves no halt in the first 10<sup>28</sup> steps (<code>no_halt_long</code>, <code>native_decide</code>). At every right-end visit in state B the tape is <code>T(c, a, b) = [1^2 0 (10)^c] 1^a 0 (10)^b B&gt;0</code>. With an even pool a, and u = b + 2, v = a/2 + b + 3, the next visit is T(c, a − 2b − 2, 2b + 2) when 2u &lt; v (u doubles, v grows by one); when 2u &gt; v a carry replaces u by 2u − v; when 2u = v the pool becomes odd: T(c, 2v − 3, 0). An odd pool is doubled down until it cannot pay, then leaves a bracket behind or swallows the one that is there. The only halting visits are T(none, 1, b), reached exactly from odd pools A = 2<sup>k+2</sup> − 2k − 3 without a bracket. Both layers are theorems checked by Lean's kernel: the machine halts iff this right-end map reaches T(none, 1, b), and, one level up, iff the doubling map in (u, v), odd pools and brackets included, reaches an odd pool A = 2<sup>k+2</sup> − 2k − 3 without a bracket.",
-  "<b>How far it has been followed.</b> The exact map (<code>c/fast.c</code>) was run for 10<sup>11</sup> operations: 50,000,005,600 right-end visits, of the order of 10<sup>31</sup> machine steps, 35 odd pools, 18 of them without a bracket, none of them a halting one (the closest: 989 against 1005). A later halt needs an exact hit at a modulus beyond 2<sup>37</sup>; heuristically that has probability about 10<sup>−11</sup>. Halting configurations of the same form exist (T(none, 12, 19) halts after five visits), so there is no parity or congruence argument; the map is a chaotic doubling map and no proof is in sight."
+  "<b>How far it has been followed.</b> The exact map (<code>c/fast.c</code>) was run for 10<sup>11</sup> operations: 50,000,005,600 right-end visits, of the order of 10<sup>31</sup> machine steps, 35 odd pools, 18 of them without a bracket, none of them a halting one (the closest: 989 against 1005). A later halt needs an exact hit at a modulus beyond 2<sup>37</sup>; heuristically that has probability about 10<sup>−11</sup>. Halting configurations of the same form exist (T(none, 12, 19) halts after five visits), so there is no parity or congruence argument; the map is a chaotic doubling map and no proof is in sight.",
+  "<b>Starts that come near a halt are rare, and that is proved.</b> Of the visits T(none, 2, b) with b below 2<sup>1,000,000</sup>, fewer than one in 10<sup>14,000</sup> comes to an exact hit 2u = v within 600,000 operations (Lean, kernel), and no halt comes without a hit. This does not decide the machine."
  ],
  "halting_odds": {
   "asof": "6 December 2026",
@@ -24,7 +25,7 @@
   "route": "proof",
   "target": "exact",
   "model": "2u = v at modulus v has chance about 1/v; the target v = 2^(k+1) - k is hit with chance about 2^-k, k >= 36 ahead.",
-  "proof": "Two growing numbers must coincide exactly; no congruence can exclude that, so a proof needs control of sizes along a chaotic orbit (Collatz-hard).",
+  "proof": "Two growing numbers must coincide exactly; no congruence can exclude that, so a proof needs control of sizes along a chaotic orbit (Collatz-hard). Lean bounds the number of starts T(c, 2p, b) that come to an exact hit within R + 1 operations by 3^(R + 1) for each p (few, lean/Few.lean); nothing is proved about the real run after its first hit.",
   "basis": "status claim 'A later halt is very unlikely'"
  },
  "claims": [
@@ -96,6 +97,12 @@
   },
   {
    "level": "kernel",
+   "title": "Few starts come near a halt: fewer than 3<sup>R + 1</sup> of all b",
+   "text": "A halt needs an exact hit 2u = v first. For every p, fewer than 3<sup>R + 1</sup> of all b come from the visit T(c, 2p, b) to a hit within R + 1 operations of the doubling map. Two starts with the same doublings and carries stay in order, so 2u = v cannot hold in both. This counts starts and does not decide the machine.",
+   "where": "<code>few</code>, <code>safe</code>, <code>lean/Few.lean</code>; <code>count_all</code>, <code>tools/lean/TM/History.lean</code>; counts in <code>py/few.py</code>"
+  },
+  {
+   "level": "kernel",
    "title": "Which odd pools halt",
    "text": "An odd pool without bracket T(none, A, 0) doubles its pair block (0, 2, 6, 14, …) and comes down to exactly 1 iff A = 2<sup>k+2</sup> − 2k − 3 (1, 3, 9, 23, 53, 115, …); for a pool born at 2u = v (A = 2v − 3) that means v = 2<sup>k+1</sup> − k. Now a theorem; it was checked against <code>step</code> for all odd A &lt; 400.",
    "where": "<code>pool_run</code>, <code>halts_iff_pool</code>, <code>event_pool</code>, <code>lean/Doubling.lean</code>; <code>halting_pool</code> in <code>py/model.py</code>"
@@ -143,7 +150,8 @@
   "holdouts/1RB1LF_1RC1RF_0LD1RE_---1LC_0RB1RE_1LA0LE/lean/check_long.sh    # no_halt_long, about 50 minutes",
   "python3 holdouts/1RB1LF_1RC1RF_0LD1RE_---1LC_0RB1RE_1LA0LE/py/model.py check",
   "gcc -O2 -o rec holdouts/1RB1LF_1RC1RF_0LD1RE_---1LC_0RB1RE_1LA0LE/c/rec.c && ./rec 1RB1LF_1RC1RF_0LD1RE_---1LC_0RB1RE_1LA0LE 3000000000 R B 10000000 | python3 holdouts/1RB1LF_1RC1RF_0LD1RE_---1LC_0RB1RE_1LA0LE/py/model.py checkrec",
-  "gcc -O2 -o fast holdouts/1RB1LF_1RC1RF_0LD1RE_---1LC_0RB1RE_1LA0LE/c/fast.c && ./fast 100000000000      # about 12 minutes"
+  "gcc -O2 -o fast holdouts/1RB1LF_1RC1RF_0LD1RE_---1LC_0RB1RE_1LA0LE/c/fast.c && ./fast 100000000000      # about 12 minutes",
+  "python3 holdouts/1RB1LF_1RC1RF_0LD1RE_---1LC_0RB1RE_1LA0LE/py/few.py bound"
  ],
  "explainer": {
   "lede": "Nobody knows whether it halts. A pool of 1s pays for a block of pairs that doubles at every sweep; in numbers, the machine doubles a counter u modulo a slowly growing modulus v. It can halt only if a doubling lands exactly on v at one of the rare moduli 2^(k+1) − k.",
@@ -208,6 +216,17 @@
     "html": [
      "<div class=\"col\"><p>The map is exact arithmetic on three numbers, so it can be run far beyond what a step-by-step simulation reaches: 10<sup>11</sup> operations are about 5·10<sup>10</sup> visits of the right end, of the order of 10<sup>31</sup> steps of the machine. In that time the pool turned odd 35 times, 18 times without a bracket, with pools</p><p><code>5, 13, 165, 989, 1853, 13309, 26333, 44669, 49909, 19855861, 169438117, 283866789, 1487681501, 1992437437, 3603147421, 10918121213, 46694013501, 51055443101</code>.</p><p>None is a halting pool. The closest was 989: a pool of 1005 would have halted. All of them leave remainder 5 when divided by 8, which three halting pools in four do not; the fourth kind (53, 1005, 16357, …) is possible, and a tape like <code>1^12 0 (10)^19</code> does halt after five more visits. There is no parity argument left to find here: the outcome depends on where a chaotic doubling map lands.</p>",
      "<p><b>The odds.</b> The next halting moduli are near 2<sup>37</sup>, 2<sup>41</sup>, …; the map spends about two operations at each modulus, and each has about one chance in v of an exact hit. That makes a halt after this point about a 10<sup>−11</sup> event. It is an estimate, not a proof: the machine most likely runs forever, and nobody can prove it.</p></div>"
+    ]
+   },
+   {
+    "id": "few",
+    "eyebrow": "27 December 2026",
+    "heading": "Few starts come near a halt",
+    "html": [
+     "<p>As long as the pool is even, the machine only doubles a number u modulo a slowly growing number v. A halt can only come after an exact hit, where twice u is v. One can start with any u and ask how many starts have a hit soon.</p>",
+     "<p>Take two starts that make the same doublings and carries. The smaller u then stays the smaller one, and its distance to v stays at least as large. A hit needs that distance to be exactly u. This cannot happen in both runs, so each history belongs to at most one start with a hit.</p>",
+     "<p>There are only two kinds of operations, so there are few histories. Lean adds them up. Of the starts below 2<sup>1,000,000</sup>, fewer than one in 10<sup>14,000</sup> has a hit within 600,000 operations.</p>",
+     "<p>A computer count finds that 806 of the 2<sup>14</sup> smallest starts have a hit within 400 operations. This counts starts. The real run has had hits already, and the theorem says nothing about what follows them.</p>"
     ]
    }
   ],

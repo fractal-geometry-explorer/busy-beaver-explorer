@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "structure",
+ "title": "A third up/down counter: no halt in 2^1,000,000,000 steps",
+ "text": "1RB1LC_0RC0RB_1LD0LA_1LE---_1LF0LA_1LA0LB does not halt in its first 2^1,000,000,000 steps. Lean had already tied it to a map on large numbers. The proved run takes 7.5 million steps of that map; the unproved run before it stopped after 320,500. One step of the map can read millions of digits, so Lean now reads and writes long stretches by halves. The machine stays open.",
+ "rests": "Lean with native_decide (no_halt_long); the map, the queue and the step count are proved in the kernel",
+ "machines": [
+  "1RB1LC_0RC0RB_1LD0LA_1LE---_1LF0LA_1LA0LB"
+ ]
+}

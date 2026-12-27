@@ -75,4 +75,4 @@ segmented_system_closed
 
 - DeepMind's step map ran here for 3,874,816,000 macro steps (300 seconds, 7 December), no halt (`holdouts/dm_stepmaps_deep.json`).
 - DeepMind's map ran here for 52,428,799 macro steps (5 seconds, 25 December 2026), no halt (`tools/outside/runs.json`).
-- Deepest run in our ledger: 10^134.5 steps (trusted).
+- Deepest run in our ledger: 10^2,390 steps (trusted).

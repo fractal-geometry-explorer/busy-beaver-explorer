@@ -10,7 +10,7 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape. Seen in pairs of cells, each visit of the growing left end applies one recursive map to the tape; that map runs a counter in base 4 whose levels are long blocks of the word 111010. The counter itself can never halt; what the head does on the rare occasions it reaches the right end is not understood."
  ],
- "asof": "Status as of 23 November 2026.",
+ "asof": "Status as of 27 December 2026.",
  "verdict": [
   "<b>The question is open.</b> The map from one wall visit to the next is known exactly as a recursion on words of pairs, with exact step counts, and the counter phases are proved in Lean. An accelerated simulator that finds its own rules, checked against direct simulation at every one of 1,425 wall visits (word and step number), runs through the seventh right-end event (wall visit 4.137&middot;10<sup>148</sup>) to wall visit about 10<sup>25600</sup> (step about 1.733&middot;10<sup>51200</sup>) without a halt, and a level-stripping accelerator built on it shows that the next event cannot come before wall visit 10<sup>8.73&middot;10<sup>146</sup></sup>. It is exact by construction but has not been re-derived independently. The right-end events do not stop, each one can in principle leave a halting word (such words exist, proved in Lean), and no invariant is known."
  ],
@@ -48,9 +48,15 @@
   },
   {
    "level": "native",
-   "title": "No halt in the first 10<sup>15</sup> steps",
-   "text": "A run on blocks of 12 cells that takes the block behind the head along and crosses equal blocks in one move. Every move comes from a table that Lean checks, and the theorem that such a run stands for the machine's own steps holds for any machine. Evaluated by compiled code. It says nothing about later steps.",
-   "where": "<code>tools/lean/far/Runs.lean</code>, <code>tools/lean/TM/CarryRun.lean</code>"
+   "title": "No halt in the first 10<sup>295</sup> steps",
+   "text": "48,766,073 steps cell by cell, then more than 2<sup>493</sup> visits of the left end by a proved program for the word recursion. It treats each level of the counter in one step, whatever the number of visits. It stops at the seventh right-end event, which comes within 2<sup>494</sup> visits.",
+   "where": "<code>no_halt_10_295</code>, <code>lean/Far.lean</code> (<code>lean/check_far.sh</code>)"
+  },
+  {
+   "level": "kernel",
+   "title": "The word recursion, for every word and every tape to the left",
+   "text": "A visit of the growing end does what G(a T) = 0<sup>a</sup> h(T), h() = 2, h(0 a T) = (3 + a) T, h(k T) = 1 + G<sup>k</sup>(2 + T) says, unless a hit reaches the last digit. Short words that come back after a few hits with new units in front do so in front of any rest.",
+   "where": "<code>moves</code>, <code>visit</code>, <code>lean/Visits.lean</code>; <code>Hit.pos</code>, <code>Rule.many</code>, <code>hits_sound</code>, <code>tools/lean/TM/DigitVisit.lean</code>"
   },
   {
    "level": "trusted",
@@ -194,6 +200,7 @@
  "check": [
   ". /etc/profile.d/lean.sh      # after scripts/setup-lean.sh",
   "holdouts/1RB1LF_1LC1RB_1LF1LD_1LE0RD_1LB---_1LA0LA/lean/check.sh",
+  "holdouts/1RB1LF_1LC1RB_1LF1LD_1LE0RD_1LB---_1LA0LA/lean/check_far.sh",
   "cd holdouts/1RB1LF_1LC1RB_1LF1LD_1LE0RD_1LB---_1LA0LA/py && python3 rules.py > ../lean/Rules.lean",
   "python3 gmodel.py 3000000",
   "gcc -O2 -o tmrun ../../../tools/c/tmrun.c && TMRUN=./tmrun python3 bscheck.py 1RB1LF_1LC1RB_1LF1LD_1LE0RD_1LB---_1LA0LA 111010 F L 2000000",
@@ -293,5 +300,5 @@
  },
  "family": "nested base-4 counter on pairs (word recursion) with fuel, eater and right-end events",
  "decision": "open",
- "summary": "Wall visits iterate a recursion on digit words (levels (10)^n in base 4, fuel (100)^m, an eater that builds new levels); an accelerator validated on 2·10^10 steps passes the seventh right-end event (wall visit 4.1·10^148) and reaches wall visit about 10^25600 (step 1.7·10^51200) without a halt; events keep coming, so the question is open."
+ "summary": "Wall visits iterate a recursion on digit words (levels (10)^n in base 4, fuel (100)^m, an eater that builds new levels); an accelerator validated on 2·10^10 steps passes the seventh right-end event (wall visit 4.1·10^148) and reaches wall visit about 10^25600 (step 1.7·10^51200) without a halt; events keep coming, so the question is open; Lean: no halt in 10^295 steps."
 }

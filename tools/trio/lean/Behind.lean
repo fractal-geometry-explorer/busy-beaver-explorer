@@ -178,7 +178,7 @@ theorem A1_tail {w : List Bool} (h : w ∈ A1) (m : Nat) : ∃ v, v < 3 ^ 3 ∧ 
   rw [← app_app, ← app_app, ← app_app, zw_app]
   rfl
 
-theorem step_Z {B N g n : Nat} (hN : 1000 ≤ N) (hB : 8 ≤ B) (hB' : 8 * N ≤ 3 ^ (B - 4)) (hg : g = 0 ∨ g = 5) (hn : 4 * N ≤ n)
+theorem step_Z {B N g n : Nat} (hN : 1000 ≤ N) (hB : 8 ≤ B) (hB' : 8 * N ≤ 3 ^ (B - 4)) (hg : g = 0 ∨ g = 5) (hn : 2 * N ≤ n)
     (hn' : n ≤ 5 * N) {w : List Bool} {m : Nat} (hw : w ∈ A2 ++ A3) (h1 : B ≤ m) (h2 : m ≤ 2 * N) :
     ∃ R', Behind B (2 * N) R' ∧ ZAns (rp g .E ++ rp n .C) (app w (zblk m 0 blank)) R' := by
   obtain ⟨w1, o, hr, hp⟩ := ck_ok ck2 hw hg
@@ -206,7 +206,7 @@ theorem step_Z {B N g n : Nat} (hN : 1000 ≤ N) (hB : 8 ≤ B) (hB' : 8 * N ≤
     exact ⟨_, .inr (.inr (.inl ⟨w2, m + i, 8 + j, a1, by omega, by omega, by omega, rfl⟩)),
       a4 _ _ (zans_concat (hz m (by omega)) (count_low (by omega) _))⟩
 
-theorem step_S {B N g n : Nat} (hN : 1000 ≤ N) (hB : 8 ≤ B) (hB' : 8 * N ≤ 3 ^ (B - 4)) (hg : g = 0 ∨ g = 5) (hn : 4 * N ≤ n)
+theorem step_S {B N g n : Nat} (hN : 1000 ≤ N) (hB : 8 ≤ B) (hB' : 8 * N ≤ 3 ^ (B - 4)) (hg : g = 0 ∨ g = 5) (hn : 2 * N ≤ n)
     (hn' : n ≤ 5 * N) {w : List Bool} {m z : Nat} (hw : w ∈ As) (h1 : B ≤ m) (h2 : m ≤ 2 * N) (h3 : z ≤ 3 * N) :
     ∃ R', Behind B (2 * N) R' ∧ ZAns (rp g .E ++ rp n .C) (app w (zblk m z blank)) R' := by
   obtain ⟨w1, o, hr, hp⟩ := ck_ok ck3 hw hg
@@ -247,7 +247,7 @@ theorem step_4 {g n : Nat} (hg : g = 0 ∨ g = 5) (hn : 100 ≤ n) {w : List Boo
     exact ⟨w2, m, Y, a1, hm, hY, a4 _ _ (hz j m _ _ (by omega) hm h)⟩
 
 /-- **The list is closed**: whatever stands behind the long block gets through a width, and is of these forms again. -/
-theorem behind_step {B N g n : Nat} (hN : 1000 ≤ N) (hB : 8 ≤ B) (hB' : 8 * N ≤ 3 ^ (B - 4)) (hg : g = 0 ∨ g = 5) (hn : 4 * N ≤ n)
+theorem behind_step {B N g n : Nat} (hN : 1000 ≤ N) (hB : 8 ≤ B) (hB' : 8 * N ≤ 3 ^ (B - 4)) (hg : g = 0 ∨ g = 5) (hn : 2 * N ≤ n)
     (hn' : n ≤ 5 * N) {R : Tape} (h : Behind B N R) :
     ∃ R', Behind B (2 * N) R' ∧ ZAns (rp g .E ++ rp n .C) R R' := by
   rcases h with ⟨m, v, m', h1, h2, h3, rfl⟩ | ⟨w, m, hw, h1, h2, rfl⟩ | ⟨w, m, z, hw, h1, h2, h3, rfl⟩ | ⟨w, m, X, hw, h1, h2, rfl⟩

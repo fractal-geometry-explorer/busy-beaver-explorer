@@ -89,6 +89,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <h2 id="h-short">In short</h2>
     <div class="verdict">
       <p><b>The question is open, and Collatz-like.</b> Write <code>a = 10</code>, <code>b = 110</code>. At the moments the head, in B, extends the tape to the left, the tape is <code>B&gt; 0 0 a^k b a^m 1</code> (two blocks, one marker) or <code>B&gt; 0 0 a^k b a^m b a^n 1</code> (three blocks). The first block doubles, k &rarr; 2k + 3, and takes k + 2 pairs from the second block each time; when the second block is too short the marker runs off the end and the blocks are rebuilt from what is left. All of this is one explicit map on the lists [k, m] and [k, m, n] (eight cases, below). This block-list map is fitted (it agrees with a direct run on 1,053 small lists and at all 214 marker moments of the first 3.7&middot;10<sup>7</sup> steps), but DeepMind's map on the same tapes is proved here (<code>deepmind_halts_iff</code>, kernel), so halting is exactly a question about an explicit orbit. Proved in Lean: blank tape reaches the list [1, 1, 1] at step 72, and a block with no marker halts whatever its length. By the map, a block with no marker is produced exactly from two equal blocks [k, k], so the machine halts if and only if the orbit of [1, 1, 1] ever meets [k, k]. In DeepMind's coordinates: whether the orbit from A(2, 0) reaches some A(a, a). It has not in 3&middot;10<sup>9</sup> iterations (counters of 1,357 and 2,198 bits at the end); no residue pattern excludes it. Since 27 December 2026 the run is also followed level by level on small numbers (proved laws): no halt in 2&middot;10<sup>39,000</sup> steps (Lean, compiled code), and none in more than 10<sup>7,700,000,000</sup> steps by a program. The community tracker lists this machine as a cryptid (halting reduces to a Collatz-like question), which is what this map shows.</p>
+      <p><b>Halting starts are rare, and that is proved.</b> Of the starts A(2, b) with b below 2<sup>1,000,000</sup>, fewer than one in 10<sup>14,000</sup> halts within 44,000 rounds (Lean, kernel). This does not decide the machine.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -153,6 +154,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>The laws of the levels</h3>
         <p>A round of the map starts at A(2, b); the level i is about the binary logarithm of b. Proved for all sizes: n doublings are one step; an even level ends, once a power of two above 2i + 8 divides its number, in a state that depends on i alone; an odd level with a start s, 3s &le; I, takes one round. So two levels are then one step on small numbers.</p>
         <p class="where"><code>leapA</code>, <code>even_level</code>, <code>even_exit</code>, <code>odd_run</code>, <code>two_levels</code>, <code>lean/Levels.lean</code></p>
+      </div>
+      <div class="card">
+        <h3>Few starts A(2, b) halt: fewer than (3(m + 2R) + 1)<sup>R + 1</sup> below 2<sup>m</sup></h3>
+        <p>Of the b with b + 6 &lt; 2<sup>m</sup>, fewer than (3(m + 2R) + 1)<sup>R + 1</sup> lead from A(2, b) to a halt within R + 1 rounds; a round is a row of doublings and the move after it. Two starts whose runs make the same kinds of moves stay in order, so a = b cannot hold in both. This counts starts and does not say which kind the starts of the real run are.</p>
+        <p class="where"><code>few</code>, <code>runs</code>, <code>lt_turn</code>, <code>lt_halt</code>, <code>lean/Few.lean</code>; <code>count</code>, <code>tools/lean/TM/History.lean</code>; counts in <code>py/few.py</code></p>
       </div>
       <div class="card">
         <h3>No halt in the first 2&middot;10<sup>70</sup> steps</h3>
@@ -249,7 +255,8 @@ holdouts/1RB1LE_1LC0RA_0RF0LD_1LE1LA_1RC0LB_---1RC/lean/check.sh
 python3 holdouts/1RB1LE_1LC0RA_0RF0LD_1LE1LA_1RC0LB_---1RC/py/map.py table
 python3 holdouts/1RB1LE_1LC0RA_0RF0LD_1LE1LA_1RC0LB_---1RC/py/map.py check 4e7
 python3 holdouts/1RB1LE_1LC0RA_0RF0LD_1LE1LA_1RC0LB_---1RC/py/map.py far 3e8
-gcc -O2 -o triage tools/c/triage.c &amp;&amp; ./triage 1RB1LE_1LC0RA_0RF0LD_1LE1LA_1RC0LB_---1RC 1000000000</code></pre>
+gcc -O2 -o triage tools/c/triage.c &amp;&amp; ./triage 1RB1LE_1LC0RA_0RF0LD_1LE1LA_1RC0LB_---1RC 1000000000
+python3 holdouts/1RB1LE_1LC0RA_0RF0LD_1LE1LA_1RC0LB_---1RC/py/few.py sizes</code></pre>
   </section>
   <footer>
     <p>Built by <code>tools/pages/build_status.py</code> from <code>holdouts/1RB1LE_1LC0RA_0RF0LD_1LE1LA_1RC0LB_---1RC/status.json</code>; edit that file and rebuild rather than editing this page.</p>

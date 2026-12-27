@@ -25,6 +25,13 @@ Open, and now exactly a question about one orbit of a map on three numbers.
 - **Lean (kernel): the shortcuts of the fast iterator.** `left_step` and `wall_step` (`lean/Batch.lean`): q + 1 map
   steps take C(3q + r, k, q + 2 + c) to C(4q + 2k + 2 + 2[r = 1], 1, c) (q ≥ 1, r < 3), and b + 1 map steps take
   C(3b + d, k, b) to C(d + 1, 0, 2(k + 2b) + 2).
+- **Lean (native): no halt in the first 1.3·10^27 steps.** `lean/Cost.lean` (kernel) gives every clause of the
+  map its exact step count (`scost`, `cost_step`; the clauses with k = 0 and k + 1 cases have one linear count, the
+  sweep C(m + 3, k, b + 1) → C(m, k + 2, b) takes 6k + 9 steps) and a run of j sweeps at once 6kj + 6j² + 3j steps
+  (`sweepC`). `go` follows the orbit from C(0, 0, 2), a whole run of sweeps or one other clause per move, and adds up
+  the counts; `runs_of_go` turns the total into a run of the machine. `lean/Long.lean` makes 4·10^9 moves
+  with compiled code (`check_long.sh`, about 10 minutes, not part of `check.sh`): 1,333,336,303,282,121,933,432,007,842
+  steps, so **no halt in the first 1.3·10^27 steps** (`no_halt_long`; the proved bound was 10^7).
 - **Iterated (trusted):** `c/fast.c` runs the map with both shortcuts (left steps L ≤ 9 at a time from tables indexed
   by m mod 3^L), each used only with a margin of 101 so every sweep start with |m − 3b − 1| ≤ 100 is still examined.
   It agrees exactly with `c/far.c` to 3·10^8 walls and is 1.9 times as fast. Three two-hour legs from checkpoints:
@@ -82,6 +89,22 @@ The sweep trades three 1s on the left and one on the right for two `10` pairs. W
 turns the stretch into a new right block; when the left block runs down below 3 first, the stretch becomes a new left
 block about twice as long. A halt needs a run of sweeps that empties both blocks at once, leaving one 1: m = 3b + 1.
 
+## Few starts halt (27 December 2026)
+
+The run from blank tape starts at `C(0, 0, 2)` of the map. One can start at `C(m, 0, 2)` for any m, or with any other k and b, and ask how many m lead to a halt.
+
+**Lean (`few`, `lean/Few.lean`, kernel).** For all k, b and R: of **all** m, fewer than **8^(R + 1)** halt from `C(m, k, b)` within R + 1 turns. A turn is a
+whole sweep `C(m + 3, k, b + 1) → C(m, k + 2, b)` and the row after it. The machine does the same (`halts`, `runs`). For example, of the m below
+2^1,000,000 fewer than one in 10^12,000 halts within 320,000 turns.
+
+**Why few halt.** Take m < m' whose runs make the same kinds of turns (seven kinds). Then k is always equal, m is smaller in the first run and b is at least as large
+(`Ord`). A halt needs m = 2 and k = 0, which cannot hold in both runs. So at most one start belongs to each history.
+
+**Counts** (`py/few.py late`). Of the 4,096 starts m < 2^12, 17, 91, 477 and 1,276 halt within 10, 100, 1,000 and 10,000 turns.
+
+A turn makes the tape longer by only a few cells, so the bound speaks about the early part of a run from a large m. It counts starts and does not say
+whether m = 0 is one of the rare ones. The machine stays open.
+
 ## Later
 
 1. Find a reason why the orbit avoids m = 3b + 1 at sweep starts. The work is now about one map step per unit of
@@ -109,6 +132,7 @@ start, 1,213 right), 3,050 ones.
 
 ```sh
 . /etc/profile.d/lean.sh && holdouts/1RB0LE_1LC1RA_1RA1LD_0LC0LA_0RE1RF_0RC---/lean/check.sh
+holdouts/1RB0LE_1LC1RA_1RA1LD_0LC0LA_0RE1RF_0RC---/lean/check_long.sh   # 4·10^9 moves with step counts, about 10 minutes
 gcc -O2 -march=native -o /tmp/fast holdouts/1RB0LE_1LC1RA_1RA1LD_0LC0LA_0RE1RF_0RC---/c/fast.c -lm && /tmp/fast 7000 /tmp/ck.bin  # repeat to resume
 g++ -O3 -march=native -I tools/c -o /tmp/hunt holdouts/1RB0LE_1LC1RA_1RA1LD_0LC0LA_0RE1RF_0RC---/c/hunt.cpp
 echo "0 80401645836884 88792257963184 21149243146240" > /tmp/hunt.txt && /tmp/hunt run 300000000000000 /tmp/hunt.txt  # goes on from 2.11e13 walls

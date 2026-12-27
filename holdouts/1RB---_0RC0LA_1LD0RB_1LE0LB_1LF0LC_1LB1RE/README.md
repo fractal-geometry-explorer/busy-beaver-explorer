@@ -30,6 +30,7 @@ The machine halts only when A reads a 1, which happens exactly after `A> 0 1` or
 ## What is proved, and where
 
 - `lean/Blank.lean` (generated): the halting configurations; no halt in 10⁴ steps (kernel) and 10⁷ (`native_decide`).
+- `lean/BoundRun.lean` (`native_decide`, `lean/check_big.sh`), on `lean/P139962/EndRun.lean` (kernel): no halt in 4.9·10¹² steps, by 10⁶ checked whole round trips read in the mirror (section "Whole round trips in Lean, through the mirror").
 - `lean/Rules.lean` (kernel, written by `py/rules.py`): the rightward pass over any dense block (`pass_block`,
   `pass_pair`, `pass_end`) and the two halting situations (`halt_A`, `halt_B`).
 - `lean/Route.lean` (kernel, written by `py/route.py`): `halt_route`, every configuration two steps before a
@@ -72,6 +73,7 @@ Checked on this machine's run with `python3 holdouts/1RB1LE_0LC0RF_1RD0LB_1RE1RD
 python3 holdouts/1RB---_0RC0LA_1LD0RB_1LE0LB_1LF0LC_1LB1RE/py/route.py        # rewrites lean/Route.lean
 python3 holdouts/1RB---_0RC0LA_1LD0RB_1LE0LB_1LF0LC_1LB1RE/py/rules.py     # rewrites lean/Rules.lean
 python3 holdouts/1RB---_0RC0LA_1LD0RB_1LE0LB_1LF0LC_1LB1RE/py/forms.py 5e6 # the two forms along the run
+holdouts/1RB---_0RC0LA_1LD0RB_1LE0LB_1LF0LC_1LB1RE/lean/check_big.sh   # BoundRun.lean, compiled code, about 11 minutes
 ```
 
 ## The round trip as a running XOR, in Lean (`lean/XorMirror.lean`)
@@ -105,6 +107,19 @@ that either run avoids `1 D>1` exactly when the other does, and that then the tw
 (`halts_iff`). Neither run meets `1 D>1` in its first 2·10⁹ steps (the twin's `c/d1check.c`); here that configuration
 continues to `1 1 D>1`, which is on the halting route, or to `0 1 D>1`, which is not. So a proof for this machine that also
 excludes `1 D>1` decides both.
+
+## Whole round trips in Lean, through the mirror (27 December 2026, `lean/P139962/EndReduce.lean`, `lean/P139962/EndRun.lean`, `lean/BoundRun.lean`)
+
+**No halt in the first 4.9·10^12 steps (Lean with `native_decide`, 10^6 round trips).** By `is_mirror` (`lean/XorMirror.lean`)
+this machine's run from blank tape is, read in a mirror, the run of the table of 1RB0RD_1RC0RE_1RD1LB_0LE0RF_1RA0LD_1LD--- (copied in `lean/P139962/`)
+started in state F instead of A. That run reaches the checkpoint `K [s, s] u0` of the end reduction after 347 steps here, with
+its own right end `u0`, so `lean/P139962/EndReduce.lean` is the end reduction of
+[1RB1LE_0LC0RF_1RD0LB_1RE1RD_1RA0RC_1LB---](../1RB1LE_0LC0RF_1RD0LB_1RE1RD_1RA0RC_1LB---/README.md#halting-reduced-to-the-right-end-leanendreducelean-14-december-2026) for that table and start
+(`initF`, kernel only), and `lean/P139962/EndRun.lean` the checked simulator of whole round trips on it (`go_sound`), both written by
+`py/endreduce.py write` and `py/endrun.py write` in the folder of 1RB1LE_0LC0RF_1RD0LB_1RE1RD_1RA0RC_1LB---. `lean/BoundRun.lean` runs 10^6 round trips with
+compiled code (`lean/check_big.sh`, about 11 minutes; the step sum, a lower bound of about half the true count, is 4,914,828,324,724),
+and `run_long` carries the result back through the mirror (`mirror_steps`). The right end that is run cell by cell never
+has more than 71 cells.
 
 <!-- related machines: written by holdouts/related.py -->
 

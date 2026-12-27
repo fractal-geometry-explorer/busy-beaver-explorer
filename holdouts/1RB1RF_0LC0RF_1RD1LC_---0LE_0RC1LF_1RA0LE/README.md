@@ -345,6 +345,24 @@ python3 holdouts/1RB1RF_0LC0RF_1RD1LC_---0LE_0RC1LF_1RA0LE/py/rules.py          
 gcc -O2 -o bias holdouts/1RB1RF_0LC0RF_1RD1LC_---0LE_0RC1LF_1RA0LE/c/bias.c && ./bias 1000000 20000 777 200 1000000   # hit rate of each d near the middle
 ```
 
+## Few starts halt (27 December 2026)
+
+The run from blank tape comes to the visit B(2, 2) with B(x, y) = `0^∞ 1^(2x) F> 1^y 0^∞`. One can start at B(x, 2) for any x, or with any other y, and ask how many x lead
+to a halt.
+
+**Lean (`few`, `lean/Few.lean`, kernel).** For every y and R: of **all** x, fewer than **7^(R + 1)** halt from B(x, y) within R + 1 turns. A turn is a whole
+sweep of the frame map. `turn_iter` proves it from `lean/Phases.lean` for every x and y, so the wiki's rule map is now tied to the machine in Lean (a visit with y = 0 is
+passed over). The machine does the same (`halts`, `runs`). For example, of the x below 2^1,000,000 fewer than one in 10^13,000 halts within 340,000 turns.
+
+**Why few halt.** Compare two states when one of them has the smaller or equal x and the larger or equal y. A fold turns this order round and a doubling keeps it, so two
+runs that make the same kinds of turns stay comparable (`Ord`, six kinds). A halt needs y = 2x + 1. Two different comparable states cannot both satisfy that. So
+at most one start belongs to each history.
+
+**Counts** (`py/few.py late`). Of the 4,096 starts x < 2^12, 10, 69, 179 and 242 halt within 10, 100, 1,000 and 10,000 turns.
+
+A turn makes the tape longer by only a few cells, so the bound speaks about the early part of a run from a large x. It counts starts and does not say
+whether x = 2 is one of the rare ones. The machine stays open.
+
 ## Later
 
 - Find the higher-level rule (one sweep or round to the next) and which sizes lead to an undefined case, as was

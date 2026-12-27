@@ -253,7 +253,7 @@ A(0, 2a + 2c + 2)    if  a &gt; b.</pre>
     <div><span class="ev h">Heuristic</span> evidence and estimates</div>
     <div><span class="ev o">Open</span> not known</div>
   </div>
-  <nav class="toc" aria-label="Sections"><a href="#machine">The machine</a><a href="#run">Watch it run</a><a href="#glance">The run at a glance</a><a href="#block">A block of pairs and a marker</a><a href="#map">Doubling, and running off the end</a><a href="#halting">Two equal blocks</a><a href="#levels">A machine that forgets</a><a href="#shape">The shape of the run</a><a href="#ledger">What is known</a><a href="#check">Check it</a></nav>
+  <nav class="toc" aria-label="Sections"><a href="#machine">The machine</a><a href="#run">Watch it run</a><a href="#glance">The run at a glance</a><a href="#block">A block of pairs and a marker</a><a href="#map">Doubling, and running off the end</a><a href="#halting">Two equal blocks</a><a href="#levels">A machine that forgets</a><a href="#few">Few starts lead to a halt</a><a href="#shape">The shape of the run</a><a href="#ledger">What is known</a><a href="#check">Check it</a></nav>
 </header>
 <section id="machine">
   <span class="eyebrow">The machine</span>
@@ -361,6 +361,14 @@ A(0, 2a + 2c + 2)    if  a &gt; b.</pre>
 <p>So each odd level can be tried by itself, on numbers of about the size of the level and not of the tape. A program went through all levels up to 2,147,483,588 in 15 minutes. The tape then has more than 2<sup>2,000,000,000</sup> cells.</p>
 <p>It also changes the odds. Two equal blocks are not a coincidence between two numbers with billions of digits, but one between numbers of the size of the level. Counting near misses, the chance that the machine halts later on is somewhat below one percent.</p>
 </section>
+<section id="few">
+  <span class="eyebrow">27 December 2026</span>
+  <h2>Few starts lead to a halt</h2>
+<p>Every level of the run starts from the same kind of tape, with one number b that changes from level to level. One can start from any b and ask how many of these starts halt.</p>
+<p>Take two starts whose runs make the same kinds of moves. One of the two numbers then stays smaller in the first run, and the other one stays at least as large. A halt needs both numbers to be equal, and that cannot happen in both runs. So two starts with the same history cannot both halt.</p>
+<p>There are few histories. A round is a row of doublings, given by its length, and one of three kinds of moves after it. Lean adds them up: for b below 2<sup>1,000,000</sup>, fewer than one in 10<sup>14,000</sup> halts within 44,000 rounds.</p>
+<p>A computer count finds 36 halting starts between 2<sup>11</sup> and 2<sup>12</sup>, and 3 between 2<sup>13</sup> and 2<sup>14</sup>. This counts starts. The real run uses special ones, and no proof says that they are not among the rare ones.</p>
+</section>
 <section id="shape">
   <span class="eyebrow">First look</span>
   <h2>The shape of the run</h2>
@@ -398,6 +406,7 @@ A(0, 2a + 2c + 2)    if  a &gt; b.</pre>
     <div class="litem" data-level="kernel"><div><span class="ev k">Kernel</span><div class="w"><code>deepmind_halts_iff</code>, <code>step_rel</code>, <code>lean/DMMap.lean</code></div></div><div><b>Halts if and only if DeepMind's map stops</b><p>The machine halts from blank tape if and only if the orbit of DeepMind's map <code>DM.next</code> on A(a, b) = 0<sup>&infin;</sup> C&gt; 0 (10)<sup>a</sup> 110 (10)<sup>b</sup> 0<sup>&infin;</sup> and B(a, b, c) = 0<sup>&infin;</sup> C&gt; 0 (10)<sup>a</sup> 110 (10)<sup>b</sup> 110 (1010)<sup>c</sup> 0<sup>&infin;</sup> from A(2, 0) stops, that is, reaches some A(a, a). Proved here on this repository's machine semantics with core Lean (it used to be a cited axiom from google-deepmind/cryptids): min(a, b) rounds by induction (<code>rounds</code>), a second loop for the B cases (<code>zloops</code>), and 18 symbolic rules (<code>lean/DMRules.lean</code>, from <code>py/dmrules.py</code>).</p></div></div>
     <div class="litem" data-level="trusted"><div><span class="ev c">Computed</span><div class="w">a direct transcription of <code>DM.next</code> (<code>lean/DMMap.lean</code>), 7 December 2026</div></div><div><b>DeepMind's map: no A(a, a) in 3&middot;10<sup>9</sup> iterations</b><p>The proved map <code>DM.next</code>, transcribed case for case in Python with exact integers, iterated 3&middot;10<sup>9</sup> times from A(2, 0) without reaching any A(a, a) (so without a halt); at the end the two counters have 1,357 and 2,198 bits. 1,102 seconds.</p></div></div>
     <div class="litem" data-level="kernel"><div><span class="ev k">Kernel</span><div class="w"><code>leapA</code>, <code>even_level</code>, <code>even_exit</code>, <code>odd_run</code>, <code>two_levels</code>, <code>lean/Levels.lean</code></div></div><div><b>The laws of the levels</b><p>A round of the map starts at A(2, b); the level i is about the binary logarithm of b. Proved for all sizes: n doublings are one step; an even level ends, once a power of two above 2i + 8 divides its number, in a state that depends on i alone; an odd level with a start s, 3s &le; I, takes one round. So two levels are then one step on small numbers.</p></div></div>
+    <div class="litem" data-level="kernel"><div><span class="ev k">Kernel</span><div class="w"><code>few</code>, <code>runs</code>, <code>lt_turn</code>, <code>lt_halt</code>, <code>lean/Few.lean</code>; <code>count</code>, <code>tools/lean/TM/History.lean</code>; counts in <code>py/few.py</code></div></div><div><b>Few starts A(2, b) halt: fewer than (3(m + 2R) + 1)<sup>R + 1</sup> below 2<sup>m</sup></b><p>Of the b with b + 6 &lt; 2<sup>m</sup>, fewer than (3(m + 2R) + 1)<sup>R + 1</sup> lead from A(2, b) to a halt within R + 1 rounds; a round is a row of doublings and the move after it. Two starts whose runs make the same kinds of moves stay in order, so a = b cannot hold in both. This counts starts and does not say which kind the starts of the real run are.</p></div></div>
     <div class="litem" data-level="kernel"><div><span class="ev k">Kernel</span><div class="w"><code>short_run</code>, <code>lean/LongRun.lean</code></div></div><div><b>No halt in the first 2&middot;10<sup>70</sup> steps</b><p>The run by leaps and levels, evaluated by Lean's kernel.</p></div></div>
     <div class="litem" data-level="native"><div><span class="ev n">native_decide</span><div class="w"><code>long_run</code>, <code>lean/LongBound.lean</code>, <code>lean/check_long.sh</code></div></div><div><b>No halt in the first 2&middot;10<sup>39,000</sup> steps</b><p>The same run, evaluated by compiled code in 150 seconds.</p></div></div>
     <div class="litem" data-level="kernel"><div><span class="ev k">Kernel</span><div class="w"><code>long_run</code>, <code>lean/LongKernel.lean</code></div></div><div><b>No halt in the first 2&middot;10<sup>229</sup> steps, by Lean&rsquo;s kernel alone</b><p>Lean&rsquo;s kernel itself runs 16,385 jumps along the map (<code>kadv</code> is <code>advance</code> written for the kernel). Unlike the longer run above, this does not trust the compiler.</p></div></div>
@@ -413,7 +422,8 @@ holdouts/1RB1LE_1LC0RA_0RF0LD_1LE1LA_1RC0LB_---1RC/lean/check.sh
 python3 holdouts/1RB1LE_1LC0RA_0RF0LD_1LE1LA_1RC0LB_---1RC/py/map.py table
 python3 holdouts/1RB1LE_1LC0RA_0RF0LD_1LE1LA_1RC0LB_---1RC/py/map.py check 4e7
 python3 holdouts/1RB1LE_1LC0RA_0RF0LD_1LE1LA_1RC0LB_---1RC/py/map.py far 3e8
-gcc -O2 -o triage tools/c/triage.c &amp;&amp; ./triage 1RB1LE_1LC0RA_0RF0LD_1LE1LA_1RC0LB_---1RC 1000000000</code></pre>
+gcc -O2 -o triage tools/c/triage.c &amp;&amp; ./triage 1RB1LE_1LC0RA_0RF0LD_1LE1LA_1RC0LB_---1RC 1000000000
+python3 holdouts/1RB1LE_1LC0RA_0RF0LD_1LE1LA_1RC0LB_---1RC/py/few.py sizes</code></pre>
 </section>
 <footer class="foot">
   <p>Built by <code>tools/pages/build_explainer.py</code> from <code>holdouts/1RB1LE_1LC0RA_0RF0LD_1LE1LA_1RC0LB_---1RC/status.json</code>; edit that file and rebuild rather than editing this page.</p>

@@ -102,7 +102,20 @@ runs with lengths mod 3 on either side (56 to 475 states) accepts the start conf
 ## Status
 
 Open. Lean (`lean/Blank.lean`): the halting configurations, no halt in 10^4 steps (kernel) and 10^7 steps
-(`native_decide`). Lean (`lean/HaltIff.lean`, kernel): the machine halts iff the run reaches D>0 0 1. Lean (`lean/Sweeps.lean`, `PassTail.lean`, `PassRules.lean`, `PassRel.lean`, kernel): both sweeps and the pass relation `Reach` with `pass_sound`, for every list. C: no halt in 10^9 steps. The pass map as fitted (`py/passmap.py`): trusted computation for 10^9 steps; the cases `2 0 1 Y` and the passes at the wall are not proved.
+(`native_decide`), and none in 10^143 steps (`lean/CountLong.lean`, `native_decide`, see below). Lean (`lean/HaltIff.lean`, kernel): the machine halts iff the run reaches D>0 0 1. Lean (`lean/Sweeps.lean`, `PassTail.lean`, `PassRules.lean`, `PassRel.lean`, kernel): both sweeps and the pass relation `Reach` with `pass_sound`, for every list. C: no halt in 10^9 steps. The pass map as fitted (`py/passmap.py`): trusted computation for 10^9 steps; the cases `2 0 1 Y` and the passes at the wall are not proved.
+
+### No halt in 10^143 steps, in Lean (27 December 2026)
+
+`lean/Count.lean` proves busycoq's counting lemma (`count_maxQ`, see below) again in Lean's core library, for the three tops
+this machine has (`count_max`, kernel): the digits, the turns, the way back with its carries (`RP`), the value (each
+increment adds 1 and uses two blank cells) and the uniqueness of the maximum. `lean/CountRun.lean` is a simulator on runs
+of equal cells, with lengths of any size: a sweep is one move, and a counter with enough blank cells on its right goes to
+its maximum in one move. The code that reads the counter off the tape is proved (`parse_sound`), the code that chooses how
+many digits take part is not, but its answer is checked. `go_sound`: the number it returns is a number of steps made without
+a halt; only the increments of the jumps are counted, so it is far too small, but always correct.
+`lean/CountLong.lean` (`check_long.sh`, 2 minutes): 1.287 billion moves reach the epoch of 238 digits, 3.6*10^143 steps by that count.
+The next main epoch has 708 digits (round model below) and is out of reach of this simulator: the time per epoch grows
+about 17-fold. Going further in Lean means proving the round model there, as `busycoq/round` does in Coq.
 
 ## Later
 
@@ -679,6 +692,7 @@ digits and `e = 2N + 3`; its group of marks has the gaps `2^e + D(m)` with
 
 ```sh
 . /etc/profile.d/lean.sh && holdouts/1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA/lean/check.sh
+holdouts/1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA/lean/check_long.sh   # no halt in 10^143 steps, compiled code, 2 min
 python3 holdouts/1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA/py/passmap.py 1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA 1000000000   # the pass map, ~1 min
 gcc -O2 -o /tmp/crit holdouts/1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA/c/crit.c && /tmp/crit 1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA 1000000000 D   # how often D reads a 0 (add `show` for the tapes)
 python3 holdouts/1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA/py/passrel.py 1000000000   # how many passes are proved passes, ~1 min

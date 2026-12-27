@@ -93,6 +93,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
       <p><b>Where a halt would come from.</b> The halting transition F0 fires only when state E stands on the 0 at the left end with at most one 1 after the alternating block. Probing every two-block tape with x, y &lt; 150 shows that a parity rule keeps that from happening, except right after the tape has become all ones, <code>1^n</code>: from <code>1^n A&gt;0</code> the machine halts exactly for n = 1, 3, 6, 13, 35, 81, 175, 365, &hellip; (n = 12&middot;2<sup>k</sup> &minus; 2k &minus; 9 and two small values, checked up to n = 400).</p>
       <p><b>Why it has not halted.</b> All-ones moments are rare: eleven in the first 10<sup>9</sup> steps, at n = 5, 10, 14, 30, 61, 89, 169, 222, 382, 542 and 781, none of them in the halting list, and only five more by step 10<sup>15</sup> (n = 9705, 59501, 77694, 271974, 311881). A halt needs an all-ones moment to land exactly on a number of that sparse list, so the machine very probably never halts, but nothing here proves it.</p>
       <p><b>The recurrence, in closed form (24 November 2026).</b> Lean proves (<code>lean/Doubling.lean</code>) that at its left and right stops the run is the doubling map s &#8614; 2s mod L, with a modulus L that grows by 2 a stop; the all-ones tapes of the fatal parity reached from a stop come only from its midpoint 2s = L, and have length L &minus; 3. A halt needs that midpoint exactly when L = 12&middot;2<sup>k</sup> &minus; 2k &minus; 6 (the only other source of all-ones tapes, an all-ones tape straight after another one, gives lengths that are never fatal, checked for n &lt; 3&middot;10<sup>5</sup>). A residue search on the whole phase map (moduli up to 48, and 2-adic up to 256) finds no congruence that rules this out, and in the doubling coordinates there can be none.</p>
+      <p><b>Starts that come near a halt are rare, and that is proved.</b> Of the starts <code>q 0 0 t</code> with t below 2<sup>1,000,000</sup>, fewer than one in 10<sup>19,000</sup> has a close call within 40,000 rounds (Lean, kernel). This does not decide the machine.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -167,6 +168,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>At its stops the phase map is the doubling map s &#8614; 2s mod L</h3>
         <p>At a left stop E(x, z) (z even) put s = z, L = 2x + z + 6; at a right stop A(x, y) (y even) put s = y + 2, L = 2x + y + 6. From every stop except the few below the next stop, one to three phases on, is again a stop, with L&prime; = L + 2 and s&prime; = 2s if 2s &le; L, s&prime; = 2s &minus; L otherwise (<code>doubling</code>, all sizes). The exceptions: the low end, s = 2 at E(x, 2), which goes to A(x &minus; 1, 6): s&prime; = 8 = 4s (<code>low</code>), and the midpoint 2s = L, where the next stop is the all-ones tape of odd length L &minus; 3 (<code>mid_ones</code>). The all-ones tapes of the other parity, the safe one, come from 2s = L &minus; 2 inside the map. So the recurrence behind the all-ones lengths, in closed form, is the doubling map with a modulus that grows by 2 a stop; <code>1RB1RD_0LC1RA_1RA1LC_0RB1LE_1RF0LD_---0RE</code>, <code>1RB1LE_1RC1RA_0LD1RB_1LE1LD_1RF0LA_---0RE</code>, <code>1RB1RD_0LC1RA_1LA1LC_1RA1LE_1RF0LD_---0RE</code> run the same map with other offsets.</p>
         <p class="where"><code>lean/Doubling.lean</code></p>
+      </div>
+      <div class="card">
+        <h3>Few starts come near a halt: fewer than (10(m + 2R) + 1)<sup>R + 1</sup> below 2<sup>m</sup></h3>
+        <p>Between its returns to a phase <code>q m 0 t</code> the machine follows a walk on two numbers: one doubles while the other pays for it, then they exchange. A halt needs a close call, where t &minus; 2m is one of &minus;1, ..., 5 or t = 0. Of the t with t + 4 &lt; 2<sup>m</sup>, fewer than (10(m + 2R) + 1)<sup>R + 1</sup> lead from <code>q 0 0 t</code> to a close call within R + 1 rounds. This counts starts and does not decide the machine.</p>
+        <p class="where"><code>few</code>, <code>runs</code>, <code>link</code>, <code>lean/Few.lean</code>; <code>tools/lean/TM/HalvingWalk.lean</code> (shared by five machines); counts in <code>../1RB1LE_1RC1RA_0LD1RB_1LE1LD_1RF0LA_---0RE/py/few.py</code></p>
       </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
@@ -273,7 +279,8 @@ holdouts/1RB1RD_0LC1RA_0RA1LC_1RA1LE_1RF0LD_---0RE/lean/check.sh
 holdouts/1RB1RD_0LC1RA_0RA1LC_1RA1LE_1RF0LD_---0RE/lean/check_long.sh    # no_halt_long, about 25 minutes
 gcc -O2 -o triage tools/c/triage.c &amp;&amp; ./triage 1RB1RD_0LC1RA_0RA1LC_1RA1LE_1RF0LD_---0RE 1000000000
 gcc -O2 -o mrun holdouts/1RB1RD_0LC1RA_0RA1LC_1RA1LE_1RF0LD_---0RE/c/mrun.c &amp;&amp; ./mrun 1RB1RD_0LC1RA_0RA1LC_1RA1LE_1RF0LD_---0RE 2 1000000000000
-python3 holdouts/1RB1RD_0LC1RA_0RA1LC_1RA1LE_1RF0LD_---0RE/py/doubling.py check</code></pre>
+python3 holdouts/1RB1RD_0LC1RA_0RA1LC_1RA1LE_1RF0LD_---0RE/py/doubling.py check
+python3 holdouts/1RB1LE_1RC1RA_0LD1RB_1LE1LD_1RF0LA_---0RE/py/few.py late</code></pre>
   </section>
   <footer>
     <p>Built by <code>tools/pages/build_status.py</code> from <code>holdouts/1RB1RD_0LC1RA_0RA1LC_1RA1LE_1RF0LD_---0RE/status.json</code>; edit that file and rebuild rather than editing this page.</p>

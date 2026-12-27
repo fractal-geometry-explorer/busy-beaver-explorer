@@ -150,6 +150,22 @@ orbit of the doubling map.
 * Open: whether an event ever falls on a target. The doubling map with a moving modulus is chaotic; no invariant
   that excludes the targets was found (mod 8 excludes three targets in four), and none is expected.
 
+## Few starts come near a halt (27 December 2026)
+
+While the pool is even, the machine doubles u modulo v, and nothing else can happen before an exact hit 2u = v. So no halt comes without a hit first (`safe`). The run from
+blank tape reaches T(none, 2, 0), that is (u, v) = (2, 4). One can start at T(c, 2p, b) for any b, that is at u = b + 2, v = u + p + 1, and ask how many b come to a hit.
+
+**Lean (`few`, `lean/Few.lean`, kernel).** For every p and R: of **all** b, fewer than **3^(R + 1)** come to a hit within R + 1 operations. For example, of
+the b below 2^1,000,000 fewer than one in 10^14,000 has a hit within 600,000 operations.
+
+**Why few do.** Take u < u' that make the same doublings and carries. The first run always has the smaller u and at least as large a gap v − u (`Ord`). A hit needs
+u = v − u, which cannot hold in both runs. So at most one start belongs to each history.
+
+**Counts** (`py/few.py`). Of the 2^14 smallest b with p = 1, 6, 22, 122 and 806 come to a hit within 4, 10, 40 and 400 operations.
+
+The bound speaks about the early part of a run from a large u. The real run has had hits, 18 of them without a bracket, and the theorem says nothing about what
+follows a hit. The machine stays open.
+
 ## Next steps
 
 * Done (17 November 2026): the arithmetic layer, `lean/Doubling.lean` (see Status).

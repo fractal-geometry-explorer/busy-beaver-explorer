@@ -88,8 +88,8 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
-      <p><b>The question is open.</b> The left end runs a binary decrement over bits separated by blocks of <code>10</code> (proved in Lean for every number of borrows, and many decrements at once); a halt needs the head in A on four 0s in a row (proved in Lean), which the counter makes only when two neighbouring blocks are empty at once. Perturbing the block lengths of a real configuration makes the machine halt, so non-halting depends on the arithmetic of the lengths; the rewriting rule for an empty block is now known from simulation, and by it a halt still to come has a chance of about 10<sup>-5</sup> (heuristic). Lean also proves that a halt can come only from a tape that holds the word <code>00001</code> at the last visit of the left end, and in the first 10<sup>10</sup> steps the run never has it there.</p>
-      <p><b>Proved bound.</b> Lean shows no halt in the first 10<sup>1000</sup> steps: a run-length simulator, proved correct, that makes every run of regular decrements in one jump (<code>native_decide</code>).</p>
+      <p><b>The question is open.</b> The left end runs a binary decrement over bits separated by blocks of <code>10</code> (proved in Lean for every number of borrows, and many decrements at once); a halt needs the head in A on four 0s in a row (proved in Lean), which the counter makes only when two neighbouring blocks are empty at once. Perturbing the block lengths of a real configuration makes the machine halt, so non-halting depends on the arithmetic of the lengths; the rewriting rule for an empty block is now known from simulation, and by it a halt still to come has a chance of about 10<sup>-5</sup> (heuristic). Lean also proves that a halt can come only from a tape that holds the word <code>00001</code> at the last visit of the left end, and in the first 10<sup>10</sup> steps the run never has it there. It halts if and only if an explicit map on lists of numbers stops (Lean, kernel).</p>
+      <p><b>Proved bound.</b> Lean shows no halt in the first 10<sup>2000</sup> steps: the word map of the wall counter, proved right, with all plain counting visits between two events made in one move (<code>native_decide</code>).</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -161,6 +161,21 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>This machine is <code>1RB0RE_0RC1RE_1RD1LE_0LE---_1RA1LF_1RF0LC</code> with the states renamed (A B C D E F of that table are B C D E A F here), started in that table's state E. Lean proves the whole visit rule of that table as a map on wall words, and here: this machine never halts if the map can be applied for ever from the word <code>(0, [0]4 [1]1)</code> reached at step 71. The first 300 visits are defined (<code>decide</code>), and 200,000 in a trusted run. The map fails only where a halt can start, so the question is now whether it is always defined.</p>
         <p class="where"><code>never_halts_180268_of_wIter</code>, <code>holdouts/1RB0RE_0RC1RE_1RD1LE_0LE---_1RA1LF_1RF0LC/lean/Kin.lean</code></p>
       </div>
+      <div class="card">
+        <h3>It halts if and only if an explicit map on wall words stops</h3>
+        <p>The earlier map was undefined on some words from which the machine goes on. The new map <code>vstep</code> covers every word whose walls <code>11</code> have a gap behind them, and the visits keep that property. The return has a third mode, right after a <code>000</code> pair met in normal mode; the next cells to the left decide how it goes on. The map stops only when the head meets exactly four 0s and then a 1, which is three walls <code>00</code> that touch. The machine halts from blank tape if and only if the map stops at some visit, starting from the word <code>(0, [0]4 [1]1)</code> of step 71. This machine is a renaming of <code>1RB0RE_0RC1RE_1RD1LE_0LE---_1RA1LF_1RF0LC</code>, where the proof is. The map agrees with the machine on 60,000 random words, 2,564 of them halting.</p>
+        <p class="where"><code>halts_iff_180268</code>, <code>sweep_does</code>, <code>vstep_lands</code>, <code>holdouts/1RB0RE_0RC1RE_1RD1LE_0LE---_1RA1LF_1RF0LC/lean/Total.lean</code>; <code>holdouts/1RB0RE_0RC1RE_1RD1LE_0LE---_1RA1LF_1RF0LC/py/total_twin.py</code></p>
+      </div>
+      <div class="card">
+        <h3>Many visits at once, proved right</h3>
+        <p>This machine is a renaming of <code>1RB0RE_0RC1RE_1RD1LE_0LE---_1RA1LF_1RF0LC</code>, and the program is about that table. Between two events the word of walls is a plain binary counter. A Lean program makes all these visits in one move, however many they are, and does the visits with an event one by one. It is proved, for every word, that each move is a run of the machine and that the counted steps are a lower bound for its length.</p>
+        <p class="where"><code>bk_ok</code>, <code>mrun_ok</code>, <code>far_ok</code>, <code>holdouts/1RB0RE_0RC1RE_1RD1LE_0LE---_1RA1LF_1RF0LC/lean/Count.lean</code></p>
+      </div>
+      <div class="card">
+        <h3>No halt in the first 10<sup>20</sup> steps</h3>
+        <p>1,307 moves of this program, evaluated by Lean's kernel alone.</p>
+        <p class="where"><code>no_halt_kernel_180268</code>, <code>holdouts/1RB0RE_0RC1RE_1RD1LE_0LE---_1RA1LF_1RF0LC/lean/Far.lean</code></p>
+      </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
     <div class="cards">
@@ -173,6 +188,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>No halt in the first 10<sup>1000</sup> steps (run-length simulator with the drain as a jump)</h3>
         <p>A run-length simulator in Lean (<code>tools/lean/TM/RLE.lean</code>), proved to agree with the machine's semantics, with one jump: at the left end the right part is read as the counter and the longest run of regular decrements is made at once (<code>drain_reach</code>). The visits where a block is empty or the counter is zero are simulated, crossing whole runs at once. Evaluated by compiled code (<code>native_decide</code>): 10<sup>30</sup> steps in <code>lean/Bound.lean</code> (part of <code>check.sh</code>, a few seconds), 10<sup>300</sup> in <code>lean/BoundBig.lean</code> (<code>check_big.sh</code>, about 110 s with the compiled code loaded by <code>tools/lean/check_native.sh</code>) and 10<sup>1000</sup> in <code>lean/BoundFar.lean</code> (<code>check_far.sh</code>, about 30 minutes).</p>
         <p class="where"><code>bound_1e30</code>, <code>lean/Bound.lean</code>; <code>bound_big</code>, <code>lean/BoundBig.lean</code>; <code>bound_far</code>, <code>lean/BoundFar.lean</code>; <code>jumpD</code>, <code>parseE</code></p>
+      </div>
+      <div class="card">
+        <h3>No halt in the first 10<sup>2000</sup> steps</h3>
+        <p>175,083 moves of the same program, evaluated by compiled code (<code>native_decide</code>, about seven minutes). The word has about 3,320 walls by then. This is a bounded run and says nothing about later steps.</p>
+        <p class="where"><code>no_halt_long_180268</code>, <code>holdouts/1RB0RE_0RC1RE_1RD1LE_0LE---_1RA1LF_1RF0LC/lean/FarLongE.lean</code> (<code>check_far_long.sh</code>)</p>
       </div>
     </div>
     <h3><span class="tag t-comp">trusted</span> Computed, not proved</h3>
@@ -240,7 +260,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <div class="cards">
       <div class="card open">
         <h3>Does it halt from blank tape?</h3>
-        <p>Not known. It halts exactly if the head meets four 0s in a row in state A, which in the walls model, as long as the other gaps nearby are not short, needs two walls 0 to touch when the gap in front of them is exactly 1. Nothing found excludes that.</p>
+        <p>Not known. It halts exactly if the head meets four 0s in a row in state A, which in the walls model, as long as the other gaps nearby are not short, needs two walls 0 to touch when the gap in front of them is exactly 1. Nothing found excludes that. Lean proves that it halts exactly if an explicit map on wall words stops (<code>halts_iff_180268</code>).</p>
       </div>
     </div>
   </section>
@@ -254,7 +274,8 @@ holdouts/1RB1LF_1RC0RA_0RD1RA_1RE1LA_0LA---_1RF0LD/lean/check_far.sh          # 
 python3 holdouts/1RB1LF_1RC0RA_0RD1RA_1RE1LA_0LA---_1RF0LD/py/walls.py random 1
 python3 holdouts/1RB1LF_1RC0RA_0RD1RA_1RE1LA_0LA---_1RF0LD/py/walls.py run
 python3 holdouts/1RB1LF_1RC0RA_0RD1RA_1RE1LA_0LA---_1RF0LD/py/walls.py far 150 60
-g++ -O2 -o word_run tools/foursweep/word_run.cpp &amp;&amp; echo &#x27;1RB1LF_1RC0RA_0RD1RA_1RE1LA_0LA---_1RF0LD L D 1 00001&#x27; | ./word_run 1e10 1000      # 3 minutes</code></pre>
+g++ -O2 -o word_run tools/foursweep/word_run.cpp &amp;&amp; echo &#x27;1RB1LF_1RC0RA_0RD1RA_1RE1LA_0LA---_1RF0LD L D 1 00001&#x27; | ./word_run 1e10 1000      # 3 minutes
+holdouts/1RB0RE_0RC1RE_1RD1LE_0LE---_1RA1LF_1RF0LC/lean/check_far_long.sh FarLongE.lean      # 10^2000 steps, about 7 minutes</code></pre>
   </section>
   <footer>
     <p>Built by <code>tools/pages/build_status.py</code> from <code>holdouts/1RB1LF_1RC0RA_0RD1RA_1RE1LA_0LA---_1RF0LD/status.json</code>; edit that file and rebuild rather than editing this page.</p>

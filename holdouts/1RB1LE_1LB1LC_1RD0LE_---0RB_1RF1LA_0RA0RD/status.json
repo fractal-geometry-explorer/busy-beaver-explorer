@@ -14,7 +14,8 @@
  "asof": "Status as of 27 December 2026.",
  "verdict": [
   "<b>The question is open.</b> Lean proves no halt in the first 10<sup>320,000</sup> steps (<code>no_halt_long</code>, <code>native_decide</code>: DeepMind's proved map makes the tape that wide, and a wide tape takes as many steps to write). The run from blank tape has been followed exactly, on a run-length simulator tested against the plain one, to step 1.88&middot;10<sup>18</sup> and through the visits Y(n) for n = 2, 5, 8, 14, 39, 110, 232, 357, 1064, 1614, 4539, 13610, 23544, 67275, 201818, 576606, 1243308, 1864956, 2797428, 4196136, 8162799, 24488390, 37736994, 129867393, 389602172, 584403252, 876604872, 1397089014 without a halt.",
-  "<b>Why it is hard.</b> An even n halts with a probability that falls slowly with n (13% of even n below 64, 1% around 2,000, 0.1% around 100,000), so the run has survived real risks; along the orbit the chance of a future halt is small (heuristically of order 10<sup>&minus;4</sup>), but the map is a Collatz-like map with infinitely many residue classes and no proof method is known."
+  "<b>Why it is hard.</b> An even n halts with a probability that falls slowly with n (13% of even n below 64, 1% around 2,000, 0.1% around 100,000), so the run has survived real risks; along the orbit the chance of a future halt is small (heuristically of order 10<sup>&minus;4</sup>), but the map is a Collatz-like map with infinitely many residue classes and no proof method is known.",
+  "<b>Halting blocks are rare, and that is proved.</b> Of the single blocks shorter than 2<sup>1,000,000</sup>, fewer than one in 10<sup>22,000</sup> halts within 250,000 turns of the map (Lean, kernel). This does not decide the machine."
  ],
  "halting_odds": {
   "asof": "6 December 2026",
@@ -25,7 +26,7 @@
   "route": "proof",
   "target": "exact",
   "model": "The share of even n whose step halts falls like n^-0.5 (0.1% near 10^5); n doubles per visit, so the sum is about 3.4 times the next term.",
-  "proof": "Two growing numbers must coincide exactly; no congruence can exclude that, so a proof needs control of sizes along a chaotic orbit (Collatz-hard).",
+  "proof": "Two growing numbers must coincide exactly; no congruence can exclude that, so a proof needs control of sizes along a chaotic orbit (Collatz-hard). Lean bounds the number of blocks n of each parity that halt within R + 1 turns by 13^(R + 1) (few, lean/Few.lean); nothing is proved about the numbers on the real run.",
   "basis": "new: the status claim's fit evaluated at n = 7.86*10^9 (the deepest visit run)"
  },
  "claims": [
@@ -144,6 +145,12 @@
    "where": "<code>lean/Ten.lean</code> (<code>halts_iff_Ef10</code>)"
   },
   {
+   "level": "kernel",
+   "title": "Few single blocks halt: fewer than 13<sup>R + 1</sup> of each parity",
+   "text": "Of all n of one parity, fewer than 13<sup>R + 1</sup> halt from a single block of n ones within R + 1 turns of the map. Two starts whose runs make the same kinds of turns stay in order, and a halt fixes a number that differs. This counts starts and does not decide the machine.",
+   "where": "<code>few</code>, <code>runs</code>, <code>ord_step</code>, <code>lean/Few.lean</code>; <code>count_all</code>, <code>tools/lean/TM/History.lean</code>; counts in <code>py/few.py</code>"
+  },
+  {
    "level": "trusted",
    "title": "The map does not stop in its first 3,000,000 jumped steps",
    "text": "DeepMind's map in Python, with its two loops jumped in one step (checked against the plain map on the first 105,564 plain steps), runs 3,000,000 jumped steps without stopping. That is more than 10<sup>82,263</sup> plain steps of the map, and the counters reach 273,273 bits. A halt needs a sweep to end with d = 2 or 0; over 817,652 sweep ends d is never more than 28 bits shorter than the counters.",
@@ -170,7 +177,8 @@
   "cd holdouts/1RB1LE_1LB1LC_1RD0LE_---0RB_1RF1LA_0RA0RD && python3 py/gen_rules.py | diff - lean/Rules.lean",
   "gcc -O2 -o rle_test c/rle_test.c && ./rle_test 1RB1LE_1LB1LC_1RD0LE_---0RB_1RF1LA_0RA0RD 300000",
   "gcc -O2 -o orbit c/orbit.c && ./orbit 30000000000",
-  "gcc -O2 -o ymap c/ymap.c && ./ymap 2 2000 2"
+  "gcc -O2 -o ymap c/ymap.c && ./ymap 2 2000 2",
+  "python3 holdouts/1RB1LE_1LB1LC_1RD0LE_---0RB_1RF1LA_0RA0RD/py/few.py sizes"
  ],
  "explainer": {
   "lede": "This machine writes a few long blocks of 1s and keeps coming back to a tape with a single block. The block's length follows a Collatz-like map: three times plus a little for odd lengths, and a nested, 2-adic computation for even ones, which sometimes halts. The run has dodged every halt so far.",
@@ -251,6 +259,17 @@
     "html": [
      "<p>The machine halts when D reads a 0. D is entered from C, which always leaves a 1 under D, or from F, and F is entered from E. Working back, the halt happens exactly when E stands on a 0 just before a block of a single 1 followed by a 0 (<code>r_halt</code>, proved in Lean). A closed tape language adds that this block must be the leftmost one, right of another single 1.</p>",
      "<p>Of the even n below 64, 13% halt; between 4,096 and 20,000, 0.3%; around 100,000, 0.1%. The orbit from blank tape has passed through 21 even values (counting n = 2) without meeting one, and now stands above 10<sup>9</sup>, where halting values are rare. If the orbit's even values behave like typical ones, the chance of a halt still to come is of order 10<sup>&minus;4</sup>: the machine is probably, but not provably, non-halting.</p>"
+    ]
+   },
+   {
+    "id": "few",
+    "eyebrow": "27 December 2026",
+    "heading": "Few block lengths halt",
+    "html": [
+     "<p>One can start the map with a single block of any length n and ask how many lengths lead to a halt.</p>",
+     "<p>Take two lengths, both even or both odd, whose runs make the same kinds of turns. Every block of the first run is then at most as long as its partner in the second run, and one is strictly shorter. A halt needs exactly that block to have one fixed length. This cannot happen in both runs, so each history belongs to at most one halting length.</p>",
+     "<p>There are twelve kinds of turns, so there are few histories. Lean adds them up: of the lengths below 2<sup>1,000,000</sup>, fewer than one in 10<sup>22,000</sup> halts within 250,000 turns.</p>",
+     "<p>A computer count finds 41 halting lengths between 2<sup>14</sup> and 2<sup>15</sup>. This counts starts. No proof says that the numbers on the real run are not among the rare ones.</p>"
     ]
    },
    {

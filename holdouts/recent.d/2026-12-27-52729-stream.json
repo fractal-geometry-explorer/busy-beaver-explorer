@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "progress",
+ "title": "1RB0LE_0LC0RF: the calculation modulo 2 is now a Lean theorem",
+ "text": "1RB0LE_0LC0RF_1LD1LC_1RA0RD_0LA1LA_1RD--- passes a signal through its tape, and every four cells add it up modulo 2. Lean now proves this for any power of two of levels at once, with a program that follows the left end. There is no halt in the first 10^17 steps; before, Lean had 10^7. The machine stays open.",
+ "rests": "proved in Lean; the long run uses native_decide",
+ "machines": [
+  "1RB0LE_0LC0RF_1LD1LC_1RA0RD_0LA1LA_1RD---"
+ ]
+}
