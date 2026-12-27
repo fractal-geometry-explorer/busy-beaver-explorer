@@ -116,8 +116,11 @@ parts of it can be looked at alone:
    A finite check of this (a bounded credit for each position, read off the last one or two digit runs before it) did not close,
    not even for a gain of 1/8 per round. A lowest position can stand still while the defect crosses it as `x` in k rounds running. Shortest
    words found: 9 for k = 3, 15 for 4, 20 for 5, 26 for 6, 34 for 7, 44 for 8 (`OLLOIOLLILIOOIILLIOOOLOIOOILIIIOLIOLOOOIIILO`).
-   Such a check has to look back that far, and if k has no limit none closes. A bound that grows with the number of digit runs may be the
-   right form: a run stands still only while each round eats the `L` before it, which joins it to the run on its left.
+   Such a check has to look back that far, and if k has no limit none closes. Charging each
+   digit run instead does not work either: from `(ILLO)^n` one round makes about n more runs and lifts the end of the word by 0
+   (checked for n = 10, 20, 40), and a single run of 8 digits already loses 6 (`IIIOOOOO` before 30 `L`s).
+   What may be easier: at the end of the lane the height is at least m, the number of `L`s in front, so the floor is at least m
+   minus the unsettled stretch. It is enough that this stretch stays shorter than m by a margin (at most 184 against m = k - 10 up to round 900).
 2. *New low positions are laid only in short bursts.* A hit on the regular part ends at most a few words inside it. An
    opponent who picks how the defect arrives there in every round got 8 such hits in a row and then fell behind (beam search).
    Without part 1 this opponent is too strong: he can hold a low position in place by sending the defect through as `x` every time.
