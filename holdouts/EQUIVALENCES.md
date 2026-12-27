@@ -759,19 +759,34 @@ the heads show one of three events:
 | event | table W | table H | what follows |
 |---|---|---|---|
 | 0 | C on `0 1` | C on `0 0 1` | W halts within two steps |
-| 1 | F on `0` | D on `1 0` | H halts within two steps |
-| 2 | F on `1` | F on `1 1` | both go on and can part |
+| 1 | C on `1 0` | C on `0 1 0` | H halts within three steps |
+| 2 | C on `1 1 1` | C on `0 1 1 1` | both go on and can part |
 
 (States of W as in `1RB0LC_1RC1RA_1RD0RF_0LE---_1LA1LE_0RA0RF`, states of H as in `1RB1LD_1RC0LA_0RD1RB_1RE0RF_0LA1LE_---0RA`.) So in each pair either neither machine halts, or the two are
-in step until an event comes up (`PairI.in_step`, `PairJ.in_step`, `PairK.in_step`).
+in step until an event comes up (`PairI.in_step`, `PairJ.in_step`, `PairK.in_step`). The events can be read off table H
+alone: if every 0 that its state C reads starts `000` or `0110`, neither machine of the pair halts (`neither_halts`).
 
-**What is not.** This is not one halting question. Started at event 0 on made-up tapes, H halted within 4,000 steps in
-675 of 1,200 cases; started at event 1, W halted in 533 of 1,200; from event 2, one halted without the other in 608. The three real pairs were followed with the proved list
-to 1.2·10<sup>10</sup> steps of W (1.44·10<sup>10</sup> of H) and show no event
-(`1RB1LD_1RC0LA_0RD1RB_1RE0RF_0LA1LE_---0RA/engine/steppairs.cpp`).
+**The events are real.** Table H has a proved macro engine, and its run rules pass a 0 under C only on `0110`
+(`py/rulecheck.py`, counts 0 to 6), so an event shows as a single cell step of the engine. The compiled engine
+(`lean/BigRun.lean`) looks for one (computation, not a kernel proof):
 
-A proof that an event never comes up would settle both machines of a pair. A list of cells next to the head cannot
-give it: with 9 cells known on both sides, or 12 on one side and 5 on the other, the events stay possible.
+| pair | first event | tape there |
+|---|---|---|
+| `1RB0LC_1RC1RA_1RD0RF_0LE---_1LA1LE_0RA0RF` / `1RB1LD_1RC0LA_0RD1RB_1RE0RF_0LA1LE_---0RA` | event 2 after 808,640 moves | about 2^241 cells |
+| `1RB1RE_1RC0RF_0LD---_1LE1LD_1RA0LB_0RE0RF` / `1RB0LE_0RC1RA_1RD0RF_0LE1LD_1RA1LC_---0RE` | none in 11,000,000 moves | 2^874 cells |
+| `1RB0RF_0LC---_1LD1LC_1RE0LA_1RA1RD_0RD0RF` / `1RB0RF_0LC1LB_1RD1LA_1RE0LC_0RA1RD_---0RC` | event 2 after 5,062,417 moves | about 2^602 cells |
+
+Both events look alike: an even run of 1s to the left of the head and `0111 0110110101010101110110` from the head on. A
+direct run of 1.2·10<sup>10</sup> steps sees none of this. For the first and the third pair the hope of ruling out the
+events is therefore gone. On 24 made-up tapes of the same shape the two tables did not come back to a near-equal
+position within 2·10<sup>6</sup> steps. For the second pair it is open.
+
+**What this is not.** This is not one halting question. Started at event 0 on made-up tapes, H halted within 4,000
+steps in 675 of 1,200 cases; started at event 1, W halted in 533 of 1,200; from event 2, one halted without the other
+in 608. Nor does a small closed set of tapes keep the events out: lists of the cells near the head do not (9 cells on both
+sides, or 12 on one side and 5 on the other), and two automata of up to 6 states each for the two halves of the tape do
+not exist for any of the three starts (SAT; for the first and the third pair the computation above says that there is
+none of any size).
 
 One more hit was not followed: `1RB1LB_1RC1LD_1LA1RE_1RD0LA_0RB0RF_0RA---` with
 `1RB1LF_1LC1RD_1RA1LA_0RA0RE_0RC---_1RF0LC` (tapes that differ by one inserted word).

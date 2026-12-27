@@ -2,9 +2,9 @@
  "date": "2026-12-27",
  "prs": [],
  "kind": "structure",
- "title": "Six open machines run in step, two by two",
- "text": "The six machines have two tables, each started in three states. In each pair the two different tables keep coming back to the same tape, up to one cell next to the head. Lean proves that this goes on for ever, and that neither machine halts, unless one of three small patterns shows up next to the heads. No pattern shows up in the first 1.2·10^10 steps. It is not a proof that the two machines of a pair halt together: where one halts, the other can go on. All six stay open.",
- "rests": "checked by Lean's kernel; the 1.2·10^10 steps are a computation",
+ "title": "Six open machines run in step two by two, for a very long time",
+ "text": "The six machines have two tables, each started in three states. In each pair the two different tables keep coming back to the same tape, up to one cell next to the head. Lean proves that this goes on, and that neither machine halts, until one of three small patterns shows up next to the heads. A direct run never sees one, but the proved fast engine does: two pairs reach a pattern at tapes of about 2^241 and 2^602 cells, and from there the partners can part. The third pair shows none up to 2^874 cells. All six stay open.",
+ "rests": "checked by Lean's kernel; where the patterns come up is a computation",
  "machines": [
   "1RB0LC_1RC1RA_1RD0RF_0LE---_1LA1LE_0RA0RF",
   "1RB1LD_1RC0LA_0RD1RB_1RE0RF_0LA1LE_---0RA",

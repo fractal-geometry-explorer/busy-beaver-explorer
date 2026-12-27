@@ -20,8 +20,9 @@ S_ = "ABCDEF"
 KL = KR = 2
 K, KW = 24, 1
 # (state of W, left, right, state of H, left, right), windows with a common tail, nearest cell first
-EVENTS = [((2, (), (0, 1), 2, (), (0, 0, 1)), "wHalts"), ((5, (), (0,), 3, (), (1, 0)), "hHalts"),
-          ((5, (), (1,), 5, (), (1, 1)), "part")]
+# All three are at the position where both tables are in C and only H has the extra cell, a 0 under its head.
+CC = (2, (), (), 2, (), (0,))
+EVENTS = [(2, (), (0, 1), 2, (), (0, 0, 1)), (2, (), (1, 0), 2, (), (0, 1, 0)), (2, (), (1, 1, 1), 2, (), (0, 1, 1, 1))]
 # (holdout of table W, its start as a state of W, W's states as its states), the same for H, a namespace
 PAIRS = [
     ("I", W, "A", "ABCDEF", H, "A", "ABCDEF"),
@@ -90,7 +91,7 @@ def solve(n, l, r):
 
 def event(n, l, r):
     p, ul, ur, q, vl, vr = n
-    for i, (e, _) in enumerate(EVENTS):
+    for i, e in enumerate(EVENTS):
         k = len(e[2]) - len(ur)
         if (p, ul, q, vl) == (e[0], e[1], e[3], e[4]) and k >= 0 and ur + r[:k] == e[2] and vr + r[:k] == e[5]:
             return i
@@ -111,6 +112,9 @@ def search(starts):
         """l, r: cells known; the first i and j of them are shown to `solve`."""
         if event(n, l, r[:j]) is not None:
             return ("event", event(n, l, r[:j]))
+        if n == CC and r[:j] != (0, 0) and j < 3:  # an event is seen on three cells
+            return tree(n, l, r, i, j + 1) if j < len(r) else \
+                ("right", [tree(n, l, r + (c_,), i, j + 1) for c_ in (0, 1)])
         x = solve(n, l[:i], r[:j])
         if x[0] == "go":
             _, a, b, m = x
@@ -218,7 +222,7 @@ def main():
     print(len({n for n, _, _ in order}), "positions,", len(order), "windows")
     text = open(os.path.join(HERE, "steppairs.lean.in")).read()
     text = text.replace("@TABLEW@", table("transW", W))
-    text = text.replace("@EVENTS@", ",\n".join("  " + pos(*e) for e, _ in EVENTS))
+    text = text.replace("@EVENTS@", ",\n".join("  " + pos(*e) for e in EVENTS))
     text = text.replace("@POS@", ",\n".join("  " + pos(*f) for f in full))
     text = text.replace("@CERTS@", ",\n".join("  " + cert(c) for c in certs))
     text = text.replace("@NPOS@", str(len({n for n, _, _ in order}))).replace("@NWIN@", str(len(order)))
@@ -272,9 +276,16 @@ theorem event_of_halt (h : Halts transX (blankCfg .A) ∨ Halts transY (blankCfg
   · exact (h.elim h1 h2).elim
   · exact h'
 
+/-- **If every 0 that C reads in the run of table H starts `0 0 0` or `0 1 1 0`, neither machine halts.** -/
+theorem neither_halts (h : Calm .{sh}) : ¬ Halts transX (blankCfg .A) ∧ ¬ Halts transY (blankCfg .A) := by
+  rcases in_step with h' | ⟨n, m, h'⟩
+  · exact h'
+  · exact (no_event h _ m h').elim
+
 end Pair{ns}
 
 #print axioms Pair{ns}.in_step
+#print axioms Pair{ns}.neither_halts
 """)
     out.append("\nend StepPairs\n")
     open(os.path.join(HERE, "..", "lean", "StepPairs.lean"), "w").write("".join(out))
