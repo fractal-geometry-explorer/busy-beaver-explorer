@@ -88,7 +88,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
-      <p><b>The question is open.</b> Lean proves the halting configurations, that the machine follows a rule on lists of units and the chain of units built on it, sweep for sweep, that a halt needs the last long unit to be used up first, and no halt in the first 9.8&middot;10<sup>10</sup> steps. What is left is to show that the long unit never runs out.</p>
+      <p><b>The question is open.</b> Lean proves the halting configurations, that the machine follows a rule on lists of units the chain of units built on it and the chain of groups built on that, that a halt needs the last long unit to be used up first, and no halt in the first 9.8&middot;10<sup>10</sup> steps. What is left is to show that the long unit never runs out.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -148,6 +148,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>The machine follows the chain of units, sweep for sweep</h3>
         <p>The chain of units with the letters still in transit is a rule of its own, and one step of it is one sweep of the proved sweep rule, for chains of any length. 18 sweeps after step 18,219 the tape is a chain state, so a halt from blank tape needs a state for which the chain has no rule. (Run with compiled code, the chain takes 300,000 steps from there without one.)</p>
         <p class="where"><code>cstep_ok</code>, <code>halt_needs_chain_case</code>, <code>lean/Chain.lean</code></p>
+      </div>
+      <div class="card">
+        <h3>The machine follows the chain of groups, round for round</h3>
+        <p>Two neighbouring units make a group, and only three letters pass between groups. One round of this rule is a run of the chain of units, for any number of groups of any size. 58 sweeps after step 18,219 the tape is such a list of eight groups, so a halt from blank tape needs the groups to reach a state without a next round: the long unit is used up, a letter r gets past all groups, or a letter arrives that the rule leaves out.</p>
+        <p class="where"><code>round_ok</code>, <code>halt_needs_stuck_groups</code>, <code>lean/Groups.lean</code></p>
       </div>
       <div class="card">
         <h3>A halt needs the last long unit to be used up first</h3>

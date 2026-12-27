@@ -12,7 +12,7 @@
  ],
  "asof": "Status as of 27 December 2026.",
  "verdict": [
-  "<b>The question is open.</b> Lean proves the halting configurations, that the machine follows a rule on lists of units and the chain of units built on it, sweep for sweep, that a halt needs the last long unit to be used up first, and no halt in the first 9.8&middot;10<sup>10</sup> steps. What is left is to show that the long unit never runs out."
+  "<b>The question is open.</b> Lean proves the halting configurations, that the machine follows a rule on lists of units the chain of units built on it and the chain of groups built on that, that a halt needs the last long unit to be used up first, and no halt in the first 9.8&middot;10<sup>10</sup> steps. What is left is to show that the long unit never runs out."
  ],
  "halting_odds": {
   "asof": "24 December 2026",
@@ -24,7 +24,7 @@
   "target": "walk",
   "model": "A halt needs the last long unit to shrink to 3 or less (Lean). In the chain of groups it moves like an upward walk with independent-looking steps: mean 1.588 and variance 1.17 to 1.21 per gap between groups of size 1, at every block length from 1 to 50,000. It stands at 7,198,334 threes after 20 million rounds.",
   "proof": "Show that every tape the chain has written brings a supply above 1/3. Some other tapes do not, and no exact rule that pays for every loss is known.",
-  "basis": "c/unit_groups_run.c, py/unit_walk.py; the chain agrees with the sweep rule in 375 of 375 rounds compared, its general link to the machine is not proved",
+  "basis": "c/unit_groups_run.c, py/unit_walk.py; Lean proves that the machine follows the chain of groups (lean/Groups.lean)",
   "confidence": "medium"
  },
  "claims": [
@@ -188,6 +188,12 @@
    "title": "The machine follows the chain of units, sweep for sweep",
    "text": "The chain of units with the letters still in transit is a rule of its own, and one step of it is one sweep of the proved sweep rule, for chains of any length. 18 sweeps after step 18,219 the tape is a chain state, so a halt from blank tape needs a state for which the chain has no rule. (Run with compiled code, the chain takes 300,000 steps from there without one.)",
    "where": "<code>cstep_ok</code>, <code>halt_needs_chain_case</code>, <code>lean/Chain.lean</code>"
+  },
+  {
+   "level": "kernel",
+   "title": "The machine follows the chain of groups, round for round",
+   "text": "Two neighbouring units make a group, and only three letters pass between groups. One round of this rule is a run of the chain of units, for any number of groups of any size. 58 sweeps after step 18,219 the tape is such a list of eight groups, so a halt from blank tape needs the groups to reach a state without a next round: the long unit is used up, a letter r gets past all groups, or a letter arrives that the rule leaves out.",
+   "where": "<code>round_ok</code>, <code>halt_needs_stuck_groups</code>, <code>lean/Groups.lean</code>"
   },
   {
    "level": "kernel",
