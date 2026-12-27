@@ -247,6 +247,13 @@ of: A with 0 under the head, 0 right, 1 two right.
 gcc -O2 -o /tmp/dv holdouts/1RB1RE_1RC0RF_0LD---_1LE1LD_1RA0LB_0RE1LC/c/dv.c && /tmp/dv 1RB1RE_1RC0RF_0LD---_1LE1LD_1RA0LB_0RE1LC 3e5 D | cut -c1-150   # the visits of the left end as run lengths
 ```
 
+## Ten rules cover the whole run (27 December 2026)
+
+This table, mirrored, is that of [`1RB1RA_1LC0RD_1LD1LB_1LE0LF_0RA---_0LB1RE`](../1RB1RA_1LC0RD_1LD1LB_1LE0LF_0RA---_0LB1RE/README.md) started in state C. In that folder Lean proves, for
+every tape, that ten short rules cover the whole run and that it halts exactly when the head coming back to the left
+meets `1000`; tests give one pattern of blocks that a halt seems to need, and a proof that it never forms might settle
+all three machines. An exact simulator built on the rules finds no halt in 9.6·10^14 steps from this start.
+
 <!-- related machines: written by holdouts/related.py -->
 
 ## Related machines

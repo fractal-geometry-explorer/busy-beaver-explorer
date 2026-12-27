@@ -173,6 +173,12 @@
    "where": "<code>c/zeros.c</code>"
   },
   {
+   "level": "trusted",
+   "title": "Ten rules cover the whole run",
+   "text": "This table, mirrored, is that of 1RB1RA_1LC0RD_1LD1LB_1LE0LF_0RA---_0LB1RE started in state B. Lean proves there, for every tape, that ten short rules cover the whole run and that it halts exactly when the head coming back to the left meets <code>1000</code> (in that machine's direction). The pattern of blocks a halt seems to need is absent at all 20,200 stops of this run in 3&middot;10<sup>9</sup> steps. A proof that it never forms might settle all three machines.",
+   "where": "<code>holdouts/1RB1RA_1LC0RD_1LD1LB_1LE0LF_0RA---_0LB1RE/c/segments.cpp</code> and <code>pattern.cpp</code>, <code>lean/TenRules.lean</code> in the same folder"
+  },
+  {
    "level": "open",
    "title": "Does it halt from blank tape?",
    "text": "Not known. The fuses are plain arithmetic; a halt needs a pulse to meet an inner <code>000</code>, and only the <code>00</code> pulses, which end the epochs, can create one. What a <code>00</code> pulse writes depends on the actual words around it, and is not understood.",

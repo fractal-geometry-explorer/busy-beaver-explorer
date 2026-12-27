@@ -308,6 +308,13 @@ g++ -O2 -pthread -o leftend holdouts/1RB0LC_1RC1RA_1RD0RF_0LE---_1LA1LE_0RA1LD/c
 for seed in 4 5 6; do ./leftend C 20000 6 60 3000 25 $seed; done     # about 3 min each
 ```
 
+## Ten rules cover the whole run (27 December 2026)
+
+This table, mirrored, is that of [`1RB1RA_1LC0RD_1LD1LB_1LE0LF_0RA---_0LB1RE`](../1RB1RA_1LC0RD_1LD1LB_1LE0LF_0RA---_0LB1RE/README.md) started in state B. In that folder Lean proves, for
+every tape, that ten short rules cover the whole run and that it halts exactly when the head coming back to the left
+meets `1000`; tests give one pattern of blocks that a halt seems to need, and a proof that it never forms might settle
+all three machines.
+
 <!-- related machines: written by holdouts/related.py -->
 
 ## Related machines
