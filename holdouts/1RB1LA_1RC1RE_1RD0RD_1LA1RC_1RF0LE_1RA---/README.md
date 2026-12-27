@@ -132,7 +132,7 @@ tape of `deep` cell by cell and runs the 571,945 packets through the counter on 
 
 The count itself is proved by the kernel; the run, the comparison and the 571,945 packets are one `native_decide` (`reach_ok`), so the
 result also trusts Lean's compiler. What happens at the end of the stock is the next section. Check: `lean/check_long.sh` (about
-4 minutes).
+9 minutes for both long files).
 
 ## The end of a stock, for every block (Lean, 27 December 2026)
 
@@ -179,9 +179,8 @@ same each time; "shorter" says by how many words the new stock is shorter than t
 * **Second kind** (`roundsB`): 27 words, 4 new levels, 5 crossings. The bottom is `a 1^13 0 a u 1^12 u 1^5 0 a u`. A stock with `XL 0` on its left that ends with 12 or 17 words
   left leads there, after 6 or 18 more words (`enter12_ok`, `enter17_ok`). It spends 6.75 words per level instead of 5.5.
 
-**Not covered.** With another string on its left a stock can end in another way. In the simulated chain below only the first stock has `XL 0`;
-the ends of all later ones, the second included, are not covered by `stock_end_any`. How a stock in the second kind of round ends is not proved
-either. These theorems use only Lean's kernel.
+**Not covered.** With another string on its left a stock can end in another way. On the real tape only the first stock has `XL 0`;
+the ends of all later ones, the second included, are not covered by `stock_end_any`. The run of `lean/WholeRun.lean` below goes through them one by one. These theorems use only Lean's kernel.
 
 ### The machine's second stock: no halt in the first 10^939129 steps (Lean, 27 December 2026)
 
@@ -197,20 +196,40 @@ tape there does, read off an exact run and checked by Lean:
 
 `second_ok` and `reach_ok` use `native_decide`; the rest is checked by the kernel.
 
-### What follows: seen, not proved
+### The whole chain, down to the left edge: no halt in the first 10^1436813 steps (Lean, 27 December 2026)
 
-A Python run that applies rounds and conversions as jumps and simulates the carries between them cell by cell followed the real tape further. It went
-through 33 stocks, to 2,095,546 levels, with no halt and no collapse. The stocks had
-6291405, 2287790, 69316, 2087, 651, 70, 181, 23076, 5244, 421, 762127, 279893, 8469, 92442, 5683, 31066*, 3976*, 10341, 1884, 588*,
-3434*, 1578, 522, 158*, 49, 1572776, 47649, 1430, 15877, 6291, 187, 2088*, 895 words
-(* marks rounds of the second kind; the first two numbers count one more word w than Lean's statements). Each time the next block or an old run
-of w on the left became the stock. The tape still holds older runs of w further left, so the left edge, where alone a halt can come, is not reached.
+Theorems `left_edge` and `whole_run` (`lean/WholeRun.lean`, `native_decide`): the run from blank tape uses up **all** stocks. It reaches a checkpoint where
+nothing is left of the row of digits but one word u and 126 old cells. The row has 2,386,495 digits then, so the machine has made more than
+4^2386495 > 10^1436813 steps.
 
-*Correction (27 December 2026).* An earlier version of this section listed 15 stocks. The list was wrong from the seventh on: the script
-shortened long runs of w to save time and could give the words it had cut off back to the wrong run. The list above comes out the same
-in a run that never shortens a run. Both runs use the same jumps for whole rounds and conversions; a replay with
-the jumps switched off for seven stocks of fewer than 2,000 words (from 588* to 187) gave the same later stocks and levels. Nothing proved in Lean used the old list.
-The scripts are not in the repository.
+**How.** The strings left of the later stocks are all different, so instead of one more list of carries `lean/Chain.lean` has a simulator whose moves are
+proved for every tape (`next_sound`, kernel). The tape is a list of runs u^n, w^n and plain cells. One step is one of these:
+
+* many rounds of a stock at once, of the first or second kind, with all the packets that cross it;
+* a digit or an inert string next to the head is put aside. It stays as it is, and a digit makes every later step count four times;
+* a digit that holds a whole stock in its marker is put aside (`RowS.inn`);
+* one packet, carried through the tape piece by piece. This covers the ends of all stocks, whatever stands next to them.
+
+`lean/FromBlank.lean` joins it to the fast simulator that starts from blank tape (`chain_steps`), and `chain_ok` runs both once, in about 6 minutes of compiled code.
+
+**The stocks**, in words, when their rounds begin (the 79 of them that the simulator jumps over; ° marks the one inside a digit; smaller ones are passed packet by packet):
+6,291,391, 2,287,789, 69,315, 2,085, 649, 68, 179, 23,075, 5,242, 420, 762,125, 279,892, 8,468, 92,440, 5,681, 31,064, 3,974, 10,340, 1,883, 586, 3,432, 1,576, 521, 156, 48, 1,572,773, 47,648, 1,428, 15,875, 6,290, 185, 2,086, 893, 524,179, 174,745, 26,969, 9,795, 277, 86, 3,247, 1,172, 57,994, 3,991, 115, 19,273, 1,920, 688, 214, 6,460, 274, 2,043, 151, 45, 691, 267, 86, 393,100, 142,969, 47,638, 21,639, 7,207, 1,537, 478, 2,379, 782, 321, 93, 36,128°, 11,608, 3,861, 815, 292, 1,260, 130, 45, 389, 137, 508, 173.
+
+Every stock ends in one of two ways: the block next to it is converted into the next stock, or the head runs into an old run of w, which is the next stock.
+
+**A third kind of round.** After the stock of 93 words comes an old run of about 81,260 words w. It is used up in another way: 11 trips
+use 6 words and give no new digit, and only the inert strings next to it change. So this stock costs very few steps for its length.
+
+**At the left edge.** The next packet that passes the whole row comes back in state E right of `1 0 1 1 1` (`last_packet`, kernel). This is the start of a
+collapse (section "What a collapse does"), the first one of the second counter. It does not halt before the second visit to the left edge after that (`first_visit_safe`).
+
+**Where its sweep stops** (computed, not a theorem). The simulator's list of digits and inert strings was read from the left edge on, and the sweep was run over each
+one as the packet leaves it. It passes the first 33 digits and the 11 inert strings among them. Then it meets a string that begins with K, where it turns (`turns_K`). So this collapse
+erases 33 digits only; the other 2,386,462 stay. At least 53 more strings like this stand in the next 1,456 digits. The gap in front of the string is long, because the blocks there have grown with
+every packet, about four times from one digit to the next. What comes back over the string, an ordinary packet or a second sweep, is the next open step.
+
+*Correction (27 December 2026).* An earlier version of this section listed 15 stocks from a Python run, and was wrong from the seventh on: the script
+shortened long runs of w to save time and could give the words it had cut off back to the wrong run. The list above comes from the simulator proved in Lean.
 
 ## The second counter (24 December 2026)
 
@@ -732,8 +751,8 @@ string) and the feeding on the run of w.
 ## Status
 
 Open. Lean: `lean/Counter.lean`, `lean/Induct.lean`, `lean/Second.lean`, `lean/Zone.lean`, `lean/Nested.lean` (the counter rule, the bottom moves and the nested counter, see above), `lean/Regular.lean` (the left end that never runs out), `lean/Collapse.lean` (what a collapse does), `lean/Gap.lean` (the way back over a string that stopped it), `lean/Parity.lean` and `lean/Inside.lean` (the parity set at the left edge, no halt away from it), `lean/Front.lean` (what a halt needs), `lean/Edge.lean` and `lean/Return.lean` (no halt before the next visit to the left edge, from any return to the right end), `lean/Collapses.lean` (the first sweep of a collapse is survived), `lean/AnyRow.lean` (any row on the grid is crossed), `lean/Blank.lean` (halting configurations, no halt in 10^4 steps by the kernel, 10^7 by
-`native_decide`), `lean/Rules.lean`. No halt in the first 10^939129 steps
-(`lean/LongRun.lean`, `native_decide`). The only halting
+`native_decide`), `lean/Rules.lean`. No halt in the first 10^1436813 steps
+(`lean/WholeRun.lean`, `native_decide`). The only halting
 transition is F reading 1: the machine halts exactly when A reads a 0 that is followed by `1 0 1`.
 
 ## For later
@@ -749,7 +768,8 @@ transition is F reading 1: the machine halts exactly when A reads a 0 that is fo
   the inert string K (`lean/Second.lean`) and the 18 bottom moves that feed on w (`lean/Zone.lean`) are done.
   They are joined in one model (`lean/Nested.lean`). Next: the top marker and the levels that are not items yet.
 * The end of a stock: proved for every length of the stock and the block, with the string `XL 0` left of the stock; the rounds are proved for any string.
-  Next: the end of the second stock and of others with another string on their left, and the end of a stock in the second kind of round.
+  The whole chain of the real run is followed to the left edge by a simulator proved in Lean (`lean/Chain.lean`, `lean/WholeRun.lean`).
+  Next: the collapse there. Its sweep stops after 33 digits; follow what comes back over the string that stops it, with the real lengths of the blocks.
 * The left end: which left ends halt, collapse or become regular (section "Left ends"). What a full collapse does is
   proved (section "What a collapse does"), also where a string K stops it. The way back over that
   string is proved for all lengths as long as the left part answers (section "The way back over the string"). The run on
@@ -762,7 +782,7 @@ transition is F reading 1: the machine halts exactly when A reads a 0 that is fo
 
 ```sh
 . /etc/profile.d/lean.sh && holdouts/1RB1LA_1RC1RE_1RD0RD_1LA1RC_1RF0LE_1RA---/lean/check.sh
-holdouts/1RB1LA_1RC1RE_1RD0RD_1LA1RC_1RF0LE_1RA---/lean/check_long.sh   # no halt in 10^939129 steps, and the next stock, about 4 minutes
+holdouts/1RB1LA_1RC1RE_1RD0RD_1LA1RC_1RF0LE_1RA---/lean/check_long.sh   # no halt in 10^1436813 steps, and the whole chain of stocks, about 9 minutes
 gcc -O2 -o rec holdouts/1RB1LA_1RC1RE_1RD0RD_1LA1RC_1RF0LE_1RA---/c/rec.c && ./rec 1RB1LA_1RC1RE_1RD0RD_1LA1RC_1RF0LE_1RA--- 300000000 R 100000 | awk 'NR%3000==0'
 ```
 
