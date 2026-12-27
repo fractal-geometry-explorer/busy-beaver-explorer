@@ -40,14 +40,32 @@ for k in range(rounds):
         if t == 'even': return 'SEven'
         if t == 'tail': return 'STail'
         return f'SOvere {h(s[1])} {h(s[2])} {h(s[3])}'
-    out.append('([' + '; '.join(f(s) for s in steps) + f'], {h(c)})')
+    xs = []
+    i = 0
+    def lad(s):
+        if s[0] != 'inc': return None
+        x = s[1] + 1
+        if x & (x - 1) or (x.bit_length() - 1) % 2: return None
+        return (x.bit_length() - 1) // 2
+    while i < len(steps):
+        j = lad(steps[i])
+        if j is not None and j >= 8 and i + 1 < len(steps) and steps[i + 1][0] == 'even':
+            m = 0
+            while i + 2 * m + 1 < len(steps) and lad(steps[i + 2 * m]) == j - m and steps[i + 2 * m + 1][0] == 'even':
+                m += 1
+            xs.append(f'L {h(j)} {h(m)}')
+            i += 2 * m
+        else:
+            xs.append(f'C ({f(steps[i])})' if ' ' in f(steps[i]) else f'C {f(steps[i])}')
+            i += 1
+    out.append('([' + '; '.join(xs) + f'], {h(c)})')
     W = P
 print('From BusyCoq Require Import Individual62 ES_v3 TCGenD ExhaustD RoundEnd Chain.\nFrom Coq Require Import List NArith.\nImport ListNotations.\nOpen Scope N_scope.\nImport Chain.Chain.\nImport Ours RoundEnd.\nNotation "c -->* c\'" := (c -[tm]->* c\') (at level 40).')
 cells = sum(b for a, b in W)
 B = 10 ** (len(str(cells)) - 1)
 print(f'(* cells of the final packet: {cells}; bound 10^{len(str(cells)) - 1} *)')
 print(f'Definition B : N := {hex(B)}.')
-print('Definition certs : list (list Stp * N) := [\n  ' + ';\n  '.join(out) + '].')
+print('Definition certs : list (list Cs * N) := [\n  ' + ';\n  '.join(out) + '].')
 
 print(r'''
 Lemma good_ok : good B certs = true.
