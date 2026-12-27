@@ -155,11 +155,6 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>blank_runs_native</code>, <code>lean/Blank.lean</code></p>
       </div>
       <div class="card">
-        <h3>No halt in the first 10<sup>13</sup> steps</h3>
-        <p>A run on blocks of 9 cells that takes the block behind the head along and crosses equal blocks in one move. Every move comes from a table that Lean checks, and the theorem that such a run stands for the machine's own steps holds for any machine. Evaluated by compiled code. It says nothing about later steps.</p>
-        <p class="where"><code>tools/lean/far/Runs.lean</code>, <code>tools/lean/TM/CarryRun.lean</code></p>
-      </div>
-      <div class="card">
         <h3>No halt in the first 10<sup>32</sup> steps</h3>
         <p>The memoized run of the wave map (below) over the first 14 waves that leave the tape: 2,034,818,867,038,832 waves (1.02&middot;10<sup>15</sup> cycles) and at least 1.386&middot;10<sup>32</sup> steps from blank tape, evaluated with <code>native_decide</code> (about 6 minutes with compiled code loaded, 7 GB of memory).</p>
         <p class="where"><code>no_halt_far</code>, <code>lean/BoundFast.lean</code>, <code>lean/check_big.sh</code></p>
