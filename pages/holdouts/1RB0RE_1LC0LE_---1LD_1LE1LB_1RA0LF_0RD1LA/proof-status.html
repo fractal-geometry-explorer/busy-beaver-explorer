@@ -270,6 +270,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>c/anylist.cpp</code>; the twin 1RB1RD_1LC0RF_1LD0LB_1RE0RB_---1RA_0LA1RC would be settled by the same proof</p>
       </div>
       <div class="card">
+        <h3>The last two visits before a halt look like nothing seen behind a big front number</h3>
+        <p>756,540 random runs from a front number of at least 150 did not halt; 193 random runs from small fronts did. The lists at the start of their last two visits, up to the second block number, never occurred behind a big front number. An exhaustive search that treats levels as steps found no halt in 1.35 billion moves at its best setting, but it did not finish; at coarser settings it reports halts, and those that were traced are false.</p>
+        <p class="where"><code>c/last_visits.cpp</code>, <code>c/levels.cpp</code>, <code>c/trail_test.cpp</code></p>
+      </div>
+      <div class="card">
         <h3>Growth 5/3 per phase; a Collatz-like register machine</h3>
         <p>A word is worth 15 ones and a run of B ones is worth B/12 words and 5B/12 ones, so a register grows by about 20/12 = 5/3 per phase; the remainders mod 12 choose the junk word, which is then worked off by the same rules on small numbers (e.g. <code>00 5 &rarr; 4 11 &rarr; 6 00 10 &rarr; 00 20 &rarr; 4 26 &rarr; 6 4</code>, the start of a build).</p>
         <p class="where">README, Decode</p>

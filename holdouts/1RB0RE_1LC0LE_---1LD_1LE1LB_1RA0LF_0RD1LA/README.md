@@ -118,8 +118,8 @@ where it could happen.
 - With `phase`, `phase_short` (`lean/EndTable.lean`, `lean/ShortEnd.lean`) and `drain`/`build` (`lean/Phases.lean`) a phase is a map on lists, also when the far block
   runs out of words once, and `phase_junk`, `phase_far` (`lean/Junk.lean`) do the same for 36 kinds of junk in front of X. `next_home`
   (`lean/CaseRun.lean`) has 165 kinds without lower limits on the sizes. Next: a set of lists that the phases do not leave. The candidate is "the
-  front number is at least 60 or so, with strings of a finite set behind it" (see "A search for a closed set of lists"); what is missing is a rule for a head that
-  goes through any number of short levels in one phase. Or allow any list behind N ≥ 100 (see "Any list behind the front"); then what is missing
+  front number is at least 60 or so, with strings of a finite set behind it" (see "A search for a closed set of lists"); a rule for a head that
+  goes through any number of short levels in one phase is there, but that search has not finished (see "Levels as steps, and what a halt needs"). Or allow any list behind N ≥ 100 (see "Any list behind the front"); then what is missing
   is a bound on the words such a list can eat.
 - Find an invariant grammar of the level lists (the junk words J_r and the three tails) closed under the rules; with
   the edge theorem it would prove non-halting.
@@ -440,6 +440,46 @@ adds 5 to D and leaves R alone, as in the proved `build` rounds.
 but it also allows a list that eats all the words, by giving the same bad answer again and again. Real lists did not do that in the tests. So a proof needs a bound on what a real list can eat:
 what a list looks like after it has answered must be remembered. With such a bound the closed set could be "a short front, a long row of words, and anything behind it".
 
+## Levels as steps, and what a halt needs (27 December 2026)
+
+The search in "A search for a closed set of lists" could not follow a head that runs through any number of short levels. This one can, but it has not finished, so there is
+still no closed set. All of this section is computed, nothing is proved.
+
+**The rule for levels** (`c/levels.cpp`). When the list on the left of the head gets long, its lower part is put aside with the state that called, and the upper part goes on as a state of its
+own. When the head needs the lower part, that state returns, and every return is joined with every caller. So one state stands for any number of levels. The strings behind the head become a graph that
+remembers the last few tokens, instead of a growing list of strings. Lists, sizes and strings are all cut to finitely many kinds, so the number of states is finite. It is still large.
+
+**Longest runs**, with N ≥ 150 and at least 3 words in front, or none:
+
+| left entries kept | tokens kept | moves | open places | result |
+|---|---|---|---|---|
+| 9 | 2 | 1.35·10^9 | 217,526 | no halt, stopped without memory |
+| 8 | 2 | 1.65·10^9 | 223,372 | reports halts, not traced |
+| 8 | 3 | 1.65·10^9 | 294,738 | reports halts, not traced |
+
+**The halts traced are false.** They come from shorter runs with coarser settings. For a reported halt the program prints the states that led to it, and `c/trail_test.cpp` runs the real rules from each of them with random sizes and strings. The whole states before
+some step did not halt in 20,000 to 100,000 tries, or only a few times, and those after it halted often or always. That step shows what the search forgot. So far this was: that a row was long, the difference N − 5w for w words
+in front of a number N, the remainder of N mod 5, small sizes, and what stands more than six entries to the left of the head.
+
+**What a halt needs** (`c/last_visits.cpp`, `py/last_visits.py`). 756,540 random runs from a front number N ≥ 150, with a random list behind it, were followed to their next big front number or for 25 visits; none halted.
+193 random runs from small fronts did halt. The starts of their last visits, up to and with the second number behind `0 0`, were compared with the 4.5 million starts seen behind a big front number:
+
+| visits before the halt | different starts, up to the first number | also behind a big front | up to the second number | also behind a big front |
+|---|---|---|---|---|
+| 1 | 6 | 1 | 17 | 0 |
+| 2 | 8 | 0 | 87 | 0 |
+| 3 | 13 | 3 | 25 | 2 |
+| 4 | 5 | 3 | 6 | 4 |
+
+The one shared start is `6 4 0 0 8`. Behind a big front it was followed by `5 5` in all 3,595 different lists, and before a halt by a single `5` in 135 of 136. The usual starts two visits before a halt are
+`6 4 6 6 0 0 35` and `6 6 6 4 6 0 0 15`, and neither was seen behind a big front.
+
+**Next.** Show that a visit never leads from the starts behind a big front to `6 4 6 6 0 0 35`, `6 6 6 4 6 0 0 15` or `6 4 0 0 8 5` with one 5. The remainders of the block numbers mod 5 take part in this: small block
+numbers behind a big front were mostly 0 or 3 mod 5. This is a smaller goal than a full closed set, but the starts three and more visits before a halt do overlap, so longer beginnings are needed there.
+
+**Checks.** The moves and case splits are those of `c/closure.cpp`, which were compared with the rules. With N ≥ 18 instead of 150 the program does find halts. The new parts (calls, returns, the graph) have no
+test of their own yet: the direct test is to run real lists out of a finished set, and no set has finished.
+
 ## Pages
 
 - [`pages/holdouts/1RB0RE_1LC0LE_---1LD_1LE1LB_1RA0LF_0RD1LA/explainer.html`](../../pages/holdouts/1RB0RE_1LC0LE_---1LD_1LE1LB_1RA0LF_0RD1LA/explainer.html)
@@ -474,6 +514,8 @@ python3 walks.py 1 60 12 3000                                          # random 
 g++ -O2 -o /tmp/anylist ../c/anylist.cpp && /tmp/anylist row 1 500000    # what a random list answers behind 1 to 7 words, 8 s
 for s in 1 2 3; do /tmp/anylist far $s 100000 100 100000; done         # random lists behind a front number from 100, 3 minutes
 python3 ends.py                                                        # the tables of Ends.lean, 9 s
+(cd ../c && g++ -O3 -o /tmp/lev levels.cpp && echo '0 0 10 6 0 0 5 $' | PROV=1 /tmp/lev 150 3 40 1000 0 2 9 6)   # levels as steps, 40 s, does not finish
+(cd ../c && g++ -O3 -o /tmp/lv last_visits.cpp) && (cd /tmp && for s in 1 2 3 4; do ./lv 48 2 $s; done) && python3 last_visits.py /tmp/gh?   # starts before a halt, 4 minutes
 python3 fronts.py 12                                                   # no short front breaks the prefix
 ```
 

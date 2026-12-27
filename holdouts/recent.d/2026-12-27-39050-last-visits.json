@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "search",
+ "title": "1RB0RE_1LC0LE: what the last visits before a halt look like",
+ "text": "Random runs that halt pass through list starts in their last two visits that never occurred in 756,540 random runs from a big front number. A search that treats levels as steps covers any number of levels, but it has not finished. The machine stays open.",
+ "rests": "computed",
+ "machines": [
+  "1RB0RE_1LC0LE_---1LD_1LE1LB_1RA0LF_0RD1LA"
+ ]
+}
