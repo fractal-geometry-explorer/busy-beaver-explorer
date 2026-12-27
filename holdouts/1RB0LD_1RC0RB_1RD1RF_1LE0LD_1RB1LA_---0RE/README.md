@@ -140,6 +140,17 @@ block starts behind it with a new small counter, which is the old form one level
 `1RB0RA_1RC1RF_1LD0LC_1RA1LE_1RA0LC_---0RD` halts, and 0 of 201 and 0 of 150 of the other two machines. Every later filling has
 new leading digits, so each may be another chance to halt. Details: [`tools/trio/`](../../tools/trio/README.md#when-the-long-block-fills-up).
 
+### The machine is a map on layers of digit blocks, in Lean (27 December 2026)
+
+The right half starts with the word `011`. It turns the clock's visits into `E^(2^k)` and then `C^(3·2^k)` for the tape behind
+it, and at width 1 that tape is already a list of layers of base-3 digit blocks (`(011)^2 (0011)^5`), the layered map found for
+`1RB1RF_1LC0LB_1RE1LD_1RE0LB_1RA0RE_---0RC`. **The machine never halts if this explicit map, started at width 1, answers every width**
+(`machine1_of_layers` in [`Uni.lean`](../../tools/trio/lean/Uni.lean), checked by the kernel, nothing compiled). Run in Python
+(`tools/trio/layers.py --machine 1`), the map reproduces what `trio.cpp` saw on the whole tape:
+a block of 31 digits, a counter of 4 digits, the long block of 1,334,399,889,591,203 digits from width 54, and a small counter that shortens at widths 116 and 247. From width 117 on, every run of looks either meets a zero block, wipes its block, or is 5 looks on a
+counter of at most 3 digits, which can only shorten it. On paper this goes on until the long block fills near width
+2.11·10^15; what happens there is the open part.
+
 ## Pages
 
 - [`pages/holdouts/1RB0LD_1RC0RB_1RD1RF_1LE0LD_1RB1LA_---0RE/explainer.html`](../../pages/holdouts/1RB0LD_1RC0RB_1RD1RF_1LE0LD_1RB1LA_---0RE/explainer.html)

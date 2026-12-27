@@ -168,6 +168,12 @@
    "where": "<code>nblock</code>, <code>pblock</code>, <code>nblock_scale</code>, <code>pblock_scale</code>, <code>tools/trio/lean/FullBlock.lean</code>"
   },
   {
+   "level": "kernel",
+   "title": "The machine never halts if an explicit map on layers of digit blocks answers every width",
+   "text": "The right half starts with the word 011, which turns the clock's visits into 2<sup>k</sup> visits in E and then 3&middot;2<sup>k</sup> looks for the tape behind it. At width 1 that tape is a list of layers, each copies of 011 and a block of base-3 digits ((011)<sup>2</sup> (0011)<sup>5</sup>). So the machine never halts if the layered map of 1RB1RF_1LC0LB_1RE1LD_1RE0LB_1RA0RE_---0RC, started there, answers every width. Checked by the kernel; nothing is evaluated by compiled code.",
+   "where": "<code>machine1_of_layers</code>, <code>tools/trio/lean/Uni.lean</code>"
+  },
+  {
    "level": "heuristic",
    "title": "The next filling of the long block does not halt the machine, as tested on short blocks; later ones may",
    "text": "The long block (1,334,399,889,591,204 words) fills up near width 2.11&middot;10<sup>15</sup>. On short blocks with nearly the same leading digits, none of 729 states of the small counters and none of 66 random variants halts: a new, far longer block forms behind the full one. This is no proof for the real tape. With other leading digits a filling can halt: 1 of 657 made-up fillings of 1RB0RA_1RC1RF_1LD0LC_1RA1LE_1RA0LC_---0RD does, 0 of 201 and 0 of 150 for the other two machines with this table. So later fillings may halt.",

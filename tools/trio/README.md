@@ -8,7 +8,7 @@ where to cut the tape, when to read the tape in).
 It is an exact simulator, not a reduced game: it keeps the whole tape and the exact number of steps. The leaps are
 checked by comparison with the machine and argued below. Proved in Lean: the counter left of the seam for every width
 (`lean/Clock.lean`), the rule for a full block of any length (`lean/FullBlock.lean`), and for the third machine the first
-twelve cells right of the seam and the four words after them and the next four words (`lean/Prefix3.lean`, `lean/Digits3.lean`, `lean/Block3.lean`, `lean/ZCount.lean`, `lean/Long4.lean`, `lean/Layers.lean`, below).
+twelve cells right of the seam and the four words after them and the next four words (`lean/Prefix3.lean`, `lean/Digits3.lean`, `lean/Block3.lean`, `lean/ZCount.lean`, `lean/Long4.lean`, `lean/Layers.lean`, below; and for the first two machines `lean/Uni.lean`).
 
 ## Result (25 December 2026)
 
@@ -273,6 +273,33 @@ block. Past that point, carries from the long block reach the small block in eve
 This bound is on paper: the pieces are proved in Lean (`runL_ok`, `zcount_all`, the block rules), but the wipe of v' and the
 three facts are not yet stated there.
 
+## The first two machines are the same layered map, in Lean (27 December 2026)
+
+All three right halves start with the word `011`. A visit in `A` counts in it modulo 3 and every third one sends a visit in
+`E` on (`ia0`, `ia1`, `ia2`); a visit in `E` sends a look on (`u_E`). So in width k the tape behind that word is asked
+`E^(2^k) C^(3·2^k)` (`sched1`, `never_halts_sched`). For `1RB0LD_1RC0RB_1RD1RF_1LE0LD_1RB1LA_---0RE` and `1RB0RA_1RC1RF_1LD0LC_1RA1LE_1RA0LC_---0RD` that tape is already a list of layers at
+width 1: `(011)^2 (0011)^5` and `0011 0011`. `lean/Uni.lean` proves, by the kernel alone: **each of the two never halts if the
+layered map of `Layers.lean`, started there, answers `sched1 (2^k)` in every width** (`machine1_of_layers`,
+`machine2_of_layers`). (For the third machine the same map from width 1 breaks off at width 7, which is why its first
+layers were peeled off one by one above.)
+
+`layers.py --machine 1` and `--machine 2` run it. They give the forms of the table above exactly: for the first machine a
+block of 31 digits and a counter of 4, then from width 54 a long block of 1,334,399,889,591,203 digits and a small counter
+that shortens at 116 and 247; for the second a block of 149 digits, small counters shortening at 14 and 41, then from width
+246 a long block of about 1.508·10^74 digits and a small counter shortening at 325 and 756. Both run without a break
+through width 1,500.
+
+**The general form of the argument** (`layers.py --invariant`, all three machines). Look at every run of looks a block
+gets. In each of the three runs, from the width after the last shortening of a 4-digit counter (117, 326 and 75), every
+such run either meets a block of zeros (and passes on), or wipes its block clean, or is exactly 5 looks (the glider leaving
+the long block) on a counter of at most 3 digits with no half-cleared digit. Five looks on such a counter leave a
+half-cleared digit only at its top (checked for all 39 counters), and the visits in `E` that follow carry through it, so
+the counter shortens. Visits in `E` can then never meet a hole below the top of a block, the only way the map can fail. This
+form lasts while the long block does not fill: until then the blocks in front of it are wiped or overflow in every width,
+it is wiped in every width, and only the glider leaves it. So on paper none of the three machines halts before its long
+block fills, near width 6.45·10^10, 2.11·10^15 and 2.4·10^74. What the filling does is the open question of the section on
+fillings above.
+
 ## Checks
 
 - **Against the machine, on the real tapes**: whole tape and step count equal at all 35 flips of the counter up to width 17
@@ -300,6 +327,7 @@ python3 fill.py 3                                 # short blocks that behave lik
 python3 fill.py 2 survey 100 1                    # fillings with arbitrary leading digits
 python3 fill.py 3 99 10 25 8                      # 8 of the 162 fillings, about a minute
 python3 layers.py 400 --invariant                 # the layered digit map of the third machine, from width 13
+python3 layers.py 1500 --machine 1 --invariant    # the first machine, from width 1 (--machine 2: the second)
 ```
 
 The cost per width is a few hundred to a few thousand simulated visits, up to 50,000 on the first machine, where the small

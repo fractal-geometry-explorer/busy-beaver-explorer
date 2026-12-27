@@ -1,7 +1,8 @@
 """The layered digit map of Layers.lean (runL on sched3 (2^k)), run forward from width 13, with the long runs of
 visits counted rather than listed.
 
-usage: python3 tools/trio/layers.py 80      # widths 13..79; a few seconds
+usage: python3 tools/trio/layers.py 80 [--machine 1|2|3] [--invariant] [--no-shrink]
+The third machine (default) starts at width 13 (Long4.lean), the first two at width 1 with the visits E^N C^(3N) (Uni.lean).
 The tape right of the third block is a list of layers, each k copies of the word 011 and then a block of base-3 digits.
 011 turns a look (C) into two visits in E and a visit in E into a look. A block counts visits in E (incB) and is wiped by
 looks (lookB); a look that passes the whole block reaches the next layer, a carry out of the top passes an E on. An E
@@ -124,30 +125,52 @@ def wipe_end(v):
         if v == 5: return 5
         v = (v - 1) // 3 if v % 3 == 1 else (v + 10) // 3
     return 0
+def zero(b): return not b.keys
+def check_looks():
+    """wrap Block.looks: record each run of looks that is not on a zero block, does not wipe the block, and is not a run of
+    5 looks on a block of at most 3 digits with no hole"""
+    odd = []
+    plain = Block.looks
+    def looks(b, n):
+        z0, m, holes = zero(b), b.m, any(b.d[i] == H for i in b.keys)
+        out = plain(b, n)
+        if not (z0 or zero(b) or (m <= 3 and n == 5 and not holes)): odd.append((WIDTH[0], m, n))
+        return out
+    Block.looks = looks
+    return odd
 if __name__ == '__main__':
-    layers = [[6, Block(2675, dict(enumerate([2, 1, 2, 2, 1, 0, 2])))]]          # d13
+    machine = sys.argv[sys.argv.index('--machine') + 1] if '--machine' in sys.argv else '3'
+    if machine == '3':        # Long4.lean: width 13, (011)^6 and d13, visits sched3
+        k0, layers = 13, [[6, Block(2675, dict(enumerate([2, 1, 2, 2, 1, 0, 2])))]]
+        runs = sched3_runs
+    else:                     # Uni.lean: width 1, visits E^N C^(3N)
+        k0 = 1
+        layers = [[2, Block(5, {})]] if machine == '1' else [[0, Block(2, {})]]
+        runs = lambda N: [('E', N), ('C', 3 * N)]
     INV = '--invariant' in sys.argv
     if INV:
-        # 5 looks on a block of at most 3 digits with no hole leave a hole only at its top digit
+        # 5 looks on a block of at most 3 digits with no hole leave a hole only at its top digit (1 to 4 can leave one lower)
         import itertools
         for m in (1, 2, 3):
             for ds in itertools.product(range(3), repeat=m):
-                b = Block(m, dict(enumerate(ds))); b.looks(5)
-                assert all(i == m - 1 for i in b.keys if b.d[i] == H), ds
+                for n in (5,):
+                    b = Block(m, dict(enumerate(ds))); b.looks(n)
+                    assert all(i == m - 1 for i in b.keys if b.d[i] == H), (ds, n)
         print('5 looks on blocks of 1 to 3 digits: a hole only at the top', flush=True)
-    for k in range(13, int(sys.argv[1])):
+        odd = check_looks()
+    for k in range(k0, int(sys.argv[1])):
         WIDTH[0] = k; N = 2 ** k
         seen = []
-        if INV and k >= 37:
+        if INV and machine == '3' and k >= 37:
             v = vst(N); vp = 8 * (bE(N // 2) // 81 + len(W3.get(v, [])))
             assert value(layers[0][1]) + 8 * len(W3.get(v, [])) == vp, k
             feed0 = feed
             def feed(L, i, runs):
                 if i == 1: seen.append(runs)
                 return feed0(L, i, runs)
-        try: feed(layers, 0, sched3_runs(N))
+        try: feed(layers, 0, runs(N))
         except Break as e: print('breaks off in width', k, ':', e); break
-        if INV and k >= 37:
+        if INV and machine == '3' and k >= 37:
             feed = feed0
             assert value(layers[0][1]) == 8 * (bE(N) // 81), k
             glider = wipe_end(vp) == 5
@@ -155,3 +178,7 @@ if __name__ == '__main__':
             assert not glider or seen[0][0][1] == 5, k
         print(k, show(layers)[:300], flush=True)
     print('blocks shortened at (width, layer):', SHRINKS)
+    if INV:
+        last = max((w for w, _, _ in odd), default=k0 - 1)
+        print(f'every run of looks from width {last + 1} to {k} was on a zero block, wiped its block, or was 5 looks '
+              f'on a block of at most 3 digits with no hole; before that: {odd[-5:]}')
