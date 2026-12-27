@@ -3,6 +3,7 @@
 // last M pieces before it.  For each of V fixed random fillers of F pieces in I0 (a even 2 to 20, k 1 to 12, seed 11)
 // put in front, it runs one round (to the next new cell on the right after a new cell on the left) and prints
 // "state -> next state", the next state being the new ending and the M pieces before it, or HALT, ODD, UNDECIDED.
+// With V = -L instead: 10 fixed pieces in I0, then every list of L pieces of I0 with a <= 12, k <= 7 (F ignored).
 // Used by py/endclose.py.  usage: gcc -O2 -o endclose endclose.c && ./endclose M V F < states
 #include <stdio.h>
 #include <stdlib.h>
@@ -16,9 +17,23 @@ static int I0(int a, int k) { return a % 2 == 0 && a >= 2 && k >= 1 && k != 2 &&
 static int put(int p, int a, int k) { for (int x = 0; x < a; x++) t[p++] = 1; p += 2; for (int x = 0; x < k; x++) { t[p] = 1; p += 2; } return p; }
 int main(int argc, char **argv) {
   int M = atoi(argv[1]), V = atoi(argv[2]), F = atoi(argv[3]);
-  static int FA[1024][64], FK[1024][64];
-  srand(11);
-  for (int v = 0; v < V; v++) for (int i = 0; i < F; i++) { int a, k; do { a = 2 * (1 + rand() % 10); k = 1 + rand() % 12; } while (!I0(a, k)); FA[v][i] = a; FK[v][i] = k; }
+  static int (*FA)[64], (*FK)[64];
+  if (V > 0) {
+    FA = malloc(sizeof(int[64]) * V); FK = malloc(sizeof(int[64]) * V);
+    srand(11);
+    for (int v = 0; v < V; v++) for (int i = 0; i < F; i++) { int a, k; do { a = 2 * (1 + rand() % 10); k = 1 + rand() % 12; } while (!I0(a, k)); FA[v][i] = a; FK[v][i] = k; }
+  } else {  // V = -L: 10 fixed pieces, then every list of L pieces of I0 with a <= 12, k <= 7
+    static const int fixed[10][2] = {{8, 3}, {6, 5}, {4, 1}, {12, 7}, {4, 3}, {10, 5}, {4, 1}, {8, 6}, {6, 3}, {16, 9}};
+    int L = -V, PA[64], PK[64], np = 0;
+    for (int a = 2; a <= 12; a += 2) for (int k = 1; k <= 7; k++) if (I0(a, k)) { PA[np] = a; PK[np] = k; np++; }
+    V = 1; for (int i = 0; i < L; i++) V *= np;
+    F = 10 + L;
+    FA = malloc(sizeof(int[64]) * V); FK = malloc(sizeof(int[64]) * V);
+    for (int v = 0; v < V; v++) {
+      for (int i = 0; i < 10; i++) { FA[v][i] = fixed[i][0]; FK[v][i] = fixed[i][1]; }
+      for (int i = 0, x = v; i < L; i++, x /= np) { FA[v][10 + L - 1 - i] = PA[x % np]; FK[v][10 + L - 1 - i] = PK[x % np]; }
+    }
+  }
   char st; int ea, ej, pa[32], pk[32];
   while (scanf(" %c %d %d", &st, &ea, &ej) == 3) {
     for (int i = 0; i < M; i++) if (scanf("%d %d", &pa[i], &pk[i]) != 2) return 1;

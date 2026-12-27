@@ -365,6 +365,29 @@ gcc -O2 -o /tmp/endclose holdouts/1RB1RE_1LC0RA_---1LD_1LA0LF_0LB0LC_1RB0LB/c/en
 python3 holdouts/1RB1RE_1LC0RA_---1LD_1LA0LF_0LB0LC_1RB0LB/py/endclose.py 2 60 100 16 9 < /tmp/arrivals.txt   # 10 s (V = 400: 1 min; M = 3: 2 min)
 ```
 
+## The closed set with every short front (27 December 2026)
+
+This replaces the random fillers of the previous section with every list of small pieces. `c/endclose.c` now also takes V = -L: in front of the state go 10 fixed pieces in I0, then every list of L pieces of I0 with a ≤ 12 and k ≤ 7 (25 pieces).
+
+| state carried | front | closed set after | endings in it (new) | halts | E endings with a = 3 mod 4 | (8, 1)-type piece in plain reach of such an ending |
+|---|---|---|---|---|---|---|
+| ending and last 2 pieces | every 1 piece (25 fronts) | 7 rounds: 4,182 states | 74 (7) | 0 | from a = 11 | 2 states |
+| ending and last 2 pieces | every 2 pieces (625 fronts) | 7 rounds: 10,088 states | 107 (40) | 0 | from a = 11 | 3 states |
+
+So with every front of 2 pieces, the 4 pieces nearest the end are covered exhaustively in each round, and the set still closes after 7 rounds. It never halts, and it never brings an ending in state E with a = 3 or 7.
+
+**The states with an (8, 1) in reach do not halt.** The closed sets of this and the previous section hold 15 states where an (8, 1) is in plain reach of an ending in state E with a = 3 mod 4. Examples are `E 11 7` behind `(8, 1) (18, 9)`, `E 15 10` behind `(8, 1) (4, 1)`, and `E 15 10` behind `(x, y) (8, 1) (6, 6)` for 11 different `(x, y)`. Each of the 15 was run against every front of 3 pieces (15,625 each, `/tmp/endclose 3 -3 0`), and none halted. They are the harmless kind of the pattern: as in section "One cascade halts inside only on one pattern", which pieces lie between the (8, 1) and the end decides it.
+
+**What is still missing for a proof.**
+1. A front of 2 pieces with fixed pieces behind it is not every list. The step from here is to drive the fronts with the automaton of `py/bulkinv.py` instead of listing them. That works because the turn reaches past 4 pieces only rarely (0.15% of turns in section "Whole turns from the real endings"), and those turns are stopped by stoppers.
+2. Grouping large pieces (a ≥ 16, k ≥ 9) is still not shown to be exact.
+3. The bad pieces that turns leave (section "What one turn leaves") must be allowed in the fronts too.
+
+```sh
+gcc -O2 -o /tmp/endclose holdouts/1RB1RE_1LC0RA_---1LD_1LA0LF_0LB0LC_1RB0LB/c/endclose.c
+python3 holdouts/1RB1RE_1LC0RA_---1LD_1LA0LF_0LB0LC_1RB0LB/py/endclose.py 2 -1 100 16 9 < /tmp/arrivals.txt   # 4 s (-2: 4 min)
+```
+
 ## First look
 
 Growth class **sqrt/sqrt** (left: sqrt, exponent 0.501; right: sqrt,

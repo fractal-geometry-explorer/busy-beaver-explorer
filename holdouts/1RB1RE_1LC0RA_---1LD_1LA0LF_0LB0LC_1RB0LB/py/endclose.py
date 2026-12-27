@@ -43,5 +43,7 @@ def reach(st):
         if k == 1 and a not in (2, 4): return True
         if not (a % 4 == 2 or (a, k) == (4, 1)): return False
     return False
-danger = sum(1 for st in seen if st.split()[0] == 'E' and int(st.split()[1]) % 4 == 3 and reach(st))
+dangerous = sorted(st for st in seen if st.split()[0] == 'E' and int(st.split()[1]) % 4 == 3 and reach(st))
+danger = len(dangerous)
+for st in dangerous: print('in reach:', st)
 print(f'M={M} V={V} AC={AC} KC={KC}: observed {len(S0)}, closed after {lev+1} levels: {len(seen)} states (closed={not frontier}); endings {len(ends)} ({len(ends-E0)} new); halts/odd {dict((k,v) for k,v in special.items() if isinstance(k,str))}; smallest E endings a=3 mod 4: {e3[:3]}; states in E with a = 3 mod 4 and a piece (a, 1), a not 2 or 4, in plain reach: {danger}')

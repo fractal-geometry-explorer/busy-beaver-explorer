@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "progress",
+ "title": "The closed set of endings survives every short front",
+ "text": "For 1RB1RE_1LC0RA_---1LD_1LA0LF_0LB0LC_1RB0LB the closed set of endings with their last 2 pieces still closes, without halts, when every list of 2 small pieces is put in front, and its few states with an (8, 1) in reach never halt against any front of 3 pieces.",
+ "rests": "heuristic tests (C and Python), exhaustive over short fronts",
+ "machines": [
+  "1RB1RE_1LC0RA_---1LD_1LA0LF_0LB0LC_1RB0LB"
+ ]
+}
