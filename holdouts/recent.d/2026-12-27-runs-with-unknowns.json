@@ -1,0 +1,28 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "bound",
+ "title": "18 open machines: no halt in 10^39 to 10^34334 steps, proved in Lean",
+ "text": "One program, proved right once in Lean for every machine, follows a run with the lengths of long repeated stretches of tape as unknowns: each pattern is worked out once and then taken as often as it fits. It gives no halt in the first 10^39 to 10^34334 steps for 18 open machines, at least 10^100 for nine of them; before, the bounds proved in Lean for them were 10^7 to 10^22. A bound says nothing about later steps: all 18 stay open.",
+ "rests": "Lean with native_decide (compiled evaluation, at most about two minutes a machine)",
+ "machines": [
+  "1RB---_0RC0RD_1LD0RF_0LE0LC_1RA0LC_1RC0RA",
+  "1RB---_1RC1RF_1LD1RA_1LB0LE_1LF1LF_0RB0LD",
+  "1RB0LA_0RC1RD_0LD1RE_1LA0RF_0RD0LD_1RD---",
+  "1RB0LD_1RC---_0RD0RE_1LE0RF_0LA0LD_1RD0RB",
+  "1RB0LD_1RC0RF_0LD0LE_1RF1LC_0LB1LE_0RA---",
+  "1RB0LD_1RC1RE_1LA0LD_1LB1LC_0RA1RF_1RA---",
+  "1RB0LE_0RC0RA_1RD1RF_1LA0LD_1LD0RF_1RB---",
+  "1RB0LF_1RC0RB_1LD0RA_0LE0LC_1LB1LF_1LD---",
+  "1RB0RA_1LC0RE_0LD0LB_1LA1LF_1RA0LF_1LC---",
+  "1RB0RE_0RC1RE_1RD1LE_0LE---_1RA1LF_1RF0LC",
+  "1RB0RE_1LC0RA_0LD0LB_1RE0LB_1RF---_0RB0RC",
+  "1RB0RE_1LC1LF_1RA1LD_0LB---_1RF1LE_0LB0RA",
+  "1RB1LA_0LC0RE_1LD1LB_1RE1LF_1RC0RA_0RC---",
+  "1RB1LC_0LC---_1RE1LD_1RD0LA_1RF0RC_0RA1RC",
+  "1RB1LE_0RC---_1RD0LA_1RE0RB_0LA0LF_0LD1LF",
+  "1RB1RC_1LC1LE_1RD0RA_1LB0RA_0LD1LF_1LD---",
+  "1RB1RE_1LC0LD_1RA0LD_1LA1LB_0RC1RF_1RC---",
+  "1RB1RF_1LC0RE_1RD0LC_0LB0RA_1LD1RD_1RB---"
+ ]
+}

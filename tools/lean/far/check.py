@@ -4,7 +4,8 @@
 usage: . /etc/profile.d/lean.sh; python3 tools/lean/far/check.py [--jobs 4] [--limit SECONDS] [--redo] [MACHINE...]
 
 Each theorem is checked exactly as it stands in Runs.lean, after the lines above the first theorem. The results go to results.csv
-(machine, cells in a block or "tree B CAP", exponent, seconds, ok); a theorem that is already there with "ok" is skipped unless --redo is given.
+(machine, cells in a block or "tree B CAP" or "sym K MIRRORED ROUNDS", exponent, seconds, ok); a theorem that is already there with "ok" is skipped unless --redo is given.
+A theorem with no_halt_sym can need up to 6 GB of memory; use --jobs 2 for those on a machine with 16 GB.
 Lean can also check Runs.lean in one go (tools/lean/check_native.sh tools/lean/far Far.lean Runs.lean), one theorem after the other.
 """
 import argparse, csv, os, re, shutil, subprocess, sys, tempfile, time
@@ -12,8 +13,8 @@ from concurrent.futures import ThreadPoolExecutor
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "results.csv")
-# "no_halt K" or "no_halt_tree B CAP"
-THM = re.compile(r'^theorem «(.+?)» : NoHalt "\1" (\d+) := no_halt( \d+|_tree \d+ \d+) \(by native_decide\)$', re.M)
+# "no_halt K", "no_halt_tree B CAP" or "no_halt_sym K MIRRORED ROUNDS"
+THM = re.compile(r'^theorem «(.+?)» : NoHalt "\1" (\d+) := no_halt( \d+|_tree \d+ \d+|_sym \d+ (?:true|false) \d+) \(by native_decide\)$', re.M)
 
 
 def read_results():

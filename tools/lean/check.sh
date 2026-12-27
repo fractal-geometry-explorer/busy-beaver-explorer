@@ -187,6 +187,11 @@ build "$HERE" TM/CarryRun.lean
 # TM.Memo (a memoized run on a tree of blocks, for counters nested in counters) is imported directly too.
 echo "== tools/lean/TM/Memo.lean"
 build "$HERE" TM/Memo.lean
+# TM.SymFact, TM.SymRun (a run with the lengths of long runs as unknowns, repeated patterns taken at once) are imported directly too.
+echo "== tools/lean/TM/SymFact.lean"
+build "$HERE" TM/SymFact.lean
+echo "== tools/lean/TM/SymRun.lean"
+build "$HERE" TM/SymRun.lean
 # TM.DfaPairExit (the same with exits: a halt comes only after an exit) is imported directly too.
 echo "== tools/lean/TM/DfaPairExit.lean"
 build "$HERE" TM/DfaPairExit.lean
