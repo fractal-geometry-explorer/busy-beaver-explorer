@@ -8,15 +8,15 @@ composed from the far end (1.q, worth `far(q)`) to the head:
 - the table B is the largest solution of the inequalities "a pass lowers x by at most 1" (one for each way a group
   passes a carry, turns it, or stands before a turn), with B(2.1) = 1 and B <= 0 for passing groups.
 
-The inequalities are imposed only where the digit counts of both sides agree. A few pairs of large groups that no run
-showed (such as 7.2 in front of 4.1) break the potential; `check` looks at every single pass for that.
+lean/GroupPot.lean proves that a pass lowers the potential by at most 1 (one condition: beyond a turn at 3.1, 4.1, 6.1
+or 7.1 the potential must be at least 1; in random lists of large groups it can fail). `check` looks at every single pass.
 
 At an overflow every group passes and the far group is 1.4, 1.7, ..., so x <= 0: while x >= 1 there is no overflow.
 
 Requirement of an unread old tape: reading is followed as an automaton (the 01's in front of the unread cells, the
 place in the old tape, whether the front group is p.1), taking the worst case wherever the front group is not known.
 `need` is the least x with which every pass until the tape is used up has x >= 1. If x >= need holds once, the epoch
-uses up its old tape. The tables and the argument are not proved in Lean.
+uses up its old tape. The requirement and this argument are not proved in Lean.
 
     python3 race_cert.py run A|E N    # x and need after the first pass of each of N epochs, and the least margin later
     python3 race_cert.py check        # potential and certificate on 1,200 random old tapes (6 s)

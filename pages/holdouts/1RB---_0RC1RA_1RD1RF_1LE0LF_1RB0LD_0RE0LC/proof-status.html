@@ -186,6 +186,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>val_atc</code>, <code>cells_atc</code>, <code>run_val</code>, <code>run_val_le</code>, <code>laws_iter</code>, <code>sv_run</code>, <code>lean/Value.lean</code></p>
       </div>
       <div class="card">
+        <h3>A potential for every group list</h3>
+        <p>Give each group of the tape a map x to 2<sup>D</sup>x + B, with D the digits hidden in it and B from a table, and compose the maps from the far end. Lean proves for all lists of groups p.q with 2 &le; p &le; 9 and 1 &le; q &le; 12 in front of a far group that a pass whose carry turns inside them lowers the result by at most 1, that groups read from the old tape do not lower it, and that an overflow needs it to be at most 0. One condition remains: beyond a turn at 3.1, 4.1, 6.1 or 7.1 the potential must be at least 1. It held wherever the runs were checked.</p>
+        <p class="where"><code>pot_core</code>, <code>pot_ovf</code>, <code>pot_read</code>, <code>spass_pot</code>, <code>lean/GroupPot.lean</code> in the folder of <code>1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RD---_0RC0LA</code></p>
+      </div>
+      <div class="card">
         <h3>The twin tie is the same question as the two machines</h3>
         <p>The step-for-step tie with 1RB0LD_0RC1RA_1RD1RF_1LA0LE_0RA0LC_0RA--- holds under the condition NoBreak (no break of the locked runs). Lean proves that NoBreak holds exactly when neither machine halts (<code>noBreak_iff_not_halts_both</code>): both breaks of this pair are halting reads (A reading 1 for 1RB---_0RC1RA_1RD1RF_1LE0LF_1RB0LD_0RE0LC, F reading 1 after C read 1 for 1RB0LD_0RC1RA_1RD1RF_1LA0LE_0RA0LC_0RA---). So the tie is not a reduction: proving NoBreak means proving both machines never halt, and a halt of one does not carry over to the other. Lean also proves NoBreak holds exactly when the 7-state machine 1RB---_0RC1RA_1RD1RG_1LE0LF_1RB0LD_0RE0LC_0RE--- (this table with F split: G is F entered from C reading 1) never halts (<code>noBreak_iff_det</code>).</p>
         <p class="where"><code>holdouts/1RB---_0RC1RA_1RD1RF_1LE0LF_1RB0LD_0RE0LC/lean/Detector.lean</code></p>
@@ -238,7 +243,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
       </div>
       <div class="card">
         <h3>Later epochs: the old tape is always used up, but walls cluster</h3>
-        <p>An exact simulator that jumps whole stretches of passes carries start A through its overflow near pass 2<sup>161</sup> and start E through the one near pass 2<sup>333</sup>, with no halt; every overflow finds the old tape used up. In these epochs clusters of three and more adjacent walls appear deep in the counter, so the old-tape rule of the 221-state invariant (<code>lean/OldRead.lean</code>) fails there and cannot serve every epoch. A certificate that does not depend on where the walls are (a potential of the groups against the requirement of the unread old tape) holds from the first pass in all nine epochs tried. It is not proved in Lean, and that every later old tape meets it is open.</p>
+        <p>An exact simulator that jumps whole stretches of passes carries start A through its overflow near pass 2<sup>161</sup> and start E through the one near pass 2<sup>333</sup>, with no halt; every overflow finds the old tape used up. In these epochs clusters of three and more adjacent walls appear deep in the counter, so the old-tape rule of the 221-state invariant (<code>lean/OldRead.lean</code>) fails there and cannot serve every epoch. A certificate that does not depend on where the walls are (a potential of the groups against the requirement of the unread old tape) holds from the first pass in all nine epochs tried. Lean proves its potential (next claim), not yet its requirement, and that every later old tape meets it is open.</p>
         <p class="where"><code>py/epoch_jump.py</code>, <code>py/race_cert.py</code> in the folder of <code>1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RD---_0RC0LA</code></p>
       </div>
       <div class="card">
