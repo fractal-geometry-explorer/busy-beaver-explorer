@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "progress",
+ "title": "1RB1LA_1RC1RE_1RD0RD_1LA1RC_1RF0LE_1RA---: some strings would use a new stock up fast",
+ "text": "The estimate that the new stocks outlast the old row needs every stock to be used up slowly. Lean now has a counterexample to that for made-up tapes: a string left of a gap whose stock loses 6 words with every 11 packets and is soon gone. Among random strings about 1 in 100 stocks behaves like this. In the real run and in 264 random rows with real strings none did, and the reason is not known. So the estimate is not a proof, and the next step is to find what excludes these strings. The machine stays open.",
+ "rests": "Lean, kernel only (lean/Steady.lean); the frequencies are computed",
+ "machines": [
+  "1RB1LA_1RC1RE_1RD0RD_1LA1RC_1RF0LE_1RA---"
+ ]
+}

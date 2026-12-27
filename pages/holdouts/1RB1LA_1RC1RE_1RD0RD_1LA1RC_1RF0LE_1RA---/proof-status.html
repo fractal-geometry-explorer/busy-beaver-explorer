@@ -157,8 +157,13 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
       </div>
       <div class="card">
         <h3>Only ordinary packets get through a stock</h3>
-        <p>This holds for every tape right of the stock and every state of the head there. Each time the head steps on the stock, the machine halts, or the head goes back, the stock has lost at most 13 words and at most two ordinary packets have crossed it. For the real run this means: at least 527,086,888,868,635,275,854 such touches of the second new stock are needed before the first one, or anything left of it, can change. The left edge is not visited earlier. Not proved: how many touches the rest of the old row needs. A rough count gives far less than 10<sup>15</sup>.</p>
+        <p>This holds for every tape right of the stock and every state of the head there. Each time the head steps on the stock, the machine halts, or the head goes back, the stock has lost at most 13 words and at most two ordinary packets have crossed it. For the real run this means: at least 527,086,888,868,635,275,854 such touches of the second new stock are needed before the first one, or anything left of it, can change. The left edge is not visited earlier. Not proved: how many touches the rest of the old row needs. A rough count gives far less than 10<sup>15</sup>, if no string like the one in the next claim occurs.</p>
         <p class="where"><code>touch_rule</code>, <code>held_for</code>, <code>counter_holds</code>, <code>second_holds</code>, <code>lean/Touch.lean</code>; cell by cell check <code>py/after/touch_small.py</code>; README section 'Whatever stands right of a stock, only ordinary packets get through'</p>
+      </div>
+      <div class="card">
+        <h3>Not every new stock would last long</h3>
+        <p>There is a string that turns the block left of a gap into a stock and then uses this stock up at a steady rate: 6 words for every 11 packets, with no new digit. A stock like that is gone before the gap ends. In random tests 10 of 1,169 strings that make a stock behave like this. In the real run and in 264 random rows with real strings K none did. Why the machine does not make such strings is not known, so the old row could in principle still use up a new stock.</p>
+        <p class="where"><code>steady</code>, <code>steady_gap</code>, <code>lean/Steady.lean</code>; the counts are computed; README section 'A string that uses its stock up at a steady rate'</p>
       </div>
       <div class="card">
         <h3>Two kinds of rounds, over any tape on the left</h3>
