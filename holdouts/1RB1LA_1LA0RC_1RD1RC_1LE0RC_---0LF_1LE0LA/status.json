@@ -155,8 +155,8 @@
    },
    {
     "level": "native",
-    "value": "10<sup>12</sup> steps",
-    "text": "No halt, proved in Lean; the first 10,000 by the kernel alone."
+    "value": "10<sup>31</sup> steps",
+    "text": "No halt, proved in Lean."
    },
    {
     "level": "trusted",
