@@ -140,6 +140,16 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>What each state does to each pair of cells (a = 01, b = 11, c = 10, z = 00), entering from the left or from the right, until the head leaves the pair or the machine halts: 48 rules, for any tapes on both sides.</p>
         <p class="where"><code>pA_l_a</code> &hellip; <code>pF_r_z</code>, <code>lean/Pairs.lean</code></p>
       </div>
+      <div class="card">
+        <h3>A visit simulator, proved sound</h3>
+        <p><code>vrun</code> computes visit after visit: the region work on a small window (the region and at most three block pairs), then the step count of the crossing and the way home by formula. Lean's kernel proves it sound from the visit laws: if the machine is at a visit at step t, it is at the visit <code>vrun</code> computes, at the step it computes.</p>
+        <p class="where"><code>vrun_sound</code>, <code>lean/VisitSim.lean</code></p>
+      </div>
+      <div class="card">
+        <h3>No halt in the first 84,442,906,615 steps</h3>
+        <p>From the visit after 200 steps (kernel), 336 runs of the proved visit simulator of at most 500 sweeps each, evaluated by Lean's kernel alone and chained, reach the sweep just before the event at sweep 167,887 without a halt. About 25 minutes per file on four files; not part of the weekly check.</p>
+        <p class="where"><code>no_halt_kernel</code>, <code>KBound.lean</code> as written by <code>lean/check_kernel.sh</code></p>
+      </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
     <div class="cards">
@@ -147,6 +157,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>No halt in the first 10<sup>7</sup> steps</h3>
         <p>The same run, evaluated by compiled code.</p>
         <p class="where"><code>blank_runs_native</code>, <code>lean/Blank.lean</code></p>
+      </div>
+      <div class="card">
+        <h3>No halt in the first 246,112,911,822 steps</h3>
+        <p>From the visit after 200 steps (kernel), 400,000 sweeps of the proved visit simulator, evaluated by compiled code, through the event at sweep 167,887 (the region becomes 335,809 cells long) and 232,112 sweeps beyond it.</p>
+        <p class="where"><code>no_halt_far</code>, <code>lean/Bound.lean</code></p>
       </div>
     </div>
     <h3><span class="tag t-comp">trusted</span> Computed, not proved</h3>

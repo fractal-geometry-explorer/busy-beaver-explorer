@@ -75,12 +75,30 @@ new region (`visit_next`); coming back in state C, it reaches the visit with one
 `lean/Pairs.lean` has the pair table (`py/pairs.py`) as 48 Lean rules for any tapes on both sides: what each state
 does to `a` = 01, `b` = 11, `c` = 10, `z` = 00, entering from the left (`_l`) or from the right (`_r`).
 
+## A proved bound (27 December 2026)
+
+`lean/VisitSim.lean` turns the visit laws into a program and proves it sound: `vstep` runs the region work of one
+visit on a finite window (the region list and `j` block pairs with a sentinel 1, j = 0..3, until the head comes back
+onto the sentinel) and applies `visit_next` or `visit_event` with the step count; `vrun` repeats it, and
+`vrun_sound` says that if the machine is at a visit at step t, it is at the visit `vrun` computes at the step it
+computes. The out and home sweeps cost nothing to compute, so a visit costs about 140 steps of region work instead
+of about 2n.
+
+- `lean/Bound.lean`: the first visit used is the one after 200 steps (kernel); 400,000 visits by compiled evaluation
+  (`native_decide`, 40 s) give **no halt in the first 246,112,911,822 steps** (`no_halt_far`), through the event at
+  visit 167,887 (where the region becomes 335,809 cells long) and 232,112 visits beyond it.
+- `lean/KBound.lean` (with `KData.lean`, `KB0.lean`-`KB3.lean`, written by `py/gen_kbound.py` from the output of
+  `lean/KDump.lean`, not tracked; all done by `lean/check_kernel.sh`, which is not part of `check.sh`): the same up to the visit just before that event, by the kernel alone: **no halt in the
+  first 84,442,906,615 steps** (`no_halt_kernel`, axioms `propext` and `Quot.sound`), in 336 runs of `vrun` of at
+  most 500 visits each, chained by `vrun_sound`. The states between them come from the compiled simulator. The event itself is out of reach of the kernel: its result holds a list of 335,807 cells.
+
 ## Status
 
 Open (cryptid-like: a chaotic counter, and something like a coin toss at each of an unbounded sequence of ever
 rarer events).
 
 - **Kernel / native_decide:** `lean/Blank.lean` (halting configurations; 10^4 and 10^7 steps); kernel: the visit frame, the visit-to-visit laws and the pair table (`lean/Frame.lean`, `lean/Visit.lean`, `lean/Pairs.lean`, above).
+- **Proved:** no halt in the first 84,442,906,615 steps (kernel) and 246,112,911,822 steps (`native_decide`), `lean/Bound.lean`, `lean/KBound.lean` (above).
 - **Computed (trusted):** no halt in 1.1e11 steps (direct C run), which includes the event at visit 167,887.
   `memosim` (in `holdouts/1RB1RC_1LC0RE_1LD0LB_1RA1LC_1RA0RF_---1RE/c/`) reproduces the direct run exactly at the
   level of visits: block, `R` and step count agree at each of 20,000 visits after visit 200, and it finds the event

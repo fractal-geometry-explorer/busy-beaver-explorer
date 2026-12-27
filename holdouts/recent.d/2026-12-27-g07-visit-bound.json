@@ -1,0 +1,9 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "bound",
+ "title": "Proved no-halt bounds for a three-machine family, from a sound visit simulator",
+ "text": "For 1RB1RC_1LC0RE_1LD0LB_1RA1LC_1RA0RF_---0RC, 1RB1RC_1LC0RE_1LD0LB_1RA1LC_1RA0RF_---1RE and 1RB1RC_1LC0RE_1LD0LB_1RA1LC_1RA1RF_---1RD, a visit-level simulator is proved sound in Lean from the visit laws. Run for 400,000 sweeps by compiled code it gives no halt in the first 2.46e11, 4.80e11 and 4.77e11 steps; for the first machine the kernel alone checks 8.44e10 steps, up to the sweep before its event at sweep 167,887. The machines stay open.",
+ "rests": "Lean kernel (8.44e10 steps), native_decide (the rest)",
+ "machines": ["1RB1RC_1LC0RE_1LD0LB_1RA1LC_1RA0RF_---0RC", "1RB1RC_1LC0RE_1LD0LB_1RA1LC_1RA0RF_---1RE", "1RB1RC_1LC0RE_1LD0LB_1RA1LC_1RA1RF_---1RD"]
+}
