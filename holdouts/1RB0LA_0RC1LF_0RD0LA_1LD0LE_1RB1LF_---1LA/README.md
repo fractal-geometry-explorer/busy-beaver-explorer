@@ -108,6 +108,13 @@ The machine halts only when F reads a 0. F is entered from B or E reading a 1 an
   (`not_halts_of_signal`, `halts_of_signal_break`).
 - `c/signal.cpp` (trusted, our code): the 59 blocks under the signal, 1,280,080 rounds without a halt, exactly 172,196,097,477,637
   machine steps. The step count at round 65,552 is that of `leftlist.cpp`.
+- `lean/StepCount.lean` (kernel): round n takes at least 183 n steps (`split_count`), because the word of a round crosses
+  the n pairs of 3s of the lattice. Nothing else is counted, so the bounds are a little low.
+- `lean/RowRun.lean` (kernel, but `runs_e10` by `native_decide`): a fast program for the 59 blocks under the signal, proved
+  right (`runs_of_check`). As in `drift.cpp` the whole row of moves goes through one block, then the next; a stretch of s
+  is one number.
+- `lean/RowFar.lean` (`native_decide`, `lean/check_big.sh`, about 6 minutes, not in `check.sh`): **no halt in 10^16
+  steps** (`runs_e16`), 2,043 periods of the signal or 10,462,592 rounds.
 - `lean/Drift.lean` (kernel): the drift at one block for rows of any length (`drift`), the changes cancel up to one
   (`total`), and two h in a row that halt the machine on a list of 49 usual blocks (`two_halt`).
 - `lean/LeftEnd.lean` (kernel): what a 5 next to the leftmost 3 withstands (`row_keeps`, `five_keep`, `six_lose`,
@@ -161,6 +168,7 @@ of: D with 0 two left, 1 left, 1 under the head.
 
 ```sh
 . /etc/profile.d/lean.sh && holdouts/1RB0LA_0RC1LF_0RD0LA_1LD0LE_1RB1LF_---1LA/lean/check.sh
+holdouts/1RB0LA_0RC1LF_0RD0LA_1LD0LE_1RB1LF_---1LA/lean/check_big.sh   # no halt in 10^16 steps, about 6 minutes
 g++ -O2 -o leftlist holdouts/1RB0LA_0RC1LF_0RD0LA_1LD0LE_1RB1LF_---1LA/c/leftlist.cpp && ./leftlist 1500 check && ./leftlist 65536
 g++ -O2 -std=c++17 -o signal holdouts/1RB0LA_0RC1LF_0RD0LA_1LD0LE_1RB1LF_---1LA/c/signal.cpp && ./signal 8192
 g++ -O2 -std=c++17 -o drift holdouts/1RB0LA_0RC1LF_0RD0LA_1LD0LE_1RB1LF_---1LA/c/drift.cpp && ./drift 1000
