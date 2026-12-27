@@ -138,8 +138,8 @@
   },
   {
    "level": "heuristic",
-   "title": "Inequalities on three neighbouring groups look enough to rule out a halt in the large-run model",
-   "text": "In the model that ignores constants and leaves every parity free, a halt needs one length to use up another. Convex cones around all windows of K neighbouring groups are grown until whole unwindings no longer leave them. For K = 2 they keep growing and allow a halt after 10 steps. For K = 3 the growth falls from 20 in the first step to at most 3.3 in each of steps 5 to 18, and the margin to a halt stays at 0.2 (0 would allow one). The cones did not stop growing completely, the numbers are floating point, and the model ignores the constants that matter for short runs, so this is no proof.",
+   "title": "Inequalities on three neighbouring groups may be enough to rule out a halt in the large-run model",
+   "text": "In the model that ignores constants and leaves every parity free, a halt needs one length to use up another. Convex cones around all windows of K neighbouring groups are grown until whole unwindings no longer leave them. For K = 2 they keep growing and allow a halt after 10 steps. For K = 3 the growth falls from 20 in the first step to at most 3.3 in each of steps 5 to 18, and the margin to a halt stays at 0.2 (0 would allow one). The cones did not stop growing: a search aimed at the faces a proof needs still found escapes of up to 0.15 in narrow corners and did not close at 5,800 faces, with the margin unchanged. Also the numbers are floating point, and the model ignores the constants that matter for short runs, so this is no proof.",
    "where": "<code>py/neighbour_region.py</code>"
   },
   {

@@ -153,7 +153,7 @@ Open.
   group on the left as well does not lower it either.
   What helped: starting from d >= 1.5 V instead of d >= V, minimising the largest error instead of the sum, and
   replacing the inequalities a critical check uses by their combination on the whole window.
-- **Whole unwindings instead of single stages: two neighbouring groups are not enough, three look enough** (27 December
+- **Whole unwindings instead of single stages: two neighbouring groups are not enough, three may be enough** (27 December
   2026, `py/neighbour_region.py`; computed in floating point, not proved). In the same large-run model, one event is
   now a whole unwinding (the last group dies, then the one before it, and so on, until one joins the next group or the
   root is reached). For a group (G, D), the next group (x, c) and the length Y behind both, two inequalities found by
@@ -164,8 +164,12 @@ Open.
   them. **K = 2**: the cones keep growing at the same rate and after 10 steps contain windows from which a halt is
   possible. **K = 3**: the growth over 12,000 directions falls from 20 in the first step to at most 3.3 in each of steps
   5 to 18, and the margin to a halt stays at 0.2 all the time, where 0 would allow one.
-  **What is missing**: the cones for K = 3 did not stop growing, so they are not an invariant yet. A search for slightly
-  larger cones with few faces that are closed exactly reached 4,700 faces with failures of about 0.004 and was stopped.
+  **What is missing**: the cones for K = 3 did not stop growing, so they are not an invariant yet, and random directions
+  understate the growth: a search aimed at the faces that a safety proof needs found escapes of up to 0.15 in narrow
+  corners. That search (separating faces added where a face fails, the others loosened, new states added to the cones)
+  went to 5,800 faces, 2,900 of them failing, and did not close: the number of failing faces rose in every pass. The
+  margin stayed at 0.2 there too. About 350 to 800 faces depend on each other with a factor of up to 1.1 a round, so
+  loosening them only makes it worse; those corners are what a proof has to understand by hand.
   Even a closed set would be a statement on the model only: the constants it ignores matter for the short runs at the
   right end, where tapes with other short lengths do halt.
 - **The run is the orbit of one integer under a first-return map** (24 December 2026, `py/return_map.py`; trusted,
