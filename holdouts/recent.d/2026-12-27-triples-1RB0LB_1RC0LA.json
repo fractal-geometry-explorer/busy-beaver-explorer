@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "measurement",
+ "title": "Do three gliders of 1RB0LB_1RC0LA_1RD---_0RE1LD_1LF0RF_1LA1RB ever meet?",
+ "text": "Three colliding gliders are the only known way to a halt. In the exact particle model three gliders came within 6 words of each other 7 times, all before return 35,000, and never in the next 35 million returns, against 128 close pairs.",
+ "rests": "trusted (Python, exact particle model)",
+ "machines": [
+  "1RB0LB_1RC0LA_1RD---_0RE1LD_1LF0RF_1LA1RB"
+ ]
+}
