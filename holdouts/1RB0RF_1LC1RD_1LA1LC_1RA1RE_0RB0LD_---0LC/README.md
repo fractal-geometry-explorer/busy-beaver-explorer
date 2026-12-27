@@ -94,7 +94,7 @@ The whole machine is now a short map, left end included: between moves it stands
 and only if that map some time finds the cells `010` (`lean/Three.lean`, `halts_iff`, kernel; `100` acts as `110` and `101` as `111` here).
 The table of the rules is in the [README](../1RB0RF_1LC1RD_1LA1LC_1RA1RE_1RB0RB_---0LC/README.md) of 1RB0RF_1LC1RD_1LA1LC_1RA1RE_1RB0RB_---0LC.
 
-## Does it halt? Probably, but late (27 December 2026)
+## Does it halt? Probably, but far out of reach (27 December 2026)
 
 `c/fast.cpp` (trusted) runs the three-cell map at 1 to 7·10^10 machine steps a second, with a table for moves inside a small window and with jumps over
 stretches that repeat, which are kept as a count. It was compared with a plain simulation of the machine: the whole tape is the same at step 5,000,000,146 here, and near step 2·10^9 for
@@ -105,21 +105,24 @@ the cells `100` or `110` before a blank with more than one 1 left of the head, o
 `lean/Three.lean` (kernel) proves that a halt from blank tape needs one of these moves first; `halt_needs_risky_C` says the same for the start in state C. The real run has made 9 in 7.5·10^11
 steps and 15 in 1.1·10^13.
 
-**Made-up tapes halt** (`./fast G R1 1e10` and so on: a gap and 60 random frames right of the head).
+**Made-up tapes halt** (`./fast G R1 1e10` and so on: a gap and 60 random frames right of the head). 489 tapes were followed, most to 10^10 steps, some to
+10^13. 32 halted, after 2,198 risky moves in all, so about 1.5% of the risky moves lead to a halt. The halt of tape R61 after 42,128,222 steps was confirmed with a plain simulation.
 
-| tapes | steps each | halts | risky moves |
+| between | tapes followed | risky moves per tape | halts |
 |---|---|---|---|
-| 390 | 10^10 | 19 | 1,353 |
-| 40 | 3·10^11 | 4 | 272 |
+| 10^7 and 10^8 steps | 487 | 0.5 | 3 |
+| 10^8 and 10^9 | 484 | 0.9 | 5 |
+| 10^9 and 10^10 | 479 | 1.5 | 12 |
+| 10^10 and 10^11 | 96 | 2.4 | 4 |
+| 10^11 and 10^12 | 56 | 2.4 | 5 |
+| 10^12 and 10^13 | 51 | 2.4 | 1 |
 
-The halt of tape R61 after 42,128,222 steps was confirmed with a plain simulation. So about 1.4% of the risky moves lead to a halt. Their number per
-tape grows by a factor of 1.6 to 1.7 when the number of steps grows tenfold (0.9, 2.0, 3.3, 5.4 up to 10^8, 10^9, 10^10, 10^11 steps).
+**Heuristic.** From 10^10 steps on, every tenfold of steps brings about the same number of risky moves, and a halt with a chance of about 5%. So the machine probably halts, but even odds need
+some 14 more tenfolds, which no run reaches. This agrees with the older estimate for 1RB1RA_1LC0LF_1RA1LD_1LB1LE_0LC0RD_---0RA, this table started in state C, mirrored. A first version of this
+section, from tapes followed to 10^10 steps only, took the early growth for lasting and expected even odds near 10^16 steps; that was wrong.
 
-**Heuristic.** If the real tape behaves like these and the growth goes on, the chance of a halt before 10^15 steps is about 1 in 3, and even odds come near 10^16.
-This is a guess from samples, not a proof. The older estimate for 1RB1RA_1LC0LF_1RA1LD_1LB1LE_0LC0RD_---0RA (this table started in state C, mirrored) assumed that the chances
-come at a constant rate per tenfold of steps, and is much more pessimistic.
-
-The run goes on as the job `1RB0RF_1LC1RD_1LA1LC_1RA1RE_0RB0LD_---0LC-three-cell-halt-hunt`.
+**The real run** has not halted in its first 3.4·10^14 steps (36 risky moves), nor has the start in state C in 3.0·10^14 (16). They come in bursts: 28 by 10^14 steps, then none until 2.7·10^14.
+The jobs `1RB0RF_1LC1RD_1LA1LC_1RA1RE_0RB0LD_---0LC-three-cell-halt-hunt` and `1RB1RA_1LC0LF_1RA1LD_1LB1LE_0LC0RD_---0RA-three-cell-halt-hunt` are stopped with their checkpoints kept.
 
 ## For later
 
