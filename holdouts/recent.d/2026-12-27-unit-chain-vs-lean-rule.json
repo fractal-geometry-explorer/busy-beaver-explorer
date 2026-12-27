@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "evidence",
+ "title": "The unit chain matches the proved sweep rule for 12,000 rounds",
+ "text": "1RB0LE_0RC0RA_1RD1RB_0LA0RB_1LF---_1LD1LF is described by a chain of units that pass letters to the left, and that chain gives the alternation of 3 and 21. It had been checked against the machine for 375 rounds. Now it is checked against the sweep rule that Lean proves: they agree on every unit for 12,000 rounds of the run, and on 27,505 random lists where the chain applies. The step from sweeps to the chain is still not proved, and the open question stays whether the long unit can run out.",
+ "rests": "programs (py/chain_vs_rule.py) against the rule of lean/SweepRule.lean",
+ "machines": [
+  "1RB0LE_0RC0RA_1RD1RB_0LA0RB_1LF---_1LD1LF"
+ ]
+}

@@ -210,7 +210,7 @@ that the grouping itself survives:
 
 So, starting from a tape of this form, letters stay paired and **3 and 21 alternate for ever, as long as no r reaches
 the left end** and x does not run out. The start (step 20,520 and the snapshots after it) has this form. This is a proof about the chain,
-by hand plus a small closure; the chain itself rests on the sweep rule (since proved in Lean, see below); the step from sweeps to the chain is measured.
+by hand plus a small closure; the chain itself rests on the sweep rule (since proved in Lean, see below); the step from sweeps to the chain is measured (since 27 December against the Lean rule itself over 12,000 rounds; see below).
 
 **What is left.**
 
@@ -320,6 +320,27 @@ u + 3 differ by one turn of a loop.
 Python form agrees at each of 9,000 sweeps. On random unit lists they never gave different answers, and the Lean rule
 covers every list that the script covers (and more). On 61,894 random lists the machine itself did what the Lean
 rule says.
+
+### The chain against the Lean sweep rule (27 December 2026)
+
+`py/chain_vs_rule.py` compares the chain of units (`py/unit_chain.py`) with `py/unit_rule.py`, the sweep rule as
+`lean/SweepRule.lean` proves it, run with sweeps that take linear time. Still measured, not proved, but now against
+the proved rule and much further than the 375 rounds checked against the machine.
+
+- **On the run.** From the 21st list with only boundaries after step 20,000, a free-running chain and the rule agree
+  on every unit at all 12,000 rounds (181,737 sweeps; 27,858 units at the end, long unit x = 13,260):
+  `python3 py/chain_vs_rule.py run 12000 2000` (about 18 minutes; `run 3000` takes one).
+- **Off the run.** On 200,000 random lists (a long unit, then 3 to 30 units of 3 to 24 that are 0 or 2 mod 3), the
+  chain has a case for one round in 27,505. In all 27,505 the rule, run to its next list with only boundaries,
+  gives the same units except the two oldest, which the chain does not follow (656 more were too short to compare):
+  `python3 py/chain_vs_rule.py random 200000 7`. So the chain looks like a correct local rule wherever it applies,
+  not only on the tapes of the run.
+
+Why it should hold in general: the way back of a sweep is a right-to-left transducer over units (each unit reads the
+state of the mark on its right, looks at the residue of its left neighbour, and sends a state to the left), and a sweep
+never changes anything right of its stop. Each unit therefore sees the letters from its right neighbour in the same
+order whichever way the sweeps are cut, which is what the chain uses. Writing this down in Lean would make the chain,
+and with it the alternation of 3 and 21, a theorem; what would still be open is that x never runs out.
 
 ### A halt needs the long unit to be used up: proved in Lean (24 December 2026)
 
