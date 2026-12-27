@@ -91,6 +91,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
       <p><b>The question is open; the macro behaviour is decoded.</b> The left end moves 16 cells per round, the middle is a run of 11-cell blocks, and the right end is a list of counters (runs of <code>110</code>) that drain into each other in epochs, with slower counters that tick once per epoch. Lean proves ten rounds of the drain phase for every counter value; the run, followed with a run-length simulator and cycle jumps, has no halt in 9.1&middot;10<sup>35</sup> steps, and no new local word has appeared since round 1.64&middot;10<sup>8</sup>.</p>
       <p>Lean now proves that the machine is a small game on two lists of numbers: it halts exactly when the game stops. The same holds for its twin 1RB1RD_1LC0RD_0LE1RD_1RA0RB_---1LF_1RA0LF. Whether the game stops from the blank tape is not known.</p>
       <p>Played at its right end alone, the run was followed for 10<sup>33,726</sup> rounds, past the moment when its slow counter runs out, which earlier work could only wait for. It does not halt there.</p>
+      <p>The run's own lists can halt when nothing but the lengths of its counters is changed. So a proof that it runs forever, if there is one, has to look at those lengths.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -219,9 +220,14 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>c/rightend.cpp</code>, <code>follow</code></p>
       </div>
       <div class="card">
-        <h3>Lists like those of the runs do not halt</h3>
-        <p>Counter lengths in the lists of this run and its twin were redrawn at random 8&middot;10<sup>6</sup> times while the map ran on, and 12,000 late lists were made with a slow counter about to run out: no halt. General lists of 2, 4, 6 and short runs of 0 do halt sometimes (24 of 100,000), always seen with 6 0 2 near the end.</p>
+        <h3>Lists like those of the runs hardly ever halt</h3>
+        <p>Counter lengths in the lists of this run and its twin were redrawn at random 8&middot;10<sup>6</sup> times while the map ran on, and 12,000 late lists were made with a slow counter about to run out: no halt. General lists of 2, 4, 6 and short runs of 0 halt more often (24 of 100,000), but mostly before the first counter runs out; after that they show the same near misses at the same rates as the runs.</p>
         <p class="where"><code>c/rightend.cpp</code>, <code>shorten</code>, <code>runout</code>, <code>random</code></p>
+      </div>
+      <div class="card">
+        <h3>The run's own lists can halt with other counter lengths</h3>
+        <p>Start at the list of the run from blank tape after 300 rounds; twenty times, play some rounds and change the lengths of runs of 0 that are 6 or longer, to other lengths of 6 or more. The last list halts. Every move was played by the rules proved in Lean, without shortcuts, and the machine itself halts after 20,112,001 steps on the tape of the run with that list as its right end. So no invariant that ignores those lengths can prove that the machine runs forever.</p>
+        <p class="where"><code>py/redraws.py</code></p>
       </div>
       <div class="card">
         <h3>Rows of the words 00 and 101 rarely halt</h3>
@@ -256,7 +262,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <div class="cards">
       <div class="card open">
         <h3>Does it halt?</h3>
-        <p>Not known. It halts exactly when a right sweep makes C1, A1, C0 in a row (C enters <code>1 1 0</code>); in the counter picture, when a separator or junction word hands the right sweep to a b-run in state C instead of A. No word met does. <b>Next step (27 December 2026).</b> The run is now a map on a short list of numbers. Write it as a finite table by the parities and remainders mod 3 of the counters, and look for a set of lists closed under it that never shows 0 1 0'.</p>
+        <p>Not known. It halts exactly when a right sweep makes C1, A1, C0 in a row (C enters <code>1 1 0</code>); in the counter picture, when a separator or junction word hands the right sweep to a b-run in state C instead of A. No word met does. <b>Next step (27 December 2026).</b> An invariant has to use the lengths of the counters. Find out whether lengths modulo 6 are enough: look for a chain to a halt whose changes keep every length modulo 6.</p>
       </div>
     </div>
   </section>

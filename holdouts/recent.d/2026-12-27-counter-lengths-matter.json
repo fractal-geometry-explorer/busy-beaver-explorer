@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "computation",
+ "title": "A holdout's own tape can halt when only its counters change length",
+ "text": "Take the right end of the tape of 1RB0RC_1RC1RA_1LD0RA_0LE1RA_---1LF_1RB0LF from its run, and change nothing but the lengths of its counters, twenty times along the way. The last tape halts, after 20,112,001 steps of the machine itself. So a proof that this machine runs forever cannot ignore those lengths. From the blank tape the question stays open.",
+ "rests": "computation",
+ "machines": [
+  "1RB0RC_1RC1RA_1LD0RA_0LE1RA_---1LF_1RB0LF"
+ ]
+}

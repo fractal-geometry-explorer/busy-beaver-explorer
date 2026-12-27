@@ -178,9 +178,29 @@ into `3 0 1 0'` or `8 0 1 0'` when the counter before it runs out; that word the
 | the two runs, every counter given a new length again and again (`shorten`, lengths up to 40 and up to 14) | 8*10^6 times | 0 |
 | the late lists of the two runs, one slow counter about to run out (`runout`, six kinds) | 12,000 lists | 0 |
 
-In the shortened runs `6 0 2` was in the list about 12,000 times, and `0 1 0'` never at the moments looked at (200,000 lists). So the two runs stay among
-lists that seem not to halt, however the counters meet. No closed set of lists that would prove it was found: `6 0 2` does occur, and
-with the wrong neighbours it is deadly (`4^2 0^14 6 0^2 6 0 2 0^2 end` halts).
+**The two runs are not special.** The first row of the table flatters the runs: most of its halts come before the first counter
+has run out, from words that the map itself hardly ever makes. After the start, random lists and the lists of the runs cannot be told apart. How
+often a 0 marks a 0, by the number next on the left, in 200,000 redraws each (`shorten`):
+
+| next on the left | 0 | 4 | 6 | 8 | 10 | 12 | 14 | halts |
+|---|---|---|---|---|---|---|---|---|
+| the two runs | 9 | 781,898 | 3 | 23,312 | 29,886,622 | 4,823 | 1,322 | 0 |
+| random lists (`any`) | 16 | 767,562 | 3 | 23,121 | 29,880,722 | 4,823 | 1,376 | 0 |
+
+**The run's own lists can halt when only counter lengths change.** `py/redraws.py` holds a chain that starts at the list of this machine's
+run from blank tape after 300 rounds. Twenty times it plays some rounds and then changes the lengths of runs of 0 that are 6 or longer, to
+other lengths of 6 or more; nothing else is touched. The last list,
+
+    6 0^26 2 4 6 4 0^13 2^2 6' 2 0 2 0^2 6 4 0^14 4 0 end
+
+halts in round 384. The checker plays every move by the rules of `lean/Game.lean`, without shortcuts, and runs the machine itself on the tape of the run
+with that list as its right end: it halts after 20,112,001 steps.
+
+So **no proof that the machine runs forever can treat counters of 6 or more as interchangeable**: any set of lists that holds the run, is closed under
+the rules and does not look at those lengths holds a halt. Sets that keep the lengths modulo a small number are not excluded by
+this chain. Such halts are very rare. `rare` kept one list for each of 121,869 different words met between counters and redrew the counters of
+each 20 times: 2 of 2,437,380 lists halted. Both, and the chain above, come from the same stretch of the same run, so they count as one find.
+The same search with changes that keep every length modulo 12 (lengths of 12 or more) gave no halt in 1,090,272 lists over 68,142 words, too few to tell.
 
 ## A tape made of the words 00 and 101 can halt
 
@@ -244,15 +264,14 @@ known exactly, and no halt occurs in 9.1·10^35 steps, nor in 10^33,726 rounds o
   and there is no proof that no separator word ever hands state C to a b-run. A proof would need the finite set of
   epoch rules (with the parities and remainders mod 3 of the counters) and an invariant showing the set is closed at
   every level of the hierarchy.
-- Halting odds: the slow counter W has run out without a halt (section "The right end alone"). Fresh counter lengths drawn 8 million
-  times for the lists of the two runs gave no halt, so the chance per meeting of counters is probably below 10^-6, if it is not zero.
-  The number of such meetings is unbounded, so this says little about "ever".
+- Halting odds: the slow counter W has run out without a halt (section "The right end alone"), and 8 million redrawn counter lengths gave none.
+  But halts exist among the run's own lists with other counter lengths, and the run behaves like a random list. If the
+  remainders of the counters act like random numbers, a halt would come sooner or later, far beyond any simulation. No number is given for this.
 
 ## Notes for later
 
-- Write the map of `c/rightend.cpp` as a finite table (counter lengths by parity and remainder mod 3) and look for a set of lists
-  that is closed under it. The words `2 4`, `4`, `2 2`, `2 4 4`, `2 4 0 4`, `2 4 0 2 2` between long counters are most of what the
-  late run uses.
+- An invariant has to use the counter lengths (`py/redraws.py`). Test whether lengths modulo 2, 3 or 6 are enough: look for a chain
+  like the one there whose changes keep every length modulo 6 or 12 (none in 1.1 million lists so far).
 - Prove in Lean that the middle is always crossed in the same way, so that the short list alone decides the halt.
 - Use the game (`lean/Game.lean`): show that `0 2 0'` and `0 1 0'` never come up. Counters `(101)^c` are
   c - 1 zeros in a row in the list, so the epoch rules become statements about lists of numbers.
@@ -276,6 +295,8 @@ g++ -O3 -fopenmp -o /tmp/rightend holdouts/1RB0RC_1RC1RA_1LD0RA_0LE1RA_---1LF_1R
 /tmp/rightend check "2 0' 0^9 2 4 0^29 6 4 0^2 2 0 2 0 1 0 end" 20000000             # jumps = plain play, 10 s
 /tmp/rightend follow "2 0' 0^9 2 4 0^29 6 4 0^2 2 0 2 0 1 0 end" 1400000 20000         # past the slow counter, 35 minutes
 /tmp/rightend shorten 1000 200 40 5 "2 0' 0^9 2 4 0^29 6 4 0^2 2 0 2 0 1 0 end" "4^2 0^13 2 4 0^19 6 4 0^22 2 0 1 6^2 0 end"      # 1 minute
+python3 holdouts/1RB0RC_1RC1RA_1LD0RA_0LE1RA_---1LF_1RB0LF/py/redraws.py                # the chain to a halt, 3 s
+/tmp/rightend rare 200 60 40 1 12 "2 0' 0^9 2 4 0^29 6 4 0^2 2 0 2 0 1 0 end"              # 20 s; the numbers above: rare 3000 80 30 2 20, both lists
 /tmp/tailkinds 1RB0RC_1RC1RA_1LD0RA_0LE1RA_---1LF_1RB0LF 80 4000 5000 300000 6 1 40 11       # 13 kinds, none, 40 s
 /tmp/tailkinds 1RB1RD_1LC0RD_0LE1RD_1RA0RB_---1LF_1RA0LF 100 6000 5000 300000 6 0 60 3      # 18 kinds, none, 60 s
 ```

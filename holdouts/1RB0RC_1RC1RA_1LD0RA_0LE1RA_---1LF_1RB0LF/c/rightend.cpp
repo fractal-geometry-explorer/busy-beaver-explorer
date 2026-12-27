@@ -16,6 +16,9 @@
 //   ./rightend random  RUNS STAGES KIND SEED      random lists (KIND general: numbers 2, 4, 6 and short runs of 0;
 //                                                 KIND words: only words seen in the blank-tape runs)
 //   ./rightend shorten RUNS TIMES HI SEED "X" ... follow X; every 4 stages give all long runs of 0 a new length 6..HI
+//                                                 ("any" for X: a random list of eight numbers 0, 2, 4, 6)
+//   ./rightend rare    RUNS TIMES HI SEED V "X"   as shorten, but keep one list for every word met between two counters, then
+//                                                 give the counters of each of these lists new lengths V times
 //   ./rightend runout  RUNS STAGES SEED "X"       X may contain 0^s (length 100..399) and 0^b (10^6..2*10^6), drawn anew
 //                                                 for each run
 // X is written like  "2 0' 0^9 2 4 0^29 end"; 0' has one mark.  Lists of the two runs from blank tape after 300 rounds:
@@ -200,7 +203,60 @@ int main(int argc, char** argv) {
     for (auto& p : DANGER) printf("  lists with%s: %ld, last at stage %ld\n", p.c_str(), seen[p], last[p]);
     return 0;
   }
-  if (mode != "random" && mode != "shorten" && mode != "runout") { puts("modes: check follow random shorten runout"); return 1; }
+  if (mode == "rare") {                       // every rare word gets the same weight
+    long runs = atol(argv[2]), len = atol(argv[3]), seed = atol(argv[5]), V = atol(argv[6]), halts = 0;
+    double hi = atof(argv[4]); vector<string> starts(argv + 7, argv + argc); vector<string> examples;
+    typedef vector<Run<I128>> List;
+    auto redraw = [&](RightEnd<I128>& m, mt19937_64& g) {
+      for (auto& x : m.R) if (x.j == 0 && !x.marks && x.n >= 6) x.n = long(6 * exp((g() % 1000000) / 1e6 * log(hi / 6))) + g() % 3;
+      m.past.clear();
+    };
+    map<string, List> all;
+    #pragma omp parallel for schedule(dynamic, 1)
+    for (long r = 0; r < runs; r++) {
+      mt19937_64 g(r * 7919 + seed); RightEnd<I128> m; map<string, List> mine; bool ok = true;
+      m.load(starts[r % starts.size()]);
+      for (long k = 0; k < len && ok; k++) {
+        long s0 = m.stages;
+        for (long played = 1; m.stages < s0 + 3 && played < 600; played++) {
+          if (!(ok = m.round())) break;
+          if (played % 5 == 1) {
+            string w; bool any = false;
+            for (size_t i = m.R.size(); i-- > 0;) {
+              auto& x = m.R[i];
+              if (x.j == 0 && !x.marks && x.n >= 6) { if (any) mine.emplace(w, m.R); w = ""; any = true; }
+              else w += to_string(x.j) + string(x.marks, '\'') + "^" + str(x.n) + " ";
+            }
+            if (any) mine.emplace(w, m.R);
+          }
+          if (played % 10 == 0) m.jump();
+        }
+        redraw(m, g);
+      }
+      #pragma omp critical
+      for (auto& x : mine) all.insert(x);
+    }
+    vector<List> lists; for (auto& x : all) lists.push_back(x.second);
+    #pragma omp parallel for schedule(dynamic, 16)
+    for (size_t a = 0; a < lists.size(); a++) {
+      mt19937_64 g(a * 31 + seed);
+      for (long q = 0; q < V; q++) {
+        RightEnd<I128> m; m.R = lists[a]; redraw(m, g); string at = m.show();
+        for (int played = 1; played <= 700 && m.stages < 5; played++) {
+          if (!m.round()) {
+            #pragma omp critical
+            { halts++; if (examples.size() < 5) examples.push_back(at); }
+            break;
+          }
+          if (played % 10 == 0) m.jump();
+        }
+      }
+    }
+    printf("rare: words %zu, lists tried %ld, halts %ld\n", lists.size(), long(lists.size()) * V, halts);
+    for (auto& s : examples) printf("  halts from %s\n", s.c_str());
+    return 0;
+  }
+  if (mode != "random" && mode != "shorten" && mode != "runout") { puts("modes: check follow random shorten rare runout"); return 1; }
 
   long runs = atol(argv[2]), len = atol(argv[3]), halts = 0, stages = 0, seen = 0, dead = 0; vector<string> examples;
   I128 limit = 1; for (int i = 0; i < 36; i++) limit *= 10;
@@ -220,7 +276,8 @@ int main(int argc, char** argv) {
         else { X += W[g() % W.size()]; X += zeros(4 + g() % 40); }
       X += general ? string("end") : E[g() % E.size()];
     } else X = starts[r % starts.size()];
-    m.load(X, &g); at = m.show();
+    if (X == "any") { X = "4^2 0^14 "; for (int i = 0; i < 8; i++) X += to_string(2 * (g() % 4)) + " "; X += "end"; }
+    m.load(X, &g); at = m.show(); map<string, long> left; if (mode == "shorten") m.near = &left;
     if (mode != "shorten") {
       long played = 0;
       while (m.stages < len && played < 400 * len + 20000) {
@@ -236,13 +293,14 @@ int main(int argc, char** argv) {
       if (!ok) break;
       string s = m.shape(); bool d = false; for (auto& p : DANGER) d |= s.find(p, 8) != string::npos; mine += d; pre += s.find(DANGER[0], 8) != string::npos;
       for (auto& x : m.R) if (x.j == 0 && !x.marks && x.n >= 8) x.n = long(6 * exp((g() % 1000000) / 1e6 * log(hi / 6))) + g() % 3;
-      m.past.clear(); at = m.show();
+      m.past.clear(); at = m.show(); if (k == 1) left.clear();     // the first two spells do not count
     }
     #pragma omp critical
-    { stages += m.stages; seen += mine; dead += pre; if (!ok) { halts++; if (examples.size() < 5) examples.push_back(at); } }
+    { stages += m.stages; seen += mine; for (auto& x : left) near[x.first] += x.second; dead += pre; if (!ok) { halts++; if (examples.size() < 5) examples.push_back(at); } }
   }
   printf("%s: runs %ld, stages %ld, halts %ld", mode.c_str(), runs, stages, halts);
   if (mode == "shorten") printf(", new lengths drawn up to %ld times, 6 0 2 or 6 0 1 or 0 1 0' in the list then %ld times, 0 1 0' %ld times", runs * len, seen, dead);
   puts("");
+  for (auto& x : near) printf("  a 0 marks a 0 with %s: %ld\n", x.first.c_str(), x.second);
   for (auto& s : examples) printf("  halts from %s\n", s.c_str());
 }

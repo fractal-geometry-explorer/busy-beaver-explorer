@@ -110,8 +110,8 @@
   },
   {
    "level": "trusted",
-   "title": "Redrawn counters do not halt",
-   "text": "The right end alone is a map on a short list of numbers. Counter lengths in the lists of this run and its twin were redrawn at random 8&middot;10<sup>6</sup> times while the map ran on, and 4,000 late lists of this run were made with a slow counter about to run out: no halt. General lists do halt sometimes (24 of 100,000).",
+   "title": "Redrawn counters hardly ever halt",
+   "text": "The right end alone is a map on a short list of numbers. Counter lengths in the lists of this run and its twin were redrawn at random 8&middot;10<sup>6</sup> times while the map ran on, and 4,000 late lists of this run were made with a slow counter about to run out: no halt. A search that favours rare words did find a halt among the lists of the twin; none is known for this machine's.",
    "where": "<code>../1RB0RC_1RC1RA_1LD0RA_0LE1RA_---1LF_1RB0LF/c/rightend.cpp</code>"
   },
   {
@@ -202,7 +202,7 @@
     "html": [
      "<p>Most counters in the row keep growing. One of them, deep in the row, only falls: it starts at 2,520 and loses a little more than 1 in each stretch. After 1,937 stretches it is gone, and the row changes its shape. A new slow counter takes its place, and this one starts at about 41,900,000,000,000,000,000,000,000,000. If it falls at the same speed, the next change of shape is about 3&middot;10<sup>28</sup> stretches away. The simulation covered 100,000.</p>",
      "<p>So the long run has seen this kind of moment only once. To learn more, we made up 120 rows in which the slow counter is about to run out, and also tried 55,845 short rows, every one of its kind with small counters. None of them halts. Two thirds of random tapes do halt, so the rows the machine makes are special. What keeps them safe is not known.</p>",
-     "<p>A later test went further. The counters of this machine and its twin were given new random lengths 8 million times, and 4,000 more rows were made with a slow counter about to run out. None of them halts either.</p>"
+     "<p>A later test went further. The counters of this machine and its twin were given new random lengths 8 million times, and 4,000 more rows were made with a slow counter about to run out. None of them halts. Still, a search that favours rare rows found one halt for the twin, with nothing changed but counter lengths. So these rows are not safe by their shape alone.</p>"
     ]
    },
    {
