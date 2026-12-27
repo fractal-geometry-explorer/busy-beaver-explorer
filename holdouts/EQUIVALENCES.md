@@ -774,12 +774,11 @@ time at event 2 (computation):
 
 | pair (W / H) | event 2 after | tape there | W does not halt before | H does not halt before |
 |---|---|---|---|---|
-| `1RB0LC_1RC1RA_1RD0RF_0LE---_1LA1LE_0RA0RF` / `1RB1LD_1RC0LA_0RD1RB_1RE0RF_0LA1LE_---0RA` | 2,174,898 rules | about 2^241 cells | 10^72 steps | 10^588 steps |
-| `1RB1RE_1RC0RF_0LD---_1LE1LD_1RA0LB_0RE0RF` / `1RB0LE_0RC1RA_1RD0RF_0LE1LD_1RA1LC_---0RE` | 74,886,931 rules | about 2^1400 cells | 10^420 steps | 10^1131 steps |
-| `1RB0RF_0LC---_1LD1LC_1RE0LA_1RA1RD_0RD0RF` / `1RB0RF_0LC1LB_1RD1LA_1RE0LC_0RA1RD_---0RC` | 13,475,309 rules | about 2^602 cells | 10^180 steps | 10^647 steps |
+| `1RB0LC_1RC1RA_1RD0RF_0LE---_1LA1LE_0RA0RF` / `1RB1LD_1RC0LA_0RD1RB_1RE0RF_0LA1LE_---0RA` | 2,174,898 rules | about 2^241 cells | 10^601 steps | 10^588 steps |
+| `1RB1RE_1RC0RF_0LD---_1LE1LD_1RA0LB_0RE0RF` / `1RB0LE_0RC1RA_1RD0RF_0LE1LD_1RA1LC_---0RE` | 74,886,931 rules | about 2^1400 cells | 10^1102 steps | 10^1131 steps |
+| `1RB0RF_0LC---_1LD1LC_1RE0LA_1RA1RD_0RD0RF` / `1RB0RF_0LC1LB_1RD1LA_1RE0LC_0RA1RD_---0RC` | 13,475,309 rules | about 2^602 cells | 10^621 steps | 10^647 steps |
 
-The bounds are Lean theorems by `native_decide` (`CalmLong.lean` for W, up to the event; `FastLong.lean` for H, where the faster engine goes
-on past it). For the second pair Lean's kernel alone gives 2^25 and 2^27 steps (`CalmRun.lean`). The second pair takes longest to reach its event: 11,000,000
+The bounds are Lean theorems by `native_decide` (`FastLong.lean` for H, `PartnerLong.lean` for W; `CalmLong.lean` has the runs up to the event). For the second pair Lean's kernel alone gives 2^25 and 2^27 steps (`CalmRun.lean`). The second pair takes longest to reach its event: 11,000,000
 moves of the older engine (2^874 cells) do not get there. A different program had
 met the same place before: busycoq PR 93's engine sees the configuration where its own machine halts at a tape of about 2^1400 cells
 (README of `1RB1RE_1RC0RF_0LD---_1LE1LD_1RA0LB_0RE0RF`).
@@ -788,6 +787,12 @@ The events look alike: ones to the left of the head and `0111 01` from the head 
 sees none of this. So the hope of ruling out the events is gone for all three pairs, and from the event on the two
 machines of a pair can part. On 24 made-up tapes of the same shape the two tables did not come back to a near-equal
 position within 2·10<sup>6</sup> steps.
+
+**Table W past an event.** At event 2 table W is in C on 1<sup>u+3</sup> 0. It walks over these ones and is then in F on the 0 with `0 0` to the
+left, which is again one of the 11 positions, for a *new* tape of table H. So the stopped copy of table H, given that new tape at each event 2,
+follows table W for as long as event 0 (where W halts) or event 1 does not come. [`Partner.lean`](1RB1LD_1RC0LA_0RD1RB_1RE0RF_0LA1LE_---0RA/lean/Partner.lean) proves this for every tape, and the fast engine of table H thus
+serves table W too. In the first 100,000,000 rules the event comes up 3 times for the first pair's W, once for the second's and 6 times
+for the third's (counts from a run). Put another way, table W is table H with one repair: where table H can part from it, it starts again from the repaired tape.
 
 **What this is not.** This is not one halting question. Started at event 0 on made-up tapes, H halted within 4,000
 steps in 675 of 1,200 cases; started at event 1, W halted in 533 of 1,200; from event 2, one halted without the other

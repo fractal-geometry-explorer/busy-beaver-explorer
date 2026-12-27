@@ -427,7 +427,7 @@ python3 -B holdouts/1RB1LD_1RC0LA_0RD1RB_1RE0RF_0LA1LE_---0RA/py/steppairs.py --
 g++ -O2 -o /tmp/steppairs holdouts/1RB1LD_1RC0LA_0RD1RB_1RE0RF_0LA1LE_---0RA/engine/steppairs.cpp && /tmp/steppairs /tmp/moves.txt 0 1e9     # follow a real pair with them
 python3 -B holdouts/1RB1LD_1RC0LA_0RD1RB_1RE0RF_0LA1LE_---0RA/py/calmrun.py     # writes lean/CalmRun.lean (after check.sh)
 python3 -B holdouts/1RB1LD_1RC0LA_0RD1RB_1RE0RF_0LA1LE_---0RA/py/rulecheck.py     # the run rules of the engine cannot hide an event
-holdouts/1RB1LD_1RC0LA_0RD1RB_1RE0RF_0LA1LE_---0RA/lean/check_long.sh     # the long runs of the six machines (15 minutes)
+holdouts/1RB1LD_1RC0LA_0RD1RB_1RE0RF_0LA1LE_---0RA/lean/check_long.sh     # the long runs of the six machines (half an hour)
 holdouts/1RB1LD_1RC0LA_0RD1RB_1RE0RF_0LA1LE_---0RA/lean/bigrun.sh /tmp/bigrun && /tmp/bigrun 900000 100000 A     # the event of the first pair (2 minutes)
 python3 holdouts/1RB1LD_1RC0LA_0RD1RB_1RE0RF_0LA1LE_---0RA/py/phasemap.py                 # levels at the logged phase changes
 ```

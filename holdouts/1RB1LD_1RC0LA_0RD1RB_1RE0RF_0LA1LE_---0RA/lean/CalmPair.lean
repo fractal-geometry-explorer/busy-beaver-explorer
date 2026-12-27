@@ -97,7 +97,7 @@ theorem lasts {p q : H164391.St} {n m N : Nat} (hc : CalmTo q N) (h : Start p q 
     by_cases hm : N + 1 ≤ m'
     · exact ⟨n', m', by omega, h2, h3⟩
     · obtain ⟨c, d, h4, h5, h6⟩ := h3
-      rcases rel_next h6 with ⟨a, b, c', d', _, hb, hab, h7, h8, h9⟩ | he
+      rcases rel_next h6 with ⟨a, b, c', d', _, hb, hab, h7, h8, h9, _⟩ | he
       · exact ⟨n' + a, m' + b, by omega, by omega, c', d', steps_seq transW h4 h7, steps_seq transH h5 h8, h9⟩
       · exact (no_event_to hc (by omega : m' ≤ N) (some c) (by rw [h5]; exact he)).elim
 

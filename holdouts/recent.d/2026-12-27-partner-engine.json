@@ -1,0 +1,13 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "bound",
+ "title": "The partner machines run past 10^601, 10^621 and 10^1102 steps too",
+ "text": "Three open machines run in step with three others until a certain event, and from there the two can part. After the event the partner does something simple: it crosses a run of ones and is then in step again, with a slightly changed tape. So the fast proved engine of the one table also follows the other, for as long as one likes. Lean shows with it that 1RB1RE_1RC0RF_0LD---_1LE1LD_1RA0LB_0RE0RF does not halt in its first 10^1102 steps, 1RB0LC_1RC1RA_1RD0RF_0LE---_1LA1LE_0RA0RF not in its first 10^601 and 1RB0RF_0LC---_1LD1LC_1RE0LA_1RA1RD_0RD0RF not in its first 10^621. All three stay open.",
+ "rests": "checked by Lean with compiled evaluation",
+ "machines": [
+  "1RB1RE_1RC0RF_0LD---_1LE1LD_1RA0LB_0RE0RF",
+  "1RB0LC_1RC1RA_1RD0RF_0LE---_1LA1LE_0RA0RF",
+  "1RB0RF_0LC---_1LD1LC_1RE0LA_1RA1RD_0RD0RF"
+ ]
+}

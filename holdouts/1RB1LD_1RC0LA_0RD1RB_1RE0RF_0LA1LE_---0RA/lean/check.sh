@@ -6,4 +6,4 @@ cd "$(dirname "$0")"
 ./mkcalm.sh
 ../../../tools/lean/check.sh . Machine.lean Blank.lean Rules.lean Levels.lean Macro.lean Calls.lean Engine.lean EngineRun.lean Siblings.lean StepPairs.lean \
   CalmMachine.lean CalmRules.lean CalmLevels.lean CalmMacro.lean CalmCalls.lean CalmEngine.lean Fast.lean Far.lean \
-  CalmFast.lean CalmFar.lean CalmPair.lean CalmRun.lean
+  CalmFast.lean CalmFar.lean CalmPair.lean Partner.lean CalmRun.lean

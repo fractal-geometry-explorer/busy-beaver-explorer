@@ -175,8 +175,32 @@ def leads (P : Pos) (n m : Nat) (a b : Win St) : Bool :=
 
 def ext (w : Win St) (l r : List Bool) : Win St := ⟨w.l ++ l, w.r ++ r, w.st⟩
 
+/-- In the first `m` steps of H from `b`, the start left out, C reads no 0. -/
+def quiet (m : Nat) (b : Win St) : Bool :=
+  (List.range m).all fun i => i == 0 || match wrun transH i b with
+    | .ok x => x.st != .C || x.r.head? == some true
+    | _ => false
+
+def Quiet (m : Nat) (d : Cfg St) : Prop :=
+  ∀ i x, 0 < i → i < m → steps transH i d = some x → x.st = .C → x.r 0 = true
+
+theorem quiet_on {m : Nat} {b : Win St} (h : quiet m b = true) (L R : Tape) : Quiet m (emb b L R) := by
+  intro i x hi hm hx hC
+  have h1 := (List.all_eq_true.1 h) i (List.mem_range.2 hm)
+  simp only [Bool.or_eq_true, beq_iff_eq] at h1
+  have h2 := h1.resolve_left (by omega)
+  split at h2
+  · next y hy =>
+    rw [wrun_ok transH i hy L R] at hx
+    cases hx
+    obtain ⟨l, r, q⟩ := y
+    cases r with
+    | nil => simp_all [emb]
+    | cons a r => simp_all [emb, app, cons]
+  · cases h2
+
 def chk (P : Pos) : Cert → List Bool → List Bool → Bool
-  | .go n m k, l, r => 0 < n && 0 < m && m ≤ 3 * n &&
+  | .go n m k, l, r => 0 < n && 0 < m && m ≤ 3 * n && m ≤ 4 && quiet m (ext P.h l r) &&
       (positions[k]?).any (fun Q => leads Q n m (ext P.w l r) (ext P.h l r))
   | .event k, l, r => (events[k]?).any (fun E => fits E (ext P.w l r) (ext P.h l r))
   | .left a b, l, r => chk P a (l ++ [false]) r && chk P b (l ++ [true]) r
@@ -207,7 +231,8 @@ theorem leads_on {P : Pos} {n m : Nat} {a b : Win St} (h : leads P n m a b = tru
 
 /-- What the certificate gives at a pair of configurations. -/
 def Next (c d : Cfg St) : Prop :=
-  (∃ n m c' d', 0 < n ∧ 0 < m ∧ m ≤ 3 * n ∧ steps transW n c = some c' ∧ steps transH m d = some d' ∧ Rel c' d') ∨
+  (∃ n m c' d', 0 < n ∧ 0 < m ∧ m ≤ 3 * n ∧ steps transW n c = some c' ∧ steps transH m d = some d' ∧ Rel c' d' ∧
+    m ≤ 4 ∧ Quiet m d) ∨
     Event (some c) (some d)
 
 theorem snoc_cell (w : List Bool) (t : Tape) : app w t = app (w ++ [t 0]) (tail t) := by
@@ -217,9 +242,9 @@ theorem chk_sound (P : Pos) : ∀ (c : Cert) (l r : List Bool), chk P c l r = tr
     Next (emb (ext P.w l r) L R) (emb (ext P.h l r) L R)
   | .go n m k, l, r, h, L, R => by
     simp only [chk, Bool.and_eq_true, decide_eq_true_eq, Option.any_eq_true] at h
-    obtain ⟨⟨⟨hn, hm⟩, h3⟩, Q, hQ, h⟩ := h
+    obtain ⟨⟨⟨⟨⟨hn, hm⟩, h3⟩, h5⟩, h6⟩, Q, hQ, h⟩ := h
     obtain ⟨c, d, h1, h2, h4⟩ := leads_on h L R
-    exact Or.inl ⟨n, m, c, d, hn, hm, h3, h1, h2, Q, List.mem_of_getElem? hQ, h4⟩
+    exact Or.inl ⟨n, m, c, d, hn, hm, h3, h1, h2, ⟨Q, List.mem_of_getElem? hQ, h4⟩, h5, quiet_on h6 L R⟩
   | .event k, l, r, h, L, R => by
     simp only [chk, Option.any_eq_true] at h
     obtain ⟨E, hE, h⟩ := h
@@ -282,7 +307,7 @@ theorem far {p q : St} {n m : Nat} (h : Start p q n m) (N : Nat) :
   | zero => exact Or.inl ⟨n, m, Nat.zero_le _, Nat.zero_le _, h⟩
   | succ N ih =>
     rcases ih with ⟨n, m, hn, hm, c, d, h1, h2, h3⟩ | h
-    · rcases rel_next h3 with ⟨n', m', c', d', hn', hm', _, h4, h5, h6⟩ | he
+    · rcases rel_next h3 with ⟨n', m', c', d', hn', hm', _, h4, h5, h6, _⟩ | he
       · exact Or.inl ⟨n + n', m + m', by omega, by omega, c', d', steps_seq transW h1 h4, steps_seq transH h2 h5, h6⟩
       · exact Or.inr ⟨n, m, by rw [h1, h2]; exact he⟩
     · exact Or.inr h

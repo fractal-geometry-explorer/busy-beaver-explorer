@@ -74,6 +74,12 @@ block length, and calls to the far end skip the blocks between. Run on a copy of
 ([`CalmMachine.lean`](../1RB1LD_1RC0LA_0RD1RB_1RE0RF_0LA1LE_---0RA/lean/CalmMachine.lean), [`CalmPair.lean`](../1RB1LD_1RC0LA_0RD1RB_1RE0RF_0LA1LE_---0RA/lean/CalmPair.lean)), it gets to the event itself, and with that this machine **does not halt in its first 10<sup>180</sup> steps**
 (`CalmLong.secondK`, `native_decide`).
 
+**Past the event (Lean).** At the event this machine goes on alone, but only over a run of ones; then it stands again as in one of the
+near-equal positions, on a new tape for the other table. [`Partner.lean`](../1RB1LD_1RC0LA_0RD1RB_1RE0RF_0LA1LE_---0RA/lean/Partner.lean) writes that tape and lets the same engine go on, and proves that
+every point of such a run belongs to this machine's own run. With 150,000,000 rules it is on a tape of 2<sup>2064</sup> cells, so this
+machine **does not halt in its first 10<sup>621</sup> steps** (`PartnerLong.longK`, `native_decide`). In the first 100,000,000 rules the event
+comes up after 13,475,309, 24,119,431, 33,426,551, 55,937,301, 63,018,663 and 81,125,340 rules (a count from a run, not a theorem).
+
 The same holds for two more pairs of machines with these two tables; see
 [EQUIVALENCES.md](../EQUIVALENCES.md#two-tables-in-step-three-pairs-of-open-machines-27-december-2026).
 

@@ -109,9 +109,9 @@
   },
   {
    "level": "native",
-   "title": "No halt in the first 10<sup>180</sup> steps, up to the event of the pair",
-   "text": "A copy of table H that halts at an event has a proved macro engine (<code>Fast.lean</code>), and both machines of the pair run on while the copy does (<code>CalmPair.pairK</code>). From the empty tape the copy makes 13,475,309 rules, to a tape of 2<sup>602</sup> cells, and then stops at the third event. So this machine does not halt in its first 10<sup>180</sup> steps. The run is evaluated by <code>native_decide</code> (trusts Lean's compiler).",
-   "where": "<code>CalmLong.secondK</code>, <code>holdouts/1RB1LD_1RC0LA_0RD1RB_1RE0RF_0LA1LE_---0RA/lean/CalmLong.lean</code> (<code>lean/check_long.sh</code>)"
+   "title": "No halt in the first 10<sup>621</sup> steps",
+   "text": "The proved macro engine for the stopped copy of table H also follows this machine: at an event the machine walks over a run of ones and is then in step with a new tape for table H (<code>Partner.run_follows</code>, for every tape). From the blank tape 150,000,000 rules lead to a tape of at least 2<sup>2064</sup> cells, and that takes at least as many steps. The run is evaluated by <code>native_decide</code> (trusts Lean's compiler). Up to the first event alone the same engine gives 10<sup>180</sup> steps (<code>CalmLong.secondK</code>).",
+   "where": "<code>PartnerLong.longK</code>, <code>holdouts/1RB1LD_1RC0LA_0RD1RB_1RE0RF_0LA1LE_---0RA/lean/PartnerLong.lean</code> (<code>lean/check_long.sh</code>)"
   },
   {
    "level": "trusted",
