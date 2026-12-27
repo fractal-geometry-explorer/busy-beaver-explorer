@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "structure",
+ "title": "No halt in 2.5*10^13 and 4*10^12 steps for two machines with one table, from a queue with walls",
+ "text": "1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA and 1RB1LC_1LA0RE_0LD---_1LB1LD_1RB1RF_0LA0RB are one table started in two states. Their tape is a queue of tokens with walls in it. Lean now runs this queue many visits at a time, each result with its proof: 2.5 million and a million visits to the left end give no halt in the first 2.5*10^13 and 4*10^12 steps (it was 10^11). Both machines stay open.",
+ "rests": "Lean's kernel for the rule (far_runs), Lean with native_decide for the run (runs_far)",
+ "machines": [
+  "1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA",
+  "1RB1LC_1LA0RE_0LD---_1LB1LD_1RB1RF_0LA0RB"
+ ]
+}

@@ -80,6 +80,13 @@ one fixed tape G with a block of 37 t<sub>5</sub> halts, the other one with 662 
 machines, the measurements for other token counts and a control are in that folder. This answers the question under
 "For later": inside the queue a round trip does nothing to k; only the ends and the walls change tokens.
 
+
+## No halt in the first 4&middot;10<sup>12</sup> steps (27 December 2026)
+
+`H107251.runs_far` in `../1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA/lean/FarB.lean` (`native_decide`): a fast run of the shared
+table from state B, proved step for step and carried over to this table (`runs_of_table`). See the section on it in the README of that
+machine. Check: `lean/check_far.sh` there (about 8 minutes, 1.4 GB, for both machines).
+
 <!-- related machines: written by holdouts/related.py -->
 
 ## Related machines
