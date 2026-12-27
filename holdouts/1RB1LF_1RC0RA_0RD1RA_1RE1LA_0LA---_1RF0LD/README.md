@@ -182,6 +182,21 @@ direct simulator after 2,000,010,627 steps (`python3 holdouts/1RB0LB_1RC0LA_1LB0
 
 <!-- end Lean runs -->
 
+## Halting is an explicit map coming to a stop (27 December 2026)
+
+`halts_iff_180268` (`lean/Total.lean` of `1RB0RE_0RC1RE_1RD1LE_0LE---_1RA1LF_1RF0LC`, kernel only): **this machine halts from blank tape if and only if the map
+`vstep` on wall words, iterated from `(0, [0]4 [1]1)` (step 71), stops at some visit.** The map covers every word that occurs, in both directions; it stops
+only where the head meets exactly four 0s and then a 1. Its table is in that machine's README.
+
+## No halt in 10^2000 steps, in Lean (27 December 2026)
+
+The word map of `1RB0RE_0RC1RE_1RD1LE_0LE---_1RA1LF_1RF0LC` now has a fast program, proved right for every start word: all plain counting visits between two events are one
+move (its `lean/Count.lean`, `far_ok`). For this machine, with the states renamed:
+
+- `no_halt_kernel_180268` (`lean/Far.lean` there, kernel only): no halt in the first 10^20 steps, 1,307 moves.
+- `no_halt_long_180268` (`lean/FarLongE.lean` there, `native_decide`, about seven minutes with `check_far_long.sh FarLongE.lean`): **no halt in the first 10^2000 steps**,
+  175,083 moves. This goes past `bound_far` of `lean/BoundFar.lean` (10^1000 steps, about 30 minutes) by another program.
+
 ## Pages
 
 - [`pages/holdouts/1RB1LF_1RC0RA_0RD1RA_1RE1LA_0LA---_1RF0LD/explainer.html`](../../pages/holdouts/1RB1LF_1RC0RA_0RD1RA_1RE1LA_0LA---_1RF0LD/explainer.html)

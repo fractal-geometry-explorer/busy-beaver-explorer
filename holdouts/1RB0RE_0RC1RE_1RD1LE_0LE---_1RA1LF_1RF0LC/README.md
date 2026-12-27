@@ -108,7 +108,7 @@ whose gaps were frozen early (29,573 at visit 10^37, 786,881 at 2.7*10^31; the s
 `wstep` is undefined only on a pair returned in normal mode with gap 1 in front (the precursor of a halt), on three
 walls `0` with no gaps, and on words that do not occur. `py/word_twin.py` (trusted) checks the map against the machine
 on 13,920 random wall words (word and step count, all equal) and iterates it 200,000 visits from `w0` (3.3·10^10 steps,
-always defined). Not in Lean: that the undefined cases really halt (the converse), and any invariant on the gaps.
+always defined). The converse is in `lean/Total.lean` (below); not in Lean: any invariant on the gaps.
 
 `lean/Kin.lean` (kernel; axioms propext, Quot.sound) carries this over to the two holdouts with the same table and other
 start states, by the renaming lemma `halts_rename` of the library: `never_halts_from` (any start state, any reached visit
@@ -149,8 +149,8 @@ all parameters, the crossing rules, the halting configurations, no halt in 10^4 
 ## For later
 
 Done (27 December): every visit is in Lean, and the machine never halts if the word map `wstep` is defined for
-ever (`lean/Visit.lean`), and the same for the two relatives with this table (`lean/Kin.lean`). Next: the converse
-(the undefined words halt), and the defect episodes of the parity law above. A non-halting proof needs an invariant on the gaps at the moment a `000` pair forms; the gaps
+ever (`lean/Visit.lean`), and the same for the two relatives with this table (`lean/Kin.lean`). Also done: the converse, with a map
+for every word (`lean/Total.lean`). Next: the defect episodes of the parity law above. A non-halting proof needs an invariant on the gaps at the moment a `000` pair forms; the gaps
 there look like frozen arithmetic of the early run, not like random numbers, so a proof is not hopeless.
 
 ## Reproduce
@@ -163,6 +163,7 @@ gcc -O2 -o word $D/c/word.c && ./word 300000000 > words.txt    # the word at eve
 gcc -O2 -o wsim $D/c/wsim.c && ./wsim 23921 1 1 > wsim.txt     # the same words from the macro rules
 ./wsim 10000000000                                             # 10^10 visits, 6.68e19 steps
 python3 $D/py/accel.py check 1000 1000000 100000000            # compare with wsim
+python3 $D/py/total_twin.py                                    # the map of lean/Total.lean on 60,000 random words
 python3 $D/py/accel.py run 150                                 # 10^150 visits, 5.57e299 steps, ~10 s
 python3 $D/py/accel.py run 600                                 # 10^600 visits, 6.27e1199 steps, ~25 min
 ```
@@ -172,6 +173,55 @@ python3 $D/py/accel.py run 600                                 # 10^600 visits, 
 No halt in the first 5.10x10^18 steps: the macro simulator `holdouts/1RB0LB_1RC0LA_1LB0RD_1RE1RD_1RB1RF_1LA---/c/msim.c` with blocks of 4 cells ran
 from blank tape to step 5,108,939,772,420,755,088. It is exact, and at this block size it agrees with the
 direct simulator after 2,000,015,467 steps (`python3 holdouts/1RB0LB_1RC0LA_1LB0RD_1RE1RD_1RB1RF_1LA---/py/deep.py run 240`, then `verify`).
+
+## Halting is the map coming to a stop (27 December 2026)
+
+`wstep` of `lean/Visit.lean` is undefined on some words from which the machine goes on, so it gave only one direction. `lean/Total.lean` (kernel; axioms
+propext, Classical.choice, Quot.sound) treats every word whose walls `1` have a gap behind them; the visits keep this property (`Good`).
+
+`sweep ws` says how the head comes back to the gap in front of the walls `ws`. The cases, first match first (`m, b, c, g >= 0`; `ws` is the rest):
+
+| walls ahead | what follows |
+|---|---|
+| none left, or only walls `[0]0` (five 0s or more) | mode F, a new wall `[1]1` |
+| `[1]c+1` | mode E, the gap in front gains 1, the wall becomes `[0]c` |
+| `[0]m+1` then `ws` | by the mode in which `ws` returns: E: mode E, gain 1, wall `[1]m+d`; F: mode F, wall `[1]m+1+d`; C with `m = 0`: still C, wall `[1]d+1`; C with `m > 0`: mode F, `[1]m [1]2 [0]d` |
+| `[0]0 [1]c+1` | mode E, both walls vanish, gain `c+2` |
+| `[0]0 [0]b+1` then `ws` | by the mode of `ws`: E: mode C; F: mode E, the pair vanishes; C: mode E, gain `b+1`, then `[1]2 [0]d` |
+| `[0]0 [0]0 [1]c+1` | mode C, then `[0]c` |
+| `[0]0 [0]0 [0]g+1`, or `[0]0 [0]0 [0]0 [1]` | **halt**: exactly four 0s, then a 1 |
+| `[0]0 [0]0 [0]0 [0]g` (five 0s or more) | mode F, a new wall `[1]1`, then `[0]g` |
+
+Here `d` is the gain that `ws` reports. The new mode C is the return right after a `000` pair met in normal mode, before it is known what stands to the left of the pair. At the left end the
+modes give: E: `a0 + 1 + d`; F: `0 [0]a0+1+d`; C: `0 [0]a0 [1]2 [0]d`. `vstep` is one visit.
+
+- `sweep_does`: the table, for every good word. `vstep_lands`: one visit follows `vstep`, and where `vstep` stops the machine halts.
+- `halts_iff_start`: **this machine halts from blank tape if and only if `vstep`, iterated from `w0`, stops at some visit.**
+- `halts_iff_180268`, `halts_iff_C`: the same for `1RB1LF_1RC0RA_0RD1RA_1RE1LA_0LA---_1RF0LD` (from `wE`) and `1RB1LC_0LC---_1RE1LD_1RD0LA_1RF0RC_0RA1RC` (from `wC`).
+
+`py/total_twin.py` (trusted) compares the map with the machine on 60,000 random words, cell by cell: all equal, 2,564 of them halts.
+
+## A fast run in Lean: no halt in 10^2000 steps (27 December 2026)
+
+**The program (`lean/Count.lean`).** Between two events (an annihilation, a `000` pair, an overflow) the word is a plain binary counter. `bk m ws` is the word
+after `m` counting visits: the carry `m` enters the first wall, half of it goes on to the next, and a gap loses one for each time its wall turns from `1` to
+`0`. `maxm ws` is the number of visits before the next event, found from the gaps in one pass. A move (`mstep`) makes all `maxm ws` visits at once, or one
+visit of any kind (`wfast`, the map `wstep` in one pass) if there are none. One move in two is an event, so the cost of a run does not depend on the
+number of visits: 10^1000 visits are 173,143 moves.
+
+**Proved (kernel).** `bk_ok`: the word `bk m ws` is reached in at least `6 m (a0 + m - 1)` steps, whenever the gaps suffice (`bok`), and they do for every m up to `maxm ws` (`maxm_ok`). `wfast_ok`: `wfast` agrees
+with `wstep`. `mrun_ok`, `far_ok`: if `k` moves are defined and the counted steps reach `B`, the machine does not halt in its first `B` steps. The start
+is any visit word that is reached, so the theorem serves all three machines with this table; `runs_rename` (`lean/Far.lean`) renames the states.
+
+| machine | 10^20 steps, kernel (`lean/Far.lean`) | 10^2000 steps, `native_decide` |
+|---|---|---|
+| `1RB0RE_0RC1RE_1RD1LE_0LE---_1RA1LF_1RF0LC` | `no_halt_kernel`, 1,269 moves | `no_halt_long`, `lean/FarLong.lean`, 173,143 moves |
+| `1RB1LF_1RC0RA_0RD1RA_1RE1LA_0LA---_1RF0LD` | `no_halt_kernel_180268`, 1,307 moves | `no_halt_long_180268`, `lean/FarLongE.lean`, 175,083 moves |
+| `1RB1LC_0LC---_1RE1LD_1RD0LA_1RF0RC_0RA1RC` | `no_halt_kernel_C`, 1,513 moves | `no_halt_long_C`, `lean/FarLongC.lean`, 176,023 moves |
+
+Each long run takes about seven minutes (`lean/check_far_long.sh`, or with one file name; not part of `check.sh`). In these runs the map is defined at every visit,
+so the words from which a halt could start do not occur. About 3,320 walls stand at the end. This goes past the Python run of `py/accel.py` (6.27*10^1199 steps), which stays as a
+second program.
 
 ## Pages
 
