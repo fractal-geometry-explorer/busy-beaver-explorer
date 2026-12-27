@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "negative",
+ "title": "1RB1LD_0RC1LE: remembering the left end is not enough",
+ "text": "All halting tapes found for this machine differ from its real tapes in the first few blocks. So rules were tried that remember the first four or five blocks and only list neighbours further in. A guided search shows that both allow a tape that halts. A rule with groups of four neighbours is still undecided. The machine stays open.",
+ "rests": "computation",
+ "machines": [
+  "1RB1LD_0RC1LE_1RD0LA_1RE0RF_1LF0LC_---1LB"
+ ]
+}

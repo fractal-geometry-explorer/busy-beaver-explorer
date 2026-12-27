@@ -212,9 +212,9 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>py/list_map.py</code> (<code>tape</code>, <code>halt</code>)</p>
       </div>
       <div class="card">
-        <h3>Two or three neighbouring blocks do not decide it</h3>
-        <p>Take only the tapes that start with <code>1^11</code> and allow one when all its groups of two neighbouring blocks have been seen before, with all long blocks counted as one kind. Such a rule can be grown from the shapes the run returns to, and it stops growing at 153 pairs. It then allows a tape that halts after 2,779 steps. With groups of three neighbours the same happens at 1,136 groups, with a halt after 4,287 steps. Every group was forced, so no rule of this kind with groups of two or three can prove that the machine runs forever. For groups of four the test found no halt but is not finished.</p>
-        <p class="where"><code>c/front_windows.cpp</code>, README</p>
+        <h3>Rules on a few neighbouring blocks do not decide it</h3>
+        <p>Take only the tapes that start with <code>1^11</code> and allow one when all its groups of two neighbouring blocks have been seen before, with all long blocks counted as one kind. Such a rule can be grown from the shapes the run returns to, and it stops growing at 153 pairs. It then allows a tape that halts after 2,779 steps. With groups of three neighbours the same happens at 1,136 groups, with a halt after 4,287 steps. Every group was forced, so no rule of this kind with groups of two or three can prove that the machine runs forever. Rules that also remember the first four or five blocks as a whole fail in the same way, with halts after 5,609 and 7,101 steps. For groups of four neighbours no halt was found in about 116 million tapes, but this rule is not decided.</p>
+        <p class="where"><code>c/front_windows.cpp</code>, <code>c/front_search.cpp</code>, README</p>
       </div>
     </div>
     <h3><span class="tag t-heur">heuristic</span> Evidence only</h3>
