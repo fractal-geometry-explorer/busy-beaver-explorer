@@ -731,12 +731,8 @@ After three rounds the largest weight still grows with the length (8.75 for 40 l
 
 *Conjecture: after six rounds the weight on the cells of such a stretch is at most C·2^−(old level), with C about 2, whatever its length.*
 
-What it would give: the part of a word in front of a cell is a chain of such stretches, one for each level, joined by single Vs. So
-after six rounds the weight in front of the cell would be about 2C·2^−m at most, where m is the lowest old height in front of it (behind the
-leading Vs). In 112,000 words of up to about 100 tokens, chosen by random improvement, it was at most 0.93·2^−m.
-By the bound for the losses, a round is defined if that weight is below 16/13. What would then remain is
-that m does not get small, the last fall of the word included; `py/floor.py` measures this. The conjecture does not say that the
-registers stay small: a stretch of the new word can run through several old levels, and g does grow along the run.
+The conjecture does not say that the registers stay small: a stretch of the new word can run through several old levels, and g does
+grow along the run. The next section proves it with 12 rounds and a larger constant, which is as good for the plan.
 
 How the weights were found and ruled out: the search with a stack was made about 30 times smaller (one to two million states) by dropping
 register values where the bound has room to spare, and by using that a large x-register comes with a large drop in weight. It then ended in words
@@ -745,6 +741,43 @@ that are real, up to a loss of 19 where 16 was allowed, and refitting the weight
     python3 py/sixrounds.py oneround
     python3 py/sixrounds.py follow VVKQVKVK
     python3 py/sixrounds.py search 6 40 60 1
+
+**Proved: after 12 rounds the weight is bounded, whatever the length (27 December, night).** Computed by a complete search over a finite automaton
+(`c/weight12.cpp`), with the short induction and the sum below by hand:
+
+> *Pieces without a gain.* Take a piece of a round word on which no token gained in the last 12 rounds. Its weight is at most
+> 64·2^−m, where m is the lowest height of the path on the piece. The piece may have any length.
+>
+> *All words.* Take a word, 12 rounds later, and a cell. Let m be the lowest height the old word has in front of this cell,
+> behind its leading Vs. The new weight in front of the cell, behind these Vs, is at most 85·2^−m.
+
+- *The search.* It uses the automata of `c/stretches.cpp`, for 12 rounds in a row, and asks for the heaviest run instead of asking whether losses go on.
+  Heights 0 to 3 above m are followed exactly. A part of the piece above height 3 is a shorter piece without a gain, so by induction it weighs at most
+  64·2^−4 in the scale of m. With this charge the heaviest run weighs 50.25, and a part that does not come down again
+  adds 4. That is 54.25 ≤ 64, so the induction closes, and 54.25 holds for all pieces. The last automaton has 2,226,417 states; the run takes under 10 minutes and 7 GB at most.
+  With fewer rounds it does not work: up to 11 rounds some cycle still carries weight.
+- *The height law* (`weight12 law`, all states): the path behind a new token is never below the lower end of its old token, plus 3 for each gain
+  in front of it. This holds in each round, so also over 12.
+- *The sum.* Cut the old word at the tokens where one of the 12 rounds has a gain. The piece behind the k-th cut lies at least 3k higher than the old
+  word did, so it weighs at most 54.25·2^−(m+3k). The old token at a cut writes at most 4 cells, and each round can have 3 cells
+  waiting, so it completes at most 40 cells of the new word. These hold at most 20 closing tokens, no lower than the old path plus the gains in front.
+  The sum over all k is at most (54.25 + 20)·8/7·2^−m < 85·2^−m.
+- *Checks.* States are joined by hash values and then compared edge by edge. A second program, written separately in Python, gives the same heaviest run,
+  36, in the smaller case `run 12 0 4`, and also finds weight on a cycle for every smaller number of rounds. In 40,000 random words the heaviest piece
+  weighs 3.8 and the height law holds.
+
+*What this gives.* The next round is defined if the weight in front of the last V is below 16/13, and 85·2^−7 is. So the part of a word that was already
+there 12 rounds ago can no longer do harm once its path stays at height 7 or more. No factor ρ < 1 is needed any more.
+
+*What is missing for non-halting.* First, that the path does stay up: `py/floor.py` finds that it rises by one every two rounds, but this is not proved.
+Second, the end of the word. The last V of a round word sits on cells that belonged to the last fall, or lay beyond the end, in the word before.
+Twelve rounds earlier this place is far beyond the end (more than 7,000 heights below it at round 36 of the run), where the old height says nothing.
+These parts have to be treated by themselves, as words that grow out of a fall.
+
+    g++ -O3 -std=c++17 -o weight12 c/weight12.cpp
+    ./weight12 run 12 3 64
+    ./weight12 law
+    ./weight12 check 20000 1
 
 What a proof needs is still the tree-automaton description proposed above: Im³ described by the subtree registers
 g and γ mod 2^k with bounded attributes, together with a bound of the form inner + descent < 1 on that description.
@@ -827,6 +860,7 @@ Open.
 - `py/onestep.py prove` / `check WORDS SEED`: in one round the weight in front of a cell grows by at most 2·2^−h (complete search, exact).
 - `py/sixrounds.py follow S [ROUNDS]` / `search ROUNDS LETTERS SECONDS SEED` / `oneround`: the weight on the cells of a stretch over several rounds; why weights by neighbours cannot shrink in every round.
 - `c/lowend.cpp`: `H X N G [list]`: every form of the last part of a round word, from height H down, if the part in front loses little.
+- `c/weight12.cpp`: `run 12 3 64`, a piece without a gain in 12 rounds weighs at most 64·2^−(lowest height); `law`, the height law; `check WORDS SEED`.
 - `c/stretches.cpp`: `run J [BITS HIGH]`, no stretch without a gain in 12 rounds keeps losing; `check WORDS SEED`.
 - `py/descent.py exhaustive L D` / `random N LMAX R SEED` / `hill D RESTARTS SEED`: at which round after an arbitrary start word a death can happen (0, 1 or 2 so far).
 - `py/potential.py rounds N` / `random N` / `laws N` / `margin N` / `structure N` / `psi N`: the potential σ and the sum Λ on the round words, the claim

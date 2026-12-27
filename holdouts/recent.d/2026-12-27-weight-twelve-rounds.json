@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "structure",
+ "title": "After 12 rounds the weight of a word is bounded, whatever its length",
+ "text": "For 1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC0LF_0LC--- and its three sisters, losses can stop the machine only if a certain weight of the round word reaches 16/13. It is now proved that 12 rounds later the weight in front of a cell is at most 85 times 2 to the minus lowest height of the old path there, for words of every length. So the older part of a word is harmless once its path stays at height 7. Still missing: that the path stays up, and the same for the end of the word, which is new in each round. The machines stay open.",
+ "rests": "computed (complete search over a finite automaton) and a short argument by hand",
+ "machines": [
+  "1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC0LF_0LC---"
+ ]
+}
