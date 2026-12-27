@@ -3,7 +3,8 @@
 usage: python3 py/left_end.py        (about 1 minute; needs g++)
 Runs c/breaks.cpp in mode 4: the real tape for 30,000,000 round trips, and a shortened tape for 5,000,000 with random
 words written in at the right.  Prints how far the bits beside the left-end counter agree, and from which birth on the
-first r letters repeat, with which period (seen over at least three periods; an observation, not a proof).
+first r letters repeat, with which period (seen over at least three periods and the last
+quarter of all births; an observation, not a proof).
 """
 import os
 import subprocess
@@ -26,13 +27,13 @@ def common(a, b):
     return n
 
 
-def period(seq, longest=2000):
-    """smallest p such that the end of seq has period p for more than three periods, and the birth where that starts"""
+def period(seq, longest=3000):
+    """smallest p such that the end of seq has period p, seen over three periods and a quarter of seq; and its start"""
     for p in range(1, longest):
         i = len(seq) - 1
         while i >= p and seq[i] == seq[i - p]:
             i -= 1
-        if len(seq) - 1 - i > 3 * p:
+        if len(seq) - 1 - i > max(2 * p, len(seq) // 4):
             return p, max(i + 1 - p, 0)
     return None
 
@@ -50,7 +51,7 @@ def main():
     print("three different random data:", n, "births, first",
           min(common(runs[0][i], r[i]) for r in runs[1:] for i in range(n)), "letters or more agree")
     print("births on the long run:", len(long))
-    for r in (20, 40, 54, 60, 80, 130, 200, 250):
+    for r in (20, 40, 54, 60, 80, 130, 200, 250, 270, 300, 400, 500, 600, 700):
         print("first", r, "letters: (period, from birth) =", period([x[:r] for x in long]))
 
 
