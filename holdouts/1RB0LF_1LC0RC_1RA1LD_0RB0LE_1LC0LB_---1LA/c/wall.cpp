@@ -229,7 +229,8 @@ struct Engine {
         return low;
     }
     void plain(const Big& N) {
-        size_t n = D.size(), m = min(n, N.bits() / 2 + 2); Big W; W.a.assign(m / 32 + 1, 0);
+        size_t n = D.size(), m = min(n, N.bits() / 2 + 2); while (m < n && D[n - m].w == W3) m++;  // a carry runs through all W3
+        Big W; W.a.assign(m / 32 + 1, 0);
         for (size_t j = 0; j < m; j++) if (D[n - 1 - j].w <= W3) W.a[j / 32] |= (u64)D[n - 1 - j].w << (2 * (j % 32));
         W.trim(); Big Z = W; Z.add(N);
         auto low2 = [&](size_t j) { return (int)((Z.shword(0, 2 * j) - W.shword(0, 2 * j)) & 3); };  // A_j mod 4

@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "structure",
+ "title": "A base-4 counter followed by a short list of rules",
+ "text": "This machine's tape is a row of blocks that shrink at fixed speeds, and the big changes come when one runs out. All kinds of these changes, away from the left end of the tape, now have a rule. The rules give every block length exactly in long comparisons with the machine itself, on its real tape and on more than 20,000 made-up ones. They follow the tape in minutes to more than 330,000 blocks and show longer and longer repeating patterns. The rules were measured, not proved, and they do not cover the left end, where a halt would happen. The machine stays open.",
+ "rests": "computation",
+ "machines": [
+  "1RB0LF_1LC0RC_1RA1LD_0RB0LE_1LC0LB_---1LA"
+ ]
+}

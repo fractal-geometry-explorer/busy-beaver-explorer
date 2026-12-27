@@ -331,12 +331,34 @@ asks for the rule of each exact sweep, which is derived from the machine as befo
   full round has been seen up to 85,015: a row of digits only 56 cycles apart now runs out.
 - *A simple rule for one kind of merge* (`maps`). Let a digit run out at cycle d with a run of 1 mod 4. Then every digit behind it that would run out at cycle t now runs out at **d + 4(t - d)**, and everything
   in front stays. This held in all 21 such merges after the first, for all digits behind (up to 4,633), to within 10^-9 of the time.
-- *The other merges.* In the other 26 merges the digit had a run of 3 mod 4 (18) or was born since the last merge (8). There the times also change to c + 4^s (t - c), but c and s change along the tape:
-  they are fixed on an evenly spaced stretch and change at irregular digits. The five merges of the period do this in the same way in every round.
 - *The tape is short to write down* (`stretches`). At cycle 80,066, 46 evenly spaced stretches hold 5,543 of 5,687 digits. In a stretch with spacing p, the run of digit i+1 is exactly
   4 times the run of digit i, plus p·4^i, minus 15,250,103.
 
-Still missing: which s and c an irregular digit gives in the second kind of merge. With that rule the whole tape could be followed as a few dozen stretches instead of thousands of digits.
+**Rules for every kind of merge** (`py/timer_rules.py`, `c/timers.cpp`). Give each digit the time it has left, in cycles. Between merges all times fall at the same speed. When digit z runs out,
+its run mod 4 decides what happens. The rules below leave out corrections of a few words, which are in the code and matter for the next runs mod 4.
+
+- *Run 1 mod 4.* Digit z goes away, and every time t behind it becomes 4t.
+- *Run 3 mod 4.* Digit z stalls, and everything in front of it stands still. The digits behind go on living by these same rules until digit z+1 is used up. If that took p cycles of their time, z and
+  z+1 go away, the digit in front of z loses 16p/3, and every time t behind becomes 16t. So one such merge can contain others, nested several deep.
+- *The digit in front is too short* (less than 16p/3 left). The stall ends when it is used up. It goes away together with z, and every time behind, that of z+1 too, becomes 16t. If the digit that went
+  away was itself being used up in a stall further out, that stall goes on with the next digit in its place.
+- *New digits.* The run behind the last wall grows as fast as a digit there would shrink. It is kept as a last digit with negative time.
+
+*Checks.* On the real tape the rules give every length of every digit, new ones included, after each of the first 14 merges (cycle 26,126, 1,896 digits). They give the end of all 49 merges computed with
+exact lengths. On 21,191 made-up tapes with short digits (742,544 cycles) every length was equal after every cycle; 52 more tapes stopped at a case the rules leave out: a stalled digit
+whose run is exactly 3, or a stall that starts within 16 words of the end of a cycle. The first places of the tape are not covered either. The rules were found by comparing tapes. They are not proved.
+
+*How far.* With the rules alone the 49 merges take under a second instead of an hour. The program reaches cycle 4,718,838 after 2,738 merges, with 331,817 digits, in about three minutes. It stops there because
+a deeply nested merge makes some times too large for its numbers, not because the machine halts. A decision that rounding could change would also stop it, and none did. The run does not look at the
+left end, where a halt would have to happen.
+
+*Periods.* Longer periods appear one after the other: 14 cycles, 8,476 cycles (5 merges), 75,516 cycles (44 merges) and 295,196 cycles (171 merges). The last one was seen for 8.5 rounds, from cycle 2,194,124 to the
+end of the run. The three shorter ones were each broken when an older digit ran out.
+
+*A correction.* The first version of `c/wall.cpp` lost a carry that runs through a long row of W3 walls above the number of sweeps skipped. The made-up tapes showed it, and the older Python program confirmed it
+in all cases tried. The merges reported above are not affected: the rules reproduce them, and the first 14 were run again with the corrected program. In 2.4 million single steps it now agrees with the Python program.
+
+Still missing: a proof of the rules, and a reason why the gap at the left end is never 11.
 
 **Rough odds.** If the gap c − 16a at the left end were spread evenly, each further merge at n cycles would hit 11 with chance about 1/(64n), so about 10^-26 is left after 5.6·10^24 cycles.
 
