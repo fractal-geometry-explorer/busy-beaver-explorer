@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "structure",
+ "title": "Two up/down counters: no halt in 2^1,000,000,000 and 2^1,700,000,000 steps",
+ "text": "1RB1LE_1RC0RB_1RD1LF_1LA0LC_1LD0LA_---0RE does not halt in its first 2^1,000,000,000 steps, and 1RB1LD_1RC0RB_1LA1RC_1LE0LA_1LF---_1LC--- not in its first 2^1,700,000,000. Lean had already tied each machine to a map on large numbers. A step of that map reads a few low digits and writes one new digit at the top, so the number can be kept as a queue of gaps, and 200 million steps take minutes. The bounds proved before were below 10^300 steps. Both machines stay open.",
+ "rests": "Lean with native_decide (no_halt_long); the map, the queue and the step count are proved in the kernel",
+ "machines": [
+  "1RB1LE_1RC0RB_1RD1LF_1LA0LC_1LD0LA_---0RE",
+  "1RB1LD_1RC0RB_1LA1RC_1LE0LA_1LF---_1LC---"
+ ]
+}

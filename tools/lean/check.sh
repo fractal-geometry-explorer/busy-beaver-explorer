@@ -101,6 +101,9 @@ build "$HERE" TM/RLEIff.lean
 # TM.Tiling (sweep transducers as checked tilings) is imported directly too.
 echo "== tools/lean/TM/Tiling.lean"
 build "$HERE" TM/Tiling.lean
+# TM.GapQueue (maps that read low digits and write one digit at the top, run with a queue) is imported directly too.
+echo "== tools/lean/TM/GapQueue.lean"
+build "$HERE" TM/GapQueue.lean
 # TM.Untouched (machines that can only halt on untouched tape) is imported directly too.
 echo "== tools/lean/TM/Untouched.lean"
 build "$HERE" TM/Untouched.lean

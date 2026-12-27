@@ -41,6 +41,7 @@ cc() {  # cc SRC_DIR FILE NAME
   fi
 }
 if (cd "$DIR" && grep -q "^import TM.DigitRun" $MODS); then cc "$HERE" TM/DigitRun.lean TM_DigitRun; fi
+if (cd "$DIR" && grep -q "^import TM.GapQueue" $MODS); then cc "$HERE" TM/GapQueue.lean TM_GapQueue; fi
 for f in Basic Fin CTL ListFrame Sync Insert Shield Resync Rounds RLE MapOrbit RSim MacroRules Tame MacroRun PdsExit DfaPair; do cc "$HERE" "TM/$f.lean" "TM_$f"; done
 cc "$HERE" TM.lean TM_all
 if (cd "$DIR" && grep -q "^import TM.FrontRun" $MODS); then for f in Push Front FrontRun FrontFar FrontStop; do cc "$HERE" "TM/$f.lean" "TM_$f"; done; fi

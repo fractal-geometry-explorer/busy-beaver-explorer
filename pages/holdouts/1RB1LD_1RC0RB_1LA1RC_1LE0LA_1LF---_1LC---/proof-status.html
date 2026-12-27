@@ -161,6 +161,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
     <div class="cards">
       <div class="card">
+        <h3>No halt in the first 2<sup>1,700,000,000</sup> steps (more than 10<sup>511,750,992</sup>)</h3>
+        <p>200 million rebuilds of the proved map with compiled code (5 minutes). A rebuild reads a few low digits of the up-counter and writes one digit 1 at the top, so the counter is kept as a short window of low digits and a queue of the gaps between the ones above it. Then a rebuild of an even N with m digits of V takes at least 2<sup>m</sup> steps, because V counts down from its largest value. The fast version of the map and this step count are proved in the kernel; the evaluation uses <code>native_decide</code>.</p>
+        <p class="where"><code>no_halt_long</code>, <code>lean/LongRun.lean</code>, <code>lean/check_long.sh</code>; <code>loc_sound</code>, <code>lean/Far.lean</code>; <code>even_lasts</code>, <code>lean/Count.lean</code>; <code>tools/lean/TM/GapQueue.lean</code></p>
+      </div>
+      <div class="card">
         <h3>No halt in the first 10<sup>7</sup> steps</h3>
         <p>The same run, evaluated by compiled code.</p>
         <p class="where"><code>blank_runs_native</code>, <code>lean/Blank.lean</code></p>
@@ -244,6 +249,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <h2 id="h-check">Check it yourself</h2>
     <pre><code>. /etc/profile.d/lean.sh      # after scripts/setup-lean.sh
 holdouts/1RB1LD_1RC0RB_1LA1RC_1LE0LA_1LF---_1LC---/lean/check.sh          # Machine, Blank, Rules (ticks), Rebuild (rebuild rules), Phase, FamBase, Carry + StepKit + Steps_* + Walk + WalkComplete (the rebuild is the closed map) + Orbit, OrbitRun (blank tape to s0, halts only if the orbit stops; 300 rebuilds, 2 min)
+holdouts/1RB1LD_1RC0RB_1LA1RC_1LE0LA_1LF---_1LC---/lean/check_long.sh     # the long run with compiled code (5 minutes, 5 GB)
 python3 holdouts/1RB1LD_1RC0RB_1LA1RC_1LE0LA_1LF---_1LC---/py/walk_check.py 18 20000      # the Lean walk rbW = W of py/map.py
 (cd holdouts/1RB1LD_1RC0RB_1LA1RC_1LE0LA_1LF---_1LC---/py &amp;&amp; python3 gen_start.py &amp;&amp; python3 gen_all_steps.py &amp;&amp; python3 gen_carry.py &gt; ../lean/Carry.lean)      # writes lean/Steps_start.lean, lean/Steps_0001h7.lean, lean/Carry.lean
 python3 holdouts/1RB1LD_1RC0RB_1LA1RC_1LE0LA_1LF---_1LC---/py/walk.py check 15          # the walk against the exact rebuild, every N &lt; 2^15 (30 s)

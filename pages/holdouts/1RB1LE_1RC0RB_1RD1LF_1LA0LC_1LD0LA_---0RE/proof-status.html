@@ -151,6 +151,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
     <div class="cards">
       <div class="card">
+        <h3>No halt in the first 2<sup>1,000,000,000</sup> steps (more than 10<sup>301,029,995</sup>)</h3>
+        <p>200 million rebuilds of the proved map with compiled code (12 minutes). A rebuild reads a few low digits of the up-counter and writes one digit 1 at the top, so the counter is kept as a short window of low digits and a queue of the gaps between the ones above it. Then a copy step with n digits of V takes at least 2<sup>n</sup> steps, because V counts down from its largest value. The fast version of the map and this step count are proved in the kernel; the evaluation uses <code>native_decide</code>.</p>
+        <p class="where"><code>no_halt_long</code>, <code>lean/LongRun.lean</code>, <code>lean/check_long.sh</code>; <code>loc_sound</code>, <code>lean/Far.lean</code>; <code>copy_lasts</code>, <code>lean/Count.lean</code>; <code>tools/lean/TM/GapQueue.lean</code></p>
+      </div>
+      <div class="card">
         <h3>No halt in the first 10<sup>7</sup> steps</h3>
         <p>The same run, evaluated by compiled code.</p>
         <p class="where"><code>blank_runs_native</code>, <code>lean/Blank.lean</code></p>
@@ -224,6 +229,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <h2 id="h-check">Check it yourself</h2>
     <pre><code>. /etc/profile.d/lean.sh      # after scripts/setup-lean.sh
 holdouts/1RB1LE_1RC0RB_1RD1LF_1LA0LC_1LD0LA_---0RE/lean/check.sh          # Machine, Blank, Rules (ticks), Phase, the rebuild (Junction ... RebuildComplete), 2 min + Orbit, OrbitRun (blank tape to s0, halts only if the orbit stops; 300 rebuilds, 1 min)
+holdouts/1RB1LE_1RC0RB_1RD1LF_1LA0LC_1LD0LA_---0RE/lean/check_long.sh     # the long run with compiled code (12 minutes, 5 GB)
 python3 holdouts/1RB1LE_1RC0RB_1RD1LF_1LA0LC_1LD0LA_---0RE/py/map.py check 100 40       # copy/eat shape of the macro map, random 40-digit counters (90 s)
 python3 holdouts/1RB1LE_1RC0RB_1RD1LF_1LA0LC_1LD0LA_---0RE/py/map.py small 9            # the same for every 9-digit counter
 python3 holdouts/1RB1LC_0RC0RB_1LD0LA_1LE---_1LF1RA_1LA1LC/py/gen_phase.py 1RB1LE_1RC0RB_1RD1LF_1LA0LC_1LD0LA_---0RE &gt; holdouts/1RB1LE_1RC0RB_1RD1LF_1LA0LC_1LD0LA_---0RE/lean/Phase.lean
