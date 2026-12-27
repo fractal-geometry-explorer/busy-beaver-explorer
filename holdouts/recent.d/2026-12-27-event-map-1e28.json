@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "structure",
+ "title": "No halt in 10^28 steps for the abacus machine",
+ "text": "The machine 1RB1LD_0RC0RF_1LC0LA_0LE1LD_1LA---_0RB0LF deals blocks of ones out by thirds. Lean now counts the steps of each move of its map and follows more than four billion moves. The machine does not halt in its first 10^28 steps. The proved bound was 10^12.",
+ "rests": "The event map and the step counts are checked by Lean's kernel, the long run by compiled code. It does not decide the machine.",
+ "machines": [
+  "1RB1LD_0RC0RF_1LC0LA_0LE1LD_1LA---_0RB0LF"
+ ]
+}

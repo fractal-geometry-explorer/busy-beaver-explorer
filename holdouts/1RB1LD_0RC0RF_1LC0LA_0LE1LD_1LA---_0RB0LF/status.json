@@ -12,7 +12,8 @@
  ],
  "asof": "Status as of 27 December 2026.",
  "verdict": [
-  "<b>The question is open; a halt now looks very unlikely.</b> The tape is a list of blocks of 1s, and the machine is a short list of rules on their sizes. Lean's kernel checks that the machine halts from blank tape exactly when that rule list, started from the blocks 7 and 2, stops, and that it stops only when the head, in state D, stands on a 0 with a block directly on each side. That needs small blocks side by side at the left end. Followed for 1.8&middot;10<sup>13</sup> visits of the left end the run does not halt, and since the first few hundred visits the blocks there have never again been small enough together: the closest approach gets wider as the tape grows. An earlier version of this page called a halt likely; that came from a fit that does not hold for blocks this small."
+  "<b>The question is open; a halt now looks very unlikely.</b> The tape is a list of blocks of 1s, and the machine is a short list of rules on their sizes. Lean's kernel checks that the machine halts from blank tape exactly when that rule list, started from the blocks 7 and 2, stops, and that it stops only when the head, in state D, stands on a 0 with a block directly on each side. That needs small blocks side by side at the left end. Followed for 1.8&middot;10<sup>13</sup> visits of the left end the run does not halt, and since the first few hundred visits the blocks there have never again been small enough together: the closest approach gets wider as the tape grows. An earlier version of this page called a halt likely; that came from a fit that does not hold for blocks this small.",
+  "Lean proves that the machine does not halt in its first 10<sup>28</sup> steps (compiled code; 10<sup>12</sup> by the kernel alone)."
  ],
  "halting_odds": {
   "asof": "27 December 2026",
@@ -97,6 +98,18 @@
   },
   {
    "level": "kernel",
+   "title": "Step counts for the event map",
+   "text": "A block of about 3j ones is dealt in j deals, and these take at least 6j<sup>2</sup> steps. The map with this bound added up is proved for every list. The kernel alone follows 17,000 visits, so the machine does not halt in its first 10<sup>12</sup> steps.",
+   "where": "<code>visitC_sound</code>, <code>no_halt_12</code>, <code>lean/Cost.lean</code>"
+  },
+  {
+   "level": "native",
+   "title": "No halt in the first 10<sup>28</sup> steps",
+   "text": "With compiled code Lean follows 2<sup>32</sup> visits of the left end, in eight pieces, and adds up the step bounds. They come to 1.02&middot;10<sup>28</sup>.",
+   "where": "<code>no_halt_28</code>, <code>lean/Long.lean</code> (<code>check_long.sh</code>); the lists between the pieces from <code>c/pieces.c</code>"
+  },
+  {
+   "level": "kernel",
    "title": "A later value 5 halts",
    "text": "If the dealing meets a block of value 5 after the first block, the head comes back in state E onto a 1 and the machine halts. This covers the lists that begin 4, 3 or 7, 1 or 1, 5, and 4, 2, 3. So if the map from the list 7, 2 ever reaches such a list, the machine halts from blank tape.",
    "where": "<code>C_five_halts</code>, <code>visitHalts_sound</code>, <code>halts_of_reach</code> in <code>lean/EventMap.lean</code>"
@@ -141,6 +154,7 @@
  "check": [
   ". /etc/profile.d/lean.sh      # after scripts/setup-lean.sh",
   "holdouts/1RB1LD_0RC0RF_1LC0LA_0LE1LD_1LA---_0RB0LF/lean/check.sh",
+  "holdouts/1RB1LD_0RC0RF_1LC0LA_0LE1LD_1LA---_0RB0LF/lean/check_long.sh   # 6 minutes on four cores",
   "python3 holdouts/1RB1LD_0RC0RF_1LC0LA_0LE1LD_1LA---_0RB0LF/py/complete.py check",
   "g++ -O2 -o halt_rate holdouts/1RB1LD_0RC0RF_1LC0LA_0LE1LD_1LA---_0RB0LF/c/halt_rate.cpp && ./halt_rate real 28    # 10 seconds",
   "gcc -O2 -o triage tools/c/triage.c && ./triage 1RB1LD_0RC0RF_1LC0LA_0LE1LD_1LA---_0RB0LF 1000000000",
@@ -219,6 +233,16 @@
      "<p>At the end the first block gets one more; a first block of 2 vanishes. Blocks past the end of the list count as 0. For example 16, 77, 91, 182, 2 becomes 7, 29, 149, 184, 2. Lean's kernel checks that the machine does exactly this wherever no value after the first is 2, 3 or 5 (<code>visit_sound</code>), starting from the list 7, 2 at step 66.</p>",
      "<p>It also checks one way to halt: if a value after the first is 5, the head comes back in state E onto a 1 and the machine stops. That needs two small blocks side by side at the left end, such as 4 then 3, or 7 then 1.</p>",
      "<p>Does the run get there? The lists this map leaves out, those with small blocks, are covered by a longer rule list, also proved in Lean: the machine halts exactly when that list stops (<code>halts_iff</code>). For that the first two blocks must be small together. When a new first block has at most 124 ones, the second would have to have at most 79. In the first 2<sup>8</sup> visits it once had 6; up to 2<sup>16</sup> visits it had at least 97 after that, and between 2<sup>28</sup> and 2<sup>32</sup> visits at least 17,023. So a halt looks very unlikely. That is a measurement, not a proof.</p>"
+    ]
+   },
+   {
+    "id": "long",
+    "eyebrow": "27 December 2026",
+    "heading": "Four billion visits, 10^28 steps",
+    "html": [
+     "<p>One visit of the left end changes a few numbers in the list of blocks. The machine needs many steps for it, because the head runs back and forth through every block that it deals out. A block of 3,000 ones already takes about 6 million steps.</p>",
+     "<p>Lean now counts these steps along with the map. It follows more than four billion visits. Together they stand for more than 10<sup>28</sup> steps, and the machine does not halt in them.</p>",
+     "<p>This is a long run and not a proof that the machine never halts. The tape is still only a few blocks of ones, and nothing yet excludes that two small blocks meet at the left end later.</p>"
     ]
    },
    {
