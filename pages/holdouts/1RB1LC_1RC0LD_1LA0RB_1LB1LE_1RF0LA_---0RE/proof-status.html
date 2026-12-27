@@ -83,12 +83,12 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB1LC_1RC0LD_1LA0RB_1LB1LE_1RF0LA_---0RE</p>
     <p class="stand cryptid"><b>Open: a cryptid</b><span>Its halting is thought to come down to a Collatz-like question that no known method decides (the community's label, not a result).</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.</p>
-    <p class="asof">Status as of 4 December 2026.</p>
+    <p class="asof">Status as of 27 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
-      <p><b>The question is open, but it is now a question about numbers.</b> Lean proves (kernel only) that the machine halts from blank tape <i>if and only if</i> the orbit of 22 under an explicit map reaches a halt: <code>halts_iff</code> in <code>lean/Orbit.lean</code>. The map is N &rarr; 3N + 24 + 6j &minus; 20&middot;2<sup>j</sup>, and it halts exactly when the remainder m<sub>j</sub> = N + 10 &minus; 10&middot;2<sup>j</sup> + 2j is 0. 10<sup>6</sup> rounds of the map do not halt; no residue class rules a halt out, and the chance of a halt later is heuristically below 10<sup>&minus;200000</sup>.</p>
+      <p><b>The question is open, but it is now a question about numbers.</b> Lean proves (kernel only) that the machine halts from blank tape <i>if and only if</i> the orbit of 22 under an explicit map reaches a halt: <code>halts_iff</code> in <code>lean/Orbit.lean</code>. The map is N &rarr; 3N + 24 + 6j &minus; 20&middot;2<sup>j</sup>, and it halts exactly when the remainder m<sub>j</sub> = N + 10 &minus; 10&middot;2<sup>j</sup> + 2j is 0. 10<sup>6</sup> rounds of the map do not halt; no residue class rules a halt out, and the chance of a halt later is heuristically below 10<sup>&minus;200000</sup>. Lean also proves that a halt takes more than 2<sup>10,000,000,000</sup> steps, by walking backwards from each halting value with remainders (compiled code; 2<sup>20,000</sup> by the kernel alone).</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -159,6 +159,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>From blank tape the machine reaches <code>D&gt; 10 1^22</code> after 208 steps, and it halts from blank tape if and only if some <code>orbit i = none</code>, where <code>orbit</code> iterates <code>next N = phase 1 N</code> from 22.</p>
         <p class="where"><code>halts_iff</code>, <code>lean/Orbit.lean</code> (axioms: propext, Classical.choice, Quot.sound)</p>
       </div>
+      <div class="card">
+        <h3>No halt in the first 2<sup>20,000</sup> steps, by walking backwards</h3>
+        <p>A halt is a landing of the number n on some h<sub>t</sub> = 5&middot;2<sup>t</sup> &minus; t &minus; 6. Before each number there is at most one other, and remainders mod powers of 3 say whether there is one. Lean proves that this walk back is right, and runs it from every h<sub>t</sub> with 600 &le; t &lt; 20,000: it always ends within 101 steps, too soon to reach the start. A landing on a later h<sub>t</sub> needs a tape with more than 2<sup>t</sup> cells.</p>
+        <p class="where"><code>no_halt_20000</code>, <code>halt_late</code>, <code>lean/Late.lean</code>; <code>landing</code>, <code>tools/lean/TM/PowSieve.lean</code></p>
+      </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
     <div class="cards">
@@ -172,6 +177,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>The accelerated simulator of <code>tools/lean/TM/RSim.lean</code>, in which every move is proved (runs of a word, crossing rules checked by a run of the machine, and jumps over many periods, each checked by running one period symbolically with the counts as linear forms), runs from blank tape past 10<sup>214</sup> steps without a halt. The theorem is <code>run_ok</code>: if the run accounts for N steps, the machine makes N steps from blank tape. Evaluated by <code>native_decide</code> with compiled code loaded (<code>lean/check_big.sh</code>). This is a bounded run and says nothing about later steps.</p>
         <p class="where"><code>rsim_long</code>, <code>lean/RSimLong.lean</code> (<code>lean/check_big.sh</code>)</p>
       </div>
+      <div class="card">
+        <h3>No halt in the first 2<sup>10,000,000,000</sup> steps</h3>
+        <p>The same for every t below ten billion, with compiled code (one run shared by the three machines of this table, a few minutes on 4 cores). The bound has more than three billion digits.</p>
+        <p class="where"><code>no_halt_long</code>, <code>lean/Long.lean</code>, <code>lean/check_long.sh</code>; <code>clear_all</code>, <code>tools/lean/PowSieve</code></p>
+      </div>
     </div>
     <h3><span class="tag t-comp">trusted</span> Computed, not proved</h3>
     <div class="cards">
@@ -182,7 +192,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
       </div>
       <div class="card">
         <h3>The closed form of the map, checked against the machine</h3>
-        <p>With j the number of doublings (the least j &ge; 1 with 20&middot;2<sup>j</sup> &gt; N + 12 + 2j), the remainder is m = N + 10 &minus; 10&middot;2<sup>j</sup> + 2j and N' = 3N + 24 + 6j &minus; 20&middot;2<sup>j</sup>. The C program runs the machine from every even N from 8 to 3000 and agrees with this formula every time, including the halts at N = 8, 26, 64, 142, 300, 618, 1256, 2534 (the values N = 10&middot;2<sup>j</sup> &minus; 2j &minus; 10).</p>
+        <p>With j the number of doublings (the least j &ge; 1 with 20&middot;2<sup>j</sup> &gt; N + 12 + 2j), the remainder is m = N + 10 &minus; 10&middot;2<sup>j</sup> + 2j and N' = 3N + 24 + 6j &minus; 20&middot;2<sup>j</sup>. The C program runs the machine from every even N from 8 to 3000 and agrees with this formula every time, including the halts at N = 8, 26, 64, 142, 300, 618, 1256, 2534 (the values N = 10&middot;2<sup>j</sup> &minus; 2j &minus; 10). The formula is also proved in Lean for every N (<code>next_closed</code>, <code>next_halt</code>, <code>lean/Closed.lean</code>).</p>
         <p class="where"><code>c/check_map.c</code>, <code>py/orbit.py</code></p>
       </div>
       <div class="card">
@@ -235,7 +245,8 @@ PYTHONPATH=tools/py python3 holdouts/1RB1LC_1RC0LD_1LA0RB_1LB1LE_1RF0LA_---0RE/p
 python3 holdouts/1RB1LC_1RC0LD_1LA0RB_1LB1LE_1RF0LA_---0RE/py/orbit.py 1000000
 gcc -O2 -o check_map holdouts/1RB1LC_1RC0LD_1LA0RB_1LB1LE_1RF0LA_---0RE/c/check_map.c &amp;&amp; ./check_map 8 3000 2
 holdouts/1RB1LC_1RC0LD_1LA0RB_1LB1LE_1RF0LA_---0RE/lean/check_big.sh
-python3 tools/py/tame_witnesses.py check 5 1 7 1000</code></pre>
+python3 tools/py/tame_witnesses.py check 5 1 7 1000
+holdouts/1RB1LC_1RC0LD_1LA0RB_1LB1LE_1RF0LA_---0RE/lean/check_long.sh   # 6 to 10 minutes on 4 cores</code></pre>
   </section>
   <footer>
     <p>Built by <code>tools/pages/build_status.py</code> from <code>holdouts/1RB1LC_1RC0LD_1LA0RB_1LB1LE_1RF0LA_---0RE/status.json</code>; edit that file and rebuild rather than editing this page.</p>

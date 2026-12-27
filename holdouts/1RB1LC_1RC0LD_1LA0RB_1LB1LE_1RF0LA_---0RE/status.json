@@ -10,9 +10,9 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 4 December 2026.",
+ "asof": "Status as of 27 December 2026.",
  "verdict": [
-  "<b>The question is open, but it is now a question about numbers.</b> Lean proves (kernel only) that the machine halts from blank tape <i>if and only if</i> the orbit of 22 under an explicit map reaches a halt: <code>halts_iff</code> in <code>lean/Orbit.lean</code>. The map is N &rarr; 3N + 24 + 6j &minus; 20&middot;2<sup>j</sup>, and it halts exactly when the remainder m<sub>j</sub> = N + 10 &minus; 10&middot;2<sup>j</sup> + 2j is 0. 10<sup>6</sup> rounds of the map do not halt; no residue class rules a halt out, and the chance of a halt later is heuristically below 10<sup>&minus;200000</sup>."
+  "<b>The question is open, but it is now a question about numbers.</b> Lean proves (kernel only) that the machine halts from blank tape <i>if and only if</i> the orbit of 22 under an explicit map reaches a halt: <code>halts_iff</code> in <code>lean/Orbit.lean</code>. The map is N &rarr; 3N + 24 + 6j &minus; 20&middot;2<sup>j</sup>, and it halts exactly when the remainder m<sub>j</sub> = N + 10 &minus; 10&middot;2<sup>j</sup> + 2j is 0. 10<sup>6</sup> rounds of the map do not halt; no residue class rules a halt out, and the chance of a halt later is heuristically below 10<sup>&minus;200000</sup>. Lean also proves that a halt takes more than 2<sup>10,000,000,000</sup> steps, by walking backwards from each halting value with remainders (compiled code; 2<sup>20,000</sup> by the kernel alone)."
  ],
  "halting_odds": {
   "asof": "6 December 2026",
@@ -103,7 +103,7 @@
   {
    "level": "trusted",
    "title": "The closed form of the map, checked against the machine",
-   "text": "With j the number of doublings (the least j &ge; 1 with 20&middot;2<sup>j</sup> &gt; N + 12 + 2j), the remainder is m = N + 10 &minus; 10&middot;2<sup>j</sup> + 2j and N' = 3N + 24 + 6j &minus; 20&middot;2<sup>j</sup>. The C program runs the machine from every even N from 8 to 3000 and agrees with this formula every time, including the halts at N = 8, 26, 64, 142, 300, 618, 1256, 2534 (the values N = 10&middot;2<sup>j</sup> &minus; 2j &minus; 10).",
+   "text": "With j the number of doublings (the least j &ge; 1 with 20&middot;2<sup>j</sup> &gt; N + 12 + 2j), the remainder is m = N + 10 &minus; 10&middot;2<sup>j</sup> + 2j and N' = 3N + 24 + 6j &minus; 20&middot;2<sup>j</sup>. The C program runs the machine from every even N from 8 to 3000 and agrees with this formula every time, including the halts at N = 8, 26, 64, 142, 300, 618, 1256, 2534 (the values N = 10&middot;2<sup>j</sup> &minus; 2j &minus; 10). The formula is also proved in Lean for every N (<code>next_closed</code>, <code>next_halt</code>, <code>lean/Closed.lean</code>).",
    "where": "<code>c/check_map.c</code>, <code>py/orbit.py</code>"
   },
   {
@@ -131,6 +131,20 @@
    "where": ""
   },
   {
+   "level": "kernel",
+   "title": "No halt in the first 2<sup>20,000</sup> steps, by walking backwards",
+   "text": "A halt is a landing of the number n on some h<sub>t</sub> = 5&middot;2<sup>t</sup> &minus; t &minus; 6. Before each number there is at most one other, and remainders mod powers of 3 say whether there is one. Lean proves that this walk back is right, and runs it from every h<sub>t</sub> with 600 &le; t &lt; 20,000: it always ends within 101 steps, too soon to reach the start. A landing on a later h<sub>t</sub> needs a tape with more than 2<sup>t</sup> cells.",
+   "where": "<code>no_halt_20000</code>, <code>halt_late</code>, <code>lean/Late.lean</code>; <code>landing</code>, <code>tools/lean/TM/PowSieve.lean</code>",
+   "hand": true
+  },
+  {
+   "level": "native",
+   "title": "No halt in the first 2<sup>10,000,000,000</sup> steps",
+   "text": "The same for every t below ten billion, with compiled code (one run shared by the three machines of this table, a few minutes on 4 cores). The bound has more than three billion digits.",
+   "where": "<code>no_halt_long</code>, <code>lean/Long.lean</code>, <code>lean/check_long.sh</code>; <code>clear_all</code>, <code>tools/lean/PowSieve</code>",
+   "hand": true
+  },
+  {
    "level": "open",
    "title": "Does the orbit of 22 ever reach m = 0?",
    "text": "Not known: a Collatz-like question about the map above (a cryptid in the bbchallenge sense).",
@@ -151,7 +165,8 @@
   "python3 holdouts/1RB1LC_1RC0LD_1LA0RB_1LB1LE_1RF0LA_---0RE/py/orbit.py 1000000",
   "gcc -O2 -o check_map holdouts/1RB1LC_1RC0LD_1LA0RB_1LB1LE_1RF0LA_---0RE/c/check_map.c && ./check_map 8 3000 2",
   "holdouts/1RB1LC_1RC0LD_1LA0RB_1LB1LE_1RF0LA_---0RE/lean/check_big.sh",
-  "python3 tools/py/tame_witnesses.py check 5 1 7 1000"
+  "python3 tools/py/tame_witnesses.py check 5 1 7 1000",
+  "holdouts/1RB1LC_1RC0LD_1LA0RB_1LB1LE_1RF0LA_---0RE/lean/check_long.sh   # 6 to 10 minutes on 4 cores"
  ],
  "explainer": {
   "lede": "Nobody knows, but the question is now about numbers. Started on a blank tape, this machine runs in rounds; each round reads a number N off the tape and writes a bigger one, and Lean proves that the machine halts exactly when one round finds a remainder of 0. This page shows how a round works, the map it computes, and why a halt looks hopeless.",
@@ -163,8 +178,8 @@
    },
    {
     "level": "native",
-    "value": "10<sup>214</sup> steps",
-    "text": "No halt, proved in Lean by the checked accelerated simulator (compiled evaluation)."
+    "value": "2<sup>10,000,000,000</sup> steps",
+    "text": "No halt, proved in Lean by walking backwards from every possible halting value with remainders; 2<sup>20,000</sup> steps by the kernel alone."
    },
    {
     "level": "kernel",
@@ -231,6 +246,14 @@
     ]
    },
    {
+    "id": "backwards",
+    "eyebrow": "How far it is safe",
+    "heading": "Walking backwards from a halt",
+    "html": [
+     "<p>Instead of following the run forwards, start from a halting value h<sub>t</sub> = 5&middot;2<sup>t</sup> &minus; t &minus; 6 and ask which number came before it. There is at most one, (x + 10&middot;2<sup>k</sup> &minus; 3k &minus; 14) / 3, and one time in three it is not a whole number, so there is none.</p><p>This needs only the remainder of 2<sup>t</sup> after division by a power of 3, never the huge number itself. Lean proves that the shortcut is right and tries every t from 600 up to ten billion. Each walk ends within 101 steps, while a run from the small start would need far more steps to get that high. So no halt happens before the tape has more than 2<sup>10,000,000,000</sup> cells.</p><p>It does not settle the machine: nobody knows how to rule out a long walk for every t at once. That is a question about the base-3 digits of powers of two.</p>"
+    ]
+   },
+   {
     "id": "shape",
     "eyebrow": "First look",
     "heading": "The shape of the run",
@@ -253,6 +276,6 @@
    }
   ]
  },
- "summary": "Collatz-like doubling counter: halts iff the remainder m of a doubling phase is ever exactly 0; the reduction to a map on numbers is proved in Lean. Deepest run so far: no halt in 1.55&middot;10<sup>3,084</sup> steps (region-memo accelerator). Accelerated run: no halt in 3.01e30105 steps.",
+ "summary": "Collatz-like doubling counter: halts iff the remainder m of a doubling phase is ever exactly 0; the reduction to a map on numbers is proved in Lean. Deepest run so far: no halt in 1.55&middot;10<sup>3,084</sup> steps (region-memo accelerator). Accelerated run: no halt in 3.01e30105 steps. Proved in Lean by a backward walk on remainders: no halt in the first 2<sup>10,000,000,000</sup> steps (compiled code).",
  "decision": "open"
 }
