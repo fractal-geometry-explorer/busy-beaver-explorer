@@ -12,7 +12,8 @@
  ],
  "asof": "Status as of 27 December 2026.",
  "verdict": [
-  "<b>Open, Collatz-like.</b> Between resets the machine is a plain bouncer, and Lean proves that every reset starts from a tape <code>1 1 0 (10)<sup>y</sup></code> and runs ternary rounds (the middle block grows 2, 8, 26, 80, &hellip;). How a reset ends (rounds nested inside gaps of 0s) is read off runs, not proved. Resets from y = 1461, 3158 and 5834 halt (no other y &lt; 3000); the orbit from blank tape (4, 38, 55, 144, &hellip;, 19656, 39352) avoids them as far as it has been followed. Since 27 December 2026 Lean proves that this run does not halt in the first 10<sup>20000</sup> steps."
+  "<b>Open, Collatz-like.</b> Between resets the machine is a plain bouncer, and Lean proves that every reset starts from a tape <code>1 1 0 (10)<sup>y</sup></code> and runs ternary rounds (the middle block grows 2, 8, 26, 80, &hellip;). How a reset ends (rounds nested inside gaps of 0s) is read off runs, not proved. Resets from y = 1461, 3158 and 5834 halt (no other y &lt; 3000); the orbit from blank tape (4, 38, 55, 144, &hellip;, 19656, 39352) avoids them as far as it has been followed. Since 27 December 2026 Lean proves that this run does not halt in the first 10<sup>20000</sup> steps.",
+  "<b>Few sizes of a block of zeros can halt the machine, and that is proved.</b> Of the sizes up to 10<sup>10000</sup>, fewer than one in 10<sup>9993</sup> can halt it before the zeros are nearly used up (Lean, compiled code). The theorem does not say which sizes the real run makes."
  ],
  "halting_odds": {
   "asof": "8 December 2026",
@@ -23,7 +24,7 @@
   "route": "proof",
   "target": "exact",
   "model": "Each distinct block of zeros halts the machine exactly when its size is c + 2 for a restart or spawn point c of one fixed run T; a size of d digits hits with chance about 10^-d.",
-  "proof": "Two growing numbers must coincide exactly; no congruence can exclude that, so a proof needs control of sizes along a chaotic orbit (Collatz-hard).",
+  "proof": "Two growing numbers must coincide exactly; no congruence can exclude that, so a proof needs control of sizes along a chaotic orbit (Collatz-hard). Lean proves that at most 1,288,944 of the sizes of a block of zeros up to 10^10000 can halt (sizes_10000); nothing is proved about the sizes the run makes.",
   "basis": "reused from the mirrored, renamed table 1RB0RF_1LC0RA_1LD1LB_0LE---_1LA0LA_1RE1LD (its halting_odds; halts_iff_blocks applies here, kernel); this run followed by the shared block rules for 3,710 cycles to about 10^4196 steps with no halting size; reset halting values y = 1461, 3158, 5834 below 6,000",
   "confidence": "medium"
  },
@@ -136,6 +137,18 @@
    "where": "<code>long_run_mirrorE</code>, <code>lean/LongBound.lean</code> of <code>holdouts/1RB0RF_1LC0RA_1LD1LB_0LE---_1LA0LA_1RE1LD</code>, <code>check_long.sh</code>"
   },
   {
+   "level": "kernel",
+   "title": "Few sizes of a block of zeros halt",
+   "text": "A fresh head block on s zeros follows one fixed run as long as the zeros last. At each place c where a rule of that run needs 5 or 8 zeros at once, the size c + 2 halts, on every word that ends in a 1. Every size that is not among the 8 after such a place is safe: all but one or two of the zeros are used up without a halt, whatever the word on the left is. Up to 4,000 exactly the 11 known sizes 2, 28, 74, ..., 3391 give such places; up to 10<sup>12</sup> there are 55, so at most 440 sizes are not safe. The theorem is about the run of the mirrored table, which this machine follows from state E. It counts sizes and does not decide the machine.",
+   "where": "<code>Cover.few</code>, <code>Cover.some_halt</code>, <code>small_halt</code>, <code>small_safe</code>, <code>fatal_spawn</code>, <code>sizes_12</code>, <code>holdouts/1RB0RF_1LC0RA_1LD1LB_0LE---_1LA0LA_1RE1LD/lean/Sizes.lean</code>"
+  },
+  {
+   "level": "native",
+   "title": "Few sizes up to 10<sup>10000</sup>",
+   "text": "Of the sizes up to 10<sup>40</sup>, 403 halt and at most 3,224 are not proved safe. Of the sizes up to 10<sup>10000</sup>, 161,118 halt and at most 1,288,944 are not proved safe, fewer than one in 10<sup>9993</sup>.",
+   "where": "<code>sizes_40</code>, <code>sizes_10000</code>, <code>holdouts/1RB0RF_1LC0RA_1LD1LB_0LE---_1LA0LA_1RE1LD/lean/SizesLong.lean</code> (<code>check_long.sh</code>)"
+  },
+  {
    "level": "open",
    "title": "Does it halt from blank tape?",
    "text": "Not known: whether the reset orbit ever reaches a halting y. The end of the top-level rounds is a theorem, including when a reset is over; what is not in Lean is the nested phase that follows a nested start N(P, M), so the reset map is a theorem only on the resets that do not nest. <b>Next step (5 December 2026).</b> The only gap in the reset map is the nested phase after a nested start N(P, M): prove that phase in Lean and the reset map becomes a theorem on every reset, so the orbit from blank tape (now past y = 39352) can be followed by the map alone, checking each y against the halting values 1461, 3158, 5834 and any larger ones the map finds. The busycoq reduction of the same machine with renamed states (<code>verify/M_1RB1RE_0RC---_1RD0RD_1LE0LF_1RA0LD_1LC1RB.v</code>, compiled here) has 28 macro rules and is a check on the nested phase. 1RB0RF_1LC0RA_1LD1LB_0LE---_1LA0LA_1RE1LD has the same table and should get the same map.",
@@ -153,7 +166,7 @@
   "holdouts/1RB0RB_1LC0LF_1RD0LB_1RE1RC_0RA---_1LA1RE/lean/check.sh",
   "gcc -O2 -o triage tools/c/triage.c && ./triage 1RB0RB_1LC0LF_1RD0LB_1RE1RC_0RA---_1LA1RE 1000000000",
   "gcc -O2 -o nq holdouts/1RB0RB_1LC0LF_1RD0LB_1RE1RC_0RA---_1LA1RE/c/nq.c && ./nq 1RB0RB_1LC0LF_1RD0LB_1RE1RC_0RA---_1LA1RE 2 0 3000 | grep -v ' Q '",
-  "holdouts/1RB0RF_1LC0RA_1LD1LB_0LE---_1LA0LA_1RE1LD/lean/check_long.sh   # about 3 minutes, 5 GB of memory"
+  "holdouts/1RB0RF_1LC0RA_1LD1LB_0LE---_1LA0LA_1RE1LD/lean/check_long.sh   # about 4 minutes, 5 GB of memory"
  ],
  "explainer": {
   "lede": "Probably not, but nobody can prove it: a bouncer that rebuilds its tape at rare resets, and a few resets lead to a halt.",
@@ -264,6 +277,17 @@
      "<p>Every block of zeros is born in the same way, with a fresh small head block beside it. What happens next does not depend on the size of the block until its zeros run out. So one run on endless zeros, kept in a log, tells what becomes of every block.</p>",
      "<p>On a long row of 01 the head block starts again and again, each time three times as big. All of these restarts are one step as well.</p>",
      "<p>Lean proves both jumps for every size. With them the machine is followed for more than 10<sup>20000</sup> steps in about a minute. It does not halt there, but nothing here says that it never will.</p>"
+    ]
+   },
+   {
+    "id": "few",
+    "eyebrow": "27 December 2026",
+    "heading": "Few sizes of a block of zeros halt",
+    "html": [
+     "<p>The head works inside blocks of zeros, and every such block starts in the same way. So the size of the block alone decides how its life ends. One can go through all sizes and ask which of them halt the machine.</p>",
+     "<p>Lean follows one run on an endless block of zeros and notes each place where a rule needs several zeros at once. If a block has exactly two zeros left at such a place, the machine halts. The first halting sizes are 2, 28, 74, 114 and 288. If a block does not end within eight zeros after such a place, it is used up without a halt, except for its last one or two zeros.</p>",
+     "<p>These places are rare. Of the sizes up to 10<sup>10000</sup>, 161,118 halt for sure and at most 1,288,944 can halt. That is fewer than one in 10<sup>9993</sup>.</p>",
+     "<p>This counts sizes. The real run makes one definite list of sizes, and no proof says that a halting size never comes.</p>"
     ]
    },
    {

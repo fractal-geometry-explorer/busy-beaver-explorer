@@ -292,6 +292,28 @@ exactly a halting size, so the odds of the section above do not change, and a lo
 holdouts/1RB0RF_1LC0RA_1LD1LB_0LE---_1LA0LA_1RE1LD/lean/check_long.sh   # about 3 minutes, 5 GB of memory
 ```
 
+## Few sizes of a block of zeros halt (27 December 2026)
+
+Every block of zeros starts with a fresh head block on it and lives the beginning of the run T (two sections above). So one can ask, for **every size s**, how that life ends. `lean/Sizes.lean`
+(kernel) answers this with a list of the *places* c, the zeros T has used when a rule needs 5 or 8 of them at once (a restart or a spawn):
+
+* **At every place c the size c + 2 halts**, whatever the word on the left is, if it ends in a 1 (`Cover.some_halt`). For the spawns this uses a new rule, `fatal_spawn`:
+  the head meets the 1 behind the two zeros after 6q + 14 steps.
+* **All sizes that are not among the 8 after a place are safe** (`Cover.few`): the machine uses up all but one or two of the zeros without a halt, and its head block still has ones
+  (`Safe`). This holds for every word on the left. What happens after that depends on the word.
+
+| sizes up to | halting for sure | not proved safe (the halting ones included) | Lean |
+|---|---|---|---|
+| 4,000 | the 11 sizes 2, 28, 74, 114, 288, 622, 715, 772, 1044, 1209, 3391 | at most 88 | `small_halt`, `small_safe`, kernel |
+| 10^12 | 55 | at most 440 | `sizes_12`, kernel |
+| 10^40 | 403 | at most 3,224 | `sizes_40`, compiled code |
+| 10^10000 | 161,118 | at most 1,288,944 | `sizes_10000`, compiled code |
+
+So of the sizes up to 10^10000 fewer than one in 10^9993 can halt the machine before its zeros are nearly used up. The 11 sizes are those that direct runs of the machine found (`c/gapdirect.c`), and 403
+is the number of restarts and spawns below 10^40 that `py/tgram.py` found.
+
+This counts sizes. It does not say which sizes the real run makes, so the three machines with this table stay open: a block of a halting size may still come.
+
 ## For later
 
 * A decision. The only halting round start found among small words is a stretch of exactly two zeros after a `1`
