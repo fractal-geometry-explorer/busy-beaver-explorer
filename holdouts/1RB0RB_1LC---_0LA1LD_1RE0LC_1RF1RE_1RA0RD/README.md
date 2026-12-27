@@ -61,6 +61,28 @@ None closes. Each reaches a halting configuration in its abstraction, which says
 of: F with 0 under the head, 1 two right.
 
 
+## The list question decides this machine (`lean/NoBreakB.lean`, 27 December 2026)
+
+Kernel, no assumption beyond the hypothesis: `not_halts_of_arun`, **if the Pascal table's list machine never fails
+from `EO [true, false, true, false] none true`, this machine never halts from blank tape.** That is word for word the
+hypothesis of `1RB1RC_1RC1RB_1LD0RA_1LE1LD_1LF0LC_0LA---` (the Pascal table started in C, its `Mirror.lean`), so one
+answer to the list question settles both.
+
+This machine is the slow twin M (`1RB0RE_1RC0RC_1LD---_0LB1LE_1RF0LD_1RA1RF`) renamed and started in M's state B.
+M's `NoBreak.lean` did this for start A only; the proof carries over to start B:
+
+- `sim_or_breakB`: from blank tape in B, M follows the Pascal table T, also started in B, slowed down by at most 3,
+  up to the first break (T in B with a 1 in one of the two cells ahead), by `Twin.lean`'s `sim_step`;
+- `noBreakB_of_watched`: if the watched twin (T with a state that halts exactly at a break) started in B never
+  halts, there is no break, so M does not halt (`not_halts_of_noBreakB`);
+- `watched_start` (`rfl`): the watched twin from blank tape in B is after 27 steps the list state
+  `EO [true, false, true, false] none true` (T's B on blank tape writes 0 and moves into C, then it is the run from
+  C, 26 steps);
+- the watched twin's `not_halts_of_astep` from that list state, and the renaming (`map_steps`), finish it.
+
+The files `P121862/Twin.lean` and `P121862/watch/{Absorb,Wall,Crossing,End}.lean` are M's own, copied unchanged with
+the imports renamed. What is left is the list question itself, shared with the Pascal machines.
+
 <!-- wiki-family 2026-12-03 -->
 ## The six list orbits of the Wiki clusters (3 December 2026)
 
@@ -92,7 +114,7 @@ argument covers the cluster only if it is an invariant closed under `astep` that
 (`Twin.lean`'s `sim_step` is about the tables, not the start, so each twin-table machine follows its Pascal partner
 up to the first *break*; only for start A is it proved, `NoBreak.lean`, that the list hypothesis rules out breaks.)
 
-This machine is the twin table started in B; its right turns are the list states of the Pascal C (that is 1RB1RC_1RC1RB_1LD0RA_1LE1LD_1LF0LC_0LA---'s list orbit) orbit (observed). If that list program never fails, the Pascal partner never halts; this machine could still halt at a break, which is ruled out in Lean only for start A (`NoBreak.lean`).
+This machine is the twin table started in B; its right turns are the list states of the Pascal C (that is 1RB1RC_1RC1RB_1LD0RA_1LE1LD_1LF0LC_0LA---'s list orbit) orbit (observed). If that list program never fails, the Pascal partner never halts; this machine could still halt at a break; that is ruled out for this start too, under the same list hypothesis (`lean/NoBreakB.lean`, below).
 
 ## Pages
 

@@ -73,6 +73,7 @@ passes over the prefix.
 - `way_back`, `after_trip`, `never_halts` (`lean/WayBack.lean`): only a trip into the first word can halt (see "The way back cannot halt");
 - `far_back` (`lean/GapBound.lean`): a long gap is safe from a short stretch behind it (see "How far the head can come back");
 - `blocks_needed` (`lean/BlockCount.lean`): a return through a long gap needs many blocks behind it, however long they are (same section);
+- `run_fitted`, `long_block_safe` (`lean/Fitted.lean`): every block the head runs over before a halt is fitted to what comes after it (same section);
 - `turn_join`, `sweep_join`, `sweeps_join` (`lean/Short.lean`) and `left_table` (`lean/LeftTable.lean`): see "A gap that is too short".
 
 **Lean, native_decide**: `blank_runs_native`, no halt in 10^7 steps (`lean/Blank.lean`).
@@ -100,6 +101,7 @@ python3 holdouts/1RB0LE_1RC0RF_0RD0RB_1RE0RC_1LA0LA_1RA---/py/check_walls.py   #
 python3 holdouts/1RB0LE_1RC0RF_0RD0RB_1RE0RC_1LA0LA_1RA---/py/way_back.py   # the 374 cases of the way back, 2 seconds
 python3 holdouts/1RB0LE_1RC0RF_0RD0RB_1RE0RC_1LA0LA_1RA---/py/gap_bound.py   # the 834 weighted cases behind the bound for returns, 1 second
 python3 holdouts/1RB0LE_1RC0RF_0RD0RB_1RE0RC_1LA0LA_1RA---/py/block_count.py   # the 2,786 weighted cases that count blocks, 2 seconds
+python3 holdouts/1RB0LE_1RC0RF_0RD0RB_1RE0RC_1LA0LA_1RA---/py/block_rows.py   # the exact rule for rows of blocks, 10 seconds
 g++ -O2 -pthread -o leftparts holdouts/1RB0LE_1RC0RF_0RD0RB_1RE0RC_1LA0LA_1RA---/c/leftparts.cpp && ./leftparts test && ./leftparts 3000   # 693,470 left parts, no halt, 10 seconds
 python3 holdouts/1RB0LE_1RC0RF_0RD0RB_1RE0RC_1LA0LA_1RA---/py/no_cut_works.py 65 67 5 3 5 1 5 3 3 1 7 1 7 7 3 5 3 1 5   # no table with cut 65, 15 seconds
 holdouts/1RB0LE_1RC0RF_0RD0RB_1RE0RC_1LA0LA_1RA---/lean/check_table.sh          # the 83 words, 3 minutes
@@ -120,6 +122,8 @@ g++ -O2 -o exactcycles holdouts/1RB0LE_1RC0RF_0RD0RB_1RE0RC_1LA0LA_1RA---/c/exac
 | `py/way_back.py` | finds that list, compares it with the Lean file and tests it on random runs |
 | `lean/GapBound.lean` | how far the head can come back into a gap: closed list of 834 cases with weights |
 | `lean/BlockTable.lean`, `lean/BlockCount.lean` | the same with only the pairs `00` between the blocks counted: list of 2,786 cases, and the induction (in `check_table.sh`) |
+| `lean/Fitted.lean` | every block passed before a halt is fitted to what comes after it (in `check_table.sh`) |
+| `py/block_rows.py` | tests the exact rule for when a block stops the head |
 | `py/block_count.py` | finds that list and compares it with the Lean file |
 | `py/gap_bound.py` | finds that list, compares it with the Lean file and tests the bound on rows of blocks |
 | `lean/LeftTable.lean`, `lean/check_table.sh` | the closed table of 83 words for the leftmost word (3 minutes) |
@@ -272,10 +276,11 @@ This section uses the sizes of the gaps. Computed, not proved in Lean.
   | 1,000 | 117,687 | 0 | 0 | 14,643 |
   | 3,000 | 693,470 | 0 | 0 | 93,349 |
   | 10,000 | 5,146,772 | 0 | 0 | 690,093 |
+  | 30,000 | 35,853,324 | 0 | 0 | 4,475,415 |
 
-  Every list ends, so it covers all remainders, not only those of the real run. All gaps of B or more were odd. In none of the 690,093 cases did the head cross even one gap on the way back. It went at most
-  10 zeros deep. With the halting tape of `py/no_cut_works.py` the same program does see the second visit, four crossed gaps and the halt.
-* **What is missing.** The rule for all B. A halt would now need the head to come back over a gap of 10,000 or more zeros. For that, several neighbouring blocks have to be used up almost exactly in the same cycle,
+  Every list ends, so it covers all remainders, not only those of the real run. All gaps of B or more were odd. In none of the 4,475,415 cases did the head cross even one gap on the way back. It went at most
+  15 zeros deep. With the halting tape of `py/no_cut_works.py` the same program does see the second visit, four crossed gaps and the halt.
+* **What is missing.** The rule for all B. A halt would now need the head to come back over a gap of 30,000 or more zeros. For that, several neighbouring blocks have to be used up almost exactly in the same cycle,
   each gap being about three times the next. Sizes alone do not forbid this, so a proof would have to use which numbers can occur.
   Heuristic: the number of left parts grows like B^1.7, while each such coincidence should have a chance of order 1/B. So three or more at once should become rarer and rarer, and
   probably never happen. This is a guess, not a proof.
@@ -302,9 +307,10 @@ the complete lists of the section before (computed; empty when the way back star
 | 1,000 | 12,070 | 2,281 | 289 | 3 | 0 | 0 |
 | 3,000 | 76,525 | 13,554 | 3,258 | 9 | 3 | 0 |
 | 10,000 | 584,057 | 96,024 | 10,000 | 9 | 3 | 0 |
+| 30,000 | 3,770,310 | 628,923 | 76,151 | 27 | 4 | 0 |
 
-The number of parts grows sevenfold from B = 3,000 to 10,000, but no new case with three empty blocks came, and three in a row never occurred. This supports the guess that
-such coincidences stop, but it does not prove it.
+The number of parts grows sevenfold from each of the last bounds to the next. Three empty blocks in one cycle stay very rare (12 cases, then 31), and three in a row never occurred. See "What stops the head in the complete lists"
+below for the block that stops the head there.
 
 ## How far the head can come back (26 December 2026)
 
@@ -329,7 +335,7 @@ A halt needs the head to come back to the first word, so it has to cross the fir
 
   So each further block allows about three times as much. All blocks up to size 12 were tried for k <= 5; the larger ones come from a search that builds longer rows from shorter ones. In that search a block
   at least as long as the return from behind it always stopped the head at once. If this pattern goes on, a gap of 10,000 zeros (5,000 pairs) needs at least eight blocks behind it,
-  each fitted to the ones after it. In the complete lists up to that size at most two neighbouring blocks run out together, and the head went back at most 5 pairs.
+  each fitted to the ones after it. In the complete lists up to that size at most two neighbouring blocks run out together, and the head went back at most 8 pairs.
 * **Many blocks are needed** (`blocks_needed` in `lean/BlockCount.lean`, kernel only, 27 December 2026). Long blocks do not help. Let the head stand in state D behind a gap of G pairs `00`, with G + 2 >= 6 * 10^m.
   If the machine halts from there, then at some time the head stands at an untouched pair with at least m pairs `00` of the right side behind it. These are the pairs that separate the blocks.
   So a gap of 12,000 zeros needs three of them, and every factor of 10 needs one more. The proof has three parts:
@@ -338,11 +344,51 @@ A halt needs the head to come back to the first word, so it has to cross the fir
   - So a long run gives a new long gap that protects itself, by induction. If all runs are short, the costs are too small for the first gap.
 
   The true factor seems to be 3 instead of 10 (table above).
-* **What is left.** Both theorems allow a return when the blocks behind the gap fit together. They have to be combined with the way the gaps change from cycle to cycle.
+* **Every block must be fitted** (`run_fitted` in `lean/Fitted.lean`, kernel only, 27 December 2026). Whenever the head runs over j pairs `10` in state C or D and the machine halts later, the head gets at least t untouched pairs
+  further, with **2j <= 7t + 26**. This holds for every run on the way, not only for the first gap. So a block that is long compared with everything the head still reaches behind it rules out a halt (`long_block_safe`).
+* **The exact rule** (`py/block_rows.py`, computed). Call the return of a row of blocks the number of pairs the head comes back into a long gap in front of it. A new first block b stops the head if and only if b is at least the
+  return of the row behind it; the return is then 1. No exception in 200,000 random rows. In all of them the return was at most twice the number of pairs behind the gap, which is the sharp form of 7/2 in `far_back`.
+* **What is left.** All these theorems allow a return when the blocks behind the gap fit together. They have to be combined with the way the gaps change from cycle to cycle.
+
+## What stops the head in the complete lists (27 December 2026)
+
+Computed with `c/leftparts.cpp`, not proved in Lean. The sizes alone do not forbid a row in which every gap is three times the next: the lists up to 10,000 zeros contain the neighbouring gaps 4,849, 1,655 and 579.
+So the program now looks at every stretch of blocks from which the head comes back, and at the next block to the left, which stops the head if it is at least as long as the return.
+Two stretches are different if the stretch, a block to its left or a block to its right (up to the first one of 300 or more pairs) differs.
+
+* **The next block stopped the head every time.** The return was 8 pairs in six stretches (blocks 16, 0, 3 and 34 or 35, all with small gaps) and 2 pairs in all others. No longer return occurred.
+* The table counts the stretches with a return of 2 by the size of the next block, in pairs:
+
+  | B | 2 to 5 | 6 to 17 | 18 to 53 | 54 to 161 | 162 to 485 | 486 to 1,457 | more | all |
+  |---|---|---|---|---|---|---|---|---|
+  | 1,000 | 213 | 1,753 | 27 | 58 | 114 | 113 | 0 | 2,278 |
+  | 3,000 | 213 | 1,753 | 29 | 67 | 158 | 383 | 145 | 2,748 |
+  | 10,000 | 213 | 1,753 | 29 | 73 | 164 | 411 | 905 | 3,548 |
+  | 30,000 | 213 | 1,753 | 29 | 73 | 164 | 411 | 2,430 | 5,073 |
+
+* **The columns fill up.** Tripling B from 10,000 to 30,000 added 1,525 stretches, and all of them have a next block of at least 1,458 pairs. So a larger B seems to add only stretches with a much longer guard, while the return
+  stays at 2. This is evidence that the head never comes back over a long gap, not a proof. A part of the effect comes from the bound itself: for gaps z, h, g in a row with h = 3g the next block has about (3h - z)/4 pairs,
+  and z stays below B in the list, so a short next block needs h below about B/3.
+* **No rule of sizes keeps the next block long.** It fails to stop the head only if z is about 3h and h about 3g at the same time. The last lines of the program count the used-up pairs h, g and give the largest z/h (B = 30,000):
+
+  | h | cases | z/h at least 2 | largest z/h | gaps z, h, g |
+  |---|---|---|---|---|
+  | below 300 | 77 | 0 | 1.111 | 319, 287, 95 |
+  | 300 to 899 | 191 | 23 | 2.638 | 1005, 381, 127 |
+  | 900 to 2,699 | 480 | 17 | 2.560 | 2373, 927, 309 |
+  | 2,700 to 8,099 | 663 | 11 | 2.822 | 8509, 3015, 1005 |
+
+  Larger h are not complete, because z would have to be above 30,000. In the closest case the next block still had 134 pairs, where 2 are enough. The ratio does not stay away from 3, so an inequality between the sizes will not prove it.
+  What helps is that the chance of an exact hit falls. If the ratios near 3 were spread evenly, the rows of the table would give about 0.3, 0.2 and 0.02 cases with a failing block (heuristic). One failing block is also
+  far from a halt: the head would then need a fitted block at every further level.
+* **Correction.** The program used to measure some returns too short, because it left out zeros that already stood in front of a used-up block. The deepest return is 15 zeros, not 10. Whether a whole gap is crossed was counted in
+  another way and is not affected.
 
 ## For later
 
-- **Which rows of blocks bring the head back?** `blocks_needed` only counts them. In the search every block that let the head through was shorter than the return from behind it. Prove that with the sharp factor 3, and
+- **Exclude three gaps in ratio 9 : 3 : 1.** The next block stops the head unless three neighbouring gaps are almost exactly in this ratio. Sizes alone allow it, so look for an arithmetic reason, or for a bound that adds up the chances
+  over all cycles.
+- **The sharp factor.** `run_fitted` has the factor 7/2 where the tests show 2, and `blocks_needed` has 10 where they show 3. Prove the sharp factors, and
   write the condition as inequalities between the block sizes. Then compare it with the block sizes that the gaps g' = (3g - h)/2 can produce.
 - **Which numbers can occur?** The gaps follow g' = (3g - h)/2 plus a constant from a short list. Look for a reason modulo powers of 3 why three neighbouring gaps never run out together.
 

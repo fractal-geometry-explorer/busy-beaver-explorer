@@ -10,23 +10,23 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 26 December 2026.",
+ "asof": "Status as of 27 December 2026.",
  "verdict": [
   "<b>The question is open, and reduced exactly to the stack model of <a href=\"../1RB1RA_1LC0LF_1RA1LD_1LB1LE_0LC0RD_---0RA/explainer.html\"><code>1RB1RA_1LC0LF_1RA1LD_1LB1LE_0LC0RD_---0RA</code></a>.</b> This machine is that machine's table, mirrored, started in state B. Four steps from blank tape it is at the model state CALL(3, &epsilon;) on the empty stack, and Lean proves (kernel only) that it halts from blank tape if and only if the stack model halts from there. The model's run from there is a different run from the other machine's (no common state in the first 400,000 transitions) and has no halt in its first 400,000 transitions (2.65&middot;10<sup>6</sup> steps).",
   "<b>The question is open, but the bulk of the run is now an exact, proved map.</b> Read the tape as a list of numbers (blocks <code>1^(3k+2) 0</code>). Each round trip of the head from the right end applies a recursive map W: if the last number is 0, add 2 to the one before it; if it is m &ge; 1, erase it, recurse on the list two shorter, then repeat the whole round trip m&minus;1 more times. The left-end code <code>1^(3a+1) 0^(3b+2)</code> is the call stack of this recursion written on the tape. Lean proves every round trip covered by the map, with its exact step count, and the map never halts. A halt can only come from the left end of the tape, where the recursion bottoms out. That part is not decoded."
  ],
  "halting_odds": {
-  "asof": "8 December 2026",
-  "log10_p_ever": null,
-  "p_ever": "no model yet",
-  "p_hunt": "unknown",
-  "outlook": "unknown",
-  "route": "decode",
-  "target": "unknown",
-  "model": "The bulk is an exact recursive list map W proved in Lean that never halts; a halt can only come from the left end, where the recursion bottoms out and the block 1^(3e) is consumed and rebuilt, and that part is not decoded, so no halting mechanism or random element is named.",
-  "proof": "No random model yet.",
-  "basis": "digest verdict and 'Does it halt from blank tape?' (open); shared lead with the other two list-code machines; no halt in 1.71*10^10 accelerated steps",
-  "confidence": "medium"
+  "asof": "27 December 2026",
+  "log10_p_ever": 0,
+  "p_ever": "about 1 in a random model tested on made-up tapes (23 halts in 430)",
+  "p_hunt": "about 1 in 3 up to 10^15 steps (about a day at 10^10 steps a second), even odds near 10^16",
+  "outlook": "probably-halts-reachable",
+  "route": "hunt",
+  "target": "word",
+  "model": "Risky moves (a single 1 made with more than one 1 left of the head) lead to a halt in about 1.4% of cases on made-up tapes; their number grows about 1.6 times per tenfold of steps; the real run has made 15 in 1.1*10^13 steps.",
+  "proof": "Heuristic only.",
+  "basis": "430 made-up tapes, 23 halts (c/fast.cpp)",
+  "confidence": "low"
  },
  "claims": [
   {
@@ -142,6 +142,12 @@
    "title": "Does it halt from blank tape?",
    "text": "Not known. The proved map covers every round trip that stays away from the left end and never halts; what is open is the base of the recursion at the left end of the tape (the leftmost block <code>1^(3e)</code>, which is consumed and rebuilt, and shifts the cell alignment of the round trips by one or two). <b>Next step (5 December 2026).</b> Decode the left end, the base of the recursion: how the leftmost block <code>1^(3e)</code> is consumed and rebuilt and how it shifts the alignment of the round trips. With the proved bulk map, a rule for the left end would give a complete list system for the three machines of the lead (1RB0RF_1LC1RD_1LA1LC_1RA1RE_0RB0LD_---0LC, 1RB0RF_1LC1RD_1LA1LC_1RA1RE_1RB0RB_---0LC, 1RB1RE_1RC0RF_1LD1RA_1LB1LD_1RC0RC_---0LD), whose halting condition sits there.",
    "where": ""
+  },
+  {
+   "level": "heuristic",
+   "title": "It probably halts, but late",
+   "text": "Of 430 made-up tapes 23 halt within 10^10 to 3·10^11 steps. The real run meets the same rare moves, 15 of them in its first 1.1·10^13 steps, without a halt so far.",
+   "where": "<code>holdouts/1RB0RF_1LC1RD_1LA1LC_1RA1RE_0RB0LD_---0LC/c/fast.cpp</code>, README"
   },
   {
    "level": "trusted",

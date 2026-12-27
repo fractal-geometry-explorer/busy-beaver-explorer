@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "evidence",
+ "title": "Two open machines with one table probably halt, but late",
+ "text": "A fast simulator runs 1RB0RF_1LC1RD_1LA1LC_1RA1RE_0RB0LD_---0LC at about 10^10 steps a second. On 430 made-up tapes 23 runs halt. The real tape meets the same rare moves and has not halted in its first 10^13 steps; 1RB1RA_1LC0LF_1RA1LD_1LB1LE_0LC0RD_---0RA has the same table and is being run too.",
+ "rests": "heuristic",
+ "machines": [
+  "1RB0RF_1LC1RD_1LA1LC_1RA1RE_0RB0LD_---0LC",
+  "1RB1RA_1LC0LF_1RA1LD_1LB1LE_0LC0RD_---0RA"
+ ]
+}

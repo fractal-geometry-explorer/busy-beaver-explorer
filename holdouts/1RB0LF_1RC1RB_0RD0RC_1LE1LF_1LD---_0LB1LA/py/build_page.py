@@ -1,4 +1,6 @@
-"""Puts the phase map into status.json (claims, headline cards, the explainer's phase section and its viewer), from
+"""(Superseded: status.json was edited by hand on 27 December 2026; running this again would undo that.)
+
+Puts the phase map into status.json (claims, headline cards, the explainer's phase section and its viewer), from
 results/summary.json and the viewer data of py/page_data.py, then rebuilds both pages (holdouts/build_pages.py).
 usage: python3 py/build_page.py VIEWER_DATA.json"""
 import json

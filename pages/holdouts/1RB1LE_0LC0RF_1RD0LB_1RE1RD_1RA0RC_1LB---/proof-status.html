@@ -83,13 +83,14 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB1LE_0LC0RF_1RD0LB_1RE1RD_1RA0RC_1LB---</p>
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.</p>
-    <p class="asof">Status as of 26 December 2026.</p>
+    <p class="asof">Status as of 27 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
       <p><b>The question is open.</b> The tape is a list of numbers in unary (blocks of 4k+3 ones) that each round trip rewrites. The rewrite is now decoded and proved in Lean: in 4-cell letters (s = <code>0111</code>, c = <code>1111</code>) a round trip replaces the word by its running XOR, so backwards in time the list evolves by the XOR cellular automaton rule 102. The layer of a few groups at the right end, where a halt would have to come from, is now decoded too: it runs as its own small machine that learns one bit from the bulk per round trip, the same model for all six machines of the two tables, and its only halting pattern (an even group followed by a touching 1) is proved in Lean. Open: whether the bulk ever delivers the bits that lead to it. No halt in 10<sup>10</sup> steps.</p>
       <p><b>The right end can halt.</b> A sequence of 93 bits from the bulk drives the right end of the tape into a halt, and with a chosen bulk between the run's own two ends the machine halts after 341,962 steps (<code>lean/EndHalt.lean</code>). So <code>EndSafe</code>, the statement to which <code>lean/EndReduce.lean</code> reduced the question, is false. No proof can look at the right end alone. The run from blank tape would meet such a sequence only by a coincidence far rarer than any simulation can reach.</p>
+      <p><b>No halt in about 3&middot;10<sup>21</sup> steps.</b> Because the running XOR can be jumped over 2<sup>k</sup> round trips at once, the complete run was followed for 17,179,869,384 round trips. The bits that reach the right end behave like fair coin flips there: near misses are as frequent as with random bits. If that goes on, the machine halts in the end, but after more than about 10<sup>35</sup> steps.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -233,6 +234,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where">longrun job <code>1RB1LE_0LC0RF_1RD0LB_1RE1RD_1RA0RC_1LB----chunkrun-1e13</code> (final checkpoint 00000012-fbe3f6c8)</p>
       </div>
       <div class="card">
+        <h3>No halt in the first 3&middot;10<sup>21</sup> steps (jumps over round trips)</h3>
+        <p>The whole tape as a word of letters and a tail, followed for 2<sup>34</sup> round trips from round trip 201 with the rule that 2<sup>k</sup> running XORs divide the word by 1+x<sup>2<sup>k</sup></sup> over GF(2). The step count is about 11.6 to 12.1 n<sup>2</sup> after n round trips (measured at n = 32,969). The tape after 32,768 of these round trips, at about 1.3&middot;10<sup>10</sup> steps, equals the tape of the machine simulated step by step, in every letter.</p>
+        <p class="where"><code>c/longend.cpp</code>, <code>py/longend.py</code></p>
+      </div>
+      <div class="card">
         <h3>Related holdouts</h3>
         <p>The same table as 1RB---_0RC0LA_1LD0RB_1LE1LD_1LF0LC_1LB1RE up to renaming and mirroring, started in another state; no common configuration in the first 10<sup>7</sup> steps of each. The same table as 1RB1RA_1RC0RE_1RD1LB_0LE0RF_1RA0LD_1LD--- up to renaming, started in another state; no common configuration in the first 10<sup>7</sup> steps of each. The same tapes at another pace, whatever the states, as 1 other holdout (listed on the explainer page).</p>
         <p class="where"><code>holdouts/related.json</code>, written by <code>holdouts/related.py compute</code> (<code>tools/c/cfgmatch.c</code>, <code>tools/c/lockstep.c</code>)</p>
@@ -267,8 +273,13 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
       </div>
       <div class="card">
         <h3>Fair bits almost never do it</h3>
-        <p>With fair random bits the right end returns to its smallest state about every 11 round trips. By multilevel splitting (two seeds, 1,000,000 hits a level) about one return in 10<sup>11</sup> brings three defects close together, and none of 20,000,000 continuations from there halted: below about one halt in 10<sup>17</sup> returns.</p>
-        <p class="where"><code>c/endbeam.cpp</code> (<code>rate</code>)</p>
+        <p>With fair random bits the right end returns to its smallest state about every 11.5 round trips. By multilevel splitting about one return in 6&middot;10<sup>8</sup> brings three defects close together, and none of 100,000,000 continuations from there halted: below about one halt in 10<sup>16</sup> returns.</p>
+        <p class="where"><code>c/longend.cpp</code> (<code>rate</code>)</p>
+      </div>
+      <div class="card">
+        <h3>The real bits look like fair ones</h3>
+        <p>In the 8,951,373,150 returns of the right end to its smallest state in the six runs, the closest approaches to a halt are as frequent as with random bits (5,967,268,929 returns): for example 2,791,033 against 2,785,200 expected at score 16 or less, and 338 against 374 at 13 or less.</p>
+        <p class="where"><code>c/longend.cpp</code> (<code>long</code>, <code>coin</code>)</p>
       </div>
     </div>
     <h3><span class="tag t-open">open</span> Open</h3>

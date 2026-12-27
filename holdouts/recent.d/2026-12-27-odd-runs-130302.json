@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "lemma",
+ "title": "A nested counter: every run stays odd, so a halt needs the head back at the end",
+ "text": "1RB---_1LC0LC_1RD1LB_1LE1RD_0LA1LF_1LD0RF can halt only at a gap of exactly four 0s. Two automata keep the three runs nearest the head and check that every other run is odd, with single 0s right of the head. Lean runs the machine 2·10^8 steps, computes the 41,118 abstract configurations reachable from there and checks that they are closed and halt-free, except where at most two blocks of 1s lie right of the head. The head gets there only when a carry runs out of the whole counter (next at about 1.37·10^15 steps), so the machine cannot halt between these overflows; the overflows themselves are still open.",
+ "rests": "Lean: the closed set and the table check by compiled evaluation (native_decide), the rest by the kernel; the 2·10^8 steps run inside the check",
+ "machines": [
+  "1RB---_1LC0LC_1RD1LB_1LE1RD_0LA1LF_1LD0RF"
+ ]
+}

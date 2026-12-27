@@ -104,6 +104,13 @@ state names). On tapes of this family that do halt, the halting word `11` shows 
 before the halt, when the tail is cut into the words a carry will use, and it stays there until the halt; in this
 machine's run it was never seen (3.8·10^11 steps). See the seventh pass in [that README](../1RB1RF_1RC0RA_1LD1RE_1LE0LE_0RA0LD_0RB---/README.md). This machine stays open.
 
+## Skipped cells and zero lists (27 December 2026)
+
+Same table, so the results in the section of this date of [`../1RB1RF_1RC0RA_1LD1RE_1LE0LE_0RA0LD_0RB---/README.md`](../1RB1RF_1RC0RA_1LD1RE_1LE0LE_0RA0LD_0RB---/README.md) hold here too: a halt
+needs two skipped cells with nothing but digits `0a` between them in every case tried, and none of 182,000 random tapes whose digits are all 0
+halts. This run is on such a tape at step 192 (sea 6, tail `0a 0a 0c`). Its digits of value 1 in place j sit behind a sea
+of at least 2·3^j pairs in 900,000 resets, with one exception (`0b` in place 9 at n = 29,904, ratio 1.52). This machine stays open.
+
 ## Pages
 
 - [`pages/holdouts/1RB0RE_1LC1RD_1LD0LD_0RE0LC_1RA1RF_0RA---/explainer.html`](../../pages/holdouts/1RB0RE_1LC1RD_1LD0LD_0RE0LC_1RA1RF_0RA---/explainer.html)

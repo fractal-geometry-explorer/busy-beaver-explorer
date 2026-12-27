@@ -171,6 +171,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>lean/BlockTable.lean</code>, <code>lean/BlockCount.lean</code>, <code>py/block_count.py</code> (<code>lean/check_table.sh</code>)</p>
       </div>
       <div class="card">
+        <h3>Every block passed before a halt is fitted to what comes after it</h3>
+        <p>Let the right side hold only pairs <code>10</code> and <code>00</code>. Whenever the head has run over j pairs <code>10</code> in state C or D and the machine halts later, the head gets at least t untouched pairs further, with 2j &le; 7t + 26 (<code>run_fitted</code>). This holds for every such run, not only for the first gap. So a block that is long compared with everything the head still reaches behind it rules out a halt (<code>long_block_safe</code>).</p>
+        <p class="where"><code>lean/Fitted.lean</code> (<code>lean/check_table.sh</code>)</p>
+      </div>
+      <div class="card">
         <h3>No halt in the first 10,000 steps</h3>
         <p>The list simulator of the shared library, proved to agree with the machine's semantics, runs 10,000 steps from blank tape without a halt, evaluated by Lean's kernel.</p>
         <p class="where"><code>blank_runs_kernel</code>, <code>lean/Blank.lean</code></p>
@@ -242,14 +247,19 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>py/no_cut_works.py</code></p>
       </div>
       <div class="card">
-        <h3>Complete lists of left parts up to a gap of 10,000 zeros, no halt</h3>
-        <p>Take the part of the tape left of the first gap of at least B zeros, at cycle starts, from cycle 13 of the machine's own run, with both odd remainders of that gap allowed in every cycle. For B = 13, 100, 1,000, 3,000 and 10,000 the list of these parts is finite (83, 979, 117,687, 693,470 and 5,146,772 words). None halts, and the head never crosses a gap on its way back to the right. So a halt needs the head to come back over a gap of at least 10,000 zeros within one cycle. That is not excluded.</p>
+        <h3>Complete lists of left parts up to a gap of 30,000 zeros, no halt</h3>
+        <p>Take the part of the tape left of the first gap of at least B zeros, at cycle starts, from cycle 13 of the machine's own run, with both odd remainders of that gap allowed in every cycle. For B = 13, 100, 1,000, 3,000, 10,000 and 30,000 the list of these parts is finite (83, 979, 117,687, 693,470, 5,146,772 and 35,853,324 words). None halts, and the head never crosses a gap on its way back to the right. So a halt needs the head to come back over a gap of at least 30,000 zeros within one cycle. That is not excluded.</p>
         <p class="where"><code>c/leftparts.cpp</code></p>
       </div>
       <div class="card">
-        <h3>Three neighbouring blocks never run out together below 10,000 zeros</h3>
-        <p>In the complete lists for gaps below 10,000 zeros, 690,093 cycles have an empty block when the way back starts. Two in a row are empty in 10,003 of them, and three in a row never. Three empty blocks in all occur in 12 cycles, the same 12 as for gaps below 3,000 zeros.</p>
+        <h3>Three neighbouring blocks never run out together below 30,000 zeros</h3>
+        <p>In the complete lists for gaps below 30,000 zeros, 4,475,415 cycles have an empty block when the way back starts. Two in a row are empty in 76,155 of them, and three in a row never. Three empty blocks in all occur in 31 cycles.</p>
         <p class="where"><code>c/leftparts.cpp</code></p>
+      </div>
+      <div class="card">
+        <h3>The next block always stops the head, and it gets longer</h3>
+        <p>A block stops the head exactly when it is at least as long as the return from behind it (no exception in 200,000 random rows). In the complete lists for gaps below 30,000 zeros there are 5,079 different places where a stretch of blocks sends the head back: 8 pairs in six of them, 2 pairs in all others. The next block stops it every time. The 1,525 places that are new compared with 10,000 zeros all have a next block of at least 1,458 pairs. The next block would fail only if three gaps in a row had almost exactly the ratio 9 : 3 : 1; the closest case is 8,509, 3,015 and 1,005 zeros. No inequality between the sizes seems to exclude this, so this is evidence and not a proof.</p>
+        <p class="where"><code>c/leftparts.cpp</code>, <code>py/block_rows.py</code></p>
       </div>
       <div class="card">
         <h3>Deepest returns behind up to six blocks</h3>
@@ -302,6 +312,7 @@ python3 holdouts/1RB0LE_1RC0RF_0RD0RB_1RE0RC_1LA0LA_1RA---/py/no_cut_works.py 65
 python3 holdouts/1RB0LE_1RC0RF_0RD0RB_1RE0RC_1LA0LA_1RA---/py/way_back.py      # the closed list for the way back, 2 seconds
 python3 holdouts/1RB0LE_1RC0RF_0RD0RB_1RE0RC_1LA0LA_1RA---/py/gap_bound.py      # the weighted list for returns into a gap, 1 second
 python3 holdouts/1RB0LE_1RC0RF_0RD0RB_1RE0RC_1LA0LA_1RA---/py/block_count.py      # the weighted list that counts blocks, 2 seconds
+python3 holdouts/1RB0LE_1RC0RF_0RD0RB_1RE0RC_1LA0LA_1RA---/py/block_rows.py      # the exact rule for rows of blocks, 10 seconds
 g++ -O2 -pthread -o leftparts holdouts/1RB0LE_1RC0RF_0RD0RB_1RE0RC_1LA0LA_1RA---/c/leftparts.cpp &amp;&amp; ./leftparts test &amp;&amp; ./leftparts 3000      # complete list of left parts, 10 seconds
 python3 holdouts/1RB0LE_1RC0RF_0RD0RB_1RE0RC_1LA0LA_1RA---/py/gen_gadgets.py      # rewrites lean/Gadgets.lean
 gcc -O2 -o cyc17 holdouts/1RB0LE_1RC0RF_0RD0RB_1RE0RC_1LA0LA_1RA---/c/cyc17.c &amp;&amp; ./cyc17 2000000 12 nojump &amp;&amp; ./cyc17 2000000 12

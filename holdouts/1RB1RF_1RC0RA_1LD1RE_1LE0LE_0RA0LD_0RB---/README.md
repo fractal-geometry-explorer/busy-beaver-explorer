@@ -381,6 +381,44 @@ long-run tool. Killed and resumed twice, it prints the same report lines as the 
 3·10^22 steps). An uninterrupted run without save points reached 2.51·10^25 steps from start A and 2.67·10^25 from
 start B with no halt.
 
+## Skipped cells, zero lists, and a bound that does not carry itself (27 December 2026)
+
+This looks again at the open half of the fourth and fifth passes: what property of the tape keeps the halt away from
+one round to the next. Everything here is computed, not proved, and the machines stay open. All of it is reproduced by
+[`py/skips.py`](py/skips.py). `|` is a skipped cell; the digit `z` is the half-done `00 00`.
+
+**What a halt needs, in terms of skipped cells** (`skips.py table`, 72 cases). A carry that reaches a single skipped
+cell, with ordinary digits behind it, never halts in these cases. It rewrites the digits next to the cell, leaves only
+digits of value 0 below, and either removes the skipped cell or moves it at least one place up. The only halting case
+is a second skipped cell with nothing but a digit `0a` between the two. (Two skipped cells side by side read `11`
+directly.) So the question is when two skipped cells can come that close.
+
+**How the run makes and protects them.** When a round ends on a digit of value 1, that digit becomes `z` with a skipped
+cell behind it, the digits passed with value 2 stay as digits of value 0, and those passed with value 0 disappear. While
+the digit before the skipped cell is `z`, a second one next to it is not made. In place j (the sea is place 0) the `z`
+becomes a `c` after about 3^j ticks, and the carry reaches the skipped cell after about 2·3^j. The danger is a round
+that ends between these two times.
+
+**Tapes whose digits are all 0 do not halt, for any sea tried** (`skips.py zero`). Both separate runs pass through such
+a tape early: this machine at step 64 (sea 3, tail `0a 0c`) and `1RB0RE_1LC1RD_1LD0LD_0RE0LC_1RA1RF_0RA---` at step 192
+(sea 6, tail `0a 0a 0c`). None of 182,000 random tapes of this kind (sea 4 to 1,500 pairs, 1 to 10 digits, widths 0 to 8)
+halts within 8 resets. That is a cleaner statement to prove than one about the real tails: *a tape with a pure sea, digits of value 0 and
+a top digit of value 2 never halts, whatever the lengths.* It would settle all three machines. It
+also corrects the reading of the second pass that short seas are what halts: a short sea is harmless when the digits
+start at 0, and the halts seen there come from digit values that a sea of that length would not have produced.
+
+**The bound** (`skips.py law`). In 900,000 resets of each start, to a main sea of 1.15·10^7 pairs, the smallest value of
+n/3^j over the digits of value 1 in place j (n the main sea) is the same at every scale: 2.05 to 2.6 for start A.
+Start B has the same values with one exception, a digit `0b` in place 9 at n = 29,904, where the ratio is 1.52. So "n is
+at least 2·3^j" is a rule of start A in this range and not a law of the table. New top digits appear from n = 0.34·3^j on.
+
+**The bound does not carry itself** (`skips.py step`). Take real reset tapes of 700 to 3,000 pairs, redraw the low
+digits at random and the other widths too, and keep those inside the bound (and with the top place below 3n): of 210,000 none
+halts within the round, but 3,021 (1.4%) are outside the bound at the next reset, for example `1071: 5b 2b 0a 1c 1a 0a
+0a 0c` going to `1072: 0a 3a 4c 1c 1b 0a 0b 1c`. In the examples printed the counter gains almost the whole sea n in one round and loses no
+place. In the real run that is balanced by later rounds that drop places, and which rounds do so depends on the lowest base-3 digits
+of n. So the missing invariant has to join the size of n, the top digits and the lowest digits of n.
+
 ## Pages
 
 - [`pages/holdouts/1RB1RF_1RC0RA_1LD1RE_1LE0LE_0RA0LD_0RB---/explainer.html`](../../pages/holdouts/1RB1RF_1RC0RA_1LD1RE_1LE0LE_0RA0LD_0RB---/explainer.html)
@@ -395,6 +433,7 @@ start B with no halt.
 gcc -O2 -o mrun holdouts/1RB1RF_1RC0RA_1LD1RE_1LE0LE_0RA0LD_0RB---/c/mrun.c && ./mrun 1RB1RF_1RC0RA_1LD1RE_1LE0LE_0RA0LD_0RB--- 2 1000000000000000
 gcc -O2 -I tools/c -o sstat holdouts/1RB1RF_1RC0RA_1LD1RE_1LE0LE_0RA0LD_0RB---/c/sstat.c && ./sstat 1RB1RF_1RC0RA_1LD1RE_1LE0LE_0RA0LD_0RB--- 100000000
 python3 holdouts/1RB1RF_1RC0RA_1LD1RE_1LE0LE_0RA0LD_0RB---/py/passes.py rules      # then: digits, lists, marker, resets, windows, samerun, counter, inner, long, merge, ceiling, cleaning, closure, bulkcheck, far
+python3 holdouts/1RB1RF_1RC0RA_1LD1RE_1LE0LE_0RA0LD_0RB---/py/skips.py table      # then: zero 5 55, law A 300000, law B 300000, step 5 50 (about a minute each)
 ```
 
 ## Later

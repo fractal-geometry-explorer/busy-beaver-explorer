@@ -90,9 +90,54 @@ whose gaps were frozen early (29,573 at visit 10^37, 786,881 at 2.7*10^31; the s
 - built from `round` (induction over the list of walls passed), `Turn`, `turn_one`, `turn_annihilate`, `pass`,
   `el_pair` (`cross_l`), `el_ones`, with `e_cross` of `lean/Rules.lean`; `el_dpair` is the left sweep in D-mode.
 
-Not in Lean: the `000` pair rules, the D-mode return, overflow at the right end, and the chaining into a
-`halts_iff`. These are checked against the machine (31 `000` pairs returned over normally, 1 in D-mode and 49 overflows
-up to 3*10^8 steps) but not proved for all gaps.
+`lean/Visit.lean` (kernel; axioms propext, Quot.sound; 27 December 2026) proves **the whole rule table**:
+
+- the right sweep passes any list of walls `0` with gaps (`It.one`) and `000` pairs (`It.pair`, passed as
+  `E> 0 0 0 1 -> 1 1 1 0 E>`), and turns at a wall `1`, at `[0] [1]` (annihilation) or at the blank end (overflow);
+- the return mode is just the state at a 1: E (normal) or F (D-mode). Ten short runs (`rfl`) and the crossings give
+  the four return steps: a wall in either mode (`ret_one_E`, `ret_one_F`), a pair in D-mode (back to normal, the gaps
+  merge: `ret_pair_F`), a pair in normal mode with gap at least 2 in front (to D-mode, `a [0] 0 [0] b -> (a-1) [1] 2 [0]
+  b`: `ret_pair_E`), a pair right before a wall `1` (gap at least 1 in front, the head turns at the wall at once and
+  returns over the pair to D-mode: `ret_pt`); the overflow returns in D-mode (`ret_overflow`), and a D-mode return adds a new lowest wall at
+  the left end (`end_D`, `visit_F`);
+- `visit_word_E`, `visit_word_F`: the visit as a rule on wall words, for any walls, gaps and turn; `wstep` is the
+  resulting map on `(a0, walls)` (trailing empty walls dropped), `wstep_sound` its proof;
+- `never_halts_of_wIter`: **the machine never halts if `wstep` can be applied for ever from `w0 = (0, [0]2 [1]1)`**,
+  the word at step 38 (`reach_w0`); `first_visits`: the first 300 visits by `decide`.
+
+`wstep` is undefined only on a pair returned in normal mode with gap 1 in front (the precursor of a halt), on three
+walls `0` with no gaps, and on words that do not occur. `py/word_twin.py` (trusted) checks the map against the machine
+on 13,920 random wall words (word and step count, all equal) and iterates it 200,000 visits from `w0` (3.3·10^10 steps,
+always defined). Not in Lean: that the undefined cases really halt (the converse), and any invariant on the gaps.
+
+`lean/Kin.lean` (kernel; axioms propext, Quot.sound) carries this over to the two holdouts with the same table and other
+start states, by the renaming lemma `halts_rename` of the library: `never_halts_from` (any start state, any reached visit
+word), `never_halts_180268_of_wIter` for `1RB1LF_1RC0RA_0RD1RA_1RE1LA_0LA---_1RF0LD` (start E of this table, first visit
+word `wE = (0, [0]4 [1]1)` at step 71) and `never_halts_C_of_wIter` for `1RB1LC_0LC---_1RE1LD_1RD0LA_1RF0RC_0RA1RC`
+(start C, `wC = (0, [0]1 [1]1)` at step 26); `first_visits_E`, `first_visits_C`: 300 visits each by `decide`. From both
+words `py/word_twin.py` iterates the map 200,000 visits (2.8·10^10 and 2.6·10^10 steps), always defined; the start E run
+needs the `ret_pt` case at its 17th visit.
+
+
+### The parity law (27 December 2026; observed)
+
+On the words the machine reaches, the gap after wall `i` has the parity of the two walls around it,
+`g_i = s_i + s_(i+1) (mod 2)`, and the lowest gap `a0` is always even. A place where this fails is a *defect*. Under the
+law, the gap in front of a pair returned in normal mode is odd, so at least 1, and the map is defined there. That is
+exactly the place where a halt has to start. `py/parity_law.py` follows the map for 200,000 visits from each of the three
+starts of the table (A, and E and C of `lean/Kin.lean`):
+
+| start | words with no defect | front gaps at pairs | even ones | defect episodes | episodes with a pair inside |
+|---|---|---|---|---|---|
+| A | 198,684 | 23 values, from 15 to 54,465 | 0 | 43 | 3 |
+| E | 196,526 | 23 values, from 9 to 25,377 | 0 | 45 | 5 |
+| C | 1,302 (one lasting defect near the high end) | 30 values, from 1 to 50,845 | 0 | 11 | 1 |
+
+Defects come in short episodes, mostly 7, 15, 31, ..., 2^k - 1 visits long: a pair or an overflow creates one, and it
+heals when the carry of the counter reaches it. From random defect-free words the law is not kept (even front gaps
+come up, and 36 of 400 such words reach an undefined word within 3,000 visits), so it is a property of the reachable
+words, not of the map. A proof of non-halting along these lines needs to describe the defect episodes: where a pair or
+an overflow puts a defect, and that no pair returns in normal mode next to it before it heals.
 
 ## Status
 
@@ -103,9 +148,9 @@ all parameters, the crossing rules, the halting configurations, no halt in 10^4 
 
 ## For later
 
-Prove the `000`-pair, D-mode and overflow visits in Lean (the left sweep is a transducer: `E> 1` with `0 1`,
-`1 1 1` or, in D-mode, `1 0` on its left), then chain them into `halts_iff` (halts iff the word orbit meets
-`[1] 1 [0] 0 [0]`). A non-halting proof needs an invariant on the gaps at the moment a `000` pair forms; the gaps
+Done (27 December): every visit is in Lean, and the machine never halts if the word map `wstep` is defined for
+ever (`lean/Visit.lean`), and the same for the two relatives with this table (`lean/Kin.lean`). Next: the converse
+(the undefined words halt), and the defect episodes of the parity law above. A non-halting proof needs an invariant on the gaps at the moment a `000` pair forms; the gaps
 there look like frozen arithmetic of the early run, not like random numbers, so a proof is not hopeless.
 
 ## Reproduce

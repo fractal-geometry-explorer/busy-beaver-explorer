@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "structure",
+ "title": "1RB0LF_1RC1RB_0RD0RC_1LE1LF_1LD---_0LB1LA is a short program on a list of block lengths",
+ "text": "Lean now proves that one sweep of this machine is a short rule on a list of block lengths, and that the machine halts from blank tape exactly when that program stops: when its long block is used up next to an odd gap. The program has run to phase 8,867 without a halt. Lists that look like the real ones do halt, so the machine stays open; for the real run the odds of a halt look like about a percent or less.",
+ "rests": "kernel",
+ "machines": [
+  "1RB0LF_1RC1RB_0RD0RC_1LE1LF_1LD---_0LB1LA"
+ ]
+}

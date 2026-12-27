@@ -91,11 +91,67 @@ phase 800 (phasemap.py: 17 s), 15 s at phase 3,300 (320,000 cells, 0.8 GB), abou
   5,175. It came at phase 5,175 (last block `1^2 0^3` at 5,172). The merges then left a last block of 2,498
   (phase 5,179), so the next event is due near phase 7,678. It came at phase 7,678 (c = 10): the last block
   counted down to `1^2 0^3` at 7,674, then `0^7` at 7,676, `1^2 0^2` at 7,677, event, exactly as before. The merges
-  then left a last block of 6,423 (phase 7,681; they may not be finished), so the next event is due near phase
-  14,100. Events now: 3, 4, 5, 6, 11, 94, 122, 218, 490, 3,324, 4,869, 5,175, 7,678. The run is paused at phase
+  then left a last block of 6,423 (phase 7,681), which joined one more, so the next event is due at phase
+  14,613 (next section). Events now: 3, 4, 5, 6, 11, 94, 122, 218, 490, 3,324, 4,869, 5,175, 7,678. The run is paused at phase
   7,681 (`longrun` job stopped, resumable with `retry`).
 
-A halt needs `1 D> 0` (`halt_shape`), which no sweep through phase 7,681 produced. Each sweep the cache reuses was
+## The machine as a program on block lengths
+
+`lean/Blocks.lean` proves it for every list, `py/blocks.py` and `c/blocks.cpp` run it. At a sample (C on the last 0, once
+a sweep) the tape is `... 1^o2 0^z2 1^o1 0^z1 1^K 0^Z`. Keep the list of blocks and gaps (o, z), nearest the long block
+first. One sweep, at a block of length k >= 3 with the list on its left:
+
+| k | gap z next to it | the list becomes | k becomes |
+|---|---|---|---|
+| any | 1 | block o joins | k + o - 1 |
+| even | >= 2 | gap z - 1 | k - 1 |
+| odd | 3 or 4 | block o + z - 2, gap 3 | k - 3 |
+| odd | >= 5 | gap z - 4, then a new block `1^2 0^3` | k - 3 |
+| odd | 2 | **carry**: block o, as a block of length o + 1, is swept by this same table; what is left of it has gap 4 (a block that is used up joins its two gaps) | k - 3 |
+| even / odd | no block left | nothing / a new block `1^2 0^3` | k - 1 / k - 3 |
+
+The long block is swept with k = K and Z grows by 4 (`sweep_op`). Around it:
+
+- K = 2 ends the phase: the gap next to it loses 1 (at 0 the block joins), and Z + 5 cells become the new long block with
+  Z = 1 (`sweep_two`).
+- K = 0: the next block of the list becomes the long block and its gap joins Z.
+- **Z even is the halt** (`halt_even`). Z is odd after every round (`odd_kept`), so a halt needs K = 0 next to an odd gap
+  (`halt_only`).
+
+**`halts_iff_program` (Lean, kernel): the machine halts from blank tape if and only if this program stops.** The start is
+the empty list with K = 2, Z = 1. K = 1 never occurs, and no block shorter than 2 (`op_good`).
+
+**Why the real run is safe within a phase.** K = 2 mod 4 at every phase start; it then goes down by 1 and by 3 in turn and
+ends at 2. It can end at 0 only if a join (gap 1) shifts it, that is, if the gap next to the long block closes while the
+block behind it has the wrong length mod 4.
+
+**What an event needs to go wrong (measured, not proved).** Events are where the last blocks are used up. Lists of seven
+blocks, six of 20 to 300 at random and one short, with `1^2 0^2` at the end, 30 phases each: with the short block next to
+the end and of length 2 or 3, 195 of 276 lists halt; of length 4 to 8 there (169 lists) or of 2 to 5 one or two places
+further left (262 lists), none does. A small
+example is in Lean: from `1^9 0^3 1^4 0^3 1^2 0^3 1^2 0^2 1^30 0` the machine halts in the third phase
+(`example_halts`). So no property of single blocks and gaps keeps this machine from halting: phase starts that look like
+the real ones do halt. That is why the searches for a closed set of words could not succeed on local patterns alone.
+
+**Blocks merge at every event.** A mark (a gap 2 or 4) starts at the right end and moves left about one block a phase; the
+blocks it passes join, mostly in pairs. So the blocks near the right end get longer: the median of the last eighth of the
+list is 141, 95, 295 and 897 cells at phases 800, 2,500, 4,750 and 6,500. The small blocks (2 or 3) sit in the left part,
+which has seen few events: at phase 6,500, 3 of the last 396 blocks and 368 of the other 2,772 are that short.
+
+**Far run.** `c/blocks.cpp` uses only the proved rules, with exact integers. From blank tape it reaches phase 800 in
+3 seconds, and phases 1 to 7,681 have the c and the word length of `results/phases.tsv`. It has run to phase
+8,867 without a halt. The right end alone decides the coming events: from the last 40 blocks of phase 2,500 it gives
+the events 3,324 and 4,869, from the last 120 blocks of phase 6,250 the events 7,678 and 14,613, and from the last 250
+one more, at phase 20,599, again with a long block (42,177) next to the end (`blocks tail`; computed, not proved).
+
+**Odds (heuristic).** In 295 pieces of the real list at phase 4,750 (48 to 100 blocks from its middle, run through their
+first events), 11 of 295 halted at the first event, 8 of 251 at the second and 0 of 54 at the third. In the real run
+all events since phase 11 were normal, and the block next to the end was at least 14 long each time, 102 at phase 4,869 and
+1,052 at phase 5,175. The next ones are 3,596 (phase 7,678) and 3,749 (phase 14,613); each further event comes about twice as late and finds longer
+blocks. So a halt is possible but unlikely, about a percent or less, and the chance is spread over events that come at
+about 10^(0.6 n) steps for phase n.
+
+**The halting shape on the tape.** A halt needs `1 D> 0` (`halt_shape`), which no sweep through phase 7,681 produced. Each sweep the cache reuses was
 run once for real, so a halt in any of them would have been seen.
 
 ## Status
@@ -104,17 +160,18 @@ Open.
 
 - **Lean, kernel** (`lean/Rules.lean`, from `py/rules.py`): `d_run`, `a_run`, `d_zigzag`, `b_run`, `c_run`,
   `halt_shape`, `halt_after_shape`. `lean/Passes.lean` (from `py/passes.py`): `pass_d`, `pass_c`, `pass_d_halt`,
-  `pass_c_halt`. `lean/Blank.lean`: no halt in 10^7 steps.
+  `pass_c_halt`. `lean/Blank.lean`: no halt in 10^7 steps. `lean/Blocks.lean`: `halts_iff_program`, `sweep_op`,
+  `sweep_two`, `halt_only`, `example_halts`.
 - **Trusted**: no halt to phase 7,681, step 9.5·10^4625 (`py/phasemap.py` to phase 800, checked against full sweeps
-  through phase 13; `py/phasefast.py` from there, checked against `py/phasemap.py`);
+  through phase 13; `py/phasefast.py` from there, checked against `py/phasemap.py`); no halt to phase
+  8,867 (`c/blocks.cpp`, rules proved in Lean);
   no halt in 10^9 steps (direct); near-miss counts (`c/nbhd.c`).
 - **Heuristic**: the event rule and the countdown of the last block.
 
 ## Notes for later
 
-- Decode the counter word as numbers: the odometer of a phase (digits written as runs, about base 4, counting
-  double sweeps) and the block list across phases (countdown of the last block, merges after an event). A proof
-  either way needs the rule for the list, and the condition for `1 D> 0` inside the counter: no zero run of the
+- The rule for the list is known (`lean/Blocks.lean`). Open: the phase as one map on the list, how marks move and pair
+  the blocks, and whether the block next to the end can be 2 or 3 long at a later event. Older note, on the condition for `1 D> 0` inside the counter: no zero run of the
   word at a phase start has length 1 mod 4 (lengths seen: 2, 3, 4, 6, 7, 8, 10, 11, 12, 14, 15, 16, 18, 19, 20,
   23, 24), but runs of 1, 5 and 9 zeros occur inside phases. **Exception found:** the start of phase 1,787 has one
   zero run of length 1, at the counter's left edge (`1^2 0^1 1^6 0^2 ...`), and no halt followed; it is the only
@@ -136,6 +193,9 @@ python3 holdouts/1RB0LF_1RC1RB_0RD0RC_1LE1LF_1LD---_0LB1LA/py/phasemap.py 300   
 python3 holdouts/1RB0LF_1RC1RB_0RD0RC_1LE1LF_1LD---_0LB1LA/py/phasemap.py 800 --log phases.log --ckpt ckpt.json
 python3 holdouts/1RB0LF_1RC1RB_0RD0RC_1LE1LF_1LD---_0LB1LA/py/phasefast.py --compare 300      # about a minute
 ODORUN_SEED=ckpt.json LR_CKPT=run python3 holdouts/1RB0LF_1RC1RB_0RD0RC_1LE1LF_1LD---_0LB1LA/py/odorun.py --target 3334
+python3 holdouts/1RB0LF_1RC1RB_0RD0RC_1LE1LF_1LD---_0LB1LA/py/blocks.py --check                  # under a second
+g++ -O3 -std=c++17 -o blocks holdouts/1RB0LF_1RC1RB_0RD0RC_1LE1LF_1LD---_0LB1LA/c/blocks.cpp -lgmpxx -lgmp
+echo | ./blocks run 800 100 60 holdouts/1RB0LF_1RC1RB_0RD0RC_1LE1LF_1LD---_0LB1LA/results/phases.tsv   # from blank tape
 python3 holdouts/1RB0LF_1RC1RB_0RD0RC_1LE1LF_1LD---_0LB1LA/py/results.py --append run/phases.jsonl
 ```
 

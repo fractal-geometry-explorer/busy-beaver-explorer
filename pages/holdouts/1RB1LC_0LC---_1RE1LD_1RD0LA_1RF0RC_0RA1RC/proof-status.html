@@ -145,6 +145,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>C standing on <code>0 0 0 0 1</code> halts four steps later, and by the table this is the only way to the halting transition. On the list it is two empty counters in a row behind separators 0 followed by a third separator 0 with a non-empty counter. The list <code>C&gt; 1 (10)^3 0 (10)^3 1 (10)^2 1 (10)^2</code>, of the run's own shape, halts after six drain steps (466 machine steps). So the drain law alone cannot decide the machine: a halt is two neighbouring counters running out together.</p>
         <p class="where"><code>halts_two_empty</code>, <code>small_list_halts</code>, <code>lean/Drain.lean</code></p>
       </div>
+      <div class="card">
+        <h3>The wall-counter word map decides it</h3>
+        <p>This machine is <code>1RB0RE_0RC1RE_1RD1LE_0LE---_1RA1LF_1RF0LC</code> with the states renamed (A B C D E F of that table are E F A B C D here), started in that table's state C. Lean proves the whole visit rule of that table as a map on wall words, and here: this machine never halts if the map can be applied for ever from the word <code>(0, [0]1 [1]1)</code> reached at step 26. The first 300 visits are defined (<code>decide</code>), and 200,000 in a trusted run. The map fails only where a halt can start, so the question is now whether it is always defined.</p>
+        <p class="where"><code>never_halts_C_of_wIter</code>, <code>holdouts/1RB0RE_0RC1RE_1RD1LE_0LE---_1RA1LF_1RF0LC/lean/Kin.lean</code></p>
+      </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
     <div class="cards">

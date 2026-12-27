@@ -1,0 +1,9 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "structure",
+ "title": "Every visit of a wall counter proved in Lean",
+ "text": "1RB0RE_0RC1RE_1RD1LE_0LE---_1RA1LF_1RF0LC is a binary counter whose digits are domain walls. Lean now proves its whole visit rule, including the rare moves (two walls meeting as a 000 pair, the return in the other phase, the overflow at the right end), as a map on wall words, and that the machine never halts as long as that map stays defined from the word it reaches at step 38. The map fails only where a halt could start. It stays open: nobody has shown that the map is always defined.",
+ "rests": "Lean kernel; the comparison runs are trusted computation",
+ "machines": ["1RB0RE_0RC1RE_1RD1LE_0LE---_1RA1LF_1RF0LC"]
+}

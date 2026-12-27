@@ -141,6 +141,12 @@
    "where": "<code>py/walls.py far 300 500</code> (some minutes)"
   },
   {
+   "level": "kernel",
+   "title": "The wall-counter word map decides it",
+   "text": "This machine is <code>1RB0RE_0RC1RE_1RD1LE_0LE---_1RA1LF_1RF0LC</code> with the states renamed (A B C D E F of that table are B C D E A F here), started in that table's state E. Lean proves the whole visit rule of that table as a map on wall words, and here: this machine never halts if the map can be applied for ever from the word <code>(0, [0]4 [1]1)</code> reached at step 71. The first 300 visits are defined (<code>decide</code>), and 200,000 in a trusted run. The map fails only where a halt can start, so the question is now whether it is always defined.",
+   "where": "<code>never_halts_180268_of_wIter</code>, <code>holdouts/1RB0RE_0RC1RE_1RD1LE_0LE---_1RA1LF_1RF0LC/lean/Kin.lean</code>"
+  },
+  {
    "level": "open",
    "title": "Does it halt from blank tape?",
    "text": "Not known. It halts exactly if the head meets four 0s in a row in state A, which in the walls model, as long as the other gaps nearby are not short, needs two walls 0 to touch when the gap in front of them is exactly 1. Nothing found excludes that.",

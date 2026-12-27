@@ -178,6 +178,13 @@ table the word of visit 2^150 has more bits than any memory holds, and each righ
 estimate "it probably halts near visit 2^150" cannot be checked by running, with or without acceleration; a decision
 would have to come from a property of the frames at the right end that does not need the word, and none is known.
 
+## A faster run, and better odds of a halt (27 December 2026)
+
+This machine is the table of 1RB0RF_1LC1RD_1LA1LC_1RA1RE_0RB0LD_---0LC, mirrored, started in state C. The fast simulator there (`c/fast.cpp`, `./fast G C ...`, about
+10^10 steps a second) runs it too. On 430 made-up tapes for that table 23 halted within 10^10 to 3·10^11 steps, and the chances grew by a factor of about 1.6 per tenfold of steps, not
+at the constant rate assumed in the estimate above. If that holds here, even odds of a halt come near 10^16 steps, not near visit 2^150. This is a guess from samples; details in the
+[README](../1RB0RF_1LC1RD_1LA1LC_1RA1RE_0RB0LD_---0LC/README.md). The run goes on as the job `1RB1RA_1LC0LF_1RA1LD_1LB1LE_0LC0RD_---0RA-three-cell-halt-hunt`.
+
 ## Fourth look: the complete recursion is a stack machine
 
 Tokens `b = 110`, `c = 111`. During a visit the tape is a **stack of frames** followed by an active part:

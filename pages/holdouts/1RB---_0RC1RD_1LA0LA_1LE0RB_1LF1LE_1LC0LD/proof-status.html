@@ -83,12 +83,12 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB---_0RC1RD_1LA0LA_1LE0RB_1LF1LE_1LC0LD</p>
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.</p>
-    <p class="asof">Status as of 5 December 2026.</p>
+    <p class="asof">Status as of 27 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
-      <p><b>The question is open.</b> Between visits of the head the tape is a word over the two letters <code>1</code> and <code>10</code> (no two 0s side by side). Each sweep acts on it like one generation of a cellular automaton whose patterns look random. The run proceeds in waves: a chaotic region spreads from the left end across the whole tape and freezes behind a slower front; each wave starts with three quick bursts of growth at the left end. Successive waves take about 3.06 times longer. The bbchallenge wiki lists it as "chaotic 1dCA in bell"; the same table started in states C, D, E, F is four other holdouts.</p>
+      <p><b>The question is open.</b> Lean (kernel) proves that this machine never halts if the Pascal table's list program never fails from <code>EO [b, a, b, a] none 0</code>, a list state of its own (<code>lean/NoBreakC.lean</code>: the slow twin's no-break argument carried over to this start). Between visits of the head the tape is a word over the two letters <code>1</code> and <code>10</code> (no two 0s side by side). Each sweep acts on it like one generation of a cellular automaton whose patterns look random. The run proceeds in waves: a chaotic region spreads from the left end across the whole tape and freezes behind a slower front; each wave starts with three quick bursts of growth at the left end. Successive waves take about 3.06 times longer. The bbchallenge wiki lists it as "chaotic 1dCA in bell"; the same table started in states C, D, E, F is four other holdouts.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -147,6 +147,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>One bounce is one row of Pascal's triangle mod 2 (Lean)</h3>
         <p>This table is the table of the slow Pascal twin 1RB0RE_1RC0RC_1LD---_0LB1LE_1RF0LD_1RA1RF with the states renamed (or read in a mirror; <code>is_map</code>). Its proof that one bounce turns the zone of 4-cell letters u = <code>1110</code>, v = <code>1111</code> into the next row of Pascal's triangle mod 2 (<code>lean/Bounce.lean</code> there, copied into <code>lean/P121862/</code>) holds for any zone and surrounding tape, so it holds here: the rule the CA fit found in the bell. The inner wall, frozen blocks and right end are not covered.</p>
         <p class="where"><code>bounce</code>, <code>bounces</code>, <code>lean/TwinBounce.lean</code></p>
+      </div>
+      <div class="card">
+        <h3>The list question decides this machine</h3>
+        <p>If the Pascal table's list machine never fails from <code>EO [true, false, true, false] none false</code>, this machine never halts from blank tape: after 28 steps it is at that list state, from there it follows the Pascal table up to the first break, and the watched twin rules breaks out.</p>
+        <p class="where"><code>not_halts_of_arun</code>, <code>lean/NoBreakC.lean</code></p>
       </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>

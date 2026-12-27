@@ -118,6 +118,25 @@ into `lean/P121862/`, and `TwinBounce.lean` carries `bounce` and `bounces` over.
 found in the bell (`holdouts/recent-proofs/followup/ca-fits.md`). Kernel only; the inner wall, the frozen blocks and
 the right end, where a halt would come from, are not covered.
 
+## The list question decides this machine (`lean/NoBreakC.lean`, 27 December 2026)
+
+Kernel, no assumption beyond the hypothesis: `not_halts_of_arun`, **if the Pascal table's list machine never fails
+from `EO [true, false, true, false] none false`, this machine never halts from blank tape.** This machine is the slow
+twin M (`1RB0RE_1RC0RC_1LD---_0LB1LE_1RF0LD_1RA1RF`) read in a mirror and started in M's state C. M's
+`NoBreak.lean` ruled out breaks for start A only; here the argument starts at a list state:
+
+- `start` (`rfl`): M from blank tape in C is after 28 steps in E on the configuration of that list state, which is
+  also a configuration of the Pascal table T (`Sim.same`);
+- `sim_or_breakL`: from there M follows T, slowed down by at most 3, up to the first break (`Twin.lean`'s
+  `sim_step`);
+- `noBreakL_of_watched`: the watched twin (T with a state that halts exactly at a break) does not halt from that list
+  state if the list machine never fails (`not_halts_of_astep`), so there is no break and M does not halt;
+- the mirror (`map_steps`) finishes it.
+
+The list state is this machine's own (no other holdout starts there), so its list orbit still has to be settled on
+its own; the model above (a chance per wave) is a statement about that orbit. `P121862/Twin.lean` and
+`P121862/watch/{Absorb,Wall,Crossing,End}.lean` are M's own files, copied unchanged with the imports renamed.
+
 <!-- related machines: written by holdouts/related.py -->
 
 ## Related machines

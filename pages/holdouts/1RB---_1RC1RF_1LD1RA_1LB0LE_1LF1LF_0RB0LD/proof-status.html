@@ -83,7 +83,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB---_1RC1RF_1LD1RA_1LB0LE_1LF1LF_0RB0LD</p>
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.</p>
-    <p class="asof">Status as of 16 November 2026.</p>
+    <p class="asof">27 December 2026</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
@@ -140,6 +140,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>Halts if and only if 1RB1RE_1LC0RF_1LA0LD_1LE1LC_0RA0LC_1RA--- halts</h3>
         <p>With 1RB1RE_1LC0RF_1LA0LD_1LE1LC_0RA0LC_1RA---'s states renamed F, A, B, C, D, E to A-F, the two tables differ only in C1 and E1. A joint machine runs <a href="../1RB---_1RC1RF_1LD1RA_1LB0LE_1LF1LF_0RB0LD/explainer.html"><code>1RB---_1RC1RF_1LD1RA_1LB0LE_1LF1LF_0RB0LD</code></a> and <a href="../1RB1RE_1LC0RF_1LA0LD_1LE1LC_0RA0LC_1RA---/explainer.html"><code>1RB1RE_1LC0RF_1LA0LD_1LE1LC_0RA0LC_1RA---</code></a> on one tape with a third symbol, a mark for a cell where the first has 1 and the second 0 (C reading 1 makes one; on the pass back E uses them up). Every step of it is one step of the first machine and one or three of the second, and a closed tape language (3-cell automata, 134 abstract configurations, checked by <code>decide</code>) shows that a mark is read only where the two agree, so the joint machine stops only where both halt. So the two holdouts are one question; the equal tapes at every left turn seen by the equivalence screen follow the same picture. Kernel only, no <code>native_decide</code>.</p>
         <p class="where"><code>R04.halts_iff</code>, <code>holdouts/R04-pair/lean/Pair.lean</code></p>
+      </div>
+      <div class="card">
+        <h3>One round is an exact map on binary words</h3>
+        <p>For every binary word, collisions and the end of the tape included, one round of the machine is the map <code>next</code>, and the machine halts from blank tape if and only if the iteration of <code>next</code> from <code>101</code> meets a word that begins with pieces <code>10</code> and <code>010</code> and then <code>011</code>.</p>
+        <p class="where"><code>halts_iff_word</code>, <code>stop_iff</code>, <code>lean/Word.lean</code></p>
       </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
@@ -205,6 +210,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>The digit model counts at the bottom, so the first P digits (the top part) only see carries arriving from below. <code>py/forecast.py</code> keeps the top P digits of an exact state, replaces the rest by three zero digits with runs of 10<sup>60</sup>, runs this reduced tape with the exact condition-macro engine <code>cmacro.py</code> (the same digits.py window rules), and jumps K whole overflow cycles at once while every top run only moves by a constant per cycle. From the 16 November state at 1.58&times;10<sup>90</sup> (block before END 205), with P = 36: END absorbs the last digit at cycle 203 (new block before END 1,037), again at 1,241, 17,882, 30,854, ...; 345 non-translation cycles, and nothing halts, splits or fails to parse up to 3.3&times;10<sup>6</sup> cycles (the horizon of index 35). Check: 261 top events of an exact run (block before END 205 to 140) agree with the reduced model. The step counts are not computed (they depend on the lower part), and that the reduced model predicts the real top part is an argument (a merge at index j changes only digits j-1 and j) checked on data, not a proof. This is a bounded forecast.</p>
         <p class="where"><code>python3 holdouts/1RB---_1RC1RF_1LD1RA_1LB0LE_1LF1LF_0RB0LD/py/forecast.py run STATE.pkl P 3 CYCLES SECONDS</code> (test: <code>... test 60</code>); README, section of 21 November 2026 (group C)</p>
       </div>
+      <div class="card">
+        <h3>Similar random tapes halt mostly early</h3>
+        <p>Of 2,800 random tapes of the same shape (run on the partner machine), 135 halt within 10<sup>50</sup> steps, 62 of them within 10<sup>10</sup> and only 3 after 10<sup>40</sup>.</p>
+        <p class="where"><code>../1RB1RE_1LC0RF_1LA0LD_1LE1LC_0RA0LC_1RA---/py/perturb.py</code></p>
+      </div>
     </div>
     <h3><span class="tag t-open">open</span> Open</h3>
     <div class="cards">
@@ -221,7 +231,8 @@ holdouts/1RB---_1RC1RF_1LD1RA_1LB0LE_1LF1LF_0RB0LD/lean/check.sh
 python3 holdouts/1RB---_1RC1RF_1LD1RA_1LB0LE_1LF1LF_0RB0LD/py/rules.py   # re-proves the rounds (symtm)
 python3 holdouts/1RB---_1RC1RF_1LD1RA_1LB0LE_1LF1LF_0RB0LD/py/counter.py 1e10   # the counter rule against the C simulator
 holdouts/R04-pair/lean/check.sh    # R04.halts_iff, the pair halts together
-node holdouts/R04-pair/py/check_layers.js    # the explainer&#x27;s four-layer panel: X, Y and J side by side, and the closed language</code></pre>
+node holdouts/R04-pair/py/check_layers.js    # the explainer&#x27;s four-layer panel: X, Y and J side by side, and the closed language
+python3 holdouts/1RB---_1RC1RF_1LD1RA_1LB0LE_1LF1LF_0RB0LD/py/word.py --check   # the word map against the machine on 50,000 random words</code></pre>
   </section>
   <footer>
     <p>Built by <code>tools/pages/build_status.py</code> from <code>holdouts/1RB---_1RC1RF_1LD1RA_1LB0LE_1LF1LF_0RB0LD/status.json</code>; edit that file and rebuild rather than editing this page.</p>

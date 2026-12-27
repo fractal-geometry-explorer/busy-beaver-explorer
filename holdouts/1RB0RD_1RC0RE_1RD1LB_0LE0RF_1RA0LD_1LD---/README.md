@@ -140,8 +140,9 @@ A sequence of 93 bits from the bulk makes the right end of this machine halt
 So no invariant of the right end alone, for every content of the bulk, can prove that the machine never halts.
 `lean/EndHalt.lean` proves here that `EndSafe` is false (`not_endSafe`, kernel) and that the machine halts after 351,373 steps
 from a checkpoint with the run's own two ends and a chosen bulk of 92 letters (`halts_with_bulk`, `native_decide`).
-The question from blank tape stays open: with fair random bits such a sequence is far too rare for any run to meet, but its
-chance does not shrink either (a heuristic estimate, see the link).
+The question from blank tape stays open. The complete run was followed to about 3·10^21 steps (17,179,869,384 round trips,
+`c/longend.cpp` there) without a halt, and near misses are as frequent as with random bits. If that goes on the machine halts in the
+end, but after more than about 10^35 steps (a heuristic estimate, see the link).
 
 <!-- related machines: written by holdouts/related.py -->
 

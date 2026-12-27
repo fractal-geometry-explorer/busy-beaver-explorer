@@ -50,6 +50,11 @@ Notes on reading it:
   pass has no per-machine log, so the rows show the blank-tape pass only.
 - The xseq "candidate" list is a screen (crossing sequences that look closed at 1e8 steps), not a result.
 
+- behaviour_ctl (27 Dec, `tools/c/behaviour_ctl.cpp`) puts a stretch of tape in a class by how it reacts when the head enters it, and explores only
+  configurations that are reached. 0 of the 453 machines open then closed, at four settings with up to 800,000 configurations each (depth 1 to 3, last 1 to 8
+  cells): an abstract halt, or the limit. Controls: 0 of 454 halting machines wrongly proved, but also 0 of 100 solved non-halting ones proved (nine settings).
+  Longest tries, for `1RB1LF_1LC0RD_---1LD_1RB1RE_1LA0LB_0LA0LE`: up to 90 million configurations, still growing. The left parts of its real tapes
+  have few behaviours (9, 68, 177, 335 at depth 1 to 4 in 2.4·10^8 steps, two entry states), but the closed set does not stay with them. No per-machine log.
 - nerodefar (24 Dec) guesses the automaton from halting tests on short words and then checks it, so it can prove but not
   refute. 0 of 608 closed: most pass 1,500 classes at test words of 2 to 5 cells; on 50 machines the classes were
   still finite at 8 cells, and 16 of those were run on to 13 cells before time ran out. As a control it proves two easy

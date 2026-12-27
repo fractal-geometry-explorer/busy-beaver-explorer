@@ -83,7 +83,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB1RF_1RC0RA_1LD1RE_1LE0LE_0RA0LD_0RB---</p>
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. Its tape is a long alternating stretch <code>(10)^n</code> holding a single marker 0, followed by a short, changing tail at the right end that behaves like a counter in base 3. This page lists what has been established about it, sorted by what each result rests on.</p>
-    <p class="asof">Status as of 13 November 2026.</p>
+    <p class="asof">Status as of 27 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
@@ -200,6 +200,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>The counter rules at the marker</h3>
         <p>While the low digit has width at least 1, one marker turn adds one in base 3 and moves the marker one pair (exact at all 424,097 such turns of the first 3&times;10<sup>8</sup> steps of the three starts). A low digit that runs out is absorbed if its value is 0, becomes a wall if it is 2, and if it is 1 becomes a wall and moves a second, inner marker by 2&times;3<sup>k</sup> pairs, k the number of walls so far (exact in all 2,085 cases with a next digit of width at least 1). A round ends at the top digit; the walls are the next digit list. The rules are checked on the run, not proved; the pass rules under them are proved in <code>lean/PassRules.lean</code>.</p>
         <p class="where"><code>holdouts/1RB1RF_1RC0RA_1LD1RE_1LE0LE_0RA0LD_0RB---/py/passes.py</code> <code>counter</code></p>
+      </div>
+      <div class="card">
+        <h3>Zero counters do not halt</h3>
+        <p>None of 182,000 random tapes whose counter digits are all 0 halts within 8 rounds, whatever the lengths, and this run is on such a tape at step 64. In the 72 cases computed, a halt needs two shifted places in the counter with nothing but a zero digit between them. Not a proof.</p>
+        <p class="where"><code>holdouts/1RB1RF_1RC0RA_1LD1RE_1LE0LE_0RA0LD_0RB---/py/skips.py</code> (<code>table</code>, <code>zero</code>)</p>
       </div>
       <div class="card">
         <h3>Related holdouts</h3>

@@ -83,7 +83,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB0RD_1RC0RE_1RD1LB_0LE0RF_1RA0LD_1LD---</p>
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.</p>
-    <p class="asof">Status as of 26 December 2026.</p>
+    <p class="asof">Status as of 27 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
@@ -91,6 +91,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
       <p><b>The question is open.</b> The tape is a list of numbers in unary (blocks of 4k+3 ones) that each round trip rewrites; the sweep rules over the blocks are proved in Lean, and the rewriting of the list is decoded (below). No halt in 10<sup>10</sup> steps.</p>
       <p><b>The scrambling is decoded.</b> In 4-cell letters s = <code>0111</code> and c = <code>1111</code> of the dense form, one round trip replaces the letter word by its running XOR: backwards in time the list evolves by the XOR cellular automaton (rule 102). This is proved in Lean for <a href="../1RB1LE_0LC0RF_1RD0LB_1RE1RD_1RA0RC_1LB---/explainer.html#ca">1RB1LE_0LC0RF_1RD0LB_1RE1RD_1RA0RC_1LB---</a>, which has the same tapes, and checked on this machine's run for every letter away from the far end of the tape over 2&middot;10<sup>8</sup> steps. Only a thin layer at that end is not decoded, and a halt can only come from the ends.</p>
       <p><b>The right end can halt.</b> A sequence of 93 bits from the bulk drives the right end of the tape into a halt, and with a chosen bulk between the run's own two ends the machine halts after 351,373 steps (<code>lean/EndHalt.lean</code>). So <code>EndSafe</code>, the statement to which <code>lean/EndReduce.lean</code> reduced the question, is false. No proof can look at the right end alone. The run from blank tape would meet such a sequence only by a coincidence far rarer than any simulation can reach.</p>
+      <p><b>No halt in about 3&middot;10<sup>21</sup> steps.</b> Because the running XOR can be jumped over 2<sup>k</sup> round trips at once, the complete run was followed for 17,179,869,384 round trips. The bits that reach the right end behave like fair coin flips there: near misses are as frequent as with random bits. If that goes on, the machine halts in the end, but after more than about 10<sup>35</sup> steps.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -207,6 +208,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>No halt in the first 10<sup>13</sup> steps (memoised chunks)</h3>
         <p>The same exact simulator <code>c/chunkrun.c</code> (16-cell memoised chunks, checked against its single-step mode), continued under the checkpointed long-run job <code>1RB0RD_1RC0RE_1RD1LB_0LE0RF_1RA0LD_1LD----chunkrun-1e13</code>, ran 10,000,000,000,000 steps from blank tape without a halt (4 December 2026); 3,587,120 cells between the outermost nonempty chunks at the end.</p>
         <p class="where">longrun job <code>1RB0RD_1RC0RE_1RD1LB_0LE0RF_1RA0LD_1LD----chunkrun-1e13</code> (final checkpoint 00000012-b0dc12d7)</p>
+      </div>
+      <div class="card">
+        <h3>No halt in the first 3&middot;10<sup>21</sup> steps (jumps over round trips)</h3>
+        <p>The whole tape as a word of letters and a tail, followed for 2<sup>34</sup> round trips from round trip 200 with the rule that 2<sup>k</sup> running XORs divide the word by 1+x<sup>2<sup>k</sup></sup> over GF(2). The step count is about 11.6 to 12.1 n<sup>2</sup> after n round trips (measured at n = 32,969). The tape after 32,768 of these round trips, at about 1.3&middot;10<sup>10</sup> steps, equals the tape of the machine simulated step by step, in every letter.</p>
+        <p class="where"><code>c/longend.cpp</code>, <code>py/longend.py</code> in the folder of 1RB1LE_0LC0RF_1RD0LB_1RE1RD_1RA0RC_1LB---</p>
       </div>
       <div class="card">
         <h3>The round trip is a running XOR (on the run)</h3>

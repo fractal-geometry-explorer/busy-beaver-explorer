@@ -1052,7 +1052,28 @@ again, about every 3 visits, and the right end grows without a rest.
 - *The measured rule explained.* A simple bunch is just this: after an even rest 0.0 takes two tokens and the wall of 1.0 is in the right line, and so is the one of 1.1 after 0.2 if the rest is odd.
   A step 2.0 sends two walls. A bunch 0.2 1.1 1.0 after an even rest is in the wrong line, which is how the second way begins.
 - *Compared.* 209 random rows, 8,902 steps and 516 walls: the map has the same number after each step. 20 rows were still clean after 400 steps; the others ended in one of the two ways.
-- *Not proved:* how a right end that is not clean gets clean again, and what two walls at once leave there.
+- *Not proved:* how a right end that is not clean gets clean again. The next part is about two walls at once.
+
+**Two walls or more at once** (`lean/TwoTogether.lean`, proved in the kernel; `py/together.py` with `c/together.cpp`, compared with the machine and with the run). A *group* is `j` walls that leave the left end together.
+
+- *When a group passes* (`clears_iff`, `group_step`). Exactly when each pair 0 0 in line with it is followed by a token `j` or more. Then up to `j` go over from the first token of each pair to the second (`passes_first`, `passes_second`).
+  On random rows all 812 groups that should pass gave the tokens of the rule. Of 688 that should not, 586 left other tokens.
+- *The next group* (`next_group`). Sent an odd number of tokens later, it passes the same places if it has no more walls than the first.
+- *Why two at once always get into trouble* (`wall_leaves_mark`, `no_two_after_wall`). A wall that goes over a clean right end leaves 0 0 0 1 there. A single wall passes this mark in the right line. Two or more do not pass it in
+  either line, because 0 0 comes before 0 or before 1. So a clean end is clean for single walls only.
+- *In the run (computed).* From four rows after the steady regime, 1,000 steps each: 135 groups of two walls or more were looked at (every second one). Each one had a wall held up, and each one had a mark 0 0 0 1 among its tokens.
+- *How the end gets clean again (computed).* A row of tokens 1, one wall, a group of 2 to 5 walls, then single walls an odd number of tokens apart. If these are 3, 5 or 7 tokens apart, at most the first 5 meet a bad place, and after that the
+  theorem `stays_clean` takes over. This fits the measurement that five simple bunches are always enough. If a wall comes after every single token, the end is not clean after 24 walls in 4 of 16 cases.
+- *Not proved:* that at most five single walls are needed, and anything about a second group that comes before the end is clean.
+
+**Two walls become one at the right end** (`lean/Merge.lean`, proved in the kernel; `py/merge.py`, compared with the machine).
+
+- One wall that goes over tokens 1 leaves `0 2 0 2 ... 0 2 0 0 0 1`. Two walls that leave together afterwards do not both get past `0 0 0 1`. *One of the two is lost there, and the other goes on alone.* This holds for any
+  number of pairs `0 2` and for any rest of the tape behind the mark (`right_line`, `other_line`).
+- *Right line* (`clean_again`). If the walls lie in line with the pairs `0 2`, they leave `0 2 ... 0 2 0 0 0 1` again. Behind the wall that is left the end is clean at once, so `stays_clean` holds from then on.
+- *Other line* (`still_dirty`). They leave `0 2 ... 0 2 3 0 0 0 0` with a 0 behind it. The next wall has a bad place in front of it in both lines. In the small tests of `py/together.py` this takes 3 to 5 single walls (0 for a group of three
+  in one of the two lines).
+- *Not proved:* what those single walls do, and what happens if the next wall comes before the two have passed the mark. With a wall after every token the end can stay dirty.
 
 **Control** (`end_table.py control`, 5&middot;10<sup>8</sup> steps). Matching visits alone prove little: eight unrelated token
 tapes also spend most visits in these cycles (56% to 77% at the left, 73% to 85% at the right). But the longest stretch

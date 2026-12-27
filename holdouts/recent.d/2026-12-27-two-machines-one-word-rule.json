@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "structure",
+ "title": "Two machines on one rule for binary words",
+ "text": "Every round of 1RB---_1RC1RF_1LD1RA_1LB0LE_1LF1LF_0RB0LD is now one short rule on a binary word, including the collisions of digits that the earlier counter rules left out. Lean proves that the machine halts exactly when the rule, started from 101, meets a word that begins with pieces 10 and 010 and then 011. The two machines are known to halt together, so this one question decides 1RB1RE_1LC0RF_1LA0LD_1LE1LC_0RA0LC_1RA--- as well. Of 2,800 random tapes of the same shape, 135 halt, most of them early. If the real run behaves like them, a halt has a chance below about 10^-5. Both machines stay open.",
+ "rests": "Lean's kernel for the rule and the link; the odds are a rough estimate from random tapes",
+ "machines": [
+  "1RB---_1RC1RF_1LD1RA_1LB0LE_1LF1LF_0RB0LD",
+  "1RB1RE_1LC0RF_1LA0LD_1LE1LC_0RA0LC_1RA---"
+ ]
+}

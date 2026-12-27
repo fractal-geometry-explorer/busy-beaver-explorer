@@ -1,0 +1,9 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "structure",
+ "title": "A parity law keeps the wall counter away from its halt",
+ "text": "In the words of the wall counter 1RB0RE_0RC1RE_1RD1LE_0LE---_1RA1LF_1RF0LC, each gap has the parity of the two walls around it, apart from short defect episodes after rare events. Under this law the one gap that would have to be zero for a halt is always odd. All 76 such gaps in 200,000 visits from each of the table's three starts are odd. This is observed, not proved, and the machine stays open.",
+ "rests": "trusted computation (the word map checked against the machine)",
+ "machines": ["1RB0RE_0RC1RE_1RD1LE_0LE---_1RA1LF_1RF0LC"]
+}

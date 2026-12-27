@@ -83,12 +83,12 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB0LF_1RC1RB_0RD0RC_1LE1LF_1LD---_0LB1LA</p>
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.</p>
-    <p class="asof">Status as of 5 December 2026.</p>
+    <p class="asof">Status as of 27 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
-      <p><b>The question is open.</b> Lean proves the sweeps' shift rules, the head's whole trip through the long block for every length, and the only halting shape (<code>1 D&gt; 0</code>). The phase map, run exactly (steps included) to phase 7681, about 10<sup>4625</sup> steps, never produced it; the law of the phases is observed, not proved.</p>
+      <p><b>The question is open.</b> Lean proves that the machine is a short program on a list of block lengths, and that it halts from blank tape if and only if that program stops: when the long block is used up next to an odd gap. The program has run to phase 8,867 without that, but lists that look like the real ones do halt.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -140,6 +140,16 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>Leaving the counter as <code>0 0 D&gt;</code> (or <code>1 0 C&gt; 0</code>) with <code>(10)^(k+1) (11)^(2j+2)</code> and blank tape to its right, the head crosses the block, turns and comes back, F (or A) on the block's first cell, in 8j + 12k + 32 (or + 34) steps, with 4 more ones and the counter unread. With an odd number of ones the same trip halts at the far end. So a sweep depends only on the counter (and K mod 4), and the right end never halts.</p>
         <p class="where"><code>pass_d</code>, <code>pass_c</code>, <code>pass_d_halt</code>, <code>pass_c_halt</code>, <code>lean/Passes.lean</code></p>
       </div>
+      <div class="card">
+        <h3>The machine as a program on block lengths</h3>
+        <p>Once a sweep the tape is a list of blocks of ones and gaps, a long block of K ones and Z zeros. One sweep is a short rule on that list, for every list: an even block takes a cell from the gap next to it, an odd one puts a new block <code>1^2 0^3</code> there or lengthens the next block, and at a gap of 2 the next block is swept by the same rule. The machine halts from blank tape if and only if the program stops, which needs K = 0 next to an odd gap.</p>
+        <p class="where"><code>halts_iff_program</code>, <code>sweep_op</code>, <code>halt_only</code>, <code>lean/Blocks.lean</code></p>
+      </div>
+      <div class="card">
+        <h3>A realistic list that halts</h3>
+        <p>From <code>1^9 0^3 1^4 0^3 1^2 0^3 1^2 0^2 1^30 0</code>, a phase start with the same kinds of blocks and gaps as the real ones, the machine halts in the third phase. So blocks and gaps taken one at a time cannot rule out a halt.</p>
+        <p class="where"><code>example_halts</code>, <code>lean/Blocks.lean</code></p>
+      </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
     <div class="cards">
@@ -171,6 +181,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p><code>py/phasemap.py</code> runs the machine exactly, step count included: each sweep on the counter with the block cut to 32 + K mod 4 cells and lifted (the trip above), runs of sweeps that stay in a suffix of the counter cached as an odometer would be, and phase changes run in full (checked linear in Z). It reached the start of phase 7681, step 9.51&middot;10<sup>4625</sup>, with no halt. Check: the starts of phases 1 to 13 (to step 2,411,853,311) agree, tape and step, with the same sweeps run on the whole tape without the cut or the cache; block cuts of 32, 40 and 48 give the same first 60 phases. From phase 800 on it was run by <code>py/phasefast.py</code> (the same cache, peeling whole runs of the word instead of single cells, sweeps in C with Lean's shift rules), which agrees with <code>py/phasemap.py</code> on phases 1 to 300 and 801 to 802. A bounded run: it says nothing about later phases.</p>
         <p class="where"><code>py/phasemap.py</code>, <code>py/phasefast.py</code>, <code>c/sweep_fast.c</code>, <code>results/phases.tsv</code></p>
       </div>
+      <div class="card">
+        <h3>No halt to phase 8,867 (the program)</h3>
+        <p><code>c/blocks.cpp</code> runs the program with exact integers from blank tape; phases 1 to 7,681 agree with the table of the earlier run.</p>
+        <p class="where"><code>c/blocks.cpp</code>, <code>py/blocks.py --check</code></p>
+      </div>
     </div>
     <h3><span class="tag t-heur">heuristic</span> Evidence only</h3>
     <div class="cards">
@@ -181,8 +196,13 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
       </div>
       <div class="card">
         <h3>The law of the phases (phases 1 to 7681)</h3>
-        <p>Phase n starts with <code>w 1^K 0^1</code> (phase 1 at step 13 with K = 6). Then K<sub>n+1</sub> = 2K<sub>n</sub> + c<sub>n</sub> with c = 2 except at phases 3 to 6 and 11, 94, 122, 218, 490, 3324, 4869, 5175, 7678 (c = 10), so from phase 11 on K<sub>n</sub> + 2 = 13448&middot;2<sup>n&minus;11</sup> + 8&Sigma;2<sup>n&minus;m</sup> over those m with 11 &lt; m &le; n; t<sub>n</sub>/K<sub>n</sub><sup>2</sup> &rarr; 5/6. An event follows exactly the phases whose counter ends in <code>1^2 0^2</code>; the counter's last block <code>1^b 0^3</code> loses one 1 a phase, so events are about a block length apart. The block of 2,522 at phase 801 ran out at phase 3,321 and the event came at 3,324, as predicted; the next, predicted for phase 4,870, came at 4,869, and the next, predicted for 5,175, came at 5,175, and the next, predicted for 7,678, came at 7,678; the merges after it left a last block of 6,423 (phase 7,681), so the next is due near phase 14,100. 109 phase starts (the first 1,787) have a zero run of length 1 mod 4, with no halt; the ones checked sit in the counter's left part.</p>
+        <p>Phase n starts with <code>w 1^K 0^1</code> (phase 1 at step 13 with K = 6). Then K<sub>n+1</sub> = 2K<sub>n</sub> + c<sub>n</sub> with c = 2 except at phases 3 to 6 and 11, 94, 122, 218, 490, 3324, 4869, 5175, 7678 (c = 10), so from phase 11 on K<sub>n</sub> + 2 = 13448&middot;2<sup>n&minus;11</sup> + 8&Sigma;2<sup>n&minus;m</sup> over those m with 11 &lt; m &le; n; t<sub>n</sub>/K<sub>n</sub><sup>2</sup> &rarr; 5/6. An event follows exactly the phases whose counter ends in <code>1^2 0^2</code>; the counter's last block <code>1^b 0^3</code> loses one 1 a phase, so events are about a block length apart. The block of 2,522 at phase 801 ran out at phase 3,321 and the event came at 3,324, as predicted; the next, predicted for phase 4,870, came at 4,869, and the next, predicted for 5,175, came at 5,175, and the next, predicted for 7,678, came at 7,678; the merges after it left a last block of 6,423 (phase 7,681), which joined one more, so the next is due at phase 14,613. 109 phase starts (the first 1,787) have a zero run of length 1 mod 4, with no halt; the ones checked sit in the counter's left part.</p>
         <p class="where"><code>results/phases.tsv</code>; README, <i>The phase map</i></p>
+      </div>
+      <div class="card">
+        <h3>What an event needs to go wrong</h3>
+        <p>When the last block is used up, random lists halted only if the block next to it was 2 or 3 long (195 of 276 such lists within 30 phases, none of 431 with a short block elsewhere or of 4 to 8). Every event joins blocks near the end, so they get longer; at the events 4,869, 5,175 and 7,678 of the real run that block had 102, 1,052 and 3,596 cells.</p>
+        <p class="where">README, <i>The machine as a program on block lengths</i></p>
       </div>
       <div class="card">
         <h3>Draft rule table (batch decode pass, 2026-12-21): scattered</h3>
@@ -194,7 +214,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <div class="cards">
       <div class="card open">
         <h3>Does it halt from blank tape?</h3>
-        <p>Not known. A halt needs <code>1 D&gt; 0</code> inside the counter. Deciding it needs the counter word as numbers: the odometer of a phase and the list of blocks across phases.</p>
+        <p>Not known. It halts if and only if the program on block lengths stops. What is missing is a reason why the block next to the end is never 2 or 3 long at an event, or an event where it is.</p>
       </div>
     </div>
   </section>
@@ -205,13 +225,9 @@ holdouts/1RB0LF_1RC1RB_0RD0RC_1LE1LF_1LD---_0LB1LA/lean/check.sh
 gcc -O2 -o triage tools/c/triage.c &amp;&amp; ./triage 1RB0LF_1RC1RB_0RD0RC_1LE1LF_1LD---_0LB1LA 1000000000
 gcc -O2 -o nbhd holdouts/1RB0LF_1RC1RB_0RD0RC_1LE1LF_1LD---_0LB1LA/c/nbhd.c &amp;&amp; ./nbhd 1RB0LF_1RC1RB_0RD0RC_1LE1LF_1LD---_0LB1LA 1000000000 D 0
 python3 holdouts/1RB0LF_1RC1RB_0RD0RC_1LE1LF_1LD---_0LB1LA/py/phasefast.py --compare 300
-python3 holdouts/1RB0LF_1RC1RB_0RD0RC_1LE1LF_1LD---_0LB1LA/py/phasefast.py --compare 300
-python3 holdouts/1RB0LF_1RC1RB_0RD0RC_1LE1LF_1LD---_0LB1LA/py/phasefast.py --compare 300
-python3 holdouts/1RB0LF_1RC1RB_0RD0RC_1LE1LF_1LD---_0LB1LA/py/phasefast.py --compare 300
-python3 holdouts/1RB0LF_1RC1RB_0RD0RC_1LE1LF_1LD---_0LB1LA/py/phasefast.py --compare 300
 python3 holdouts/1RB0LF_1RC1RB_0RD0RC_1LE1LF_1LD---_0LB1LA/py/phasemap.py --check
 python3 holdouts/1RB0LF_1RC1RB_0RD0RC_1LE1LF_1LD---_0LB1LA/py/phasemap.py 300
-python3 holdouts/1RB0LF_1RC1RB_0RD0RC_1LE1LF_1LD---_0LB1LA/py/phasefast.py --compare 300</code></pre>
+python3 holdouts/1RB0LF_1RC1RB_0RD0RC_1LE1LF_1LD---_0LB1LA/py/blocks.py --check</code></pre>
   </section>
   <footer>
     <p>Built by <code>tools/pages/build_status.py</code> from <code>holdouts/1RB0LF_1RC1RB_0RD0RC_1LE1LF_1LD---_0LB1LA/status.json</code>; edit that file and rebuild rather than editing this page.</p>

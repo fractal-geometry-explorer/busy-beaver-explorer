@@ -10,23 +10,24 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 26 December 2026.",
+ "asof": "Status as of 27 December 2026.",
  "verdict": [
   "<b>The question is open.</b> The tape is a list of numbers in unary (blocks of 4k+3 ones) that each round trip rewrites. The rewrite is now decoded and proved in Lean: in 4-cell letters (s = <code>0111</code>, c = <code>1111</code>) a round trip replaces the word by its running XOR, so backwards in time the list evolves by the XOR cellular automaton rule 102. The layer of a few groups at the right end, where a halt would have to come from, is now decoded too: it runs as its own small machine that learns one bit from the bulk per round trip, the same model for all six machines of the two tables, and its only halting pattern (an even group followed by a touching 1) is proved in Lean. Open: whether the bulk ever delivers the bits that lead to it. No halt in 10<sup>10</sup> steps.",
-  "<b>The right end can halt.</b> A sequence of 93 bits from the bulk drives the right end of the tape into a halt, and with a chosen bulk between the run's own two ends the machine halts after 341,962 steps (<code>lean/EndHalt.lean</code>). So <code>EndSafe</code>, the statement to which <code>lean/EndReduce.lean</code> reduced the question, is false. No proof can look at the right end alone. The run from blank tape would meet such a sequence only by a coincidence far rarer than any simulation can reach."
+  "<b>The right end can halt.</b> A sequence of 93 bits from the bulk drives the right end of the tape into a halt, and with a chosen bulk between the run's own two ends the machine halts after 341,962 steps (<code>lean/EndHalt.lean</code>). So <code>EndSafe</code>, the statement to which <code>lean/EndReduce.lean</code> reduced the question, is false. No proof can look at the right end alone. The run from blank tape would meet such a sequence only by a coincidence far rarer than any simulation can reach.",
+  "<b>No halt in about 3&middot;10<sup>21</sup> steps.</b> Because the running XOR can be jumped over 2<sup>k</sup> round trips at once, the complete run was followed for 17,179,869,384 round trips. The bits that reach the right end behave like fair coin flips there: near misses are as frequent as with random bits. If that goes on, the machine halts in the end, but after more than about 10<sup>35</sup> steps."
  ],
  "halting_odds": {
-  "asof": "26 December 2026",
+  "asof": "27 December 2026",
   "log10_p_ever": null,
   "p_ever": "about 1 if the bits of the bulk behave like fair coins, not proved",
   "p_hunt": "negligible",
   "outlook": "probably-halts-unreachable",
   "route": "neither",
   "target": "coin",
-  "model": "Rule-102 bulk with a thin right-end layer that runs as its own small machine fed one bit per round trip. A sequence of 93 bits makes it halt, so nothing in the shape of the right end excludes a halt; it is left to the bits. The layer returns to its smallest state about every 11 round trips, so with fair bits the chance per return is constant, by multilevel splitting below about 1 in 10^17.",
+  "model": "Rule-102 bulk with a thin right-end layer that runs as its own small machine fed one bit per round trip. A sequence of 93 bits makes it halt, so nothing in the shape of the right end excludes a halt; it is left to the bits. The layer returns to its smallest state about every 11 round trips, so with fair bits the chance per return is constant, by multilevel splitting below about 1 in 10^16.",
   "proof": "No statement about the right end alone can work, since it halts for some bit sequences. A proof would need a property of the bits that this tape's own bulk delivers.",
-  "basis": "holdouts/1RB1LE_0LC0RF_1RD0LB_1RE1RD_1RA0RC_1LB---/README.md 'The right end can halt' (py/endhalt.py check: all six machines; c/endbeam.cpp rate: the estimate, heuristic; that the real bits are close to fair is measured, not proved). At 11.6 n^2 steps for n round trips the halt would come after more than about 10^36 steps.",
-  "confidence": "low"
+  "basis": "holdouts/1RB1LE_0LC0RF_1RD0LB_1RE1RD_1RA0RC_1LB---/README.md 'The right end can halt' (py/endhalt.py check: all six machines; c/longend.cpp rate: the estimate, heuristic; in 9.0*10^9 excursions of the six real runs near misses are as frequent as with fair bits, which is measured, not proved). At 11.6 n^2 steps for n round trips the halt would come after more than about 10^35 steps.",
+  "confidence": "medium"
  },
  "claims": [
   {
@@ -156,6 +157,12 @@
    "where": "longrun job <code>1RB1LE_0LC0RF_1RD0LB_1RE1RD_1RA0RC_1LB----chunkrun-1e13</code> (final checkpoint 00000012-fbe3f6c8)"
   },
   {
+   "level": "trusted",
+   "title": "No halt in the first 3&middot;10<sup>21</sup> steps (jumps over round trips)",
+   "text": "The whole tape as a word of letters and a tail, followed for 2<sup>34</sup> round trips from round trip 201 with the rule that 2<sup>k</sup> running XORs divide the word by 1+x<sup>2<sup>k</sup></sup> over GF(2). The step count is about 11.6 to 12.1 n<sup>2</sup> after n round trips (measured at n = 32,969). The tape after 32,768 of these round trips, at about 1.3&middot;10<sup>10</sup> steps, equals the tape of the machine simulated step by step, in every letter.",
+   "where": "<code>c/longend.cpp</code>, <code>py/longend.py</code>"
+  },
+  {
    "level": "kernel",
    "title": "A fuse survives two passes of the bulk",
    "text": "In letters (s = 1), a stretch of odd groups is a fuse (every group 3 mod 4) exactly when no s stands at an odd position. One pass of the bulk swaps the odd-position letters with the XOR of each aligned pair and takes a prefix XOR of the latter, so two passes act on the odd-position letters by a prefix XOR: a fuse at the front of a stretch keeps its length after two passes from a first slot, and turns into the opposite pattern from a second slot. This is the rule-102 form of the Pascal depth of 1RB1LB_1LC0RD_0LE1LA_0RF1RA_1LE0LA_---0RB; it does not bound fuses (their lengths behind even groups halve like a fair coin in 100,000 tails reached with every parity input).",
@@ -194,8 +201,14 @@
   {
    "level": "heuristic",
    "title": "Fair bits almost never do it",
-   "text": "With fair random bits the right end returns to its smallest state about every 11 round trips. By multilevel splitting (two seeds, 1,000,000 hits a level) about one return in 10<sup>11</sup> brings three defects close together, and none of 20,000,000 continuations from there halted: below about one halt in 10<sup>17</sup> returns.",
-   "where": "<code>c/endbeam.cpp</code> (<code>rate</code>)"
+   "text": "With fair random bits the right end returns to its smallest state about every 11.5 round trips. By multilevel splitting about one return in 6&middot;10<sup>8</sup> brings three defects close together, and none of 100,000,000 continuations from there halted: below about one halt in 10<sup>16</sup> returns.",
+   "where": "<code>c/longend.cpp</code> (<code>rate</code>)"
+  },
+  {
+   "level": "heuristic",
+   "title": "The real bits look like fair ones",
+   "text": "In the 8,951,373,150 returns of the right end to its smallest state in the six runs, the closest approaches to a halt are as frequent as with random bits (5,967,268,929 returns): for example 2,791,033 against 2,785,200 expected at score 16 or less, and 338 against 374 at 13 or less.",
+   "where": "<code>c/longend.cpp</code> (<code>long</code>, <code>coin</code>)"
   },
   {
    "level": "open",
@@ -300,7 +313,7 @@
     "id": "endhalt",
     "eyebrow": "The right end",
     "heading": "The right end can halt",
-    "html": "<p>Feed the right end of the tape one bit per round trip, chosen by hand. All sequences of up to 46 bits are harmless, and for three weeks the plan for a proof was that every sequence is. It is not: 93 well-chosen bits end in the tail <code>1 3_2 1_0 2 3 1 5 2$</code>, and the next round trip halts. This holds for all six machines with these tapes.</p>\n<p>The bits are what a bulk delivers, so there is a tape that delivers them. Take the run's own checkpoint at step 137, keep its left end and its right end, and put 95 chosen letters between them: the machine halts after 341,962 steps. Lean checks this (<code>lean/EndHalt.lean</code>).</p>\n<div style=\"overflow-x:auto\"><table class=\"tbl\"><thead><tr><th>bulk between the two ends</th><th>what happens</th></tr></thead>\n<tr><td><code>s s</code> (the run from blank tape)</td><td>no halt in 10<sup>13</sup> steps</td></tr>\n<tr><td>95 chosen letters</td><td>halts after 341,962 steps</td></tr></table></div>\n<p>Would the real run ever meet such a sequence? The right end forgets its past about every 11 round trips and starts again from its smallest state. With coin flips for bits, an estimate puts the chance of a halt below 1 in 10<sup>17</sup> per restart, which is more than about 10<sup>36</sup> steps of waiting. It does not shrink with time, so if the real bits are like coin flips the machine halts in the end, and no computer will see it. Whether they are is not known: they come from the XOR rule, not from a coin.</p>"
+    "html": "<p>Feed the right end of the tape one bit per round trip, chosen by hand. All sequences of up to 46 bits are harmless, and for three weeks the plan for a proof was that every sequence is. It is not: 93 well-chosen bits end in the tail <code>1 3_2 1_0 2 3 1 5 2$</code>, and the next round trip halts. This holds for all six machines with these tapes.</p>\n<p>The bits are what a bulk delivers, so there is a tape that delivers them. Take the run's own checkpoint at step 137, keep its left end and its right end, and put 95 chosen letters between them: the machine halts after 341,962 steps. Lean checks this (<code>lean/EndHalt.lean</code>).</p>\n<div style=\"overflow-x:auto\"><table class=\"tbl\"><thead><tr><th>bulk between the two ends</th><th>what happens</th></tr></thead>\n<tr><td><code>s s</code> (the run from blank tape)</td><td>no halt in 3&middot;10<sup>21</sup> steps</td></tr>\n<tr><td>95 chosen letters</td><td>halts after 341,962 steps</td></tr></table></div>\n<p>Would the real run ever meet such a sequence? The right end forgets its past about every 11 round trips and starts again from its smallest state. With coin flips for bits, an estimate puts the chance of a halt below 1 in 10<sup>16</sup> per restart, which is more than about 10<sup>35</sup> steps of waiting. It does not shrink with time, so if the real bits are like coin flips the machine halts in the end, and no computer will see it.</p>\n<p><b>Are the real bits like coin flips?</b> The running XOR can be jumped over 2<sup>k</sup> round trips at once, so the whole run can be followed for 17 billion round trips, about 3&middot;10<sup>21</sup> steps, in a few minutes. None of the six machines halts, and they come close to a halt just as often as coin flips do:</p>\n<div style=\"overflow-x:auto\"><table class=\"tbl\"><thead><tr><th>three defects within</th><th>six real runs</th><th>expected from coin flips</th></tr></thead>\n<tr><td>score 20</td><td>24,251,600</td><td>24,243,500</td></tr>\n<tr><td>score 16</td><td>2,791,033</td><td>2,785,200</td></tr>\n<tr><td>score 13</td><td>338</td><td>374</td></tr>\n<tr><td>score 9</td><td>24</td><td>13.5</td></tr></table></div>\n<p>A smaller score means closer together; the known halting sequence reaches 5. So nothing seems to protect these machines, except how rare the accident is. That is an observation, not a proof.</p>"
    },
    {
     "id": "rules",

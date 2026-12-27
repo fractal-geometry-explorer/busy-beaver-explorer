@@ -192,7 +192,7 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
 <div class="wrap">
 <header class="hero">
   <p class="crumb"><a href="../index.html">Busy Beaver Explorer</a> / holdouts / 1RB1RE_1LC0RF_1LA0LD_1LE1LC_0RA0LC_1RA--- / explained</p>
-  <span class="eyebrow">A 6-state Busy Beaver machine · Status as of 9 December 2026.</span>
+  <span class="eyebrow">A 6-state Busy Beaver machine · 27 December 2026</span>
   <h1>Does this machine ever halt?</h1>
   <p class="machine-id">1RB1RE_1LC0RF_1LA0LD_1LE1LC_0RA0LC_1RA---</p>
   <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
@@ -425,12 +425,13 @@ reset();
 <p><b>But the shape of the tape does not protect it.</b> Tapes of exactly the counter form, with short timers, halt. Lean checks two by evaluation:</p>
 <div style="overflow-x:auto"><table class="tbl"><thead><tr><th>tape</th><th>digits</th><th>halts at step</th></tr></thead><tbody><tr><td><code>C&gt; a^2 0 a^4 01</code></td><td>0</td><td>309,457</td></tr><tr><td><code>C&gt; a^43 0101 a^4 0101 a^4 01</code></td><td>3 3</td><td>4,905,443</td></tr></tbody></table></div>
 <p>There several timers run out close together: two digits fuse while the blocks below them are short too, the fused patterns run into each other, and the counter collapses until the end <code>01</code> is eaten and B reads a 1 with another 1 after it. Of 300 random tapes with timers in the range the real run uses, 22 halt within 10<sup>150</sup> steps, most of them early (steps of 6 to 25 digits), one near 10<sup>52</sup> and one near 10<sup>89</sup>.</p>
+<p>A larger sample (27 December 2026): of 2,800 random tapes, 135 halt within 10<sup>50</sup> steps, 62 of them within the first 10<sup>10</sup> and only 3 after 10<sup>40</sup>. If the real run behaves like these tapes, the chance that it still halts is below about 10<sup>-5</sup> (rough). The partner machine <code>1RB---_1RC1RF_1LD1RA_1LB0LE_1LF1LF_0RB0LD</code> also has an exact rule for every round, collisions included, on binary words (Lean, <code>H83770.halts_iff_word</code>).</p>
 <p>So a proof of nonhalting would need an arithmetic fact about the timers along the run from blank tape: that two of them never run out in the same dangerous window. Nobody has one. The behaviour is that of a cryptid: deterministic, with no visible reason to halt and no proof that it cannot.</p>
 </section>
 <section id="ledger">
   <span class="eyebrow">What is known</span>
   <h2>Every result, by what it rests on</h2>
-  <div class="col"><p>Status as of 9 December 2026. The same list as the <a href="proof-status.html">proof-status page</a>, built from the same file.</p></div>
+  <div class="col"><p>27 December 2026 The same list as the <a href="proof-status.html">proof-status page</a>, built from the same file.</p></div>
   <div class="lfilter" role="group" aria-label="Filter by evidence level">
     <button type="button" data-f="all" aria-pressed="true">All</button>
     <button type="button" data-f="kernel" aria-pressed="false">Kernel</button>
