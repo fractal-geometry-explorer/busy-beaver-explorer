@@ -83,7 +83,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB0LE_1LC1RA_1RA1LD_0LC0LA_0RE1RF_0RC---</p>
     <p class="stand cryptid"><b>Open: a cryptid</b><span>Its halting is thought to come down to a Collatz-like question that no known method decides (the community's label, not a result).</span></p>
     <p>Nobody knows whether this six-state machine halts from blank tape. Like <code>1RB---_0RC0RD_1LD1RB_0LE0LC_1RA0LF_1LD1LE</code> in this group, its tape has two parts: a stretch <code>1 0 1 0 …</code> and a solid block of 1s. At the left end the stretch is on the left (<code>0 0 0 (10)^909 1^1859</code>); at the right end the block is on the left (<code>0 1^238 (10)^1718</code>). Unlike in that machine, the block does not keep its length across a trip.</p>
-    <p class="asof">Status as of 9 December 2026.</p>
+    <p class="asof">Status as of 27 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
@@ -168,6 +168,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>c/fast.c</code>, <code>c/fastlr.c</code>, <code>c/mapcheck.c</code>, <code>left_step</code>, <code>wall_step</code> (<code>lean/Batch.lean</code>)</p>
       </div>
       <div class="card">
+        <h3>No halt in the first 1.0&middot;10<sup>41</sup> steps (2.11&middot;10<sup>13</sup> walls)</h3>
+        <p>The same iterator went on to 21,125,897,650,176 walls (27 December 2026) without a halt. A second program that takes 5 to 7 steps of the map per table lookup, about three times as fast, reaches the same state from the checkpoint 1.6&middot;10<sup>10</sup> walls earlier; it goes on from there.</p>
+        <p class="where"><code>c/fastlr.c</code>, <code>c/hunt.cpp</code>, <code>tools/c/branchmap.h</code></p>
+      </div>
+      <div class="card">
         <h3>No halt in the first 2.59&middot;10<sup>23</sup> steps (accelerated run, blocks of 2 and a back symbol)</h3>
         <p>The run-length simulator <code>tools/c/rleaccel.cpp</code> (blocks of 2 cells, with a back symbol: the head carries the block behind it, as in Quick_Sim, runs of a block crossed in one step, and cycle jumps, each used only after its one-cycle rule has been proved symbolically for all lengths above the minimums it needs; tested cell for cell against direct runs) runs 2,216,600,000 macro steps from blank tape without a halt, in 240 seconds. That is more than 2.59&middot;10<sup>23</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.</p>
         <p class="where"><code>g++ -O2 -o rleaccel tools/c/rleaccel.cpp && ./rleaccel 1RB0LE_1LC1RA_1RA1LD_0LC0LA_0RE1RF_0RC--- 2b 2216600000</code></p>
@@ -212,7 +217,8 @@ gcc -O2 -march=native -o fast holdouts/1RB0LE_1LC1RA_1RA1LD_0LC0LA_0RE1RF_0RC---
 gcc -O2 -march=native -o fastlr holdouts/1RB0LE_1LC1RA_1RA1LD_0LC0LA_0RE1RF_0RC---/c/fastlr.c -lm &amp;&amp; LR_CKPT=. STOPW=10000000000000 ./fastlr   # resumable; see the header
 gcc -O2 -o far holdouts/1RB0LE_1LC1RA_1RA1LD_0LC0LA_0RE1RF_0RC---/c/far.c &amp;&amp; ./far 3600
 gcc -O2 -o triage tools/c/triage.c &amp;&amp; ./triage 1RB0LE_1LC1RA_1RA1LD_0LC0LA_0RE1RF_0RC--- 1000000000
-gcc -O2 -o tmrun tools/c/tmrun.c &amp;&amp; ./tmrun 1RB0LE_1LC1RA_1RA1LD_0LC0LA_0RE1RF_0RC--- 1000000000 records 100000 &gt; rec.txt &amp;&amp; python3 holdouts/1RB0LE_1LC1RA_1RA1LD_0LC0LA_0RE1RF_0RC---/py/shape.py rec.txt a=10 &amp;&amp; python3 holdouts/1RB0LE_1LC1RA_1RA1LD_0LC0LA_0RE1RF_0RC---/py/switches.py rec.txt a=10</code></pre>
+gcc -O2 -o tmrun tools/c/tmrun.c &amp;&amp; ./tmrun 1RB0LE_1LC1RA_1RA1LD_0LC0LA_0RE1RF_0RC--- 1000000000 records 100000 &gt; rec.txt &amp;&amp; python3 holdouts/1RB0LE_1LC1RA_1RA1LD_0LC0LA_0RE1RF_0RC---/py/shape.py rec.txt a=10 &amp;&amp; python3 holdouts/1RB0LE_1LC1RA_1RA1LD_0LC0LA_0RE1RF_0RC---/py/switches.py rec.txt a=10
+g++ -O3 -march=native -I tools/c -o hunt holdouts/1RB0LE_1LC1RA_1RA1LD_0LC0LA_0RE1RF_0RC---/c/hunt.cpp &amp;&amp; echo &quot;0 80401645836884 88792257963184 21149243146240&quot; &gt; hunt.txt &amp;&amp; ./hunt run 300000000000000 hunt.txt   # goes on from 2.11e13 walls</code></pre>
   </section>
   <footer>
     <p>Built by <code>tools/pages/build_status.py</code> from <code>holdouts/1RB0LE_1LC1RA_1RA1LD_0LC0LA_0RE1RF_0RC---/status.json</code>; edit that file and rebuild rather than editing this page.</p>
