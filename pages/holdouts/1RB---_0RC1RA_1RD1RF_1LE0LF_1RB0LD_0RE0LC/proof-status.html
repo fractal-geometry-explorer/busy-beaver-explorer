@@ -192,6 +192,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>holdouts/1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RD---_0RC0LA/py/xpass_fast.cpp</code>, <code>xpass_fast_check.py</code></p>
       </div>
       <div class="card">
+        <h3>The counter's clock is a formula of the group list</h3>
+        <p>How many passes until the next carry leaves the counter can be computed from the digits, walls and runs next to the head: each digit passes on two of every four carries that reach it, and a wall below a digit is a timer that, when empty, fuses the digit once and then moves up a digit. Composing these per-digit lives from the top down gives the exact count on 4,000 of 4,000 random counters, and on the run from blank tape it gives the pass of the next overflow exactly (start A from pass 20,000 on: pass 94,887,320). The race it is meant for: after an overflow the old tape is used up in about half the previous epoch, while the next overflow comes vastly later, and in 7,049 tested passes of four digestions a counter whose old tape is cut short never overflows before the real run reads further. Not yet a proof.</p>
+        <p class="where"><code>py/counter_time.py</code> in the folder of 1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RD---_0RC0LA</p>
+      </div>
+      <div class="card">
         <h3>The passes and the rebuilds are one group rule</h3>
         <p>Read at D-at-the-right moments in groups (01)<sup>p</sup>(11)<sup>q</sup>, every pass up to 2&middot;10<sup>9</sup> steps except the start and five overflows (18,306 of 18,312) follows the group pass that Lean proves for this table (<code>pass_sound</code>, on the page of 1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RD---_0RC0LA, whose state B is this machine's D). The rebuilds are overflows: the carry runs off the top (steps 194, 527, 2,150, 6,217 and 37,772,736), the tape is converted into another period and the counter runs again over it. The other visits to the left end are ordinary turns at the blank.</p>
         <p class="where"><code>holdouts/1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RD---_0RC0LA/py/group_pass.py 2e9 1RB---_0RC1RA_1RD1RF_1LE0LF_1RB0LD_0RE0LC D</code></p>

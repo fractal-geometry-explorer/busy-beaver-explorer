@@ -192,6 +192,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>holdouts/1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RD---_0RC0LA/py/xpass_fast.cpp</code>, <code>xpass_fast_check.py</code></p>
       </div>
       <div class="card">
+        <h3>The counter's clock is a formula of the group list</h3>
+        <p>How many passes until the next carry leaves the counter can be computed from the digits, walls and runs next to the head: each digit passes on two of every four carries that reach it, and a wall below a digit is a timer that, when empty, fuses the digit once and then moves up a digit. Composing these per-digit lives from the top down gives the exact count on 4,000 of 4,000 random counters, and on the run from blank tape it gives the pass of the next overflow exactly (start A from pass 20,000 on: pass 94,887,320). The race it is meant for: after an overflow the old tape is used up in about half the previous epoch, while the next overflow comes vastly later, and in 7,049 tested passes of four digestions a counter whose old tape is cut short never overflows before the real run reads further. Not yet a proof.</p>
+        <p class="where"><code>py/counter_time.py</code> in the folder of 1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RD---_0RC0LA</p>
+      </div>
+      <div class="card">
         <h3>No break of the twin tie in the first 10<sup>54</sup> steps</h3>
         <p>The region-memo accelerator (<code>tools/py/bbtools/regaccel.py</code>, blocks of 8, mirrored, 1500 s) runs the 7-state break detector 1RB---_0RC1RA_1RD1RG_1LE0LF_1RB0LD_0RE0LC_0RE--- from blank tape past step 10<sup>54</sup> without a halt, so the two machines run step for step (and neither halts) at least that long. A bounded run.</p>
         <p class="where"><code>python3 tools/py/bbtools/regaccel.py 1RB---_0RC1RA_1RD1RG_1LE0LF_1RB0LD_0RE0LC_0RE--- 8 1500 mirror</code></p>

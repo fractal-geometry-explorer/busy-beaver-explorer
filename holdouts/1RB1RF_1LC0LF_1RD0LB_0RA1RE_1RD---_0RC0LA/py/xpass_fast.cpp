@@ -1,6 +1,8 @@
 // Fast run of `tpass` (lean/Start.lean) from `startA` or `startE`: the group pass of the table U89727 (lean/Union.lean)
 // with excursions and overflows, for the four machines of lean/Link.lean at once.
-//   g++ -O2 -o xpass_fast xpass_fast.cpp && ./xpass_fast A|E PASSES [-dump K] [-tok]
+//   g++ -O2 -o xpass_fast xpass_fast.cpp && ./xpass_fast A|E PASSES [-dump K] [-tok] [-at T1,T2,...]
+//   ./xpass_fast -frames < FILE   (token moves; each line `CAP Y M p q n ...` is a frame with M runs of groups p.q^n,
+//   farthest first, and old tape Y (`-` if blank); prints how many passes until the next overflow, or >CAP)
 // With -tok the end moves are those of `spass` (lean/Scan.lean): four token rules instead of the list of families.
 // Prints the overflows, the step count (estimate: 4.74 steps per cell of the carried groups, good to 1%), the last frame
 // and how often each end move was used; exit code 1 and the word UNDEFINED at a move that is not in the list.
@@ -118,7 +120,7 @@ static void show(FILE *f, bool y) {
   fprintf(f, "| %s", buf.substr(at, 60).c_str()); if (y) { fprintf(f, " + "); for (int i = (int)old_.size() - 1; i >= 0; i--) { auto &o = old_[i]; if (o.lit) fprintf(f, "'%s' ", o.s.c_str()); else fprintf(f, "%d.%lld^%lld ", o.g.p, o.g.q, o.g.n); } }
   fprintf(f, "\n");
 }
-static vector<Run> pre;
+static vector<Run> pre; static bool QUIET = false;
 // 1 = done, 0 = undefined
 static int pass() {
   if (at > 4096) { buf.erase(0, at); at = 0; }                // only here: endC and endE keep positions in buf
@@ -128,7 +130,7 @@ static int pass() {
   if (!gs.empty() && gs.back().p < 2) {
     Run g = gs.back();
     if (gs.size() != 1 || g.n != 1 || g.p != 1 || g.q % 3 != 1) { for (int i = pre.size() - 1; i >= 0; i--) gs.push_back(pre[i]); return 0; }
-    novf++; printf("OVERFLOW "); { vector<Run> sv = gs; for (int i = pre.size() - 1; i >= 0; i--) gs.push_back(pre[i]); show(stdout, novf < 6); gs = sv; } fflush(stdout);
+    novf++; if (QUIET) return 2; printf("OVERFLOW "); { vector<Run> sv = gs; for (int i = pre.size() - 1; i >= 0; i--) gs.push_back(pre[i]); show(stdout, novf < 6); gs = sv; } fflush(stdout);
     if (at < buf.size()) old_.push_back({true, buf.substr(at), {}});
     buf.clear(); at = 0; for (auto &r : pre) old_.push_back({false, "", r});
     gs.clear();
@@ -148,11 +150,25 @@ static int pass() {
     if (!r) push(2, x, g.n); else for (ll t = 0; t < g.n; t++) { push(2, x); push(2, 1, r); } }
   npass++; return endC();
 }
+static void frames() {
+  TOK = true; QUIET = true; static char ys[1 << 20]; ll cap; int m;
+  while (scanf("%lld %s %d", &cap, ys, &m) == 3) {
+    gs.clear(); old_.clear();
+    for (int i = 0; i < m; i++) { int p; ll q, n; if (scanf("%d %lld %lld", &p, &q, &n) != 3) return; gs.push_back({p, q, n}); }
+    buf = ys[0] == '-' ? "" : ys; at = 0; npass = 0; novf = 0;
+    ll k = 0; int r = 1; while (k < cap) { r = pass(); k++; if (r != 1) break; }
+    printf("%s%lld\n", r == 2 ? "" : r == 0 ? "U" : ">", k); fflush(stdout);
+  }
+}
 int main(int argc, char **argv) {
-  ll N = atof(argv[2]), dump = 0;
-  for (int i = 3; i < argc; i++) { if (!strcmp(argv[i], "-tok")) TOK = true; if (!strcmp(argv[i], "-dump") && i + 1 < argc) dump = atoll(argv[i + 1]); }
+  if (argc > 1 && !strcmp(argv[1], "-frames")) { frames(); return 0; }
+  ll N = atof(argv[2]), dump = 0; vector<ll> ats;
+  for (int i = 3; i < argc; i++) { if (!strcmp(argv[i], "-tok")) TOK = true; if (!strcmp(argv[i], "-dump") && i + 1 < argc) dump = atoll(argv[i + 1]);
+    if (!strcmp(argv[i], "-at") && i + 1 < argc) for (char *p = argv[i + 1]; *p; ) { ats.push_back(strtoll(p, &p, 10)); if (*p == ',') p++; } }
+  size_t ai = 0;
   if (argv[1][0] == 'A') { gs = {{1, 3, 1}, {6, 8, 1}, {2, 3, 1}, {5, 1, 1}, {6, 1, 1}}; buf = "010101"; } else { gs = {{1, 3, 1}, {5, 1, 2}}; buf = ""; }
   while (npass < N) { if (dump && npass < dump) { string s; printf("D "); for (int i = (int)gs.size() - 1; i >= 0; i--) for (ll k = 0; k < gs[i].n; k++) printf("%d.%lld ", gs[i].p, gs[i].q); open_(200); printf("| %s\n", buf.substr(at, 200).c_str()); }
+    while (ai < ats.size() && ats[ai] == npass) { printf("AT %lld %lld", npass, novf); for (auto &g : gs) printf(" %d %lld %lld", g.p, g.q, g.n); printf(" | %d\n", old_.empty() ? 0 : 1); ai++; }
     if (!pass()) { printf("UNDEFINED "); show(stdout, true); return 1; } }
   show(stdout, false); for (auto &u : used) printf("%s:%lld ", u.first.c_str(), u.second); puts("");
 }
