@@ -136,7 +136,7 @@ Other holdouts of the list of 608 that are tied to this one. The comparison of t
 
 ## A long run by Lean's kernel alone (27 December 2026)
 
-No halt in the first 10^100 steps (`long_run`, `lean/LongKernel.lean`, kernel). `tools/py/ruletable/ruletable.py` finds a table of
-118 rules, each rewriting a stretch of tape around the head (words and runs with open counts), whatever lies beyond it.
+No halt in the first 10^119 steps (`long_run`, `lean/LongKernel.lean`, kernel). `tools/py/ruletable/ruletable.py` finds a table of
+134 rules, each rewriting a stretch of tape around the head (words and runs with open counts), whatever lies beyond it.
 The kernel checks every rule against the machine and then runs the table for 17,408 uses of rules from the blank tape
 (`tools/lean/TM/RuleTable.lean`). It is the longest run of this machine proved in Lean so far.

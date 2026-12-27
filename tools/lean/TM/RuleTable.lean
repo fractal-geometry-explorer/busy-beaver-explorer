@@ -13,9 +13,11 @@ a finite table of rules for a machine; here the table is checked once, and then 
   counts that are linear forms in the variables, in at least `st` steps (again a linear form), for all values of
   the variables and whatever the tape is beyond the two stretches (`Good`).  A rule can also ask that it is blank there
   (`eL`, `eR`): so a rule for the whole tape is a rule of this kind too.
+* In a tape at hand a word is a number with the cells as binary digits (`Tok.bits`), and a run with a fixed small count is cells
+  too, so a tape has one form and is compared by numbers.
 * A rule comes from the machine (`How.base`: plain steps, and sweeps over whole runs, `Op`, with the counts as
   linear forms) or is a chain of earlier rules (`How.chain`), where a rule that only moves its counts by fixed amounts can be
-  used many times at once.
+  used many times at once.  A counter needs one rule for each digit: to fill `k + 1` digits is a chain of two fills of `k`.
 * `Tab.next` picks a rule for the tape at hand and uses it, as often as it can if it can be repeated.  `Tab.Reached.runs`: if this
   leads from the blank tape to a state that has counted `N` steps, the machine makes `N` steps without halting.
 
@@ -855,18 +857,43 @@ def Tree.get {α : Type} : Tree α → Nat → α
   | .leaf a, _ => a
   | .node m l r, i => bif Nat.blt i m then l.get i else r.get i
 
-/-- A shape: the state and the two sides, nearest first; `(w, true)` is a run of `w` with an open count, `(w, false)` the word. -/
+/-- The `n` cells that the binary digits of `b` spell, the lowest digit first. -/
+def cells : Nat → Nat → List Bool
+  | 0, _ => []
+  | n + 1, b => Nat.beq (Nat.mod b 2) 1 :: force (Nat.div b 2) (cells n)
+
+theorem cells_succ (n b : Nat) : cells (n + 1) b = Nat.beq (b % 2) 1 :: cells n (b / 2) := by
+  rw [cells, force_eq]; rfl
+
+theorem cells_mod : ∀ n b : Nat, cells n (b % 2 ^ n) = cells n b
+  | 0, _ => rfl
+  | n + 1, b => by
+    have h1 : b % 2 ^ (n + 1) % 2 = b % 2 := Nat.mod_mod_of_dvd b ⟨2 ^ n, by rw [Nat.pow_succ, Nat.mul_comm]⟩
+    have h2 : b % 2 ^ (n + 1) / 2 = b / 2 % 2 ^ n := by
+      rw [Nat.pow_succ, Nat.mul_comm, Nat.mod_mul_right_div_self]
+    rw [cells_succ, cells_succ, h1, h2, cells_mod n]
+
+theorem cells_add : ∀ n m b : Nat, cells (n + m) b = cells n b ++ cells m (b / 2 ^ n)
+  | 0, m, b => by simp [cells]
+  | n + 1, m, b => by
+    rw [show n + 1 + m = n + m + 1 by omega, cells_succ, cells_succ, cells_add n m, Nat.div_div_eq_div_mul, List.cons_append,
+      Nat.pow_succ, Nat.mul_comm 2]
+
+/-- A piece of a shape: `(n, b, false)` is the word `cells n b`, `(n, b, true)` a run of it with an open count. -/
+abbrev Item := Nat × Nat × Bool
+
+/-- A shape: the state and the two sides, nearest first. -/
 structure Shape (Q : Type) where
   q : Q
-  L : List (List Bool × Bool)
-  R : List (List Bool × Bool)
+  L : List Item
+  R : List Item
 
 /-- Put counts into a side; the counts that are left go to the other side. -/
-def fill {α : Type} (one zero : α) : List (List Bool × Bool) → List α → List (List Bool × α) × List α
+def fill {α : Type} (one zero : α) : List Item → List α → List (List Bool × α) × List α
   | [], fs => ([], fs)
-  | (w, false) :: t, fs => ((w, one) :: (fill one zero t fs).1, (fill one zero t fs).2)
-  | (w, true) :: t, f :: fs => ((w, f) :: (fill one zero t fs).1, (fill one zero t fs).2)
-  | (w, true) :: t, [] => ((w, zero) :: (fill one zero t []).1, (fill one zero t []).2)
+  | (n, b, false) :: t, fs => ((cells n b, one) :: (fill one zero t fs).1, (fill one zero t fs).2)
+  | (n, b, true) :: t, f :: fs => ((cells n b, f) :: (fill one zero t fs).1, (fill one zero t fs).2)
+  | (n, b, true) :: t, [] => ((cells n b, zero) :: (fill one zero t []).1, (fill one zero t []).2)
 
 /-- Runs with numbers as counts, with the tape `Z` behind them. -/
 def rden (Z : Tape) : List (List Bool × Nat) → Tape
@@ -877,19 +904,19 @@ def rden (Z : Tape) : List (List Bool × Nat) → Tape
 @[simp] theorem rden_cons (Z : Tape) (w : List Bool) (n : Nat) (s : List (List Bool × Nat)) :
     rden Z ((w, n) :: s) = rep n w (rden Z s) := rfl
 
-theorem fill_ev (x : List Nat) (Z : Tape) : ∀ (t : List (List Bool × Bool)) (fs : List LF),
+theorem fill_ev (x : List Nat) (Z : Tape) : ∀ (t : List Item) (fs : List LF),
     rden Z (fill 1 0 t (fs.map (ev x))).1 = sden x Z (fill [1] [] t fs).1 ∧
       (fill 1 0 t (fs.map (ev x))).2 = (fill [1] [] t fs).2.map (ev x)
   | [], fs => ⟨rfl, rfl⟩
-  | (w, false) :: t, fs => by
+  | (n, b, false) :: t, fs => by
     have h := fill_ev x Z t fs
     simp only [fill, rden_cons, sden_cons, h.1, h.2, ev_cons, dot_nil]
     exact ⟨by first | trivial | rfl, by first | trivial | rfl⟩
-  | (w, true) :: t, f :: fs => by
+  | (n, b, true) :: t, f :: fs => by
     have h := fill_ev x Z t fs
     simp only [List.map_cons, fill, rden_cons, sden_cons, h.1, h.2]
     exact ⟨by first | trivial | rfl, by first | trivial | rfl⟩
-  | (w, true) :: t, [] => by
+  | (n, b, true) :: t, [] => by
     have h := fill_ev x Z t []
     simp only [List.map_nil] at h
     simp only [List.map_nil, fill, rden_cons, sden_cons, h.1, h.2]
@@ -1269,209 +1296,227 @@ end
 
 /-! ## The tape of a run -/
 
-/-- A piece of the tape: a cell, or a run. -/
+/-- A piece of the tape: `n` cells, or a run of them. -/
 inductive Tok where
-  | o | i
-  | run (w : List Bool) (n : LF)
+  | bits (n b : Nat)
+  | run (n b : Nat) (c : LF)
   deriving DecidableEq, Lean.ToExpr
 
-/-- A side of the tape, nearest first; the far part is cut in pieces, so that no term is very deep. -/
+/-- A side of the tape, nearest first. -/
 abbrev Side := List Tok
 
 def tden (x : List Nat) (Z : Tape) : Side → Tape
   | [] => Z
-  | .o :: s => app [false] (tden x Z s)
-  | .i :: s => app [true] (tden x Z s)
-  | .run w n :: s => rep (ev x n) w (tden x Z s)
+  | .bits n b :: s => app (cells n b) (tden x Z s)
+  | .run n b c :: s => rep (ev x c) (cells n b) (tden x Z s)
 
-def fden (x : List Nat) (Z : Tape) : List Side → Tape
-  | [] => Z
-  | c :: f => tden x (fden x Z f) c
+/-- Take `n` cells spelled by `b`; the cells are stored as numbers, so this is quick for long words. -/
+def takeB : Side → Nat → Nat → Option Side
+  | .bits m c :: s, n, b =>
+    bif Nat.ble n m then
+      bif Nat.beq (Nat.mod c (Nat.pow 2 n)) b then
+        some (bif Nat.beq n m then s else force (Nat.sub m n) fun m => force (Nat.div c (Nat.pow 2 n)) fun c => .bits m c :: s)
+      else none
+    else
+      bif Nat.beq (Nat.mod b (Nat.pow 2 m)) c then
+        force (Nat.sub n m) fun n => force (Nat.div b (Nat.pow 2 m)) fun b => takeB s n b
+      else none
+  | _, _, _ => none
 
-/-- The nearest piece of the far part, and what is left. -/
-def popF {α : Type} (k : Tok → Side → List Side → Option α) : List Side → Option α
-  | [] => none
-  | [] :: f => popF k f
-  | (t :: s) :: f => k t s f
+theorem takeB_ok (x : List Nat) (Z : Tape) : ∀ (s : Side) (n b : Nat) (s' : Side), takeB s n b = some s' →
+    tden x Z s = app (cells n b) (tden x Z s')
+  | [], _, _, _, h => by cases h
+  | .run _ _ _ :: _, _, _, _, h => by cases h
+  | .bits m c :: s, n, b, s', h => by
+    simp only [takeB, force_eq] at h
+    cases e : Nat.ble n m with
+    | true =>
+      rw [e, Bool.cond_true] at h
+      have hle := Nat.le_of_ble_eq_true e
+      cases e1 : Nat.beq (Nat.mod c (Nat.pow 2 n)) b with
+      | false => rw [e1] at h; cases h
+      | true =>
+        have hb : c % 2 ^ n = b := Nat.eq_of_beq_eq_true e1
+        rw [e1, Bool.cond_true] at h
+        have key : cells m c = cells n b ++ cells (m - n) (c / 2 ^ n) := by
+          rw [← hb, cells_mod, ← cells_add, Nat.add_sub_cancel' hle]
+        cases e2 : Nat.beq n m with
+        | true =>
+          rw [e2] at h; cases h
+          have := Nat.eq_of_beq_eq_true e2
+          subst this
+          rw [tden, key, Nat.sub_self]; simp [cells]
+        | false =>
+          rw [e2] at h; cases h
+          rw [tden, key, ← app_app]; rfl
+    | false =>
+      rw [e, Bool.cond_false] at h
+      cases e1 : Nat.beq (Nat.mod b (Nat.pow 2 m)) c with
+      | false => rw [e1] at h; cases h
+      | true =>
+        rw [e1, Bool.cond_true] at h
+        have hc : b % 2 ^ m = c := Nat.eq_of_beq_eq_true e1
+        have hle : m ≤ n := by
+          rcases Nat.le_total m n with h' | h'
+          · exact h'
+          · rw [Nat.ble_eq.mpr h'] at e; cases e
+        have key : cells n b = cells m c ++ cells (n - m) (b / 2 ^ m) := by
+          rw [← hc, cells_mod, ← cells_add, Nat.add_sub_cancel' hle]
+        rw [tden, takeB_ok x Z s _ _ s' h, key, ← app_app]; rfl
 
-/-- The nearest piece, and what is left. -/
-def pop {α : Type} (s : Side) (f : List Side) (k : Tok → Side → List Side → Option α) : Option α :=
-  match s with
-  | t :: s => k t s f
-  | [] => popF k f
-
-theorem popF_some {α : Type} (x : List Nat) (Z : Tape) {k : Tok → Side → List Side → Option α} {r : α} :
-    ∀ f : List Side, popF k f = some r → ∃ t s' f', k t s' f' = some r ∧ fden x Z f = tden x (fden x Z f') (t :: s')
-  | [], h => by cases h
-  | [] :: f, h => popF_some x Z f h
-  | (t :: s) :: f, h => ⟨t, s, f, h, rfl⟩
-
-theorem pop_some {α : Type} (x : List Nat) (Z : Tape) {k : Tok → Side → List Side → Option α} {r : α} {s : Side}
-    {f : List Side} (h : pop s f k = some r) :
-    ∃ t s' f', k t s' f' = some r ∧ tden x (fden x Z f) s = tden x (fden x Z f') (t :: s') := by
-  cases s with
-  | cons t s => exact ⟨t, s, f, h, rfl⟩
-  | nil => exact popF_some x Z f h
-
-/-- Take the cells of a word. -/
-def takeW : List Bool → Side → List Side → Option (Side × List Side)
-  | [], s, f => some (s, f)
-  | true :: w, s, f => pop s f fun t s f =>
-    match t with
-    | .i => takeW w s f
-    | _ => none
-  | false :: w, s, f => pop s f fun t s f =>
-    match t with
-    | .o => takeW w s f
-    | _ => none
-
-theorem takeW_ok (x : List Nat) (Z : Tape) : ∀ (w : List Bool) (s : Side) (f : List Side) (s' : Side) (f' : List Side),
-    takeW w s f = some (s', f') → tden x (fden x Z f) s = app w (tden x (fden x Z f') s')
-  | [], s, f, s', f', h => by cases h; rfl
-  | true :: w, s, f, s', f', h => by
-    obtain ⟨t, s1, f1, h1, h2⟩ := pop_some x Z h
-    rw [h2]
-    cases t with
-    | i => simp only at h1; rw [tden, takeW_ok x Z w _ _ _ _ h1]; simp [app_cons, app_nil]
-    | _ => cases h1
-  | false :: w, s, f, s', f', h => by
-    obtain ⟨t, s1, f1, h1, h2⟩ := pop_some x Z h
-    rw [h2]
-    cases t with
-    | o => simp only at h1; rw [tden, takeW_ok x Z w _ _ _ _ h1]; simp [app_cons, app_nil]
-    | _ => cases h1
-
-/-- Take what the shape `p` asks for: the counts, and the tape that is left. -/
-def take : List (List Bool × Bool) → Side → List Side → Option (List LF × Side × List Side)
-  | [], s, f => some ([], s, f)
-  | (w, false) :: p, s, f =>
-    match takeW w s f with
+/-- Take what the shape asks for: the counts, and the tape that is left. -/
+def take : List Item → Side → Option (List LF × Side)
+  | [], s => some ([], s)
+  | (n, b, false) :: p, s =>
+    match takeB s n b with
     | none => none
-    | some (s, f) => take p s f
-  | (w, true) :: p, s, f => pop s f fun t s f =>
-    match t with
-    | .run v c =>
-      bif eqW v w then
-        match take p s f with
-        | none => none
-        | some (gs, r) => some (c :: gs, r)
+    | some s => take p s
+  | (n, b, true) :: p, s =>
+    match s with
+    | .run n' b' c :: s =>
+      bif Nat.beq n' n then
+        bif Nat.beq b' b then
+          match take p s with
+          | none => none
+          | some (gs, r) => some (c :: gs, r)
+        else none
       else none
     | _ => none
 
-theorem take_ok (x : List Nat) (Z : Tape) : ∀ (p : List (List Bool × Bool)) (s : Side) (f : List Side)
-    (gs : List LF) (s' : Side) (f' : List Side), take p s f = some (gs, s', f') → ∀ cs : List Nat,
-      rden (tden x (fden x Z f') s') (fill 1 0 p (gs.map (ev x) ++ cs)).1 = tden x (fden x Z f) s ∧
+theorem take_ok (x : List Nat) (Z : Tape) : ∀ (p : List Item) (s : Side) (gs : List LF) (s' : Side),
+    take p s = some (gs, s') → ∀ cs : List Nat,
+      rden (tden x Z s') (fill 1 0 p (gs.map (ev x) ++ cs)).1 = tden x Z s ∧
         (fill 1 0 p (gs.map (ev x) ++ cs)).2 = cs
-  | [], s, f, gs, s', f', h, cs => by cases h; exact ⟨rfl, rfl⟩
-  | (w, false) :: p, s, f, gs, s', f', h, cs => by
+  | [], s, gs, s', h, cs => by cases h; exact ⟨rfl, rfl⟩
+  | (n, b, false) :: p, s, gs, s', h, cs => by
     simp only [take] at h
-    cases e : takeW w s f with
+    cases e : takeB s n b with
     | none => rw [e] at h; cases h
-    | some r =>
-      obtain ⟨s1, f1⟩ := r
+    | some s1 =>
       rw [e] at h
-      have := take_ok x Z p s1 f1 gs s' f' h cs
+      have := take_ok x Z p s1 gs s' h cs
       refine ⟨?_, this.2⟩
-      rw [takeW_ok x Z w s f s1 f1 e, ← this.1]
+      rw [takeB_ok x Z s n b s1 e, ← this.1]
       simp [fill]
-  | (w, true) :: p, s, f, gs, s', f', h, cs => by
-    obtain ⟨t, s1, f1, h1, h2⟩ := pop_some x Z h
-    rw [h2]
-    cases t with
-    | o => cases h1
-    | i => cases h1
-    | run v c =>
-      simp only at h1
-      cases e : eqW v w with
-      | false => rw [e] at h1; cases h1
+  | (n, b, true) :: p, [], gs, s', h, cs => by cases h
+  | (n, b, true) :: p, .bits _ _ :: _, gs, s', h, cs => by cases h
+  | (n, b, true) :: p, .run n' b' c :: s, gs, s', h, cs => by
+    simp only [take] at h
+    cases e : Nat.beq n' n with
+    | false => rw [e] at h; cases h
+    | true =>
+      cases e0 : Nat.beq b' b with
+      | false => rw [e, e0] at h; cases h
       | true =>
-        rw [e, Bool.cond_true] at h1
-        cases e1 : take p s1 f1 with
-        | none => rw [e1] at h1; cases h1
+        rw [e, e0, Bool.cond_true, Bool.cond_true] at h
+        cases e1 : take p s with
+        | none => rw [e1] at h; cases h
         | some r =>
           obtain ⟨gs1, r⟩ := r
-          rw [e1] at h1; cases h1
-          have := take_ok x Z p s1 f1 gs1 s' f' e1 cs
+          rw [e1] at h; cases h
+          have := take_ok x Z p s gs1 s' e1 cs
           refine ⟨?_, by simpa [fill] using this.2⟩
-          rw [tden, ← this.1, eqW_eq _ _ e]
+          rw [tden, ← this.1, Nat.eq_of_beq_eq_true e, Nat.eq_of_beq_eq_true e0]
           simp [fill]
 
-/-- Put the cells of a word in front. -/
-def pushW : List Bool → Side → Side
-  | [], s => s
-  | true :: w, s => .i :: pushW w s
-  | false :: w, s => .o :: pushW w s
+/-- Put `n` cells in front. -/
+def pushB (n b : Nat) : Side → Side
+  | .bits m c :: s =>
+    force (Nat.add n m) fun k => force (Nat.add (Nat.mul c (Nat.pow 2 n)) (Nat.mod b (Nat.pow 2 n))) fun d => .bits k d :: s
+  | s => .bits n b :: s
 
-theorem tden_pushW (x : List Nat) (Z : Tape) : ∀ (w : List Bool) (s : Side), tden x Z (pushW w s) = app w (tden x Z s)
-  | [], _ => rfl
-  | true :: w, s => by rw [pushW, tden, tden_pushW x Z w s]; simp [app_cons, app_nil]
-  | false :: w, s => by rw [pushW, tden, tden_pushW x Z w s]; simp [app_cons, app_nil]
+theorem tden_pushB (x : List Nat) (Z : Tape) (n b : Nat) (s : Side) :
+    tden x Z (pushB n b s) = app (cells n b) (tden x Z s) := by
+  match s with
+  | [] => rfl
+  | .run _ _ _ :: _ => rfl
+  | .bits m c :: s =>
+    simp only [pushB, force_eq, tden]
+    have h0 := Nat.two_pow_pos n
+    have h1 : (c * 2 ^ n + b % 2 ^ n) % 2 ^ n = b % 2 ^ n := by
+      rw [Nat.add_comm, Nat.add_mul_mod_self_right, Nat.mod_mod]
+    have h2 : (c * 2 ^ n + b % 2 ^ n) / 2 ^ n = c := by
+      rw [Nat.add_comm, Nat.add_mul_div_right _ _ h0, Nat.div_eq_of_lt (Nat.mod_lt _ h0), Nat.zero_add]
+    have key : cells (Nat.add n m) (Nat.add (Nat.mul c (Nat.pow 2 n)) (Nat.mod b (Nat.pow 2 n))) = cells n b ++ cells m c := by
+      have := cells_add n m (c * 2 ^ n + b % 2 ^ n)
+      rw [h2, ← cells_mod n, h1, cells_mod] at this
+      exact this
+    rw [key, ← app_app]
+
+/-- Is the form a number below `k`? -/
+def isSmall (k : Nat) : LF → Bool
+  | [] => false
+  | c :: bs => bif Nat.blt c k then isZero bs else false
+
+/-- Put a word in front `c` times. -/
+def pushN (n b : Nat) (s : Side) : Nat → Side
+  | 0 => s
+  | c + 1 => pushB n b (pushN n b s c)
+
+theorem tden_pushN (x : List Nat) (Z : Tape) (n b : Nat) (s : Side) : ∀ c : Nat,
+    tden x Z (pushN n b s c) = rep c (cells n b) (tden x Z s)
+  | 0 => rfl
+  | c + 1 => by rw [pushN, tden_pushB, tden_pushN x Z n b s c, rep_succ]
+
+/-- Put a run in front; if its count is a number below `k`, as cells. -/
+def pushR (k n b : Nat) (f : LF) (s : Side) : Side :=
+  bif isSmall k f then pushN n b s (f.headD 0) else .run n b f :: s
+
+theorem tden_pushR (x : List Nat) (Z : Tape) (k n b : Nat) (f : LF) (s : Side) :
+    tden x Z (pushR k n b f s) = rep (ev x f) (cells n b) (tden x Z s) := by
+  unfold pushR
+  cases e : isSmall k f with
+  | false => rfl
+  | true =>
+    rw [Bool.cond_true, tden_pushN]
+    match f, e with
+    | c :: bs, e =>
+      simp only [isSmall] at e
+      cases e1 : Nat.blt c k with
+      | false => rw [e1] at e; cases e
+      | true => rw [e1] at e; rw [ev_cons, dot_isZero bs x e]; rfl
 
 /-- Put a shape with its counts in front; the counts that are left go to the other side. -/
-def put : List (List Bool × Bool) → List LF → Side → Side × List LF
+def put (k : Nat) : List Item → List LF → Side → Side × List LF
   | [], fs, s => (s, fs)
-  | (w, false) :: p, fs, s => match put p fs s with | (r, gs) => (pushW w r, gs)
-  | (w, true) :: p, f :: fs, s => match put p fs s with | (r, gs) => (.run w f :: r, gs)
-  | (w, true) :: p, [], s => match put p [] s with | (r, gs) => (.run w [] :: r, gs)
+  | (n, b, false) :: p, fs, s => match put k p fs s with | (r, gs) => (pushB n b r, gs)
+  | (n, b, true) :: p, f :: fs, s => match put k p fs s with | (r, gs) => (pushR k n b f r, gs)
+  | (n, b, true) :: p, [], s => match put k p [] s with | (r, gs) => (.run n b [] :: r, gs)
 
-theorem put_ok (x : List Nat) (Z : Tape) : ∀ (p : List (List Bool × Bool)) (fs : List LF) (s : Side),
-    rden (tden x Z s) (fill 1 0 p (fs.map (ev x))).1 = tden x Z (put p fs s).1 ∧
-      (fill 1 0 p (fs.map (ev x))).2 = (put p fs s).2.map (ev x)
+theorem put_ok (k : Nat) (x : List Nat) (Z : Tape) : ∀ (p : List Item) (fs : List LF) (s : Side),
+    rden (tden x Z s) (fill 1 0 p (fs.map (ev x))).1 = tden x Z (put k p fs s).1 ∧
+      (fill 1 0 p (fs.map (ev x))).2 = (put k p fs s).2.map (ev x)
   | [], fs, s => ⟨rfl, rfl⟩
-  | (w, false) :: p, fs, s => by
-    have h := put_ok x Z p fs s
-    simp only [fill, put, rden_cons, h.1, h.2, tden_pushW]
+  | (n, b, false) :: p, fs, s => by
+    have h := put_ok k x Z p fs s
+    simp only [fill, put, rden_cons, h.1, h.2, tden_pushB]
     exact ⟨by simp, trivial⟩
-  | (w, true) :: p, f :: fs, s => by
-    have h := put_ok x Z p fs s
-    simp only [List.map_cons, fill, put, rden_cons, h.1, h.2, tden]
+  | (n, b, true) :: p, f :: fs, s => by
+    have h := put_ok k x Z p fs s
+    simp only [List.map_cons, fill, put, rden_cons, h.1, h.2, tden_pushR]
     exact ⟨trivial, trivial⟩
-  | (w, true) :: p, [], s => by
-    have h := put_ok x Z p [] s
+  | (n, b, true) :: p, [], s => by
+    have h := put_ok k x Z p [] s
     simp only [List.map_nil] at h
     simp only [List.map_nil, fill, put, rden_cons, h.1, h.2, tden, ev_nil]
     exact ⟨trivial, trivial⟩
 
 /-- If the rule needs blank tape (`e`), the tape is at its end and what is behind is blank (`c`). -/
-def atEnd (e c : Bool) (s : Side) (f : List Side) : Bool :=
+def atEnd (e c : Bool) (s : Side) : Bool :=
   match e, s with
   | false, _ => true
-  | true, [] => c && f.all List.isEmpty
+  | true, [] => c
   | true, _ :: _ => false
 
-theorem fden_empty (x : List Nat) (Z : Tape) : ∀ f : List Side, f.all List.isEmpty = true → fden x Z f = Z
-  | [], _ => rfl
-  | [] :: f, h => fden_empty x Z f (by simpa using h)
-  | (_ :: _) :: _, h => by simp at h
-
-theorem atEnd_ok (x : List Nat) {Z : Tape} {e c : Bool} (hZ : c = true → Z = blank) {s : Side} {f : List Side}
-    (h : atEnd e c s f = true) : e = true → tden x (fden x Z f) s = blank := by
+theorem atEnd_ok (x : List Nat) {Z : Tape} {e c : Bool} (hZ : c = true → Z = blank) {s : Side} (h : atEnd e c s = true) :
+    e = true → tden x Z s = blank := by
   intro he
   subst he
   match s, h with
-  | [], h =>
-    simp only [atEnd, Bool.and_eq_true] at h
-    rw [tden, fden_empty x Z f h.2, hZ h.1]
+  | [], h => exact hZ h
 
-/-- A configuration of the run: the shape that gives the state, and near and far part of the two sides. -/
-abbrev Conf := Nat × Side × List Side × Side × List Side
-
-/-- Cut the near part in pieces of 64. -/
-def pieces : Nat → Side → List Side → Side × List Side
-  | _, [], f => ([], f)
-  | 0, t :: s, f => match pieces 63 s f with | (a, g) => ([t], a :: g)
-  | k + 1, t :: s, f => match pieces k s f with | (a, g) => (t :: a, g)
-
-theorem tden_one (x : List Nat) (Z : Tape) (t : Tok) (s : Side) : tden x Z (t :: s) = tden x (tden x Z s) [t] := by
-  cases t <;> rfl
-
-theorem pieces_ok (x : List Nat) (Z : Tape) : ∀ (s : Side) (k : Nat) (f : List Side),
-    tden x (fden x Z (pieces k s f).2) (pieces k s f).1 = tden x (fden x Z f) s
-  | [], k, f => by cases k <;> rfl
-  | t :: s, 0, f => by simp only [pieces, fden, pieces_ok x Z s 63 f]; exact (tden_one x _ t s).symm
-  | t :: s, k + 1, f => by
-    simp only [pieces]
-    rw [tden_one, pieces_ok x Z s k f, ← tden_one]
+/-- A configuration of the run: the shape that gives the state, and the two sides. -/
+abbrev Conf := Nat × Side × Side
 
 /-! ## Checking a table -/
 
@@ -1486,6 +1531,8 @@ structure Tab (Q : Type) where
   tbl : Tree Entry
   cand : Tree (List Nat)
   N : Nat
+  /-- Runs with a number below this as count are written as cells. -/
+  small : Nat
 
 variable [DecidableEq Q] (δ : Q → Bool → Option (Bool × Dir × Q)) (T : Tab Q)
 
@@ -1510,49 +1557,47 @@ theorem eqF_ok (x : List Nat) {f g : LF} (h : eqF f g = true) : ev x f = ev x g 
 /-- The same tape, piece by piece. -/
 def eqS : Side → Side → Bool
   | [], [] => true
-  | .o :: s, .o :: t => eqS s t
-  | .i :: s, .i :: t => eqS s t
-  | .run v f :: s, .run w g :: t => bif eqW v w then (bif eqF f g then eqS s t else false) else false
+  | .bits n b :: s, .bits m c :: t => bif Nat.beq n m then (bif Nat.beq b c then eqS s t else false) else false
+  | .run n b f :: s, .run m c g :: t =>
+    bif Nat.beq n m then (bif Nat.beq b c then (bif eqF f g then eqS s t else false) else false) else false
   | _, _ => false
 
 theorem eqS_ok (x : List Nat) (Z : Tape) : ∀ s t : Side, eqS s t = true → tden x Z s = tden x Z t := by
   intro s t
   fun_induction eqS s t with
   | case1 => intro _; rfl
-  | case2 s t ih => intro h; rw [tden, tden, ih h]
-  | case3 s t ih => intro h; rw [tden, tden, ih h]
-  | case4 v f s w g t e e1 ih => intro h; rw [tden, tden, ih h, eqW_eq _ _ e, eqF_ok x e1]
-  | case5 => intro h; cases h
-  | case6 => intro h; cases h
-  | case7 => intro h; cases h
+  | case2 n b s m c t e e1 ih => intro h; rw [tden, tden, ih h, Nat.eq_of_beq_eq_true e, Nat.eq_of_beq_eq_true e1]
+  | case5 n b f s m c g t e e1 e2 ih =>
+    intro h; rw [tden, tden, ih h, Nat.eq_of_beq_eq_true e, Nat.eq_of_beq_eq_true e1, eqF_ok x e2]
+  | _ => intro h; cases h
 
 /-- The configuration at `x`, with the tapes `Y` and `Z` behind it. -/
 def Tab.cfg (T : Tab Q) (x : List Nat) (Y Z : Tape) (c : Conf) : Cfg Q :=
-  ⟨tden x (fden x Y c.2.2.1) c.2.1, tden x (fden x Z c.2.2.2.2) c.2.2.2.1, (T.shp.get c.1).q⟩
+  ⟨tden x Y c.2.1, tden x Z c.2.2, (T.shp.get c.1).q⟩
 
 /-- A shape with its counts as a configuration. -/
 def Tab.conf (s : Nat) (gs : List LF) : Conf :=
   match T.shp.get s with
-  | ⟨_, L, R⟩ => match put L gs [] with | (l, hs) => match put R hs [] with | (r, _) => (s, l, [], r, [])
+  | ⟨_, L, R⟩ => match put T.small L gs [] with | (l, hs) => match put T.small R hs [] with | (r, _) => (s, l, r)
 
 /-- Use rule `e`; `u` does it for the counts, and gives the steps. -/
 def Tab.useRule (cL cR : Bool) (e : Entry) (u : List LF → Option (List LF × LF)) : Conf → Option (Conf × LF)
-  | (s, l, fl, r, fr) =>
+  | (s, l, r) =>
     match T.shp.get e.src with
     | ⟨q, L, R⟩ =>
     bif decide ((T.shp.get s).q = q) then
-      match take L l fl with
+      match take L l with
       | none => none
-      | some (g1, l, fl) =>
-      match take R r fr with
+      | some (g1, l) =>
+      match take R r with
       | none => none
-      | some (g2, r, fr) =>
-      bif atEnd e.eL cL l fl && atEnd e.eR cR r fr then
+      | some (g2, r) =>
+      bif atEnd e.eL cL l && atEnd e.eR cR r then
         match u (g1 ++ g2) with
         | none => none
         | some (hs, t) =>
           match T.shp.get e.dst with
-          | ⟨_, L, R⟩ => match put L hs l with | (l, hs) => match put R hs r with | (r, _) => some ((e.dst, l, fl, r, fr), t)
+          | ⟨_, L, R⟩ => match put T.small L hs l with | (l, hs) => match put T.small R hs r with | (r, _) => some ((e.dst, l, r), t)
       else none
     else none
 
@@ -1592,10 +1637,9 @@ def Tab.checkRule (k : Nat) : Bool :=
     | .chain l =>
       match runChain T e.eL e.eR k l (T.conf e.src (vars 0 e.F)) [] with
       | none => false
-      | some ((s, l, fl, r, fr), t) =>
+      | some ((s, l, r), t) =>
         match T.conf e.dst e.G with
-        | (s', l', _, r', _) => decide ((T.shp.get s).q = (T.shp.get s').q) && leF e.st t && fl.all List.isEmpty && fr.all List.isEmpty &&
-          eqS l l' && eqS r r'
+        | (s', l', r') => decide ((T.shp.get s).q = (T.shp.get s').q) && leF e.st t && eqS l l' && eqS r r'
 
 /-- The rules `lo, …, lo + n - 1`. -/
 def Tab.check (lo : Nat) : Nat → Bool
@@ -1610,10 +1654,10 @@ theorem Tab.conf_ok (x : List Nat) (Y Z : Tape) (s : Nat) (gs : List LF) :
   simp only [Tab.cfg, Tab.conf]
   generalize hS : T.shp.get s = S
   obtain ⟨q, L, R⟩ := S
-  have h1 := put_ok x Y L gs []
-  have h2 := put_ok x Z R (put L gs []).2 []
+  have h1 := put_ok T.small x Y L gs []
+  have h2 := put_ok T.small x Z R (put T.small L gs []).2 []
   simp only [tden] at h1 h2
-  simp only [Shape.cfg, fden, h1.1, h1.2, h2.1]
+  simp only [Shape.cfg, h1.1, h1.2, h2.1]
 
 /-- What `u` must do for rule `e`, at `x`. -/
 def Fits (δ : Q → Bool → Option (Bool × Dir × Q)) (T : Tab Q) (e : Entry) (x : List Nat) (u : List LF → Option (List LF × LF)) : Prop :=
@@ -1636,7 +1680,7 @@ theorem Good.forms {e : Entry} (h : Good δ T.shp e) (j : Option LF) (x : List N
 theorem Tab.useRule_ok {cL cR : Bool} {e : Entry} {u : List LF → Option (List LF × LF)} {x : List Nat} (he : Fits δ T e x u)
     {c c' : Conf} {t : LF} (h : T.useRule cL cR e u c = some (c', t)) {Y Z : Tape} (hY : cL = true → Y = blank)
     (hZ : cR = true → Z = blank) : ReachGe δ (T.cfg x Y Z c) (T.cfg x Y Z c') (ev x t) := by
-  obtain ⟨s, l, fl, r, fr⟩ := c
+  obtain ⟨s, l, r⟩ := c
   simp only [Tab.useRule] at h
   generalize hS : T.shp.get e.src = S at h
   obtain ⟨q, L, R⟩ := S
@@ -1645,19 +1689,19 @@ theorem Tab.useRule_ok {cL cR : Bool} {e : Entry} {u : List LF → Option (List 
   | false => rw [eq] at h; cases h
   | true =>
   rw [eq, Bool.cond_true] at h
-  cases e1 : take L l fl with
+  cases e1 : take L l with
   | none => rw [e1] at h; cases h
   | some r1 =>
-  obtain ⟨g1, l1, fl1⟩ := r1
+  obtain ⟨g1, l1⟩ := r1
   rw [e1] at h
   simp only at h
-  cases e2 : take R r fr with
+  cases e2 : take R r with
   | none => rw [e2] at h; cases h
   | some r2 =>
-  obtain ⟨g2, r2, fr2⟩ := r2
+  obtain ⟨g2, r2⟩ := r2
   rw [e2] at h
   simp only at h
-  cases e3 : (atEnd e.eL cL l1 fl1 && atEnd e.eR cR r2 fr2) with
+  cases e3 : (atEnd e.eL cL l1 && atEnd e.eR cR r2) with
   | false => rw [e3] at h; cases h
   | true =>
   rw [e3, Bool.cond_true] at h
@@ -1672,11 +1716,11 @@ theorem Tab.useRule_ok {cL cR : Bool} {e : Entry} {u : List LF → Option (List 
   simp only [Option.some.injEq, Prod.mk.injEq] at h
   obtain ⟨rfl, rfl⟩ := h
   have a := he _ _ _ e5 _ _ (atEnd_ok x hY e3.1) (atEnd_ok x hZ e3.2)
-  have t1 := take_ok x Y _ _ _ _ _ _ e1 (g2.map (ev x))
-  have t2 := take_ok x Z _ _ _ _ _ _ e2 []
+  have t1 := take_ok x Y _ _ _ _ e1 (g2.map (ev x))
+  have t2 := take_ok x Z _ _ _ _ e2 []
   rw [List.append_nil] at t2
-  have p1 := put_ok x (fden x Y fl1) L' hs l1
-  have p2 := put_ok x (fden x Z fr2) R' (put L' hs l1).2 r2
+  have p1 := put_ok T.small x Y L' hs l1
+  have p2 := put_ok T.small x Z R' (put T.small L' hs l1).2 r2
   simp only [Shape.cfg, hS, hD, List.map_append, t1.1, t1.2, t2.1, p1.1, p1.2, p2.1] at a
   simp only [Tab.cfg, hD, of_decide_eq_true eq]
   exact a
@@ -1735,20 +1779,16 @@ theorem Tab.checkRule_ok (hw : T.sw.all (Sweep.ok δ) = true) (k : Nat) (hk : �
       cases e2 : runChain T e.eL e.eR k l (T.conf e.src (vars 0 e.F)) [] with
       | none => rw [e2] at h; cases h
       | some r =>
-        obtain ⟨⟨s, l1, fl, r1, fr⟩, t⟩ := r
+        obtain ⟨⟨s, l1, r1⟩, t⟩ := r
         rw [e2] at h
         generalize hC : T.conf e.dst e.G = C at h
-        obtain ⟨s', l', fl', r', fr'⟩ := C
+        obtain ⟨s', l', r'⟩ := C
         simp only [Bool.and_eq_true] at h
-        obtain ⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩ := h
+        obtain ⟨⟨⟨h1, h2⟩, h5⟩, h6⟩ := h
         have a := runChain_ok k hk x hY hZ l _ _ [] t (ReachGe.refl δ _) e2
-        have hf : fl' = [] ∧ fr' = [] := by
-          simp only [Tab.conf, Prod.mk.injEq] at hC
-          exact ⟨hC.2.2.1.symm, hC.2.2.2.2.symm⟩
-        have b : T.cfg x Y Z (s, l1, fl, r1, fr) = T.cfg x Y Z (T.conf e.dst e.G) := by
-          rw [hC, hf.1, hf.2]
-          simp only [Tab.cfg, of_decide_eq_true h1, fden_empty x _ _ h3, fden_empty x _ _ h4, eqS_ok x _ _ _ h5, eqS_ok x _ _ _ h6]
-          rfl
+        have b : T.cfg x Y Z (s, l1, r1) = T.cfg x Y Z (T.conf e.dst e.G) := by
+          rw [hC]
+          simp only [Tab.cfg, of_decide_eq_true h1, eqS_ok x _ _ _ h5, eqS_ok x _ _ _ h6]
         rw [b, Tab.conf_ok, Tab.conf_ok, vars_ev, List.drop_zero] at a
         exact a.mono δ (leF_ok x h2)
   · cases e1 : e.D with
@@ -1981,16 +2021,11 @@ def tryRules (c : Conf) (t : LF) : List Nat → Option St
 def Tab.next : St → Option St
   | (p, c, t) => tryRules T c t (T.cand.get p)
 
-/-- `2^j` uses of rules, with the tape cut in pieces after them. -/
-def Tab.stage (j : Nat) (s : St) : Option St :=
-  match dbl T.next j s with
-  | none => none
-  | some (p, (s, l, fl, r, fr), t) =>
-    match pieces 64 l fl with
-    | (l, fl) => match pieces 64 r fr with | (r, fr) => some (p, (s, l, fl, r, fr), t)
+/-- `2^j` uses of rules. -/
+def Tab.stage (j : Nat) (s : St) : Option St := dbl T.next j s
 
 /-- The start. -/
-def Tab.start : St := (T.N, (0, [], [], [], []), [])
+def Tab.start : St := (T.N, (0, [], []), [])
 
 variable {T}
 
@@ -2030,14 +2065,7 @@ theorem dbl_reached (hT : T.Upto δ T.N) {q0 : Q} : ∀ (j : Nat) (s s' : St), T
 
 /-- A stage of the run. -/
 theorem Tab.Reached.stage {q0 : Q} {s s' : St} (h0 : T.Reached δ q0 s) (hT : T.Upto δ T.N) (j : Nat)
-    (h : T.stage j s = some s') : T.Reached δ q0 s' := by
-  unfold Tab.stage at h
-  split at h
-  · cases h
-  · rename_i p s1 l fl r fr t hd
-    have a := dbl_reached hT j s _ h0 hd
-    cases h
-    simpa only [Tab.Reached, Tab.cfg, pieces_ok] using a
+    (h : T.stage j s = some s') : T.Reached δ q0 s' := dbl_reached hT j s s' h0 h
 
 theorem Tab.reached_start {q0 : Q} (h : decide ((T.shp.get 0).q = q0) = true) : T.Reached δ q0 T.start := by
   cases of_decide_eq_true h

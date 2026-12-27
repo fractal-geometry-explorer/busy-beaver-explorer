@@ -55,8 +55,8 @@
   },
   {
    "level": "kernel",
-   "title": "No halt in the first 10<sup>100</sup> steps, by Lean&rsquo;s kernel alone",
-   "text": "Lean&rsquo;s kernel checks a table of 110 rules, each for a stretch of tape of any length around the head, and then runs the table for 14,336 uses of rules from the blank tape. This is further than the compiled runs above, and it does not trust the compiler.",
+   "title": "No halt in the first 10<sup>109</sup> steps, by Lean&rsquo;s kernel alone",
+   "text": "Lean&rsquo;s kernel checks a table of 121 rules, each for a stretch of tape of any length around the head, and then runs the table for 14,336 uses of rules from the blank tape. This is further than the compiled runs above, and it does not trust the compiler.",
    "where": "<code>long_run</code>, <code>lean/LongKernel.lean</code>; <code>Tab.Reached.runs</code>, <code>tools/lean/TM/RuleTable.lean</code>"
   },
   {
@@ -171,7 +171,7 @@
    },
    {
     "level": "kernel",
-    "value": "10<sup>100</sup> steps",
+    "value": "10<sup>109</sup> steps",
     "text": "No halt, checked by Lean&rsquo;s kernel alone."
    },
    {
@@ -276,6 +276,6 @@
   ]
  },
  "family": "nested counters",
- "summary": "Nested counters. Proved in Lean for every size: the run is a Collatz-like walk on one number k (times 5/2 or 1/2, by its last digit), and the machine never halts unless k falls back to a small value or a segment is used up. Neither happened in 100,000,008 rounds (more than 10^(9.6*10^6) steps); open. One walk for three holdouts. Lean's kernel alone: no halt in the first 10^100 steps.",
+ "summary": "Nested counters. Proved in Lean for every size: the run is a Collatz-like walk on one number k (times 5/2 or 1/2, by its last digit), and the machine never halts unless k falls back to a small value or a segment is used up. Neither happened in 100,000,008 rounds (more than 10^(9.6*10^6) steps); open. One walk for three holdouts. Lean's kernel alone: no halt in the first 10^109 steps.",
  "decision": "open"
 }

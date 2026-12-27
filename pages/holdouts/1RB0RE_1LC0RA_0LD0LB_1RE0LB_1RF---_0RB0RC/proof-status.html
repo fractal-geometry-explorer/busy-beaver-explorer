@@ -127,8 +127,8 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>blank_runs_kernel</code>, <code>lean/Blank.lean</code></p>
       </div>
       <div class="card">
-        <h3>No halt in the first 10<sup>100</sup> steps, by Lean&rsquo;s kernel alone</h3>
-        <p>Lean&rsquo;s kernel checks a table of 110 rules, each for a stretch of tape of any length around the head, and then runs the table for 14,336 uses of rules from the blank tape. This is further than the compiled runs above, and it does not trust the compiler.</p>
+        <h3>No halt in the first 10<sup>109</sup> steps, by Lean&rsquo;s kernel alone</h3>
+        <p>Lean&rsquo;s kernel checks a table of 121 rules, each for a stretch of tape of any length around the head, and then runs the table for 14,336 uses of rules from the blank tape. This is further than the compiled runs above, and it does not trust the compiler.</p>
         <p class="where"><code>long_run</code>, <code>lean/LongKernel.lean</code>; <code>Tab.Reached.runs</code>, <code>tools/lean/TM/RuleTable.lean</code></p>
       </div>
       <div class="card">

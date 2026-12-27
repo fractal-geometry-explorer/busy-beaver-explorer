@@ -218,3 +218,11 @@ Trusted computation: `tools/c/rleaccel.cpp` (compiled port of `tools/py/bbtools/
 `lean/Untouched.lean` (kernel, written by `tools/haltside/lean_cert.py`): `halt_untouched`, if the run from blank tape halts, the
 head is then on a cell it has never visited, with untouched tape all the way to the right. How often the head reaches that end is in
 [HALT_SIDE.md](../HALT_SIDE.md).
+
+## A long run by Lean's kernel alone (27 December 2026)
+
+No halt in the first 10^15 steps (`long_run`, `lean/LongKernel.lean`, kernel). `tools/py/ruletable/ruletable.py` finds a table of
+646 rules, each rewriting a stretch of tape around the head (words and runs with open counts), whatever lies beyond it.
+One more digit of the counter takes one more rule, a chain of two earlier ones.
+The kernel checks every rule against the machine and then runs the table for 6,144 uses of rules from the blank tape
+(`tools/lean/TM/RuleTable.lean`). There are longer runs with compiled code (`native_decide`); this one trusts only the kernel.

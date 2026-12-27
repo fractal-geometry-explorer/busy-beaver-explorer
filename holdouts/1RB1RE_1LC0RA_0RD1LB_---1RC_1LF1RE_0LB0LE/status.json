@@ -90,7 +90,7 @@
   },
   {
    "level": "kernel",
-   "title": "No halt in the first 10<sup>510</sup> steps, by Lean&rsquo;s kernel alone",
+   "title": "No halt in the first 10<sup>512</sup> steps, by Lean&rsquo;s kernel alone",
    "text": "Lean&rsquo;s kernel checks a table of 75 rules, each for a whole family of tapes, and then runs the table for 39,936 uses of rules from the blank tape. Unlike the longer compiled run above, this does not trust the compiler.",
    "where": "<code>long_run</code>, <code>lean/LongKernel.lean</code>; <code>Tab.Reached.runs</code>, <code>tools/lean/TM/RuleTable.lean</code>"
   },
@@ -155,7 +155,7 @@
    },
    {
     "level": "kernel",
-    "value": "10<sup>510</sup> steps",
+    "value": "10<sup>512</sup> steps",
     "text": "No halt, checked by Lean&rsquo;s kernel alone."
    },
    {
@@ -261,6 +261,6 @@
    }
   ]
  },
- "summary": "A two-register map on (p, r): double p while r lasts, then reset; halts iff the orbit of (2, 1) hits r = p + 1 (proved in Lean). Not hit in 3·10^6 map steps. Accelerated run: no halt in 1.93e20372 steps. Lean's kernel alone: no halt in the first 10^510 steps.",
+ "summary": "A two-register map on (p, r): double p while r lasts, then reset; halts iff the orbit of (2, 1) hits r = p + 1 (proved in Lean). Not hit in 3·10^6 map steps. Accelerated run: no halt in 1.93e20372 steps. Lean's kernel alone: no halt in the first 10^512 steps.",
  "decision": "open"
 }

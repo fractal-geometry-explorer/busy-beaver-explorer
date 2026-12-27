@@ -1,10 +1,10 @@
 import Machine
-import TM.RuleTable
+import TM.RuleTableText
 
 /-!
-# 1RB---_1LC0LD_1RD0LB_0RF1RE_1RF0RA_0LE0RC: no halt in the first 10^50 steps, by Lean's kernel alone
+# 1RB---_1LC0LD_1RD0LB_0RF1RE_1RF0RA_0LE0RC: no halt in the first 10^54 steps, by Lean's kernel alone
 
-A table of 94 rules, each for a whole family of tapes, is checked by the kernel (`u4`), and then the kernel runs the table for
+A table of 90 rules, each for a whole family of tapes, is checked by the kernel (`u2`), and then the kernel runs the table for
 20,480 uses of rules from the blank tape (`TM/RuleTable.lean`).
 
 Written by `tools/py/ruletable/ruletable.py --lean sweep 1RB---_1LC0LD_1RD0LB_0RF1RE_1RF0RA_0LE0RC 400 20480 10`; do not edit by hand.
@@ -17,250 +17,191 @@ namespace H99408.LongKernel
 
 open TM TM.KRun TM.RT
 
-/-! The words. -/
-def w0 : List Bool := [true, true]
-def w1 : List Bool := [false, true]
-def w2 : List Bool := [false, true, true, true]
-def w3 : List Bool := [false, true, true, true, false, true, true, true, false, true, true, true, false, true, true, true]
-def w4 : List Bool := [true, true, false, true, false, true, false, true, false, true, false, true, false, true, false, true]
-def w5 : List Bool := [false, true, true, true, false, true, true, true]
-def w6 : List Bool := [true, true, false, true, false, true, false, true, false, true, true, false, true, true, false, true, false, true]
-def w7 : List Bool := [true, true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, true, false, true, true, false, true, false, true, false, true, false, true]
-def w8 : List Bool := [true, false, true, true, false, true, false, true, false, true, false, true, false, true]
-def w9 : List Bool := [true, false, true, true, false, true, false, true, false, true, false, true, false, true, false, true]
-def w10 : List Bool := [true, false, true, true, false, true, false, true, false, true, false, true, false, true, false, true, false, true]
-def w11 : List Bool := [true, false, true, true]
-def w12 : List Bool := [true, false]
-def w13 : List Bool := [false, false]
-def w14 : List Bool := [false, false, true, false]
-def w15 : List Bool := [true, true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, true, false, true, true, false, true]
-def w16 : List Bool := [false, false, true, false, true, true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, true, true, false, true, true, true, true, false]
-def w17 : List Bool := [false, true, false, true, false, true]
-def w18 : List Bool := [false, false, true, true, false, true, false, true, false, true, false, true, true, false, false, true]
-def w19 : List Bool := [true, true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, true, true, false, true]
-def w20 : List Bool := [false, false, true, true, false, true, false, true, false, true, false, true]
-def w21 : List Bool := [true, true, false, true, false, true, false, true, false, true, true, false, true, true]
-def w22 : List Bool := [true, false, false, true]
-def w23 : List Bool := [false, false, true, true, false, true, false, true, true, false, true, true, false, true]
-def w24 : List Bool := [false, false, true, true]
-def w25 : List Bool := [true, false, true, true, false, true, false, true, false, true, false, true, true, false, true, true]
-def w26 : List Bool := [true, true, true, false]
-def w27 : List Bool := [true, false, true, true, false, true, false, true, false, true, false, true, true, false, true, true, false, true, false, true, true, false, true, true, false, true]
-def w28 : List Bool := [false, false, true, true, false, true, false, true, false, true, false, true, true, false, true, true, false, true, false, true, true, false, true, true, false, true, false, true]
-def w29 : List Bool := [true, false, true, true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, false, true]
-def w30 : List Bool := [true, false, true, true, false, true, false, true, false, true, false, true, true, false, true, true, false, true, false, true, true, false, true, true, false, true, false, true]
-def w31 : List Bool := [false, false, true, true, false, true, false, true, false, true, false, true, true, false, true, true, false, true, false, true, true, false, true, true, false, true, false, true, false, true]
-def w32 : List Bool := [false, true, true, false, true, true]
-def w33 : List Bool := [true, true, false, true, true, true, false, true, true, true, false, true, true, true, false, true, true, true, false, true, true, true]
-def w34 : List Bool := [true, false, true, true, false, true, false, true, false, true, false, true, true, false, true, true, false, true, false, true, true, false, true, true, false, true, false, true, false, true]
-def w35 : List Bool := [false, false, true, true, false, true, false, true, false, true, false, true, true, false, true, true, false, true, false, true, true, false, true, true, false, true, false, true, false, true, false, true]
-def w36 : List Bool := [true, false, true, true, false, true]
-def w37 : List Bool := [true, true, false, true]
-def w38 : List Bool := [true, false, true, true, false, true, false, true, false, true, false, true, true, false, true, true, false, true, false, true, true, false, true, true, false, true, false, true, false, true, false, true]
-def w39 : List Bool := [false, false, true, true, false, true, false, true, false, true, false, true, true, false, true, true, false, true, false, true, true, false, true, true, false, true, false, true, false, true, false, true, false, true]
-def w40 : List Bool := [true, false, true, true, false, true, false, true, false, true, false, true, true, false, true, true, false, true, false, true, true, false, true, true, false, true, false, true, false, true, false, true, false, true]
-def w41 : List Bool := [false, false, true, true, false, true, false, true, false, true, false, true, true, false, true, true, false, true, false, true, true, false, true, true, false, true, false, true, false, true, false, true, false, true, false, true]
-def w42 : List Bool := [true, false, true, true, false, true, false, true, false, true, false, true, true, false, true, true, false, true, false, true, true, false, true, true, false, true, false, true, false, true, false, true, false, true, false, true]
-def w43 : List Bool := [false, false, true, true, false, true, false, true, false, true, false, true, true, false, true, true, false, true, false, true, true, false, true, true, false, true, false, true, false, true, false, true, false, true, false, true, false, true]
-def w44 : List Bool := [true, false, true, true, false, true, false, true, false, true, false, true, true, false, true, true, false, true, false, true, true, false, true, true, false, true, false, true, false, true, false, true, false, true, false, true, false, true]
-def w45 : List Bool := [false, false, true, true, false, true, false, true, false, true, false, true, true, false, true, true, false, true, false, true, true, false, true, true]
-def w46 : List Bool := [true, false, true, true, false, true, false, true, false, true, false, true, true, false, true, true, false, true, false, true, true, false, true, true]
-def w47 : List Bool := [true, false, true, true, false, true, false, true, true, false, true, true, false, true, false, true, false, true, false, true, true, false]
-def w48 : List Bool := [true, false, true, true, false, true, false, true, true, false, true, true, false, true, false, true, false, true, false, true, true, false, true, true]
-def w49 : List Bool := [false, true, true, false, true, true, false, true, false, true, false, true, false, true, true, false, true, true, false, true]
-def w50 : List Bool := [true, false, true, false, true, true, false, true, false, true, false, true, false, true, false, true, true, false, false, true]
-def w51 : List Bool := [true, false, true, false, true, true, false, true, false, true, false, true, false, true, false, true, true, false, false, true, false, true, true, false, true, true]
-def w52 : List Bool := [false, true, true, false, true, true, false, false, true, false, true, true, false, true, false, true, false, true, false, true, false, true, true, false, true, true, false, true, false, true, false, true, true, true, false, true, true, true, false, true, true, true]
-def w53 : List Bool := [false, true, true, true, false, true, true, true, false, true, true, true]
-def w54 : List Bool := [false, true, true, false, true, true, false, false, true, false, true, true, false, true, false, true, false, true, false, true, false, true, true, false, true, true, false, true]
-def w55 : List Bool := [true, true, false, true, true, false, true, true, false, true, false, true, false, true, false, true, false, true, true, false, true, true, false, true, false, true, true, true, false, true]
-def w56 : List Bool := [false, true, false, true, true, true, false, true]
-def w57 : List Bool := [true, true, false, true, true, false, true, true, false, true, false, true, false, true, false, true, false, true, true, false, true, true, false, true, false, true, true, true]
-def w58 : List Bool := [true, true, false, true, false, true, false, true, false, true, false, true, true, false, true, true, false, true, false, true, false, true, false, true, false, true, true, false, true, true, false, true, false, true, true, false]
-def w59 : List Bool := [true, true, false, true, false, true, false, true, false, true, false, true, true, false, true, true, false, true, false, true, false, true, false, true, false, true, true, false, true, true, false, true, false, true, true, false, false, true]
-def w60 : List Bool := [false, false, true, false, true, true, false, true, false, true, true, false, true, true, false, true, false, true, false, true, false, true, false, true, true, false, true, true, false, true, false, true, false, true, false, true, false, true, false, true, false, true]
-def w61 : List Bool := [true, false, true, true, false, true, false, true, true, false, true, true, false, true, false, true, false, true, false, true, false, true, true, false, true, true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, true, true, false, false]
-def w62 : List Bool := [false, true, true, false, true, true, false, true, false, true, true, false, true, true, false, true, false, true, false, true, false, true, false, true, true, false, true, true]
-def w63 : List Bool := [true, false, true, true, false, true, false, true, false, true, false, true, false, true, true, false, true, true, false, true, false, true, true, false, true, true, false, true]
-def w64 : List Bool := [false, true, false, true, false, true, false, true, false, true, true, false, true, true, false, true]
-def w65 : List Bool := [true, true, false, true, false, true, false, true, false, true, false, true, false, true, true, true]
-def w66 : List Bool := [false, true, true, false, true, true, false, true]
-def w67 : List Bool := [true, false, true, true, false, true, false, true]
-def w68 : List Bool := [true, false, true, true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, true, true]
-def w69 : List Bool := [true, false, true, true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, true, false, true, true, false, true, false, true, false, true, false, true, false, true, false, true]
-def w70 : List Bool := [false, true, true, false, true, true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, true, false, true, true]
-def w71 : List Bool := [true, false, true, true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, true, false, true, true, false, true]
-def w72 : List Bool := [true, false, true, true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, true, false]
-def w73 : List Bool := [true, false, true, true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, true, false, true, true]
-def w74 : List Bool := [true, false, true, true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, true, true, false, true, true, false, true, true]
-def w75 : List Bool := [true, false, true, true, false, true, false, true, false, true, false, true]
-def w76 : List Bool := [true, false, true, true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, true, false, true, true]
-def w77 : List Bool := [true, false, true, true, false, true, false, true, false, true, true, true, false, true, true, true, false, true, true, true]
-def w78 : List Bool := [true, false, true, true, false, true, false, true, false, true, true, true]
-def w79 : List Bool := [true, false, true, true, false, true, false, true, false, true, false, true, false, true, true, true]
-def w80 : List Bool := [true, false, true, true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, false, false, true, false]
-def w81 : List Bool := [true, false, true, true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, true, true, false, true, true, true, true, false]
-def w82 : List Bool := [true]
-def w83 : List Bool := []
+deriving instance Lean.ToExpr for St
 
-/-! The rules. -/
-def r0 : Entry := ⟨0, true, true, [], 1, [[9]], [234], [], .base [.fetchR, .plain 2, .fetchL, .plain 66, .fetchR, .plain 166]⟩
-def r1 : Entry := ⟨1, false, true, [(1, 1)], 2, [[2, 1]], [8, 2], [], .base [.fetchR, .fetchL, .plain 6, .sweep 0]⟩
-def r2 : Entry := ⟨2, true, false, [(0, 2)], 3, [[1, 1]], [6, 4], [], .base [.fetchR, .fetchL, .plain 6, .sweep 1]⟩
-def r3 : Entry := ⟨3, false, true, [(6, 0)], 4, [], [106], [], .base [.fetchR, .plain 10, .fetchL, .plain 36, .fetchL, .plain 60]⟩
-def r4 : Entry := ⟨5, false, true, [], 2, [[13]], [192], [], .base [.fetchR, .fetchL, .plain 60, .fetchR, .plain 132]⟩
-def r5 : Entry := ⟨6, false, false, [(1, 1)], 1, [[3, 1]], [24, 6], [], .base [.fetchR, .fetchL, .plain 18, .sweep 2]⟩
-def r6 : Entry := ⟨2, true, false, [(1, 2)], 7, [[1, 1]], [6, 4], [], .base [.fetchR, .fetchL, .plain 6, .sweep 1]⟩
-def r7 : Entry := ⟨7, false, true, [(2, 1)], 8, [[0, 1]], [144], [], .base [.fetchR, .plain 2, .fetchR, .plain 8, .fetchL, .plain 60, .fetchL, .plain 74]⟩
-def r8 : Entry := ⟨8, false, true, [(2, 1)], 9, [[0, 1]], [220], [], .base [.fetchR, .fetchL, .plain 56, .fetchR, .plain 42, .fetchL, .plain 122]⟩
-def r9 : Entry := ⟨10, false, true, [(2, 1)], 11, [[2, 1]], [72, 2], [], .base [.fetchR, .plain 32, .fetchR, .plain 26, .fetchL, .plain 2, .fetchL, .plain 10, .sweep 0]⟩
-def r10 : Entry := ⟨12, false, true, [(2, 1)], 13, [[2, 1]], [80, 2], [], .base [.fetchR, .plain 38, .fetchR, .plain 28, .fetchL, .plain 2, .fetchL, .plain 10, .sweep 0]⟩
-def r11 : Entry := ⟨14, false, true, [(2, 1)], 15, [[2, 1], [8]], [88, 2], [], .base [.fetchR, .plain 44, .fetchR, .plain 30, .fetchL, .plain 2, .fetchL, .plain 10, .sweep 0]⟩
-def r12 : Entry := ⟨16, false, false, [(2, 1)], 17, [[2, 1]], [14, 6], [], .base [.fetchR, .plain 4, .fetchR, .plain 4, .sweep 2]⟩
-def r13 : Entry := ⟨18, false, false, [(2, 1)], 19, [[2, 1]], [24, 2], [], .base [.fetchR, .fetchL, .plain 12, .fetchL, .plain 10, .sweep 0]⟩
-def r14 : Entry := ⟨20, false, false, [(3, 1)], 21, [[0, 1]], [114], [], .base [.fetchR, .fetchL, .plain 20, .fetchL, .plain 50, .fetchL, .plain 44]⟩
-def r15 : Entry := ⟨22, false, false, [(2, 2)], 23, [[0, 1]], [2, 4], [], .base [.fetchR, .plain 2, .sweep 1]⟩
-def r16 : Entry := ⟨24, false, false, [(0, 0)], 25, [], [138], [], .base [.fetchR, .fetchL, .fetchL, .plain 138]⟩
-def r17 : Entry := ⟨26, false, true, [], 27, [], [164], [], .base [.fetchR, .plain 6, .fetchR, .plain 68, .fetchL, .plain 90]⟩
-def r18 : Entry := ⟨28, false, false, [], 29, [[9]], [102], [], .base [.fetchR, .fetchL, .plain 102]⟩
-def r19 : Entry := ⟨30, false, true, [], 31, [], [100], [], .base [.fetchR, .plain 4, .fetchR, .plain 56, .fetchR, .plain 40]⟩
-def r20 : Entry := ⟨32, false, false, [(2, 1)], 33, [[2, 1]], [42, 2], [], .base [.fetchR, .fetchL, .plain 30, .fetchL, .plain 10, .sweep 0]⟩
-def r21 : Entry := ⟨34, false, false, [(1, 1)], 17, [[2, 1]], [16, 6], [], .base [.fetchR, .fetchL, .plain 10, .sweep 2]⟩
-def r22 : Entry := ⟨35, false, true, [], 36, [], [118], [], .base [.fetchR, .plain 48, .fetchR, .plain 70]⟩
-def r23 : Entry := ⟨37, false, false, [(2, 1)], 19, [[2, 1]], [14, 2], [], .base [.fetchR, .fetchL, .plain 2, .fetchL, .plain 10, .sweep 0]⟩
-def r24 : Entry := ⟨38, false, false, [(1, 1), (2, 1)], 39, [[2, 0, 1], [0, 1]], [100, 0, 6], [], .base [.fetchR, .fetchL, .plain 32, .fetchL, .plain 58, .fetchR, .plain 4, .sweep 2]⟩
-def r25 : Entry := ⟨40, false, true, [], 41, [], [126], [], .base [.fetchR, .plain 54, .fetchR, .plain 72]⟩
-def r26 : Entry := ⟨42, false, false, [(7, 0)], 43, [[11]], [106], [], .base [.fetchR, .fetchL, .plain 36, .fetchL, .plain 70]⟩
-def r27 : Entry := ⟨44, false, false, [(2, 1)], 1, [[1, 1]], [10, 6], [], .base [.fetchR, .plain 4, .sweep 2]⟩
-def r28 : Entry := ⟨45, false, true, [], 46, [], [134], [], .base [.fetchR, .plain 60, .fetchR, .plain 74]⟩
-def r29 : Entry := ⟨47, false, false, [(2, 1)], 48, [[2, 1]], [26, 2], [], .base [.fetchR, .fetchL, .plain 14, .fetchL, .plain 10, .sweep 0]⟩
-def r30 : Entry := ⟨49, false, false, [(1, 1)], 1, [[3, 1]], [16, 6], [], .base [.fetchR, .fetchL, .plain 10, .sweep 2]⟩
-def r31 : Entry := ⟨50, false, false, [(1, 1)], 17, [[2, 1]], [14, 6], [], .base [.fetchR, .plain 8, .sweep 2]⟩
-def r32 : Entry := ⟨51, false, true, [], 52, [], [142], [], .base [.fetchR, .plain 66, .fetchR, .plain 76]⟩
-def r33 : Entry := ⟨53, false, true, [], 54, [], [150], [], .base [.fetchR, .plain 72, .fetchR, .plain 78]⟩
-def r34 : Entry := ⟨55, false, true, [], 56, [], [158], [], .base [.fetchR, .plain 78, .fetchR, .plain 80]⟩
-def r35 : Entry := ⟨57, false, true, [], 58, [[8]], [166], [], .base [.fetchR, .plain 84, .fetchR, .plain 82]⟩
-def r36 : Entry := ⟨59, false, false, [(2, 1)], 60, [[2, 1]], [54, 6], [], .base [.fetchR, .plain 44, .fetchR, .plain 4, .sweep 2]⟩
-def r37 : Entry := ⟨61, false, false, [(2, 1)], 62, [[2, 1]], [76, 2], [], .base [.fetchR, .fetchL, .plain 64, .fetchL, .plain 10, .sweep 0]⟩
-def r38 : Entry := ⟨63, false, false, [(1, 1)], 1, [[2, 1]], [16, 6], [], .base [.fetchR, .fetchL, .plain 10, .sweep 2]⟩
-def r39 : Entry := ⟨64, false, false, [], 65, [], [100], [], .base [.fetchR, .plain 100]⟩
-def r40 : Entry := ⟨66, false, false, [(4, 0), (0, 2)], 67, [[0, 0, 1]], [70, 0, 4], [], .base [.fetchR, .fetchL, .plain 70, .sweep 1]⟩
-def r41 : Entry := ⟨3, false, true, [(5, 0)], 68, [], [106], [], .base [.fetchR, .plain 10, .fetchL, .plain 36, .fetchL, .plain 60]⟩
-def r42 : Entry := ⟨69, false, false, [], 70, [], [100], [], .base [.fetchR, .fetchL, .plain 100]⟩
-def r43 : Entry := ⟨71, false, false, [], 72, [], [154], [], .base [.fetchR, .fetchL, .plain 154]⟩
-def r44 : Entry := ⟨73, false, false, [(0, 2)], 74, [[0, 1]], [90, 4], [], .base [.fetchR, .fetchL, .plain 90, .sweep 1]⟩
-def r45 : Entry := ⟨3, false, true, [(2, 1)], 75, [[0, 1]], [106], [], .base [.fetchR, .plain 10, .fetchL, .plain 36, .fetchL, .plain 60]⟩
-def r46 : Entry := ⟨9, false, true, [(1, 1)], 76, [[0, 1], [10]], [146], [], .base [.fetchR, .fetchL, .plain 92, .fetchR, .plain 54]⟩
-def r47 : Entry := ⟨77, false, false, [(1, 1), (1, 1)], 78, [[3, 0, 1], [0, 1]], [24, 0, 6], [], .base [.fetchR, .fetchL, .plain 18, .sweep 2]⟩
-def r48 : Entry := ⟨79, false, true, [(1, 1), (1, 1), (2, 1)], 79, [[0, 1], [3, 0, 1], [3, 0, 0, 1]], [74, 0, 8, 8], [(0, 1), (2, 0), (1, 0)], .chain [(47, none), (12, none), (1, none), (13, none)]⟩
-def r49 : Entry := ⟨80, false, false, [(0, 0)], 81, [[8]], [190], [], .base [.fetchR, .fetchL, .fetchL, .plain 190]⟩
-def r50 : Entry := ⟨82, false, false, [(2, 1)], 83, [[2, 1]], [80, 2], [], .base [.fetchR, .fetchL, .plain 68, .fetchL, .plain 10, .sweep 0]⟩
-def r51 : Entry := ⟨84, false, false, [(0, 2)], 85, [[1, 1]], [6, 4], [], .base [.fetchR, .fetchL, .plain 6, .sweep 1]⟩
-def r52 : Entry := ⟨86, false, false, [], 87, [], [150], [], .base [.fetchR, .plain 150]⟩
-def r53 : Entry := ⟨88, false, false, [(1, 1)], 89, [[2, 1]], [20, 6], [], .base [.fetchR, .fetchL, .plain 14, .sweep 2]⟩
-def r54 : Entry := ⟨90, false, false, [(2, 1)], 91, [[2, 1]], [100, 6], [], .base [.fetchR, .fetchL, .plain 90, .fetchR, .plain 4, .sweep 2]⟩
-def r55 : Entry := ⟨92, false, false, [(2, 0)], 93, [[9]], [176], [], .base [.fetchR, .fetchL, .plain 68, .fetchL, .plain 108]⟩
-def r56 : Entry := ⟨94, false, false, [(2, 1)], 95, [[2, 1]], [62, 2], [], .base [.fetchR, .fetchL, .plain 50, .fetchL, .plain 10, .sweep 0]⟩
-def r57 : Entry := ⟨96, false, false, [(1, 1)], 97, [[2, 1]], [64, 6], [], .base [.fetchR, .plain 58, .sweep 2]⟩
-def r58 : Entry := ⟨98, false, false, [(2, 1)], 99, [[2, 1]], [60, 2], [], .base [.fetchR, .fetchL, .plain 48, .fetchL, .plain 10, .sweep 0]⟩
-def r59 : Entry := ⟨100, false, false, [(2, 1)], 97, [[2, 1]], [64, 6], [], .base [.fetchR, .plain 54, .fetchR, .plain 4, .sweep 2]⟩
-def r60 : Entry := ⟨42, false, false, [(1, 1)], 101, [[10], [0, 1]], [106], [], .base [.fetchR, .fetchL, .plain 36, .fetchL, .plain 70]⟩
-def r61 : Entry := ⟨102, false, true, [(2, 1), (2, 1), (1, 1), (2, 1), (2, 1)], 102, [[2, 1], [4, 0, 1], [0, 0, 0, 1], [2, 0, 0, 0, 1], [3, 0, 0, 0, 0, 1]], [240, 8, 8, 0, 8, 8], [(0, 0), (2, 0), (0, 1), (0, 0), (1, 0)], .chain [(59, none), (12, none), (1, none), (13, none), (58, none), (13, none), (47, none), (12, none)]⟩
-def r62 : Entry := ⟨77, true, false, [(0, 0), (0, 2)], 3, [[1, 0, 1]], [6, 0, 4], [], .base [.fetchR, .fetchL, .fetchL, .plain 6, .sweep 1]⟩
-def r63 : Entry := ⟨103, false, false, [], 104, [], [138], [], .base [.fetchR, .plain 138]⟩
-def r64 : Entry := ⟨105, false, false, [(1, 2)], 106, [[0, 1]], [8, 4], [], .base [.fetchR, .plain 8, .sweep 1]⟩
-def r65 : Entry := ⟨107, false, false, [(0, 0), (1, 1), (1, 1)], 108, [[2, 0, 0, 1], [0, 0, 1]], [54, 0, 0, 6], [], .base [.fetchR, .fetchL, .fetchL, .plain 14, .fetchL, .plain 34, .sweep 2]⟩
-def r66 : Entry := ⟨109, false, false, [(1, 1), (2, 1)], 110, [[2, 0, 1], [0, 1]], [68, 0, 6], [], .base [.fetchR, .fetchL, .plain 24, .fetchL, .plain 34, .fetchR, .plain 4, .sweep 2]⟩
-def r67 : Entry := ⟨111, false, false, [(1, 1), (2, 1)], 112, [[2, 0, 1], [0, 1]], [84, 0, 6], [], .base [.fetchR, .fetchL, .plain 28, .fetchL, .plain 46, .fetchR, .plain 4, .sweep 2]⟩
-def r68 : Entry := ⟨113, false, true, [(2, 1), (2, 1), (1, 1), (2, 1)], 113, [[2, 1], [4, 0, 1], [0, 0, 0, 1], [3, 0, 0, 0, 1]], [116, 8, 8, 0, 8], [(0, 0), (2, 0), (0, 1), (1, 0)], .chain [(12, none), (1, none), (13, none), (13, none), (47, none), (12, none)]⟩
-def r69 : Entry := ⟨114, false, false, [(0, 0), (0, 2)], 85, [[1, 0, 1]], [6, 0, 4], [], .base [.fetchR, .fetchL, .fetchL, .plain 6, .sweep 1]⟩
-def r70 : Entry := ⟨22, false, false, [(1, 2)], 115, [[0, 1]], [2, 4], [], .base [.fetchR, .plain 2, .sweep 1]⟩
-def r71 : Entry := ⟨75, false, true, [(2, 1)], 77, [[0, 1], [13]], [192], [], .base [.fetchR, .fetchL, .plain 60, .fetchR, .plain 24, .fetchL, .plain 108]⟩
-def r72 : Entry := ⟨77, false, true, [(1, 1), (1, 1)], 77, [[0, 1], [4, 0, 1]], [36, 0, 8], [(0, 1), (3, 0)], .chain [(47, none), (1, none)]⟩
-def r73 : Entry := ⟨114, false, false, [(0, 0), (1, 2)], 116, [[1, 0, 1]], [6, 0, 4], [], .base [.fetchR, .fetchL, .fetchL, .plain 6, .sweep 1]⟩
-def r74 : Entry := ⟨117, false, false, [(0, 0), (1, 1), (2, 1)], 39, [[2, 0, 0, 1], [0, 0, 1]], [100, 0, 0, 6], [], .base [.fetchR, .fetchL, .fetchL, .plain 32, .fetchL, .plain 58, .fetchR, .plain 4, .sweep 2]⟩
-def r75 : Entry := ⟨118, false, true, [(2, 1), (2, 1), (1, 1), (2, 1), (2, 1)], 118, [[2, 1], [4, 0, 1], [0, 0, 0, 1], [2, 0, 0, 0, 1], [3, 0, 0, 0, 0, 1]], [154, 8, 8, 0, 8, 8], [(0, 0), (2, 0), (0, 1), (0, 0), (1, 0)], .chain [(12, none), (12, none), (1, none), (13, none), (13, none), (13, none), (47, none), (12, none)]⟩
-def r76 : Entry := ⟨119, false, true, [(2, 1), (2, 1), (1, 1), (2, 1), (2, 1), (2, 1)], 119, [[2, 1], [4, 0, 1], [0, 0, 0, 1], [2, 0, 0, 0, 1], [2, 0, 0, 0, 0, 1], [3, 0, 0, 0, 0, 0, 1]], [192, 8, 8, 0, 8, 8, 8], [(0, 0), (2, 0), (0, 1), (0, 0), (0, 0), (1, 0)], .chain [(12, none), (12, none), (12, none), (1, none), (13, none), (13, none), (13, none), (13, none), (47, none), (12, none)]⟩
-def r77 : Entry := ⟨120, false, true, [(2, 1), (2, 1), (1, 1), (2, 1), (2, 1), (2, 1), (2, 1)], 120, [[2, 1], [4, 0, 1], [0, 0, 0, 1], [2, 0, 0, 0, 1], [2, 0, 0, 0, 0, 1], [2, 0, 0, 0, 0, 0, 1], [3, 0, 0, 0, 0, 0, 0, 1]], [230, 8, 8, 0, 8, 8, 8, 8], [(0, 0), (2, 0), (0, 1), (0, 0), (0, 0), (0, 0), (1, 0)], .chain [(12, none), (12, none), (12, none), (12, none), (1, none), (13, none), (13, none), (13, none), (13, none), (13, none), (47, none), (12, none)]⟩
-def r78 : Entry := ⟨121, false, true, [(2, 1), (2, 1), (1, 1), (2, 1), (2, 1), (2, 1), (2, 1), (2, 1)], 121, [[2, 1], [4, 0, 1], [0, 0, 0, 1], [2, 0, 0, 0, 1], [2, 0, 0, 0, 0, 1], [2, 0, 0, 0, 0, 0, 1], [2, 0, 0, 0, 0, 0, 0, 1], [3, 0, 0, 0, 0, 0, 0, 0, 1]], [268, 8, 8, 0, 8, 8, 8, 8, 8], [(0, 0), (2, 0), (0, 1), (0, 0), (0, 0), (0, 0), (0, 0), (1, 0)], .chain [(12, none), (12, none), (12, none), (12, none), (12, none), (1, none), (13, none), (13, none), (13, none), (13, none), (13, none), (13, none), (47, none), (12, none)]⟩
-def r79 : Entry := ⟨122, false, true, [(2, 1), (2, 1), (1, 1), (2, 1), (2, 1), (2, 1), (2, 1), (2, 1), (2, 1)], 122, [[2, 1], [4, 0, 1], [0, 0, 0, 1], [2, 0, 0, 0, 1], [2, 0, 0, 0, 0, 1], [2, 0, 0, 0, 0, 0, 1], [2, 0, 0, 0, 0, 0, 0, 1], [2, 0, 0, 0, 0, 0, 0, 0, 1], [3, 0, 0, 0, 0, 0, 0, 0, 0, 1]], [306, 8, 8, 0, 8, 8, 8, 8, 8, 8], [(0, 0), (2, 0), (0, 1), (0, 0), (0, 0), (0, 0), (0, 0), (0, 0), (1, 0)], .chain [(12, none), (12, none), (12, none), (12, none), (12, none), (12, none), (1, none), (13, none), (13, none), (13, none), (13, none), (13, none), (13, none), (13, none), (47, none), (12, none)]⟩
-def r80 : Entry := ⟨123, false, true, [(2, 1), (2, 1), (1, 1), (2, 1), (2, 1), (2, 1), (2, 1), (2, 1), (2, 1), (2, 1)], 123, [[2, 1], [4, 0, 1], [0, 0, 0, 1], [2, 0, 0, 0, 1], [2, 0, 0, 0, 0, 1], [2, 0, 0, 0, 0, 0, 1], [2, 0, 0, 0, 0, 0, 0, 1], [2, 0, 0, 0, 0, 0, 0, 0, 1], [2, 0, 0, 0, 0, 0, 0, 0, 0, 1], [3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1]], [344, 8, 8, 0, 8, 8, 8, 8, 8, 8, 8], [(0, 0), (2, 0), (0, 1), (0, 0), (0, 0), (0, 0), (0, 0), (0, 0), (0, 0), (1, 0)], .chain [(12, none), (12, none), (12, none), (12, none), (12, none), (12, none), (12, none), (1, none), (13, none), (13, none), (13, none), (13, none), (13, none), (13, none), (13, none), (13, none), (47, none), (12, none)]⟩
-def r81 : Entry := ⟨124, false, true, [(2, 1), (2, 1), (1, 1), (2, 1), (2, 1), (2, 1), (2, 1), (2, 1), (2, 1), (2, 1), (2, 1)], 124, [[2, 1], [4, 0, 1], [0, 0, 0, 1], [2, 0, 0, 0, 1], [2, 0, 0, 0, 0, 1], [2, 0, 0, 0, 0, 0, 1], [2, 0, 0, 0, 0, 0, 0, 1], [2, 0, 0, 0, 0, 0, 0, 0, 1], [2, 0, 0, 0, 0, 0, 0, 0, 0, 1], [2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1], [3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1]], [382, 8, 8, 0, 8, 8, 8, 8, 8, 8, 8, 8], [(0, 0), (2, 0), (0, 1), (0, 0), (0, 0), (0, 0), (0, 0), (0, 0), (0, 0), (0, 0), (1, 0)], .chain [(12, none), (12, none), (12, none), (12, none), (12, none), (12, none), (12, none), (12, none), (1, none), (13, none), (13, none), (13, none), (13, none), (13, none), (13, none), (13, none), (13, none), (13, none), (47, none), (12, none)]⟩
-def r82 : Entry := ⟨125, false, true, [(2, 1), (2, 1), (1, 1), (2, 1), (2, 1), (2, 1), (2, 1), (2, 1), (2, 1), (2, 1), (2, 1), (2, 1)], 125, [[2, 1], [4, 0, 1], [0, 0, 0, 1], [2, 0, 0, 0, 1], [2, 0, 0, 0, 0, 1], [2, 0, 0, 0, 0, 0, 1], [2, 0, 0, 0, 0, 0, 0, 1], [2, 0, 0, 0, 0, 0, 0, 0, 1], [2, 0, 0, 0, 0, 0, 0, 0, 0, 1], [2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1], [2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1], [3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1]], [420, 8, 8, 0, 8, 8, 8, 8, 8, 8, 8, 8, 8], [(0, 0), (2, 0), (0, 1), (0, 0), (0, 0), (0, 0), (0, 0), (0, 0), (0, 0), (0, 0), (0, 0), (1, 0)], .chain [(12, none), (12, none), (12, none), (12, none), (12, none), (12, none), (12, none), (12, none), (12, none), (1, none), (13, none), (13, none), (13, none), (13, none), (13, none), (13, none), (13, none), (13, none), (13, none), (13, none), (47, none), (12, none)]⟩
-def r83 : Entry := ⟨126, false, false, [(0, 0), (2, 1)], 91, [[2, 0, 1]], [100, 0, 6], [], .base [.fetchR, .fetchL, .fetchL, .plain 90, .fetchR, .plain 4, .sweep 2]⟩
-def r84 : Entry := ⟨127, false, false, [(4, 0)], 128, [[9]], [136], [], .base [.fetchR, .fetchL, .plain 50, .fetchL, .plain 86]⟩
-def r85 : Entry := ⟨129, false, false, [(2, 1)], 130, [[2, 1]], [68, 6], [], .base [.fetchR, .fetchL, .plain 58, .fetchR, .plain 4, .sweep 2]⟩
-def r86 : Entry := ⟨131, false, false, [(2, 1)], 132, [[2, 1]], [84, 6], [], .base [.fetchR, .fetchL, .plain 74, .fetchR, .plain 4, .sweep 2]⟩
-def r87 : Entry := ⟨133, false, false, [], 134, [], [172], [], .base [.fetchR, .fetchL, .plain 172]⟩
-def r88 : Entry := ⟨105, false, false, [(0, 2)], 135, [[0, 1]], [8, 4], [], .base [.fetchR, .plain 8, .sweep 1]⟩
-def r89 : Entry := ⟨136, false, true, [(2, 1), (2, 1), (1, 1), (2, 1), (2, 1), (2, 1), (2, 1), (2, 1), (2, 1), (2, 1), (2, 1), (2, 1), (2, 1)], 136, [[2, 1], [4, 0, 1], [0, 0, 0, 1], [2, 0, 0, 0, 1], [2, 0, 0, 0, 0, 1], [2, 0, 0, 0, 0, 0, 1], [2, 0, 0, 0, 0, 0, 0, 1], [2, 0, 0, 0, 0, 0, 0, 0, 1], [2, 0, 0, 0, 0, 0, 0, 0, 0, 1], [2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1], [2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1], [2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1], [3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1]], [458, 8, 8, 0, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8], [(0, 0), (2, 0), (0, 1), (0, 0), (0, 0), (0, 0), (0, 0), (0, 0), (0, 0), (0, 0), (0, 0), (0, 0), (1, 0)], .chain [(12, none), (12, none), (12, none), (12, none), (12, none), (12, none), (12, none), (12, none), (12, none), (12, none), (1, none), (13, none), (13, none), (13, none), (13, none), (13, none), (13, none), (13, none), (13, none), (13, none), (13, none), (13, none), (47, none), (12, none)]⟩
-def r90 : Entry := ⟨137, false, true, [(2, 1), (2, 1), (1, 1), (2, 1), (2, 1), (2, 1), (2, 1), (2, 1), (2, 1), (2, 1), (2, 1), (2, 1), (2, 1), (2, 1)], 137, [[2, 1], [4, 0, 1], [0, 0, 0, 1], [2, 0, 0, 0, 1], [2, 0, 0, 0, 0, 1], [2, 0, 0, 0, 0, 0, 1], [2, 0, 0, 0, 0, 0, 0, 1], [2, 0, 0, 0, 0, 0, 0, 0, 1], [2, 0, 0, 0, 0, 0, 0, 0, 0, 1], [2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1], [2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1], [2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1], [2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1], [3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1]], [496, 8, 8, 0, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8], [(0, 0), (2, 0), (0, 1), (0, 0), (0, 0), (0, 0), (0, 0), (0, 0), (0, 0), (0, 0), (0, 0), (0, 0), (0, 0), (1, 0)], .chain [(12, none), (12, none), (12, none), (12, none), (12, none), (12, none), (12, none), (12, none), (12, none), (12, none), (12, none), (1, none), (13, none), (13, none), (13, none), (13, none), (13, none), (13, none), (13, none), (13, none), (13, none), (13, none), (13, none), (13, none), (47, none), (12, none)]⟩
-def r91 : Entry := ⟨138, false, true, [(2, 1), (2, 1), (1, 1), (2, 1), (2, 1), (2, 1), (2, 1), (2, 1), (2, 1), (2, 1), (2, 1), (2, 1), (2, 1), (2, 1), (2, 1)], 138, [[2, 1], [4, 0, 1], [0, 0, 0, 1], [2, 0, 0, 0, 1], [2, 0, 0, 0, 0, 1], [2, 0, 0, 0, 0, 0, 1], [2, 0, 0, 0, 0, 0, 0, 1], [2, 0, 0, 0, 0, 0, 0, 0, 1], [2, 0, 0, 0, 0, 0, 0, 0, 0, 1], [2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1], [2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1], [2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1], [2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1], [2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1], [3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1]], [534, 8, 8, 0, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8], [(0, 0), (2, 0), (0, 1), (0, 0), (0, 0), (0, 0), (0, 0), (0, 0), (0, 0), (0, 0), (0, 0), (0, 0), (0, 0), (0, 0), (1, 0)], .chain [(12, none), (12, none), (12, none), (12, none), (12, none), (12, none), (12, none), (12, none), (12, none), (12, none), (12, none), (12, none), (1, none), (13, none), (13, none), (13, none), (13, none), (13, none), (13, none), (13, none), (13, none), (13, none), (13, none), (13, none), (13, none), (13, none), (47, none), (12, none)]⟩
-def r92 : Entry := ⟨139, false, true, [(2, 1), (2, 1), (1, 1), (2, 1), (2, 1), (2, 1), (2, 1), (2, 1), (2, 1), (2, 1), (2, 1), (2, 1), (2, 1), (2, 1), (2, 1), (2, 1)], 139, [[2, 1], [4, 0, 1], [0, 0, 0, 1], [2, 0, 0, 0, 1], [2, 0, 0, 0, 0, 1], [2, 0, 0, 0, 0, 0, 1], [2, 0, 0, 0, 0, 0, 0, 1], [2, 0, 0, 0, 0, 0, 0, 0, 1], [2, 0, 0, 0, 0, 0, 0, 0, 0, 1], [2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1], [2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1], [2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1], [2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1], [2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1], [2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1], [3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1]], [572, 8, 8, 0, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8], [(0, 0), (2, 0), (0, 1), (0, 0), (0, 0), (0, 0), (0, 0), (0, 0), (0, 0), (0, 0), (0, 0), (0, 0), (0, 0), (0, 0), (0, 0), (1, 0)], .chain [(12, none), (12, none), (12, none), (12, none), (12, none), (12, none), (12, none), (12, none), (12, none), (12, none), (12, none), (12, none), (12, none), (1, none), (13, none), (13, none), (13, none), (13, none), (13, none), (13, none), (13, none), (13, none), (13, none), (13, none), (13, none), (13, none), (13, none), (13, none), (47, none), (12, none)]⟩
-def r93 : Entry := ⟨140, false, true, [(2, 1), (2, 1), (1, 1), (2, 1), (2, 1), (2, 1), (2, 1), (2, 1), (2, 1), (2, 1), (2, 1), (2, 1), (2, 1), (2, 1), (2, 1), (2, 1), (2, 1)], 140, [[2, 1], [4, 0, 1], [0, 0, 0, 1], [2, 0, 0, 0, 1], [2, 0, 0, 0, 0, 1], [2, 0, 0, 0, 0, 0, 1], [2, 0, 0, 0, 0, 0, 0, 1], [2, 0, 0, 0, 0, 0, 0, 0, 1], [2, 0, 0, 0, 0, 0, 0, 0, 0, 1], [2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1], [2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1], [2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1], [2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1], [2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1], [2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1], [2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1], [3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1]], [610, 8, 8, 0, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8], [(0, 0), (2, 0), (0, 1), (0, 0), (0, 0), (0, 0), (0, 0), (0, 0), (0, 0), (0, 0), (0, 0), (0, 0), (0, 0), (0, 0), (0, 0), (0, 0), (1, 0)], .chain [(12, none), (12, none), (12, none), (12, none), (12, none), (12, none), (12, none), (12, none), (12, none), (12, none), (12, none), (12, none), (12, none), (12, none), (1, none), (13, none), (13, none), (13, none), (13, none), (13, none), (13, none), (13, none), (13, none), (13, none), (13, none), (13, none), (13, none), (13, none), (13, none), (13, none), (47, none), (12, none)]⟩
+def st : Nat → St
+  | 0 => .A | 1 => .B | 2 => .C | 3 => .D | 4 => .E | _ => .F
 
-/-- The table. -/
-def tab : Tab St where
-  sw := [⟨false, .C, w1, w82, 1, w12, 1, 2⟩, ⟨true, .C, w1, w83, 2, w2, 1, 4⟩, ⟨true, .F, w1, w82, 1, w12, 1, 6⟩]
-  shp := (.node 70 (.node 35 (.node 17 (.node 8 (.node 4 (.node 2 (.node 1 (.leaf ⟨.A, [], []⟩) (.leaf ⟨.F, [(w0, false), (w1, true)], []⟩)) (.node 3 (.leaf ⟨.C, [], [(w0, false), (w1, true)]⟩) (.leaf ⟨.C, [(w2, true)], []⟩))) (.node 6 (.node 5 (.leaf ⟨.C, [(w3, false)], [(w4, false)]⟩) (.leaf ⟨.C, [(w5, false)], [(w4, false)]⟩)) (.node 7 (.leaf ⟨.C, [(w2, false)], [(w0, false), (w1, true)]⟩) (.leaf ⟨.C, [(w2, true)], [(w1, false)]⟩)))) (.node 12 (.node 10 (.node 9 (.leaf ⟨.C, [(w2, true)], [(w6, false)]⟩) (.leaf ⟨.C, [(w2, true)], [(w7, false)]⟩)) (.node 11 (.leaf ⟨.F, [(w0, false), (w1, true)], [(w8, false)]⟩) (.leaf ⟨.C, [], [(w0, false), (w1, true), (w9, false)]⟩))) (.node 14 (.node 13 (.leaf ⟨.F, [(w0, false), (w1, true)], [(w9, false)]⟩) (.leaf ⟨.C, [], [(w0, false), (w1, true), (w10, false)]⟩)) (.node 15 (.leaf ⟨.F, [(w0, false), (w1, true)], [(w10, false)]⟩) (.node 16 (.leaf ⟨.C, [], [(w0, false), (w1, true), (w11, false), (w1, true)]⟩) (.leaf ⟨.F, [], [(w11, false), (w1, true)]⟩)))))) (.node 26 (.node 21 (.node 19 (.node 18 (.leaf ⟨.F, [(w0, false), (w1, true), (w12, false)], []⟩) (.leaf ⟨.C, [(w11, false), (w1, true)], [(w0, false)]⟩)) (.node 20 (.leaf ⟨.C, [], [(w0, false), (w1, true), (w11, false)]⟩) (.leaf ⟨.C, [(w2, true)], [(w11, false)]⟩))) (.node 23 (.node 22 (.leaf ⟨.D, [(w9, false), (w2, true)], []⟩) (.leaf ⟨.D, [], [(w1, true)]⟩)) (.node 24 (.leaf ⟨.C, [(w2, true), (w13, false)], [(w1, false)]⟩) (.node 25 (.leaf ⟨.C, [(w2, true), (w14, false)], [(w15, false)]⟩) (.leaf ⟨.C, [(w16, false)], []⟩))))) (.node 30 (.node 28 (.node 27 (.leaf ⟨.C, [(w14, false)], [(w17, false)]⟩) (.leaf ⟨.B, [], [(w18, false)]⟩)) (.node 29 (.leaf ⟨.B, [(w19, false)], [(w20, false)]⟩) (.leaf ⟨.F, [(w21, false), (w1, true)], []⟩))) (.node 32 (.node 31 (.leaf ⟨.F, [], [(w22, false)]⟩) (.leaf ⟨.B, [], [(w23, false)]⟩)) (.node 33 (.leaf ⟨.B, [(w21, false), (w1, true)], [(w24, false)]⟩) (.node 34 (.leaf ⟨.C, [], [(w0, false), (w1, true), (w25, false)]⟩) (.leaf ⟨.C, [(w26, false)], [(w0, false), (w1, true)]⟩))))))) (.node 52 (.node 43 (.node 39 (.node 37 (.node 36 (.leaf ⟨.F, [], [(w27, false)]⟩) (.leaf ⟨.B, [], [(w28, false)]⟩)) (.node 38 (.leaf ⟨.B, [(w0, false), (w1, true)], [(w24, false)]⟩) (.leaf ⟨.C, [(w9, false), (w2, true)], [(w0, false), (w1, true)]⟩))) (.node 41 (.node 40 (.leaf ⟨.F, [(w0, false), (w1, true), (w29, false), (w2, true)], []⟩) (.leaf ⟨.F, [], [(w30, false)]⟩)) (.node 42 (.leaf ⟨.B, [], [(w31, false)]⟩) (.leaf ⟨.C, [(w29, false), (w2, true)], [(w0, false)]⟩)))) (.node 47 (.node 45 (.node 44 (.leaf ⟨.A, [(w32, false), (w1, true), (w33, false)], []⟩) (.leaf ⟨.A, [], [(w1, true)]⟩)) (.node 46 (.leaf ⟨.F, [], [(w34, false)]⟩) (.leaf ⟨.B, [], [(w35, false)]⟩))) (.node 49 (.node 48 (.leaf ⟨.C, [(w32, false), (w1, true)], [(w0, false)]⟩) (.leaf ⟨.C, [], [(w0, false), (w1, true), (w36, false)]⟩)) (.node 50 (.leaf ⟨.C, [(w37, false)], [(w0, false), (w1, true)]⟩) (.node 51 (.leaf ⟨.F, [], [(w36, false), (w1, true)]⟩) (.leaf ⟨.F, [], [(w38, false)]⟩)))))) (.node 61 (.node 56 (.node 54 (.node 53 (.leaf ⟨.B, [], [(w39, false)]⟩) (.leaf ⟨.F, [], [(w40, false)]⟩)) (.node 55 (.leaf ⟨.B, [], [(w41, false)]⟩) (.leaf ⟨.F, [], [(w42, false)]⟩))) (.node 58 (.node 57 (.leaf ⟨.B, [], [(w43, false)]⟩) (.leaf ⟨.F, [], [(w44, false)]⟩)) (.node 59 (.leaf ⟨.B, [], [(w45, false), (w1, true)]⟩) (.node 60 (.leaf ⟨.F, [], [(w46, false), (w1, true)]⟩) (.leaf ⟨.F, [(w0, false), (w1, true), (w47, false)], []⟩))))) (.node 65 (.node 63 (.node 62 (.leaf ⟨.C, [(w48, false), (w1, true)], [(w0, false)]⟩) (.leaf ⟨.C, [], [(w0, false), (w1, true), (w46, false)]⟩)) (.node 64 (.leaf ⟨.C, [(w0, false)], [(w0, false), (w1, true)]⟩) (.leaf ⟨.C, [], [(w49, false)]⟩))) (.node 67 (.node 66 (.leaf ⟨.B, [], [(w50, false)]⟩) (.leaf ⟨.B, [(w2, true)], [(w51, false), (w1, true)]⟩)) (.node 68 (.leaf ⟨.C, [(w2, true), (w52, false)], []⟩) (.node 69 (.leaf ⟨.C, [(w53, false)], [(w4, false)]⟩) (.leaf ⟨.C, [(w54, false)], [(w0, false)]⟩)))))))) (.node 105 (.node 87 (.node 78 (.node 74 (.node 72 (.node 71 (.leaf ⟨.C, [], [(w55, false)]⟩) (.leaf ⟨.C, [(w56, false)], [(w57, false)]⟩)) (.node 73 (.leaf ⟨.C, [], [(w58, false)]⟩) (.leaf ⟨.C, [(w37, false)], [(w59, false), (w1, true)]⟩))) (.node 76 (.node 75 (.leaf ⟨.C, [(w2, true), (w60, false)], []⟩) (.leaf ⟨.C, [(w2, true)], [(w4, false)]⟩)) (.node 77 (.leaf ⟨.C, [(w2, true)], [(w0, false), (w1, true), (w8, false)]⟩) (.leaf ⟨.C, [(w2, true)], [(w0, false), (w1, true)]⟩)))) (.node 82 (.node 80 (.node 79 (.leaf ⟨.F, [(w0, false), (w1, true), (w2, true)], []⟩) (.leaf ⟨.C, [(w2, true)], [(w0, false), (w1, true), (w11, false), (w1, true)]⟩)) (.node 81 (.leaf ⟨.C, [(w2, true), (w61, false)], [(w0, false)]⟩) (.leaf ⟨.A, [(w62, false), (w1, true), (w13, false)], []⟩))) (.node 84 (.node 83 (.leaf ⟨.C, [(w62, false), (w1, true)], [(w0, false)]⟩) (.leaf ⟨.C, [], [(w0, false), (w1, true), (w63, false)]⟩)) (.node 85 (.leaf ⟨.C, [(w14, false)], [(w0, false), (w1, true)]⟩) (.node 86 (.leaf ⟨.C, [(w2, true), (w12, false)], []⟩) (.leaf ⟨.D, [], [(w64, false)]⟩)))))) (.node 96 (.node 91 (.node 89 (.node 88 (.leaf ⟨.F, [(w65, false)], []⟩) (.leaf ⟨.F, [(w37, false)], [(w66, false), (w1, true)]⟩)) (.node 90 (.leaf ⟨.F, [(w0, false), (w1, true), (w67, false)], []⟩) (.leaf ⟨.C, [(w68, false)], [(w0, false), (w1, true)]⟩))) (.node 93 (.node 92 (.leaf ⟨.F, [(w0, false), (w1, true), (w29, false)], []⟩) (.leaf ⟨.C, [(w69, false), (w2, true)], [(w0, false)]⟩)) (.node 94 (.leaf ⟨.A, [(w70, false), (w1, true), (w0, false)], []⟩) (.node 95 (.leaf ⟨.C, [(w70, false), (w1, true)], [(w0, false)]⟩) (.leaf ⟨.C, [], [(w0, false), (w1, true), (w71, false)]⟩))))) (.node 100 (.node 98 (.node 97 (.leaf ⟨.F, [], [(w71, false), (w1, true)]⟩) (.leaf ⟨.F, [(w0, false), (w1, true), (w72, false)], []⟩)) (.node 99 (.leaf ⟨.C, [(w73, false), (w1, true)], [(w0, false)]⟩) (.leaf ⟨.C, [], [(w0, false), (w1, true), (w73, false)]⟩))) (.node 102 (.node 101 (.leaf ⟨.F, [], [(w73, false), (w1, true)]⟩) (.leaf ⟨.A, [(w32, false), (w1, true), (w2, true)], []⟩)) (.node 103 (.leaf ⟨.F, [(w0, false), (w1, true), (w11, false), (w1, true), (w2, true)], [(w73, false), (w1, true), (w11, false), (w1, true)]⟩) (.node 104 (.leaf ⟨.C, [], [(w70, false)]⟩) (.leaf ⟨.D, [(w74, false)], []⟩))))))) (.node 123 (.node 114 (.node 109 (.node 107 (.node 106 (.leaf ⟨.C, [], [(w32, false), (w1, true)]⟩) (.leaf ⟨.C, [(w2, true), (w32, false)], [(w1, false)]⟩)) (.node 108 (.leaf ⟨.C, [(w2, true), (w32, false), (w2, true)], [(w0, false), (w1, true)]⟩) (.leaf ⟨.F, [(w0, false), (w1, true), (w67, false), (w2, true)], []⟩))) (.node 111 (.node 110 (.leaf ⟨.C, [(w67, false), (w2, true)], [(w0, false), (w1, true)]⟩) (.leaf ⟨.F, [(w0, false), (w1, true), (w75, false), (w2, true)], []⟩)) (.node 112 (.leaf ⟨.C, [(w75, false), (w2, true)], [(w0, false), (w1, true)]⟩) (.node 113 (.leaf ⟨.F, [(w0, false), (w1, true), (w9, false), (w2, true)], []⟩) (.leaf ⟨.F, [(w0, false), (w1, true), (w11, false), (w1, true), (w2, true)], [(w11, false), (w1, true)]⟩))))) (.node 118 (.node 116 (.node 115 (.leaf ⟨.C, [(w2, true), (w14, false)], [(w0, false), (w1, true)]⟩) (.leaf ⟨.C, [(w2, true), (w13, false)], []⟩)) (.node 117 (.leaf ⟨.C, [(w2, true), (w12, false)], [(w1, false)]⟩) (.leaf ⟨.C, [(w2, true), (w9, false), (w2, true)], [(w0, false), (w1, true)]⟩))) (.node 120 (.node 119 (.leaf ⟨.F, [(w0, false), (w1, true), (w11, false), (w1, true), (w2, true)], [(w11, false), (w1, true), (w11, false), (w1, true)]⟩) (.leaf ⟨.F, [(w0, false), (w1, true), (w11, false), (w1, true), (w2, true)], [(w11, false), (w1, true), (w11, false), (w1, true), (w11, false), (w1, true)]⟩)) (.node 121 (.leaf ⟨.F, [(w0, false), (w1, true), (w11, false), (w1, true), (w2, true)], [(w11, false), (w1, true), (w11, false), (w1, true), (w11, false), (w1, true), (w11, false), (w1, true)]⟩) (.node 122 (.leaf ⟨.F, [(w0, false), (w1, true), (w11, false), (w1, true), (w2, true)], [(w11, false), (w1, true), (w11, false), (w1, true), (w11, false), (w1, true), (w11, false), (w1, true), (w11, false), (w1, true)]⟩) (.leaf ⟨.F, [(w0, false), (w1, true), (w11, false), (w1, true), (w2, true)], [(w11, false), (w1, true), (w11, false), (w1, true), (w11, false), (w1, true), (w11, false), (w1, true), (w11, false), (w1, true), (w11, false), (w1, true)]⟩)))))) (.node 132 (.node 127 (.node 125 (.node 124 (.leaf ⟨.F, [(w0, false), (w1, true), (w11, false), (w1, true), (w2, true)], [(w11, false), (w1, true), (w11, false), (w1, true), (w11, false), (w1, true), (w11, false), (w1, true), (w11, false), (w1, true), (w11, false), (w1, true), (w11, false), (w1, true)]⟩) (.leaf ⟨.F, [(w0, false), (w1, true), (w11, false), (w1, true), (w2, true)], [(w11, false), (w1, true), (w11, false), (w1, true), (w11, false), (w1, true), (w11, false), (w1, true), (w11, false), (w1, true), (w11, false), (w1, true), (w11, false), (w1, true), (w11, false), (w1, true)]⟩)) (.node 126 (.leaf ⟨.F, [(w0, false), (w1, true), (w11, false), (w1, true), (w2, true)], [(w11, false), (w1, true), (w11, false), (w1, true), (w11, false), (w1, true), (w11, false), (w1, true), (w11, false), (w1, true), (w11, false), (w1, true), (w11, false), (w1, true), (w11, false), (w1, true), (w11, false), (w1, true)]⟩) (.leaf ⟨.C, [(w2, true), (w68, false)], [(w0, false), (w1, true)]⟩))) (.node 129 (.node 128 (.leaf ⟨.C, [(w76, false), (w2, true)], [(w0, false)]⟩) (.leaf ⟨.A, [(w32, false), (w1, true), (w77, false)], []⟩)) (.node 130 (.leaf ⟨.C, [(w78, false)], [(w0, false), (w1, true)]⟩) (.node 131 (.leaf ⟨.F, [(w0, false), (w1, true), (w75, false)], []⟩) (.leaf ⟨.C, [(w79, false)], [(w0, false), (w1, true)]⟩))))) (.node 136 (.node 134 (.node 133 (.leaf ⟨.F, [(w0, false), (w1, true), (w9, false)], []⟩) (.leaf ⟨.C, [(w80, false)], [(w0, false)]⟩)) (.node 135 (.leaf ⟨.D, [(w81, false)], []⟩) (.leaf ⟨.C, [(w2, true), (w32, false)], []⟩))) (.node 138 (.node 137 (.leaf ⟨.F, [(w0, false), (w1, true), (w11, false), (w1, true), (w2, true)], [(w11, false), (w1, true), (w11, false), (w1, true), (w11, false), (w1, true), (w11, false), (w1, true), (w11, false), (w1, true), (w11, false), (w1, true), (w11, false), (w1, true), (w11, false), (w1, true), (w11, false), (w1, true), (w11, false), (w1, true)]⟩) (.leaf ⟨.F, [(w0, false), (w1, true), (w11, false), (w1, true), (w2, true)], [(w11, false), (w1, true), (w11, false), (w1, true), (w11, false), (w1, true), (w11, false), (w1, true), (w11, false), (w1, true), (w11, false), (w1, true), (w11, false), (w1, true), (w11, false), (w1, true), (w11, false), (w1, true), (w11, false), (w1, true), (w11, false), (w1, true)]⟩)) (.node 139 (.leaf ⟨.F, [(w0, false), (w1, true), (w11, false), (w1, true), (w2, true)], [(w11, false), (w1, true), (w11, false), (w1, true), (w11, false), (w1, true), (w11, false), (w1, true), (w11, false), (w1, true), (w11, false), (w1, true), (w11, false), (w1, true), (w11, false), (w1, true), (w11, false), (w1, true), (w11, false), (w1, true), (w11, false), (w1, true), (w11, false), (w1, true)]⟩) (.node 140 (.leaf ⟨.F, [(w0, false), (w1, true), (w11, false), (w1, true), (w2, true)], [(w11, false), (w1, true), (w11, false), (w1, true), (w11, false), (w1, true), (w11, false), (w1, true), (w11, false), (w1, true), (w11, false), (w1, true), (w11, false), (w1, true), (w11, false), (w1, true), (w11, false), (w1, true), (w11, false), (w1, true), (w11, false), (w1, true), (w11, false), (w1, true), (w11, false), (w1, true)]⟩) (.leaf ⟨.F, [(w0, false), (w1, true), (w11, false), (w1, true), (w2, true)], [(w11, false), (w1, true), (w11, false), (w1, true), (w11, false), (w1, true), (w11, false), (w1, true), (w11, false), (w1, true), (w11, false), (w1, true), (w11, false), (w1, true), (w11, false), (w1, true), (w11, false), (w1, true), (w11, false), (w1, true), (w11, false), (w1, true), (w11, false), (w1, true), (w11, false), (w1, true), (w11, false), (w1, true)]⟩)))))))))
-  tbl := (.node 47 (.node 23 (.node 11 (.node 5 (.node 2 (.node 1 (.leaf r0) (.leaf r1)) (.node 3 (.leaf r2) (.node 4 (.leaf r3) (.leaf r4)))) (.node 8 (.node 6 (.leaf r5) (.node 7 (.leaf r6) (.leaf r7))) (.node 9 (.leaf r8) (.node 10 (.leaf r9) (.leaf r10))))) (.node 17 (.node 14 (.node 12 (.leaf r11) (.node 13 (.leaf r12) (.leaf r13))) (.node 15 (.leaf r14) (.node 16 (.leaf r15) (.leaf r16)))) (.node 20 (.node 18 (.leaf r17) (.node 19 (.leaf r18) (.leaf r19))) (.node 21 (.leaf r20) (.node 22 (.leaf r21) (.leaf r22)))))) (.node 35 (.node 29 (.node 26 (.node 24 (.leaf r23) (.node 25 (.leaf r24) (.leaf r25))) (.node 27 (.leaf r26) (.node 28 (.leaf r27) (.leaf r28)))) (.node 32 (.node 30 (.leaf r29) (.node 31 (.leaf r30) (.leaf r31))) (.node 33 (.leaf r32) (.node 34 (.leaf r33) (.leaf r34))))) (.node 41 (.node 38 (.node 36 (.leaf r35) (.node 37 (.leaf r36) (.leaf r37))) (.node 39 (.leaf r38) (.node 40 (.leaf r39) (.leaf r40)))) (.node 44 (.node 42 (.leaf r41) (.node 43 (.leaf r42) (.leaf r43))) (.node 45 (.leaf r44) (.node 46 (.leaf r45) (.leaf r46))))))) (.node 70 (.node 58 (.node 52 (.node 49 (.node 48 (.leaf r47) (.leaf r48)) (.node 50 (.leaf r49) (.node 51 (.leaf r50) (.leaf r51)))) (.node 55 (.node 53 (.leaf r52) (.node 54 (.leaf r53) (.leaf r54))) (.node 56 (.leaf r55) (.node 57 (.leaf r56) (.leaf r57))))) (.node 64 (.node 61 (.node 59 (.leaf r58) (.node 60 (.leaf r59) (.leaf r60))) (.node 62 (.leaf r61) (.node 63 (.leaf r62) (.leaf r63)))) (.node 67 (.node 65 (.leaf r64) (.node 66 (.leaf r65) (.leaf r66))) (.node 68 (.leaf r67) (.node 69 (.leaf r68) (.leaf r69)))))) (.node 82 (.node 76 (.node 73 (.node 71 (.leaf r70) (.node 72 (.leaf r71) (.leaf r72))) (.node 74 (.leaf r73) (.node 75 (.leaf r74) (.leaf r75)))) (.node 79 (.node 77 (.leaf r76) (.node 78 (.leaf r77) (.leaf r78))) (.node 80 (.leaf r79) (.node 81 (.leaf r80) (.leaf r81))))) (.node 88 (.node 85 (.node 83 (.leaf r82) (.node 84 (.leaf r83) (.leaf r84))) (.node 86 (.leaf r85) (.node 87 (.leaf r86) (.leaf r87)))) (.node 91 (.node 89 (.leaf r88) (.node 90 (.leaf r89) (.leaf r90))) (.node 92 (.leaf r91) (.node 93 (.leaf r92) (.leaf r93))))))))
-  cand := (.node 47 (.node 23 (.node 11 (.node 5 (.node 2 (.node 1 (.leaf [1]) (.leaf [24, 67, 66, 29, 60, 72, 42, 37, 13, 6, 5, 2])) (.node 3 (.leaf [14, 3]) (.node 4 (.leaf [4]) (.leaf [5])))) (.node 8 (.node 6 (.leaf [12, 1]) (.node 7 (.leaf [7]) (.leaf [8]))) (.node 9 (.leaf [46, 16]) (.node 10 (.leaf [47]) (.leaf [47]))))) (.node 17 (.node 14 (.node 12 (.leaf [47]) (.node 13 (.leaf [93, 92, 91, 90, 89, 82, 81, 80, 79, 78, 77, 76, 75, 68, 12, 61, 36, 35, 34, 33, 1]) (.leaf [65, 87, 86, 84, 83, 74, 69, 13, 29, 60, 24, 67, 66, 62, 58, 56, 55, 54, 50, 48, 47, 38, 2, 5]))) (.node 15 (.leaf [70, 52, 15]) (.node 16 (.leaf [88, 64, 63, 39, 7]) (.leaf [17])))) (.node 20 (.node 18 (.leaf [18]) (.node 19 (.leaf [19]) (.leaf [20]))) (.node 21 (.leaf [21]) (.node 22 (.leaf [22]) (.leaf [23])))))) (.node 35 (.node 29 (.node 26 (.node 24 (.leaf [13, 29, 26, 24]) (.node 25 (.leaf [1, 12, 59, 25]) (.leaf [23]))) (.node 27 (.leaf [27]) (.node 28 (.leaf [1, 59, 12, 28]) (.leaf [23])))) (.node 32 (.node 30 (.leaf [85, 47, 30]) (.node 31 (.leaf [31]) (.leaf [1, 12, 59, 32]))) (.node 33 (.leaf [23]) (.node 34 (.leaf [23]) (.leaf [23]))))) (.node 41 (.node 38 (.node 36 (.leaf [23]) (.node 37 (.leaf [1]) (.leaf [13]))) (.node 39 (.leaf [57, 12]) (.node 40 (.leaf [40]) (.leaf [41])))) (.node 44 (.node 42 (.leaf [4]) (.node 43 (.leaf [43]) (.leaf [44]))) (.node 45 (.leaf [45]) (.node 46 (.leaf [71]) (.leaf [47]))))))) (.node 71 (.node 59 (.node 53 (.node 50 (.node 48 (.leaf [1, 31, 12, 11, 10, 9]) (.node 49 (.leaf [69, 74, 65, 49, 62]) (.leaf [27]))) (.node 51 (.leaf [51]) (.node 52 (.leaf [14]) (.leaf [53])))) (.node 56 (.node 54 (.leaf [12]) (.node 55 (.leaf [12]) (.leaf [27]))) (.node 57 (.leaf [38]) (.node 58 (.leaf [12]) (.leaf [13, 29, 60, 24]))))) (.node 65 (.node 62 (.node 60 (.leaf [12]) (.node 61 (.leaf [27]) (.leaf [59]))) (.node 63 (.leaf [14]) (.node 64 (.leaf [15]) (.leaf [7])))) (.node 68 (.node 66 (.leaf [1, 12]) (.node 67 (.leaf [1, 12]) (.leaf [1, 12]))) (.node 69 (.leaf [12]) (.node 70 (.leaf [45, 14]) (.leaf [45, 14])))))) (.node 83 (.node 77 (.node 74 (.node 72 (.leaf [47]) (.node 73 (.leaf [65, 74, 69, 73]) (.leaf [7]))) (.node 75 (.leaf [1, 12]) (.node 76 (.leaf [12]) (.leaf [12])))) (.node 80 (.node 78 (.leaf [12]) (.node 79 (.leaf [12]) (.leaf [12]))) (.node 81 (.leaf [12]) (.node 82 (.leaf [12]) (.leaf [12]))))) (.node 89 (.node 86 (.node 84 (.leaf [12]) (.node 85 (.leaf [27]) (.leaf [31]))) (.node 87 (.leaf [12]) (.node 88 (.leaf [70]) (.leaf [45, 14])))) (.node 92 (.node 90 (.leaf [12]) (.node 91 (.leaf [12]) (.leaf [12]))) (.node 93 (.leaf [12]) (.node 94 (.leaf [12]) (.leaf [0]))))))))
-  N := 94
+/-- The table, as `readTab` reads it. -/
+def text : String := "8 3 0 2 2 2 1 1 1 2 1 1 2 1 2 2 2 0 0 2 4 14 1 4 1 5 2 2 1 1 1 2 1 1 6 144 0 0 0 5 2 2 3 0 2 2 1 0 2 0 2 2 3 0 2 2 1 2 1 4 14 1 0
+2 1 8 238 0 0 2 0 1 16 43691 0 2 1 8 238 0 1 16 43691 0 2 1 4 14 0 2 2 3 0 2 2 1 2 1 4 14 1 1 2 2 0 2 1 4 14 1 1 18 177835 0 2 1 4
+14 1 1 30 716614315 0 2 1 4 14 0 1 30 716614315 0 2 0 3 2 3 0 2 2 1 14 10925 0 5 2 2 3 0 2 2 1 1 14 10925 0 2 0 3 2 3 0 2 2 1 16
+43693 0 5 2 2 3 0 2 2 1 1 16 43693 0 2 0 3 2 3 0 2 2 1 18 174765 0 5 2 2 3 0 2 2 1 1 18 174765 0 2 0 4 2 3 0 2 2 1 4 13 0 2 2 1 5
+0 2 4 13 0 2 2 1 5 3 2 3 0 2 2 1 2 1 0 0 2 2 4 13 0 2 2 1 1 2 3 0 2 0 3 2 3 0 2 2 1 4 13 0 2 1 4 14 1 1 4 13 0 3 2 16 43693 0 4 14
+1 0 3 0 1 2 2 1 2 2 4 14 1 2 0 0 1 2 2 0 2 1 8 238 0 1 2 2 0 2 0 1 18 177835 0 2 1 8 238 0 1 18 177835 0 2 0 1 30 716614315 0 2 1
+4 4 0 1 24 11971243 0 2 1 28 129673908 0 0 2 1 4 4 0 1 6 42 0 1 0 1 16 39596 0 1 1 20 764587 0 1 12 2732 0 5 2 14 13995 0 2 2 1 0
+5 0 1 4 9 0 1 0 1 14 11692 0 1 2 14 13995 0 2 2 1 1 4 12 0 2 0 3 2 3 0 2 2 1 16 55981 0 2 1 4 7 0 2 2 3 0 2 2 1 5 0 1 26 47897261
+0 1 0 1 28 182114988 0 1 2 2 3 0 2 2 1 1 4 12 0 2 2 16 43693 0 4 14 1 2 2 3 0 2 2 1 5 4 2 3 0 2 2 1 20 699053 0 4 14 1 0 5 0 1 28
+182114989 0 1 0 1 30 718985900 0 2 1 24 15379117 0 1 2 3 0 0 2 6 54 0 2 2 1 0 0 0 1 2 2 1 5 0 1 30 718985901 0 1 0 1 32 2866469548
+0 2 2 6 54 0 2 2 1 1 2 3 0 2 0 3 2 3 0 2 2 1 6 45 0 5 0 2 6 45 0 2 2 1 5 0 1 32 2866469549 0 1 0 1 34 11456404140 0 5 0 1 34
+11456404141 0 1 0 1 36 45816142508 0 5 0 1 36 45816142509 0 1 0 1 38 183255095980 0 5 0 1 38 183255095981 0 1 0 2 24 14342828 0 2
+2 1 5 0 2 24 14342829 0 2 2 1 5 3 2 3 0 2 2 1 22 1748397 0 0 2 2 24 14331309 0 2 2 1 1 2 3 0 2 0 3 2 3 0 2 2 1 24 14342829 0 2 0 1
+20 748214 0 1 0 1 20 633525 0 1 1 4 14 0 2 26 57256629 0 2 2 1 2 2 4 14 1 30 728411446 0 0 2 1 28 191540534 0 1 2 3 0 2 0 1 30
+783723227 0 2 1 8 186 0 1 28 246852315 0 2 0 1 36 28834454187 0 2 1 4 11 0 2 38 166273407659 0 2 2 1 2 2 4 14 1 42 2932081342132 0
+0 2 1 4 14 1 1 16 43691 0 2 1 4 4 0 2 2 3 0 2 2 1 2 2 4 14 1 2 1 0 1 2 2 0 2 1 4 14 1 3 2 3 0 2 2 1 14 10925 0 2 1 4 14 1 2 2 3 0
+2 2 1 5 3 2 3 0 2 2 1 4 14 1 0 2 1 44 4031555218861 0 1 2 3 0 0 3 28 229291702 0 2 2 1 2 0 0 0 2 2 28 229291702 0 2 2 1 1 2 3 0 2
+0 3 2 3 0 2 2 1 28 191589037 0 2 2 4 14 1 2 1 0 0 2 1 12 3822 0 1 4 13 0 3 1 16 43693 0 0 3 0 1 16 46762 0 5 1 16 60075 0 0 5 1 4
+11 0 2 8 182 0 2 2 1 5 3 2 3 0 2 2 1 8 173 0 0 2 1 20 961197 0 2 2 3 0 2 2 1 5 3 2 3 0 2 2 1 20 699053 0 0 2 1 40 1007888804525 0
+1 2 3 0 0 1 42 2932043590326 0 0 2 1 48 134873438923446 0 1 2 3 0 5 3 28 229288667 0 2 2 1 2 1 0 0 5 1 4 11 0 1 2 2 1 2 2 24
+14330541 0 2 2 1 1 2 3 0 2 0 3 2 3 0 2 2 1 24 14330541 0 5 0 2 24 14330541 0 2 2 1 5 3 2 3 0 2 2 1 22 1747629 0 0 2 2 20 699053 0
+4 14 1 1 2 3 0 0 3 6 54 0 2 2 1 4 14 1 0 2 0 1 26 57322166 0 3 1 26 57584301 0 0 2 0 2 6 54 0 2 2 1 2 2 4 14 1 6 54 0 1 2 2 0 2 2
+6 54 0 4 14 1 2 2 3 0 2 2 1 5 4 2 3 0 2 2 1 8 173 0 4 14 1 0 2 2 8 173 0 4 14 1 2 2 3 0 2 2 1 5 4 2 3 0 2 2 1 12 2733 0 4 14 1 0 2
+2 12 2733 0 4 14 1 2 2 3 0 2 2 1 5 4 2 3 0 2 2 1 16 43693 0 4 14 1 0 2 2 4 14 1 2 0 0 0 2 1 4 14 1 4 2 3 0 2 2 1 4 13 0 2 2 1 5 5
+2 3 0 2 2 1 4 13 0 2 2 1 4 14 1 2 4 13 0 2 2 1 5 5 2 3 0 2 2 1 4 13 0 2 2 1 4 14 1 4 4 13 0 2 2 1 4 13 0 2 2 1 5 5 2 3 0 2 2 1 4
+13 0 2 2 1 4 14 1 6 4 13 0 2 2 1 4 13 0 2 2 1 4 13 0 2 2 1 5 5 2 3 0 2 2 1 4 13 0 2 2 1 4 14 1 8 4 13 0 2 2 1 4 13 0 2 2 1 4 13 0
+2 2 1 4 13 0 2 2 1 5 5 2 3 0 2 2 1 4 13 0 2 2 1 4 14 1 14 4 13 0 2 2 1 4 13 0 2 2 1 4 13 0 2 2 1 4 13 0 2 2 1 4 13 0 2 2 1 4 13 0
+2 2 1 4 13 0 2 2 1 2 1 32 3144329901 0 1 2 3 0 0 3 6 54 0 2 2 1 10 685 0 0 2 1 12 3757 0 2 2 3 0 2 2 1 5 3 2 3 0 2 2 1 12 2733 0 0
+2 1 16 60077 0 2 2 3 0 2 2 1 5 3 2 3 0 2 2 1 16 43693 0 0 2 1 24 4893357 0 1 2 3 0 3 1 26 32418477 0 0 2 2 4 14 1 6 54 0 0 5 3 2 3
+0 2 2 1 4 14 1 12 4 13 0 2 2 1 4 13 0 2 2 1 4 13 0 2 2 1 4 13 0 2 2 1 4 13 0 2 2 1 4 13 0 2 2 1 5 5 2 3 0 2 2 1 4 13 0 2 2 1 4 14
+1 12 4 13 0 2 2 1 4 13 0 2 2 1 4 13 0 2 2 1 4 13 0 2 2 1 4 13 0 2 2 1 4 13 0 2 2 1 5 5 2 3 0 2 2 1 4 13 0 2 2 1 4 14 1 16 4 13 0 2
+2 1 4 13 0 2 2 1 4 13 0 2 2 1 4 13 0 2 2 1 4 13 0 2 2 1 4 13 0 2 2 1 4 13 0 2 2 1 4 13 0 2 2 1 5 5 2 3 0 2 2 1 4 13 0 2 2 1 4 14 1
+18 4 13 0 2 2 1 4 13 0 2 2 1 4 13 0 2 2 1 4 13 0 2 2 1 4 13 0 2 2 1 4 13 0 2 2 1 4 13 0 2 2 1 4 13 0 2 2 1 4 13 0 2 2 1 5 5 2 3 0
+2 2 1 4 13 0 2 2 1 4 14 1 20 4 13 0 2 2 1 4 13 0 2 2 1 4 13 0 2 2 1 4 13 0 2 2 1 4 13 0 2 2 1 4 13 0 2 2 1 4 13 0 2 2 1 4 13 0 2 2
+1 4 13 0 2 2 1 4 13 0 2 2 1 5 5 2 3 0 2 2 1 4 13 0 2 2 1 4 14 1 22 4 13 0 2 2 1 4 13 0 2 2 1 4 13 0 2 2 1 4 13 0 2 2 1 4 13 0 2 2
+1 4 13 0 2 2 1 4 13 0 2 2 1 4 13 0 2 2 1 4 13 0 2 2 1 4 13 0 2 2 1 4 13 0 2 2 1 5 5 2 3 0 2 2 1 4 13 0 2 2 1 4 14 1 24 4 13 0 2 2
+1 4 13 0 2 2 1 4 13 0 2 2 1 4 13 0 2 2 1 4 13 0 2 2 1 4 13 0 2 2 1 4 13 0 2 2 1 4 13 0 2 2 1 4 13 0 2 2 1 4 13 0 2 2 1 4 13 0 2 2
+1 4 13 0 2 2 1 5 5 2 3 0 2 2 1 4 13 0 2 2 1 4 14 1 26 4 13 0 2 2 1 4 13 0 2 2 1 4 13 0 2 2 1 4 13 0 2 2 1 4 13 0 2 2 1 4 13 0 2 2
+1 4 13 0 2 2 1 4 13 0 2 2 1 4 13 0 2 2 1 4 13 0 2 2 1 4 13 0 2 2 1 4 13 0 2 2 1 4 13 0 2 2 1 5 5 2 3 0 2 2 1 4 13 0 2 2 1 4 14 1
+28 4 13 0 2 2 1 4 13 0 2 2 1 4 13 0 2 2 1 4 13 0 2 2 1 4 13 0 2 2 1 4 13 0 2 2 1 4 13 0 2 2 1 4 13 0 2 2 1 4 13 0 2 2 1 4 13 0 2 2
+1 4 13 0 2 2 1 4 13 0 2 2 1 4 13 0 2 2 1 4 13 0 2 2 1 90 0 1 1 0 1 1 1 9 1 234 0 0 6 2 0 2 1 0 66 2 0 166 1 0 1 1 1 1 2 1 2 2 1 2
+8 2 0 0 4 2 1 0 6 3 0 2 1 0 1 0 2 3 1 2 1 1 2 6 4 0 0 4 2 1 0 6 3 1 4 0 1 0 5 0 1 106 0 0 4 2 0 10 1 0 96 6 0 1 0 2 1 1 13 1 192 0
+0 5 2 1 0 60 2 0 132 7 0 0 1 1 1 1 1 2 3 1 2 24 6 0 0 4 2 1 0 18 3 2 2 1 0 1 1 2 8 1 2 1 1 2 6 4 0 0 4 2 1 0 6 3 1 8 0 1 1 2 1 9 1
+2 0 1 1 144 0 0 8 2 0 2 2 0 8 1 0 60 1 0 74 9 0 1 1 2 1 10 1 2 0 1 1 220 0 0 7 2 1 0 56 2 0 42 1 0 122 11 0 1 0 12 1 1 10 1 146 0
+0 5 2 1 0 92 2 0 54 13 0 1 1 2 1 14 1 2 2 1 2 72 2 0 0 9 2 0 32 2 0 26 1 0 2 1 0 10 3 0 15 0 1 1 2 1 16 1 2 2 1 2 80 2 0 0 9 2 0
+38 2 0 28 1 0 2 1 0 10 3 0 17 0 1 1 2 1 18 2 2 2 1 1 8 2 88 2 0 0 9 2 0 44 2 0 30 1 0 2 1 0 10 3 0 19 0 0 1 2 1 20 1 2 2 1 2 14 6
+0 0 5 2 0 4 2 0 4 3 2 21 0 0 1 2 1 22 1 2 2 1 2 24 2 0 0 6 2 1 0 12 1 0 10 3 0 23 0 0 1 3 1 24 1 2 0 1 1 114 0 0 7 2 1 0 20 1 0 50
+1 0 44 25 0 0 1 2 2 26 1 2 0 1 2 2 4 0 0 3 2 0 2 3 1 27 0 1 0 28 0 1 144 0 0 6 2 0 2 2 0 8 1 0 134 29 0 1 0 30 0 1 220 0 0 5 2 1 0
+56 2 0 164 31 0 0 0 32 0 1 138 0 0 3 2 1 0 138 33 0 1 0 34 0 1 164 0 0 6 2 0 6 2 0 68 1 0 90 35 0 0 0 36 1 1 9 1 102 0 0 3 2 1 0
+102 37 0 1 0 38 0 1 100 0 0 6 2 0 4 2 0 56 2 0 40 39 0 0 1 2 1 40 1 2 2 1 2 42 2 0 0 6 2 1 0 30 1 0 10 3 0 41 0 0 1 1 1 20 1 2 2 1
+2 16 6 0 0 4 2 1 0 10 3 2 42 0 1 0 43 0 1 118 0 0 4 2 0 48 2 0 70 44 0 0 1 2 1 22 1 2 2 1 2 14 2 0 0 6 2 1 0 2 1 0 10 3 0 45 0 0 2
+1 1 2 1 46 2 3 2 0 1 2 0 1 3 100 0 6 0 0 8 2 1 0 32 1 0 58 2 0 4 3 2 47 0 1 0 48 0 1 126 0 0 4 2 0 54 2 0 72 49 0 0 0 50 1 1 10 1
+106 0 0 3 2 1 0 106 51 0 0 1 2 1 1 1 2 1 1 2 10 6 0 0 3 2 0 4 3 2 52 0 1 0 53 0 1 134 0 0 4 2 0 60 2 0 74 54 0 0 1 2 1 55 1 2 2 1
+2 26 2 0 0 6 2 1 0 14 1 0 10 3 0 56 0 0 1 1 1 20 1 2 2 1 2 14 6 0 0 3 2 0 8 3 2 57 0 1 0 58 0 1 142 0 0 4 2 0 66 2 0 76 59 0 1 0
+60 0 1 150 0 0 4 2 0 72 2 0 78 61 0 1 0 62 0 1 158 0 0 4 2 0 78 2 0 80 63 0 1 0 64 1 1 8 1 166 0 0 4 2 0 84 2 0 82 65 0 0 1 2 1 66
+1 2 2 1 2 54 6 0 0 5 2 0 44 2 0 4 3 2 67 0 0 1 2 1 68 1 2 2 1 2 76 2 0 0 6 2 1 0 64 1 0 10 3 0 69 0 0 0 70 0 1 100 0 0 2 2 0 100
+71 0 0 1 0 2 72 1 2 0 1 2 70 4 0 0 4 2 1 0 70 3 1 73 0 0 0 74 0 1 100 0 0 3 2 1 0 100 75 0 0 0 76 0 1 154 0 0 3 2 1 0 154 77 0 0 1
+0 2 78 1 2 0 1 2 90 4 0 0 4 2 1 0 90 3 1 3 0 1 1 2 1 79 1 2 0 1 1 106 0 0 6 2 0 10 1 0 36 1 0 60 80 0 0 1 1 2 81 1 2 1 1 2 6 4 0 0
+4 2 1 0 6 3 1 10 0 1 1 1 1 82 2 2 0 1 1 10 1 146 0 0 5 2 1 0 92 2 0 54 83 0 0 2 1 1 1 1 84 2 3 3 0 1 2 0 1 3 24 0 6 0 0 4 2 1 0 18
+3 2 85 0 0 0 86 1 1 8 1 190 0 0 3 2 1 0 190 87 0 0 1 2 1 88 1 2 2 1 2 80 2 0 0 6 2 1 0 68 1 0 10 3 0 80 0 0 1 0 2 89 1 2 1 1 2 6 4
+0 0 4 2 1 0 6 3 1 90 0 0 0 91 0 1 114 0 0 3 2 1 0 114 92 0 0 0 93 0 1 150 0 0 2 2 0 150 94 0 0 1 1 1 95 1 2 2 1 2 20 6 0 0 4 2 1 0
+14 3 2 96 0 0 1 2 1 97 1 2 2 1 2 100 6 0 0 6 2 1 0 90 2 0 4 3 2 98 0 0 0 99 0 1 176 0 0 3 2 1 0 176 100 0 0 0 101 1 1 10 1 198 0 0
+3 2 1 0 198 102 0 0 1 1 1 1 1 2 2 1 2 6 6 0 0 2 1 3 2 103 0 0 1 2 1 104 1 2 2 1 2 60 2 0 0 6 2 1 0 48 1 0 10 3 0 105 0 0 1 2 1 106
+1 2 2 1 2 64 6 0 0 5 2 0 54 2 0 4 3 2 107 0 0 1 1 1 108 2 1 10 2 0 1 1 106 0 0 5 2 1 0 36 1 0 70 109 0 0 0 110 0 1 138 0 0 2 2 0
+138 111 0 0 1 1 2 112 1 2 0 1 2 8 4 0 0 3 2 0 8 3 1 113 0 0 2 1 1 1 1 114 2 3 2 0 1 2 0 1 3 54 0 6 0 0 6 2 1 0 14 1 0 34 3 2 115 0
+0 2 1 1 2 1 116 2 3 2 0 1 2 0 1 3 68 0 6 0 0 8 2 1 0 24 1 0 34 2 0 4 3 2 117 0 0 2 1 1 2 1 118 2 3 2 0 1 2 0 1 3 84 0 6 0 0 8 2 1
+0 28 1 0 46 2 0 4 3 2 25 0 0 1 1 2 119 1 2 0 1 2 2 4 0 0 3 2 0 2 3 1 79 0 1 1 2 1 83 2 2 0 1 1 13 1 192 0 0 7 2 1 0 60 2 0 24 1 0
+108 120 0 1 3 1 1 1 1 2 1 120 3 2 0 1 3 3 0 1 4 3 0 0 1 4 74 0 8 8 3 0 1 2 0 1 0 1 4 48 0 13 0 1 0 14 0 121 0 1 4 2 1 2 1 1 1 2 1
+121 4 2 2 1 3 4 0 1 4 0 0 0 1 5 3 0 0 0 1 5 116 8 8 0 8 4 0 0 2 0 0 1 1 0 1 6 13 0 1 0 14 0 14 0 48 0 13 0 83 0 1 2 1 1 1 1 83 2 2
+0 1 3 4 0 1 3 36 0 8 2 0 1 3 0 1 2 48 0 1 0 122 0 1 5 2 1 2 1 1 1 2 1 2 1 122 5 2 2 1 3 4 0 1 4 0 0 0 1 5 2 0 0 0 1 6 3 0 0 0 0 1
+6 154 8 8 0 8 8 5 0 0 2 0 0 1 0 0 1 0 1 8 13 0 13 0 1 0 14 0 14 0 14 0 48 0 13 0 123 0 1 6 2 1 2 1 1 1 2 1 2 1 2 1 123 6 2 2 1 3 4
+0 1 4 0 0 0 1 5 2 0 0 0 1 6 2 0 0 0 0 1 7 3 0 0 0 0 0 1 7 192 8 8 0 8 8 8 6 0 0 2 0 0 1 0 0 0 0 1 0 1 10 13 0 13 0 13 0 1 0 14 0
+14 0 14 0 14 0 48 0 13 0 124 0 1 7 2 1 2 1 1 1 2 1 2 1 2 1 2 1 124 7 2 2 1 3 4 0 1 4 0 0 0 1 5 2 0 0 0 1 6 2 0 0 0 0 1 7 2 0 0 0 0
+0 1 8 3 0 0 0 0 0 0 1 8 230 8 8 0 8 8 8 8 7 0 0 2 0 0 1 0 0 0 0 0 0 1 0 1 12 13 0 13 0 13 0 13 0 1 0 14 0 14 0 14 0 14 0 14 0 48 0
+13 0 125 0 1 10 2 1 2 1 1 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 125 10 2 2 1 3 4 0 1 4 0 0 0 1 5 2 0 0 0 1 6 2 0 0 0 0 1 7 2 0 0 0 0 0 1 8
+2 0 0 0 0 0 0 1 9 2 0 0 0 0 0 0 0 1 10 2 0 0 0 0 0 0 0 0 1 11 3 0 0 0 0 0 0 0 0 0 1 11 344 8 8 0 8 8 8 8 8 8 8 10 0 0 2 0 0 1 0 0
+0 0 0 0 0 0 0 0 0 0 1 0 1 18 13 0 13 0 13 0 13 0 13 0 13 0 13 0 1 0 14 0 14 0 14 0 14 0 14 0 14 0 14 0 14 0 48 0 13 0 126 0 0 0
+127 1 1 9 1 136 0 0 3 2 1 0 136 128 0 0 1 2 1 129 1 2 2 1 2 68 6 0 0 6 2 1 0 58 2 0 4 3 2 130 0 0 1 2 1 131 1 2 2 1 2 84 6 0 0 6 2
+1 0 74 2 0 4 3 2 132 0 0 0 133 0 1 172 0 0 3 2 1 0 172 111 0 0 1 0 2 134 1 2 0 1 2 8 4 0 0 3 2 0 8 3 1 135 0 1 8 2 1 1 1 2 1 2 1 2
+1 2 1 2 1 2 1 135 8 2 4 1 3 0 0 1 4 2 0 0 1 5 2 0 0 0 1 6 2 0 0 0 0 1 7 2 0 0 0 0 0 1 8 2 0 0 0 0 0 0 1 9 3 0 0 0 0 0 0 0 1 9 268
+8 0 8 8 8 8 8 8 8 2 0 0 1 0 0 0 0 0 0 0 0 0 0 1 0 1 14 13 0 13 0 13 0 13 0 13 0 13 0 1 0 14 0 14 0 14 0 14 0 14 0 14 0 48 0 136 0
+1 9 2 1 2 1 1 1 2 1 2 1 2 1 2 1 2 1 2 1 136 9 2 2 1 3 4 0 1 4 0 0 0 1 5 2 0 0 0 1 6 2 0 0 0 0 1 7 2 0 0 0 0 0 1 8 2 0 0 0 0 0 0 1
+9 2 0 0 0 0 0 0 0 1 10 3 0 0 0 0 0 0 0 0 1 10 306 8 8 0 8 8 8 8 8 8 9 0 0 2 0 0 1 0 0 0 0 0 0 0 0 0 0 1 0 1 16 13 0 13 0 13 0 13 0
+13 0 13 0 1 0 14 0 14 0 14 0 14 0 14 0 14 0 14 0 48 0 13 0 137 0 1 11 2 1 2 1 1 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 137 11 2 2 1 3 4
+0 1 4 0 0 0 1 5 2 0 0 0 1 6 2 0 0 0 0 1 7 2 0 0 0 0 0 1 8 2 0 0 0 0 0 0 1 9 2 0 0 0 0 0 0 0 1 10 2 0 0 0 0 0 0 0 0 1 11 2 0 0 0 0
+0 0 0 0 0 1 12 3 0 0 0 0 0 0 0 0 0 0 1 12 382 8 8 0 8 8 8 8 8 8 8 8 11 0 0 2 0 0 1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0 1 20 13 0 13 0
+13 0 13 0 13 0 13 0 13 0 13 0 1 0 14 0 14 0 14 0 14 0 14 0 14 0 14 0 14 0 14 0 48 0 13 0 138 0 1 12 2 1 2 1 1 1 2 1 2 1 2 1 2 1 2
+1 2 1 2 1 2 1 2 1 138 12 2 2 1 3 4 0 1 4 0 0 0 1 5 2 0 0 0 1 6 2 0 0 0 0 1 7 2 0 0 0 0 0 1 8 2 0 0 0 0 0 0 1 9 2 0 0 0 0 0 0 0 1
+10 2 0 0 0 0 0 0 0 0 1 11 2 0 0 0 0 0 0 0 0 0 1 12 2 0 0 0 0 0 0 0 0 0 0 1 13 3 0 0 0 0 0 0 0 0 0 0 0 1 13 420 8 8 0 8 8 8 8 8 8 8
+8 8 12 0 0 2 0 0 1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0 1 22 13 0 13 0 13 0 13 0 13 0 13 0 13 0 13 0 13 0 1 0 14 0 14 0 14 0 14 0
+14 0 14 0 14 0 14 0 14 0 14 0 48 0 13 0 139 0 1 13 2 1 2 1 1 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 139 13 2 2 1 3 4 0 1 4 0 0
+0 1 5 2 0 0 0 1 6 2 0 0 0 0 1 7 2 0 0 0 0 0 1 8 2 0 0 0 0 0 0 1 9 2 0 0 0 0 0 0 0 1 10 2 0 0 0 0 0 0 0 0 1 11 2 0 0 0 0 0 0 0 0 0
+1 12 2 0 0 0 0 0 0 0 0 0 0 1 13 2 0 0 0 0 0 0 0 0 0 0 0 1 14 3 0 0 0 0 0 0 0 0 0 0 0 0 1 14 458 8 8 0 8 8 8 8 8 8 8 8 8 8 13 0 0 2
+0 0 1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0 1 24 13 0 13 0 13 0 13 0 13 0 13 0 13 0 13 0 13 0 13 0 1 0 14 0 14 0 14 0 14 0 14 0
+14 0 14 0 14 0 14 0 14 0 14 0 48 0 13 0 140 0 1 14 2 1 2 1 1 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 140 14 2 2 1 3 4 0 1 4
+0 0 0 1 5 2 0 0 0 1 6 2 0 0 0 0 1 7 2 0 0 0 0 0 1 8 2 0 0 0 0 0 0 1 9 2 0 0 0 0 0 0 0 1 10 2 0 0 0 0 0 0 0 0 1 11 2 0 0 0 0 0 0 0
+0 0 1 12 2 0 0 0 0 0 0 0 0 0 0 1 13 2 0 0 0 0 0 0 0 0 0 0 0 1 14 2 0 0 0 0 0 0 0 0 0 0 0 0 1 15 3 0 0 0 0 0 0 0 0 0 0 0 0 0 1 15
+496 8 8 0 8 8 8 8 8 8 8 8 8 8 8 14 0 0 2 0 0 1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0 1 26 13 0 13 0 13 0 13 0 13 0 13 0 13 0
+13 0 13 0 13 0 13 0 1 0 14 0 14 0 14 0 14 0 14 0 14 0 14 0 14 0 14 0 14 0 14 0 14 0 48 0 13 0 141 0 1 15 2 1 2 1 1 1 2 1 2 1 2 1 2
+1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 141 15 2 2 1 3 4 0 1 4 0 0 0 1 5 2 0 0 0 1 6 2 0 0 0 0 1 7 2 0 0 0 0 0 1 8 2 0 0 0 0 0 0 1 9 2 0
+0 0 0 0 0 0 1 10 2 0 0 0 0 0 0 0 0 1 11 2 0 0 0 0 0 0 0 0 0 1 12 2 0 0 0 0 0 0 0 0 0 0 1 13 2 0 0 0 0 0 0 0 0 0 0 0 1 14 2 0 0 0 0
+0 0 0 0 0 0 0 0 1 15 2 0 0 0 0 0 0 0 0 0 0 0 0 0 1 16 3 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 16 534 8 8 0 8 8 8 8 8 8 8 8 8 8 8 8 15 0 0
+2 0 0 1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0 1 28 13 0 13 0 13 0 13 0 13 0 13 0 13 0 13 0 13 0 13 0 13 0 13 0 1 0 14 0
+14 0 14 0 14 0 14 0 14 0 14 0 14 0 14 0 14 0 14 0 14 0 14 0 48 0 13 0 142 0 1 16 2 1 2 1 1 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2
+1 2 1 2 1 2 1 142 16 2 2 1 3 4 0 1 4 0 0 0 1 5 2 0 0 0 1 6 2 0 0 0 0 1 7 2 0 0 0 0 0 1 8 2 0 0 0 0 0 0 1 9 2 0 0 0 0 0 0 0 1 10 2
+0 0 0 0 0 0 0 0 1 11 2 0 0 0 0 0 0 0 0 0 1 12 2 0 0 0 0 0 0 0 0 0 0 1 13 2 0 0 0 0 0 0 0 0 0 0 0 1 14 2 0 0 0 0 0 0 0 0 0 0 0 0 1
+15 2 0 0 0 0 0 0 0 0 0 0 0 0 0 1 16 2 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 17 3 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 17 572 8 8 0 8 8 8 8 8 8
+8 8 8 8 8 8 8 16 0 0 2 0 0 1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0 1 30 13 0 13 0 13 0 13 0 13 0 13 0 13 0 13 0 13 0
+13 0 13 0 13 0 13 0 1 0 14 0 14 0 14 0 14 0 14 0 14 0 14 0 14 0 14 0 14 0 14 0 14 0 14 0 14 0 48 0 13 0 143 0 1 17 2 1 2 1 1 1 2 1
+2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 2 1 143 17 2 2 1 3 4 0 1 4 0 0 0 1 5 2 0 0 0 1 6 2 0 0 0 0 1 7 2 0 0 0 0 0 1 8 2 0
+0 0 0 0 0 1 9 2 0 0 0 0 0 0 0 1 10 2 0 0 0 0 0 0 0 0 1 11 2 0 0 0 0 0 0 0 0 0 1 12 2 0 0 0 0 0 0 0 0 0 0 1 13 2 0 0 0 0 0 0 0 0 0
+0 0 1 14 2 0 0 0 0 0 0 0 0 0 0 0 0 1 15 2 0 0 0 0 0 0 0 0 0 0 0 0 0 1 16 2 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 17 2 0 0 0 0 0 0 0 0 0 0
+0 0 0 0 0 1 18 3 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 18 610 8 8 0 8 8 8 8 8 8 8 8 8 8 8 8 8 8 17 0 0 2 0 0 1 0 0 0 0 0 0 0 0 0 0 0 0
+0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0 1 32 13 0 13 0 13 0 13 0 13 0 13 0 13 0 13 0 13 0 13 0 13 0 13 0 13 0 13 0 1 0 14 0 14 0 14 0 14 0
+14 0 14 0 14 0 14 0 14 0 14 0 14 0 14 0 14 0 14 0 14 0 48 0 13 0 91 1 1 14 66 65 71 32 61 27 51 46 42 39 14 6 5 2 2 15 3 1 4 1 5 6
+33 13 12 11 10 1 1 7 1 8 2 47 9 1 5 2 48 5 2 48 5 2 48 5 20 89 88 87 86 85 84 83 82 75 74 73 72 70 13 60 38 37 36 35 1 21 79 78 76
+69 48 51 14 32 61 27 66 65 64 59 57 56 55 50 49 2 5 2 67 16 6 80 7 63 62 40 17 1 18 1 19 1 20 1 21 1 22 1 23 1 24 1 25 1 26 4 14
+32 29 27 4 1 13 60 28 1 26 1 30 4 1 60 13 31 1 26 3 77 48 5 4 1 13 60 34 1 26 1 26 1 26 1 26 1 1 1 14 1 41 1 3 1 43 1 44 1 45 2 68
+4 1 7 1 48 7 81 33 13 12 11 1 10 1 30 1 51 3 45 15 52 2 16 53 1 54 1 13 1 13 1 30 1 58 1 13 4 14 32 61 27 1 13 1 30 1 16 1 7 2 1
+13 2 1 13 2 1 13 4 52 3 45 15 1 48 3 51 64 27 1 13 4 64 27 51 46 1 13 1 13 1 13 1 13 1 30 1 33 1 13 1 67 2 45 15 1 13 1 13 1 13 1
+13 1 13 1 13 1 13 1 13 1 13 1 0"
+
+def tabC : Tab St := readTab st text
+
+/-- The table for the kernel. -/
+noncomputable def tab : Tab St := lit% tabC
 
 theorem sw_ok : tab.sw.all (Sweep.ok trans) = true := by decide +kernel
 
 /-! Every rule holds. -/
 theorem u0 : tab.Upto trans 0 := Tab.upto_zero
-theorem u1 : tab.Upto trans 25 := .next (lo := 0) (n := 25) u0 sw_ok (by decide +kernel) rfl
-theorem u2 : tab.Upto trans 50 := .next (lo := 25) (n := 25) u1 sw_ok (by decide +kernel) rfl
-theorem u3 : tab.Upto trans 75 := .next (lo := 50) (n := 25) u2 sw_ok (by decide +kernel) rfl
-theorem u4 : tab.Upto trans 94 := .next (lo := 75) (n := 19) u3 sw_ok (by decide +kernel) rfl
+theorem u1 : tab.Upto trans 50 := .next (lo := 0) (n := 50) u0 sw_ok (by decide +kernel) rfl
+theorem u2 : tab.Upto trans 90 := .next (lo := 50) (n := 40) u1 sw_ok (by decide +kernel) rfl
 
 /-! The run, 1024 uses of rules at a time. -/
-def s0 : RT.St := tab.start
+noncomputable def s0 : RT.St := tab.start
 theorem h0 : tab.Reached trans .A s0 := Tab.reached_start (by decide +kernel)
-def s1 : RT.St := after% tab.stage 10 s0
-theorem h1 : tab.Reached trans .A s1 := h0.stage u4 10 (by decide +kernel)
-def s2 : RT.St := after% tab.stage 10 s1
-theorem h2 : tab.Reached trans .A s2 := h1.stage u4 10 (by decide +kernel)
-def s3 : RT.St := after% tab.stage 10 s2
-theorem h3 : tab.Reached trans .A s3 := h2.stage u4 10 (by decide +kernel)
-def s4 : RT.St := after% tab.stage 10 s3
-theorem h4 : tab.Reached trans .A s4 := h3.stage u4 10 (by decide +kernel)
-def s5 : RT.St := after% tab.stage 10 s4
-theorem h5 : tab.Reached trans .A s5 := h4.stage u4 10 (by decide +kernel)
-def s6 : RT.St := after% tab.stage 10 s5
-theorem h6 : tab.Reached trans .A s6 := h5.stage u4 10 (by decide +kernel)
-def s7 : RT.St := after% tab.stage 10 s6
-theorem h7 : tab.Reached trans .A s7 := h6.stage u4 10 (by decide +kernel)
-def s8 : RT.St := after% tab.stage 10 s7
-theorem h8 : tab.Reached trans .A s8 := h7.stage u4 10 (by decide +kernel)
-def s9 : RT.St := after% tab.stage 10 s8
-theorem h9 : tab.Reached trans .A s9 := h8.stage u4 10 (by decide +kernel)
-def s10 : RT.St := after% tab.stage 10 s9
-theorem h10 : tab.Reached trans .A s10 := h9.stage u4 10 (by decide +kernel)
-def s11 : RT.St := after% tab.stage 10 s10
-theorem h11 : tab.Reached trans .A s11 := h10.stage u4 10 (by decide +kernel)
-def s12 : RT.St := after% tab.stage 10 s11
-theorem h12 : tab.Reached trans .A s12 := h11.stage u4 10 (by decide +kernel)
-def s13 : RT.St := after% tab.stage 10 s12
-theorem h13 : tab.Reached trans .A s13 := h12.stage u4 10 (by decide +kernel)
-def s14 : RT.St := after% tab.stage 10 s13
-theorem h14 : tab.Reached trans .A s14 := h13.stage u4 10 (by decide +kernel)
-def s15 : RT.St := after% tab.stage 10 s14
-theorem h15 : tab.Reached trans .A s15 := h14.stage u4 10 (by decide +kernel)
-def s16 : RT.St := after% tab.stage 10 s15
-theorem h16 : tab.Reached trans .A s16 := h15.stage u4 10 (by decide +kernel)
-def s17 : RT.St := after% tab.stage 10 s16
-theorem h17 : tab.Reached trans .A s17 := h16.stage u4 10 (by decide +kernel)
-def s18 : RT.St := after% tab.stage 10 s17
-theorem h18 : tab.Reached trans .A s18 := h17.stage u4 10 (by decide +kernel)
-def s19 : RT.St := after% tab.stage 10 s18
-theorem h19 : tab.Reached trans .A s19 := h18.stage u4 10 (by decide +kernel)
-def s20 : RT.St := after% tab.stage 10 s19
-theorem h20 : tab.Reached trans .A s20 := h19.stage u4 10 (by decide +kernel)
+noncomputable def s1 : RT.St := lit% tabC.after 1024
+theorem h1 : tab.Reached trans .A s1 := h0.stage u2 10 (by decide +kernel)
+noncomputable def s2 : RT.St := lit% tabC.after 2048
+theorem h2 : tab.Reached trans .A s2 := h1.stage u2 10 (by decide +kernel)
+noncomputable def s3 : RT.St := lit% tabC.after 3072
+theorem h3 : tab.Reached trans .A s3 := h2.stage u2 10 (by decide +kernel)
+noncomputable def s4 : RT.St := lit% tabC.after 4096
+theorem h4 : tab.Reached trans .A s4 := h3.stage u2 10 (by decide +kernel)
+noncomputable def s5 : RT.St := lit% tabC.after 5120
+theorem h5 : tab.Reached trans .A s5 := h4.stage u2 10 (by decide +kernel)
+noncomputable def s6 : RT.St := lit% tabC.after 6144
+theorem h6 : tab.Reached trans .A s6 := h5.stage u2 10 (by decide +kernel)
+noncomputable def s7 : RT.St := lit% tabC.after 7168
+theorem h7 : tab.Reached trans .A s7 := h6.stage u2 10 (by decide +kernel)
+noncomputable def s8 : RT.St := lit% tabC.after 8192
+theorem h8 : tab.Reached trans .A s8 := h7.stage u2 10 (by decide +kernel)
+noncomputable def s9 : RT.St := lit% tabC.after 9216
+theorem h9 : tab.Reached trans .A s9 := h8.stage u2 10 (by decide +kernel)
+noncomputable def s10 : RT.St := lit% tabC.after 10240
+theorem h10 : tab.Reached trans .A s10 := h9.stage u2 10 (by decide +kernel)
+noncomputable def s11 : RT.St := lit% tabC.after 11264
+theorem h11 : tab.Reached trans .A s11 := h10.stage u2 10 (by decide +kernel)
+noncomputable def s12 : RT.St := lit% tabC.after 12288
+theorem h12 : tab.Reached trans .A s12 := h11.stage u2 10 (by decide +kernel)
+noncomputable def s13 : RT.St := lit% tabC.after 13312
+theorem h13 : tab.Reached trans .A s13 := h12.stage u2 10 (by decide +kernel)
+noncomputable def s14 : RT.St := lit% tabC.after 14336
+theorem h14 : tab.Reached trans .A s14 := h13.stage u2 10 (by decide +kernel)
+noncomputable def s15 : RT.St := lit% tabC.after 15360
+theorem h15 : tab.Reached trans .A s15 := h14.stage u2 10 (by decide +kernel)
+noncomputable def s16 : RT.St := lit% tabC.after 16384
+theorem h16 : tab.Reached trans .A s16 := h15.stage u2 10 (by decide +kernel)
+noncomputable def s17 : RT.St := lit% tabC.after 17408
+theorem h17 : tab.Reached trans .A s17 := h16.stage u2 10 (by decide +kernel)
+noncomputable def s18 : RT.St := lit% tabC.after 18432
+theorem h18 : tab.Reached trans .A s18 := h17.stage u2 10 (by decide +kernel)
+noncomputable def s19 : RT.St := lit% tabC.after 19456
+theorem h19 : tab.Reached trans .A s19 := h18.stage u2 10 (by decide +kernel)
+noncomputable def s20 : RT.St := lit% tabC.after 20480
+theorem h20 : tab.Reached trans .A s20 := h19.stage u2 10 (by decide +kernel)
 
-/-- **The machine does not halt in its first 10^50 steps** (kernel). -/
-theorem long_run : ∃ c, steps (10 ^ 50) init = some c := h20.runs _ (by decide +kernel)
+/-- **The machine does not halt in its first 10^54 steps** (kernel). -/
+theorem long_run : ∃ c, steps (10 ^ 54) init = some c := h20.runs _ (by decide +kernel)
 
 end H99408.LongKernel
