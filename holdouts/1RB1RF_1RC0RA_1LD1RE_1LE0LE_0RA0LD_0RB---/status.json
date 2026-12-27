@@ -167,6 +167,12 @@
    "where": "<code>lean/TickRule.lean</code>, checked by <code>lean/check.sh</code>"
   },
   {
+   "level": "kernel",
+   "title": "The whole machine as nine rules for one map on words",
+   "text": "One visit of the head to the right side replaces the word there by its image under a map with nine rules, and a round is one use of that map. If some set of words contains the first round starts and is closed under a round, the machine never halts. No such set is known yet.",
+   "where": "<code>Ev.sound</code>, <code>round</code>, <code>never_halts</code>, <code>lean/RoundRules.lean</code>"
+  },
+  {
    "level": "heuristic",
    "title": "The halting word shows in the tail before the halt",
    "text": "Cut into the words a carry will use, the cells right of the head show the halting word <code>11</code> 2 to 164 turns before the halt on all 112 halting tapes tested (reset tapes with a shortened main sea, from 15 tapes of the three starts), and it stays until the halt; on 1,200 tapes that did not halt within the test it never shows. In the runs from blank tape it was never seen. So a proof needs a set of tapes that keeps <code>11</code> out of this cut; none that closes has been found. (Replaces an earlier note that no invariant of the tape's shape can work, which rested on a wrong cut.)",

@@ -229,6 +229,72 @@ gcc -O2 -o /tmp/defect4 holdouts/1RB1RE_1LC0RA_---1LD_1LA0LF_0LB0LC_1RB0LB/c/def
 gcc -O2 -o /tmp/danger holdouts/1RB1RE_1LC0RA_---1LD_1LA0LF_0LB0LC_1RB0LB/c/danger.c && /tmp/danger 10000000000   # 1 min
 ```
 
+## Whole turns from the real endings (27 December 2026)
+
+The previous section looked at one defect. A turn at the right end can send several. `c/turnex.c` runs whole turns:
+- it takes each of the 67 endings `1^a 00 (10)^j 1` and the state (B or E) that the run makes at arrivals (`c/arrivals.c`, to 10^10 steps);
+- in front of each ending it puts every list of 3 or 4 small pieces, with six stoppers (8, 3) further left;
+- it runs the machine until the leftward sweep is past the second stopper, or until it halts.
+
+| pieces in front of the ending | lists × endings | turns that halt | turns that came back out of the stoppers |
+|---|---|---|---|
+| 3 of I0 (a ≤ 12, k ≤ 7) and (2, 1) | 1,177,592 | 0 | 3,224 |
+| 4 of the same 26 | 30,617,392 | 0 | 47,504 |
+| 3 of the same and (8, 1) | 1,318,761 | 354 | |
+| 4 of the same and (8, 1) | 35,606,547 | 11,632 | 47,526 |
+
+So the turns from the run's endings in front of small good pieces and (2, 1) never halt: about 0.15% of the turns reach past the 4 pieces into the stoppers, and the stoppers stop them. Every halt has an (8, 1):
+- with 3 pieces, all 354 come from an ending in state E with a = 3 mod 4, and there are only passable pieces between the (8, 1) and the ending;
+- with 4 pieces, 11,616 of the 11,632 halts are like that, and 52 come from state E with a = 1 mod 4, each with a (2, 1) among the 4 pieces;
+- 16 halts have exactly one stopper between the (8, 1) and the ending.
+
+**In the run.** `py/arrivalreach.py` reads the 11,464 arrivals with their last 16 pieces:
+- No arrival in state E with a = 3 mod 4 has an (8, 1), or any (a', 1) with a' not 2 or 4, that only passable pieces separate from the ending.
+- 6 arrivals have one so placed, but all 6 have a = 1 mod 4 (4 in state B, 2 in state E), and neither of those 2 has a (2, 1) among its last 4 pieces.
+- 17 arrivals have such a piece behind exactly one stopper, 9 of them in state E with a = 3 mod 4. The (8, 1) is the third piece from the end in 7 of the 9, and none of the 17 halted.
+
+The closest calls are endings `E 11 7` with `(8, 1) (4, 1) (16, 8)` in front and `E 15 9` with `(8, 1) (8, 5) (4, 1)`. In both, one stopper stands between the (8, 1) and the end.
+
+**What this means for a proof.** If the bulk keeps its pieces in I0, and the pieces near the end are small, then a halt needs an (8, 1) near the end at an arrival in state E. The (8, 1) has to come with at most one stopper between it and the ending. So the open question is now how the (8, 1) are made and where they sit at the next arrival. In the run they are made by the right-end turns themselves. Section "The two ends and the cascades" counts 34 pieces (a, 1) with a not 2 or 4 in 11,525 sweeps to 10^10 steps.
+
+```sh
+gcc -O2 -o /tmp/arrivals holdouts/1RB1RE_1LC0RA_---1LD_1LA0LF_0LB0LC_1RB0LB/c/arrivals.c && /tmp/arrivals 10000000000 1000000 > /tmp/arrivals.txt  # 1 min
+gcc -O2 -o /tmp/turnex holdouts/1RB1RE_1LC0RA_---1LD_1LA0LF_0LB0LC_1RB0LB/c/turnex.c && /tmp/turnex 3 12 7 0 < /tmp/arrivals.txt   # 17 s (4 pieces: 7 min)
+python3 holdouts/1RB1RE_1LC0RA_---1LD_1LA0LF_0LB0LC_1RB0LB/py/arrivalreach.py < /tmp/arrivals.txt
+```
+
+## How the turns make (8, 1) (27 December 2026)
+
+The previous section found that every halt needs an (8, 1) close to an ending in state E. This section asks where the (8, 1) come from.
+
+**One bad piece stays one bad piece (exhaustive).** `py/defects.py` uses the automaton of `py/bulkinv.py`, with `a` kept exactly below 16. The list of pieces in I0 may now also contain one given bad piece. The program explores every such list and every starting state of the rightward sweep. After the first 2 pieces, one round can finish only these bad pieces:
+
+| bad piece in the list | bad pieces one round can make | most on one list |
+|---|---|---|
+| (2, 1) | (2, 1), (8, 1), (8, 4), (12, 4) | 1 |
+| (8, 1) | (2, 1), (8, 1), (12, 4) | 1 |
+| (6, 1), (10, 1), (12, 1) | (2, 1), (8, 1), (8, 4), (12, 4) | 1 |
+| (2, 2), (6, 2), (8, 2), (12, 2) | (2, 1), (6, 4) | 1 |
+| (4, 2), and (a, 4) for a = 2, 4, 6, 8, 12 | none | 0 |
+
+So a bad piece never splits in two. A piece with k = 4 is always gone after one round. A bad piece survives only as (2, 1) or (8, 1), and the only way to an (8, 1) is through a (2, 1) or (8, 1), or through (6, 1), (10, 1) or (12, 1), which the run does not make. `python3 py/defects.py validate` compares the table with `left_sweep` and `right_sweep` on 2,000 random lists for each bad piece, and finds no bad piece outside the table. On the machine itself (`c/heal.c`, one (2, 1) among 99 good pieces, 2,000 tapes), one round leaves nothing in 69%, a (2, 1) in 17% and an (8, 1) in 13%.
+
+**In the run.** `c/origin81.c` follows the 34 pieces (8, 1) of the completed rightward sweeps to 10^10 steps:
+- 32 were a (2, 1) in the round before, 30 of them within 3 pieces of the same place;
+- 1 was an (8, 1) in the round before;
+- 1 had no bad piece in the round before, so that turn made it directly.
+
+So the (8, 1) are almost all second forms of the (2, 1) that the turns leave near the end, as the table predicts.
+
+**What a proof would now need.**
+1. The turns leave only bad pieces of the kinds in the table, and a bounded number of them.
+2. When an arrival in state E comes, a (2, 1) that has become (8, 1) is never in plain reach of the ending, or behind just one stopper in a halting way.
+
+```sh
+python3 holdouts/1RB1RE_1LC0RA_---1LD_1LA0LF_0LB0LC_1RB0LB/py/defects.py && python3 holdouts/1RB1RE_1LC0RA_---1LD_1LA0LF_0LB0LC_1RB0LB/py/defects.py validate   # 10 s
+gcc -O2 -o /tmp/origin81 holdouts/1RB1RE_1LC0RA_---1LD_1LA0LF_0LB0LC_1RB0LB/c/origin81.c && /tmp/origin81 10000000000   # 1 min
+```
+
 ## First look
 
 Growth class **sqrt/sqrt** (left: sqrt, exponent 0.501; right: sqrt,

@@ -201,6 +201,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>Number the trips of the head from the right end i = 0, 1, 2, &hellip; and write i = 9q+s and 8q+1 = 3<sup>v</sup>u with u not divisible by 3. Slots s = 2, 4, 5, 7 pass no block, s = 0, 6 pass one. Slots 1 and 8 pass exactly v+1 blocks if u &equiv; 1 mod 3, and 7 or more otherwise; slot 3 passes exactly v+2 if u &equiv; 2, and 7 or more otherwise. Checked on 439,794 trips (8&middot;10<sup>11</sup> steps): for v &le; 5 there is no exception after trip 5,201. For v &ge; 6 the law fails often; those deeper blocks have not settled. Not proved.</p>
         <p class="where"><code>g++ -O2 -o domains holdouts/1RB---_1LC0RF_1RF0LD_0LE1LC_0RC0LC_1RB0RA/c/domains.cpp && ./domains 8e11</code></p>
       </div>
+      <div class="card">
+        <h3>The right end is a base-3 counter that settles one block at a time</h3>
+        <p>At the end of each trip from the right end, the two nearest blocks grow by exactly 24 and 4 cells every 27 trips, and the blocks behind them repeat with periods 27, 243, 729, 2,187, 6,561, 19,683 and 59,049 trips without growing; blocks 7, 8 and 9 begin to repeat at trips 7,941, 20,700 and 83,313, and no settled block is shorter than 18 cells (10<sup>11</sup> steps, 155,484 trips). A halt needs three tiny neighbouring blocks, so it would have to start at the counter's frontier, in the old irregular part of the tape.</p>
+        <p class="where"><code>c/domains.cpp</code> (DUMP=1) and <code>py/settle.py</code></p>
+      </div>
     </div>
     <h3><span class="tag t-heur">heuristic</span> Evidence only</h3>
     <div class="cards">

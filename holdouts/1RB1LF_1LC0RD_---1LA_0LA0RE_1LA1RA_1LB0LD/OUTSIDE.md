@@ -104,5 +104,5 @@ Method and limits: [`holdouts/HALT_SHAPES.md`](../HALT_SHAPES.md).
 ## Used here
 
 - No runnable outside map, so no simulation here uses one.
-- Deepest run in our ledger: 10^175,237 steps (trusted).
+- Deepest run in our ledger: 10^67,075,000 steps (native).
 - We have our own proved map: `lean/Reduction.lean` (state (n, tail word), halts when iff assumes the map never gets stuck).

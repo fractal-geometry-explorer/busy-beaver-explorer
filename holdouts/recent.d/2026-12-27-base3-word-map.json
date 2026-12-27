@@ -1,0 +1,13 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "structure",
+ "title": "Three base-3 counters become one map with nine rules",
+ "text": "Three holdouts share one table. Lean now proves that the whole machine is one map on words with nine rules, and that all three never halt if some set of words is closed under it. No such set is known yet. The best condition so far fails at 1 of 2.3 million round starts, and nothing halted, even with a few cells of slack taken away everywhere.",
+ "rests": "heuristic",
+ "machines": [
+  "1RB1RF_1RC0RA_1LD1RE_1LE0LE_0RA0LD_0RB---",
+  "1RB0RE_1LC1RD_1LD0LD_0RE0LC_1RA1RF_0RA---",
+  "1RB0RB_0LC0RA_1LE1LD_0LE---_1LF0LC_1RA1LB"
+ ]
+}

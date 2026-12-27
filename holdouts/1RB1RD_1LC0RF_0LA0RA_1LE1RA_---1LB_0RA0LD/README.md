@@ -78,6 +78,11 @@ Every gap keeps a remainder mod 22 between merges (`lean/Classes.lean` of the tw
 walls use 38 of 10,648 triples of remainders, but this run meets such triples about as often as chance predicts (9 of
 3,088 up to 10^100 visits), so the remainders give no bound.
 
+## A closed set that fails (27 December 2026)
+
+A 7-state automaton for the tapes at the visits to the right end (state A on a 0) passed every test on 942,008 tapes, but it is not closed: a
+tape in it halts after 8,812,278 steps. See the same section of [`1RB0LF_0RC0LC_1LA1LD_1RE1LC_---1RA_0LC0RD`](../1RB0LF_0RC0LC_1LA1LD_1RE1LC_---1RA_0LC0RD/README.md), which has the same table in a mirror.
+
 ## Open
 
 Halting. A proof needs a lower bound on the gaps between walls along this run.

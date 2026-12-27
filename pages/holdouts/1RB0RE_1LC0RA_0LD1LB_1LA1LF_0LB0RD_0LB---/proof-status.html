@@ -155,6 +155,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>On a counter body made of runs, walls and digits (plain or fused), Lean proves the token pass is exactly the machine's group pass, and gives a potential that every pass lowers by at most one: from a body with potential P, the next P &minus; 1 passes stay inside the body. Without walls the potential is the exact clock. On the run from blank tape it is within 0.3% of the exact count for start A. This is the first of three steps towards showing the old tape is used up before each overflow.</p>
         <p class="where"><code>run_clock</code>, <code>run_pot</code>, <code>lean/Clock.lean</code> in the folder of <code>1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RD---_0RC0LA</code></p>
       </div>
+      <div class="card">
+        <h3>Lean reads the old tape at an epoch start, one block at a time</h3>
+        <p>After an overflow the next epoch reads the old counter from its far end. Lean proves the two moves that make up almost all of this reading: each pass over a run of old W's reads one of them and pushes a new W, with the counter body running under the same potential; and an old a, d or wall followed by six old W's is read in one fixed episode of 7 or 8 passes that leaves a few new tokens on top of the body and costs the potential at most one per carry. In the simulated digestions these episodes read every old digit after about pass 60 but one. Not covered yet: the first 50 to 60 passes of each epoch, where the densely packed far end of the old counter is read, and the race showing that the potential outlasts the old tape.</p>
+        <p class="where"><code>run_dig</code>, <code>ep_a</code>, <code>ep_d</code>, <code>ep_w</code>, <code>lean/Clock.lean</code></p>
+      </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
     <div class="cards">

@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "lean",
+ "title": "No halt in the first 2^(10^8,384,490) steps of a 4/3 counter",
+ "text": "This machine carries a long main run of 1s and a short tail. We proved in Lean that a round can halt only if the tail is about as long as the main run, and that the ratio of the two lengths drops by at most 1 per round. After 67 million computed rounds the ratio is above 10^8,384,490, so that many further rounds cannot halt, and the main run grows by about a third in each. The result is no halt in the first 2^(10^8,384,490) steps. With 256 rounds, Lean's kernel alone gives 2^(10^30) steps. The machine is still open.",
+ "rests": "Lean: round_bound, halts_needs_long_tail, rounds_bound and no_halt_kernel by the kernel; no_halt_double by native_decide",
+ "machines": [
+  "1RB0LE_1LC0RD_0RA1LD_0LC1RA_1LF1LA_---1LA"
+ ]
+}

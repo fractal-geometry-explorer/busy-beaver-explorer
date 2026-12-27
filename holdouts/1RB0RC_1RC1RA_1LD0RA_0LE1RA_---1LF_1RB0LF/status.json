@@ -14,19 +14,20 @@
  "verdict": [
   "<b>The question is open; the macro behaviour is decoded.</b> The left end moves 16 cells per round, the middle is a run of 11-cell blocks, and the right end is a list of counters (runs of <code>110</code>) that drain into each other in epochs, with slower counters that tick once per epoch. Lean proves ten rounds of the drain phase for every counter value; the run, followed with a run-length simulator and cycle jumps, has no halt in 9.1&middot;10<sup>35</sup> steps, and no new local word has appeared since round 1.64&middot;10<sup>8</sup>.",
   "Lean now proves that the machine is a small game on two lists of numbers: it halts exactly when the game stops. The same holds for its twin 1RB1RD_1LC0RD_0LE1RD_1RA0RB_---1LF_1RA0LF. Whether the game stops from the blank tape is not known.",
-  "Played at its right end alone, the run was followed for 10<sup>33,726</sup> rounds, past the moment when its slow counter runs out, which earlier work could only wait for. It does not halt there."
+  "Played at its right end alone, the run was followed for 10<sup>33,726</sup> rounds, past the moment when its slow counter runs out, which earlier work could only wait for. It does not halt there.",
+  "The run's own lists can halt when nothing but the lengths of its counters is changed. So a proof that it runs forever, if there is one, has to look at those lengths."
  ],
  "halting_odds": {
   "asof": "27 December 2026",
   "log10_p_ever": null,
-  "p_ever": "no estimate: no halt was seen in 8 million meetings of counters with random lengths, but the number of meetings is unbounded",
+  "p_ever": "no number: if the remainders of the counters act like random digits, a halt comes sooner or later, far out of reach; 8 million redrawn counter lengths gave none",
   "p_hunt": "about 0: the run is checked to 10^33,726 rounds, and the next slow counter lasts about 10^29,537 stages",
-  "outlook": "unlikely",
+  "outlook": "unknown",
   "route": "proof",
   "target": "blocked",
-  "model": "The right end alone is a map on a short list of numbers (README 'The right end alone'). Halts from made-up lists come from 6 0 2 near the end of the list, which becomes 3 0 1 0' or 8 0 1 0'. The blank-tape runs keep to words that never gave a halt: 0 of 8*10^6 redrawn counter lengths, 0 of 12,000 late lists with a slow counter about to run out, against 24 of 100,000 for general lists. The slow counter W, for which the odds of 9 December gave 0.04, ran out without a halt.",
-  "proof": "A set of lists closed under the right-end map without 0 1 0' or 0 2 0' would prove that the machine runs forever; none is known. 6 0 2 does occur in the runs, so the set has to know its neighbours.",
-  "basis": "claims 'The right end alone', 'The slow counter runs out and nothing halts' and 'Lists like those of the runs do not halt'; README section 'The right end alone'",
+  "model": "The right end alone is a map on a short list of numbers (README 'The right end alone'). After the start, the lists of the runs and random lists show the same near misses at the same rates, and altered lists, made from the run's own by changing only counter lengths 20 times (py/redraws.py), can stop; the run from blank tape does not pass through them as far as it is known. The slow counter W, for which the odds of 9 December gave 0.04, ran out without a halt.",
+  "proof": "Any closed set of lists that ignores the lengths of counters of 6 or more holds a halt, so an invariant has to use those lengths, at least modulo something. None is known.",
+  "basis": "claims 'The right end alone', 'The slow counter runs out and nothing halts' and 'Lists like those of the runs hardly ever halt'; claim 'The run's own lists can halt with other counter lengths'; README section 'The right end alone'",
   "confidence": "low"
  },
  "claims": [
@@ -158,9 +159,15 @@
   },
   {
    "level": "trusted",
-   "title": "Lists like those of the runs do not halt",
-   "text": "Counter lengths in the lists of this run and its twin were redrawn at random 8&middot;10<sup>6</sup> times while the map ran on, and 12,000 late lists were made with a slow counter about to run out: no halt. General lists of 2, 4, 6 and short runs of 0 do halt sometimes (24 of 100,000), always seen with 6 0 2 near the end.",
+   "title": "Lists like those of the runs hardly ever halt",
+   "text": "Counter lengths in the lists of this run and its twin were redrawn at random 8&middot;10<sup>6</sup> times while the map ran on, and 12,000 late lists were made with a slow counter about to run out: no halt. General lists of 2, 4, 6 and short runs of 0 halt more often (24 of 100,000), but mostly before the first counter runs out; after that they show the same near misses at the same rates as the runs.",
    "where": "<code>c/rightend.cpp</code>, <code>shorten</code>, <code>runout</code>, <code>random</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "The run's own lists can halt with other counter lengths",
+   "text": "Start at the list of the run from blank tape after 300 rounds; twenty times, play some rounds and change the lengths of runs of 0 that are 6 or longer, to other lengths of 6 or more. The last list halts. Every move was played by the rules proved in Lean, without shortcuts, and the machine itself halts after 20,112,001 steps on the tape of the run with that list as its right end. So no invariant that ignores those lengths can prove that the machine runs forever.",
+   "where": "<code>py/redraws.py</code>"
   },
   {
    "level": "trusted",
@@ -177,7 +184,7 @@
   {
    "level": "open",
    "title": "Does it halt?",
-   "text": "Not known. It halts exactly when a right sweep makes C1, A1, C0 in a row (C enters <code>1 1 0</code>); in the counter picture, when a separator or junction word hands the right sweep to a b-run in state C instead of A. No word met does. <b>Next step (27 December 2026).</b> The run is now a map on a short list of numbers. Write it as a finite table by the parities and remainders mod 3 of the counters, and look for a set of lists closed under it that never shows 0 1 0'.",
+   "text": "Not known. It halts exactly when a right sweep makes C1, A1, C0 in a row (C enters <code>1 1 0</code>); in the counter picture, when a separator or junction word hands the right sweep to a b-run in state C instead of A. No word met does. <b>Next step (27 December 2026).</b> An invariant has to use the lengths of the counters. Find out whether lengths modulo 6 are enough: look for a chain to a halt whose changes keep every length modulo 6.",
    "where": ""
   },
   {
@@ -333,7 +340,7 @@
     "eyebrow": "Next",
     "heading": "What to try next",
     "html": [
-     "<p><b>Next step (27 December 2026).</b> The run is now a map on a short list of numbers (section \"The right end alone\"). Write that map as a finite table, by the parities and remainders mod 3 of the counters, and look for a set of lists that the map never leaves and in which no halt can happen. That would prove that the machine runs forever.</p>"
+     "<p><b>Next step (27 December 2026).</b> A proof that the machine runs forever has to use the lengths of the counters (section \"The right end alone\"). The next question is how much of them: are the remainders after division by 6 enough? If a halt can be reached by changes that keep those remainders, even that is too little.</p>"
     ]
    },
    {
@@ -376,7 +383,8 @@
     "html": [
      "<p>The middle of the tape is long and dull: the head always goes in and comes out in the same way. So it can be left out. What remains is a short list of numbers at the right end, and a rule that turns it into the next list. Long runs of 0 in the list are the counters, and long countdowns can be skipped in one go.</p>",
      "<p>One of the counters falls very slowly. Earlier work could only estimate what would happen when it reaches zero, about 10<sup>27,000</sup> rounds away. With the short list a computer gets there in about half an hour. The counter runs out, a new one takes over, and the machine does not halt. The run is now followed for 10<sup>33,726</sup> rounds.</p>",
-     "<p>Made-up lists can halt. When they do, the numbers 6, 0, 2 stood next to each other near the end of the list. The real runs show 6, 0, 2 only a few dozen times, early on, and got past it each time. Giving their counters new random lengths 8 million times never led to a halt. So these runs look safe, but nobody has a proof.</p>"
+     "<p>Is the run safe? Not in any simple way. We took a list from the real run and changed only how long its counters are, let it run on, and changed the lengths again, twenty times. The last list halts. We checked it on the machine itself: it stops after 20,112,001 steps.</p>",
+     "<p>Such accidents are very rare: 8 million random changes of the counters gave none, and this one came from a search that looks at rare lists on purpose. But they exist. So whoever wants to prove that this machine never stops has to use the exact lengths of its counters, or at least their remainders. The shape of the list alone is not enough.</p>"
     ]
    },
    {

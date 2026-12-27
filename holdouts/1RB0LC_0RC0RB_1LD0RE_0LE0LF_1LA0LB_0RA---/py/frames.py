@@ -63,6 +63,11 @@ FAMILY = [
     ("1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA1RF_1RE---", "G", "1RB0LC_0RC0RB_1LD0RE_0LE1LF_1LA0LB_1LD---", "E"),
 ]
 
+# one more open machine runs this map, with another table: it halts from blank tape if and only if the frame-A machine
+# below halts from blank tape started in the state given here (one_table, holdouts/two-starts/lean/WallsA.lean).
+# The tapes are the same, but it takes a few more steps now and then, so step counts are those of the frame-A run.
+TIED = [("1RB0LD_0LB1RC_0RD---_1RE0RF_1LF0RA_0LA0LF", "tied", "1RB0LC_0RC0RB_1LD0RE_0LE1LF_1LA0LB_0RE---", "C")]
+
 # the 14 machines of the first pass, whose records write_records.py writes
 FIRST = FAMILY[:14]
 
@@ -96,7 +101,7 @@ def frame_map(frame):
 
 
 def info(machine):
-    for m, fr, fa, st in FAMILY:
+    for m, fr, fa, st in FAMILY + TIED:
         if m == machine:
             return fr, fa, st
     raise KeyError(machine)

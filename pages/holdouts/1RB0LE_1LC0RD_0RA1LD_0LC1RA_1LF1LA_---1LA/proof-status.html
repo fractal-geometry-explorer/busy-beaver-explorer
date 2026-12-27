@@ -142,6 +142,21 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>run_ne_halt</code>, <code>halts_needs_short</code>, <code>lean/BlocksLast.lean</code></p>
       </div>
       <div class="card">
+        <h3>It can halt only if the tail gets as long as the main run</h3>
+        <p>Let |T| be the number of cells of the tail. A round with m &ge; |T| + 68 does not halt, and then 3m&prime; &ge; 4(m &minus; |T| &minus; 68) and 3(|T&prime;| + 68) &le; 4(|T| + 68): the tail grows by a factor of at most 4/3, like the main run. If the machine halts from blank tape, some round of the run has m &lt; |T| + 68.</p>
+        <p class="where"><code>round_bound</code>, <code>halts_needs_long_tail</code>, <code>lean/TailBound.lean</code></p>
+      </div>
+      <div class="card">
+        <h3>The quotient of main run and tail drops by at most 1 per round</h3>
+        <p>If m / (|T| + 68) is at least N + 1, the next N rounds do not halt, whatever the residues of m are, and m grows by about (4/3)<sup>N</sup> in them.</p>
+        <p class="where"><code>rounds_bound</code>, <code>lean/TailBound.lean</code></p>
+      </div>
+      <div class="card">
+        <h3>No halt in the first 2<sup>10<sup>30</sup></sup> steps</h3>
+        <p>256 rounds of the proved map, then the bound on the quotient. Lean's kernel alone, standard axioms.</p>
+        <p class="where"><code>no_halt_kernel</code>, <code>lean/TailBound.lean</code></p>
+      </div>
+      <div class="card">
         <h3>It can only halt on untouched tape at the left end</h3>
         <p>Mark the cells the head has never visited. If the run from blank tape halts, then at the halt the cell under the head and every cell to its left have never been visited. The proof is a certificate of 182 local situations, checked by the kernel against a general theorem.</p>
         <p class="where"><code>halt_untouched</code>, <code>lean/Untouched.lean</code>, <code>tools/lean/TM/Untouched.lean</code></p>
@@ -160,9 +175,9 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>rsim_long</code>, <code>lean/RSimLong.lean</code> (<code>lean/check_big.sh</code>)</p>
       </div>
       <div class="card">
-        <h3>No halt in the first 10<sup>16,768,000</sup> steps</h3>
-        <p>2<sup>26</sup> = 67,108,864 rounds of the proved map, done by halving on the low base-3 digits of m, evaluated by compiled code.</p>
-        <p class="where"><code>no_halt_long</code>, <code>lean/RoundLong.lean</code>, <code>lean/check_long.sh</code></p>
+        <h3>No halt in the first 2^(10<sup>8,384,490</sup>) steps</h3>
+        <p>2<sup>26</sup> = 67,108,864 rounds of the proved map (the last one alone is later than step 10<sup>16,768,000</sup>), evaluated by compiled code, then the bound on the quotient.</p>
+        <p class="where"><code>no_halt_double</code>, <code>no_halt_long</code>, <code>lean/RoundLong.lean</code>, <code>lean/check_long.sh</code></p>
       </div>
       <div class="card">
         <h3>A halt needs the regular stretch at the left end to run out first</h3>
@@ -227,6 +242,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>The region-memo accelerator <code>tools/py/bbtools/regaccel.py</code> ran with blocks of 6 cells, from blank tape for 3600 seconds and reached step 1.13&times;10<sup>113280</sup> without a halt. It keeps the tape run-length coded and, for each stretch of tape from the left end, a macro (the run until the head first leaves that stretch) computed by a symbolic run of the machine with the long runs as variables; a macro is used only when the linear inequalities its symbolic run assumed hold, otherwise the stretch is run again by the same recursion. So the run is exact, step count included. Check: 20 configurations of this run (every time the head faced blank tape on the right, up to 2&times;10<sup>9</sup> steps) agree cell for cell with a direct run (<code>tools/py/regcheck.py</code>). This is a bounded run and says nothing about later steps.</p>
         <p class="where"><code>python3 tools/py/bbtools/regaccel.py 1RB0LE_1LC0RD_0RA1LD_0LC1RA_1LF1LA_---1LA 6 3600</code>; <code>holdouts/regaccel.json</code></p>
       </div>
+      <div class="card">
+        <h3>How many blocks a tail takes</h3>
+        <p>At most 3 blocks for every tail of up to 14 cells, about a/12 for one run of a ones, and at most 12 in the first 30,000 rounds from blank tape, while m grows to 12,456 bits.</p>
+        <p class="where"><code>py/blocks.py</code></p>
+      </div>
     </div>
     <h3><span class="tag t-heur">heuristic</span> Evidence only</h3>
     <div class="cards">
@@ -254,11 +274,6 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>376,892 rounds of the class map without a halt</h3>
         <p>Iterated with exact integers from the event at step 7,961 of the run (A = <code>110</code>, U = <code>1</code>, m = 117, B = <code>011</code>): 376,892 rounds without meeting a halting class; m then has 156,432 bits (about 10<sup>94,180</sup> steps of the machine). 23 distinct contexts occur, the longest of 790 cells.</p>
         <p class="where"><code>python3 holdouts/1RB0LD_0RC1RD_1LA1RA_1LE0LE_1RF0LA_0RA---/py/ctxround.py 1RB0LE_1LC0RD_0RA1LD_0LC1RA_1LF1LA_---1LA L D 1 orbit 376892</code></p>
-      </div>
-      <div class="card">
-        <h3>A tail takes few blocks</h3>
-        <p>At most 3 blocks for every tail of up to 14 cells, about a/12 for one run of a ones, and at most 12 in the first 30,000 rounds from blank tape, while m grows to 12,456 bits. No bound in terms of the length of the tail is proved.</p>
-        <p class="where"><code>py/blocks.py</code></p>
       </div>
     </div>
     <h3><span class="tag t-open">open</span> Open</h3>

@@ -80,6 +80,12 @@
    "where": "<code>lean/Rounds.lean</code>, <code>lean/PassForm.lean</code> (<code>pass_even</code>, <code>pass_oddE</code>, <code>pass_oddO</code>)"
   },
   {
+   "level": "kernel",
+   "title": "The run through loop 3, proved",
+   "text": "Lean proves that from blank tape the machine reaches the start of loop 3 at step 501,539,030, <code>B&gt;0 0 (10)^10 0 10 110 (10)^1232 0 10 (110)^274 1</code>, and then the end of loop 3, 616 turns later, without halting. The proof is a generated chain of 1,162 links that covers the two transitions between loops: 2 stretches of the main loop, 339 runs of repeated eat and unwind rounds, and 829 single sweeps proved symbolically on the concrete tape. The links are glued by comparing cells, which the kernel checks by evaluation.",
+   "where": "<code>lean/RunLoop3.lean</code> (<code>through_loop3</code>), <code>lean/RunLib.lean</code>, <code>py/run_chain.py</code>, <code>lean/check_run.sh</code>"
+  },
+  {
    "level": "trusted",
    "title": "Growing phases",
    "text": "Loops start at (x, y, z, c) = (10, 1, 80, 18) at step 256,267, (10, 1, 319, 71) at step 8,230,627, and (10, 1, 1232, 274) at step 501,539,030: z and c grow by a factor near 3.9 per phase. A loop runs until z is used up (about z/2 cycles); then a transition phase, in which the tape holds long blocks of 1s, builds the next loop.",

@@ -141,6 +141,15 @@ Open; reduced to the orbit of the round map. Lean, all by the kernel:
   * The machine's own lemmas: `stop_sound` (the stop predicate implies `decode`), and `inv_ini` (every `ini c T`
     is in the invariant, because its key depends only on `T.take 3`; `start_ok` checks the 45 cases).
   * Axioms: `propext`, `Classical.choice`, `Quot.sound`. The whole `lean/check.sh` takes about 1.5 minutes.
+* `lean/OrbitFast.lean` (27 December 2026): **`k` rounds see only `n mod 3^k`** (`iterF_shift`): if they take `(n, T)` to
+  `(n', T')`, they take `(n + 3^k h, T)` to `(n' + 4^k h, T')`. So `fast` makes `16 * 2^t` rounds by halving, with the
+  tails in a table that is computed from the proved round map; `fast_sound`. `round_long`: the sweeps of a round take at
+  least `5 floor((n-1)/3)^2` steps.
+* `lean/OrbitLong.lean` (`lean/check_long.sh`, `native_decide`, 5 minutes): 2^28 rounds, **no halt in the first
+  10^67,075,000 steps** (`orbit_long`). The tails of these rounds (49) are listed in `lean/OrbitTails.lean`.
+* `lean/HaltDistance.lean` (`lean/check_distance.sh`, kernel, 3 minutes): **from the empty tail no length halts in the
+  next 35 rounds** (`no_halt_35`, `orbit_safe_35`), and the lengths `93815654904456251 + 3^36 a` with empty tail all halt
+  in the 36th (`halts_36`). So the round map alone does not exclude a halt. Table by `py/halt_distance.py`.
 
 Computed: `py/zonemap.py` is the Lean round map in Python: `check 3000` compares it with a plain simulation of the
 round (`py/roundmap.py`, two values of `t` per case) on 7,947 cases (tail, c), no mismatch, 4 halting cases, never

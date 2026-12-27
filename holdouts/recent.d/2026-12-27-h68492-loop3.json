@@ -1,0 +1,9 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "bound",
+ "title": "A block-rewriting holdout followed through its irregular transitions in the kernel",
+ "text": "Lean now proves that 1RB---_1RC0LD_0LB0RE_1LB1LC_1RD1RF_1RD1RA runs from blank tape to the start of its third loop at step 501,539,030, and through that loop, without halting. The proof is a generated chain of 1,162 links: the proved main loop, runs of repeated rounds, and single sweeps proved on the concrete tape, glued by comparing cells. It covers the two irregular transitions between loops. The machine stays open.",
+ "rests": "Lean kernel",
+ "machines": ["1RB---_1RC0LD_0LB0RE_1LB1LC_1RD1RF_1RD1RA"]
+}

@@ -232,6 +232,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>c/crowds.c</code>, <code>c/dump.c</code></p>
       </div>
       <div class="card">
+        <h3>A closed set of tapes that looked safe and is not</h3>
+        <p>A 7-state automaton describes the tapes at the visits to the left end: odd runs of ones separated by 00. The run from blank tape stays in it as far as tested, and 942,008 other tapes of the set come back to it without a halt. But the set allows walls at any distance, so halting groups of four walls can be traced back into it: one tape of 2,489 cells in the set halts after 8,812,278 steps. The same happens to every set that allows such walls at all distances, so a proof has to use the distances.</p>
+        <p class="where"><code>py/closedset.py</code></p>
+      </div>
+      <div class="card">
         <h3>Related holdouts</h3>
         <p>The same table as 1RB1RD_1LC0RF_0LA0RA_1LE1RA_---1LB_0RA0LD up to renaming and mirroring, started in another state; no common configuration in the first 10<sup>7</sup> steps of each.</p>
         <p class="where"><code>holdouts/related.json</code>, written by <code>holdouts/related.py compute</code> (<code>tools/c/cfgmatch.c</code>, <code>tools/c/lockstep.c</code>)</p>

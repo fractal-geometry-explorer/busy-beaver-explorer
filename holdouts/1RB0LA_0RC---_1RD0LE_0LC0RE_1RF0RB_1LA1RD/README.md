@@ -47,6 +47,27 @@ the carry of a base-3/2 counter: three units in, two out).
 Find the digit values of `10`/`110`/`1110` and the carry rule of the right counter, and what a left-end visit does to
 it; then state the Collatz-like map, if that is what it is.
 
+## Seventh round (27 December 2026): the defect and its rules
+
+`py/defect.py`. A round word holds doublers `1010` and digits `100`, `010`, `110`, and one defect of one or two cells:
+H = `10`, Z = `0` or O = `1`. With k calls arriving at the defect:
+
+    H D -> D H     2k              Z D -> c+k H   p(c,k)          O D -> b+k H   p(b,k)
+    H a -> D Z     2k              Z a -> c+k Z   p(c,k)          O a -> b+k Z   p(b,k)
+    H c -> a+k H   p(a,k)          Z c -> D       2(k-1)          O c -> D       2k
+
+Here x+k is the digit moved k phases on and p(x,k) is what it passes on meanwhile. All of these except Z c -> D are
+re-readings of the same cells (`10 010 = 100 10`, `0 1010 = 010 10`, ...). The defect is a shift in how the cells
+group into tokens, and the gears do the work. The machine itself does something new in only two places:
+- an absorber before `010` takes one call and the pair becomes the doubler `1010`, so the defect disappears;
+- a defect before a run of `110` digits reads it as a port `1011(011)^m010`.
+
+A port, followed by X = `100`, `1010` or `010`, again leaves doublers and digits, then the defect Z, H or none, with
+one exact count. This was checked for runs up to 7 long and counts from 2 to 40 (a single call on Z only flips it to
+O). So the defect moves right through the doubler zone and either vanishes at a `010` or reaches the counter, where
+blank cells absorb it. For a proof, what remains is the port rule for every m in Lean, the fixed start of the word
+(`1010 1010 100`, where counts are small), and putting the table together into an invariant.
+
 ## Sixth round (27 December 2026): the digit zone is a counter
 
 `py/counter.py`: the right part of each round word is the state of a single base-3/2 counter that started blank. A
@@ -153,7 +174,7 @@ Scripts: `python3 py/rounds.py check` (rounds 0 to 14 against a plain simulation
 
 ## Scripts
 
-`py/rules.py` writes `lean/Rules.lean`; `py/letters.py` writes `lean/Letters.lean`; `py/shape.py` checks the shape of the round words; `py/counter.py` reads the digit zone as a counter. C tools of the batch: `../1RB---_0LC0RB_1RA1LD_0RD1LE_1LF0LA_1LB0LE/c/`.
+`py/rules.py` writes `lean/Rules.lean`; `py/letters.py` writes `lean/Letters.lean`; `py/shape.py` checks the shape of the round words; `py/counter.py` reads the digit zone as a counter; `py/defect.py` checks the defect rules. C tools of the batch: `../1RB---_0LC0RB_1RA1LD_0RD1LE_1LF0LA_1LB0LE/c/`.
 
 
 ## First look

@@ -717,4 +717,260 @@ theorem run_pot : ∀ (k : Nat) (ts : List ATk) (e : Bool) (top : List Grp), aok
     rw [spass_asstep ts u e e' top hu]
     exact hv
 
+/-! ## Part 3: the start of an epoch, while the end reads the old tape
+
+After an overflow the end of the tape holds the old counter, written as blocks; one old `W` is `01010010`.
+Once the first few passes have settled, the end sits at `0101010` followed by the old tape from the middle of a
+`W` block, so the next eight cells are `00100101`. Each pass then reads those eight cells and pushes one `W`
+(or a `c`, after an E-turn), exactly as the `0101` end did in Part 2. So the counter's body runs under the
+same potential while a run of old `W`s is read: the old `W`s become new `W`s and cost no carries. -/
+
+/-- The end of the tape in steady digestion: `0101010`. -/
+def y7 : List Bool := [false, true, false, true, false, true, false]
+/-- The eight cells read per pass: the second half of one old `W` and the first half of the next. -/
+def blk : List Bool := [false, false, true, false, false, true, false, true]
+def z4 : List Bool := [false, false, false, false]
+
+theorem scanC_blk (o : List Grp) (R : List Bool) : scanC o (y7 ++ blk ++ R) = some ⟨(2, 2) :: o, y7 ++ R ++ z4⟩ := by
+  simp [scanC, pad, y7, blk, z4, scan, repw, List.replicate]
+theorem scanE_blk (r : List Grp) (R : List Bool) : scanE 3 r (y7 ++ blk ++ R) = some ⟨(3, 4) :: r, y7 ++ R ++ z4⟩ := by
+  simp [scanE, pad, y7, blk, z4, scan, repw, List.replicate]
+
+/-- One pass of the body while an old `W` is read: the same move as `asstep` with the `0101` end. -/
+theorem spass_dig (ts u : List ATk) (e' : Bool) (top : List Grp) (R : List Bool) (h : asstep ts true = some (u, e')) :
+    spass ⟨aenc ts ++ top, y7 ++ blk ++ R⟩ = some ⟨aenc u ++ top, y7 ++ R ++ z4⟩ := by
+  match ts, h with
+  | .b k :: t, h =>
+    simp only [asstep, Option.some.injEq, Prod.mk.injEq] at h
+    obtain ⟨rfl, rfl⟩ := h
+    have hc : core (aenc (.b k :: t) ++ top) = none := by simp [aenc, core, isPass, turn, ATk.g, splitLast]
+    unfold spass
+    simp only [hc]
+    simp only [aenc, List.map_cons, ATk.g, List.cons_append]
+    have := scanE_blk (List.map ATk.g t ++ top) R
+    simp only [List.append_assoc] at this
+    simp [isPass, turn, this]
+  | [], h => simp [asstep, atc] at h
+  | .W :: t, h | .w :: t, h | .a _ :: t, h | .c _ :: t, h | .d _ :: t, h | .f _ :: t, h | .ca _ _ :: t, h =>
+    simp only [asstep, Option.map_eq_some_iff] at h
+    obtain ⟨v, hv, hu⟩ := h
+    have hc := core_atc _ v top hv
+    unfold spass
+    simp only [hc]
+    simp only [ite_true, Option.some.injEq, Prod.mk.injEq] at hu
+    obtain ⟨rfl, rfl⟩ := hu
+    exact scanC_blk _ _
+
+/-- **The body during digestion.** While `n` old `W`s remain to be read, a body with potential `Φ ≥ k + 1`
+(`k ≤ n`) runs `k` passes inside itself; the groups above it are untouched and the old tape is read in order. -/
+theorem run_dig : ∀ (k n : Nat) (ts : List ATk) (top : List Grp) (R : List Bool), k ≤ n → k + 1 ≤ Φ ts 1 →
+    ∃ u, sIter k ⟨aenc ts ++ top, y7 ++ repw n blk ++ R⟩ =
+      some ⟨aenc u ++ top, y7 ++ repw (n - k) blk ++ R ++ repw k z4⟩
+  | 0, n, ts, _, R, _, _ => ⟨ts, by simp [sIter, repw]⟩
+  | k + 1, n, ts, top, R, hkn, hk => by
+    have hs : astops ts = true := by
+      cases hs : astops ts
+      · have := pot_exit ts hs; omega
+      · rfl
+    obtain ⟨u, e', hu, -⟩ := asstep_ok ts true hs (fun _ _ _ => rfl)
+    have hp := pot_asstep ts u true e' 1 hu
+    obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩
+    obtain ⟨v, hv⟩ := run_dig k m u top (R ++ z4) (by omega) (by omega)
+    refine ⟨v, ?_⟩
+    show (spass ⟨aenc ts ++ top, y7 ++ repw (m + 1) blk ++ R⟩).bind (sIter k) = _
+    have hy : y7 ++ repw (m + 1) blk ++ R = y7 ++ blk ++ (repw m blk ++ R) := by
+      simp [repw, List.replicate_succ, List.append_assoc]
+    rw [hy, spass_dig ts u e' top _ hu]
+    simp only [Option.bind_some]
+    have hy2 : y7 ++ (repw m blk ++ R) ++ z4 = y7 ++ repw m blk ++ (R ++ z4) := by simp [List.append_assoc]
+    rw [hy2, hv]
+    have hz : repw (k + 1) z4 = z4 ++ repw k z4 := by simp [repw, List.replicate_succ]
+    simp [hz, List.append_assoc, Nat.add_sub_add_right]
+
+/-! ### Old digits
+
+The old tape is read from its far end, so the old digits come one at a time, each followed by a run of old `W`s.
+Once the first few dozen passes are over, an old `a`, `d` or wall followed by six old `W`s is read in one fixed
+episode of seven or eight passes: the end makes a short run of front groups (such as `5.1`, `6.1`, `7.4`, `8.3`,
+`2.9`), which carry the old digit over into new tokens, and meanwhile the body takes four or five carries. The three
+episodes below are the only ones seen after the first 60 passes of the four digestions that were checked
+(`py/counter_time.py` does not need them; they were found with the pass simulator). -/
+
+/-- The cells that are left of an old `W` after a steady pass: its second half. -/
+def c4 : List Bool := [false, false, true, false]
+
+theorem core_front : ∀ (G : List Grp), G.all isPass = true → ∀ (L o : List Grp), core L = some o →
+    core (G ++ L) = some (G.flatMap Rs ++ o)
+  | [], _, L, o, h => by simpa using h
+  | g :: G, hG, L, o, h => by
+    simp only [List.all_cons, Bool.and_eq_true] at hG
+    have := core_cons g (G ++ L) _ hG.1 (core_front G hG.2 L o h)
+    simpa [List.flatMap_cons, List.append_assoc] using this
+
+/-- Episode for an old `a` followed by six old `W`s: 7 passes, 4 carries into the body. -/
+theorem ep_a (ts u1 u2 u3 u4 : List ATk) (e1 : Bool) (top : List Grp) (L : List Bool)
+    (h1 : asstep ts true = some (u1, e1)) (h2 : atc u1 = some u2) (h3 : atc u2 = some u3) (h4 : atc u3 = some u4) :
+    sIter 7 ⟨aenc ts ++ top, y7 ++ c4 ++ cvw (2, 5) ++ repw 6 (cvw (2, 2)) ++ L⟩ =
+      some ⟨aenc ([.W, .W, .W, .b false, .b false, .w, .W] ++ u4) ++ top, y7 ++ c4 ++ L ++ repw 7 z4⟩ := by
+  have p0 : ∀ R, spass ⟨aenc ts ++ top, [false, true, false, true, false, true, false, false, false, true, false, false, true, false, true, false, false, true, false, false, true, false, false, true, false, false, true, false, true, false, false, true, false, false, true, false, true, false, false, true, false, false, true, false, true, false, false, true, false, false, true, false, true, false, false, true, false, false, true, false, true, false, false, true, false, false, true, false, true, false, false, true, false] ++ R⟩ = some ⟨aenc u1 ++ top, [false, true, false, true, false, true, false, false, false, true, false, false, true, false, false, true, false, false, true, false, true, false, false, true, false, false, true, false, true, false, false, true, false, false, true, false, true, false, false, true, false, false, true, false, true, false, false, true, false, false, true, false, true, false, false, true, false, false, true, false, true, false, false, true, false] ++ (R ++ z4)⟩ := by
+    intro R
+    have := spass_dig ts u1 e1 top ([false, false, true, false, false, true, false, false, true, false, false, true, false, true, false, false, true, false, false, true, false, true, false, false, true, false, false, true, false, true, false, false, true, false, false, true, false, true, false, false, true, false, false, true, false, true, false, false, true, false, false, true, false, true, false, false, true, false] ++ R) h1
+    simpa [y7, blk, List.append_assoc] using this
+  have p1 : ∀ R, spass ⟨aenc u1 ++ top, [false, true, false, true, false, true, false, false, false, true, false, false, true, false, false, true, false, false, true, false, true, false, false, true, false, false, true, false, true, false, false, true, false, false, true, false, true, false, false, true, false, false, true, false, true, false, false, true, false, false, true, false, true, false, false, true, false, false, true, false, true, false, false, true, false] ++ R⟩ = some ⟨[(5, 1), (2, 2)] ++ (aenc u2 ++ top), [false, false, false, true, false, false, true, false, true, false, false, true, false, false, true, false, true, false, false, true, false, false, true, false, true, false, false, true, false, false, true, false, true, false, false, true, false, false, true, false, true, false, false, true, false] ++ (R ++ z4)⟩ := by
+    intro R
+    unfold spass
+    rw [core_atc _ _ top h2]
+    simp [scanC, pad, scan, Rs, repw, List.replicate, z4]
+  have p2 : ∀ R, spass ⟨[(5, 1), (2, 2)] ++ (aenc u2 ++ top), [false, false, false, true, false, false, true, false, true, false, false, true, false, false, true, false, true, false, false, true, false, false, true, false, true, false, false, true, false, false, true, false, true, false, false, true, false, false, true, false, true, false, false, true, false] ++ R⟩ = some ⟨[(6, 1), (2, 2)] ++ (aenc u2 ++ top), [false, true, false, true, false, true, false, false, false, true, false, false, true, false, true, false, false, true, false, false, true, false, true, false, false, true, false, false, true, false, true, false, false, true, false, false, true, false, true, false, false, true, false] ++ (R ++ z4)⟩ := by
+    intro R
+    simp [spass, core, isPass, turn, splitLast, scanC, scanE, pad, scan, Rs, repw, List.replicate, z4]
+  have p3 : ∀ R, spass ⟨[(6, 1), (2, 2)] ++ (aenc u2 ++ top), [false, true, false, true, false, true, false, false, false, true, false, false, true, false, true, false, false, true, false, false, true, false, true, false, false, true, false, false, true, false, true, false, false, true, false, false, true, false, true, false, false, true, false] ++ R⟩ = some ⟨[(7, 4), (2, 2)] ++ (aenc u2 ++ top), [false, true, false, true, false, true, false, false, false, true, false, false, true, false, true, false, false, true, false, false, true, false, true, false, false, true, false, false, true, false, true, false, false, true, false] ++ (R ++ z4)⟩ := by
+    intro R
+    simp [spass, core, isPass, turn, splitLast, scanC, scanE, pad, scan, Rs, repw, List.replicate, z4]
+  have p4 : ∀ R, spass ⟨[(7, 4), (2, 2)] ++ (aenc u2 ++ top), [false, true, false, true, false, true, false, false, false, true, false, false, true, false, true, false, false, true, false, false, true, false, true, false, false, true, false, false, true, false, true, false, false, true, false] ++ R⟩ = some ⟨[(2, 2), (8, 3), (2, 2)] ++ (aenc u2 ++ top), [false, true, false, true, false, true, false, false, false, true, false, false, true, false, true, false, false, true, false, false, true, false, true, false, false, true, false] ++ (R ++ z4)⟩ := by
+    intro R
+    simp [spass, core, isPass, turn, splitLast, scanC, scanE, pad, scan, Rs, repw, List.replicate, z4]
+  have p5 : ∀ R, spass ⟨[(2, 2), (8, 3), (2, 2)] ++ (aenc u2 ++ top), [false, true, false, true, false, true, false, false, false, true, false, false, true, false, true, false, false, true, false, false, true, false, true, false, false, true, false] ++ R⟩ = some ⟨[(2, 2), (2, 2), (2, 9), (2, 2)] ++ (aenc u3 ++ top), [false, true, false, true, false, true, false, false, false, true, false, false, true, false, true, false, false, true, false] ++ (R ++ z4)⟩ := by
+    intro R
+    unfold spass
+    rw [core_front [(2, 2), (8, 3), (2, 2)] (by decide) _ _ (core_atc _ _ top h3)]
+    simp [scanC, pad, scan, Rs, repw, List.replicate, z4]
+  have p6 : ∀ R, spass ⟨[(2, 2), (2, 2), (2, 9), (2, 2)] ++ (aenc u3 ++ top), [false, true, false, true, false, true, false, false, false, true, false, false, true, false, true, false, false, true, false] ++ R⟩ = some ⟨[(2, 2), (2, 2), (2, 2), (2, 1), (2, 1), (2, 3), (2, 2)] ++ (aenc u4 ++ top), [false, true, false, true, false, true, false, false, false, true, false] ++ (R ++ z4)⟩ := by
+    intro R
+    unfold spass
+    rw [core_front [(2, 2), (2, 2), (2, 9), (2, 2)] (by decide) _ _ (core_atc _ _ top h4)]
+    simp [scanC, pad, scan, Rs, repw, List.replicate, z4]
+  have e0 : y7 ++ c4 ++ cvw (2, 5) ++ repw 6 (cvw (2, 2)) ++ L = [false, true, false, true, false, true, false, false, false, true, false, false, true, false, true, false, false, true, false, false, true, false, false, true, false, false, true, false, true, false, false, true, false, false, true, false, true, false, false, true, false, false, true, false, true, false, false, true, false, false, true, false, true, false, false, true, false, false, true, false, true, false, false, true, false, false, true, false, true, false, false, true, false] ++ L := by
+    simp [y7, c4, cvw, zrun, Z6, repw, List.replicate]
+  rw [e0]
+  simp only [sIter, p0, p1, p2, p3, p4, p5, p6, Option.bind_some]
+  simp [aenc, ATk.g, y7, c4, repw, List.replicate, z4, List.append_assoc]
+
+/-- Episode for an old `d` followed by six old `W`s: 8 passes, 5 carries into the body. -/
+theorem ep_d (ts u1 u2 u3 u4 u5 : List ATk) (e1 : Bool) (top : List Grp) (L : List Bool)
+    (h1 : asstep ts true = some (u1, e1)) (h2 : atc u1 = some u2) (h3 : atc u2 = some u3) (h4 : atc u3 = some u4) (h5 : atc u4 = some u5) :
+    sIter 8 ⟨aenc ts ++ top, y7 ++ c4 ++ cvw (4, 3) ++ repw 6 (cvw (2, 2)) ++ L⟩ =
+      some ⟨aenc ([.W, .W, .W, .b false, .b false, .W, .w] ++ u5) ++ top, y7 ++ c4 ++ L ++ repw 8 z4⟩ := by
+  have p0 : ∀ R, spass ⟨aenc ts ++ top, [false, true, false, true, false, true, false, false, false, true, false, false, true, false, true, false, true, false, true, false, true, false, false, true, false, false, true, false, true, false, false, true, false, false, true, false, true, false, false, true, false, false, true, false, true, false, false, true, false, false, true, false, true, false, false, true, false, false, true, false, true, false, false, true, false, false, true, false, true, false, false, true, false] ++ R⟩ = some ⟨aenc u1 ++ top, [false, true, false, true, false, true, false, false, true, false, true, false, true, false, false, true, false, false, true, false, true, false, false, true, false, false, true, false, true, false, false, true, false, false, true, false, true, false, false, true, false, false, true, false, true, false, false, true, false, false, true, false, true, false, false, true, false, false, true, false, true, false, false, true, false] ++ (R ++ z4)⟩ := by
+    intro R
+    have := spass_dig ts u1 e1 top ([false, true, false, true, false, true, false, false, true, false, false, true, false, true, false, false, true, false, false, true, false, true, false, false, true, false, false, true, false, true, false, false, true, false, false, true, false, true, false, false, true, false, false, true, false, true, false, false, true, false, false, true, false, true, false, false, true, false] ++ R) h1
+    simpa [y7, blk, List.append_assoc] using this
+  have p1 : ∀ R, spass ⟨aenc u1 ++ top, [false, true, false, true, false, true, false, false, true, false, true, false, true, false, false, true, false, false, true, false, true, false, false, true, false, false, true, false, true, false, false, true, false, false, true, false, true, false, false, true, false, false, true, false, true, false, false, true, false, false, true, false, true, false, false, true, false, false, true, false, true, false, false, true, false] ++ R⟩ = some ⟨[(2, 3)] ++ (aenc u2 ++ top), [false, false, true, false, false, true, false, false, true, false, true, false, false, true, false, false, true, false, true, false, false, true, false, false, true, false, true, false, false, true, false, false, true, false, true, false, false, true, false, false, true, false, true, false, false, true, false, false, true, false, true, false, false, true, false] ++ (R ++ z4)⟩ := by
+    intro R
+    unfold spass
+    rw [core_atc _ _ top h2]
+    simp [scanC, pad, scan, Rs, repw, List.replicate, z4]
+  have p2 : ∀ R, spass ⟨[(2, 3)] ++ (aenc u2 ++ top), [false, false, true, false, false, true, false, false, true, false, true, false, false, true, false, false, true, false, true, false, false, true, false, false, true, false, true, false, false, true, false, false, true, false, true, false, false, true, false, false, true, false, true, false, false, true, false, false, true, false, true, false, false, true, false] ++ R⟩ = some ⟨[(4, 1), (2, 3)] ++ (aenc u3 ++ top), [false, false, false, true, false, false, true, false, true, false, false, true, false, false, true, false, true, false, false, true, false, false, true, false, true, false, false, true, false, false, true, false, true, false, false, true, false, false, true, false, true, false, false, true, false] ++ (R ++ z4)⟩ := by
+    intro R
+    unfold spass
+    rw [core_front [(2, 3)] (by decide) _ _ (core_atc _ _ top h3)]
+    simp [scanC, pad, scan, Rs, repw, List.replicate, z4]
+  have p3 : ∀ R, spass ⟨[(4, 1), (2, 3)] ++ (aenc u3 ++ top), [false, false, false, true, false, false, true, false, true, false, false, true, false, false, true, false, true, false, false, true, false, false, true, false, true, false, false, true, false, false, true, false, true, false, false, true, false, false, true, false, true, false, false, true, false] ++ R⟩ = some ⟨[(5, 1), (2, 3)] ++ (aenc u3 ++ top), [false, true, false, true, false, true, false, false, false, true, false, false, true, false, true, false, false, true, false, false, true, false, true, false, false, true, false, false, true, false, true, false, false, true, false, false, true, false, true, false, false, true, false] ++ (R ++ z4)⟩ := by
+    intro R
+    simp [spass, core, isPass, turn, splitLast, scanC, scanE, pad, scan, Rs, repw, List.replicate, z4]
+  have p4 : ∀ R, spass ⟨[(5, 1), (2, 3)] ++ (aenc u3 ++ top), [false, true, false, true, false, true, false, false, false, true, false, false, true, false, true, false, false, true, false, false, true, false, true, false, false, true, false, false, true, false, true, false, false, true, false, false, true, false, true, false, false, true, false] ++ R⟩ = some ⟨[(6, 4), (2, 3)] ++ (aenc u3 ++ top), [false, true, false, true, false, true, false, false, false, true, false, false, true, false, true, false, false, true, false, false, true, false, true, false, false, true, false, false, true, false, true, false, false, true, false] ++ (R ++ z4)⟩ := by
+    intro R
+    simp [spass, core, isPass, turn, splitLast, scanC, scanE, pad, scan, Rs, repw, List.replicate, z4]
+  have p5 : ∀ R, spass ⟨[(6, 4), (2, 3)] ++ (aenc u3 ++ top), [false, true, false, true, false, true, false, false, false, true, false, false, true, false, true, false, false, true, false, false, true, false, true, false, false, true, false, false, true, false, true, false, false, true, false] ++ R⟩ = some ⟨[(2, 2), (7, 3), (2, 3)] ++ (aenc u3 ++ top), [false, true, false, true, false, true, false, false, false, true, false, false, true, false, true, false, false, true, false, false, true, false, true, false, false, true, false] ++ (R ++ z4)⟩ := by
+    intro R
+    simp [spass, core, isPass, turn, splitLast, scanC, scanE, pad, scan, Rs, repw, List.replicate, z4]
+  have p6 : ∀ R, spass ⟨[(2, 2), (7, 3), (2, 3)] ++ (aenc u3 ++ top), [false, true, false, true, false, true, false, false, false, true, false, false, true, false, true, false, false, true, false, false, true, false, true, false, false, true, false] ++ R⟩ = some ⟨[(2, 2), (2, 2), (2, 8), (2, 3)] ++ (aenc u4 ++ top), [false, true, false, true, false, true, false, false, false, true, false, false, true, false, true, false, false, true, false] ++ (R ++ z4)⟩ := by
+    intro R
+    unfold spass
+    rw [core_front [(2, 2), (7, 3), (2, 3)] (by decide) _ _ (core_atc _ _ top h4)]
+    simp [scanC, pad, scan, Rs, repw, List.replicate, z4]
+  have p7 : ∀ R, spass ⟨[(2, 2), (2, 2), (2, 8), (2, 3)] ++ (aenc u4 ++ top), [false, true, false, true, false, true, false, false, false, true, false, false, true, false, true, false, false, true, false] ++ R⟩ = some ⟨[(2, 2), (2, 2), (2, 2), (2, 1), (2, 1), (2, 2), (2, 3)] ++ (aenc u5 ++ top), [false, true, false, true, false, true, false, false, false, true, false] ++ (R ++ z4)⟩ := by
+    intro R
+    unfold spass
+    rw [core_front [(2, 2), (2, 2), (2, 8), (2, 3)] (by decide) _ _ (core_atc _ _ top h5)]
+    simp [scanC, pad, scan, Rs, repw, List.replicate, z4]
+  have e0 : y7 ++ c4 ++ cvw (4, 3) ++ repw 6 (cvw (2, 2)) ++ L = [false, true, false, true, false, true, false, false, false, true, false, false, true, false, true, false, true, false, true, false, true, false, false, true, false, false, true, false, true, false, false, true, false, false, true, false, true, false, false, true, false, false, true, false, true, false, false, true, false, false, true, false, true, false, false, true, false, false, true, false, true, false, false, true, false, false, true, false, true, false, false, true, false] ++ L := by
+    simp [y7, c4, cvw, zrun, Z6, repw, List.replicate]
+  rw [e0]
+  simp only [sIter, p0, p1, p2, p3, p4, p5, p6, p7, Option.bind_some]
+  simp [aenc, ATk.g, y7, c4, repw, List.replicate, z4, List.append_assoc]
+
+/-- Episode for an old `w` followed by six old `W`s: 7 passes, 4 carries into the body. -/
+theorem ep_w (ts u1 u2 u3 u4 : List ATk) (e1 : Bool) (top : List Grp) (L : List Bool)
+    (h1 : asstep ts true = some (u1, e1)) (h2 : atc u1 = some u2) (h3 : atc u2 = some u3) (h4 : atc u3 = some u4) :
+    sIter 7 ⟨aenc ts ++ top, y7 ++ c4 ++ cvw (2, 3) ++ repw 6 (cvw (2, 2)) ++ L⟩ =
+      some ⟨aenc ([.W, .W, .W, .b false, .w, .w] ++ u4) ++ top, y7 ++ c4 ++ L ++ repw 7 z4⟩ := by
+  have p0 : ∀ R, spass ⟨aenc ts ++ top, [false, true, false, true, false, true, false, false, false, true, false, false, true, false, true, false, true, false, false, true, false, false, true, false, true, false, false, true, false, false, true, false, true, false, false, true, false, false, true, false, true, false, false, true, false, false, true, false, true, false, false, true, false, false, true, false, true, false, false, true, false, false, true, false, true, false, false, true, false] ++ R⟩ = some ⟨aenc u1 ++ top, [false, true, false, true, false, true, false, false, true, false, false, true, false, false, true, false, true, false, false, true, false, false, true, false, true, false, false, true, false, false, true, false, true, false, false, true, false, false, true, false, true, false, false, true, false, false, true, false, true, false, false, true, false, false, true, false, true, false, false, true, false] ++ (R ++ z4)⟩ := by
+    intro R
+    have := spass_dig ts u1 e1 top ([false, true, false, false, true, false, false, true, false, true, false, false, true, false, false, true, false, true, false, false, true, false, false, true, false, true, false, false, true, false, false, true, false, true, false, false, true, false, false, true, false, true, false, false, true, false, false, true, false, true, false, false, true, false] ++ R) h1
+    simpa [y7, blk, List.append_assoc] using this
+  have p1 : ∀ R, spass ⟨aenc u1 ++ top, [false, true, false, true, false, true, false, false, true, false, false, true, false, false, true, false, true, false, false, true, false, false, true, false, true, false, false, true, false, false, true, false, true, false, false, true, false, false, true, false, true, false, false, true, false, false, true, false, true, false, false, true, false, false, true, false, true, false, false, true, false] ++ R⟩ = some ⟨[(2, 1), (2, 3)] ++ (aenc u2 ++ top), [false, false, false, true, false, false, true, false, true, false, false, true, false, false, true, false, true, false, false, true, false, false, true, false, true, false, false, true, false, false, true, false, true, false, false, true, false, false, true, false, true, false, false, true, false] ++ (R ++ z4)⟩ := by
+    intro R
+    unfold spass
+    rw [core_atc _ _ top h2]
+    simp [scanC, pad, scan, Rs, repw, List.replicate, z4]
+  have p2 : ∀ R, spass ⟨[(2, 1), (2, 3)] ++ (aenc u2 ++ top), [false, false, false, true, false, false, true, false, true, false, false, true, false, false, true, false, true, false, false, true, false, false, true, false, true, false, false, true, false, false, true, false, true, false, false, true, false, false, true, false, true, false, false, true, false] ++ R⟩ = some ⟨[(3, 1), (2, 3)] ++ (aenc u2 ++ top), [false, true, false, true, false, true, false, false, false, true, false, false, true, false, true, false, false, true, false, false, true, false, true, false, false, true, false, false, true, false, true, false, false, true, false, false, true, false, true, false, false, true, false] ++ (R ++ z4)⟩ := by
+    intro R
+    simp [spass, core, isPass, turn, splitLast, scanC, scanE, pad, scan, Rs, repw, List.replicate, z4]
+  have p3 : ∀ R, spass ⟨[(3, 1), (2, 3)] ++ (aenc u2 ++ top), [false, true, false, true, false, true, false, false, false, true, false, false, true, false, true, false, false, true, false, false, true, false, true, false, false, true, false, false, true, false, true, false, false, true, false, false, true, false, true, false, false, true, false] ++ R⟩ = some ⟨[(4, 4), (2, 3)] ++ (aenc u2 ++ top), [false, true, false, true, false, true, false, false, false, true, false, false, true, false, true, false, false, true, false, false, true, false, true, false, false, true, false, false, true, false, true, false, false, true, false] ++ (R ++ z4)⟩ := by
+    intro R
+    simp [spass, core, isPass, turn, splitLast, scanC, scanE, pad, scan, Rs, repw, List.replicate, z4]
+  have p4 : ∀ R, spass ⟨[(4, 4), (2, 3)] ++ (aenc u2 ++ top), [false, true, false, true, false, true, false, false, false, true, false, false, true, false, true, false, false, true, false, false, true, false, true, false, false, true, false, false, true, false, true, false, false, true, false] ++ R⟩ = some ⟨[(2, 2), (5, 3), (2, 3)] ++ (aenc u2 ++ top), [false, true, false, true, false, true, false, false, false, true, false, false, true, false, true, false, false, true, false, false, true, false, true, false, false, true, false] ++ (R ++ z4)⟩ := by
+    intro R
+    simp [spass, core, isPass, turn, splitLast, scanC, scanE, pad, scan, Rs, repw, List.replicate, z4]
+  have p5 : ∀ R, spass ⟨[(2, 2), (5, 3), (2, 3)] ++ (aenc u2 ++ top), [false, true, false, true, false, true, false, false, false, true, false, false, true, false, true, false, false, true, false, false, true, false, true, false, false, true, false] ++ R⟩ = some ⟨[(2, 2), (2, 2), (2, 6), (2, 3)] ++ (aenc u3 ++ top), [false, true, false, true, false, true, false, false, false, true, false, false, true, false, true, false, false, true, false] ++ (R ++ z4)⟩ := by
+    intro R
+    unfold spass
+    rw [core_front [(2, 2), (5, 3), (2, 3)] (by decide) _ _ (core_atc _ _ top h3)]
+    simp [scanC, pad, scan, Rs, repw, List.replicate, z4]
+  have p6 : ∀ R, spass ⟨[(2, 2), (2, 2), (2, 6), (2, 3)] ++ (aenc u3 ++ top), [false, true, false, true, false, true, false, false, false, true, false, false, true, false, true, false, false, true, false] ++ R⟩ = some ⟨[(2, 2), (2, 2), (2, 2), (2, 1), (2, 3), (2, 3)] ++ (aenc u4 ++ top), [false, true, false, true, false, true, false, false, false, true, false] ++ (R ++ z4)⟩ := by
+    intro R
+    unfold spass
+    rw [core_front [(2, 2), (2, 2), (2, 6), (2, 3)] (by decide) _ _ (core_atc _ _ top h4)]
+    simp [scanC, pad, scan, Rs, repw, List.replicate, z4]
+  have e0 : y7 ++ c4 ++ cvw (2, 3) ++ repw 6 (cvw (2, 2)) ++ L = [false, true, false, true, false, true, false, false, false, true, false, false, true, false, true, false, true, false, false, true, false, false, true, false, true, false, false, true, false, false, true, false, true, false, false, true, false, false, true, false, true, false, false, true, false, false, true, false, true, false, false, true, false, false, true, false, true, false, false, true, false, false, true, false, true, false, false, true, false] ++ L := by
+    simp [y7, c4, cvw, zrun, Z6, repw, List.replicate]
+  rw [e0]
+  simp only [sIter, p0, p1, p2, p3, p4, p5, p6, Option.bind_some]
+  simp [aenc, ATk.g, y7, c4, repw, List.replicate, z4, List.append_assoc]
+
+/-- New tokens on the near side never lower the potential. -/
+theorem AG_ge (x : ATk) (R : Nat) : R ≤ AG x R := by
+  cases x with
+  | W | w => exact Nat.le_refl _
+  | a k | c k | f k => cases k <;> simp only [AG, Ga, Gc, Gf] <;> omega
+  | b k => cases k <;> simp only [AG, Gb] <;> omega
+  | d k => cases k <;> simp only [AG, Gd] <;> omega
+  | ca ka kc => cases ka <;> cases kc <;> simp only [AG, Ga, Gc] <;> omega
+
+theorem Φ_append_ge : ∀ (p u : List ATk) (R : Nat), Φ u R ≤ Φ (p ++ u) R
+  | [], _, _ => Nat.le_refl _
+  | x :: p, u, R => Nat.le_trans (Φ_append_ge p u R) (AG_ge x _)
+
+/-- The potential after the old-`a` episode is at most 4 below the potential before it. -/
+theorem ep_a_pot (ts u1 u2 u3 u4 : List ATk) (e1 : Bool) (R : Nat) (h1 : asstep ts true = some (u1, e1)) (h2 : atc u1 = some u2) (h3 : atc u2 = some u3) (h4 : atc u3 = some u4) :
+    Φ ts R ≤ Φ ([.W, .W, .W, .b false, .b false, .w, .W] ++ u4) R + 4 := by
+  have := pot_asstep ts u1 true e1 R h1
+  have := pot_atc u1 u2 R h2
+  have := pot_atc u2 u3 R h3
+  have := pot_atc u3 u4 R h4
+  have := Φ_append_ge [.W, .W, .W, .b false, .b false, .w, .W] u4 R
+  omega
+
+/-- The potential after the old-`d` episode is at most 5 below the potential before it. -/
+theorem ep_d_pot (ts u1 u2 u3 u4 u5 : List ATk) (e1 : Bool) (R : Nat) (h1 : asstep ts true = some (u1, e1)) (h2 : atc u1 = some u2) (h3 : atc u2 = some u3) (h4 : atc u3 = some u4) (h5 : atc u4 = some u5) :
+    Φ ts R ≤ Φ ([.W, .W, .W, .b false, .b false, .W, .w] ++ u5) R + 5 := by
+  have := pot_asstep ts u1 true e1 R h1
+  have := pot_atc u1 u2 R h2
+  have := pot_atc u2 u3 R h3
+  have := pot_atc u3 u4 R h4
+  have := pot_atc u4 u5 R h5
+  have := Φ_append_ge [.W, .W, .W, .b false, .b false, .W, .w] u5 R
+  omega
+
+/-- The potential after the old-`w` episode is at most 4 below the potential before it. -/
+theorem ep_w_pot (ts u1 u2 u3 u4 : List ATk) (e1 : Bool) (R : Nat) (h1 : asstep ts true = some (u1, e1)) (h2 : atc u1 = some u2) (h3 : atc u2 = some u3) (h4 : atc u3 = some u4) :
+    Φ ts R ≤ Φ ([.W, .W, .W, .b false, .w, .w] ++ u4) R + 4 := by
+  have := pot_asstep ts u1 true e1 R h1
+  have := pot_atc u1 u2 R h2
+  have := pot_atc u2 u3 R h3
+  have := pot_atc u3 u4 R h4
+  have := Φ_append_ge [.W, .W, .W, .b false, .w, .w] u4 R
+  omega
+
 end U89727.Clock

@@ -483,6 +483,28 @@ by any groups `top`; with the end (old tape blank or `0101`, alternating) it is 
 Left for step 1: the left part above the body (`2.4`, `3.3`, `3.6`, `2.6`, `1.4`), which here is simply `top`. Steps 2
 and 3 are about the epoch start, where the end reads a long old tape instead of blank or `0101`.
 
+### Reading the old tape in Lean (27 December 2026)
+
+After an overflow the end of the tape holds the old counter, one block per old token (an old W is `01010010`), and
+the next epoch reads it from its far end, one old W per pass and one old digit per short episode. Part 3 of
+`lean/Clock.lean` proves the two moves that make up almost all of this reading:
+
+- **Runs of old W** (`run_dig`): once the end sits at `0101010` and the old tape is read from the middle of a W
+  block, each pass reads eight cells and pushes one W (or a c, after an E-turn), so the body runs under the same
+  potential as before: while n old W's remain, a body with potential Φ ≥ k + 1 (k ≤ n) runs k passes inside itself.
+- **Old digits** (`ep_a`, `ep_d`, `ep_w`): an old a, d or wall followed by six old W's is read in one fixed episode of
+  7, 8 or 7 passes. The end makes a short run of front groups (for an old a: `5.1`, `6.1`, `7.4`, `8.3`, `2.9`) and
+  leaves new tokens (W W W b b w W for an old a, W W W b b W w for an old d, W W W b w w for an old wall) on top of the
+  body, which takes 4, 5 or 4 carries meanwhile. New tokens never lower the potential (`Φ_append_ge`), so an episode
+  costs at most one unit of potential per carry (`ep_a_pot`, `ep_d_pot`, `ep_w_pot`). The body is any token list; the
+  only assumption is that each carry stops inside it.
+
+In the simulated digestions (start A epochs 2 to 4, start E epochs 2 to 4, the fourth ones for 30,000 passes) these
+three episodes read every old digit after about pass 60, except one old d followed by an old wall only four W's later
+(start E, fourth epoch, pass 64). What is not covered yet: the first 50 to 60 passes of each epoch, where the end reads
+the densely packed far end of the old counter (its walls and fused digits; this part grows from one epoch to the
+next), and step 3, the race showing that the potential outlasts the old tape.
+
 ## Does it halt?
 
 The only halt is E reading 1, and E is entered only from D reading 1 (D1 = 1RE): the machine stops exactly when the
@@ -531,7 +553,8 @@ applies whole sweeps symbolically, so that the run can go beyond 10^11.
 - `lean/Close.lean`: `spass` is stuck only at an overflow whose old tape does not read as tokens.
 - `py/counter_time.py`: the counter's time to the next carry off the top, as a formula of the group list, checked
   against `xpass_fast -frames` and the runs from blank tape, and the potential of `lean/Clock.lean`.
-- `lean/Clock.lean`: the pass on counter tokens, the exact clock without walls (`run_clock`) and the potential with
+- `lean/Clock.lean`: the pass on counter tokens, the reading of the old tape at an epoch start (`run_dig`, `ep_a`,
+  `ep_d`, `ep_w`), the exact clock without walls (`run_clock`) and the potential with
   walls (`run_pot`).
 - `lean/Union.lean`, `lean/Link.lean`, `lean/Start.lean`: the shared table, the four machines that follow it, the start from
   blank tape; `py/xpass_fast.cpp`, `py/xpass_fast_check.py`: the pass compiled (`-frames` runs given frames to their

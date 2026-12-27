@@ -190,6 +190,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>For every list of pieces with a even, k &ge; 1, k not 2 or 4 and k = 1 only as (4, 1), the bulk round map (left sweep, then right sweep) finishes, from the third piece on, only pieces of the same kind or pieces with a odd; in the run every a is even. Checked exhaustively on a finite abstraction (an automaton for the cells of the left sweep, the right sweep run exactly with its counters cut off): the product has two cyclic components, one closed that finishes only such pieces, one that finishes none. The two ends of the tape are not covered.</p>
         <p class="where"><code>holdouts/1RB1RE_1LC0RA_---1LD_1LA0LF_0LB0LC_1RB0LB/py/bulkinv.py</code></p>
       </div>
+      <div class="card">
+        <h3>One bad piece stays one bad piece</h3>
+        <p>In a list of bulk pieces (a even, k &ge; 1, k not 2 or 4, k = 1 only as (4, 1)) with one extra bad piece, one bulk round finishes at most one bad piece after the first two: from (2, 1) or (8, 1) only (2, 1), (8, 1), (8, 4) or (12, 4); from (a, 2) only (2, 1) or (6, 4); from (a, 4) none. Checked exhaustively on the finite abstraction of the bulk check, with a exact below 16. In the run, 32 of the 34 pieces (8, 1) to 10<sup>10</sup> steps were a (2, 1) one round earlier.</p>
+        <p class="where"><code>py/defects.py</code>, <code>c/origin81.c</code> in <code>holdouts/1RB1RE_1LC0RA_---1LD_1LA0LF_0LB0LC_1RB0LB/</code></p>
+      </div>
     </div>
     <h3><span class="tag t-heur">heuristic</span> Evidence only</h3>
     <div class="cards">
@@ -222,6 +227,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>The two ends and the cascades</h3>
         <p>Left end: after the left turn the tape starts with 0110 or 01101010, then the cells of the left sweep (all 1,038 long leftward sweeps to 10<sup>8</sup> steps); from these two starts the bulk check finishes one junk piece and then only pieces of the bulk kind (exhaustive). Right end: one bad piece among 99 good ones is gone from the bulk within 6 rounds (18,000 tests on the machine, no halt); in the run no bad piece is more than 18 pieces from the right end. Cascades: on every list of 3 to 5 small pieces with stoppers on the left, one defect halts inside only if the list has a piece (a, 1) with a not 2 or 4 and another (a', 1) with a' = 2 mod 4 (exhaustive, up to 26.9 million lists); in 11,525 sweeps to 10<sup>10</sup> steps that happened twice, with no halt.</p>
         <p class="where"><code>py/ends.py</code>, <code>c/heal.c</code>, <code>c/defect4.c</code>, <code>c/danger.c</code> in <code>holdouts/1RB1RE_1LC0RA_---1LD_1LA0LF_0LB0LC_1RB0LB/</code></p>
+      </div>
+      <div class="card">
+        <h3>Whole turns from the real endings</h3>
+        <p>Each of the 67 endings that the run makes at arrivals, in front of every list of 4 pieces drawn from the small pieces of the bulk kind and (2, 1), with stoppers further left: no halt in 30,617,392 turns. With (8, 1) allowed, 11,632 halts, every one from an ending in state E with an (8, 1) at most one stopper from the ending. In the run (11,464 arrivals to 10<sup>10</sup> steps) no arrival in state E with a = 3 mod 4 has an (8, 1) within plain reach; 9 have one behind a single stopper, and none halted.</p>
+        <p class="where"><code>c/turnex.c</code>, <code>py/arrivalreach.py</code> in <code>holdouts/1RB1RE_1LC0RA_---1LD_1LA0LF_0LB0LC_1RB0LB/</code></p>
       </div>
     </div>
     <h3><span class="tag t-open">open</span> Open</h3>

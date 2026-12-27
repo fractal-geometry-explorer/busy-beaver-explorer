@@ -149,6 +149,12 @@
    "where": "<code>g++ -O2 -o recursion holdouts/1RB---_1LC0RF_1RF0LD_0LE1LC_0RC0LC_1RB0RA/c/recursion.cpp && ./recursion 7e11 && ./recursion rand 6 16 1 55</code>"
   },
   {
+   "level": "trusted",
+   "title": "The right end is a base-3 counter that settles one block at a time",
+   "text": "At the end of each trip from the right end, the two nearest blocks grow by exactly 24 and 4 cells every 27 trips, and the blocks behind them repeat with periods 27, 243, 729, 2,187, 6,561, 19,683 and 59,049 trips without growing; blocks 7, 8 and 9 begin to repeat at trips 7,941, 20,700 and 83,313, and no settled block is shorter than 18 cells (10<sup>11</sup> steps, 155,484 trips). A halt needs three tiny neighbouring blocks, so it would have to start at the counter's frontier, in the old irregular part of the tape.",
+   "where": "<code>c/domains.cpp</code> (DUMP=1) and <code>py/settle.py</code>"
+  },
+  {
    "level": "open",
    "title": "Does it halt from blank tape?",
    "text": "Not known. The rules of the run are known exactly, but the borders deep in the tape and near the left end keep colliding, and no reason is known why several of them could never come together in the way a halt needs. A proof of non-halting has to show that every call of the iteration comes back.",

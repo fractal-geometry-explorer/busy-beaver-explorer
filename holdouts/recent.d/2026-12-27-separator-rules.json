@@ -3,7 +3,7 @@
  "prs": [],
  "kind": "bound",
  "title": "1RB0LB_0LC0RD_1LA1LB_0RE and 1RB1RC_1LC0RC_0RA0LD_0LE: exact rules, and probably a halt far out",
- "text": "The two machines 1RB0LB_0LC0RD_1LA1LB_0RE---_0RF1RD_1RB1RE and 1RB1RC_1LC0RC_0RA0LD_0LE---_0LF1LD_1LC1LE share one table with different starts. One sweep over the tape is now an exact rule on a list of numbers, and a simulator that jumps from collision to collision runs them to 10^224 and 10^231 sweeps without a halt. A third of 120 random starts of the same rules do halt within 10^85 sweeps, all through the same kind of collision. So both machines probably halt in the end, perhaps far out of reach. Both stay open.",
+ "text": "The two machines 1RB0LB_0LC0RD_1LA1LB_0RE---_0RF1RD_1RB1RE and 1RB1RC_1LC0RC_0RA0LD_0LE---_0LF1LD_1LC1LE share one table with different starts. One sweep over the tape is now an exact rule on a list of numbers, and a simulator that jumps from collision to collision runs them to 10^416 and 10^430 sweeps without a halt. A third of 120 random starts of the same rules do halt within 10^85 sweeps, all through the same kind of collision. So both machines probably halt in the end, perhaps far out of reach. Both stay open.",
  "rests": "trusted computation; the odds are a heuristic",
  "machines": [
   "1RB0LB_0LC0RD_1LA1LB_0RE---_0RF1RD_1RB1RE",

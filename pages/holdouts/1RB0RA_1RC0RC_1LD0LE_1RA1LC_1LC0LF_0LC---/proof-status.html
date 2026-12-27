@@ -269,6 +269,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>Give every K or Q of a round word the weight 2<sup>−height</sup>, except a K behind a single V. A short argument by hand shows that the calls lost before the last V are at most 13/16 of the total weight in front of it, so every V gets its call while that weight is below 16/13. The part of a word below a fixed height can only take finitely many forms, none of which breaks a round, as long as the part in front of it loses little (complete lists for heights 6 and 8, agreeing with 51,765 rounds of other words). Still open: that the weight shrinks from round to round. The worst words found keep 3/8 of it after eight rounds; a first attempt to prove such a bound with a finite automaton failed.</p>
         <p class="where"><code>py/weights.py</code>, <code>c/lowend.cpp</code>, README "A weight that bounds the losses, and what is left"</p>
       </div>
+      <div class="card">
+        <h3>After six rounds little weight is left</h3>
+        <p>Weights that look only at the neighbours of a token cannot shrink by 5% in every single round: ten repeated stretches rule it out, checked in exact arithmetic. Over several rounds the weight does collapse. For stretches of the word that start and end at the same level, the largest weight found on their cells was 27 after three rounds, 4.7 after five and 2.0 after six, in units of 2<sup>−level</sup>, for up to 160 letters (300 for six rounds). After six rounds it no longer seems to grow with the length. If that is true for every length, non-halting comes down to a lower bound for the height of the word's path. Not proved.</p>
+        <p class="where"><code>py/sixrounds.py</code>, README "Not one round, but six"</p>
+      </div>
     </div>
     <h3><span class="tag t-open">open</span> Open</h3>
     <div class="cards">

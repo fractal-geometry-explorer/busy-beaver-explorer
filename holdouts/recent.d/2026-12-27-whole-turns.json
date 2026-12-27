@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "progress",
+ "title": "A pair-list machine's turns halt only next to one rare piece",
+ "text": "For 1RB1RE_1LC0RA_---1LD_1LA0LF_0LB0LC_1RB0LB, whole turns from all 67 real endings in front of every 4-piece list of small good pieces and (2, 1) never halt (30.6 million turns); every halt found needs an (8, 1) near an ending in state E, and the run never had one in plain reach of an ending with a = 3 mod 4.",
+ "rests": "trusted computation (exhaustive over short lists, C) and heuristic tests",
+ "machines": [
+  "1RB1RE_1LC0RA_---1LD_1LA0LF_0LB0LC_1RB0LB"
+ ]
+}
