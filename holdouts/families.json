@@ -861,11 +861,9 @@
      "pr": [],
      "map": false,
      "dm": "cryptid",
-     "route": "decode",
+     "route": "proof",
      "tier": "orbit",
-     "threads": [
-      "Decode deep tapes of G11 and G12 machines"
-     ]
+     "threads": []
     },
     {
      "m": "1RB0RE_1LC1RA_1LD0LC_1LA0LA_1RA0RF_0RA---",
@@ -945,11 +943,9 @@
      "pr": [],
      "map": false,
      "dm": "cryptid",
-     "route": "decode",
+     "route": "proof",
      "tier": "orbit",
-     "threads": [
-      "Decode deep tapes of G11 and G12 machines"
-     ]
+     "threads": []
     }
    ]
   },
@@ -4809,7 +4805,7 @@
      "map": false,
      "dm": "",
      "route": "proof",
-     "tier": "nearly",
+     "tier": "lemma",
      "threads": []
     },
     {
