@@ -50,6 +50,16 @@ Open, but now a question about one explicit map. A halt looks very unlikely: it 
 the counters met there grow. Lean here: the halting configurations and 10^7 steps (`lean/Blank.lean`), two shift rules
 (`lean/Shifts.lean`).
 
+## One family with three other holdouts (27 December 2026)
+
+After 5 visits of the map proved for this table the run reaches the list `1 1 12 0 2`; the three other holdouts with the
+same table reach the same list with another first counter (1, 7, 31 or 33). So the four questions are one question about
+one number F (Lean, `solid_family` in `Family.lean` of
+[1RB1RC_1LC1LE_1RD0RA_1LB0RA_0LD1LF_1LD---](../1RB1RC_1LC1LE_1RD0RA_1LB0RA_0LD1LF_1LD---/README.md#one-family-for-the-four-holdouts-27-december-2026)).
+For every even F from 6 on, and for F = 5, the list halts within 234 visits (Lean); for the other odd F up to 99 no halt was
+found in 2<sup>24</sup> visits. A halt comes from two small counters side by side right after a rebuild. The
+chance of one still to come is estimated there at about 10<sup>-4</sup>.
+
 ## Next steps
 
 Show that at every rebuild at an empty counter the neighbour has a separator 0 behind it (then `solid_no_halt` applies). A separator

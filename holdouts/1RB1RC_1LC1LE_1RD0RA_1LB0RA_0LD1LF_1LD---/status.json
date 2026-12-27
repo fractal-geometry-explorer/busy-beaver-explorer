@@ -10,22 +10,22 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape. It keeps a list of counters on its tape and runs a binary odometer over them, rebuilding the list whenever the carry runs off it. Lean proves the ordinary visits for every list, and an exact accelerated run reaches 10<sup>1757</sup> visits without a halt; a halt needs one particular coincidence, a counter of exactly 1 next to an emptied counter."
  ],
- "asof": "Status as of 9 November 2026.",
+ "asof": "Status as of 27 December 2026.",
  "verdict": [
   "<b>The question is open.</b> The visit-to-visit rule of the counter list is known in every case met by the run (ordinary carries and four kinds of rebuild) and checked against the machine; Lean now proves every visit for every list, and that the machine halts exactly when this map reaches its halting pattern. An exact accelerated run that computes the binary odometer in closed form reaches 10<sup>1757</sup> visits without a halt. A halt needs a rebuild that finds a counter equal to 1 next to an emptied counter, and even then happens only sometimes; the counters met there are in the thousands or much larger, so a halt looks very unlikely, but nothing rules the coincidence out."
  ],
  "halting_odds": {
-  "asof": "8 December 2026",
-  "log10_p_ever": -6,
-  "p_ever": "about 10^-6 or less",
+  "asof": "27 December 2026",
+  "log10_p_ever": -4,
+  "p_ever": "about 10^-4",
   "p_hunt": "negligible",
   "outlook": "unlikely",
   "route": "proof",
   "target": "exact",
-  "model": "A halt needs a rebuild at an emptied counter that finds the counter x on its left equal to 1, and then only about 2% of such events halt; treating x as random, the chance of a future x = 1 is about the sum of 1/x over future rebuilds.",
-  "proof": "Two growing numbers must coincide exactly; no congruence can exclude that, so a proof needs control of sizes along a chaotic orbit (Collatz-hard).",
-  "basis": "Status claims 'A halt looks very unlikely' (sum of 1/x is 2*10^-5 after visit 2^2000; the run reached 10^1757, about 2^5837, visits) and 'What a halt needs' (8 of 400 random lists with x = 1 halt). My calculation: 2*10^-5 * 0.02 = 4*10^-7, an upper value since the run is already past 2^2000.",
-  "confidence": "medium"
+  "model": "A halt needs two small counters side by side right after a rebuild. The first counters of the list run out one after the other, and each time the next one may be small by chance; random lists halt at a rate of roughly 0.1/V to 0.2/V when the first counter has size V.",
+  "proof": "Two numbers must be small together, and no parity or remainder found so far excludes it: neighbouring members of the same one-number family do halt. A proof needs control of sizes along a chaotic orbit.",
+  "basis": "c/family.cpp random (3,000 lists each for V = 2, 4, 8, 16) extrapolated to first counters of several hundred to a few thousand near visit 2^820; replaces the earlier estimate, which left out the front of the list.",
+  "confidence": "low"
  },
  "claims": [
   {
@@ -129,6 +129,18 @@
    "title": "Draft rule table (batch decode pass, 2026-12-21): mostly",
    "text": "At 10^9 steps the visits to the tape ends follow 59 kinds of change, and the 10 most common cover 99% of them, so the run inside a phase is a short rule table (below). Changes stay near the ends (only 3% of visits reach the far half; median 2 words changed). The accelerated run (rleaccel_rec, setting 2b) reached about 10^8 steps; between its phase starts there are 13 kinds of change in 994 phases, a candidate phase map, and 4 exponent laws of the common kinds are not affine in one or two old exponents (with residues up to 8). Commonest kinds: R-end visits C→C (9979 times): x0 at N3 → x0 − 1; x1 at N1 → x1 + 3 | R-end visits C→C (4981 times): x0 at N5 → x0 − 1; x1 at N1 → x1 + 3 | R-end visits C→C (2479 times): x0 at N7 → x0 − 1; x1 at N1 → x1 + 3.",
    "where": "<code>holdouts/1RB1RC_1LC1LE_1RD0RA_1LB0RA_0LD1LF_1LD---/DRAFT_RULES.md</code>, <code>tools/ruledraft/</code>"
+  },
+  {
+   "level": "kernel",
+   "title": "One question with three other holdouts",
+   "text": "The four holdouts with this table reach the counter list F, 12, 2 (separators 1 and 0) with F = 1, 7, 31 and 33; here F = 7, after 6 visits. The machine halts exactly when the map halts from that list. For every even F from 6 on, and for F = 5, it does halt, within 234 visits. Two lists that agree up to counters larger than n (of equal parity) make the same first n visits.",
+   "where": "<code>twin_family</code>, <code>even_halts</code>, <code>five_halts</code>, <code>near_orbit</code>, <code>lean/Family.lean</code>"
+  },
+  {
+   "level": "heuristic",
+   "title": "Where a halt would come from, and how likely it is",
+   "text": "A halt needs two small counters side by side right after a rebuild, such as 3 and 3. Random lists halt in 128, 85, 47 and 18 of 3,000 cases when the first counter is at most about 4, 8, 16 and 32. Extrapolated to the counters of the real runs (hundreds and thousands), a halt still to come has a chance of about 10<sup>-4</sup>.",
+   "where": "<code>c/family.cpp</code>, <code>py/smallpairs.py</code>"
   },
   {
    "level": "open",

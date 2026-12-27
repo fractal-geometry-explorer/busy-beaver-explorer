@@ -1,0 +1,14 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "lean",
+ "title": "Four holdouts are one question about one number",
+ "text": "Four open machines with the same table all reach the same short list of counters within 17 visits, except for its first number F: 1, 7, 31 and 33. Lean proves this, and that the list halts for every even F from 6 on and for F = 5. The four odd values stay open. The chance of a halt is now put at about 1 in 10,000 each, higher than before.",
+ "rests": "Lean kernel (Family); the chance is an extrapolation from random lists",
+ "machines": [
+  "1RB1RE_1LC0LD_1RA0LD_1LA1LB_0RC1RF_1RC---",
+  "1RB1RC_1LC1LE_1RD0RA_1LB0RA_0LD1LF_1LD---",
+  "1RB0LD_1RC1RE_1LA0LD_1LB1LC_0RA1RF_1RA---",
+  "1RB0RE_1LC0RE_1LA1LD_0LB1LF_1RC1RA_1LB---"
+ ]
+}

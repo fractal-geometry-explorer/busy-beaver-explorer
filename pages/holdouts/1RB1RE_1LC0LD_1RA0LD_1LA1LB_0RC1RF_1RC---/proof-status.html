@@ -83,7 +83,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB1RE_1LC0LD_1RA0LD_1LA1LB_0RC1RF_1RC---</p>
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.</p>
-    <p class="asof">Status as of 25 December 2026.</p>
+    <p class="asof">Status as of 27 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
@@ -140,6 +140,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>For every length n of the run and any tape around it: <code>L (110)^n D&gt; 1 R</code> reaches <code>L D&gt; 1 (011)^n R</code>; <code>L (011)^n B&gt; 0 R</code> reaches <code>L B&gt; 0 (101)^n R</code>. These are the moves the head makes across the long uniform stretches of the tape.</p>
         <p class="where"><code>lean/Shifts.lean</code> (written by <code>bbtools.symtm.prove</code>)</p>
       </div>
+      <div class="card">
+        <h3>One question with three other holdouts</h3>
+        <p>The four holdouts with this table reach the counter list F, 12, 2 (separators 1 and 0) with F = 1, 7, 31 and 33; here F = 1, after 5 visits. The machine halts exactly when the map halts from that list. For every even F from 6 on, and for F = 5, it does halt, within 234 visits. Two lists that agree up to counters larger than n (of equal parity) make the same first n visits.</p>
+        <p class="where"><code>solid_family</code>, <code>even_halts</code>, <code>five_halts</code>, <code>near_orbit</code>, <code>lean/Family.lean</code> of 1RB1RC_1LC1LE_1RD0RA_1LB0RA_0LD1LF_1LD---</p>
+      </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
     <div class="cards">
@@ -193,6 +198,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>Draft rule table (batch decode pass, 2026-12-21): mostly</h3>
         <p>At 10^9 steps the visits to the tape ends follow 59 kinds of change, and the 10 most common cover 99% of them, so the run inside a phase is a short rule table (below). Changes stay near the ends (only 3% of visits reach the far half; median 2 words changed). The accelerated run (rleaccel_rec, setting 2b) reached about 10^8 steps; between its phase starts there are 21 kinds of change in 993 phases, a candidate phase map. Commonest kinds: L-end visits B→B (9979 times): x0 at N1 → x0 + 3; x1 at N3 → x1 − 1 | L-end visits B→B (4981 times): x0 at N1 → x0 + 3; x1 at N5 → x1 − 1 | L-end visits B→B (2479 times): x0 at N1 → x0 + 3; x1 at N7 → x1 − 1.</p>
         <p class="where"><code>holdouts/1RB1RE_1LC0LD_1RA0LD_1LA1LB_0RC1RF_1RC---/DRAFT_RULES.md</code>, <code>tools/ruledraft/</code></p>
+      </div>
+      <div class="card">
+        <h3>Where a halt would come from, and how likely it is</h3>
+        <p>A halt needs two small counters side by side right after a rebuild, such as 3 and 3. Random lists halt in 128, 85, 47 and 18 of 3,000 cases when the first counter is at most about 4, 8, 16 and 32. Extrapolated to the counters of the real runs (hundreds and thousands), a halt still to come has a chance of about 10<sup>-4</sup>.</p>
+        <p class="where"><code>c/family.cpp</code>, <code>py/smallpairs.py</code> of 1RB1RC_1LC1LE_1RD0RA_1LB0RA_0LD1LF_1LD---</p>
       </div>
     </div>
     <h3><span class="tag t-open">open</span> Open</h3>

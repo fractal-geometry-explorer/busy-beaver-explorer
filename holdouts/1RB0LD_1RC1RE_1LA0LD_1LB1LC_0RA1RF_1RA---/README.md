@@ -64,6 +64,16 @@ Open. Evidence, by trust level:
 | the item model and its step counts are exact: 37,000 random item lists against cell-by-cell sweeps, every sweep start of the first 3·10^6 steps from blank (Python) and of the first 3·10^7 (C against the records) | trusted | `py/items.py check`, `c/items.c` |
 | 5·10^10 sweeps, 4.3·10^21 steps, all modelled: no halt | trusted | `c/items.c` |
 
+## One family with three other holdouts (27 December 2026)
+
+After 17 visits of the map proved for this table the run reaches the list `31 1 12 0 2`; the three other holdouts with the
+same table reach the same list with another first counter (1, 7, 31 or 33). So the four questions are one question about
+one number F (Lean, `sweep_family` in `Family.lean` of
+[1RB1RC_1LC1LE_1RD0RA_1LB0RA_0LD1LF_1LD---](../1RB1RC_1LC1LE_1RD0RA_1LB0RA_0LD1LF_1LD---/README.md#one-family-for-the-four-holdouts-27-december-2026)).
+For every even F from 6 on, and for F = 5, the list halts within 234 visits (Lean); for the other odd F up to 99 no halt was
+found in 2<sup>24</sup> visits. A halt comes from two small counters side by side right after a rebuild. The
+chance of one still to come is estimated there at about 10<sup>-4</sup>.
+
 ## Reproduce
 
 ```sh
