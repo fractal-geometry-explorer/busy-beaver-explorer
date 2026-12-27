@@ -507,7 +507,9 @@ steps".
 about 11 minutes): the step sum is 4,919,437,043,796 for this machine and 4,922,097,095,628 for the other, the bulk ends
 with about 10^6 letters, and the right end that is run cell by cell never has more than 56 cells (`py/endrun.py proto`
 gives the same run in Python). The same files, written by `py/endrun.py write`, are in the folders of
-1RB1LE_0LC0RF_1RD0LB_1RE1RD_1RA0RC_1LB--- and 1RB0LE_1RC0RE_1RD0RA_1RE1LC_0LA0RF_1LE---. For the second,
+1RB1LE_0LC0RF_1RD0LB_1RE1RD_1RA0RC_1LB--- and 1RB0LE_1RC0RE_1RD0RA_1RE1LC_0LA0RF_1LE---, and also of
+1RB1RA_1RC0RE_1RD1LB_0LE0RF_1RA0LD_1LD--- (step sum 4,922,632,427,510) and 1RB0RD_1RC0RE_1RD1LB_0LE0RF_1RA0LD_1LD---
+(4,919,420,735,426), whose right end run cell by cell reaches 71 cells. For the second,
 `py/endreduce.py write` now writes its `lean/EndReduce.lean` too (states C, D, E, exit state A).
 
 The jump over 2^k round trips that took the trusted run to 3·10^21 steps is not in Lean. It would need the identity

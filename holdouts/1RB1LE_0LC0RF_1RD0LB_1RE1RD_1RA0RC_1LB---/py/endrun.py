@@ -1,5 +1,6 @@
-"""Generate lean/EndRun.lean and lean/BoundRun.lean (with check_big.sh) for 1RB1LE_0LC0RF_1RD0LB_1RE1RD_1RA0RC_1LB---
-and 1RB0LE_1RC0RE_1RD0RA_1RE1LC_0LA0RF_1LE---: a checked run of whole round trips on the checkpoints of
+"""Generate lean/EndRun.lean and lean/BoundRun.lean (with check_big.sh) for 1RB1LE_0LC0RF_1RD0LB_1RE1RD_1RA0RC_1LB---,
+1RB0LE_1RC0RE_1RD0RA_1RE1LC_0LA0RF_1LE---, 1RB1RA_1RC0RE_1RD1LB_0LE0RF_1RA0LD_1LD--- and
+1RB0RD_1RC0RE_1RD1LB_0LE0RF_1RA0LD_1LD---: a checked run of whole round trips on the checkpoints of
 lean/EndReduce.lean (py/endreduce.py), the bulk kept as one number, the right end run cell by cell.
 
 usage:
@@ -18,9 +19,11 @@ sys.path.insert(0, HERE)
 import endreduce as E  # noqa: E402
 
 HOLD = os.path.normpath(os.path.join(HERE, "..", ".."))
-MACHINES = ["1RB1LE_0LC0RF_1RD0LB_1RE1RD_1RA0RC_1LB---", "1RB0LE_1RC0RE_1RD0RA_1RE1LC_0LA0RF_1LE---"]
+MACHINES = ["1RB1LE_0LC0RF_1RD0LB_1RE1RD_1RA0RC_1LB---", "1RB0LE_1RC0RE_1RD0RA_1RE1LC_0LA0RF_1LE---",
+            "1RB1RA_1RC0RE_1RD1LB_0LE0RF_1RA0LD_1LD---", "1RB0RD_1RC0RE_1RD1LB_0LE0RF_1RA0LD_1LD---"]
 # round trips, step bound (rounded down from the checker's sum)
-BOUNDS = {MACHINES[0]: (1000000, 4900000000000), MACHINES[1]: (1000000, 4900000000000)}
+BOUNDS = {MACHINES[0]: (1000000, 4900000000000), MACHINES[1]: (1000000, 4900000000000),
+          MACHINES[2]: (1000000, 4900000000000), MACHINES[3]: (1000000, 4900000000000)}
 
 
 def fill(tmpl, m):
