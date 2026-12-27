@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "bound",
+ "title": "A nested counter: no halt in 10^17 steps, and the run after the crush",
+ "text": "1RB---_1LC0LC_1RD1LB_1LE1RD_0LA1LF_1LD0RF runs 10^17 steps from blank tape without halting (exact word simulator, checked against a plain run), 40 times the previous bound. The chain crush near 1.37·10^15 lasts more than 10^15 steps; after it the tape is again one base-4 counter at the left end, and every sampled configuration between 10^17 and 2.4·10^17 lies in the set that the Lean epoch proof covers.",
+ "rests": "the word simulator (tools/c/wordrun.cpp), checked against direct simulation to 3.9·10^9 steps on this machine",
+ "machines": [
+  "1RB---_1LC0LC_1RD1LB_1LE1RD_0LA1LF_1LD0RF"
+ ]
+}

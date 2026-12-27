@@ -203,3 +203,28 @@ after the first top-level overflow start in front of blank stretches of 2,464 ce
 this shape (checked on 6,019 sampled configurations of an inner epoch: all in the set, no exits). What is left is
 the events between epochs: the overflows, the crush of the 21-unit chain and the erasing of blocks into blank
 stretches. Check: `lean/check.sh` (5 minutes) or `tools/lean/check_native.sh` with `TM/DfaPairExit` (26 s).
+
+## Past the chain crush: no halt in 10^17 steps (27 December 2026)
+
+`tools/c/wordrun.cpp` (exact, tape of words of different lengths; seed words the rotations of `110101`, `10101110`,
+`111110` and `11111110`) runs from blank tape to step 100,000,000,449,556,877 without a halt in about 16 minutes. On
+this machine 54 snapshots to step 3,885,984,612 agree with a plain run cell for cell (`tools/c/wordcheck.c`). This is
+40 times the bound of the 6-cell macro run above, which stalls at 2.48·10^15 because the crush writes walls of the
+8-cell word `11111110` next to walls of 6-cell words, and no fixed block size compresses both.
+
+- **The crush is long.** From the round start in front of the 10.15M-cell stretch (step 1,372,272,828,957,492, the
+  point where `py/units.py drun` stops) it takes more than 10^15 steps, and it fills the blank stretches with new
+  walls of `1^5 0` and `1^7 0`.
+- **After it the tape is again one counter at the left end.** Between 10^17 and 2.4·10^17 steps the tape is a
+  chain of `(101011)^n` walls with counts in ratio 4 (22M, 5.5M, 1.4M, ... copies), then the frozen rest of the old
+  chain (`(10101011)^3384894`, `(101011)^1692490`, ...), which the counter eats two words at a time.
+- **The epoch set covers it.** Abstracted by the automata of `lean/Epochs.lean`, 724 of 727 configurations sampled
+  every 2·10^7 macro steps up to 8.5·10^15 are in the proved set, and so are all 82 sampled between 10^17 and
+  2.4·10^17. The other three are the crush itself: one exit (at step 1,372,703,710,906,877 the head comes to a
+  blank stretch) and two configurations right after exits. With those two as extra seeds the set closes again
+  (77,098 configurations, no failure).
+- **What the exits need.** Dropping the left exits (long runs of 0s kept with their length mod 2, 6 or 12) fails:
+  a run of 14 0s can then be pushed away from the head. The run itself shows an even run of 0s (2 cells) and an
+  even block (12 cells) left of the head near the overflow at 1.3689·10^15, so the overflow and the crush need their
+  own description; the odd-run abstraction holds only between them.
+
