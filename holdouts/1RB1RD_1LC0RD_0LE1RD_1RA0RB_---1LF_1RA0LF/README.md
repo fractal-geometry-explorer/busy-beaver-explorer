@@ -80,6 +80,40 @@ Validation (`py/validate.py` repeats the small ones):
 6.94·10^1390, after 9.53·10^2780 steps (the exact numbers, 1,391 and 2,781 digits, are in `c/accbig_run.txt`). The machine does not halt
 in its first 9.53·10^2780 steps.
 
+## The counter list, regime by regime (27 December 2026)
+
+`py/lists.py run N` prints the list at the start of each regime. With `S = 001010000` it has one shape in every
+regime from 3 to 1,937:
+
+    first  a  S  b  (S c)  00  m  S  M  00  2          first = 000, 00000, 000001010000, 0001010000 or 01011
+
+where the counter c is there about half the time. a, b, c and M grow geometrically; **m only falls**, from 2,520 at regime 3 to 2,368 at regime
+100, 1,208 at regime 1,000 and 584 at regime 1,500, about 1.3 a regime. At regime 1,938 it is gone, and the list changes shape:
+
+    first  a  S  b  (S c)  00  m'  00  2  S  N  0000  2          m' = 4.19*10^28
+
+m' takes the place of m. In the 661 regimes checked after that it falls as slowly as m did, so the next such change should come after about 3*10^28 regimes,
+far beyond the 100,000 regimes of the exact run. So the run has met this kind of event **once**, and its length says
+little about the next one.
+
+| test (plain or exact simulation) | tapes | halts |
+|---|---|---|
+| random lists with m or m' below 9, counters in the thousands, 14 regimes (`py/lists.py epochs 60`) | 120 (1 timed out) | 0 |
+| every list of the first shape with a, b, m, M < 9, 2*10^6 steps (`c/smalllists.cpp`, form 0) | 32,805 | 0 |
+| every list of three counters < 8 with separators S, 00, 0000, 2*10^6 steps (form 1) | 23,040 | 0 |
+| random lists of 2 to 7 counters, 6*10^6 steps (`c/randomtails.cpp`, mode 0) | 1,500 | 0 |
+| random words 00 and 101 right of the bulk, 3*10^6 steps (mode 2) | 4,000 | 0 |
+| random words 0 and 101, 3*10^6 steps (mode 3) | 4,000 | 18 |
+| random cells, 2*10^6 steps (mode 1) | 1,500 | 1,028 |
+
+So a random right part usually halts, and lists of the shapes the machine makes have never been seen to.
+
+**No simple closed set was found.** "Right of the front, only words 00 and 101" would be a natural invariant, but it is false
+as it stands: with the prefix and no bulk, the right part `000000 101101 00 101101 00 101101101` halts after 134,839
+steps. Closed-set searches with the left side known by its nearest cells and the right side as a short exact word followed
+by any words 00 and 101 all reach the halt or outgrow the memory limit, and so do plain n-gram sets (up to 32 cells a
+side). An invariant has to know more about the separators, or about the counters themselves.
+
 ## Status
 
 Open.
@@ -89,7 +123,8 @@ Open.
 * **Trusted**: no halt in the first 9.53·10^2780 steps (`c/accbig.c`, validated as above; the cycle jumps rest on the
   argument in the header of that file, not on a machine-checked proof); the linear regime and the halting
   criterion above.
-* **Heuristic**: nothing. The reorganisations are Collatz-like; 100,000 of them passed without the halting pattern, which
+* **Heuristic**: that the second slow counter falls as steadily as the first did (next change of shape after about
+  3*10^28 regimes). The reorganisations are Collatz-like; 100,000 of them passed without the halting pattern, which
   says that a halt, if possible at all, needs a rare combination of residues.
 * **Open**: whether it halts.
 
@@ -128,6 +163,8 @@ python3 py/validate.py                                   # plain = shift rules =
 gcc -O2 -o /tmp/accbig c/accbig.c && /tmp/accbig 1RB1RD_1LC0RD_0LE1RD_1RA0RB_---1LF_1RA0LF 160 1000 3 11          # 1,000 regimes, 40 s
 /tmp/accbig 1RB1RD_1LC0RD_0LE1RD_1RA0RB_---1LF_1RA0LF 160 100000 3 11                            # the run of c/accbig_run.txt, about 100 minutes
 gcc -O2 -o /tmp/accsim c/accsim.c && python3 py/counters.py /tmp/accsim 160000 160 161700 all     # the counter list
+python3 py/lists.py run 1000                              # the list at each regime, 40 s
+python3 py/lists.py epochs 60                             # random lists when the slow counter runs out
 ```
 
 <!-- related machines: written by holdouts/related.py -->

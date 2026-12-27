@@ -114,6 +114,12 @@ int main(int argc,char**argv){
   for(int i=0;i<HW;i++) hptr[i]=malloc(sizeof(Big)*MAXR);
   SL.cap=SR.cap=1<<16; SL.a=malloc(SL.cap*sizeof(Item)); SR.a=malloc(SR.cap*sizeof(Item)); SL.dir=0; SR.dir=1; SL.thr=SR.thr=0;
   int cur=0,s=0; long pos=0; Big steps,ev; big_setu(&steps,0); big_setu(&ev,0); uint64_t raw=0, rawfold=0; long evmod=0; long jumps=0,cyc=0; uint64_t rawtotal=0;
+  // INIT: start with the head on a 0 in state F and these cells to its right: digits, or word*n for n copies
+  if(getenv("INIT")){ // tokens: digits literal, or w*n   (left to right)
+    static char*tk[4096]; int nt=0; char*q=strdup(getenv("INIT")); for(char*t=strtok(q," ");t;t=strtok(0," ")) tk[nt++]=t;
+    for(int i=nt-1;i>=0;i--){ char*st=strchr(tk[i],'*'); if(!st){ for(int k=strlen(tk[i])-1;k>=0;k--) raw_push(&SR,tk[i][k]-'0'); }
+      else { *st=0; unsigned char c[WL]; int L=strlen(tk[i]); for(int k=0;k<L;k++)c[k]=tk[i][k]-'0'; push_run_u(&SR,word_id(c,L),strtoull(st+1,0,10)); SR.ex=0; } }
+    s=5; cur=0; }
   #define FOLD() do{ big_addu(&steps,raw-rawfold); rawfold=raw; }while(0)
   for(;;){
     if(S[s][cur]<0){ FOLD(); big_addu(&steps,1); printf("HALT in state %c reading %d after ",'A'+s,cur); big_print(&steps); printf(" steps (the halting step counted); event "); big_print(&ev); printf("; %ld cycle jumps, %ld shift jumps\n",cyc,jumps); g_s=s; g_cur=cur; if(SL.n+SR.n<4000) dump(stdout); return 0; }
@@ -207,7 +213,7 @@ int main(int argc,char**argv){
                 Big e2; big_mulu(&e2,&k,(uint64_t)PERIOD); big_add(&ev,&e2);
                 cyc++; nh=0; PL.active=PR.active=0;
                 if(TARGET&&big_isu(&ev)&&big_u(&ev)==TARGET){ printf("event %llu steps ",(unsigned long long)TARGET); big_print(&steps); printf(" cyclejumps %ld shiftjumps %ld raw %llu\n",cyc,jumps,(unsigned long long)raw); return 0; }
-                if(verb){ printf("J "); big_print(&k); printf(" cycles to event "); big_print(&ev); printf(" steps "); big_print(&steps); printf("\n"); }
+                if(verb){ printf("J "); big_print(&k); printf(" cycles to event "); big_print(&ev); printf(" steps "); big_print(&steps); if(getenv("TAPE")){ printf(" tape "); g_s=s; g_cur=cur; dump(stdout); } else printf("\n"); }
                 else if((cyc&(cyc-1))==0||cyc%1000==0){ printf("cycle jump %ld: event has %d digits, steps %d digits, items %ld, shift jumps %ld, raw %llu\n",cyc,big_digits(&ev),big_digits(&steps),SR.n,jumps,(unsigned long long)raw); fflush(stdout); }
                 if(cyc>=maxj){ printf("stopped after %ld cycle jumps: event ",cyc); big_print(&ev); printf("\nsteps "); big_print(&steps); printf("\n"); g_s=s; g_cur=cur; if(getenv("DUMP")){ FILE*f=fopen(getenv("DUMP"),"w"); dump(f); fclose(f);} return 0; }
               } } }

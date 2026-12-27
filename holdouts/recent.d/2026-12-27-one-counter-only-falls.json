@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "decode",
+ "title": "A cascade of counters has one that only falls",
+ "text": "1RB1RD_1LC0RD_0LE1RD_1RA0RB_---1LF_1RA0LF: one counter in its row only falls. It ran out once, after 1,937 long stretches, and the next one starts at about 4*10^28, so the 100,000 stretches simulated say little about the next such moment. None of 55,845 short rows and 120 rows made up for that moment halts, though two thirds of random tapes do. The machine stays open.",
+ "rests": "trusted",
+ "machines": [
+  "1RB1RD_1LC0RD_0LE1RD_1RA0RB_---1LF_1RA0LF"
+ ]
+}
