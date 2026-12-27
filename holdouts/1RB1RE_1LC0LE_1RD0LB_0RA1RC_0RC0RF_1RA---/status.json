@@ -168,9 +168,16 @@
    "where": "<code>py/odds.py chain 60</code> (in holdouts/1RB---_1RC1RE_1LD0LE_1RF0LC_0RD0RA_0RB1RD)"
   },
   {
+   "level": "trusted",
+   "title": "Which left tapes can stand in front of the counter",
+   "text": "At the start of an epoch the tape is a short word and one huge counter x, and only the remainder of x&nbsp;&minus;&nbsp;2 by 3 decides the next word. With every sequence of remainders allowed, the 5,689 words reached through words of at most 40 cells do not halt. But every word seems to be reachable for some starting counter, also the halting one (10,773 cells, it halts with a counter behind it): 156 words of one level, one of two and one of three were reached in full, and 1,000 random steps back were right. The general pattern is read off from these cases, not proved. If it holds, no description of the left tapes can carry a proof, also not together with the counter modulo a fixed number.",
+   "where": "<code>py/left_words.py</code>, README &ldquo;Which left tapes the run builds&rdquo;",
+   "added": true
+  },
+  {
    "level": "open",
    "title": "Does it halt from blank tape?",
-   "text": "Not known, conjectured no. It cannot be proved for all tapes to the left at once, because a left tape of 10,784 cells with a halting excursion is known. A proof has to use which left tapes occur: either a set of words that contains them, is closed under excursions and has no halt, or the fact that the residues mod 3 needed to grow the prefix never occur, which is a Collatz-like question.",
+   "text": "Not known, conjectured no. It cannot be proved for all tapes to the left at once, because a left tape of 10,784 cells with a halting excursion is known. A description of the left tapes that occur does not seem to be enough either, since with a suitable counter every word can be reached. What is left is the actual value of the counter: that the remainders mod 3 needed to build the halting word never occur, which is a Collatz-like question.",
    "where": "",
    "added": true
   },
@@ -330,7 +337,7 @@
    }
   ]
  },
- "summary": "Nested run counter (x10/3 per epoch, mod-3 branching): the machine is twelve local rules on two stacks (Lean); for every left tape, every excursion from 'A at the right end' that reads at most 60 cells ends without halting (200,500,042 cases); 8,000 epochs (~10^8021 steps) simulated; a constructed left tape of 10,784 cells halts, so no proof can leave the left tape free; no closed invariant found, open. Deepest run so far: no halt in 4.08&middot;10<sup>324,703</sup> steps (region-memo accelerator).",
+ "summary": "Nested run counter (x10/3 per epoch, mod-3 branching): the machine is twelve local rules on two stacks (Lean); for every left tape, every excursion from 'A at the right end' that reads at most 60 cells ends without halting (200,500,042 cases); 8,000 epochs (~10^8021 steps) simulated; a constructed left tape of 10,784 cells halts, so no proof can leave the left tape free, and with a suitable counter every word to the left seems to be reachable; no closed invariant found, open. Deepest run so far: no halt in 4.08&middot;10<sup>324,703</sup> steps (region-memo accelerator).",
  "family": "nested run counter, x10/3 per epoch (mod-3 branching)",
  "decision": "open"
 }

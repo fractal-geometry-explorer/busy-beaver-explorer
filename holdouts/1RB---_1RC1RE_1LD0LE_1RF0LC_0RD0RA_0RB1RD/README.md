@@ -85,6 +85,8 @@ The candidate "no tape with the head in state C at its right end, blank to the r
 halts after 6,884,197 steps from state C and after 6,884,155 from state B (plain simulation, 27 December 2026; that
 relative has the same table, and its README says how the tape was built). No tape halts within 60 cells of context
 (200,500,042 cases, same README). So the statement has to be about a restricted set of stacks that contains the orbit.
+A description of stacks alone does not seem to be enough for that: with a suitable large counter every stack can
+apparently be reached, the halting one too (cases replayed, not proved; same README, "Which left tapes the run builds").
 
 **Step counts and halting time (9 December 2026, `lean/StackTime.lean`, kernel).** `phi_time`: a step of phi
 from a stack whose level 1 has m units takes at least m machine steps (its first move alone does). `torbit` adds these
