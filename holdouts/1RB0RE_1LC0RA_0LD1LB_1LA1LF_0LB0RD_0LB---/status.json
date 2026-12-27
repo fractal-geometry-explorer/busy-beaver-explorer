@@ -191,6 +191,12 @@
    "where": "<code>ep_fit</code>, <code>lean/TailInv.lean</code>; <code>xf_step</code>, <code>lean/OldTape.lean</code>"
   },
   {
+   "level": "kernel",
+   "title": "The pass type tied to the reading position",
+   "text": "While an epoch reads the old tape, Lean follows the near groups and the reading position together: with the old tape described by a language (groups of the deep set, digits at least 4 W's apart except five wall clusters, then blanks), 221 states are closed, and a pass from any of them with a nonempty deep part leads to one of them or overflows at the far end. Every pass of the four known epochs over their first 20,000 old groups is in one of these states from the epoch-start fit on, and their old tapes are in the language beyond the start. Still open: that the deep part stays nonempty, that the frame enters a state after each epoch start, and that later old tapes are in the language.",
+   "where": "<code>scanL_sound</code>, <code>spass_window</code>, <code>RS_ok</code>, <code>rs_step</code>, <code>lean/OldRead.lean</code>"
+  },
+  {
    "level": "open",
    "title": "Does it halt from blank tape?",
    "text": "Not known. The halting pattern <code>1 D&gt; 1</code> could arise at the markers between u-blocks or at the turn; the markers' rule (how a group of gaps is rewritten when the head passes) was not derived. <b>Next step (5 December 2026).</b> 1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RD---_0RC0LA writes the same tape at every new cell (<code>holdouts/related.json</code>, same_tapes), so a re-sync proof (<code>tools/py/syncpair.py</code>) would make one question of the two. Then state the marker rule in DeepMind's one-sided word-stack reduction (PR 68, compiled here), with u and v as stack letters: every defect gap in the random-tape screen is even, which suggests the markers move in steps of two cells. The sibling 1RB0RE_1LC0RA_0LD1LB_1LA1LE_0LB0LF_1LD--- should be checked against the same rule.",

@@ -187,9 +187,9 @@
   },
   {
    "level": "native",
-   "title": "No halt in the first 10<sup>12</sup> steps (Lean)",
-   "text": "The tape is kept as a row of defects and gap lengths, and a gap is crossed at once. Lean proves that this is the machine's own run, with its exact number of steps, and evaluates it from blank tape by compiled code.",
-   "where": "<code>H5380_runs</code>, <code>holdouts/halving-cascade/lean/Deep.lean</code>; <code>Ground.lean</code>"
+   "title": "No halt in the first 10<sup>15</sup> steps (Lean)",
+   "text": "The run is followed from defect to defect: the ground between two defects is crossed in one move, and at each defect a proved rule is applied. Lean's kernel proves that the program follows the machine and never counts more steps than it makes; its value from blank tape is computed by compiled code.",
+   "where": "<code>H5380_runs</code>, <code>holdouts/halving-cascade/lean/Leapt1.lean</code>; <code>Leaps.lean</code>, section 14 of the README there"
   },
   {
    "level": "heuristic",

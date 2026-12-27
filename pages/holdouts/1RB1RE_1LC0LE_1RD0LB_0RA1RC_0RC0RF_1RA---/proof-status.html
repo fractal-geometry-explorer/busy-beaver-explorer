@@ -145,6 +145,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>In the state names of 1RB0LD_0RC1RA_1RD1RE_1LA0LE_0RA0RF_1RC---, the tape at each event is a stack of levels <code>1^n (01)^m</code> with the head in state C at the right end. A map phi (trips, zero, and a carry that walks through every level with two 1s) is proved to take each stack it covers to a later configuration of the machine. 1RB1RE_1LC0LE_1RD0LB_0RA1RC_0RC0RF_1RA--- reaches the stack <code>[(0,11)]</code> from blank tape in 171 steps, so it halts only if the orbit of phi from there reaches a stack phi does not cover (small levels with two 1s, or level 1 with at most one 1).</p>
         <p class="where"><code>phi_sound</code>, <code>not_halts_from</code>, <code>lean/Stack.lean</code>; <code>not_halts116343</code>, <code>lean/Twins.lean</code> (in holdouts/1RB---_1RC1RE_1LD0LE_1RF0LC_0RD0RA_0RB1RD)</p>
       </div>
+      <div class="card">
+        <h3>The epoch map, and leaps over 2<sup>d</sup> epochs</h3>
+        <p>An epoch starts at a counter of x ones above a word P. Three more ones at the start give ten more at the end and the same new word, so 2<sup>d</sup> epochs can be made at once by splitting the counter. Proved for all sizes, together with a lower bound on the steps.</p>
+        <p class="where"><code>epoch_shift</code>, <code>iter_shift</code>, <code>leap_spec</code>, <code>trips_time</code>, <code>holdouts/1RB---_1RC1RE_1LD0LE_1RF0LC_0RD0RA_0RB1RD/lean/Epochs.lean</code></p>
+      </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
     <div class="cards">
@@ -157,6 +162,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>No halt in the first 10<sup>52,400</sup> steps (checked accelerated simulator)</h3>
         <p>The accelerated simulator of <code>tools/lean/TM/RSim.lean</code>, in which every move is proved (runs of a word, crossing rules checked by a run of the machine, and jumps over many periods, each checked by running one period symbolically with the counts as linear forms), runs from blank tape past 10<sup>52,400</sup> steps without a halt. The theorem is <code>run_ok</code>: if the run accounts for N steps, the machine makes N steps from blank tape. Evaluated by <code>native_decide</code> with compiled code loaded (<code>lean/check_big.sh</code>). This is a bounded run and says nothing about later steps.</p>
         <p class="where"><code>rsim_long</code>, <code>lean/RSimLong.lean</code> (<code>lean/check_big.sh</code>)</p>
+      </div>
+      <div class="card">
+        <h3>No halt in the first 10<sup>140,359,000</sup> steps</h3>
+        <p>2<sup>27</sup> epochs (134,217,728) from the first counter of 28 ones, by proved leaps, evaluated by compiled code.</p>
+        <p class="where"><code>long116343</code>, <code>holdouts/1RB---_1RC1RE_1LD0LE_1RF0LC_0RD0RA_0RB1RD/lean/EpochsRun.lean</code></p>
       </div>
     </div>
     <h3><span class="tag t-comp">trusted</span> Computed, not proved</h3>

@@ -168,6 +168,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>Adding 3t ones to a phase start adds 8t ones to the next one and changes nothing else (<code>phiG_shift</code>), so n phases from M + 3<sup>n</sup>t follow the orbit from M exactly (<code>orbG_shift</code>): the first n phases depend only on M mod 3<sup>n</sup>. Because 8 is invertible mod 3, the residue of each phase can be chosen in turn (<code>steer</code>). PS(A<sub>0</sub>, []) halts after 108 phases for the explicit 171-bit A<sub>0</sub> = 197570057706925426139312395945<wbr>1562008800234946348086 (<code>halts_A</code>, evaluated by the kernel), and from every tail some phase start halts (<code>exists_halt</code>). Hence <code>dense</code>: for every phase start (M<sub>0</sub>, T<sub>0</sub>) with M<sub>0</sub> &ge; 5 and every n, some M &equiv; M<sub>0</sub> (mod 3<sup>n</sup>) has a halting orbit; <code>dense9</code> for PS(9, []). The halting starts form a dense open set of 3-adic integers, so no computation of the orbit, however long, can show that this machine (or any of its three twins) never halts.</p>
         <p class="where"><code>lean/Adic.lean</code> (by hand)</p>
       </div>
+      <div class="card">
+        <h3>Leaps over 2<sup>d</sup> phases</h3>
+        <p>3<sup>n</sup>z more ones at a phase start give 8<sup>n</sup>z more after n phases and the same tail, so 2<sup>d</sup> phases can be made at once by splitting the counter. Proved for all sizes, together with a lower bound on the steps.</p>
+        <p class="where"><code>leap_spec</code>, <code>rounds_time</code>, <code>holdouts/1RB0RE_1LC0RA_1LA1LD_1LC1LF_0LC0LB_1LE---/lean/Leap.lean</code></p>
+      </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
     <div class="cards">
@@ -180,6 +185,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>No halt in the first 10<sup>201,000</sup> steps (checked accelerated simulator)</h3>
         <p>The accelerated simulator of <code>tools/lean/TM/RSim.lean</code>, in which every move is proved (runs of a word, crossing rules checked by a run of the machine, and jumps over many periods, each checked by running one period symbolically with the counts as linear forms), runs from blank tape past 10<sup>201,000</sup> steps without a halt. The theorem is <code>run_ok</code>: if the run accounts for N steps, the machine makes N steps from blank tape. Evaluated by <code>native_decide</code> with compiled code loaded (<code>lean/check_big.sh</code>). This is a bounded run and says nothing about later steps.</p>
         <p class="where"><code>rsim_long</code>, <code>lean/RSimLong.lean</code> (<code>lean/check_big.sh</code>)</p>
+      </div>
+      <div class="card">
+        <h3>No halt in the first 10<sup>114,345,000</sup> steps</h3>
+        <p>2<sup>27</sup> phases (134,217,728) from PS(9, []), by proved leaps, evaluated by compiled code.</p>
+        <p class="where"><code>long103424</code>, <code>holdouts/1RB0RE_1LC0RA_1LA1LD_1LC1LF_0LC0LB_1LE---/lean/LeapRun.lean</code></p>
       </div>
     </div>
     <h3><span class="tag t-comp">trusted</span> Computed, not proved</h3>

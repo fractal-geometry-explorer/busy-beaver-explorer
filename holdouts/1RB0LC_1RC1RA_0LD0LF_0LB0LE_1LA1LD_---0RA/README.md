@@ -84,6 +84,16 @@ machine steps (tape: about 9.09·10<sup>138</sup> cells). The simulator codes th
 one-cycle rule it has first proved symbolically; it is tested cell for cell against direct runs
 (`tools/tests/test_rleaccel.py`).
 
+## No halt within 10^16,818 steps, in Lean (27 December 2026)
+
+The rules on two lists are made many at once by a program that Lean proves exact, in the folder of [`1RB1RE_0LC0LF_0LA0LD_1LE1LC_1RA0LB_---0RE`](../1RB1RE_0LC0LF_0LA0LD_1LE1LC_1RA0LB_---0RE/README.md) (`lean/Leap.lean`, section "Many rules at once, and a far run in Lean").
+From the lists [2] and [] it runs ten million moves without a halt: **this machine makes 2^55,870 steps from blank tape, more than 10^16,818** (`sister_native`, `lean/Far.lean` there, compiled evaluation), and
+2^68 steps by the kernel alone (`sister_kernel`).
+
+**A halt needs a contact** (27 December 2026, `lean/Contact.lean` in the same folder). If this machine halts from blank tape, then after more than 2^55,870 steps a first run longer than 2 is pushed down
+while it stands directly on a run that is even or, for the bottom run, 3 mod 6 (`sister_contact_native`; `sister_contact_kernel` for 2^68 steps by the kernel alone). See "A halt needs a contact, proved" in
+[`1RB1RE_0LC0LF_0LA0LD_1LE1LC_1RA0LB_---0RE`](../1RB1RE_0LC0LF_0LA0LD_1LE1LC_1RA0LB_---0RE/README.md).
+
 <!-- related machines: written by holdouts/related.py -->
 
 ## Related machines

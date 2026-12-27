@@ -50,6 +50,12 @@
    "where": "<code>blank_runs_native</code>, <code>lean/Blank.lean</code>"
   },
   {
+   "level": "native",
+   "title": "No halt in the first 998,953,811,284,152,454 steps",
+   "text": "400 rounds of the proved round program from step 54, evaluated by compiled code (about a minute).",
+   "where": "<code>no_halt_far</code>, <code>lean/Bound.lean</code>"
+  },
+  {
    "level": "trusted",
    "title": "No halt in the first 10<sup>10</sup> steps",
    "text": "The C simulator <code>tools/c/tmrun.c</code> runs 10<sup>10</sup> steps from blank tape without a halt; at the end the tape holds 1,224 ones.",
@@ -120,6 +126,12 @@
    "title": "The 28 round laws and the round lemma are Coq theorems",
    "text": "Each law is a busycoq <code>segRLs</code> (or, at the right end, <code>sideRLs</code>) fact about one call on a word prefix, proved by busycoq's bounded checkers; the lemma <code>round</code> says <code>K Z -&gt;+ K Z'</code> whenever a port call takes Z to Z', with <code>K Z = 0inf C&gt; 0 1110 Z</code>. Closed under the global context. Still needed for a proof: an invariant on the words on which the port never meets <code>0110</code>.",
    "where": "<code>busycoq/BinDblRound.v</code> (<code>sh busycoq/check.sh BUSYCOQ</code>, busycoq BB6 1db1e73, Coq 8.20.1)"
+  },
+  {
+   "level": "kernel",
+   "title": "The round as a program, proved sound, with step counts",
+   "text": "Lean's kernel proves a round program right: laws are found by running the machine on a window of the first pieces of the word (the rest is never read; entering it in state A is a call on it, standing on a final <code>110</code> in state A a port call), runs of calls pass doublers, transparent letters and binary digits at once, and the steps are counted. The first round starts at step 54; one round takes <code>0^inf C&gt; 0 w</code> to <code>0^inf C&gt; 0 w'</code>.",
+   "where": "<code>crun_sound</code>, <code>ev_sound</code>, <code>round_sound</code>, <code>start</code>, <code>lean/Round.lean</code>"
   },
   {
    "level": "heuristic",

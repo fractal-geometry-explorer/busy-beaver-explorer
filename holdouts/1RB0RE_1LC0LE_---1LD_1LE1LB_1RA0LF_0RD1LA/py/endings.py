@@ -103,18 +103,6 @@ def ctx():
     yield 'rebuild',[]
     for sp in ([4],[4,4]):
         for i in range(3): yield 'sep %s %d'%(sp,i),sp+[6]*i
-tot=0;out=[]
-for name,sp in ctx():
-    for bar in ([],[6,10]):
-        for res in range(12):
-            for c in range(12+res,200,12):
-                for w6 in range(2,12):
-                    pre=([6]*w6+[W] if sp else [])+sp+[0,0,('B',c)]+bar
-                    o=run(pre)
-                    if not isinstance(o,str) or not sp: break
-                if not isinstance(o,str): break
-            else: raise SystemExit(f'no row for {name} {bar} {res}: {o}')
-            tot+=1; out.append((name,bool(bar),res,c,w6,o))
 def it(x):
     if x=='F':return '.F'
     if isinstance(x,int):return f'.n {x}'
@@ -126,7 +114,20 @@ def row(o):
     pre=([6]*w6+[W] if sp else [])+sp+[0,0,('B',c)]+([6,10] if bar else [])
     return '([%s], [%s], %d, %d)'%(', '.join(map(it,pre)),', '.join(map(it,l)),a,b)
 
-print('''import Endings
+if __name__=='__main__':
+    tot=0;out=[]
+    for name,sp in ctx():
+        for bar in ([],[6,10]):
+            for res in range(12):
+                for c in range(12+res,200,12):
+                    for w6 in range(2,12):
+                        pre=([6]*w6+[W] if sp else [])+sp+[0,0,('B',c)]+bar
+                        o=run(pre)
+                        if not isinstance(o,str) or not sp: break
+                    if not isinstance(o,str): break
+                else: raise SystemExit(f'no row for {name} {bar} {res}: {o}')
+                tot+=1; out.append((name,bool(bar),res,c,w6,o))
+    print('''import Endings
 
 /-!
 # The table of endings
@@ -142,8 +143,8 @@ namespace H39050.Endings
 open TM Lists Fast Phases
 
 def rows : List (List It × List It × Nat × Nat) := [''')
-print('  '+',\n  '.join(map(row,out))+']')
-print('''
+    print('  '+',\n  '.join(map(row,out))+']')
+    print('''
 set_option maxRecDepth 1000000 in
 /-- Every row, by the kernel. -/
 theorem table : ∀ e ∈ rows, play 900 e.1 = some e.2 := by decide +kernel
@@ -185,14 +186,14 @@ theorem row_of {f : Front} (hf : f ∈ fronts) (b : Bool) {s : Nat} (hs : s < 12
   | none => rw [he] at h; cases h
   | some e => rw [he] at h; exact ⟨e, List.mem_of_getElem? he, h⟩
 
-theorem den_append (j k : Nat) (t : List Nat) (l m : List It) : den j k t (l ++ m) = den j k (den j k t m) l := by
+theorem den_append (j k : Nat) (t : List Nat) (l m : List It) : den j k 0 t (l ++ m) = den j k 0 (den j k 0 t m) l := by
   induction l with
   | nil => rfl
   | cons a s ih => simp only [List.cons_append, den, ih]
 
 theorem begins_den (j k h c : Nat) (f : Front) (b : Bool) (t : List Nat) :
-    den j k t (begins f b h c) = f.list (h + k) ++ 0 :: 0 :: (6 * (2 * j + 3) + c) :: (barL b ++ t) := by
-  have e : den j k t (bar b) = barL b ++ t := by cases b <;> rfl
+    den j k 0 t (begins f b h c) = f.list (h + k) ++ 0 :: 0 :: (6 * (2 * j + 3) + c) :: (barL b ++ t) := by
+  have e : den j k 0 t (bar b) = barL b ++ t := by cases b <;> rfl
   rw [begins, den_append]
   simp only [den, e, It.den, List.cons_append, List.nil_append]
   cases f with
@@ -209,14 +210,14 @@ theorem begins_den (j k h c : Nat) (f : Front) (b : Bool) (t : List Nat) :
 `X` or of a barrier and `X`: the next visit of the left end is given by a row of the table, after at most N/12 + 14 passes. -/
 theorem phase {f : Front} (hf : f ∈ fronts) (b : Bool) {N K : Nat} (hN : 72 ≤ N) (hK : 4 ≤ K) {X : Nat → List Nat} {M : Nat}
     (hX : Far X M) (hM : N / 12 + 14 ≤ M) :
-    ∃ e ∈ rows, ∃ j k, den j k (X 0) e.1 = f.list K ++ 0 :: 0 :: N :: (barL b ++ X 0) ∧ e.2.2.1 + e.2.2.2 * j ≤ N / 12 + 14 ∧
-      Gos (home (f.list K ++ 0 :: 0 :: N :: (barL b ++ X 0))) (home (den j k (X (e.2.2.1 + e.2.2.2 * j)) e.2.1)) := by
+    ∃ e ∈ rows, ∃ j k, den j k 0 (X 0) e.1 = f.list K ++ 0 :: 0 :: N :: (barL b ++ X 0) ∧ e.2.2.1 + e.2.2.2 * j ≤ N / 12 + 14 ∧
+      Gos (home (f.list K ++ 0 :: 0 :: N :: (barL b ++ X 0))) (home (den j k 0 (X (e.2.2.1 + e.2.2.2 * j)) e.2.1)) := by
   obtain ⟨e, he, h⟩ := row_of hf b (s := (N - 18) % 12) (by omega)
   obtain ⟨h0, hh, h⟩ := List.any_eq_true.1 h
   obtain ⟨q, hq, h⟩ := List.any_eq_true.1 h
   simp only [Bool.and_eq_true, beq_iff_eq, decide_eq_true_eq, List.mem_range] at h hh hq
   obtain ⟨⟨h1, h2⟩, h3⟩ := h
-  have ed : den ((N - 18) / 12 - q) (K - h0) (X 0) e.1 = f.list K ++ 0 :: 0 :: N :: (barL b ++ X 0) := by
+  have ed : den ((N - 18) / 12 - q) (K - h0) 0 (X 0) e.1 = f.list K ++ 0 :: 0 :: N :: (barL b ++ X 0) := by
     rw [h1, begins_den, show h0 + (K - h0) = K by omega,
       show 6 * (2 * ((N - 18) / 12 - q) + 3) + (12 * q + (N - 18) % 12) = N by omega]
   have hc : e.2.2.1 + e.2.2.2 * ((N - 18) / 12 - q) ≤ N / 12 + 14 := by
@@ -230,7 +231,7 @@ theorem phase {f : Front} (hf : f ∈ fronts) (b : Bool) {N K : Nat} (hN : 72 �
 theorem phase_lev {f : Front} (hf : f ∈ fronts) (b : Bool) {N K C : Nat} (hN : 72 ≤ N) (hK : 4 ≤ K) (hC : N / 12 + 14 ≤ C)
     (s : List (Nat × Nat)) (d : Nat) (r : List Nat) :
     ∃ e ∈ rows, ∃ j k, Gos (home (f.list K ++ 0 :: 0 :: N :: (barL b ++ lev s C (d :: r))))
-      (home (den j k (lev s (C - (e.2.2.1 + e.2.2.2 * j)) ((d + 5 * (e.2.2.1 + e.2.2.2 * j)) :: r)) e.2.1)) := by
+      (home (den j k 0 (lev s (C - (e.2.2.1 + e.2.2.2 * j)) ((d + 5 * (e.2.2.1 + e.2.2.2 * j)) :: r)) e.2.1)) := by
   have ⟨e, he, j, k, _, _, h⟩ := phase hf b hN hK (far_lev s C (d :: r)) hC
   refine ⟨e, he, j, k, ?_⟩
   simpa only [bump, hd, List.tail_cons, Nat.mul_zero, Nat.zero_add, Nat.sub_zero, Nat.add_comm (5 * _) d] using h

@@ -10,9 +10,9 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 20 December 2026.",
+ "asof": "Status as of 27 December 2026.",
  "verdict": [
-  "<b>Open, Collatz-like, reduced in Lean to an explicit map.</b> It is a Lean theorem (kernel-checked) that the machine halts from blank tape if and only if the orbit of one configuration under an explicit map G on lists of block lengths halts. The tape is a list of blocks of 1s; the head splits each block in two halves, moving on to the next block when the length is odd and turning back when it is even. It halts exactly when it gets to the right end of the tape and the last block has 2<sup>k</sup> &minus; 1 ones. The orbit has been followed for 2&middot;10<sup>14</sup> applications of G (1.8&middot;10<sup>39</sup> steps of the machine) without a halt."
+  "<b>Open, Collatz-like, reduced in Lean to an explicit map.</b> Lean proves no halt in the first 2&middot;10<sup>26</sup> steps (<code>no_halt_long</code>, <code>native_decide</code>, from the step counts of the map). It is a Lean theorem (kernel-checked) that the machine halts from blank tape if and only if the orbit of one configuration under an explicit map G on lists of block lengths halts. The tape is a list of blocks of 1s; the head splits each block in two halves, moving on to the next block when the length is odd and turning back when it is even. It halts exactly when it gets to the right end of the tape and the last block has 2<sup>k</sup> &minus; 1 ones. The orbit has been followed for 2&middot;10<sup>14</sup> applications of G (1.8&middot;10<sup>39</sup> steps of the machine) without a halt."
  ],
  "halting_odds": {
   "asof": "20 December 2026",
@@ -106,6 +106,12 @@
    "where": "<code>orbit_native</code>, <code>lean/Orbit.lean</code>"
   },
   {
+   "level": "native",
+   "title": "No halt in the first 2&middot;10<sup>26</sup> steps",
+   "text": "<code>lean/Cost.lean</code> (kernel) gives each application of G a lower bound for its steps: a round in which a block of n + 3 ones gives one 1 to each side takes at least 2n + 9 steps (<code>l_round</code>, <code>l_three</code>), so the j rounds of an E node take at least 2bj + 2j(j&minus;1) + 9j (<code>roundsC</code>, <code>G_cost</code>). <code>runC</code> applies G and adds these bounds; <code>runs_of_reachesT</code> turns the total into a run of the machine from blank tape with that many steps and no halt. By <code>native_decide</code> (<code>lean/Long.lean</code>, <code>check_long.sh</code>, compiled code, about 25 minutes) 9&middot;10<sup>9</sup> applications total at least 2&middot;10<sup>26</sup> steps. The bound is within a millionth of the exact counts of <code>c/gs.c</code> (10<sup>8</sup> applications: 4.493084207&middot;10<sup>20</sup> against 4.493084555&middot;10<sup>20</sup>).",
+   "where": "<code>no_halt_long</code>, <code>lean/Long.lean</code>; <code>lean/Cost.lean</code>"
+  },
+  {
    "level": "trusted",
    "title": "No halt in the first 2.6&middot;10<sup>27</sup> steps",
    "text": "The C program <code>c/gs.c</code> follows the same map G with exact step counts (128-bit integers): no halt in the first 2&middot;10<sup>10</sup> applications of G, which is 2,646,836,962,671,316,587,651,578,601 steps of the machine; the tape then holds 8,670,747,376 ones. The map and its step counts are checked against a direct simulation cell by cell for the first 1,500 configurations (<code>py/gmap.py check</code>).",
@@ -139,6 +145,7 @@
  "check": [
   ". /etc/profile.d/lean.sh      # after scripts/setup-lean.sh",
   "holdouts/1RB1RA_1LC1LB_1RE0LD_1RA0LB_---0RF_1RC0RA/lean/check.sh",
+  "holdouts/1RB1RA_1LC1LB_1RE0LD_1RA0LB_---0RF_1RC0RA/lean/check_long.sh    # no_halt_long, about 25 minutes",
   "gcc -O2 -o triage tools/c/triage.c && ./triage 1RB1RA_1LC1LB_1RE0LD_1RA0LB_---0RF_1RC0RA 1000000000",
   "python3 holdouts/1RB1RA_1LC1LB_1RE0LD_1RA0LB_---0RF_1RC0RA/py/rules.py | diff - holdouts/1RB1RA_1LC1LB_1RE0LD_1RA0LB_---0RF_1RC0RA/lean/Rules.lean   # the rules file is current",
   "cd holdouts/1RB1RA_1LC1LB_1RE0LD_1RA0LB_---0RF_1RC0RA && python3 py/leaves.py | diff - lean/Leaves.lean && python3 py/gmap.py check 1500   # the leaf rules are current; the map against the machine",

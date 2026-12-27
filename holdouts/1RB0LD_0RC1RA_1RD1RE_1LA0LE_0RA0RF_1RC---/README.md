@@ -40,6 +40,10 @@ stays covered for about 2.34 million steps of phi, no small case halts in a plai
 about 9e-14 per event for meeting one. Details in
 [that README](../1RB---_1RC1RE_1LD0LE_1RF0LC_0RD0RA_0RB1RD/README.md).
 
+**No halt in the first 10^140,359,000 steps (27 December 2026).** Proved in Lean for all four machines of this table, by leaps
+over 2^27 epochs of the counter (`long47099` in `holdouts/1RB---_1RC1RE_1LD0LE_1RF0LC_0RD0RA_0RB1RD/lean/EpochsRun.lean`; the
+last evaluation trusts the compiler). See [that README](../1RB---_1RC1RE_1LD0LE_1RF0LC_0RD0RA_0RB1RD/README.md).
+
 ## The stack
 
 Whenever the head is in state C at the right end with a 1 to its left, the tape is

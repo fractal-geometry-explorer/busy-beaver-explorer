@@ -28,6 +28,8 @@ snapshot seen). The left end is made of the words `1110`, `11100`, `1100` with a
 
 **Proved in Lean with `native_decide`:**
 
+- **No halt in the first 998,953,811,284,152,454 steps** (`no_halt_far`, `lean/Bound.lean`): 400 rounds of the round program proved in `lean/Round.lean` (kernel only; section "The round program in Lean").
+
 - **No halt in the first 10^7 steps.** The same run, evaluated by compiled code. (`blank_runs_native`, `lean/Blank.lean`)
 
 **Trusted computation (C/Python, not Lean):**
@@ -146,6 +148,24 @@ saturation above) and the right end's own state cannot see that count. The margi
 upward drift, as for the probabilistic cryptids. A proof would need either a structural reason that the middle
 keeps enough doublers ahead of its digits, or a bound on how far a port can get into a digit block together with a
 lower bound on the calls that reach it.
+
+## The round program in Lean (27 December 2026)
+
+`lean/Round.lean` makes the letter system of the sections above a Lean theorem, with step counts, and without a
+list of laws: a law is found by running the machine on a window of the first one to six pieces of the word, in
+which the rest of the tape is never read. Each time the head would enter the rest in state A that is a call `V` on
+the rest; each time it stands in state A on a final `110` of the window that is a port `P` on the rest; the calls are
+applied to the rest afterwards, in order (`crun`, proved by `crun_sound` for every tape on both sides). Runs of k
+calls go through a doubler as 2k calls, through `01110` unchanged and through a digit as a binary addition at once
+(`calls_D`, `calls_o`, `calls_dig`, each from one window run). `ev` evaluates calls on a word and counts the steps,
+`ev_sound` proves it right, and `round` is one round `0^inf C> 0 w -> 0^inf C> 0 w'` (`round_sound`); all kernel
+only. The first round starts at step 54 with `w = 1110 1110 000 01` (`start`), and the round starts it computes
+(54, 229, 820, 1971, 3722, ..., 24288) are those of the direct run.
+
+`lean/Bound.lean`: 400 rounds by compiled evaluation (`native_decide`, about a minute) give **no halt in the first
+998,953,811,284,152,454 steps** (`no_halt_far`). The evaluator takes about 29 million piece steps for the first 400 rounds (as
+`model.py` does), so going much further needs a faster program (`c/rounds.cpp` reaches 100,000 rounds, but it is
+not proved). The kernel alone gets through 40 rounds (1,008,344 steps; 40 s, 5 GB), less than `lean/Blank.lean`.
 
 ## For later
 

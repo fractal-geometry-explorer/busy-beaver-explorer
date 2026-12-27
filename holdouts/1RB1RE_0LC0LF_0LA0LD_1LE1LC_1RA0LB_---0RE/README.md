@@ -54,7 +54,7 @@ It is not an invariant of the rules. Of the 1,500 starts S = [s], V = [] with s 
 these go on to meet it on a pass, for example s = 33. In all 332 the pattern breaks at most four moves after one and the same event, a *contact*: an even run stands directly on
 the bottom run 3, with no single 1s left between them. A contact is an exact equality between two numbers. In the run of this holdout the last contact is
 at move 382, in that of the sister at move 13, and they did no harm. None of the 1,500 starts halts in 20,000 moves (`starts 1500`). That a halt needs a contact is
-seen, not proved.
+seen here, not proved. (It is proved now, with an exact definition of a contact: see "A halt needs a contact, proved".)
 
 **Odds** (heuristic). From move 10^6 on, more than 300,000 levels were pushed in each run, and the number of ones left below the pushed run had at least 2,791 binary digits every
 time. The leftovers look like random numbers of the size of the runs, so a contact has a chance of about 2^-2800 per level by now, falling quickly as the
@@ -65,6 +65,57 @@ of up to five entries) failed in each version tried.
 DeepMind's file on this table (see `OUTSIDE.md`) proves an equivalent rewriting system on small tokens (`segmented_step_sound`), which does not sum
 over whole runs. The rules here were found and proved separately. The earlier token view (a = 10, x = 1000) is worked out in
 [`F10-clusters`](../F10-clusters/README.md); an x there is a 1 followed by a 0 in V.
+
+## Many rules at once, and a far run in Lean (27 December 2026)
+
+`lean/Leap.lean` keeps the first list in runs of equal entries and the second in runs of entries k or of pairs 0, k, and makes many rules at once. Five moves are enough for both holdouts.
+Each is proved for all lists, with a lower bound for the steps of the machine (`move_sound`, kernel only):
+
+| move | what it does |
+|---|---|
+| `plain` | the first k > 0 is used up in one go; then the head goes left, over a whole run of single 1s in one go |
+| `eat` | an even run r with c single 1s behind it, and c pairs 0, 1 on the right: r becomes r + 6c |
+| `grow` | an odd run r with nothing behind it, and c pairs 0, 1: r becomes r + 6c |
+| `levels` | at the end 4, …, 4, 3 of the second list all levels are pushed and all but the first are taken back |
+| `triple` | from S = [4], V = [k, 1, 0, 1, 0, 1, …]: k + 1 is multiplied by 3 and k pairs are used, j times at once (`triples`) |
+
+They are the moves of `py/lists.py`, which were only checked against the plain rules. Now the far run is a theorem:
+
+| | within how many steps there is no halt | |
+|---|---|---|
+| this machine | 2^68 (more than 10^20) | `blank_kernel`, kernel only |
+| | **2^55,380 (more than 10^16,670)** | `blank_native`, `lean/Far.lean`, compiled evaluation |
+| `1RB0LC_1RC1RA_0LD0LF_0LB0LE_1LA1LD_---0RA` | 2^68 | `sister_kernel` |
+| | **2^55,870 (more than 10^16,818)** | `sister_native` |
+
+These are 10,000 moves by the kernel and ten million by compiled code (`lean/check_far.sh`, about 4 minutes). The Lean bound was 10^7 steps before. The number of digits grows in proportion to the number of moves, about
+1.7 digits for 1,000 moves. Whether the rules ever run out is still open.
+
+## A halt needs a contact, proved (27 December 2026)
+
+What the section on the two lists saw in 1,500 starts is now a theorem for all lists (`lean/Contact.lean`, kernel only). Call a run r of the first list *bad to stand on* if
+
+- it is the bottom run and 3 mod 6, or
+- it is not the bottom run, and even.
+
+A **contact** is a stage B with k1 ≥ 2 in which the first run is longer than 2 and stands directly on such a run, with no single 1 between them. The first run is then about to be pushed down onto it.
+
+**The pattern** (`Inv`): below the first run every run is 1 mod 3 (the bottom one 0 or 1 mod 3), and no run longer than 1 stands on a bad one; the first run is 2 mod 3, or 1 mod 6 with a 0 at the front of V (and a
+few cases when it stands alone).
+
+- `inv_step`: from a stage with the pattern there is always a rule, and the next stage has the pattern too, unless the stage is a contact. The reason is short: subtracting 3 keeps a run 1 mod 3, so it never becomes 2, and
+  a run that is 2 mod 3 stays so when it swallows runs that are 1 mod 3.
+- `halt_needs_contact`: **if the machine halts from any stage with the pattern, the rules come to a contact first.**
+- Both real runs have early contacts (after 28 and 573 rules here, after 38 in the partner) and lose the pattern for a while (it is back after 673 and 55 rules). After ten million moves both have it (`invR`, checked on the lists in runs). So:
+
+| | if it halts from blank tape, a contact comes after |
+|---|---|
+| this machine | 2^68 steps (`blank_contact_kernel`, kernel); **2^55,380 steps** (`blank_contact_native`, `lean/Far.lean`) |
+| `1RB0LC_1RC1RA_0LD0LF_0LB0LE_1LA1LD_---0RA` | 2^68 steps (`sister_contact_kernel`); **2^55,870 steps** (`sister_contact_native`) |
+
+A contact needs all the 1s between two long runs to be used up exactly, an equality of two numbers. From move 10^6 on the leftovers had at least 2,791 binary digits (see "Odds" above). It is needed for a halt but not enough: none of the starts [s] tried (s up to 1,500, not divisible by 3)
+halts, although 107 contacts occur among them in 4,000 rules each (103 on the bottom run). So what is open is one question: does either run ever come to a contact again?
+`py/contact.py` tests the pattern on random stages and lists the early contacts.
 
 ## What it does (older view)
 
@@ -104,7 +155,7 @@ The map that was asked for here is found (section "The table as rules on two lis
 ## Status
 
 Open. Lean: the halting configurations (`step_none_iff`), no halt in 10,000 steps by the kernel and in 10,000,000
-by `native_decide` (`lean/Blank.lean`); the rules `ra` and `ri` for all values (`lean/Rules.lean`); the exact rules on two lists and the halting condition (`lean/Lists.lean`). C
+by `native_decide` (`lean/Blank.lean`); the rules `ra` and `ri` for all values (`lean/Rules.lean`); the exact rules on two lists and the halting condition (`lean/Lists.lean`); no halt within 2^55,380 steps (`lean/Leap.lean`, `lean/Far.lean`). C
 (`tools/c/triage.c`): no halt in 1,000,000,000 steps.
 
 ## Pages

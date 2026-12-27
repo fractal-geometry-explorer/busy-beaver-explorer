@@ -2,8 +2,8 @@
  "date": "2026-12-27",
  "prs": [],
  "kind": "computation",
- "title": "1RB0LF_1LC0RB_0LD1LA_0RA1LE_0LA0RA_1LA---: inequalities on three neighbouring groups look enough to rule out a halt",
- "text": "In the large-run model (constants ignored, parities free) convex cones around windows of neighbouring groups are grown under whole unwindings. With two groups they keep growing and allow a halt after 10 steps; with three the growth falls from 20 to at most 3.3 a step from the fifth step on, and the margin to a halt does not change. The cones are not closed yet and the model ignores constants, so the machine and its twin 1RB0LA_0RC1RD_0LD1RE_1LA0RF_0RD0LD_1RD--- stay open.",
+ "title": "1RB0LF_1LC0RB_0LD1LA_0RA1LE_0LA0RA_1LA---: inequalities on three neighbouring groups may be enough to rule out a halt",
+ "text": "In the large-run model (constants ignored, parities free) convex cones around windows of neighbouring groups are grown under whole unwindings. With two groups they keep growing and allow a halt after 10 steps; with three the growth falls from 20 to at most 3.3 a step from the fifth step on, and the margin to a halt does not change. The cones are not closed: a search aimed at the faces a proof needs still finds small escapes in narrow corners. The model also ignores constants, so the machine and its twin 1RB0LA_0RC1RD_0LD1RE_1LA0RF_0RD0LD_1RD--- stay open.",
  "rests": "heuristic computation (floating point)",
  "machines": [
   "1RB0LF_1LC0RB_0LD1LA_0RA1LE_0LA0RA_1LA---",

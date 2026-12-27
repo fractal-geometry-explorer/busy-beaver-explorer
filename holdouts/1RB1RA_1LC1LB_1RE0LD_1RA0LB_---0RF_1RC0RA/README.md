@@ -92,6 +92,12 @@ was 49,151 = `1011111111111111` in binary.
   - `last_block_halts`: from `e fs (2^(k+1) − 1) []` the orbit halts after k + 2 applications.
 - `lean/Orbit.lean`: the orbit does not halt in its first 20,000 applications (kernel) and its first 10^7
   applications (`native_decide`); by the step counts of `c/gs.c` the latter is 5.3·10^17 steps of the machine.
+- `lean/Cost.lean`, `lean/Long.lean` (27 December 2026): step counts on G. A round of a block of n + 3 ones takes at
+  least 2n + 9 steps, so the j rounds of an E node at least `roundT b j = 2bj + 2j(j−1) + 9j` (`roundsC`, `G_cost`);
+  `runC` applies G and adds these bounds, and `runs_of_reachesT` turns the total into a run from blank tape with no
+  halt. **`no_halt_long`** (`native_decide`, `lean/check_long.sh`, compiled code, about 25 minutes): 9·10^9
+  applications total at least 2·10^26 steps, so the machine does not halt in its first 2·10^26 steps (the proved
+  bound was 10^7). The lower bound is within a millionth of the exact counts of `c/gs.c`.
 - `lean/Blank.lean` (generated): the halting configurations; no halt in 10^4 steps (kernel), 10^7 (`native_decide`).
 
 ## Computed (trusted, not proved)

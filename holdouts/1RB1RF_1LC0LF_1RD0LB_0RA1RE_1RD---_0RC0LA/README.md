@@ -572,6 +572,29 @@ types and an old tape of W's only, one combination reads `3.2` and one reads an 
 has to tie the pass type (C or E, set by the deep part) to the reading phase, as the clock episodes of
 `lean/Clock.lean` do for a body of tokens.
 
+### The pass type tied to the reading position (27 December 2026)
+
+The step above needs the groups read from the old tape to lie in `Dset2`, and in the runs some reads do not (`4.1`,
+`5.1`, `6.4`, `7.4`); a `p.1` group in front then makes the next pass an E-pass, which reads differently. Reading alone
+cannot be bounded: one reading position with the wrong pass type reads `3.2`, another an unbounded run of W's. The
+fix is to follow the near groups and the reading position together.
+
+`py/old_read.py` builds the closure. A state is the near groups (the nearest one and every group up to the last one
+outside `Dset2`), the old-tape bits not yet aligned with a group, and the state of the old tape still to be read. The
+old tape is described by a language: converted groups of `Dset2`, digits at least 4 W's apart except in five clusters
+of walls (`3.4 2.3`, `2.3 2.3`, `2.3 2.3 W 3.4`, `2.3 2.3 W 2.1`, `2.3 W^3 2.3 2.3 W 2.1`), then blank cells. Every
+pass type the near groups allow is scanned for every way the old tape can go on. The closure has 221 states. In the
+four known epochs (start A after 11,853 and 94,887,319, start E after 2,210 and 13,988,797) every pass over the first
+20,000 old groups is in one of these states, from the epoch-start fit on (from pass 27 for the last one). The deep part
+behind the near groups never has fewer than 10 groups there, and beyond the epoch start the real old tapes are in
+the language (the five clusters are the only close digits).
+
+`lean/OldRead.lean` (kernel) proves the step: `scanL_sound` (a scan over every continuation of the old tape covers the
+real one), `spass_window` (every pass over near groups, a deep part and a far part is one of the listed outcomes, or
+overflows at the far end), `RS_ok` (the 221 states are closed; 12 s) and `rs_step` (a frame in a state with a nonempty
+deep part goes by one pass to a frame in a state, or overflows). Still open: that the deep part stays nonempty, that
+the frame enters a state after each epoch start, and that later old tapes are in the language.
+
 ### Each epoch start reads only a short window of the old tape (27 December 2026)
 
 At an epoch start the frame is `⟨[], y⟩`: no groups, and the old tape `y` = `00101 010010` followed by the converted
@@ -638,6 +661,8 @@ applies whole sweeps symbolically, so that the run can go beyond 10^11.
   of the four known later epoch starts into the far invariant (`fitXF_spec`, `ep_fit`).
 - `lean/OldTape.lean`: a pass over the old tape keeps the far invariant if the groups it reads lie in `Dset2`
   (`core_pass1`, `core_far`, `xf_step`).
+- `lean/OldRead.lean`, `py/old_read.py`, `py/old_read_emit.py`: the reading position tied to the near groups, 221
+  states (`scanL_sound`, `spass_window`, `RS_ok`, `rs_step`).
 - `py/excursion_moves.py`, `py/excursion_families.txt`, `py/excursion_lean.py`, `py/excursion_fam_lean.py`: the end-move
   catalogue and the generators of `lean/ExcursionRaw.lean` and `lean/ExcursionFam.lean`; `lean/Excursion.lean`,
   `lean/XPass.lean`: the extended pass (`xpass_sound`); `py/xpass.py`: its Python twin, checked against the macro model.

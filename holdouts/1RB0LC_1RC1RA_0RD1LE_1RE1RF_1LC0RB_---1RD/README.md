@@ -51,9 +51,87 @@ A halt needs F reading 0, which the background never offers. Whether some glider
 | trusted | **Excursions follow a binary ruler sequence.** Between consecutive visits of the head to the right end in state B, near 2·10^8 steps, the head turns back after about 900, 15,600, 900, 22,900, 900, 15,600, 900, 28,500, … cells: the ruler sequence of a binary counter, each defect passing the head on every other visit. | `py/analyse.py excursions` |
 | heuristic | **Domains and gliders.** In the defect picture, regions of a different pattern (black wedges) grow at the right end; when one stops growing, it is eaten from its left edge and sends gliders to the left; gliders slow down near the left end. The intervals between counter events grow irregularly (ratios 1.4 to 4). | the picture `pages/holdouts/1RB0LC_1RC1RA_0RD1LE_1RE1RF_1LC0RB_---1RD/defects.png` |
 | heuristic | **Growth shape: exp/sqrt.** Left of the start, the visited part of the tape grows like the logarithm of the step count: each new cell costs a roughly constant factor more time, the signature of a counter or of a Collatz-like map whose values are written on the tape (fitted exponent 0.049). Right of the start it grows like the square root of the step count, the signature of a head sweeping back and forth across the whole tape and adding a cell or a few at the end of each sweep (a bouncer-like shape) (fitted exponent 0.495). | `tools/py/bbtools/triage.py` |
-| open | **Does it halt from blank tape?.** Not known. Next step: Identify the domain types at the right end and their erosion, the gliders they release, and how a glider increments the counter; then accelerate the run event by event. | README.md, Further work |
+| open | **Does it halt from blank tape?.** Not known. Next step: show that newborn breaks at the left end always separate, or find data that brings two together. | README.md, Further work |
 
 Levels: kernel = checked by Lean's kernel; native = Lean with `native_decide`; trusted = a computation in this repository (C or Python) that is not formally verified; heuristic = an argument or an observation of pictures, not a proof.
+
+## Data and breaks: the exact structure (27 December 2026)
+
+This replaces the picture of gliders and domains by exact rules. On almost all of the tape **every other cell is a `1`,
+and the cells between are free bits**. When the head passes over such a stretch it moves the bits by two cells and
+complements them, whatever they are, so a pass out and back changes nothing (`left_pass`, `right_pass`, for every word).
+The background `1110 111110`, the wedge `1110` and most of the "walls" above are only different words of bits.
+
+All that happens, happens at the **breaks**, where the rhythm `1 x 1 x` slips by one cell: two neighbouring `0`s, or
+any even run of `1`s between two `0`s. There are very few: 27 breaks on a tape of 1.2 billion cells. Read with the head
+on the right, the bits behind a break being `e₁ e₂ …`:
+
+| situation | what the head does | Lean (`lean/Breaks.lean`, every `j`) |
+|---|---|---|
+| free right end | turns back; the word gets the bits `1 0` more | `right_end`, `right_trip` |
+| break, then `0^j 1 1 1` | turns back at the break; the break moves right by `j + 2` bits | `break_bounce` |
+| break, then `0^j 1 0` | goes through to the left | `break_pass` |
+| from the left, second bit after the break `1` | goes through to the right | `break_right`, `break_right'` |
+| break whose run of bits ends at another break | **halts** | `breaks_touch_halts` |
+
+Not in Lean: a break followed by `0^j 1 1 0`, the remaining cases from the left, and the left end.
+
+- **Why the ruler sequence.** A break lets the head through at about half of the visits, so the next break to the left is visited half as often and moves half
+  as fast. This is why the distances between the breaks double.
+- **Birth.** When the head gets through all of them it reaches the left end, the unary counter goes up by one, and a new
+  break appears next to it. After the tenth birth the bits beside the counter are always one of two words,
+  in turn (`111|10110110101111` and `10101111|1011011010101011101111`, `|` = break).
+- **Death.** The first break moves faster than the tape grows; when it reaches the right end it disappears and
+  leaves the tape without a break there. This is one wedge cycle.
+
+`c/breaks.cpp` runs only the breaks. It agrees with the plain table on the whole tape at each of 6,000 round trips
+from record 2002 (mode 5: five births, two deaths), and it runs 300,000,000 round trips in 5 minutes without a halt: the tape is then 1,200,002,445 cells long, with 30 births and 27 breaks. That is nine times as many cells as the 2.67·10^15 steps of `c/wrun.cpp` reached.
+
+**Can it halt?** Only if two breaks come close enough, as far as seen: in random data a break alone never halted. Along the run the breaks move apart.
+A finite proof was looked for and not found: the bits between the breaks become irregular as breaks pass over them, so
+the set of words of a fixed length did not stay closed (it kept growing until the search was stopped), and in a long stretch `(10)^n` a break that arrives
+in the wrong phase jumps across the whole stretch in one visit. New breaks start 3 to 22 bits apart, so births are the
+likeliest place for a halt; the next section shows that they are orderly.
+
+```sh
+g++ -O2 -o /tmp/breaks holdouts/1RB0LC_1RC1RA_0RD1LE_1RE1RF_1LC0RB_---1RD/c/breaks.cpp
+/tmp/breaks 2002 6000 5           # 1 s: compares with the plain table
+/tmp/breaks 2002 30000000 1       # 30 s, 120 MB
+/tmp/breaks 2002 8000000 3 6000   # 25 s: births on a shortened tape
+```
+
+## The left end evolves on its own (27 December 2026)
+
+Observed with `c/breaks.cpp`, reproduced by `py/left_end.py` (45 s); nothing in this section is proved.
+
+- **It forgets the data on its right.** On a tape kept short by cutting it at the right and writing random words of
+  `10`, `110` and `1110` there, three different choices of random data gave the same first 762 letters beside the
+  left-end counter at every one of 1,923 births. The real run (25 births in 30,000,000 round trips) has the same births as
+  the shortened one, on at least the first 900 letters printed. So the shortened tape shows what the left end of the
+  real machine will do later: **15,806 births without a halt**, where the real run has had 30.
+- **It repeats, with periods that double.** Bits and breaks beside the counter, by distance:
+
+| first letters | repeat every | from birth |
+|---:|---:|---:|
+| 20 | 2 births | 3 |
+| 40 | 4 | 14 |
+| 54 | 8 | 20 |
+| 60 | 16 | 53 |
+| 80 | 32 | 259 |
+| 130 | 32 | 354 |
+| 200 | 64 | 636 |
+| 250 | 64 | 888 |
+
+So close to the counter two breaks never meet, as far as this periodicity goes on. Further out, a break could only
+catch up with the next one by the jump over a stretch `(10)^n`. Such stretches become about half as frequent with every
+further `10` (longest seen within 800 letters: 13), while the gaps there are more than 160 bits.
+
+**What a proof would need.** The periods double without an end, and the number of different words of 48 bits keeps
+growing with the distance, so neither one period nor one finite set of words is enough; the doubling itself would have to be
+proved, by induction over the distance.
+
+*Correction:* an earlier version counted 52,054 births on shortened tapes of four lengths. They are the same births,
+seen up to four times; the longest of these runs has 15,806.
 
 ## The wedge at the right end triples each cycle (23 December 2026)
 
@@ -172,7 +250,7 @@ section adds is that the unknown is a bounded correction per domain on top of an
 
 ## Further work
 
-Identify the domain types at the right end and their erosion, the gliders they release, and how a glider increments the counter; then accelerate the run event by event.
+Prove the doubling of periods at the left end (see "The left end evolves on its own"), or find data that brings two of them together (see "Data and breaks").
 
 ## First look
 

@@ -10,9 +10,9 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 25 December 2026.",
+ "asof": "Status as of 27 December 2026.",
  "verdict": [
-  "<b>Open, and probably never halting.</b> The table is decoded: the tape is two lists of numbers, runs of 1s left of the head and runs of <code>10</code> from the head on, and Lean's kernel proves exact rules for them. <b>The machine halts exactly when these rules run out</b>, which happens when a pass over an odd run meets a run of exactly two 1s. Followed with big numbers, the rules do not run out in more than 10<sup>9,153</sup> steps."
+  "<b>Open, and probably never halting.</b> The table is decoded: the tape is two lists of numbers, runs of 1s left of the head and runs of <code>10</code> from the head on, and Lean's kernel proves exact rules for them. <b>The machine halts exactly when these rules run out</b>, which happens when a pass over an odd run meets a run of exactly two 1s. Lean proves that they do not run out in the first 10<sup>16,670</sup> steps. Lean also proves what a halt would need: a <em>contact</em> of two long runs with no single 1 between them, after those steps."
  ],
  "halting_odds": {
   "asof": "25 December 2026",
@@ -22,7 +22,7 @@
   "outlook": "negligible",
   "route": "proof",
   "target": "exact",
-  "model": "Exact rules on two lists of numbers (Lean). A halt needs a pass over an odd run to meet a run of exactly two 1s. In all tests that seems to need a contact first: an even run directly on the bottom run, an exact equality of two numbers. From move 10^6 on the leftovers always had at least 2,791 binary digits, and they grow.",
+  "model": "Exact rules on two lists of numbers (Lean). A halt needs a pass over an odd run to meet a run of exactly two 1s. Lean proves that this needs a contact first: an even run directly on the bottom run, an exact equality of two numbers. From move 10^6 on the leftovers always had at least 2,791 binary digits, and they grow.",
   "proof": "Prove that a halt needs a contact, then exclude contacts: a question about 3/2-like maps on several numbers of similar size. The mod 3 pattern of the two runs is not an invariant of the rules.",
   "basis": "holdouts/1RB1RE_0LC0LF_0LA0LD_1LE1LC_1RA0LB_---0RE/lean/Lists.lean (halts_iff), py/lists.py run 60 and starts 1500",
   "confidence": "medium"
@@ -41,6 +41,30 @@
    "where": "<code>halts_blank_iff</code>, <code>holdouts/1RB1RE_0LC0LF_0LA0LD_1LE1LC_1RA0LB_---0RE/lean/Lists.lean</code>"
   },
   {
+   "level": "kernel",
+   "title": "A halt needs a contact of two long runs",
+   "text": "A pattern of remainders mod 3 and mod 2 in the lists is kept by every rule, and with it there is always a rule, unless there is a <em>contact</em>: the first run, longer than 2, is pushed down while it stands directly on an even run or, at the bottom, on a run that is 3 mod 6. So from any stage with the pattern the machine can halt only after a contact. The real run has the pattern again after its early contacts: if it halts from blank tape, a contact comes after more than 2<sup>68</sup> steps.",
+   "where": "<code>inv_step</code>, <code>halt_needs_contact</code>, <code>blank_contact_kernel</code>, <code>holdouts/1RB1RE_0LC0LF_0LA0LD_1LE1LC_1RA0LB_---0RE/lean/Contact.lean</code>"
+  },
+  {
+   "level": "native",
+   "title": "The contact would come after more than 10<sup>16,670</sup> steps",
+   "text": "After ten million moves (2<sup>55,380</sup> steps) the pattern holds, checked by compiled code. So a halt needs a contact after that.",
+   "where": "<code>blank_contact_native</code>, <code>holdouts/1RB1RE_0LC0LF_0LA0LD_1LE1LC_1RA0LB_---0RE/lean/Far.lean</code>"
+  },
+  {
+   "level": "native",
+   "title": "No halt in the first 10<sup>16,670</sup> steps (Lean)",
+   "text": "A program makes many of the exact rules at once, with big numbers. Lean's kernel proves that each of its moves follows the machine and never counts too many steps; ten million moves from blank tape are evaluated by compiled code. That is more than 2<sup>55,380</sup> steps.",
+   "where": "<code>blank_native</code>, <code>holdouts/1RB1RE_0LC0LF_0LA0LD_1LE1LC_1RA0LB_---0RE/lean/Far.lean</code>; <code>Leap.lean</code>, <code>move_sound</code>"
+  },
+  {
+   "level": "kernel",
+   "title": "No halt in the first 10<sup>20</sup> steps",
+   "text": "The same program, 10,000 moves evaluated by the kernel itself: more than 2<sup>68</sup> steps, without trust in a compiler.",
+   "where": "<code>blank_kernel</code>, <code>holdouts/1RB1RE_0LC0LF_0LA0LD_1LE1LC_1RA0LB_---0RE/lean/Leap.lean</code>"
+  },
+  {
    "level": "trusted",
    "title": "No halt in the first 10<sup>9,153</sup> steps (by the rules)",
    "text": "The rules followed for a minute with big numbers, long chains taken in one move. The longest run of 1s then has 4,576 decimal digits. The plain rules agree with the machine cell by cell on 300 random tapes (6,995 rules, 36 halts), and the big-number version with the plain rules on 24,000 moves.",
@@ -48,7 +72,7 @@
   },
   {
    "level": "trusted",
-   "title": "A pattern mod 3 that keeps the halt away, but is not an invariant",
+   "title": "How often the pattern breaks, on 1,500 starts",
    "text": "In both holdouts with this table, from rule 16 on, only runs that are 2 mod 3 were pushed down in S (outside the bottom of the list), so no deeper run was 2 mod 3 and none could be the run of two 1s that a halt needs. The rules alone do not force this: 332 of the 1,500 starts S = [s] with s up to 1,500 break the pattern. In all 332 it breaks at most four moves after a <em>contact</em>: an even run stands directly on the bottom run 3, an exact equality of two numbers. This machine's own run has its last contact at move 382. None of the 1,500 starts halts in 20,000 moves.",
    "where": "<code>python3 holdouts/1RB1RE_0LC0LF_0LA0LD_1LE1LC_1RA0LB_---0RE/py/lists.py starts 1500</code>, <code>run 60</code>"
   },
@@ -245,6 +269,6 @@
    }
   ]
  },
- "summary": "Two lists of numbers, runs of 1s left of the head and runs of 10 from the head on, with exact rules proved in Lean. The machine halts exactly when a pass over an odd run meets a run of exactly two 1s. No halt in more than 10^9,153 steps by the rules; a halt seems to need an exact equality between numbers with thousands of binary digits.",
+ "summary": "Two lists of numbers, runs of 1s left of the head and runs of 10 from the head on, with exact rules proved in Lean. The machine halts exactly when a pass over an odd run meets a run of exactly two 1s. No halt in more than 10^16,670 steps (Lean); a halt needs (Lean) a contact of two long runs, an exact equality between numbers with thousands of binary digits.",
  "decision": "open"
 }

@@ -96,6 +96,20 @@ more than 2^81352 steps (`halt_time145615_kernel`, 100,000 events, `decide +kern
 2^1221241 (`halt_time145615_native`, 1,500,000 events, `lean/StackTimeNative.lean`, `lean/check_big.sh`, 140 s).
 That machine's open "nested-remnant" case of its 10m/3 map is phi's carry through a level of two ones (its README).
 
+**Whole epochs, and leaps over 2^d of them (27 December 2026, `lean/Epochs.lean`, kernel).** An epoch starts at a stack
+`(x, 3) :: P`, a counter of x ones above a word P. `epoch` is the map to the next such stack, built from phi's cases.
+`epoch_shift`: 3z more ones at the start give 10z more at the end and the same new word. So `3^k z` more ones give
+`10^k z` more after k epochs (`iter_shift`), and `leap` makes 2^d epochs by splitting the counter as `y + 3^k z`, with k
+half of the epochs, and working on y only (`leap_spec`). The time needed grows about in step with the number of digits,
+where the step by step map needs its square. With the time of the trips (`trips_time`: k + 1 trips take at least
+15 k (k + 1) steps) the four machines of this table get
+
+> **no halt in the first 10^140,359,000 steps** (`long78977`, `long47099`, `long116343`, `long145615` in
+> `lean/EpochsRun.lean`; 2^27 = 134,217,728 epochs each).
+
+The maps and their laws are checked by the kernel; the evaluation is `native_decide`, which trusts the compiler
+(`lean/check_big.sh`, about seven minutes for the four). It bounds the halting time and decides nothing.
+
 **The small cases (`py/smallcases.py`).** The uncovered stacks the random-residue model meets first are level 1 =
 (2, huge) over a short level (2, c), c <= 5 (`first`). For a passed level with c = 5 (or c = 4, 3, 2 over a bottom
 that makes a trip) the machine still follows phi's formulas, the rebuilt level getting zero ones: `widen` lowers

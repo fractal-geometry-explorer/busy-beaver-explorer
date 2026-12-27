@@ -1,0 +1,19 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "lean",
+ "title": "Nine machines: no halt within 10^15 steps",
+ "text": "Lean now follows the nine open machines with one core from defect to defect with the rules proved before, and checks that eight of them make 10^15 steps from blank tape without a halt, and the ninth, 1RB---_1RC1RB_1LD0RB_1LE0LD_0LF0LC_1LA1RA, 10^14. The Lean bounds so far were 10^12 steps, and 10^8 for 1RB0RA_1RC0RF_0RD1LE_0LE---_1LF1LE_1RA0LC. All nine stay open.",
+ "rests": "Lean; the program is proved by the kernel, its evaluation uses compiled code (native_decide)",
+ "machines": [
+  "1RB0LF_1RC0RB_0RD0RA_1RE1LE_1RF---_1LA1LF",
+  "1RB1RA_1LC0RA_1LD0LC_0LE0LB_1LF1RF_1LA---",
+  "1RB0RA_1RC0RF_1RD1LE_1RE---_1LF1LE_1RA0LE",
+  "1RB1LC_1RC---_1LD1LC_1RE0LC_1RF0RE_1RA0RD",
+  "1RB1LD_1LC---_1RE0LD_1LC1LD_1RF0RE_1RA0RC",
+  "1RB0RD_1RC1LE_1LD---_1RF0LE_1LD1LE_1RA0RF",
+  "1RB---_1RC1RB_1LD0RB_1LE0LD_0LF0LC_1LA1RA",
+  "1RB0LF_1RC0RB_0RD0RA_1RE0LD_1LF---_1LA1LF",
+  "1RB0RA_1RC0RF_0RD1LE_0LE---_1LF1LE_1RA0LC"
+ ]
+}

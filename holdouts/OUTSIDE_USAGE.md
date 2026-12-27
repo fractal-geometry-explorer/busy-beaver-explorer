@@ -30,11 +30,11 @@ Ordered by how much further DeepMind says it got. On the first 5 that is more th
 | `1RB1LD_1RC0RC_1LD0RE_0LB0LA_0RF1LA_---1RC` | no | no | no | 10^9.8 | - | 10^0.9 |
 | `1RB0RB_0LC0RA_1LE1LD_0LE---_1LF0LC_1RA1LB` | no | no | no | 10^15.0 | - | 10^5.9 |
 | `1RB0RE_1LC1RD_1LD0LD_0RE0LC_1RA1RF_0RA---` | no | no | no | 10^16.0 | - | 10^6.0 |
-| `1RB---_1RC1RB_1LD0RB_1LE0LD_0LF0LC_1LA1RA` | no | no | no | 10^12.7 | - | 10^2.7 |
-| `1RB1RA_1LC0RA_1LD0LC_0LE0LB_1LF1RF_1LA---` | no | no | no | 10^13.6 | - | 10^3.3 |
 | `1RB1RF_1RC0RA_1LD1RE_1LE0LE_0RA0LD_0RB---` | no | no | no | 10^16.0 | - | 10^5.4 |
-| `1RB1LC_1RC---_1LD1LC_1RE0LC_1RF0RE_1RA0RD` | no | no | no | 10^14.4 | 8,388,608 sweeps | 10^3.5 |
+| `1RB---_1RC1RB_1LD0RB_1LE0LD_0LF0LC_1LA1RA` | no | no | no | 10^14.0 | - | 10^2.7 |
 | `1RB1RD_0RC0RD_0LD1LE_1LC0RB_1LF---_1LA0LE` | no | no | no | 10^22.8 | - | 10^11.4 |
+| `1RB1LC_1RC---_1LD1LC_1RE0LC_1RF0RE_1RA0RD` | no | no | no | 10^15.0 | 8,388,608 sweeps | 10^3.5 |
+| `1RB1RA_1LC0RA_1LD0LC_0LE0LB_1LF1RF_1LA---` | no | no | no | 10^15.0 | - | 10^3.3 |
 | `1RB0RA_1RC0RF_1RD1LE_1RE---_1LF1LE_1RA0LE` | no | no | no | 10^15.3 | 51,478 sweeps | 10^3.4 |
 | `1RB0LF_1RC0RB_0RD0RA_1RE1LE_1RF---_1LA1LF` | no | no | no | 10^15.5 | 51,488 sweeps | 10^3.5 |
 | `1RB0RA_0LC0RF_0LB1RD_1LE---_1RA0LF_1LE0RC` | no | no | no | 10^40.8 | 8,253 sweeps | 10^28.6 |
@@ -93,7 +93,7 @@ Ordered by how much further DeepMind says it got. On the first 5 that is more th
 | `1RB1LA_0LC0RE_1LD1LB_1RE1LF_1RC0RA_0RC---` | no | no | no | 10^5,723 | 10,000,000 sweeps | 10^293.6 |
 | `1RB1LC_1LC0RD_0LE1LA_---1RA_1RF0LA_0RF0RB` | no | no | no | 10^8,000 | 499,245 rounds | 10^1,687 |
 | `1RB1RF_1RC0RE_1LD0RB_1RE0LC_1RA0LE_0RC---` | no | no | no | 10^11.0 | 10^7500 steps | 10^188.1 |
-| `1RB0LC_1RC1RA_0LD0LF_0LB0LE_1LA1LD_---0RA` | no | no | no | 10^8,725 | - | 10^403.8 |
+| `1RB0LC_1RC1RA_0LD0LF_0LB0LE_1LA1LD_---0RA` | no | no | no | 10^16,818 | - | 10^403.8 |
 | `1RB0LD_1RC---_0RD0RE_1LE0RF_0LA0LD_1RD0RB` | no | no | no | 10^20,673 | 100,000,008 rounds | 10^3,860 |
 | `1RB0RE_1LC1RA_1LD0LC_1LA0LA_1RA0RF_0RA---` | no | no | no | 10^21,241 | - | 10^3,865 |
 | `1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC0LF_0LC---` | no | no | no | 10^22,682 | - | 10^753.5 |
@@ -105,15 +105,15 @@ Ordered by how much further DeepMind says it got. On the first 5 that is more th
 | `1RB1RE_1LC0RF_1LA0LD_1LE1LC_0RA0LC_1RA---` | no | no | no | 10^70,169 | 205,632 overflows | 10^46.9 |
 | `1RB0LA_0RC1RD_0LD1RE_1LA0RF_0RD0LD_1RD---` | no | no | no | 10^78,596 | - | 10^5,826 |
 | `1RB0LF_1LC0RB_0LD1LA_0RA1LE_0LA0RA_1LA---` | no | no | no | 10^90,539 | - | 10^5,029 |
-| `1RB1RE_1LC0LE_1RD0LB_0RA1RC_0RC0RF_1RA---` | no | no | no | 10^324,704 | 8,000 epochs | 10^117,785 |
-| `1RB0RE_1LC0RA_0LD1LB_1LA1LE_0LB0LF_1LD---` | no | no | no | 10^324,380 | 61,963 phases | 10^104,813 |
-| `1RB0LC_1RC1RE_1LA0LD_0RB0RA_1RB1RF_1RD---` | no | no | no | 10^301,751 | 100,000,000 phases | 10^62,177 |
-| `1RB0LD_0RC1RA_1RD1RE_1LA0LE_0RA0RF_1RC---` | no | no | no | 10^322,059 | 37,692 epochs | 10^62,037 |
-| `1RB---_0RC0RE_1RD1RF_1LE0LB_1RC0LD_1RC1RA` | no | no | no | 10^299,748 | 100,000,000 phases | 10^9,822 |
-| `1RB1RD_1LC0LE_1RA0LB_1RA1RF_0RA0RC_1RE---` | no | no | no | 10^299,821 | 100,000,000 phases | 10^9,093 |
 | `1RB0LF_0RC1RD_0LD0RA_1RC0RE_1RF---_1LA0LB` | no | no | no | 10^756,304 | - | 10^3,303 |
 | `1RB1LC_1LC0RD_0LE1LA_0RF1RA_1LA0LA_---0RB` | no | no | no | 10^1,000,003 | - | 10^1,261 |
 | `1RB1LD_0RC1RC_1RD0RE_0LA0LF_0RF---_1RA1LA` | no | no | no | 10^1,085,600 | 3,082,551 rounds | 10^2,321 |
+| `1RB0LC_1RC1RE_1LA0LD_0RB0RA_1RB1RF_1RD---` | no | no | no | 10^114,345,000 | 100,000,000 phases | 10^62,177 |
+| `1RB---_0RC0RE_1RD1RF_1LE0LB_1RC0LD_1RC1RA` | no | no | no | 10^114,345,000 | 100,000,000 phases | 10^9,822 |
+| `1RB1RD_1LC0LE_1RA0LB_1RA1RF_0RA0RC_1RE---` | no | no | no | 10^114,345,000 | 100,000,000 phases | 10^9,093 |
+| `1RB1RE_1LC0LE_1RD0LB_0RA1RC_0RC0RF_1RA---` | no | no | no | 10^140,359,000 | 8,000 epochs | 10^117,785 |
+| `1RB0RE_1LC0RA_0LD1LB_1LA1LE_0LB0LF_1LD---` | no | no | no | 10^140,359,000 | 61,963 phases | 10^104,813 |
+| `1RB0LD_0RC1RA_1RD1RE_1LA0LE_0RA0RF_1RC---` | no | no | no | 10^140,359,000 | 37,692 epochs | 10^62,037 |
 
 ## Cited but not run
 
@@ -122,7 +122,7 @@ Ordered by how much further DeepMind says it got. On the first 5 that is more th
 | `1RB---_1LC0LD_1RD0LB_0RF1RE_1RF0RA_0LE0RC` | no | no | no | 10^756,976 | - | 10^3,358 |
 | `1RB---_1LC0RF_1RF0LD_0LE1LC_0RC0LC_1RB0RA` | no | no | no | 10^13.0 | - | 10^1.1 |
 | `1RB---_1RC0LD_0LB0RE_1LB1LC_1RD1RF_1RD1RA` | no | no | no | 10^21.8 | 10^649 cells of tape | 10^2,469 |
-| `1RB---_1RC1RE_1LD0LE_1RF0LC_0RD0RA_0RB1RD` | no | no | no | 10^324,389 | 3,000 phases | 10^81,275 |
+| `1RB---_1RC1RE_1LD0LE_1RF0LC_0RD0RA_0RB1RD` | no | no | no | 10^140,359,000 | 3,000 phases | 10^81,275 |
 | `1RB0LB_1RC1LC_1LD1RE_---0LA_1LE0RF_1RA0LF` | no | no | no | 10^18.5 | - | 10^0.7 |
 | `1RB0LB_1RC1LC_1LD1RE_---0LA_1RE0RF_1RA0LF` | no | no | no | 10^18.0 | - | 10^1.0 |
 | `1RB0LB_1RC1LE_1LD0RF_---1LB_0LA0LC_1LB1RA` | no | no | no | 10^11.6 | - | not given |
@@ -133,7 +133,7 @@ Ordered by how much further DeepMind says it got. On the first 5 that is more th
 | `1RB0LC_1RC0RF_1LA0LD_0LE0RA_0RB1LD_0LA---` | no | no | no | 10^57.0 | 77,075,018,636 rounds | 10^10.2 |
 | `1RB0LD_0RC0RF_1LD0RB_1LE---_0LA0LB_0LE0RA` | no | no | no | 10^25,469 | - | 10^13,855 |
 | `1RB0LE_0RC---_1RD0LA_1RE0RA_1LC0LF_0RC1LC` | no | no | no | 10^15.8 | - | 10^8.3 |
-| `1RB0LE_0RC0RA_1RD1RB_0LA0RB_1LF---_1LD1LF` | no | no | no | 10^10.5 | 11,250 rounds | 10^3.0 |
+| `1RB0LE_0RC0RA_1RD1RB_0LA0RB_1LF---_1LD1LF` | no | no | no | 10^11.0 | 300,000 sweeps | 10^3.0 |
 | `1RB0LE_1RC---_0RD0RE_1LE0RB_0LA0LF_0RC0LD` | no | no | no | 10^25,144 | - | 10^14,556 |
 | `1RB0LE_1RC1RF_1RD0RA_1LE0RC_1LC0LD_0RD---` | no | no | no | 10^2,573 | - | 10^55.7 |
 | `1RB0LF_0LC1LB_0RD1LA_1RE0RA_---1RD_1RC1LF` | no | no | no | 10^13.3 | 23,762 laps | 10^23.8 |
@@ -142,7 +142,7 @@ Ordered by how much further DeepMind says it got. On the first 5 that is more th
 | `1RB0RC_1LC0LD_1RA0LB_1LE0RA_1LB1LF_0LC---` | no | no | no | 10^2,602 | 6,000 rounds | 10^90.3 |
 | `1RB0RC_1LC0RB_1RE1LD_0LB0LF_---0RA_1LB1LD` | no | no | no | 10^13.0 | 406,479 turns | not given |
 | `1RB0RE_1LC---_0RA0LD_1LC1LD_1RF0LA_1RC1RE` | no | no | no | 10^15.0 | - | 10^2.6 |
-| `1RB0RE_1LC0RA_1LA1LD_1LC1LF_0LC0LB_1LE---` | no | no | no | 10^299,809 | 100,000,000 phases | 10^40,443 |
+| `1RB0RE_1LC0RA_1LA1LD_1LC1LF_0LC0LB_1LE---` | no | no | no | 10^114,345,000 | 100,000,000 phases | 10^40,443 |
 | `1RB0RE_1LC0RE_1LA1LD_0LB1LF_1RC1RA_1LB---` | no | no | no | 10^176.9 | 3,400 rebuilds | 10^123.8 |
 | `1RB0RE_1LC1LF_1RA1LD_0LB---_1RF1LE_0LB0RA` | no | no | no | 10^503.0 | 3,410 sweeps | 10^332.1 |
 | `1RB0RE_1RC0RF_1LD1RA_1LB1LD_1RA1LB_---0LD` | no | no | no | 10^11,817,000 | 33,554,432 phases | 10^5,411 |
@@ -160,7 +160,7 @@ Ordered by how much further DeepMind says it got. On the first 5 that is more th
 | `1RB1RC_1LC0RE_1LD0LB_1RA1LC_1RA0RF_---1RE` | no | no | no | 10^18.9 | 400,000 sweeps | 10^5.2 |
 | `1RB1RC_1LC0RE_1LD0LB_1RA1LC_1RA1RF_---1RD` | no | no | no | 10^73.4 | 400,000 sweeps | 10^57.6 |
 | `1RB1RD_1LC0LE_1RA0LB_1RB---_0LF0RC_0RA1LE` | no | no | no | 10^57.0 | 77,075,018,896 rounds | 10^9.2 |
-| `1RB1RE_0LC0LF_0LA0LD_1LE1LC_1RA0LB_---0RE` | no | no | no | 10^9,153 | - | 10^359.0 |
+| `1RB1RE_0LC0LF_0LA0LD_1LE1LC_1RA0LB_---0RE` | no | no | no | 10^16,670 | - | 10^359.0 |
 | `1RB1RE_0LC1RF_---1LD_1LE0LD_1LA1LB_1RF0RA` | no | no | no | 10^16.0 | - | 10^11.8 |
 | `1RB1RE_1LC0LD_1RA0LD_1LA1LB_0RC1RF_1RC---` | no | no | no | 10^177.7 | 3,199 rebuilds | 10^140.6 |
 | `1RB1RE_1LC0RA_---1LD_1LA0LF_0LB0LC_1RB0LB` | no | no | no | 10^13.0 | 11,584 sweeps | not given |

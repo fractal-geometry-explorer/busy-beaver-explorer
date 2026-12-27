@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "lean",
+ "title": "Two list machines: a halt needs a contact",
+ "text": "The open machines 1RB1RE_0LC0LF_0LA0LD_1LE1LC_1RA0LB_---0RE and 1RB0LC_1RC1RA_0LD0LF_0LB0LE_1LA1LD_---0RA share one table and exact rules on two lists of numbers. Lean now proves for all lists that a pattern of remainders is kept, and with it the machine runs on, unless a contact happens: a long run is pushed down directly onto another one of the wrong remainder, with no single 1 left between them. If either machine halts, such a contact comes after more than 10^16,670 steps. What is left is one question: does a contact ever come again? Both stay open.",
+ "rests": "Lean kernel for the pattern and the theorem; compiled code (native_decide) for the long run",
+ "machines": [
+  "1RB1RE_0LC0LF_0LA0LD_1LE1LC_1RA0LB_---0RE",
+  "1RB0LC_1RC1RA_0LD0LF_0LB0LE_1LA1LD_---0RA"
+ ]
+}

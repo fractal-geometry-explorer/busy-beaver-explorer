@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "progress",
+ "title": "1RB0LC_1RC1RA_0RD1LE_1RE1RF_1LC0RB_---1RD: the left end repeats, with periods that double",
+ "text": "The breaks born at the left end evolve independently of the data on their right, and the first 20, 40, 54, 60, 80 and 200 letters beside the counter repeat every 2, 4, 8, 16, 32 and 64 births. On a shortened tape 15,806 births passed without a halt, where the real run has had 30. This suggests that breaks never meet; it is not proved. An earlier count of 52,054 births counted the same births up to four times.",
+ "rests": "simulation (c/breaks.cpp, py/left_end.py); nothing here is proved",
+ "machines": [
+  "1RB0LC_1RC1RA_0RD1LE_1RE1RF_1LC0RB_---1RD"
+ ]
+}

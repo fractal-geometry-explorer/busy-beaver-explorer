@@ -161,6 +161,12 @@
    "where": "<code>ep_fit</code>, <code>lean/TailInv.lean</code>; <code>xf_step</code>, <code>lean/OldTape.lean</code>"
   },
   {
+   "level": "kernel",
+   "title": "The pass type tied to the reading position",
+   "text": "While an epoch reads the old tape, Lean follows the near groups and the reading position together: with the old tape described by a language (groups of the deep set, digits at least 4 W's apart except five wall clusters, then blanks), 221 states are closed, and a pass from any of them with a nonempty deep part leads to one of them or overflows at the far end. Every pass of the four known epochs over their first 20,000 old groups is in one of these states from the epoch-start fit on, and their old tapes are in the language beyond the start. Still open: that the deep part stays nonempty, that the frame enters a state after each epoch start, and that later old tapes are in the language.",
+   "where": "<code>scanL_sound</code>, <code>spass_window</code>, <code>RS_ok</code>, <code>rs_step</code>, <code>lean/OldRead.lean</code>"
+  },
+  {
    "level": "open",
    "title": "Does it halt from blank tape?",
    "text": "Not known. The machine halts only when state F reads a 1. The sweeps and turns proved in Lean never do; a halt could only come from the work at the left turn, on the counter, whose exact rule has not been found. <b>Next step (5 December 2026).</b> Its run is step for step the run of 1RB---_0RC1RA_1RD1RF_1LE0LF_1RB0LD_0RE0LC (<code>holdouts/related.json</code>), and both got DeepMind's one-sided word-stack reduction (PR 68, compiled here on 5 December). Find the counter's rule in that reduced system: the separators cycle through four 6-cell digits, so the counter is a base-4 odometer on the stack, and the halt (F reading a 1) can only come from the left turn. Proving the twin relation (<code>tools/py/syncpair.py</code>) would turn the two questions into one.",

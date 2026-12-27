@@ -57,7 +57,7 @@ outcomes are more varied (`(00101)^2 …`, `(0010100)^2 …`); those are the nex
 machine started in another state; these rules hold there in mirror image.
 
 The twin's README has the most promising line for both (24 to 27 December 2026): a halt needs one run length to use up
-another, and inequalities on three neighbouring groups of runs look enough to rule that out when constants are ignored.
+another, and inequalities on three neighbouring groups of runs may be enough to rule that out when constants are ignored.
 Not proved.
 
 ## What is proved

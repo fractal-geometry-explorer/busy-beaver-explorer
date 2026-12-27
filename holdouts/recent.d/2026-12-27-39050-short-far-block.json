@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "lean",
+ "title": "1RB0RE_1LC0LE: what happens when the far block runs out of words",
+ "text": "The proved endings of a phase needed enough words at the far end of the tape. Lean now also proves the case where these run out in the middle of a phase: after at most four passes plain words stand there again, so the words on both sides of the last separator count together. The machine stays open.",
+ "rests": "kernel",
+ "machines": [
+  "1RB0RE_1LC0LE_---1LD_1LE1LB_1RA0LF_0RD1LA"
+ ]
+}

@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "bound",
+ "title": "1RB1RA_1LC1LB_1RE0LD_1RA0LB_---0RF_1RC0RA: no halt in 2·10^26 steps, proved",
+ "text": "Lean already proved that this machine halts if and only if the orbit of the block map G halts. Now each application of G carries a lower bound for its steps (each round of a block of n + 3 ones takes at least 2n + 9 steps), and a compiled run of 9·10^9 applications proves no halt in the first 2·10^26 steps. The proved bound was 10^7.",
+ "rests": "native",
+ "machines": [
+  "1RB1RA_1LC1LB_1RE0LD_1RA0LB_---0RF_1RC0RA"
+ ]
+}

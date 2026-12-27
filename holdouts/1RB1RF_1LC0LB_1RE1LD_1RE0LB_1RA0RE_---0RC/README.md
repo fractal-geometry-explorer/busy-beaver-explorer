@@ -621,6 +621,26 @@ block starts behind it with a new small counter, which is the old form one level
 `1RB0RA_1RC1RF_1LD0LC_1RA1LE_1RA0LC_---0RD` halts, and 0 of 201 and 0 of 150 of the other two machines. Every later filling has
 new leading digits, so each may be another chance to halt. Details: [`tools/trio/`](../../tools/trio/README.md#when-the-long-block-fills-up).
 
+### The first twelve cells right of the seam, in Lean (27 December 2026)
+
+[`Prefix3.lean`](../../tools/trio/lean/Prefix3.lean) (kernel only) proves that from width 2 on the twelve cells right of the
+seam divide the clock's visits by three, for every width: of the `3 * 2^k` visits in `A`, every third goes on twice in `E`;
+of the `3 * 2^k` visits in `E`, two of each three go on in `F`. So the machine never halts if the tape behind them,
+`1001 1001 1001 1` after 508 steps, answers `2 * 2^k` visits in `E` and then `2 * 2^k` in `F`, each coming back in `C`
+(`machine3_of_answers`).
+
+[`Digits3.lean`](../../tools/trio/lean/Digits3.lean) (kernel only) peels off the next four words, a block of three base-3
+digits and a top digit, for every width: `E` visits count in it and pass on one look in `C` per 27, `F` visits wipe it within
+six visits and then each go on as two visits in `E`. So the machine never halts if the tape behind, `0011 0001 0001`
+after 1,998 steps, answers an explicit word `sched (2^k)` of looks and `E` visits in every width, each coming back in `B`
+(`machine3_of_sched`).
+
+[`Block3.lean`](../../tools/trio/lean/Block3.lean) (kernel only) peels off the next four words, four base-3 digits
+`0011 0001 0111`, for every width from 7 on: `E` visits count in them and pass on one `E` per 81, looks wipe them within
+eight looks and then go on unchanged. So the machine never halts if the tape behind, `0110 0110 0000 0110 1100 0100 1100 01`
+after 48,182 steps, answers an explicit word `sched3 (2^k)` in every width (`machine3_of_sched3`). That fourth layer, where
+the long block grows, is open.
+
 ## Pages
 
 - [`pages/holdouts/1RB1RF_1LC0LB_1RE1LD_1RE0LB_1RA0RE_---0RC/explainer.html`](../../pages/holdouts/1RB1RF_1LC0LB_1RE1LD_1RE0LB_1RA0RE_---0RC/explainer.html)

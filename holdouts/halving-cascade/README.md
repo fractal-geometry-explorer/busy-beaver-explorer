@@ -396,7 +396,7 @@ right.
 **Long runs in Lean.** `lean/Ground.lean` keeps a tape as such a row, with runs of any length, so touching defects and the ends are covered too, and
 runs any machine on it, crossing a gap of any length at once. It is proved to be the machine's own run, step count included (`move_sound`, `makes_sound`). With it Lean checks (`native_decide`)
 that eight of the nine make 10^12 steps from blank tape without a halt, and `1RB0RA_1RC0RF_0RD1LE_0LE---_1LF1LE_1RA0LC` 10^8 (its way back to the left has a detour, which is not jumped). The checked
-runs so far had 10^7 steps. `lean/Deep.lean`, `lean/check_deep.sh`, about 4 minutes.
+runs so far had 10^7 steps. `lean/Deep.lean`, `lean/check_deep.sh`, about 4 minutes. (Section 14 goes further.)
 
 ## 10. Which touching defects can halt (27 December 2026)
 
@@ -537,8 +537,28 @@ head gets there. The 4 cases of section 12 are such places that were still stand
 None of the 608 pairs of the real runs has a `000` next to it. At the rate of the table one would expect 0.1, so this says nothing against it. The way to a halt is thus known in every step, and it is short: what keeps the
 machines running is that a pair is rarely made just after a head turned at a `00000`. Nothing found so far in the rules forbids it. All nine stay open.
 
+## 14. No halt within 10^15 steps, in Lean (27 December 2026)
+
+The proved rules of sections 9 and 10 make a faster program. `lean/Leaps.lean` runs the core from defect to defect: `hop` crosses the ground to the next defect in one move (`hop_sound`), `hit` applies the rule
+that fits there (16 cases, `hit_sound`), and where none does (three defects at one place, or an end of the tape) `detour` goes cell by cell until the head stands on ground again. The program counts the
+moves of the core, and a machine makes at least one step per move (`follow` in `lean/Core.lean`). So what it counts is a lower bound for the steps of the machine (`runs_of_play`). The end of the tape, where the
+nine tables differ, is taken from `lean/NineChain.lean` (`lean/Edges.lean`). The detour in the table of `1RB0RA_1RC0RF_0RD1LE_0LE---_1LF1LE_1RA0LC`, which stopped the older program, costs nothing here.
+
+Evaluated from blank tape with `native_decide` (`lean/Leapt1.lean` to `Leapt9.lean`, `lean/check_leapt.sh`, about 20 minutes on four processors):
+
+| machine | does not halt within | before |
+|---|---|---|
+| `1RB---_1RC1RB_1LD0RB_1LE0LD_0LF0LC_1LA1RA` | 10^14 steps | 10^12 |
+| `1RB0RA_1RC0RF_0RD1LE_0LE---_1LF1LE_1RA0LC` | 10^15 steps | 10^8 |
+| the other seven | 10^15 steps | 10^12 |
+
+For most of the nine, ten times the steps cost about three times the work. `1RB---_1RC1RB_1LD0RB_1LE0LD_0LF0LC_1LA1RA` gathers far more defects (3,849 at 10^12 steps, 7,529 at 3·10^12), and its work grows nearly as fast as
+the steps. The bounds rest on Lean's compiler besides the kernel; that the program is exact is proved by the kernel alone. The unproved runs of section 8 and of the machines' own folders go further, to between 10^15 and
+10^18 steps.
+
 ## Files
 
+* `lean/Leaps.lean`, `lean/Edges.lean`, `lean/Leapt1.lean` to `Leapt9.lean`, `lean/check_leapt.sh`, `py/leaps.py`: section 14.
 * `lean/Danger.lean`, `py/shape.py`, `py/broken.py`: section 13.
 * `lean/Made.lean`, `lean/Law.lean`, `py/rule.py`, `c/rows.cpp`: section 12.
 * `lean/Local.lean`, `py/senders.py`, `c/plant.cpp`, `c/nine.txt`: section 11.

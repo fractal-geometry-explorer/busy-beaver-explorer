@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "progress",
+ "title": "1RB0LC_1RC1RA_0RD1LE_1RE1RF_1LC0RB_---1RD: inert data and a few breaks, exact rules in Lean",
+ "text": "Every other cell of the tape is a 1, and the head only shifts and complements the bits between, for every word. Everything happens at about two dozen breaks in that rhythm. A break sends the head back or lets it through about half and half, which is why the distances double; two breaks that touch halt the machine. c/breaks.cpp simulates only the breaks and skips the inert data. It agrees with the plain table on the whole tape at each of 6,000 round trips, and runs 3·10^8 round trips without a halt: 1.2·10^9 cells, 30 births at the left end, 27 breaks. That is nine times as many cells as the run of 2.67·10^15 steps reached.",
+ "rests": "Lean kernel (lean/Breaks.lean) for the passes, the right end, the main cases at a break and the halt; c/breaks.cpp for the run. Whether two breaks ever touch is open.",
+ "machines": [
+  "1RB0LC_1RC1RA_0RD1LE_1RE1RF_1LC0RB_---1RD"
+ ]
+}

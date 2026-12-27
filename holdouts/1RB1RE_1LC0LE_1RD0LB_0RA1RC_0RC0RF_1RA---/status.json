@@ -175,6 +175,20 @@
    "added": true
   },
   {
+   "level": "kernel",
+   "title": "The epoch map, and leaps over 2<sup>d</sup> epochs",
+   "text": "An epoch starts at a counter of x ones above a word P. Three more ones at the start give ten more at the end and the same new word, so 2<sup>d</sup> epochs can be made at once by splitting the counter. Proved for all sizes, together with a lower bound on the steps.",
+   "where": "<code>epoch_shift</code>, <code>iter_shift</code>, <code>leap_spec</code>, <code>trips_time</code>, <code>holdouts/1RB---_1RC1RE_1LD0LE_1RF0LC_0RD0RA_0RB1RD/lean/Epochs.lean</code>",
+   "added": true
+  },
+  {
+   "level": "native",
+   "title": "No halt in the first 10<sup>140,359,000</sup> steps",
+   "text": "2<sup>27</sup> epochs (134,217,728) from the first counter of 28 ones, by proved leaps, evaluated by compiled code.",
+   "where": "<code>long116343</code>, <code>holdouts/1RB---_1RC1RE_1LD0LE_1RF0LC_0RD0RA_0RB1RD/lean/EpochsRun.lean</code>",
+   "added": true
+  },
+  {
    "level": "open",
    "title": "Does it halt from blank tape?",
    "text": "Not known, conjectured no. It cannot be proved for all tapes to the left at once, because a left tape of 10,784 cells with a halting excursion is known. A description of the left tapes that occur does not seem to be enough either, since with a suitable counter every word can be reached. What is left is the actual value of the counter: that the remainders mod 3 needed to build the halting word never occur, which is a Collatz-like question.",
@@ -337,7 +351,7 @@
    }
   ]
  },
- "summary": "Nested run counter (x10/3 per epoch, mod-3 branching): the machine is twelve local rules on two stacks (Lean); for every left tape, every excursion from 'A at the right end' that reads at most 60 cells ends without halting (200,500,042 cases); 8,000 epochs (~10^8021 steps) simulated; a constructed left tape of 10,784 cells halts, so no proof can leave the left tape free, and with a suitable counter every word to the left seems to be reachable; no closed invariant found, open. Deepest run so far: no halt in 4.08&middot;10<sup>324,703</sup> steps (region-memo accelerator).",
+ "summary": "Nested run counter (x10/3 per epoch, mod-3 branching): the machine is twelve local rules on two stacks (Lean); for every left tape, every excursion from 'A at the right end' that reads at most 60 cells ends without halting (200,500,042 cases); 8,000 epochs (~10^8021 steps) simulated; a constructed left tape of 10,784 cells halts, so no proof can leave the left tape free, and with a suitable counter every word to the left seems to be reachable; no closed invariant found, open. Proved in Lean: no halt in the first 10<sup>140,359,000</sup> steps (compiled evaluation).",
  "family": "nested run counter, x10/3 per epoch (mod-3 branching)",
  "decision": "open"
 }

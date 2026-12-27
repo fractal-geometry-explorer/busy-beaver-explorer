@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "bound",
+ "title": "1RB1LD_1RC0RB_1LA1LE_1LC0LA_1LF0RD_0LB---: no halt in the first 2^100000 steps, proved in Lean",
+ "text": "A Lean theorem now says that 1RB1LD_1RC0RB_1LA1LE_1LC0LA_1LF0RD_0LB--- does not halt in its first 2^100000 steps; before it was 2^1593. The digits right of the head are kept as one binary number, one trip of the head takes 1 off, and so one subtraction stands for up to 2^W trips. Every rule of this simulator is proved in the kernel; the run itself is evaluated by compiled code in 3 minutes. The machine stays open.",
+ "rests": "native",
+ "machines": [
+  "1RB1LD_1RC0RB_1LA1LE_1LC0LA_1LF0RD_0LB---"
+ ]
+}

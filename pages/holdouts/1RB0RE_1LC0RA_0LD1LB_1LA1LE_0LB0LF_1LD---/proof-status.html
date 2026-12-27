@@ -165,6 +165,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>In the state names of 1RB0LD_0RC1RA_1RD1RE_1LA0LE_0RA0RF_1RC---, the tape at each event is a stack of levels <code>1^n (01)^m</code> with the head in state C at the right end. A map phi (trips, zero, and a carry that walks through every level with two 1s) is proved to take each stack it covers to a later configuration of the machine. 1RB0RE_1LC0RA_0LD1LB_1LA1LE_0LB0LF_1LD--- reaches the stack <code>[(12,3)]</code> (mirrored) from blank tape in 78 steps, so it halts only if the orbit of phi from there reaches a stack phi does not cover (small levels with two 1s, or level 1 with at most one 1).</p>
         <p class="where"><code>phi_sound</code>, <code>not_halts_from</code>, <code>lean/Stack.lean</code>; <code>not_halts145615</code>, <code>lean/Twins.lean</code> (in holdouts/1RB---_1RC1RE_1LD0LE_1RF0LC_0RD0RA_0RB1RD)</p>
       </div>
+      <div class="card">
+        <h3>The epoch map, and leaps over 2<sup>d</sup> epochs</h3>
+        <p>An epoch starts at a counter of x ones above a word P. Three more ones at the start give ten more at the end and the same new word, so 2<sup>d</sup> epochs can be made at once by splitting the counter. Proved for all sizes, together with a lower bound on the steps.</p>
+        <p class="where"><code>epoch_shift</code>, <code>iter_shift</code>, <code>leap_spec</code>, <code>trips_time</code>, <code>holdouts/1RB---_1RC1RE_1LD0LE_1RF0LC_0RD0RA_0RB1RD/lean/Epochs.lean</code></p>
+      </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
     <div class="cards">
@@ -187,6 +192,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>If it halts, it takes more than 2<sup>1221241</sup> steps</h3>
         <p>The same over 1,500,000 events of phi (level 1 then has 1,221,243 bits), evaluated by compiled code (<code>native_decide</code>, 140 s).</p>
         <p class="where"><code>halt_time145615_native</code>, <code>lean/StackTimeNative.lean</code>, <code>lean/check_big.sh</code> (in holdouts/1RB---_1RC1RE_1LD0LE_1RF0LC_0RD0RA_0RB1RD)</p>
+      </div>
+      <div class="card">
+        <h3>No halt in the first 10<sup>140,359,000</sup> steps</h3>
+        <p>2<sup>27</sup> epochs (134,217,728) from the first counter of 12 ones, by proved leaps, evaluated by compiled code.</p>
+        <p class="where"><code>long145615</code>, <code>holdouts/1RB---_1RC1RE_1LD0LE_1RF0LC_0RD0RA_0RB1RD/lean/EpochsRun.lean</code></p>
       </div>
     </div>
     <h3><span class="tag t-comp">trusted</span> Computed, not proved</h3>
