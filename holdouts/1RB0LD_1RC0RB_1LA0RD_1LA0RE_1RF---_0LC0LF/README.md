@@ -113,6 +113,11 @@ parts of it can be looked at alone:
    N = 60 and 80 in all hill climbing on words of 100 to 250 letters. So the floor over the old part of the tape seems to rise by about 1 per
    round, whatever P is. `lc_mono` proves only that it does not fall. The obvious case is a run of `O` behind an `L`: the first pass turns
    its first `O` into `I`, the second turns that `I` into `L` and lifts everything behind it by 2.
+   A finite check of this (a bounded credit for each position, read off the last one or two digit runs before it) did not close,
+   not even for a gain of 1/8 per round. A lowest position can stand still while the defect crosses it as `x` in k rounds running. Shortest
+   words found: 9 for k = 3, 15 for 4, 20 for 5, 26 for 6, 34 for 7, 44 for 8 (`OLLOIOLLILIOOIILLIOOOLOIOOILIIIOLIOLOOOIIILO`).
+   Such a check has to look back that far, and if k has no limit none closes. A bound that grows with the number of digit runs may be the
+   right form: a run stands still only while each round eats the `L` before it, which joins it to the run on its left.
 2. *New low positions are laid only in short bursts.* A hit on the regular part ends at most a few words inside it. An
    opponent who picks how the defect arrives there in every round got 8 such hits in a row and then fell behind (beam search).
    Without part 1 this opponent is too strong: he can hold a low position in place by sending the defect through as `x` every time.
