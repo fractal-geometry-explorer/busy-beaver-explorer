@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "negative",
+ "title": "Few kinds of tape ends, but no small proof",
+ "text": "1RB0RC_1RC1RA_1LD0RA_0LE1RA_---1LF_1RB0LF and its twin 1RB1RD_1LC0RD_0LE1RD_1RA0RB_---1LF_1RA0LF: the far ends of the tape behave in only about 10 to 20 ways in their runs. A complete search shows that the kinds of one sample from each run cannot be turned into a proof that the machine never halts. A smaller question is left: tapes made only of the words 00 and 101 never halted in any test. Both machines stay open.",
+ "rests": "trusted",
+ "machines": [
+  "1RB0RC_1RC1RA_1LD0RA_0LE1RA_---1LF_1RB0LF",
+  "1RB1RD_1LC0RD_0LE1RD_1RA0RB_---1LF_1RA0LF"
+ ]
+}
