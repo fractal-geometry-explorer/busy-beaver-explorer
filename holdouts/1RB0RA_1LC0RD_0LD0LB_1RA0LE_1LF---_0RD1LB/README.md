@@ -1269,7 +1269,7 @@ The twenty-sixth pass covers the close groups of 10^10 to 10^14 steps as long as
 
 **What this means.** The 4,057 moments with one or two pairs in front of the right end (and the 268 in the middle) are not covered by any search so far. For the right end, sets of words are too coarse: the halt above uses a word that a pair can send, but a real pair would also have to send it at the right moment. No real tape has done this.
 
-**What is left.** (1) A search that follows the pair and the right end together, as `tworows.cpp` does for a pair and three units. (2) The groups before 10^10 steps.
+**What is left.** See the twenty-eighth pass. (1) A search that follows the pair and the right end together, as `tworows.cpp` does for a pair and three units. (2) The groups before 10^10 steps.
 
 ```sh
 cd holdouts/1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LF---_0RD1LB/units
@@ -1277,6 +1277,30 @@ g++ -O3 -march=native -fopenmp -o /tmp/rhythmsets rhythmsets.cpp; g++ -O3 -march
 grep -v '^000 \|^111 ' closed_units.txt > /tmp/usual.txt; /tmp/rhythmsets /tmp/usual.txt 12 1e6 1 /tmp/E12_ 1 2
 /tmp/rightend right_ends.txt /tmp/usual.txt /tmp/E12_1.txt 28 140 6e7 keep_shapes.txt /dev/null path       # 2 minutes
 g++ -O3 -march=native -o /tmp/pairend pairend.cpp; /tmp/pairend left_units.txt right_ends.txt 50000 11 2000000 6 3   # 9 minutes; pairend_out.txt
+```
+
+## A colliding pair and the right end followed together (27 December 2026, twenty-eighth pass)
+
+The twenty-seventh pass found halts when the right end is fed with the words that a colliding pair can send. `units/pairend2.cpp` follows the pair and the right end together instead, built from `tworows.cpp` and `rightend.cpp`: a row of units that stay apart (its rhythms, `closedset.py 12 0 PREFIX L`, head on the left at the start), then two ordinary units that start far apart and may collide in every way, then a right end of the real run. The right end is kept whole: nothing is split off from it, so units that it makes stay part of it, and shapes longer than MAXLEN are not followed. Everything else is exact (trusted computation, `units/pairend2_out.txt`):
+
+| in front of the right end | right end up to | states | result |
+|---|---|---|---|
+| one unit | 140 cells | 840,447 | complete, no halt |
+| a colliding pair | 140 cells | 73,311,272 | complete, no halt |
+| a colliding pair | 200 cells | 628 million | stopped (memory), no halt |
+| one unit, and one more unit 28 to 31 cells ahead of the right end | 180 cells | 28,606,876 | complete, no halt |
+| a colliding pair, and one unit 28 to 31 cells ahead of the right end | 150 cells | 369,725,482 | complete, no halt |
+| the same | 180 cells | 300 million | stopped, no halt |
+
+**What this means.** A colliding pair just in front of the right end, or with one unit between, cannot make the right end halt, as long as the right end stays within 140 or 150 cells and the row in front stays apart. The halts of the twenty-seventh pass came from the word method, which forgets what the pair is doing. In the real run, 502 of the 4,325 moments with close pairs in front are of this kind (one pair, 0 or 1 unit between); whether each of their right ends is in the searched set was not looked up.
+
+**What is left.** (1) More units between the pair and the right end (3,214 moments have 3 or more), and the 609 moments with two pairs. (2) Shapes that grow past the limit: the right end makes new units, which here stay part of it.
+
+```sh
+cd holdouts/1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LF---_0RD1LB/units
+python3 closedset.py 12 0 /tmp/RL12_ L; grep -v '^000 \|^111 ' closed_units.txt > /tmp/usual.txt; g++ -O3 -march=native -fopenmp -o /tmp/pairend2 pairend2.cpp
+/tmp/pairend2 /tmp/usual.txt 2 right_ends.txt 140 /tmp/RL12_0.txt 4e8                 # 30 seconds
+/tmp/pairend2 /tmp/usual.txt 2 right_ends.txt 150 /tmp/RL12_0.txt 4.5e8 - 1           # 3 minutes, 8 GB
 ```
 
 ## Evidence and how to reproduce

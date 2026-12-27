@@ -1,0 +1,12 @@
+# python3 closedset.py 12 0 /tmp/RL12_ L; grep -v '^000 \|^111 ' closed_units.txt > /tmp/usual.txt
+# pairend2 /tmp/usual.txt 1 right_ends.txt 140 /tmp/RL12_0.txt 2e8
+group of 1, then the right end (up to 140 cells, longer: 4314): configurations 63 and 56378, states 840447 (complete), halts in the first 0, in the second 0 (0 s)
+# pairend2 /tmp/usual.txt 2 right_ends.txt 140 /tmp/RL12_0.txt 4e8
+group of 2, then the right end (up to 140 cells, longer: 86332): configurations 5223 and 691778, states 73311272 (complete), halts in the first 0, in the second 0 (22 s)
+# pairend2 /tmp/usual.txt 2 right_ends.txt 200 /tmp/RL12_0.txt 1.5e9      (stopped for lack of memory after 628,460,281 states, no halt)
+# pairend2 /tmp/usual.txt 1 right_ends.txt 180 /tmp/RL12_0.txt 4e8 - 1
+group of 1, then the right end (up to 180 cells, longer: 141758): configurations 63 and 1945792, states 28606876 (complete), halts in the first 0, in the second 0 (12 s)
+# pairend2 /tmp/usual.txt 2 right_ends.txt 150 /tmp/RL12_0.txt 4.5e8 - 1
+group of 2, then the right end (up to 150 cells, longer: 390648): configurations 5223 and 3236244, states 369725482 (complete), halts in the first 0, in the second 0 (163 s)
+# pairend2 /tmp/usual.txt 2 right_ends.txt 180 /tmp/RL12_0.txt 3e8 - 1
+group of 2, then the right end (up to 180 cells, longer: 298243): configurations 5223 and 3702818, states 300176736 (NOT complete), halts in the first 0, in the second 0 (142 s)
