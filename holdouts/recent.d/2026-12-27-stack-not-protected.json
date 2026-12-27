@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "structure",
+ "title": "A stack that does not protect its machine",
+ "text": "The phases of 1RB1RA_1LC0RB_1LD0LB_1RA0LE_---1LF_1LB0LA depend on a stack and on one number modulo 4, and it was open whether any sequence of remainders could make a phase halt. Some do. Lean proves that the machine's own first phase, with a 67-digit number of zeros in place of 11, halts in phase 220. So a proof that the machine never halts would need the actual remainders. With random remainders a halt comes very roughly once in 30 billion phases, far beyond any run. The run from blank tape stays open.",
+ "rests": "Lean kernel (HaltTape.lean); the halt rate is a rough estimate from random runs",
+ "machines": [
+  "1RB1RA_1LC0RB_1LD0LB_1RA0LE_---1LF_1LB0LA"
+ ]
+}
