@@ -89,6 +89,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <h2 id="h-short">In short</h2>
     <div class="verdict">
       <p><b>The question is open; the macro behaviour is decoded.</b> The left end moves 16 cells per round, the middle is a run of 11-cell blocks, and the right end is a list of counters (runs of <code>110</code>) that drain into each other in epochs, with slower counters that tick once per epoch. Lean proves ten rounds of the drain phase for every counter value; the run, followed with a run-length simulator and cycle jumps, has no halt in 9.1&middot;10<sup>35</sup> steps, and no new local word has appeared since round 1.64&middot;10<sup>8</sup>.</p>
+      <p>Lean now proves that the machine is a small game on two lists of numbers: it halts exactly when the game stops. The same holds for its twin 1RB1RD_1LC0RD_0LE1RD_1RA0RB_---1LF_1RA0LF. Whether the game stops from the blank tape is not known.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -145,6 +146,16 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>From the tape <code>0^inf E (1^6 0 1^4)^(n+5) F&gt; 1001010000 b^X S b^Y S b^Z 00 R</code> with X = 2x+8, Y = 2y+3, Z = 2z+2 (S = <code>001010000</code>, E the left-end word, R any tape), the machine reaches the same form with n+19 blocks and X-6, Y+4, Z+4 in 720n + 288x + 144y + 21782 steps; iterated, <code>cfgD n (x+3k) y z R</code> reaches <code>cfgD (n+14k) x (y+2k) (z+2k) R</code> for every k.</p>
         <p class="where"><code>drain10</code>, <code>lean/Macro.lean</code>; <code>cfgD</code>, <code>drain10_cfg</code>, <code>drain_iter</code>, <code>lean/Drain.lean</code></p>
       </div>
+      <div class="card">
+        <h3>The machine halts exactly when a game on two lists of numbers stops</h3>
+        <p>Runs of 1s left of the head and segments 0<sup>j</sup> 101 (with at most a few 1s in front) right of it are lists of numbers; one pass of the head over a segment, and the one kind of turn, are moves on them. For every such tape the machine halts iff the game stops. From blank tape: this machine halts iff the game stops from one run 1 and segments 1, end; the twin 1RB1RD_1LC0RD_0LE1RD_1RA0RB_---1LF_1RA0LF halts iff it stops from segments 0, end.</p>
+        <p class="where"><code>halts_iff</code>, <code>blank_halts_iff</code>, <code>blankB_halts_iff</code>, <code>lean/Game.lean</code></p>
+      </div>
+      <div class="card">
+        <h3>A tape made only of the words 00 and 101 can halt</h3>
+        <p>The row TTT.TT.TT.T.TT.TT.TTT.TT.TT (T = 101, . = 00) halts; directly, after 146,393 steps. This settles in the negative a guess made here the same day, that no such row halts. The empty row reaches, after one turn, the position of the run from blank tape, so no property of all rows can prove that the machine runs forever.</p>
+        <p class="where"><code>row27_halts</code>, <code>lean/Game.lean</code></p>
+      </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
     <div class="cards">
@@ -192,9 +203,14 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>g++ -O2 -o macro c/macro.cpp &amp;&amp; JUMP=10 ./macro 258644570606619664 1000000000000000 4</code></p>
       </div>
       <div class="card">
-        <h3>Rows of the words 00 and 101 that were tried do not halt</h3>
-        <p>With blank to the left, state F on a 0, then a 0 and a row of words 00 and 101: none of the 131,070 rows of at most 16 words halts within 10<sup>5</sup> steps, and none of 3,000 random rows within 5&middot;10<sup>6</sup>. Counters and most separators are rows of these words. That no such row ever halts is a conjecture.</p>
-        <p class="where"><code>c/wordtapes.cpp</code></p>
+        <h3>Near misses in the game</h3>
+        <p>In the two halting rows found, the halt comes from a segment 0' that gets a second mark through the chain 0 1 0', 1' 0', 0 0', 0''. In 3&middot;10<sup>9</sup> moves from blank tape for each of the two machines, the head met 2 0' about 4,300 times, but never 0 2 0' or 0 1 0'.</p>
+        <p class="where"><code>c/game.cpp</code></p>
+      </div>
+      <div class="card">
+        <h3>Rows of the words 00 and 101 rarely halt</h3>
+        <p>With blank to the left, state F on a 0, then a 0 and a row of words 00 and 101: none of the 131,070 rows of at most 16 words halts within 10<sup>5</sup> steps, and 1 of 400,000 random rows of at most 20 words 101 (with 00s between them) stops within 20,000 moves of the game.</p>
+        <p class="where"><code>c/wordtapes.cpp</code>, <code>c/game.cpp</code></p>
       </div>
       <div class="card">
         <h3>No proof with the kinds of tape ends seen in two samples</h3>

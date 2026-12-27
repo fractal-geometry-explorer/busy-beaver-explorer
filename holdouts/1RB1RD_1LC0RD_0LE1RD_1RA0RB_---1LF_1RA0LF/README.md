@@ -139,6 +139,12 @@ made rigorous at the level of the encoding; it still contains the halting cases,
 Its macro step runs in plain Lean (100,000 macro steps from the start, no halt; `holdouts/dm_new_reductions.json`).
 The tracker classes the machine as "Bouncer + Chaotic Edge".
 
+## An exact game on two lists (27 December 2026)
+
+The table is that of `1RB0RC_1RC1RA_1LD0RA_0LE1RA_---1LF_1RB0LF` started in another state (A here is B there). Lean proves there
+(`lean/Game.lean`, `blankB_halts_iff`) that this run halts iff a small game on two lists of numbers stops, from the lists 1 and `0 end`.
+No stop in 3*10^9 moves (`c/game.cpp` there). See [its README](../1RB0RC_1RC1RA_1LD0RA_0LE1RA_---1LF_1RB0LF/README.md).
+
 ## Next steps
 
 * Write the reorganisation as an exact map on (separators, counters): the cases are finite (the separators are a

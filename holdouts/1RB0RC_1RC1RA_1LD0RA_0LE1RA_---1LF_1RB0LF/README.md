@@ -94,17 +94,69 @@ and in the drain phase Lean proves the rounds run without halting.
   `left_F_dense` (19 steps a block), `right_C_sparse` (53), `left_F_b` (11 a b) and `right_A_bb` (14 a pair), and
   `drain10`: ten rounds of the drain phase, for every middle length n, counters X = 2x+8, Y = 2y+3, Z = 2z+2 and every
   tape R right of Z, in 720n + 288x + 144y + 21782 steps.
+- `lean/Game.lean`: the game above; `halts_iff`, `blank_halts_iff`, `blankB_halts_iff`, `row27_halts`.
 - `lean/Drain.lean`: `cfgD n x y z R` (the drain-phase configuration), `drain10_cfg` (ten rounds from `cfgD n (x+3) y
   z R` to `cfgD (n+14) x (y+2) (z+2) R`) and `drain_iter` (k times: `cfgD n (x+3k) y z R` reaches `cfgD (n+14k) x
   (y+2k) (z+2k) R`). The run is at `cfgD 6259 65 77 2 R` at step 1,018,027,141 (computed), so Lean then carries it
   through the next 210 rounds.
+
+## The machine is a game on two lists of numbers (27 December 2026)
+
+`lean/Game.lean` (kernel): between two turns the head goes right, and it only ever turns in one way. So a tape is two
+lists of numbers, and a run is a game on them.
+
+* Left of the head: runs of 1s separated by single 0s; `t` is the length of the nearest one, the others are the list L.
+* Right of the head: segments `j` = `0^j 101`, some with marks: `j'` = `1 0^j 101`, `j''` = `1 1 0^j 101`. Blank at the end is
+  a segment `end` with j infinite.
+
+A **turn to m** removes the nearest run, adds 1 to the run after it (a missing run counts as 0) and puts a new segment `m`
+in front. The head then starts at the front (state B). Moves:
+
+| B at the front segment | | A at a segment, no mark | | A at a marked one | |
+|---|---|---|---|---|---|
+| 0 | t + 3 | **0** | mark the next segment, turn to t - 1 | 0' | put 0, 2 on the left |
+| 1 | t + 1, put 2 | 1 | t + 4 | j' (j >= 1) | leaves j - 1, turn to t - 1 |
+| 2 | t + 1, put 0, 2 | 2 | t + 2, put 2 | **0''** | **halt** |
+| m >= 3 | leaves m - 3, turn to t | 3 | t + 2, put 0, 2 | j'' (j >= 1) | put 0, 1; B at j - 1 |
+| | | j >= 4 | leaves j - 4, turn to t + 1 | | |
+
+("put 0, 2": the runs 0 and then 2 become the nearest ones.) After every move without a turn the head is in A at the next
+segment, except for j''. Three marks or more are covered in Lean; they never came up.
+
+* `sim`, `stop`, `halts_iff`: from every such tape the machine halts iff the game stops.
+* `blank_halts_iff`: **this machine halts from blank tape iff the game stops from t = 1, segments `1 end`.**
+* `blankB_halts_iff`: the twin `1RB1RD_1LC0RD_0LE1RD_1RA0RB_---1LF_1RA0LF` halts iff it stops from t = 1, segments `0 end`.
+
+**What a halt needs.** Reading the moves: numbers on the left stay even apart from the nearest run, which is odd in B and even in A, and
+every new front segment is odd. A segment gets its first mark only when an unmarked 0 stands before it, and its second
+mark in the same way. In both halting rows below the end is the same: `0 1 0'`, then `m 1' 0'`, then `m 0 0'`, then `m 0''`. In the
+run from blank tape a segment before a marked one is nearly always 2 when the head gets to it (`c/game.cpp`, 3*10^9 moves for each
+machine):
+
+| A arrives at | this machine | the twin |
+|---|---|---|
+| `2 0'` | 4,292 | 4,336 |
+| `2 j'`, j >= 1 or the end | 21,713 | 21,812 |
+| `0 2 2'` or `0 2 end'` (the 2 gets a mark: first link of the chain) | 1 | 2 |
+| `0 2 0'` or `0 1 0'` (the same with the 0' that can halt) | 0 | 0 |
+
+## A tape made of the words 00 and 101 can halt
+
+The section after this one asks whether such a row can halt. It can (`row27_halts`, kernel): with T = 101 and . = 00
+
+    TTT.TT.TT.T.TT.TT.TTT.TT.TT            halts after 146,393 steps (10,409 turns)
+    TT.T.T..TT...TT.TTTTTT...TT.TT.T.T.T.T.TTT     halts after 360,903 steps
+
+Such rows are rare: 1 of 400,000 random rows of at most 20 words 101 within 20,000 moves, 1 of 4,000 rows of at most 60 within
+10^6 moves. The rows with at most 16 words do not halt within 10^5 steps. The empty row reaches, after
+one turn, the position of this machine's run from blank tape (`1 end`), so no property of all rows of 00 and 101 can prove that the machine runs forever.
 
 ## Kinds of tape ends, and a search for a small proof (27 December 2026)
 
 The same table started in another state is `1RB1RD_1LC0RD_0LE1RD_1RA0RB_---1LF_1RA0LF`; everything here was tried for both
 runs. Cells and words are the same in both, only the state names differ.
 
-**Two made-up families that never halted** (`c/wordtapes.cpp`). Blank left of the head, state F on a 0, then a 0 and a
+**Made-up families where a halt is rare** (`c/wordtapes.cpp`). Blank left of the head, state F on a 0, then a 0 and a
 row of words. S = `001010000` is `00 101 00 00`, so counters `(101)^c` and most separators are rows of `00` and `101`.
 
 | words | rows tried | halt |
@@ -116,7 +168,7 @@ row of words. S = `001010000` is `00 101 00 00`, so counters `(101)^c` and most 
 | 00, 101, 1011010, 101001011 | 6,000 random rows, 3*10^5 steps | 5 |
 | 0, 101 | 6,000 random rows, 3*10^5 steps | 55 |
 
-The conjecture "no row of 00 and 101 halts" is open; the family is not closed under the machine (words such as `1011010`
+That no row of 00 and 101 halts was a conjecture for an hour; it is false (section above). The family is not closed under the machine (words such as `1011010`
 appear by themselves), and with both extra words rows can halt:
 `101001011 1011010 101001011 00 101 1011010` is the only one among the 5,460 rows of at most 6 of the four words
 (10^6 steps).
@@ -160,7 +212,8 @@ known exactly, and no halt occurs in 9.1·10^35 steps.
 - Write the epoch map: the counters (X, Y, Z, W, ...) at the start of each epoch, with the junction form and the
   parities, as a finite rule table, and prove each rule in Lean with `symtm` as `drain10` is proved. With it the run
   can be followed to the W rebuild with exact big-integer arithmetic.
-- Find out why a row of 00 and 101 never halts: the smallest question left (section 'Kinds of tape ends').
+- Use the game (`lean/Game.lean`): show that `0 2 0'` and `0 1 0'` never come up, or how often they should. Counters `(101)^c` are
+  c - 1 zeros in a row in the list, so the epoch rules become statements about lists of numbers.
 - Look for an invariant on the separator words (they all hand state A to the next counter).
 
 ## Pages
@@ -176,6 +229,7 @@ g++ -O2 -o macro holdouts/1RB0RC_1RC1RA_1LD0RA_0LE1RA_---1LF_1RB0LF/c/macro.cpp 
 python3 holdouts/1RB0RC_1RC1RA_1LD0RA_0LE1RA_---1LF_1RB0LF/py/gen_macro.py > Macro.lean   # regenerates lean/Macro.lean
 g++ -O3 -fopenmp -o /tmp/wordtapes holdouts/1RB0RC_1RC1RA_1LD0RA_0LE1RA_---1LF_1RB0LF/c/wordtapes.cpp && /tmp/wordtapes all 16 100000 00 101          # 15 s
 g++ -O3 -fopenmp -o /tmp/tailkinds holdouts/1RB0RC_1RC1RA_1LD0RA_0LE1RA_---1LF_1RB0LF/c/tailkinds.cpp
+g++ -O3 -fopenmp -std=c++17 -o /tmp/game holdouts/1RB0RC_1RC1RA_1LD0RA_0LE1RA_---1LF_1RB0LF/c/game.cpp && /tmp/game blank A 3000000000       # 40 s
 /tmp/tailkinds 1RB0RC_1RC1RA_1LD0RA_0LE1RA_---1LF_1RB0LF 80 4000 5000 300000 6 1 40 11       # 13 kinds, none, 40 s
 /tmp/tailkinds 1RB1RD_1LC0RD_0LE1RD_1RA0RB_---1LF_1RA0LF 100 6000 5000 300000 6 0 60 3      # 18 kinds, none, 60 s
 ```

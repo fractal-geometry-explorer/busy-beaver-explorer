@@ -109,6 +109,12 @@
    "where": "README"
   },
   {
+   "level": "kernel",
+   "title": "Halts exactly when a game on two lists of numbers stops",
+   "text": "Proved for the table of 1RB0RC_1RC1RA_1LD0RA_0LE1RA_---1LF_1RB0LF, which is this one up to the names of the states: its run from blank tape in state B, which is this machine's run, halts iff the game stops from one run 1 and segments 0, end. The renaming itself is an exact comparison of the tables, not part of the Lean statement.",
+   "where": "<code>blankB_halts_iff</code>, <code>holdouts/1RB0RC_1RC1RA_1LD0RA_0LE1RA_---1LF_1RB0LF/lean/Game.lean</code>"
+  },
+  {
    "level": "open",
    "title": "Does it halt from blank tape?",
    "text": "Not known. The reorganisations of the counter list are Collatz-like; an exact map for them (finite, by residues and separators) is the next step, towards an invariant or towards a halting case. DeepMind's segmented reduction (listed above) makes the tape encoding rigorous but, like every reduction of this kind, still allows the halting cases.",
