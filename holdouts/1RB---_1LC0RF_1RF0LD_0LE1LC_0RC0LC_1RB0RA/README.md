@@ -153,6 +153,20 @@ one; the flicker is the third stretch, where calls pass. The mod-4 residues of t
 digits, which is why they looked irregular. What a proof needs is that the three calls of a pass act on the deeper borders as one
 step of the next digit. That is not yet shown.
 
+## One pass per level, down to the old tape (27 December 2026)
+
+`py/levels.py` counts the rules `pass` and `pass'` in the call tree of each visit of the right end (visits 1,000 to 4,000). Every
+second visit makes a pass at the top, and of its three inner calls none, the middle one, or the first and the last pass in turn, in
+strict rotation (500 times each). On average exactly one pass happens at each nesting level per visit, 1.000 to 1.03 down to level
+about 50, then fewer down to level 110, about the number of blocks of the tape. So the three calls of a pass carry one step on to
+the next level, which is the odometer of the previous section, but the chain does not stop inside the settled part: a visit's
+calls reach deep into the old blocks, where lengths of 7 or 11 cells occur.
+
+This is where an induction on the borders has to stop. A lemma of the form "a call into a list of long blocks returns a list of
+long blocks" needs a lower bound on the lengths, and the old blocks do not satisfy it (the windowed closed-set searches above
+failed for the same reason: a single block can shrink to length 1). So proving the counter part in Lean would not by itself say
+anything about halting; the old blocks have to be followed too.
+
 ## Deciders tried (F11, 13 November 2026)
 
 None closes. Each reaches a halting configuration in its abstraction, which says nothing about halting.
