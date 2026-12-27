@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "progress",
+ "title": "1RB1LA_1RC1RE_1RD0RD_1LA1RC_1RF0LE_1RA---: the whole old row followed gap by gap, and no new stock is used up early",
+ "text": "The old row of 2,386,495 digits was followed on the computer from its first string K to its end, with repeats shortened. In 1,327 gaps about 420 new stocks appear, and none is used up before its gap is full. The second pattern, which was open, makes no stock at all when the blocks grow as in the real row. Two or three stocks do not come to the two known slow rounds. Lean proves that they last too. The blocks of the real row are far longer than those of the computation, so this is not a proof for the real row. The machine stays open.",
+ "rests": "Computed (py/after/whole_row.cpp); Lean, kernel only, for the exceptional stocks (lean/LastStocks.lean)",
+ "machines": [
+  "1RB1LA_1RC1RE_1RD0RD_1LA1RC_1RF0LE_1RA---"
+ ]
+}

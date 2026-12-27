@@ -162,7 +162,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
       </div>
       <div class="card">
         <h3>Not every new stock would last long</h3>
-        <p>There is a string that turns the block left of a gap into a stock and then uses this stock up at a steady rate: 6 words for every 11 packets, with no new digit. A stock like that is gone before the gap ends. In random tests 10 of 1,169 strings that make a stock behave like this. In the real run and in 264 random rows with real strings K none did. Small models of one part of the old row do make a similar one (see 'In 97 % of the old row'). That the real run never makes such a string is not proved, so the old row could in principle still use up a new stock.</p>
+        <p>There is a string that turns the block left of a gap into a stock and then uses this stock up at a steady rate: 6 words for every 11 packets, with no new digit. A stock like that is gone before the gap ends. In random tests 10 of 1,169 strings that make a stock behave like this. In the real run and in 264 random rows with real strings K none did. Small models with equal blocks do make a similar one. With growing blocks, as in the real row, no such stock was used up before its gap was full (see 'The whole old row, gap by gap'). That the real run never makes such a string is not proved, so the old row could in principle still use up a new stock.</p>
         <p class="where"><code>steady</code>, <code>steady_gap</code>, <code>lean/Steady.lean</code>; the counts are computed; README section 'A string that uses its stock up at a steady rate'</p>
       </div>
       <div class="card">
@@ -172,7 +172,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
       </div>
       <div class="card">
         <h3>In 97 % of the old row only four strings make a stock</h3>
-        <p>The old row repeats itself. 2,307,000 of its 2,386,495 digits (computed) are one pattern: a string K and two digits, again and again. Lean proves for any number of digits of this pattern and blocks of any length: the string left of a gap behind K is always one of four, and each of the four makes a stock that lasts. The theorem asks that the tape behind the gaps answers the head. A second pattern with 46,028 digits is different: in small models it can leave a string whose stock is used up fast. What it does in the real row is open.</p>
+        <p>The old row repeats itself. 2,307,000 of its 2,386,495 digits (computed) are one pattern: a string K and two digits, again and again. Lean proves for any number of digits of this pattern and blocks of any length: the string left of a gap behind K is always one of four, and each of the four makes a stock that lasts. The theorem asks that the tape behind the gaps answers the head. A second pattern with 46,028 digits is different: in small models with equal blocks it can leave a string whose stock is used up fast. The next claim looks at blocks that grow as in the real row.</p>
         <p class="where"><code>pattern_strings</code>, <code>turnS_life</code>, <code>turn_over</code>, <code>lean/Pattern.lean</code>; the row is computed (<code>py/after/items.lean</code>, <code>py/after/gaps.cpp</code>); README section 'Most of the old row is one pattern'</p>
       </div>
       <div class="card">
@@ -349,6 +349,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     </div>
     <h3><span class="tag t-heur">heuristic</span> Evidence only</h3>
     <div class="cards">
+      <div class="card">
+        <h3>The whole old row, gap by gap: no new stock is used up before its gap is full</h3>
+        <p>The old row was followed on the computer from its first string K to its end, with repeats shortened and with blocks that grow four times from digit to digit, as in the real row. In 1,327 gaps about 420 new stocks appear. All but two or three of them come to one of the two slow rounds. For the others Lean proves what happens: one is shielded by six digits, one becomes a part of a digit, and one (with some block lengths only) passes all packets on and loses nothing. The second pattern makes no stock at all. This is no proof for the real row: its blocks are far longer than those of the computation.</p>
+        <p class="where"><code>py/after/whole_row.cpp</code>, eleven runs; <code>one_slow</code>, <code>two_kept</code>, <code>pass_all</code>, <code>lean/LastStocks.lean</code> (kernel); README section 'The whole old row, gap by gap'</p>
+      </div>
       <div class="card">
         <h3>Random rows: no halt, and no visit to the left edge before the row is erased</h3>
         <p>139 random small rows with the real left edge were followed after their collapse. None halted, and in none did the head come back to the left edge before the row was erased or the time limit was reached. Older stocks lost between 0 and 12 words. These are small rows, not the real one.</p>
