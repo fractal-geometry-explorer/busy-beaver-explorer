@@ -10,9 +10,9 @@
  "intro": [
   "Nobody knows whether this six-state machine halts from blank tape. Like <code>1RB---_1RC0RD_1RD1RA_1LE1RB_0LF0LE_1RF0RD</code> it runs two binary counters: a long block of 1s at the right end that counts to 2<sup>j</sup>, and the single 0s between the blocks on its left, which receive 2<sup>j</sup> at each full count. Its overflows are different from that machine's; the rule for them is now proved. This page lists what has been established, sorted by what each result rests on."
  ],
- "asof": "Status as of 25 December 2026.",
+ "asof": "Status as of 27 December 2026.",
  "verdict": [
-  "<b>The question is open, and it is now exactly a question about an integer map.</b> Lean proves (kernel) that the machine halts from blank tape <em>if and only if</em> the orbit of an explicit map on three numbers, started at (7, 103, 1), meets <code>Y = 2C + 1</code> (<code>halts_iff</code>). Y is the value of the bit string left of the head and C the counter right of it. In 30,000,000 overflows (about 10<sup>3.2·10<sup>9</sup></sup> steps) the orbit never meets it, but no proof that it never does is known."
+  "<b>The question is open, and it is now exactly a question about an integer map.</b> Lean proves (kernel) that the machine halts from blank tape <em>if and only if</em> the orbit of an explicit map on three numbers, started at (7, 103, 1), meets <code>Y = 2C + 1</code> (<code>halts_iff</code>). Y is the value of the bit string left of the head and C the counter right of it. Lean also proves that it does not halt in its first 2<sup>1,037,000</sup> steps (10,000 overflows, compiled code; 2<sup>170,000</sup> by the kernel alone). In 30,000,000 overflows (about 10<sup>3.2·10<sup>9</sup></sup> steps) the orbit never meets it, but no proof that it never does is known."
  ],
  "halting_odds": {
   "asof": "25 December 2026",
@@ -125,6 +125,20 @@
    "where": "<code>halts_iff</code>, <code>halts_of_eq</code>, <code>even_reach</code>, <code>lean/Phase.lean</code>"
   },
   {
+   "level": "kernel",
+   "title": "No halt in the first 2<sup>170,000</sup> steps",
+   "text": "Before an overflow from (M, Y, C) the string counts from Y up to 2<sup>M</sup> two at a time, and each count changes the configuration, so it takes a step or more. Once the orbit reaches (M, Y, C), the run is therefore defined for 2<sup>M&minus;1</sup> &minus; 1 &minus; Y/2 steps. The kernel evaluates 2,000 overflows (M = 170,625).",
+   "where": "<code>no_halt_kernel</code>, <code>runs_of_orbit</code>, <code>count_ge</code>, <code>lean/Steps.lean</code>",
+   "hand": true
+  },
+  {
+   "level": "native",
+   "title": "No halt in the first 2<sup>1,037,000</sup> steps (more than 10<sup>312,170</sup>)",
+   "text": "The same with 10,000 overflows (M = 1,037,350), evaluated with compiled code (<code>native_decide</code>, 40 seconds; the kernel runs out of stack this far).",
+   "where": "<code>no_halt_long</code>, <code>lean/Long.lean</code>, <code>lean/check_long.sh</code>",
+   "hand": true
+  },
+  {
    "level": "trusted",
    "title": "The map agrees with the machine on small cases",
    "text": "All 2,720 configurations with 3 to 6 bits and C &lt; 2<sup>M−1</sup> were run on the machine: 2,660 reach what the map says, and the 60 that halt are those with Y = 2C + 1.",
@@ -150,7 +164,8 @@
   "g++ -O2 -o phasefast holdouts/1RB---_1LC1RE_0LD0LC_1RD0RB_1RF0RB_0LF1RA/c/phasefast.cpp && ./phasefast 30000000",
   "gcc -O2 -o triage tools/c/triage.c && ./triage 1RB---_1LC1RE_0LD0LC_1RD0RB_1RF0RB_0LF1RA 1000000000",
   "python3 holdouts/1RB---_1RC0RD_1RD1RA_1LE1RB_0LF0LE_1RF0RD/py/bitmodel.py exhaust 1RB---_1LC1RE_0LD0LC_1RD0RB_1RF0RB_0LF1RA E 6",
-  "./tmrun 1RB---_1LC1RE_0LD0LC_1RD0RB_1RF0RB_0LF1RA 400000000000 at E R 400 > log && python3 holdouts/1RB---_1RC0RD_1RD1RA_1LE1RB_0LF0LE_1RF0RD/py/bitmodel.py events 1RB---_1LC1RE_0LD0LC_1RD0RB_1RF0RB_0LF1RA E log"
+  "./tmrun 1RB---_1LC1RE_0LD0LC_1RD0RB_1RF0RB_0LF1RA 400000000000 at E R 400 > log && python3 holdouts/1RB---_1RC0RD_1RD1RA_1LE1RB_0LF0LE_1RF0RD/py/bitmodel.py events 1RB---_1LC1RE_0LD0LC_1RD0RB_1RF0RB_0LF1RA E log",
+  "holdouts/1RB---_1LC1RE_0LD0LC_1RD0RB_1RF0RB_0LF1RA/lean/check_long.sh      # 2 minutes"
  ],
  "explainer": {
   "lede": "Nobody knows whether it halts. It counts in binary twice at once: a counter at the right end, three cells a digit, and a bit string in the single 0s between the blocks on its left. When the bit string overflows, the tape is rebuilt. That rule is now proved for every size, and with it: the machine halts exactly when, at some overflow, the string's value is twice the counter's value plus 1.",
@@ -159,6 +174,11 @@
     "level": "kernel",
     "value": "halts ⇔ Y = 2C + 1",
     "text": "Proved in Lean for every size: string value Y, counter value C, at some overflow."
+   },
+   {
+    "level": "native",
+    "value": "2<sup>1,037,000</sup> steps",
+    "text": "No halt, proved in Lean from 10,000 overflows (compiled code; 2<sup>170,000</sup> by the kernel alone): each count before an overflow is a step."
    },
    {
     "level": "trusted",
@@ -238,7 +258,7 @@
    }
   ]
  },
- "summary": "Two binary counters. Everything is proved in Lean for every size, overflows included: the machine halts iff an explicit map on (M, Y, C) from (7, 103, 1) ever meets Y = 2C + 1 (halts_iff). No halt in 30,000,000 overflows of the map (about 10^(3.2*10^9) steps); open.",
+ "summary": "Two binary counters. Everything is proved in Lean for every size, overflows included: the machine halts iff an explicit map on (M, Y, C) from (7, 103, 1) ever meets Y = 2C + 1 (halts_iff). Proved in Lean: no halt in the first 2^1,037,000 steps (compiled code; 2^170,000 by the kernel). No halt in 30,000,000 overflows of the map (about 10^(3.2*10^9) steps); open.",
  "family": "separator counter",
  "decision": "open"
 }
