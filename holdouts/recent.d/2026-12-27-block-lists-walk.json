@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "bound",
+ "title": "A map on two lists of blocks followed as a walk on one number: no halt in 10^10,000,000 steps, proved in Lean",
+ "text": "1RB1LC_1LC0RD_0LE1LA_---1RA_1RF0LA_0RF0RB is a proved map with ten cases on two lists of block lengths. Its moves only look at the last two digits of a block and at whether it is small, so all blocks can be written as m n + b with one common number n, and the library for walks on one number does many moves at once. No halt in the first 10^10,000,000 steps from blank tape; before, Lean had 10^8,000 and a program 10^26,371. The machine stays open.",
+ "rests": "Lean with native_decide (no_halt_walk)",
+ "machines": [
+  "1RB1LC_1LC0RD_0LE1LA_---1RA_1RF0LA_0RF0RB"
+ ]
+}

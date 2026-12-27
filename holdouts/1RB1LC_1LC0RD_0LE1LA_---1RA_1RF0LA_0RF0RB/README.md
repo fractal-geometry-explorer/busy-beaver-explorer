@@ -80,6 +80,12 @@ the orbit of `A [], []` ends. With two jumps (all sweeps over an odd block, the 
 `runs_native`). `py/blocks.py check` compares every move with a plain simulator on random frames: 94,912 moves on 6,000
 frames agree, 1,667 halts included.
 
+**No halt in 10^10,000,000 steps, proved** (27 December 2026, `lean/Walk.lean`, `lean/WalkRun.lean`). The moves of the block map only look at the last two digits of a
+block and at whether it is small. So all blocks can be kept as m·n + b with one common number n, whose binary digits are read from the end two at a time (`tr_ok`, `rule`);
+when every m is a multiple of the smallest one, that block becomes the new n. This makes the run a walk on one number with the block lists in its state, and
+`tools/lean/TM/FallWalk.lean` does many moves at once: the last half of the digits decides the first half of the moves, and so on down. The first 40,000 moves are made
+one by one, the rest in jumps, until a block is longer than 10^10,000,000 (`native_decide`, 16 minutes, `lean/check_walk.sh`).
+
 ## A halt needs a round with a small first block (Lean, `lean/SmallStart.lean`)
 
 A round starts at the left end of the tape in front of an odd block. Call a list *regular* if its blocks are not empty,
@@ -140,6 +146,7 @@ estimate, not a proof.
   (`bbtools.symtm`).
 - `lean/BlockMap.lean`, `lean/FastMap.lean`, `lean/FastRun.lean`, `lean/SmallStart.lean`: the block map, its jumps, the
   compiled run and the theorem on small first blocks (hand-written).
+- `lean/Walk.lean`, `lean/WalkRun.lean`: the block map as a walk on one number, and the long compiled run (hand-written).
 - `py/blocks.py`: the block map in Python; `check` compares it with a plain simulator, `run` follows the real run.
 - `py/accel.py`: exact accelerated simulator on a run-length tape (hole walks, A/C runs and F runs in one move, and
   jumps over repeated sweeps and transfers). `--rounds` prints the round starts.
@@ -150,7 +157,7 @@ estimate, not a proof.
 ## Status
 
 Open. Lean: the block map and `HaltsFromBlank` if and only if its orbit ends (kernel), a halt needs a later round start
-with a first block 1, 3 or 5 (kernel), no halt in 2^124 steps by the kernel and in 10^8000 by `native_decide`, and the
+with a first block 1, 3 or 5 (kernel), no halt in 2^124 steps by the kernel and in 10^10,000,000 by `native_decide`, and the
 rules of `lean/Rules.lean` (kernel). Python: no halt until the tape has about 10^26371 cells (`py/blocks.py run 40`, the
 jumps are the ones proved in Lean, the program is not).
 
@@ -163,6 +170,7 @@ jumps are the ones proved in Lean, the program is not).
 
 ```sh
 . /etc/profile.d/lean.sh && holdouts/1RB1LC_1LC0RD_0LE1LA_---1RA_1RF0LA_0RF0RB/lean/check.sh
+holdouts/1RB1LC_1LC0RD_0LE1LA_---1RA_1RF0LA_0RF0RB/lean/check_walk.sh      # 10^10,000,000 steps, 16 minutes
 PYTHONPATH=tools/py python3 holdouts/1RB1LC_1LC0RD_0LE1LA_---1RA_1RF0LA_0RF0RB/py/gen_rules.py
 python3 holdouts/1RB1LC_1LC0RD_0LE1LA_---1RA_1RF0LA_0RF0RB/py/accel.py 1e2000 --rounds | tail -3
 python3 holdouts/1RB1LC_1LC0RD_0LE1LA_---1RA_1RF0LA_0RF0RB/py/blocks.py check
