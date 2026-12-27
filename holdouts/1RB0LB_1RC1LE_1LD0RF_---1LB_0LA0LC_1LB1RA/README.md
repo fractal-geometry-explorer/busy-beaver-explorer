@@ -109,7 +109,7 @@ seconds of trials for each D; no trial halted). "Agree" compares the end with ev
 
 ## The tape is a word over three letters (27 December 2026, `c/letters.cpp`)
 
-At every long-round visit of the head to a new left cell (state E; 12,054 visits, 10^9 steps, all checked, measured not proved) the whole tape is a word over
+At every long-round visit of the head to a new left cell (state E; 12,054 visits, 10^9 steps, all checked; proved for all visits in the next section) the whole tape is a word over
 
 | letter | cells |
 |---|---|
@@ -149,9 +149,24 @@ So words of letters disturb the end far less than the random cells of the earlie
 A proof by a closed set of left windows therefore fails here too, and has to say which walls can arrive one after another. The picture is that of
 `1RB1LB_1LC0RD_0LE1LA_0RF1RA_1LE0LA_---0RB`: walls that drift to the left end, with contents that behave like coin flips.
 
-**Next.** Prove in Lean that words of letters stay words of letters, then find the rule by which a wall moves.
+**Next.** Find the rule by which a wall moves.
 
 ```sh
 g++ -O2 -o letters holdouts/1RB0LB_1RC1LE_1LD0RF_---1LB_0LA0LC_1LB1RA/c/letters.cpp && ./letters 1e9 2000 && ./letters random 1 1500
 g++ -O2 -o left_windows holdouts/1RB0LB_1RC1LE_1LD0RF_---1LB_0LA0LC_1LB1RA/c/left_windows.cpp && ./left_windows 60 200 45 60
 ```
+
+## The letters are proved (27 December 2026, `lean/Letters.lean`)
+
+Lean's kernel proves, for every step from the fifth on:
+
+* `word_at_left_end`: whenever the head is in state E on a 0 with only blank cells to the left, the cells right of it are a word over `100`, `1010`, `1110`, then `101`, `111`
+  or `1`, then blank tape.
+* `halt_at_left_end`: a halt comes only in state D with only blank cells to the left. This was known (`lean/Untouched.lean`); here it follows from the same set.
+
+**How the set was found** (`py/letters_set.py`). The cells right of the head are read from the far end by an automaton that knows the letters, lets up to 4 cells near the
+head fit no letter yet, and remembers the last 3 cells (51 states). For a fixed automaton on one side, the cells that can stand on the other side form a regular language, which a
+saturation computes exactly, as for pushdown systems. It has 15 states here. The set has 485 situations and is closed; its only halt is the one at the left end.
+
+**What it does not do.** The set allows every word of letters, and some words halt (`BB`, `aB`). Remembering more of the cells next to the head (up to 26 were tried) does not
+exclude the halt.

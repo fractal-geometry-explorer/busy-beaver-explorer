@@ -89,7 +89,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <h2 id="h-short">In short</h2>
     <div class="verdict">
       <p><b>The question is open.</b> Lean proves two crossings the run uses and the situations that lead to a halt (kernel), and no halt in the first 10<sup>7</sup> steps (<code>native_decide</code>); the C simulator finds no halt in 10<sup>9</sup> steps.</p>
-      <p><b>What it does.</b> The head moves back and forth between the two ends, but turns back many times at irregular places in between. Whenever it reaches a new cell at the left end, the whole tape is a word over three letters, <code>100</code>, <code>1010</code> and <code>1110</code> (12,054 of 12,054 visits). Runs of <code>100</code> have even length, except at a few walls, which come up near the right end and drift to the left end.</p>
+      <p><b>What it does.</b> The head moves back and forth between the two ends, but turns back many times at irregular places in between. Whenever it reaches a new cell at the left end, the whole tape is a word over three letters, <code>100</code>, <code>1010</code> and <code>1110</code> (proved in Lean). Runs of <code>100</code> have even length, except at a few walls, which come up near the right end and drift to the left end.</p>
       <p><b>Where a halt would come from.</b> Only D reading a 0 halts; D is entered from C reading a 0, so <code>0 C&gt;0</code> halts. In 2&middot;10<sup>8</sup> steps D always reads a 1.</p>
       <p><b>The left end repeats, but that is not a proof.</b> A halt can only happen at the left end, where the first 64 cells alternate between two words. Lean proves that both words can still lead to a halt with another tape behind them, so the cells near the end do not decide the machine (<code>lean/LeftEnd.lean</code>).</p>
     </div>
@@ -153,6 +153,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>In the run the first 64 cells at the left end alternate between two words, and a halt can only happen at that end. That does not settle the machine. For each of the two words Lean proves that the run from blank tape reaches the left end with it (after 6,732 and 135,958 steps), and that the same 64 cells followed by another tape, in the same state, halt (after 7,784 and 6,706 steps). So a proof has to use something about the tape further right. Nothing follows about the run from blank tape itself.</p>
         <p class="where"><code>real_visit&#8321;</code>, <code>halts_beyond_W&#8321;</code>, <code>left_end_not_enough</code>, <code>lean/LeftEnd.lean</code>; tapes found by <code>c/leftend_search.cpp</code></p>
       </div>
+      <div class="card">
+        <h3>The tape at the left end is always a word over 100, 1010, 1110</h3>
+        <p>Whenever the run from blank tape is in state E on a 0 with only blank cells to the left (from step 5 on), the cells to the right are such a word, followed by <code>101</code>, <code>111</code> or <code>1</code> and blank tape. The proof is a closed set of tapes with 485 situations, given by an automaton on each side of the head. It does not exclude a halt: some of these words halt.</p>
+        <p class="where"><code>word_at_left_end</code>, <code>lean/Letters.lean</code>; the set by <code>py/letters_set.py</code></p>
+      </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
     <div class="cards">
@@ -205,7 +210,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>holdouts/recent-proofs/followup/</code> (sweeps of 3 and 4 December, read for this machine on 5 December 2026)</p>
       </div>
       <div class="card">
-        <h3>The tape is a word over 100, 1010, 1110</h3>
+        <h3>Letters and walls in the run</h3>
         <p>At all 12,054 long-round visits to a new left cell in the first 10<sup>9</sup> steps the whole tape is such a word, followed by <code>101</code> (once each by <code>1</code> and <code>111</code>). Random words keep the shape as well, as long as they do not halt. Runs of <code>100</code> of odd length act as walls: they come up near the right end and drift left; 41 of them after 12,000 visits.</p>
         <p class="where"><code>c/letters.cpp</code></p>
       </div>
@@ -246,7 +251,8 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <pre><code>. /etc/profile.d/lean.sh      # after scripts/setup-lean.sh
 holdouts/1RB0LB_1RC1LE_1LD0RF_---1LB_0LA0LC_1LB1RA/lean/check.sh
 gcc -O2 -o triage tools/c/triage.c &amp;&amp; ./triage 1RB0LB_1RC1LE_1LD0RF_---1LB_0LA0LC_1LB1RA 1000000000
-python3 holdouts/1RB0LB_1RC1LE_1LD0RF_---1LB_0LA0LC_1LB1RA/py/route.py        # rewrites lean/Route.lean</code></pre>
+python3 holdouts/1RB0LB_1RC1LE_1LD0RF_---1LB_0LA0LC_1LB1RA/py/route.py        # rewrites lean/Route.lean
+python3 holdouts/1RB0LB_1RC1LE_1LD0RF_---1LB_0LA0LC_1LB1RA/py/letters_set.py     # rewrites lean/LettersSet.lean</code></pre>
   </section>
   <footer>
     <p>Built by <code>tools/pages/build_status.py</code> from <code>holdouts/1RB0LB_1RC1LE_1LD0RF_---1LB_0LA0LC_1LB1RA/status.json</code>; edit that file and rebuild rather than editing this page.</p>
