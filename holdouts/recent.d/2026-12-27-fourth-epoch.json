@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "bound",
+ "title": "Collatz-like epochs: no halt in 2^(2^82,000,000) steps, proved in Lean",
+ "text": "Lean now follows the third epoch of this machine, 140 million rounds, and proves that the fourth cannot end before its countdown of 82 million binary digits is used up. The machine is still expected to halt some day, but not in the first 2^(2^82,000,000) steps.",
+ "rests": "Lean, with compiled code for the third epoch",
+ "machines": [
+  "1RB1RA_0RC1RC_1LD0LF_0LE1LE_1RA0LB_---0LC"
+ ]
+}

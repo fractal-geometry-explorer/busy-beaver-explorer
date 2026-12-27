@@ -89,7 +89,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <h2 id="h-short">In short</h2>
     <div class="verdict">
       <p><b>The question is open.</b> In configurations <code>X(n, m) = C&gt;0 0^n 1^m 0 1</code> the machine sends n to about 3n/2 and m down by 1 or 2 according to n mod 4. When m runs out it halts or starts a new epoch with m ≈ 3n/2. Lean proves (kernel) that the machine halts exactly when this game reaches its halting case.</p>
-      <p><b>Where the run is (computed exactly).</b> Epochs start with m = 5, 57, 210,273,201. The third epoch lasts 140,180,848 macro steps (the number reaches 82 million bits) and ends in a new epoch, whose countdown has about 24,684,623 decimal digits. Its end is out of reach of any computation. Heuristically each epoch halts with probability 1/3, so the machine halts with probability 1, after a number of steps with tens of millions of digits in its exponent.</p>
+      <p><b>Where the run is (computed exactly).</b> Epochs start with m = 5, 57, 210,273,201. The third epoch lasts 140,180,848 macro steps (the number reaches 82 million bits) and ends in a new epoch, whose countdown has about 24,684,623 decimal digits. Its end is out of reach of any computation. Heuristically each epoch halts with probability 1/3, so the machine halts with probability 1, after a number of steps with tens of millions of digits in its exponent. <b>Lean follows this too</b>: the third epoch is evaluated by compiled code, and the fourth cannot stop before its countdown is used up, so the machine makes more than 2<sup>2<sup>82,000,000</sup></sup> steps without halting.</p>
       <p><b>The one third is exact for the starts.</b> Lean proves that of any 2<sup>j</sup> starts n in a row (j &gt; m), a share of exactly 1/3 + (&minus;1/2)<sup>m</sup>/6 halts at the end of an epoch with countdown m. All epochs of the run start with n = 4 and so read one fixed sequence. Which rows of that sequence the run meets is open.</p>
     </div>
   </section>
@@ -155,6 +155,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>blank_runs_native</code>, <code>lean/Blank.lean</code></p>
       </div>
       <div class="card">
+        <h3>No halt in the first 2<sup>2<sup>82,000,000</sup></sup> steps</h3>
+        <p>Lean evaluates the third epoch, from m = 210,273,201, with compiled code in 27 seconds: 140 million rounds, done in blocks from the last binary digits of the number alone. The fourth epoch then starts with a countdown of 82,000,544 binary digits. An epoch cannot stop while the countdown is 3 or more, each round takes at most 2 off it and makes n larger by a half or more (<code>round</code>, <code>grow</code>, kernel). After a quarter of the countdown n is above 2<sup>2<sup>82,000,000</sup></sup>, there is a 1 on the tape that far out, and the head needs at least one step for each cell.</p>
+        <p class="where"><code>no_halt_far</code>, <code>lean/FourthRun.lean</code>, <code>lean/Fourth.lean</code>, <code>lean/check_far.sh</code></p>
+      </div>
+      <div class="card">
         <h3>No halt in the first 10<sup>62,300</sup> steps (checked accelerated simulator)</h3>
         <p>The accelerated simulator of <code>tools/lean/TM/RSim.lean</code>, in which every move is proved (runs of a word, crossing rules checked by a run of the machine, and jumps over many periods, each checked by running one period symbolically with the counts as linear forms), runs from blank tape past 10<sup>62,300</sup> steps without a halt. The theorem is <code>run_ok</code>: if the run accounts for N steps, the machine makes N steps from blank tape. Evaluated by <code>native_decide</code> with compiled code loaded (<code>lean/check_big.sh</code>). This is a bounded run and says nothing about later steps.</p>
         <p class="where"><code>rsim_long</code>, <code>lean/RSimLong.lean</code> (<code>lean/check_big.sh</code>)</p>
@@ -208,6 +213,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <h2 id="h-check">Check it yourself</h2>
     <pre><code>. /etc/profile.d/lean.sh      # after scripts/setup-lean.sh
 holdouts/1RB1RA_0RC1RC_1LD0LF_0LE1LE_1RA0LB_---0LC/lean/check.sh
+holdouts/1RB1RA_0RC1RC_1LD0LF_0LE1LE_1RA0LB_---0LC/lean/check_far.sh      # 1 minute
 gcc -O2 -o triage tools/c/triage.c &amp;&amp; ./triage 1RB1RA_0RC1RC_1LD0LF_0LE1LE_1RA0LB_---0LC 1000000000
 python3 holdouts/1RB1RA_0RC1RC_1LD0LF_0LE1LE_1RA0LB_---0LC/py/macro.py check &amp;&amp; python3 holdouts/1RB1RA_0RC1RC_1LD0LF_0LE1LE_1RA0LB_---0LC/py/macro.py epochs
 pip install gmpy2 &amp;&amp; python3 holdouts/1RB1RA_0RC1RC_1LD0LF_0LE1LE_1RA0LB_---0LC/py/epoch.py 210273201 22
