@@ -173,6 +173,12 @@
    "where": "<code>holdouts/1RB0LC_1RC1RA_0RD1LE_1RE1RF_1LC0RB_---1RD/DRAFT_RULES.md</code>, <code>tools/ruledraft/</code>"
   },
   {
+   "level": "heuristic",
+   "title": "A local rule cannot keep the breaks apart",
+   "text": "Measured in visits, the distance between two breaks grows over all data seen in 457 real gaps (0.17 to 0.37 per bit in long gaps). But three repeating patterns, 011, 0011011 and 00011011, are written again as they were read while this distance shrinks, so a proof must also show that they never fill a long stretch. In the real gaps they fill at most 10 bits.",
+   "where": "<code>py/gaps.py</code>"
+  },
+  {
    "level": "open",
    "title": "Does it halt from blank tape?",
    "text": "Not known. A halt needs two breaks to come together. Next step: prove that the run never writes a stretch (10)<sup>n</sup> as long as the gap between two breaks.",

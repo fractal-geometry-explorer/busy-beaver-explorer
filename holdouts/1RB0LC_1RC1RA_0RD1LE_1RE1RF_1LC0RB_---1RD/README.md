@@ -133,6 +133,33 @@ does not say that breaks stay apart for ever: the question is still open.
 . /etc/profile.d/lean.sh && holdouts/1RB0LC_1RC1RA_0RD1LE_1RE1RF_1LC0RB_---1RD/lean/check_far.sh   # 23 minutes, 1 GB
 ```
 
+## Can the breaks be proved to stay apart? A local rule is not enough (27 December 2026)
+
+`py/gaps.py` (nothing here is proved in Lean).
+
+**The measure.** Break A reads the gap on its right and writes the gap on its left, which the next break B reads. Over a
+stretch of data A passes the head `p` times, and B needs `v` visits to read what A wrote. If `v - p` never fell below a
+constant, B could not catch up with A over long data. An induction over the breaks would need exactly this.
+
+- **On the real data it holds with room to spare.** In 457 gaps (514,196 bits, 60 tapes between round trips 2,000 and
+  43,300) `v - p` grows by 0.17 to 0.37 per bit in every gap of 200 bits or more, and never falls by more than 2 inside a gap.
+- **For all data it is false, and stays false after any number of breaks.** Three repeating patterns are written
+  again as they were read, while `v - p` falls by 1 each time, for the right states of A and B: `(011)^2`, `0011011` and `00011011`
+  (passes 2, visits needed 1). So "the data has been through n breaks" excludes them for no n.
+  In the 457 gaps they occur only in stretches of at most 10 bits.
+- **Close breaks do halt.** One gap of the tape at record 2,002 was filled with random bits, 100 times each, and run for 10^8 steps on
+  the plain table: 19 halts for the gap of 5 bits, 16 for 12 bits, none for each of the six other gaps (1, 39, 44, 92, 194, 359 bits).
+
+**Where the proof stops.** It needs a rule for the data that a break keeps, that bounds the stretches of these three patterns,
+and that holds for the data written near the left end, where breaks are born a few bits apart. The words that occur do not
+give one directly: in a larger sample the number of different words of 32 bits was still growing when the search stopped (37,988).
+
+```sh
+python3 py/gaps.py patterns      # 1 s
+python3 py/gaps.py real          # 1 min
+python3 py/gaps.py random 100    # 2 min on 4 cores
+```
+
 ## The left end evolves on its own (27 December 2026)
 
 Observed with `c/breaks.cpp`, reproduced by `py/left_end.py` (45 s); nothing in this section is proved.
