@@ -88,7 +88,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
-      <p><b>The question is open, and looks out of reach.</b> The machine applies one fixed map, sweep after sweep, to the region behind a block of 1s that grows by two each sweep; the region is a chaotic counter eating a reservoir. Each time the counter reaches the far end (so far after sweeps 5, 9, 29, 137 and 167,887) the block becomes a new reservoir: the last one has 335,504 cells, and at the measured 17 cells per doubling the next contact is about 2<sup>19,000</sup> sweeps away. The counter has no regular digits, so that contact cannot be predicted; in scaled-down models about one contact in four halts.</p>
+      <p><b>The question is open, and looks out of reach.</b> The machine applies one fixed map, sweep after sweep, to the region behind a block of 1s that grows by two each sweep; the region is a counter eating a reservoir. Each time the counter reaches the far end (so far after sweeps 5, 9, 29, 137 and 167,887) the block becomes a new reservoir: the last one has 335,504 cells, and at the measured 17 cells per doubling the next contact is about 2<sup>19,000</sup> sweeps away. The counter follows a small automaton (13 states, proved), so nothing can happen before such a contact, but no short cut to the contact is known; in scaled-down models about one contact in four halts.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -146,6 +146,16 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>vrun_sound</code>, <code>lean/VisitSim.lean</code></p>
       </div>
       <div class="card">
+        <h3>The counter is a finite automaton with 13 states</h3>
+        <p>Read the region as digits, one per pair of cells (01 or 11). What one sweep does to all the tape behind a pair is one of 13 processes, and the pair and the incoming process decide the new pair and the process handed on. Lean's kernel runs the machine on one pair for every line of the table, whatever is behind it.</p>
+        <p class="where"><code>tb_ok</code>, <code>lean/Table.lean</code>; <code>chk_all</code>, <code>lean/Auto.lean</code></p>
+      </div>
+      <div class="card">
+        <h3>No halt and no event inside the tape</h3>
+        <p>For any block of at least two pairs, any string of digits that starts with 01 and any tape behind it: if the walk of the automaton ends within the string, the sweep comes home as usual, the block has one more pair and the string is the one the automaton leaves. So the machine can only halt, or turn its block into a new reservoir, in a sweep that gets through all the digits to the far end.</p>
+        <p class="where"><code>visit_walk</code>, <code>lean/Fast.lean</code></p>
+      </div>
+      <div class="card">
         <h3>No halt in the first 84,442,906,615 steps</h3>
         <p>From the visit after 200 steps (kernel), 336 runs of the proved visit simulator of at most 500 sweeps each, evaluated by Lean's kernel alone and chained, reach the sweep just before the event at sweep 167,887 without a halt. About 25 minutes per file on four files; not part of the weekly check.</p>
         <p class="where"><code>no_halt_kernel</code>, <code>KBound.lean</code> as written by <code>lean/check_kernel.sh</code></p>
@@ -164,9 +174,9 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>tools/lean/far/Runs.lean</code>, <code>tools/lean/TM/CarryRun.lean</code></p>
       </div>
       <div class="card">
-        <h3>No halt in the first 246,112,911,822 steps</h3>
-        <p>From the visit after 200 steps (kernel), 400,000 sweeps of the proved visit simulator, evaluated by compiled code, through the event at sweep 167,887 (the region becomes 335,809 cells long) and 232,112 sweeps beyond it.</p>
-        <p class="where"><code>no_halt_far</code>, <code>lean/Bound.lean</code></p>
+        <h3>No halt in the first 10<sup>23</sup> steps</h3>
+        <p>The automaton, ten digits at a time, runs the counter through the event at sweep 167,887. After it the first 30 digits repeat every 2<sup>30</sup> sweeps, so what they hand on is computed once and replayed 172 times: 184,683,593,728 sweeps after the event, which take at least 3V(V &minus; 1) steps for V sweeps. The programs are proved sound by the kernel and run as compiled code (about five minutes).</p>
+        <p class="where"><code>no_halt_power</code>, <code>lean/Far.lean</code>; <code>lean/check_far.sh</code></p>
       </div>
     </div>
     <h3><span class="tag t-comp">trusted</span> Computed, not proved</h3>
@@ -219,7 +229,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <div class="cards">
       <div class="card open">
         <h3>Does it halt from blank tape?</h3>
-        <p>Not known. The counter was not decoded: unlike the sibling <code>..._1RA1RF_---1RD</code>, whose reservoir is a chain of independent mod-4 counters, no block of this region evolves on its own. Not proved either: that a halt can only happen at the far end.</p>
+        <p>Not known. The counter's rule is a small automaton, but no short cut through it is known that tells what happens when a walk next reaches the far end, or that proves how long that takes.</p>
       </div>
     </div>
   </section>
@@ -227,6 +237,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <h2 id="h-check">Check it yourself</h2>
     <pre><code>. /etc/profile.d/lean.sh      # after scripts/setup-lean.sh
 holdouts/1RB1RC_1LC0RE_1LD0LB_1RA1LC_1RA0RF_---0RC/lean/check.sh
+holdouts/1RB1RC_1LC0RE_1LD0LB_1RA1LC_1RA0RF_---0RC/lean/check_far.sh      # the run to 10^23, about five minutes
 gcc -O2 -o memosim holdouts/1RB1RC_1LC0RE_1LD0LB_1RA1LC_1RA0RF_---1RE/c/memosim.c
 ./memosim 1RB1RC_1LC0RE_1LD0LB_1RA1LC_1RA0RF_---0RC 200 20000 check          # against the direct run
 ./memosim 1RB1RC_1LC0RE_1LD0LB_1RA1LC_1RA0RF_---0RC 200 3000000000 40        # the event after visit 167,887
