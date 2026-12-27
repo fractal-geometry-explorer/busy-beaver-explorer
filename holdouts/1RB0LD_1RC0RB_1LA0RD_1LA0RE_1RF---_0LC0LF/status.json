@@ -13,7 +13,7 @@
  ],
  "asof": "Status as of 27 December 2026.",
  "verdict": [
-  "<b>The question is open, but the whole run is decoded (25 December 2026).</b> The tape is a binary counter with doublers, the same as in <a href=\"../1RB0LE_0LC0RA_1LE0RD_0RB---_0LF0LD_1LA0LF/explainer.html\"><code>1RB0LE_0LC0RA_1LE0RD_0RB---_0LF0LD_1LA0LF</code></a>, and each round sends one defect through it. Lean proves that a tape with one defect cannot halt, so the machine never halts if every defect is gone by the end of its round. It was, in all 200,000 rounds that were run (more than 10<sup>91,869</sup> steps).",
+  "<b>The question is open, but the whole run is decoded (25 December 2026).</b> The tape is a binary counter with doublers, the same as in <a href=\"../1RB0LE_0LC0RA_1LE0RD_0RB---_0LF0LD_1LA0LF/explainer.html\"><code>1RB0LE_0LC0RA_1LE0RD_0RB---_0LF0LD_1LA0LF</code></a>, and each round sends one defect through it. Lean proves that a tape with one defect cannot halt, so the machine never halts if every defect is gone by the end of its round. It was, in all 500,000 rounds that Lean ran (more than 10<sup>229,000</sup> steps, 27 December 2026).",
   "<b>Earlier.</b> At every visit to cell 22 (state A) the binary counter on its left gets 1; the head then crosses a fixed word <code>1100 1010 (1001010)^a</code> and changes a counter of 3-cell digits further right, by a deeper change the more digits the left carry ran over. 31 event rules are proved in Lean for every size (44.7% of the 13.8 million events in 3&middot;10<sup>9</sup> steps). Every halt passes through <code>D&gt; 1 1</code> (from the table; Lean proves the halt from there), which never occurs in 3&middot;10<sup>9</sup> steps."
  ],
  "halting_odds": {
@@ -47,12 +47,6 @@
    "title": "No halt in the first 10<sup>7</sup> steps",
    "text": "The same run, evaluated by compiled code.",
    "where": "<code>blank_runs_native</code>, <code>lean/Blank.lean</code>"
-  },
-  {
-   "level": "native",
-   "title": "No halt in the first 10<sup>124</sup> steps",
-   "text": "A run that remembers what the head does in each part of the tape it has met before. The tape is a tree of blocks of 8 cells, so counters inside counters are crossed one digit at a time. Every remembered run carries its proof, and the theorem holds for any machine. Evaluated by compiled code. It says nothing about later steps.",
-   "where": "<code>tools/lean/far/Runs.lean</code>, <code>tools/lean/TM/Memo.lean</code>"
   },
   {
    "level": "trusted",
@@ -101,6 +95,24 @@
    "title": "The front grows, and doublers never retreat",
    "text": "As long as every defect died in its round, the tape of round k starts with at least (k + 7)/2 words <code>L</code>, so its defect gets at least 2<sup>(k+7)/2</sup> visits. It is enough for never halting that no defect needs more than that. Among the first j words the number of <code>L</code>s never drops from round to round, for every j.",
    "where": "<code>lead</code>, <code>nonhalt_of_need_lead</code>, <code>lc_mono</code>, <code>lean/Lane.lean</code>"
+  },
+  {
+   "level": "kernel",
+   "title": "A round as a program",
+   "text": "A round is worked out in one pass over the tape, with the number of visits that arrive at a word carried along: a doubler doubles it, a digit halves it, and the travelling defect has a rule for each word it can meet. Lean proves that whatever this program returns is the tape after the round, and that the round takes at least as many steps as the largest number of visits it saw (<code>run_sound</code>, <code>still_running</code>).",
+   "where": "<code>lean/Program17826.lean</code>, <code>lean/FarLink.lean</code>"
+  },
+  {
+   "level": "kernel",
+   "title": "Rounds that skip the settled front",
+   "text": "The front of the tape is a run of <code>L</code> and then a stretch of <code>L</code> and <code>I L</code>. If one visit comes in front of it, 2<sup>A</sup> &minus; C visits come out behind it, where A grows by 1 per round and C stays the same. So a round only has to be worked out on the short rest of the tape, and the front gets one more <code>L</code>.",
+   "where": "<code>num_eq</code>, <code>cross</code>, <code>step_sound</code>, <code>lean/LaneRounds.lean</code>"
+  },
+  {
+   "level": "native",
+   "title": "No halt in the first 10<sup>229,000</sup> steps",
+   "text": "The program runs the 500,000 rounds from round 13 on in compiled code, and Lean concludes that the machine is still running after 10<sup>229,000</sup> steps (<code>runs_far</code>). In every one of these rounds the defect was gone at the end. This goes past the computed run of 200,000 rounds. This is a bound, not a proof that the machine never halts.",
+   "where": "<code>lean/Far.lean</code>, <code>lean/check_big.sh</code>"
   },
   {
    "level": "heuristic",
@@ -190,6 +202,7 @@
  "check": [
   ". /etc/profile.d/lean.sh      # after scripts/setup-lean.sh",
   "holdouts/1RB0LD_1RC0RB_1LA0RD_1LA0RE_1RF---_0LC0LF/lean/check.sh",
+  "holdouts/1RB0LD_1RC0RB_1LA0RD_1LA0RE_1RF---_0LC0LF/lean/check_big.sh   # 500,000 rounds in compiled code (17 minutes)",
   "python3 holdouts/1RB0LD_1RC0RB_1LA0RD_1LA0RE_1RF---_0LC0LF/py/defect.py random 3000",
   "g++ -O2 -DTHIRD -o toksim holdouts/1RB0LE_0LC0RA_1LE0RD_0RB---_0LF0LD_1LA0LF/c/toksim.cpp && ./toksim 30000 10000   # 28 s",
   "gcc -O2 -o tmrun tools/c/tmrun.c && ./tmrun 1RB0LD_1RC0RB_1LA0RD_1LA0RE_1RF---_0LC0LF 20000000000",
@@ -199,9 +212,9 @@
   "lede": "Nobody knows. The machine runs a binary counter, and each round it drops one flaw into it, which the counter pushes along the tape until it disappears. The machine can only stop if two flaws meet, and so far every flaw has disappeared in its own round.",
   "facts": [
    {
-    "level": "trusted",
-    "value": "10<sup>91,869</sup> steps",
-    "text": "No halt in 200,000 rounds; every flaw died in its round."
+    "level": "native",
+    "value": "10<sup>229,000</sup> steps",
+    "text": "No halt in 500,000 rounds, run in Lean; every flaw died in its round."
    },
    {
     "level": "kernel",
@@ -312,7 +325,7 @@
    }
   ]
  },
- "summary": "The whole run is decoded: a binary counter with doublers through which each round sends one defect. Lean proves that one defect alone cannot halt, so the machine never halts if every defect dies in its round. The front of the tape settles and grows (proved). Every defect died in time in 200,000 rounds, more than 10^91,869 steps.",
+ "summary": "The whole run is decoded: a binary counter with doublers through which each round sends one defect. Lean proves that one defect alone cannot halt, so the machine never halts if every defect dies in its round. The front of the tape settles and grows (proved). Every defect died in time in 500,000 rounds run in Lean, more than 10^229,000 steps.",
  "family": "two-ended counter, (10)^n left / 110 digits right",
  "decision": "open"
 }
