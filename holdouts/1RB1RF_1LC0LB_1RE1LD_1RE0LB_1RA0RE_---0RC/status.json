@@ -319,8 +319,14 @@
   {
    "level": "kernel",
    "title": "From any tape of the form after the filling, no halt before the second long block fills",
-   "text": "The closed list of 411 forms, as a proof for every number of looks and every length of the blocks. The tape has two long blocks and behind them one of the forms. From width k the machine then reaches every width W with 2<sup>W+3</sup> &le; 3<sup>M</sup>&middot;3<sup>D&minus;4</sup>, for blocks of M and D digits, as long as the last block is long enough for the number it counts (2<sup>W+2</sup> &le; 3<sup>B&minus;4</sup>). That the run from blank tape comes to such a tape is computed, not proved.",
+   "text": "The closed list of 411 forms, as a proof for every number of looks and every length of the blocks. The tape has two long blocks and behind them one of the forms. From width k the machine then reaches every width W with 2<sup>W+3</sup> &le; 3<sup>M</sup>&middot;3<sup>D&minus;4</sup>, for blocks of M and D digits, as long as the last block is long enough for the number it counts (2<sup>W+2</sup> &le; 3<sup>B&minus;4</sup>). That the run from blank tape comes to such a tape is the next claim.",
    "where": "<code>second_block_reaches</code>, <code>second_block_runs</code>, <code>tools/trio/lean/Behind.lean</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "From blank tape, no halt in the first 2^(2^64,543,873,018) steps",
+   "text": "The run from blank tape comes to a tape of the closed list, whatever the state of the counter that broke, and goes on to width 2<sup>64,543,873,018</sup>, for which the second long block (at least 2<sup>64,543,873,019</sup> digits) has room. Lean proves this from one hypothesis: 15 statements about numbers, each saying how many visits clear a block of 4&middot;10<sup>10</sup> digits. Those 15 were computed by a C++ program with all digits of 2<sup>64,543,872,940</sup>, not by Lean, so the claim rests on that program.",
+   "where": "<code>blank_reaches_list</code>, <code>blank_runs</code>, <code>WipeFacts</code>, <code>tools/trio/lean/Passage.lean</code>; <code>tools/trio/wipes15.py</code>"
   },
   {
    "level": "trusted",

@@ -192,7 +192,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
       </div>
       <div class="card">
         <h3>From any tape of the form after the filling, no halt before the second long block fills</h3>
-        <p>The closed list of 411 forms, as a proof for every number of looks and every length of the blocks. The tape has two long blocks and behind them one of the forms. From width k the machine then reaches every width W with 2<sup>W+3</sup> &le; 3<sup>M</sup>&middot;3<sup>D&minus;4</sup>, for blocks of M and D digits, as long as the last block is long enough for the number it counts (2<sup>W+2</sup> &le; 3<sup>B&minus;4</sup>). That the run from blank tape comes to such a tape is computed, not proved.</p>
+        <p>The closed list of 411 forms, as a proof for every number of looks and every length of the blocks. The tape has two long blocks and behind them one of the forms. From width k the machine then reaches every width W with 2<sup>W+3</sup> &le; 3<sup>M</sup>&middot;3<sup>D&minus;4</sup>, for blocks of M and D digits, as long as the last block is long enough for the number it counts (2<sup>W+2</sup> &le; 3<sup>B&minus;4</sup>). That the run from blank tape comes to such a tape is the next claim.</p>
         <p class="where"><code>second_block_reaches</code>, <code>second_block_runs</code>, <code>tools/trio/lean/Behind.lean</code></p>
       </div>
     </div>
@@ -310,6 +310,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>No state of the new counter halts: the machine runs on until its new block fills</h3>
         <p>Which of the 81 states the new counter is in cannot be computed: it depends on the wipes of all 6.45&middot;10<sup>10</sup> earlier widths. But it does not matter. In every width the new long block sends on nothing or 5 visits in E, and then a very large number of looks. Trying every remainder of that number from all 81 states, and again from every form that comes out, gives a closed list of 411 forms, and none halts. So the machine does not halt before the new block fills, near width 2<sup>64,543,873,030</sup>. This is a computation with sampled lengths; the next claim proves the list. Here three choices of remainders give the same list, and the tapes of the real run are in it.</p>
         <p class="where"><code>tools/trio/tailsys.py</code>, <code>tools/trio/README.md</code></p>
+      </div>
+      <div class="card">
+        <h3>From blank tape, no halt in the first 2^(2^64,543,873,018) steps</h3>
+        <p>The run from blank tape comes to a tape of the closed list, whatever the state of the counter that broke, and goes on to width 2<sup>64,543,873,018</sup>, for which the second long block (at least 2<sup>64,543,873,019</sup> digits) has room. Lean proves this from one hypothesis: 15 statements about numbers, each saying how many visits clear a block of 4&middot;10<sup>10</sup> digits. Those 15 were computed by a C++ program with all digits of 2<sup>64,543,872,940</sup>, not by Lean, so the claim rests on that program.</p>
+        <p class="where"><code>blank_reaches_list</code>, <code>blank_runs</code>, <code>WipeFacts</code>, <code>tools/trio/lean/Passage.lean</code>; <code>tools/trio/wipes15.py</code></p>
       </div>
       <div class="card">
         <h3>Related holdouts</h3>

@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "lean",
+ "title": "From blank tape through the filling, in Lean with 15 computed numbers",
+ "text": "Lean now proves that 1RB1RF_1LC0LB_1RE1LD_1RE0LB_1RA0RE_---0RC, started on blank tape, comes to the closed list of forms behind its first filling and does not halt in its first 2^(2^64,543,873,018) steps, if 15 statements about numbers of 4*10^10 digits hold. Those 15 were computed by a C++ program and not by Lean. The unknown state of the counter does not matter. The machine stays open.",
+ "rests": "Lean, given 15 numbers computed by pow3 (C++)",
+ "machines": [
+  "1RB1RF_1LC0LB_1RE1LD_1RE0LB_1RA0RE_---0RC"
+ ]
+}
