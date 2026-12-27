@@ -42,11 +42,11 @@ Each family now also shows three things read from today's files:
 | - | **[F08](#f08-counter-beside-a-chaotic-edge-or-wall-rest-26-machines)** Counter beside a chaotic edge or wall (rest) | 26 | hunt 1 · neither 4 · model 3 · proof 15 · decode 2 | lemma 5 · orbit 2 · nearly 2 | 3 on 6 | no shared technique found | |
 | - | **[F09](#f09-bouncers-over-lists-of-counters-rest-10-machines)** Bouncers over lists of counters (rest) | 10 | model 1 · proof 2 · decode 7 | lemma 1 · nearly 1 | none | no shared technique found | |
 | - | **[F10](#f10-block-splitting-mess-machines-rest-38-machines)** Block-splitting 'mess' machines (rest) | 38 | hunt 1 · neither 8 · model 2 · proof 20 · decode 4 | orbit 23 | 5 on 11 | no shared technique found | |
-| - | **[F11](#f11-defect-gases-particle-seas-and-cellular-automaton-zones-rest-37-machines)** Defect gases, particle seas and cellular-automaton zones (rest) | 37 | hunt 1 · neither 6 · model 4 · proof 10 · decode 16 | lemma 8 · orbit 4 · nearly 1 | 2 on 2 | no shared technique found | |
+| - | **[F11](#f11-defect-gases-particle-seas-and-cellular-automaton-zones-rest-37-machines)** Defect gases, particle seas and cellular-automaton zones (rest) | 37 | hunt 1 · neither 6 · model 5 · proof 10 · decode 15 | lemma 8 · orbit 4 · nearly 1 | 2 on 2 | no shared technique found | |
 
 R00, the outside proofs awaiting compilation, is empty: Compiled on 21 and 22 November 2026 (`tools/coq/busycoq/prs-43-68`): every machine proof in PRs 43 to 68 compiles, including PR 60's 836 native_compute jobs, and all 34 machines moved to decided.
 
-In all: routes hunt 14 · neither 56 · model 38 · proof 273 · decode 68 · none 5; on the board 244 (lemma 47 · pair 22 · orbit 163 · nearly 12); 79 machines have a thread.
+In all: routes hunt 14 · neither 56 · model 39 · proof 273 · decode 67 · none 5; on the board 244 (lemma 47 · pair 22 · orbit 163 · nearly 12); 79 machines have a thread.
 
 ## Recommended next attacks
 
@@ -56,7 +56,7 @@ Read from the columns above (9 December 2026); these point at gaps, they are not
 - **Cheap machines with no thread:** 59 machines are on the `lemma` or `pair` tier of the board or on route `verify` or `hunt` and have no thread (F01 7, F02 1, F03 4, F07 2, F09 1, F10 1, F11 9, R01 20, R05 3, R12 4, R15 7); they are listed in the next section.
 - **Halt hunts:** 14 machines are on route `verify` or `hunt`; 5 of them have a thread.
 - **Structural lemmas:** 47 machines are on the `lemma` tier; 19 of them have a thread.
-- **Decode first:** 68 machines have no random model yet (route `decode`), 15 of them with a thread; the residual F families hold most of them.
+- **Decode first:** 67 machines have no random model yet (route `decode`), 15 of them with a thread; the residual F families hold most of them.
 
 ## Cheap machines with no thread
 
@@ -830,7 +830,7 @@ No technique shared by several of these is in sight; they are listed so that eve
 
 ### F11 Defect gases, particle seas and cellular-automaton zones (rest) (37 machines)
 
-**Now (9 December 2026).** Routes: hunt 1 · neither 6 · model 4 · proof 10 · decode 16. Board: lemma 8 · orbit 4 · nearly 1. Threads: Prove the zone never reaches the right end; Tie the 1010-sea mirror pair.
+**Now (9 December 2026).** Routes: hunt 1 · neither 6 · model 5 · proof 10 · decode 15. Board: lemma 8 · orbit 4 · nearly 1. Threads: Prove the zone never reaches the right end; Tie the 1010-sea mirror pair.
 
 | machine | standing | community class | table set | 13 Nov family | route | board | notes |
 |---|---|---|---|---|---|---|---|
@@ -859,7 +859,7 @@ No technique shared by several of these is in sight; they are listed so that eve
 | [`1RB0LA_0RC1LF_0RD0LA_1LD0LE_1RB1LF_---1LA`](1RB0LA_0RC1LF_0RD0LA_1LD0LE_1RB1LF_---1LA/README.md) | open | Spaghetti | - | F11 | proof | - |  |
 | [`1RB0LB_1RC1LE_1LD0RF_---1LB_0LA0LC_1LB1RA`](1RB0LB_1RC1LE_1LD0RF_---1LB_0LA0LC_1LB1RA/README.md) | open | Spaghetti | - | F11 | decode | - |  |
 | [`1RB0LC_1LC0RF_1LD1RC_1LA0RE_1LB1RD_---0RD`](1RB0LC_1LC0RF_1LD1RC_1LA0RE_1LB1RD_---0RD/README.md) | open | Chaotic 1dCA-like in bouncer | - | F11 | proof | - |  |
-| [`1RB0LC_1RC1RA_0RD1LE_1RE1RF_1LC0RB_---1RD`](1RB0LC_1RC1RA_0RD1LE_1RE1RF_1LC0RB_---1RD/README.md) | open | Unknown | - | F11 | decode | - |  |
+| [`1RB0LC_1RC1RA_0RD1LE_1RE1RF_1LC0RB_---1RD`](1RB0LC_1RC1RA_0RD1LE_1RE1RF_1LC0RB_---1RD/README.md) | open | Unknown | - | F11 | model | - |  |
 | [`1RB0LE_0LC0RF_1LD1LC_1RA0RD_0LA1LA_1RD---`](1RB0LE_0LC0RF_1LD1LC_1RA0RD_0LA1LA_1RD---/README.md) | open | Spaghetti | - | F11 | decode | - |  |
 | [`1RB0LE_0RC0RA_1RD1RB_0LA0RB_1LF---_1LD1LF`](1RB0LE_0RC0RA_1RD1RB_0LA0RB_1LF---_1LD1LF/README.md) | open | Unknown | - | F11 | proof | lemma | DeepMind: acceleration |
 | [`1RB0LF_0LC1LB_0RD1LA_1RE0RA_---1RD_1RC1LF`](1RB0LF_0LC1LB_0RD1LA_1RE0RA_---1RD_1RC1LF/README.md) | open | Unknown | - | F11 | decode | - |  |
