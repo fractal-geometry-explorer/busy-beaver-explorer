@@ -147,9 +147,9 @@ No stop in 3*10^9 moves (`c/game.cpp` there). See [its README](../1RB0RC_1RC1RA_
 
 The section "The right end alone" there goes further for both machines: one round is a map on the short list right of the bulk. In 38,569 stages of it (10^842
 rounds) this run never shows `0 1 0'`, the pattern before both known halts. New lengths for all counters, drawn 8 million times in the lists of the
-two runs, and 4,000 late lists of this run with a slow counter (m' or the last one) about to run out gave no halt. But the lists of the other run do reach a halt when only the lengths of counters
-of 6 or more are changed (`py/redraws.py` there), and after the start the lists of both runs behave like random ones. So an invariant probably has to use the counter
-lengths here too.
+two runs, and 4,000 late lists of this run with a slow counter (m' or the last one) about to run out gave no halt. But lists of this run do reach a halt when only
+the lengths of counters of 12 or more change, each time by multiples of 12 (25 changes, `py/redraws.py` there; the last tape halts after 22,152,276 steps). So
+no invariant that knows the long counters only modulo 12 can prove that this machine runs forever.
 
 ## Next steps
 
