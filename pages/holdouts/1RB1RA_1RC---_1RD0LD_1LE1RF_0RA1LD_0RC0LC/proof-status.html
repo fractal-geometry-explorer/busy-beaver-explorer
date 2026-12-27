@@ -83,12 +83,12 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB1RA_1RC---_1RD0LD_1LE1RF_0RA1LD_0RC0LC</p>
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.</p>
-    <p class="asof">Status as of 25 December 2026.</p>
+    <p class="asof">Status as of 27 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
-      <p><b>The question is open.</b> The machine is now proved equal to a short map on a number and a word: it halts from blank tape if and only if that map stops (<code>halts_iff</code> in <code>lean/TripMap.lean</code>). The map stops only when the first run of ones is followed by exactly one 0. In the queue that the real run builds, this needs a front block of a single 1. After 3.38&middot;10<sup>17</sup> steps the front block has 12,197 ones and it grows like the square root of the number of visits. Other tapes do halt, so a proof has to use the sizes of the blocks.</p>
+      <p><b>The question is open.</b> The machine is now proved equal to a short map on a number and a word: it halts from blank tape if and only if that map stops (<code>halts_iff</code> in <code>lean/TripMap.lean</code>). The map stops only when the first run of ones is followed by exactly one 0. In the queue that the real run builds, this needs a front block of a single 1. Lean proves that this does not happen in the first 10<sup>22</sup> steps. After 6&middot;10<sup>19</sup> steps the front block has 34,479 ones and it grows like the square root of the number of visits. Other tapes do halt, so a proof has to use the sizes of the blocks.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -131,6 +131,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>a_right</code>, <code>d_zig</code>, <code>lean/Rules.lean</code></p>
       </div>
       <div class="card">
+        <h3>One clean block takes three trips and gains six ones</h3>
+        <p>For every row of clean blocks (<code>1<sup>b</sup> 00 1 00</code>, b odd) and whatever stands behind them: three trips for each block, and every block has six ones more (<code>sweep</code>). One visit then turns the second block into the first with 8 more ones (<code>visit1_spec</code>). This is the queue law for the clean part; what the trips that are left do at the end of the queue is not covered.</p>
+        <p class="where"><code>lean/QueueRun.lean</code></p>
+      </div>
+      <div class="card">
         <h3>The exact map</h3>
         <p>The tape is <i>k</i> ones and a finite word R with the head between them. Every move of the map on (<i>k</i>, R) is proved for all <i>k</i> and R, and the machine halts from blank tape if and only if the map stops (<code>halts_iff</code>). The map stops only at a visit of the left end where the first run of ones is followed by exactly one 0 (<code>next_none_iff</code>).</p>
         <p class="where"><code>lean/TripMap.lean</code></p>
@@ -147,6 +152,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>No halt in the first 10<sup>7</sup> steps</h3>
         <p>The same run, evaluated by compiled code.</p>
         <p class="where"><code>blank_runs_native</code>, <code>lean/Blank.lean</code></p>
+      </div>
+      <div class="card">
+        <h3>No halt in the first 10<sup>22</sup> steps</h3>
+        <p>A program for the exact map that takes a whole visit of the left end in a few operations, proved right in Lean. Three trips get the changed place past one clean block (<code>1<sup>b</sup> 00 1 00</code>, b odd) and give it 6 ones more (<code>sweep</code>), so the clean blocks stay in a queue that is raised by 6 all at once, and only the 10 to 50 trips left for the irregular end are carried out one by one. Steps are counted from below: a trip that turns back behind n words costs at least 8n steps. About 2.6&middot;10<sup>8</sup> visits, evaluated by compiled code (about 6 minutes).</p>
+        <p class="where"><code>no_halt_far</code>, <code>lean/LongBound.lean</code>; <code>check_spec</code>, <code>lean/QueueRun.lean</code></p>
       </div>
       <div class="card">
         <h3>No halt in the first 10<sup>10</sup> steps</h3>
@@ -217,6 +227,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <h2 id="h-check">Check it yourself</h2>
     <pre><code>. /etc/profile.d/lean.sh      # after scripts/setup-lean.sh
 holdouts/1RB1RA_1RC---_1RD0LD_1LE1RF_0RA1LD_0RC0LC/lean/check.sh
+holdouts/1RB1RA_1RC---_1RD0LD_1LE1RF_0RA1LD_0RC0LC/lean/check_long.sh     # no halt in the first 10^22 steps, about 6 minutes
 gcc -O2 -o triage tools/c/triage.c &amp;&amp; ./triage 1RB1RA_1RC---_1RD0LD_1LE1RF_0RA1LD_0RC0LC 1000000000
 . /etc/profile.d/lean.sh &amp;&amp; holdouts/1RB1RA_1RC---_1RD0LD_1LE1RF_0RA1LD_0RC0LC/lean/check.sh   # Rules.lean
 python3 holdouts/1RB1RA_1RC---_1RD0LD_1LE1RF_0RA1LD_0RC0LC/py/queue.py 1e9   # the queue law
