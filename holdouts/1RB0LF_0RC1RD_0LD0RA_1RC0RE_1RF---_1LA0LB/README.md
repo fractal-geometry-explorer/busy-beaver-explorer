@@ -121,6 +121,16 @@ gcc -O2 -o deepR c/deepR.c && ./deepR 1RB0LF_0RC1RD_0LD0RA_1RC0RE_1RF---_1LA0LB 
 gcc -O2 -o a011 c/a011.c && ./a011 1RB0LF_0RC1RD_0LD0RA_1RC0RE_1RF---_1LA0LB 300000000
 ```
 
+## No halt in the first 2^163000 steps (27 December 2026)
+
+A wide tape takes long to write: from blank tape a 1 in cell i needs at least i steps (`time_ge_l` in
+`holdouts/1RB---_1LC0LD_1RD0LB_0RF1RE_1RF0RA_0LE0RC/lean/Width.lean`, kernel). Every stage of the stack model (`Stack.lean`) has the start word at its far left end,
+`wd s` cells from the head (`cfg_l_wd`), so if the rules reach a stage `s` the run from blank tape is defined for
+`wd s` steps with no halt (`runs_of_rules`; for this machine `runs_of_rules2`, through the renaming of states `ren_steps`). The widths grow
+exponentially in the number of rules. By `native_decide`: 1,000,000 rules give at least 2^54400 steps (`sister_no_halt_native`, in
+`check.sh`), and 3,000,000 rules give at least 2^163000 steps, more than 10^49,067 (`sister_no_halt_long` in `holdouts/1RB---_1LC0LD_1RD0LB_0RF1RE_1RF0RA_0LE0RC/lean/Long2.lean`;
+`check_long.sh`, compiled code, about a minute and 7 GB of memory). Before this the proved bound was 10^7 steps.
+
 ## First look
 
 Growth class **fixed/sqrt** (left: fixed, exponent 0.0; right: sqrt,
