@@ -188,3 +188,10 @@ Other holdouts of the list of 608 that are tied to this one. The comparison of t
 - [`1RB0RC_1LC0LD_1RA0LB_1LE0RA_1LB1LF_0LC---`](../1RB0RC_1LC0LD_1RA0LB_1LE0RA_1LB1LF_0LC---/README.md): rename A→B, B→C, C→A, D→D, E→E, F→F and exchange left and right; it is this table started in state C, in a mirror
 
 <!-- end of related machines -->
+
+## The outer sweep pair for every word (27 December 2026)
+
+`lean/Sweep.lean` proves the round trip `11010 w (10)^(k+2) 1 -> 11010 c w (10)^(k+1) 1` for every word `w` over
+`c = 1101010` and `a = 10` (`sweep`, kernel), by induction over the tokens. It is the file of the sibling
+[`1RB0RD_1LC0RA_1LA0LB_1RE0LC_1LC1RF_0RB---`](../1RB0RD_1LC0RA_1LA0LB_1RE0LC_1LC1RF_0RB---/README.md), unchanged except for the namespace:
+E0, the only entry where the three tables differ, is never read.
