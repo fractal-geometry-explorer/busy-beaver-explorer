@@ -47,6 +47,12 @@
    "where": "<code>blank_runs_native</code>, <code>lean/Blank.lean</code>"
   },
   {
+   "level": "native",
+   "title": "No halt in the first 10<sup>165</sup> steps",
+   "text": "A simulator on runs of equal cells that takes the counter to its maximum in one move. That move is proved for every state of the counter (<code>count_max</code>: from any digits that satisfy the invariant, with enough blank cells on the right, the counter reaches its maximum, and <code>k</code> increments take at least <code>k</code> steps). Lean checks every use of it. 2.65 billion moves, 4.5 minutes of compiled code. It says nothing about later steps.",
+   "where": "<code>blank_runs_long</code>, <code>lean/CountLong.lean</code>; <code>count_max</code>, <code>lean/Count.lean</code>; <code>go_sound</code>, <code>lean/CountRun.lean</code>; checked by <code>lean/check_long.sh</code>"
+  },
+  {
    "level": "trusted",
    "title": "No halt in the first 10<sup>9</sup> steps",
    "text": "The C simulator <code>tools/c/triage.c</code> runs 10<sup>9</sup> steps without a halt; at the end 5,420,665 cells have been visited and 5,420,637 of them hold a 1.",
@@ -188,6 +194,7 @@
  "check": [
   ". /etc/profile.d/lean.sh      # after scripts/setup-lean.sh",
   "holdouts/1RB0LA_1RC---_0LD1RD_0RB0RE_0RF0LD_1LF0LA/lean/check.sh",
+  "holdouts/1RB0LA_1RC---_0LD1RD_0RB0RE_0RF0LD_1LF0LA/lean/check_long.sh   # 10^165 steps, compiled code, 5 min",
   "python3 holdouts/1RB0LA_1RC---_0LD1RD_0RB0RE_0RF0LD_1LF0LA/py/packets.py laws 2e7",
   "gcc -O2 -o triage tools/c/triage.c && ./triage 1RB0LA_1RC---_0LD1RD_0RB0RE_0RF0LD_1LF0LA 1000000000",
   "python3 holdouts/1RB0LA_1RC---_0LD1RD_0RB0RE_0RF0LD_1LF0LA/py/passmap.py 1RB0LA_1RC---_0LD1RD_0RB0RE_0RF0LD_1LF0LA 1000000000",
@@ -228,8 +235,8 @@
    },
    {
     "level": "native",
-    "value": "10<sup>10</sup> steps",
-    "text": "No halt, proved in Lean; the first 10,000 by the kernel alone."
+    "value": "10<sup>165</sup> steps",
+    "text": "No halt, proved in Lean: the counter's way to its maximum is one proved move. The first 10,000 steps are checked by the kernel alone."
    }
   ],
   "presets": [

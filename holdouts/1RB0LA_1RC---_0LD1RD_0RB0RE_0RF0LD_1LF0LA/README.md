@@ -65,7 +65,15 @@ kept by every step from a non-critical configuration (`safe_step`).
 ## Status
 
 Open. Lean (`lean/Blank.lean`): the halting configurations, no halt in 10^4 steps (kernel) and 10^7 steps
-(`native_decide`). Lean (`lean/HaltIff.lean`, kernel): the machine halts iff the run reaches D>0 1. C: no halt in 10^9 steps. The pass map: trusted computation for 10^9 steps, not proved.
+(`native_decide`), and none in 10^165 steps (`lean/CountLong.lean`, `native_decide`, see below). Lean (`lean/HaltIff.lean`, kernel): the machine halts iff the run reaches D>0 1. C: no halt in 10^9 steps. The pass map: trusted computation for 10^9 steps, not proved.
+
+### No halt in 10^165 steps, in Lean (27 December 2026)
+
+`lean/Count.lean` and `lean/CountRun.lean` are the files of the neighbour `1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA` with this
+machine's table: every tape rule of the counting lemma holds here as well, with the same words and other step counts, so
+`count_max` (the counter always counts to its maximum, kernel) and the simulator that uses it as one move (`go_sound`) carry
+over unchanged. `lean/CountLong.lean` (`check_long.sh`, 4.5 minutes): 2.65 billion moves, 7.8*10^165 steps when only the
+increments of the jumps are counted.
 
 ## Later
 
@@ -354,6 +362,7 @@ bound only grows when a new level is born (600 rounds give the same 10^1516), so
 
 ```sh
 . /etc/profile.d/lean.sh && holdouts/1RB0LA_1RC---_0LD1RD_0RB0RE_0RF0LD_1LF0LA/lean/check.sh
+holdouts/1RB0LA_1RC---_0LD1RD_0RB0RE_0RF0LD_1LF0LA/lean/check_long.sh   # no halt in 10^165 steps, compiled code, 5 min
 sh holdouts/1RB0LA_1RC---_0LD1RD_0RB0RE_0RF0LD_1LF0LA/busycoq/check.sh /path/to/busycoq      # Coq: exhaust and 31 rules, ~8 min
 python3 holdouts/1RB0LA_1RC---_0LD1RD_0RB0RE_0RF0LD_1LF0LA/py/packets.py laws 2e7       # restart seed, descent and trail laws, ~10 s
 python3 holdouts/1RB0LA_1RC---_0LD1RD_0RB0RE_0RF0LD_1LF0LA/py/packets.py restarts 2e7   # the packet stack at every restart
