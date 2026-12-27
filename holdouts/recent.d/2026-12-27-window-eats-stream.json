@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "structure",
+ "title": "The window can eat a whole stream",
+ "text": "In 1RB1LD_1RC0RC_1LD0RE_0LB0LA_0RF1LA_---1RC a small window at the turning point would have to eat a long stream of cells before the machine could halt. Lean now shows a tape on which it does: the real left side, then 241 stream cells that look like the real ones in every 24 neighbours, and the machine halts after 411,815 steps. So a proof cannot rest on short pieces of the stream alone. In the run the stream has more than 18,000 cells, and the chance falls about tenfold for every 30, so the machine stays open and very probably never halts.",
+ "rests": "Lean native_decide (EatenStream.lean); the comparison with the real stream and the counts are programs",
+ "machines": [
+  "1RB1LD_1RC0RC_1LD0RE_0LB0LA_0RF1LA_---1RC"
+ ]
+}

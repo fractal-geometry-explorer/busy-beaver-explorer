@@ -150,6 +150,37 @@ be used up first, which the window, falling behind, has never come close to.
 **What a proof needs.** A closed set: anything on the left, then a stretch that the two trips read by their rules (the
 22 rules of `lean/StreamRules.lean`), then the fixed right end, with exits only when the stretch is short. The rules are
 proved; the missing part is the bookkeeping of the stretch's left end, where the window works, as a regular set.
+*(27 December 2026: a set that describes the stretch only by short words cannot work; see the next section.)*
+
+## The window can eat a whole stream (27 December 2026)
+
+**A tape that halts.** Take the tape of the run at the turning point of step 1,014,413,205. Keep everything left of the
+head and the 59 cells of the window from the head on, and put another stream of 241 cells in place of the real one.
+Every 24 neighbouring cells of the new stream also occur in the real streams at steps 10^9, 2·10^9 and 3·10^9. The machine
+then halts after 411,815 steps. Its first trips cross the whole stream and come back, as in the run; after 120 trips the
+turning point has moved from 300 to 15 cells from the right end, and the next trip arrives there out of step. Lean
+proves the halt for any tape beyond the 419 cells left of the head that the run visits (`halts_eaten`,
+`lean/EatenStream.lean`, compiled evaluation).
+
+**What this rules out.** The plan was a closed set: anything on the left, a stream described by which cells may be
+neighbours, and exits only when the stream is short. No such set can work if it describes the stream only by
+its words of up to 24 cells and lets the stream get as short as 241 cells: it contains this halting tape. Nothing
+found so far suggests that 241 is a limit. A proof has to use more about what the window really writes, or
+the length of the stream itself (more than 18,000 cells since step 10^9), for example with a quantity that grows with it.
+
+**How often it happens.** Cut out all but the last M cells of the real stream at 3,000 turning points after step 10^9,
+and run 400,000 steps (`c/shortstream.cpp`):
+
+| cells kept, M | 10 | 20 | 30 | 40 | 60 | 80 | 100 | 120 |
+|---|---|---|---|---|---|---|---|---|
+| tapes that halt | 1,714 | 899 | 347 | 296 | 36 | 13 | 0 | 0 |
+
+So the chance falls by about a factor 10 for every 30 cells. Continued to the 18,000 cells of the real stream this gives
+about 10^−600, close to the estimate from the random walk above. It is a heuristic, but it says the same thing twice:
+the machine very probably never halts, and only the length of the stream protects it.
+
+The tape was found by a search that draws the stream in steps and keeps the draws that the window eats furthest
+(`c/eaten.cpp`).
 
 ## Lean
 
@@ -167,6 +198,9 @@ to the right end in the same way. Everything rests on the active window, whose r
 
 ## For later
 
+- (27 December 2026) The window can eat a stream of 241 cells that looks like the real one in every 24 neighbouring cells,
+  and the machine then halts (`lean/EatenStream.lean`). So look for a quantity that grows with the stream, not for a set of short
+  words.
 - (26 December 2026) The trip back is decoded too (five rules) and the window is only the short stretch after the turn where
   the trip right is out of step; a halt needs it to eat the whole stream. See "The trip back and the window".
 - (25 December 2026) With the stream decoded, a proof needs a closed description of what the window writes: words of the
@@ -194,6 +228,9 @@ gcc -O2 -o /tmp/stream_dump c/stream_dump.c && /tmp/stream_dump 1RB1LD_1RC0RC_1L
 /tmp/stream_dump 1RB1LD_1RC0RC_1LD0RE_0LB0LA_0RF1LA_---1RC 1e9 12000 | python3 py/sync.py 2000
 gcc -O2 -o /tmp/end_dump c/end_dump.c && /tmp/end_dump 1RB1LD_1RC0RC_1LD0RE_0LB0LA_0RF1LA_---1RC 1e9 | python3 py/stream_back.py
 /tmp/end_dump 1RB1LD_1RC0RC_1LD0RE_0LB0LA_0RF1LA_---1RC 1e9 | python3 py/stream_lock.py
+mkdir -p /tmp/eat && for i in 1 2 3; do set -- 11000 15000 18000; shift $((i - 1)); /tmp/stream_dump 1RB1LD_1RC0RC_1LD0RE_0LB0LA_0RF1LA_---1RC ${i}e9 $1 300 > /tmp/eat/r$i.txt; done
+python3 py/eaten.py /tmp/eat                                                      # the halting tape of lean/EatenStream.lean
+gcc -O2 -o /tmp/turns2 c/turns.c && /tmp/turns2 1e9 3000 > /tmp/eat/turns.txt        # for c/shortstream.cpp and c/eaten.cpp (200 there)
 gcc -O2 -o /tmp/right_end c/right_end.c && /tmp/right_end 1RB1LD_1RC0RC_1LD0RE_0LB0LA_0RF1LA_---1RC 3e9 1e6 100
 ```
 

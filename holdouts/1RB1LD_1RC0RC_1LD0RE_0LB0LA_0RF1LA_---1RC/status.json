@@ -10,12 +10,12 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 26 December 2026.",
+ "asof": "Status as of 27 December 2026.",
  "verdict": [
   "<b>The question is open, and a halt is very unlikely.</b> Both trips of the head are decoded: the trip right crosses the stream by 17 rules and the trip back crosses the whole tape by 5 more, all proved in Lean, and the trip back turns where the tape stops fitting its words. The stream brings every trip right into step, so the head reaches the right end, the only place where it can halt, the same way every time. A halt needs the small out-of-step stretch after the turn to eat through the whole stream, more than 18,000 cells, while it has never gained more than 109 cells on the right end in the trips since step 10<sup>8</sup>."
  ],
  "halting_odds": {
-  "asof": "26 December 2026",
+  "asof": "27 December 2026",
   "log10_p_ever": -490,
   "p_ever": "about 10^-490 (random-walk estimate)",
   "p_hunt": "negligible",
@@ -23,7 +23,7 @@
   "route": "proof",
   "target": "receding",
   "model": "The window, measured from the right end, is a walk with drift -1.19 cells per trip and standard deviation 6.2; a halt needs it to gain the whole stream, more than 18,000 cells at 3·10^9 steps and growing with the tape.",
-  "proof": "A closed set with exits: anything on the left, a stretch read by the 22 trip rules, the fixed right end. The rules are proved; the left end of the stretch, where the window works, is not yet a regular set.",
+  "proof": "The 22 trip rules are proved. A closed set that describes the stream only by short words fails: lean/EatenStream.lean halts from a tape whose 241 stream cells look like the real ones in every 24 neighbours. A proof needs a quantity that grows with the stream.",
   "basis": "c/activezone.c, every trip to 3·10^9 steps (25,994 trips): smallest stream right of the window 18,152 cells after 10^9 steps, largest gain of the window on the right end since 10^8 steps 109 cells. The number is exp(-2·1.19·18152/6.2²), not a bound.",
   "confidence": "medium"
  },
@@ -153,6 +153,18 @@
    "title": "Every way into the stream ends soon",
    "text": "With the stream drawn from its grammar and nothing known on the left, a trip right that enters it at any cell in any state turns back after at most 11 cells, falls into step after at most 17, or halts at once (only from state F on a 0): a finite graph of 735 fronts without a cycle. So an entry costs the stream at most 11 cells; with nothing known about the left, the window could still come back often enough to use it up, so this alone is not a proof.",
    "where": "<code>py/entry.py</code>"
+  },
+  {
+   "level": "native",
+   "title": "The window can eat a stream that looks like the real one",
+   "text": "The real left side and window at the turning point of step 1,014,413,205, followed by 241 cells of another stream, halt after 411,815 steps, whatever lies further left than the 419 cells written in the file. Every 24 neighbouring cells of that stream also occur in the real streams at steps 10<sup>9</sup>, 2&middot;10<sup>9</sup> and 3&middot;10<sup>9</sup> (checked by program). So a closed set that describes the stream only by words of up to 24 cells, and lets it get as short as 241 cells, cannot show that the machine never halts. The tape does not occur in the run, whose stream has had more than 18,000 cells since step 10<sup>9</sup>.",
+   "where": "<code>halts_eaten</code>, <code>lean/EatenStream.lean</code>; <code>py/eaten.py</code>, <code>c/eaten.cpp</code>"
+  },
+  {
+   "level": "heuristic",
+   "title": "The chance of a halt falls by a factor 10 for every 30 cells of stream",
+   "text": "With only the last M cells of the real stream kept, at 3,000 turning points after step 10<sup>9</sup>, the machine halts within 400,000 steps in 1,714 cases for M = 10, 296 for M = 40, 36 for M = 60, 13 for M = 80 and none for M = 100. Continued to the real length this gives about 10<sup>&minus;600</sup>.",
+   "where": "<code>c/turns.c</code>, <code>c/shortstream.cpp</code>"
   },
   {
    "level": "open",
