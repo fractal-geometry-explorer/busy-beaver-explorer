@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "bound",
+ "title": "Whole round trips of the XOR pair checked in Lean, no halt in 4.9·10^12 steps",
+ "text": "1RB1LE_0LC0RF_1RD0LB_1RE1RD_1RA0RC_1LB--- and 1RB0LE_1RC0RE_1RD0RA_1RE1LC_0LA0RF_1LE--- now have a simulator of whole round trips that is proved sound in Lean. The bulk of the tape is kept as one number and replaced at every round trip by its running XOR; only the last few tens of cells at the right end are run cell by cell. A million round trips give no halt in the first 4.9·10^12 steps for both machines, up from 10^7 in Lean. Both machines stay open.",
+ "rests": "Lean with native_decide (run_long in lean/BoundRun.lean; go_sound in lean/EndRun.lean, kernel)",
+ "machines": [
+  "1RB1LE_0LC0RF_1RD0LB_1RE1RD_1RA0RC_1LB---",
+  "1RB0LE_1RC0RE_1RD0RA_1RE1LC_0LA0RF_1LE---"
+ ]
+}

@@ -1,11 +1,13 @@
 """Generate lean/EndReduce.lean for 1RB1LE_0LC0RF_1RD0LB_1RE1RD_1RA0RC_1LB--- and the two machines that sweep the
 same way in other states, 1RB1RA_1RC0RE_1RD1LB_0LE0RF_1RA0LD_1LD--- (the same table started in another state) and
-1RB0RD_1RC0RE_1RD1LB_0LE0RF_1RA0LD_1LD--- (the same tapes, at another pace): the reduction of halting to the
-right-end statement `EndSafe` (README.md, "Halting reduced to the right end").
+1RB0RD_1RC0RE_1RD1LB_0LE0RF_1RA0LD_1LD--- (the same tapes, at another pace), and since 27 December 2026 also
+1RB0LE_1RC0RE_1RD0RA_1RE1LC_0LA0RF_1LE--- (the other table, states C, D, E): the reduction of halting to the
+right-end statement `EndSafe` (README.md, "Halting reduced to the right end"), whose checkpoints `lean/EndRun.lean`
+(py/endrun.py) uses.
 
 usage (from the repository root):
   python3 holdouts/1RB1LE_0LC0RF_1RD0LB_1RE1RD_1RA0RC_1LB---/py/endreduce.py            # print this machine's file
-  python3 holdouts/1RB1LE_0LC0RF_1RD0LB_1RE1RD_1RA0RC_1LB---/py/endreduce.py write      # write the three files
+  python3 holdouts/1RB1LE_0LC0RF_1RD0LB_1RE1RD_1RA0RC_1LB---/py/endreduce.py write      # write the four files
   python3 holdouts/1RB1LE_0LC0RF_1RD0LB_1RE1RD_1RA0RC_1LB---/py/endreduce.py check [N]  # model vs. run, N round trips
   python3 holdouts/1RB1LE_0LC0RF_1RD0LB_1RE1RD_1RA0RC_1LB---/py/endreduce.py walk [W] [N] [SEED]  # EndSafe's visits
                                                                  # on W walks of N round trips with random bits
@@ -23,7 +25,7 @@ from endrules import STATES  # noqa: E402
 
 HOLD = os.path.normpath(os.path.join(HERE, "..", ".."))
 MACHINES = ["1RB1LE_0LC0RF_1RD0LB_1RE1RD_1RA0RC_1LB---", "1RB1RA_1RC0RE_1RD1LB_0LE0RF_1RA0LD_1LD---",
-            "1RB0RD_1RC0RE_1RD1LB_0LE0RF_1RA0LD_1LD---"]
+            "1RB0RD_1RC0RE_1RD1LB_0LE0RF_1RA0LD_1LD---", "1RB0LE_1RC0RE_1RD0RA_1RE1LC_0LA0RF_1LE---"]
 SL, CL = [1, 1, 1, 0], [1, 1, 1, 1]
 
 
