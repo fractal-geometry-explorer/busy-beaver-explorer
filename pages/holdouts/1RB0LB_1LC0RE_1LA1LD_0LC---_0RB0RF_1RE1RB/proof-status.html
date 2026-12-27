@@ -83,12 +83,12 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB0LB_1LC0RE_1LA1LD_0LC---_0RB0RF_1RE1RB</p>
     <p class="stand cryptid"><b>Open: a cryptid</b><span>Its halting is thought to come down to a Collatz-like question that no known method decides (the community's label, not a result).</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.</p>
-    <p class="asof">Status as of 21 November 2026.</p>
+    <p class="asof">Status as of 27 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
-      <p><b>Open, and probably never halting.</b> The run from blank tape is, provably, the orbit of a Collatz-like map E(a, m) &rarr; E(a', m') with m' &asymp; 4m/3 and a counter a that changes by +6, &minus;1 or +4 according to m mod 3 (Lean, kernel-checked for all a &ge; 1 and m &ge; 2). The machine can only halt if the counter runs out; Lean checks that it does not in the first 20,000 map steps (more than 10<sup>5000</sup> machine steps). The counter drifts up by 3 per step, so the chance that it ever comes back down to 0 is about 10<sup>&minus;28,000</sup>: the same kind of question as Antihydra.</p>
+      <p><b>Open, and probably never halting.</b> The run from blank tape is, provably, the orbit of a Collatz-like map E(a, m) &rarr; E(a', m') with m' &asymp; 4m/3 and a counter a that changes by +6, &minus;1 or +4 according to m mod 3 (Lean, kernel-checked for all a &ge; 1 and m &ge; 2). The machine can only halt if the counter runs out; Lean checks that it does not in the first 2<sup>29</sup> map steps (more than 10<sup>134,151,000</sup> machine steps, compiled evaluation). The counter drifts up by 3 per step, so the chance that it ever comes back down to 0 is about 10<sup>&minus;765,000,000</sup>: the same kind of question as Antihydra.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -162,6 +162,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>The same check for 20,000 E-steps with <code>native_decide</code>; the counter is then 60,462.</p>
         <p class="where"><code>orbit_native</code>, <code>no_halt_native</code>, <code>native_bound</code>, <code>lean/Orbit.lean</code></p>
       </div>
+      <div class="card">
+        <h3>No halt in the first 10<sup>134,151,000</sup> steps (2<sup>29</sup> map steps)</h3>
+        <p>k map steps see only m mod 3<sup>k</sup> and the counter (<code>go_shift</code>, kernel), so many of them are made by halving. The counter stays positive for the first 2<sup>29</sup> = 536,870,912 E-steps from E(4, 124), and the next one takes more than 10<sup>134,151,000</sup> machine steps. Evaluated by <code>native_decide</code> with compiled code loaded (<code>lean/check_long.sh</code>, about 5 minutes, 1 GB). This is a bounded run and says nothing about later steps.</p>
+        <p class="where"><code>map_long</code>, <code>lean/MapLong.lean</code>, <code>lean/MapFast.lean</code></p>
+      </div>
     </div>
     <h3><span class="tag t-comp">trusted</span> Computed, not proved</h3>
     <div class="cards">
@@ -206,6 +211,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <h2 id="h-check">Check it yourself</h2>
     <pre><code>. /etc/profile.d/lean.sh      # after scripts/setup-lean.sh
 holdouts/1RB0LB_1LC0RE_1LA1LD_0LC---_0RB0RF_1RE1RB/lean/check.sh
+holdouts/1RB0LB_1LC0RE_1LA1LD_0LC---_0RB0RF_1RE1RB/lean/check_long.sh     # 2^29 steps of the proved map (native_decide, about 5 minutes, 1 GB)
 python3 holdouts/1RB0LB_1LC0RE_1LA1LD_0LC---_0RB0RF_1RE1RB/py/emap.py blank 1.1e10
 python3 holdouts/1RB0LB_1LC0RE_1LA1LD_0LC---_0RB0RF_1RE1RB/py/emap.py far 1000000</code></pre>
   </section>

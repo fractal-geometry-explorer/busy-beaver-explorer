@@ -10,21 +10,21 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 21 November 2026.",
+ "asof": "Status as of 27 December 2026.",
  "verdict": [
-  "<b>Open, and probably never halting.</b> The run from blank tape is, provably, the orbit of a Collatz-like map E(a, m) &rarr; E(a', m') with m' &asymp; 4m/3 and a counter a that changes by +6, &minus;1 or +4 according to m mod 3 (Lean, kernel-checked for all a &ge; 1 and m &ge; 2). The machine can only halt if the counter runs out; Lean checks that it does not in the first 20,000 map steps (more than 10<sup>5000</sup> machine steps). The counter drifts up by 3 per step, so the chance that it ever comes back down to 0 is about 10<sup>&minus;28,000</sup>: the same kind of question as Antihydra."
+  "<b>Open, and probably never halting.</b> The run from blank tape is, provably, the orbit of a Collatz-like map E(a, m) &rarr; E(a', m') with m' &asymp; 4m/3 and a counter a that changes by +6, &minus;1 or +4 according to m mod 3 (Lean, kernel-checked for all a &ge; 1 and m &ge; 2). The machine can only halt if the counter runs out; Lean checks that it does not in the first 2<sup>29</sup> map steps (more than 10<sup>134,151,000</sup> machine steps, compiled evaluation). The counter drifts up by 3 per step, so the chance that it ever comes back down to 0 is about 10<sup>&minus;765,000,000</sup>: the same kind of question as Antihydra."
  ],
  "halting_odds": {
-  "asof": "6 December 2026",
-  "log10_p_ever": -28700,
-  "p_ever": "about 10^-28,700",
+  "asof": "27 December 2026",
+  "log10_p_ever": -765000000,
+  "p_ever": "about 10^-765,000,000",
   "p_hunt": "negligible",
   "outlook": "negligible",
   "route": "proof",
   "target": "walk",
   "model": "Counter steps +6, -1, +4 by m mod 3 (drift +3); it ever falls by d with chance 0.33489^d.",
   "proof": "An upward-drifting counter must return to 0 (Antihydra-type); a proof needs the parity sequence of a 3/2 map, which no known method controls.",
-  "basis": "status claim, from the counter 60,462 where Lean leaves it"
+  "basis": "the counter stays positive for 2^29 map steps (Lean, native_decide); it grows by 3 per step on average, so it is then about 1.6*10^9"
  },
  "claims": [
   {
@@ -68,6 +68,12 @@
    "title": "No halt in the first 20,000 map steps (more than 10<sup>5000</sup> machine steps)",
    "text": "The same check for 20,000 E-steps with <code>native_decide</code>; the counter is then 60,462.",
    "where": "<code>orbit_native</code>, <code>no_halt_native</code>, <code>native_bound</code>, <code>lean/Orbit.lean</code>"
+  },
+  {
+   "level": "native",
+   "title": "No halt in the first 10<sup>134,151,000</sup> steps (2<sup>29</sup> map steps)",
+   "text": "k map steps see only m mod 3<sup>k</sup> and the counter (<code>go_shift</code>, kernel), so many of them are made by halving. The counter stays positive for the first 2<sup>29</sup> = 536,870,912 E-steps from E(4, 124), and the next one takes more than 10<sup>134,151,000</sup> machine steps. Evaluated by <code>native_decide</code> with compiled code loaded (<code>lean/check_long.sh</code>, about 5 minutes, 1 GB). This is a bounded run and says nothing about later steps.",
+   "where": "<code>map_long</code>, <code>lean/MapLong.lean</code>, <code>lean/MapFast.lean</code>"
   },
   {
    "level": "trusted",
@@ -115,6 +121,7 @@
  "check": [
   ". /etc/profile.d/lean.sh      # after scripts/setup-lean.sh",
   "holdouts/1RB0LB_1LC0RE_1LA1LD_0LC---_0RB0RF_1RE1RB/lean/check.sh",
+  "holdouts/1RB0LB_1LC0RE_1LA1LD_0LC---_0RB0RF_1RE1RB/lean/check_long.sh     # 2^29 steps of the proved map (native_decide, about 5 minutes, 1 GB)",
   "python3 holdouts/1RB0LB_1LC0RE_1LA1LD_0LC---_0RB0RF_1RE1RB/py/emap.py blank 1.1e10",
   "python3 holdouts/1RB0LB_1LC0RE_1LA1LD_0LC---_0RB0RF_1RE1RB/py/emap.py far 1000000"
  ],
@@ -122,9 +129,9 @@
   "lede": "Probably never, but nobody can prove it. The machine keeps a number m (a gap of zeros) that grows by a factor 4/3 at each round, and a small counter that goes up or down depending on m mod 3. It can only stop if the counter runs out, and the counter is drifting upwards: a question of the same kind as the famous Antihydra.",
   "facts": [
    {
-    "level": "trusted",
-    "value": "10<sup>327,519</sup> steps",
-    "text": "No halt in an accelerated run (DeepMind's reduction, run as a program)."
+    "level": "native",
+    "value": "10<sup>134,151,000</sup> steps",
+    "text": "No halt: the counter stays positive for 2<sup>29</sup> rounds (Lean, compiled evaluation)."
    },
    {
     "level": "kernel",
@@ -132,14 +139,9 @@
     "text": "Every round E(a, m) &rarr; E(a', m') is proved in Lean for all a &ge; 1, m &ge; 2, with exact step counts."
    },
    {
-    "level": "native",
-    "value": "10<sup>5000</sup> steps",
-    "text": "No halt: the counter stays positive for 20,000 rounds (Lean, native_decide)."
-   },
-   {
     "level": "heuristic",
-    "value": "10<sup>&minus;28,700</sup>",
-    "text": "Chance that the counter ever runs out, if m mod 3 is like a fair die."
+    "value": "10<sup>&minus;765,000,000</sup>",
+    "text": "Rough chance that the counter ever runs out, if m mod 3 is like a fair die."
    }
   ],
   "presets": [
@@ -169,16 +171,16 @@
     "heading": "Only if the counter runs out",
     "html": [
      "<p>The map works as stated whenever the counter is at least 1. So the machine can only halt if, at some round with <i>m</i> = 1 mod 3, the counter is already 0. (What happens then depends on <i>m</i>: some gaps halt the machine a few thousand steps later, others turn into a pattern that repeats forever while moving right, others restart a counter.)</p>",
-     "<p>The counter goes up by 6 or by 4 two times out of three and down by 1 one time out of three, if the remainders of the gap behave like a fair die, which is what they look like. A walk that drifts up by 3 per round almost never comes back: the chance of ever coming down by <i>d</i> is about 0.335<sup><i>d</i></sup>. From 58 that is 10<sup>&minus;27.6</sup>, and after the 20,000 rounds that Lean checks the counter is 60,462.</p>",
+     "<p>The counter goes up by 6 or by 4 two times out of three and down by 1 one time out of three, if the remainders of the gap behave like a fair die, which is what they look like. A walk that drifts up by 3 per round almost never comes back: the chance of ever coming down by <i>d</i> is about 0.335<sup><i>d</i></sup>. From 58 that is 10<sup>&minus;27.6</sup>, and after the 2<sup>29</sup> rounds that Lean checks the counter should be near 1.6 billion.</p>",
      "<p>This is the situation of <a href=\"https://wiki.bbchallenge.org/wiki/Antihydra\">Antihydra</a> (a 6-state machine computing n &rarr; 3n/2 with a counter that goes +2 or &minus;1 with the parity): proving that the counter never runs out would mean proving something about the long-run behaviour of n mod 3 under multiplication by 4/3, which is beyond current mathematics.</p>"
     ]
    },
    {
     "id": "proof",
     "eyebrow": "What is proved",
-    "heading": "Proved in Lean: the map, and 10<sup>5000</sup> steps",
+    "heading": "Proved in Lean: the map, and 10<sup>134,151,000</sup> steps",
     "html": [
-     "<ul><li><code>lean/Rules.lean</code> (generated by <code>py/rules.py</code> with the repository's symbolic simulator): the start of a round, one turn of the loop, and the three ends, each for all values of its variables.</li><li><code>lean/Map.lean</code>: the loop iterated <i>k</i> times by induction and <code>emap_sound</code>, the map with its exact step counts for every a &ge; 1 and m &ge; 2.</li><li><code>lean/Orbit.lean</code>: blank tape reaches E(4, 124) at step 9,008 (kernel); the run is then the orbit of the map (<code>orbit_sound</code>); it stays away from the boundary for 1,000 rounds (kernel, more than 10<sup>250</sup> steps) and 20,000 rounds (<code>native_decide</code>, more than 10<sup>5000</sup> steps); and <code>not_halts_of_good</code>: a counter that never runs out means no halt.</li></ul>"
+     "<ul><li><code>lean/Rules.lean</code> (generated by <code>py/rules.py</code> with the repository's symbolic simulator): the start of a round, one turn of the loop, and the three ends, each for all values of its variables.</li><li><code>lean/Map.lean</code>: the loop iterated <i>k</i> times by induction and <code>emap_sound</code>, the map with its exact step counts for every a &ge; 1 and m &ge; 2.</li><li><code>lean/Orbit.lean</code>: blank tape reaches E(4, 124) at step 9,008 (kernel); the run is then the orbit of the map (<code>orbit_sound</code>); it stays away from the boundary for 1,000 rounds (kernel, more than 10<sup>250</sup> steps) and 20,000 rounds (<code>native_decide</code>, more than 10<sup>5000</sup> steps); and <code>not_halts_of_good</code>: a counter that never runs out means no halt.</li><li><code>lean/MapFast.lean</code> and <code>lean/MapLong.lean</code>: k rounds depend only on m mod 3<sup>k</sup> and the counter, so rounds can be made in bulk; the counter stays positive for 2<sup>29</sup> rounds (<code>native_decide</code>, more than 10<sup>134,151,000</sup> steps).</li></ul>"
     ]
    },
    {
@@ -204,7 +206,7 @@
    }
   ]
  },
- "summary": "Antihydra-like: a gap m grows by 4/3 per step while a counter a moves by +6, -1 or +4 with m mod 3; it can only halt if the counter, now drifting up by 3 per step, ever runs out. Accelerated run: no halt in 1.00e327519 steps.",
+ "summary": "Antihydra-like: a gap m grows by 4/3 per step while a counter a moves by +6, -1 or +4 with m mod 3; it can only halt if the counter, now drifting up by 3 per step, ever runs out. No halt in the first 10<sup>134,151,000</sup> steps (Lean, compiled evaluation).",
  "family": "Antihydra-like m -> 4m/3 with a +6/-1/+4 counter",
  "decision": "open"
 }

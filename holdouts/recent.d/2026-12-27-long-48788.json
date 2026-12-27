@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "lean",
+ "title": "The second 4/3 Collatz machine runs 10^134,151,000 steps without a halt",
+ "text": "This holdout follows a proved map with a counter, and can halt only if the counter runs out. Lean now makes many rounds at once and finds the counter positive for the first 537 million of them, which is more than 10^134,151,000 steps. The earlier Lean bound was 10^5,000.",
+ "rests": "native",
+ "machines": [
+  "1RB0LB_1LC0RE_1LA1LD_0LC---_0RB0RF_1RE1RB"
+ ]
+}
