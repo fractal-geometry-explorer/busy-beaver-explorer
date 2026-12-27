@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "structure",
+ "title": "No modulus can settle a third subtract-and-triple machine",
+ "text": "1RB1LF_0RC1RD_1LA1LD_1LE0RA_---1LC_0LA1LA halts only if its two blocks differ by one of four exact amounts. Lean now shows, for every modulus at once, that remainders cannot rule this out: some start with the same remainders as the machine's own does halt. A proof would have to follow the sizes of the blocks. The machine stays open, and a halt from blank tape is very unlikely.",
+ "rests": "Lean kernel (AnyModulus.lean, NoModulus.lean)",
+ "machines": [
+  "1RB1LF_0RC1RD_1LA1LD_1LE0RA_---1LC_0LA1LA"
+ ]
+}

@@ -83,12 +83,12 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB1LF_0RC1RD_1LA1LD_1LE0RA_---1LC_0LA1LA</p>
     <p class="stand cryptid"><b>Open: a cryptid</b><span>Its halting is thought to come down to a Collatz-like question that no known method decides (the community's label, not a result).</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.</p>
-    <p class="asof">Status as of 3 December 2026.</p>
+    <p class="asof">Status as of 27 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
-      <p><b>The question is open, and reduced to a map.</b> Lean's kernel proves, with no extra assumption, that the machine halts from blank tape if and only if the orbit of an explicit two-variable map from (74, 30) reaches one of four exact differences. The orbit has been followed for 2&middot;10<sup>7</sup> rounds without halting; the numbers then have about 6&middot;10<sup>6</sup> bits, and the chance of a later hit is astronomically small, but no proof is known.</p>
+      <p><b>The question is open, and reduced to a map.</b> Lean's kernel proves, with no extra assumption, that the machine halts from blank tape if and only if the orbit of an explicit two-variable map from (74, 30) reaches one of four exact differences. The orbit has been followed for 2&middot;10<sup>7</sup> rounds without halting; the numbers then have about 6&middot;10<sup>6</sup> bits, and the chance of a later hit is astronomically small, but no proof is known. Remainders alone can never prove it: for every modulus Lean gives a round start with the same remainders as the machine's own from which the machine halts.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -143,6 +143,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>Halts iff the orbit reaches the halting set</h3>
         <p>Step 6,998 from blank tape is the round start (74, 30) (<code>init_reach</code>), the orbit of <code>mapc</code> from there never leaves the domain of the rules (<code>orbit_dom</code>), and so the machine halts from blank tape if and only if the orbit reaches <code>.halt</code>. No assumption is left. DeepMind's cryptids repository proves the same map (its C(a, b) is our (2a + 2, b)) from step 74.</p>
         <p class="where"><code>halts_iff</code>, <code>orbit_dom</code>, <code>lean/Map.lean</code></p>
+      </div>
+      <div class="card">
+        <h3>No modulus can prove that it never halts</h3>
+        <p>For every m &ge; 1 there is a round start <code>K[a, c]</code> with a &equiv; 74 and c &equiv; 30 (mod m), the remainders of the machine's own first round start <code>K[74, 30]</code>, from which the machine halts. So no set of pairs given by remainders alone separates the run from a halt. This says nothing about the run from blank tape itself.</p>
+        <p class="where"><code>halts_every_modulus</code>, <code>lean/NoModulus.lean</code>; <code>lean/AnyModulus.lean</code></p>
       </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>

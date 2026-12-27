@@ -106,8 +106,22 @@ python3 holdouts/1RB1LF_0RC1RD_1LA1LD_1LE0RA_---1LC_0LA1LA/py/rules.py > .../lea
 ## For later
 
 - The map itself: any invariant of the orbit that keeps `|c - a|` away from the four values would prove
-  non-halting.  Residues modulo small numbers do not: for every modulus `N = 2^k 3^j` up to 1458 tried, the
-  residues of `(a, c)` reachable from `(10, 6)` when either branch of each case may be taken include halting ones.
+  non-halting.  Remainders alone cannot give one, for any modulus (next section).
+
+## No modulus can prove it (27 December 2026)
+
+For **every** m >= 1 there is a round start `K[a, c]` with a = 74 and c = 30 (mod m), both even, from which the machine
+halts (Lean, kernel: `halts_every_modulus`, `lean/NoModulus.lean`). The run from blank tape starts its rounds at
+`K[74, 30]`. So a set of pairs given by remainders that contains this start and is kept by the rounds always contains
+a pair that halts, and no proof can rest on remainders alone. The run from blank tape itself stays open.
+
+- With a = 2v and c = 2u or 2u + 1, a round is `S (u, v) = (3u + k, v - u + d)` or `B (u, v) = (3v + k', u - v + d')`, and
+  the machine halts when u - v is one of two neighbouring values. The constants depend on the parity of c, and only B
+  changes that parity. These are the two moves of [`1RB1RC_1LC1LC_1RE0LD_1LB1RF_---1RA_0RD1RD`](../1RB1RC_1LC1LC_1RE0LD_1LB1RF_---1RA_0RD1RD/README.md) and
+  [`1RB1RB_1LC0RE_---1LD_0RA1LB_1RA1LF_0LE1LE`](../1RB1RB_1LC0RE_---1LD_0RA1LB_1RA1LF_0LE1LE/README.md) with other constants, and the proof is the one explained there.
+- One scheme serves all m: `S^(A-2) B B B S^(A-1) B S^(A-2) B S^(A-3) B S^(A-4) B S^(A-5) B S^(A-1) B S^(A+2)`, where A
+  depends on m. `lean/AnyModulus.lean` checks it by one finite computation.
+- `py/any_modulus.py` builds the start for m = 1 to 30 and runs each to its halt (up to 8,090 rounds).
 
 ## Long orbit run (16 November 2026)
 
