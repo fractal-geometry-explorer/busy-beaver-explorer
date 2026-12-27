@@ -114,6 +114,7 @@ is not; (3) otherwise this is in the same position as Antihydra.
 - `lean/Macro.lean`: the bounces by induction, the ends of a sweep, `next`, `round`, `round_halt`.
 - `lean/Reduction.lean`: the orbit from blank tape, `halts_iff`, `halts_iff'`, `first_rounds`.
 - `lean/AnyModulus.lean`, `lean/NoModulus.lean`, `py/any_modulus.py`: no modulus can prove that it never halts.
+- `lean/Sizes.lean`, `lean/Blocks.lean`, `lean/MillionRounds.lean`, `lean/BlocksLong.lean`: the size law, whole blocks of rounds, and the runs to 10^6 and 10^9 rounds.
 - `py/orbit.py`: the map, its long iteration, and the check against direct simulation.
 
 ## Status
@@ -146,6 +147,38 @@ How it works (`lean/AnyModulus.lean`):
 
 What is left for a proof is the order of the counts along the actual orbit. The halting pairs found here are far from the
 machine's own pairs in size; whether remainders together with the order could help is not settled by this.
+
+## The sizes of the counts: blocks of rounds (27 December 2026)
+
+No modulus can settle this machine, so what is left is the order of the counts, that is their sizes. Two things are new:
+
+- **A size law** (Lean, kernel: `follow`, `lean/Sizes.lean`). Apply a list of moves to a pair *without* checking which
+  count is larger. A wrong move, or a move made where the machine halts, makes a count negative, and the damage stays
+  visible. So if a list starts at a true round start with u + v >= 3^(N+2), has no more than N subtractions (`u < v` rounds)
+  in a row, and ends with u >= 3^(N+1) and v >= 0, then every move of the list was the right one, and the orbit runs
+  through the whole list without a halt. One look at the end replaces a check of every round. The bound on the rows is
+  needed for the one near miss: exactly on the halting line a wrong move can lead to a pair (0, V) or (2, V) that looks
+  like a true one, and stays small for about log_3 V subtractions.
+- **Whole blocks from the leading digits** (`lean/Blocks.lean`). The leading digits of the counts force the next rounds,
+  and a block of rounds is one affine map of the pair. The program finds long blocks on short numbers, joins them as the fast
+  Euclidean algorithm does, applies them to the exact counts, and accepts a block by the size law. In Lean the search is
+  free to guess; only the acceptance is proved (`jump_orbit`, `far_sound`).
+
+**Result (Lean, `native_decide`): no halt in the first 10^9 rounds** (`billion_rounds`, `lean/BlocksLong.lean`, by
+`lean/check_big.sh`, about 26 minutes), so none in the first 2^306,000,001 > 10^92,000,000 steps, since a pair with
+first count u takes at least 2u steps to reach (`steps_big`). `lean/check.sh` does 10^6 rounds in a few seconds
+(`million_rounds`). Before, Lean had 10,000 rounds and 10^43,100 steps, and the round-by-round C run had 2*10^7 rounds.
+
+`tools/c/subtriple_blocks.cpp` is the same method in C++, for this machine and for the two with the same kind of map
+([`1RB1RB_1LC0RE_---1LD_0RA1LB_1RA1LF_0LE1LE`](../1RB1RB_1LC0RE_---1LD_0RA1LB_1RA1LF_0LE1LE/README.md), [`1RB1LF_0RC1RD_1LA1LD_1LE0RA_---1LC_0LA1LA`](../1RB1LF_0RC1RD_1LA1LD_1LE0RA_---1LC_0LA1LA/README.md)). It gives the same counts as the
+round-by-round runs (compared modulo 10^9 + 7 after 1,000 and 60,001 rounds, and by their lengths after 2*10^7) and as the Lean version
+(four round numbers up to 20,008,399). It also finds no halt in 10^9 rounds: the counts then have 306,423,014 and 306,423,012 bits, and
+the longest row of subtractions is 18.
+
+This is still a bounded run. The size law says how to check a block quickly, not that the next block exists: what a proof
+needs is a rule for the leading digits, and those behave like the digits of a chaotic orbit.
+
+    g++ -O2 -o subtriple_blocks tools/c/subtriple_blocks.cpp -lgmpxx -lgmp && ./subtriple_blocks 0 1000000000 3000
 
 ## Long orbit run (16 November 2026)
 

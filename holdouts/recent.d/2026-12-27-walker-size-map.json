@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "lean",
+ "title": "The walker and carry machine: carries for every size, no halt in 10^4000 steps",
+ "text": "In 1RB0LD_1RC1RE_1LA0RA_1LE1LC_1RF1RC_---1RA the carries are now operations on block sizes, proved in Lean for every size, and so are the deep carries that halt, for a whole family of marks. Lean proves that the machine does not halt in the first 10^4000 steps (before: 10^82). It stays open.",
+ "rests": "Lean (kernel for the rules, native_decide with compiled code for the long run)",
+ "machines": [
+  "1RB0LD_1RC1RE_1LA0RA_1LE1LC_1RF1RC_---1RA"
+ ]
+}

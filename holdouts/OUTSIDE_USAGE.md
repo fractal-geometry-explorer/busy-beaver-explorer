@@ -166,7 +166,7 @@ Ordered by how much further DeepMind says it got. On the first 5 that is more th
 | `1RB1RE_1LC0RA_---1LD_1LA0LF_0LB0LC_1RB0LB` | no | no | no | 10^13.0 | 11,584 sweeps | not given |
 | `1RB1RE_1LC1RE_---1LD_1LE0LB_0RF0LD_1RD1RA` | no | no | no | 10^13,190 | 6,934,011 rounds | 10^4,330 |
 | `1RB1RF_0RC0LE_1RD0RF_1LB---_1LB1LE_1RA0LC` | no | no | no | 10^15.0 | - | 10^2.7 |
-| `1RB1RF_1LC1LF_---1LD_1LE0RA_1RE1LB_1RD0LD` | no | no | no | 10^909.9 | - | 10^300.3 |
+| `1RB1RF_1LC1LF_---1LD_1LE0RA_1RE1LB_1RD0LD` | no | no | no | 10^4,000 | - | 10^300.3 |
 | `1RB1RF_1LC1RD_1LA1LC_1RA0RE_1RD1LA_---0LE` | no | no | no | 10^11,817,000 | 33,554,432 epochs | 10^5,480 |
 
 ## DeepMind's stated reach is more than ten times ours

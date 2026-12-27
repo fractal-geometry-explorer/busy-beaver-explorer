@@ -83,12 +83,12 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB1RE_1LC0RA_1RD0LB_1LB1RC_1LF0RD_---0LE</p>
     <p class="stand cryptid"><b>Open: a cryptid</b><span>Its halting is thought to come down to a Collatz-like question that no known method decides (the community's label, not a result).</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.</p>
-    <p class="asof">Status as of 4 December 2026.</p>
+    <p class="asof">Status as of 27 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
-      <p><b>The question is open, and reduced to a map on one number.</b> Lean proves (kernel, no <code>native_decide</code>) that the machine halts from blank tape if and only if the orbit of 1 under the map <code>next</code> reaches <code>none</code>. In closed form the map is n → 3n − 2c<sub>i</sub> + i + 3 for c<sub>i</sub> &lt; n &lt; c<sub>i+1</sub>, with c<sub>i</sub> = 10·2<sup>i</sup> − i − 7, and it halts exactly when n = c<sub>i+1</sub>. Iterated 1,250,000 times, the orbit never lands on a threshold; n then has about 833,000 binary digits. A probability argument says a hit is ever less likely (about 1/2<sup>i</sup> per step), so the machine is expected never to halt, but no proof is known.</p>
+      <p><b>The question is open, and reduced to a map on one number.</b> Lean proves (kernel, no <code>native_decide</code>) that the machine halts from blank tape if and only if the orbit of 1 under the map <code>next</code> reaches <code>none</code>. In closed form the map is n → 3n − 2c<sub>i</sub> + i + 3 for c<sub>i</sub> &lt; n &lt; c<sub>i+1</sub>, with c<sub>i</sub> = 10·2<sup>i</sup> − i − 7, and it halts exactly when n = c<sub>i+1</sub>. Iterated 1,250,000 times, the orbit never lands on a threshold; n then has about 833,000 binary digits. A probability argument says a hit is ever less likely (about 1/2<sup>i</sup> per step), so the machine is expected never to halt, but no proof is known. Lean also proves that a halt takes more than 2<sup>10,000,000,000</sup> steps, by walking backwards from each halting value with remainders (compiled code; 2<sup>20,000</sup> by the kernel alone).</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -154,6 +154,16 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>From blank tape the machine reaches S 1 in 4 steps; so it halts if and only if the orbit of 1 under <code>next n = ph (n−1) 0 0</code> reaches <code>none</code>.</p>
         <p class="where"><code>blank_4</code>, <code>halts_iff_orbit</code>, <code>lean/Phase1.lean</code></p>
       </div>
+      <div class="card">
+        <h3>The closed form of the map</h3>
+        <p>next(n) = 3n − 2c<sub>i</sub> + i + 3 for c<sub>i</sub> &lt; n &lt; c<sub>i+1</sub> and a halt for n = c<sub>i+1</sub>, with c<sub>i</sub> = 10·2<sup>i</sup> − i − 7. Derived by adding up the sub-phases (the right block runs through 5·2<sup>t</sup> − 5 pairs) and checked against Lean's definition for all n &lt; 10,000; now proved in Lean for every n (<code>next_closed</code>, <code>next_halt</code>).</p>
+        <p class="where"><code>lean/Closed.lean</code>; <code>py/orbit.py cmp 10000</code></p>
+      </div>
+      <div class="card">
+        <h3>No halt in the first 2<sup>20,000</sup> steps, by walking backwards</h3>
+        <p>A halt is a landing of the number n on some h<sub>t</sub> = 5&middot;2<sup>t</sup> &minus; t &minus; 6. Before each number there is at most one other, and remainders mod powers of 3 say whether there is one. Lean proves that this walk back is right, and runs it from every h<sub>t</sub> with 600 &le; t &lt; 20,000: it always ends within 101 steps, too soon to reach the start. A landing on a later h<sub>t</sub> needs a tape with more than 2<sup>t</sup> cells.</p>
+        <p class="where"><code>no_halt_20000</code>, <code>halt_late</code>, <code>lean/Late.lean</code>; <code>landing</code>, <code>tools/lean/TM/PowSieve.lean</code></p>
+      </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
     <div class="cards">
@@ -167,6 +177,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>The accelerated simulator of <code>tools/lean/TM/RSim.lean</code>, in which every move is proved (runs of a word, crossing rules checked by a run of the machine, and jumps over many periods, each checked by running one period symbolically with the counts as linear forms), runs from blank tape past 10<sup>317</sup> steps without a halt. The theorem is <code>run_ok</code>: if the run accounts for N steps, the machine makes N steps from blank tape. Evaluated by <code>native_decide</code> with compiled code loaded (<code>lean/check_big.sh</code>). This is a bounded run and says nothing about later steps.</p>
         <p class="where"><code>rsim_long</code>, <code>lean/RSimLong.lean</code> (<code>lean/check_big.sh</code>)</p>
       </div>
+      <div class="card">
+        <h3>No halt in the first 2<sup>10,000,000,000</sup> steps</h3>
+        <p>The same for every t below ten billion, with compiled code (one run shared by the three machines of this table, a few minutes on 4 cores). The bound has more than three billion digits.</p>
+        <p class="where"><code>no_halt_long</code>, <code>lean/Long.lean</code>, <code>lean/check_long.sh</code>; <code>clear_all</code>, <code>tools/lean/PowSieve</code></p>
+      </div>
     </div>
     <h3><span class="tag t-comp">trusted</span> Computed, not proved</h3>
     <div class="cards">
@@ -174,11 +189,6 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>No halt in the first 10<sup>9</sup> steps</h3>
         <p>The C simulator <code>tools/c/triage.c</code> runs 10<sup>9</sup> steps without a halt; at the end 36,587 cells have been visited and 18,743 of them hold a 1.</p>
         <p class="where"><code>holdouts/triage.json</code></p>
-      </div>
-      <div class="card">
-        <h3>The closed form of the map</h3>
-        <p>next(n) = 3n − 2c<sub>i</sub> + i + 3 for c<sub>i</sub> &lt; n &lt; c<sub>i+1</sub> and a halt for n = c<sub>i+1</sub>, with c<sub>i</sub> = 10·2<sup>i</sup> − i − 7. Derived by adding up the sub-phases (the right block runs through 5·2<sup>t</sup> − 5 pairs) and checked against Lean's definition for all n &lt; 10,000; not proved in Lean.</p>
-        <p class="where"><code>py/orbit.py cmp 10000</code></p>
       </div>
       <div class="card">
         <h3>The map matches the machine</h3>
@@ -241,7 +251,8 @@ python3 holdouts/1RB1RE_1LC0RA_1RD0LB_1LB1RC_1LF0RD_---0LE/py/orbit.py cmp 10000
 python3 holdouts/1RB1RE_1LC0RA_1RD0LB_1LB1RC_1LF0RD_---0LE/py/orbit.py 1250000 250000
 gcc -O2 -o samples holdouts/1RB1RE_1LC0RA_1RD0LB_1LB1RC_1LF0RD_---0LE/c/samples.c &amp;&amp; ./samples 1000000000 &gt; s.txt &amp;&amp; python3 holdouts/1RB1RE_1LC0RA_1RD0LB_1LB1RC_1LF0RD_---0LE/py/orbit.py check s.txt
 holdouts/1RB1RE_1LC0RA_1RD0LB_1LB1RC_1LF0RD_---0LE/lean/check_big.sh
-python3 tools/py/tame_witnesses.py check 5 1 7 1000</code></pre>
+python3 tools/py/tame_witnesses.py check 5 1 7 1000
+holdouts/1RB1RE_1LC0RA_1RD0LB_1LB1RC_1LF0RD_---0LE/lean/check_long.sh   # 6 to 10 minutes on 4 cores</code></pre>
   </section>
   <footer>
     <p>Built by <code>tools/pages/build_status.py</code> from <code>holdouts/1RB1RE_1LC0RA_1RD0LB_1LB1RC_1LF0RD_---0LE/status.json</code>; edit that file and rebuild rather than editing this page.</p>

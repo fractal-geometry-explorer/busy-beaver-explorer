@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "negative",
+ "title": "1RB0RD_1LC1LB: an automaton proof needs at least 14 states",
+ "text": "This machine never halts if no left tape leads to a halt. The most favourable automaton proof of that keeps the left side exactly and the right side by a state. It would need at least 14 states, shown by 91 listed runs that a second program replays. No automaton with 14 to 24 states turned up in 5.2 million random tries. The machine stays open.",
+ "rests": "computation",
+ "machines": [
+  "1RB0RD_1LC1LB_---1LD_1RA0RE_1RD0LF_1LE0LD"
+ ]
+}

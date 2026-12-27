@@ -89,6 +89,18 @@
    "where": "<code>gcc -O2 -o cov c/cov.c && ./cov 100000000000 5477</code> (6 minutes)"
   },
   {
+   "level": "kernel",
+   "title": "Three walls close together halt",
+   "text": "The tape <code>0^inf D&gt; (1000)^3 1001 (1000)^4 10011 1000 1001 (1000)^40 1001 (1000)^40 1001 0^inf</code>, of the same shape as the sample tapes but with three walls within five blocks, halts after 2,954 steps. So the run halts exactly if two collisions of walls ever happen at nearly the same place and time.",
+   "where": "<code>triple_halts</code>, <code>lean/Triple.lean</code>"
+  },
+  {
+   "level": "heuristic",
+   "title": "No halt for 1,008 rounds (about 10<sup>122</sup> sweeps)",
+   "text": "Simulation with the digit-and-gap rules (exact on every sweep to 10<sup>10</sup> steps), whole counter cycles at once, and the machine itself on a small window at each collision: 1,008 overflow rounds with no halt. The distance from each collision to the next wall grows exponentially with the round; with random positions the chance of a halting near-triple after 10<sup>11</sup> steps would be about 10<sup>-3</sup>.",
+   "where": "<code>python3 py/accel.py STATE.json 20</code>, <code>py/hybrid.py</code> (check: <code>c/dump.c</code>), <code>py/triples.py</code>"
+  },
+  {
    "level": "trusted",
    "title": "No halt in the first 10<sup>10</sup> steps",
    "text": "The C simulator (<code>tools/c/tm.h</code>) runs 10<sup>10</sup> steps without a halt; at the end the tape has 7 walls. Along the way the counter overflowed 19 times (every wall in shape <code>10011</code> at once: the carry runs off the right end and the tape grows there) and walls merged 13 times.",
@@ -139,7 +151,7 @@
   {
    "level": "open",
    "title": "Does it halt from blank tape?",
-   "text": "Not known. It would halt only if some merger of walls (or edge event) put E on a 1 followed by a 1. The mergers tried never do, which suggests it never halts; a proof needs a closed description of every configuration between samples (a regular language over walls and gaps), which is the next thing to try. <b>27 December 2026.</b> The sweeps are now Lean theorems for any number of walls, the overflow (at the end or inside the tape) included, and every sweep after step 5,056 up to 10<sup>11</sup> steps is one of them. The machine halts only if D reads a <code>0</code> with <code>11</code> right after it. Lean reduces the question to one hypothesis: every sample point from step 5,477 on starts one of the proved sweeps (<code>never_halts_of_cov</code>), and it holds up to 10<sup>11</sup> steps. What is left is the arithmetic of the counter: which walls meet when a gap closes, and that every merger word it makes is covered.",
+   "text": "Not known. It would halt only if some merger of walls (or edge event) put E on a 1 followed by a 1. The mergers tried never do, which suggests it never halts; a proof needs a closed description of every configuration between samples (a regular language over walls and gaps), which is the next thing to try. <b>27 December 2026.</b> The sweeps are now Lean theorems for any number of walls, the overflow (at the end or inside the tape) included, and every sweep after step 5,056 up to 10<sup>11</sup> steps is one of them. The machine halts only if D reads a <code>0</code> with <code>11</code> right after it. Lean reduces the question to one hypothesis: every sample point from step 5,477 on starts one of the proved sweeps (<code>never_halts_of_cov</code>), and it holds up to 10<sup>11</sup> steps. Three walls close together halt (<code>triple_halts</code>), so it halts exactly if two collisions ever meet; simulation of about 1,000 rounds finds none, and the distances grow exponentially. A proof needs the gaps' base-5 arithmetic for all time.",
    "where": ""
   },
   {

@@ -64,9 +64,11 @@ This machine and [`1RB0RF_0LC---_1LD1LC_1RE0LA_1RA1RD_0RD0RF`](../1RB0RF_0LC---_
 tapes are the same except for one extra cell next to one of the heads. Lean proves (`PairK.in_step`, [`StepPairs.lean`](../1RB1LD_1RC0LA_0RD1RB_1RE0RF_0LA1LE_---0RA/lean/StepPairs.lean)) that
 11 such positions follow one another for ever, whatever stands farther out on the tape, unless the cells next to the
 heads show one of three events: the first makes one machine halt, the second the other, and after the third they can
-part. So neither machine can halt before one of the three comes up. The two real runs show none of them in
-1.2·10<sup>10</sup> steps. This does not say that both halt or neither does: on made-up tapes, at an event where one of
-them halts, the other often runs on. The same holds for two more pairs of machines with these two tables; see
+part. So neither machine can halt before one of the three comes up. The events can be read off
+one table: neither machine halts if every 0 that state C of [`1RB1LD_1RC0LA_0RD1RB_1RE0RF_0LA1LE_---0RA`](../1RB1LD_1RC0LA_0RD1RB_1RE0RF_0LA1LE_---0RA/README.md)'s table reads is the start of `000` or `0110`
+(`neither_halts`). **In the real runs an event does come up**, the third one, after 5,062,417 moves of that table's proved engine, at a tape of
+about 2<sup>602</sup> cells. Up to there the two machines share one run; from there they can part, so their questions stay
+two questions. The same holds for two more pairs of machines with these two tables; see
 [EQUIVALENCES.md](../EQUIVALENCES.md#two-tables-in-step-three-pairs-of-open-machines-27-december-2026).
 
 ## Pages

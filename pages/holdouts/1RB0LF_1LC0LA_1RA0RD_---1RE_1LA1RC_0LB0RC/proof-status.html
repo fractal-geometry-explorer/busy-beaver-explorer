@@ -82,13 +82,13 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <h1>What is known about 1RB0LF_1LC0LA_1RA0RD_---1RE_1LA1RC_0LB0RC</h1>
     <p class="machine">1RB0LF_1LC0LA_1RA0RD_---1RE_1LA1RC_0LB0RC</p>
     <p class="stand here"><b>Decided: it never halts</b><span>Proved in this repository, checked by Lean and by Coq. The ledger below says what each part rests on.</span></p>
-    <p>This six-state, two-symbol Turing machine was one of the holdouts left open by the bbchallenge project. It does not halt from blank tape: Lean proves it, with a symbolic checker that the kernel proves sound, the round trips evaluated by the kernel and the long runs by compiled code (<code>native_decide</code>). This page lists what has been established about it, sorted by what each result rests on.</p>
-    <p class="asof">Status as of 8 November 2026.</p>
+    <p>This six-state, two-symbol Turing machine was one of the holdouts left open by the bbchallenge project. It does not halt from blank tape: Lean proves it, with a symbolic checker that the kernel proves sound, every run evaluated by the kernel (the long runs in pieces), so no <code>native_decide</code> is needed. This page lists what has been established about it, sorted by what each result rests on.</p>
+    <p class="asof">Status as of 27 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
-      <p><b>It never halts.</b> Lean proves <code>nonhalting</code>: from blank tape the machine reaches one of 62 tape templates and moves from template to template forever. The 62 round trips are checked by the kernel; the start and the 62 ends of an epoch (2.5 million symbolic moves) by <code>native_decide</code>.</p>
+      <p><b>It never halts.</b> Lean's kernel proves <code>nonhalting_kernel</code> (no <code>native_decide</code>): from blank tape the machine reaches one of 62 tape templates and moves from template to template forever. The 62 round trips, the start and the 62 ends of an epoch (2.5 million symbolic moves, cut into 518 pieces) are all checked by the kernel.</p>
       <p><b>What it does.</b> Each time B reaches the left end the tape reads <code>B&gt; 00 (01)<sup>a</sup> 000 (01)<sup>b</sup> 000 &hellip;</code>, a list of counts separated by short words. The rightward sweep turns <code>010101</code> into <code>011001</code> and the leftward sweep turns it back. Each round trip takes 3 from a, while the end of the list runs through one of four periodic patterns (periods 15, 22, 16 and 9 round trips) and b gains 99, 141, 99 or 57 per period. When a is used up, b takes its place and a new, longer epoch begins: the first counts of successive epochs are 4, 12, 20, 38, 68, 122, 240, 484, 1002, 2104, 4375, &hellip;.</p>
       <p><b>Why it cannot halt.</b> Only D reading a 0 halts, after <code>C&gt;1 0</code>. Every round trip of every pattern and every way an epoch can end has been checked as a symbolic run with the counts as variables, and each lands on a template again; a potential on the counts shows that an epoch always ends with the second count large enough for those runs.</p>
     </div>
@@ -159,6 +159,21 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>Each phase template <code>B&gt; 00 (01)<sup>3k+4</sup> 000 (01)<sup>3j+&beta;</sup> rest</code> at [k+1, j] reaches the next phase at [k, j + dj] (200 to 2,500 symbolic moves each), evaluated by the kernel. The tables also show that j + 2k + pot never decreases in a round and is at least 215 after an epoch.</p>
         <p class="where"><code>round_0</code> &hellip; <code>round_61</code>, <code>tables_ok</code>, <code>lean/Cert.lean</code></p>
       </div>
+      <div class="card">
+        <h3>The 62 ends of an epoch</h3>
+        <p>Each template at [0, j+200] reaches a template again, with the old second count as the new first (4,200 to 127,000 symbolic moves each, 2.5 million in all). Each run is cut at visits of the left end into pieces of 5,000 to 8,139 moves, each evaluated by the kernel (at most 4.1 GB), and the pieces are chained.</p>
+        <p class="where"><code>kend00</code> &hellip; <code>kend61</code>, <code>lean/KEnd00.lean</code> &hellip; <code>lean/KEnd61.lean</code> (kernel, in pieces); also <code>ends_ok</code>, <code>lean/Cert.lean</code> (<code>native_decide</code>)</p>
+      </div>
+      <div class="card">
+        <h3>The start</h3>
+        <p>From blank tape the machine reaches template 31 (pattern R1, phase 16) with first count 118 and second 496, at step 1,277,431 (147,895 symbolic moves). Checked by the kernel in pieces, like the ends.</p>
+        <p class="where"><code>kstart</code>, <code>lean/KStart.lean</code> (kernel, in pieces); also <code>start_ok</code>, <code>lean/Cert.lean</code> (<code>native_decide</code>)</p>
+      </div>
+      <div class="card">
+        <h3>It does not halt from blank tape</h3>
+        <p>The invariant &ldquo;at a template with j + 2k + pot &ge; 215&rdquo; holds at the start and is restored after a round or an end, each taking at least one step, so the run is defined for every length. For <code>nonhalting_kernel</code>, <code>#print axioms</code> lists only <code>propext</code> and <code>Quot.sound</code>.</p>
+        <p class="where"><code>nonhalting_kernel</code>, <code>lean/KProof.lean</code> (<code>lean/check_kernel.sh</code>, about 1 hour); also <code>nonhalting</code>, <code>lean/Cert.lean</code> (<code>native_decide</code>)</p>
+      </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
     <div class="cards">
@@ -166,21 +181,6 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>No halt in the first 10<sup>7</sup> steps</h3>
         <p>The same run, evaluated by compiled code.</p>
         <p class="where"><code>blank_runs_native</code>, <code>lean/Blank.lean</code></p>
-      </div>
-      <div class="card">
-        <h3>The 62 ends of an epoch</h3>
-        <p>Each template at [0, j+200] reaches a template again, with the old second count as the new first (4,200 to 127,000 symbolic moves each, 2.5 million in all), evaluated by compiled code; the kernel runs out of memory on runs this long.</p>
-        <p class="where"><code>ends_ok</code>, <code>lean/Cert.lean</code></p>
-      </div>
-      <div class="card">
-        <h3>The start</h3>
-        <p>From blank tape the machine reaches template 31 (pattern R1, phase 16) with first count 118 and second 496, at step 1,277,431 (147,895 symbolic moves).</p>
-        <p class="where"><code>start_ok</code>, <code>lean/Cert.lean</code></p>
-      </div>
-      <div class="card">
-        <h3>It does not halt from blank tape</h3>
-        <p>The invariant &ldquo;at a template with j + 2k + pot &ge; 215&rdquo; holds at the start and is restored after a round or an end, each taking at least one step, so the run is defined for every length. <code>#print axioms</code> lists <code>propext</code>, <code>Quot.sound</code> and the two <code>native_decide</code> axioms.</p>
-        <p class="where"><code>nonhalting</code>, <code>lean/Cert.lean</code></p>
       </div>
     </div>
     <h3><span class="tag t-comp">trusted</span> Computed, not proved</h3>

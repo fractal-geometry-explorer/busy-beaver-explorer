@@ -181,12 +181,6 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
 @media (max-width:560px){ .litem{grid-template-columns:1fr;gap:4px} .log div{grid-template-columns:6em 1.2em 3em minmax(0,1fr)} }
 @media (prefers-reduced-motion:reduce){ *{scroll-behavior:auto!important;transition:none!important} }
 
-:root{--cited:#0e6e78;--cited-bg:#dff2f4}
-@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){--cited:#6fd0d8;--cited-bg:#11302f} }
-:root[data-theme="dark"]{--cited:#6fd0d8;--cited-bg:#11302f}
-.ev.x{color:var(--cited);background:var(--cited-bg)} .ev.x::before{content:"\2261"}
-.claim.x{border-color:var(--cited)}
-
 .else>div.wide{grid-column:1/-1}
 .detail{margin-top:.5rem;font-size:.88rem}
 .detail summary{cursor:pointer;color:var(--accent)}
@@ -198,16 +192,17 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
 <div class="wrap">
 <header class="hero">
   <p class="crumb"><a href="../index.html">Busy Beaver Explorer</a> / holdouts / 1RB0LE_0RC1RC_0RD1LA_1LD0LA_1LF1LC_---0LA / explained</p>
-  <span class="eyebrow">A 6-state Busy Beaver machine · Status as of 7 December 2026.</span>
+  <span class="eyebrow">A 6-state Busy Beaver machine · Status as of 27 December 2026.</span>
   <h1>Does this machine ever halt?</h1>
   <p class="machine-id">1RB0LE_0RC1RC_0RD1LA_1LD0LA_1LF1LC_---0LA</p>
   <p class="stand cryptid"><b>Open: a cryptid</b><span>Its halting is thought to come down to a Collatz-like question that no known method decides (the community's label, not a result).</span></p>
-  <div class="col"><p class="lede">Nobody knows. This machine keeps two counters at the right end, a block of <code>10</code>s and a block of 1s; the 1s are pushed through an irregular growth map while the <code>10</code>s pay for it, and then the roles swap. It has run 10<sup>9</sup> steps without stopping.</p></div>
+  <div class="col"><p class="lede">Nobody knows. This machine keeps two counters, a block of <code>10</code>s and a block of 1s. It reads one of them in base 3, digit by digit, and pays for it with the other. It halts only if the payment runs out at the wrong digit, which has not happened in the first 10<sup>14,700</sup> steps.</p></div>
   <div class="facts">
-    <div class="fact"><span class="ev c">Computed</span><b>10<sup>3,783</sup> steps</b><span class="small">No halt in an accelerated run (DeepMind's reduction, run as a program).</span></div>
-    <div class="fact"><span class="ev c">Computed</span><b>10<sup>18</sup> steps</b><span class="small">No halt in the macro simulator (checked against the direct one at 10<sup>9</sup>).</span></div>
+    <div class="fact"><span class="ev n">native_decide</span><b>10<sup>14,700</sup> steps</b><span class="small">No halt, proved in Lean: 80,000 turns of the proved map (compiled evaluation).</span></div>
+    <div class="fact"><span class="ev k">Kernel</span><b>halts &hArr; the map stops</b><span class="small">The machine is replaced by a map on a few counters; proved by Lean's kernel.</span></div>
+    <div class="fact"><span class="ev h">Heuristic</span><b>10<sup>&minus;7,000</sup></b><span class="small">Rough chance that it ever halts, if the counters split like random numbers.</span></div>
+    <div class="fact"><span class="ev c">Computed</span><b>10<sup>3,783</sup> steps</b><span class="small">No halt (accelerated run, DeepMind's reduction); the deepest run in the ledger below.</span></div>
     <div class="fact"><span class="ev c">Computed</span><b>10<sup>9</sup> steps</b><span class="small">No halt in the C simulator; 28,387 cells visited.</span></div>
-    <div class="fact"><span class="ev n">native_decide</span><b>10<sup>322</sup> steps</b><span class="small">No halt, proved in Lean by the checked accelerated simulator (compiled evaluation).</span></div>
     <div class="fact"><span class="ev n">native_decide</span><b>10<sup>7</sup> steps</b><span class="small">No halt, proved in Lean; the first 10,000 by the kernel alone.</span></div>
   </div>
   <div class="else" aria-label="Other proofs and outside reports">
@@ -254,12 +249,11 @@ Halt    otherwise  (A(d+1-a, a, 2a+5) = Halt).</pre>
   <div class="key" aria-label="Evidence levels used on this page">
     <div><span class="ev k">Kernel</span> proved in Lean, checked by the kernel only</div>
     <div><span class="ev n">native_decide</span> proved in Lean, one evaluation trusts the compiler</div>
-    <div><span class="ev x">Cited axiom</span> a Lean axiom here: an outside Lean proof, compiled here, on its own definitions</div>
     <div><span class="ev c">Computed</span> C or Python in the repository, tested but not proved</div>
     <div><span class="ev h">Heuristic</span> evidence and estimates</div>
     <div><span class="ev o">Open</span> not known</div>
   </div>
-  <nav class="toc" aria-label="Sections"><a href="#machine">The machine</a><a href="#run">Watch it run</a><a href="#glance">The run at a glance</a><a href="#what">Two counters, one paying for the other</a><a href="#bmap">One map for both kinds of event</a><a href="#next">What is left</a><a href="#shape">The shape of the run</a><a href="#ledger">What is known</a><a href="#check">Check it</a></nav>
+  <nav class="toc" aria-label="Sections"><a href="#machine">The machine</a><a href="#run">Watch it run</a><a href="#glance">The run at a glance</a><a href="#what">Two counters, one paying for the other</a><a href="#bmap">One map for both kinds of event</a><a href="#proof">Reading a number in base 3</a><a href="#next">What is left</a><a href="#shape">The shape of the run</a><a href="#ledger">What is known</a><a href="#check">Check it</a></nav>
 </header>
 <section id="machine">
   <span class="eyebrow">The machine</span>
@@ -345,15 +339,21 @@ Halt    otherwise  (A(d+1-a, a, 2a+5) = Halt).</pre>
 <p>In the run, b goes 7 &rarr; 40 &rarr; 124 &rarr; 424 twice, each time until a cannot pay any more; then the ones are converted back into <code>10</code>s and the game restarts with larger numbers.</p>
 </section>
 <section id="bmap">
-  <span class="eyebrow">New</span>
+  <span class="eyebrow">Earlier</span>
   <h2>One map for both kinds of event</h2>
 <p>Write X(a, b) for <code>(10)^a 1^b C&gt; 0</code> and Y(a, b) for the same with an extra 0 before the head. While a is large, b alone decides what happens: X(a, b) goes to X or Y (by the parity of b) with b&prime; = f(b) and a&prime; = a &minus; d(b). Y events need no table of their own: from Y(a, b) the result is the X result with 4 more ones and 2 fewer <code>10</code>s (even b), or with 2 more ones and the kind swapped (odd b). Checked for every b &lt; 400.</p>
-<p>f(b) is about 3.4b but irregular; for even b it moves by +12 and &minus;6 as the last base-3 digit of b/2 steps 0, 1, 2, which points to a rule read off the ternary digits of b.</p>
+<p>f(b) is about 3.4b but irregular; for even b it moves by +12 and &minus;6 as the last base-3 digit of b/2 steps 0, 1, 2; the base-3 reading below explains this.</p>
+</section>
+<section id="proof">
+  <span class="eyebrow">Proved in Lean</span>
+  <h2>Reading a number in base 3</h2>
+<p>Take the tape <code>(10)^a 1 B&gt; 00 (110)^b 0 1^d</code>. The machine reads b in base 3, lowest digit first. A digit 2 gives one unit to a, a digit 0 or 1 costs one. When b is used up, the sizes of a and d decide the next three numbers, and the reading starts again.</p>
+<p>A halt needs a = 0 at a digit 0. Parity rules out every other way to stop. After 80,000 turns a and b have about 7,400 decimal digits, while a pass needs a budget of at most about 15,500.</p>
 </section>
 <section id="next">
   <span class="eyebrow">Further work</span>
   <h2>What is left</h2>
-<p>Find the rule for f(b) (it looks like a digit-by-digit process with period 3 in b/2) and for the turnover, then the halting condition.</p>
+<p>Show that the budget a always stays above the number of base-3 digits that a pass reads. Then the machine never halts. The counters grow without limit, so this looks true, but how they split from turn to turn looks random, and no argument is known that controls it.</p>
 </section>
 <section id="shape">
   <span class="eyebrow">First look</span>
@@ -367,12 +367,11 @@ Halt    otherwise  (A(d+1-a, a, 2a+5) = Halt).</pre>
 <section id="ledger">
   <span class="eyebrow">What is known</span>
   <h2>Every result, by what it rests on</h2>
-  <div class="col"><p>Status as of 7 December 2026. The same list as the <a href="proof-status.html">proof-status page</a>, built from the same file.</p></div>
+  <div class="col"><p>Status as of 27 December 2026. The same list as the <a href="proof-status.html">proof-status page</a>, built from the same file.</p></div>
   <div class="lfilter" role="group" aria-label="Filter by evidence level">
     <button type="button" data-f="all" aria-pressed="true">All</button>
     <button type="button" data-f="kernel" aria-pressed="false">Kernel</button>
     <button type="button" data-f="native" aria-pressed="false">native_decide</button>
-    <button type="button" data-f="cited" aria-pressed="false">Cited axiom</button>
     <button type="button" data-f="trusted" aria-pressed="false">Computed</button>
     <button type="button" data-f="heuristic" aria-pressed="false">Heuristic</button>
     <button type="button" data-f="open" aria-pressed="false">Open</button>
@@ -381,6 +380,7 @@ Halt    otherwise  (A(d+1-a, a, 2a+5) = Halt).</pre>
     <div class="litem" data-level="kernel"><div><span class="ev k">Kernel</span><div class="w"><code>blank_runs_kernel</code>, <code>lean/Blank.lean</code></div></div><div><b>No halt in the first 10,000 steps</b><p>The list simulator of the shared library, proved to agree with the machine's semantics, runs 10,000 steps from blank tape without a halt, evaluated by Lean's kernel.</p></div></div>
     <div class="litem" data-level="native"><div><span class="ev n">native_decide</span><div class="w"><code>blank_runs_native</code>, <code>lean/Blank.lean</code></div></div><div><b>No halt in the first 10<sup>7</sup> steps</b><p>The same run, evaluated by compiled code.</p></div></div>
     <div class="litem" data-level="native"><div><span class="ev n">native_decide</span><div class="w"><code>rsim_long</code>, <code>lean/RSimLong.lean</code> (<code>lean/check_big.sh</code>)</div></div><div><b>No halt in the first 10<sup>322</sup> steps (checked accelerated simulator)</b><p>The accelerated simulator of <code>tools/lean/TM/RSim.lean</code>, in which every move is proved (runs of a word, crossing rules checked by a run of the machine, and jumps over many periods, each checked by running one period symbolically with the counts as linear forms), runs from blank tape past 10<sup>322</sup> steps without a halt. The theorem is <code>run_ok</code>: if the run accounts for N steps, the machine makes N steps from blank tape. Evaluated by <code>native_decide</code> with compiled code loaded (<code>lean/check_big.sh</code>). This is a bounded run and says nothing about later steps.</p></div></div>
+    <div class="litem" data-level="native"><div><span class="ev n">native_decide</span><div class="w"><code>no_halt_long</code>, <code>lean/DigitLong.lean</code></div></div><div><b>No halt in the first 10<sup>14,700</sup> steps (80,000 turns of the proved map)</b><p>The proved map makes 80,000 turns from F(1, 1, 0) without a halt, and the next pass alone takes more than 10<sup>14,700</sup> machine steps. Evaluated by <code>native_decide</code> with compiled code loaded (<code>lean/check_long.sh</code>). This is a bounded run and says nothing about later steps.</p></div></div>
     <div class="litem" data-level="trusted"><div><span class="ev c">Computed</span><div class="w"><code>holdouts/triage.json</code></div></div><div><b>No halt in the first 10<sup>9</sup> steps</b><p>The C simulator <code>tools/c/triage.c</code> runs 10<sup>9</sup> steps without a halt; at the end 28,387 cells have been visited and 18,408 of them hold a 1.</p></div></div>
     <div class="litem" data-level="heuristic"><div><span class="ev h">Heuristic</span><div class="w"><code>tools/py/bbtools/triage.py</code></div></div><div><b>Growth shape: exp/sqrt</b><p>Left of the start, the visited part of the tape grows like the square root of the step count, the signature of a head sweeping back and forth across the whole tape and adding a cell or a few at the end of each sweep (a <em>bouncer</em>-like shape) (fitted exponent 0.478). Right of the start it grows like the logarithm of the step count: each new cell costs a roughly constant factor more time, the signature of a <em>counter</em> or of a Collatz-like map whose values are written on the tape (fitted exponent 0.091).</p></div></div>
     <div class="litem" data-level="trusted"><div><span class="ev c">Computed</span><div class="w"><code>py/explore.py 400 70</code></div></div><div><b>The b-map</b><p>For a large enough: X(a, b) &rarr; X(a&minus;d, f(b)) for even b and Y(a&minus;d, f(b)) for odd b, with (f, d) = (10, 4), (8, 3), (22, 8), (32, 13), (16, 4), (44, 17), (46, 18), &hellip; for b = 0, 1, 2, 3, 4, 5, 6, &hellip; and step counts linear in a; Y behaves the same with f larger by 2 to 4. Checked for b &lt; 70.</p></div></div>
@@ -390,16 +390,18 @@ Halt    otherwise  (A(d+1-a, a, 2a+5) = Halt).</pre>
     <div class="litem" data-level="trusted"><div><span class="ev c">Computed</span><div class="w"><code>holdouts/1RB0LE_0RC1RC_0RD1LA_1LD0LA_1LF1LC_---0LA/py/check_msim.py run 1RB0LE_0RC1RC_0RD1LA_1LD0LA_1LF1LC_---0LA 1e18</code> (macro simulator <code>c/msim.c</code> there, checked against the direct simulator at 10<sup>9</sup> steps by <code>check_msim.py check</code>)</div></div><div><b>No halt in the first 10<sup>18</sup> steps</b><p>A macro simulator (blocks of 6 cells, whole runs of equal blocks crossed at once, exact step counts) runs 10<sup>18</sup> steps from blank tape without a halt. At the end the tape is (10)<sup>212,071,119</sup> 101 (011)<sup>71,857,433</sup> 1<sup>30,536,790</sup> &hellip;</p></div></div>
     <div class="litem" data-level="trusted"><div><span class="ev c">Computed</span><div class="w"><code>python3 tools/outside/run_maps.py 200 1RB0LE_0RC1RC_0RD1LA_1LD0LA_1LF1LC_---0LA</code></div></div><div><b>No halt in the first 10<sup>3,783</sup> steps (accelerated run, DeepMind's reduction)</b><p>DeepMind's reduction of this machine (google-deepmind/cryptids, Lean; our plain copy is <code>outside/dm_map.lean</code>), compiled and run by <code>tools/outside/run_maps.py</code> from its start, makes 40,959 macro steps without a halt, in 200 seconds. The largest number in its state then has 3,786 digits. The tape is as wide as that number up to a factor of 100 (compared in the first 120 states), and the head has visited every written cell, so that is more than 10<sup>3,783</sup> machine steps. The copy is tested, not proved: its first 20 tapes occur, in order, in the direct run. It says nothing about later steps.</p></div></div>
     <div class="litem" data-level="trusted"><div><span class="ev c">Computed</span><div class="w"><code>bb6-1RB0LF_1RC0LB/c/pds.c</code></div></div><div><b>No pushdown certificate with a DFA of at most 6 states</b><p>The pushdown reduction of <code>bb6-1RB0LF_1RC0LB/c/pds.c</code> (one side of the tape kept exactly, the other abstracted by a DFA, reachability by post* saturation) reaches a halt for every DFA with at most 6 states, on either side: <code>TM=1RB0LE_0RC1RC_0RD1LA_1LD0LA_1LF1LC_---0LA ./pds 6 L</code> and <code>R</code>.</p></div></div>
-    <div class="litem" data-level="cited"><div><span class="ev x">Cited axiom</span><div class="w"><code>deepmind_halts_iff</code>, <code>DM.next</code>, <code>lean/DeepMindMap.lean</code> (from <code>tools/deepmind/axioms.py</code>)</div></div><div><b>Available in Lean here as a cited axiom: DeepMind's halts-iff map</b><p><code>deepmind_halts_iff</code> states on this repository's definitions what DeepMind's compiled theorem proves: the machine halts from blank tape if and only if the orbit of their map <code>next</code> from <code>start</code> reaches <code>none</code>. The map is copied from their file unchanged, and running the copy and theirs for 120 steps gives the same states. It is an axiom: nothing in this repository proves it, and the translation from DeepMind's definitions (Mathlib's Turing machines) to ours is not checked by Lean. <code>#print axioms</code> names it in every theorem that uses it.</p></div></div>
-    <div class="litem" data-level="kernel"><div><span class="ev k">Kernel</span><div class="w"><code>inv_next</code>, <code>stop_of_inv</code>, <code>halts_iff_digit_phase</code>, <code>lean/Parity.lean</code></div></div><div><b>A parity invariant of the map: one way to halt is left</b><p>Relative to the cited axiom: a parity invariant (D1(a,b,&middot;): a+b odd; B(a,k,b,&middot;): a+k+b even; A_pos(a,k,q,&middot;): a+k+q odd; A_zero(a,q,&middot;): a+q odd; D0(a,b,d): a, b even and d &ne; 0; H(a,b,&middot;): a, b odd) holds at the start and is kept by every step of DeepMind's map. It excludes the stops H(0, b, m) and B(1, 0, 0, d), so the machine halts exactly when the orbit reaches A_pos(0, 0, q, m): a base-3 digit pass over a counter k (each digit 1 costs one unit of a) that runs out of a on a digit 0.</p></div></div>
-    <div class="litem" data-level="heuristic"><div><span class="ev h">Heuristic</span><div class="w">README "Decoded" (<code>margin2.py</code>, <code>absint2.py</code>)</div></div><div><b>The digit pass never comes close</b><p>At every entry into a digit pass after the first 300 events, a exceeds the number of base-3 digits of k by a wide margin: the smallest slack per window of 250,000 events has 238 bits at 5&middot;10<sup>5</sup> events and 909 bits at 4&middot;10<sup>6</sup>, growing with the counters. If the slack behaves like a random split of the counters, a halt has probability about 10<sup>&minus;270</sup>. Under the parity invariant and with that counter assumed never small, an abstract search (counters exact below 4, else mod 2) closes with no halt: 347 abstract states.</p></div></div>
-    <div class="litem" data-level="open"><div><span class="ev o">Open</span></div><div><b>Does it halt from blank tape?</b><p>Not known. Relative to the cited map, the machine halts exactly when a base-3 digit pass runs out of budget (Lean). <b>Next step (7 December 2026).</b> A size bound: show that at each digit pass a stays above the number of base-3 digits of k (true along the run by a factor of about 2<sup>900</sup>); with <code>halts_iff_digit_phase</code> that would decide the machine relative to DeepMind's map.</p></div></div>
+    <div class="litem" data-level="kernel"><div><span class="ev k">Kernel</span><div class="w"><code>deepmind_halts_iff</code>, <code>lean/DMMap.lean</code>, <code>lean/DMRules.lean</code> (written by <code>py/dmrules.py</code>)</div></div><div><b>Halts exactly if DeepMind's map stops (proved here)</b><p><code>deepmind_halts_iff</code>: the machine halts from blank tape if and only if the orbit of DeepMind's map <code>next</code> from <code>start</code> reaches <code>none</code>. The map is copied from their file unchanged; the proof is ours, on this repository's definitions, with one machine rule for each of its 38 clauses. Until 27 December 2026 this was a cited axiom.</p></div></div>
+    <div class="litem" data-level="kernel"><div><span class="ev k">Kernel</span><div class="w"><code>inv_next</code>, <code>stop_of_inv</code>, <code>halts_iff_digit_phase</code>, <code>lean/Parity.lean</code></div></div><div><b>A parity invariant of the map: one way to halt is left</b><p>A parity invariant (D1(a,b,&middot;): a+b odd; B(a,k,b,&middot;): a+k+b even; A_pos(a,k,q,&middot;): a+k+q odd; A_zero(a,q,&middot;): a+q odd; D0(a,b,d): a, b even and d &ne; 0; H(a,b,&middot;): a, b odd) holds at the start and is kept by every step of DeepMind's map. It excludes the stops H(0, b, m) and B(1, 0, 0, d), so the machine halts exactly when the orbit reaches A_pos(0, 0, q, m): a base-3 digit pass over a counter k (each digit 1 costs one unit of a) that runs out of a on a digit 0.</p></div></div>
+    <div class="litem" data-level="kernel"><div><span class="ev k">Kernel</span><div class="w"><code>blk_sound</code>, <code>turn_sound</code>, <code>far_sound</code>, <code>lean/DigitFast.lean</code></div></div><div><b>Many base-3 digits at once</b><p>Between two turns the machine reads a counter b in base 3 from the lowest digit. Once a &ge; s, what s digits do depends only on b mod 3<sup>s</sup>: with 3<sup>s</sup>c more in b, c more is left and the third counter gains a fixed multiple of c. So blocks of digits are read by halving. The seven kinds of turn are proved as runs of the machine.</p></div></div>
+    <div class="litem" data-level="heuristic"><div><span class="ev h">Heuristic</span><div class="w">README "Decoded" (<code>margin2.py</code>, <code>absint2.py</code>)</div></div><div><b>The digit pass never comes close</b><p>At every entry into a digit pass after the first 300 events, a exceeds the number of base-3 digits of k by a wide margin: the smallest slack per window of 250,000 events has 238 bits at 5&middot;10<sup>5</sup> events and 909 bits at 4&middot;10<sup>6</sup>, growing with the counters. If the slack behaves like a random split of the counters, a halt after the 80,000 turns checked in Lean has probability about 10<sup>&minus;7,000</sup>. Under the parity invariant and with that counter assumed never small, an abstract search (counters exact below 4, else mod 2) closes with no halt: 347 abstract states.</p></div></div>
+    <div class="litem" data-level="open"><div><span class="ev o">Open</span></div><div><b>Does it halt from blank tape?</b><p>Not known. The machine halts exactly when a base-3 digit pass runs out of budget (Lean). <b>Next step (27 December 2026).</b> A size bound: show that at each digit pass a stays above the number of base-3 digits of k (true by a wide margin along the run); with <code>halts_iff_digit_phase</code> that would show that it never halts.</p></div></div>
 </section>
 <section id="check">
   <span class="eyebrow">Check it yourself</span>
   <h2>Commands</h2>
   <pre><code>. /etc/profile.d/lean.sh      # after scripts/setup-lean.sh
 holdouts/1RB0LE_0RC1RC_0RD1LA_1LD0LA_1LF1LC_---0LA/lean/check.sh
+holdouts/1RB0LE_0RC1RC_0RD1LA_1LD0LA_1LF1LC_---0LA/lean/check_long.sh     # 80,000 turns of the proved map (native_decide, about 6 minutes)
 gcc -O2 -o triage tools/c/triage.c &amp;&amp; ./triage 1RB0LE_0RC1RC_0RD1LA_1LD0LA_1LF1LC_---0LA 1000000000
 holdouts/1RB0LE_0RC1RC_0RD1LA_1LD0LA_1LF1LC_---0LA/lean/check_big.sh</code></pre>
 </section>

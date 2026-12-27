@@ -7,7 +7,7 @@ The two lists of a state are kept as runs of equal numbers.  `rstep` crosses a b
 digits as it can at once (`eat`, `walk`), and otherwise makes one move of the map on the numbers next to the head
 (`next_frame`).  Every state carries a lower bound for the number of moves made so far, and every move of the map is at
 least one step of the machine.  `go_run` proves the simulator for every start.  `short_run` (kernel) and `medium_run` (`native_decide`) run it;
-`LongBound.lean` goes further.
+`SizeMap.lean` and `LongBound.lean` go further.
 -/
 
 set_option autoImplicit false

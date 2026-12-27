@@ -123,18 +123,28 @@ orbit is needed. `#print axioms`: propext, Classical.choice, Quot.sound. Not cov
 along a residue class, such as ones that depend on the position of n inside its level (the "size" that the
 congruence section says a proof would need).
 
-## No halt before the number passes 2^(10^8): a backward residue walk (24 December 2026)
+## No halt in the first 2^(10^10) steps: the backward walk, proved in Lean (27 December 2026)
 
-In the coordinates n -> 3n − 10·2^k + 3k + 14 for h_k < n < h_(k+1), h_k = 5·2^k − k − 6 (halt on landing on some
-h_t), the three machines of this table run the same map from the starts 7, 4 and 10: this machine's N is 2n + 2, its halting values 10·2^j − 2j − 10 are 2·h_j + 2, and its start 22 is n = 10. Walked backwards from
-a threshold h_t the map has at most one predecessor per step, and whether it exists needs only 2^t mod 3^(d+1) at
-step d. For every t from 400 to 100,000,000 that backward path dies within 43 steps, while a halt on h_t needs more
-than 131 steps back to the start. So no orbit of this map from a small start lands on a threshold h_t with
-t < 10^8 (`tools/sweep/residue/backsieve.py`, 5 minutes on 4 cores; the residue walk is checked against exact
-integers for t up to 2,000). It rests on the closed form of the map, which is checked, not proved, for
-1RB1RE_1LC0RA_1RD0LB_1LB1RC_1LF0RD_---0LE and 1RB0LD_1LC0RA_1RA1LB_1LA1LE_1RF0LC_---0RE. It does not decide the
-machine: the paths die like independent draws, one in three per step, and ruling out a long one for every t is a
-question about the base-3 digits of powers of two (`tools/sweep/residue/README.md`).
+This machine and its two sisters (one table started in three states) follow n -> 3n − 10·2^k + 3k + 14 for
+h_k < n < h_(k+1), h_k = 5·2^k − k − 6, and halt exactly on landing on some h_t. This one starts at n = 10, that is N = 22. The
+closed form is proved for every n (`next_closed`, `lean/Closed.lean`).
+
+Walked backwards, a number has at most one number before it, and whether it has one is settled by remainders: at the
+last steps before a landing the level goes up by 0 or 1 a step, and x mod 3 says which, or says that nothing comes
+before. So d steps back from h_t need only 2^t mod 3^d. If the walk ends within 101 steps, no orbit from a small start
+lands on h_t, because such an orbit needs more steps than that to get there.
+
+| level | result | where |
+|---|---|---|
+| kernel | the walk by remainders is sound: `landing`, for any orbit of this map from a start below 1000 | `tools/lean/TM/PowSieve.lean` |
+| kernel | a halt after clear thresholds up to level T needs a tape with more than 4·2^T cells, so more than 2^T steps | `halt_late`, `runs_past`, `lean/Late.lean` |
+| kernel | **no halt in the first 2^20000 steps** (more than 10^6020) | `no_halt_20000`, `lean/Late.lean` |
+| native | every threshold h_t with 600 ≤ t < 10^10 is clear | `clear_all`, `tools/lean/PowSieve/` |
+| native | **no halt in the first 2^(10^10) steps** (more than 10^(3,010,299,956)) | `no_halt_long`, `lean/Long.lean`, `lean/check_long.sh` |
+
+This replaces the scan of 24 December, which reached t = 10^8 in Python and was not proved
+(`tools/sweep/residue/README.md`). It does not decide the machine. The walks end like independent draws, one in three
+at each step, and ruling out a long one for every t is a question about the base-3 digits of powers of two.
 
 ## Pages
 

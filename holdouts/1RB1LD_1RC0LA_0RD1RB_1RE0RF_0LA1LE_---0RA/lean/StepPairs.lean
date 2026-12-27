@@ -7,16 +7,17 @@ import TM.Sync
 Table W is the table of `1RB0LC_1RC1RA_1RD0RF_0LE---_1LA1LE_0RA0RF`, table H is this machine's.  Six open holdouts are
 these two tables with the states renamed, each table started in three states.  This file proves that the starts go in
 pairs: the two runs of a pair come again and again to a *near-equal position*, where the tapes are the same except for
-one extra cell next to the head of table H.  There are 11 such positions (50 with the nearest two cells on each
+one extra cell next to the head of table H.  There are 11 such positions (45 with the nearest two cells on each
 side), and from each of them the two tables reach the next one within a few steps, whatever stands farther away,
 unless the cells near the head show one of three *events* (`events`):
 
-* event 0: table W halts within two steps (table H need not);
-* event 1: table H halts within two steps (table W need not);
-* event 2: both tables are in F on a 1, and from there they can part.
+* event 0: both are in C, H on `0 0 1` (W without the first 0): table W halts within two steps (table H need not);
+* event 1: the same with H on `0 1 0`: table H halts within three steps (table W need not);
+* event 2: the same with H on `0 1 1 1`: from there they can part.
 
 So (`in_step`, for each pair) either neither machine halts, or the two runs are in step until one of the events comes
-up.  This does not say that the two machines of a pair halt together.
+up.  This does not say that the two machines of a pair halt together.  The events can be seen on H alone
+(`neither_halts`): if every 0 that C reads in H's run is followed by `0 0` or by `1 1 0`, neither machine halts.
 
 Written by `py/steppairs.py`; the certificate is `certs`, checked by `decide`.
 -/
@@ -54,8 +55,8 @@ def Pos.On (P : Pos) (c d : Cfg St) : Prop := ∃ L R, c = emb P.w L R ∧ d = e
 /-- The three events. -/
 def events : List Pos := [
   ⟨⟨[], [false, true], .C⟩, ⟨[], [false, false, true], .C⟩⟩,
-  ⟨⟨[], [false], .F⟩, ⟨[], [true, false], .D⟩⟩,
-  ⟨⟨[], [true], .F⟩, ⟨[], [true, true], .F⟩⟩]
+  ⟨⟨[], [true, false], .C⟩, ⟨[], [false, true, false], .C⟩⟩,
+  ⟨⟨[], [true, true, true], .C⟩, ⟨[], [false, true, true, true], .C⟩⟩]
 
 /-- The near-equal positions, with two more cells on each side. -/
 def positions : List Pos := [
@@ -94,10 +95,7 @@ def positions : List Pos := [
   ⟨⟨[true, true], [true, false], .E⟩, ⟨[false, true, true], [true, false], .A⟩⟩,
   ⟨⟨[false, false], [true, false], .C⟩, ⟨[true, false, false], [true, false], .A⟩⟩,
   ⟨⟨[false, true], [true, false], .C⟩, ⟨[true, false, true], [true, false], .A⟩⟩,
-  ⟨⟨[false, true], [false, false], .F⟩, ⟨[false, true], [true, false, false], .D⟩⟩,
-  ⟨⟨[false, true], [false, true], .F⟩, ⟨[false, true], [true, false, true], .D⟩⟩,
   ⟨⟨[false, true], [true, false], .F⟩, ⟨[false, true], [true, true, false], .D⟩⟩,
-  ⟨⟨[false, true], [true, true], .F⟩, ⟨[false, true], [true, true, true], .D⟩⟩,
   ⟨⟨[false, false], [false, false], .A⟩, ⟨[false, false], [false, false, false], .A⟩⟩,
   ⟨⟨[false, false], [true, true], .E⟩, ⟨[true, false, false], [true, true], .E⟩⟩,
   ⟨⟨[false, true], [true, true], .E⟩, ⟨[true, false, true], [true, true], .E⟩⟩,
@@ -105,8 +103,6 @@ def positions : List Pos := [
   ⟨⟨[true, true], [true, true], .E⟩, ⟨[true, true, true], [true, true], .E⟩⟩,
   ⟨⟨[false, false], [false, false], .F⟩, ⟨[false, false], [true, false, false], .F⟩⟩,
   ⟨⟨[false, false], [false, true], .F⟩, ⟨[false, false], [true, false, true], .F⟩⟩,
-  ⟨⟨[false, false], [true, false], .F⟩, ⟨[false, false], [true, true, false], .F⟩⟩,
-  ⟨⟨[false, false], [true, true], .F⟩, ⟨[false, false], [true, true, true], .F⟩⟩,
   ⟨⟨[true, false], [false, false], .B⟩, ⟨[true, false], [false, false, false], .B⟩⟩,
   ⟨⟨[true, false], [false, true], .B⟩, ⟨[true, false], [false, false, true], .B⟩⟩]
 
@@ -147,26 +143,21 @@ def certs : List Cert := [
   .left (.left (.go 2 4 33) (.go 2 4 34)) (.left (.go 2 4 22) (.go 2 4 23)),
   .go 2 3 32,
   .event 0,
-  .right (.go 1 1 35) (.go 1 1 36),
-  .right (.go 1 1 37) (.go 1 1 38),
-  .right (.go 1 1 39) (.go 1 1 1),
-  .left (.go 1 3 40) (.go 1 3 41),
-  .left (.go 1 3 42) (.go 1 3 43),
-  .right (.go 1 2 44) (.go 1 2 45),
-  .right (.go 1 2 44) (.go 1 2 45),
   .event 1,
-  .event 1,
-  .right (.go 1 1 44) (.go 1 1 45),
-  .right (.go 1 1 46) (.go 1 1 47),
-  .right (.go 1 1 48) (.go 1 1 49),
+  .right (.go 1 1 35) (.event 2),
+  .right (.go 1 1 36) (.go 1 1 1),
+  .left (.go 1 3 37) (.go 1 3 38),
+  .left (.go 1 3 39) (.go 1 3 40),
+  .right (.go 1 2 41) (.go 1 2 42),
+  .right (.go 1 2 41) (.go 1 2 42),
+  .right (.go 1 1 41) (.go 1 1 42),
+  .right (.go 1 1 43) (.go 1 1 44),
   .left (.left (.go 2 2 9) (.go 2 2 10)) (.left (.go 2 2 11) (.go 2 2 12)),
   .left (.left (.left (.go 5 3 0) (.go 5 3 17)) (.left (.go 5 3 31) (.go 5 3 32))) (.left (.left (.go 3 3 33) (.go 3 3 34)) (.left (.go 3 3 22) (.go 3 3 23))),
-  .left (.go 1 1 40) (.go 1 1 41),
-  .left (.go 1 1 42) (.go 1 1 43),
-  .right (.go 1 1 39) (.go 1 1 1),
+  .left (.go 1 1 37) (.go 1 1 38),
+  .left (.go 1 1 39) (.go 1 1 40),
+  .right (.go 1 1 36) (.go 1 1 1),
   .right (.go 1 1 7) (.go 1 1 8),
-  .event 2,
-  .event 2,
   .right (.go 1 1 26) (.go 1 1 27),
   .right (.go 1 1 28) (.go 1 1 29)]
 
@@ -326,7 +317,17 @@ theorem event1_halts (L R : Tape) : ∀ E, events[1]? = some E → Halts transH 
   intro E hE
   simp only [events, List.getElem?_cons_succ, List.getElem?_cons_zero, Option.some.injEq] at hE
   subst hE
-  exact wrun_halt transH 2 (by rfl) L R
+  exact wrun_halt transH 3 (by rfl) L R
+
+/-- Every 0 that state C reads in this run of table H is the start of `0 0 0` or of `0 1 1 0`. -/
+def Calm (q : St) : Prop := ∀ n c, steps transH n (blankCfg q) = some c → c.st = .C → c.r 0 = false →
+  (c.r 1 = false ∧ c.r 2 = false) ∨ (c.r 1 = true ∧ c.r 2 = true ∧ c.r 3 = false)
+
+/-- At an event C reads a 0 of table H's tape that starts neither `0 0 0` nor `0 1 1 0`. -/
+theorem no_event {q : St} (h : Calm q) (x : Option (Cfg St)) (m : Nat) : ¬ Event x (steps transH m (blankCfg q)) := by
+  rintro ⟨E, hE, L, R, -, h2⟩
+  simp only [events, List.mem_cons, List.not_mem_nil, or_false] at hE
+  rcases hE with rfl | rfl | rfl <;> have := h _ _ h2 rfl rfl <;> simp [emb, app, cons] at this
 
 /-! ## 1RB0LC_1RC1RA_1RD0RF_0LE---_1LA1LE_0RA0RF and 1RB1LD_1RC0LA_0RD1RB_1RE0RF_0LA1LE_---0RA -/
 
@@ -397,9 +398,16 @@ theorem event_of_halt (h : Halts transX (blankCfg .A) ∨ Halts transY (blankCfg
   · exact (h.elim h1 h2).elim
   · exact h'
 
+/-- **If every 0 that C reads in the run of table H starts `0 0 0` or `0 1 1 0`, neither machine halts.** -/
+theorem neither_halts (h : Calm .A) : ¬ Halts transX (blankCfg .A) ∧ ¬ Halts transY (blankCfg .A) := by
+  rcases in_step with h' | ⟨n, m, h'⟩
+  · exact h'
+  · exact (no_event h _ m h').elim
+
 end PairI
 
 #print axioms PairI.in_step
+#print axioms PairI.neither_halts
 
 /-! ## 1RB1RE_1RC0RF_0LD---_1LE1LD_1RA0LB_0RE0RF and 1RB0LE_0RC1RA_1RD0RF_0LE1LD_1RA1LC_---0RE -/
 
@@ -470,9 +478,16 @@ theorem event_of_halt (h : Halts transX (blankCfg .A) ∨ Halts transY (blankCfg
   · exact (h.elim h1 h2).elim
   · exact h'
 
+/-- **If every 0 that C reads in the run of table H starts `0 0 0` or `0 1 1 0`, neither machine halts.** -/
+theorem neither_halts (h : Calm .B) : ¬ Halts transX (blankCfg .A) ∧ ¬ Halts transY (blankCfg .A) := by
+  rcases in_step with h' | ⟨n, m, h'⟩
+  · exact h'
+  · exact (no_event h _ m h').elim
+
 end PairJ
 
 #print axioms PairJ.in_step
+#print axioms PairJ.neither_halts
 
 /-! ## 1RB0RF_0LC---_1LD1LC_1RE0LA_1RA1RD_0RD0RF and 1RB0RF_0LC1LB_1RD1LA_1RE0LC_0RA1RD_---0RC -/
 
@@ -543,8 +558,15 @@ theorem event_of_halt (h : Halts transX (blankCfg .A) ∨ Halts transY (blankCfg
   · exact (h.elim h1 h2).elim
   · exact h'
 
+/-- **If every 0 that C reads in the run of table H starts `0 0 0` or `0 1 1 0`, neither machine halts.** -/
+theorem neither_halts (h : Calm .D) : ¬ Halts transX (blankCfg .A) ∧ ¬ Halts transY (blankCfg .A) := by
+  rcases in_step with h' | ⟨n, m, h'⟩
+  · exact h'
+  · exact (no_event h _ m h').elim
+
 end PairK
 
 #print axioms PairK.in_step
+#print axioms PairK.neither_halts
 
 end StepPairs

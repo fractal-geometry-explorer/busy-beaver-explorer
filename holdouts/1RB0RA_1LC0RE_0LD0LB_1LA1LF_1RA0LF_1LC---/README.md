@@ -301,11 +301,47 @@ suggests that a halt is reachable for every T, and that no finite automaton work
 It does not say that the machine halts. The real run has one fixed length at a time, and these ways change lengths about
 once every few moves.
 
-**What a proof has to know instead.** The last trip of the way for T = 8 starts from the runs `10 9 2 11 10 2`, for T = 12 from
-`14 13 2 11 14 2`, for T = 16 from `18 17 2 19 11 11 18 2`. In all three an x-run is down to 2 cells, so a transfer starts,
-and the moved run (9, 13, 17) is as short as "long" allows. It runs out before the tail is saturated. A longer tail needs
-more shuttles, so every fixed T is beaten by enough runs. An invariant has to compare the moved run with the number of
-runs behind it, as point 4(c) above says. That needs counting, not only remainders.
+**Where the halts come from.** In the three ways for M = 4 the last trip starts with an x-run down to 2 cells, so a transfer starts, and with the last run of the
+tape at 2 cells too. The length of the moved run is not what decides. The next section has halting
+tapes in which it can be as long as one likes, as far as tested.
+
+## A bound that grows with the number of runs behind (27 December 2026)
+
+Can the remainders be repaired by a bound that grows? `c/trips.cpp` lets a run with c runs to its right count as long
+only from T(c) = P c + Q cells (rounded up to a multiple of 4, at least 8), and keeps the remainder mod 4 of a long run. Lengths are chosen
+anew before each trip, not at every move: every long run gets 100 extra cells, except at most one, which gets the shortest length
+allowed. All these choices are tried, for tapes with at most R runs at trip starts.
+
+| T(c) | R | result |
+|---|---|---|
+| 8 | 9 | **halt** |
+| 12 | 11 | 225,063 tapes, no halt |
+| 12 | 12 | **halt** |
+| c + 4 | 10 | 24,727 tapes, no halt |
+| c + 4 | 11 | **halt** |
+| c + 8 | 13 | 4,118,106 tapes, no halt |
+| 1.5 c + 4 | 16 | **halt** |
+| 2 c + 4 | 15 | 71,533,122 tapes, no halt |
+| 2 c + 4 | 18 | stopped after 85,000,000 tapes, no halt so far |
+| 2 c + 8 | 12 | 1,129,802 tapes, no halt |
+| 2 c + 8 | 18 | stopped after 85,000,000 tapes, no halt so far |
+| 3 c + 8 | 11 | 1,691,328 tapes, no halt |
+
+`py/trip_check.py` replays the ways to all four halts (228, 1,956, 412 and 42,159 trips) on the plain simulator `py/runs.py`.
+
+**What it says.** Bounds c + 4 and 1.5 c + 4 are too weak: a proof that knows no more than them fails. For 2 c + 4 the
+search is complete up to 15 runs and finds nothing. That is not a proof: the number of runs grows without end, the real tape has 16 runs after 400,000 trips,
+and the slower bounds also failed only at 11 and 16 runs. So a steeper bound may only fail later.
+
+**Why the bound helps at all.** The three halts with T = 8, T = 12 and T = 1.5 c + 4 come from the runs `111 109 2 111 110 2`,
+`115 113 2 115 115 115 114 2` and `119 117 2 11 113 109 109 110 2`. Each halts within that trip for every length of the moved run
+(the second) with the same remainder from 5, 9 and 17 cells up to 137. So these tapes are lost because of
+the remainders, whatever the lengths. An invariant has to exclude that an x-run and the last run are at 2 cells
+together with these remainders. A bound on the lengths does so only by making the runs count down for longer.
+
+**A property that fails alone.** In the first 400,000 trips the sum of two neighbouring runs is always at least 4 c + 9, where c is the number of runs
+behind the pair (the first run is left out). Random tapes with this property still halt in 5 to 7% of the cases
+within 400 trips, and most lose the property.
 
 ## Halting
 
@@ -329,7 +365,8 @@ condition Q.
 * The saturation phase as a rule: a transducer over the list of runs (per run: residue and first bit decide 0, 1 or
   2 turning shuttles and what the next run loses), with the nested case, then entry and exit of a transfer.
 * The regular trips for the residue classes that follow a transfer (same generator as `py/counter.py`).
-* The invariant of point 4(c); a first step is to measure, per level, the moved run against the number of runs and
+* The invariant of point 4(c). A bound on lengths is not enough by itself, the remainders have to come in (see "A bound
+  that grows" above); a first step is to measure, per level, the moved run against the number of runs and
   the inner moved runs behind it over a long run (`py/monitor.py` has the per-level numbers).
 * The closed-language search with a sharper abstraction (keep the phase of the far tape, e.g. the last state that
   crossed each run): real tapes with every long run cut to 8 to 11 cells never halted in the test above, so a

@@ -416,6 +416,25 @@ cells when it breaks the clock after t = N(w) ticks. Compare t with 2^(F/4), the
 So the case of a broken clock would follow from two inequalities: t <= 3 * 2^((F-1)/4) for real words, and no bad reading
 below that. The second one is again a statement about broken clocks inside broken clocks, now with a bound on the ticks.
 
+### Towards the limit on real words (tested steps, not a proof)
+
+The first inequality has a sharper form: N(w) + 2 <= B(F) = 3 * 2^((F-1)/4), and N(w) + 3 <= B(F) when the last block is 1. Both
+are met exactly, for example by the word 11 and by the word 1.
+`./life_limit steps` tests every step below on random words.
+
+- Four cells at the right end that only count can be stripped: N(w1111) = 2 N(w), N(w0101) = 2 N(w) + 1, and F drops by 4, so B halves.
+- A word that ends in the blocks 2, 1 lasts exactly as long as the word without them, whose full row is 5 cells shorter: a factor 0.42.
+- After a tick the last block is 1 or at least 5; after an exit in C it is 2 or at least 5. So all words follow by induction
+  except [P, p, 1] with p = 4k + 1 >= 5 (m = k - 1) or p = 4k + 2 >= 6 (m = k). There P is run down by a clock.
+- That clock ticks at most N(P)/2^m + 1 times and then breaks. The gap g = F - F(P) - p is at least 5, and drops by 2 or more from
+  one broken clock to the next (by 3 if both have the same p, seen in every test). So the ticks of all these clocks with p >= 6 add
+  up to less than 0.22 B(F). A clock with p = 5 comes last and is followed by a word that ends in 2, 1, which leaves room enough.
+
+Missing: how long the word lasts once the last clock has broken. 0.78 B(F) would be enough, or 0.80 B(F) if the full row of P has a
+block of 2. Real words with P of up to 17 cells stay at 0.68 (`./life_limit breaks 17`), and those with a block of 2 at 0.27. But the
+bound 0.80 is false in general: a clock with p = 6 that breaks at once behind the even blocks 6 4 4 6 4 4 6 4 18 20 18 4 6 6 2 leaves a word
+that lasts 0.8314 B(F), F = 149. In such words P is close to its end, so its own clock ticks little. A proof has to use that.
+
 ## A trip past a block of any length (Lean, 25 December 2026)
 
 `lean/Chain.lean` proves the carry through a separator of 4m+5 cells with a last block of 4n+1 cells. `lean/Device.lean`
@@ -481,7 +500,7 @@ for an odd length, and an answer D starts the walk of F through the clocks (`wal
 - `c/triplemma.cpp`: aimed tests of the trip lemma (step 13).
 - `c/round_map.cpp`: the exact simulator that skips clocks, with the tests of the round map, the halting condition, the table
   of trips, the law of two pairs, the rules for N(w) and the real run. `c/row_life.cpp`: how late a word breaks a clock,
-  and which readings break the law. `c/case_list.cpp`: the closed list of 176 cases.
+  and which readings break the law. `c/life_limit.cpp`: the steps towards the limit on real words. `c/case_list.cpp`: the closed list of 176 cases.
 - `c/hopscan.c` (every walk of F over 0s in the real run), `c/smallwords.c` (all small words with a clock) and
   `c/acps.cpp` (the closed-set search with marked cells; does not close).
 

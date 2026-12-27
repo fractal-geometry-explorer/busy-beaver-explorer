@@ -246,6 +246,16 @@ why none is expected: a bad rebuild is a coincidence between two block sizes, ra
   a range (`D`), and then the rebuild, unwall and merge trips inside a wrap need their own levels.
 - Compare it with `1RB0RE_1LC1LF_1RA1LD_0LB---_1RF1LE_0LB0RA`, which looks like the same mechanism in base 4.
 
+## One family with three other holdouts (27 December 2026)
+
+After 17 visits of the map proved for this table the run reaches the list `33 1 12 0 2`; the three other holdouts with the
+same table reach the same list with another first counter (1, 7, 31 or 33). So the four questions are one question about
+one number F (Lean, `drain_family` in `Family.lean` of
+[1RB1RC_1LC1LE_1RD0RA_1LB0RA_0LD1LF_1LD---](../1RB1RC_1LC1LE_1RD0RA_1LB0RA_0LD1LF_1LD---/README.md#one-family-for-the-four-holdouts-27-december-2026)).
+For every even F from 6 on, and for F = 5, the list halts within 234 visits (Lean); for the other odd F up to 99 no halt was
+found in 2<sup>24</sup> visits. A halt comes from two small counters side by side right after a rebuild. The
+chance of one still to come is estimated there at about 10<sup>-4</sup>.
+
 ## Check
 
 ```sh

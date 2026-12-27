@@ -179,6 +179,18 @@
    "where": "<code>c/turnall.c</code> in <code>holdouts/1RB1RE_1LC0RA_---1LD_1LA0LF_0LB0LC_1RB0LB/</code>"
   },
   {
+   "level": "kernel",
+   "title": "An arrival in state B ends the turn",
+   "text": "For every odd a and every j, the tape <code>L P 1^a 00 (10)^j 1 B&gt; 0^inf</code> runs to D (k of P at least 2) or C (k = 1 or 0) on the last cell of the block of the piece P before the ending, with everything left of it untouched: 12 Lean rules <code>arrive_B_*</code>. On the pieces of I0 the proved sweep rules then carry the head left without turning, so the turn is over.",
+   "where": "<code>lean/Rules.lean</code>, <code>py/rules.py</code> in <code>holdouts/1RB1RE_1LC0RA_---1LD_1LA0LF_0LB0LC_1RB0LB/</code>"
+  },
+  {
+   "level": "heuristic",
+   "title": "Arrivals in state E with a = 1 mod 4 add (4, 1) to the last piece",
+   "text": "Every turn in the run is a chain of 1 to 6 arrivals ending with one in state B. For each of the 27 endings in state E with a = 1 mod 4 that occur, the step to the next arrival leaves everything before the last piece alone, turns the last piece (x, y) into (x + 4, y + 1) and writes fixed pieces and a fixed new ending, on all 112 tapes tested. The 31 endings in state E with a = 3 mod 4 reach back over several pieces and are not of this form.",
+   "where": "<code>c/macro.c</code>, <code>py/estep.py</code> in <code>holdouts/1RB1RE_1LC0RA_---1LD_1LA0LF_0LB0LC_1RB0LB/</code>"
+  },
+  {
    "level": "open",
    "title": "Does it halt from blank tape?",
    "text": "Not known. Two statements would be needed: the endings the map produces at the right end never lead to a halt inside the tape, and no turn reaches the leftmost piece. <b>Next step (24 December 2026).</b> Describe the endings as a closed set: on the real tape the last piece is very restricted, and inside halts were not seen after the second turn from a random start.",

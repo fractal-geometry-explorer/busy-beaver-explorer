@@ -54,7 +54,7 @@ deep event. No argument for that either way is known.
 
 ## Deep carries, and why a halt is so unlikely (25 December 2026)
 
-**Short answer.** A deep carry halts the machine only if its tail has one exact length. The tail doubles from one deep
+**Short answer.** A deep carry halts the machine only if its tail has one of a few exact lengths (corrected on 27 December: not one length, but a sparse list). The tail doubles from one deep
 carry to the next, so this gets hopeless quickly. An estimate, not a proof: the machine stays **open**.
 
 **The map** (`lean/StackMap.lean`, kernel). Write each half of the tape as the list of its blocks, `a` for `1^(a+1) 0`,
@@ -70,18 +70,17 @@ went to a tape of more than 2^979 cells without a halt (6 minutes; computed). Th
 **Which carries halt** (`py/carry_law.py law`, computed for x = 7..14 and a long gap behind the mark). Let the tape end in
 a marked group with number m, then x groups `110`, then `1 0`, then a tail of q ones in the list (one more than the
 number of groups `110` in it). If the tail pays for the gap (q <= 4x) the carry is shallow. If not, it passes the mark, and the machine halts in
-that sweep exactly when q - 4x is
+that sweep, among the tails with q - 4x < 60, exactly when q - 4x is
 
 | m | x even | x odd |
 |---|---|---|
 | 2 (`1110`) | 8 | 7 |
 | 5 (`1111110`) | 9 | 10 |
-| 0 | 12 | 11 |
-| 3 | 13 | 14 |
-| 6 | 16 | 15 |
 | 8 | 12 | 11 |
-| 9 | 17 | 18 |
-| 4, 7 | never | never |
+| 1, 4, 7 | never | never |
+
+*Corrected on 27 December 2026.* This table had rows for m = 0, 3, 6 and 9 too. They held only for the group that stood behind the long gap in that test: such a mark melts into the gap behind it, and
+what halts depends on the next mark. And longer tails can halt as well: see [the whole law](#which-tails-halt-the-whole-law-27-december-2026).
 
 So the tail must run out just behind the mark. A carry that passes several marks has one such chance at each of them.
 
@@ -89,6 +88,80 @@ So the tail must run out just behind the mark. A carry that passes several marks
 or 5 (194 times), once 0. The closest call was q - 4x = 32, early on. If q - 4x is spread evenly, one deep carry halts with a chance of about 1/q per mark; the
 sum of 1/q is 0.04 for tapes below 2^20, 3·10^-6 from 2^20 to 2^40, and 10^-114 near 2^390. Random lists agree: with numbers up to 2^4, 32 of 573
 starts halted, up to 2^6 12 of 602, up to 2^8 6 of 523, up to 2^10 2 of 545, and none of 2,166 starts with numbers up to 2^13 and more.
+
+## The carries as a map on sizes, and no halt in 10^4000 steps (27 December 2026)
+
+**What is new.** The carries, shallow and deep, are now operations on whole blocks, proved in Lean for every size. So is the law of the deep carries that halt, for a whole family of marks. A run
+of 10^4000 steps without a halt is proved (before: 10^82 in Lean, 6.87·10^934 computed). The machine stays **open**.
+
+[`1RB1RF_1LC1LF_---1LD_1LE0RA_1RE1LB_1RD0LD`](../1RB1RF_1LC1LF_---1LD_1LE0RA_1RE1LB_1RD0LD/README.md) has the same map on two lists (`next` in `lean/StackMap.lean`), only in the mirror and with another first tape.
+The block rules were found there and carry over word for word.
+
+**The block rules** (`lean/Excursion.lean`, kernel). A marked group `1110` in front of a block of groups `110` eats it: each group costs four groups on the other side and gives five (`eat`), or gives
+three when nothing is left there (`walk`, the walker above). A larger marked group loses 3 (`eat3`), and a group `1 0` turns the block behind the head round (`reflect`).
+
+**The map on sizes** (`lean/SizeMap.lean`, kernel). Take a marked group `1110`, a gap of x groups and the next marked group with m ones on one side, and a block of b = 4k + r groups on the other side.
+
+- If k < x, the block b is used up. The gap becomes 5k + 0, 2, 3, 5 groups for r = 0, 1, 2, 3, then a new marked group (6, 6, 3, 3), then the x − k − 1 groups that are left (`stop0` to `stop3`).
+- If b ≥ 4x + 2m/3 + 4 and m is a multiple of 3, the gap and the mark are used up and leave 5x + m + 4 groups on the other side (`pass`).
+
+These two cases are 95% of the operations in a run of 20 million (`py/sizes.py run 40`).
+
+**Which deep carries halt.** `carry_halts` and `carry_halts'` prove the first halting tail for every mark 3j + 2. The next section has all of them.
+
+**The long run** (`long_run`, `lean/LongBound.lean`, `check_long.sh`): no halt in the first **10^4000 steps**, 110 million operations by `native_decide` with compiled code. The step count is a lower bound. The
+kernel alone gives 10^9 steps (`short_run`, `lean/LongRun.lean`).
+
+**How close it comes.** In a run of 20 million operations (blocks of up to 2^2959 groups) the last block of the tape was in use 9,995 times, and 5,816 times it was long enough for the gap. The halting tails for the marks 2 and 5 have
+b − 4x = 6 to 9 in these sizes (b = q − 1). The smallest values met were 3, 31, 41, 73, 76, 85, 114 and 141, all with gaps below 300.
+
+    holdouts/1RB0LD_1RC1RE_1LA0RA_1LE1LC_1RF1RC_---1RA/lean/check.sh && holdouts/1RB0LD_1RC1RE_1LA0RA_1LE1LC_1RF1RC_---1RA/lean/check_long.sh     # 30 s and 3 min
+    python3 holdouts/1RB0LD_1RC1RE_1LA0RA_1LE1LC_1RF1RC_---1RA/py/sizes.py check        # 30 s
+    python3 holdouts/1RB0LD_1RC1RE_1LA0RA_1LE1LC_1RF1RC_---1RA/py/sizes.py run 40
+
+## Which tails halt: the whole law (27 December 2026)
+
+`carry_law` and `carry_never` in `lean/DeepCarry.lean` (kernel), for all sizes. A carry has a tail of q = b + 1 groups, a gap of x groups, a mark with number m and a gap of y groups behind the mark.
+
+- **m = 3j + 1:** the carry never halts (if 4y > b). The head comes back to the end of the tape.
+- **m = 3j + 2:** the carry halts exactly if b is one of the numbers t0 < t1 < t2 < ... (if 5y ≥ 2b + 2). Otherwise the head comes back.
+- **m = 3j:** the mark melts into the gap behind it, so this depends on the next mark. See [the melting marks](#the-melting-marks) below.
+
+The numbers come from a small map. With B = 5x + 3j + 7 = 4k + r:
+
+    t0(x, j) = 4x + 2j + 6 + (B mod 2)
+    t(n+1)(x, j) = 4x + 2j + 7 + (B mod 2) + t(n)(x', j')
+    x' = 5k + 0, 2, 3, 5  and  j' = 1, 1, 0, 0  for r = 0, 1, 2, 3
+
+The reason: a tail that passes the mark leaves a block of B groups. This block cuts the long gap and makes a new gap x' and a new mark (6 or 3) there. The rest of the tail then stands before the new gap just
+as the whole tail stood before the old one.
+
+| x | m | the values q - 4x that halt |
+|---|---|---|
+| 0 | 2 | 8, 56, 353, 2,212, 13,831, ... |
+| 7 | 2 | 7, 226, 1,595, 10,155, 63,652, ... |
+| 7 | 5 | 10, 248, 1,736, 11,033, 69,143, ... |
+
+**What this says about the question.** The new gap is more than six times the old one, so t(n) > 4 · 6^n · x (`far_apart`). Below any length Q a carry has only about log Q dangerous tails, one for each mark that the tail
+meets, new marks included. This is the count the estimate above uses, so the machine still halts only by a coincidence. The law does not exclude one.
+
+    python3 holdouts/1RB0LD_1RC1RE_1LA0RA_1LE1LC_1RF1RC_---1RA/py/carry_law.py tails        # the law against single moves, 30 s
+
+### The melting marks
+
+`melt_never` and `melt_law` in `lean/Melting.lean` (kernel), for all sizes. A mark m = 3j is worn down to a plain group `110`. The gaps before and behind it become one block, and the head goes on to the next mark. An old mark 3i + 1
+melts in the same way when the head comes to it with such a block. So the head passes a row of melting marks (of any length), until it meets a mark that does not melt. Let that mark have a long gap behind it.
+
+- **It is 3i + 2:** the carry never halts.
+- **It is 3i:** the mark turns the whole block round, and the carry halts exactly if b = P + c, for a sparse list of numbers c. P is what the tail pays on the way, and B is the length of the block that is turned round:
+
+      P = 4x + 2j + 4 + 2 · (the sum of i over the melting marks) + 2i
+      B + 1 = 5x + 3j + 6 + y + (the sum of 3i + 1 + gap behind it over the melting marks) + 3i
+      c = B mod 2,  or  c = 1 + (B mod 2) + t(n)(x', j')  with x', j' from B as above
+
+With this the law covers every kind of mark, as long as the gap behind the last mark that the tail meets is long. In the computed run the mark was 3j only once in 403 deep carries.
+
+    python3 holdouts/1RB0LD_1RC1RE_1LA0RA_1LE1LC_1RF1RC_---1RA/py/carry_law.py melts        # 10,311 cases against single moves, 25 s
 
 ## Status and evidence
 
@@ -129,9 +202,9 @@ g++ -O2 -std=c++17 -o stacks holdouts/1RB0LD_1RC1RE_1LA0RA_1LE1LC_1RF1RC_---1RA/
 
 ## For later
 
-1. A proof needs to exclude one exact tail length at every deep carry. The parities alone do not do it: q - 4x takes the
+1. A proof needs to exclude a few exact tail lengths at every deep carry. The parities alone do not do it: q - 4x takes the
    values around the bad ones freely in the random lists. No invariant is known.
-2. Prove the shallow carry and the table of halting tails in Lean, from the rules in `lean/StackMap.lean`.
+2. (Done for every kind of mark with a long gap behind it, 27 December 2026.) Follow a tail over several old marks 3j + 2 that stand close together.
 
 ## Accelerated run
 

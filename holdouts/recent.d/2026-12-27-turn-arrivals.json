@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "progress",
+ "title": "Turns of a pair-list machine as chains of arrivals",
+ "text": "For 1RB1RE_1LC0RA_---1LD_1LA0LF_0LB0LC_1RB0LB, every turn is a chain of arrivals at the right end. An arrival in state B ends the turn, for every size (12 Lean rules); an arrival in state E with a = 1 mod 4 only adds (4, 1) to the last piece and writes fixed pieces (tested on every such ending of the run). The arrivals in state E with a = 3 mod 4 are what is left to put into rules.",
+ "rests": "Lean rules (kernel) and heuristic tests (C)",
+ "machines": [
+  "1RB1RE_1LC0RA_---1LD_1LA0LF_0LB0LC_1RB0LB"
+ ]
+}

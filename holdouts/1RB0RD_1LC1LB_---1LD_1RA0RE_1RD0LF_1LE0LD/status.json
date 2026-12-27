@@ -10,7 +10,7 @@
  "intro": [
   "Nobody knows whether this six-state machine halts from blank tape. This page describes what its run looks like at the level of words and counters, what a halt would need, and what is still missing. The description comes from simulation (first look, about an hour of study); nothing beyond the bounded runs is proved."
  ],
- "asof": "Status as of 25 December 2026.",
+ "asof": "Status as of 27 December 2026.",
  "verdict": [
   "<b>The question is open.</b> Lean proves no halt in the first 10<sup>7</sup> steps, a C run none in 10<sup>13</sup>. The macro structure described below is observed in the simulation, not proved."
  ],
@@ -140,6 +140,12 @@
    "title": "How close the run comes to a halt",
    "text": "In 10<sup>11</sup> steps from blank tape, and in three runs of that length with one cell changed, A met 1100 23,036 times after the first steps, and the next cell was a 1 every time. A halt needs 01 there.",
    "where": "<code>c/hunt.c</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "An automaton for the right side needs at least 14 states",
+   "text": "One way to a proof keeps the left side of the tape exactly and knows the right side only by the state of a finite automaton. Such an automaton would need at least 14 states: 14 words on the right are listed, and for each of the 91 pairs a run in which exchanging one word for the other leads to a halt. A random search over 5.2 million automata with 14 to 24 states found none that works. Not a proof either way.",
+   "where": "<code>holdouts/1RB0RD_1LC1LB_---1LD_1RA0RE_1RD0LF_1LE0LD/data/rightsplit.txt</code>, <code>py/rightsplit.py</code>, <code>c/rightsplit.cpp</code>, <code>c/rightauto.cpp</code>"
   },
   {
    "level": "heuristic",

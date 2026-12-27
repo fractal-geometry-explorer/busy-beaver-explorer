@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "progress",
+ "title": "The left end of two block machines is solved for every block length",
+ "text": "For 1RB0LB_1RC1LC_1LD1RE_---0LA_1LE0RF_1RA0LF and its sister with E0 = 1RE, every trip of the head is a small automaton, and Lean proves what each of the four kinds of arrival does to the block at the left end, for any length: keep it, take one word, turn, or replace the whole block. None halts. After a replacement a new block grows at once behind random fields, but special periodic fields do lead to a halt, so a proof must use the field.",
+ "rests": "Lean kernel for the rules; experiments for what follows a replacement",
+ "machines": [
+  "1RB0LB_1RC1LC_1LD1RE_---0LA_1LE0RF_1RA0LF",
+  "1RB0LB_1RC1LC_1LD1RE_---0LA_1RE0RF_1RA0LF"
+ ]
+}

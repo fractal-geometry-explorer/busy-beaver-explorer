@@ -10,21 +10,21 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 3 December 2026.",
+ "asof": "Status as of 27 December 2026.",
  "verdict": [
-  "<b>The question is open, and reduced to an Antihydra-like map.</b> Lean's kernel proves that the machine halts from blank tape iff the orbit of an explicit map (<code>n ↦ 3n/2 + 2</code>, counter <code>+2</code>, for even <code>n</code>; <code>n ↦ (3n+7)/2</code>, counter <code>−1</code>, for odd <code>n</code>) drives the counter below zero, and that the first 10,000 rounds do not. In 10<sup>5</sup> rounds the counter never goes below 1; a random-walk model gives a chance of about 10<sup>−11</sup> that it ever does."
+  "<b>The question is open, and reduced to an Antihydra-like map.</b> Lean's kernel proves that the machine halts from blank tape iff the orbit of an explicit map (<code>n ↦ 3n/2 + 2</code>, counter <code>+2</code>, for even <code>n</code>; <code>n ↦ (3n+7)/2</code>, counter <code>−1</code>, for odd <code>n</code>) drives the counter below zero, and that the first 10,000 rounds do not. Compiled evaluation in Lean takes this to 2<sup>29</sup> rounds, more than 10<sup>189,076,000</sup> steps, where the counter is above 268 million. A random-walk model gives a chance of about 10<sup>&minus;56,000,000</sup> that it ever comes back below zero."
  ],
  "halting_odds": {
-  "asof": "6 December 2026",
-  "log10_p_ever": -10400,
-  "p_ever": "about 10^-10,400",
+  "asof": "27 December 2026",
+  "log10_p_ever": -56000000,
+  "p_ever": "about 10^-56,000,000",
   "p_hunt": "negligible",
   "outlook": "negligible",
   "route": "proof",
   "target": "walk",
   "model": "The counter walks +2 / -1 by parity (drift +1/2); it falls from m with chance phi^-(m+2).",
   "proof": "An upward-drifting counter must return to 0 (Antihydra-type); a proof needs the parity sequence of a 3/2 map, which no known method controls.",
-  "basis": "status claim (10^-11 after 100 rounds), evaluated at the counter 50,008 after 10^5 rounds"
+  "basis": "the counter is at least 268,000,000 after 2^29 rounds (lean/RoundsLong.lean, native_decide)"
  },
  "claims": [
   {
@@ -76,6 +76,18 @@
    "where": "<code>first_rounds</code>, <code>lean/Reduction.lean</code>"
   },
   {
+   "level": "kernel",
+   "title": "Many rounds at once",
+   "text": "With the round start written as a number n and a counter c, k rounds see only n mod 2<sup>k</sup> and c: 2<sup>k</sup>b more in n at the start is 3<sup>k</sup>b more at the end. So rounds are made in bulk by halving. The kernel evaluates 2,048 rounds this way: no halt in 10<sup>700</sup> steps.",
+   "where": "<code>go_shift</code>, <code>fast_sound</code>, <code>no_halt_kernel</code>, <code>lean/RoundsFast.lean</code>"
+  },
+  {
+   "level": "native",
+   "title": "No halt in the first 10<sup>189,076,000</sup> steps (2<sup>29</sup> rounds)",
+   "text": "The first 2<sup>29</sup> = 536,870,912 rounds do not halt, the counter is then at least 268,000,000, and the next round takes more than 10<sup>189,076,000</sup> machine steps. Evaluated by <code>native_decide</code> with compiled code loaded (<code>lean/check_long.sh</code>, about 2 minutes). This is a bounded run and says nothing about later steps.",
+   "where": "<code>rounds_long</code>, <code>lean/RoundsLong.lean</code>"
+  },
+  {
    "level": "native",
    "title": "No halt in the first 10<sup>3,200</sup> steps (checked accelerated simulator)",
    "text": "The accelerated simulator of <code>tools/lean/TM/RSim.lean</code>, in which every move is proved (runs of a word, crossing rules checked by a run of the machine, and jumps over many periods, each checked by running one period symbolically with the counts as linear forms), runs from blank tape past 10<sup>3,200</sup> steps without a halt. The theorem is <code>run_ok</code>: if the run accounts for N steps, the machine makes N steps from blank tape. Evaluated by <code>native_decide</code> with compiled code loaded (<code>lean/check_big.sh</code>). This is a bounded run and says nothing about later steps.",
@@ -102,7 +114,7 @@
   {
    "level": "heuristic",
    "title": "Why it is expected never to halt",
-   "text": "If the parities of <code>n</code> behave like coin flips, the counter is a random walk with steps +2 and −1 (drift +1/2), which falls from <code>m</code> to −2 with chance <code>φ<sup>−(m+2)</sup></code>, φ the golden ratio: about 10<sup>−11</sup> from the counter's value after 100 rounds.",
+   "text": "If the parities of <code>n</code> behave like coin flips, the counter is a random walk with steps +2 and −1 (drift +1/2), which falls from <code>m</code> to −2 with chance <code>φ<sup>−(m+2)</sup></code>, φ the golden ratio: about 10<sup>−11</sup> from the counter's value after 100 rounds, and about 10<sup>−56,000,000</sup> from its value after 2<sup>29</sup>.",
    "where": "README"
   },
   {
@@ -115,6 +127,7 @@
  "check": [
   ". /etc/profile.d/lean.sh      # after scripts/setup-lean.sh",
   "holdouts/1RB1RC_1LC1LE_1RA1RD_0RF0RE_1LA0LB_---1RA/lean/check.sh",
+  "holdouts/1RB1RC_1LC1LE_1RA1RD_0RF0RE_1LA0LB_---1RA/lean/check_long.sh     # 2^29 rounds of the proved map (native_decide, about 2 minutes)",
   "gcc -O2 -o triage tools/c/triage.c && ./triage 1RB1RC_1LC1LE_1RA1RD_0RF0RE_1LA0LB_---1RA 1000000000",
   "holdouts/1RB1RC_1LC1LE_1RA1RD_0RF0RE_1LA0LB_---1RA/lean/check_big.sh"
  ],
@@ -122,14 +135,9 @@
   "lede": "Nobody knows, and the reason is the same as for Antihydra: the machine multiplies a number by about 3/2 each round and keeps score of its parities. Even values push a counter up by two, odd values pull it down by one; it stops only if the counter ever falls below zero. Lean proves that this is exactly what the machine does.",
   "facts": [
    {
-    "level": "trusted",
-    "value": "4.62&middot;10<sup>89,359</sup> steps",
-    "text": "No halt in the run-length accelerator (proved cycle jumps, blocks of 2, a back symbol)."
-   },
-   {
     "level": "native",
-    "value": "10<sup>3,200</sup> steps",
-    "text": "No halt, proved in Lean by the checked accelerated simulator (compiled evaluation)."
+    "value": "10<sup>189,076,000</sup> steps",
+    "text": "No halt, proved in Lean: 2<sup>29</sup> rounds of the proved map (compiled evaluation)."
    },
    {
     "level": "kernel",
@@ -137,14 +145,14 @@
     "text": "Halting reduced to an Antihydra-like map, proved in Lean."
    },
    {
-    "level": "trusted",
-    "value": "m = 50,008",
-    "text": "The counter after 10<sup>5</sup> rounds; never below 1."
+    "level": "native",
+    "value": "m &gt; 268,000,000",
+    "text": "The counter after 2<sup>29</sup> rounds."
    },
    {
     "level": "heuristic",
-    "value": "≈ 10<sup>−11</sup>",
-    "text": "Chance it ever falls below zero, by a random-walk model."
+    "value": "10<sup>−56,000,000</sup>",
+    "text": "Rough chance that it ever falls below zero, by a random-walk model."
    }
   ],
   "presets": [
@@ -193,8 +201,8 @@
     "eyebrow": "Does it halt?",
     "heading": "Only if the odd values win",
     "html": [
-     "<p>The counter goes up by 2 for each even <code>n</code> and down by 1 for each odd one; the machine halts iff it ever falls below zero. Its lowest values were 1, at rounds 1 and 4; after 10<sup>5</sup> rounds it is 50,008 (49,997 odd rounds, 50,003 even ones).</p>",
-     "<p>If the parities behave like fair coin flips, the counter drifts upward by one half a round, and the chance of ever coming back down from <code>m</code> is <code>φ<sup>−(m+2)</sup></code> with φ the golden ratio: about 10<sup>−11</sup> already from round 100. This is Antihydra's situation: everyone expects it to run forever, and nobody can prove that the parities of a 3/2-map are balanced enough.</p>"
+     "<p>The counter goes up by 2 for each even <code>n</code> and down by 1 for each odd one; the machine halts iff it ever falls below zero. Its lowest values were 1, at rounds 1 and 4; after 10<sup>5</sup> rounds it is 50,008 (49,997 odd rounds, 50,003 even ones). After 2<sup>29</sup> rounds it is above 268 million; Lean checks this by making many rounds at once, since k rounds depend only on the last k binary digits of <code>n</code>.</p>",
+     "<p>If the parities behave like fair coin flips, the counter drifts upward by one half a round, and the chance of ever coming back down from <code>m</code> is <code>φ<sup>−(m+2)</sup></code> with φ the golden ratio: about 10<sup>−11</sup> already from round 100, and about 10<sup>−56,000,000</sup> from round 2<sup>29</sup>. This is Antihydra's situation: everyone expects it to run forever, and nobody can prove that the parities of a 3/2-map are balanced enough.</p>"
     ]
    },
    {
@@ -211,6 +219,6 @@
    }
   ]
  },
- "summary": "Antihydra variant: halts iff a counter driven by the parities of n ↦ ~3n/2 (+2 even, −1 odd) falls below zero; reduction proved in Lean, counter at 50,008 after 10<sup>5</sup> rounds. Deepest run so far: no halt in 4.62&middot;10<sup>179,118</sup> steps (region-memo accelerator).",
+ "summary": "Antihydra variant: halts iff a counter driven by the parities of n ↦ ~3n/2 (+2 even, −1 odd) falls below zero; reduction proved in Lean. No halt in the first 10<sup>189,076,000</sup> steps (Lean, compiled evaluation); the counter is then above 268 million.",
  "decision": "open"
 }

@@ -1,0 +1,9 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "proof",
+ "title": "A never-halts proof checked by Lean's kernel alone",
+ "text": "The proof that 1RB0LF_1LC0LA_1RA0RD_---1RE_1LA1RC_0LB0RC never halts no longer needs native_decide. Its start and its 62 end-of-epoch runs (2.5 million symbolic moves) were too long for the kernel in one piece, so they are now cut into 518 pieces at visits of the left end, each evaluated by the kernel, and chained. #print axioms lists only propext and Quot.sound.",
+ "rests": "Lean kernel",
+ "machines": ["1RB0LF_1LC0LA_1RA0RD_---1RE_1LA1RC_0LB0RC"]
+}

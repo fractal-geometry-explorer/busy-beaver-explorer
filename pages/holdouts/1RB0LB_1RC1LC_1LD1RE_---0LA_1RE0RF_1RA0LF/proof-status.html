@@ -83,7 +83,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB0LB_1RC1LC_1LD1RE_---0LA_1RE0RF_1RA0LF</p>
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.</p>
-    <p class="asof">Status as of 25 December 2026.</p>
+    <p class="asof">Status as of 27 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
@@ -129,6 +129,16 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>It can only halt on untouched tape at the left end</h3>
         <p>Mark the cells the head has never visited. If the run from blank tape halts, then at the halt the cell under the head and every cell to its left have never been visited. The proof is a certificate of 144 local situations, checked by the kernel against a general theorem.</p>
         <p class="where"><code>halt_untouched</code>, <code>lean/Untouched.lean</code>, <code>tools/lean/TM/Untouched.lean</code></p>
+      </div>
+      <div class="card">
+        <h3>What an arrival at the left end does, for every block length</h3>
+        <p>The left end of the tape is a block (10110101)^n 101101. A trip of the head to the left arrives there in one of four states. For every n and every tape on the right: in D the block is crossed twice and stays the same (112n + 136 steps); in B it loses its last word; in D3 the head turns at the last word; in A the whole block is replaced, every 10110101 by a rotation of 11111110. None of these halts.</p>
+        <p class="where"><code>visit_D</code>, <code>visit_B</code>, <code>visit_D3</code>, <code>visit_A</code>, <code>left_end_safe</code>, <code>lean/LeftEnd.lean</code></p>
+      </div>
+      <div class="card">
+        <h3>Trips of the head as small automata</h3>
+        <p>On a tape of runs of 1s between single 0s (left of the head) and of the letters 01 and 10 (right of it), a trip to the right is an automaton with seven states that reads letters, and a trip to the left one with four states that reads run lengths. Every rule holds for all surrounding tapes; the rules for words of letters and for runs of any length are proved by induction.</p>
+        <p class="where"><code>right_word</code>, <code>turn_F4</code>, <code>turn_F6</code>, <code>left_A_odd</code> and the other <code>left_*</code>, <code>lean/LeftEnd.lean</code></p>
       </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
@@ -181,6 +191,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>From time to time the block (10110101)^n at the left end becomes (11111110)^n and a new block starts in front of it: 10 times in 3&middot;10<sup>10</sup> steps, with 195, 469, 1,093, 3,309, 903, 10,579, 100, 28,401 and 409 visits to the left end between them. Each time the first 40 cells of the tape run through the same seven words. Nothing shows yet that the next replacement always comes late enough.</p>
         <p class="where"><code>c/births.c</code> in the folder of <code>1RB0LB_1RC1LC_1LD1RE_---0LA_1LE0RF_1RA0LF</code></p>
       </div>
+      <div class="card">
+        <h3>Almost every arrival leaves the block alone</h3>
+        <p>In the first 3&middot;10<sup>9</sup> steps 19,374 arrivals at a block of 2 words or more are in state D and 9 in state A; none is in B or D3.</p>
+        <p class="where"><code>holdouts/1RB0LB_1RC1LC_1LD1RE_---0LA_1LE0RF_1RA0LF/c/arrivals.c</code></p>
+      </div>
     </div>
     <h3><span class="tag t-heur">heuristic</span> Evidence only</h3>
     <div class="cards">
@@ -208,6 +223,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>Draft rule table (batch decode pass, 2026-12-21): open-ended</h3>
         <p>At 10^9 steps the 19998 visits to the tape ends show 2148 different kinds of change (914 of them first seen in the second half); the 10 most common cover only 76%. Changes stay near the ends (only 1% of visits reach the far half; median 2 words changed). The number of words on the tape keeps growing (144 → 965 over the window), so a rule table needs list-level rules, not a fixed set of registers. The accelerated run (rleaccel_rec, setting 6b) reached about 10^7 steps. Commonest kinds: L-end visits A→C (9975 times): z0 → 2, rewriting b^* 1 to 1 e^* at N0 | L-end visits C→A (1835 times): x0 at N6 → x0 + 1; z0 → 3; z1 → 3; z2 → y2 + 1, rewriting 1 e^* b^* a^* b^* 0101 to b^* 1 b^* a^* at N0 | L-end visits C→A (1300 times): z0 → 3; z1 → 3; z2 → y2 + 1; z3 → 2, rewriting 1 e^* b^* a^* 01 b^* 01100101 to b^* 1 b^* a^* b^* 0101 at N0.</p>
         <p class="where"><code>holdouts/1RB0LB_1RC1LC_1LD1RE_---0LA_1RE0RF_1RA0LF/DRAFT_RULES.md</code>, <code>tools/ruledraft/</code></p>
+      </div>
+      <div class="card">
+        <h3>A new block nearly always grows at once, but not behind every field</h3>
+        <p>Started right after a replacement with a random field without a period, the machine has a new block of 6 words after 9 visits to the left end in all but 16 of 4,000,000 cases, and never halted. Some periodic fields do make it halt: one such tape halts after 13,574 steps. So a proof has to use a property of the field.</p>
+        <p class="where"><code>holdouts/1RB0LB_1RC1LC_1LD1RE_---0LA_1LE0RF_1RA0LF/c/after_replacement.cpp</code>, README</p>
       </div>
     </div>
     <h3><span class="tag t-open">open</span> Open</h3>

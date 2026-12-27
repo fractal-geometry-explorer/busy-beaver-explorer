@@ -31,8 +31,8 @@ See [the decode notes](../1RB0LB_1RC1LC_1LD1RE_---0LA_1LE0RF_1RA0LF/decode/NOTES
 
 ## For later
 
-Prove that a new block starts only after the last one has become long; see the end of
-[What a halt needs](#what-a-halt-needs-25-december-2026).
+Find a property of the irregular field that every trip keeps and that rules out the halting fields of
+[The left end, proved for every block length](#the-left-end-proved-for-every-block-length-27-december-2026).
 
 ## First look
 
@@ -143,3 +143,38 @@ an exit. With only the first 200 turns listed the count reports unlisted ones, a
 **What is missing.** A proof that a new block never starts while the last ones are still short. The shortest gap so far is 100 visits. The
 visits between two replacements are set by the irregular stretch on the right, for which no rule is known. If the gaps keep
 growing on the whole, as they do so far, the machine never halts. That is an expectation, not a result.
+
+## The left end, proved for every block length (27 December 2026)
+
+**The tape as runs and letters (`lean/LeftEnd.lean`, kernel).** Left of the head the tape is made of runs of 1s between single 0s, right of
+it of the letters `a = 01` and `b = 10`. On such a tape a trip of the head is a small automaton:
+
+- a trip to the right has seven states and reads one letter at a time (`right_letter`, `right_word` for any word of letters). It turns at an `a` in
+  state F4 or F6 (`turn_F4`, `turn_F6`);
+- a trip to the left has four states, A, B, D and D3, and reads one run at a time; only the length of the run counts (`left_*`). After an odd run A stays
+  A, after an even one it becomes D; B becomes D or A; from D the runs 1, 2, 3 lead to B, A, D3 and a run of 4 or more turns the trip; from
+  D3 the runs 2 and 3 lead to A and D3, all others turn it. `00` halts the machine in D and D3.
+
+**What an arrival at the left end does.** The block is `(10110101)^n 101101` with blank tape on its left. For **every n** and every tape on the right:
+
+| arrival in | the block afterwards | steps | theorem |
+|---|---|---|---|
+| D | the same | 112n + 136 | `visit_D` |
+| B (n + 1 words) | the same with n words | 112n + 172 | `visit_B`, `visit_B_succ` |
+| D3 | turned at its last word, the others untouched | 28 | `visit_D3` |
+| A (n + 1 words) | replaced: every `10110101` becomes a rotation of `11111110` | 34n + 113 | `visit_A` |
+
+None of them halts (`left_end_safe`), not even at n = 0. So the block is not worn down by arrivals in D, and a replacement is exactly one arrival in A.
+In the run (`../1RB0LB_1RC1LC_1LD1RE_---0LA_1LE0RF_1RA0LF/c/arrivals.c`, 3·10^9 steps, blocks of 2 words or more) 19,374 arrivals are in D, 9 in A and none in B or D3. The blocks replaced had
+7, 26, 83, 192, 441, 1,322, 365, 4,227 and 45 words.
+
+**After a replacement (`../1RB0LB_1RC1LC_1LD1RE_---0LA_1LE0RF_1RA0LF/c/after_replacement.cpp`; experiments, not proved).** The machine was started right after a replacement of 14 to 21
+words with a random field of letters behind the old block. In 4,000,000 fields without a period, a new block of 6 words
+stood at the left end after 9 visits in all but 16 cases; 12 of those took 18, and in 4 the head ran off the end of the field. None halted.
+The old block seems to hide nearly everything about the field from the new one.
+
+**But there is no safety for every field.** This tape halts after 13,574 steps, started in state A on the last 0 before the bracket: `1011111110 0 (01100101)^13 01101001011001101001 (10)^39`.
+It is the form that a replacement leaves, with a periodic field of a special kind behind the old block. Such fields are rare: with a share of a quarter of periodic
+fields and 12 to 19 old words, 1 of 300,000 halted. About 2 fields in a hundred take 18 to 35 visits; about 1 in a hundred lets the head run off its end.
+So a proof that the machine never halts has to say something about the field too: that it is never of this kind when a block is replaced.
+If replacements go on for ever and the field behaves like a random one, each of them is another small chance to halt.

@@ -428,8 +428,89 @@ row (`Edge`): `halt_needs_twin`. `twin1` to `twin4` are the four visits, `twin2_
 **Three defects at one place** are not covered by the table. By section 7 the four visits are needed there as well, but other visits can come between them. On 30,000 random short tapes the core halted from 2,877
 in which the four visits all came during the run; in 2,865 they were four heads in a row, in 12 something else came between.
 
+## 11. Can the four heads come? Yes, from four ordinary defects next to the pair (27 December 2026)
+
+By section 10 a halt needs four heads in a row in the turning phase at the pair `00 1 00`. Is there something in the row left of the pair that never lets this happen?
+
+**No.** This row sends the four heads by itself. From the pair leftwards: `0000`, `00`, `00`, `0000`, with 3, 3, 3 and 5 cells of ground in front of them, or any multiple of 4 more
+in each gap. The head never passes the last of the four, so it does not matter what stands further left, nor what stands behind the pair.
+
+**In Lean, kernel only** (`lean/Local.lean`): `four_send_four` for gaps of any length and any rows on both sides; `nine_halt_from_senders`: each of the nine machines halts from there.
+The shortest such word found has 36 cells (`010000101010010100101000010110010010`, the head on cell 28 in the state of `a`).
+
+**Fewer than four defects need heads from outside** (`py/senders.py`, an exact search of all rows with gaps mod 4, for defects that stand far apart; a program, not Lean):
+
+| defects left of the pair | rows | what must still come in from further left, at the least |
+|---|---|---|
+| 0 | 4 | 4 heads, the phase changing 3 times in a row |
+| 1 | 24 | 5 heads, with a change of phase |
+| 2 | 144 | 4 heads, with a change of phase |
+| 3 | 864 | 2 heads, or 3 heads that are all in one phase |
+| 4 | 5,184 | nothing, for 8 of the rows |
+
+So no law about the order of the heads that come from the left end of the tape can exclude a halt, however regular that order is.
+
+**The machines' own tapes send them too.** `c/plant.cpp` runs each of the nine to 10^8 steps, puts the pair at 4,000 random places in each part of its tape, clean ground behind it, and follows the
+head from there:
+
+| place | pairs that get all four heads, mean of the nine | machines in which that happens |
+|---|---|---|
+| left third | 0.04% | 5 |
+| middle third | 3.6% | 2 (16% in each) |
+| right third | 0.47% | 8 |
+| last 5% (where the pairs arise) | 0.31% | 6 |
+
+Each of the nine has such places, and each of these halts was repeated with the plain table. (For `1RB---_1RC1RB_1LD0RB_1LE0LD_0LF0LC_1LA1RA` 36% of the pairs in the last 5% stayed undecided: the head left the tape or took over 2·10^8 steps.) Pairs a few cells apart see the same defects, so the percentages rest on fewer places than pairs.
+
+**What is left.** Nothing that stands on the tapes at 10^8 steps protects the machines; only where and when a pair arises does. A pair that arises by itself is safer than a planted one: a planted
+pair in the last 5% that gets the first head goes on to a halt in about 1 case in 160, in section 8 it was about 1 in 10,000. Section 12 finds the reason:
+the machines keep a rule that most of the halting plants break, and the row proved above breaks it too. All nine stay open, and the odds of section 8 stay as they are.
+
+## 12. Where the pairs come from, and a rule that the machines' own rows keep (27 December 2026)
+
+**Pairs do arise.** Eight of the nine runs (all but `1RB0RA_1RC0RF_0RD1LE_0LE---_1LF1LE_1RA0LC`, up to between 10^13 and 4·10^14 steps) make 608 of them (`tools/c/meetrun.cpp`, `stages … log`; `py/rule.py`):
+
+| steps | pairs made | first head turned back there | second | third |
+|---|---|---|---|---|
+| 10^3 to 10^6 | 35 | 15 | 8 | 2 |
+| 10^6 to 10^9 | 159 | 82 | 26 | 2 |
+| 10^9 to 10^12 | 235 | 140 | 32 | 2 |
+| 10^12 to 10^15 | 179 | 88 | 5 | 0 |
+
+So the tape does not forbid the pair, and about half of the pairs get the first of the four heads.
+
+**A pair is made in one way only** (Lean, kernel only, `lean/Made.lean`): a head turns back at a `11` that stands two cells left of a `00`: `c> 1 1 0 1 0 0 R`, then `a> 1 0 1 0 0 R`, which leaves
+`0 0 1 0 0 R`. For each of the nine machines from blank tape (`…_made`): a halt comes after these two, S1, S2 and S3, in this order and with the same tape `R` behind all of them.
+
+**The rule.** A `0000` stands only left of the head, and is made by a head that passes a `1111`. That head goes on in a fixed phase, and must pass the next defect too. So the ground to the right of a
+`0000` is not free: it has 3 cells mod 4 up to a `00` or `0000`, and 2 mod 4 up to a `11` or up to a new pair. In Lean (`lean/Law.lean`, kernel only): the core keeps this rule for gaps of any
+length as long as no defects touch (`law_moves`, `law_until_touch`).
+In the 608 rows left of the pairs it holds for 3,181 of 3,185 `0000`.
+
+**Rows that keep the rule hardly ever halt.** All rows of single defects far apart, gaps mod 4 (`c/rows.cpp`, exact, but a program):
+
+| | shortest row from which the four heads come without help from outside |
+|---|---|
+| all rows | 4 defects |
+| rows that keep the rule | 13 defects (5 rows of about 10^9; two of them checked on single cells) |
+
+**This is why real pairs are safer than planted ones.** Of the 144,000 pairs of section 11 (`c/plant.cpp`, only the nearest defect tested):
+
+| | pairs | halts |
+|---|---|---|
+| planted so that a nearest `0000` breaks the rule | 7,549 | 2,525 (33%) |
+| the others | 136,451 | 42 (0.03%) |
+
+**What breaks the rule in the runs** is touching defects. If a `000` stands three cells to the right of a `0000`, a head from the right makes it vanish, and the next defect that it passes stands at a wrong
+distance. That needs a third defect at the place, and it left a trace in 4 of 3,185 cases.
+
+**What is left.** A halt in one of the nine needs a broken rule near a new pair, or at least 13 defects in the right order, or the right heads from the left end of the tape. None of the three is excluded, so all nine stay open.
+The made-up tapes of section 8 change gaps by multiples of 100, which keeps the rule, so the odds there stand.
+
 ## Files
 
+* `lean/Made.lean`, `lean/Law.lean`, `py/rule.py`, `c/rows.cpp`: section 12.
+* `lean/Local.lean`, `py/senders.py`, `c/plant.cpp`, `c/nine.txt`: section 11.
 * `lean/Touching.lean`, `py/touching.py`: section 10.
 * `lean/Defects.lean`, `lean/Ground.lean`, `lean/Rhythms.lean`, `lean/Deep.lean`, `py/deep.py`, `lean/check_deep.sh`: section 9.
 * `c/cascade.c`: plain simulator with three outputs (defect lists per sweep, depth per sweep, wall entries).

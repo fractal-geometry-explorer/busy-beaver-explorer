@@ -1,0 +1,13 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "lean",
+ "title": "No halt in the first 2^(10^10) steps, for three sisters at once",
+ "text": "Three open machines share one table, started in three states. They halt only if one growing number lands exactly on 5·2^t − t − 6. Lean now proves a shortcut: walking backwards from such a value needs only remainders, and for every t from 600 to ten billion the walk stops too soon to come from the start. So none of the three halts in its first 2^(10,000,000,000) steps, a bound with more than three billion digits. Before, the best proved bounds were between 10^214 and 10^798 steps. All three stay open.",
+ "rests": "Lean, with compiled code (native_decide) for the long range; the kernel alone gives 2^20000 steps",
+ "machines": [
+  "1RB0LD_1LC0RA_1RA1LB_1LA1LE_1RF0LC_---0RE",
+  "1RB1LC_1RC0LD_1LA0RB_1LB1LE_1RF0LA_---0RE",
+  "1RB1RE_1LC0RA_1RD0LB_1LB1RC_1LF0RD_---0LE"
+ ]
+}

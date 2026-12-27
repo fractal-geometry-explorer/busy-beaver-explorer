@@ -10,9 +10,9 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 4 December 2026.",
+ "asof": "Status as of 27 December 2026.",
  "verdict": [
-  "<b>Open, and probably never halting.</b> Every so often the tape is P(n) = <code>(10)^n A&gt; 0</code>. Lean (kernel) proves a computable macro step from P(n) to P(n&prime;) or to a halt, for every n, from 21 symbolic rules, and proves that the machine halts from blank tape if and only if the orbit of this macro step from P(4) stops. Its value follows a closed form (checked, not proved, for every n &le; 200,000): with h<sub>k</sub> = 5&middot;2<sup>k</sup> &minus; k &minus; 6 (3, 12, 31, 70, 149, &hellip;) and h<sub>k</sub> &lt; n &lt; h<sub>k+1</sub>, P(n) goes to P(3n &minus; 10&middot;2<sup>k</sup> + 3k + 14), and P(h<sub>k</sub>) halts. So the machine halts if and only if the orbit of 4 ever lands exactly on some h<sub>k</sub>. Lean checks that it does not for 200 map steps by the kernel (10<sup>86</sup> machine steps) and 2,000 by <code>native_decide</code> (10<sup>798</sup>); Python follows it for 10<sup>5</sup> map steps. A target is hit by chance about once in 2<sup>k</sup> tries while k grows by about two thirds of a bit per step, so the chance of a halt later on is about 10<sup>&minus;20,000</sup>."
+  "<b>Open, and probably never halting.</b> Every so often the tape is P(n) = <code>(10)^n A&gt; 0</code>. Lean (kernel) proves a computable macro step from P(n) to P(n&prime;) or to a halt, for every n, from 21 symbolic rules, and proves that the machine halts from blank tape if and only if the orbit of this macro step from P(4) stops. Its value follows a closed form, proved for every n: with h<sub>k</sub> = 5&middot;2<sup>k</sup> &minus; k &minus; 6 (3, 12, 31, 70, 149, &hellip;) and h<sub>k</sub> &lt; n &lt; h<sub>k+1</sub>, P(n) goes to P(3n &minus; 10&middot;2<sup>k</sup> + 3k + 14), and P(h<sub>k</sub>) halts. So the machine halts if and only if the orbit of 4 ever lands exactly on some h<sub>k</sub>. Lean proves that this takes more than 2<sup>10,000,000,000</sup> machine steps, by walking backwards from each h<sub>k</sub> with remainders (compiled code; 2<sup>20,000</sup> by the kernel alone). A target is hit by chance about once in 2<sup>k</sup> tries while k grows by about two thirds of a bit per step, so the chance of a halt later on is about 10<sup>&minus;20,000</sup>."
  ],
  "halting_odds": {
   "asof": "6 December 2026",
@@ -131,6 +131,20 @@
    "where": ""
   },
   {
+   "level": "kernel",
+   "title": "No halt in the first 2<sup>20,000</sup> steps, by walking backwards",
+   "text": "A halt is a landing of the number n on some h<sub>t</sub> = 5&middot;2<sup>t</sup> &minus; t &minus; 6. Before each number there is at most one other, and remainders mod powers of 3 say whether there is one. Lean proves that this walk back is right, and runs it from every h<sub>t</sub> with 600 &le; t &lt; 20,000: it always ends within 101 steps, too soon to reach the start. A landing on a later h<sub>t</sub> needs a tape with more than 2<sup>t</sup> cells.",
+   "where": "<code>no_halt_20000</code>, <code>halt_late</code>, <code>lean/Late.lean</code>; <code>landing</code>, <code>tools/lean/TM/PowSieve.lean</code>",
+   "hand": true
+  },
+  {
+   "level": "native",
+   "title": "No halt in the first 2<sup>10,000,000,000</sup> steps",
+   "text": "The same for every t below ten billion, with compiled code (one run shared by the three machines of this table, a few minutes on 4 cores). The bound has more than three billion digits.",
+   "where": "<code>no_halt_long</code>, <code>lean/Long.lean</code>, <code>lean/check_long.sh</code>; <code>clear_all</code>, <code>tools/lean/PowSieve</code>",
+   "hand": true
+  },
+  {
    "level": "open",
    "title": "Does it halt from blank tape?",
    "text": "Not known. It halts if and only if the orbit of 4 under the map reaches some h<sub>k</sub> (given the closed form; with only the Lean macro step: if and only if <code>pstep</code> ever returns a halt along the orbit).",
@@ -151,7 +165,8 @@
   "gcc -O2 -o pevents holdouts/1RB0LD_1LC0RA_1RA1LB_1LA1LE_1RF0LC_---0RE/c/pevents.c && ./pevents 10000000000",
   "python3 holdouts/1RB0LD_1LC0RA_1RA1LB_1LA1LE_1RF0LC_---0RE/py/macro.py far 1e5",
   "python3 holdouts/1RB0LD_1LC0RA_1RA1LB_1LA1LE_1RF0LC_---0RE/py/trapsize.py   # ~2 min",
-  "python3 tools/py/tame_witnesses.py check 5 1 7 1000"
+  "python3 tools/py/tame_witnesses.py check 5 1 7 1000",
+  "holdouts/1RB0LD_1LC0RA_1RA1LB_1LA1LE_1RF0LC_---0RE/lean/check_long.sh   # 6 to 10 minutes on 4 cores"
  ],
  "explainer": {
   "lede": "Probably never, but nobody can prove it. This machine keeps rewriting its tape as <code>(10)^n</code> and then computes a new n from the old one with a rule that looks like a Collatz map with a binary counter inside. It stops only if n ever lands exactly on one of the numbers 3, 12, 31, 70, 149, 308, &hellip; In 2,000 rounds (more than 10<sup>798</sup> steps, checked in Lean) it never has.",
@@ -168,8 +183,8 @@
    },
    {
     "level": "native",
-    "value": "10<sup>798</sup> steps",
-    "text": "No halt in 2,000 rounds (Lean, native_decide); 200 rounds and 10<sup>86</sup> steps by the kernel alone."
+    "value": "2<sup>10,000,000,000</sup> steps",
+    "text": "No halt, proved in Lean by walking backwards from every possible halting value with remainders; 2<sup>20,000</sup> steps by the kernel alone."
    },
    {
     "level": "heuristic",
@@ -232,6 +247,14 @@
     ]
    },
    {
+    "id": "backwards",
+    "eyebrow": "How far it is safe",
+    "heading": "Walking backwards from a halt",
+    "html": [
+     "<p>Instead of following the run forwards, start from a halting value h<sub>t</sub> = 5&middot;2<sup>t</sup> &minus; t &minus; 6 and ask which number came before it. There is at most one, (x + 10&middot;2<sup>k</sup> &minus; 3k &minus; 14) / 3, and one time in three it is not a whole number, so there is none.</p><p>This needs only the remainder of 2<sup>t</sup> after division by a power of 3, never the huge number itself. Lean proves that the shortcut is right and tries every t from 600 up to ten billion. Each walk ends within 101 steps, while a run from the small start would need far more steps to get that high. So no halt happens before the tape has more than 2<sup>10,000,000,000</sup> cells.</p><p>It does not settle the machine: nobody knows how to rule out a long walk for every t at once. That is a question about the base-3 digits of powers of two.</p>"
+    ]
+   },
+   {
     "id": "shape",
     "eyebrow": "First look",
     "heading": "The shape of the run",
@@ -255,6 +278,6 @@
   ]
  },
  "family": "Collatz-like n &rarr; 3n &minus; 10&middot;2<sup>k</sup> + 3k + 14 with a doubling counter (level k)",
- "summary": "Provably the orbit of a Collatz-like map on P(n) = (10)<sup>n</sup> A&gt;: at level k (h<sub>k</sub> &lt; n &lt; h<sub>k+1</sub>, h<sub>k</sub> = 5&middot;2<sup>k</sup> &minus; k &minus; 6) n &rarr; 3n &minus; 10&middot;2<sup>k</sup> + 3k + 14, and it halts exactly when n = h<sub>k</sub>; Lean checks no halt for 2,000 map steps (10<sup>798</sup> machine steps). Accelerated run: no halt in 1.22e30050 steps.",
+ "summary": "Provably the orbit of a Collatz-like map on P(n) = (10)<sup>n</sup> A&gt;: at level k (h<sub>k</sub> &lt; n &lt; h<sub>k+1</sub>, h<sub>k</sub> = 5&middot;2<sup>k</sup> &minus; k &minus; 6) n &rarr; 3n &minus; 10&middot;2<sup>k</sup> + 3k + 14, and it halts exactly when n = h<sub>k</sub>; Lean checks no halt for 2,000 map steps (10<sup>798</sup> machine steps). Accelerated run: no halt in 1.22e30050 steps. Proved in Lean by a backward walk on remainders: no halt in the first 2<sup>10,000,000,000</sup> steps (compiled code).",
  "decision": "open"
 }

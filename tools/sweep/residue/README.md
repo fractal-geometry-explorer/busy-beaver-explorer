@@ -168,7 +168,12 @@ of numbers built from 2^t look random. Showing that no path ever lives 1.5·t st
 about the ternary digits of powers of two. What the sieve adds is that the bound no longer costs big-number
 arithmetic, and that it holds for every start below level t − 130, not only for the three real ones.
 
-What it rests on: the closed forms of the maps. For `1RB1LC_1RC0LD_1LA0RB_1LB1LE_1RF0LA_---0RE` the module is the
+**Proved in Lean since (27 December 2026).** The closed forms are now proved for all three machines
+(`lean/Closed.lean` in their folders), and `tools/lean/TM/PowSieve.lean` proves the backward walk and runs it with
+compiled code for every t from 600 to 10^10 (`tools/lean/PowSieve/`). So none of the three halts in its first
+2^(10^10) steps. The rest of this section describes the Python scan of 24 December.
+
+What it rested on: the closed forms of the maps. For `1RB1LC_1RC0LD_1LA0RB_1LB1LE_1RF0LA_---0RE` the module is the
 Lean map with its doubling loop summed; for `1RB1RE_1LC0RA_1RD0LB_1LB1RC_1LF0RD_---0LE` the closed form is checked
 against the Lean map for n < 200,000 and 10,000 orbit states, not proved; for
 `1RB0LD_1LC0RA_1RA1LB_1LA1LE_1RF0LC_---0RE` it is checked for n ≤ 200,000, not proved. The residue walk equals exact

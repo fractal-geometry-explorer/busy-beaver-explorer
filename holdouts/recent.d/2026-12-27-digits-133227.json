@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "lean",
+ "title": "A base-3 counter machine is reduced to its map in Lean, and runs 10^14,700 steps",
+ "text": "DeepMind found a map that stops exactly if this machine halts; until now we only cited it. Lean's kernel now proves it here. The machine reads one counter in base 3 and pays with another, and it halts only if the payment runs out on a digit 0. That does not happen in the first 80,000 turns, more than 10^14,700 steps. The earlier Lean bound was 10^322.",
+ "rests": "native",
+ "machines": [
+  "1RB0LE_0RC1RC_0RD1LA_1LD0LA_1LF1LC_---0LA"
+ ]
+}

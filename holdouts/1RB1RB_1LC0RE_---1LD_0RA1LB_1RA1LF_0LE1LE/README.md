@@ -150,6 +150,15 @@ How it works (`lean/AnyModulus.lean`):
 What is left for a proof is the order of the counts along the actual orbit. The halting pairs found here are far from the
 machine's own pairs in size; whether remainders together with the order could help is not settled by this.
 
+## A billion rounds, by whole blocks (27 December 2026)
+
+`tools/c/subtriple_blocks.cpp` finds long blocks of rounds from the leading digits of the two counts and applies each to the
+exact counts as one affine map. **10^9 rounds** from blank tape, about 10 minutes on one core: no halt. The two counts then have
+306,423,377 and 306,423,379 bits, and the longest row of subtractions is 19.
+The two counts follow the same map as in [`1RB1RC_1LC1LC_1RE0LD_1LB1RF_---1RA_0RD1RD`](../1RB1RC_1LC1LC_1RE0LD_1LB1RF_---1RA_0RD1RD/README.md), where Lean proves that the end of a block certifies the block (`follow`); that proof is not carried over to this folder. Computed (trusted), not in Lean.
+
+    g++ -O2 -o subtriple_blocks tools/c/subtriple_blocks.cpp -lgmpxx -lgmp && ./subtriple_blocks 1 1000000000 3000
+
 ## Long orbit run (16 November 2026)
 
 `tools/c/redmaps.c rb` iterates `next` of `lean/Round.lean` from (3, 1, false) with GMP integers, case by case as in the

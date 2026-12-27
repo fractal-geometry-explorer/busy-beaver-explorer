@@ -83,7 +83,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB0RD_1LC1LB_---1LD_1RA0RE_1RD0LF_1LE0LD</p>
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state machine halts from blank tape. This page describes what its run looks like at the level of words and counters, what a halt would need, and what is still missing. The description comes from simulation (first look, about an hour of study); nothing beyond the bounded runs is proved.</p>
-    <p class="asof">Status as of 25 December 2026.</p>
+    <p class="asof">Status as of 27 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
@@ -195,6 +195,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>How close the run comes to a halt</h3>
         <p>In 10<sup>11</sup> steps from blank tape, and in three runs of that length with one cell changed, A met 1100 23,036 times after the first steps, and the next cell was a 1 every time. A halt needs 01 there.</p>
         <p class="where"><code>c/hunt.c</code></p>
+      </div>
+      <div class="card">
+        <h3>An automaton for the right side needs at least 14 states</h3>
+        <p>One way to a proof keeps the left side of the tape exactly and knows the right side only by the state of a finite automaton. Such an automaton would need at least 14 states: 14 words on the right are listed, and for each of the 91 pairs a run in which exchanging one word for the other leads to a halt. A random search over 5.2 million automata with 14 to 24 states found none that works. Not a proof either way.</p>
+        <p class="where"><code>holdouts/1RB0RD_1LC1LB_---1LD_1RA0RE_1RD0LF_1LE0LD/data/rightsplit.txt</code>, <code>py/rightsplit.py</code>, <code>c/rightsplit.cpp</code>, <code>c/rightauto.cpp</code></p>
       </div>
     </div>
     <h3><span class="tag t-heur">heuristic</span> Evidence only</h3>

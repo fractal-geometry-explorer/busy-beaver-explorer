@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "lean",
+ "title": "The walker and carry machine: exactly which tails halt",
+ "text": "For 1RB0LD_1RC1RE_1LA0RA_1LE1LC_1RF1RC_---1RA, Lean proves for every size which deep carries halt and which do not, when the mark has a number 3j + 1 or 3j + 2 and a long gap behind it. The halting tails form a sparse list, each at least about six times the one before. This corrects the page, which had said that only one length halts. The machine stays open.",
+ "rests": "Lean kernel",
+ "machines": [
+  "1RB0LD_1RC1RE_1LA0RA_1LE1LC_1RF1RC_---1RA"
+ ]
+}

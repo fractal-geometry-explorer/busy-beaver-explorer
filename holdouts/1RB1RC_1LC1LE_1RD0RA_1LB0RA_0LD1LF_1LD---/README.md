@@ -143,6 +143,42 @@ trigger did not halt within 3,000 visits.
 
 What is left is a question about this map only.
 
+## One family for the four holdouts (27 December 2026)
+
+**Result: the four holdouts with this table are four members of one family with a single number F, and other members of
+that family halt.** Within 17 visits all four reach the list `F 1 12 0 2` (counters F, 12, 2 with separators 1 and 0):
+
+| machine | F | visits to get there | theorem (`lean/Family.lean`, kernel) |
+|---|---|---|---|
+| `1RB1RE_1LC0LD_1RA0LD_1LA1LB_0RC1RF_1RC---` | 1 | 5 | `solid_family` |
+| `1RB1RC_1LC1LE_1RD0RA_1LB0RA_0LD1LF_1LD---` | 7 | 6 | `twin_family` |
+| `1RB0LD_1RC1RE_1LA0LD_1LB1LC_0RA1RF_1RA---` | 31 | 17 | `sweep_family` |
+| `1RB0RE_1LC0RE_1LA1LD_0LB1LF_1RC1RA_1LB---` | 33 | 17 | `drain_family` |
+
+* **Lists in step** (`near_orbit`, kernel). A visit looks at a counter only through its parity and whether it is 0. So
+  two lists that agree except in counters larger than n, of equal parity, make the same first n visits. This is why the
+  four runs look alike: up to about visit 2<sup>25</sup> they have the same lists except for the first counter (and a
+  shift of 3 or 8 visits). When the first counter runs out they part.
+* **Every even F from 6 on halts, in visit 234** (`even_halts`, kernel). F = 5 halts in visit 222 (`five_halts`), two
+  below the F = 7 of this machine. Every odd F from 1,999 on makes 1,998 visits without a halt (`odd_runs`).
+* Measured (`c/family.cpp scan`): of the odd F up to 99 only F = 5 halts within 2<sup>24</sup> visits.
+
+So the shape of the start does not decide the question; the value of F does.
+
+**Where a halt comes from.** The trigger of `Trigger.lean` (an empty counter, left of it a 1 with a separator 1 on its left) comes
+from two *small neighbours* right after a rebuild. The counters right of the rebuilt one are then odd, since the
+carry crossed them, and all separators are 1. In the test `c/family.cpp pair`, with a first counter 1, small x and e and
+large odd counters behind them, the pair (3, 3) halts in all 200 trials, the other odd pairs up to (5, 21) in none, and
+of the larger ones only (7, 15), (7, 17), (7, 19) and (9, 21), now and then. The runs do come close: this machine's run has the
+pair (1, 1) behind the first counter near visit 2<sup>83</sup> (`py/smallpairs.py run twin 20`).
+
+**The estimate of the halting chance was too low.** It used counters x beside an emptied inner counter; the small pairs
+sit at the front, where each first counter runs out in turn next to a second one that can be small too. Random lists of
+6 odd counters whose first is at most about 2V halt within 2<sup>19</sup> visits in 128, 85, 47 and 18 of 3,000 cases for
+V = 2, 4, 8 and 16, roughly like 0.1/V to 0.2/V for the larger V. The first counters of the four runs near visit 2<sup>820</sup> are in the
+hundreds and the next ones in the thousands, so the chance of a halt still to come is more like 10<sup>-4</sup> than
+10<sup>-6</sup> for each of the four. This is an extrapolation, not a proof.
+
 ## Next steps
 
 * (Done on 25 December 2026, section above.) The rebuilds in Lean. They are not local on the tape: a carry that meets an emptied counter through F writes a 1
@@ -194,6 +230,9 @@ python3 longrun.py 1e8                                         # 10^8 visits, ~4
 python3 accel.py check 1e6 && python3 accel.py far 1757 2700   # the odometer in closed form, 10^1757 visits
 python3 macro.py check 20000 && python3 macro.py > ../lean/MacroRules.lean   # the Lean rule; regenerate the pieces
 python3 visit.py random 1e5 && python3 visit.py run 2e5         # the complete map, halt included (lean/Rebuild.lean)
+g++ -O2 -std=c++17 -o family ../c/family.cpp && ./family scan 0 2 1000 12 && ./family scan 1 2 99 24   # the family; ~2 minutes
+./family pair 200 1; for v in 2 4 8 16; do ./family random $v 3000 19 3; done                         # small pairs, random lists
+./family print 3 200000 > lists.txt && python3 smallpairs.py check lists.txt && python3 smallpairs.py run twin 20
 python3 rules.py > ../lean/Rules.lean                          # regenerate the Lean rules
 gcc -O2 -o tmrun ../../../tools/c/tmrun.c && TMRUN=./tmrun python3 bscheck.py 1RB1RC_1LC1LE_1RD0RA_1LB0RA_0LD1LF_1LD--- 10 A R 20000000
 cd ../../../tools/py && python3 -m bbtools.ctl 1RB1RC_1LC1LE_1RD0RA_1LB0RA_0LD1LF_1LD--- 6

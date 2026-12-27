@@ -85,10 +85,16 @@
    "where": "<code>eat</code>, <code>walk</code>, <code>reflect</code>, <code>carry_reset</code>, <code>mark3_even</code>, <code>mark3_odd</code>, <code>mark6_even</code>, <code>mark6_odd</code>, <code>lean/Excursion.lean</code>"
   },
   {
+   "level": "kernel",
+   "title": "The map on sizes",
+   "text": "One passage of the head past a marker is one operation on numbers: with a gap of x digits 2 in front of the marker and b = 4k + r digits 2 on the other side, either b is used up and leaves 5k + 0, 2, 3 or 5 digits and a new marker, or the gap and the marker are used up and give 5x + m + 4 digits. Proved for all sizes.",
+   "where": "<code>stop0</code> to <code>stop3</code>, <code>pass</code>, <code>sig_go</code>, <code>lean/SizeMap.lean</code>"
+  },
+  {
    "level": "native",
-   "title": "No halt in the first 10<sup>360</sup> steps",
-   "text": "A simulator on whole blocks, proved in Lean for every start, runs 15 million operations from blank tape. The kernel alone gives 10<sup>9</sup> steps.",
-   "where": "<code>long_run</code>, <code>lean/LongBound.lean</code>; <code>go_run</code>, <code>short_run</code>, <code>lean/LongRun.lean</code>"
+   "title": "No halt in the first 10<sup>4000</sup> steps",
+   "text": "A simulator on sizes of whole blocks, proved in Lean for every start, runs 110 million operations from blank tape (compiled code). The kernel alone gives 10<sup>9</sup> steps.",
+   "where": "<code>long_run</code>, <code>lean/LongBound.lean</code>; <code>frun_counts</code>, <code>lean/SizeMap.lean</code>; <code>short_run</code>, <code>lean/LongRun.lean</code>"
   },
   {
    "level": "heuristic",
@@ -257,7 +263,7 @@
    }
   ]
  },
- "summary": "A marker crawls through a growing block of 2s (runs of two 1s) and eats the markers in front of it; each time it becomes a signal, one long excursion rebuilds the tape, and it ends in a halt or a full reset only when block and tail fit exactly (2^173 1 2^42 1 halts; the run passed 2^171 1 2^42 1); exact accelerated run: no halt in 10<sup>300</sup> steps; each excursion is proved in Lean as operations on whole blocks, no halt in 10<sup>360</sup> steps (Lean); open. Accelerated run: no halt in 7.39e909 steps.",
+ "summary": "A marker crawls through a growing block of 2s (runs of two 1s) and eats the markers in front of it; each time it becomes a signal, one long excursion rebuilds the tape, and it ends in a halt or a full reset only when block and tail fit exactly (2^173 1 2^42 1 halts; the run passed 2^171 1 2^42 1); exact accelerated run: no halt in 10<sup>300</sup> steps; each excursion is proved in Lean as operations on whole blocks, no halt in 10<sup>4000</sup> steps (Lean); open. Accelerated run: no halt in 7.39e909 steps.",
  "family": "marker crawling through blocks of 2s, signal events that rebuild the tape",
  "decision": "open"
 }

@@ -47,8 +47,8 @@ level and the start of the second; levels further right wait.
 | drain | `w^(a+3) 00 1^b 0 R` | `w^(a+2) 00 1^(b+15) 0 R` | 144a + 742 | kernel `drain_c`, `drain_iter` |
 | build | `w^(k+1) 11110 w^(c+3) 00 1^d 0 R` | `w^(k+3) 11110 w^c 00 1^(d+15) 0 R` | 144(k+c) + 1042 | kernel `build_c`, `build_iter` |
 | build2 | same with `11110 11110` | same | 144(k+c) + 1198 | kernel `build2_c`, `build2_iter` |
-| drain end | `00 1^b 0 R` (prefix `... w 11110 x`) | prefix `... w x 11110`, `1^(b+6) 0 R` | | computed |
-| rebuild | `1^B 0` then the next level, `B = 12q + r` | see below | | computed |
+| drain end | `00 1^b 0 R` (prefix `... w 11110 x`) | prefix `... w x 11110`, `1^(b+6) 0 R` | | kernel `drain_all` |
+| rebuild | `1^B 0` then the next level, `B = 12q + r` | see below | | kernel `rebuild`, `rebuild_barrier` (27 December) |
 
 So a block of a words drains into its run (+15 ones per word); then the run, of B ones, is **rebuilt**: it becomes
 q = floor(B/12) words (via x words: the run is cut into x's, and each pair of x's becomes one w plus 5 ones) that join
@@ -81,7 +81,8 @@ Example (step 124,994,142): `4 1^8501 0 w^943 00 1^4888 R` (8501 = 12·708 + 5) 
 **Checks.** `py/test_ws.py` (copied from 1RB1RD_1LC0RF_1LD0LB_1RE0RB_---1RA_0LA1RC): the run-word simulator agrees with
 a cell-by-cell run at all 185,064 macro configurations of the first 3·10^6 steps. All 30 rebuild starts of the
 first 10^9 steps found by `py/phases.py` on the accelerated run are equal to the ones of the direct run (`c/lvis.c`).
-The drain and build rules are Lean theorems; the rebuild table is computed (exact on all occurrences, not proved).
+The drain and build rules are Lean theorems; the rebuild table was computed here and is
+proved since 27 December (section "The rebuild, proved for every size").
 
 **Long run.** The accelerator of the twin machine (`py/ws.py`, `py/cyc.py`, `py/far.py`: exact integers, every cycle
 jump proved by a symbolic replay before use) runs this machine unchanged: `far.py ... 240` (four minutes)
@@ -114,10 +115,58 @@ where it could happen.
 
 ## Notes for later
 
-- Prove the rebuild table (twelve residues, merge and barrier) in Lean: each is a run of x-pair rounds, an induction
-  like `build_iter`.
+- Prove the end of a build phase, `w^n 4 w^i 00 1^N`, i = 0, 1, 2 (new openings and closings for the runner in
+  `lean/SymRun.lean`; the rounds are there).
 - Find an invariant grammar of the level lists (the junk words J_r and the three tails) closed under the rules; with
   the edge theorem it would prove non-halting.
+
+## The rebuild, proved for every size (27 December 2026)
+
+**Lean, kernel** (`lean/Rebuild.lean`). Take a first level `w^a 00 1^b 0` in front of a level `w^c 00 1^d 0`, and write
+`B = 15a + b + 6 = 12q + s` with `s < 12`. From one canonical visit to a later one:
+
+    rebuild          w^a 00 1^b 0 w^c 00 1^d R          ->  J_s w^(c+q-lose) 00 1^(d+5q+gain) R
+    rebuild_barrier  w^a 00 1^b 0 6 10 w^c 00 1^d R     ->  J_s w^(q+2-lose) 00 1^(5q+gain-5) 0 w^(c-2) 00 1^(d+20) R
+
+for all a, b, d, every tape R, `q >= 1`, `c >= 2` (barrier: `c >= 4`) and `c + q >= need` (barrier: `q + 2 >= need`).
+
+| s | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| junk J_s | `6 4 00 5` | `00 5 6 5` | `6 4` | `00 5` | `6 4 4` | (none) | `6 4` | `00 10 00 5` | `4 8 5 5` | `00 10` | `00 5` | `00 20` |
+| lose | 3 | 3 | 4 | 5 | 2 | 1 | 1 | 5 | 3 | 3 | 2 | 2 |
+| gain | 10 | 10 | 45 | 55 | 10 | 25 | 10 | 35 | 20 | 30 | 25 | 15 |
+| need | 4 | 4 | 9 | 11 | 2 | 5 | 2 | 7 | 4 | 6 | 5 | 3 |
+
+This is the computed table of 9 December. For s = 3, 5, 9, 11 the entries look different because the end is taken a little
+later here, when the head is at the left end in front of the full prefix `P`. The barrier rule, seen before
+only for odd s, holds for all twelve s.
+
+**Why it works.** The head sweeps between the middle of the tape and the left end of the words:
+
+1. *Drain*: the a words become 15 ones each and the block of B ones arrives at the left end (`drain_all`).
+2. *Opening*: one sweep cuts the ones into pieces `x`. The rest `B mod 6` is stored in one of six words at the left end (`openW`, `openB`).
+3. *Rounds*: `x x` next to the words becomes one `w`, and five 1s go to the run behind the words (`round1`, `rounds`). A round never
+   looks at anything left of the two pieces.
+4. *Closing*: when no piece or one piece is left, twelve cases remain, each a run of fixed shape (`close1`).
+
+Each part is one evaluation of a small checked runner for tapes with counts (`lean/SymRun.lean`), which any machine can use:
+it steps on cells, crosses `w^n` in one move, and compares the two tapes in one normal form.
+
+**How much of the run this covers** (`c/cover.cpp`, computed). Along the first 10^9 steps every rule that fits is chosen, its result is
+predicted, and the direct run is compared with it. Every prediction came true:
+
+| rule | uses | share of the steps |
+|---|---|---|
+| rebuild | 10 | 7.4% |
+| rebuild at a barrier | 2 | 3.2% |
+| drain (one word) | 1,945 | 21.1% |
+| build (all rounds at once) | 7 | 34.1% |
+| no rule fits | 30 stretches | 34.3% |
+
+**What is missing.** Most of the uncovered steps are of two kinds: the end of a build phase, `w^n 4 w^i 00 1^N` with `i = 0, 1, 2`, which
+starts a rebuild of N ones from another prefix, and a rebuild in front of a level that starts with short junk such as `5 5 00 5`.
+The rounds are the same there, so only new openings and closings are needed. The junk in front of a level is what keeps the list of
+cases from closing: a proof that the machine never halts still needs a finite description of all level lists.
 
 ## Pages
 
@@ -130,6 +179,7 @@ where it could happen.
 . /etc/profile.d/lean.sh && holdouts/1RB0RE_1LC0LE_---1LD_1LE1LB_1RA0LF_0RD1LA/lean/check.sh
 cd holdouts/1RB0RE_1LC0LE_---1LD_1LE1LB_1RA0LF_0RD1LA/py
 python3 macro.py | diff - ../lean/Macro.lean
+g++ -O3 -o /tmp/cover ../c/cover.cpp && /tmp/cover 1000000000 20    # how much the proved rules cover, 8 s
 python3 test_ws.py 1RB0RE_1LC0LE_---1LD_1LE1LB_1RA0LF_0RD1LA 3e6       # ws.Sim against a cell-by-cell run
 python3 far.py 1RB0RE_1LC0LE_---1LD_1LE1LB_1RA0LF_0RD1LA 240           # the accelerated run, 4 minutes
 python3 visits.py 240 | python3 phases.py > /tmp/ph.txt && python3 fit.py /tmp/ph.txt   # the phase map

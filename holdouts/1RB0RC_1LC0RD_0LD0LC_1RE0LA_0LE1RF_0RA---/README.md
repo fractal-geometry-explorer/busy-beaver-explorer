@@ -123,6 +123,42 @@ carry that reaches it is an overflow inside the tape (`sweep_overflow_000`): a n
 merged wall goes on as an ordinary `1001`. The merger word `1001010` is the other wall at which a carry
 overflows inside the tape (`sweep_overflow_010`).
 
+## The counter's arithmetic, collisions, and how it could halt (27 December 2026)
+
+**Digits and gaps.** Write a sample tape as `(1000)^g0 W1 (1000)^g1 W2 … Wk (1000)^gk 1001`, each wall a digit:
+`1001` = 0, `1001100` = 1, `100110` = 2, `10011` = 3, `10010` = 4, and `0` (left by an overflow). A sweep carries
+through the leading 3s (each becomes 4) and changes the first other wall: `0` takes a block from the gap on its left
+and becomes 0; 0 becomes 1 and the gap on its right loses a block; 1 becomes 2 and 2 becomes 3 with no gap change; 4
+becomes 0 and moves one block right (left gap +1, right gap −1). The first run always gains a block. When the carry
+reaches the end (or a merged wall `100`, below), it is an overflow. These rules match every sweep of the run in
+which no two walls touch (`py/hybrid.py` runs them; the exact form of each is a theorem of `lean/Sweep.lean`).
+
+**Rounds.** From one overflow to the next, the gap m places from the right end shrinks by exactly 9·5^(m−2) blocks
+(the last gap by 0), apart from ±1 at a few events, and a new wall is born at the left end with a gap of about
+6·5^(n−1), less than the 9·5^(n−1) it will lose in the next round. So walls collide in almost every round.
+
+**Collisions.** When a gap closes the two walls touch and form one merged word. The left wall keeps counting while
+touching; when it reaches 4 the pair resolves: into one wall, into the word `100` (that is `1001 000`, at which the
+next carry overflows inside the tape), or into nothing (the two walls vanish and their gaps join). Every touching pair
+of digits resolves without halting when the walls around it are far away. The run makes exactly 40 merged words.
+
+**How it could halt.** Three walls close together can halt: `lean/Triple.lean` proves in the kernel that
+`0^inf D> (1000)^3 1001 (1000)^4 10011 1000 1001 (1000)^40 1001 (1000)^40 1001 0^inf` halts after 2,954 steps.
+`py/triples.py` finds 44 of the 3,456 tapes with three walls at gaps 1 to 4 that halt, all with a gap of 1 or 2
+next to the middle wall. So the run halts exactly if two collisions ever happen at nearly the same place and time.
+
+**Far past 10^11 steps.** `py/hybrid.py` simulates one sweep with these rules, and with the machine itself on a
+small window when walls touch; it agrees with every one of the 99,191 sweeps from step 5,477 to 10^10 steps (dump
+from `c/dump.c`). `py/accel.py` adds whole counter cycles at once (memoized gap changes, used only when no gap can
+close on the way). From step 5,477 it reaches 1,008 rounds (about 10^122 sweeps) in 20 minutes with no halt
+and no event the window cannot settle. At every collision the next wall is at least 8 blocks away (in round 4), at
+least 32 from round 9 on, and the distance grows exponentially with the round (median about 10^100 blocks by round 850).
+If the positions were random, the chance of a halting near-triple after round 26 (10^11 steps) would be about
+`Σ 3/distance ≈ 10^-3`, nearly all of it before round 150.
+
+So the machine probably runs forever, but a proof would have to show that two collisions never come within a few blocks
+of each other, a question about the gaps' base-5 arithmetic for all time.
+
 What is left for a proof is the arithmetic of the counter: which walls meet when a gap between them closes, and
 that every merger word the run makes is one of those the theorems cover.
 

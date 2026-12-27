@@ -174,6 +174,18 @@
    "where": "<code>two_moves</code>, <code>halt_needs_twin</code>, <code>twin1</code> to <code>twin4</code>, <code>holdouts/halving-cascade/lean/Touching.lean</code>; <code>py/touching.py</code>"
   },
   {
+   "level": "kernel",
+   "title": "Four ordinary defects near the pair are enough for a halt",
+   "text": "A halt needs four heads in a row that turn back at two <code>00</code> one cell apart. A row of four single defects left of that pair sends all four, whatever stands further away and for gaps of any length, and the machine halts from there. So the order of the heads coming from the left end of the tape cannot rule out a halt. This says nothing about whether the run from blank tape gets there.",
+   "where": "<code>holdouts/halving-cascade/lean/Local.lean</code> (<code>nine_halt_from_senders</code>), section 11 of the README there"
+  },
+  {
+   "level": "kernel",
+   "title": "How the pair before a halt is made, and a rule for the row next to it",
+   "text": "Two <code>00</code> one cell apart, which every halt needs, are made in one way only: a head turns back at a <code>11</code> two cells left of a <code>00</code>. The row of defects also keeps a rule as long as no two of them touch: the ground to the right of each <code>0000</code> has a fixed length mod 4. The halting row of the claim above breaks this rule. The rule makes a halt rare, it does not exclude one.",
+   "where": "<code>holdouts/halving-cascade/lean/Made.lean</code>, <code>Law.lean</code>, section 12 of the README there"
+  },
+  {
    "level": "native",
    "title": "No halt in the first 10<sup>12</sup> steps (Lean)",
    "text": "The tape is kept as a row of defects and gap lengths, and a gap is crossed at once. Lean proves that this is the machine's own run, with its exact number of steps, and evaluates it from blank tape by compiled code.",

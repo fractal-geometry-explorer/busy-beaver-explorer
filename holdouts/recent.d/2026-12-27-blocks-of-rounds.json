@@ -1,0 +1,13 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "structure",
+ "title": "A billion rounds at once, checked in Lean",
+ "text": "1RB1RC_1LC1LC_1RE0LD_1LB1RF_---1RA_0RD1RD halts only if two growing counts come within one of each other. Lean now proves a size law for them: apply a long list of moves without checking any, and if both counts end large and positive, every move was right. With whole blocks of moves found from the leading digits, Lean follows the machine for a billion rounds, more than 10^92,000,000 steps, without a halt. The proved bound before was 10^43,100 steps. The same method, outside Lean, takes two related machines through a billion rounds. All three stay open.",
+ "rests": "Lean kernel for the size law (Sizes.lean, Blocks.lean); native_decide for the run (BlocksLong.lean); C++ for the two related machines",
+ "machines": [
+  "1RB1RC_1LC1LC_1RE0LD_1LB1RF_---1RA_0RD1RD",
+  "1RB1RB_1LC0RE_---1LD_0RA1LB_1RA1LF_0LE1LE",
+  "1RB1LF_0RC1RD_1LA1LD_1LE0RA_---1LC_0LA1LA"
+ ]
+}

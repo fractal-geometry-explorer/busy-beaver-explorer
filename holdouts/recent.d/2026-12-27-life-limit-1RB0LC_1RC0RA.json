@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "structure",
+ "title": "1RB0LC_1RC0RA_1LD1LA_1RE1LD_---1RF_0RD1RA: the limit on real words comes down to one step",
+ "text": "How long a word of 1RB0LC_1RC0RA_1LD1LA_1RE1LD_---1RF_0RD1RA lasts before its clock breaks seems to have an exact limit, 3 times 2^((F-1)/4) minus 2 ticks, where F is the size of the row it ends on. All shapes of words follow by induction except one, a clock behind a word that runs down. The ticks of such clocks take less than 0.22 of the limit. What is missing is a bound for the time after the last clock has broken. The simplest bound is false: one word lasts 0.83 of the limit there, and only 0.80 is free. Tested, not proved.",
+ "rests": "computation",
+ "machines": [
+  "1RB0LC_1RC0RA_1LD1LA_1RE1LD_---1RF_0RD1RA"
+ ]
+}

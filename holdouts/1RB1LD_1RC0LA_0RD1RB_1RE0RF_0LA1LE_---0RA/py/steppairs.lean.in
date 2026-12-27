@@ -11,12 +11,13 @@ one extra cell next to the head of table H.  There are @NPOS@ such positions (@N
 side), and from each of them the two tables reach the next one within a few steps, whatever stands farther away,
 unless the cells near the head show one of three *events* (`events`):
 
-* event 0: table W halts within two steps (table H need not);
-* event 1: table H halts within two steps (table W need not);
-* event 2: both tables are in F on a 1, and from there they can part.
+* event 0: both are in C, H on `0 0 1` (W without the first 0): table W halts within two steps (table H need not);
+* event 1: the same with H on `0 1 0`: table H halts within three steps (table W need not);
+* event 2: the same with H on `0 1 1 1`: from there they can part.
 
 So (`in_step`, for each pair) either neither machine halts, or the two runs are in step until one of the events comes
-up.  This does not say that the two machines of a pair halt together.
+up.  This does not say that the two machines of a pair halt together.  The events can be seen on H alone
+(`neither_halts`): if every 0 that C reads in H's run is followed by `0 0` or by `1 1 0`, neither machine halts.
 
 Written by `py/steppairs.py`; the certificate is `certs`, checked by `decide`.
 -/
@@ -214,4 +215,14 @@ theorem event1_halts (L R : Tape) : ∀ E, events[1]? = some E → Halts transH 
   intro E hE
   simp only [events, List.getElem?_cons_succ, List.getElem?_cons_zero, Option.some.injEq] at hE
   subst hE
-  exact wrun_halt transH 2 (by rfl) L R
+  exact wrun_halt transH 3 (by rfl) L R
+
+/-- Every 0 that state C reads in this run of table H is the start of `0 0 0` or of `0 1 1 0`. -/
+def Calm (q : St) : Prop := ∀ n c, steps transH n (blankCfg q) = some c → c.st = .C → c.r 0 = false →
+  (c.r 1 = false ∧ c.r 2 = false) ∨ (c.r 1 = true ∧ c.r 2 = true ∧ c.r 3 = false)
+
+/-- At an event C reads a 0 of table H's tape that starts neither `0 0 0` nor `0 1 1 0`. -/
+theorem no_event {q : St} (h : Calm q) (x : Option (Cfg St)) (m : Nat) : ¬ Event x (steps transH m (blankCfg q)) := by
+  rintro ⟨E, hE, L, R, -, h2⟩
+  simp only [events, List.mem_cons, List.not_mem_nil, or_false] at hE
+  rcases hE with rfl | rfl | rfl <;> have := h _ _ h2 rfl rfl <;> simp [emb, app, cons] at this
