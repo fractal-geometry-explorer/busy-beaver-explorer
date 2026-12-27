@@ -192,7 +192,7 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
 <div class="wrap">
 <header class="hero">
   <p class="crumb"><a href="../index.html">Busy Beaver Explorer</a> / holdouts / 1RB1RD_1LC0RD_1RF1RB_1LE0RA_0LB0LE_---0RC / explained</p>
-  <span class="eyebrow">A 6-state Busy Beaver machine · Status as of 3 December 2026.</span>
+  <span class="eyebrow">A 6-state Busy Beaver machine · Status as of 27 December 2026.</span>
   <h1>Does this machine ever halt?</h1>
   <p class="machine-id">1RB1RD_1LC0RD_1RF1RB_1LE0RA_0LB0LE_---0RC</p>
   <p class="stand cryptid"><b>Open: a cryptid</b><span>Its halting is thought to come down to a Collatz-like question that no known method decides (the community's label, not a result).</span></p>
@@ -250,7 +250,7 @@ Start: C(0, 2, 0), reached after 10 raw TM steps</pre>
     <div><span class="ev h">Heuristic</span> evidence and estimates</div>
     <div><span class="ev o">Open</span> not known</div>
   </div>
-  <nav class="toc" aria-label="Sections"><a href="#machine">The machine</a><a href="#run">Watch it run</a><a href="#glance">The run at a glance</a><a href="#tape">Blocks of ones, read in rounds</a><a href="#rule">Base 6, digit by digit, with nested rounds</a><a href="#halt">Not in a million rounds</a><a href="#shape">The shape of the run</a><a href="#ledger">What is known</a><a href="#check">Check it</a></nav>
+  <nav class="toc" aria-label="Sections"><a href="#machine">The machine</a><a href="#run">Watch it run</a><a href="#glance">The run at a glance</a><a href="#tape">Blocks of ones, read in rounds</a><a href="#rule">Base 6, digit by digit, with nested rounds</a><a href="#halt">Not in a million rounds</a><a href="#few">Few block lengths halt</a><a href="#shape">The shape of the run</a><a href="#ledger">What is known</a><a href="#check">Check it</a></nav>
 </header>
 <section id="machine">
   <span class="eyebrow">The machine</span>
@@ -358,6 +358,15 @@ Start: C(0, 2, 0), reached after 10 raw TM steps</pre>
 <p>Lean proves the orbit up to <code>E 26041</code>; direct simulation reaches <code>E 326796</code> after 34,276,754,745 steps; the map has been iterated for 1,000,000 rounds, where the block has about 205,000 digits. The tape never has more than two blocks.</p>
 <p>To halt, the orbit has to meet a number whose base-6 digits end the recursion exactly, such as a repunit <code>11…1</code>. For a number of <code>D</code> digits the chance is about <code>6<sup>−D</sup></code>, so a halt is astronomically unlikely, but excluding it means controlling the base-6 digits of a 5/2-type orbit, a Collatz-like problem nobody knows how to solve.</p>
 </section>
+<section id="few">
+  <span class="eyebrow">27 December 2026</span>
+  <h2>Few block lengths halt</h2>
+<p>One can start the map with a single block of any length a and ask how many lengths lead to a halt.</p>
+<p>Take two lengths whose runs make the same kinds of turns. The shorter block then stays the shorter one. A halt needs a block of one exact length, and the two runs cannot both have it. So each history belongs to at most one halting length.</p>
+<p>There are six kinds of turns, so there are few histories. Lean adds them up: of all lengths, fewer than 7<sup>n</sup> halt within n turns. Of the lengths below 2<sup>1,000,000</sup>, that is fewer than one in 10<sup>13,000</sup> within 340,000 turns.</p>
+<p>Some starts never halt. A block of 11 with a second block b behind it comes back as 11 with b + 2, again and again. The length 4 leads there.</p>
+<p>A computer count finds 12 halting lengths between 2<sup>13</sup> and 2<sup>14</sup>. This counts starts. No proof says that the blocks on the real run are not among the rare ones.</p>
+</section>
 <section id="shape">
   <span class="eyebrow">First look</span>
   <h2>The shape of the run</h2>
@@ -370,7 +379,7 @@ Start: C(0, 2, 0), reached after 10 raw TM steps</pre>
 <section id="ledger">
   <span class="eyebrow">What is known</span>
   <h2>Every result, by what it rests on</h2>
-  <div class="col"><p>Status as of 3 December 2026. The same list as the <a href="proof-status.html">proof-status page</a>, built from the same file.</p></div>
+  <div class="col"><p>Status as of 27 December 2026. The same list as the <a href="proof-status.html">proof-status page</a>, built from the same file.</p></div>
   <div class="lfilter" role="group" aria-label="Filter by evidence level">
     <button type="button" data-f="all" aria-pressed="true">All</button>
     <button type="button" data-f="kernel" aria-pressed="false">Kernel</button>
@@ -388,6 +397,7 @@ Start: C(0, 2, 0), reached after 10 raw TM steps</pre>
     <div class="litem" data-level="kernel"><div><span class="ev k">Kernel</span><div class="w"><code>reaches_26041</code>, <code>lean/Macro.lean</code></div></div><div><b>From blank tape to E 26041</b><p>The machine reaches <code>E 26041</code> through <code>E 2, 6, 16, 41, (36, 7), 106, 266, 666, 1666, 4166, 10416</code>: eight even rounds and three concrete runs.</p></div></div>
     <div class="litem" data-level="kernel"><div><span class="ev k">Kernel</span><div class="w"><code>odd_sweep</code>, <code>odd_sweep_new</code>, <code>end2</code>, <code>end3</code>, <code>end3_new</code>, <code>end5</code>, <code>end5_new</code>, <code>halt1</code>, <code>lean/Rules.lean</code></div></div><div><b>The odd sweep and the top-level ends</b><p>With the phase state <code>P(i, x, R) = w^i C&gt; 0 1 0 1^x 0 R</code>, <code>w = 10101</code>: for odd <code>x ≥ 7</code> one sweep takes six 1s off the block, writes a <code>w</code> and adds one to the next block (or makes a new block), for any tape on both sides. At top level, <code>x = 2</code> with nothing after ends the round in <code>5i + 6</code> ones, <code>x = 3</code> in one block <code>5i + 6 + y</code>, <code>x = 5</code> in blocks <code>5i + 6</code> and <code>y + 1</code>, and <code>x = 1</code> with nothing after reaches the halting transition.</p></div></div>
     <div class="litem" data-level="kernel"><div><span class="ev k">Kernel</span><div class="w"><code>halts_iff</code>, <code>step_state</code>, <code>B_drain</code>, <code>lean/DMMap.lean</code>; rules in <code>lean/DMRules.lean</code> (from <code>py/dmrules.py</code>)</div></div><div><b>The machine halts if and only if an explicit map halts</b><p>C(k, a, b) is the configuration <code>0^&infin; (10101)^k C&gt; 0 1 0 1^a 0 1^b 0^&infin;</code>. The machine reaches C(0, 2, 0) after 10 steps, and from every C(k, a, b) it either halts or reaches the C(k&prime;, a&prime;, b&prime;) that the function <code>next</code> gives (<code>step_state</code>, for all k, a and b). So the machine halts from blank tape if and only if the orbit of <code>next</code> from C(0, 2, 0) reaches <code>none</code> (<code>halts_iff</code>). Inside a step, a run of ones in state B is drained by a recursion (<code>drainB</code>, proved by strong induction on the run) over a stack of blocks <code>1</code>, <code>01</code> and <code>10101</code> on the left. The map is DeepMind's (<code>M_1RB1RD_1LC0RD_1RF1RB_1LE0RA_0LB0LE_HHH0RC.lean</code> in google-deepmind/cryptids); the proof here is separate, on this repository's definitions, from 24 symbolic rules and induction, with core Lean only. Axioms: propext, Classical.choice, Quot.sound.</p></div></div>
+    <div class="litem" data-level="kernel"><div><span class="ev k">Kernel</span><div class="w"><code>few</code>, <code>never</code>, <code>eleven</code>, <code>lean/Few.lean</code>; <code>count_all</code>, <code>tools/lean/TM/History.lean</code>; counts in <code>py/few.py</code></div></div><div><b>Few single blocks halt: fewer than 7<sup>R + 1</sup> of all lengths</b><p>Of all block lengths a, fewer than 7<sup>R + 1</sup> halt from C(0, a, 0) within R + 1 turns of the map. Two starts whose runs make the same kinds of turns stay in order, and a halt fixes a number that differs. The tapes C(0, 11, b) never halt: b grows by 2 for ever. This counts starts and does not decide the machine.</p></div></div>
     <div class="litem" data-level="native"><div><span class="ev n">native_decide</span><div class="w"><code>rsim_long</code>, <code>lean/RSimLong.lean</code> (<code>lean/check_big.sh</code>)</div></div><div><b>No halt in the first 10<sup>86,900</sup> steps (checked accelerated simulator)</b><p>The accelerated simulator of <code>tools/lean/TM/RSim.lean</code>, in which every move is proved (runs of a word, crossing rules checked by a run of the machine, and jumps over many periods, each checked by running one period symbolically with the counts as linear forms), runs from blank tape past 10<sup>86,900</sup> steps without a halt. The theorem is <code>run_ok</code>: if the run accounts for N steps, the machine makes N steps from blank tape. Evaluated by <code>native_decide</code> with compiled code loaded (<code>lean/check_big.sh</code>). This is a bounded run and says nothing about later steps.</p></div></div>
     <div class="litem" data-level="trusted"><div><span class="ev c">Computed</span><div class="w"><code>py/roundmap.py check</code>, <code>py/rounds.py check 2000</code>, <code>c/evc.c</code></div></div><div><b>The complete round map</b><p>A round is a recursion on phase states: odd blocks are divided by 6 by the odd sweep; an even block first runs a <em>nested round</em> on the blocks to its right and merges the result (with nothing to its right this is <code>x → x − 2</code>, so <code>n ↦ 5n/2 + 1</code>); the remainders 0, 1, 3, 5 end the round, differently at top level and nested (table in the README). A round halts only at top level with remainder 1 and nothing after, or nested with remainder 5 and nothing after. Compared with direct simulation on more than 15,000 random lists of up to six blocks (blocks up to 3000) with no mismatch; for one block it is the earlier table (<code>n = 6^j·m + (6^j − 1)/5</code>: repunits halt, even <code>m</code> gives <code>n + 3m/2 + 1 + j</code>, <code>m ≡ 3</code> gives <code>n + 3 + j</code>, <code>m = 6q + 5</code> gives <code>(n − q + 1 + j, q + 1)</code>), checked for every <code>n &lt; 200,000</code> against the map.</p></div></div>
     <div class="litem" data-level="trusted"><div><span class="ev c">Computed</span><div class="w"><code>py/rounds.py orbit</code></div></div><div><b>No halt to E 326796</b><p>Direct simulation of the rounds from blank tape: <code>… E 26041, 32553, 32556, 81391, (79133, 2261), (65946, 15450), 130718, 326796</code>, reached at step 34,276,754,745. The round map gives the same orbit.</p></div></div>
@@ -404,7 +414,8 @@ holdouts/1RB1RD_1LC0RD_1RF1RB_1LE0RA_0LB0LE_---0RC/lean/check.sh
 python3 holdouts/1RB1RD_1LC0RD_1RF1RB_1LE0RA_0LB0LE_---0RC/py/rounds.py check 2000
 python3 holdouts/1RB1RD_1LC0RD_1RF1RB_1LE0RA_0LB0LE_---0RC/py/roundmap.py check 3000 40 4
 python3 holdouts/1RB1RD_1LC0RD_1RF1RB_1LE0RA_0LB0LE_---0RC/py/roundmap.py orbit 100000
-holdouts/1RB1RD_1LC0RD_1RF1RB_1LE0RA_0LB0LE_---0RC/lean/check_big.sh</code></pre>
+holdouts/1RB1RD_1LC0RD_1RF1RB_1LE0RA_0LB0LE_---0RC/lean/check_big.sh
+python3 holdouts/1RB1RD_1LC0RD_1RF1RB_1LE0RA_0LB0LE_---0RC/py/few.py sizes</code></pre>
 </section>
 <footer class="foot">
   <p>Built by <code>tools/pages/build_explainer.py</code> from <code>holdouts/1RB1RD_1LC0RD_1RF1RB_1LE0RA_0LB0LE_---0RC/status.json</code>; edit that file and rebuild rather than editing this page.</p>

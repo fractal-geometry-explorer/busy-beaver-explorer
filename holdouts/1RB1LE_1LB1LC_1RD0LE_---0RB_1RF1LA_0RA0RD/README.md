@@ -109,6 +109,22 @@ machine runs that many steps without halting. `no_halt_native` (in `check.sh`): 
 1.2·10^7 steps of `J` reach a hub state whose last 1 is more than 10^320000 cells out, so the machine does not halt in
 its first 10^320000 steps (the proved bound was 10^7). Without the two jumps the width grows only linearly; with them
 it has 27,488 digits after 10^6 steps of `J` and 82,264 after 3·10^6.
+## Few single blocks halt (27 December 2026)
+
+The map can be started from one block of n ones, `E(even, n, 0, 0)` for even n and `E(odd, n, 0, 0)` for odd n (`solid n` in Lean).
+
+**Lean (`few`, `lean/Few.lean`, kernel).** For every R: of **all** n of one parity, fewer than **13^(R + 1)** halt within R + 1 turns of DeepMind's map. The
+turn halves the first block at once. From every other n the machine makes at least R steps (`runs`). For example, of the n below 2^1,000,000 fewer
+than one in 10^22,000 halts within 250,000 turns.
+
+**Why few halt.** Take n < n' of the same parity whose runs make the same kinds of turns (twelve kinds). Every number that differs is then smaller in the first
+run, the last block c is equal, and one number is strictly smaller (`Ord`). A halt fixes that number. It cannot come in both runs. So at most one start
+belongs to each history. The counting is `count_all` in `tools/lean/TM/History.lean`.
+
+**Counts** (`py/few.py`). Of the n in [2^j, 2^(j+1)) for j = 2, ..., 14, each followed until the tape is 2^30 times larger: 0, 3, 4, 3, 8, 7, 8, 4, 27, 14,
+29, 24, 41 halt. A random n of 2,000 bits gains about 92 bits in 1,000 turns.
+
+The theorem counts starts. It does not say whether the numbers on the run from blank tape are among the rare ones. The machine stays open.
 
 ## For later
 

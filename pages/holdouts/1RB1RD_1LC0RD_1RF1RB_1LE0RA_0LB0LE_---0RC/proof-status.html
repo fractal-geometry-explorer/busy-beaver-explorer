@@ -83,12 +83,13 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB1RD_1LC0RD_1RF1RB_1LE0RA_0LB0LE_---0RC</p>
     <p class="stand cryptid"><b>Open: a cryptid</b><span>Its halting is thought to come down to a Collatz-like question that no known method decides (the community's label, not a result).</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.</p>
-    <p class="asof">Status as of 3 December 2026.</p>
+    <p class="asof">Status as of 27 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
       <p><b>The question is open; it is now, provably, a question about one explicit map.</b> Lean's kernel proves that the machine halts from blank tape if and only if the orbit of an explicit map on C(k, a, b) = <code>0^&infin; (10101)^k C&gt; 0 1 0 1^a 0 1^b 0^&infin;</code> from C(0, 2, 0) reaches a halting case (<code>halts_iff</code>, <code>lean/DMMap.lean</code>). The map is the one DeepMind's cryptids repository proves with Mathlib; the proof here is a separate one, on this repository's machine semantics, with core Lean only. Iterating the equivalent round map from blank tape gives no halt in 1,000,000 rounds (the block then has about 205,000 digits); a halt needs a number on the orbit to be a base-6 repunit or the like, which is astronomically unlikely but not excluded.</p>
+      <p><b>Halting blocks are rare, and that is proved.</b> Of the single blocks shorter than 2<sup>1,000,000</sup>, fewer than one in 10<sup>13,000</sup> halts within 340,000 turns of the map (Lean, kernel). This does not decide the machine.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -144,6 +145,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>The machine halts if and only if an explicit map halts</h3>
         <p>C(k, a, b) is the configuration <code>0^&infin; (10101)^k C&gt; 0 1 0 1^a 0 1^b 0^&infin;</code>. The machine reaches C(0, 2, 0) after 10 steps, and from every C(k, a, b) it either halts or reaches the C(k&prime;, a&prime;, b&prime;) that the function <code>next</code> gives (<code>step_state</code>, for all k, a and b). So the machine halts from blank tape if and only if the orbit of <code>next</code> from C(0, 2, 0) reaches <code>none</code> (<code>halts_iff</code>). Inside a step, a run of ones in state B is drained by a recursion (<code>drainB</code>, proved by strong induction on the run) over a stack of blocks <code>1</code>, <code>01</code> and <code>10101</code> on the left. The map is DeepMind's (<code>M_1RB1RD_1LC0RD_1RF1RB_1LE0RA_0LB0LE_HHH0RC.lean</code> in google-deepmind/cryptids); the proof here is separate, on this repository's definitions, from 24 symbolic rules and induction, with core Lean only. Axioms: propext, Classical.choice, Quot.sound.</p>
         <p class="where"><code>halts_iff</code>, <code>step_state</code>, <code>B_drain</code>, <code>lean/DMMap.lean</code>; rules in <code>lean/DMRules.lean</code> (from <code>py/dmrules.py</code>)</p>
+      </div>
+      <div class="card">
+        <h3>Few single blocks halt: fewer than 7<sup>R + 1</sup> of all lengths</h3>
+        <p>Of all block lengths a, fewer than 7<sup>R + 1</sup> halt from C(0, a, 0) within R + 1 turns of the map. Two starts whose runs make the same kinds of turns stay in order, and a halt fixes a number that differs. The tapes C(0, 11, b) never halt: b grows by 2 for ever. This counts starts and does not decide the machine.</p>
+        <p class="where"><code>few</code>, <code>never</code>, <code>eleven</code>, <code>lean/Few.lean</code>; <code>count_all</code>, <code>tools/lean/TM/History.lean</code>; counts in <code>py/few.py</code></p>
       </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
@@ -215,7 +221,8 @@ holdouts/1RB1RD_1LC0RD_1RF1RB_1LE0RA_0LB0LE_---0RC/lean/check.sh
 python3 holdouts/1RB1RD_1LC0RD_1RF1RB_1LE0RA_0LB0LE_---0RC/py/rounds.py check 2000
 python3 holdouts/1RB1RD_1LC0RD_1RF1RB_1LE0RA_0LB0LE_---0RC/py/roundmap.py check 3000 40 4
 python3 holdouts/1RB1RD_1LC0RD_1RF1RB_1LE0RA_0LB0LE_---0RC/py/roundmap.py orbit 100000
-holdouts/1RB1RD_1LC0RD_1RF1RB_1LE0RA_0LB0LE_---0RC/lean/check_big.sh</code></pre>
+holdouts/1RB1RD_1LC0RD_1RF1RB_1LE0RA_0LB0LE_---0RC/lean/check_big.sh
+python3 holdouts/1RB1RD_1LC0RD_1RF1RB_1LE0RA_0LB0LE_---0RC/py/few.py sizes</code></pre>
   </section>
   <footer>
     <p>Built by <code>tools/pages/build_status.py</code> from <code>holdouts/1RB1RD_1LC0RD_1RF1RB_1LE0RA_0LB0LE_---0RC/status.json</code>; edit that file and rebuild rather than editing this page.</p>

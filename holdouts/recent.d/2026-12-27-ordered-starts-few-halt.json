@@ -1,0 +1,13 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "structure",
+ "title": "Halting starts are rare for three more machines",
+ "text": "Three open machines can be started from a one-parameter family of tapes. Lean now proves that two starts with the same history of moves cannot both halt: of the starts below 2^1,000,000, fewer than one in 10^21,000, 10^13,000 and 10^22,000 halts within 400,000, 340,000 and 250,000 moves of the map.",
+ "rests": "The maps, proved in Lean before (kernel only). It counts starts and does not decide the machines.",
+ "machines": [
+  "1RB1RA_0LC0RE_1LF1LD_1LA0LA_1LC1RB_---1LC",
+  "1RB1RD_1LC0RD_1RF1RB_1LE0RA_0LB0LE_---0RC",
+  "1RB1LE_1LB1LC_1RD0LE_---0RB_1RF1LA_0RA0RD"
+ ]
+}
