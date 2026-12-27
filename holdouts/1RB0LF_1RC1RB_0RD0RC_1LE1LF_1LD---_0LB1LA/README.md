@@ -144,6 +144,14 @@ which has seen few events: at phase 6,500, 3 of the last 396 blocks and 368 of t
 the events 3,324 and 4,869, from the last 120 blocks of phase 6,250 the events 7,678 and 14,613, and from the last 250
 one more, at phase 20,599, again with a long block (42,177) next to the end (`blocks tail`; computed, not proved).
 
+**No halt in 10^5000 steps, in Lean (27 December 2026).** `lean/MemoRun.lean` is a fast run of the program in which every
+result carries its proof. A group of blocks next to the long block (`Near`) runs as a whole up to the first round that reads the
+block behind it. That part depends on the group and on K mod 4 only, so it is computed once a phase and kept (`Memo`); a group of
+d + 1 blocks runs by means of its nearest d (`go`). The round that then carries through the whole group is one formula
+(`After`, `rnd_ok`): each block loses 2 and gets a gap of 4. `n` rounds take at least `n * n` steps (`ops_reach`). A phase costs
+about 15 table look-ups a block, so 1,800 phases take 22 seconds. `lean/MemoLong.lean` (`check_long.sh`, 12 minutes,
+`native_decide`): about 8,300 phases, 10^5000 steps, past the runs in Python.
+
 **Odds (heuristic).** In 295 pieces of the real list at phase 4,750 (48 to 100 blocks from its middle, run through their
 first events), 11 of 295 halted at the first event, 8 of 251 at the second and 0 of 54 at the third. In the real run
 all events since phase 11 were normal, and the block next to the end was at least 14 long each time, 102 at phase 4,869 and
@@ -208,4 +216,5 @@ python3 holdouts/1RB0LF_1RC1RB_0RD0RC_1LE1LF_1LD---_0LB1LA/py/results.py --appen
 
 ```sh
 . /etc/profile.d/lean.sh && holdouts/1RB0LF_1RC1RB_0RD0RC_1LE1LF_1LD---_0LB1LA/lean/check.sh
+holdouts/1RB0LF_1RC1RB_0RD0RC_1LE1LF_1LD---_0LB1LA/lean/check_long.sh   # 10^5000 steps, compiled code, 12 min
 ```

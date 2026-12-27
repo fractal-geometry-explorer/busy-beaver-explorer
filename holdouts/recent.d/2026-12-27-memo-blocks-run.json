@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "progress",
+ "title": "1RB0LF_1RC1RB_0RD0RC_1LE1LF_1LD---_0LB1LA: no halt in 10^5000 steps, proved in Lean",
+ "text": "This machine follows a rule on a list of block lengths, already proved in Lean. The new program remembers what each group of blocks does, together with a proof, and so runs whole phases in one go. About 8,300 phases give 10^5000 steps without a halt; Lean had 10^15 before. Whether the machine ever halts stays open.",
+ "rests": "Lean, compiled evaluation (native_decide)",
+ "machines": [
+  "1RB0LF_1RC1RB_0RD0RC_1LE1LF_1LD---_0LB1LA"
+ ]
+}

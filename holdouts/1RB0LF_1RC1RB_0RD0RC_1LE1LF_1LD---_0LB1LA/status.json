@@ -53,6 +53,12 @@
    "where": "<code>tools/lean/far/Runs.lean</code>, <code>tools/lean/TM/CarryRun.lean</code>"
   },
   {
+   "level": "native",
+   "title": "No halt in the first 10<sup>5000</sup> steps",
+   "text": "About 8,300 phases of the proved program on block lengths, with exact integers. What a group of blocks next to the long block does until something behind it is read depends on the group and on K mod 4 only; it is computed once and kept, and every kept result carries its proof for every list behind the group. n sweeps from a sample take at least n&sup2; steps. 12 minutes of compiled code. It says nothing about later steps.",
+   "where": "<code>blank_runs_long</code>, <code>lean/MemoLong.lean</code>; <code>rnd_ok</code>, <code>go</code>, <code>ops_reach</code>, <code>count_sound</code>, <code>lean/MemoRun.lean</code>; checked by <code>lean/check_long.sh</code>"
+  },
+  {
    "level": "trusted",
    "title": "No halt in the first 10<sup>9</sup> steps",
    "text": "The C simulator <code>tools/c/triage.c</code> runs 10<sup>9</sup> steps without a halt; at the end 32,052 cells have been visited and 22,709 of them hold a 1.",
@@ -146,6 +152,7 @@
  "check": [
   ". /etc/profile.d/lean.sh      # after scripts/setup-lean.sh",
   "holdouts/1RB0LF_1RC1RB_0RD0RC_1LE1LF_1LD---_0LB1LA/lean/check.sh",
+  "holdouts/1RB0LF_1RC1RB_0RD0RC_1LE1LF_1LD---_0LB1LA/lean/check_long.sh   # 10^5000 steps, compiled code, 12 min",
   "gcc -O2 -o triage tools/c/triage.c && ./triage 1RB0LF_1RC1RB_0RD0RC_1LE1LF_1LD---_0LB1LA 1000000000",
   "gcc -O2 -o nbhd holdouts/1RB0LF_1RC1RB_0RD0RC_1LE1LF_1LD---_0LB1LA/c/nbhd.c && ./nbhd 1RB0LF_1RC1RB_0RD0RC_1LE1LF_1LD---_0LB1LA 1000000000 D 0",
   "python3 holdouts/1RB0LF_1RC1RB_0RD0RC_1LE1LF_1LD---_0LB1LA/py/phasefast.py --compare 300",
@@ -154,17 +161,12 @@
   "python3 holdouts/1RB0LF_1RC1RB_0RD0RC_1LE1LF_1LD---_0LB1LA/py/blocks.py --check"
  ],
  "explainer": {
-  "lede": "Nobody knows. Started on a blank tape, this Turing machine has been run exactly to about 10<sup>4625</sup> steps, phase after phase, without stopping. This page runs the real machine in your browser, shows the short rule on a list of numbers that it follows, and lists what is known, each result marked by what it rests on.",
+  "lede": "Nobody knows. Started on a blank tape, this Turing machine has been run exactly to about 10<sup>5000</sup> steps, phase after phase, without stopping. This page runs the real machine in your browser, shows the short rule on a list of numbers that it follows, and lists what is known, each result marked by what it rests on.",
   "facts": [
    {
-    "level": "trusted",
-    "value": "10<sup>4625</sup> steps",
-    "text": "No halt: the exact phase map, run to phase 7681."
-   },
-   {
     "level": "native",
-    "value": "10<sup>15</sup> steps",
-    "text": "No halt, proved in Lean; the first 10,000 by the kernel alone."
+    "value": "10<sup>5000</sup> steps",
+    "text": "No halt, proved in Lean: about 8,300 phases of the rule on block lengths. The first 10,000 steps are checked by the kernel alone."
    },
    {
     "level": "heuristic",
