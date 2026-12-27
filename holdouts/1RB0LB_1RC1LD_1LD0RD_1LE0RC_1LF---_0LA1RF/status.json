@@ -10,19 +10,19 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 7 December 2026.",
+ "asof": "Status as of 27 December 2026.",
  "verdict": [
   "<b>The question is open.</b> The transition table is the mirror image of the holdout 1RB0LB_1RC0LA_1RD---_0RE1LD_1LF0RF_1LA1RB's with the states renamed (A,B,C,D,E,F of that machine are C,D,E,F,A,B here), so the run is that machine's dynamics started in its state E. It shows the same glider system, mirrored: a gun at the right end, a slowly growing structure at the left end."
  ],
  "halting_odds": {
-  "asof": "8 December 2026",
+  "asof": "27 December 2026",
   "log10_p_ever": null,
   "p_ever": "no model yet",
   "p_hunt": "unknown",
   "outlook": "unknown",
   "route": "model",
   "target": "word",
-  "model": "Glider collider: a halt needs a halting collision of gliders (three gliders 3 and 2 words apart halt; 13 of 8,575 random placements with gaps of at least 2 words halt). Births and merges are deterministic, and no rate of dangerous placements in the real run has been measured. Same dynamics as 1RB0LB_1RC0LA_1RD---_0RE1LD_1LF0RF_1LA1RB, mirrored and started in its state E.",
+  "model": "Glider collider: a halt needs a halting collision of gliders (three gliders 3 and 2 words apart halt; 13 of 8,575 random placements with gaps of at least 2 words halt). Births and merges are deterministic, and no rate of dangerous placements in the real run has been measured. Same dynamics as 1RB0LB_1RC0LA_1RD---_0RE1LD_1LF0RF_1LA1RB, mirrored and started in its state E. Measured: close triples of gliders only 6 times, all by return 5,017, none in 35 million returns (py/close.py).",
   "proof": "A finite word state must reach a halting word; the model expects a halt.",
   "basis": "status claims 'Three colliding gliders can halt it' and 'The particle model of the mirror machine reproduces this run' (no halt to 10^16 steps)",
   "confidence": "low"
@@ -117,6 +117,12 @@
    "title": "Does it halt from blank tape?",
    "text": "Not known. Next step: glider collisions can halt the machine (three gliders placed 3 and 2 words apart do, see <code>holdouts/1RB0LB_1RC0LA_1RD---_0RE1LD_1LF0RF_1LA1RB/lean/Collide.lean</code>), so a bound on the glider shapes alone cannot prove non-halting. A proof has to control which collisions the left end's glider gun actually produces: the phases and spacings of new gliders, which are set by the odd returns. Conversely, a halt from blank tape would need such a collision in the run; none occurs up to 10<sup>16</sup> steps.",
    "where": "README.md, Further work"
+  },
+  {
+   "level": "trusted",
+   "title": "Three gliders met only while the tape was short",
+   "text": "In the particle model run from this machine's start, three gliders came within 6 background words of each other 6 times, all by return 5,017, and never in the rest of 35 million returns, while two gliders came that close 105 times. Three-glider collisions are the only known way to a halt.",
+   "where": "<code>py/close.py 35e6</code>, README &ldquo;Do three gliders ever meet?&rdquo;"
   },
   {
    "level": "trusted",
