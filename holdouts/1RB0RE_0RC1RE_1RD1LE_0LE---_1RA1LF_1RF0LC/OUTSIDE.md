@@ -89,5 +89,4 @@ segmented_system_closed
 ## Used here
 
 - No runnable outside map, so no simulation here uses one.
-- Deepest run in our ledger: 10^128.8 steps (trusted).
-- Our own model ran deeper, a run that the ledger does not count: 10^1199 steps without a halt (`README.md`, computed; `tools/outside/our_depths.json`).
+- Deepest run in our ledger: 10^2,000 steps (native).
