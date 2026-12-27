@@ -36,13 +36,18 @@ int main(int argc, char** v) {
   printf("%s step %.3g length %ld\n", v[5], (double)n, len);
   const char* part[] = {"left third", "middle third", "right third", "last 5%"};
   for (int z = 0; z < 4; z++) {
-    long cnt[6] = {}, bad = 0;   // heads that came in the turning phase 0..4, 5: undecided (left the tape or over 2e8 steps)
+    long cnt[6] = {}, bad = 0, keep = 0, keepHalt = 0;   // heads that came in the turning phase 0..4, 5: undecided (left the tape or over 2e8 steps)
     for (int i = 0; i < N; i++) {
       long x = z < 3 ? lo + len * z / 3 + rng() % (len / 3) : hi - len / 20 + rng() % (len / 20);
       std::vector<u8> q(a.begin() + (lo - 300), a.begin() + x);
       for (int f = rng() % 4; f > 0; f--) q.push_back(1 - q.back());
       if (q.back() == 0) q.push_back(1);
       long at = q.size() - 1;    // the head, on a 1
+      long e = at, f0 = 0;       // the nearest defect: does it keep the rule of section 12?
+      while (e > 0 && q[e - 1] != q[e]) e--;
+      while (e - 1 - f0 >= 0 && q[e - 1 - f0] == q[e]) f0++;
+      bool rule = !(q[e] == 0 && f0 == 3 && (at + 1 - e) % 4 != 2);
+      keep += rule;
       for (u8 c : {1, 0, 0, 1, 0, 0}) q.push_back(c);
       long E = q.size();         // the pair ends before E, all through its four stages
       for (int j = 0; j < 300; j++) q.push_back(1 - q.back());
@@ -62,6 +67,7 @@ int main(int argc, char** v) {
         q[h] = w; h += d; st = u;
       }
       cnt[res < 0 ? 5 : res]++;
+      if (res == 4) keepHalt += rule;
       if (res == 4) {                                     // again, with the plain table
         long g = at; int r = A; bool ok = false;
         for (uint64_t m = 0; m < 1000000000ull && g >= 0 && g < (long)q0.size(); m++) {
@@ -74,6 +80,7 @@ int main(int argc, char** v) {
     }
     printf("  %-13s", part[z]);
     for (int j = 0; j < 6; j++) printf(" %6.2f%%", 100. * cnt[j] / N);
+    printf("  rule kept by %ld pairs, %ld of them halt", keep, keepHalt);
     if (bad) printf("  NOT CONFIRMED %ld", bad);
     puts("");
   }

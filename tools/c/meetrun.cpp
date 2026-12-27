@@ -8,6 +8,8 @@
 //                                                      halts within 10^9 steps are repeated on a plain simulator
 //   ./meetrun MACHINE stages AC PT TENS N SEED PER SECONDS   for the machines of holdouts/halving-cascade: how often the
 //                                                      three places before a halt are met, per tenfold of steps (N = 0: in the run)
+//                                                      an argument more, log: each pair 00 1 00 made (B, the 80 cells left of it and 45 from there on,
+//                                                      size, clusters and gaps to the left) and each place met (1, 2, 3)
 //   ./meetrun MACHINE soup STEPS N SEED MODE G         N random tapes: 2 to 9 separators, gaps up to 2G cells, head at the
 //                                                      left end in state E (MODE 0: all separators 00; 1: 00 and 11 mixed)
 //
@@ -113,10 +115,12 @@ struct Piece {
   int st3[3] = {0, 0, 0};  // times the watched places were met (watch)
   vector<int> w;      // clusters left behind
   vector<int> a, b;   // their first and last cells
+  vector<string> log; // what logPairs prints
 };
 // Places to count, for the machines of holdouts/halving-cascade (MACHINE:ac, the two states a and c of the core): S1 = c> 0 1 0 0,
 // S2 = a> 1 1 1 0 0, S3 = a> 1 0 0, each with a 1 somewhere further right.
 static int watchA = -1, watchC = -1;
+static bool logPairs = false;  // print the places, and where a pair 00 1 00 is made: a> 1 0 1 0 0 with a 1 further right
 static int watched(const vector<char>& t, int p, int s, bool rb) {
   int n = t.size(), k = -1;
   if (p + 5 >= n) return -1;
@@ -145,7 +149,18 @@ static Piece runPiece(vector<char>& t, int L, int R, int p, int s, bool lb, bool
     if (p < 2 || p > n - 3) { q.kind = EDGE; q.edge = p >= 2; return q; }
     int c = (unsigned char)t[p];
     if (N[s][c] < 0) { q.kind = HALT; q.steps = k; q.from = p; return q; }
-    if (watchA >= 0) { int z = watched(t, p, s, rb); if (z >= 0) q.st3[z]++; }
+    if (watchA >= 0) { int z = watched(t, p, s, rb); if (z >= 0) q.st3[z]++;
+      if (logPairs) {
+        if (z >= 0) q.log.push_back(string(1, '1' + z));
+        if (s == watchA && p > 80 && p + 7 < n && t[p] && !t[p + 1] && t[p + 2] && !t[p + 3] && !t[p + 4]) {
+          bool one = !rb;
+          for (int x = p + 5; x < n && !one; x++) one = t[x];
+          string e = "B ";
+          for (int x = p - 80; x < p + 45 && x < n; x++) e += char('0' + t[x]);
+          if (one) q.log.push_back(e);
+        }
+      }
+    }
     t[p] = W[s][c];
     p += D[s][c];
     s = N[s][c];
@@ -201,6 +216,17 @@ static void add(Tape& T, LL n) {
   if (T.size < 1e36L) T.steps += n;
 }
 static string haltWord;
+static void show(const Tape& T, const vector<string>& log) {
+  for (const string& e : log) {
+    printf("%s %.3Lg", e.c_str(), T.size);
+    if (e[0] == 'B') {
+      printf(" |");
+      for (int j = T.i; j >= 0 && j > T.i - 25 && j + 1 < (int)T.gap.size(); j--)
+        printf(" %s:%s", str(T.gap[j + 1]).c_str(), word[T.cl[j]].substr(0, 3000).c_str());
+    }
+    puts("");
+  }
+}
 // The last meetings, to find a cycle.  When the last P meetings repeat the P before them (same clusters, sides, states), every
 // gap has changed by a fixed amount.  If these are multiples of the travel period, the next P meetings are the same again, as
 // long as every gap has room for the meetings (need); so many cycles can be made at once.
@@ -337,6 +363,7 @@ static bool step(Tape& T) {  // false: halts
     T.s = travel(q.st, q.rd, q.out, dist);
     T.flip = q.flip;
     for (int z = 0; z < 3; z++) T.seen[z] += q.st3[z];
+    if (logPairs) show(T, q.log);
     add(T, (LL)q.steps + dist);
   };
   if (q.kind == EXIT && (lb || CTX - q.lo <= T.gap[i]) && (rb || q.hi - (CTX + len - 1) <= T.gap[i + 1])) {
@@ -353,6 +380,7 @@ static bool step(Tape& T) {  // false: halts
     T.s = travel(q.st, q.rd, q.out, dist);
     T.flip = q.flip;
     for (int z = 0; z < 3; z++) T.seen[z] += q.st3[z];
+    if (logPairs) show(T, q.log);
     add(T, (LL)q.steps + dist);
     return true;
   }
@@ -567,6 +595,7 @@ static int run(int c, char** v) {
     LL pt = (LL)strtold(v[3], 0);
     int tens = atoi(v[4]), n = atoi(v[5]), seed = atoi(v[6]), per = atoi(v[7]);
     double tl = atof(v[8]), t0 = now();
+    logPairs = c > 9;
     vector<array<ll, 5>> tab(40);
     Tape T0 = start();
     while (n && T0.steps < pt) if (!step(T0)) return puts("halts"), 0;
