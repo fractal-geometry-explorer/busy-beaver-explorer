@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "progress",
+ "title": "A ternary counter: no halt in 10^2,000 steps, proved",
+ "text": "Halting of this machine was already proved equal to halting of an explicit counter model. A fast program for that model is now proved right in Lean and runs it for about 16,000,000 rounds: no halt in the first 10^2,000 steps. Before, only a Python run to 10^292 steps existed. The program also reaches the state of round 49,669 from blank tape, so the older theorem that the charged pair made there never causes a halt no longer rests on a Python program. The machine stays open.",
+ "rests": "Lean kernel for the program; the runs use native_decide (compiled evaluation, about six minutes)",
+ "machines": [
+  "1RB1RF_1LC0RE_1RD0LC_0LB0RA_1LD1RD_1RB---"
+ ]
+}

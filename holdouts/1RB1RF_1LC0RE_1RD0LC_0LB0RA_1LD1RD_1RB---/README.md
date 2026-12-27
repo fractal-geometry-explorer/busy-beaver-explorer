@@ -468,9 +468,9 @@ halt.** The zero-feed run above showed this only as far as about round 9·10^108
   skips, 336 jumps, 360 single bounces) end at `[(1, 0)]` with the budget used exactly. The kernel evaluates them in
   8 segments of 100 moves (`Seg49669_*.lean`, about 2 minutes and 4 GB each at most) between checkpoints written by
   `py/budget.py` (`Ckpt49669.lean`).
-- **Trusted link.** The state of round 49,669 (`Data49669.lean`: N0 = 2, the block (2, X0), the 213 groups S0) comes
-  from `py/skip.py`, the round-skipping simulator checked against the exact model, not from a Lean run from blank
-  tape. `old_charge_49669` itself holds for any list ending in a block of length at least `X0` followed by `S0`.
+- **Trusted link.** The state of round 49,669 (`Data49669.lean`: N0 = 2, the block (2, X0), the 213 groups S0) came
+  from `py/skip.py`, the round-skipping simulator checked against the exact model. Since 27 December Lean reaches it from blank
+  tape (`reaches_49669`, next section). `old_charge_49669` itself holds for any list ending in a block of length at least `X0` followed by `S0`.
   Axioms: propext, Classical.choice, Quot.sound.
 
 What this does not decide: the residue-2 charge made in the A phase of round 16,952,683,091 sits at the front, in the
@@ -478,6 +478,29 @@ What this does not decide: the residue-2 charge made in the A phase of round 16,
 makes a third charge is also open.
 
     python3 holdouts/1RB1RF_1LC0RE_1RD0LC_0LB0RA_1LD1RD_1RB---/py/budget.py write   # B0 < X0, the data files (2 s)
+
+## A fast run in Lean: no halt in 10^2,000 steps (27 December 2026)
+
+**The program (`lean/Fast.lean`).** The list of groups is kept in two parts. `A` holds the groups at the front, as they are. `cs` holds the groups
+behind them that last for many rounds. For these only the length at some round, the number `K` of rounds since then and the value `R` shown by the digits are
+kept, because a group with q ≥ 1 groups behind it loses exactly 3^q per round. A move is a jump to the last value of the counter before a group of `A` runs
+out (`low`, `jmp`), the bounce in which that group runs out and the next one joins the group before it (`merge`), the end of a round (`rend`, three
+bounces), or a group moved from one part to the other. `A` has one or two groups most of the time, so a round costs about 3.5 moves, whatever
+the length of the list.
+
+**Proved (`lean/FastOk.lean`, kernel).** `step1_ok`: every move is a run of the machine, for every state. `front_le`: a front block of n words
+`1110` takes at least n steps from blank tape. Together (`far_ok`): if the program runs k moves without an answer `none` and ends with a front block of at least B
+words, the machine does not halt in its first B steps.
+
+**Results.**
+
+- `no_halt_kernel`: no halt in the first 10^20 steps (kernel).
+- `no_halt_long` (`lean/FastLong.lean`, native_decide, about six minutes): **no halt in the first 10^2,000 steps**. These are 55,978,050 moves and about 16,000,000
+  rounds, with 4,192 groups at the end. The trusted run of `py/model.py far` had 332,875 rounds, about 10^292 steps, in 15 minutes; this program needs 3 seconds for them.
+- `reaches_49669` (`lean/Link49669.lean`, native_decide, one second): the machine reaches the state of round 49,669 in `Data49669.lean` from blank tape. So
+  `round49669_harmless` is about the machine's own run, and `halts_iff_49669` holds: the machine halts from blank tape iff the model halts from that state.
+
+The runs of `py/cycle.py` to round 19,437,497,185 go further and stay trusted.
 
 ## Pages
 
