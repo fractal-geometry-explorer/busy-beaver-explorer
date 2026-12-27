@@ -101,6 +101,28 @@ Any single block can shrink to length 1, and the windows lose which neighbours s
 Both programs were compared with direct simulation (state and number of 1s): `domains` at its first 300,000 events, an
 earlier copy at 3,000,000; `recursion` at four times up to 1e9 steps.
 
+## The right end is a settled base-3 counter (27 December 2026)
+
+Measured, not proved (`DUMP=1 c/domains.cpp` to 10^11 steps, 155,484 trips from the right end; `py/settle.py`). At the end of
+each trip, list the blocks left of the head, nearest first (sometimes a block of length 2 stands in front and shifts the list by one):
+
+    trip 155,476:  138220  23054  18  49  94  161  216  658  9921  599  3031  1855 ...
+
+* **Two blocks grow.** The first gains exactly 24 cells and the second 4 cells every 27 trips (648 and 108 every 729), at
+  every trip from 20,000 on.
+* **Behind them, a counter with blocks of fixed size.** Block k (k = 3, 4, ...) repeats exactly, length for length, with
+  period 27, 243, 729, 2,187, 6,561, 19,683, 59,049 trips for k = 3 to 9. Its length only wiggles by a few cells as the
+  borders move (block 3: 18 to 30; block 4: 41 to 54; block 5: 81 to 97); it does not grow.
+* **The counter settles one block at a time.** Blocks 3 to 6 repeat from the start, block 7 from trip 7,941, block 8 from
+  20,700, block 9 from 83,313; blocks 10 and 11 had not settled by trip 155,484. Each new block settles at about the time
+  the counter first reaches it.
+* **Settled blocks are long.** The shortest settled block is 18 cells, while a halt needs three neighbouring blocks with a
+  sum of 7 or so (`halts_of_third` above). Further left the tape is the old irregular heap, with blocks of 7, 11, 12 cells.
+
+So the halting question is about the counter's frontier, where its deep trips (the ruler's "7 or more blocks") reach into
+the old heap. A proof could go in two steps: the settled counter for every tape beyond it (as the driver of
+[`halving-cascade`](../halving-cascade/README.md), section 6), then what a deep trip does to the heap.
+
 ## Deciders tried (F11, 13 November 2026)
 
 None closes. Each reaches a halting configuration in its abstraction, which says nothing about halting.

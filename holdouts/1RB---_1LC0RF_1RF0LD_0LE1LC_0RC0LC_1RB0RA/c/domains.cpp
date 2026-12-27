@@ -1,6 +1,7 @@
 // 1RB---_1LC0RF_1RF0LD_0LE1LC_0RC0LC_1RB0RA as a list of blocks, and the base-3 ruler of its right-end trips.
 //   g++ -O2 -o domains domains.cpp && ./domains 1e11        ruler check (25 s)
 //   ./domains 1e9 300000                                    also print "step state ones" after each of the first events
+//   DUMP=1 ./domains 1e11 > d.txt                           also print "T trip |l| |r| (12 blocks nearest the head on the left) | (4 on the right)" at every trip; FULL=1 prints all of l every 20,000 trips
 // A block is a maximal alternating stretch 0101...; two neighbouring blocks meet in 00 or 11.  Each event below is
 // proved for every length by a few machine steps, so a long block costs one event.  Blank tape is blocks "0" of length 1.
 // A trip = the head has been 30 or more cells from the right end and is back within 14 of it (in state B).  Trip i = 9q+s,
@@ -48,6 +49,7 @@ int main(int argc, char **argv) {
       int b = ruled ? v + 1 : 0; if (b >= LV) b = LV - 1;
       tot[b]++;
       if (far ? passed < 7 : passed != want) { bad[b]++; last[b] = trip; }
+      if(getenv("DUMP")){printf("T %lld %zu %zu",trip,l.size(),r.size());int ZZ=getenv("FULL")&&trip%20000==0?(int)l.size():12;for(int z=0;z<ZZ&&z<(int)l.size();z++)printf(" %lld",l[l.size()-1-z].n);printf(" |");for(int z=0;z<4&&z<(int)r.size();z++)printf(" %lld",r[r.size()-1-z].n);printf("\n");}
       trip++; low = l.size();
     }
     if (right) {

@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "analysis",
+ "title": "1RB---_1LC0RF_1RF0LD_0LE1LC_0RC0LC_1RB0RA: the right end is a settled base-3 counter",
+ "text": "Behind two growing blocks, the right end of 1RB---_1LC0RF_1RF0LD_0LE1LC_0RC0LC_1RB0RA is a base-3 counter whose blocks keep fixed lengths and repeat exactly once the counter has reached them, one block at a time. Settled blocks are at least 18 cells long, so a halt would have to start at the counter's frontier in the old part of the tape. Measured over 10^11 steps; the machine stays open.",
+ "rests": "trusted computation",
+ "machines": [
+  "1RB---_1LC0RF_1RF0LD_0LE1LC_0RC0LC_1RB0RA"
+ ]
+}
