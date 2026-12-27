@@ -137,6 +137,30 @@ def passes_to_exit(body):
     return r
 
 
+def inv(s, r):
+    """Arrivals a plain digit in state s needs to pass on r carries (`inv` in lean/Clock.lean)."""
+    if r <= 0:
+        return 0
+    o = r % 2
+    return {'a': 2 * r - o, 'd': 2 * r - 1 if o else 2 * r - 2, 'c': 2 * r if o else 2 * r - 1,
+            'b': 2 * r + 1 if o else 2 * r}[s]
+
+
+# the two (ghost state, lead) pairs of each digit kind (`Ga` ... `Gf` in lean/Clock.lean): G(R) = inv(ghost, R + lead)
+KINDS = {'a': [('b', -1), ('d', 0)], 'b': [('a', 0), ('c', 0)], 'c': [('b', -1), ('d', 0)],
+         'd': [('a', -1), ('c', -1)], 'f': [('b', -1), ('d', 0)]}
+
+
+def potential(body):
+    """The potential of lean/Clock.lean with the better bit for each digit: `run_pot` proves that the next
+    potential - 1 passes stay inside the body."""
+    R = 1
+    for t in body:
+        if isinstance(t, str) and t in KINDS:
+            R = max([R] + [inv(v, R + d) for v, d in KINDS[t]])
+    return R
+
+
 # ---- checks -------------------------------------------------------------------------------------------------------
 G = {'a': (2, 5), 'b': (2, 1), 'c': (3, 4), 'd': (4, 3), 'f': (3, 5), 'w': (2, 3)}
 
@@ -173,8 +197,8 @@ def check():
         cases.append((body, random.choice(['', '0101'])))
     out = subprocess.run([fast(), '-frames'], input='\n'.join(frame(b, y, 10 ** 7) for b, y in cases) + '\n',
                          capture_output=True, text=True).stdout.split()
-    bad = [(b, y, o) for (b, y), o in zip(cases, out) if o != str(passes_to_exit(b))]
-    print('random bodies: %d of %d exact' % (len(cases) - len(bad), len(cases)))
+    bad = [(b, y, o) for (b, y), o in zip(cases, out) if o != str(passes_to_exit(b)) or potential(b) > int(o)]
+    print('random bodies: %d of %d exact, Lean potential below it in all' % (len(cases) - len(bad), len(cases)))
     for b, y, o in bad[:5]:
         print('  MISS', o, passes_to_exit(b), y, b)
     return not bad and len(out) == len(cases)
@@ -206,11 +230,11 @@ def real():
                 continue
             w = line.split('|')[0].split(); t = int(w[1]); v = list(map(int, w[3:]))
             gs = [tuple(v[i:i + 3]) for i in range(0, len(v), 3)]
-            T = passes_to_exit(body_of(gs)); nxt = ovf - t + 1
-            good = T <= nxt
+            b = body_of(gs); T = passes_to_exit(b); P = potential(b); nxt = ovf - t + 1
+            good = P <= T <= nxt
             ok &= good
-            print('%s pass %-9d next overflow after %-9d passes; formula %-9d %s' % (
-                S, t, nxt, T, 'exact' if T == nxt else ('lower bound' if good else 'WRONG')))
+            print('%s pass %-9d next overflow after %-9d passes; formula %-9d %-11s Lean potential %d' % (
+                S, t, nxt, T, 'exact' if T == nxt else ('lower bound' if good else 'WRONG'), P))
     return ok
 
 

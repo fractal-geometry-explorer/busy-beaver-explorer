@@ -1,0 +1,14 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "proof",
+ "title": "Lean bounds the passes left in a shared counter",
+ "text": "For the four holdouts that follow the table of 1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RD---_0RC0LA, Lean now proves the counter's pass on tokens (runs, walls, plain and fused digits) and a potential that each pass lowers by at most one, so a body with potential P keeps the carry inside for P &minus; 1 passes; without walls it is the exact clock. It is the first of three steps towards showing the old tape is used up before each overflow. All four stay open.",
+ "rests": "Lean kernel",
+ "machines": [
+  "1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RD---_0RC0LA",
+  "1RB0RE_1LC0RA_0LD1LB_1LA1LF_0LB0RD_0LB---",
+  "1RB---_0RC1RA_1RD1RF_1LE0LF_1RB0LD_0RE0LC",
+  "1RB0LD_0RC1RA_1RD1RF_1LA0LE_0RA0LC_0RA---"
+ ]
+}

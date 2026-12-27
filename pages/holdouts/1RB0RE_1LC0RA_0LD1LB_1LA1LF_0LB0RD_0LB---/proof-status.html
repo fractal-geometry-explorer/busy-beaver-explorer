@@ -150,6 +150,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>The token pass is defined at every pass whose groups are well formed and whose old tape reads as tokens after its first cell, and every pass keeps both properties. The one exception is the overflow, when the carry runs through every group: there the old tape must also read as tokens from its first cell. So neither machine of the pair halts if that holds at every overflow. In 600 million passes from each start there are 14 overflows, and at each the old tape is blank or 0101.</p>
         <p class="where"><code>step_ok</code>, <code>never_halt_A_ovf</code>, <code>holdouts/1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RD---_0RC0LA/lean/Close.lean</code></p>
       </div>
+      <div class="card">
+        <h3>Lean bounds the passes left in the counter</h3>
+        <p>On a counter body made of runs, walls and digits (plain or fused), Lean proves the token pass is exactly the machine's group pass, and gives a potential that every pass lowers by at most one: from a body with potential P, the next P &minus; 1 passes stay inside the body. Without walls the potential is the exact clock. On the run from blank tape it is within 0.3% of the exact count for start A. This is the first of three steps towards showing the old tape is used up before each overflow.</p>
+        <p class="where"><code>run_clock</code>, <code>run_pot</code>, <code>lean/Clock.lean</code> in the folder of <code>1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RD---_0RC0LA</code></p>
+      </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
     <div class="cards">

@@ -461,6 +461,28 @@ when it takes in an old digit and otherwise drops by one per pass; (3) after tak
 run before the next one. None of the three is proved yet; (1) needs the pass rules of 7 December for all run lengths,
 (3) needs a bound on the old runs, which grow by at most about one copy per cycle of the digit above them.
 
+### The clock in Lean (27 December 2026)
+
+`lean/Clock.lean` (kernel) proves the first of the three steps, in two forms. Tokens: runs of W, walls `2.3`, the
+digits a, b, c, d, fused digits `3.5`, and `ca = 3.7` (what `d W0 b` becomes: a c with an a below it). `tc` / `atc`
+is the pass on tokens, and `core_tc` / `core_atc` prove it is exactly what the group pass does to the tokens followed
+by any groups `top`; with the end (old tape blank or `0101`, alternating) it is exactly `spass` (`spass_sstep`,
+`spass_asstep`).
+
+- **Without walls the clock is exact**: `clock` composes the explicit inverses of the digits, every pass lowers it by
+  exactly one (`clock_sstep`), and from a body with clock T the next T - 1 passes stay inside the body
+  (`run_clock`).
+- **With walls, a potential**: a digit that may fuse at any b-arrival never passes on more carries in m arrivals than
+  a plain digit does in m + 1. Following that plain digit as a ghost gives ten digit kinds, closed under arrivals
+  whether or not the digit fuses; the potential `Φ` composes their ghost inverses (and at least the carries asked
+  for). Every pass lowers `Φ` by at most one (`pot_asstep`), so from a body with potential Φ the next Φ - 1 passes stay
+  inside the body (`run_pot`). With the better kind for each digit it is within 0.3% of the exact clock on start A
+  (94,653,835 against 94,867,321 at pass 20,000) and 15 to 40% below it on start E (`counter_time.py real` prints
+  both).
+
+Left for step 1: the left part above the body (`2.4`, `3.3`, `3.6`, `2.6`, `1.4`), which here is simply `top`. Steps 2
+and 3 are about the epoch start, where the end reads a long old tape instead of blank or `0101`.
+
 ## Does it halt?
 
 The only halt is E reading 1, and E is entered only from D reading 1 (D1 = 1RE): the machine stops exactly when the
@@ -508,7 +530,9 @@ applies whole sweeps symbolically, so that the run can go beyond 10^11.
 - `lean/Turns.lean`: the turns are always defined on good groups (`spass_total`, `never_halt_A''`).
 - `lean/Close.lean`: `spass` is stuck only at an overflow whose old tape does not read as tokens.
 - `py/counter_time.py`: the counter's time to the next carry off the top, as a formula of the group list, checked
-  against `xpass_fast -frames` and the runs from blank tape.
+  against `xpass_fast -frames` and the runs from blank tape, and the potential of `lean/Clock.lean`.
+- `lean/Clock.lean`: the pass on counter tokens, the exact clock without walls (`run_clock`) and the potential with
+  walls (`run_pot`).
 - `lean/Union.lean`, `lean/Link.lean`, `lean/Start.lean`: the shared table, the four machines that follow it, the start from
   blank tape; `py/xpass_fast.cpp`, `py/xpass_fast_check.py`: the pass compiled (`-frames` runs given frames to their
   overflow, `-at` prints frames), and its comparison with `py/xpass.py`.
