@@ -201,11 +201,27 @@ and needs no proof. The automata have the same size as those of `c/zone_stack.cp
 
 Both evaluations use `native_decide`, so they trust Lean's compiler (`lean/check_big.sh`, about 8 and 2 minutes). `lean/check.sh` has D = 30 and 200 rounds.
 
+## A learned rule does not close (27 December 2026)
+
+A finite rule (DFA) that accepts every reachable zone, rejects every zone that halts next and is kept by every round would be a proof. `c/learn_rule.cpp`
+looks for one: it merges the states of a tree of examples (5,000 zones the machine builds, 4,000 zones that halt), draws 2,000 random zones the rule
+accepts, and rejects from then on those that lead to a halt within 6 rounds, or whose next zone the rule does not accept while the automaton for D = 160
+cannot build them. Then it learns again.
+
+- **Halting zones are easy to tell apart at first.** 14 states (reading from the left) or 23 (from the right) separate the examples and accept more than 99% of
+  1,250 built zones that were not used for learning.
+- **The rule does not settle.** After 41 and 46 repetitions the rule had 80 and 51 states, a third to a half of the rounds still left it (between 13% and
+  74% over the run), and 2 to 29% of the drawn zones still led to a halt.
+- Counting zones with no known halt as allowed instead made the rule grow faster: 160 states after 7 and 10 repetitions.
+
+So there is no sign of a small rule of this kind. This is a trial by sampling, not a proof that none exists.
+
 ## For later
 
 Stopped at: the round map is computed and each round used in the search is proved, but no reachable halting zone is known. Next steps:
 
-1. Look for a property that every string readable from the right end has and every halting one lacks.
+1. Look for a property that every string readable from the right end has and every halting one lacks. Finite rules on blocks were tried (above) and do not
+   settle; inner runs of 2s are scaled by about 3/2 in a round, so a rule may have to follow their lengths.
 2. Raise D in Lean to 220, the bound the C++ search reached (about four times the work of 160).
 3. Classes of blocks (runs of 2s of any length, long blocks modulo 3m) in the proved round, so that a finite list could close.
 

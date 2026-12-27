@@ -261,6 +261,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>A random walk among zones that halt in the next round collected 146,064 of them; the shortest has 68 cells. None is known to be reachable, but some are close: 3 lack only a longer run of <code>11</code> blocks in front of an ending the machine builds, and 156 lack one other block. The machine can build an ending of 122 cells that halts behind another left part, so no rule about the last 122 cells alone can prove that it never halts.</p>
         <p class="where"><code>c/halting_zones.cpp</code>, <code>c/zone_stack.cpp</code>; README, &ldquo;Halting zones against reachable zones&rdquo;</p>
       </div>
+      <div class="card">
+        <h3>A learned finite rule for the zones does not close</h3>
+        <p>A program learns a finite automaton that accepts zones the machine builds and rejects zones that halt, then corrects it with random zones. At first 14 to 23 states are enough and more than 99% of unseen built zones are accepted. But after more than 40 corrections a third to a half of the rounds still lead out of the rule, so it is no proof and shows no sign of becoming one.</p>
+        <p class="where"><code>c/learn_rule.cpp</code>; README, &ldquo;A learned rule does not close&rdquo;</p>
+      </div>
     </div>
     <h3><span class="tag t-open">open</span> Open</h3>
     <div class="cards">
