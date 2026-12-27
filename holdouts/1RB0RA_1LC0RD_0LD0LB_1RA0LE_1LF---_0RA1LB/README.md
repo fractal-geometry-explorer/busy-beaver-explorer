@@ -71,6 +71,8 @@ Open.
 **Lean (native_decide)** (`lean/Reach.lean`, written by `py/gen_reach.py`):
 - `reach_16718`: blank tape reaches `cyc 32 R0` (X = 64) after 16,718 steps.
 - `phase_end_29508`: five cycles later, at step 29,508, it is `cyc 2 ((10)^75 R0)`.
+- `tools/lean/far/Runs.lean` (the run on blocks of 12 cells of `tools/lean/TM/CarryRun.lean`): **no halt in the first 10^17 steps**
+  (27 December 2026, was 10^13; about 11 minutes with compiled code, `python3 tools/lean/far/check.py --redo 1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LF---_0RA1LB`).
 
 The bounded runs of `lean/Blank.lean` (no halt in 10^7 steps) are as generated.
 
