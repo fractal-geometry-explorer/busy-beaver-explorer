@@ -24,7 +24,7 @@
   "target": "regular",
   "model": "A chain of base-4 units; the only way to the halt is a leftward sweep meeting a gap of exactly four 0s (Lean), and every block erased is odd and every gap B met is odd (never 4), with the head keeping a fixed parity per state: a parity invariant, not a coincidence of large numbers.",
   "proof": "The decoded run has no random element: the halting configuration is excluded by the shape of the run, so a proof needs the shape as an invariant (a closed set or an induction on the decoded rules).",
-  "basis": "status claims 'The halting pattern' (Lean) and 'The rules against the run' (7.1*10^8 passes, gaps 1, 3, 5, 7, 11, 17, 55, over 59, never 4); counter jumps to 1.37*10^15 steps without a halt",
+  "basis": "status claims 'The halting pattern' (Lean) and 'The rules against the run' (7.1*10^8 passes, gaps 1, 3, 5, 7, 11, 17, 55, over 59, never 4); counter jumps to 1.37*10^15 steps without a halt; exact macro run (12-cell blocks) to 1.57*10^20 steps without a halt",
   "confidence": "medium"
  },
  "claims": [
@@ -54,9 +54,9 @@
   },
   {
    "level": "trusted",
-   "title": "No halt in the first 2.48&times;10<sup>15</sup> steps (exact macro run)",
-   "text": "A macro simulator (blocks of 6 cells, long runs of equal blocks crossed in one go; exact: every macro step is a run of the machine, counted step for step) ran from blank tape to step 2,482,693,369,154,826 without a halt (the run stopped there because the tape no longer compresses into few enough runs of blocks). At this block size it gives the same state, head position and tape as the direct simulator after 2,000,009,883 steps. This is a bounded run and says nothing about later steps.",
-   "where": "<code>python3 holdouts/1RB0LB_1RC0LA_1LB0RD_1RE1RD_1RB1RF_1LA---/py/deep.py run 240</code>, <code>verify</code>; <code>holdouts/1RB0LB_1RC0LA_1LB0RD_1RE1RD_1RB1RF_1LA---/data/deep.json</code>"
+   "title": "No halt in the first 1.57&times;10<sup>20</sup> steps (exact macro run)",
+   "text": "A macro simulator (blocks of 12 cells, long runs of equal blocks crossed in one go; exact: every macro step is a run of the machine, counted step for step) ran from blank tape to step 157,379,820,255,188,678,443 without a halt, in 7 minutes. At this block size it gives the same state, head position and tape as the direct simulator after 100,028,764 and 2,000,009,877 steps. The run goes through the first overflow, the nested counters and the crush of the chain at 1.372&times;10<sup>15</sup> steps. (With 6-cell blocks the same simulator stopped at 2.48&times;10<sup>15</sup>, when the tape no longer compressed.) This is a bounded run and says nothing about later steps.",
+   "where": "<code>holdouts/1RB0LB_1RC0LA_1LB0RD_1RE1RD_1RB1RF_1LA---/c/msim.c</code> with K = 12 (command in the README section &ldquo;Deep exact run&rdquo;); checked with <code>verify_one</code> of <code>holdouts/1RB0LB_1RC0LA_1LB0RD_1RE1RD_1RB1RF_1LA---/py/deep.py</code>"
   },
   {
    "level": "heuristic",
@@ -121,7 +121,7 @@
   {
    "level": "trusted",
    "title": "Counter jumps through the first overflow, to 1.372&middot;10<sup>15</sup> steps",
-   "text": "The run is computed round by round with symbolic wall counts and closed-form counter jumps. Every kind of round a jump uses is checked symbolically before the jump. Over 150,000 rounds, to step 182,496,543,407, it agrees with direct simulation in tape and step count. The first top-level overflow is at step 1,368,863,940,823,250: the young walls become blocks of 1s, and these are erased into blank stretches. New counters then grow in front of the stretches, of 2,464 to 2,538,650 cells and then 40,619,638 cells. There is no halt up to step 1,372,272,966,263,488. The next deciding event is the crush of the whole 21-unit chain into blocks of 1s, which this engine cannot yet run symbolically. This run does not raise the exact bound of 2.48&middot;10<sup>15</sup>.",
+   "text": "The run is computed round by round with symbolic wall counts and closed-form counter jumps. Every kind of round a jump uses is checked symbolically before the jump. Over 150,000 rounds, to step 182,496,543,407, it agrees with direct simulation in tape and step count. The first top-level overflow is at step 1,368,863,940,823,250: the young walls become blocks of 1s, and these are erased into blank stretches. New counters then grow in front of the stretches, of 2,464 to 2,538,650 cells and then 40,619,638 cells. There is no halt up to step 1,372,272,966,263,488. The next round is the crush of the whole 21-unit chain into blocks of 1s, which this engine cannot run symbolically; the 12-cell macro run passes it without a halt (claim above).",
    "where": "<code>python3 py/units.py test 3e8 300 150000</code>; <code>python3 py/units.py drun 3e8 3600 1000000 CKPT</code> (21 November 2026)"
   },
   {
@@ -139,7 +139,7 @@
   {
    "level": "open",
    "title": "Does it halt from blank tape?",
-   "text": "Missing: the top-level overflows. By the odd-run result the machine cannot halt while the head stays more than two blocks away from the right end of the tape, and it gets there only when a carry runs out of the whole chain of units: last at step 193,765,310, next at about 1.37&middot;10<sup>15</sup> according to the counter engine. That overflow leaves blank stretches (the first has 2,464 zeros, an even run) with new counters in front of them, so the odd-run invariant has to be restarted after it, with a blank stretch as the new left end. The rules of a whole round through a chain of units of any length (digit phases, the carry, the overflow) are still the way to it.",
+   "text": "Missing: the top-level overflows. By the odd-run result the machine cannot halt while the head stays more than two blocks away from the right end of the tape, and it gets there only when a carry runs out of the whole chain of units: last at step 193,765,310, next at about 1.37&middot;10<sup>15</sup> according to the counter engine. That overflow leaves blank stretches (the first has 2,464 zeros, an even run) with new counters in front of them, so the odd-run invariant has to be restarted after it, with a blank stretch as the new left end. The rules of a whole round through a chain of units of any length (digit phases, the carry, the overflow) are still the way to it. <b>27 December 2026.</b> The exact macro run now reaches 1.57&middot;10<sup>20</sup> steps (12-cell blocks), past the crush of the chain that the round engine could not run. A counter that meets the far end of its blank stretch was tried with the real tape found beyond the last stretch: no halt for either parity of the stretch length.",
    "where": ""
   }
  ],

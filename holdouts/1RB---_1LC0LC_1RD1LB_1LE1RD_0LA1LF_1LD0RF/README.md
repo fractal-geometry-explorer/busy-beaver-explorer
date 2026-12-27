@@ -102,9 +102,17 @@ start, 79 right), 32,888 ones.
 
 ## Deep exact run
 
-No halt in the first 2.48x10^15 steps: the macro simulator `holdouts/1RB0LB_1RC0LA_1LB0RD_1RE1RD_1RB1RF_1LA---/c/msim.c` with blocks of 6 cells ran
-from blank tape to step 2,482,693,369,154,826 (the run stopped there because the tape no longer compresses into few enough runs of blocks). It is exact, and at this block size it agrees with the
-direct simulator after 2,000,009,883 steps (`python3 holdouts/1RB0LB_1RC0LA_1LB0RD_1RE1RD_1RB1RF_1LA---/py/deep.py run 240`, then `verify`).
+No halt in the first 1.57·10^20 steps (27 December 2026): the macro simulator `holdouts/1RB0LB_1RC0LA_1LB0RD_1RE1RD_1RB1RF_1LA---/c/msim.c`
+with blocks of **12** cells ran from blank tape to step 157,379,820,255,188,678,443 in 7 minutes. It is exact (every
+macro step is a run of the machine, counted step for step), and at this block size it gives the same state, head
+position and tape as the direct simulator `tools/c/tmrun.c` after 100,028,764 and 2,000,009,877 steps
+(`verify_one` of `py/deep.py` in that folder). The earlier run with blocks of 6 cells stopped at 2.48·10^15 because
+its tape no longer compressed; with 12-cell blocks the walls `(110101)^n`, `(101011)^n` and the long stretches of
+`011111` and `1` compress, so the run goes through the first overflow (1.369·10^15), the nested counters and the crush
+of the chain (1.372·10^15, see below) and far beyond. This is a bounded run and says nothing about later steps.
+
+    gcc -O2 -o msim holdouts/1RB0LB_1RC0LA_1LB0RD_1RE1RD_1RB1RF_1LA---/c/msim.c
+    ./msim 1RB---_1LC0LC_1RD1LB_1LE1RD_0LA1LF_1LD0RF 12 1e36 - 0 r 420     # last line: END ms=... STEPS state | tape
 
 ## Pages
 
@@ -153,6 +161,16 @@ compared with the records; the counts must stay at or above the symbolic thresho
   - This is the crush of the whole chain into blocks of 1s, and it is the next deciding event. Going on needs
     symbolic rules for a wall turning into a block of 1s (`(101011)^n -> 1^(6n)`) and for the C/B sweep over
     `1^n`.
-- **The step bound is unchanged.** The exact bound stays at 2.48·10^15 from the macro run above. The engine's
+- **The crush is passed** (27 December 2026). The round engine was run again to this round (`drun`; it reproduces
+  the stretches and the counter eating into the stretch of 2,538,650 cells, then crosses the 978,274-cell stretch at
+  1,372,272,818,760,694). The macro run with 12-cell blocks (section "Deep exact run") goes through this round and
+  on to 1.57·10^20 steps without a halt. So the crush is not where the question sits any more.
+- **A counter meeting the far end of its stretch.** A fresh counter from blank tape with a single block of 1 to 7
+  cells placed Z cells to its left halts only for Z ≤ 250 (Z = 9, 24, 98 to 108, 223 to 250); for Z from 251 to
+  3,000 it runs through the block. Its left end grows 4 cells a round in a fixed pattern, so with arbitrary tape
+  beyond the stretch the outcome depends on Z only through its parity; random tape there often halts. The real tape
+  beyond the 978,274-cell stretch (a literal, then walls of `011111`), put in front of a fresh counter, gives no halt
+  for either parity of Z (runs of 3·10^8 and 2·10^9 steps).
+- **The step bound before this.** The exact bound was 2.48·10^15 from the 6-cell macro run. The engine's
   reach of 1.372·10^15 is below it. The jumps themselves are checked against direct simulation only up to
   1.8·10^11 steps; past that, exactness rests on the symbolic runs and the checks before each jump.

@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "bound",
+ "title": "1RB---_1LC0LC_1RD1LB_1LE1RD_0LA1LF_1LD0RF: no halt in 1.57·10^20 steps",
+ "text": "The exact macro simulator with 12-cell blocks instead of 6 runs from blank tape to 1.57·10^20 steps without a halt in 7 minutes (the old bound was 2.48·10^15). It agrees with the direct simulator at 2·10^9 steps and passes the crush of the counter chain at 1.372·10^15 that the round engine could not run. A counter meeting the far end of its blank stretch was also tried with the real tape beyond it: no halt. The machine stays open.",
+ "rests": "computation",
+ "machines": [
+  "1RB---_1LC0LC_1RD1LB_1LE1RD_0LA1LF_1LD0RF"
+ ]
+}
