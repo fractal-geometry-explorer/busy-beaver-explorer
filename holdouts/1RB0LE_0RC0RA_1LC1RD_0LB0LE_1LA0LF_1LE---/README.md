@@ -59,6 +59,8 @@ in the wrong phase (mirrored for M2); no such configuration has been seen.
 | trusted | **No halt in the first 10^11 steps.** A plain C simulator (`longrun.c`, on `tools/c/tm.h`) runs 10^11 steps from blank tape without a halt; at the end the head has visited cells -877,871 to 302 and 439,047 cells hold a 1. | `holdouts/1RB---_1RC0RA_1LD0RB_0LE0LC_1RE1LF_0RD0RB/c/longrun.c` |
 | trusted | **Same rule table as 1RB---_1RC0RA_1LD0RB_0LE0LC_1RE1LF_0RD0RB.** Reflecting the tape and renaming the states turns this machine into `1RB---_1RC0RA_1LD0RB_0LE0LC_1RE1LF_0RD0RB`; this machine starts in the state that corresponds to C there. The two runs from blank tape are different orbits of the same rule table (they do not meet in the first 2·10^4 steps), with the same kind of behaviour. | README.md |
 | heuristic | **Frozen list, active front.** In the defect picture the walls far from the growing end stop moving while new ones are born at that end and slow down as they move inward. This is the shape of a counter-like process, with no visible drift toward a halting configuration. | the picture `defects.png` |
+| trusted | **No halt in the first 10^75 steps.** The run as a list of gaps with cycle jumps. | `tools/c/meetrun.cpp` |
+| kernel | **A tape of the same shape that halts.** Stretches `0 (10)^n` for n = 1, 3, 8, 32, 39, 12, head on the first cell in state E, halt after 23,062 steps. | `list_halts`, `lean/HaltingList.lean` |
 | open | **Does it halt from blank tape?** Not known. The marker dynamics on the list has not been reduced to a map. | README.md, Further work |
 
 Levels: kernel = checked by Lean's kernel; native = Lean with `native_decide`; trusted = a computation in this repository (C or Python) that is not formally verified; heuristic = an argument or an observation, not a proof.
@@ -73,6 +75,41 @@ at least 105,575 cells away (trusted, plain direct simulation,
 fixed end and even ones away from it, with all directions flipping when one is absorbed at the fixed end; see its
 README. A closed language for the fixed end alone cannot settle that machine (its window languages allow halts inside
 the tape), and the same is expected here.
+
+## The run as a list of gaps, to 10^75 steps (27 December 2026)
+
+`tools/c/meetrun.cpp` keeps the tape as a list of irregular spots and the lengths of the alternating background between them. What the head does at a spot
+depends only on the spot, the side and the state, so it is run once and remembered; and when the head repeats a cycle, all gaps change by fixed
+amounts, so many cycles are done at once. After the first steps almost every spot is a plain `00`: the tape is a list of odd gaps.
+
+**No halt in the first 10^75 steps.** The run uses 356 kinds of meeting in all, the last new one before 10^68 steps, and ends with 10,823 spots. Checked: the
+whole tape equals that of a plain simulator after 10^9 steps, and the list equals that of the same program without cycle jumps after 6·10^14 steps.
+
+**The shape of the list does not prevent a halt.** The tape made of stretches `0 (10)^n` for n = 1, 3, 8, 32, 39, 12, with the head on its first cell in state E, has
+only `00` spots, like almost all of the machine's own, and it halts after 23,062 steps (`lean/HaltingList.lean`, kernel). Of 1,500 random lists of 3 to 10 stretches with n up to 40, 14
+halt within 10^8 steps. A list halts when several spots meet at one place at the same time.
+
+**How likely is a halt?** The tape of the run at step 10^10, with every gap above 40 cells changed at random by an even number (each to between half and one and a
+half times its length), was followed for ten tenfolds of steps, 1,300 to 1,500 tapes for each of the three machines:
+
+| machine | tapes | halts |
+|---|---|---|
+| `1RB0LE_0RC0RA_1LC1RD_0LB0LE_1LA0LF_1LE---` | 1,500 | 9 |
+| `1RB---_1RC0RA_1LD0RB_0LE0LC_1RE1LF_0RD0RB` | 1,500 | 1 |
+| `1RB0RF_1LC0RA_0LD0LB_1RD1LE_0RC0RA_1RA---` | 1,300 | 6 |
+
+That is one halt in about 2,700 tenfolds of steps. Every halt within 10^9 steps was repeated on a plain simulator. From step 10^25 (first and third machine together)
+5 of 1,500 tapes halt within the next ten tenfolds, so the chance per tenfold there is about 0.03%, the same as before: it does not fall with the size.
+If the gaps of the real run behave like random ones, a halt would come after some thousands of tenfolds of steps, far beyond any run. That is
+an extrapolation, not a proof, and the gaps of the real run are not random: the run itself made about 65 tenfolds without a halt.
+
+```sh
+g++ -O3 -march=native -std=c++17 -o meetrun tools/c/meetrun.cpp
+./meetrun 1RB0LE_0RC0RA_1LC1RD_0LB0LE_1LA0LF_1LE--- check 1e9          # against a plain simulator
+./meetrun 1RB0LE_0RC0RA_1LC1RD_0LB0LE_1LA0LF_1LE--- run 1e75          # about a minute or two
+./meetrun 1RB0LE_0RC0RA_1LC1RD_0LB0LE_1LA0LF_1LE--- tapes 1e10 1e20 1500 21 2
+./meetrun 1RB0LE_0RC0RA_1LC1RD_0LB0LE_1LA0LF_1LE--- soup 1e8 1500 1 0 40
+```
 
 ## Further work
 

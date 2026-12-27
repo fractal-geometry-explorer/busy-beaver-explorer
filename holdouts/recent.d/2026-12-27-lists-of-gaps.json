@@ -1,0 +1,13 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "structure",
+ "title": "Three machines as lists of gaps, to 10^75 steps",
+ "text": "1RB0LE_0RC0RA_1LC1RD_0LB0LE_1LA0LF_1LE---, 1RB---_1RC0RA_1LD0RB_0LE0LC_1RE1LF_0RD0RB and 1RB0RF_1LC0RA_0LD0LB_1RD1LE_0RC0RA_1RA--- share one table. Their tapes are lists of gaps, and a new simulator follows the lists to 10^75 steps without a halt (before: 10^29, 10^18 and 10^22). The shape of the list does not protect them: a list of six stretches of the same shape is proved in Lean to halt after 23,062 steps, and about 1 in 270 made-up tapes close to the real ones halts within ten tenfolds of steps. So a proof must use the lengths of the gaps. All three stay open.",
+ "rests": "Lean kernel for the halting list; the long runs and the counts are programs checked against plain simulation",
+ "machines": [
+  "1RB0LE_0RC0RA_1LC1RD_0LB0LE_1LA0LF_1LE---",
+  "1RB---_1RC0RA_1LD0RB_0LE0LC_1RE1LF_0RD0RB",
+  "1RB0RF_1LC0RA_0LD0LB_1RD1LE_0RC0RA_1RA---"
+ ]
+}
