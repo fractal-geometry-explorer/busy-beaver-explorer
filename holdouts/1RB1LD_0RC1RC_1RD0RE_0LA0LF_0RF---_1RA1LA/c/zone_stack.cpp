@@ -1,6 +1,7 @@
 // All zones the machine can reach, followed at once: a round only rewrites the right end of the zone, so the zone is a
 // stack of blocks (runs of ones between single 0s) and the reachable zones form a pushdown system.
-//   g++ -O2 -pthread -o zone_stack zone_stack.cpp && ./zone_stack D SECONDS [THREADS] [AUTOMATON_FILE]
+//   g++ -O2 -pthread -o zone_stack zone_stack.cpp && ./zone_stack D SECONDS [THREADS] [AUTOMATON_FILE] [W2 W0 W6]
+// With W2 W0 W6 the bound D is on a weight instead: a block of two ones counts W2, a block of x ones W0 + x / W6 (at most 400 cells).
 // Automaton: node 0 is the blank left end, node 1 the end of the zone, every other node is a string of top blocks still
 // to be read; an edge (p, block x, q) puts x between them. A path from 0 to 1 spells a reachable zone. When a string s
 // can be read from node q to node 1 and a round with n = r mod 8 stays inside s and turns it into u, the path q -u-> 1 is
@@ -101,6 +102,13 @@ string sh(const S& s) {
   for (int x : s) o += to_string(x) + " ";
   return o;
 }
+static int w2 = 0, w0 = 0, w6 = 0;
+int size_of(const S& s) {
+  if (!w2) return cells(s);
+  int l = 0;
+  for (int x : s) l += x == 2 ? w2 : w0 + x / w6;
+  return l;
+}
 struct Edge {
   int p;
   int x;
@@ -128,6 +136,7 @@ int main(int c, char** v) {
   auto t0 = chrono::steady_clock::now();
   auto Tm = [&] { return chrono::duration<double>(chrono::steady_clock::now() - t0).count(); };
   int NT = c > 3 ? atoi(v[3]) : 4;
+  if (c > 7) w2 = atoi(v[5]), w0 = atoi(v[6]), w6 = atoi(v[7]);
   // node 0 = bottom (blank), node 1 = F
   nm = {S(), S()};
   in.resize(2);
@@ -142,13 +151,13 @@ int main(int c, char** v) {
   long nh = 0, cut = 0, rules = 0, err = 0;
   function<int(const S&)> node;
   auto pushI = [&](int nd, const S& s, unsigned char need) {
-    if (cells(s) > D) {
+    if (size_of(s) > D || (w2 && cells(s) > 400)) {
       cut++;
       return;
     }
     if (!vis[nd].insert({s, need}).second) return;
     its.push_back({nd, s, need, 0});
-    pq.push({cells(s), (long)its.size() - 1});
+    pq.push({size_of(s), (long)its.size() - 1});
   };
   auto ext = [&](const Item& i, const Edge& e) {
     S s;
