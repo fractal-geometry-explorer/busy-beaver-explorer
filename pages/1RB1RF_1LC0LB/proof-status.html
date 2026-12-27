@@ -170,6 +170,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>The same run for 10<sup>7</sup> steps, evaluated by compiled code.</p>
         <p class="where"><code>blank_runs_10M</code>, <code>lean/Blank.lean</code></p>
       </div>
+      <div class="card">
+        <h3>No halt in the first 10<sup>14</sup> steps</h3>
+        <p>The tape is a list of irregular spots and of stretches between them, each one word repeated many times. Each meeting of the head with a spot is run once and remembered, and when the head repeats a cycle, the cycle is run once with the lengths as variables and then all the cycles that the lengths allow are done at once. The program that does this is proved right for every machine by the kernel. Evaluated by <code>native_decide</code> with compiled code loaded. This is a bounded run and says nothing about later steps.</p>
+        <p class="where"><code>no_halt_14</code>, <code>lean/SpanRun.lean</code> (<code>lean/check_spans.sh</code>); <code>Span.far_sound</code>, <code>tools/lean/TM/SpanFind.lean</code></p>
+      </div>
     </div>
     <h3><span class="tag t-comp">trusted</span> Computed, not proved</h3>
     <div class="cards">
@@ -256,6 +261,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <pre><code>bash scripts/setup-lean.sh                    # Lean 4.34.0, core only
 . /etc/profile.d/lean.sh
 bb6-1RB1RF_1LC0LB/lean/check.sh               # the library, then Machine, Blank, Rules, Counter, Wall, Top, TopFam, Rework, Axioms
+bb6-1RB1RF_1LC0LB/lean/check_spans.sh   # 10^14 steps, compiled code, 1 min
 python3 bb6-1RB1RF_1LC0LB/tests/test_machine.py
 python3 bb6-1RB1RF_1LC0LB/py/counter.py check 1e10    # trips of the right-end counter; levels / events
 python3 bb6-1RB1RF_1LC0LB/py/accel.py 1e23          # counter trips in closed form, the rest on the macro simulator with cycle jumps

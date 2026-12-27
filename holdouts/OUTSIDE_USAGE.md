@@ -124,8 +124,8 @@ Ordered by how much further DeepMind says it got. On the first 3 that is more th
 | `1RB---_1RC1RE_1LD0LE_1RF0LC_0RD0RA_0RB1RD` | no | no | no | 10^140,359,000 | 16,384 epochs | 10^81,275 |
 | `1RB0LB_1RC1LC_1LD1RE_---0LA_1LE0RF_1RA0LF` | no | no | no | 10^18.5 | - | 10^0.7 |
 | `1RB0LB_1RC1LC_1LD1RE_---0LA_1RE0RF_1RA0LF` | no | no | no | 10^18.0 | - | 10^1.0 |
-| `1RB0LB_1RC1LE_1LD0RF_---1LB_0LA0LC_1LB1RA` | no | no | no | 10^11.6 | - | not given |
-| `1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA` | no | no | no | 10^10.2 | 13,763 rounds | 10^1.3 |
+| `1RB0LB_1RC1LE_1LD0RF_---1LB_0LA0LC_1LB1RA` | no | no | no | 10^12.0 | - | not given |
+| `1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA` | no | no | no | 10^11.0 | 13,763 rounds | 10^1.3 |
 | `1RB0LC_1LC0RE_1LD1LC_1LA1RD_1RF1RB_---0RB` | no | no | no | 10^108.0 | - | 10^13.8 |
 | `1RB0LC_1LC0RF_1LD1RC_1LA0RE_1LB1RD_---0RD` | no | no | no | 10^13.0 | - | 10^1.6 |
 | `1RB0LC_1RC0RA_1LA0LD_1LE0RB_1LC1LF_0LA---` | no | no | no | 10^2,091 | 6,000 rounds | 10^78.4 |
@@ -157,7 +157,7 @@ Ordered by how much further DeepMind says it got. On the first 3 that is more th
 | `1RB1RA_1RC1LB_1LD0RA_1LB0LE_1LF1LD_---0LD` (studied in [`bb6-1RB1RA_1RC1LB_1LD0RA_1LB0LE`](../bb6-1RB1RA_1RC1LB_1LD0RA_1LB0LE/README.md)) | no | no | no | 10^27.0 | - | 10^10.4 |
 | `1RB1RC_1LC0RE_1LD0LB_1RA1LC_1RA0RF_---0RC` | no | no | no | 10^18.3 | 400,000 sweeps | 10^4.9 |
 | `1RB1RC_1LC0RE_1LD0LB_1RA1LC_1RA0RF_---1RE` | no | no | no | 10^18.9 | 400,000 sweeps | 10^5.2 |
-| `1RB1RC_1LC0RE_1LD0LB_1RA1LC_1RA1RF_---1RD` | no | no | no | 10^73.4 | 400,000 sweeps | 10^57.6 |
+| `1RB1RC_1LC0RE_1LD0LB_1RA1LC_1RA1RF_---1RD` | no | no | no | 10^(5.6·10^34) | 400,000 sweeps | 10^57.6 |
 | `1RB1RD_1LC0LE_1RA0LB_1RB---_0LF0RC_0RA1LE` | no | no | no | 10^57.0 | 77,075,018,896 rounds | 10^9.2 |
 | `1RB1RE_0LC0LF_0LA0LD_1LE1LC_1RA0LB_---0RE` | no | no | no | 10^16,670 | - | 10^359.0 |
 | `1RB1RE_0LC1RF_---1LD_1LE0LD_1LA1LB_1RF0RA` | no | no | no | 10^16.0 | - | 10^11.8 |
@@ -191,7 +191,7 @@ Ordered by how much further DeepMind says it got. On the first 3 that is more th
 | `1RB0RA_1LC0RA_0LF0LD_1LE---_0LC0LB_1LA0RE` | no | no | no | 10^15.6 | 226,517 sweeps | 10^79.0 |
 | `1RB0LC_1RC1RA_0RD1LE_1RE1RF_1LC0RB_---1RD` | yes | short | no | 10^15.4 | - | 10^75.8 |
 | `1RB---_0RC0RF_0RD0RA_1RE0LB_1LF0LE_1RC0LE` | no | no | no | 10^15.7 | - | 10^66.6 |
-| `1RB0LF_1RC1RB_1LD0RA_1LA0LE_0LC1LC_1LE---` | yes | deep | no | 10^15.0 | - | 10^56.4 |
+| `1RB0LF_1RC1RB_1LD0RA_1LA0LE_0LC1LC_1LE---` | yes | deep | no | 10^27.0 | - | 10^56.4 |
 | `1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RD---_0RC0LA` | yes | short | no | 10^18.1 | 240,000 overflows | 10^38.5 |
 | `1RB1RA_1RC0RE_0RD1LE_0LE---_1LF0LC_0RA1LC` | no | no | no | 10^14.2 | - | 10^31.7 |
 | `1RB0RE_1LC0RA_0LD1LB_1LA1LF_0LB0RD_0LB---` | yes | short | no | 10^18.0 | 240,000 overflows | 10^33.3 |
