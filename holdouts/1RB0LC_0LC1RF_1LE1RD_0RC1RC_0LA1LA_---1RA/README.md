@@ -158,6 +158,7 @@ python3 emap.py random 300 1      # random large starts (2 min)
 python3 emap.py blank 1.2e10      # the blank run's events against the map (2.5 min)
 python3 emap.py far 1000000       # 10^6 passes (4 min)
 python3 emap.py mc 1000 20000     # halting frequency from random starts of size 1000
+python3 rare_count.py bound       # events that meet a special pair against the proved bound; also: sum, sizes (a few s each)
 python3 residues.py hits 100000 10000   # the moduli of no_residue_proof (12 s)
 python3 residues.py equi 100000         # b − a mod 2^j 3^i against uniform
 python3 residues.py near 100000         # record lows of |b − a|/a, sign of b − a
@@ -165,13 +166,47 @@ python3 residues.py near 100000         # record lows of |b − a|/a, sign of b 
 
 `py/emap.py` uses `../1RB0LA_0RC0RB_1LD1LA_1LC1RE_1RF0RD_1LC---/py/g01tools.py` and its C simulator `c/from.c`.
 
+## How few pairs halt (27 December 2026)
+
+**Lean (`count`, `rare`, `lean/Rare.lean`, kernel).** Call a + b the size of an event. A halt can only come after one of seven
+kinds of special pairs: b = 1, 3, 5 with a ≡ 0 (mod 4), or b = a − 2, a, a + 2, a + 4 with both even. For either letter and for every N and k: of all
+events with a even and sizes in [N, N + 2^k), at least 2^k·(N − 2)/2 of them (`pairs`), **at most 25·2^k meet a special pair within k passes**, a
+share of at most 50/(N − 2). All the others make at least k machine steps without a halt (`runs`). For any block of M sizes the bound is
+15M + 10·2^k (`count`).
+
+**Why.**
+
+* Fix a sequence of moves and one kind of special pair. The starts that make these moves and end there lie on one line, multiples of one
+  step (P, R) apart (`Ln`). For b = 1, 3, 5 the step is (4, 0), for the other four kinds (2, 2). One more move in front makes
+  (P, R) into (2P, 3R) for the two moves with b odd, and into (P, P + 3R) or (P + 3R, P) for the two subtractions. The parity
+  of b says which moves can stand in front.
+* The points of such a line have sizes that are multiples of P + R apart, so each sequence of moves takes at most one start out of P + R sizes in
+  a row (`step_count`).
+* The sum of 1/(P + R) over all sequences of moves, of any length, and all seven kinds is finite and at most 15 (`pe_step`, `po_step`,
+  with potentials made of 1/(P + R), 1/(P + 2R) and 1/(P + 3R)).
+
+**Counts.** For the halting kinds the same sum predicts about 2.2 halting events of each size (0.5 with b = 1 at the start, and
+0.87 for each of b = a + 4 and b = a − 2; `py/rare_count.py sum`, extrapolated). Following every start until it is 2^30 times larger gives
+(`py/rare_count.py sizes`)
+
+| sizes a + b | halting per size, from U | from V | meeting any special pair, from U | from V |
+|---|---|---|---|---|
+| 100 to 199 | 2.06 | 2.03 | 7.95 | 7.73 |
+| 400 to 499 | 2.12 | 2.29 | 8.41 | 8.68 |
+| 1600 to 1659 | 2.18 | 2.22 | 8.05 | 8.20 |
+| 6400 to 6419 | 1.70 | 1.85 | 7.25 | 7.60 |
+
+So about two events of every size halt, out of about N/2, no matter how large the size is. This is the reason for the measured 2/S law
+above, which was only an observation before. After the 10⁶ passes iterated, a and b have about 96,600 digits. Among events of that size at
+most one in 10^96,500 halts within the next 320,000 passes. This counts events. It does not say anything about the one event of the
+real run, so the machine stays open.
+
 ## Further work
 
 - Halting is now exactly the arithmetic statement that the orbit of `next` from U(4, 3) meets b − a ∈ {4, −2} with
   both even (`halts_iff_coincidence`). Residue invariants are ruled out for every modulus up to 10,000
   (`no_residue_proof`), and b − a changes sign, so it has no lower bound. Nothing short of a Collatz-type argument
   is in sight.
-- A sharper heuristic: the 2/S law could be derived from the exact offsets that produce b = 1.
 
 ## Pages
 

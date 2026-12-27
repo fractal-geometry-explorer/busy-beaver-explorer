@@ -417,3 +417,12 @@ Still missing: the cases left out above, and a proof that at those few places th
 ```sh
 . /etc/profile.d/lean.sh && holdouts/1RB0LF_1LC0RC_1RA1LD_0RB0LE_1LC0LB_---1LA/lean/check.sh
 ```
+
+**No halt in the first 10^1000 steps, proved** (`lean/Fast.lean`, `lean/FarRun.lean`). `Fast.lean` has a simulator on the digit list that takes many carries at once. A digit passes on every fourth carry it gets, so the
+digits behind it are run first, for a quarter as many carries, and a stall is taken in one step. The time for one overflow then depends on the number of digits and not on their size. The simulator is proved to agree with
+the machine for every list of digits (`good_ev`, `runs_laps`). From blank tape:
+
+- 500 overflows, evaluated by the kernel: no halt in the first 10^28 steps (`no_halt_1e28`, in `lean/check.sh`).
+- 24,000 overflows, evaluated by compiled code (`native_decide`): no halt in the first 10^1000 steps (`no_halt_1e1000`, `lean/check_big.sh`, about 2 minutes for this file).
+
+The second bound is slightly longer than the longest run before it (6.40·10^996 steps, `data/event_run_11053.json`), which rested on an unproved program. A bound of this kind says nothing about later steps.

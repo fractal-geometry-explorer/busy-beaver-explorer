@@ -155,6 +155,27 @@ none of the usual kind; this is what the system looks like instead (`py/front.py
 So the event system is exact and proved, but deciding it means following a pseudo-random orbit for about 2^110,000
 sweeps: no accelerator was built, and the verdict does not change.
 
+## 2^96 sweeps after the conversion, checked at once
+
+After the conversion the counter begins with 410,922 ones. The first sweep runs through all of them and stops in the
+62 digits behind. How long until a carry gets through the ones again is not known for a row of every length: on short rows
+the time grows about like 2^(0.3 n), but irregularly. For a power of two at a time it can be checked:
+
+- `a^(2^j)` applied to m ones has a short description when equal parts are shared. After about 3.3 j ones a single
+  section g is left, the carry of the first sweep; so all other sweeps stop inside the first m ones. The number of
+  (node, digit) entries needed is 8,934 for j = 40, 51 thousand for j = 56, 2.6 million for j = 80, 9.3 million for
+  j = 88 and 50 million for j = 96. (The programs that stop compressing after about 150 digits, elsewhere on this page,
+  describe the exit states of a fixed prefix, not the powers.)
+- Three ones bring a carry back to its state (`trW_three`), so the length of the row counts only modulo 3, and the
+  carry g then stops in the digits behind the ones (`row_sweeps`).
+- A sweep over a wall of n + 1 pairs takes at least 6n steps, so 2^j sweeps take at least 3·2^j·(2^j - 1) steps
+  (`sweeps_long`).
+
+`holdouts/1RB0RD_1LC0RA_1LF1LD_0RE0LC_---1LB_1RB1RC/lean/LongRunFar.lean`: **the machine does not halt in the first 10^34 steps** (j = 56, in `check.sh`) **and not in the first
+10^58 steps** (j = 96, in `check_big.sh`: four minutes and 5 GB for this machine and 74982 together). Both use
+`native_decide`. The table is made by a program about which nothing is proved, and then checked entry by entry by a
+checker that is proved right. This is a bound, not a decision: the next end event is still far beyond it.
+
 ## Where it stands
 
 **Open.** The next overflow needs a carry through 410,984 digits. On small counters the number of sweeps to the next
@@ -184,7 +205,8 @@ n mod m (these agree with `Exits().fate` of `py/events.py` for n = 0..13). So th
   `is_mirror`, `halts_mirror`, `twin_arrival`, `twin_halts_iff_events` (`Twin132695.lean`). The table of this
   machine is restated in that file, because the two folders' Lean modules cannot be imported together; it is the text
   of this folder's generated `lean/Machine.lean`.
-- **native_decide:** `blank_runs_native` (10^7 steps); `twin_conversion`, `twin_halts_iff_after`.
+- **native_decide:** `blank_runs_native` (10^7 steps); `twin_conversion`, `twin_halts_iff_after`;
+  `twin_long_run` (10^34 steps), `twin_long_run_far` (10^58 steps).
 - **Trusted computation:** `c/tok.c`, an exact run-length simulator (it agrees with `tools/c/tmrun.c` on the number
   of 1s at step 10,000,208,949), runs 10^16 steps: 5.8·10^7 visits of the right end, no halt; the head reads a 0 with
   only blank tape to its left only at the eight overflows above, each time in state D. `py/events.py twin`.

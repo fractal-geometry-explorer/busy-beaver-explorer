@@ -85,6 +85,11 @@ invariant is known that excludes a halt.
   applications (`native_decide`); by the step counts of `c/vsa.c` the latter is 1.9·10^18 steps of the machine.
 - `lean/Blank.lean` (generated): the halting configurations; no halt in 10^4 steps (kernel), 10^7 (`native_decide`).
 
+- `lean/Far.lean` (27 December 2026): step counts for the map. A block of K ones next to the head costs at least 2K steps
+  (`v_big_at`), so taking it down in j rounds costs at least j·K (`loop_at`), for every K; `go_at` adds this up along the orbit.
+- `lean/FarRun.lean`: **no halt in the first 10^27 steps** (`runs_1e27`): 10^10 applications of GA with this count, by compiled code
+  (`native_decide`, about 9 minutes, `lean/check_far.sh`). The proved bound before this was 10^7 steps of the machine.
+
 ## Computed (trusted, not proved)
 
 - `c/vsa.c` follows GA with exact step counts (128-bit): **no halt in the first 10^9 applications of GA
@@ -102,6 +107,7 @@ blocks: neither a proof that it never happens nor a halt has been found.
 
 ```sh
 . /etc/profile.d/lean.sh && holdouts/1RB1LA_1LC0RE_---0LD_1RE0LF_1RA1RE_1LA0LB/lean/check.sh
+holdouts/1RB1LA_1LC0RE_---0LD_1RE0LF_1RA1RE_1LA0LB/lean/check_far.sh     # the run of 10^27 steps, about 9 minutes
 cd holdouts/1RB1LA_1LC0RE_---0LD_1RE0LF_1RA1RE_1LA0LB
 python3 py/vmap.py check 20000         # the maps against the machine
 python3 py/vmap.py run 40              # the orbit under G, with step counts (fast: under GA)

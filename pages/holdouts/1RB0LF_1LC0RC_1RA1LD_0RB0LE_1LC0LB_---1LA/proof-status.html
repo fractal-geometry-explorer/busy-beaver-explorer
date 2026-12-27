@@ -88,7 +88,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
-      <p><b>The question is open.</b> The machine is a base-4 counter of walls in a sea of <code>110</code>, incremented from the right end. Lean proves one sweep for every carry chain (any length), the two kinds of merger, the walk of T after an overflow and steps of the top's cycle; an exact digit simulator, checked against the direct run to 2&middot;10<sup>9</sup> steps, ran to 8.6&middot;10<sup>15</sup> steps without a halt or an unknown event; accelerated by symbolic macros (16 November), to 3.55&middot;10<sup>38</sup> steps; by an exact event engine (14 December), to 6.40&middot;10<sup>996</sup> steps. Lean also proves that a halt from blank tape must pass through one kind of digit shape; that this shape never comes up in a bad way is not proved.</p>
+      <p><b>The question is open.</b> The machine is a base-4 counter of walls in a sea of <code>110</code>, incremented from the right end. Lean proves one sweep for every carry chain (any length), the two kinds of merger, the walk of T after an overflow and steps of the top's cycle; an exact digit simulator, checked against the direct run to 2&middot;10<sup>9</sup> steps, ran to 8.6&middot;10<sup>15</sup> steps without a halt or an unknown event; accelerated by symbolic macros (16 November), to 3.55&middot;10<sup>38</sup> steps; by an exact event engine (14 December), to 6.40&middot;10<sup>996</sup> steps. A simulator proved correct in Lean now shows no halt in the first 10<sup>1000</sup> steps (compiled code; 10<sup>28</sup> by the kernel alone). Lean also proves that a halt from blank tape must pass through one kind of digit shape; that this shape never comes up in a bad way is not proved.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -121,9 +121,9 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>step_none_iff</code>, <code>lean/Blank.lean</code></p>
       </div>
       <div class="card">
-        <h3>No halt in the first 10,000 steps</h3>
-        <p>The list simulator of the shared library, proved to agree with the machine's semantics, runs 10,000 steps from blank tape without a halt, evaluated by Lean's kernel.</p>
-        <p class="where"><code>blank_runs_kernel</code>, <code>lean/Blank.lean</code></p>
+        <h3>No halt in the first 10<sup>28</sup> steps</h3>
+        <p>A simulator on the digit list that takes many carries at once, proved to agree with the machine for every list of digits, runs 500 overflows from blank tape without a halt, evaluated by Lean's kernel.</p>
+        <p class="where"><code>good_ev</code>, <code>runs_laps</code>, <code>no_halt_1e28</code>, <code>lean/Fast.lean</code></p>
       </div>
       <div class="card">
         <h3>The sweeps' shift rules</h3>
@@ -179,14 +179,9 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
     <div class="cards">
       <div class="card">
-        <h3>No halt in the first 10<sup>7</sup> steps</h3>
-        <p>The same run, evaluated by compiled code.</p>
-        <p class="where"><code>blank_runs_native</code>, <code>lean/Blank.lean</code></p>
-      </div>
-      <div class="card">
-        <h3>No halt in the first 10<sup>16</sup> steps</h3>
-        <p>A run on blocks of 6 cells that takes the block behind the head along and crosses equal blocks in one move. Every move comes from a table that Lean checks, and the theorem that such a run stands for the machine's own steps holds for any machine. Evaluated by compiled code. It says nothing about later steps.</p>
-        <p class="where"><code>tools/lean/far/Runs.lean</code>, <code>tools/lean/TM/CarryRun.lean</code></p>
+        <h3>No halt in the first 10<sup>1000</sup> steps</h3>
+        <p>The same simulator, 24,000 overflows, evaluated by compiled code (<code>native_decide</code>).</p>
+        <p class="where"><code>no_halt_1e1000</code>, <code>lean/FarRun.lean</code>, <code>lean/check_big.sh</code></p>
       </div>
     </div>
     <h3><span class="tag t-comp">trusted</span> Computed, not proved</h3>

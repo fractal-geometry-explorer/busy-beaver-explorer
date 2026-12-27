@@ -83,7 +83,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB1LD_0RC1LE_1RD0LA_1RE0RF_1LF0LC_---1LB</p>
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.</p>
-    <p class="asof">Status as of 25 December 2026.</p>
+    <p class="asof">Status as of 27 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
@@ -210,6 +210,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>The run as a map on block sizes, and the one way to halt</h3>
         <p>The tape is a list of block sizes, and DeepMind's rules turn it into a map that runs as a short program. Its first 20,000 states occur in order, cell by cell, in the machine's own run. The map halts in one rule only: no block is left of the head and the last block <code>1^b</code> runs out as the head moves left. Tested for b &lt; 400, this happens exactly when b mod 6 is 2 in state F, 5 in state C with one 0 after the block, and 4 in state C with two or more 0s after it.</p>
         <p class="where"><code>py/list_map.py</code> (<code>tape</code>, <code>halt</code>)</p>
+      </div>
+      <div class="card">
+        <h3>Two or three neighbouring blocks do not decide it</h3>
+        <p>Take only the tapes that start with <code>1^11</code> and allow one when all its groups of two neighbouring blocks have been seen before, with all long blocks counted as one kind. Such a rule can be grown from the shapes the run returns to, and it stops growing at 153 pairs. It then allows a tape that halts after 2,779 steps. With groups of three neighbours the same happens at 1,136 groups, with a halt after 4,287 steps. Every group was forced, so no rule of this kind with groups of two or three can prove that the machine runs forever. For groups of four the test found no halt but is not finished.</p>
+        <p class="where"><code>c/front_windows.cpp</code>, README</p>
       </div>
     </div>
     <h3><span class="tag t-heur">heuristic</span> Evidence only</h3>

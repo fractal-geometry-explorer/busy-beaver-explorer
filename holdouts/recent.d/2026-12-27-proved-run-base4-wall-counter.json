@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "bound",
+ "title": "A proved run of 10^1000 steps for a base-4 counter",
+ "text": "A fast simulator for this machine is now proved correct in Lean. It shows that the machine does not halt in its first 10^1000 steps from blank tape, up from 10^7. That run uses compiled code. The Lean kernel alone checks the first 10^28 steps. This says nothing about later steps, so the machine stays open.",
+ "rests": "native",
+ "machines": [
+  "1RB0LF_1LC0RC_1RA1LD_0RB0LE_1LC0LB_---1LA"
+ ]
+}

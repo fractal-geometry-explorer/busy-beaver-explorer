@@ -14,6 +14,7 @@ over all paths. D is the digit count of race_cert.py.
 
     python3 read_graph.py graph     # the states and the bounds (exact)
     python3 read_graph.py check     # the digit bound on 600 random old tapes, read by the pass of epoch_jump.py
+    python3 read_graph.py size      # the bound of lean/Grow.lean on 1,500 random old tapes
     python3 read_graph.py orbits N  # N s: random old tapes cut to 16 tokens each epoch, overflows with tape left over
 """
 import collections, random, sys, time
@@ -96,6 +97,43 @@ def graph_report():
     return (a, b, c) == (-2, None, -4)
 
 
+def size(g):
+    """Digits, and one more if the group holds a 3.3 (`cp` in lean/Grow.lean)."""
+    p, q = g; e = p + 1 if q == 1 else p + q - 4
+    return 0 if p == 1 else e // 3 + (e % 3 == 2 and q != 1)
+
+
+def clusters(gs):
+    """(a) clusters that end before a W, (b) those of them that end in P or F, (c) a's and d's inside clusters."""
+    a = b = c = 0; last = 'W'
+    for p, q, n in reversed([g for g in gs if g[0] > 1]):
+        t = TOK.get((p, q), '?')
+        if t == 'W':
+            a += last != 'W'; b += last in 'PF'
+        elif t in 'ad':
+            c += n - (last == 'W')
+        last = t
+    return a, b, c
+
+
+def size_check():
+    """lean/Grow.lean on random tapes: when the tokens are used up, size of the groups >= size + a - 2 b - c - 2."""
+    rnd = random.Random(28); n = low = 0; least = 99
+    for _ in range(1500):
+        w = rand_word(rnd, [], rnd.randint(4, 12)); a, b, c = clusters(w)
+        need = sum(size(g[:2]) * g[2] for g in w) + a - 2 * b - c - 2
+        gs, y = after_overflow(w, Old([], [])); left = []
+
+        def trace(k, g, u):
+            if g and len(g) > 1 and not u.runs and not left:
+                left.append(sum(size(x[:2]) * x[2] for x in g))
+        epoch(gs, y, trace)
+        if left:
+            n += 1; low += left[0] < need; least = min(least, left[0] - need)
+    print('random old tapes: %d read to the end, %d below the bound, closest %d above it' % (n, low, least))
+    return low == 0
+
+
 def rand_word(rnd, head, n):
     far = [(1, 4, 1)] + head; dg = 2
     for _ in range(n):
@@ -152,5 +190,5 @@ def orbits(sec):
 
 if __name__ == '__main__':
     a = sys.argv[1:] or ['check']
-    good = graph_report() if a[0] == 'graph' else orbits(float(a[1])) if a[0] == 'orbits' else check()
+    good = graph_report() if a[0] == 'graph' else size_check() if a[0] == 'size' else orbits(float(a[1])) if a[0] == 'orbits' else check()
     print('OK' if good else 'FAILED'); sys.exit(0 if good else 1)

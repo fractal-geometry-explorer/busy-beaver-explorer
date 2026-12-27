@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "structure",
+ "title": "Two carry counters run for at least 10^58 steps",
+ "text": "1RB0RD_1LC0RA_1LF1LD_0RE0LC_---1LB_1RB1RC and its mirror twin 1RB1RE_1LC1LA_1RA0LD_1LC0LE_0LF0RA_---1RC each turn a whole wall into a long row of ones, and then count on it so slowly that no simulation reaches the next event. A power of two of these passes has a compact description, so 2^96 of them can be checked at once. Lean proves the method and the step count: neither machine halts in its first 10^58 steps. Before, the proved bounds were about 2·10^20 and 5·10^11 steps. Both stay open.",
+ "rests": "Lean with compiled code (native_decide)",
+ "machines": [
+  "1RB0RD_1LC0RA_1LF1LD_0RE0LC_---1LB_1RB1RC",
+  "1RB1RE_1LC1LA_1RA0LD_1LC0LE_0LF0RA_---1RC"
+ ]
+}

@@ -1,0 +1,13 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "structure",
+ "title": "Three machines, one map, and runs that never meet",
+ "text": "1RB0LD_1LC0RA_1RA1LB_1LA1LE_1RF0LC_---0RE, 1RB1LC_1RC0LD_1LA0RB_1LB1LE_1RF0LA_---0RE and 1RB1RE_1LC0RA_1RD0LB_1LB1RC_1LF0RD_---0LE follow the same map on one number, from the starts 4, 10 and 1. Lean now proves that the map never sends two numbers to the same number. So the three runs never share a number, and few starts halt: of the 5·2^k - 2 numbers at level k, at most D(D + 1) halt within D rounds. A count finds about two halting starts per level.",
+ "rests": "The closed form of the map, proved in Lean before for each machine (kernel only). It counts starts and does not decide the machines.",
+ "machines": [
+  "1RB0LD_1LC0RA_1RA1LB_1LA1LE_1RF0LC_---0RE",
+  "1RB1LC_1RC0LD_1LA0RB_1LB1LE_1RF0LA_---0RE",
+  "1RB1RE_1LC0RA_1RD0LB_1LB1RC_1LF0RD_---0LE"
+ ]
+}

@@ -155,6 +155,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>Evaluated by the kernel.</p>
         <p class="where"><code>orbit_kernel</code>, <code>lean/Orbit.lean</code></p>
       </div>
+      <div class="card">
+        <h3>How long the transfer loop takes, at least</h3>
+        <p>Taking down a block of K ones in j rounds costs the machine at least j&middot;K steps, for every K and every tape around it. So the steps grow with the squares of the block lengths, and an application of GA can be charged with a lower bound on its steps.</p>
+        <p class="where"><code>v_big_at</code>, <code>loop_at</code>, <code>go_at</code>, <code>lean/Far.lean</code></p>
+      </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
     <div class="cards">
@@ -167,6 +172,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>No halt in the first 10<sup>7</sup> applications of GA</h3>
         <p>The same by compiled evaluation. By the step counts of <code>c/vsa.c</code> (trusted) this is 1.9&middot;10<sup>18</sup> steps of the machine.</p>
         <p class="where"><code>orbit_native</code>, <code>lean/Orbit.lean</code></p>
+      </div>
+      <div class="card">
+        <h3>No halt in the first 10<sup>27</sup> steps</h3>
+        <p>10<sup>10</sup> applications of GA from blank tape, with the proved lower bound on the steps added up, evaluated by compiled code.</p>
+        <p class="where"><code>runs_1e27</code>, <code>lean/FarRun.lean</code>, <code>lean/check_far.sh</code></p>
       </div>
     </div>
     <h3><span class="tag t-comp">trusted</span> Computed, not proved</h3>
@@ -222,6 +232,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <h2 id="h-check">Check it yourself</h2>
     <pre><code>. /etc/profile.d/lean.sh      # after scripts/setup-lean.sh
 holdouts/1RB1LA_1LC0RE_---0LD_1RE0LF_1RA1RE_1LA0LB/lean/check.sh
+holdouts/1RB1LA_1LC0RE_---0LD_1RE0LF_1RA1RE_1LA0LB/lean/check_far.sh     # the run of 10^27 steps, about 9 minutes
 gcc -O2 -o triage tools/c/triage.c &amp;&amp; ./triage 1RB1LA_1LC0RE_---0LD_1RE0LF_1RA1RE_1LA0LB 1000000000
 cd holdouts/1RB1LA_1LC0RE_---0LD_1RE0LF_1RA1RE_1LA0LB &amp;&amp; python3 py/vmap.py check 20000   # the maps G and GA against the machine
 cd holdouts/1RB1LA_1LC0RE_---0LD_1RE0LF_1RA1RE_1LA0LB &amp;&amp; gcc -O2 -o vsa c/vsa.c &amp;&amp; ./vsa 1e9 1   # the orbit of GA with step counts (6 s; 1e12 takes about 100 minutes)

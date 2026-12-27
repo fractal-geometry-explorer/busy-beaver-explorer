@@ -200,6 +200,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>Read the old tape knowing only a lower bound of the potential and whether the front group is p.1, and check that the bound stays at least 1 at every carry through the groups. Lean proves that if this certificate holds at one pass of an epoch, the old tape is used up at the next overflow, whatever the groups are. So none of the four machines halts if it holds at some pass of every epoch. Nothing about walls or distances is assumed. That it always holds is the open part.</p>
         <p class="where"><code>cert_run</code>, <code>never_halt_A_cert</code>, <code>never_halt_E_cert</code>, <code>lean/ReadCert.lean</code> in the folder of <code>1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RD---_0RC0LA</code></p>
       </div>
+      <div class="card">
+        <h3>Every old tape grows by about one per cluster</h3>
+        <p>Count the digits of a tape, and one more for each wall that doubles the count behind it (3.3). Lean proves that no pass lowers this size, and that reading any old tape of the usual tokens gives at least its size plus one for every cluster between two runs of W's, minus a fixed cost for two rare patterns. So tapes with many clusters grow fast. Open: that the rare patterns stay rare, and that this growth outpaces the runs of W's near the far end.</p>
+        <p class="where"><code>lean/Grow.lean</code> in the folder of <code>1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RD---_0RC0LA</code>, <code>epoch_grow</code></p>
+      </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
     <div class="cards">

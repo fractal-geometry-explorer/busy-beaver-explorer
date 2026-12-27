@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "structure",
+ "title": "Two halting pairs of every size, out of thousands",
+ "text": "1RB0LC_0LC1RF_1LE1RD_0RC1RC_0LA1LA_---1RA halts exactly when a map on two even numbers, a and b, reaches b - a = 4 or -2. Lean now counts how many pairs do that: of all pairs with a even and a + b from N on, at most a share of 50/(N - 2) halts within the passes that the block of sizes allows. For numbers as large as those after a million passes that is at most one in 10^96,500. A count by computer finds about two halting pairs of every size, which explains the measured chance of 2/S.",
+ "rests": "The map of the machine, proved in Lean before, and a count of points on lines (kernel only). It counts pairs and does not decide the machine.",
+ "machines": [
+  "1RB0LC_0LC1RF_1LE1RD_0RC1RC_0LA1LA_---1RA"
+ ]
+}

@@ -10,9 +10,10 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 22 November 2026.",
+ "asof": "Status as of 27 December 2026.",
  "verdict": [
-  "<b>Open, and probably never halting.</b> From step 118 the run is the orbit of an explicit map on two numbers, U(a, b) and V(a, b). <b>Lean's kernel proves the machine halts if and only if that orbit meets an event with a and b both even and b &minus; a equal to 4 or &minus;2</b> (<code>halts_iff_coincidence</code>): a Euclid subtraction that leaves exactly b = 1, which always leads to a halt. The whole map is proved, including the odd-a rows the run never meets. Lean checks the orbit for 3,000 passes in the kernel (no halt in 10<sup>500</sup> steps) and 10<sup>5</sup> compiled (10<sup>10000</sup> steps). Lean also proves that no congruence modulo any M &le; 10,000 can exclude the coincidence: the orbit visits its residues. The chance of a halt is about 2/a, and a grows exponentially."
+  "<b>Open, and probably never halting.</b> From step 118 the run is the orbit of an explicit map on two numbers, U(a, b) and V(a, b). <b>Lean's kernel proves the machine halts if and only if that orbit meets an event with a and b both even and b &minus; a equal to 4 or &minus;2</b> (<code>halts_iff_coincidence</code>): a Euclid subtraction that leaves exactly b = 1, which always leads to a halt. The whole map is proved, including the odd-a rows the run never meets. Lean checks the orbit for 3,000 passes in the kernel (no halt in 10<sup>500</sup> steps) and 10<sup>5</sup> compiled (10<sup>10000</sup> steps). Lean also proves that no congruence modulo any M &le; 10,000 can exclude the coincidence: the orbit visits its residues. The chance of a halt is about 2/a, and a grows exponentially.",
+  "<b>Halting events are rare, and that is proved.</b> Of all events with a even and a + b between N and N + 2<sup>k</sup>, at most a share of 50/(N &minus; 2) halts within k passes (Lean, kernel). For numbers as large as those after 10<sup>6</sup> passes that is at most one in 10<sup>96,500</sup>. Which kind the real event is stays unknown."
  ],
  "halting_odds": {
   "asof": "6 December 2026",
@@ -23,7 +24,7 @@
   "route": "proof",
   "target": "exact",
   "model": "A halt needs b to land exactly at a - 2 or a + 4 with both even: frequency about 2/a (measured on random starts).",
-  "proof": "Two growing numbers must coincide exactly; no congruence can exclude that, so a proof needs control of sizes along a chaotic orbit (Collatz-hard).",
+  "proof": "Two growing numbers must coincide exactly; no congruence can exclude that, so a proof needs control of sizes along a chaotic orbit (Collatz-hard). Lean bounds the share of events of size N that halt within the window by 50/(N - 2) (rare, lean/Rare.lean); that the real event is typical is not proved.",
   "basis": "status claim, evaluated after 10^6 passes (a has about 96,600 digits)"
  },
  "claims": [
@@ -80,6 +81,12 @@
    "title": "Halts if and only if a Euclid coincidence: b &minus; a = 4 or &minus;2",
    "text": "<code>halts_iff_b1</code>: the machine halts exactly when the orbit reaches any event with b = 1. At b = 1 with a = 2 mod 4 the map keeps b = 1 and multiplies a + 10 by 3/2 (<code>next_b1</code>), so a + 10 loses a factor 2 every pass until a = 0 mod 4, a halting event. <code>halts_iff_coincidence</code>: it halts exactly when the orbit meets an event with a and b even and b = a + 4 or b = a &minus; 2. A pass ending at b = 1 starts either at b = 1 or at such an event (<code>next_to_b1</code>, every branch of the map checked), and such an event always goes to b = 1 (<code>next_of_coincidence</code>). The b = 1 events with a = 2 mod 4 and the rows with odd b drop out: only the Euclid step matters. Axioms: propext, Classical.choice, Quot.sound.",
    "where": "<code>halts_iff_b1</code>, <code>halts_iff_coincidence</code>, <code>lean/Coincidence.lean</code>"
+  },
+  {
+   "level": "kernel",
+   "title": "Very few events halt: a share of at most 50/(N &minus; 2)",
+   "text": "Of all events with a even and N &le; a + b &lt; N + 2<sup>k</sup>, at least 2<sup>k</sup>(N &minus; 2)/2 of them for each letter, at most 25&middot;2<sup>k</sup> come to a halt or to one of the other special pairs within k passes, for all N and k. The starts with the same moves lie on one line, and the sum of 1/(P + R) over the steps (P, R) of all these lines is at most 15. This counts events and does not say which kind the real one is.",
+   "where": "<code>rare</code>, <code>count</code>, <code>pairs</code>, <code>runs</code>, <code>lean/Rare.lean</code>; counts in <code>py/rare_count.py</code>"
   },
   {
    "level": "native",
@@ -171,6 +178,11 @@
     "text": "No halt: the first 10<sup>5</sup> passes never reach a halting event (3,000 of them checked by the kernel alone)."
    },
    {
+    "level": "kernel",
+    "value": "50 in N &minus; 2",
+    "text": "At most this share of the pairs of size N halts, within the passes counted. Proved in Lean for every N."
+   },
+   {
     "level": "native",
     "value": "no congruence",
     "text": "For every modulus up to 10,000 the orbit visits the residues of a halting coincidence, so no mod-M argument can prove it never halts."
@@ -218,6 +230,17 @@
     "heading": "Halting is now exactly a question about the map",
     "html": [
      "<ul><li><b>Every pass is proved</b> for even <i>a</i>, the only kind the run meets: Lean's kernel checks that from every U(<i>a</i>, <i>b</i>) or V(<i>a</i>, <i>b</i>) with <i>a</i> even the machine reaches the event the map predicts, in exactly the predicted number of steps, unless <i>b</i> = 1 and 4 divides <i>a</i>. There are 32 cases, each a few sweeps. The repeated part of a sweep (four 1s of <i>a</i> turned into six on the left, or both blocks shortened by two) is proved once and iterated by induction. The odd-<i>a</i> rows, which the run never uses, are proved too: 48 more cases, plus a checked table of the 420 small events.</li><li><b>Halting is equivalent to the map.</b> Lean proves both directions: if the map's orbit from U(4, 3) never reaches <i>b</i> = 1 with 4 dividing <i>a</i>, the machine never halts; and if it ever does, the machine halts there (it ends at <code>1^n F&gt; 0</code>). It then evaluates that orbit: 3,000 passes in the kernel (more than 10<sup>500</sup> steps) and 10<sup>5</sup> compiled (10<sup>10000</sup> steps), none of them halting.</li><li><b>Halting is a coincidence.</b> Lean narrows it further: the machine halts exactly when both numbers are even and <i>b</i> &minus; <i>a</i> is 4 or &minus;2, and for every modulus up to 10,000 the orbit visits the residues of such an event, so no congruence argument can settle it.</li><li><b>What is missing</b> is a reason why that coincidence never comes up. That looks as hard as any Collatz question.</li></ul>"
+    ]
+   },
+   {
+    "id": "rare",
+    "eyebrow": "27 December 2026",
+    "heading": "How few pairs halt",
+    "html": [
+     "<p>The machine has one starting pair. One can also ask how many of all pairs (<i>a</i>, <i>b</i>) with <i>a</i> even lead to a halt. Call <i>a</i> + <i>b</i> the size of a pair. There are about <i>N</i>/2 such pairs of size <i>N</i>.</p>",
+     "<p>Choose a sequence of moves of the map, and ask which pairs make exactly these moves and then arrive at the coincidence. They all lie on one straight line at equal distances, and the longer the sequence, the larger the distances. Lean adds this up over all sequences: of the pairs with a size from <i>N</i> on, at most a share of 50/(<i>N</i> &minus; 2) halts, over as many passes as the block of sizes allows.</p>",
+     "<p>Counting shows that the true number is smaller still. About two pairs of each size halt, for sizes near 100 as well as for sizes near 6,400, where there are 3,200 pairs. That is why the measured chance of a halt falls like 2/<i>S</i>.</p>",
+     "<p>For numbers as large as those after a million passes, that is at most one pair in 10<sup>96,500</sup>. This counts pairs. No proof says that the pair of the real machine is not one of the rare ones.</p>"
     ]
    },
    {
