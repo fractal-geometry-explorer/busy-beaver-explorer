@@ -117,4 +117,4 @@ validStack781_step_closed
 ## Used here
 
 - No runnable outside map, so no simulation here uses one.
-- Deepest run in our ledger: 10^70,169 steps (trusted).
+- Deepest run in our ledger: 10^100,000 steps (native).
