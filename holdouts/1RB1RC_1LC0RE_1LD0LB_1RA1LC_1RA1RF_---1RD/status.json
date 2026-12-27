@@ -72,6 +72,12 @@
   },
   {
    "level": "native",
+   "title": "No halt in the first 10<sup>16</sup> steps",
+   "text": "A run on blocks of 16 cells that takes the block behind the head along and crosses equal blocks in one move. Every move comes from a table that Lean checks, and the theorem that such a run stands for the machine's own steps holds for any machine. Evaluated by compiled code. It says nothing about later steps.",
+   "where": "<code>tools/lean/far/Runs.lean</code>, <code>tools/lean/TM/CarryRun.lean</code>"
+  },
+  {
+   "level": "native",
    "title": "No halt in the first 10<sup>5.6&middot;10<sup>34</sup></sup> steps",
    "text": "The run is carried through the third event and up to the chain after it. The 221 cells of junk of epoch 3 are run on their own through all 25,741,417 questions that reach them (compiled code, two minutes); the chain rule gives the number of sweeps that takes, about 2.8&middot;10<sup>36</sup>, exactly; the sweep of the event is run on the exact region. The block then becomes 467,111,578,766,415,158,719,464,683,893,246,527 counters in state 3. The new junk answers its first question, and before a second one gets through M counters the first counter is asked at least (4/3)<sup>M</sup> &minus; 1 times. It replaces the run of 10<sup>16</sup> steps (<code>tools/lean/far</code>) and the one of 400,000 sweeps (<code>no_halt_far</code>).",
    "where": "<code>no_halt_far_far</code>, <code>lean/Far.lean</code> (<code>lean/check_far.sh</code>, two minutes); <code>plan_sound</code>, <code>lean/Epoch.lean</code>"

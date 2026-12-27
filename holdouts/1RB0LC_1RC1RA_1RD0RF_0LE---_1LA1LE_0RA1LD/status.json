@@ -10,7 +10,7 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 22 November 2026.",
+ "asof": "Status as of 27 December 2026.",
  "verdict": [
   "<b>The question is open.</b> The run is a sequence of epochs. Within an epoch a bouncer grows <code>(011)^a (101)^3 (01)^b</code> at the left end at fixed rates; at the end of an epoch the blocks are emptied into an irregular region that holds the rest of the tape and grows from epoch to epoch (about 1,600 compressed words at 4·10<sup>8</sup> steps, 5,000 at 1.7·10<sup>9</sup>). Measured, not proved. Each round trip of the head sends one pulse to the first defect of the tape; runs of 1s are fuses that lose 3 per pulse, and the machine halts if and only if a pulse meets an inner <code>000</code> (observed). Halting needs D on a 1, entered from C on a 0 or F on a 1; never one step away in the first 3·10<sup>6</sup> steps."
  ],
@@ -51,12 +51,6 @@
    "title": "No halt in the first 10<sup>7</sup> steps",
    "text": "The same run, evaluated by compiled code.",
    "where": "<code>blank_runs_native</code>, <code>lean/Blank.lean</code>"
-  },
-  {
-   "level": "native",
-   "title": "No halt in the first 10<sup>11</sup> steps",
-   "text": "A run on blocks of 12 cells in one array, changed in place, about 10<sup>9</sup> steps a second. Every move comes from a table that Lean checks, and the theorem that such a run stands for the machine's own steps holds for any machine. Evaluated by compiled code. It says nothing about later steps.",
-   "where": "<code>tools/lean/far/Runs.lean</code>, <code>tools/lean/TM/FlatRun.lean</code>"
   },
   {
    "level": "trusted",
@@ -167,6 +161,12 @@
    "where": "<code>rsim_1e8</code>, <code>lean/RSimBound.lean</code> (<code>tools/lean/TM/RSim.lean</code>; <code>lean/check_rsim.sh</code>)"
   },
   {
+   "level": "native",
+   "title": "No halt in the first 10<sup>15</sup> steps",
+   "text": "A fast simulator that crosses a whole list of words <code>01</code>, <code>011</code> in one move. Lean proves each of its moves for every tape; the run is evaluated by compiled code. It says nothing about later steps.",
+   "where": "<code>blank_runs_long</code>, <code>lean/BlocksLong.lean</code>; <code>next_sound</code>, <code>lean/Blocks.lean</code>"
+  },
+  {
    "level": "trusted",
    "title": "No halt in the first 4.0&middot;10<sup>17</sup> steps",
    "text": "Two simulators whose only shortcuts are theorems of <code>lean/Pulse.lean</code> for every tape around: the right sweep over a stretch of words (<code>right_words</code>) and the packet crossing it back (<code>left_words</code>). <code>c/psim.c</code> applies them on a flat tape and runs 75,967,097,042,634 steps (7.6&middot;10<sup>13</sup>) without a halt; it matches the direct run at all 6,148 returns to the left end in the first 3&middot;10<sup>9</sup> steps. <code>c/wsim.cpp</code> keeps the words as blocks, crosses a block in one move and peels single words where the head works; it matches <code>psim.c</code> at all 160,976 returns in the first 10<sup>12</sup> steps and runs 399,758,169,806,655,314 steps (4.0&middot;10<sup>17</sup>) without a halt (tape 610,949,829 cells).",
@@ -200,6 +200,7 @@
  "check": [
   ". /etc/profile.d/lean.sh      # after scripts/setup-lean.sh",
   "holdouts/1RB0LC_1RC1RA_1RD0RF_0LE---_1LA1LE_0RA1LD/lean/check.sh",
+  "holdouts/1RB0LC_1RC1RA_1RD0RF_0LE---_1LA1LE_0RA1LD/lean/check_long.sh   # the long runs",
   "python3 holdouts/1RB0LC_1RC1RA_1RD0RF_0LE---_1LA1LE_0RA1LD/py/rules.py && holdouts/1RB0LC_1RC1RA_1RD0RF_0LE---_1LA1LE_0RA1LD/lean/check.sh      # regenerate and check the rules",
   "gcc -O2 -o triage tools/c/triage.c && ./triage 1RB0LC_1RC1RA_1RD0RF_0LE---_1LA1LE_0RA1LD 1000000000",
   "python3 holdouts/1RB0LC_1RC1RA_1RD0RF_0LE---_1LA1LE_0RA1LD/py/observe.py 1e7 B 6      # the tape at the last moments each end grew",
@@ -215,7 +216,7 @@
    },
    {
     "level": "native",
-    "value": "10<sup>11</sup> steps",
+    "value": "10<sup>15</sup> steps",
     "text": "No halt, proved in Lean; the first 10,000 by the kernel alone."
    },
    {

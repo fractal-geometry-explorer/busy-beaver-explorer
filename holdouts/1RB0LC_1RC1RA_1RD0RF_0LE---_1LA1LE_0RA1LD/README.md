@@ -315,6 +315,31 @@ every tape, that ten short rules cover the whole run and that it halts exactly w
 meets `1000`; tests give one pattern of blocks that a halt seems to need, and a proof that it never forms might settle
 all three machines.
 
+## A fast simulator proved in Lean, for three machines (27 December 2026)
+
+- `lean/Blocks.lean` (kernel only) keeps the tape as cells and blocks of words, as `c/wsim.cpp` does, and proves every move for every tape
+  (`next_sound`). A block is a balanced tree, so splitting and joining blocks is quick; it has one shortcut that the C++ program lacks: images
+  `11` and a 1 change places, so the packet also crosses them when it stands one cell off (`shifted`).
+- `lean/BlocksLong.lean`: **no halt within 10^15 steps** (before: 10^9), by compiled evaluation (`native_decide`), 17 minutes.
+- `lean/Starts.lean`: `1RB1RE_1RC0RF_0LD---_1LE1LD_1RA0LB_0RE1LC` and `1RB1RA_1LC0RD_1LD1LB_1LE0LF_0RA---_0LB1RE` are this table from states B and E, so the same simulator serves them.
+  `lean/StartBLong.lean`: no halt within 10^15 steps for the first (45 minutes), which is beyond every run in C. `lean/StartELong.lean`: no halt within
+  2.5·10^13 steps for the second. From about 3·10^13 steps that run spends a very long time inside the tape, where the shortcuts save little; a run of 40 minutes did not reach 10^14.
+- This says nothing about later steps. `c/wsim.cpp` went further here (4·10^17 steps), but its result rests on the C++ program.
+
+```sh
+. /etc/profile.d/lean.sh && holdouts/1RB0LC_1RC1RA_1RD0RF_0LE---_1LA1LE_0RA1LD/lean/check_long.sh
+```
+
+**Two tests of how safe the run is** (scratch programs, not kept; 27 December 2026).
+
+- Scrambled middles do not halt. The run's tape after 10^7 steps was taken, the order of its words `01` and `011` shuffled at random (100 tapes) or
+  each word replaced by a random one (91 tapes), and the run continued to 3·10^9 steps: no halt.
+- A list of allowed neighbours is not enough. At rest the tape is a row of alternating pieces (see the folder of
+  `1RB1RA_1LC0RD_1LD1LB_1LE0LF_0RA---_0LB1RE`). All rows of 2 to 5 neighbouring pieces that occur in the three runs were listed, with lengths kept
+  exactly up to 4, 8 or 12 and modulo 4 or 8 above. Random tapes made from such a list were run, and the new rows they made were added to it. With 2 or 3 neighbours (lengths exact up to 12), 4 neighbours (up to 4 or 8) and
+  5 neighbours (up to 4), tapes appeared that halt. With 4 and 5 neighbours and lengths up to 12 none did among 4,047 and 3,387
+  tapes, but the list was still growing fast. So a proof by a small list of this kind is unlikely.
+
 <!-- related machines: written by holdouts/related.py -->
 
 ## Related machines

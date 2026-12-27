@@ -54,9 +54,9 @@
   },
   {
    "level": "native",
-   "title": "No halt in the first 10<sup>11</sup> steps",
-   "text": "A run on blocks of 12 cells in one array, changed in place, about 10<sup>9</sup> steps a second. Every move comes from a table that Lean checks, and the theorem that such a run stands for the machine's own steps holds for any machine. Evaluated by compiled code. It says nothing about later steps.",
-   "where": "<code>tools/lean/far/Runs.lean</code>, <code>tools/lean/TM/FlatRun.lean</code>"
+   "title": "No halt in the first 10<sup>15</sup> steps",
+   "text": "A fast simulator that crosses a whole list of words <code>01</code>, <code>011</code> in one move. Lean proves each of its moves for every tape; the run is evaluated by compiled code. The simulator is shared by three machines that have this table and start in different states. It says nothing about later steps.",
+   "where": "<code>startB_runs_long</code>, <code>holdouts/1RB0LC_1RC1RA_1RD0RF_0LE---_1LA1LE_0RA1LD/lean/StartBLong.lean</code>"
   },
   {
    "level": "trusted",
@@ -181,7 +181,7 @@
    },
    {
     "level": "native",
-    "value": "10<sup>11</sup> steps",
+    "value": "10<sup>15</sup> steps",
     "text": "No halt, proved in Lean; the first 10,000 by the kernel alone."
    },
    {
