@@ -84,14 +84,14 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.</p>
     <p>It is a counter in disguise. Each time the head reaches the left end, a solid block there has grown by six cells, and the next time takes four times as many steps. The head's excursions in between follow the carry pattern of a counter. A word on the right side of the tape changes a little at each overflow; when it is used up, the left block shrinks and a new epoch starts.</p>
-    <p class="asof">Status as of 25 December 2026.</p>
+    <p class="asof">Status as of 27 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
       <p><b>The question is open.</b> The exact halting condition is proved in Lean, with a token model that covers every case. No halt in the first 2<sup>99</sup> steps by the kernel alone, in the first 2<sup>1593</sup> with <code>native_decide</code>, and in the first 2<sup>1,746,030</sup> with an exact C program that skips whole stages.</p>
       <p><b>Where a halt would come from.</b> Each time the digits run out the tape is a list of gaps. Lean proves that a <i>safe</i> list, a condition a 9-state automaton checks, cannot halt before the digits run out again. So a halt needs an unsafe list first. The last one seen is at 2<sup>186</sup> steps; the 21,542 lists after it are all safe.</p>
-      <p><b>What a proof needs.</b> That every later list is safe too. How one list follows from the last is now known, but not a bound on how far the one odd gap made each time can travel. Since stage 64 it has always left at least 38% of the list between itself and the safe place.</p>
+      <p><b>What a proof needs.</b> That every later list is safe too. How one list follows from the last is now known, but not a bound on how far the one odd gap made each time can travel. Since stage 64 it has always left at least 38% of the list between itself and the safe place. The general form of the lists is not enough for this: with five runs of the real list of stage 50 made a little longer, the machine halts.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -229,6 +229,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>Every frame at a head turn in the first 3&middot;10<sup>6</sup> steps (1,500,084 head turns) is matched by a case, and the case's next frame is the machine's (no mismatch, no unmatched frame); 299 cases at 10<sup>6</sup> steps, 310 at 3&middot;10<sup>6</sup>, so a longer run may need more.</p>
         <p class="where"><code>py/frames.py fit</code></p>
       </div>
+      <div class="card">
+        <h3>The way of the odd gap, and lists of the real form that halt</h3>
+        <p>A rule with seven states, which reads each gap only as 2 or 5 mod 6, gives the place where the odd gap stops in all of 11,979 stages. A run 5<sup>k</sup> acts only through k mod 4, and the four remainders come equally often. If five runs of the list of stage 50 are made 5 to 15 gaps longer, the machine halts after 1,486,435 steps, run cell by cell. So a proof has to use the exact lengths in the run from blank tape.</p>
+        <p class="where"><code>c/oddgap.cpp</code>, <code>py/changed_list.py</code></p>
+      </div>
     </div>
     <h3><span class="tag t-heur">heuristic</span> Evidence only</h3>
     <div class="cards">
@@ -270,7 +275,8 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <h2 id="h-check">Check it yourself</h2>
     <pre><code>. /etc/profile.d/lean.sh      # after scripts/setup-lean.sh
 holdouts/1RB1LD_1RC0RB_1LA1LE_1LC0LA_1LF0RD_0LB---/lean/check.sh
-gcc -O2 -o triage tools/c/triage.c &amp;&amp; ./triage 1RB1LD_1RC0RB_1LA1LE_1LC0LA_1LF0RD_0LB--- 1000000000</code></pre>
+gcc -O2 -o triage tools/c/triage.c &amp;&amp; ./triage 1RB1LD_1RC0RB_1LA1LE_1LC0LA_1LF0RD_0LB--- 1000000000
+cd holdouts/1RB1LD_1RC0RB_1LA1LE_1LC0LA_1LF0RD_0LB--- &amp;&amp; g++ -O2 -std=c++17 -o oddgap c/oddgap.cpp &amp;&amp; ./oddgap walk 12000 &amp;&amp; ./oddgap change 50 | python3 py/changed_list.py</code></pre>
   </section>
   <footer>
     <p>Built by <code>tools/pages/build_status.py</code> from <code>holdouts/1RB1LD_1RC0RB_1LA1LE_1LC0LA_1LF0RD_0LB---/status.json</code>; edit that file and rebuild rather than editing this page.</p>
