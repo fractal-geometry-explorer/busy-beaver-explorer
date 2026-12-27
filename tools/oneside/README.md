@@ -45,6 +45,10 @@ tries all automata of a given size, so "none" is a complete answer for that size
 - Between two free cells the head can cross the same spot very often, and the largest count keeps growing with the depth (for `1RB0LD_1LC1RE_1LF0RA_1LA1LD_1RC0RE_---1LC` from 12 at depth 6 to 128 at depth 16). So methods that need a fixed number of crossings do not
   apply.
 
+**Remembering how the head crossed (`histories.cpp`, 27 December).** Here every spot between two cells remembers the last K crossings of the head, and the M known cells next to it. We ran five settings: K up to 12 with M = 0, and K = 10, 6, 4 with M = 4, 6, 10,
+where a crossing also holds the value the head wrote. Every setting proves all 1,652 random machines above that have an automaton with at most 6 states, and none proves any of the 12 sides in the table: each run reaches a halt, after 2,839 to 1.6 million cases.
+On the four sides that are proved never to halt that halt is false, so for the open ones it says nothing.
+
 ## The guided search
 
 On these sides the words that the search reaches are about one changed cell away from a word that halts, all of them, so the distance to a halt gives no direction. `guided.cpp` learns a direction instead: it changes 1 to 3 cells of words it has reached, keeps those that
@@ -60,6 +64,7 @@ echo "MACHINE R" | /tmp/oneside MACHINES.txt 1500000 12 0 1   # one side, deeper
 g++ -O3 -std=c++17 -pthread -o /tmp/guided tools/oneside/guided.cpp
 /tmp/guided MACHINE R 25000 90 77 0.5 10 9                     # guided search on one side, about 1 minute; try several seeds (77)
 python3 tools/oneside/automaton.py MACHINE R 2 12                # all automata with 2 to 12 states (needs python-sat)
+echo "MACHINE R" | /tmp/histories 8 0 0 5000000                 # after g++ -O2 -std=c++17 -o /tmp/histories tools/oneside/histories.cpp
 python3 tools/oneside/check.py                                 # check all tapes again (about 5 minutes)
 ```
 

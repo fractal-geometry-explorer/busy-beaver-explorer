@@ -125,6 +125,13 @@ stretch `1011` is unsafe on its own and only the stretch in front protects it. W
 
 Each of them lets in an unsafe right end such as `...10111` or `...10011`. Such ends do occur, and whether they are safe depends on cells far to the left of them. A proof needs a rule that ties the two together.
 
+**What protects an unsafe end (27 December 2026).** We put every safe front of up to 13 cells before twelve right ends (tests, with at most 24 cells in all).
+
+- Two of the ends, `101011` and `1101011`, are safe behind every front, and `1011` behind all but 1 in 200 of the longest ones.
+- `10111`, `10011` and others are safe behind only some fronts, and neither the last 10 nor the first 11 cells of the front decide it in every case.
+- Replacing the front by the last K crossings of the head at the cut does not work either: with K = 8 a halt appears after 1.5 million cases, with K = 4 to 7 within 250. Doing this at every spot at once, with K up to 16, also leads to a halt each time
+  (`tools/oneside/histories.cpp`; 16 is without the nearest cells and with a learned automaton of 9 states instead). It is always the same one, at a right end `0111`, after a history that looks like a real one.
+
 ## Files
 
 - `py/rules.py` writes `lean/Counter.lean` (`tools/py/bbtools/hubrules.py`).
