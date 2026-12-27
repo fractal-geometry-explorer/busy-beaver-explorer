@@ -273,6 +273,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>The step from an arrival in state E to the next arrival is: find the last stopper, shift every piece after it by (+2, &minus;1) (a (4, 1) merges into its left neighbour), apply the bulk left and right sweeps of <code>py/pairmap.py</code>, add the first piece built to the piece before the stopper, and read the new ending off the last piece built. It agrees with the machine on 80,000 of 80,000 random lists of I0 pieces and along 1,481 of 1,500 real chains of arrivals. The 19 others have a (2, 1) written earlier in the same turn.</p>
         <p class="where"><code>py/emodel.py</code> in <code>holdouts/1RB1RE_1LC0RA_---1LD_1LA0LF_0LB0LC_1RB0LB/</code></p>
       </div>
+      <div class="card">
+        <h3>Lists of allowed pieces of any length can halt</h3>
+        <p>The list (8, 8) (2, 6) (8, 3) (6, 7) (10, 5) (2, 5)<sup>n</sup> (2, 7) (14, 10) with the ending <code>1 00 10 1 B&gt;</code> has only pieces of the bulk kind, and the machine halts on it at the left end during the first turn, after 4299 + 524 n + 60 n<sup>2</sup> steps (checked for every n from 0 to 400). One trip to the left and back can fold a whole list into a single piece. So the statement that the tape is always a list of allowed pieces is not enough for a proof, not even for long lists only. Random lists of this kind halt less often the longer they are: within 3 turns 564 of 4,000 with 1 piece, 7 of 4,000 with 9 pieces.</p>
+        <p class="where"><code>c/longhalts.c</code> in <code>holdouts/1RB1RE_1LC0RA_---1LD_1LA0LF_0LB0LC_1RB0LB/</code></p>
+      </div>
     </div>
     <h3><span class="tag t-open">open</span> Open</h3>
     <div class="cards">
