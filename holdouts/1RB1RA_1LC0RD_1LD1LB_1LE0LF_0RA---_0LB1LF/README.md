@@ -330,6 +330,17 @@ g++ -O2 -std=c++17 -o rest_automaton $D/c/rest_automaton.cpp
 gcc -O2 -o tmrun tools/c/tmrun.c && ./tmrun 1RB1RA_1LC0RD_1LD1LB_1LE0LF_0RA---_0LB1LF 1000000500000   # about 70 minutes
 ```
 
+## No halt in 10<sup>13</sup> steps, in Lean (27 December 2026)
+
+`rsim_long` (`lean/RSimLong.lean`, `native_decide`): no halt in the first 10<sup>13</sup> steps from blank tape, by the
+checked accelerated simulator `tools/lean/TM/RSim.lean`, in which every move and every jump over repeated stretches is
+proved. The bound in Lean was 10<sup>7</sup> before. `rsim_1e8` (`lean/RSimBound.lean`) is a shorter run in `check.sh`. The runs of
+the tools that are not proved go further.
+
+```sh
+holdouts/1RB1RA_1LC0RD_1LD1LB_1LE0LF_0RA---_0LB1LF/lean/check_big.sh      # about 6 minutes
+```
+
 ## Pages
 
 - [`pages/holdouts/1RB1RA_1LC0RD_1LD1LB_1LE0LF_0RA---_0LB1LF/explainer.html`](../../pages/holdouts/1RB1RA_1LC0RD_1LD1LB_1LE0LF_0RA---_0LB1LF/explainer.html)

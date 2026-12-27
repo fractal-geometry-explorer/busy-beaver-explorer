@@ -77,6 +77,12 @@ start, 48,627 right), 27,035 ones.
 - right, step 974,289,049: `1^4 0 1^5 0 1^5 0 1^5 0 1^5 0 1^9 0 1^6 0 1^2 0 1^5 0 1^5 0 1^5 0 1^5 0 1^5 0 1^9 0 1^6 0 1^2 0 1^5 0 1^9 0 1^6 0 1^2 0 1^5 0 1^5 0 1^5 0 1^5 0 1^5 0 1^5 0 1^5 0 1^5 0 1^5 0 1^5 0 1^9 0 1^6 0 1^2 0 1^5 0 1^5 0 1^5 0 1^5 0 1^5 0 1^5 0 1^5 0 1^9 0 1^6 0 1^2 0 1^5 0 1^9 0 1^6 0 1^2 0 1^9 0 1^6 0 1^2 0 `
 - right, step 990,188,261: `1^4 0 1^5 0 1^5 0 1^5 0 1^9 0 1^6 0 1^2 0 1^5 0 1^9 0 1^6 0 1^2 0 1^9 0 1^6 0 1^2 0 1^5 0 1^5 0 1^5 0 1^5 0 1^5 0 1^5 0 1^5 0 1^5 0 1^5 0 1^5 0 1^5 0 1^5 0 1^5 0 1^5 0 1^5 0 1^5 0 1^5 0 1^5 0 1^5 0 1^5 0 1^5 0 1^5 0 1^5 0 1^5 0 1^5 0 1^5 0 1^5 0 1^5 0 1^5 0 1^5 0 1^5 0 1^5 0 1^5 0 1^9 0 1^6 0 1^2 0 `
 
+## No halt in 10<sup>10</sup> steps, in Lean (27 December 2026)
+
+`longE` in [`1RB0RC_1LC1LA_1RD0LB_1RE1RC_1RA0RF_1RC---`](../1RB0RC_1LC1LA_1RD0LB_1RE1RC_1RA0RF_1RC---/README.md) (`lean/LongE.lean`, compiled evaluation) proves
+that the shared table runs 10<sup>10</sup> steps from blank tape in state E without a halt, and this machine follows that run step
+for step (`lean/Twin.lean`: `init_eq`, `steps_tw`). The bound in Lean was 10<sup>7</sup> before.
+
 ## Pages
 
 - [`pages/holdouts/1RB0RF_1RC0RD_1LD1LB_1RE0LC_1RA1RD_1RD---/explainer.html`](../../pages/holdouts/1RB0RF_1RC0RD_1LD1LB_1RE0LC_1RA1RD_1RD---/explainer.html)

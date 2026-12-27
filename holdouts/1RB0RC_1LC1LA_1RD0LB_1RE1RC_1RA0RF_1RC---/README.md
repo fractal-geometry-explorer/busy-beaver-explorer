@@ -77,6 +77,24 @@ start, 49,828 right), 65,631 ones.
 - right, step 973,115,899: `1^4 0 1^5 0 1^5 0 1^5 0 1^5 0 1^5 0 1^5 0 1^5 0 1^5 0 1^5 0 1^5 0 1^5 0 1^5 0 1^5 0 1^5 0 1^5 0 1^5 0 1^5 0 1^5 0 1^5 0 1^5 0 1^5 0 1^5 0 1^5 0 1^5 0 1^5 0 1^5 0 1^5 0 1^5 0 1^5 0 1^5 0 1^5 0 1^5 0 1^5 0 1^5 0 1^5 0 1^5 0 1^5 0 1^5 0 1^5 0 1^5 0 1^5 0 1^5 0 1^5 0 1^5 0 1^5 0 1^5 0 1^5 0 1^5 0 1^5 0 `
 - right, step 988,852,638: `1^4 0 1^5 0 1^5 0 1^5 0 1^5 0 1^5 0 1^5 0 1^5 0 1^5 0 1^5 0 1^5 0 1^5 0 1^5 0 1^5 0 1^5 0 1^5 0 1^5 0 1^5 0 1^5 0 1^5 0 1^5 0 1^5 0 1^5 0 1^5 0 1^5 0 1^5 0 1^5 0 1^5 0 1^5 0 1^5 0 1^5 0 1^5 0 1^5 0 1^5 0 1^5 0 1^5 0 1^5 0 1^5 0 1^5 0 1^5 0 1^5 0 1^5 0 1^5 0 1^5 0 1^5 0 1^5 0 1^5 0 1^5 0 1^5 0 1^5 0 `
 
+## No halt in 10<sup>10</sup> steps from the four starts, in Lean (27 December 2026)
+
+`lean/Count.lean` (kernel) adds step counts to the trip game: a return trip that leaves `k` gaps 2 takes at least
+`5k + 1` steps, every other rule at least 1 (`next_cost`, `go_ok`). `lean/LongA.lean`, `LongB.lean`, `LongC.lean` and
+`LongE.lean` play 4·10<sup>9</sup> rules from each start as compiled code (`native_decide`) and prove two things:
+
+- this table makes 10<sup>10</sup> steps from blank tape without a halt in each of the states A, B, C and E, the starts of the
+  four holdouts (the bound in Lean was 10<sup>7</sup> before);
+- the one event that must come before a stop of the game, state C with an empty open block at the gaps `1 2 1`, does not come
+  in the first 4·10<sup>9</sup> rules.
+
+The C++ runs above go further (10<sup>12</sup> rules) but are not proved. The checked simulator `tools/lean/TM/RSim.lean` is
+of little use here: it needs about 90 seconds for the first 1.2·10<sup>8</sup> steps, where the counted game needs 3.
+
+```sh
+holdouts/1RB0RC_1LC1LA_1RD0LB_1RE1RC_1RA0RF_1RC---/lean/check_big.sh        # all four starts, about 20 minutes; check_big.sh A for one
+```
+
 ## Pages
 
 - [`pages/holdouts/1RB0RC_1LC1LA_1RD0LB_1RE1RC_1RA0RF_1RC---/explainer.html`](../../pages/holdouts/1RB0RC_1LC1LA_1RD0LB_1RE1RC_1RA0RF_1RC---/explainer.html)

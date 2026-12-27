@@ -143,6 +143,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>The same run, evaluated by compiled code.</p>
         <p class="where"><code>blank_runs_native</code>, <code>lean/Blank.lean</code></p>
       </div>
+      <div class="card">
+        <h3>No halt in the first 10<sup>13</sup> steps</h3>
+        <p>The checked accelerated simulator of the shared library, in which every move and every jump is proved, runs this machine from blank tape past 10<sup>13</sup> steps without a halt, evaluated by compiled code. <code>rsim_1e8</code> is a shorter run that is checked with every change.</p>
+        <p class="where"><code>rsim_long</code>, <code>lean/RSimLong.lean</code>, checked by <code>lean/check_big.sh</code></p>
+      </div>
     </div>
     <h3><span class="tag t-comp">trusted</span> Computed, not proved</h3>
     <div class="cards">
@@ -217,6 +222,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <h2 id="h-check">Check it yourself</h2>
     <pre><code>. /etc/profile.d/lean.sh      # after scripts/setup-lean.sh
 holdouts/1RB1RE_1RC0RF_0LD---_1LE1LD_1RA0LB_0RE1RF/lean/check.sh
+holdouts/1RB1RE_1RC0RF_0LD---_1LE1LD_1RA0LB_0RE1RF/lean/check_big.sh      # 10^13 steps, about 13 minutes
 python3 holdouts/1RB1RE_1RC0RF_0LD---_1LE1LD_1RA0LB_0RE1RF/py/rules.py       # regenerates lean/Rules.lean and lean/Halt.lean
 python3 holdouts/1RB1RE_1RC0RF_0LD---_1LE1LD_1RA0LB_0RE1RF/py/passes.py blocks 2   # how each state handles two cells
 gcc -O2 -o triage tools/c/triage.c &amp;&amp; ./triage 1RB1RE_1RC0RF_0LD---_1LE1LD_1RA0LB_0RE1RF 1000000000
