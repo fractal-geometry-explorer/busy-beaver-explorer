@@ -209,6 +209,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>../1RB0LC_1LC0RB_0LE1LD_1LB1LA_0RA1LF_0LA---/py/clocktest2.py</code> against <code>tools/c/tmrun.c</code>: <code>1RB0LC_1RC0RA_1LD1LA_1RE1LD_---1RF_0RD1RA R C 2400000000 16962494 0 110101 1111 16</code></p>
       </div>
       <div class="card">
+        <h3>One round, and when it halts</h3>
+        <p>When the head reaches a new cell on the right in state C the tape is <code>v 0 1 0 1 1 C&gt;0</code>, and two new cells later it has the same form with a new word. On every word tested (all words up to 21 cells and about 31 million random ones) the round halts exactly when the blocks of v are odd, 2 or 3, odd, 2 or 3, ..., ending in 2 or 3, and otherwise the new word never ends in a block of 2 or 3. If that holds for every word, the machine never halts. The 88 rounds of the first 200,000,000 steps agree with the round map. Tested, not proved.</p>
+        <p class="where"><code>c/round_map.cpp</code>, <code>c/case_list.cpp</code>; README, section "One round, and what is left to prove"</p>
+      </div>
+      <div class="card">
         <h3>Related holdouts</h3>
         <p>The same table as 1RB0RF_1LC1LF_1RD1LC_---1RE_0RC1RF_1RA0LB up to renaming, started in another state; no common configuration in the first 10<sup>7</sup> steps of each.</p>
         <p class="where"><code>holdouts/related.json</code>, written by <code>holdouts/related.py compute</code> (<code>tools/c/cfgmatch.c</code>, <code>tools/c/lockstep.c</code>)</p>
@@ -251,7 +256,9 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
 holdouts/1RB0LC_1RC0RA_1LD1LA_1RE1LD_---1RF_0RD1RA/lean/check.sh
 gcc -O2 -o tmrun tools/c/tmrun.c &amp;&amp; ./tmrun 1RB0LC_1RC0RA_1LD1LA_1RE1LD_---1RF_0RD1RA 20000000000
 gcc -O2 -o ctxcount holdouts/1RB---_1LC1RF_0LE0RD_0RB0LC_1RD0LD_0RC0RA/c/ctxcount.c &amp;&amp; ./ctxcount 1RB0LC_1RC0RA_1LD1LA_1RE1LD_---1RF_0RD1RA 1e10 F 3
-./tmrun 1RB0LC_1RC0RA_1LD1LA_1RE1LD_---1RF_0RD1RA 30000000000 records 100000 &gt; rec.txt &amp;&amp; python3 holdouts/1RB0LC_1RC0RA_1LD1LA_1RE1LD_---1RF_0RD1RA/py/periods.py rec.txt B</code></pre>
+./tmrun 1RB0LC_1RC0RA_1LD1LA_1RE1LD_---1RF_0RD1RA 30000000000 records 100000 &gt; rec.txt &amp;&amp; python3 holdouts/1RB0LC_1RC0RA_1LD1LA_1RE1LD_---1RF_0RD1RA/py/periods.py rec.txt B
+g++ -O2 -std=c++17 -o round_map holdouts/1RB0LC_1RC0RA_1LD1LA_1RE1LD_---1RF_0RD1RA/c/round_map.cpp &amp;&amp; ulimit -s unlimited &amp;&amp; ./round_map trips 5 25 24 &amp;&amp; ./round_map round 5 25 24 0 &amp;&amp; ./round_map table 1 30 24 &amp;&amp; ./round_map run 200000000
+g++ -O2 -std=c++17 -o case_list holdouts/1RB0LC_1RC0RA_1LD1LA_1RE1LD_---1RF_0RD1RA/c/case_list.cpp &amp;&amp; ./case_list 1 15 45</code></pre>
   </section>
   <footer>
     <p>Built by <code>tools/pages/build_status.py</code> from <code>holdouts/1RB0LC_1RC0RA_1LD1LA_1RE1LD_---1RF_0RD1RA/status.json</code>; edit that file and rebuild rather than editing this page.</p>
