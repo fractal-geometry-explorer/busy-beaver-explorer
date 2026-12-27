@@ -36,7 +36,7 @@ SNAP_BACK = 3              # the verify snapshot is this many events before the 
 
 
 def digits(l):
-    return math.log10(sum(5 ** (i + 1) * x for i, x in enumerate(l))) if l else 0.0
+    return math.log10(max(1, sum(5 ** (i + 1) * x for i, x in enumerate(l))))
 
 
 class Extra:
@@ -90,8 +90,9 @@ def advance(st, events, deadline=None, save=None):
     """run from st['list'] (or from blank tape) until st['n'] == events or the deadline; update st"""
     machine = st["machine"]
     fr, fa, start = frames.info(machine)
-    h = fastdeep.Deep(fa)
-    sim = hybrid.FastRLE(fa)
+    deep, top = fastdeep.pick(fa)
+    h = deep(fa)
+    sim = top(fa)
     if st["list"] is None:
         sim.q = ord(start) - 65
         skip = [False]
@@ -201,7 +202,7 @@ def main():
             advance(chk, st["n"])
             assert chk["list"] == st["list"], "checkpoint list does not follow from its snapshot"
         if st["list"] is not None:
-            assert st["list"][0] == 6 and all(x >= 0 for x in st["list"]), "not a left-end list"
+            assert st["list"] and all(x >= 0 for x in st["list"]), "not a left-end list"
         print("verify ok at event", st["n"])
         return
     if "--report" in sys.argv:

@@ -54,9 +54,9 @@ Shared by all 40 and proved in Lean on each machine's own frame-A table (`lean/F
 - `visit_conserves` (new): a clean visit conserves, for the blocks after the first and before the last, the residue of block i modulo 18·5^(i-2) and the drift b(i+1) - 5·b(i);
 - `birth`, `fevent`, `fevent_reads_zero`: the birth of a block, and the harmless entry into F.
 
-**Run (trusted).** The exact block-list map (`holdouts/1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0RA---/py/f05_run.py`, `hybrid2.py`) reaches step 7.7·10^22 without a halt: 58 returns to the left end, 21 entries into F, all reading 0, tape around the head `010001000100[F]011010101010` (15x); `010001000100[F]011010110101` (6x). Its F-events agree with the plain simulation on the first 3e+09 steps (4 F-events). Summary and the first 80 left-end block lists: `data/f05_run.json`.
+**Run (trusted).** The exact block-list map (`holdouts/1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0RA---/py/f05_run.py`, `hybrid2.py`) reaches step 2.9·10^200 without a halt: 530 returns to the left end, 183 entries into F, all reading 0, tape around the head `010001000100[F]011010101010` (136x); `010001000100[F]011010110101` (47x). Its F-events agree with the plain simulation on the first 3e+09 steps (4 F-events). Summary and the first 80 left-end block lists: `data/f05_run.json`.
 
-**Drifts (observed, at left-end events only).** Smallest |b(i+1) - 5·b(i)| after step 10^20: 15542; after step 10^100: None. Halting would need a drift near 0 at the moment its block runs out (two exceptional events close together); nothing proved excludes that, so the question stays open.
+**Drifts (observed, at left-end events only).** Smallest |b(i+1) - 5·b(i)| after step 10^20: 15542; after step 10^100: 708600. Halting would need a drift near 0 at the moment its block runs out (two exceptional events close together); nothing proved excludes that, so the question stays open.
 
 The (D1, F0) variants and their machines (runs marked with the same letter had the same block list at their last left-end event, observed):
 
@@ -89,9 +89,9 @@ The (D1, F0) variants and their machines (runs marked with the same letter had t
 | 1LF | 0LB | [`1RB0LC_0RC0RB_1LD0RE_0LE1LF_1LA0LB_0LB---`](../1RB0LC_0RC0RB_1LD0RE_0LE1LF_1LA0LB_0LB---/README.md) | A | A |  | no halt in 10^200 steps, 209 F-events, all reading 0 |
 | 1LF | 0LB | [`1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_0RE---`](../1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_0RE---/README.md) | B | C |  | no halt in 10^200 steps, 192 F-events, all reading 0 |
 | 1LF | 0LB | [`1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA1RF_0RC---`](../1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA1RF_0RC---/README.md) | G | E |  | no halt in 10^200 steps, 211 F-events, all reading 0 |
-| 1LF | 0LD | [`1RB0LC_0RC0RB_1LD0RE_0LE1LF_1LA0LB_0LD---`](../1RB0LC_0RC0RB_1LD0RE_0LE1LF_1LA0LB_0LD---/README.md) | A | A |  | no halt in 10^22 steps, 21 F-events, all reading 0 |
-| 1LF | 0LD | **`1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_0RB---`** | B | C |  | no halt in 10^22 steps, 21 F-events, all reading 0 |
-| 1LF | 0LD | [`1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA1RF_0RE---`](../1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA1RF_0RE---/README.md) | G | E |  | not run |
+| 1LF | 0LD | [`1RB0LC_0RC0RB_1LD0RE_0LE1LF_1LA0LB_0LD---`](../1RB0LC_0RC0RB_1LD0RE_0LE1LF_1LA0LB_0LD---/README.md) | A | A |  | no halt in 10^200 steps, 183 F-events, all reading 0 |
+| 1LF | 0LD | **`1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_0RB---`** | B | C |  | no halt in 10^200 steps, 183 F-events, all reading 0 |
+| 1LF | 0LD | [`1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA1RF_0RE---`](../1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA1RF_0RE---/README.md) | G | E |  | no halt in 10^200 steps, 206 F-events, all reading 0 |
 | 1LF | 0RC | [`1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_0LA---`](../1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_0LA---/README.md) | B | C |  | no halt in 10^200 steps, 251 F-events, all reading 0 |
 | 1LF | 0RC | [`1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA1RF_0LD---`](../1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA1RF_0LD---/README.md) | G | E |  | no halt in 10^200 steps, 232 F-events, all reading 0 |
 | 1LF | 0RE | [`1RB0LC_0RC0RB_1LD0RE_0LE1LF_1LA0LB_0RE---`](../1RB0LC_0RC0RB_1LD0RE_0LE1LF_1LA0LB_0RE---/README.md) | A | A |  | no halt in 10^200 steps, 193 F-events, all reading 0 |
@@ -104,6 +104,12 @@ The (D1, F0) variants and their machines (runs marked with the same letter had t
 | 1LF | 1RA | [`1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_1LD---`](../1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_1LD---/README.md) | B | C | a | no halt in 10^200 steps, 292 F-events, all reading 0 |
 
 <!-- end F05 -->
+
+<!-- F05 front -->
+
+**The first blocks, followed further (trusted, 27 December 2026).** No halt in the first 2,500 returns to the left end (about 10^895 steps, 828 entries into F, all reading 0), and none in the first 150 blocks up to return 10^53.6. The smallest new drift on the way is 87,352,830; a halt needs one within about 10 of 0, so the chance of a halt is put below about 2·10^-8 (heuristic). Table for all 40 machines: `holdouts/1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0RA---/data/front_family.json` (`py/front_family.py`).
+
+<!-- end F05 front -->
 
 <!-- F05 start twin -->
 

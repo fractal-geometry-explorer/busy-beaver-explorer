@@ -200,7 +200,41 @@ Most new drifts at block j are of the size of the block, about 18·5^(j+1), but 
 `1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0RB---` a drift of -6,003,356,234 appears at block 495, where the blocks have
 about 350 digits. So small drifts do come up deep in the list; none has come within the window. This is the shape of the open question, not an
 answer: nothing proved keeps a drift out of the window. The three machines whose run needs the raw simulator
-(`hybrid2.py`) are not in these runs.
+(`hybrid2.py`) are not in these runs; see "The three machines with a gadget" below.
+
+### The three machines with a gadget (27 December 2026)
+
+In the table with D1 = 1LF and F0 = 0LD (`1RB0LC_0RC0RB_1LD0RE_0LE1LF_1LA0LB_0LD---`,
+`1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_0RB---`, `1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA1RF_0RE---`) an entry into F leaves `0 1` in place of
+the `1` between two blocks for one visit. The exact map stopped near 10^22 steps for the first two and was never run for the third.
+The cause was one missing shift rule: the head walked leftwards over `(0010)^n` one copy at a time, because the two cells it needs in
+front of it were already folded into the run `(01)^m` on its right. `PeelRLE` in `py/hybrid2.py` unfolds one copy first. With it:
+
+- **Runs.** All three pass 10^200 steps in about two minutes with no halt (`data/f05_run.json` in each folder); the entries into F agree with
+  the plain simulator over the first 3·10^9 steps. `fast.py` and `fastdeep.py` handle the table too (`Fast2`, `Deep2`; lists and
+  F-events equal to `hybrid2.py` to 10^100 steps and to `fast.py` to 700 left-end events). To 2,600 left-end events, 10^890 to 10^927 steps:
+  no halt, 865 or 884 entries into F, all reading 0, 6,075 or 6,219 new drifts, none in the danger set, the smallest after event 30
+  426,464 and 46,574 (`data/f05_deep_raw.json`).
+- **Same halting window.** The scan of `f05_danger.py` gives the same six classes {(0, -10), (0, -2), (0, 0), (6, -4), (10, -6), (14, -8)}
+  for this table at positions 1 and 2. One pair outside them, (32, 238) at event 20, halts within the 12 events as well, but by a
+  second merge: three rounds later the list holds the neighbours 784, 3914, which is the class (10, -6).
+
+### The first blocks of all forty machines (27 December 2026)
+
+`front.py` (folder of `1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_0LB---`) now runs on all 40 machines; `py/front_family.py` collects the results
+(`data/front_family.json`). Trusted computation, and a heuristic where chances are named.
+
+- **No halt.** Each machine makes 2,500 left-end events on the exact map (about 10^848 to 10^1188 steps, estimated from the lists, 45,420 entries into F in all, every one
+  reading 0). The first 150 blocks were then followed to left-end event 10^39.9 or later (149 blocks for
+  `1RB0LC_0RC0RF_1RD0RE_1LE0RA_0LA0LE_0RA---`, where the list cut at 150 blocks starts an event too large to simulate at the cut).
+- **Odds.** Every new drift on the way is at least 684,386 in size, and a halt needs one within about 10 of 0. If a new drift is spread evenly over the size of the
+  drifts it is made from, the chance of a halt after event 2,500 is below 4·10^-7 for each machine and below 2·10^-6 for all 40 together.
+- **A first block of 1 changes the rates.** When block 1 runs out next to the first block b0, b0 changes by a few units or the two merge into a long
+  first block. In the run of `1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_0LA---` it goes 10, 4, 1 by left-end event 317,573. With b0 = 1 block 1
+  loses 4 a round instead of 18 and block i loses 18·5^(i-2), so the first drift is not conserved but grows by 2 a round. This lasts until
+  block 1 runs out at event 41,291,116; the first block then vanishes, the next one (28,384,986,665) takes its place and the usual rates return.
+- **The first block alone never halts a machine.** `py/firstblock_scan.py`: for each of the 16 tables, every b0 <= 40 with every next block
+  below 20 and long blocks after it ends its event without a halt (1,640 events a table). So near the left end, too, a halt needs two blocks running out together.
 
 ### Deeper drift hunt (fourth pass, 4 December 2026)
 
@@ -423,9 +457,9 @@ The (D1, F0) variants and their machines (runs marked with the same letter had t
 | 1LF | 0LB | [`1RB0LC_0RC0RB_1LD0RE_0LE1LF_1LA0LB_0LB---`](../1RB0LC_0RC0RB_1LD0RE_0LE1LF_1LA0LB_0LB---/README.md) | A | A |  | no halt in 10^200 steps, 209 F-events, all reading 0 |
 | 1LF | 0LB | [`1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_0RE---`](../1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_0RE---/README.md) | B | C |  | no halt in 10^200 steps, 192 F-events, all reading 0 |
 | 1LF | 0LB | [`1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA1RF_0RC---`](../1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA1RF_0RC---/README.md) | G | E |  | no halt in 10^200 steps, 211 F-events, all reading 0 |
-| 1LF | 0LD | [`1RB0LC_0RC0RB_1LD0RE_0LE1LF_1LA0LB_0LD---`](../1RB0LC_0RC0RB_1LD0RE_0LE1LF_1LA0LB_0LD---/README.md) | A | A |  | no halt in 10^22 steps, 21 F-events, all reading 0 |
-| 1LF | 0LD | [`1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_0RB---`](../1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_0RB---/README.md) | B | C |  | no halt in 10^22 steps, 21 F-events, all reading 0 |
-| 1LF | 0LD | [`1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA1RF_0RE---`](../1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA1RF_0RE---/README.md) | G | E |  | not run |
+| 1LF | 0LD | [`1RB0LC_0RC0RB_1LD0RE_0LE1LF_1LA0LB_0LD---`](../1RB0LC_0RC0RB_1LD0RE_0LE1LF_1LA0LB_0LD---/README.md) | A | A |  | no halt in 10^200 steps, 183 F-events, all reading 0 |
+| 1LF | 0LD | [`1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_0RB---`](../1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_0RB---/README.md) | B | C |  | no halt in 10^200 steps, 183 F-events, all reading 0 |
+| 1LF | 0LD | [`1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA1RF_0RE---`](../1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA1RF_0RE---/README.md) | G | E |  | no halt in 10^200 steps, 206 F-events, all reading 0 |
 | 1LF | 0RC | [`1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_0LA---`](../1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_0LA---/README.md) | B | C |  | no halt in 10^200 steps, 251 F-events, all reading 0 |
 | 1LF | 0RC | [`1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA1RF_0LD---`](../1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA1RF_0LD---/README.md) | G | E |  | no halt in 10^200 steps, 232 F-events, all reading 0 |
 | 1LF | 0RE | [`1RB0LC_0RC0RB_1LD0RE_0LE1LF_1LA0LB_0RE---`](../1RB0LC_0RC0RB_1LD0RE_0LE1LF_1LA0LB_0RE---/README.md) | A | A |  | no halt in 10^200 steps, 193 F-events, all reading 0 |
@@ -438,6 +472,12 @@ The (D1, F0) variants and their machines (runs marked with the same letter had t
 | 1LF | 1RA | [`1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_1LD---`](../1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_1LD---/README.md) | B | C | a | no halt in 10^200 steps, 292 F-events, all reading 0 |
 
 <!-- end F05 -->
+
+<!-- F05 front -->
+
+**The first blocks, followed further (trusted, 27 December 2026).** No halt in the first 2,500 returns to the left end (about 10^976 steps, 1,411 entries into F, all reading 0), and none in the first 150 blocks up to return 10^41.5. The smallest new drift on the way is 1,230,097,234; a halt needs one within about 10 of 0, so the chance of a halt is put below about 1·10^-8 (heuristic). Table for all 40 machines: `holdouts/1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0RA---/data/front_family.json` (`py/front_family.py`).
+
+<!-- end F05 front -->
 
 <!-- F05 start twin -->
 

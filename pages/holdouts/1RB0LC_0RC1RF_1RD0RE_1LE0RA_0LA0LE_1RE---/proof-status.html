@@ -83,14 +83,14 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_1RE---</p>
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.</p>
-    <p class="asof">Status as of 13 November 2026.</p>
+    <p class="asof">Status as of 27 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
       <p><b>The question is open.</b> The machine runs a base-5 counter written as markers between blocks; Lean proves its regular sweeps for all block lengths, and an exact fast simulator finds no halt in 10<sup>16</sup> steps. It can only halt if two of the rare <i>merges</i> of drifting markers happen close together, which nothing here decides.</p>
-      <p><b>Family F05.</b> One of 40 holdouts on the same five-state core; the family's exact block-list map runs this machine for 3.4&middot;10<sup>200</sup> steps without a halt.</p>
       <p><b>Start twin.</b> Proved in Lean to share one question with <code>1RB0LC_0RC0RB_1LD0RE_0LE1LF_1LA0LB_1LB---</code> (the same table from another start), under a condition on the block lists of one run.</p>
+      <p><b>Family F05.</b> One of 40 holdouts on the same five-state core; the family's exact block-list map runs this machine for 3.4&middot;10<sup>200</sup> steps without a halt.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -169,6 +169,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>data/f05_run.json</code>, <code>holdouts/1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0RA---/py/f05_run.py</code> (<code>hybrid.py</code>)</p>
       </div>
       <div class="card">
+        <h3>No halt in 2,500 returns to the left end, nor later in the first blocks</h3>
+        <p>The family's exact map, here without step counts, finds no halt in the first 2,500 returns of the head to the left end (about 10<sup>904</sup> steps): F is entered 877 times and always reads 0. From there only the first 150 blocks were followed, to return number 10<sup>49.4</sup> (rounds without a merge jumped in closed form): no halt there either. The smallest new drift b(i+1) &minus; 5&middot;b(i) made on the way is 557,182,948 in size; a halt needs one within about 10 of 0. If merges make drifts spread evenly over their size, the chance of a halt after return 2,500 is below about 2&middot;10<sup>-8</sup>; that last step is a heuristic, not a proof.</p>
+        <p class="where"><code>holdouts/1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_0LB---/py/front.py</code>, <code>holdouts/1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0RA---/py/front_family.py</code>, <code>holdouts/1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0RA---/data/front_family.json</code></p>
+      </div>
+      <div class="card">
         <h3>No halt in the first 10<sup>9</sup> steps</h3>
         <p>The C simulator <code>tools/c/triage.c</code> runs 10<sup>9</sup> steps without a halt; at the end 78,490 cells have been visited and 28,474 of them hold a 1.</p>
         <p class="where"><code>holdouts/triage.json</code></p>
@@ -236,8 +241,8 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
 holdouts/1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_1RE---/lean/check.sh
 python3 holdouts/1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_1RE---/py/check.py
 python3 holdouts/1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0LC---/py/far.py 1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_1RE--- 1e16
-python3 holdouts/1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0RA---/py/f05_run.py 1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_1RE--- 1e200          # the exact block-list map; writes data/f05_run.json
-python3 holdouts/1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0RA---/py/gen_starttwins.py --check    # the start relation and the first rounds</code></pre>
+python3 holdouts/1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0RA---/py/gen_starttwins.py --check    # the start relation and the first rounds
+python3 holdouts/1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0RA---/py/f05_run.py 1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_1RE--- 1e200          # the exact block-list map; writes data/f05_run.json</code></pre>
   </section>
   <footer>
     <p>Built by <code>tools/pages/build_status.py</code> from <code>holdouts/1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_1RE---/status.json</code>; edit that file and rebuild rather than editing this page.</p>

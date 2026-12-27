@@ -28,7 +28,7 @@ import frames  # noqa: E402
 
 LEAD = frames.FAMILY[0][0]
 SHARED = f"holdouts/{LEAD}"
-ASOF = "Status as of 13 November 2026."
+ASOF = "Status as of 27 December 2026."
 CORE = "1RB0LC_0RC0RB_1LD0RE_0LE?LF_1LA0LB_??---"
 FIRST = {r[0] for r in frames.FIRST}
 

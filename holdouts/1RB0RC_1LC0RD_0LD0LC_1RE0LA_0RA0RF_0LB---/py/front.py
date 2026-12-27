@@ -7,7 +7,8 @@ Brainstorm item 11 of 14 December 2026 ("a growing-margin potential for the rece
 2. From that list, follow only the first TRUST blocks (the *shallow prefix*), alternating
    - exact:  one left-end event of the exact map on the truncated list;
    - jump:   once K consecutive events were clean left-end rounds on the prefix (block i loses 18*5^(i-1), so
-             every drift b(i+1) - 5 b(i) is unchanged; visit_closed / go_closed in lean/Family.lean), apply r
+             every drift b(i+1) - 5 b(i) is unchanged; visit_closed / go_closed in lean/Family.lean; with first
+             block 1 the rates are 4, 18, 90, ... and the first drift grows by 2 a round), apply r
              more such rounds at once, r leaving every block SAFE rounds from running out; the list is cut to
              TRUST + DROP blocks, the tail being dropped because births there cannot be extrapolated.
    A change inside the prefix (a block runs out and neighbours merge) moves blocks in from the right, so the
@@ -34,7 +35,7 @@ class Stop(Exception):
 
 def run_from(fa, blocks, events):
     """the next `events` left-end lists of frame-A table fa from 0^inf A> 0 enc(blocks)"""
-    h = fastdeep.Deep(fa); sim = hybrid.FastRLE(fa)
+    deep, top = fastdeep.pick(fa); h = deep(fa); sim = top(fa)
     sim.right = hybrid.runs_of(((0,), tuple(blocks))); sim.q = 0; h.sim = sim; out = []
 
     def ev(s, l):
@@ -51,14 +52,18 @@ def run_from(fa, blocks, events):
     return out, r
 
 
-def rate(i):
+def rate(i, first=2):
+    """what block i loses in a clean round; with first block 1 (seen in one machine) block 1 loses 4 and the
+    blocks after it lose what the block before them loses otherwise"""
+    if first == 1:
+        return 4 if i == 1 else 18 * 5 ** (i - 2)
     return 18 * 5 ** (i - 1)
 
 
 def clean_round(a, b, T):
     if min(len(a), len(b)) < T or a[0] != b[0]:
         return False
-    return all(a[i] - b[i] == rate(i) for i in range(1, T))
+    return all(a[i] - b[i] == rate(i, a[0]) for i in range(1, T))
 
 
 def drifts(l, T):
@@ -71,9 +76,9 @@ def follow(fa, l, event, T, max_event=None):
         H = hist[-(K + 1):]
         if len(H) == K + 1 and all(clean_round(H[i], H[i + 1], T) for i in range(K)):
             n = min(len(l), T + DROP)
-            r = min(l[i] // rate(i) for i in range(1, n - 1)) - SAFE
+            r = min(l[i] // rate(i, l[0]) for i in range(1, n - 1)) - SAFE
             if r >= 5:
-                l = [l[0]] + [l[i] - r * rate(i) for i in range(1, n - 1)] + [l[n - 1]]
+                l = [l[0]] + [l[i] - r * rate(i, l[0]) for i in range(1, n - 1)] + [l[n - 1]]
                 event += r; hist = [l]
                 continue
         out, res = run_from(fa, l, 1)
@@ -81,7 +86,7 @@ def follow(fa, l, event, T, max_event=None):
             return changes, event, "halt after event %d (check whether inside the trusted prefix)" % event, T
         n = out[0]
         if not clean_round(l, n, T):
-            j = next((i for i in range(1, min(len(l), len(n), T)) if l[i] - n[i] != rate(i)), min(len(l), len(n), T))
+            j = next((i for i in range(1, min(len(l), len(n), T)) if l[i] - n[i] != rate(i, l[0])), min(len(l), len(n), T))
             if j < T:
                 old = drifts(l, T); T -= 3; new = drifts(n, T)
                 changes.append((event + 1, j, T, old, new))
@@ -114,11 +119,14 @@ def main(argv):
     changes, end, res, Tend = follow(fa, l, S, min(T, len(l) - 10))
     rows = summarize(changes)
     allnew = [(abs(int(x["drift"])), x["rel"], c["log10_event"]) for c in rows for x in c["new_drifts"]]
-    s = {"machine": m, "frame_a": fa, "start_state": st, "start_event": S, "trust": T, "result": res,
+    size = sum(5 ** (i + 1) * x for i, x in enumerate(l))        # about the step count (deepjob.py `digits`)
+    s = {"machine": m, "frame_a": fa, "start_state": st, "start_event": S, "start_steps_digits": len(str(size)),
+         "start_f_events": len(h.fev), "start_f_reads_one": sum(1 for x in h.fev if x[1] == 1), "trust": T, "result": res,
          "end_log10_event": round(math.log10(end), 2), "changes": len(rows), "new_drifts": len(allnew),
          "smallest_new_drift": str(min(a for a, _, _ in allnew)) if allnew else None,
          "smallest_relative_new_drift": min(b for _, b, _ in allnew) if allnew else None,
          "heuristic_sum_10_over_d": float("%.3g" % sum(10 / a for a, _, _ in allnew)) if allnew else 0,
+         "heuristic_odds": float("%.3g" % sum(10 * b / a for a, b, _ in allnew)) if allnew else 0,
          "min_drift_at_start": str(min(drifts(l, T), key=abs)), "seconds": round(time.time() - t0), "rows": rows}
     os.makedirs(os.path.dirname(out), exist_ok=True)
     json.dump(s, open(out, "w"), indent=0); open(out, "a").write("\n")

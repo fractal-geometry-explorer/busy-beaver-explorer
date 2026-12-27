@@ -20,7 +20,7 @@ sweep is redone by fast.py's code.  Clean visits have no F-events and cannot hal
 seen exactly as before.  Only the step count is not kept inside folded stretches: `steps` is a lower bound
 (`run_events` reports an estimate instead).
 
-usage: python3 fastdeep.py check EVENTS          # compare the left-end lists with fast.py
+usage: python3 fastdeep.py check EVENTS [nosteps] [MACHINE]    # compare the left-end lists with fast.py
 """
 import os
 import sys
@@ -32,6 +32,7 @@ import cf  # noqa: E402
 import fast  # noqa: E402
 import frames  # noqa: E402
 import hybrid  # noqa: E402
+import hybrid2  # noqa: E402
 import rle  # noqa: E402
 
 P5 = [1]
@@ -200,6 +201,18 @@ class Deep(fast.Fast):
                 return False
         return True
 
+
+class Deep2(Deep, hybrid2.Hybrid2):
+    """Deep for the table whose F-event leaves the block-list shape (D1 = 1LF, F0 = 0LD): what the rules do not
+    cover falls back to hybrid2.py instead of hybrid.py."""
+
+
+def pick(fa):
+    """(the class, the top-level simulator) for the frame-A table fa"""
+    raw = fast.f05_run.needs_raw(fa)
+    return (Deep2, hybrid2.PeelRLE) if raw else (Deep, hybrid.FastRLE)
+
+
 class NoStepTables(fast.Tables):
     """fast.Tables without the step count of a clean visit (an O(k) big-integer sum per visit), and with the
     cleanliness test and the closed form done by map() over the list (the same functions, checked by `check`)"""
@@ -242,10 +255,11 @@ class Stop(Exception):
     pass
 
 
-def run_events(machine, events, cls=Deep, on_event=None, h=None):
+def run_events(machine, events, cls=None, on_event=None, h=None):
     fr, fa, st = frames.info(machine)
-    h = cls(fa)
-    sim = hybrid.FastRLE(fa)
+    deep, top = pick(fa)
+    h = (cls or deep)(fa)
+    sim = top(fa)
     sim.q = ord(st) - 65
     h.sim = sim
     h.top = []
@@ -273,13 +287,14 @@ if __name__ == "__main__":
     import time
     if sys.argv[1] == "check":
         n = int(sys.argv[2])
-        M = "1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0RA---"
+        rest = [a for a in sys.argv[3:] if a != "nosteps"]
+        M = rest[0] if rest else "1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0RA---"
         t0 = time.time()
-        if len(sys.argv) > 3 and sys.argv[3] == "nosteps":
+        if "nosteps" in sys.argv[3:]:
             drop_steps()
-        h1, r1 = run_events(M, n, cls=fast.Fast)
+        h1, r1 = run_events(M, n, cls=fast.Fast2 if fast.f05_run.needs_raw(frames.info(M)[1]) else fast.Fast)
         t1 = time.time()
-        h2, r2 = run_events(M, n, cls=Deep)
+        h2, r2 = run_events(M, n)
         t2 = time.time()
         same = h1.top == h2.top
         f1 = [(y, c) for (_, y, c) in h1.fev]

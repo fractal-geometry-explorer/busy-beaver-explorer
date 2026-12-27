@@ -245,7 +245,7 @@ def run_list(fa, blocks, N, events=None, cls=None):
     if cls is None:
         cls = Fast2 if f05_run.needs_raw(fa) else Fast
     h = cls(fa)
-    sim = hybrid.FastRLE(fa)
+    sim = (hybrid2.PeelRLE if f05_run.needs_raw(fa) else hybrid.FastRLE)(fa)
     sim.right = hybrid.runs_of(((0,), tuple(blocks)))
     sim.q = 0
     h.top = []
