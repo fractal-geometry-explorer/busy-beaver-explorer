@@ -22,9 +22,9 @@
   "outlook": "unlikely",
   "route": "proof",
   "target": "receding",
-  "model": "A base-4 wall counter. In all small cases tried, a halt needs the first and third digit at the left end to run out in the same cycle with a gap of exactly 11. Between merges the right end repeats every 14 overflows and leaves evenly spaced digits, inside which this cannot happen. The left end is followed to 5.6*10^24 cycles without a halt.",
-  "proof": "The run looks like a list of timers with one steady rule and 14 rules for merges. A proof could describe the whole run by these rules and exclude the gap 11; merges that come close together are still to be treated.",
-  "basis": "py/leftend.py (cases, inner, follow, check) and py/bottom.py (steady, phases); README section of 27 December 2026.",
+  "model": "A base-4 wall counter. In all small cases tried, a halt needs the first and third digit at the left end to run out in the same cycle with a gap of exactly 11. Between merges the right end repeats every 14 cycles and leaves evenly spaced digits, inside which this cannot happen. The left end is followed to 5.6*10^24 cycles without a halt.",
+  "proof": "The run looks like a list of timers with one steady rule and rules for two kinds of merge. A proof could describe the whole run by these rules and exclude the gap 11; the rule for the second kind and merges that come close together are still to be worked out.",
+  "basis": "py/leftend.py (cases, inner, follow, check) and py/bottom.py (steady, phases, kinds); README section of 27 December 2026.",
   "confidence": "medium"
  },
  "claims": [
@@ -162,9 +162,9 @@
   },
   {
    "level": "trusted",
-   "title": "The right end repeats every 14 overflows, and a merge disturbs it in only 14 ways",
-   "text": "Measured with the exact event engine from the state at 4.79&middot;10<sup>63</sup> steps. While no digit runs out higher up, the last digits come back to the same lives (runs in units of what a digit loses per cycle) after 14 overflows, with one more digit, and leave digits evenly spaced by 3.5 cycles. After a merge higher up, tried at 28 successive overflows, the right end always settles into the same cycle, and the digits it leaves depend only on the position in the cycle of 14.",
-   "where": "<code>py/bottom.py steady</code>, <code>py/bottom.py phases</code>"
+   "title": "The right end repeats every 14 cycles, and there are two kinds of merge",
+   "text": "Measured with the exact event engine from the state at 4.79&middot;10<sup>63</sup> steps. While no digit runs out higher up, the last digits come back to the same lives (runs in units of what a digit loses per cycle) after 14 cycles, with one more digit, and leave digits evenly spaced by 14 cycles. A merge higher up is of one of two kinds, given by the run mod 4 when it ends. After the first kind, tried at 28 successive cycles, the right end always settles again, and the digits it leaves depend only on the position in the period of 14. The second kind uses up the whole left neighbour and many digits behind; its rule is not worked out.",
+   "where": "<code>py/bottom.py steady</code>, <code>phases</code>, <code>kinds</code>"
   },
   {
    "level": "open",

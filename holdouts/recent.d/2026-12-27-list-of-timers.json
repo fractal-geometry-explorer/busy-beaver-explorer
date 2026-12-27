@@ -2,8 +2,8 @@
  "date": "2026-12-27",
  "prs": [],
  "kind": "structure",
- "title": "A counter that turns out to be a list of timers",
- "text": "This machine is a counter whose digits are blocks on the tape. Its right end now turns out to repeat an exact pattern every 14 carries, leaving one more digit each time, at equal spacing. A change higher up disturbs the pattern in only 14 ways, and it always settles again. All small cases tried show just one kind of danger: two digits at the left end must run out together with an exact gap, which cannot happen between equally spaced digits. The left end is followed for 5.6*10^24 cycles without a halt. The machine stays open, but a proof could now work on a short list of rules.",
+ "title": "A counter that looks like a list of timers",
+ "text": "This machine is a counter whose digits are blocks on the tape. Its right end turns out to repeat an exact pattern every 14 cycles, leaving one more digit each time, at equal spacing. Changes higher up come in two kinds. The first kind disturbs the pattern in only 14 ways, and it always settles again; the second kind is not yet worked out. All small cases tried show just one kind of danger: two digits at the left end must run out together with an exact gap, which cannot happen between equally spaced digits. The left end is followed for 5.6*10^24 cycles without a halt. The machine stays open.",
  "rests": "computation",
  "machines": [
   "1RB0LF_1LC0RC_1RA1LD_0RB0LE_1LC0LB_---1LA"

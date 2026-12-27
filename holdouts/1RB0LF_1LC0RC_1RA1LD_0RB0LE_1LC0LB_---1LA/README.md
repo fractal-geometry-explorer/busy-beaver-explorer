@@ -253,7 +253,7 @@ python3 holdouts/1RB1LA_0LC0RE_1LD1LB_1RE1LF_1RC0RA_0RC---/py/event_hunt.py cros
 python3 holdouts/1RB1LA_0LC0RE_1LD1LB_1RE1LF_1RC0RA_0RC---/py/event_hunt.py test m2 3000    # about 30 s
 ```
 
-## When it halts, the left end to 5.6·10^24 cycles, and a cycle of 14 at the right end (27 December 2026)
+## When it halts, the left end to 5.6·10^24 cycles, and a period of 14 cycles at the right end (27 December 2026)
 
 All of this is trusted computation with the exact macro and event engines, not a proof. The question stays open. One *cycle* is two overflows. After it,
 every wall is W0 again and the top is `[0]S [1]W0`. Digit i behind this top loses 4^i words per cycle, so run/4^i is its *life*, in cycles.
@@ -272,38 +272,46 @@ the filler is made new every cycle and never runs out, and the program knows how
 (the forecast had 2.26·10^6, or 1.1·10^8 with an extra argument). It repeats all five merges of that forecast, at cycles 10,968, 1,742,014, 1,805,240, 60,257,693 and 99,372,823.
 Check: from the 3.55·10^38 state it gives all 20 digits it calls exact of the 4.79·10^63 state, after 347 cycles (`check`).
 
-**The right end repeats every 14 overflows** (`py/bottom.py steady`). As long as nothing runs out higher up, the lives of the last digits come back to
+**The right end repeats every 14 cycles** (`py/bottom.py steady`). As long as nothing runs out higher up, the lives of the last digits come back to
 
-    ... 967.33  970.83  974.33  977.83  1152
+    ... 3869.33  3883.33  3897.33  3911.33  4608
 
-after 14 overflows (7 cycles), to every digit printed, with one digit more. The digits left behind are *evenly spaced*, 3.5 cycles apart. A merge higher up
-moves all digits behind it one place to the left, so their lives and their spacing grow by 4. This is why the deep state has a stretch of 29 digits with spacing 3584 = 3.5·4^5, and why
-the late merges above come at times that grow by exactly 4: the first digit of such a stretch runs out, and the rest is the same stretch, four times slower. Inside
+after 14 cycles, to every digit printed, with one digit more. The digits left behind are *evenly spaced*, 14 cycles apart. A merge higher up
+moves all digits behind it one or more places to the left, and each place multiplies their lives and their spacing by 4. This is why the deep state has a stretch of 29 digits with spacing
+3584 = 14·4^4, and why the late merges above come at times that grow by exactly 4: the first digit of such a stretch runs out, and the rest is the same stretch, four times slower. Inside
 a stretch the first and third digit are two spacings apart, so they cannot run out together.
 
-**A merge higher up disturbs the cycle in only 14 ways** (`py/bottom.py phases`). A digit was made to run out at 28 successive overflows. The right end always came back to 1152,
-after 16 to 48 overflows, and what it left behind depends only on the position in the 14-cycle (the second round gave the same lives):
+**There are two kinds of merge** (`py/bottom.py kinds`). They are told apart by the last run before it ends, mod 4; the remainder mod 16 made no further difference.
 
-| position | lives left behind the old stretch, before 1152 |
+- *Run 1 mod 4.* The digit x disappears, and everything behind it moves up one place.
+- *Run 3 mod 4.* The left neighbour y starts a local cycle that uses up all carries until the whole run of y is gone. Meanwhile the top stands still, no digits
+  are born, and the digits behind keep running out. At the end y has the life 16z − 4.5y (z the right neighbour of x). In the test this used up 9 digits.
+
+**After a merge of the first kind the right end settles in one of 14 ways** (`py/bottom.py phases`). A digit with a run 1 mod 16 was made to run out at 28 successive cycles. The right end always came back to
+4608, after 16 to 48 cycles, and what it left behind depends only on the position in the period (the second period gave the same lives):
+
+| position | lives left behind the old stretch, before 4608 |
 |---|---|
-| 0 | 4547.71, 156.38, 55.04, 5737.96 |
-| 1 | 6694.38, 39462.38, 34087.96 |
-| 2 | 4305.93, 17319.29 |
-| 3 | 7761.96 |
-| 4 | 4594.96, 470.63, 503.71 |
-| 5 | 4140.71, 2044.38, 2385.96 |
-| 6 | 1986.04, 131729.96 |
-| 7 | 4593.04, 28.38, 12.38, 233.96 |
-| 8 | 4591.88, 9.88, 7726.88, 123999.46 |
-| 9 | 4163.71, 1980412.38, 2357244.38, 38908.38, 187388.38, 17745.96 |
-| 10 | 4572.60, 7479.04, 8008.38, 16257.29 |
-| 11 | 7654.38, 40422.38, 96427.96 |
-| 12 | 111142.38, 116262.38, 84775.96 |
-| 13 | 4576.15, 433.71, 177.71, 6283.04, 994.63 |
+| 0 | 18190.83, 625.50, 220.17, 22951.83 |
+| 1 | 26777.50, 157849.50, 136351.83 |
+| 2 | 17223.72, 69277.17 |
+| 3 | 31047.83 |
+| 4 | 18379.83, 1882.50, 2014.83 |
+| 5 | 16562.83, 8177.50, 9543.83 |
+| 6 | 7944.17, 526919.83 |
+| 7 | 18372.17, 113.50, 49.50, 935.83 |
+| 8 | 18367.50, 39.50, 30907.50, 495997.83 |
+| 9 | 16654.83, 7921649.50, 9428977.50, 155633.50, 749553.50, 70983.83 |
+| 10 | 18290.39, 29916.17, 32033.50, 65029.17 |
+| 11 | 30617.50, 161689.50, 385711.83 |
+| 12 | 444569.50, 465049.50, 339103.83 |
+| 13 | 18304.61, 1734.83, 710.83, 25132.17, 3978.50 |
 
-**Why this matters.** The run looks like a list of timers with one steady rule and 14 rules for merges. A program on that list could follow the whole tape, births included, and a
-proof could work on it instead of on the digits. Still missing: merges that come before the right end has settled (some lives in the table are short, for example 9.88), and exact integers in place of
-rounded lives.
+After a merge of the second kind it also came back to 4608 in the one position tried. How the digits it leaves depend on the digits used up is not worked out.
+
+**Why this matters.** The run looks like a list of timers with a steady rule and rules for merges. A program on that list could follow the whole tape, births included, and a
+proof could work on it instead of on the digits. Still missing: the rule for the second kind of merge, merges that come before the right end has settled (some lives in the table are short, for example 39.50),
+and exact integers in place of rounded lives.
 
 **Rough odds.** If the gap c − 16a at the left end were spread evenly, each further merge at n cycles would hit 11 with chance about 1/(64n), so about 10^-26 is left after 5.6·10^24 cycles.
 
