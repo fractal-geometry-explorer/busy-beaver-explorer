@@ -450,14 +450,39 @@ the largest V_i/S_i over the digits that are not 0.
 This differs from the bound "n is at least 2·3^j" above by counting the gaps: a digit far up may be nonzero over a short
 main sea if a wide gap below it fed it. That is why redrawn widths broke the earlier bound and do not break this one.
 
-*What a proof needs.* (1) The exact rules from one clean tape to the next. Between two of them there are reset tapes with
-a skipped cell, for which V and S have to be extended. (2) The tapes that exceed 1 for a round, described exactly and
-added to the set. (3) That a carry reading `11` forces a ratio above 1. None of the three is done.
+**Where the inequality comes from.** One round makes it true, whatever the tape was before.
+
+- From random clean tapes of any ratio up to 1,000, no clean tape one reset later is above 1 (two runs, 16 million clean tapes in
+  8 resets). The exceptions are again the ones two resets after the start, and a few after three or four.
+- The reason, read off the rules (not proved): the marker goes through the whole digit list in a round, and every digit it passes
+  is absorbed or becomes a digit 0. What the new list shows was counted by the inner marker while it moved through the
+  leftmost sea, one tick a pair, so it cannot exceed the length of that sea and the gaps it went through.
+
+**The machine cleans up its own tape** ([`c/junk.cpp`](c/junk.cpp)). Of 8,530,700 tapes `0 A>(10)^n` with a completely random tail
+(1 to 40 pieces: digits, seas, loose cells), 3,044,107 halt, and all of them within the first 8 rounds: 2,729,648 in round 1, then
+231,644, 69,908, 10,732, 1,905, 231, 34 and 5. The other 5,486,593 are still running after 40 rounds or 3,000,000 single steps. Late halts
+need long tails. So a halt needs damage that is still being worked off; the runs from blank tape start with none.
+
+**Local patterns.** From round 8 on, 1,453,212 different tapes of such runs were cut into digits with widths 0, 1 and "2 or more". Drawing new tapes
+from the windows of W neighbouring items seen there, and keeping (S_i - V_i)/3^i at least as large as the smallest value seen for
+the same window, 145 of 30,000 tapes halt for W = 3, 18 for W = 4 and 1 for W = 5. All of those looked at have a digit `0a` or `1a` right before a
+skipped cell in the wrong place: allowed behind a tail that starts with `0c |`, fatal in a first stretch such as `0a 1b 0a |`. That is
+a condition for a finite automaton. The set is not closed as it stands: 15 to 25% of the drawn tapes give a tape outside it one round
+later, mostly by a small amount below a bound, since the smallest values seen are not the true minima.
+
+*What a proof needs.* (1) The rules for a low digit that runs out when the next gap is 0 or 1. With a next gap of 2 or
+more they are one rule per value; for 0 and 1 the carry runs into the next digit and there are many cases. (2) The inequality for tapes
+with skipped cells: V bounded by the seas left of the marker, each divided by 3 for every digit between. A tick adds one to both sides, an
+absorbed digit and a wall divide V by 3. (3) The automaton for the skipped cells, and that it together with (2) never lets a carry read `11`.
+None of the three is done.
 
 ```sh
 g++ -O2 -o ratio holdouts/1RB1RF_1RC0RA_1LD1RE_1LE0LE_0RA0LD_0RB---/c/ratio.cpp
 ./ratio 11 420 300 9 1.0 60; ./ratio 12 420 5000 11 1.0 30          # ratio at most 1 (7 minutes each)
 ./ratio 13 420 100 8 1.35 4; ./ratio 14 420 2000 10 1.35 4 50       # where halts begin
+./ratio 21 60 100 8 1000 8; ./ratio 22 60 5000 10 1000 8 200        # any ratio
+g++ -O2 -o junk holdouts/1RB1RF_1RC0RA_1LD1RE_1LE0LE_0RA0LD_0RB---/c/junk.cpp
+./junk 1 100 30 8 40; ./junk 2 100 1000 14 40; ./junk 3 100 200 25 40; ./junk 4 100 100000 40 40
 ```
 
 (The runs stop after a set time, so a repeat gives slightly different totals.)
