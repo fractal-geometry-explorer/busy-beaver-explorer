@@ -192,16 +192,15 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
 <div class="wrap">
 <header class="hero">
   <p class="crumb"><a href="../index.html">Busy Beaver Explorer</a> / holdouts / 1RB0LF_1LC1RA_0RD1LB_0LA0RE_1RC1RB_---0LD / explained</p>
-  <span class="eyebrow">A 6-state Busy Beaver machine · Status as of 25 December 2026.</span>
+  <span class="eyebrow">A 6-state Busy Beaver machine · Status as of 27 December 2026.</span>
   <h1>Does this machine ever halt?</h1>
   <p class="machine-id">1RB0LF_1LC1RA_0RD1LB_0LA0RE_1RC1RB_---0LD</p>
   <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
-  <div class="col"><p class="lede">Nobody knows yet. This machine writes a row of <em>digits</em> &mdash; runs of the word <code>1 0 0 0 0 0</code> &mdash; separated by two kinds of markers, and rewrites them with sweeps that bounce between a marker and the end of the tape. One of its phases is proved in Lean for every size. The full rule for the digits is now proved in Lean too: by it, the machine can halt only after one rare coincidence. An accelerated run with proved rules has followed it for 2.37&middot;10<sup>611</sup> steps without a halt.</p></div>
+  <div class="col"><p class="lede">Nobody knows yet. This machine writes a row of <em>digits</em> &mdash; runs of the word <code>1 0 0 0 0 0</code> &mdash; separated by two kinds of markers, and rewrites them with sweeps that bounce between a marker and the end of the tape. One of its phases is proved in Lean for every size. The full rule for the digits is now proved in Lean too: by it, the machine can halt only after one rare coincidence. Lean, with compiled code, has followed that rule and proves that there is no halt in the first 10<sup>2500</sup> steps.</p></div>
   <div class="facts">
-    <div class="fact"><span class="ev n">native_decide</span><b>10<sup>14</sup> steps</b><span class="small">No halt, proved in Lean; the deepest Lean bound in the ledger below.</span></div>
-    <div class="fact"><span class="ev c">Computed</span><b>2.37&middot;10<sup>611</sup> steps</b><span class="small">No halt in the run-length accelerator (proved cycle jumps, blocks of 6, a back symbol, unbounded integers).</span></div>
+    <div class="fact"><span class="ev n">native_decide</span><b>10<sup>2500</sup> steps</b><span class="small">No halt, proved in Lean by running the proved rule for the digits in compiled code.</span></div>
     <div class="fact"><span class="ev k">Kernel</span><b>C(n+1,m) &rarr; C(n,m+2)</b><span class="small">The bounce phase, for every n and m (Lean, kernel).</span></div>
-    <div class="fact"><span class="ev c">Computed</span><b>10<sup>10</sup> steps</b><span class="small">No halt in the C simulator.</span></div>
+    <div class="fact"><span class="ev c">Computed</span><b>2.37&middot;10<sup>611</sup> steps</b><span class="small">No halt (the same accelerator with unbounded integers); the deepest run in the ledger below.</span></div>
     <div class="fact"><span class="ev o">Open</span><b>0 A&gt;1</b><span class="small">The only way to halt: A reads a 1 with a 0 on its left.</span></div>
   </div>
   <div class="else" aria-label="Other proofs and outside reports">
@@ -325,7 +324,7 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
   <span class="eyebrow">The emergent behaviour</span>
   <h2>A stack of numbers</h2>
 <p>Put a marker into the tape: to its left is a list of numbers, to its right a row of runs of b. The machine counts the last number on the left down by one while it uses up one b of the first run. If the run ends first, the number is stored on the list. If the number ends first, the machine takes the previous one from the list and writes a new run, half as long as the stretch it has just built; whether that stretch is even or odd decides between the separators S and T.</p>
-<p>The remainders mod 3 of all these numbers never change their pattern, and in that pattern nothing can halt. The one exception is at the far right: when a number reaches its end and exactly one run is left, that run must not be 1 or 2 long. The run there has about the size of the whole tape. Followed to a tape of about 10<sup>448</sup> cells, it was never that short. Lean proves these rules for all sizes. It also proves that the exception matters: a tape of 97 cells that starts there does halt, after 26,981 steps.</p>
+<p>The remainders mod 3 of all these numbers never change their pattern, and in that pattern nothing can halt. The one exception is at the far right: when a number reaches its end and exactly one run is left, that run must not be 1 or 2 long. The run there has about the size of the whole tape. Followed to a tape of more than 10<sup>1250</sup> cells, it was never that short. Lean proves these rules for all sizes. It also proves that the exception matters: a tape of 97 cells that starts there does halt, after 26,981 steps.</p>
 </section>
 <section id="halt">
   <span class="eyebrow">The danger</span>
@@ -335,7 +334,7 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
 <section id="proved">
   <span class="eyebrow">Status</span>
   <h2>What is proved</h2>
-<p><b>Kernel:</b> the bounce rule for all n and m (<code>bounceC</code>, <code>bounces</code>), its cost, and that blank tape reaches it (<code>init_C</code>, <code>init_meet</code>); no halt in 10,000 steps. <b>native_decide:</b> no halt in 10<sup>7</sup> steps. <b>Computed:</b> no halt in 10<sup>10</sup> steps (direct) and 2.37&middot;10<sup>611</sup> steps (accelerated, proved cycle rules). <b>DeepMind:</b> a Lean one-sided word-stack reduction, compiled here, which decides nothing by itself. <b>Kernel:</b> the full rule for the digits, and that a halt needs the rare case (<code>halts_iff_rare</code>). <b>Open:</b> whether the real run ever meets it.</p>
+<p><b>Kernel:</b> the bounce rule for all n and m (<code>bounceC</code>, <code>bounces</code>), its cost, and that blank tape reaches it (<code>init_C</code>, <code>init_meet</code>); no halt in 10,000 steps. <b>native_decide:</b> no halt in the first 10<sup>2500</sup> steps (<code>no_halt_2500</code>). <b>Computed:</b> no halt in 10<sup>10</sup> steps (direct) and 2.37&middot;10<sup>611</sup> steps (accelerated, proved cycle rules). <b>DeepMind:</b> a Lean one-sided word-stack reduction, compiled here, which decides nothing by itself. <b>Kernel:</b> the full rule for the digits, and that a halt needs the rare case (<code>halts_iff_rare</code>). <b>Open:</b> whether the real run ever meets it.</p>
 </section>
 <section id="draft-rules">
   <span class="eyebrow">Batch decode pass</span>
@@ -348,7 +347,7 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
 <section id="ledger">
   <span class="eyebrow">What is known</span>
   <h2>Every result, by what it rests on</h2>
-  <div class="col"><p>Status as of 25 December 2026. The same list as the <a href="proof-status.html">proof-status page</a>, built from the same file.</p></div>
+  <div class="col"><p>Status as of 27 December 2026. The same list as the <a href="proof-status.html">proof-status page</a>, built from the same file.</p></div>
   <div class="lfilter" role="group" aria-label="Filter by evidence level">
     <button type="button" data-f="all" aria-pressed="true">All</button>
     <button type="button" data-f="kernel" aria-pressed="false">Kernel</button>
@@ -360,7 +359,7 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
     <div class="litem" data-level="kernel"><div><span class="ev k">Kernel</span><div class="w"><code>step_none_iff</code>, <code>lean/Blank.lean</code></div></div><div><b>The halting configurations</b><p>The machine stops exactly when it reads the symbol of a halting transition (F0); the generated statement covers every configuration.</p></div></div>
     <div class="litem" data-level="kernel"><div><span class="ev k">Kernel</span><div class="w"><code>blank_runs_kernel</code>, <code>lean/Blank.lean</code></div></div><div><b>No halt in the first 10,000 steps</b><p>The list simulator of the shared library, proved to agree with the machine's semantics, runs 10,000 steps from blank tape without a halt, evaluated by Lean's kernel.</p></div></div>
     <div class="litem" data-level="native"><div><span class="ev n">native_decide</span><div class="w"><code>blank_runs_native</code>, <code>lean/Blank.lean</code></div></div><div><b>No halt in the first 10<sup>7</sup> steps</b><p>The same run, evaluated by compiled code.</p></div></div>
-    <div class="litem" data-level="native"><div><span class="ev n">native_decide</span><div class="w"><code>tools/lean/far/Runs.lean</code>, <code>tools/lean/TM/CarryRun.lean</code></div></div><div><b>No halt in the first 10<sup>14</sup> steps</b><p>A run on blocks of 6 cells that takes the block behind the head along and crosses equal blocks in one move. Every move comes from a table that Lean checks, and the theorem that such a run stands for the machine's own steps holds for any machine. Evaluated by compiled code. It says nothing about later steps.</p></div></div>
+    <div class="litem" data-level="native"><div><span class="ev n">native_decide</span><div class="w"><code>next_sound</code>, <code>no_halt</code> (<code>lean/MapRun.lean</code>), <code>no_halt_400</code> (<code>lean/MapFar.lean</code>), <code>no_halt_2500</code> (<code>lean/MapFarther.lean</code>, <code>lean/check_far.sh</code>)</div></div><div><b>No halt in the first 10<sup>2500</sup> steps</b><p>The proved map on lists is written as a program that does a whole countdown at once, and Lean proves that the machine makes each of its moves. A countdown over t runs takes at least 15t<sup>2</sup> steps. The program, evaluated by compiled code from the tape at step 5,328, meets a countdown over 10<sup>1250</sup> runs, so the tape is then longer than 10<sup>1250</sup> cells. It would have stopped at the rare case, and it did not. The check takes about 7 minutes; a shorter one, to 10<sup>400</sup> steps, takes 8 seconds and is part of <code>lean/check.sh</code>.</p></div></div>
     <div class="litem" data-level="kernel"><div><span class="ev k">Kernel</span><div class="w"><code>bounce</code> (<code>lean/Rules.lean</code>), <code>bounceC</code>, <code>bounces</code>, <code>bcost_closed</code>, <code>lean/Bounce.lean</code></div></div><div><b>The bounce</b><p>In <code>C n m = 0^&infin; 1000 (100)^(n+1) 1000 100 100 E&gt;0 0 (100)^m 1 0^&infin;</code> one excursion of the head (10m + 53 steps) moves the marker <code>1000</code> one unit left and adds two units at the right end, for every n and m: <code>C (n+1) m &rarr; C n (m+2)</code>. So <code>C n m</code> reaches <code>C 0 (m+2n)</code> in n(10m + 53) + 10n(n &minus; 1) steps.</p></div></div>
     <div class="litem" data-level="kernel"><div><span class="ev k">Kernel</span><div class="w"><code>init_C</code>, <code>init_meet</code>, <code>lean/Bounce.lean</code></div></div><div><b>Blank tape enters the bounce</b><p>Blank tape reaches <code>C 17 4</code> after 5467 steps and <code>C 0 38</code>, where the two markers meet, after 9768.</p></div></div>
     <div class="litem" data-level="trusted"><div><span class="ev c">Computed</span><div class="w"><code>py/digits.py</code></div></div><div><b>No halt in the first 10<sup>10</sup> steps</b><p>The C simulator <code>tmrun</code> runs 10<sup>10</sup> steps without a halt; C visits the left end of the tape 139 times, and each time the tape reads as runs of <code>1 0^5</code> separated by T or S (at step 7,055,416,224: 20 runs, the longest 5436).</p></div></div>
@@ -378,6 +377,7 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
   <h2>Commands</h2>
   <pre><code>. /etc/profile.d/lean.sh      # after scripts/setup-lean.sh
 holdouts/1RB0LF_1LC1RA_0RD1LB_0LA0RE_1RC1RB_---0LD/lean/check.sh
+holdouts/1RB0LF_1LC1RA_0RD1LB_0LA0RE_1RC1RB_---0LD/lean/check_far.sh    # about 7 minutes: no halt in 10^2500 steps
 /home/user/w/tmrun 1RB0LF_1LC1RA_0RD1LB_0LA0RE_1RC1RB_---0LD 10000000000 at C L 1000000 | python3 holdouts/1RB0LF_1LC1RA_0RD1LB_0LA0RE_1RC1RB_---0LD/py/digits.py
 g++ -O2 -o rleaccel tools/c/rleaccel.cpp &amp;&amp; timeout 1800 ./rleaccel 1RB0LF_1LC1RA_0RD1LB_0LA0RE_1RC1RB_---0LD 6 1000000000000000 run.ck 300    # 30 minutes
 python3 holdouts/1RB0LF_1LC1RA_0RD1LB_0LA0RE_1RC1RB_---0LD/py/bigrun.py 1500    # 25 minutes, to 2.37e611 steps

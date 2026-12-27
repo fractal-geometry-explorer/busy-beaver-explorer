@@ -63,11 +63,14 @@ theorem lst_zero : lst [0] = lst [] := cons_false_blank
 
 abbrev Pl : Config → Config → Prop := Plus trans
 
+theorem steps_eq {n : Nat} {c c' d d' : Config} (h : steps n c = some d) (e₁ : c' = c) (e₂ : d = d') :
+    steps n c' = some d' := by rw [e₁, h, e₂]
+
 /-! ## The lines of the map -/
 
-theorem count (J N : Nat) (l : List Nat) (k : Nat) (r : List (Bool × Nat)) (b : Bool) :
-    Pl (cfg ((J + 1) :: (N + 1) :: l) (k + 1) r b) (cfg ((J + 4) :: N :: l) k r b) := by
-  refine plus_of (lCount J (rep N u (cons false (lst l))) (tail (right k r b))) ?_ ?_
+theorem countSteps (J N : Nat) (l : List Nat) (k : Nat) (r : List (Bool × Nat)) (b : Bool) :
+    steps (10 * J + 32) (cfg ((J + 1) :: (N + 1) :: l) (k + 1) r b) = some (cfg ((J + 4) :: N :: l) k r b) := by
+  refine steps_eq (lCount J (rep N u (cons false (lst l))) (tail (right k r b))) ?_ ?_
   · refine cfg_eq rfl ?_
     show cons false (cons false (cons false (cons false (cons true (right k r b))))) = _
     rw [right_eq k r b]; rfl
@@ -75,6 +78,10 @@ theorem count (J N : Nat) (l : List Nat) (k : Nat) (r : List (Bool × Nat)) (b :
     show app (u ++ u) (cons true (rep J [false, false, true] (cons false (cons false (app u (cons false
       (rep N u (cons false (lst l)))))))))  = _
     rw [rot, rep_app_comm]; rfl
+
+theorem count (J N : Nat) (l : List Nat) (k : Nat) (r : List (Bool × Nat)) (b : Bool) :
+    Pl (cfg ((J + 1) :: (N + 1) :: l) (k + 1) r b) (cfg ((J + 4) :: N :: l) k r b) :=
+  plus_of (countSteps J N l k r b) rfl rfl
 
 theorem pushS (J : Nat) (l : List Nat) (q : Nat) (r : List (Bool × Nat)) (b : Bool) :
     Pl (cfg ((J + 1) :: l) 0 ((false, q) :: r) b) (cfg (3 :: (J + 1) :: l) q r b) := by
