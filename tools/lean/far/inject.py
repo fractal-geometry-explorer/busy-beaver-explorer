@@ -26,6 +26,18 @@ def claim(r):
                     "Every such rule carries its proof, and the theorem holds for any machine. Evaluated by compiled code. It says nothing "
                     "about later steps.",
             "where": WHERE_SYM,
+WHERE_FLAT = "<code>tools/lean/far/Runs.lean</code>, <code>tools/lean/TM/FlatRun.lean</code>"
+
+
+def claim(r):
+    if r["K"].startswith("flat"):
+        return {
+            "level": "native",
+            "title": f"No halt in the first 10<sup>{r['e']}</sup> steps",
+            "text": "A run on blocks of 12 cells in one array, changed in place, about 10<sup>9</sup> steps a second. Every move comes from a table that "
+                    "Lean checks, and the theorem that such a run stands for the machine's own steps holds for any machine. Evaluated by "
+                    "compiled code. It says nothing about later steps.",
+            "where": WHERE_FLAT,
         }
     if r["K"].startswith("tree"):
         return {
@@ -59,6 +71,7 @@ def reach(c):
 
 def inject(j, r):
     c = [x for x in j["claims"] if x.get("where") not in (WHERE, WHERE_TREE, WHERE_SYM)]
+    c = [x for x in j["claims"] if x.get("where") not in (WHERE, WHERE_TREE, WHERE_FLAT)]
     if max(map(reach, c)) >= int(r["e"]):
         j["claims"] = c
         return

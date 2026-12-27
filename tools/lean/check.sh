@@ -192,6 +192,9 @@ build "$HERE" TM/CarryRun.lean
 # TM.RightMemo (a run that remembers what whole right parts of the tape do) is imported directly too.
 echo "== tools/lean/TM/RightMemo.lean"
 build "$HERE" TM/RightMemo.lean
+# TM.FlatRun (a fast run on blocks of cells in one flat array, for irregular tapes) is imported directly too.
+echo "== tools/lean/TM/FlatRun.lean"
+build "$HERE" TM/FlatRun.lean
 # TM.Memo (a memoized run on a tree of blocks, for counters nested in counters) is imported directly too.
 echo "== tools/lean/TM/Memo.lean"
 build "$HERE" TM/Memo.lean
