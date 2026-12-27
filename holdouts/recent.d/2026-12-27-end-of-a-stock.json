@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "structure",
+ "title": "How a used-up stock becomes the next one, for every length",
+ "text": "1RB1LA_1RC1RE_1RD0RD_1LA1RC_1RF0LE_1RA--- runs a base-4 counter that eats a finite stock of words. Lean now proves what happens when a stock runs out: the last carries are always the same 71, they add three digits, and they turn the block left of the stock, whatever its length, into a new stock about two thirds as long. Applied to the run from blank tape, the first stock of 6,291,404 words is followed by one of 2,287,789. The rule covers stocks that leave 9 words mod 11. Whether the chain of stocks ever leads to a halt is still open.",
+ "rests": "Lean kernel for the rule (EndOfStock.lean, WholeStock.lean); native_decide for the real run (LongRun.lean)",
+ "machines": [
+  "1RB1LA_1RC1RE_1RD0RD_1LA1RC_1RF0LE_1RA---"
+ ]
+}

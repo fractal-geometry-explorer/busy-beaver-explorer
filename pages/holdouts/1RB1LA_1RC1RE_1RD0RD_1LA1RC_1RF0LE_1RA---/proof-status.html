@@ -88,7 +88,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
-      <p><b>The question is open.</b> Right of the start the tape is a row of blocks <code>u^n</code> (u = <code>101011</code>) separated by short markers. The markers are the digits of a base-4 counter that grows by one each trip of the head, and a block gains a word when the marker on its left goes from 1 to 2 or from 3 to 0, so each block is four times the one before it plus a digit (blocks of 4<sup>j</sup> &minus; 1 words whenever all markers show 3). But the counter is not a bouncer: its lowest carry feeds on a finite stock of cells on the left, and at step 4.39&middot;10<sup>15</sup> the whole row collapses into zeros and the machine builds a new counter. The new counter obeys the same rule and lives on a stock of 6,291,404 words, which lasts for about 1,144,000 digits. Lean proves that the machine does not halt before that stock is used up: no halt in the first 10<sup>688695</sup> steps. Tests on shortened stocks show that the dead counters left of it are then eaten block by block as further stock, so the next collapse comes only after about 2 million digits. The rules for those steps are seen but not proved, and the collapse itself is not decoded.</p>
+      <p><b>The question is open.</b> Right of the start the tape is a row of blocks <code>u^n</code> (u = <code>101011</code>) separated by short markers. The markers are the digits of a base-4 counter that grows by one each trip of the head, and a block gains a word when the marker on its left goes from 1 to 2 or from 3 to 0, so each block is four times the one before it plus a digit (blocks of 4<sup>j</sup> &minus; 1 words whenever all markers show 3). But the counter is not a bouncer: its lowest carry feeds on a finite stock of cells on the left, and at step 4.39&middot;10<sup>15</sup> the whole row collapses into zeros and the machine builds a new counter. The new counter obeys the same rule and lives on a stock of 6,291,404 words, which lasts for about 1,144,000 digits. Lean proves that the machine does not halt before that stock is used up: no halt in the first 10<sup>688695</sup> steps. When the stock is used up, the block next to it turns into the next stock, two thirds as long; this is proved for blocks of every length, and the real run gets a second stock of 2,287,789 words. A simulation went on through 15 stocks. How the chain of stocks ends, and the collapse after it, are not decoded.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -124,6 +124,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>No halt in the first 10,000 steps</h3>
         <p>The list simulator of the shared library, proved to agree with the machine's semantics, runs 10,000 steps from blank tape without a halt, evaluated by Lean's kernel.</p>
         <p class="where"><code>blank_runs_kernel</code>, <code>lean/Blank.lean</code></p>
+      </div>
+      <div class="card">
+        <h3>The end of a stock, for a block of any length</h3>
+        <p>When 9 words of a stock are left, the next 71 carries are always the same. They add three digits and turn the block left of the stock into a new stock: each step turns three words u into one word w and sends a packet to the older counter, whose answer brings one or two words u back. The new stock is about two thirds as long as the block. This holds as long as the older counter answers its packets. Every stock of 11 r + 9 words ends this way; other remainders are not covered.</p>
+        <p class="where"><code>stock_end</code>, <code>stock_end_counter</code>, <code>conv_count</code>, <code>lean/EndOfStock.lean</code>; <code>whole_stock</code>, <code>lean/WholeStock.lean</code>; README section 'The end of a stock, for every block'</p>
       </div>
       <div class="card">
         <h3>Crossing a block</h3>
@@ -205,8 +210,13 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
       </div>
       <div class="card">
         <h3>No halt in the first 10<sup>688695</sup> steps</h3>
-        <p>A simulator proved correct in Lean runs from blank tape through the first collapse to a checkpoint of the second counter near step 8&middot;10<sup>15</sup>. From there Lean's kernel proves that the counter must first use up its stock of 6,291,404 words: every 11 words give two more base-4 digits, so at least 4<sup>1143899</sup> more steps pass, more than 10<sup>688695</sup>. The run, the comparison of its tape with the counter's tape, and the check that the older counter on the left takes the 571,945 packets it gets are one evaluation by compiled code (75 seconds). What happens when the stock is gone is not covered.</p>
+        <p>A simulator proved correct in Lean runs from blank tape through the first collapse to a checkpoint of the second counter near step 8&middot;10<sup>15</sup>. From there Lean's kernel proves that the counter must first use up its stock of 6,291,404 words: every 11 words give two more base-4 digits, so at least 4<sup>1143899</sup> more steps pass, more than 10<sup>688695</sup>. The run, the comparison of its tape with the counter's tape, and the check that the older counter on the left takes the 571,945 packets it gets are one evaluation by compiled code (75 seconds).</p>
         <p class="where"><code>long_run</code>, <code>lean/LongRun.lean</code>; <code>deep</code>, <code>lean/Deep.lean</code>; <code>frun_reach</code>, <code>lean/Fast.lean</code>; <code>lean/check_long.sh</code>; README section 'No halt in the first 10^688695 steps'</p>
+      </div>
+      <div class="card">
+        <h3>The machine's own first stock turns into a second one of 2,287,789 words</h3>
+        <p>The run from blank tape uses up its stock of 6,291,404 words, turns the block of 3,431,696 words next to it into the next stock, and reaches a checkpoint with 1,143,903 digits. The run, and the packets the older counter on the left takes meanwhile, are evaluated by compiled code.</p>
+        <p class="where"><code>second_stock</code>, <code>lean/LongRun.lean</code>; <code>lean/check_long.sh</code></p>
       </div>
     </div>
     <h3><span class="tag t-comp">trusted</span> Computed, not proved</h3>

@@ -131,9 +131,39 @@ tape of `deep` cell by cell and runs the 571,945 packets through the counter on 
 4^1143899 steps, more than 10^688695.
 
 The count itself is proved by the kernel; the run, the comparison and the 571,945 packets are one `native_decide` (`reach_ok`), so the
-result also trusts Lean's compiler. The end of the stock is not covered: after it the counter on the left becomes the next stock
-(section "The bottom of the second counter"), and the collapse after that is open as before. Check: `lean/check_long.sh` (about
+result also trusts Lean's compiler. What happens at the end of the stock is the next section. Check: `lean/check_long.sh` (about
 4 minutes).
+
+## The end of a stock, for every block (Lean, 27 December 2026)
+
+`lean/EndOfStock.lean` proves what happens when a stock is used up, for any length of the block left of it. The rounds of
+`lean/Deep.lean` leave 9 words w of the stock and the bottom at move 0 (`rounds`). From there (`stock_end`, `stock_end_counter`):
+
+* The next 71 carries that reach the bottom are always the same. The two lists `progA` (65 carries before the turning point) and
+  `progC` (5 after it) are data, and the kernel checks them.
+* Carry 65 is the turning point. The head runs into the block `u^n` left of the stock and turns it into swept words w, three words
+  u into one w per step, and sends one packet to the counter on the left per step, whose answer brings one or two words u back (`conv_run`). With marker digit d in front of the
+  block, 2 n + (d mod 2) falls by exactly 3 per step (`conv_count`), so the new stock has two thirds as many words as the block.
+* When fewer than 3 words u are left, one last window ends it. There are 12 cases, 0, 1 or 2 words left times 4 digits (`ends_ok`),
+  if no inert string follows the block. The string next to the new stock depends only on the case.
+* Afterwards there are 3 new levels, the bottom is at move 0 again, and the new stock has 7 words fewer than the conversion made steps.
+
+`whole_stock` (`lean/WholeStock.lean`) joins this to the rounds: a stock of 11 r + 9 words with l + 1 levels gives a stock of m
+words with l + 2 r + 4 levels, after at least 4^(l + 2 r + 1) steps. It needs the counter on the left to answer the r packets of
+the rounds and those of the conversion, which `endN` computes. These theorems use only Lean's kernel.
+
+**On the real tape** (`second_stock`, `lean/LongRun.lean`, `native_decide`): the stock of 6,291,404 words is used up, the block of
+3,431,696 words next to it is converted in 2,287,796 steps, and the run from blank tape reaches a checkpoint with 1,143,903 levels
+and a new stock of 2,287,789 words. Here an inert string follows the block, so the last window sends three packets on.
+
+**Not covered.** The new stock has a different string on its left (`e2`) than the first one (`XL 0`), so the rounds of `Deep.lean`
+do not apply to it yet, and the 10^688695 steps stay as they are. Stocks that leave another remainder mod 11 also ended in a new stock
+in the runs, with other lists of carries.
+
+**What follows, seen but not proved.** A Python run that applies the rounds and conversions as jumps and simulates the carries
+between them cell by cell followed the real tape through 15 stocks, to 1,723,637 levels, with no halt and no collapse. The stocks it met had 6291405, 2287790, 69316, 2087, 651, 70, 23163, 7592,
+759504, 23352, 698, 169, 7706, 2803 and 895 words (it counts one more word w for the first two than Lean's statements). Each time the
+next block or an old run of w on the left became the stock. The scripts are not in the repository.
 
 ## The second counter (24 December 2026)
 
@@ -671,8 +701,8 @@ transition is F reading 1: the machine halts exactly when A reads a 0 that is fo
   an invariant that carries the run from step 45,000 to the end of the stock. For the second counter, rows with
   the inert string K (`lean/Second.lean`) and the 18 bottom moves that feed on w (`lean/Zone.lean`) are done.
   They are joined in one model (`lean/Nested.lean`). Next: the top marker and the levels that are not items yet.
-* The end of a stock: the conversion step is proved (section "One nested counter"). Next: the packet that meets the
-  used-up stock, the last move with fewer than three words, and the bottom forms of the 300 carries after it.
+* The end of a stock: proved for a stock with 9 words left mod 11 and a block of any length (section "The end of a stock, for every
+  block"). Next: rounds over a stock with any string on its left, and the other remainders mod 11.
 * The left end: which left ends halt, collapse or become regular (section "Left ends"). What a full collapse does is
   proved (section "What a collapse does"), also where a string K stops it. The way back over that
   string is proved for all lengths as long as the left part answers (section "The way back over the string"). The run on
@@ -685,7 +715,7 @@ transition is F reading 1: the machine halts exactly when A reads a 0 that is fo
 
 ```sh
 . /etc/profile.d/lean.sh && holdouts/1RB1LA_1RC1RE_1RD0RD_1LA1RC_1RF0LE_1RA---/lean/check.sh
-holdouts/1RB1LA_1RC1RE_1RD0RD_1LA1RC_1RF0LE_1RA---/lean/check_long.sh   # no halt in 10^688695 steps, about 4 minutes
+holdouts/1RB1LA_1RC1RE_1RD0RD_1LA1RC_1RF0LE_1RA---/lean/check_long.sh   # no halt in 10^688695 steps, and the next stock, about 4 minutes
 gcc -O2 -o rec holdouts/1RB1LA_1RC1RE_1RD0RD_1LA1RC_1RF0LE_1RA---/c/rec.c && ./rec 1RB1LA_1RC1RE_1RD0RD_1LA1RC_1RF0LE_1RA--- 300000000 R 100000 | awk 'NR%3000==0'
 ```
 
