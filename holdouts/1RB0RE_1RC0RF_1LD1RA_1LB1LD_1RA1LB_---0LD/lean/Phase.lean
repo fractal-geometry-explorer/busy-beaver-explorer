@@ -28,8 +28,8 @@ def W (m : Nat) (R : Tape) : Config :=
 theorem one_rot (m : Nat) (s : Tape) : cons true (rep m [true, true] s) = rep m [true, true] (cons true s) :=
   rep_rotate m [true] [true, true] [true, true] rfl s
 
-theorem round' (n : Nat) (R : Tape) : Reaches (W (n + 1) (rep 4 [false] R)) (W (n + 4) R) := by
-  refine ⟨6 * n + 50, ?_⟩
+/-- One round, with its step count. -/
+theorem round_steps (n : Nat) (R : Tape) : steps (6 * n + 50) (W (n + 1) (rep 4 [false] R)) = some (W (n + 4) R) := by
   have h := round n R
   have e : W (n + 4) R = ⟨cons true blank, cons true (cons true (cons true (cons true (cons true (rep n [true, true]
       (cons true (cons true (cons true (app [false, false, false, true, true, true, true] R))))))))), .C⟩ := by
@@ -46,6 +46,8 @@ theorem round' (n : Nat) (R : Tape) : Reaches (W (n + 1) (rep 4 [false] R)) (W (
     rw [e2]
   rw [e]
   exact h
+
+theorem round' (n : Nat) (R : Tape) : Reaches (W (n + 1) (rep 4 [false] R)) (W (n + 4) R) := ⟨_, round_steps n R⟩
 
 theorem rounds (k : Nat) : ∀ n R, Reaches (W (n + 1) (rep (4 * k) [false] R)) (W (n + 1 + 3 * k) R) := by
   induction k with

@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "lean",
+ "title": "An exact phase map, and no halt in the first 10^11,817,000 steps",
+ "text": "The run of this machine is a sequence of phases, each with a longer gap. We proved in Lean exactly how one phase leads to the next, for every gap and every pattern right of it. The machine halts if and only if this map does. 33.5 million phases pass without a halt, against 2,009 before. Some other starting gaps do lead to a halt, so the question stays open.",
+ "rests": "Lean: halts_iff and halts_of_gap by the kernel, no_halt_long by native_decide",
+ "machines": [
+  "1RB0RE_1RC0RF_1LD1RA_1LB1LD_1RA1LB_---0LD"
+ ]
+}

@@ -10,7 +10,7 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 3 December 2026.",
+ "asof": "Status as of 27 December 2026.",
  "verdict": [
   "<b>Open.</b> The run is a sequence of phases. In each, a block of ones eats a gap of X zeros in about X/4 rounds (proved in Lean for every X); at the end of the gap the head meets a short tail of blocks, rewrites its first blocks according to X mod 4, and the next phase starts with a gap of about 3X/2. The question is whether this Collatz-like interaction between the gap parity and the tail ever reaches the halting transition."
  ],
@@ -65,6 +65,30 @@
    "where": "<code>phase</code> (by induction, <code>rounds</code>), <code>lean/Phase.lean</code>; the pieces <code>start</code>, <code>round</code> in <code>lean/Rules.lean</code>"
   },
   {
+   "level": "kernel",
+   "title": "The phase map, for every gap and every tail",
+   "text": "A phase from gap X &#8805; 24 and any finite tail T ends in the next phase start with gap X' and tail T', or in a halt, exactly as an explicit program says. The block of ones on the left is only ever crossed as a whole or erased as a whole, so the program runs the machine on two finite words and looks at X only through X mod 4. This replaces the measured table.",
+   "where": "<code>phase_spec</code>, <code>lean/PhaseMap.lean</code>"
+  },
+  {
+   "level": "kernel",
+   "title": "It halts exactly when the orbit of the phase map halts",
+   "text": "The machine halts from blank tape if and only if some number of phases of the map, from gap 24 and tail <code>1^4 0^7 1^4</code>, ends in a halt.",
+   "where": "<code>halts_iff</code>, <code>lean/PhaseMap.lean</code>"
+  },
+  {
+   "level": "native",
+   "title": "No halt in the first 10<sup>11,817,000</sup> steps",
+   "text": "33,554,432 phases of the proved map pass without a halt. They are done by halving on the low bits of the gap, which is proved to give the same result. Evaluated by <code>native_decide</code> with compiled code loaded, in about 2 minutes and 7 GB. This is a bounded run and says nothing about later steps.",
+   "where": "<code>no_halt_long</code>, <code>lean/PhaseLong.lean</code> (<code>lean/check_long.sh</code>)"
+  },
+  {
+   "level": "kernel",
+   "title": "Some gaps do halt",
+   "text": "From a phase start with tail <code>1<sup>8</sup></code>, the first tail of the real run, the machine halts after 171 phases for infinitely many gaps: X = 4515904435599493307212270264942599033139437317347876 + 2<sup>174</sup> H for every H. So a proof that the machine runs forever has to use the gaps of the real run, not the tail alone.",
+   "where": "<code>halts_of_gap</code>, <code>lean/PhaseHalt.lean</code>"
+  },
+  {
    "level": "native",
    "title": "No halt in the first 10<sup>4,290</sup> steps (checked accelerated simulator)",
    "text": "The accelerated simulator of <code>tools/lean/TM/RSim.lean</code>, in which every move is proved (runs of a word, crossing rules checked by a run of the machine, and jumps over many periods, each checked by running one period symbolically with the counts as linear forms), runs from blank tape past 10<sup>4,290</sup> steps without a halt. The theorem is <code>run_ok</code>: if the run accounts for N steps, the machine makes N steps from blank tape. Evaluated by <code>native_decide</code> with compiled code loaded (<code>lean/check_big.sh</code>). This is a bounded run and says nothing about later steps.",
@@ -91,7 +115,7 @@
   {
    "level": "trusted",
    "title": "The phase map depends on the gap only through X mod 4",
-   "text": "One phase simulated cell by cell from <code>0^inf B&gt; 0 1 0^X T</code> gives the next gap X' = (3X + d)/2 and the next tail T'. For every tail met on the orbit, four gaps X in each residue class mod 4 (X between 200 and 330) give the same d and the same T'. So the run is the iteration of a map on (X mod 4, T). This is a measured table, not a proof. Started at X = 6, T = <code>1^8</code> it reproduces the 35 phases of the macro simulator exactly.",
+   "text": "One phase simulated cell by cell from <code>0^inf B&gt; 0 1 0^X T</code> gives the next gap X' = (3X + d)/2 and the next tail T'. For every tail met on the orbit, four gaps X in each residue class mod 4 (X between 200 and 330) give the same d and the same T'. So the run is the iteration of a map on (X mod 4, T). This is a measured table; the map has since been proved in Lean (<code>phase_spec</code>). Started at X = 6, T = <code>1^8</code> it reproduces the 35 phases of the macro simulator exactly.",
    "where": "<code>holdouts/1RB0RE_1RC0RF_1LD1RA_1LB1LD_1RA1LB_---0LD/c/phase.c</code>, <code>holdouts/1RB0RE_1RC0RF_1LD1RA_1LB1LD_1RA1LB_---0LD/py/tailmap.py orbit 40</code>"
   },
   {
@@ -103,7 +127,7 @@
   {
    "level": "heuristic",
    "title": "The tail is rewritten at its front by a few rules with parameters",
-   "text": "Most phase ends follow rules like these on the first blocks of the tail (X mod 4 = 0 or 2): <code>1^a 0^b</code> becomes <code>1^(a+12) 0^(b-6)</code> when X &#8801; 2 and <code>1^11 0^(a-3) 1^4 0^(b-4)</code> when X &#8801; 0 (a odd, a &#8805; 11); <code>1^4 0^b</code> becomes <code>1^4 0^3 1^4 0^(b-7)</code> when X &#8801; 0 and <code>1^11 0^3 1^4 0^(b-4)</code> when X &#8801; 2. With b &#8805; 8 these four rules account for 1,440 of the first 2,000 table phases, with no exception; other rules apply when the block of zeros is shorter or the tail starts differently. They were read off the orbit and are not proved; a closed set of them would turn the question into one about a stack driven by the parities of the 3/2 map.",
+   "text": "Most phase ends follow rules like these on the first blocks of the tail (X mod 4 = 0 or 2): <code>1^a 0^b</code> becomes <code>1^(a+12) 0^(b-6)</code> when X &#8801; 2 and <code>1^11 0^(a-3) 1^4 0^(b-4)</code> when X &#8801; 0 (a odd, a &#8805; 11); <code>1^4 0^b</code> becomes <code>1^4 0^3 1^4 0^(b-7)</code> when X &#8801; 0 and <code>1^11 0^3 1^4 0^(b-4)</code> when X &#8801; 2. With b &#8805; 8 these four rules account for 1,440 of the first 2,000 table phases, with no exception; other rules apply when the block of zeros is shorter or the tail starts differently. They were read off the orbit and are not proved in this form (the exact map is); a closed set of them would turn the question into one about a stack driven by the parities of the 3/2 map.",
    "where": "<code>holdouts/1RB0RE_1RC0RF_1LD1RA_1LB1LD_1RA1LB_---0LD/py/tailmap.py</code>"
   },
   {
@@ -171,11 +195,17 @@
   "python3 holdouts/1RB0LD_0RC1RD_1LA1RA_1LE0LE_1RF0LA_0RA---/py/ctxround.py 1RB0RE_1RC0RF_1LD1RA_1LB1LD_1RA1LB_---0LD L B 1 orbit 964",
   "python3 holdouts/1RB0LD_0RC1RD_1LA1RA_1LE0LE_1RF0LA_0RA---/py/ctxround.py 1RB0RE_1RC0RF_1LD1RA_1LB1LD_1RA1LB_---0LD L B 1 bfs 300",
   "python3 holdouts/1RB0RE_1RC0RF_1LD1RA_1LB1LD_1RA1LB_---0LD/py/freehalt.py check",
-  "holdouts/1RB0RE_1RC0RF_1LD1RA_1LB1LD_1RA1LB_---0LD/lean/check_big.sh"
+  "holdouts/1RB0RE_1RC0RF_1LD1RA_1LB1LD_1RA1LB_---0LD/lean/check_big.sh",
+  "holdouts/1RB0RE_1RC0RF_1LD1RA_1LB1LD_1RA1LB_---0LD/lean/check_long.sh"
  ],
  "explainer": {
   "lede": "Nobody knows. The run is a sequence of phases: a gap of zeros is eaten by a growing block of ones, and the next gap is half as long again. At each phase end the head visits a short tail of blocks and rewrites it. This page shows the rounds (proved in Lean), the phases, and what the question comes down to.",
   "facts": [
+   {
+    "level": "native",
+    "value": "10<sup>11,817,000</sup> steps",
+    "text": "No halt, proved in Lean with the exact phase map (33,554,432 phases, compiled evaluation)."
+   },
    {
     "level": "trusted",
     "value": "1.77&middot;10<sup>30,400</sup> steps",
@@ -202,9 +232,9 @@
     "text": "A gap of X zeros is eaten in about X/4 rounds, proved for every X."
    },
    {
-    "level": "trusted",
+    "level": "kernel",
     "value": "X &#8594; 3X/2 + d",
-    "text": "The gap from one phase to the next, 35 phases (3.9&middot;10<sup>13</sup> steps)."
+    "text": "The gap from one phase to the next; the exact map on gap and tail is proved for every gap of at least 24 and every tail."
    }
   ],
   "presets": [
