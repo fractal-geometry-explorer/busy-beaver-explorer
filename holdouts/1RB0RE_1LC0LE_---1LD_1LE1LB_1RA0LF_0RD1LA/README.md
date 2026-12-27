@@ -531,6 +531,22 @@ halts, and the twin 1RB1RD_1LC0RF_1LD0LB_1RE0RB_---1RA_0LA1RC does not either. T
 **What has been tried for a proof.** One pass over an endless row of words with any regular list behind it, as a finite graph in which the unread part may be any regular list. All graphs so far (up to 2.9 million states) still contain runs that take words without end.
 Those runs forget entries that the head wrote and read them again as something else. In directed searches for the hungriest list no list took more than p + 9 words in p passes, so the graphs are too coarse and the bound may still be true.
 
+A second kind of graph keeps the whole left side: each number on the left is a call that returns when the number is used up, so only the right side is ever forgotten. It asks a smaller question: how much can one big number D on
+the left lose before the head comes to it in state C, with a regular list on the right? An exception that is read costs a fixed amount, one that is written gives it back, and a linear program looks for amounts that bound the loss.
+Computed, the program was not checked against real runs:
+
+| pieces of the right list that are known | numbers told apart | result |
+|---|---|---|
+| 1 | up to 6 | a loop loses 2 and uses no exception |
+| 2 | up to 6, 9 or 12 | the same loop |
+| 3 | up to 6 | the same loop |
+| 3 | up to 7 | a loop loses 1, writes one run of four zeros and reads no exception |
+| 3 | up to 9 | a loop loses 6, writes one run of four zeros and reads no exception |
+| 4 | up to 6 | not decided, out of memory (5.5 GB) |
+
+(A piece is a number with the zeros in front of it.) No choice of amounts can bound such a loop, so none of the decided graphs proves the bound. The loops need not be real: they read a forgotten list again as any regular list. In directed searches a regular list never took more than 3 such
+returns to D. More pieces make the graph about ten times larger each. A proof probably needs a quantity that depends on the whole right list, not on its first few pieces.
+
 ## Pages
 
 - [`pages/holdouts/1RB0RE_1LC0LE_---1LD_1LE1LB_1RA0LF_0RD1LA/explainer.html`](../../pages/holdouts/1RB0RE_1LC0LE_---1LD_1LE1LB_1RA0LF_0RD1LA/explainer.html)
