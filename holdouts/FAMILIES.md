@@ -47,6 +47,13 @@ Each family now also shows three things read from today's files:
 R00, the outside proofs awaiting compilation, is empty: Compiled on 21 and 22 November 2026 (`tools/coq/busycoq/prs-43-68`): every machine proof in PRs 43 to 68 compiles, including PR 60's 836 native_compute jobs, and all 34 machines moved to decided.
 
 In all: routes hunt 16 · neither 50 · model 39 · proof 283 · decode 58 · none 4; on the board 242 (lemma 45 · pair 22 · orbit 163 · nearly 12); 78 machines have a thread.
+In all: routes hunt 13 · neither 53 · model 39 · proof 282 · decode 58 · none 5; on the board 242 (lemma 45 · pair 22 · orbit 163 · nearly 12); 78 machines have a thread.
+| - | **[F10](#f10-block-splitting-mess-machines-rest-38-machines)** Block-splitting 'mess' machines (rest) | 38 | hunt 1 · neither 7 · model 2 · proof 23 · decode 3 | orbit 23 | 5 on 11 | no shared technique found | |
+| - | **[F11](#f11-defect-gases-particle-seas-and-cellular-automaton-zones-rest-37-machines)** Defect gases, particle seas and cellular-automaton zones (rest) | 37 | hunt 1 · neither 6 · model 5 · proof 11 · decode 14 | lemma 8 · orbit 4 · nearly 1 | 2 on 2 | no shared technique found | |
+
+R00, the outside proofs awaiting compilation, is empty: Compiled on 21 and 22 November 2026 (`tools/coq/busycoq/prs-43-68`): every machine proof in PRs 43 to 68 compiles, including PR 60's 836 native_compute jobs, and all 34 machines moved to decided.
+
+In all: routes hunt 17 · neither 50 · model 39 · proof 284 · decode 57 · none 4; on the board 242 (lemma 45 · pair 22 · orbit 163 · nearly 12); 78 machines have a thread.
 
 ## Recommended next attacks
 
@@ -56,7 +63,7 @@ Read from the columns above (9 December 2026); these point at gaps, they are not
 - **Cheap machines with no thread:** 60 machines are on the `lemma` or `pair` tier of the board or on route `verify` or `hunt` and have no thread (F01 10, F03 4, F07 2, F09 1, F10 1, F11 8, R01 20, R05 3, R12 4, R15 7); they are listed in the next section.
 - **Halt hunts:** 16 machines are on route `verify` or `hunt`; 5 of them have a thread.
 - **Structural lemmas:** 45 machines are on the `lemma` tier; 18 of them have a thread.
-- **Decode first:** 58 machines have no random model yet (route `decode`), 10 of them with a thread; the residual F families hold most of them.
+- **Decode first:** 57 machines have no random model yet (route `decode`), 10 of them with a thread; the residual F families hold most of them.
 
 ## Cheap machines with no thread
 
@@ -86,7 +93,7 @@ On the `lemma` or `pair` tier of the board, or on route `verify` or `hunt`, and 
 | [`1RB0LE_0RC0RA_1RD1RB_0LA0RB_1LF---_1LD1LF`](1RB0LE_0RC0RA_1RD1RB_0LA0RB_1LF---_1LD1LF/README.md) | F11 | proof | lemma |
 | [`1RB0LE_1LC0RA_1RD0RC_1LA0LD_1LB0LF_1LC---`](1RB0LE_1LC0RA_1RD0RC_1LA0LD_1LB0LF_1LC---/README.md) | F11 | decode | lemma |
 | [`1RB0RC_0LA0RA_0LD0RA_1LE---_0LF1LB_1LA1LD`](1RB0RC_0LA0RA_0LD0RA_1LE---_0LF1LB_1LA1LD/README.md) | F11 | neither | lemma |
-| [`1RB0RD_0LC1LD_1RA1LA_1RE1LB_---0RF_1RA1RF`](1RB0RD_0LC1LD_1RA1LA_1RE1LB_---0RF_1RA1RF/README.md) | F11 | decode | lemma |
+| [`1RB0RD_0LC1LD_1RA1LA_1RE1LB_---0RF_1RA1RF`](1RB0RD_0LC1LD_1RA1LA_1RE1LB_---0RF_1RA1RF/README.md) | F11 | proof | lemma |
 | [`1RB0RF_1RC0LE_1LD0LC_1RE0RD_1LB0RA_1RC---`](1RB0RF_1RC0LE_1LD0LC_1RE0RD_1LB0RA_1RC---/README.md) | F11 | decode | lemma |
 | [`1RB1LA_1RC1RD_0LA0LD_1RE1LC_0RF0LF_---0RA`](1RB1LA_1RC1RD_0LA0LD_1RE1LC_0RF0LF_---0RA/README.md) | F11 | proof | lemma |
 | [`1RB1RD_1LC0LC_0RD0LB_1RF0LE_0RD---_0RA1RC`](1RB1RD_1LC0LC_0RD0LB_1RF0LE_0RD---_0RA1RC/README.md) | F11 | neither | lemma |
@@ -829,6 +836,7 @@ No technique shared by several of these is in sight; they are listed so that eve
 ### F11 Defect gases, particle seas and cellular-automaton zones (rest) (36 machines)
 
 **Now (9 December 2026).** Routes: neither 6 · model 5 · proof 10 · decode 15. Board: lemma 8 · orbit 4 · nearly 1. Threads: Prove the zone never reaches the right end; Tie the 1010-sea mirror pair.
+**Now (9 December 2026).** Routes: hunt 1 · neither 6 · model 5 · proof 11 · decode 14. Board: lemma 8 · orbit 4 · nearly 1. Threads: Prove the zone never reaches the right end; Tie the 1010-sea mirror pair.
 
 | machine | standing | community class | table set | 13 Nov family | route | board | notes |
 |---|---|---|---|---|---|---|---|
@@ -862,7 +870,7 @@ No technique shared by several of these is in sight; they are listed so that eve
 | [`1RB0LE_0RC0RA_1RD1RB_0LA0RB_1LF---_1LD1LF`](1RB0LE_0RC0RA_1RD1RB_0LA0RB_1LF---_1LD1LF/README.md) | open | Unknown | - | F11 | proof | lemma | DeepMind: acceleration |
 | [`1RB0LF_0LC1LB_0RD1LA_1RE0RA_---1RD_1RC1LF`](1RB0LF_0LC1LB_0RD1LA_1RE0RA_---1RD_1RC1LF/README.md) | open | Unknown | - | F11 | decode | - |  |
 | [`1RB0RC_0LA0RA_0LD0RA_1LE---_0LF1LB_1LA1LD`](1RB0RC_0LA0RA_0LD0RA_1LE---_0LF1LB_1LA1LD/README.md) | open | Chaotic 1dCA-like in bouncer | - | F11 | neither | lemma |  |
-| [`1RB0RD_0LC1LD_1RA1LA_1RE1LB_---0RF_1RA1RF`](1RB0RD_0LC1LD_1RA1LA_1RE1LB_---0RF_1RA1RF/README.md) | open | Spaghetti | - | F11 | decode | lemma |  |
+| [`1RB0RD_0LC1LD_1RA1LA_1RE1LB_---0RF_1RA1RF`](1RB0RD_0LC1LD_1RA1LA_1RE1LB_---0RF_1RA1RF/README.md) | open | Spaghetti | - | F11 | proof | lemma |  |
 | [`1RB0RE_1RC0RE_1LD1RB_1LA0LA_1RF0LC_---0RC`](1RB0RE_1RC0RE_1LD1RB_1LA0LA_1RF0LC_---0RC/README.md) | open | Spaghetti | - | F11 | proof | nearly |  |
 | [`1RB0RE_1RC1RE_1LD1LC_0RB0LC_1RF0RB_---1RA`](1RB0RE_1RC1RE_1LD1LC_0RB0LC_1RF0RB_---1RA/README.md) | open | Chaotic 1dCA-like in bouncer | - | F11 | proof | orbit | DeepMind: acceleration; thread: Prove the zone never reaches the right end |
 | [`1RB1LA_1RC1RD_0LA0LD_1RE1LC_0RF0LF_---0RA`](1RB1LA_1RC1RD_0LA0LD_1RE1LC_0RF0LF_---0RA/README.md) | open | Spaghetti | - | F11 | proof | lemma |  |
