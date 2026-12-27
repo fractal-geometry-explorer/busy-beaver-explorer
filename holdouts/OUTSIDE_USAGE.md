@@ -86,7 +86,7 @@ Ordered by how much further DeepMind says it got. On the first 3 that is more th
 | `1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RA_0LE---` | no | no | no | 10^4,750 | 192,300 rounds | 10^68.8 |
 | `1RB0LC_1LA0RD_0LD1LF_0RE0RA_1LB1RE_0LB---` | no | no | no | 10^5,000 | - | 10^308.6 |
 | `1RB0LF_1RC1RB_0RD0RC_1LE1LF_1LD---_0LB1LA` | no | no | no | 10^5,000 | 8,300 phases | 10^52.8 |
-| `1RB1LA_0LC0RE_1LD1LB_1RE1LF_1RC0RA_0RC---` | no | no | no | 10^5,723 | 10,000,000 sweeps | 10^293.6 |
+| `1RB1LA_0LC0RE_1LD1LB_1RE1LF_1RC0RA_0RC---` | no | no | no | 10^6,000 | 10,000,000 sweeps | 10^293.6 |
 | `1RB1LC_1LC0RD_0LE1LA_---1RA_1RF0LA_0RF0RB` | no | no | no | 10^8,000 | 499,245 rounds | 10^1,687 |
 | `1RB1RA_0LC1RF_0LD1LD_1LE1LC_0RB0RA_---1RE` | no | no | no | 10^7,000 | - | 10^337.9 |
 | `1RB1RF_1RC0RE_1LD0RB_1RE0LC_1RA0LE_0RC---` | no | no | no | 10^2,000 | 10^7500 steps | 10^188.1 |
@@ -143,7 +143,7 @@ Ordered by how much further DeepMind says it got. On the first 3 that is more th
 | `1RB0RE_1LC---_0RA0LD_1LC1LD_1RF0LA_1RC1RE` | no | no | no | 10^15.0 | - | 10^2.6 |
 | `1RB0RE_1LC0RA_1LA1LD_1LC1LF_0LC0LB_1LE---` | no | no | no | 10^114,345,000 | 100,000,000 phases | 10^40,443 |
 | `1RB0RE_1LC0RE_1LA1LD_0LB1LF_1RC1RA_1LB---` | no | no | no | 10^176.9 | 3,400 rebuilds | 10^123.8 |
-| `1RB0RE_1LC1LF_1RA1LD_0LB---_1RF1LE_0LB0RA` | no | no | no | 10^503.0 | 3,410 sweeps | 10^332.1 |
+| `1RB0RE_1LC1LF_1RA1LD_0LB---_1RF1LE_0LB0RA` | no | no | no | 10^6,000 | 110,000 rounds | 10^332.1 |
 | `1RB0RE_1RC0RF_1LD1RA_1LB1LD_1RA1LB_---0LD` | no | no | no | 10^11,817,000 | 33,554,432 phases | 10^5,411 |
 | `1RB0RF_1LC0RD_1LA0LD_1LE0RA_0LB---_0LB1RB` | no | no | no | 10^15.9 | - | 10^8.2 |
 | `1RB1LA_1RC1RD_0LA0LD_1RE1LC_0RF0LF_---0RA` | no | no | no | 10^11.8 | - | 10^1.1 |
@@ -178,7 +178,7 @@ Ordered by how much further DeepMind says it got. On the first 3 that is more th
 | `1RB1RE_1LC0RA_1RD0LB_1LB1RC_1LF0RD_---0LE` | yes | short | yes | 10^4,117 | - | 10^40,749 |
 | `1RB1RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RC---` | yes | deep | no | 10^165.8 | 46,000 rounds | 10^4,996 |
 | `1RB---_1RC0LD_0LB0RE_1LB1LC_1RD1RF_1RD1RA` | no | no | no | 10^21.8 | 10^649 cells of tape | 10^2,469 |
-| `1RB0LD_1LC1RE_1LF0RA_1LA1LD_1RC0RE_---1LC` | yes | short | no | 10^403.0 | - | 10^1,582 |
+| `1RB0LD_1LC1RE_1LF0RA_1LA1LD_1RC0RE_---1LC` | yes | short | no | 10^298.1 | - | 10^1,582 |
 | `1RB---_1LC1RE_0LD0LC_1RD0RB_1RF0RB_0LF1RA` | yes | deep | no | 10^219.0 | 30,000,000 overflows | 10^906.2 |
 | `1RB1RA_1LC0RB_1LE0LD_0LB1LD_0RA0LF_---0RE` | yes | short | no | 10^15.2 | 14,082 turns | 10^549.1 |
 | `1RB0LA_1RC0RE_0LD0RF_1LA1LD_0RA1RE_---0LC` | yes | short | no | 10^18.1 | - | 10^533.9 |
