@@ -432,6 +432,12 @@
   },
   {
    "level": "kernel",
+   "title": "Two walls at once become one at the right end",
+   "text": "Lean proves what happens when two walls that leave together meet the mark 0 0 0 1 that one wall has left behind on tokens 1: one of the two is lost and the other goes on alone, for tapes of any length. If the pairs of tokens lie the right way, the end is clean again as soon as that wall has gone over it, and clean stays clean. If they lie the other way, four empty tokens in a row are left and the next wall gets into trouble too. In small tests it then takes up to five single walls until the end is clean (computed, not proved). This does not show that the machines run for ever.",
+   "where": "<code>right_line</code>, <code>other_line</code>, <code>clean_again</code>, <code>still_dirty</code>, <code>lean/Merge.lean</code>, <code>py/merge.py</code>"
+  },
+  {
+   "level": "kernel",
    "title": "A token that is one pair too long is taken in by the wall behind it",
    "text": "Most odd pieces in the runs are a token with one pair 01 too many. Lean proves what becomes of it, for tokens of every size. Each visit makes it a good token and the next one long, so the odd place moves on by one token. A wall in step moves on by two, so it comes nearer with each visit, and when one token is left between them it takes the long one in and nothing odd remains. This holds for any number of tokens between the two, if none of them from the third on is empty. A wall doubled by a second bad meeting turns into a long token in one visit.",
    "where": "<code>next_long</code>, <code>heals</code>, <code>catches</code>, <code>next_twice</code>, <code>lean/LongToken.lean</code>"
@@ -623,6 +629,7 @@
   "python3 holdouts/1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA/py/clean_walls.py   # about 1 minute",
   "python3 holdouts/1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA/py/clean_end.py   # about 30 seconds",
   "python3 holdouts/1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA/py/together.py   # about 80 seconds",
+  "python3 holdouts/1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA/py/merge.py   # a few seconds",
   "python3 holdouts/1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA/py/end_table.py table   # also: control, family"
  ],
  "explainer": {
@@ -730,7 +737,8 @@
      "<p><b>When the second way works.</b> The three walls must find a clean tape. If they reach the right end as if no other walls had gone before them, the long token appears. If they run into something that earlier walls left behind, it almost never does. The long token itself is such a leftover: the next three walls that came after the record one ran into it, and so the same trick failed right afterwards. The rule was also used to say in advance that a long token would appear at token 167,738,541, and a longer run found it there.</p>",
      "<p><b>How the tape gets clean.</b> The left end sends its walls in bunches. Some bunches are simple, and they tidy up what is left at the right end. Others leave something behind. After five simple bunches in a row the three walls found a clean tape every time in the run, 70 times out of 70. Right after a bunch that is not simple they found one in only 20 of 400 cases.</p>",
      "<p><b>Why a clean tape stays clean.</b> This part is proved. A wall moves over the tokens two at a time, like someone who takes the stairs two steps at once. It only gets into trouble if three empty tokens lie on its steps. Behind a wall there can never be such a place for a wall that uses the other steps. So if each wall starts an odd number of tokens after the last one, nothing goes wrong, however long this lasts. It ends when two walls start together, or when one starts on the same steps as the last.</p>",
-     "<p><b>Why two walls at once get stuck.</b> Every wall leaves three empty tokens and then a token 1 at the right end. One wall can get past this mark, if it uses the right steps. Two walls together cannot, on either set of steps, because the first one uses up what the second one needs. This is proved. In the tests a few single walls with a little room between them then tidied the end up again.</p>"
+     "<p><b>Why two walls at once get stuck.</b> Every wall leaves three empty tokens and then a token 1 at the right end. One wall can get past this mark, if it uses the right steps. Two walls together cannot, on either set of steps, because the first one uses up what the second one needs. This is proved. In the tests a few single walls with a little room between them then tidied the end up again.</p>",
+     "<p><b>Two walls become one.</b> When two walls run into that mark together, one of them is lost and the other goes on alone. This is proved, however long the tape is. If they came on the right steps, the tape behind them is tidy again at once. If they came on the other steps, they leave a hole of four empty tokens, and it takes a few more single walls to fill it.</p>"
     ]
    },
    {
