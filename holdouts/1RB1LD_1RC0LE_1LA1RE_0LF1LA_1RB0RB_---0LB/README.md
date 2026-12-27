@@ -86,9 +86,26 @@ finished cut-reserve runs below to the turn, and settles the 5 that were unfinis
   (while the counter has not overflowed, the machine follows it and does not halt) and `present_era_halts` (it
   halts if a D or F overflows).
 
+## No halt in 2·10^33 steps (`lean/Jumps.lean`, `lean/Bound.lean`, 27 December 2026)
+
+The counter can be run far ahead by whole periods of its low bits. Split it into its lowest k bits and the rest
+(`iter_split`): the low bits get one F per tick and nothing else, so they run by themselves, and what leaves
+their top is a stream of signals for the bits above. Started at 0, the lowest k bits come back to 0 after 2^m
+ticks, having sent out one stream u (`per_sound`, proved for every k): `per` finds m and u from those of k - 1,
+because the new bit reads u once, or twice if u holds an odd number of F's (a bit changes only on an F,
+`par_feed`). For k = 89 the period is 2^48 ticks and u has 5,802,652 signals. A compiled run (`native_decide`)
+feeds 100 copies of u into the upper 451 bits, and no signal leaves the top (`jumps_ok`). So the counter does
+not overflow in the first K = 100 · 2^48 ticks of the era (`iter_far`). A tick from the turnaround with 6n + 1
+ones takes at least 6n steps (the head runs back over the block, `tick_ge`), so K ticks take at least
+3K^2 + 3K steps (`era_reach_ge`, `tb_eq`), and the machine does not halt in the first 2·10^33 steps
+(`no_halt_1e33`; the exact floor is 1,081,420 + 3K^2 + 3K, `no_halt_far`). The lemmas use only propext and
+Quot.sound; the jumps are one compiled evaluation of about two minutes with `lean/check_bound.sh` (not part of
+`check.sh`). The era is expected to last about 10^47 ticks, so this is far from its end.
+
 ## Status
 
-**Open.** Proved: the halting configurations, no halt in 10^7 steps (`lean/Blank.lean`), the two sweeps, the
+**Open.** Proved: the halting configurations, no halt in 10^7 steps (`lean/Blank.lean`) and in 2·10^33 steps
+(`lean/Bound.lean`, compiled evaluation), the two sweeps, the
 left-end rule (`lean/LeftEnd.lean`), and that the whole present era is a 540-bit transducer counter started at 0
 that halts the machine exactly if a D or F overflows its top (`lean/Counter.lean`, `lean/Era.lean`). Computed:
 the outcome for every reserve size up to 213 (47% halt), but not for the real 512. Deciding the machine needs
@@ -114,6 +131,7 @@ The counter engine, the turn simulator and the cut-reserve runs: see `counter/RE
 
 ```sh
 . /etc/profile.d/lean.sh && holdouts/1RB1LD_1RC0LE_1LA1RE_0LF1LA_1RB0RB_---0LB/lean/check.sh
+holdouts/1RB1LD_1RC0LE_1LA1RE_0LF1LA_1RB0RB_---0LB/lean/check_bound.sh   # 2·10^33 steps, about 2 minutes
 gcc -O2 -o /tmp/turns holdouts/1RB1LD_1LC0RE_1LA0LD_0LB0LE_0RB0LF_1RE---/c/turns.c
 /tmp/turns 1RB1LD_1RC0LE_1LA1RE_0LF1LA_1RB0RB_---0LB 1000000000 100000 0      # visits to the two ends
 /tmp/turns 1RB1LD_1RC0LE_1LA1RE_0LF1LA_1RB0RB_---0LB 400000000 100000000 30   # every turn, for the counter
