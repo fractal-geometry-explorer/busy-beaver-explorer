@@ -45,6 +45,7 @@ cc "$HERE" TM.lean TM_all
 if (cd "$DIR" && grep -q "^import TM.PairBlocks" $MODS); then cc "$HERE" TM/PairBlocks.lean TM_PairBlocks; fi
 if (cd "$DIR" && grep -q "^import TM.ResidueWalk" $MODS); then cc "$HERE" TM/ResidueWalk.lean TM_ResidueWalk; fi
 if (cd "$DIR" && grep -q "^import TM.Multiplier" $MODS); then cc "$HERE" TM/Multiplier.lean TM_Multiplier; fi
+if (cd "$DIR" && grep -q "^import TM.MultiplierBlocks" $MODS); then cc "$HERE" TM/MultiplierBlocks.lean TM_MultiplierBlocks; fi
 if (cd "$DIR" && grep -q "^import TM.PowSieve" $MODS); then cc "$HERE" TM/PowSieve.lean TM_PowSieve; fi
 if (cd "$DIR" && grep -q "^import TM.CarryRun" $MODS); then cc "$HERE" TM/CarryRun.lean TM_CarryRun; fi
 if (cd "$DIR" && grep -q "^import TM.Tiling" $MODS); then cc "$HERE" TM/Tiling.lean TM_Tiling; fi

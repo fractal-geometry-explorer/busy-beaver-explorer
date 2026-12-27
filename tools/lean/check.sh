@@ -115,6 +115,9 @@ build "$HERE" TM/Multiplier.lean
 # TM.MultiplierUnits (what those odometers do to a word read in units of three cells) is imported directly too.
 echo "== tools/lean/TM/MultiplierUnits.lean"
 build "$HERE" TM/MultiplierUnits.lean
+# TM.MultiplierBlocks (the same odometers followed on whole blocks of digits) is imported directly too.
+echo "== tools/lean/TM/MultiplierBlocks.lean"
+build "$HERE" TM/MultiplierBlocks.lean
 # TM.PairBlocks (whole blocks of rounds for the maps that subtract the smaller count and triple it) is imported directly too.
 echo "== tools/lean/TM/PairBlocks.lean"
 build "$HERE" TM/PairBlocks.lean
