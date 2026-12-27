@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "proof",
+ "title": "Decoded down to a map on lists of digits",
+ "text": "1RB1RF_1LC0LB_1RE1LD_1RE0LB_1RA0RE_---0RC is now reduced in Lean to an explicit map on lists of base-3 digits: the machine never halts if that map, started at width 13, never breaks off. The map runs without a break through width 29, where the long block has 636 million digits. Whether it ever breaks is open, so the machine stays open.",
+ "rests": "the start at width 13 by native_decide; the map run is a Python computation",
+ "machines": [
+  "1RB1RF_1LC0LB_1RE1LD_1RE0LB_1RA0RE_---0RC"
+ ]
+}

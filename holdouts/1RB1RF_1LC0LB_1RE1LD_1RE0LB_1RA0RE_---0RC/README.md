@@ -638,8 +638,12 @@ after 1,998 steps, answers an explicit word `sched (2^k)` of looks and `E` visit
 [`Block3.lean`](../../tools/trio/lean/Block3.lean) (kernel only) peels off the next four words, four base-3 digits
 `0011 0001 0111`, for every width from 7 on: `E` visits count in them and pass on one `E` per 81, looks wipe them within
 eight looks and then go on unchanged. So the machine never halts if the tape behind, `0110 0110 0000 0110 1100 0100 1100 01`
-after 48,182 steps, answers an explicit word `sched3 (2^k)` in every width (`machine3_of_sched3`). That fourth layer, where
-the long block grows, is open.
+after 48,182 steps, answers an explicit word `sched3 (2^k)` in every width (`machine3_of_sched3`). The fourth layer is
+decoded too ([`Long4.lean`](../../tools/trio/lean/Long4.lean)): from width 13 the tape behind is `(011)^6`, which
+multiplies every visit by 8, and one long block of base-3 digits. **The machine never halts if an explicit map on lists of
+digits, started at width 13, never breaks off** (`machine3_of_model`; the start is evaluated by compiled code, the rest by
+the kernel). Run in Python, the map does not break through width 29 (`tools/trio/model4.py`). Whether it ever does is the
+open question.
 
 ## Pages
 
