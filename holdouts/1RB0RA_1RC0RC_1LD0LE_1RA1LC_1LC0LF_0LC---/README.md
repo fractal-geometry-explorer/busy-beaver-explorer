@@ -541,6 +541,29 @@ answers B, and it gains itself.)
 
     for p in 0 1 2 3; do ./late_death patterns 18 $p 4 & done; wait    # 20 seconds on 4 cores; add the counts, take the largest ratio
 
+**Why the losses stop: every pattern gains or becomes VKVKVK… (27 December 2026).** Follow the same repeated patterns
+until a copy gains, or until the word reads (VK)^m. All 20,119,506 patterns of at most 20 tokens do one of the two
+within **7 rounds** (computed, `fate L`):
+
+| tokens in x | patterns | gain at round 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | become (VK)^m |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 14 | 54,912 | 46,354 | 6,418 | 1,498 | 365 | 191 | 84 | 0 | 0 | 2 |
+| 16 | 366,080 | 324,494 | 34,243 | 5,570 | 1,093 | 409 | 228 | 13 | 20 | 10 |
+| 18 | 2,489,344 | 2,283,246 | 180,249 | 21,134 | 3,308 | 1,003 | 392 | 6 | 4 | 2 |
+| 20 | 17,199,104 | 16,161,386 | 942,981 | 80,916 | 10,628 | 2,306 | 816 | 68 | 0 | 3 |
+
+An aimed search over patterns of 22, 26, 32 and 40 tokens (50 seconds each) found no exception and no pattern that takes more than 7 rounds.
+
+The word (VK)^m is harmless. Its V sends an odd number of D-units, so its K is Q-like and answers B; the V then
+makes the number of calls n odd, and the K passes n on. So n drops by at most 1 over the whole stretch, whatever m is, there
+is no gain, and the next word reads (VK)^m again. (By hand, from the rules in `py/roundmap.py`.)
+
+This suggests a statement about any word, not only a repeating one: *seven rounds after the start, a long stretch without a
+gain in any of the rounds reads VKVKVK… away from its ends.* Then losses can only collect next to gains, where they shrink by a factor 8 each time.
+It is open, and so is the step from there to a bound below 1.
+
+    for p in 0 1 2 3; do ./late_death fate 18 $p 4 & done; wait        # 5 seconds on 4 cores
+
 What a proof needs is still the tree-automaton description proposed above: Im³ described by the subtree registers
 g and γ mod 2^k with bounded attributes, together with a bound of the form inner + descent < 1 on that description.
 
@@ -615,7 +638,8 @@ Open.
 - `c/cascade.cpp`: `all` / `beam` / `digits`: breakdowns after D rounds over all start words at once.
 - `c/late_death.cpp`: `follow WORD`, `all L`, `search D SECONDS SEED MAXLEN ITER`: aimed search for words that die late;
   `repeat D SECONDS SEED MAXREP [X]`: the same for long words a xⁿ b;
-  `patterns L [PART PARTS]`: the loss per copy, by round, of every repeating pattern of L tokens.
+  `patterns L [PART PARTS]`: the loss per copy, by round, of every repeating pattern of L tokens;
+  `fate L [PART PARTS]`: after how many rounds each of them gains or becomes (VK)^m.
 - `py/descent.py exhaustive L D` / `random N LMAX R SEED` / `hill D RESTARTS SEED`: at which round after an arbitrary start word a death can happen (0, 1 or 2 so far).
 - `py/potential.py rounds N` / `random N` / `laws N` / `margin N` / `structure N` / `psi N`: the potential σ and the sum Λ on the round words, the claim
   "Λ < 2 gives a next round" on random words, the token and height laws of the map, the survival margin, the subtree laws of the two registers, and the monotonicity of the inner weight Ψ.
