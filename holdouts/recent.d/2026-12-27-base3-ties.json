@@ -1,0 +1,13 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "structure",
+ "title": "What keeps a base-3 counter from halting, almost",
+ "text": "In the lists of counts of 1RB1RF_1RC0RA_1LD1RE_1LE0LE_0RA0LD_0RB--- and its two relatives, each count is tied to the one before it. For large counts the ties carry over from one list to the next in 3 million random tests. For small counts they are not enough: a few short lists that keep every tie halt, and an exhaustive check did not close. The machines stay open.",
+ "rests": "a program (ties.cpp), random and exhaustive tests on short lists; not proved",
+ "machines": [
+  "1RB1RF_1RC0RA_1LD1RE_1LE0LE_0RA0LD_0RB---",
+  "1RB0RE_1LC1RD_1LD0LD_0RE0LC_1RA1RF_0RA---",
+  "1RB0RB_0LC0RA_1LE1LD_0LE---_1LF0LC_1RA1LB"
+ ]
+}
