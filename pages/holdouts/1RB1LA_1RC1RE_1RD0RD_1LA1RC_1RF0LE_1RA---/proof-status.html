@@ -152,8 +152,13 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
       </div>
       <div class="card">
         <h3>The second new stock takes nothing from the first one</h3>
-        <p>A counter with L digits lets exactly (v + j) / 4<sup>L</sup> of j packets through, where v is the number that it shows. In the real run 35 digits stand between the first and the second new stock. So more than 10<sup>21</sup> packets have to cross the second stock before one reaches the first. It is proved that the second stock can make 2&middot;10<sup>21</sup> new digits while the first stock and all that stands left of it stay exactly as they are. The old row has 2,386,495 digits, so by a rough count it needs less than one in 100 million of that. Not proved: that what happens further right always reaches the second stock as ordinary packets.</p>
+        <p>A counter with L digits lets exactly (v + j) / 4<sup>L</sup> of j packets through, where v is the number that it shows. In the real run 35 digits stand between the first and the second new stock. So more than 10<sup>21</sup> packets have to cross the second stock before one reaches the first. It is proved that the second stock can make 2&middot;10<sup>21</sup> new digits while the first stock and all that stands left of it stay exactly as they are. The old row has 2,386,495 digits, so by a rough count it needs less than one in 100 million of that. The next claim holds for every tape on the right.</p>
         <p class="where"><code>count_through</code>, <code>shield</code>, <code>second_takes_nothing</code>, <code>rounds_in_gap</code>, <code>lean/Shield.lean</code>; the tape was read off the computed run and is compared again by <code>py/after/between.py</code>; README section 'What the old row can take from the first new stock'</p>
+      </div>
+      <div class="card">
+        <h3>Only ordinary packets get through a stock</h3>
+        <p>This holds for every tape right of the stock and every state of the head there. Each time the head steps on the stock, the machine halts, or the head goes back, the stock has lost at most 13 words and at most two ordinary packets have crossed it. For the real run this means: at least 527,086,888,868,635,275,854 such touches of the second new stock are needed before the first one, or anything left of it, can change. The left edge is not visited earlier. Not proved: how many touches the rest of the old row needs. A rough count gives far less than 10<sup>15</sup>.</p>
+        <p class="where"><code>touch_rule</code>, <code>held_for</code>, <code>counter_holds</code>, <code>second_holds</code>, <code>lean/Touch.lean</code>; cell by cell check <code>py/after/touch_small.py</code>; README section 'Whatever stands right of a stock, only ordinary packets get through'</p>
       </div>
       <div class="card">
         <h3>Two kinds of rounds, over any tape on the left</h3>

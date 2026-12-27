@@ -438,8 +438,33 @@ Even if every gap started a new stretch of full length at the second stock, that
 *Checks.* `py/after/between.py` follows the real row again and compares the second stock, its two strings and the 35 digits with the lists in the Lean file. In the run the first stock has kept all its words since the second one stands.
 The seven stocks with more than 10^18 words stand in five places. The string right of each place was read off the same tape: each leads to the first kind of round after 4 to 16 words.
 
-**What is not proved.** That the second stock gets nothing but ordinary packets from the right, whatever happens there. When a later conversion eats the counter right of it down to the last block, the string right of the stock changes (as in the section "One rule for every string left of a gap"),
-and the count above has to start again from the new string. The comparison with the old row uses a count of gaps and digits that is an estimate, not a theorem about the run. The tape of the real run is computed by jumps.
+**What is not proved.** `second_takes_nothing` is about rounds of the first kind. When a later conversion eats the counter right of the second stock down to the last block, the string right of the stock changes (as in the section "One rule for every string left of a gap"),
+and the count has to start again from the new string. The next section gives a bound that holds for every tape on the right. The comparison with the old row uses a count of gaps and digits that is an estimate, not a theorem about the run. The tape of the real run is computed by jumps.
+
+### Whatever stands right of a stock, only ordinary packets get through (27 December 2026)
+
+`lean/Touch.lean` (kernel) says nothing about counters, gaps or strings on the right. It allows any tape there and any state.
+
+**One touch.** Let the head be right of a stock and step on it. Call this a touch. It can only come in state A or E. What follows depends on the 11 cells right of the stock at most (`touch_ok` runs through all of them). Either the machine halts, or
+the head goes back to the right, and then (`touch_rule`)
+
+* the stock has lost at most 13 words;
+* the tape left of the stock has got at most two packets, and both are ordinary ones. Nothing else ever gets through.
+
+Between two touches nothing of the stock or of the tape left of it changes (`reach`). So k touches take at most 13 k words and send at most 2 k packets (`held_for`).
+
+**With a counter behind the stock** (`counter_holds`): the tape behind the counter does not change before the counter is full.
+
+**The second new stock** (`second_holds`). Take the second stock and its 35 digits as they stand after about 60 digits of the old row. Then for any tape on the right the machine halts there, or it needs at least 527,086,888,868,635,275,854 touches of
+the second stock before the first stock, or anything left of it, can change. The head cannot come to the left edge earlier than that.
+
+The number of cells in the window matters. With 4 cells the same proof goes through, but one crossing packet then counts as one touch for each word of the stock, and the bound says nothing. A packet that crosses needs 11 cells.
+
+*Checks.* `py/after/touch_small.py` runs 1,000 tapes cell by cell: a stock of 400 words with the real string and four digits on its left, and on its right random cells, or one of three real strings with a gap and random cells. There were
+9,137 touches. 1,624 packets crossed, all counted by the digits, and no touch took more than 4 words.
+
+**What is not proved.** How many touches the old row needs. In the rounds seen so far there are only a few for each new digit, which gives far less than 10^15 by the rough count of the last section. But a tape on the right could be built that touches the stock with every packet, so
+this needs an argument about the strings that can occur. The tape at the start is computed by jumps, not proved.
 
 ## The second counter (24 December 2026)
 
@@ -960,7 +985,7 @@ string) and the feeding on the run of w.
 
 ## Status
 
-Open. Lean: `lean/Counter.lean`, `lean/Induct.lean`, `lean/Second.lean`, `lean/Zone.lean`, `lean/Nested.lean` (the counter rule, the bottom moves and the nested counter, see above), `lean/Regular.lean` (the left end that never runs out), `lean/Collapse.lean` (what a collapse does), `lean/GapStock.lean` (how a gap becomes a stock), `lean/Copies.lean` and `lean/GapCopies.lean` (the same with many copies of a word left of the gap), `lean/AnyGap.lean` (the same for any string left of the gap), `lean/GapPlaces.lean` (the strings of the real run), `lean/Behind.lean` (the block behind a new stock), `lean/StockLife.lean` and `lean/RightEnds.lean` (how a new stock is used up), `lean/Shield.lean` (how many packets get through a counter, and why the first new stock loses nothing), `lean/Gap.lean` (the way back over a string that stopped it), `lean/Parity.lean` and `lean/Inside.lean` (the parity set at the left edge, no halt away from it), `lean/Front.lean` (what a halt needs), `lean/Edge.lean` and `lean/Return.lean` (no halt before the next visit to the left edge, from any return to the right end), `lean/Collapses.lean` (the first sweep of a collapse is survived), `lean/AnyRow.lean` (any row on the grid is crossed), `lean/Survive.lean` (the collapse at the end of all stocks is survived), `lean/Blank.lean` (halting configurations, no halt in 10^4 steps by the kernel, 10^7 by
+Open. Lean: `lean/Counter.lean`, `lean/Induct.lean`, `lean/Second.lean`, `lean/Zone.lean`, `lean/Nested.lean` (the counter rule, the bottom moves and the nested counter, see above), `lean/Regular.lean` (the left end that never runs out), `lean/Collapse.lean` (what a collapse does), `lean/GapStock.lean` (how a gap becomes a stock), `lean/Copies.lean` and `lean/GapCopies.lean` (the same with many copies of a word left of the gap), `lean/AnyGap.lean` (the same for any string left of the gap), `lean/GapPlaces.lean` (the strings of the real run), `lean/Behind.lean` (the block behind a new stock), `lean/StockLife.lean` and `lean/RightEnds.lean` (how a new stock is used up), `lean/Shield.lean` (how many packets get through a counter, and why the first new stock loses nothing), `lean/Touch.lean` (only ordinary packets get through a stock, whatever stands right of it), `lean/Gap.lean` (the way back over a string that stopped it), `lean/Parity.lean` and `lean/Inside.lean` (the parity set at the left edge, no halt away from it), `lean/Front.lean` (what a halt needs), `lean/Edge.lean` and `lean/Return.lean` (no halt before the next visit to the left edge, from any return to the right end), `lean/Collapses.lean` (the first sweep of a collapse is survived), `lean/AnyRow.lean` (any row on the grid is crossed), `lean/Survive.lean` (the collapse at the end of all stocks is survived), `lean/Blank.lean` (halting configurations, no halt in 10^4 steps by the kernel, 10^7 by
 `native_decide`), `lean/Rules.lean`. No halt in the first 10^1436813 steps
 (`lean/WholeRun.lean`, `native_decide`). The only halting
 transition is F reading 1: the machine halts exactly when A reads a 0 that is followed by `1 0 1`.
@@ -981,7 +1006,7 @@ transition is F reading 1: the machine halts exactly when A reads a 0 that is fo
   The whole chain of the real run is followed to the left edge by a simulator proved in Lean (`lean/Chain.lean`, `lean/WholeRun.lean`).
   The collapse there is survived (`lean/Survive.lean`), and a second sweep follows it.
   On model rows the whole old row is erased before the next visit to the left edge; the real row begins the same way.
-  That a gap turns into a stock is proved for five strings left of the gap (`lean/GapStock.lean`). Strings with k copies of a word are done for two gaps of the real run (`lean/GapCopies.lean`). One rule covers any string left of a gap (`lean/AnyGap.lean`), and with it all seven stocks seen in the real run (`lean/GapPlaces.lean`, `lean/Behind.lean`). The strings that occur are many, but the 38 right ends of new stocks seen so far all lead to one of two rounds (`lean/RightEnds.lean`). The second new stock and the 35 digits behind it keep everything away from the first one for more than 10^21 rounds (`lean/Shield.lean`). Next: show that whatever happens right of the second stock reaches it only as ordinary packets; then the whole old row is erased before the head can come to the left edge.
+  That a gap turns into a stock is proved for five strings left of the gap (`lean/GapStock.lean`). Strings with k copies of a word are done for two gaps of the real run (`lean/GapCopies.lean`). One rule covers any string left of a gap (`lean/AnyGap.lean`), and with it all seven stocks seen in the real run (`lean/GapPlaces.lean`, `lean/Behind.lean`). The strings that occur are many, but the 38 right ends of new stocks seen so far all lead to one of two rounds (`lean/RightEnds.lean`). The second new stock and the 35 digits behind it keep everything away from the first one for more than 10^21 rounds (`lean/Shield.lean`). Whatever happens right of a stock, only ordinary packets get through it (`lean/Touch.lean`), so the first stock is safe for more than 5*10^20 touches of the second one. Next: bound the number of touches while the old row is erased; then the head cannot come to the left edge before that.
 * The left end: which left ends halt, collapse or become regular (section "Left ends"). What a full collapse does is
   proved (section "What a collapse does"), also where a string K stops it. The way back over that
   string is proved for all lengths as long as the left part answers (section "The way back over the string"). The run on
