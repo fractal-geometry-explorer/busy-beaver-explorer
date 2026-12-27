@@ -150,6 +150,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>The token pass is defined at every pass whose groups are well formed and whose old tape reads as tokens after its first cell, and every pass keeps both properties. The one exception is the overflow, when the carry runs through every group: there the old tape must also read as tokens from its first cell. So neither machine of the pair halts if that holds at every overflow. In 600 million passes from each start there are 14 overflows, and at each the old tape is blank or 0101.</p>
         <p class="where"><code>step_ok</code>, <code>never_halt_A_ovf</code>, <code>holdouts/1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RD---_0RC0LA/lean/Close.lean</code></p>
       </div>
+      <div class="card">
+        <h3>Lean bounds the passes left in the counter</h3>
+        <p>On a counter body made of runs, walls and digits (plain or fused), Lean proves the token pass is exactly the machine's group pass, and gives a potential that every pass lowers by at most one: from a body with potential P, the next P &minus; 1 passes stay inside the body. Without walls the potential is the exact clock. On the run from blank tape it is within 0.3% of the exact count for start A. This is the first of three steps towards showing the old tape is used up before each overflow.</p>
+        <p class="where"><code>run_clock</code>, <code>run_pot</code>, <code>lean/Clock.lean</code> in the folder of <code>1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RD---_0RC0LA</code></p>
+      </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
     <div class="cards">
@@ -205,6 +210,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>600 million counter passes without an unknown move</h3>
         <p>A compiled copy of the proved pass runs 600,000,000 passes from that frame, about 1.8&middot;10<sup>18</sup> steps, and every move is one of the proved ones. The carry runs off the top 113 passes in, 11,853 passes in and 94,887,320 passes in. The copy agrees with the Python form of the Lean definition on the first 5,000 passes. Other accelerators ran this pair further; the point here is that no further kind of move turned up.</p>
         <p class="where"><code>holdouts/1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RD---_0RC0LA/py/xpass_fast.cpp</code>, <code>xpass_fast_check.py</code></p>
+      </div>
+      <div class="card">
+        <h3>The counter's clock is a formula of the group list</h3>
+        <p>How many passes until the next carry leaves the counter can be computed from the digits, walls and runs next to the head: each digit passes on two of every four carries that reach it, and a wall below a digit is a timer that, when empty, fuses the digit once and then moves up a digit. Composing these per-digit lives from the top down gives the exact count on 4,000 of 4,000 random counters, and on the run from blank tape it gives the pass of the next overflow exactly (start A from pass 20,000 on: pass 94,887,320). The race it is meant for: after an overflow the old tape is used up in about half the previous epoch, while the next overflow comes vastly later, and in 7,049 tested passes of four digestions a counter whose old tape is cut short never overflows before the real run reads further. Not yet a proof.</p>
+        <p class="where"><code>py/counter_time.py</code> in the folder of 1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RD---_0RC0LA</p>
       </div>
       <div class="card">
         <h3>Related holdouts</h3>

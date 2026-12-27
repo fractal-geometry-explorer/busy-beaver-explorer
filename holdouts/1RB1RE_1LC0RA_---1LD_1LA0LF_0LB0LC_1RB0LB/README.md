@@ -83,6 +83,152 @@ Open. Lean, kernel only: the halting configurations, no halt in 10,000 steps (`l
 - One entry of a defect (first step in Lean: `odd_1`, `odd_3`, `odd_3_k1`) is stopped by the first piece with `a = 0 mod 4` other than `(4, 1)`, on lists without `(2, 1)` and `(6, 1)`. Such stoppers are 39% of the real tape, but one turn can get through several.
 - Random tapes of the same form can halt, at the left end or (rarely) inside the tape near the right end, so the class is not closed. All 18 inside halts found came within two turns of the random start, none in 9.8 million later turns. An earlier version of this page said a halt must cross the whole list and gave odds below 10^-1000; both are withdrawn.
 
+## What keeps the turns from halting (27 December 2026)
+
+Computed, not proved: `c/arrivals.c`, `c/bulklaw.c` and `c/turnmix.c`, all runs to 10^10 steps. This follows
+"What is open" in [PAIR_LIST_MAP.md](PAIR_LIST_MAP.md): which endings, and which pieces behind them, keep a turn at the
+right end from halting inside the tape.
+
+**The arrivals.** When the head first reaches a new cell on the right after a leftward sweep, the end of the tape is
+always `1^a 00 (10)^j 1 S>`: a last piece with `a` odd, and S = B or E (all 11,464 arrivals between a tape of 1,000 cells
+and 10^10 steps). In state B, a = 1 mod 4 (1, 5, 9, 13, 17, 21; 5,631 arrivals). In state E, a = 1 mod 4 (4,037) or
+a = 3 mod 4 (1,796), but then a is at least 11: a = 3 and a = 7 never come in state E. Only 67 pairs (a, j) occur.
+
+**The bulk keeps small pieces in a thin set.** At every completed rightward sweep (10,425 of them after step 10^8),
+among the 23,145,505 pieces more than 20 places from the right end, these are the only values of `a` with small `k`:
+
+| k | 0 | 1 | 2 | 3 | 4 | 5 | 6 |
+|---|---|---|---|---|---|---|---|
+| a | none | 4 | none | 2, 4, 6, 8, 12 | none | 6, 8, 10, 12, 14, 16, 20 | 4, 6, 8, 10, 12, 16 |
+
+In particular every piece with k = 1 is `(4, 1)`. Near the end there are exceptions: `(2, 1)` 507 times and
+`(8, 1)` 33 times, all within 17 pieces of the right end, so the bulk sweeps take them out again. This is not a property
+of the sweep rules alone: applied to random lists that have no `(a, 1)` other than `(4, 1)`, the two sweeps
+(`left_sweep`, `right_sweep` of `py/pairmap.py`) give `(2, 1)` again, from pieces with k = 2. So it is a property of the
+lists that the run makes.
+
+**That is what stops the inside halts.** `c/turnmix.c` takes each real arrival with its last M real pieces, puts 30
+made-up pieces in front of them, and runs the machine until the turn is over (the head back in the made-up part on a
+leftward sweep) or it halts:
+
+| made-up pieces (a even 2 to 20, k 1 to 12) | M | turns | halts |
+|---|---|---|---|
+| uniform | 0 | 229,280 | 15 |
+| uniform | 2 | 2,292,800 | 19 |
+| uniform | 4 | 2,292,800 | 3 |
+| uniform | 8 | 2,292,800 | 0 |
+| uniform, but no (a, 1) other than (4, 1) | 0 | 2,292,800 | 0 |
+| the same, with (2, 1) allowed | 0 | 2,292,800 | 0 |
+| the same, with (2, 1) and (8, 1) allowed | 0 | 2,292,800 | 37 |
+| drawn from the pieces of the arrivals (the run's own mix) | 0 | 2,292,800 | 0 |
+
+All 37 halts in the seventh row have an `(8, 1)` in front of the end; all halts come from arrivals in state E with
+a = 3 mod 4 (a = 11 to 23). So in these tests a turn halts inside the tape only by reaching a piece `(a, 1)` with a other than 2
+or 4, and the arrival alone, or even its last 4 real pieces, protects nothing: the turn reaches further, less
+often for each piece (as the cascades in PAIR_LIST_MAP.md, about 0.55 per piece).
+
+**What a proof would need**, in this picture: (1) an invariant of the bulk that contains the thin set above (at least
+"k = 1 only as (4, 1)", which needs more than the pieces one by one); (2) that the `(8, 1)` made near the end are never
+reached by a cascade from an arrival with a = 3 mod 4 before the bulk removes them. In the run, 33 `(8, 1)` were made in
+10,425 turns, at depths 4 to 17, and none was reached that way.
+
+```sh
+gcc -O2 -o /tmp/arrivals holdouts/1RB1RE_1LC0RA_---1LD_1LA0LF_0LB0LC_1RB0LB/c/arrivals.c && /tmp/arrivals 10000000000 1000000 > /tmp/arrivals.txt  # 1 min
+gcc -O2 -o /tmp/bulklaw holdouts/1RB1RE_1LC0RA_---1LD_1LA0LF_0LB0LC_1RB0LB/c/bulklaw.c && /tmp/bulklaw 10000000000 100000000 20 8               # 1 min
+gcc -O2 -o /tmp/turnmix holdouts/1RB1RE_1LC0RA_---1LD_1LA0LF_0LB0LC_1RB0LB/c/turnmix.c && /tmp/turnmix 2 0 200 7 < /tmp/arrivals.txt          # 30 s a row
+```
+
+## The bulk keeps k = 1 only as (4, 1): an exhaustive check (27 December 2026)
+
+`py/bulkinv.py` (our Python, exhaustive over a finite abstraction; not in Lean). Call I0 the pieces (a, k) with a even,
+k at least 1, k not 2 or 4, and k = 1 only as (4, 1). The round map away from the ends is `left_sweep` then
+`right_sweep` of `py/pairmap.py`, whose local rules are the theorems of `lean/Rules.lean`.
+
+**Claim.** For every list of pieces in I0, and whatever state the rightward sweep is in at a piece boundary, every piece
+it finishes from the third on is in I0 or has a odd. As every finished a is even in the run (section "The pair-list
+map"), the bulk sweeps can never make a piece (a, 1) other than (4, 1), nor k = 0, 2 or 4, out of pieces in I0. This is
+the law of the previous section, and it is not a property of the pieces one by one (k = 2, which I0 excludes, is what makes
+(2, 1)).
+
+**How it is checked.** The cells that `left_sweep` makes from a list in I0 are accepted by a small automaton (per piece:
+for a = 0 mod 4 two runs of 1 and any number of runs of 3, none if k = 1; for a = 2 mod 4 any number of runs of 3; then the
+run of 2k + 1 + 2e cells, e = 1 iff the next piece has a = 2 mod 4, for k = 1, 3 or at least 5). `right_sweep` branches
+only on the cells, so the program runs it exactly on that automaton, with its counters cut off (a exact below 6 and
+otherwise kept mod 2, k exact below 7), which still decides membership in I0. The product has 12,115 states from all
+starts at a piece boundary, and two cyclic components: one of 1,065 states that is closed and finishes only (4, 1),
+(2, 3), (4, 3), (4, 5) and pieces with larger a or k inside I0; and one of 179 states that finishes nothing (a piece
+that never ends; what comes after it has a odd). At most 2 pieces are finished before one of them is entered.
+`python3 py/bulkinv.py validate` checks the two modelling steps on 3,000 random lists in I0: the automaton accepts every
+cell string of `left_sweep`, and the cut-off sweep finishes the same pieces as `right_sweep` (233,159 pieces).
+
+**What it does not cover.** The two ends. At the right end the turns rewrite the last pieces and make `(2, 1)` and
+`(8, 1)` (within 17 pieces of the end in the run); at the left end the sweep starts in its own way. So a proof that the
+law holds for all time needs (1) that the damage of a turn stays within a bounded distance of the right end until the
+bulk repairs it, and (2) the left end; and a proof that the machine never halts would still need, beyond that, that no
+cascade reaches an `(8, 1)` (previous section).
+
+## The two ends and the cascades (27 December 2026)
+
+This continues the two sections above: what the bulk law needs at the two ends, and which pieces a cascade must find
+to halt inside the tape.
+
+**The left end, checked exhaustively.** After a leftward sweep the tape starts with `0110` when the first piece had
+a = 0 mod 4, and with `01101010` when it had a = 2 mod 4. After that it is what `left_sweep` makes of the pieces. All
+1,038 leftward-sweep tapes of 1,000 cells or more up to 10^8 steps fit this: the automaton of `py/bulkinv.py` started
+from the two prefixes accepts each of them up to at most 211 cells before its right end (`python3 py/ends.py run 1e8`).
+From these two starts the cut-off rightward sweep finishes one junk piece (0, 0) at the left end. Every piece after it
+is in I0 or has a odd (3,981 product states, `python3 py/ends.py`). So the left end makes no bad piece, if the pieces
+behind it are in I0. That the prefixes always come is checked on the run, not proved.
+
+**The right end: the bulk repairs one bad piece within a few rounds.** `c/heal.c` puts one piece outside I0 in the
+middle of 99 random pieces in I0 and runs the machine round by round. The 18 bad pieces tried were (a, 1) for a = 2, 6,
+8, 10, 12, then (a, 2) and (a, 4) for small a. With 1,000 tapes for each, every tape had no piece outside I0 left in the
+bulk after at most 6 rounds, and none halted. (4, 2), (2, 4), (4, 4), (6, 4), (8, 4), (12, 4) and (14, 4) were always
+gone after one round. In the run (`c/danger.c`, 11,525 completed rightward sweeps to 10^10 steps) a sweep has 0 to 5
+pieces outside I0 (none in 9,852 sweeps, one in 1,399). None of them is more than 18 pieces from the right end. The list is rebuilt each round, so a
+bad piece has no lineage to follow. What can be said is that damage from a turn dies out in the bulk long before it
+could reach far from the end.
+
+**One cascade halts inside only on one pattern.** `c/defect4.c` takes every list of 3, 4 or 5 pieces from a set of
+small pieces (I0 plus every (a, 1), (a, 2), (a, 4) with a even). It puts three stoppers (8, 3) on the left and sends
+one defect in from the right, as `defect_pass` in `py/pairmap.py` does. It finds:
+
+| pieces | lists | inside halts | halts with all pieces in I0 | halts without the pattern | without the weak condition |
+|---|---|---|---|---|---|
+| 3 of 110 (a ≤ 20, k ≤ 11) | 1,331,000 | 24 | 0 | 0 | 0 |
+| 4 of 42 (a ≤ 12, k ≤ 7) | 3,111,696 | 612 | 0 | 0 | 0 |
+| 4 of 72 (a ≤ 16, k ≤ 9) | 26,873,856 | 1,617 | 0 | 0 | 0 |
+| 5 of 25 (a ≤ 10, k ≤ 5) | 9,765,625 | 7,242 | 0 | 4 | 0 |
+
+The pattern is a piece (a, 1) with a other than 2 and 4, then only passable pieces (a = 2 mod 4, or (4, 1)), then a
+piece (a', 1) with a' = 2 mod 4. The four halts without it in the last row end in (2, 1) (6, 1). The weak condition
+covers every halt: the list has a piece (a, 1) with a other than 2 and 4, and a different piece (a', 1) with
+a' = 2 mod 4. Both are necessary conditions, not sufficient ones: (8, 1) (2, 5) (2, 1) halts, (8, 1) (14, 5) (2, 1)
+does not. In particular no list of pieces in I0 with (2, 1) added ever halts this way. The pattern explains the turn tests of the section "What keeps the turns from halting":
+with only (2, 1) allowed besides I0 there were no halts, and with (2, 1) and (8, 1) every halt had an (8, 1).
+
+**The pattern in the run.** `c/danger.c` searches every completed rightward sweep to 10^10 steps (11,525 sweeps). It
+found 34 pieces (a, 1) with a other than 2 and 4. The weak condition held on 2 sweeps, and the pattern itself came once, at step 1,679,385,182: (8, 1) at 7 pieces
+from the right end and (2, 1) at 5, with (14, 5) between, the same as the harmless list above. A defect sent into
+the last 7 pieces of that tape comes back out (`defect_pass` returns `('back', 2)`). The pattern with exactly one
+stopper between came once too.
+
+**What this leaves.** For a proof that the machine never halts, three things remain:
+1. the left-end prefixes for all time;
+2. a bound on how deep the right-end damage goes. The repair seen here would need to become a statement about the
+   round map on lists with a few bad pieces near the end;
+3. a description of the cascades that come from the arrivals, sharp enough to show that they never meet a halting
+   case of the pattern.
+
+The last is now a question about a few pieces near the end, not about the whole list.
+
+```sh
+python3 holdouts/1RB1RE_1LC0RA_---1LD_1LA0LF_0LB0LC_1RB0LB/py/ends.py && python3 holdouts/1RB1RE_1LC0RA_---1LD_1LA0LF_0LB0LC_1RB0LB/py/ends.py run 1e8   # 20 s
+gcc -O2 -o /tmp/heal holdouts/1RB1RE_1LC0RA_---1LD_1LA0LF_0LB0LC_1RB0LB/c/heal.c && /tmp/heal 1000          # 6 s
+gcc -O2 -o /tmp/defect4 holdouts/1RB1RE_1LC0RA_---1LD_1LA0LF_0LB0LC_1RB0LB/c/defect4.c && /tmp/defect4 4 12 7   # 10 s (4 16 9: 2 min)
+gcc -O2 -o /tmp/danger holdouts/1RB1RE_1LC0RA_---1LD_1LA0LF_0LB0LC_1RB0LB/c/danger.c && /tmp/danger 10000000000   # 1 min
+```
+
 ## First look
 
 Growth class **sqrt/sqrt** (left: sqrt, exponent 0.501; right: sqrt,

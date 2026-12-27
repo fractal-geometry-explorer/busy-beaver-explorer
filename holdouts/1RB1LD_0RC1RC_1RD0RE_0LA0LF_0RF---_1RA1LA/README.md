@@ -46,7 +46,7 @@ The machine stops only in E reading 1: the right-moving zigzag comes out of C on
 3-periodic tape has its 0. Inside the body that cannot happen (the phase rules above cover it), so a halt can only
 come from the zone. The zone's successor depends on how the front arrives, i.e. on the residue of the length: the
 same zone word (`1110 (110)^5 1110`) has led to different successors at lengths 371 and 69,473. It is a
-Collatz-like problem whose map has not been extracted. **Open.**
+Collatz-like problem; its map is computed in "Whole rounds in one step" below. **Open.**
 
 ## Closed-set attempt (13 November 2026)
 
@@ -85,27 +85,47 @@ one in 190,000. The shortest one found has 90 cells, runs 3 2 11 2 2 2 5 14 2 9 
 alone: any closed set that contains all good tapes contains halting ones. A proof needs a further property of the tapes that the real run makes. That
 run has long stretches of runs of length 2 and only a few others near the left end, so it may never meet a bad mixture, but nothing here shows that.
 
+## Whole rounds in one step (27 December 2026)
+
+Write the zone as runs of ones separated by single 0s ("blocks"; the last block includes the first two ones of the body). The next zone and the
+next length depend only on the zone and on n mod 8. `c/round_map.cpp` computes one round from a small tape with the same remainders and extends the
+result linearly to the real n and to long blocks or long repeats inside the zone; a further simulation has to agree before the result is used.
+The extension is checked, not proved.
+
+- **Checks.** The zones and lengths of all 17 rounds of a direct run from blank tape agree (n = 35, 50, 78, 113, 179, 266, 399, 602, ... 23150;
+  step 6,432,103,180 at the last), and so do 3,491 further rounds simulated in full (`check 1 45`), 74 of them with a long block in the zone.
+- **Real run.** 3,082,551 rounds in 540 seconds without a halt; n has 1,803,182 binary digits, which is about 10^1,085,600 steps (a run to length n
+  takes about 12 n^2 steps). Remainders modulo 8 were always enough.
+- **Random rounds.** With n mod 8 drawn at random, 23,303,853 rounds (seeds 11, 12, 13) met no halt. The zone keeps returning to short shapes: 62% of the
+  rounds have at most three blocks other than `11`, and each extra block makes a zone about four to five times rarer.
+- **Aimed search.** `c/zone_search.cpp` expands zones that can really be reached with all 8 remainders, richest zones first. About 1.5 million rounds,
+  up to 33 blocks other than `11`: no halt.
+- **Local rules are not enough.** `c/local_rule.cpp` collects the pieces of K neighbouring blocks that occur and then searches the zones made only
+  of such pieces. For K = 4 and K = 5 it finds zones that halt in the next round, for example (K = 5) blocks 12 5 11 5 11 2^15 3 2 8 5 17 2 2 6 20 12
+  with n = 0 mod 8. Not every seed finds one in 90 seconds (K = 4: seed 6 of 6 and 24; K = 5: seeds 21 and 23 of 3, 8, 21, 22, 23), and the search
+  depends on timing. None of these zones is known to be reachable.
+- **An empty zone halts for one length in four (Lean).** `lean/PureHalt.lean`: the tape `(110)^n 01 A>` halts for every n = 4i+1 (`pure_halts`). In
+  the first 300,000 rounds of the run the first block of the zone is always a multiple of 3, so the zone is never empty there.
+
+So halting zones exist, and the question is whether the run can reach one. If it can, the returning zone makes a halt very likely in the end; if it
+cannot, the reason must be a property of the whole zone and not of a few neighbouring blocks.
+
 ## For later
 
-Stopped at: the bulk phases are proved; the zone is described only empirically. Next steps:
+Stopped at: the round map is computed (see above) but not proved, and no reachable halting zone is known. Next steps:
 
-1. Decode the zone transitions: `c/phases.c` + `py/phases.py` give the zone at each phase start; the zone visits are
-   short (the head stays within the first ~60 cells), so `(zone word, arrival state of the front)` -> `(next zone
-   word)` is a finite table that can be built by direct simulation of the zone alone from each arrival
-   configuration, for both phases. The arrival state is the parity of the front (it alternates between `... 1^5 0
-   1^m` and `... 1^m` every sweep), i.e. on a residue of the number of units; find which residue decides it.
-2. With that table, write the round map (zone, length) -> (zone', length') and iterate it (much faster than
-   `py/fastsim.py`), look for the halting zone pattern and estimate how likely it is.
-3. Then prove the zone transitions with `bbtools.symtm` (each is a finite run with the body as a repeat) and chain
-   them with `lean/Phase.lean` into a one-round theorem.
+1. Search backwards: list the shortest zones that halt and compute which zones lead to them.
+2. Look for a property of the whole zone that every reachable zone has and every halting zone lacks.
+3. Prove the round map: the zone visits are finite runs with the body as a repeat, to be chained with `lean/Phase.lean`.
 
 ## Status
 
 Open. Lean, kernel only: `lean/Rules.lean` (`growth_two_sweeps`, `stall_two_sweeps`, generated by `py/gen_rules.py`),
-`lean/Phase.lean` (`growth_phase`, `stall_phase`: any number of sweeps, by induction). `lean/Blank.lean`: the halting
-configurations (`step_none_iff`), no halt in 10,000 steps by the kernel, in 10,000,000 by `native_decide`. C
+`lean/Phase.lean` (`growth_phase`, `stall_phase`: any number of sweeps, by induction). `lean/PureHalt.lean`: an empty
+zone halts for n = 1 mod 4. `lean/Blank.lean`: the halting configurations (`step_none_iff`), no halt in 10,000 steps by the kernel, in 10,000,000 by `native_decide`. C
 (`tools/c/triage.c`): no halt in 10^9 steps; `c/phases.c`: no halt in 1.5·10^10 steps (32 phases). `py/fastsim.py`
-(macro simulator with unproved linear-cycle jumps): no halt to about 6·10^15 steps, length 7·10^7.
+(macro simulator with unproved linear-cycle jumps): no halt to about 6·10^15 steps, length 7·10^7. `c/round_map.cpp`: no
+halt in 3,082,551 rounds, about 10^1,085,600 steps.
 
 ## Pages
 
@@ -115,6 +135,7 @@ configurations (`step_none_iff`), no halt in 10,000 steps by the kernel, in 10,0
 ## Check
 
 ```sh
+g++ -O2 -o round_map holdouts/1RB1LD_0RC1RC_1RD0RE_0LA0LF_0RF---_1RA1LA/c/round_map.cpp -lgmpxx -lgmp && ./round_map check 1 45 && ./round_map real 60 "6 3" 35   # needs libgmp-dev
 g++ -O2 -std=c++17 -o good_words holdouts/1RB1LD_0RC1RC_1RD0RE_0LA0LF_0RF---_1RA1LA/c/good_words.cpp && ./good_words all 40 && ./good_words random 2 4000000 6   # about 90 s
 . /etc/profile.d/lean.sh && holdouts/1RB1LD_0RC1RC_1RD0RE_0LA0LF_0RF---_1RA1LA/lean/check.sh
 PYTHONPATH=tools/py python3 holdouts/1RB1LD_0RC1RC_1RD0RE_0LA0LF_0RF---_1RA1LA/py/gen_rules.py   # regenerates lean/Rules.lean

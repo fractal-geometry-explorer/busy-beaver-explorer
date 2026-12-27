@@ -119,6 +119,18 @@
    "where": "<code>step_ok</code>, <code>never_halt_E_ovf</code>, <code>holdouts/1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RD---_0RC0LA/lean/Close.lean</code>"
   },
   {
+   "level": "trusted",
+   "title": "The counter's clock is a formula of the group list",
+   "text": "How many passes until the next carry leaves the counter can be computed from the digits, walls and runs next to the head: each digit passes on two of every four carries that reach it, and a wall below a digit is a timer that, when empty, fuses the digit once and then moves up a digit. Composing these per-digit lives from the top down gives the exact count on 4,000 of 4,000 random counters, and on the run from blank tape it gives the pass of the next overflow exactly (start A from pass 20,000 on: pass 94,887,320). The race it is meant for: after an overflow the old tape is used up in about half the previous epoch, while the next overflow comes vastly later, and in 7,049 tested passes of four digestions a counter whose old tape is cut short never overflows before the real run reads further. Not yet a proof.",
+   "where": "<code>py/counter_time.py</code> in the folder of 1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RD---_0RC0LA"
+  },
+  {
+   "level": "kernel",
+   "title": "Lean bounds the passes left in the counter",
+   "text": "On a counter body made of runs, walls and digits (plain or fused), Lean proves the token pass is exactly the machine's group pass, and gives a potential that every pass lowers by at most one: from a body with potential P, the next P &minus; 1 passes stay inside the body. Without walls the potential is the exact clock. On the run from blank tape it is within 0.3% of the exact count for start A. This is the first of three steps towards showing the old tape is used up before each overflow.",
+   "where": "<code>run_clock</code>, <code>run_pot</code>, <code>lean/Clock.lean</code> in the folder of <code>1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RD---_0RC0LA</code>"
+  },
+  {
    "level": "open",
    "title": "Does it halt from blank tape?",
    "text": "Not known. The machine halts only when state F reads a 1. The sweeps and turns proved in Lean never do; a halt could only come from the work at the left turn, on the counter, whose exact rule has not been found. <b>Next step (5 December 2026).</b> Its run is step for step the run of 1RB---_0RC1RA_1RD1RF_1LE0LF_1RB0LD_0RE0LC (<code>holdouts/related.json</code>), and both got DeepMind's one-sided word-stack reduction (PR 68, compiled here on 5 December). Find the counter's rule in that reduced system: the separators cycle through four 6-cell digits, so the counter is a base-4 odometer on the stack, and the halt (F reading a 1) can only come from the left turn. Proving the twin relation (<code>tools/py/syncpair.py</code>) would turn the two questions into one.",

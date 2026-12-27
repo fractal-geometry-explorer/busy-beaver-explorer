@@ -197,6 +197,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>holdouts/1RB0LD_0RC1RA_1RD1RB_1RE1LE_1LF0LA_---1LA/attractor/</code></p>
       </div>
       <div class="card">
+        <h3>A halt needs a crossing the run never shows</h3>
+        <p>Between two left extensions the head crosses the cut 12 cells right of the leftmost cell with only 23 pairs of consecutive signals (state leaving, state coming back) in 10<sup>10</sup> steps. Closing the left end with the crossings held to these pairs gives 18 shapes of 8 cells and no halt, with the cells up to the cut free; one list of 323 triples for every cut 24 or more cells in gives 125 shapes and no halt. Holding only the deep side to the list brings the halts back, so the list is about the traffic both ways.</p>
+        <p class="where"><code>holdouts/1RB1RF_1RC1LC_1LD0LE_---1LE_1RF0LB_0RA1RE/traffic/</code> (sigreal.cpp, sigall.cpp, closure2.cpp)</p>
+      </div>
+      <div class="card">
         <h3>Related holdouts</h3>
         <p>The same table as 1RB1LB_1LC0LD_---1LD_1RE0LA_0RF1RD_1RA1RE up to renaming, started in another state; no common configuration in the first 10<sup>7</sup> steps of each. The same table as 1RB0LD_0RC1RA_1RD1RB_1RE1LE_1LF0LA_---1LA up to renaming, started in another state; no common configuration in the first 10<sup>7</sup> steps of each.</p>
         <p class="where"><code>holdouts/related.json</code>, written by <code>holdouts/related.py compute</code> (<code>tools/c/cfgmatch.c</code>, <code>tools/c/lockstep.c</code>)</p>

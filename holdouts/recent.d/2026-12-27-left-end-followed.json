@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "structure",
+ "title": "Two counters followed at the end where they could halt",
+ "text": "These two machines are one table with two starts, a counter whose digits are blocks on the tape. The only realistic danger of a halt sits at the left end, where changes are rare. A new program follows the 40 leftmost digits on their own and says at every moment how many of them are exact. The left end takes more than 10^25 carries in both runs without a halt, against a few thousand (one machine) and a million (the other) before. The rough chance of a halt falls from 10^-6 and 10^-7 to about 10^-23. The program also shows that most events in an older forecast came from made-up digits. Both machines stay open.",
+ "rests": "computation",
+ "machines": [
+  "1RB0RE_1LC1LF_1RA1LD_0LB---_1RF1LE_0LB0RA",
+  "1RB1LA_0LC0RE_1LD1LB_1RE1LF_1RC0RA_0RC---"
+ ]
+}

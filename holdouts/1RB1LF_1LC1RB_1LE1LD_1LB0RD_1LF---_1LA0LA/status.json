@@ -173,6 +173,12 @@
    "where": "<code>python3 py/cascade.py run</code>, <code>python3 py/cascadelog.py 8 1500</code>, <code>py/cascadelog_8.txt</code>"
   },
   {
+   "level": "kernel",
+   "title": "The same machine as another holdout, started in another state",
+   "text": "Up to renaming states, this table and that of <code>1RB---_1LC0LC_1RD1LB_1LE1RD_0LA1LF_1LD0RF</code> differ only in how a short detour is made. From every tape and every state but the one passed through there, one machine halts if and only if the other does. The two holdouts are one table with two starts. This does not make their answers equal.",
+   "where": "<code>halts_iff_twin</code>, <code>holdouts/1RB1LF_1LC1RB_1LE1LD_1LB0RD_1LF---_1LA0LA/lean/Twin.lean</code>"
+  },
+  {
    "level": "open",
    "title": "Does it halt from blank tape?",
    "text": "Not known. The counter cannot halt. Every halt seen is a cascade with m = 3: an event with last digit b &le; 10 that comes back to a frame with exactly 5 blank cells, after an earlier change of grid in that frame (or a last digit 13). The run's first events have only even m; in the eighth, frame (6, 0) is left with 5 blank cells but gets no event there, and the first 28 minutes of its return have only even m.",

@@ -1,0 +1,720 @@
+import Scan
+
+/-!
+# The counter's clock, without walls
+
+A counter body is a word of tokens next to the head, nearest first: runs of `W = 2.2`, the digits
+`a = 2.5`, `b = 2.1`, `c = 3.4`, `d = 4.3`, and `ca = 3.7`, a c with an a just below it and no W in between (what
+`d W0 b` becomes).  Above the body there may be any groups `top`.
+
+* `core_cons`: a passing group in front only adds its restored groups `Rs g` to what the pass makes.
+* `tc` is the pass on tokens (the carry enters at the nearest token): a run lets the carry through, d → a and
+  a → b (+ a W on its far side) pass it on, b → c (eating the W below it) and c → d stop it.  `core_tc`: it is
+  exactly what `core` does to `enc ts ++ top`, whatever `top` is.
+* `sstep` adds the end: the pass after a return reads the old tape `y`, which is blank or `0101` here and
+  alternates; `spass_sstep` says `spass` does exactly this.
+* `clock ts r`: how many carries must reach the nearest token so that `r` carries leave the top of the body.  Each
+  digit passes on the carries that find it in d or a, two of every four, so its inverse `inv` is explicit, and the
+  clock composes them from the top down.  `clock_tc`, `clock_sstep`: **every pass lowers the clock by exactly one**.
+  `clock_one`: the clock of one carry is 1 exactly when no b, c or ca is left, i.e. when the next carry leaves the top.
+
+So (`run_clock`) from a body with clock `T ≥ 2`, the next `T - 1` passes all stay inside the body.  With walls and
+fused digits the second half of the file gives a potential instead (`run_pot`).
+-/
+
+namespace U89727.Clock
+
+open TM U89727
+
+inductive Tk | W | a | b | c | d | ca
+  deriving DecidableEq, Repr
+
+def Tk.g : Tk → Grp
+  | .W => (2, 2) | .a => (2, 5) | .b => (2, 1) | .c => (3, 4) | .d => (4, 3) | .ca => (3, 7)
+
+def enc (ts : List Tk) : List Grp := ts.map Tk.g
+
+/-! ## The pass on tokens -/
+
+theorem takeWhile_cons_pass {g : Grp} (L : List Grp) (h : isPass g = true) :
+    (g :: L).takeWhile isPass = g :: L.takeWhile isPass := by simp [List.takeWhile_cons, h]
+
+theorem dropWhile_cons_pass {g : Grp} (L : List Grp) (h : isPass g = true) :
+    (g :: L).dropWhile isPass = L.dropWhile isPass := by simp [List.dropWhile_cons, h]
+
+theorem splitLast_cons (g : Grp) (L a : List Grp) (h : Grp) (hs : splitLast L = some (a, h)) :
+    splitLast (g :: L) = some (g :: a, h) := by
+  cases L with
+  | nil => simp [splitLast] at hs
+  | cons x xs => simp only [splitLast, hs, Option.map_some]
+
+/-- A passing group in front of the groups only adds its restored groups. -/
+theorem core_cons (g : Grp) (L o : List Grp) (hg : isPass g = true) (h : core L = some o) :
+    core (g :: L) = some (Rs g ++ o) := by
+  unfold core at h ⊢
+  simp only at h ⊢
+  rw [takeWhile_cons_pass L hg, dropWhile_cons_pass L hg]
+  split at h
+  · simp at h
+  · rename_i out hturn
+    simp only [Option.some.injEq] at h; subst h
+    simp [List.flatMap_cons]
+  · rename_i P r hturn
+    split at h
+    · simp at h
+    · rename_i a g' hs
+      simp only [Option.some.injEq] at h; subst h
+      simp only [splitLast_cons g _ a g' hs]; simp [List.flatMap_cons]
+
+/-- The pass on tokens; `none` when the carry is not stopped inside the body (it reaches `top`) or reaches a
+nearest b (that case belongs to the end, `sstep`). -/
+def tc : List Tk → Option (List Tk)
+  | [] => none
+  | .c :: t => some (.d :: t)
+  | .ca :: t => some (.b :: .d :: t)
+  | .b :: _ => none
+  | .W :: .b :: t => some (.c :: t)
+  | .a :: .b :: t => some (.b :: .c :: t)
+  | .d :: .b :: t => some (.ca :: t)
+  | .W :: t => (tc t).map (.W :: ·)
+  | .a :: t => (tc t).map (fun u => .b :: .W :: u)
+  | .d :: t => (tc t).map (.a :: ·)
+
+theorem enc_cons (x : Tk) (t : List Tk) : enc (x :: t) = x.g :: enc t := rfl
+
+theorem core_W (L o : List Grp) (h : core L = some o) : core ((2, 2) :: L) = some ((2, 2) :: o) := by
+  rw [core_cons _ _ _ (by decide) h]; rfl
+theorem core_a (L o : List Grp) (h : core L = some o) : core ((2, 5) :: L) = some ((2, 1) :: (2, 2) :: o) := by
+  rw [core_cons _ _ _ (by decide) h]; rfl
+theorem core_d (L o : List Grp) (h : core L = some o) : core ((4, 3) :: L) = some ((2, 5) :: o) := by
+  rw [core_cons _ _ _ (by decide) h]; rfl
+
+/-- A pass group `g` just in front of a b: the b turns (E) and merges with `g`. -/
+theorem core_gb (g : Grp) (L : List Grp) (hg : isPass g = true) :
+    core (g :: (2, 1) :: L) = some (MRs g 3 ++ L) := by
+  unfold core
+  rw [takeWhile_cons_pass _ hg, dropWhile_cons_pass _ hg]
+  simp [isPass, turn, splitLast]
+
+theorem tc_W (t : List Tk) (h : ∀ s, t ≠ .b :: s) : tc (.W :: t) = (tc t).map (.W :: ·) := by
+  match t, h with
+  | [], _ => rfl
+  | .b :: s, h => exact absurd rfl (h s)
+  | .W :: s, _ | .a :: s, _ | .c :: s, _ | .d :: s, _ | .ca :: s, _ => rfl
+theorem tc_a (t : List Tk) (h : ∀ s, t ≠ .b :: s) : tc (.a :: t) = (tc t).map (fun u => .b :: .W :: u) := by
+  match t, h with
+  | [], _ => rfl
+  | .b :: s, h => exact absurd rfl (h s)
+  | .W :: s, _ | .a :: s, _ | .c :: s, _ | .d :: s, _ | .ca :: s, _ => rfl
+theorem tc_d (t : List Tk) (h : ∀ s, t ≠ .b :: s) : tc (.d :: t) = (tc t).map (.a :: ·) := by
+  match t, h with
+  | [], _ => rfl
+  | .b :: s, h => exact absurd rfl (h s)
+  | .W :: s, _ | .a :: s, _ | .c :: s, _ | .d :: s, _ | .ca :: s, _ => rfl
+
+theorem core_tc (ts : List Tk) : ∀ (u : List Tk) (top : List Grp), tc ts = some u →
+    core (enc ts ++ top) = some (enc u ++ top) := by
+  induction ts with
+  | nil => intro u top h; simp [tc] at h
+  | cons x t ih =>
+    intro u top h
+    by_cases hb : ∃ s, t = .b :: s
+    · obtain ⟨s, rfl⟩ := hb
+      cases x <;> simp only [tc, Option.some.injEq, reduceCtorEq] at h <;> subst h
+      · show core ((2, 2) :: (2, 1) :: (enc s ++ top)) = _
+        rw [core_gb _ _ (by decide)]; rfl
+      · show core ((2, 5) :: (2, 1) :: (enc s ++ top)) = _
+        rw [core_gb _ _ (by decide)]; rfl
+      · simp [enc, core, isPass, turn, Tk.g]
+      · show core ((4, 3) :: (2, 1) :: (enc s ++ top)) = _
+        rw [core_gb _ _ (by decide)]; rfl
+      · simp [enc, core, isPass, turn, Tk.g]
+    · have hb' : ∀ s, t ≠ .b :: s := fun s hs => hb ⟨s, hs⟩
+      cases x
+      · rw [tc_W t hb', Option.map_eq_some_iff] at h
+        obtain ⟨v, hv, rfl⟩ := h
+        exact core_W _ _ (ih v top hv)
+      · rw [tc_a t hb', Option.map_eq_some_iff] at h
+        obtain ⟨v, hv, rfl⟩ := h
+        exact core_a _ _ (ih v top hv)
+      · simp [tc] at h
+      · simp only [tc, Option.some.injEq] at h; subst h
+        simp [enc, core, isPass, turn, Tk.g]
+      · rw [tc_d t hb', Option.map_eq_some_iff] at h
+        obtain ⟨v, hv, rfl⟩ := h
+        exact core_d _ _ (ih v top hv)
+      · simp only [tc, Option.some.injEq] at h; subst h
+        simp [enc, core, isPass, turn, Tk.g]
+
+/-! ## The end: the old tape is blank or `0101`, and alternates -/
+
+def y01 : List Bool := [false, true, false, true]
+
+theorem scanC_nil (o : List Grp) : scanC o [] = some ⟨o, y01⟩ := rfl
+theorem scanC_01 (o : List Grp) : scanC o y01 = some ⟨(2, 2) :: o, []⟩ := rfl
+theorem scanE_01 (r : List Grp) : scanE 3 r y01 = some ⟨(3, 4) :: r, []⟩ := rfl
+
+/-- One pass of a body with the end: `e = true` when the old tape is `0101`. -/
+def sstep (ts : List Tk) (e : Bool) : Option (List Tk × Bool) :=
+  match ts, e with
+  | .b :: t, true => some (.c :: t, false)
+  | .b :: _, false => none
+  | ts, e => (tc ts).map fun u => if e then (.W :: u, false) else (u, true)
+
+def yOf (e : Bool) : List Bool := if e then y01 else []
+
+theorem spass_sstep (ts u : List Tk) (e e' : Bool) (top : List Grp) (h : sstep ts e = some (u, e')) :
+    spass ⟨enc ts ++ top, yOf e⟩ = some ⟨enc u ++ top, yOf e'⟩ := by
+  match ts, e, h with
+  | .b :: t, true, h =>
+    simp only [sstep, Option.some.injEq, Prod.mk.injEq] at h
+    obtain ⟨rfl, rfl⟩ := h
+    have hc : core (enc (.b :: t) ++ top) = none := by simp [enc, core, isPass, turn, Tk.g, splitLast]
+    unfold spass
+    simp only [hc]
+    simp [enc, isPass, turn, Tk.g, yOf, scanE_01]
+  | .b :: _, false, h => simp [sstep] at h
+  | [], e, h => simp [sstep, tc] at h
+  | .W :: t, e, h | .a :: t, e, h | .c :: t, e, h | .d :: t, e, h | .ca :: t, e, h =>
+    simp only [sstep, Option.map_eq_some_iff] at h
+    obtain ⟨v, hv, hu⟩ := h
+    have hc := core_tc _ v top hv
+    unfold spass
+    simp only [hc]
+    cases e <;> simp only [Bool.false_eq_true, ite_false, ite_true, Option.some.injEq, Prod.mk.injEq] at hu <;>
+      obtain ⟨rfl, rfl⟩ := hu
+    · rfl
+    · rfl
+
+/-! ## The clock -/
+
+def inv : Tk → Nat → Nat
+  | .W, r => r
+  | .a, r => if r = 0 then 0 else if r % 2 = 1 then 2 * r - 1 else 2 * r
+  | .d, r => if r = 0 then 0 else if r % 2 = 1 then 2 * r - 1 else 2 * r - 2
+  | .c, r => if r = 0 then 0 else if r % 2 = 1 then 2 * r else 2 * r - 1
+  | .b, r => if r = 0 then 0 else if r % 2 = 1 then 2 * r + 1 else 2 * r
+  | .ca, r => if r = 0 then 0 else if r % 2 = 1 then 4 * r else 4 * r - 3
+
+/-- Carries needed at the nearest token for `r` carries to leave the top of the body. -/
+def clock : List Tk → Nat → Nat
+  | [], r => r
+  | x :: t, r => inv x (clock t r)
+
+theorem inv_ge (x : Tk) (r : Nat) : r ≤ inv x r := by
+  cases x <;> simp only [inv] <;> (try split) <;> (try split) <;> omega
+
+theorem clock_ge (ts : List Tk) (r : Nat) : r ≤ clock ts r := by
+  induction ts with
+  | nil => exact Nat.le_refl _
+  | cons x t ih => exact Nat.le_trans ih (inv_ge x _)
+
+theorem inv_cd (r : Nat) : inv .d r = inv .c r - 1 := by simp only [inv]; split <;> (try split) <;> omega
+theorem inv_bc (r : Nat) : inv .c r = inv .b r - 1 := by simp only [inv]; split <;> (try split) <;> omega
+theorem inv_ab (r : Nat) (h : 1 ≤ r) : inv .b (r - 1) = inv .a r - 1 := by
+  simp only [inv]; split <;> (try split) <;> (try split) <;> (try split) <;> omega
+theorem inv_da (r : Nat) (h : 1 ≤ r) : inv .a (r - 1) = inv .d r - 1 := by
+  simp only [inv]; split <;> (try split) <;> (try split) <;> (try split) <;> omega
+theorem inv_ca (r : Nat) : inv .b (inv .d r) = inv .ca r - 1 := by
+  simp only [inv]; split <;> (try split) <;> (try split) <;> (try split) <;> (try split) <;> (try split) <;> omega
+theorem inv_dbca (r : Nat) : inv .ca r = inv .d (inv .b r) - 1 := by
+  simp only [inv]; split <;> (try split) <;> (try split) <;> (try split) <;> (try split) <;> (try split) <;> omega
+theorem inv_abbc (r : Nat) : inv .b (inv .c r) = inv .a (inv .b r) - 1 := by
+  simp only [inv]; split <;> (try split) <;> (try split) <;> (try split) <;> (try split) <;> (try split) <;> omega
+
+/-- Every token pass lowers the clock by one. -/
+theorem clock_tc (ts : List Tk) : ∀ (u : List Tk) (r : Nat), 1 ≤ r → tc ts = some u → clock u r = clock ts r - 1 := by
+  induction ts with
+  | nil => intro u r _ h; simp [tc] at h
+  | cons x t ih =>
+    intro u r hr h
+    by_cases hb : ∃ s, t = .b :: s
+    · obtain ⟨s, rfl⟩ := hb
+      cases x <;> simp only [tc, Option.some.injEq, reduceCtorEq] at h <;> subst h
+      · exact inv_bc _
+      · exact inv_abbc _
+      · exact inv_cd _
+      · exact inv_dbca _
+      · exact inv_ca _
+    · have hb' : ∀ s, t ≠ .b :: s := fun s hs => hb ⟨s, hs⟩
+      cases x
+      · rw [tc_W t hb', Option.map_eq_some_iff] at h
+        obtain ⟨v, hv, rfl⟩ := h
+        exact ih v r hr hv
+      · rw [tc_a t hb', Option.map_eq_some_iff] at h
+        obtain ⟨v, hv, rfl⟩ := h
+        have := ih v r hr hv
+        show inv .b (inv .W (clock v r)) = inv .a (clock t r) - 1
+        simp only [inv] at this ⊢
+        rw [this]; exact inv_ab _ (Nat.le_trans hr (clock_ge _ _))
+      · simp [tc] at h
+      · simp only [tc, Option.some.injEq] at h; subst h; exact inv_cd _
+      · rw [tc_d t hb', Option.map_eq_some_iff] at h
+        obtain ⟨v, hv, rfl⟩ := h
+        have := ih v r hr hv
+        show inv .a (clock v r) = inv .d (clock t r) - 1
+        rw [this]; exact inv_da _ (Nat.le_trans hr (clock_ge _ _))
+      · simp only [tc, Option.some.injEq] at h; subst h; exact inv_ca _
+
+theorem clock_sstep (ts u : List Tk) (e e' : Bool) (r : Nat) (hr : 1 ≤ r) (h : sstep ts e = some (u, e')) :
+    clock u r = clock ts r - 1 := by
+  match ts, e, h with
+  | .b :: t, true, h =>
+    simp only [sstep, Option.some.injEq, Prod.mk.injEq] at h
+    obtain ⟨rfl, rfl⟩ := h
+    exact inv_bc _
+  | .b :: _, false, h => simp [sstep] at h
+  | [], e, h => simp [sstep, tc] at h
+  | .W :: t, e, h | .a :: t, e, h | .c :: t, e, h | .d :: t, e, h | .ca :: t, e, h =>
+    simp only [sstep, Option.map_eq_some_iff] at h
+    obtain ⟨v, hv, hu⟩ := h
+    have := clock_tc _ v r hr hv
+    cases e <;> simp only [Bool.false_eq_true, ite_false, ite_true, Option.some.injEq, Prod.mk.injEq] at hu <;>
+      obtain ⟨rfl, rfl⟩ := hu
+    · exact this
+    · exact this
+
+/-- A body is stopped: it holds a b, c or ca. -/
+def stops (ts : List Tk) : Bool := ts.any fun x => x == .b || x == .c || x == .ca
+
+theorem clock_one : ∀ ts : List Tk, stops ts = true → 2 ≤ clock ts 1
+  | [], h => by simp [stops] at h
+  | x :: t, h => by
+    by_cases ht : stops t = true
+    · have := clock_one t ht
+      have := inv_ge x (clock t 1)
+      show 2 ≤ inv x (clock t 1); omega
+    · have h1 := clock_ge t 1
+      have hst : x = .W ∨ x = .a ∨ x = .d → False := by
+        intro hx; apply ht; rcases hx with rfl | rfl | rfl <;> simpa [stops] using h
+      cases x
+      · exact (hst (Or.inl rfl)).elim
+      · exact (hst (Or.inr (Or.inl rfl))).elim
+      · show 2 ≤ inv .b (clock t 1); simp only [inv]; split <;> (try split) <;> omega
+      · show 2 ≤ inv .c (clock t 1); simp only [inv]; split <;> (try split) <;> omega
+      · exact (hst (Or.inr (Or.inr rfl))).elim
+      · show 2 ≤ inv .ca (clock t 1); simp only [inv]; split <;> (try split) <;> omega
+
+/-- A stopped body is passed by `sstep` (when the end is right: a nearest b needs the old tape `0101`). -/
+def ok (ts : List Tk) (e : Bool) : Prop := ∀ t, ts = .b :: t → e = true
+
+theorem tc_some (ts : List Tk) : stops ts = true → (∀ t, ts ≠ .b :: t) → ∃ u, tc ts = some u := by
+  induction ts with
+  | nil => intro h; simp [stops] at h
+  | cons x t ih =>
+    intro h hnb
+    by_cases hb : ∃ s, t = .b :: s
+    · obtain ⟨s, rfl⟩ := hb
+      cases x
+      · exact ⟨_, rfl⟩
+      · exact ⟨_, rfl⟩
+      · exact absurd rfl (hnb _)
+      · exact ⟨_, rfl⟩
+      · exact ⟨_, rfl⟩
+      · exact ⟨_, rfl⟩
+    · have hb' : ∀ s, t ≠ .b :: s := fun s hs => hb ⟨s, hs⟩
+      have ht : x = .W ∨ x = .a ∨ x = .d → stops t = true := by
+        intro hx; rcases hx with rfl | rfl | rfl <;> simpa [stops] using h
+      cases x
+      · obtain ⟨v, hv⟩ := ih (ht (Or.inl rfl)) hb'; exact ⟨_, by rw [tc_W t hb', hv]; rfl⟩
+      · obtain ⟨v, hv⟩ := ih (ht (Or.inr (Or.inl rfl))) hb'; exact ⟨_, by rw [tc_a t hb', hv]; rfl⟩
+      · exact absurd rfl (hnb _)
+      · exact ⟨_, rfl⟩
+      · obtain ⟨v, hv⟩ := ih (ht (Or.inr (Or.inr rfl))) hb'; exact ⟨_, by rw [tc_d t hb', hv]; rfl⟩
+      · exact ⟨_, rfl⟩
+
+theorem sstep_ok (ts : List Tk) (e : Bool) (hs : stops ts = true) (hok : ok ts e) :
+    ∃ u e', sstep ts e = some (u, e') ∧ ok u e' := by
+  by_cases hb : ∃ t, ts = .b :: t
+  · obtain ⟨t, rfl⟩ := hb
+    have he := hok t rfl; subst he
+    exact ⟨_, _, rfl, fun t' h => by simp at h⟩
+  · have hb : ∀ t, ts ≠ .b :: t := fun t h => hb ⟨t, h⟩
+    obtain ⟨u, hu⟩ := tc_some ts hs hb
+    have hne : sstep ts e = (tc ts).map fun u => if e then (.W :: u, false) else (u, true) := by
+      match ts, hb with
+      | [], _ => rfl
+      | .W :: t, _ | .a :: t, _ | .c :: t, _ | .d :: t, _ | .ca :: t, _ => cases e <;> rfl
+      | .b :: t, hb => exact absurd rfl (hb t)
+    cases e
+    · exact ⟨u, true, by rw [hne, hu]; rfl, fun _ _ => rfl⟩
+    · exact ⟨.W :: u, false, by rw [hne, hu]; rfl, fun t h => by simp at h⟩
+
+/-- **The clock counts the passes left.**  From a body with clock `T` (for one carry), `T - 1` passes of `spass`
+stay inside the body, each lowering the clock by one; then the clock is 1 and no b, c or ca is left. -/
+theorem run_clock : ∀ (k : Nat) (ts : List Tk) (e : Bool) (top : List Grp), ok ts e → clock ts 1 = k + 1 →
+    ∃ u e', sIter k ⟨enc ts ++ top, yOf e⟩ = some ⟨enc u ++ top, yOf e'⟩ ∧ clock u 1 = 1 ∧ stops u = false
+  | 0, ts, e, top, _, hk => by
+    refine ⟨ts, e, rfl, hk, ?_⟩
+    cases hs : stops ts
+    · rfl
+    · have := clock_one ts hs; omega
+  | k + 1, ts, e, top, hok, hk => by
+    have hs : stops ts = true := by
+      cases hs : stops ts
+      · exfalso
+        have : clock ts 1 = 1 := by
+          clear hk hok
+          induction ts with
+          | nil => rfl
+          | cons x t ih =>
+            simp only [stops, List.any_cons, Bool.or_eq_false_iff, beq_eq_false_iff_ne] at hs
+            obtain ⟨⟨⟨hb, hc⟩, hca⟩, ht⟩ := hs
+            have := ih (by simpa [stops] using ht)
+            show inv x (clock t 1) = 1
+            rw [this]; cases x <;> simp_all [inv]
+        omega
+      · rfl
+    obtain ⟨u, e', hu, hok'⟩ := sstep_ok ts e hs hok
+    have hc := clock_sstep ts u e e' 1 (Nat.le_refl _) hu
+    obtain ⟨v, e'', hv, h1, h2⟩ := run_clock k u e' top hok' (by omega)
+    refine ⟨v, e'', ?_, h1, h2⟩
+    show (spass ⟨enc ts ++ top, yOf e⟩).bind (sIter k) = _
+    rw [spass_sstep ts u e e' top hu]
+    exact hv
+
+/-! ## Walls and fused digits: a potential
+
+With walls `w = 2.3` and fused digits `f = 3.5` (a b fused with the wall below it) the clock is no longer a function
+of the digit states alone (`py/counter_time.py` follows each wall's timer), but a lower bound is.  A digit that
+may fuse at any of its b-arrivals never passes on more carries in `m` arrivals than a plain digit does in `m + 1`
+(f counted as a).  Follow that plain digit as a ghost: a digit token carries its real state and one bit `k`
+choosing between the two (ghost state, lead) pairs it can be in, and `G` is the number of arrivals the ghost
+needs.  Ten kinds in all, closed under arrivals whether or not the digit fuses.  `Φ` composes the `G`s from the
+top down like the clock; every pass lowers `Φ` by at most one (`pot_atc`, `pot_sstep`), and while `Φ ≥ 2` the
+body still holds a b, c or ca (`pot_exit`), so (`run_pot`) **from a body with potential `Φ`, the next `Φ - 1`
+passes stay inside the body**, walls or not.  With the better bit for each digit, `Φ` is within 0.3% of the exact
+clock on the run from blank tape (`py/counter_time.py`).
+-/
+
+inductive ATk | W | w | a (k : Bool) | b (k : Bool) | c (k : Bool) | d (k : Bool) | f (k : Bool) | ca (ka kc : Bool)
+  deriving DecidableEq, Repr
+
+def ATk.g : ATk → Grp
+  | .W => (2, 2) | .w => (2, 3) | .a _ => (2, 5) | .b _ => (2, 1) | .c _ => (3, 4) | .d _ => (4, 3)
+  | .f _ => (3, 5) | .ca _ _ => (3, 7)
+
+def aenc (ts : List ATk) : List Grp := ts.map ATk.g
+
+/-- The pass on annotated tokens.  Real moves as for `tc`, plus: a wall lets the carry through, f → b passes it
+on and leaves the wall above the b (`Rs (3, 5) = [b, w]`), and a b just above a wall fuses with it. -/
+def atc : List ATk → Option (List ATk)
+  | [] => none
+  | .c k :: t => some (.d (!k) :: t)
+  | .ca ka kc :: t => some (.b (!ka) :: .d (!kc) :: t)
+  | .b _ :: _ => none
+  | .W :: .b k :: t => some (.c k :: t)
+  | .w :: .b k :: t => some (.f k :: t)
+  | .a ka :: .b kb :: t => some (.b (!ka) :: .c kb :: t)
+  | .d kd :: .b kb :: t => some (.ca kd kb :: t)
+  | .f kf :: .b kb :: t => some (.b (!kf) :: .f kb :: t)
+  | .W :: t => (atc t).map (.W :: ·)
+  | .w :: t => (atc t).map (.w :: ·)
+  | .a k :: t => (atc t).map (fun u => .b (!k) :: .W :: u)
+  | .d k :: t => (atc t).map (.a k :: ·)
+  | .f k :: t => (atc t).map (fun u => .b (!k) :: .w :: u)
+
+theorem atc_W (t : List ATk) (h : ∀ k s, t ≠ .b k :: s) : atc (.W :: t) = (atc t).map (.W :: ·) := by
+  match t, h with
+  | [], _ => rfl
+  | .b k :: s, h => exact absurd rfl (h k s)
+  | .W :: s, _ | .w :: s, _ | .a _ :: s, _ | .c _ :: s, _ | .d _ :: s, _ | .f _ :: s, _ | .ca _ _ :: s, _ => rfl
+theorem atc_w (t : List ATk) (h : ∀ k s, t ≠ .b k :: s) : atc (.w :: t) = (atc t).map (.w :: ·) := by
+  match t, h with
+  | [], _ => rfl
+  | .b k :: s, h => exact absurd rfl (h k s)
+  | .W :: s, _ | .w :: s, _ | .a _ :: s, _ | .c _ :: s, _ | .d _ :: s, _ | .f _ :: s, _ | .ca _ _ :: s, _ => rfl
+theorem atc_a (j : Bool) (t : List ATk) (h : ∀ k s, t ≠ .b k :: s) :
+    atc (.a j :: t) = (atc t).map (fun u => .b (!j) :: .W :: u) := by
+  match t, h with
+  | [], _ => rfl
+  | .b k :: s, h => exact absurd rfl (h k s)
+  | .W :: s, _ | .w :: s, _ | .a _ :: s, _ | .c _ :: s, _ | .d _ :: s, _ | .f _ :: s, _ | .ca _ _ :: s, _ => rfl
+theorem atc_d (j : Bool) (t : List ATk) (h : ∀ k s, t ≠ .b k :: s) : atc (.d j :: t) = (atc t).map (.a j :: ·) := by
+  match t, h with
+  | [], _ => rfl
+  | .b k :: s, h => exact absurd rfl (h k s)
+  | .W :: s, _ | .w :: s, _ | .a _ :: s, _ | .c _ :: s, _ | .d _ :: s, _ | .f _ :: s, _ | .ca _ _ :: s, _ => rfl
+theorem atc_f (j : Bool) (t : List ATk) (h : ∀ k s, t ≠ .b k :: s) :
+    atc (.f j :: t) = (atc t).map (fun u => .b (!j) :: .w :: u) := by
+  match t, h with
+  | [], _ => rfl
+  | .b k :: s, h => exact absurd rfl (h k s)
+  | .W :: s, _ | .w :: s, _ | .a _ :: s, _ | .c _ :: s, _ | .d _ :: s, _ | .f _ :: s, _ | .ca _ _ :: s, _ => rfl
+
+theorem core_w (L o : List Grp) (h : core L = some o) : core ((2, 3) :: L) = some ((2, 3) :: o) := by
+  rw [core_cons _ _ _ (by decide) h]; rfl
+theorem core_f (L o : List Grp) (h : core L = some o) : core ((3, 5) :: L) = some ((2, 1) :: (2, 3) :: o) := by
+  rw [core_cons _ _ _ (by decide) h]; rfl
+
+theorem core_atc (ts : List ATk) : ∀ (u : List ATk) (top : List Grp), atc ts = some u →
+    core (aenc ts ++ top) = some (aenc u ++ top) := by
+  induction ts with
+  | nil => intro u top h; simp [atc] at h
+  | cons x t ih =>
+    intro u top h
+    by_cases hb : ∃ k s, t = .b k :: s
+    · obtain ⟨k, s, rfl⟩ := hb
+      cases x <;> simp only [atc, Option.some.injEq, reduceCtorEq] at h <;> subst h
+      · show core ((2, 2) :: (2, 1) :: (aenc s ++ top)) = _
+        rw [core_gb _ _ (by decide)]; rfl
+      · show core ((2, 3) :: (2, 1) :: (aenc s ++ top)) = _
+        rw [core_gb _ _ (by decide)]; rfl
+      · show core ((2, 5) :: (2, 1) :: (aenc s ++ top)) = _
+        rw [core_gb _ _ (by decide)]; rfl
+      · simp [aenc, core, isPass, turn, ATk.g]
+      · show core ((4, 3) :: (2, 1) :: (aenc s ++ top)) = _
+        rw [core_gb _ _ (by decide)]; rfl
+      · show core ((3, 5) :: (2, 1) :: (aenc s ++ top)) = _
+        rw [core_gb _ _ (by decide)]; rfl
+      · simp [aenc, core, isPass, turn, ATk.g]
+    · have hb' : ∀ k s, t ≠ .b k :: s := fun k s hs => hb ⟨k, s, hs⟩
+      cases x with
+      | W => rw [atc_W t hb', Option.map_eq_some_iff] at h
+             obtain ⟨v, hv, rfl⟩ := h
+             exact core_W _ _ (ih v top hv)
+      | w => rw [atc_w t hb', Option.map_eq_some_iff] at h
+             obtain ⟨v, hv, rfl⟩ := h
+             exact core_w _ _ (ih v top hv)
+      | a j => rw [atc_a j t hb', Option.map_eq_some_iff] at h
+               obtain ⟨v, hv, rfl⟩ := h
+               exact core_a _ _ (ih v top hv)
+      | b j => simp [atc] at h
+      | c j => simp only [atc, Option.some.injEq] at h; subst h
+               simp [aenc, core, isPass, turn, ATk.g]
+      | d j => rw [atc_d j t hb', Option.map_eq_some_iff] at h
+               obtain ⟨v, hv, rfl⟩ := h
+               exact core_d _ _ (ih v top hv)
+      | f j => rw [atc_f j t hb', Option.map_eq_some_iff] at h
+               obtain ⟨v, hv, rfl⟩ := h
+               exact core_f _ _ (ih v top hv)
+      | ca ka kc => simp only [atc, Option.some.injEq] at h; subst h
+                    simp [aenc, core, isPass, turn, ATk.g]
+
+/-- One pass with the end (`e = true`: the old tape is `0101`). -/
+def asstep (ts : List ATk) (e : Bool) : Option (List ATk × Bool) :=
+  match ts, e with
+  | .b k :: t, true => some (.c k :: t, false)
+  | .b _ :: _, false => none
+  | ts, e => (atc ts).map fun u => if e then (.W :: u, false) else (u, true)
+
+theorem spass_asstep (ts u : List ATk) (e e' : Bool) (top : List Grp) (h : asstep ts e = some (u, e')) :
+    spass ⟨aenc ts ++ top, yOf e⟩ = some ⟨aenc u ++ top, yOf e'⟩ := by
+  match ts, e, h with
+  | .b k :: t, true, h =>
+    simp only [asstep, Option.some.injEq, Prod.mk.injEq] at h
+    obtain ⟨rfl, rfl⟩ := h
+    have hc : core (aenc (.b k :: t) ++ top) = none := by simp [aenc, core, isPass, turn, ATk.g, splitLast]
+    unfold spass
+    simp only [hc]
+    simp [aenc, isPass, turn, ATk.g, yOf, scanE_01]
+  | .b _ :: _, false, h => simp [asstep] at h
+  | [], e, h => simp [asstep, atc] at h
+  | .W :: t, e, h | .w :: t, e, h | .a _ :: t, e, h | .c _ :: t, e, h | .d _ :: t, e, h | .f _ :: t, e, h
+  | .ca _ _ :: t, e, h =>
+    simp only [asstep, Option.map_eq_some_iff] at h
+    obtain ⟨v, hv, hu⟩ := h
+    have hc := core_atc _ v top hv
+    unfold spass
+    simp only [hc]
+    cases e <;> simp only [Bool.false_eq_true, ite_false, ite_true, Option.some.injEq, Prod.mk.injEq] at hu <;>
+      obtain ⟨rfl, rfl⟩ := hu
+    · rfl
+    · rfl
+
+/-! ### The potential -/
+
+/-- `G k R`: arrivals the ghost needs, and at least `R` (a digit passes on at most one carry per arrival). -/
+def Ga : Bool → Nat → Nat | false, R => max R (inv .b (R - 1)) | true, R => max R (inv .d R)
+def Gb : Bool → Nat → Nat | false, R => max R (inv .a R) | true, R => max R (inv .c R)
+def Gc : Bool → Nat → Nat | false, R => max R (inv .b (R - 1)) | true, R => max R (inv .d R)
+def Gd : Bool → Nat → Nat | false, R => max R (inv .a (R - 1)) | true, R => max R (inv .c (R - 1))
+def Gf : Bool → Nat → Nat | false, R => max R (inv .b (R - 1)) | true, R => max R (inv .d R)
+
+def AG : ATk → Nat → Nat
+  | .W, R => R | .w, R => R | .a k, R => Ga k R | .b k, R => Gb k R | .c k, R => Gc k R | .d k, R => Gd k R
+  | .f k, R => Gf k R | .ca ka kc, R => Ga ka (Gc kc R)
+
+def Φ : List ATk → Nat → Nat
+  | [], R => R
+  | x :: t, R => AG x (Φ t R)
+
+theorem inv_mono (x : Tk) {r s : Nat} (h : r ≤ s) : inv x r ≤ inv x s := by
+  cases x <;> simp only [inv] <;> (repeat' split) <;> omega
+
+theorem G_mono (G : Bool → Nat → Nat) (hG : G = Ga ∨ G = Gb ∨ G = Gc ∨ G = Gd ∨ G = Gf) (k : Bool) {r s : Nat}
+    (h : r ≤ s) : G k r ≤ G k s := by
+  rcases hG with rfl | rfl | rfl | rfl | rfl <;> cases k <;> simp only [Ga, Gb, Gc, Gd, Gf] <;>
+    (have := inv_mono (r := r - 1) (s := s - 1) Tk.a (by omega); have := inv_mono (r := r) (s := s) Tk.a h
+     have := inv_mono (r := r - 1) (s := s - 1) Tk.b (by omega); have := inv_mono (r := r) (s := s) Tk.c h
+     have := inv_mono (r := r) (s := s) Tk.d h; have := inv_mono (r := r - 1) (s := s - 1) Tk.c (by omega); omega)
+
+theorem AG_mono (x : ATk) {r s : Nat} (h : r ≤ s) : AG x r ≤ AG x s := by
+  cases x with
+  | W => exact h
+  | w => exact h
+  | a k => exact G_mono Ga (Or.inl rfl) k h
+  | b k => exact G_mono Gb (Or.inr (Or.inl rfl)) k h
+  | c k => exact G_mono Gc (Or.inr (Or.inr (Or.inl rfl))) k h
+  | d k => exact G_mono Gd (Or.inr (Or.inr (Or.inr (Or.inl rfl)))) k h
+  | f k => exact G_mono Gf (Or.inr (Or.inr (Or.inr (Or.inr rfl)))) k h
+  | ca ka kc => exact G_mono Ga (Or.inl rfl) ka (G_mono Gc (Or.inr (Or.inr (Or.inl rfl))) kc h)
+
+theorem Φ_mono (t : List ATk) {r s : Nat} (h : r ≤ s) : Φ t r ≤ Φ t s := by
+  induction t with
+  | nil => exact h
+  | cons x t ih => exact AG_mono x ih
+
+/-- The four kinds of arrival. -/
+theorem a_pass (k : Bool) (Y : Nat) : Ga k Y - 1 ≤ Gb (!k) (Y - 1) := by
+  cases k <;> simp only [Ga, Gb, Bool.not_false, Bool.not_true, inv] <;> (repeat' split) <;> omega
+theorem d_pass (k : Bool) (Y : Nat) : Gd k Y - 1 ≤ Ga k (Y - 1) := by
+  cases k <;> simp only [Gd, Ga, inv] <;> (repeat' split) <;> omega
+theorem f_pass (k : Bool) (Y : Nat) : Gf k Y - 1 ≤ Gb (!k) (Y - 1) := by
+  cases k <;> simp only [Gf, Gb, Bool.not_false, Bool.not_true, inv] <;> (repeat' split) <;> omega
+theorem b_stop (k : Bool) (Y : Nat) : Gb k Y - 1 ≤ Gc k Y := by
+  cases k <;> simp only [Gb, Gc, inv] <;> (repeat' split) <;> omega
+theorem b_fuse (k : Bool) (Y : Nat) : Gb k Y - 1 ≤ Gf k Y := by
+  cases k <;> simp only [Gb, Gf, inv] <;> (repeat' split) <;> omega
+theorem c_stop (k : Bool) (Y : Nat) : Gc k Y - 1 ≤ Gd (!k) Y := by
+  cases k <;> simp only [Gc, Gd, Bool.not_false, Bool.not_true, inv] <;> (repeat' split) <;> omega
+
+/-- Every token pass lowers the potential by at most one. -/
+theorem pot_atc (ts : List ATk) : ∀ (u : List ATk) (R : Nat), atc ts = some u → Φ ts R - 1 ≤ Φ u R := by
+  induction ts with
+  | nil => intro u R h; simp [atc] at h
+  | cons x t ih =>
+    intro u R h
+    by_cases hb : ∃ k s, t = .b k :: s
+    · obtain ⟨k, s, rfl⟩ := hb
+      cases x <;> simp only [atc, Option.some.injEq, reduceCtorEq] at h <;> subst h <;>
+        simp only [Φ, AG]
+      · exact b_stop k _
+      · exact b_fuse k _
+      · rename_i ka
+        exact Nat.le_trans (a_pass ka _) (G_mono Gb (Or.inr (Or.inl rfl)) _ (b_stop k _))
+      · rename_i j; exact c_stop j _
+      · rename_i kd
+        exact Nat.le_trans (d_pass kd _) (G_mono Ga (Or.inl rfl) _ (b_stop k _))
+      · rename_i kf
+        exact Nat.le_trans (f_pass kf _) (G_mono Gb (Or.inr (Or.inl rfl)) _ (b_fuse k _))
+      · rename_i ka kc
+        exact Nat.le_trans (a_pass ka _) (G_mono Gb (Or.inr (Or.inl rfl)) _ (c_stop kc _))
+    · have hb' : ∀ k s, t ≠ .b k :: s := fun k s hs => hb ⟨k, s, hs⟩
+      cases x with
+      | W => rw [atc_W t hb', Option.map_eq_some_iff] at h
+             obtain ⟨v, hv, rfl⟩ := h
+             exact ih v R hv
+      | w => rw [atc_w t hb', Option.map_eq_some_iff] at h
+             obtain ⟨v, hv, rfl⟩ := h
+             exact ih v R hv
+      | a j => rw [atc_a j t hb', Option.map_eq_some_iff] at h
+               obtain ⟨v, hv, rfl⟩ := h
+               exact Nat.le_trans (a_pass j _) (G_mono Gb (Or.inr (Or.inl rfl)) _ (ih v R hv))
+      | b j => simp [atc] at h
+      | c j => simp only [atc, Option.some.injEq] at h; subst h; exact c_stop j _
+      | d j => rw [atc_d j t hb', Option.map_eq_some_iff] at h
+               obtain ⟨v, hv, rfl⟩ := h
+               exact Nat.le_trans (d_pass j _) (G_mono Ga (Or.inl rfl) _ (ih v R hv))
+      | f j => rw [atc_f j t hb', Option.map_eq_some_iff] at h
+               obtain ⟨v, hv, rfl⟩ := h
+               exact Nat.le_trans (f_pass j _) (G_mono Gb (Or.inr (Or.inl rfl)) _ (ih v R hv))
+      | ca ka kc => simp only [atc, Option.some.injEq] at h; subst h
+                    simp only [Φ, AG]
+                    exact Nat.le_trans (a_pass ka _) (G_mono Gb (Or.inr (Or.inl rfl)) _ (c_stop kc _))
+
+theorem pot_asstep (ts u : List ATk) (e e' : Bool) (R : Nat) (h : asstep ts e = some (u, e')) :
+    Φ ts R - 1 ≤ Φ u R := by
+  match ts, e, h with
+  | .b k :: t, true, h =>
+    simp only [asstep, Option.some.injEq, Prod.mk.injEq] at h
+    obtain ⟨rfl, rfl⟩ := h
+    exact b_stop k _
+  | .b _ :: _, false, h => simp [asstep] at h
+  | [], e, h => simp [asstep, atc] at h
+  | .W :: t, e, h | .w :: t, e, h | .a _ :: t, e, h | .c _ :: t, e, h | .d _ :: t, e, h | .f _ :: t, e, h
+  | .ca _ _ :: t, e, h =>
+    simp only [asstep, Option.map_eq_some_iff] at h
+    obtain ⟨v, hv, hu⟩ := h
+    have := pot_atc _ v R hv
+    cases e <;> simp only [Bool.false_eq_true, ite_false, ite_true, Option.some.injEq, Prod.mk.injEq] at hu <;>
+      obtain ⟨rfl, rfl⟩ := hu
+    · exact this
+    · exact this
+
+/-- A body holds a b, c or ca. -/
+def astops : List ATk → Bool
+  | [] => false
+  | .b _ :: _ => true | .c _ :: _ => true | .ca _ _ :: _ => true
+  | _ :: t => astops t
+
+/-- With no b, c or ca left the potential (of one carry) is at most 1. -/
+theorem pot_exit : ∀ ts : List ATk, astops ts = false → Φ ts 1 ≤ 1
+  | [], _ => Nat.le_refl _
+  | .b _ :: _, h | .c _ :: _, h | .ca _ _ :: _, h => by simp [astops] at h
+  | .W :: t, h | .w :: t, h => pot_exit t h
+  | .a k :: t, h | .d k :: t, h | .f k :: t, h => by
+    have := pot_exit t h
+    simp only [Φ, AG]
+    cases k <;> simp only [Ga, Gd, Gf, inv] <;> (repeat' split) <;> omega
+
+def aok (ts : List ATk) (e : Bool) : Prop := ∀ k t, ts = .b k :: t → e = true
+
+theorem atc_some (ts : List ATk) : astops ts = true → (∀ k t, ts ≠ .b k :: t) → ∃ u, atc ts = some u := by
+  induction ts with
+  | nil => intro h; simp [astops] at h
+  | cons x t ih =>
+    intro h hnb
+    by_cases hb : ∃ k s, t = .b k :: s
+    · obtain ⟨k, s, rfl⟩ := hb
+      cases x with
+      | b j => exact absurd rfl (hnb j _)
+      | W | w | a _ | c _ | d _ | f _ | ca _ _ => exact ⟨_, rfl⟩
+    · have hb' : ∀ k s, t ≠ .b k :: s := fun k s hs => hb ⟨k, s, hs⟩
+      cases x with
+      | W => obtain ⟨v, hv⟩ := ih (by simpa [astops] using h) hb'; exact ⟨_, by rw [atc_W t hb', hv]; rfl⟩
+      | w => obtain ⟨v, hv⟩ := ih (by simpa [astops] using h) hb'; exact ⟨_, by rw [atc_w t hb', hv]; rfl⟩
+      | a j => obtain ⟨v, hv⟩ := ih (by simpa [astops] using h) hb'; exact ⟨_, by rw [atc_a j t hb', hv]; rfl⟩
+      | b j => exact absurd rfl (hnb j _)
+      | c j => exact ⟨_, rfl⟩
+      | d j => obtain ⟨v, hv⟩ := ih (by simpa [astops] using h) hb'; exact ⟨_, by rw [atc_d j t hb', hv]; rfl⟩
+      | f j => obtain ⟨v, hv⟩ := ih (by simpa [astops] using h) hb'; exact ⟨_, by rw [atc_f j t hb', hv]; rfl⟩
+      | ca _ _ => exact ⟨_, rfl⟩
+
+theorem asstep_ok (ts : List ATk) (e : Bool) (hs : astops ts = true) (hok : aok ts e) :
+    ∃ u e', asstep ts e = some (u, e') ∧ aok u e' := by
+  by_cases hb : ∃ k t, ts = .b k :: t
+  · obtain ⟨k, t, rfl⟩ := hb
+    have he := hok k t rfl; subst he
+    exact ⟨_, _, rfl, fun k' t' h => by simp at h⟩
+  · have hb : ∀ k t, ts ≠ .b k :: t := fun k t h => hb ⟨k, t, h⟩
+    obtain ⟨u, hu⟩ := atc_some ts hs hb
+    have hne : asstep ts e = (atc ts).map fun u => if e then (.W :: u, false) else (u, true) := by
+      match ts, hb with
+      | [], _ => rfl
+      | .W :: t, _ | .w :: t, _ | .a _ :: t, _ | .c _ :: t, _ | .d _ :: t, _ | .f _ :: t, _ | .ca _ _ :: t, _ =>
+        cases e <;> rfl
+      | .b k :: t, hb => exact absurd rfl (hb k t)
+    cases e
+    · exact ⟨u, true, by rw [hne, hu]; rfl, fun _ _ _ => rfl⟩
+    · exact ⟨.W :: u, false, by rw [hne, hu]; rfl, fun k t h => by simp at h⟩
+
+/-- **The potential bounds the passes left**, walls or not: from a body with potential `Φ ≥ k + 1`, the next `k`
+passes of `spass` stay inside the body (the groups above it are untouched). -/
+theorem run_pot : ∀ (k : Nat) (ts : List ATk) (e : Bool) (top : List Grp), aok ts e → k + 1 ≤ Φ ts 1 →
+    ∃ u e', sIter k ⟨aenc ts ++ top, yOf e⟩ = some ⟨aenc u ++ top, yOf e'⟩
+  | 0, ts, e, _, _, _ => ⟨ts, e, rfl⟩
+  | k + 1, ts, e, top, hok, hk => by
+    have hs : astops ts = true := by
+      cases hs : astops ts
+      · have := pot_exit ts hs; omega
+      · rfl
+    obtain ⟨u, e', hu, hok'⟩ := asstep_ok ts e hs hok
+    have hp := pot_asstep ts u e e' 1 hu
+    obtain ⟨v, e'', hv⟩ := run_pot k u e' top hok' (by omega)
+    refine ⟨v, e'', ?_⟩
+    show (spass ⟨aenc ts ++ top, yOf e⟩).bind (sIter k) = _
+    rw [spass_asstep ts u e e' top hu]
+    exact hv
+
+end U89727.Clock

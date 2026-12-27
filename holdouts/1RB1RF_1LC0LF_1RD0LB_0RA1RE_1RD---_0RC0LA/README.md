@@ -426,6 +426,63 @@ The old tape never holds two 1s side by side (20,000 passes from each start), so
 each the old tape is blank or `0101`: the counter has taken it all in by then. Why it is always used up before an
 overflow is the question that is left.
 
+## The counter's clock (27 December 2026)
+
+**How long until the next carry leaves the counter is a formula of the group list** (`py/counter_time.py`, trusted).
+Read the part of the group list next to the head that is made of digits a, b, c, d, fused digits f = `3.5`, walls
+`2.3` and runs of W. Each digit is a small machine driven by the carries that reach it: without a wall below it, it
+passes on the carries that find it in d or a, two of every four; with a wall below it, the run in between is a timer
+that loses one copy at each b → c, the arrival that finds b with an empty timer fuses it, the next one unfuses it and
+moves the wall up under the next digit, whose timer it becomes. So each digit's life, counted in its own arrivals, is
+a few arithmetic stretches cut by fuse events, and its fuse events depend only on the digits below it. Build the
+lives from the nearest digit up, then compose the inverses from the top down (the top digit has to pass one carry,
+which takes so many arrivals, which the digit below has to pass, and so on): the result is the number of passes until
+a carry first leaves the top.
+
+- **4,000 of 4,000** random counters (up to 10 digits, runs of 0 to 6 copies, with and without walls and fused digits,
+  under a top `1.4`) give exactly the number of passes the token pass `spass` takes to overflow
+  (`counter_time.py check`, about 2 s, against `xpass_fast -frames`).
+- On the runs from blank tape (`counter_time.py real`, about 12 s) it is **exact to the pass** for start A at passes
+  20,000 to 90,000,000 (overflow at pass 94,887,320), and for start E at passes 13,000,000 and 13,988,790. At earlier
+  passes of start E it is a lower bound: there the carry leaving the body is taken up by the left part (`2.4`, `3.3`,
+  `3.6` and the like), which has to fill too before the overflow.
+
+**The race against the old tape, measured** (scratch programs, not kept). After an overflow the front of the new counter reads the old tape at
+one copy of W per pass, so using it up takes about half the previous epoch (the old counter's runs hold about one
+copy of W per two passes): 66 passes after an epoch of 113, then 5,903 after 11,739, then 47,440,673 after
+94,875,466 (start A; start E: 18, 1,095, 6,993,841). The next overflow comes vastly later (11,739, 94,875,466 and more
+than 500 million passes). A finer test: at each pass of a digestion, cut the old tape where the pass has read it, run
+the cut frame to its overflow, and compare with the pass at which the real run reads further. In all four digestions
+tried (7,049 links) the cut frame never overflows first. The margin is smallest at the first link (twice the time)
+and, in the two longer digestions, above 7 times from then on, and the formula gives the same picture: 196 passes into the
+5,903-pass digestion, the new counter already needs 92,560 passes to overflow. So a proof can go: (1) the formula is
+a lower bound for the next overflow, for every body; (2) while the front reads the old tape the formula only grows
+when it takes in an old digit and otherwise drops by one per pass; (3) after taking in each old digit it exceeds the
+run before the next one. None of the three is proved yet; (1) needs the pass rules of 7 December for all run lengths,
+(3) needs a bound on the old runs, which grow by at most about one copy per cycle of the digit above them.
+
+### The clock in Lean (27 December 2026)
+
+`lean/Clock.lean` (kernel) proves the first of the three steps, in two forms. Tokens: runs of W, walls `2.3`, the
+digits a, b, c, d, fused digits `3.5`, and `ca = 3.7` (what `d W0 b` becomes: a c with an a below it). `tc` / `atc`
+is the pass on tokens, and `core_tc` / `core_atc` prove it is exactly what the group pass does to the tokens followed
+by any groups `top`; with the end (old tape blank or `0101`, alternating) it is exactly `spass` (`spass_sstep`,
+`spass_asstep`).
+
+- **Without walls the clock is exact**: `clock` composes the explicit inverses of the digits, every pass lowers it by
+  exactly one (`clock_sstep`), and from a body with clock T the next T - 1 passes stay inside the body
+  (`run_clock`).
+- **With walls, a potential**: a digit that may fuse at any b-arrival never passes on more carries in m arrivals than
+  a plain digit does in m + 1. Following that plain digit as a ghost gives ten digit kinds, closed under arrivals
+  whether or not the digit fuses; the potential `Φ` composes their ghost inverses (and at least the carries asked
+  for). Every pass lowers `Φ` by at most one (`pot_asstep`), so from a body with potential Φ the next Φ - 1 passes stay
+  inside the body (`run_pot`). With the better kind for each digit it is within 0.3% of the exact clock on start A
+  (94,653,835 against 94,867,321 at pass 20,000) and 15 to 40% below it on start E (`counter_time.py real` prints
+  both).
+
+Left for step 1: the left part above the body (`2.4`, `3.3`, `3.6`, `2.6`, `1.4`), which here is simply `top`. Steps 2
+and 3 are about the epoch start, where the end reads a long old tape instead of blank or `0101`.
+
 ## Does it halt?
 
 The only halt is E reading 1, and E is entered only from D reading 1 (D1 = 1RE): the machine stops exactly when the
@@ -472,8 +529,13 @@ applies whole sweeps symbolically, so that the run can go beyond 10^11.
 - `lean/Scan.lean`: the end move as four token rules (`spass`).
 - `lean/Turns.lean`: the turns are always defined on good groups (`spass_total`, `never_halt_A''`).
 - `lean/Close.lean`: `spass` is stuck only at an overflow whose old tape does not read as tokens.
+- `py/counter_time.py`: the counter's time to the next carry off the top, as a formula of the group list, checked
+  against `xpass_fast -frames` and the runs from blank tape, and the potential of `lean/Clock.lean`.
+- `lean/Clock.lean`: the pass on counter tokens, the exact clock without walls (`run_clock`) and the potential with
+  walls (`run_pot`).
 - `lean/Union.lean`, `lean/Link.lean`, `lean/Start.lean`: the shared table, the four machines that follow it, the start from
-  blank tape; `py/xpass_fast.cpp`, `py/xpass_fast_check.py`: the pass compiled, and its comparison with `py/xpass.py`.
+  blank tape; `py/xpass_fast.cpp`, `py/xpass_fast_check.py`: the pass compiled (`-frames` runs given frames to their
+  overflow, `-at` prints frames), and its comparison with `py/xpass.py`.
 - `py/shape_screen.py`: the shape screen (random counter words, and tapes of the run with runs and digits
   scrambled), run with `tools/c/batchrun.c`.
 
@@ -508,6 +570,7 @@ python3 holdouts/1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RD---_0RC0LA/py/xpass.py syn 21 25
 g++ -O2 -o /tmp/xpass_fast holdouts/1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RD---_0RC0LA/py/xpass_fast.cpp && /tmp/xpass_fast A 6e8 && /tmp/xpass_fast E 6e8   # 2 minutes
 (cd holdouts/1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RD---_0RC0LA/py && python3 xpass_fast_check.py /tmp/xpass_fast 5000 && python3 xpass_fast_check.py /tmp/xpass_fast 3000 -tok)
 /tmp/xpass_fast A 6e8 -tok && /tmp/xpass_fast E 6e8 -tok   # 2 minutes
+(cd holdouts/1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RD---_0RC0LA/py && python3 counter_time.py check && python3 counter_time.py real)   # 15 s
 (cd holdouts/1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RD---_0RC0LA/py && python3 slot_farwin.py 6 slot_farwin_seeds.txt)   # 1 minute
 (cd holdouts/1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RD---_0RC0LA/py && python3 slot_deepclose.py && python3 slot_nearwin.py 4 slot_nearwin_seeds.txt)
 python3 holdouts/1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RD---_0RC0LA/py/slot_chainrun.py 2 24 30000   # 30 minutes

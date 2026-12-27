@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "structure",
+ "title": "An open machine with a countdown to a halt at the end of its tape: its early phases are proved",
+ "text": "Lean proves the map of the early phases of 1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LF---_0RA1LB for every size, and that the machine halts when the small countdown at the right end of its tape is met at zero in state D. An exact fast run finds no halt in 10^19 steps; it came within one of zero twice. Random tapes halt at most about once in 1,000 for each tenfold of steps.",
+ "rests": "Lean kernel for the phase map, the countdown and the halt; the run and the odds are computation",
+ "machines": [
+  "1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LF---_0RA1LB"
+ ]
+}

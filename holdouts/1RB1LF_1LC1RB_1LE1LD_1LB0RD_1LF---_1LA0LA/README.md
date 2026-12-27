@@ -98,6 +98,14 @@ phases and their step counts are the same for both; the right-end events differ.
   from hit to hit (inner counters with their own fronts, for example `4 0 3 0 0 0 ...`), so they are neither levels
   nor constants. Their hits would have to be simulated one by one with the rest of the tape as a black box.
 
+## The same machine as another holdout (27 December 2026)
+
+Up to renaming states this table and that of [`1RB---_1LC0LC_1RD1LB_1LE1RD_0LA1LF_1LD0RF`](../1RB---_1LC0LC_1RD1LB_1LE1RD_0LA1LF_1LD0RF/README.md) differ only in how a short detour is
+made (2 steps against 4). From every tape and every state but the one passed through there, one machine halts if and only if the other does
+(`halts_iff_twin`, `lean/Twin.lean` here, kernel). This machine from blank tape is the other one started in its state C (`halts_iff_twin_blank`).
+Rules and accelerators proved for one hold for the other. The two runs share no configuration in 3·10^7 steps, so the
+two halting questions stay apart.
+
 ## Status
 
 * **Lean (kernel)**, `lean/Rules.lean` (written by `py/rules.py`), for every count and every surrounding tape:

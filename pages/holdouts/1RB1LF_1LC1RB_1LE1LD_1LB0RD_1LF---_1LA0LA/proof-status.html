@@ -160,6 +160,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>A pass of the head to the left reads the tape in pairs (A-cell, F-cell). Where it turns on a pair 01 instead of a blank pair, the head runs a cascade whose result depends only on the number m of blank cells to its left, proved for every tape on both sides: m = 0 is a hit in the new pair grid, m = 1 one more sub-visit, m = 2 a hit in the old grid, <b>m = 3 halts</b>, m = 4 and 5 hand the pass on to the left, m &ge; 6 gives a wall visit 7 cells on with the word Y Y Y R.</p>
         <p class="where"><code>lean/Cascade.lean</code> (<code>cascade0</code> to <code>cascade6</code>, <code>cascade3_halts</code>), <code>python3 py/cascade_lean.py</code></p>
       </div>
+      <div class="card">
+        <h3>The same machine as another holdout, started in another state</h3>
+        <p>Up to renaming states, this table and that of <code>1RB---_1LC0LC_1RD1LB_1LE1RD_0LA1LF_1LD0RF</code> differ only in how a short detour is made. From every tape and every state but the one passed through there, one machine halts if and only if the other does. The two holdouts are one table with two starts. This does not make their answers equal.</p>
+        <p class="where"><code>halts_iff_twin</code>, <code>holdouts/1RB1LF_1LC1RB_1LE1LD_1LB0RD_1LF---_1LA0LA/lean/Twin.lean</code></p>
+      </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
     <div class="cards">

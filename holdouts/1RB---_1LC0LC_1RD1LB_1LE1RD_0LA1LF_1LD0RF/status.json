@@ -149,6 +149,12 @@
    "where": "README, section <em>Past the chain crush</em>"
   },
   {
+   "level": "kernel",
+   "title": "The same machine as another holdout, started in another state",
+   "text": "Up to renaming states, this table and that of <code>1RB1LF_1LC1RB_1LE1LD_1LB0RD_1LF---_1LA0LA</code> differ only in how a short detour is made. From every tape and every state but the one passed through there, one machine halts if and only if the other does. The two holdouts are one table with two starts. This does not make their answers equal.",
+   "where": "<code>halts_iff_twin</code>, <code>holdouts/1RB1LF_1LC1RB_1LE1LD_1LB0RD_1LF---_1LA0LA/lean/Twin.lean</code>"
+  },
+  {
    "level": "open",
    "title": "Does it halt from blank tape?",
    "text": "Missing: the overflows and the crush between counters. By the epoch result the machine cannot halt during a counter epoch, and samples of the run to 2.4&middot;10<sup>17</sup> steps stay in the proved set except at the overflow and the chain crush near 1.37&middot;10<sup>15</sup>. There the tape briefly has an even run of 0s and an even block left of the head, so the odd-run abstraction does not cover these events; a description of a whole round through a chain of units of any length (digit phases, the carry, the overflow, the crush) is still the way to a proof.",

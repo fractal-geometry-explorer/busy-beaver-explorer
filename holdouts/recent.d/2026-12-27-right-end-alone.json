@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "computation",
+ "title": "A holdout followed past the end of its slow counter",
+ "text": "1RB0RC_1RC1RA_1LD0RA_0LE1RA_---1LF_1RB0LF has a counter that falls so slowly that earlier work could only estimate what happens when it runs out. Playing only the right end of the tape, a program follows the run for 10^33,726 rounds, past that moment, and the machine does not halt. For it and its twin 1RB1RD_1LC0RD_0LE1RD_1RA0RB_---1LF_1RA0LF, 8 million random changes of the counters gave no halt either. Both stay open.",
+ "rests": "computation",
+ "machines": [
+  "1RB0RC_1RC1RA_1LD0RA_0LE1RA_---1LF_1RB0LF",
+  "1RB1RD_1LC0RD_0LE1RD_1RA0RB_---1LF_1RA0LF"
+ ]
+}

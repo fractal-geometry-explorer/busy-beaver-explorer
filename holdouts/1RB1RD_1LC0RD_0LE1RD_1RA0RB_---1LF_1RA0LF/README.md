@@ -145,6 +145,10 @@ The table is that of `1RB0RC_1RC1RA_1LD0RA_0LE1RA_---1LF_1RB0LF` started in anot
 (`lean/Game.lean`, `blankB_halts_iff`) that this run halts iff a small game on two lists of numbers stops, from the lists 1 and `0 end`.
 No stop in 3*10^9 moves (`c/game.cpp` there). See [its README](../1RB0RC_1RC1RA_1LD0RA_0LE1RA_---1LF_1RB0LF/README.md).
 
+The section "The right end alone" there goes further for both machines: one round is a map on the short list right of the bulk. In 38,569 stages of it (10^842
+rounds) this run never shows `0 1 0'`, the pattern before both known halts. New lengths for all counters, drawn 8 million times in the lists of the
+two runs, and 4,000 late lists of this run with a slow counter (m' or the last one) about to run out gave no halt.
+
 ## Next steps
 
 * Write the reorganisation as an exact map on (separators, counters): the cases are finite (the separators are a

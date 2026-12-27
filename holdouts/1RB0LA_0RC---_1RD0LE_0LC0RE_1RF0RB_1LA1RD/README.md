@@ -47,6 +47,22 @@ the carry of a base-3/2 counter: three units in, two out).
 Find the digit values of `10`/`110`/`1110` and the carry rule of the right counter, and what a left-end visit does to
 it; then state the Collatz-like map, if that is what it is.
 
+## Sixth round (27 December 2026): the digit zone is a counter
+
+`py/counter.py`: the right part of each round word is the state of a single base-3/2 counter that started blank. A
+blank digit `000` absorbs its first call and becomes `100`; then it is the gear `100 -> 010 -> 110` passing 1, 0, 1.
+After N calls in total a digit shows phase (N-1) mod 3 and has passed V(N) = (N-1) - floor(N/3) calls on. The word
+ends in the digit that has had one call. Walking left, a digit's phase and the next digit's count fix its own count,
+but only if a parity condition holds (V(3q+1) is even, V(3q) and V(3q+2) are odd). It holds for every digit up to the
+doubler zone: 150 digits in round 50, 302 in round 100, 828 in round 250, where random digits would fail about every
+second digit. The counts are huge (about 2^486 at the left of the counter in round 250).
+
+So the counter part can never halt, for any number of calls: `chain_calls` in `lean/Counter.lean` proves that any number of calls on a row of digits followed by blank tape returns and leaves such a row (kernel), and the "calls that
+reach the end" of the fifth round are just this counter carrying into fresh digits; no budget argument is needed for
+them. What is left for a proof is the doubler zone (`1010` with sparse digits) and its seam with the counter, where
+ports appear. Random starts that are doublers and digits settle into the round shape within two rounds and then never
+halted (1,477 runs of 40 rounds); the few halts were all in the first two rounds from shapes the run never has.
+
 ## Fifth round (27 December 2026): the shape of the round words
 
 `py/shape.py` checks, for rounds 10 to 1,499, that every word splits into blocks `1+0*` of five kinds only:
@@ -137,7 +153,7 @@ Scripts: `python3 py/rounds.py check` (rounds 0 to 14 against a plain simulation
 
 ## Scripts
 
-`py/rules.py` writes `lean/Rules.lean`; `py/letters.py` writes `lean/Letters.lean`; `py/shape.py` checks the shape of the round words. C tools of the batch: `../1RB---_0LC0RB_1RA1LD_0RD1LE_1LF0LA_1LB0LE/c/`.
+`py/rules.py` writes `lean/Rules.lean`; `py/letters.py` writes `lean/Letters.lean`; `py/shape.py` checks the shape of the round words; `py/counter.py` reads the digit zone as a counter. C tools of the batch: `../1RB---_0LC0RB_1RA1LD_0RD1LE_1LF0LA_1LB0LE/c/`.
 
 
 ## First look

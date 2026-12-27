@@ -11,3 +11,13 @@ group of 2, then the right end (up to 150 cells, longer: 390648): configurations
 # pairend2 /tmp/usual.txt 2 right_ends.txt 180 /tmp/RL12_0.txt 3e8 - 1
 group of 2, then the right end (up to 180 cells, longer: 298243): configurations 5223 and 3702818, states 300176736 (NOT complete), halts in the first 0, in the second 0 (142 s)
 # pairend2 /tmp/usual.txt 3 right_ends.txt 140 /tmp/RL12_0.txt 8.5e8      (stopped for lack of memory after 825,070,409 states, 820,351,704 of them followed; no halt)
+# pairend2 /tmp/usual.txt 2 right_ends.txt 170 /tmp/RL12_0.txt 9e8 -      (stopped for lack of memory, no halt)
+# pairend2 /tmp/usual.txt 2 right_ends.txt 140 /tmp/RL8_0.txt 6e8 -       (python3 closedset.py 8 0 /tmp/RL8_ L)
+group of 2, then the right end (up to 140 cells, longer: 138531): configurations 5280 and 1018700, states 88597297 (complete), halts in the first 0, in the second 0 (35 s)
+# pairend2 /tmp/usual.txt 2 right_ends.txt 140 /tmp/RL12_0.txt 4e8 - 0 28 /tmp/seeds28.txt keep_shapes.txt
+group of 2, then the right end (up to 140 cells, longer: 55290): configurations 5223 and 489199, states 49589833 (complete), halts in the first 0, in the second 0 (18 s)
+split off: 7544 times, 3664 shapes left after it (written to /tmp/seeds28.txt)
+# rightend /tmp/seeds28.txt /tmp/usual.txt /tmp/E12_1.txt 28 140 6e7 keep_shapes.txt
+cut 28, length up to 140: NOT closed after 16 visits, states 61208862, shapes 6310955, longest 140, halts 93, trouble 0, too long to follow 592850
+# rightend /tmp/seeds28.txt /tmp/usual.txt /tmp/E16_1.txt 28 140 2.5e7 keep_shapes.txt
+cut 28, length up to 140: NOT closed after 13 visits, states 26932903, shapes 2219077, longest 140, halts 8, trouble 0, too long to follow 67295

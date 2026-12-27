@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "analysis",
+ "title": "1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LF---_0RD1LB: splitting units off the right end behind a pair",
+ "text": "In 1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LF---_0RD1LB a colliding pair and the right end, followed exactly until the right end sheds a unit, never halt. Going on from there with only the words of the rhythm brings back halts that come from the method. So the shed units have to be followed with their state. The machine stays open.",
+ "rests": "trusted computation",
+ "machines": [
+  "1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LF---_0RD1LB"
+ ]
+}

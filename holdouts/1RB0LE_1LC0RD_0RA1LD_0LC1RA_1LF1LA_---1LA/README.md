@@ -1,6 +1,7 @@
 # 1RB0LE_1LC0RD_0RA1LD_0LC1RA_1LF1LA_---1LA
 
-bbchallenge id 30875. Group G01. **4/3 counter with a tail list of runs** (same family as 1RB0LD_0RC1RD_1LA1RA_1LE0LE_1RF0LA_0RA---): the complete round map is known and exact; 100,000 rounds (past 10^24990 steps) do not halt. Open; probviously non-halting, no halting round known.
+bbchallenge id 30875. Group G01. **4/3 counter with a tail list of runs** (same family as 1RB0LD_0RC1RD_1LA1RA_1LE0LE_1RF0LA_0RA---): the complete round map is known, exact and proved in Lean; 67,108,864 rounds (past 10^16,768,000 steps) do not halt, and a
+round can only halt after it has used up its whole main run. Open; probviously non-halting, no halting round known.
 
 | state | read 0 | read 1 |
 |---|---|---|
@@ -50,6 +51,9 @@ way to halt is known.
 |---|---|---|
 | kernel | halting configurations; no halt in 10⁴ steps (10⁷ by native_decide) | `lean/Blank.lean` |
 | trusted | no halt in 10⁹ steps | `holdouts/triage.json` |
+| kernel | the round map, for every m and every tail, and the exact halting condition | `lean/RoundMap.lean` |
+| kernel | a round halts only after its whole main run is used up, whatever the tail | `lean/BlocksLast.lean` |
+| native | no halt in 10^16,768,000 steps (2^26 rounds of the proved map) | `lean/RoundLong.lean` |
 | trusted | the round map = every EL event of the direct run up to 5·10⁹ steps (30 events) | `py/roundmap.py check 5e9` |
 | trusted | a round depends on m only mod 3 (five representatives, m large compared with T) | `py/roundmap.py` |
 | trusted | 100,000 rounds without a halt (last past 10^24990 steps) | `py/roundmap.py iterate 100000` (25 s) |
@@ -71,7 +75,7 @@ The engine (`RoundMap`, its C helper `c/evrun.c`) lives in `../1RB0LD_0RC1RD_1LA
 ## Further work
 
 - Write τ and c in closed form for lists [a] + suffix (a in residue classes mod 3 or 9) and prove that no round halts;
-  that would decide the machine. Then Lean: the round rules with symbolic m (as for the cousin machine's `diter`).
+  that would decide the machine. The round rules with symbolic m are in Lean now (last section).
 
 ## Third pass: the halting condition, and why no regular invariant exists
 
@@ -140,3 +144,31 @@ The proof is a closed set of 4,996 situations, 281 of them exits. It is written 
 A separate direct count (`c/shield_count.cpp` in the folder of `1RB0LB_1RC1LC_1LD1RE_---0LA_1LE0RF_1RA0LF`) finds 4,709,544 situations near that end without
 a block from step 2·10^4 to 1.5·10^10, all of them listed turns. So the run has not come to an exit. The machine stays open.
 The round map above says more about this machine than the theorem does, but the map is not proved in Lean and the theorem is.
+
+## The round map in Lean, and what a halt costs (27 December 2026)
+
+`lean/RoundMap.lean` (kernel). The way out of a round turns the main run `1^m` into k = ⌊m/3⌋ blocks `011`, with `0101` and the
+m mod 3 leftover ones in front of the tail. From there the round is a run of the machine on two finite words over a stack of k
+blocks (`run`):
+
+- E or F entering the blocks runs through all of them, turns at the left end and comes back as `0 D>` (`bounce`);
+- any other state only takes the nearest block off the stack;
+- once `A> 1 0` has only blocks on its left, each of them becomes four ones (`drain`), and the next round starts.
+
+This gives a map (m, T) → (m', T') that is a program with no measured table in it. Proved: it is what the machine does, for **every** m and
+every finite tail T (`round_spec`; if the blocks run out, the round is finished step by step on the finite tape); the machine halts from
+blank tape if and only if the orbit of (11, `011`) halts (`halts_iff`); s rounds see only m mod 3^s as long as the blocks last
+(`cores_shift`), so 2^t rounds can be done by halving on the low base-3 digits (`fast_sound`).
+
+`lean/RoundLong.lean` (`native_decide`, `lean/check_long.sh`, 134 s, 1.4 GB): 2^26 = 67,108,864 rounds, so **no halt in the first
+10^16,768,000 steps** (`no_halt_long`). The best bound before was 1.13·10^113,280 steps, by a program that is not proved.
+
+`lean/BlocksLast.lean` (kernel): **no halt while the blocks last, whatever stands on the right.** The cells between the blocks and the
+head fall into 12 classes, and F reading 0 is possible in none of them (`run_ne_halt`). So a round can halt only after all ⌊m/3⌋ blocks have
+been taken (`round_halt_short`), and if the machine halts from blank tape, the run comes to such a round (`halts_needs_short`). That is the
+"drain" above as a theorem: the earlier search for halting rounds with m large against the tail could not have found one.
+
+How many blocks a tail takes is measured, not proved (`py/blocks.py`): at most 3 for every tail of up to 14 cells, about a/12 when
+the tail is one run of a ones, and at most 12 in the first 30,000 rounds, while m then has 12,456 bits. A proved bound "a tail of n cells takes
+at most n/12 + 2 blocks" would turn the theorem into: a halt needs a tail about four times as long as the main run. A local weight
+argument cannot give it: a run of ones that is swept to the right and drained to the left again grows by a factor 4/3 each time.

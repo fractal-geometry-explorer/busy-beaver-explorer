@@ -5540,7 +5540,7 @@
      "pr": [],
      "map": false,
      "dm": "",
-     "route": "model",
+     "route": "hunt",
      "tier": "",
      "threads": []
     },
@@ -5814,7 +5814,7 @@
      "pr": [],
      "map": false,
      "dm": "",
-     "route": "proof",
+     "route": "hunt",
      "tier": "nearly",
      "threads": []
     },
@@ -7346,7 +7346,7 @@
      "pr": [],
      "map": false,
      "dm": "",
-     "route": "decode",
+     "route": "neither",
      "tier": "",
      "threads": []
     },

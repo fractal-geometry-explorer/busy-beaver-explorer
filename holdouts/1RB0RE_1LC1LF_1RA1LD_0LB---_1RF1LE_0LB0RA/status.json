@@ -10,21 +10,21 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 25 December 2026.",
+ "asof": "Status as of 27 December 2026.",
  "verdict": [
   "<b>The question is open.</b> The machine is a base-4 counter of walls in a sea of <code>100</code>. Lean proves that it is the holdout <code>1RB1LA_0LC0RE_1LD1LB_1RE1LF_1RC0RA_0RC---</code> started in another state, although the two tables differ in one place, and proves one sweep for every carry chain of any length. An exact digit model ran past 10<sup>503</sup> steps without a halt."
  ],
  "halting_odds": {
   "asof": "27 December 2026",
-  "log10_p_ever": -6,
-  "p_ever": "about 10^-6 (rough)",
+  "log10_p_ever": -24,
+  "p_ever": "about 10^-24 (rough)",
   "p_hunt": "negligible",
   "outlook": "unlikely",
   "route": "proof",
   "target": "receding",
-  "model": "A halt needs a digit to die after a neighbour in phase K = 1 with a gap of exactly 2, 6 or 10 to the digit on its right. Gaps are spread evenly up to sweeps/4^p (p digits on the right), so the danger sits at the left end, where sizes are about 4^i times the number of overflows a digit lives. The remaining chance falls like one over the number of overflows.",
+  "model": "A halt needs a digit to die after a neighbour in phase K = 1 with a gap of exactly 2, 6 or 10 to the digit on its right. Gaps are spread evenly up to sweeps/4^p (p digits on the right), so the danger sits at the left end. There the program py/leftend.py passes 10^25 overflows and more without a halt, and lives and gaps grow by about ten with each merge.",
   "proof": "No residue, sign or size rule keeps the gaps away from 2, 6 and 10: births give both signs, and all values of K occur. A proof would have to exclude a coincidence between two left-end digits.",
-  "basis": "py/gaps.py: 1,171 dangerous gaps of both starts to about 10^1100 sweeps; 6,278 overflows by 10^1086 sweeps; the next left-end digit in phase K = 1 runs out after about 47,000 more, with a gap of 4.9*10^8.",
+  "basis": "py/gaps.py: 1,171 dangerous gaps of both starts to about 10^1100 sweeps; py/leftend.py of 1RB0RE_1LC1LF_1RA1LD_0LB---_1RF1LE_0LB0RA: 30 merges at the left end without a halt.",
   "confidence": "low"
  },
  "claims": [
@@ -121,8 +121,14 @@
   {
    "level": "heuristic",
    "title": "The remaining danger sits at the left end of the tape",
-   "text": "A halt needs two neighbouring digits to run out with a gap of exactly 2, 6 or 10. Over 1,171 such dangerous gaps in the two runs of this table, to about 10<sup>1100</sup> sweeps, a gap is about as large as sweeps/4<sup>p</sup>, where p digits stand on its right, and spread evenly up to that size. In the bulk of the tape this is huge, but at the left end sizes grow only with the number of overflows. So the remaining chance of a halt is about 10<sup>-6</sup> and falls like one over that number. This is an estimate, not a proof.",
+   "text": "A halt needs two neighbouring digits to run out with a gap of exactly 2, 6 or 10. Over 1,171 such dangerous gaps in the two runs of this table, to about 10<sup>1100</sup> sweeps, a gap is about as large as sweeps/4<sup>p</sup>, where p digits stand on its right, and spread evenly up to that size. In the bulk of the tape this is huge, but at the left end sizes grow only with the number of overflows. The next claim follows the left end itself.",
    "where": "<code>py/gaps.py</code>"
+  },
+  {
+   "level": "heuristic",
+   "title": "No halt at the left end for 1.6&middot;10<sup>27</sup> overflows",
+   "text": "The 40 leftmost digits are followed alone: digits further right act on them only through carries, so they are replaced by zero digits with huge runs. When a digit runs out, the runs of its neighbours can only grow by it, so the program knows at every moment how many digits are exact. From the tape after 10<sup>200</sup> sweeps it passes 30 merges without a halt. It gives the same digits as the exact run at every tape compared, with up to nine merges in between. What is left is a chance of about 10<sup>-24</sup>, a guess. The reduced tape is an argument checked on data, not a proof.",
+   "where": "<code>py/leftend.py own 200 40</code>, <code>check own</code>"
   },
   {
    "level": "open",

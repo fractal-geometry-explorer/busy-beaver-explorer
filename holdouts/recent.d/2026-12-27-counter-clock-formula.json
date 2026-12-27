@@ -1,0 +1,14 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "structure",
+ "title": "A shared counter's clock, as a formula",
+ "text": "For the four holdouts that follow one seven-state table (1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RD---_0RC0LA and three others), the number of passes until the next carry leaves the counter is now a formula of the group list: per-digit lives (two carries passed of every four, walls as timers that fuse a digit once and move up) composed from the top down. It is exact on 4,000 random counters and gives the next overflow of the run from blank tape to the pass. It is meant for the one open step, showing the old tape is used up before each overflow: measured, that takes about half the previous epoch, while the next overflow comes vastly later. All four stay open.",
+ "rests": "trusted script, checked against the compiled pass",
+ "machines": [
+  "1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RD---_0RC0LA",
+  "1RB0RE_1LC0RA_0LD1LB_1LA1LF_0LB0RD_0LB---",
+  "1RB---_0RC1RA_1RD1RF_1LE0LF_1RB0LD_0RE0LC",
+  "1RB0LD_0RC1RA_1RD1RF_1LA0LE_0RA0LC_0RA---"
+ ]
+}

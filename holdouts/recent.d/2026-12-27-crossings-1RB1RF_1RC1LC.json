@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "analysis",
+ "title": "1RB1RF_1RC1LC_1LD0LE_---1LE_1RF0LB_0RA1RE: a halt needs a crossing the run never shows",
+ "text": "1RB1RF_1RC1LC_1LD0LE_---1LE_1RF0LB_0RA1RE can only halt at the left end. Across the cut 12 cells right of the leftmost cell its run to 10^10 steps shows only 23 pairs of consecutive crossings, and with the crossings held to them the left end closes with no halt. The list holds both sides of the cut, so the machine stays open.",
+ "rests": "trusted computation",
+ "machines": [
+  "1RB1RF_1RC1LC_1LD0LE_---1LE_1RF0LB_0RA1RE"
+ ]
+}
