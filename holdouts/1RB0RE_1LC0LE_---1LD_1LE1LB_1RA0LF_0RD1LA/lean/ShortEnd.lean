@@ -18,8 +18,8 @@ def sepL (d : Bool) : List Nat := if d then [4, 4] else [4]
 
 /-- **The far block without words.** K ≥ 6 words, a separator 4 or 4 4, two empty blocks and N ≥ 72 ones: the next n ≤ 4 passes. -/
 theorem short (d b : Bool) {N K : Nat} (hN : 72 ≤ N) (hK : 6 ≤ K) (hX : Far X M) (hM : N / 12 + 14 ≤ M) :
-    ∃ e ∈ shorts, ∃ j k, K ≤ k + 6 ∧ e.n ≤ 4 ∧ plain e.p = true ∧ e.a + e.b * j ≤ N / 12 + 14 ∧
-      Path e.n (w K ++ (sepL d ++ 0 :: 0 :: N :: (barL b ++ X 0))) (den j k 0 (X (e.a + e.b * j)) e.p) := by
+    ∃ e ∈ shorts, ∃ v : Env, K ≤ v.k + 6 ∧ e.n ≤ 4 ∧ allW e.p = true ∧ e.a + e.b * v.j ≤ N / 12 + 14 ∧
+      Path e.n (w K ++ (sepL d ++ 0 :: 0 :: N :: (barL b ++ X 0))) (den v (X (e.a + e.b * v.j)) e.p) := by
   have h := short_rows d b ((N - 18) % 12) (by omega)
   cases he : shorts[(if d then 24 else 0) + (if b then 12 else 0) + (N - 18) % 12]? with
   | none => rw [he] at h; cases h
@@ -35,10 +35,10 @@ theorem short (d b : Bool) {N K : Nat} (hN : 72 ≤ N) (hK : 6 ≤ K) (hX : Far 
     have hc : e.a + e.b * ((N - 18) / 12 - q) ≤ N / 12 + 14 := by
       have : e.b * ((N - 18) / 12 - q) ≤ 1 * ((N - 18) / 12 - q) := Nat.mul_le_mul_right _ g5
       omega
-    refine ⟨e, hmem, (N - 18) / 12 - q, K - h0, by omega, g3, g2, hc, ?_⟩
-    have := (chain_sound (j := (N - 18) / 12 - q) (k := K - h0) hX e.n g1 g6).2 (Nat.le_trans hc hM)
-    have ed : den ((N - 18) / 12 - q) (K - h0) 0 (X 0) e.s = w K ++ (sepL d ++ 0 :: 0 :: N :: (barL b ++ X 0)) := by
-      have e1 : ∀ j k, den j k 0 (X 0) (bar b) = barL b ++ X 0 := by intro j k; cases b <;> rfl
+    refine ⟨e, hmem, ⟨(N - 18) / 12 - q, K - h0, 0, 0, 0⟩, by simp only; omega, g3, g2, hc, ?_⟩
+    have := (chain_sound (v := ⟨(N - 18) / 12 - q, K - h0, 0, 0, 0⟩) hX e.n g1 g6).2 (Nat.le_trans hc hM)
+    have ed : den ⟨(N - 18) / 12 - q, K - h0, 0, 0, 0⟩ (X 0) e.s = w K ++ (sepL d ++ 0 :: 0 :: N :: (barL b ++ X 0)) := by
+      have e1 : ∀ v, den v (X 0) (bar b) = barL b ++ X 0 := by intro v; cases b <;> rfl
       rw [h, den_ns]
       simp only [den, It.den]
       rw [den_append]
@@ -52,11 +52,11 @@ theorem short (d b : Bool) {N K : Nat} (hN : 72 ≤ N) (hK : 6 ≤ K) (hX : Far 
 N ≥ 72 ones behind: the C passes of `far_lev`, the n ≤ 4 passes of `short`, and T more; e says what stands there after C + n. -/
 theorem far_short (s : List (Nat × Nat)) (d b : Bool) {N m C T : Nat} (hN : 72 ≤ N + 5 * C) (hm : T + 5 ≤ m) (hX : Far X M)
     (hM : (N + 5 * C) / 12 + 14 + T ≤ M) :
-    ∃ e ∈ shorts, ∃ j k, ∃ Y : Nat → List Nat, e.n ≤ 4 ∧ e.a + e.b * j ≤ (N + 5 * C) / 12 + 14 ∧ Far Y (C + e.n + T) ∧
+    ∃ e ∈ shorts, ∃ v : Env, ∃ Y : Nat → List Nat, e.n ≤ 4 ∧ e.a + e.b * v.j ≤ (N + 5 * C) / 12 + 14 ∧ Far Y (C + e.n + T) ∧
       (∀ i ≤ C, Y i = lev ((if d then 1 else 0, m) :: s) (C - i) ((N + 5 * i) :: (barL b ++ X 0))) ∧
-      (Y (C + e.n) = fw s (den j k 0 (X (e.a + e.b * j)) e.p)) := by
-  obtain ⟨e, he, j, k, hk, hn, hp, hc, h⟩ := short d b hN (K := m + 1) (by omega) hX (by omega)
-  obtain ⟨Z, hZ⟩ := plain_path (j := j) (k := k) hX hp (T := T) (c := e.a + e.b * j) (by omega) (by omega)
+      (Y (C + e.n) = fw s (den v (X (e.a + e.b * v.j)) e.p)) := by
+  obtain ⟨e, he, v, hk, hn, hp, hc, h⟩ := short d b hN (K := m + 1) (by omega) hX (by omega)
+  obtain ⟨Z, hZ⟩ := allW_path (v := v) hX hp (T := T) (c := e.a + e.b * v.j) (by omega) (by omega)
   obtain ⟨Y1, a0, a1, a2⟩ := (h.map (f := fw s) fun h => h.over s).far
   obtain ⟨Y2, b0, b1, b2⟩ := (hZ.map (f := fw s) fun h => h.over s).far
   have f1 := far_lev ((if d then 1 else 0, m) :: s) C (N :: (barL b ++ X 0))
@@ -65,7 +65,7 @@ theorem far_short (s : List (Nat × Nat)) (d b : Bool) {N m C T : Nat} (hN : 72 
     rw [ite_eq_left (Nat.zero_le _), a0, Nat.sub_self]
     simp only [lev, fw, bump, hd, List.tail_cons, Nat.add_comm (5 * C) N]
     cases d <;> rfl)
-  refine ⟨e, he, j, k, _, hn, hc, by rw [Nat.add_assoc]; exact g2, fun i hi => ?_, ?_⟩
+  refine ⟨e, he, v, _, hn, hc, by rw [Nat.add_assoc]; exact g2, fun i hi => ?_, ?_⟩
   · simp only [ite_eq_left hi, bump, hd, List.tail_cons, Nat.add_comm (5 * i) N]
   · cases hen : e.n with
     | zero =>
@@ -83,15 +83,15 @@ separator and m + 1 in front of it, when only both together are enough for the p
 theorem phase_short {f : Front} (hf : f ∈ fronts) (b : Bool) {N K : Nat} (hN : 72 ≤ N) (hK : 4 ≤ K)
     (s : List (Nat × Nat)) (d b' : Bool) {N' m C : Nat} (hN' : 72 ≤ N' + 5 * C) (hC : N / 12 + 19 ≤ C + m) (hm : 5 ≤ m)
     (hX : Far X M) (hM : (N' + 5 * C) / 12 + N / 12 + 28 ≤ M) :
-    ∃ e ∈ rows, ∃ e' ∈ shorts, ∃ i j k j' k', ∃ Y : Nat → List Nat, i = e.2.2.1 + e.2.2.2 * j ∧ i ≤ N / 12 + 14 ∧
+    ∃ e ∈ rows b, ∃ e' ∈ shorts, ∃ i, ∃ v v' : Env, ∃ Y : Nat → List Nat, i = e.a + e.b * v.j ∧ i ≤ N / 12 + 14 ∧
       Gos (home (f.list K ++ 0 :: 0 :: N :: (barL b ++ lev ((if d then 1 else 0, m) :: s) C (N' :: (barL b' ++ X 0)))))
-        (home (den j k 0 (Y i) e.2.1)) ∧
+        (home (den v (Y i) e.p)) ∧
       (∀ i ≤ C, Y i = lev ((if d then 1 else 0, m) :: s) (C - i) ((N' + 5 * i) :: (barL b' ++ X 0))) ∧
-      Y (C + e'.n) = fw s (den j' k' 0 (X (e'.a + e'.b * j')) e'.p) ∧ e'.n ≤ 4 ∧ Far Y i := by
-  obtain ⟨e', he', j', k', Y, hn, _, hY, h0, h1⟩ :=
+      Y (C + e'.n) = fw s (den v' (X (e'.a + e'.b * v'.j)) e'.p) ∧ e'.n ≤ 4 ∧ Far Y i := by
+  obtain ⟨e', he', v', Y, hn, _, hY, h0, h1⟩ :=
     far_short s d b' (N := N') (m := m) (C := C) (T := N / 12 + 14 - C) hN' (by omega) hX (by omega)
-  obtain ⟨e, he, j, k, _, hi, h⟩ := phase hf b hN hK hY (by omega)
+  obtain ⟨e, he, v, hi, h⟩ := phase hf b hN hK hY (by omega)
   rw [h0 0 (Nat.zero_le _)] at h
-  exact ⟨e, he, e', he', _, j, k, j', k', Y, rfl, hi, h, h0, h1, hn, fun n h => hY n (by omega)⟩
+  exact ⟨e, he, e', he', _, v, v', Y, rfl, hi, h, h0, h1, hn, fun n h => hY n (by omega)⟩
 
 end H39050.Endings

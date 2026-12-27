@@ -1,0 +1,58 @@
+import Junk1
+import Junk2
+import Junk3
+import Junk4
+
+/-!
+# The kinds of junk, and the next visit for each
+
+Written by `py/junk.py`.
+-/
+
+namespace H39050.Endings
+
+open TM Lists Fast Phases
+
+/-- A kind of junk, the bound for its table (N ≥ 12 Q + 12), and the table. -/
+structure Junk where
+  kind : Kind
+  Q : Nat
+  tab : List Turn
+
+def junks : List Junk := [
+LIST]
+
+theorem junks_cover : ∀ x ∈ junks, covers x.kind.tail.isNone x.kind.its x.Q 0 0 x.tab = true := by
+  simp only [junks, List.forall_mem_cons]
+  exact ⟨PROOFS, fun _ h => nomatch h⟩
+
+theorem junks_small : ∀ x ∈ junks, x.Q ≤ MAXQ := by decide
+
+/-- **Every ending with junk behind the ones.** N ≥ 126 ones after two empty blocks, behind one of the seven fronts with K ≥ 4
+words; then one of the kinds of junk with m pieces; then C ≥ 3 words, two empty blocks, D ones and any list R, or blank tape. The
+next visit is given by a row of the table for this kind, and R is not touched. -/
+theorem phase_junk {x : Junk} (hx : x ∈ junks) {f : Front} (hf : f ∈ fronts) {N K m C : Nat} (hN : 126 ≤ N) (hK : 4 ≤ K)
+    (h : x.kind.fits m C) (D : Nat) (R : List Nat) :
+    ∃ r ∈ x.tab, ∃ v : Env, v.c = C - 3 ∧ v.i = (m - 2) / 2 - x.kind.five.getD 0 / 2 ∧ v.y = D ∧
+      Gos (home (f.list K ++ 0 :: 0 :: N :: x.kind.list m C D R)) (home (den v (x.kind.rest R) r.p)) :=
+  phase_kind (junks_cover x hx) hf (by have := junks_small x hx; omega) hK h D R
+
+/-- Junk with a separator in it, in front of a list that counts passes: `4`, `6 4` or `6 0 0 5`. -/
+def fars : List (List Nat × List Turn) := [([4], far1), ([6, 4], far2), ([6, 0, 0, 5], far3)]
+
+theorem phase_far {x : List Nat × List Turn} (hx : x ∈ fars) {f : Front} (hf : f ∈ fronts) {N K : Nat} (hN : 126 ≤ N) (hK : 4 ≤ K)
+    {X : Nat → List Nat} {M : Nat} (hX : Far X M) (hM : N / 12 + 16 ≤ M) :
+    ∃ r ∈ x.2, ∃ v : Env, r.a + r.b * v.j ≤ N / 12 + 16 ∧
+      Gos (home (f.list K ++ 0 :: 0 :: N :: (x.1 ++ X 0))) (home (den v (X (r.a + r.b * v.j)) r.p)) := by
+  have hc : covers true (x.1.map .n) 9 17 1 x.2 = true := by
+    simp only [fars, List.mem_cons, List.not_mem_nil, or_false] at hx
+    rcases hx with rfl | rfl | rfl
+    · exact far1_covers
+    · exact far2_covers
+    · exact far3_covers
+  obtain ⟨r, hr, v, _, _, _, h1, h2⟩ := phase_of hc hf (by omega) hK (fun _ => hX) (fun h => by cases h)
+    (show 17 + 1 * (N / 12 - 1) ≤ M by omega) 0 0 0
+  rw [den_map] at h2
+  exact ⟨r, hr, v, by omega, h2⟩
+
+end H39050.Endings
