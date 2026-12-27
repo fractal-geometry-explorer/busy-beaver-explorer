@@ -88,7 +88,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
-      <p><b>The question is open.</b> Right of the start the tape is a row of blocks <code>u^n</code> (u = <code>101011</code>) separated by short markers. The markers are the digits of a base-4 counter that grows by one each trip of the head, and a block gains a word when the marker on its left goes from 1 to 2 or from 3 to 0, so each block is four times the one before it plus a digit (blocks of 4<sup>j</sup> &minus; 1 words whenever all markers show 3). But the counter is not a bouncer: its lowest carry feeds on a finite stock of cells on the left, and at step 4.39&middot;10<sup>15</sup> the whole row collapses into zeros and the machine builds a new counter. The new counter obeys the same rule and lives on a stock of 6,291,404 words, which lasts for about 1,144,000 digits. When a stock is used up, the block next to it turns into the next stock, two thirds as long; this is proved for stocks and blocks of every length with the string of cells that the first stock has on its left. A simulator proved correct in Lean followed the real run through all of its stocks, down to the left edge of the tape: 2,386,495 digits, and no halt in the first 10<sup>1436813</sup> steps. The next packet through the whole row starts another collapse. The machine survives it (Lean): it cannot halt before the head comes to the left edge of the tape once more. Until then the old row is erased piece by piece. What happens at that next visit is not known, and only there can it halt.</p>
+      <p><b>The question is open.</b> Right of the start the tape is a row of blocks <code>u^n</code> (u = <code>101011</code>) separated by short markers. The markers are the digits of a base-4 counter that grows by one each trip of the head, and a block gains a word when the marker on its left goes from 1 to 2 or from 3 to 0, so each block is four times the one before it plus a digit (blocks of 4<sup>j</sup> &minus; 1 words whenever all markers show 3). But the counter is not a bouncer: its lowest carry feeds on a finite stock of cells on the left, and at step 4.39&middot;10<sup>15</sup> the whole row collapses into zeros and the machine builds a new counter. The new counter obeys the same rule and lives on a stock of 6,291,404 words, which lasts for about 1,144,000 digits. When a stock is used up, the block next to it turns into the next stock, two thirds as long; this is proved for stocks and blocks of every length with the string of cells that the first stock has on its left. A simulator proved correct in Lean followed the real run through all of its stocks, down to the left edge of the tape: 2,386,495 digits, and no halt in the first 10<sup>1436813</sup> steps. The next packet through the whole row starts another collapse. The machine survives it (Lean): it cannot halt before the head comes to the left edge of the tape once more. Until then the old row is erased piece by piece, and every erased piece leaves a new stock, far larger than the ones before. On small model rows the whole old row is gone before the head comes to the edge again. For the real row this is expected, not proved.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -252,6 +252,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>py/after/after.py</code>; README section 'After the collapse at the left edge'</p>
       </div>
       <div class="card">
+        <h3>The erased gaps turn into new stocks</h3>
+        <p>The run with the real block lengths was followed for about 60 digits of the old row. By then the erased gaps have left seven new stocks. The first has 4,043,944,235,002,553,696,744 words, the largest about 2&middot;10<sup>31</sup>. The first stock of the machine had 6,291,404. The live counter stands right of the newest stock.</p>
+        <p class="where"><code>py/after/after.py stocks 452211 260</code>; README section 'The next visit to the left edge comes after the old row is gone'</p>
+      </div>
+      <div class="card">
         <h3>No halt in the first 10<sup>9</sup> steps</h3>
         <p>The C simulator <code>tools/c/triage.c</code> runs 10<sup>9</sup> steps without a halt; at the end 48,282 cells have been visited and 37,278 of them hold a 1.</p>
         <p class="where"><code>holdouts/triage.json</code></p>
@@ -299,6 +304,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     </div>
     <h3><span class="tag t-heur">heuristic</span> Evidence only</h3>
     <div class="cards">
+      <div class="card">
+        <h3>The old row is gone before the next visit to the left edge</h3>
+        <p>Before the head can come to the left edge again, the counter has to use up all new stocks. The second one alone would last for about 10<sup>22</sup> digits, and the old row has 2,386,495. Model rows with one to eight strings K were followed to the end: the whole row is erased each time, without a visit to the edge, and the stocks grow about four times from string to string. So a collapse of this kind seems to end in a larger copy of the same picture. Not proved.</p>
+        <p class="where"><code>py/after/after.py rows</code>; README section 'The next visit to the left edge comes after the old row is gone'</p>
+      </div>
       <div class="card">
         <h3>A counter in the markers</h3>
         <p>The markers between the blocks (such as <code>a^4 u 1^4</code>, <code>a^7</code>, <code>a 1^6 a^4</code>, with a = 10) cycle through a few shapes; the 1 : 4 rates suggest that each marker is a base-4 digit that moves the next block on by one word per cycle.</p>

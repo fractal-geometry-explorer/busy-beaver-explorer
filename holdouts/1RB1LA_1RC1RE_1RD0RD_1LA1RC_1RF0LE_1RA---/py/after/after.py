@@ -3,6 +3,9 @@
   python3 after.py 453893 300              the real row, up to the first string (80 s)
   python3 after.py 453137 300              the real row, up to the next string of this kind
   python3 after.py compare 454206 454188 454156   small rows, by jumps and cell by cell
+  python3 after.py rows 60,240,960 60      small rows with one string K before each block of so many words, by jumps
+                                           (and cell by cell if they are short): exit state, visits, stocks
+  python3 after.py stocks 452211 200       the real row, up to a string about 100 digits out: the large stocks as they appear
 
 The files <i>.txt hold the row next to the left edge as the simulator of lean/Chain.lean has it after i moves (dump.lean writes them):
 `u n` and `w n` are runs of words, `l ...` are plain cells, nearest to the head first; the part right of it is left out.
@@ -298,10 +301,30 @@ def compare(f):
     r,B=collapse_start(p); y=way_back(r,B,60,0); t=''.join(W*c for W,c in r.s.L).lstrip('0')
     o=subprocess.run([x,os.path.join(d,'in')],capture_output=True,text=True).stdout.split('\n'); u=o[2].lstrip('0')
     print(f,'jumps:',e(r.trips),'packets, out in',y[0],'| cells:',o[0]+',','out in',o[1],'|','same tape' if t.endswith(u) and o[1][0]==y[0] else 'DIFFERENT')
+def stocks(S): return [int(x)+8 for (s,m),E in S for (j,p),x in zip(m,E) if p==8 and s[j-p:j] in '10101011'*2]
+def model(ns,wall):
+    """a row of blocks of ns words at the real left end, with a string K in front of each"""
+    from collapse import cells,STRINGS
+    T=load(os.path.join(HERE,'454206.txt')); K=cells(STRINGS['K'])+U+cells('a 1^6 a u 1^4'); c=''.join(W*k for W,k in T)+''.join(K+U*n for n in ns)
+    d=tempfile.mkdtemp(); f=os.path.join(d,'row.txt'); open(f,'w').write('row\nl '+c[::-1])
+    r,B=collapse_start(f); y=way_back(r,B,wall,0); S,_=segs([(W,k) for W,k in r.s.L])
+    print(','.join(map(str,ns))+':',e(r.trips),'packets, region',e(B),'cells, out in',y[0],'after',len(MN)-1,'new leftmost cells, stocks',stocks(S),flush=True)
+    if B<70000:
+        t=''.join(W*k for W,k in r.s.L).lstrip('0'); x=os.path.join(d,'cells'); subprocess.run(['cc','-O3','-o',x,os.path.join(HERE,'cells.c')],check=True)
+        open(os.path.join(d,'in'),'w').write(c+'1011111111'); o=subprocess.run([x,os.path.join(d,'in')],capture_output=True,text=True).stdout.split('\n'); u=o[2].lstrip('0')
+        print('  cell by cell:',o[1],'|','same tape' if t.endswith(u) and o[1][0]==y[0] else 'DIFFERENT')
+def watch(f,wall):
+    r,B=collapse_start(os.path.join(HERE,f+'.txt')); ck=r.ck; old=[None]
+    def ck2(z):
+        ck(z); x=[k for k in stocks(getattr(r,'S',[])) if k>10**12]
+        if x and x!=old[0]: old[0]=x; print(len(r.B),'blocks, stocks',*x,flush=True)
+    r.ck=ck2; print(way_back(r,B,wall,0)[0],'new leftmost cells:',[p for p,_,_ in MN[1:20]])
 if __name__=='__main__':
     a=sys.argv[1:]
     if a[0]=='compare':
         for f in a[1:]: compare(f)
+    elif a[0]=='rows': model([int(x) for x in a[1].split(',')],float(a[2]))
+    elif a[0]=='stocks': watch(a[1],float(a[2]))
     else:
         t0=time.time(); r,B=collapse_start(os.path.join(HERE,a[0]+'.txt')); print('collapse after',e(r.trips),'packets; region',e(B),'cells; %.0f s'%(time.time()-t0),flush=True)
         x=way_back(r,B,float(a[1])); print('head leaves the region in',x[0],'after %.0f s'%x[2],'| new leftmost cells:',[(p,q) for p,q,_ in MN[1:20]])

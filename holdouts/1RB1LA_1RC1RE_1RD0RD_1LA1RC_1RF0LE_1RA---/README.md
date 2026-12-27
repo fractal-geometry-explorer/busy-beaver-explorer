@@ -256,8 +256,40 @@ is erased piece by piece from the left.
 *Checks.* `after.py compare` runs small rows of the same kind both by jumps and cell by cell: same tape, same state (three rows, up to 21,839,688,388 steps). The run up to the first K was
 made with two different sets of jump rules and gave the same tape.
 
-**Open.** The new counter lives on a left end of its own. When that is used up the head goes to the left edge again, and the parity can change. Only then can the
-machine halt. When this happens, and how much of the old row is left by then, is not known.
+### The next visit to the left edge comes after the old row is gone (computed, 27 December 2026)
+
+A visit to the left edge can bring the zeros of the old row back to even heights, where the machine can halt. So it matters what is left of the old row by then. The runs below suggest: **nothing**.
+This is not a theorem.
+
+**Every gap turns into a stock.** The counter that fills a gap leaves a run of words w behind it, as the first collapse of the machine did (section "The second counter"). In the real row
+(`py/after/after.py stocks 452211 260`) the counter has left these seven stocks by the time it is about 60 digits out, in words w and from left to right:
+4,043,944,235,002,553,696,744, 80,878,884,700,051,073,938,702, 5,653,843,826,882,716,993,770,149,073, 16,961,531,480,648,150,981,310,446,986, 67,846,125,922,592,603,925,241,788,692, 7,236,920,098,409,877,752,025,790,822,249, 21,710,760,295,229,633,256,077,372,466,495.
+
+The live counter always stands right of the newest stock. To reach the left edge it first has to use up all of them. While it filled the next gaps it took 9 words from the first stock.
+At the usual rate of 11 words for 2 digits the second stock alone lasts for about 1.5*10^22 digits. The old row has 2,386,495.
+
+**Model rows, followed to the end** (`after.py rows`): the real left end, then blocks of 60, 240, 960, ... words with a string K in front of each.
+
+| strings K | packets before the collapse | exit | new left cells after the collapse | stocks |
+|---|---|---|---|---|
+| 1 | 839 | E | 0 | |
+| 2 | 3,932 | E | 0 | |
+| 3 | 16,610 | E | 0 | 223 |
+| 4 | 67,628 | E | 0 | 223, 923 |
+| 5 | 272,006 | E | 0 | 223, 923, 3760 |
+| 6 | 1,089,824 | E | 0 | 223, 923, 3758, 15128 |
+| 7 | 4,361,402 | E | 0 | 223, 923, 3758, 15128, 60631 |
+| 8 | 17,448,020 | E | 0 | 223, 923, 3758, 15128, 60626, 80892, 242636 |
+
+Eight blocks of 30 words give the same picture (208, 818, 3293, 13223, 52961, 70657, 211931). Every string gets a sweep, the whole row is erased, and each gap leaves a stock about four times as long as
+the one before, while the counter needs only a few words per string. The first three rows agree with cell by cell runs (up to 1,639,187,112 steps, same tape).
+
+**What this means.** When the whole row is erased the head is back on blank tape on the right, with a new counter that lives on a chain of far larger stocks. That is the position after the first collapse again, and
+by `safe_return` it cannot halt before the next visit to the left edge. So each collapse with an odd number of new left cells seems to end in a larger copy of the same picture. With an even number the
+head comes back in D and the old row goes on as before.
+
+**Open.** A proof needs the stocks for every row the machine can have, not only for these; `lean/AnyStock.lean` has the rounds that eat a stock, but nothing yet about the way a gap turns into one. The real
+row was followed for about 60 of its 2,386,495 digits, not to its end. Rows with a short gap at the left edge behave differently: there the head comes to the edge many times, and random rows do halt (section "What a halt needs").
 
 ## The second counter (24 December 2026)
 
@@ -798,7 +830,8 @@ transition is F reading 1: the machine halts exactly when A reads a 0 that is fo
 * The end of a stock: proved for every length of the stock and the block, with the string `XL 0` left of the stock; the rounds are proved for any string.
   The whole chain of the real run is followed to the left edge by a simulator proved in Lean (`lean/Chain.lean`, `lean/WholeRun.lean`).
   The collapse there is survived (`lean/Survive.lean`), and a second sweep follows it.
-  Next: follow the sweeps until the head comes to the left edge again, and see how many cells it reads there.
+  On model rows the whole old row is erased before the next visit to the left edge; the real row begins the same way.
+  Next: prove that a gap of k words turns into a stock of about k words while the counter takes only a few words from the stock before it.
 * The left end: which left ends halt, collapse or become regular (section "Left ends"). What a full collapse does is
   proved (section "What a collapse does"), also where a string K stops it. The way back over that
   string is proved for all lengths as long as the left part answers (section "The way back over the string"). The run on

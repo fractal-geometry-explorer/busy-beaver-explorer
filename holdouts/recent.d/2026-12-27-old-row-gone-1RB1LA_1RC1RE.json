@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "progress",
+ "title": "1RB1LA_1RC1RE_1RD0RD_1LA1RC_1RF0LE_1RA---: after the collapse the old row turns into new, larger stocks",
+ "text": "After the collapse the machine erases its old row of 2,386,495 digits piece by piece, and every erased piece leaves a new stock. The first has about 4*10^21 words, the largest one seen about 2*10^31, so they last far longer than the rest of the old row. On small model rows the old row is gone before the head comes to the left edge again, and the machine stands there as after its first collapse, only larger. This suggests that it never halts, but it is not proved.",
+ "rests": "computed with the real block lengths for about 60 digits, and to the end on nine model rows (three of them checked cell by cell); not proved",
+ "machines": [
+  "1RB1LA_1RC1RE_1RD0RD_1LA1RC_1RF0LE_1RA---"
+ ]
+}
