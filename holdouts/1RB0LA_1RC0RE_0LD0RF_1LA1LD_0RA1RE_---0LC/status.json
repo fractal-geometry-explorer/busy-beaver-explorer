@@ -17,14 +17,14 @@
  "halting_odds": {
   "asof": "27 December 2026",
   "log10_p_ever": 0,
-  "p_ever": "about 1 if the digits of the counters behave like random digits (about 2*10^-9 per level)",
-  "p_hunt": "about 10^-9: 100 times the compute reaches one or two more levels",
-  "outlook": "probably-halts-unreachable",
-  "route": "neither",
+  "p_ever": "about 1 if the digits of the counters behave like random digits (about 6*10^-9 per level, a level S and the next one counted together)",
+  "p_hunt": "about 0.06 per machine for the 10^7 levels run (110 minutes); about 0.5 for 1.2*10^8 levels, about 9 days on 4 cores",
+  "outlook": "probably-halts-reachable",
+  "route": "hunt",
   "target": "coin",
-  "model": "The run is a sequence of levels, most of them a few times as long as the one before. 7% of the levels are counters whose digits decide the next tail. The tail B(u) = 1001111011110 (111100)^u 1111000111 halts for every u >= 17 tried, and random digits give u >= 17 with a chance of about 3*10^-8.",
-  "proof": "If the model is right the machine halts, so no non-halting proof exists, and the halt is far beyond any computation. A level of the run's form does halt (Lean), so no invariant shared by all levels can prove non-halting.",
-  "basis": "Claims 'A level that halts' and 'How often a counter level leads to a halt'; the chance is extrapolated from 3,369 samples with u <= 11, so it may be off by a factor of about 3.",
+  "model": "The run is a sequence of levels, most of them a few times as long as the one before. 7% of the levels are counters whose digits decide the next tail. The tail B(u) = 1001111011110 (111100)^u 1111000111 halts for every u >= 17 tried, and random digits give u >= 17 with a chance of about 4*10^-8 (measured on 7*10^9 random digits).",
+  "proof": "If the model is right the machine halts, so no non-halting proof exists, and the halt is some 10^8 levels away. A level of the run's form does halt (Lean), so no invariant shared by all levels can prove non-halting.",
+  "basis": "Claims 'A level that halts' and 'How often a counter level leads to a halt'; the chance is measured on 7*10^9 random digits, each position taken as a possible end of the counter.",
   "confidence": "low"
  },
  "claims": [
@@ -163,8 +163,14 @@
   {
    "level": "heuristic",
    "title": "How often a counter level leads to a halt",
-   "text": "With random digits the tail with u units comes about five times less often for every two more units; u &ge; 17 has a chance of about 3&middot;10<sup>-8</sup> per counter level, about 2&middot;10<sup>-9</sup> per level.",
+   "text": "With random digits the tail with u units comes about five times less often for every two more units; u &ge; 17 has a chance of about 3&middot;10<sup>-8</sup> per counter level, about 2&middot;10<sup>-9</sup> per level. Measured later on 7&middot;10<sup>9</sup> random digits: 4&middot;10<sup>-8</sup>, or 6&middot;10<sup>-9</sup> per level when a level S and the next one count as one.",
    "where": "<code>holdouts/1RB0RE_0LC0RF_1LD1LC_1RA0LD_0RD1RE_---0LB/LEVELS.md</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "No halt in the first 10<sup>15,500,000</sup> steps",
+   "text": "An exact program follows the levels with the block length b as a whole number of any size; at a counter level it reads the binary digits of b once. It did 10,841,953 levels (3,090,322 counters) without a halt, and b then has 25,902,016 binary digits. Its levels agree with plain simulation from random starts, and it notices a level that is known to halt.",
+   "where": "<code>holdouts/1RB0RE_0LC0RF_1LD1LC_1RA0LD_0RD1RE_---0LB/c/hunt.cpp</code>, <code>holdouts/1RB0RE_0LC0RF_1LD1LC_1RA0LD_0RD1RE_---0LB/LEVELS.md</code>"
   },
   {
    "level": "trusted",
@@ -183,7 +189,8 @@
   "python3 holdouts/1RB0LA_1RC0RE_0LD0RF_1LA1LD_0RA1RE_---0LC/py/closure/epochmap.py classes        # about 1 minute",
   "python3 holdouts/1RB0LA_1RC0RE_0LD0RF_1LA1LD_0RA1RE_---0LC/py/closure/epochmap.py validate holdouts/1RB0LA_1RC0RE_0LD0RF_1LA1LD_0RA1RE_---0LC/py/closure/epoch_classes.json   # about 5 minutes",
   "python3 holdouts/1RB0LA_1RC0RE_0LD0RF_1LA1LD_0RA1RE_---0LC/py/closure/epochmap.py s1 400",
-  "python3 holdouts/1RB0LA_1RC0RE_0LD0RF_1LA1LD_0RA1RE_---0LC/py/closure/epochmap.py unwind 2 200 12"
+  "python3 holdouts/1RB0LA_1RC0RE_0LD0RF_1LA1LD_0RA1RE_---0LC/py/closure/epochmap.py unwind 2 200 12",
+  "g++ -O3 -std=c++20 -march=native -pthread -o hunt holdouts/1RB0RE_0LC0RF_1LD1LC_1RA0LD_0RD1RE_---0LB/c/hunt.cpp -lgmpxx -lgmp && ./hunt check   # the levels against plain simulation, 1 minute, 10 GB, AVX-512"
  ],
  "explainer": {
   "lede": "Nobody knows. Started on a blank tape, this machine builds its tape out of 5-cell and 3-cell blocks, in epochs that each begin with one long reservoir and a short tail. For seven of the eight tails seen so far the next epoch is known for every size. The eighth makes the machine count in binary, and what it does with the number afterwards is the open part.",
@@ -309,7 +316,7 @@
    }
   ]
  },
- "summary": "Bouncer in epochs A> (01111)^n S. For seven of eight tails the next epoch is known for every n (28 classes mod 4, n' = 8n + c or 9n/2 + c, none halts; symbolic run, not Lean). The tail S1 starts an epoch with a binary counter of about log n digits whose outcome depends on the digits: open. Accelerated run: no halt in 5.52e10 steps. A rare outcome of the counter levels leads to a halt (about 2e-9 per level with random digits), so it probably halts, far out of reach.",
+ "summary": "Bouncer in epochs A> (01111)^n S. For seven of eight tails the next epoch is known for every n (28 classes mod 4, n' = 8n + c or 9n/2 + c, none halts; symbolic run, not Lean). The tail S1 starts an epoch with a binary counter of about log n digits whose outcome depends on the digits: open. Accelerated run: no halt in 5.52e10 steps. A rare outcome of the counter levels leads to a halt (about 2e-9 per level with random digits), so it probably halts, and a halt is within reach of a long hunt. The levels can now be followed exactly: none of the first 10.8 million halts.",
  "family": "epochs with a reservoir; seven tails settled by classes mod 4, the eighth (S1) runs a binary counter",
  "decision": "open"
 }

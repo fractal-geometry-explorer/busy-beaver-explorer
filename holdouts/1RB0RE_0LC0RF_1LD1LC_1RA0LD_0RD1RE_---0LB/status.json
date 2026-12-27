@@ -2,7 +2,7 @@
  "generated": false,
  "group": "G09",
  "family": "level machine with a binary counter (nested drain/copy)",
- "summary": "Works in levels: a block (10111)^b is moved word by word to the left end, drained, and recycled as the next block, 2 to 6.6 times as long. For the four short tails the level map is exact (b' = (9b+c)/2 with the next tail chosen by b mod 4; proved visit by visit in Lean, composed symbolically for all b). Other levels count in binary between the blocks, and the next level then depends on the digits. No growth cycle; no halt in 5.6e15 steps (12 levels); open. A rare outcome of the counter levels leads to a halt (about 2e-9 per level with random digits), so it probably halts, far out of reach.",
+ "summary": "Works in levels: a block (10111)^b is moved word by word to the left end, drained, and recycled as the next block, 2 to 6.6 times as long. For the four short tails the level map is exact (b' = (9b+c)/2 with the next tail chosen by b mod 4; proved visit by visit in Lean, composed symbolically for all b). Other levels count in binary between the blocks, and the next level then depends on the digits. No growth cycle; no halt in 5.6e15 steps (12 levels); open. A rare outcome of the counter levels leads to a halt (about 2e-9 per level with random digits), so it probably halts, and a halt is within reach of a long hunt. The levels can now be followed exactly: none of the first 10.2 million halts.",
  "decision": "open",
  "title": "What is known about 1RB0RE_0LC0RF_1LD1LC_1RA0LD_0RD1RE_---0LB",
  "description": "Proof status of the six-state BB(6) holdout 1RB0RE_0LC0RF_1LD1LC_1RA0LD_0RD1RE_---0LB.",
@@ -20,14 +20,14 @@
  "halting_odds": {
   "asof": "27 December 2026",
   "log10_p_ever": 0,
-  "p_ever": "about 1 if the digits of the counters behave like random digits (about 2*10^-9 per level)",
-  "p_hunt": "about 10^-9: 100 times the compute reaches one or two more levels",
-  "outlook": "probably-halts-unreachable",
-  "route": "neither",
+  "p_ever": "about 1 if the digits of the counters behave like random digits (about 6*10^-9 per level, a level S and the next one counted together)",
+  "p_hunt": "about 0.06 per machine for the 10^7 levels run (110 minutes); about 0.5 for 1.2*10^8 levels, about 9 days on 4 cores",
+  "outlook": "probably-halts-reachable",
+  "route": "hunt",
   "target": "coin",
-  "model": "The run is a sequence of levels, most of them a few times as long as the one before. 7% of the levels are counters whose digits decide the next tail. The tail B(u) = 1001111011110 (111100)^u 1111000111 halts for every u >= 17 tried, and random digits give u >= 17 with a chance of about 3*10^-8.",
-  "proof": "If the model is right the machine halts, so no non-halting proof exists, and the halt is far beyond any computation. A level of the run's form does halt (Lean), so no invariant shared by all levels can prove non-halting.",
-  "basis": "Claims 'A level that halts' and 'How often a counter level leads to a halt'; the chance is extrapolated from 3,369 samples with u <= 11, so it may be off by a factor of about 3.",
+  "model": "The run is a sequence of levels, most of them a few times as long as the one before. 7% of the levels are counters whose digits decide the next tail. The tail B(u) = 1001111011110 (111100)^u 1111000111 halts for every u >= 17 tried, and random digits give u >= 17 with a chance of about 4*10^-8 (measured on 7*10^9 random digits).",
+  "proof": "If the model is right the machine halts, so no non-halting proof exists, and the halt is some 10^8 levels away. A level of the run's form does halt (Lean), so no invariant shared by all levels can prove non-halting.",
+  "basis": "Claims 'A level that halts' and 'How often a counter level leads to a halt'; the chance is measured on 7*10^9 random digits, each position taken as a possible end of the counter.",
   "confidence": "low"
  },
  "claims": [
@@ -166,8 +166,14 @@
   {
    "level": "heuristic",
    "title": "How often a counter level leads to a halt",
-   "text": "With random digits the tail with u units comes about five times less often for every two more units; u &ge; 17 has a chance of about 3&middot;10<sup>-8</sup> per counter level, about 2&middot;10<sup>-9</sup> per level.",
+   "text": "With random digits the tail with u units comes about five times less often for every two more units; u &ge; 17 has a chance of about 3&middot;10<sup>-8</sup> per counter level, about 2&middot;10<sup>-9</sup> per level. Measured later on 7&middot;10<sup>9</sup> random digits: 4&middot;10<sup>-8</sup>, or 6&middot;10<sup>-9</sup> per level when a level S and the next one count as one.",
    "where": "<code>holdouts/1RB0RE_0LC0RF_1LD1LC_1RA0LD_0RD1RE_---0LB/LEVELS.md</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "No halt in the first 10<sup>14,700,000</sup> steps",
+   "text": "An exact program follows the levels with the block length b as a whole number of any size; at a counter level it reads the binary digits of b once. It did 10,241,611 levels (2,919,400 counters) without a halt, and b then has 24,470,208 binary digits. Its levels agree with plain simulation from random starts, and it notices a level that is known to halt.",
+   "where": "<code>holdouts/1RB0RE_0LC0RF_1LD1LC_1RA0LD_0RD1RE_---0LB/c/hunt.cpp</code>, <code>holdouts/1RB0RE_0LC0RF_1LD1LC_1RA0LD_0RD1RE_---0LB/LEVELS.md</code>"
   },
   {
    "level": "trusted",
@@ -185,7 +191,8 @@
   "python3 holdouts/1RB0RE_0LC0RF_1LD1LC_1RA0LD_0RD1RE_---0LB/py/closure.py 300   # 91 cases pass, 2 fail, NOT CLOSED (about 1 min)",
   "python3 holdouts/1RB0RE_0LC0RF_1LD1LC_1RA0LD_0RD1RE_---0LB/py/cmpc.py 50000000000   # EQUAL (about 4 min)",
   "g++ -O2 -o hsim2 holdouts/1RB0RE_0LC0RF_1LD1LC_1RA0LD_0RD1RE_---0LB/c/hsim2.cpp && LEVELS=1 ./hsim2 1RB0RE_0LC0RF_1LD1LC_1RA0LD_0RD1RE_---0LB 30 6000000000000000 540 100",
-  "gcc -O2 -o triage tools/c/triage.c && ./triage 1RB0RE_0LC0RF_1LD1LC_1RA0LD_0RD1RE_---0LB 1000000000"
+  "gcc -O2 -o triage tools/c/triage.c && ./triage 1RB0RE_0LC0RF_1LD1LC_1RA0LD_0RD1RE_---0LB 1000000000",
+  "g++ -O3 -std=c++20 -march=native -pthread -o hunt holdouts/1RB0RE_0LC0RF_1LD1LC_1RA0LD_0RD1RE_---0LB/c/hunt.cpp -lgmpxx -lgmp && ./hunt check   # the levels against plain simulation, 1 minute, 10 GB, AVX-512"
  ],
  "explainer": {
   "lede": "Nobody knows yet. This machine works in levels: it moves a long block of the tape to the left one word at a time, drains what it built, and starts again with a block 2 to 6.6 times as long. Most levels follow an exact formula; some contain a binary counter and are not understood.",

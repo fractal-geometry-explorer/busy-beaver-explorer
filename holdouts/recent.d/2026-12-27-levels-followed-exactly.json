@@ -1,0 +1,13 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "structure",
+ "title": "Ten million levels at a time: a halt hunt for three machines",
+ "text": "Three open machines share one table and work in levels, each a few times as long as the one before. Only about a dozen levels had been run. The next level can be computed from the binary digits of the block length, so the levels can be followed exactly: 32 million of them in all, no halt, more than 10^14,700,000 steps each. With random digits a level would lead to a halt with a chance of about 6 in 10^9, so all three probably halt.",
+ "rests": "an exact program compared with plain simulation, not Lean; the chance is a model",
+ "machines": [
+  "1RB0RE_0LC0RF_1LD1LC_1RA0LD_0RD1RE_---0LB",
+  "1RB1RA_1LC0RB_1LE0LD_0LB1LD_0RA0LF_---0RE",
+  "1RB0LA_1RC0RE_0LD0RF_1LA1LD_0RA1RE_---0LC"
+ ]
+}

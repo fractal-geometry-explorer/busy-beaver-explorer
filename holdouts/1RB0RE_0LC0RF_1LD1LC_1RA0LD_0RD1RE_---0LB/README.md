@@ -165,8 +165,14 @@ holdouts/1RB0RE_0LC0RF_1LD1LC_1RA0LD_0RD1RE_---0LB/lean/check_big.sh      # 4 s
 
 The counter levels are decoded, for this machine and the two others with its table: the next tail can be computed for a counter of any length. One rare
 outcome, the tail `1001111011110 (111100)^17 1111000111`, leads to a halt (Lean, `native_decide`), and a 38-digit counter that
-produces it is known. With random digits the chance is about 2·10^-9 per level, so the machine probably halts, far beyond any
-computation; this is a model, not a proof. Details and program: [`LEVELS.md`](LEVELS.md).
+produces it is known. With random digits the chance is about 2·10^-9 per level, so the machine probably halts; this is a model, not a proof. Details and program: [`LEVELS.md`](LEVELS.md).
+
+## 10.2 million levels, no halt (27 December 2026)
+
+The levels can be followed without running them, with b as an exact number: a counter level needs one read through the binary
+digits of b. [`hunt.cpp`](c/hunt.cpp) did 10,241,611 levels from blank tape in 110 minutes, 2,919,400 of them counters. At the end b has 24,470,208 binary
+digits, so there is no halt in the first 10^14,700,000 steps (trusted code, not Lean). The chance of a halt was about 6·10^-9 per level, some
+6 in 100 for the whole run. Method, tests and limits: [`LEVELS.md`](LEVELS.md).
 
 ## Check
 

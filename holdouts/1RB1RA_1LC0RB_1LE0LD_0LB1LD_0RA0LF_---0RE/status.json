@@ -2,7 +2,7 @@
  "generated": false,
  "group": "G09",
  "family": "nested drain/copy counter",
- "summary": "A nested drain/copy counter: levels (b, tail) with b -> about 4.5b, 8b or 2b by residue classes (symbolic level map, no halting case), but two level types run a counter whose outcome depends on the digits of a block length; no halt in 1.6e15 steps. A rare outcome of the counter levels leads to a halt (about 2e-9 per level with random digits), so it probably halts, far out of reach.",
+ "summary": "A nested drain/copy counter: levels (b, tail) with b -> about 4.5b, 8b or 2b by residue classes (symbolic level map, no halting case), but two level types run a counter whose outcome depends on the digits of a block length; no halt in 1.6e15 steps. A rare outcome of the counter levels leads to a halt (about 2e-9 per level with random digits), so it probably halts, and a halt is within reach of a long hunt. The levels can now be followed exactly: none of the first 10.9 million halts.",
  "decision": "open",
  "title": "What is known about 1RB1RA_1LC0RB_1LE0LD_0LB1LD_0RA0LF_---0RE",
  "description": "Proof status of the six-state BB(6) holdout 1RB1RA_1LC0RB_1LE0LD_0LB1LD_0RA0LF_---0RE.",
@@ -20,14 +20,14 @@
  "halting_odds": {
   "asof": "27 December 2026",
   "log10_p_ever": 0,
-  "p_ever": "about 1 if the digits of the counters behave like random digits (about 2*10^-9 per level)",
-  "p_hunt": "about 10^-9: 100 times the compute reaches one or two more levels",
-  "outlook": "probably-halts-unreachable",
-  "route": "neither",
+  "p_ever": "about 1 if the digits of the counters behave like random digits (about 6*10^-9 per level, a level S and the next one counted together)",
+  "p_hunt": "about 0.06 per machine for the 10^7 levels run (110 minutes); about 0.5 for 1.2*10^8 levels, about 9 days on 4 cores",
+  "outlook": "probably-halts-reachable",
+  "route": "hunt",
   "target": "coin",
-  "model": "The run is a sequence of levels, most of them a few times as long as the one before. 7% of the levels are counters whose digits decide the next tail. The tail B(u) = 1001111011110 (111100)^u 1111000111 halts for every u >= 17 tried, and random digits give u >= 17 with a chance of about 3*10^-8.",
-  "proof": "If the model is right the machine halts, so no non-halting proof exists, and the halt is far beyond any computation. A level of the run's form does halt (Lean), so no invariant shared by all levels can prove non-halting.",
-  "basis": "Claims 'A level that halts' and 'How often a counter level leads to a halt'; the chance is extrapolated from 3,369 samples with u <= 11, so it may be off by a factor of about 3.",
+  "model": "The run is a sequence of levels, most of them a few times as long as the one before. 7% of the levels are counters whose digits decide the next tail. The tail B(u) = 1001111011110 (111100)^u 1111000111 halts for every u >= 17 tried, and random digits give u >= 17 with a chance of about 4*10^-8 (measured on 7*10^9 random digits).",
+  "proof": "If the model is right the machine halts, so no non-halting proof exists, and the halt is some 10^8 levels away. A level of the run's form does halt (Lean), so no invariant shared by all levels can prove non-halting.",
+  "basis": "Claims 'A level that halts' and 'How often a counter level leads to a halt'; the chance is measured on 7*10^9 random digits, each position taken as a possible end of the counter.",
   "confidence": "low"
  },
  "claims": [
@@ -160,8 +160,14 @@
   {
    "level": "heuristic",
    "title": "How often a counter level leads to a halt",
-   "text": "With random digits the tail with u units comes about five times less often for every two more units; u &ge; 17 has a chance of about 3&middot;10<sup>-8</sup> per counter level, about 2&middot;10<sup>-9</sup> per level.",
+   "text": "With random digits the tail with u units comes about five times less often for every two more units; u &ge; 17 has a chance of about 3&middot;10<sup>-8</sup> per counter level, about 2&middot;10<sup>-9</sup> per level. Measured later on 7&middot;10<sup>9</sup> random digits: 4&middot;10<sup>-8</sup>, or 6&middot;10<sup>-9</sup> per level when a level S and the next one count as one.",
    "where": "<code>holdouts/1RB0RE_0LC0RF_1LD1LC_1RA0LD_0RD1RE_---0LB/LEVELS.md</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "No halt in the first 10<sup>15,700,000</sup> steps",
+   "text": "An exact program follows the levels with the block length b as a whole number of any size; at a counter level it reads the binary digits of b once. It did 10,941,086 levels (3,117,977 counters) without a halt, and b then has 26,138,176 binary digits. Its levels agree with plain simulation from random starts, and it notices a level that is known to halt.",
+   "where": "<code>holdouts/1RB0RE_0LC0RF_1LD1LC_1RA0LD_0RD1RE_---0LB/c/hunt.cpp</code>, <code>holdouts/1RB0RE_0LC0RF_1LD1LC_1RA0LD_0RD1RE_---0LB/LEVELS.md</code>"
   },
   {
    "level": "trusted",
@@ -179,7 +185,8 @@
   "gcc -O2 -o ev holdouts/1RB1RA_1LC0RB_1LE0LD_0LB1LD_0RA0LF_---0RE/c/ev.c && ./ev 1RB1RA_1LC0RB_1LE0LD_0LB1LD_0RA0LF_---0RE 2000000000 L B 1 100000 12 | awk 'NR%200==0'",
   "python3 holdouts/1RB1RA_1LC0RB_1LE0LD_0LB1LD_0RA0LF_---0RE/py/cmpc.py 5e10      # hsim2 against plain simulation, cell for cell (about 4 min)",
   "python3 holdouts/1RB1RA_1LC0RB_1LE0LD_0LB1LD_0RA0LF_---0RE/py/closure.py   # level map, about 1 min: 14 types, 89 cases, 2 failed, NOT CLOSED",
-  "python3 holdouts/1RB1RA_1LC0RB_1LE0LD_0LB1LD_0RA0LF_---0RE/py/visits.py    # writes lean/Visits.lean"
+  "python3 holdouts/1RB1RA_1LC0RB_1LE0LD_0LB1LD_0RA0LF_---0RE/py/visits.py    # writes lean/Visits.lean",
+  "g++ -O3 -std=c++20 -march=native -pthread -o hunt holdouts/1RB0RE_0LC0RF_1LD1LC_1RA0LD_0RD1RE_---0LB/c/hunt.cpp -lgmpxx -lgmp && ./hunt check   # the levels against plain simulation, 1 minute, 10 GB, AVX-512"
  ],
  "explainer": {
   "lede": "Nobody knows yet. This machine keeps a few long blocks on its tape and works like a nested counter: it pours blocks of <code>010</code> into one big block of <code>01011</code>, a little per sweep, and each time everything is poured it copies the big block back out as new <code>010</code> blocks, about eight times larger than the last round.",
