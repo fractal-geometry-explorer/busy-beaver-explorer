@@ -10,21 +10,21 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 25 December 2026.",
+ "asof": "Status as of 26 December 2026.",
  "verdict": [
-  "<b>The question is open.</b> After step 731,206 the left end of the tape never moves again; the head bounces between a turning point inside the tape and the right end, and the part right of a small window is carried two cells further on each trip. That part, the stream, is now decoded: it is a word of runs of one to four 1s, and a trip crosses it by 17 rules proved in Lean. In simulation the stream pulls every trip into step, so the head reaches the right end the same way every time (all 51,382 arrivals from step 10<sup>6</sup> to 3&middot;10<sup>9</sup>), and that end is the only place where the machine can halt. What decides the question is the window, which is not decoded."
+  "<b>The question is open, and a halt is very unlikely.</b> Both trips of the head are decoded: the trip right crosses the stream by 17 rules and the trip back crosses the whole tape by 5 more, all proved in Lean, and the trip back turns where the tape stops fitting its words. The stream brings every trip right into step, so the head reaches the right end, the only place where it can halt, the same way every time. A halt needs the small out-of-step stretch after the turn to eat through the whole stream, more than 18,000 cells, while it has never gained more than 109 cells on the right end in the trips since step 10<sup>8</sup>."
  ],
  "halting_odds": {
-  "asof": "8 December 2026",
-  "log10_p_ever": null,
-  "p_ever": "no model yet",
-  "p_hunt": "not estimated (no model)",
-  "outlook": "unknown",
-  "route": "decode",
-  "target": "unknown",
-  "model": "A small window (median about 30 cells) at a drifting turning point rewrites the tape each round trip, with a rigidly shifted stream on its right and a frozen archive on its left; what the window writes and reads back is not decoded, so no random element can be named.",
-  "proof": "No random model yet.",
-  "basis": "status claims 'Only a small window is rewritten' and 'The halting situations' (E>0 0, C>1 0 0, B>x 1 0 0); no halt in 6.77*10^9 accelerated steps",
+  "asof": "26 December 2026",
+  "log10_p_ever": -490,
+  "p_ever": "about 10^-490 (random-walk estimate)",
+  "p_hunt": "negligible",
+  "outlook": "negligible",
+  "route": "proof",
+  "target": "receding",
+  "model": "The window, measured from the right end, is a walk with drift -1.19 cells per trip and standard deviation 6.2; a halt needs it to gain the whole stream, more than 18,000 cells at 3·10^9 steps and growing with the tape.",
+  "proof": "A closed set with exits: anything on the left, a stretch read by the 22 trip rules, the fixed right end. The rules are proved; the left end of the stretch, where the window works, is not yet a regular set.",
+  "basis": "c/activezone.c, every trip to 3·10^9 steps (25,994 trips): smallest stream right of the window 18,152 cells after 10^9 steps, largest gain of the window on the right end since 10^8 steps 109 cells. The number is exp(-2·1.19·18152/6.2²), not a bound.",
   "confidence": "medium"
  },
  "claims": [
@@ -131,9 +131,33 @@
    "where": "<code>py/sync.py</code>"
   },
   {
+   "level": "kernel",
+   "title": "The trip back",
+   "text": "From the right end to its turning point the trip back reads the tape as five kinds of words, right to left, in state D at the first cell of each. All five rules are proved for any tape on either side, one of them for every length of a stretch <code>(10101)<sup>j</sup></code>.",
+   "where": "<code>lean/StreamRules.lean</code> (<code>back_*</code>, written by <code>py/stream_rules.py</code>)"
+  },
+  {
+   "level": "trusted",
+   "title": "The trip back follows its rules to the turn",
+   "text": "At steps 10<sup>7</sup>, 10<sup>8</sup>, 10<sup>9</sup> and 3&middot;10<sup>9</sup> the five rules carry the trip back over the whole stream and window (460 to 9,086 words); it turns within 11 to 59 cells of where the tape stops fitting them. After the turn the trip right fits the 17 stream rules from at most 141 cells on, up to the right end (12 trips from 10<sup>8</sup> to 3.2&middot;10<sup>9</sup> steps).",
+   "where": "<code>c/end_dump.c</code>, <code>py/stream_back.py</code>, <code>py/stream_lock.py</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "The window falls behind",
+   "text": "Over every trip to 3&middot;10<sup>9</sup> steps the stream right of the window never gets shorter than 310, 1,596, 5,967 and 18,152 cells in the four decades from 10<sup>6</sup>; measured from the right end the window moves by &minus;1.19 cells per trip on average, at most +48 in one trip, and has gained at most 109 cells over any stretch of trips since 10<sup>8</sup> steps.",
+   "where": "<code>c/activezone.c</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "Every way into the stream ends soon",
+   "text": "With the stream drawn from its grammar and nothing known on the left, a trip right that enters it at any cell in any state turns back after at most 11 cells, falls into step after at most 17, or halts at once (only from state F on a 0): a finite graph of 735 fronts without a cycle. So an entry costs the stream at most 11 cells; with nothing known about the left, the window could still come back often enough to use it up, so this alone is not a proof.",
+   "where": "<code>py/entry.py</code>"
+  },
+  {
    "level": "open",
    "title": "Does it halt from blank tape?",
-   "text": "Not known. The stream is decoded and protects the right end, the only place where the machine can halt. <b>Next step (25 December 2026).</b> Describe what the window writes into the stream as words of the stream's grammar, handed over in step; with the 17 crossing rules that would give a closed set for everything right of the window.",
+   "text": "Not known. Both trips are decoded and the stream protects the right end, the only place where the machine can halt; a halt needs the window to eat the whole stream, which it falls further behind. <b>Next step (26 December 2026).</b> A closed set with exits: anything on the left, a stretch read by the 22 trip rules, then the fixed right end. The rules are proved; what is missing is a regular description of the stretch's left end, where the window works.",
    "where": ""
   }
  ],
@@ -143,10 +167,11 @@
   "gcc -O2 -o arrivals holdouts/1RB1LD_1RC0RC_1LD0RE_0LB0LA_0RF1LA_---1RC/c/arrivals.c && ./arrivals 1RB1LD_1RC0RC_1LD0RE_0LB0LA_0RF1LA_---1RC 120000000 1000 -1000 100000000 | python3 holdouts/1RB1LD_1RC0RC_1LD0RE_0LB0LA_0RF1LA_---1RC/py/check_translation.py",
   "python3 holdouts/1RB1LD_1RC0RC_1LD0RE_0LB0LA_0RF1LA_---1RC/py/stream_rules.py > holdouts/1RB1LD_1RC0RC_1LD0RE_0LB0LA_0RF1LA_---1RC/lean/StreamRules.lean",
   "gcc -O2 -o stream_dump holdouts/1RB1LD_1RC0RC_1LD0RE_0LB0LA_0RF1LA_---1RC/c/stream_dump.c && ./stream_dump 1RB1LD_1RC0RC_1LD0RE_0LB0LA_0RF1LA_---1RC 1e9 12000 | python3 holdouts/1RB1LD_1RC0RC_1LD0RE_0LB0LA_0RF1LA_---1RC/py/stream.py",
-  "gcc -O2 -o right_end holdouts/1RB1LD_1RC0RC_1LD0RE_0LB0LA_0RF1LA_---1RC/c/right_end.c && ./right_end 1RB1LD_1RC0RC_1LD0RE_0LB0LA_0RF1LA_---1RC 3e9 1e6 100"
+  "gcc -O2 -o right_end holdouts/1RB1LD_1RC0RC_1LD0RE_0LB0LA_0RF1LA_---1RC/c/right_end.c && ./right_end 1RB1LD_1RC0RC_1LD0RE_0LB0LA_0RF1LA_---1RC 3e9 1e6 100",
+  "gcc -O2 -o end_dump holdouts/1RB1LD_1RC0RC_1LD0RE_0LB0LA_0RF1LA_---1RC/c/end_dump.c && ./end_dump 1RB1LD_1RC0RC_1LD0RE_0LB0LA_0RF1LA_---1RC 1e9 | python3 holdouts/1RB1LD_1RC0RC_1LD0RE_0LB0LA_0RF1LA_---1RC/py/stream_back.py && ./end_dump 1RB1LD_1RC0RC_1LD0RE_0LB0LA_0RF1LA_---1RC 1e9 | python3 holdouts/1RB1LD_1RC0RC_1LD0RE_0LB0LA_0RF1LA_---1RC/py/stream_lock.py"
  ],
  "explainer": {
-  "lede": "Nobody knows. This machine only ever rewrites a few dozen cells at a time, at one wandering spot; left of it the tape lies untouched, right of it everything slides two cells per round trip. This page runs it in your browser. The stream that it carries away is now decoded, and it brings the head to the right end the same way every time.",
+  "lede": "Nobody knows. This machine only ever rewrites a few dozen cells at a time, at one wandering spot; left of it the tape lies untouched, right of it everything slides two cells per round trip. This page runs it in your browser. The stream that it carries away is now decoded, and it brings the head to the right end the same way every time. Since 26 December the trip back is decoded too, and the window is a short out-of-step stretch that keeps falling behind.",
   "facts": [
    {
     "level": "kernel",
@@ -230,6 +255,15 @@
     ]
    },
    {
+    "id": "trip-back",
+    "eyebrow": "Decoded 26 December 2026",
+    "heading": "The trip back, and why the window cannot win",
+    "html": [
+     "<p>The trip back is just as simple. From the right end it reads the tape as five kinds of words, right to left, and Lean proves all five rules. It turns at the first place where the tape no longer fits these words. After the turn, the trip right is out of step for a few dozen cells, at most 141 in the trips checked, and then follows the stream's rules to the right end. That short out-of-step stretch is the whole of the mysterious window.</p>",
+     "<p>For a halt the window would have to eat its way through the whole stream to the right end. But measured from the right end the window falls back by about 1.2 cells per trip, and since step 10<sup>8</sup> it has never gained more than 109 cells, against a stream of more than 18,000 cells that keeps growing. A halt is very unlikely. A proof would need the window's end of the stream as a regular set.</p>"
+    ]
+   },
+   {
     "id": "growth",
     "eyebrow": "Measurements",
     "heading": "Both parts grow",
@@ -248,7 +282,7 @@
     "eyebrow": "Where it gets hard",
     "heading": "What would decide it",
     "html": [
-     "<p>The conveyor is harmless: the stream is only copied. Everything rests on the generator, and the machine halts only when E reads 0 with a 0 to its right. A next step would be the transducer of one sweep across the stream, as rules on short words, proved in Lean. Then one could study the generator as a map from one round trip to the next.</p>"
+     "<p><b>Next step (26 December 2026).</b> Both trips are decoded. What is missing is a closed set with exits: anything on the left, a stretch read by the 22 rules, then the fixed right end. The rules are proved; the stretch's left end, where the window works, still has to be written as a regular set.</p>"
     ]
    },
    {
@@ -264,7 +298,7 @@
    }
   ]
  },
- "summary": "A small chaotic window writes a stream that each trip carries two cells right. The stream is decoded (runs of one to four 1s, 17 crossing rules proved in Lean) and brings every trip to the right end in the same way, the only place where it can halt. The window is not decoded.",
+ "summary": "Both trips are decoded (22 word rules proved in Lean). The stream protects the right end, the only place where the machine can halt; a halt needs the short out-of-step window to eat through the whole stream, which recedes as the tape grows.",
  "family": "small active window between an untouched archive and a rigidly translated stream (F08)",
  "decision": "open"
 }

@@ -5,10 +5,16 @@ visits still to be made to `rest`, which is in step (W) or behind an extra 0 (Z)
 A digit divides n by 3, a separator doubles it.  The program stops (`Stop`) where the machine may leave cells out of step:
 at a digit 1 with no visits left behind an extra 1 or 10, and at a digit 0 or 1 with none left behind an extra 0.
 
+A stop needs one of a few digit strings (`stops`; proved in tools/lean/TM/FrontStop.lean, `shape` compares).
+
 usage: python3 -m bbtools.tokens check [MACHINE]       against bbtools.push: 5,000 random words each, stops included
+       python3 -m bbtools.tokens shape MACHINE DIGITS  every word of up to DIGITS digits: which stop? (6: seconds)
+       python3 -m bbtools.tokens tail MACHINE ROUNDS   how close the rounds come to a stop in the digits behind the last separator
        python3 -m bbtools.tokens run MACHINE ROUNDS    1500 rounds: about half a minute
 """
+import itertools
 import random
+import re
 import sys
 
 from bbtools import push
@@ -200,6 +206,61 @@ def rounds(name, k):
         yield path
 
 
+# table -> what can stand behind the digit 1 in the middle of a string that stops
+MIDDLE = {'rule_a': '[02]*1', 'rule_b': '', 'rule_c': '2', 'rule_d': '2', 'rule_e': '1?', 'rule_f': '1*2', 'rule_g': '0*1'}
+
+
+def stops(name):
+    """The digit strings (lowest digit first) at whose end the program can stop: 0s, a middle piece, 2s, a 0 or 1."""
+    return re.compile('0*(?:1%s)?2*[01]' % MIDDLE[ONE[name].__qualname__.split('.')[0]])
+
+
+def shape(name, digits):
+    """Every word of up to `digits` digits and every number of visits: does each stop fit `stops` and the bounds?"""
+    pattern, found = stops(name), 0
+    for size in range(1, digits + 1):
+        for word in itertools.product((0, 1, 2), repeat=size):
+            s = ''.join(map(str, word))
+            ends = [k for k in range(size) if pattern.fullmatch(s, 0, k + 1)]
+            for n in range(3 ** size + 2):
+                try:
+                    visits(name, word, n)
+                except Stop:
+                    found += 1
+                    assert any(n < 3 ** k for k in ends), (name, s, n)
+                    assert word[-1] != 2 or 9 * n < 3 ** size, (name, s, n)
+    print('%s: %d stops, all at one of the strings and with few enough visits' % (name, found))
+
+
+def spare(mode, n, size):
+    """How many times more visits arrive at `size` digits than a stop there allows (Stops.few and Stops.few')."""
+    return n * 9 / 3 ** size if mode == 'F' else (n + 1) * 9 / (2 * 3 ** size)
+
+
+def tail(name, k):
+    """The digits behind the last separator: how many visits arrive there, how many of the digits does the front pass?"""
+    word, far, least, before, size, reached = read(push.TABLES[name][3]), 0, [], [], 0, 0
+    for r in range(1, k + 1):
+        old = word
+        word, path = visits(name, old, 1)
+        if r <= 50:
+            continue
+        at = len(old) - old[::-1].index(S)
+        size = len(old) - at
+        assert old[-1] == 2, (name, r)
+        out = [(i, mode, n) for i, mode, n, _ in path if mode != 'W']
+        inside = [x for x in out if x[0] >= at]
+        before += [n for i, _, n in out if at > i > at // 2]
+        if inside:
+            reached += 1
+            far = max(far, out[-1][0] - at + 1)
+            least.append(spare(inside[0][1], inside[0][2], size))
+    print('%s, rounds 51 to %d: the word always ends in 2; the front reaches the last block (now %d digits) in %d rounds, each time'
+          ' with at least %.3f times the visits a stop needs, and is back in step after at most %d digits; before that block at'
+          ' least 10^%d visits are left, counted in the second half of the word' % (
+              name, k, size, reached, min(least), far, len(str(min(before))) - 1))
+
+
 def check(name, trials=5000):
     machine, rnd, stops = push.Machine(name), random.Random(1), 0
     for _ in range(trials):
@@ -236,5 +297,7 @@ if __name__ == '__main__':
             check(name)
     elif len(sys.argv) == 4 and sys.argv[1] == 'run':
         run(sys.argv[2], int(sys.argv[3]))
+    elif len(sys.argv) == 4 and sys.argv[1] in ('shape', 'tail'):
+        {'shape': shape, 'tail': tail}[sys.argv[1]](sys.argv[2], int(sys.argv[3]))
     else:
         sys.exit(__doc__)

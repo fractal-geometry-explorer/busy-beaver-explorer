@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-26",
+ "prs": [],
+ "kind": "structure",
+ "title": "A rule on digit lists runs backwards too, and some of its lists never halt",
+ "text": "The rule for 1RB0RB_1LC1RA_0LF0LD_1LE1RB_1RA1LC_---1LA can be undone, proved in Lean: no two lists have the same next list. So a stage between two growths can repeat only if it comes back to its own first list, and then the machine never halts. Lean proves this for every list ending in 1 0 1 0 3. In samples, lists shaped like the real ones stop repeating once they hold two or more pairs 1 0, and the next real list has 1.6 billion. The machine stays open and probably halts, far out of reach.",
+ "rests": "Lean kernel for the backward rule and the endless lists; the samples are computation",
+ "machines": [
+  "1RB0RB_1LC1RA_0LF0LD_1LE1RB_1RA1LC_---1LA"
+ ]
+}

@@ -369,8 +369,9 @@ theorem drain_odd1_last (c d : Nat) (L : Tape) :
 
 `overflow`, `rebuild_left` and `rebuild` end with a right sweep that puts a separator 1 in front of every block it
 rebuilds and appends a new block `(01)^2`; `trip1_of_turn` is the part they share.  `unwall` and `merge` end like a
-drain and use `trip_of_turn`.  All five are stated for a list whose last block is odd (the head crosses it and any
-number of further odd blocks before it turns). -/
+drain and use `trip_of_turn`.  All five are stated here for a list whose last block is odd (the head crosses it and any
+number of further odd blocks before it turns); with an even last block the head turns in it, and those trips are
+`rebuild_left_e`, `rebuild_e`, `unwall_e` and `merge_e` above (overflow needs an odd last block). -/
 
 /-- The crossed blocks after an overflow or rebuild trip: `1 (01)^(2c+3)` for each `c` of the list. -/
 def OL1 : List Nat → Tape → Tape
@@ -539,11 +540,31 @@ theorem merge (cs : List Nat) (c n : Nat) (L : Tape) :
 '''
 
 
+# The four trips whose stop block is the last block itself (an even last block), each proved by one symbolic run.
+# `(0101)^n 0101` is the even block `(01)^(2n+2)`; overflow cannot happen with an even last block.
+EVEN_LAST = [
+    ("rebuild_left_e", "0^inf 1 (0101)^n 0 1 0 1 0 0 1 1 B> 0^inf",
+     "0^inf 1 0 1 1 (0101)^n 0 1 0 1 0 1 0 0 1 0 1 0 0 1 1 B> 0^inf",
+     "**rebuild-left** with a list of one even block: `1 (01)^(2n+2) 0011 B>` comes back as "
+     "`1 01 1 (01)^(2n+3) 0 (01)^2 0011 B>`."),
+    ("rebuild_e", "L 0 0 (0101)^n 0 1 0 1 0 0 1 1 B> 0^inf", "L 1 (0101)^n 0 1 0 1 0 1 0 0 1 0 1 0 0 1 1 B> 0^inf",
+     "**rebuild** with the even stop block last: `L 0 0 (01)^(2n+2) 0011 B>` comes back as "
+     "`L 1 (01)^(2n+3) 0 (01)^2 0011 B>`."),
+    ("unwall_e", "L 1 0 (0101)^n 0 1 0 1 0 0 1 1 B> 0^inf", "L (0101)^n 0 1 0 1 0 1 0 1 0 1 0 0 1 1 B> 0^inf",
+     "**unwall** with the even stop block last: `L 1 0 (01)^(2n+2) 0011 B>` comes back as `L (01)^(2n+5) 0011 B>`."),
+    ("merge_e", "L 1 0 1 1 (0101)^n 0 1 0 1 0 0 1 1 B> 0^inf", "L (0101)^n 0 1 0 1 0 1 0 1 0 1 0 1 0 0 1 1 B> 0^inf",
+     "**merge** with the even stop block last: `L 1 01 1 (01)^(2n+2) 0011 B>` comes back as `L (01)^(2n+6) 0011 B>`."),
+]
+
+
 def main():
     m = Machine.parse(M)
     th = []
     for name, start, end, doc in LOCAL:
         t, _ = symtm.prove(m, name, start, end, doc=doc, rotate=True, count_first=True, max_seg=40)
+        th.append(t)
+    for name, start, end, doc in EVEN_LAST:
+        t, _ = symtm.prove(m, name, start, end, doc=doc, rotate=True, count_first=True, max_seg=60)
         th.append(t)
     lean = os.path.join(HERE, "..", "lean")
     doc = (f"# {M}: the drain step of the list of blocks\n\nThe local sweep lemmas below are proved by symbolic runs "

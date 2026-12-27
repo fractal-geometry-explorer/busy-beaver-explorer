@@ -1,5 +1,6 @@
 import Push
 import TM.FrontRun
+import TM.FrontStop
 
 /-!
 # 1RB---_1LC0RF_0RA0LD_1LE1LA_1RF0LF_0LC0RA: a round from a clean word never halts
@@ -129,5 +130,23 @@ theorem not_halts_of_program (H : ∀ k, ∃ f, (runs one f k [.d2] 0).isSome) :
 /-- The kernel runs 200 rounds: **the machine is still running after `10 ^ 111` steps.** -/
 theorem runs_long : ∃ c, TM.steps trans (10 ^ 111) (blankCfg .A) = some c :=
   runs_bound rows (.inl rfl) cbase one_ok start (k := 200) (f := 10000) (by decide +kernel)
+
+/-! ## Where the program can stop (`tools/lean/TM/FrontStop.lean`) -/
+
+/-- **If this machine halts, some round of the program stops**, after `k` complete rounds. -/
+theorem stop_of_halts (h : HaltsFromBlank) : ∃ k l, Reach one [.d2] k l ∧ Stops one ⟨.F, 1, l⟩ :=
+  halts_stops rows (.inl rfl) cbase one_ok oneB_any start h
+
+/-- **What a stop in a word of digits needs**: the word is some 0s, a middle piece (nothing, or a digit 1 and an `x` with
+`XB x`), 2s, a digit 0 or 1 where the program stops, and a rest; and fewer than `3 ^ k` visits arrive, where `k` is the number
+of digits before that 0 or 1. -/
+theorem stop_shape {l : List Tok} (hl : .sep ∉ l) {n : Nat} (h : Stops one ⟨.F, n, l⟩) :
+    ∃ i m b v, (m = [] ∨ ∃ x, XB x ∧ m = .d1 :: x) ∧ Twos b v ∧ l = List.replicate i .d0 ++ (m ++ v) ∧
+      n < 3 ^ (i + m.length + b) :=
+  h.shape oneB_shape hl
+
+/-- **A word of digits that ends in 2 stops the program only if few visits arrive**: fewer than `3 ^ (d - 2)` for `d` digits. -/
+theorem stop_few {l : List Tok} (hl : .sep ∉ l) {n : Nat} (h : Stops one ⟨.F, n, l ++ [.d2]⟩) : 3 * n < 3 ^ l.length :=
+  h.few oneB_shape hl
 
 end H22247.Front

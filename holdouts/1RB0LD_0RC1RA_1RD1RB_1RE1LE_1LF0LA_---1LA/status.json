@@ -15,16 +15,16 @@
   "<b>The question is open.</b> Lean proves the halting configurations, no halt in the first 10<sup>7</sup> steps, that a halt needs A reading a 1 with <code>0 0 1</code> on its left, and that the tape left of the head never holds two 0s in a row, so a halt can only happen at the far left end of the tape. The word structure below is observed in simulations, not proved. No halt in the first 10<sup>9</sup> steps."
  ],
  "halting_odds": {
-  "asof": "8 December 2026",
+  "asof": "26 December 2026",
   "log10_p_ever": null,
-  "p_ever": "no model yet",
-  "p_hunt": "unknown",
-  "outlook": "unknown",
+  "p_ever": "small, not quantified: no halt after the 4th left extension in 1.8·10^8 extensions behind random right parts",
+  "p_hunt": "negligible",
+  "outlook": "unlikely",
   "route": "decode",
-  "target": "unknown",
-  "model": "A bouncer over an irregular sequence of words; Lean proves a halt can only happen at the far left end (A reading 1 next to the leftmost 1, with 0 0 1 to its left), but the word sequence has no known rule.",
-  "proof": "No random model yet.",
-  "basis": "Claims 'The only way to a halt' and 'No 00 left of the head, so a halt only at the left end' (Lean), 'E never reads 0 with a 0 to its left' (6,990,496 entries of F in 10^8 steps, always on a 1).",
+  "target": "regular",
+  "model": "A halt can only happen at the left end (Lean). The left end settles into one list of 223 shapes of 24 cells, whatever the right part is, and random right parts halt only in the first 4 left extensions, never once the list is reached. The real run is tens of thousands of extensions past that.",
+  "proof": "A grammar for the list of left-end shapes, used as a condition on the right part, would turn the attractor into a closed set.",
+  "basis": "attractor/README.md: 178,840,704 extensions (30th to 150th) behind random right parts, 0 halts; 4 halts in all, each at the 4th extension",
   "confidence": "low"
  },
  "claims": [
@@ -123,6 +123,12 @@
    "title": "The right end repeats every 16 extensions",
    "text": "From the 24th extension to the right on, the state and the last 30 cells repeat with period 16, over 17,000 extensions, with the same 16 forms in the same order as in the two machines with the same table.",
    "where": "<code>holdouts/1RB0LD_0RC1RA_1RD1RB_1RE1LE_1LF0LA_---1LA/attractor/</code>"
+  },
+  {
+   "level": "heuristic",
+   "title": "A settled left end does not halt, behind random right parts",
+   "text": "Behind random right parts of 2,000 cells, 178,840,704 left extensions from the 30th to the 150th gave no halt, and every 24-cell shape was one of the 223 seen in the real runs. The only 4 halts came at the 4th extension. Measured on random right parts, not on the machine's own.",
+   "where": "<code>attractor/shapes.cpp</code> in the folder of <code>1RB0LD_0RC1RA_1RD1RB_1RE1LE_1LF0LA_---1LA</code>"
   },
   {
    "level": "open",

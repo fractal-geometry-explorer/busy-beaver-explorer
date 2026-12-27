@@ -268,6 +268,18 @@
    "title": "8,000 rounds, more than 10<sup>4750</sup> steps, no halt",
    "text": "The rounds followed with many visits at once to the common digits and everything else cell by cell. The program agrees with the plain machine on 20,000 random words and on the first rounds of the run. Every word on the way is made of whole digits and separators.",
    "where": "<code>cd tools/py &amp;&amp; python3 -m bbtools.push run 1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RA_0LE--- 8000</code> (minutes), <code>python3 -m bbtools.push check</code> (seconds)"
+  },
+  {
+   "level": "kernel",
+   "title": "A halt needs one of a few digit strings, and few visits",
+   "text": "If this machine halts, some round of the program on digits and separators stops. In the last block of digits it can stop only after some 0s, a middle piece (nothing, or the digits 1 2) and then only 2s. If the block has d digits and ends in 2, fewer than 3<sup>d - 2</sup> visits may arrive.",
+   "where": "<code>stop_of_halts</code>, <code>stop_shape</code>, <code>stop_few</code>, <code>lean/Front.lean</code>; the general part is <code>tools/lean/TM/FrontStop.lean</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "Always at least 1.461 times too many visits for a stop",
+   "text": "In rounds 51 to 600 the word always ends in 2, and whenever the front reaches the last block, at least 1.461 times the visits that a stop needs arrive. The front passed at most 10 digits of the block, which has 727 digits in round 600. That this holds in every round is not proved.",
+   "where": "<code>cd tools/py &amp;&amp; python3 -m bbtools.tokens tail 1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RA_0LE--- 600</code> (seconds)"
   }
  ],
  "check": [

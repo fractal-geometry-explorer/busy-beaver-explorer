@@ -10,21 +10,21 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 14 December 2026.",
+ "asof": "Status as of 26 December 2026.",
  "verdict": [
-  "<b>The question is open, and the machine very probably never halts.</b> The tape is a list of nested counters (segments of ones and of <code>10</code>s); both kinds of sweep are proved in Lean for every size. The events between batches of sweeps follow an exact macro map (read off the simulation, not proved): after a short prefix the run is a Collatz-type walk on the size C of the last counter, which grows like the square root of the step count. The machine can halt only when C comes back to a small value (14 or 34); the walk drifts upward, so the chance of that is about 10<sup>-35</sup> by 10<sup>200</sup> steps and falls further as C grows."
+  "<b>The question is open, and it is now exactly a question about an explicit walk.</b> Lean proves, for every size, what happens between two batches of sweeps: one number k, half the length of the last block of the tape, is multiplied by about 5/2 or by about 1/2, depending on its last binary digit. If k never comes back to a small value and no segment of ones is used up before the next push, the machine never halts; if a push leaves k = 5 with two extra ones, it halts. In 100,000,008 rounds (more than 10<sup>9.6·10<sup>6</sup></sup> steps) neither happened and k kept growing, but no proof that this goes on forever is known."
  ],
  "halting_odds": {
-  "asof": "14 December 2026",
-  "log10_p_ever": -35,
-  "p_ever": "about 10^-35 (walk model, counted from 10^200 steps)",
+  "asof": "26 December 2026",
+  "log10_p_ever": -1700000.0,
+  "p_ever": "about 10^-(1.7*10^6)",
   "p_hunt": "unknown",
   "outlook": "probably never halts",
   "route": "proof",
   "target": "walk",
-  "model": "Macro map of the batches (py/macro.py): each event of the last counter C is a push or a continue with about equal odds, set by residues of C; a continue multiplies C by about 5/2, a push divides it by about 2. Halts only from a few small tails (C=14 or 34 with the right parity, py/small_halts.py).",
-  "proof": "Random-walk model: log C takes steps log 2.5 and -log 2 with probability 1/2 each; the chance of ever falling from C to 34 is about (C/34)^-0.349. With C about 10^100 near 10^200 steps this gives about 10^-35.",
-  "basis": "status claim 'Macro map: a Collatz-type walk' (heuristic, checked against segs.c to 3*10^16 steps and rsim run lengths to 10^100); 60,000 simulated walk events (py/walk.py): 30,021 pushes, 29,979 continues",
+  "model": "Proved walk (lean/Walk.lean): each round k is multiplied by about 5/2 or 1/2, by its last binary digit. A halt needs k to come back to a small value (k = 5 after a push halts), or a segment of about 4k ones to be used up.",
+  "proof": "Random-walk model: log k takes steps log 2.5 and -log 2 with probability 1/2 each; the chance of ever falling by a factor F is about F^-0.349. With k about 2^(1.6*10^7) this gives about 10^-(1.7*10^6).",
+  "basis": "c/walkfast.cpp in the folder of 1RB0RE_1LC0RA_0LD0LB_1RE0LB_1RF---_0RB0RC, 100,000,008 rounds, about as many pushes as continues",
   "confidence": "medium"
  },
  "claims": [
@@ -79,8 +79,26 @@
   {
    "level": "heuristic",
    "title": "Macro map: a Collatz-type walk",
-   "text": "Write <code>x.p</code> for the token <code>1^(x+1) 0 (10)^p 0</code>. After each batch of sweeps the tape is a frozen prefix, an active token X.y, a companion a.b and a tail, either <code>0.c</code> (P) or <code>h.C 0.0 0.(C/2&minus;3)</code> (Q). The companion counts down (a,b) to (a&minus;4,b+2) and refills when a&lt;4 (the active token ticks). In Q the run continues (C grows to about 5C/2) when h has the right value, and otherwise pushes: the active token freezes, a new one of length about 2C starts, and C drops to about C/2. <code>py/macro.py</code> implements this map; <code>py/macro_check.py</code> checks that from batch 8 (step 204,008) it reproduces every later batch of the exact run <code>c/segs.c</code> up to 3&middot;10<sup>16</sup> steps (71 batches, 16 pushes, 28 continues), and <code>py/rsim_compare.py</code> finds the predicted frozen segments in the tape of <code>rsim.py</code> at 10<sup>100</sup> steps (11,430 of 11,475 runs equal; the rest are the active end). The map halts only from small tails: of all Q tails with C&le;40, only C=14 and C=34 with h=2 halt (<code>py/small_halts.py</code>). Pushes and continues behave like fair coins (<code>py/walk.py</code>), so log C drifts up by about 0.16 bits per event (half of log2 2.5 minus 1). Observed, not proved.",
+   "text": "Write <code>x.p</code> for the token <code>1^(x+1) 0 (10)^p 0</code>. After each batch of sweeps the tape is a frozen prefix, an active token X.y, a companion a.b and a tail, either <code>0.c</code> (P) or <code>h.C 0.0 0.(C/2&minus;3)</code> (Q). The companion counts down (a,b) to (a&minus;4,b+2) and refills when a&lt;4 (the active token ticks). In Q the run continues (C grows to about 5C/2) when h has the right value, and otherwise pushes: the active token freezes, a new one of length about 2C starts, and C drops to about C/2. <code>py/macro.py</code> implements this map; <code>py/macro_check.py</code> checks that from batch 8 (step 204,008) it reproduces every later batch of the exact run <code>c/segs.c</code> up to 3&middot;10<sup>16</sup> steps (71 batches, 16 pushes, 28 continues), and <code>py/rsim_compare.py</code> finds the predicted frozen segments in the tape of <code>rsim.py</code> at 10<sup>100</sup> steps (11,430 of 11,475 runs equal; the rest are the active end). The map halts only from small tails: of all Q tails with C&le;40, only C=14 and C=34 with h=2 halt (<code>py/small_halts.py</code>). Pushes and continues behave like fair coins (<code>py/walk.py</code>), so log C drifts up by about 0.16 bits per event (half of log2 2.5 minus 1). Observed, proved below.",
    "where": "<code>py/macro.py</code>, <code>py/macro_check.py</code>, <code>py/rsim_compare.py</code>, <code>py/small_halts.py</code>, <code>py/walk.py</code>, <code>c/segs.c</code>, <code>README.md</code>"
+  },
+  {
+   "level": "kernel",
+   "title": "The walk is what the machine does, for every size",
+   "text": "Tail P c becomes tail Q k with k about c/2; tail Q k becomes P c with c = 5k + 9 or 5k + 11 (continue), or freezes the segment and starts a new one with 4k − 6, 4k − 8 or 4k − 10 ones and k about k/2 (push). Proved from 17 tape rules, for all lengths and any tape to the left, as long as the segment has four ones left when it ticks and k is at least 5.",
+   "where": "<code>next_ok</code>, <code>lean/Walk.lean</code>; rules in <code>lean/Events.lean</code>"
+  },
+  {
+   "level": "native",
+   "title": "If the walk never leaves the map, the machine never halts",
+   "text": "From blank tape the machine is at the state (397, 8, 0, 3, Q 0 48) of the walk after 204,008 steps (these steps are evaluated by compiled code, the rest is kernel only). If a push ever leaves the tail with two extra ones and k = 5, it halts 4,869 steps later.",
+   "where": "<code>not_halts_blank</code>, <code>halts_blank</code>, <code>halts_fatal</code>, <code>lean/Halt.lean</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "100,000,008 rounds of the walk",
+   "text": "50,002,631 pushes and 49,997,377 continues; k then has 16,090,312 binary digits, which takes more than 10<sup>9.6·10<sup>6</sup></sup> steps. The walk never left the map. The program agrees with a plain version of the map every 2,700 rounds up to 54,000.",
+   "where": "<code>c/walkfast.cpp</code>, <code>py/walk_lean.py</code>"
   },
   {
    "level": "heuristic",
@@ -97,7 +115,7 @@
   {
    "level": "open",
    "title": "Does it halt from blank tape?",
-   "text": "Not known. Under the macro map it halts only if the last counter C falls back to 14 or 34 with the right parity; the walk drifts upward and no such fall is known to be impossible.",
+   "text": "Not known. A halt needs the walk to leave its map, that is k has to fall back to a small value or a segment has to be used up. Both are extremely unlikely, but the last digit of k decides each step, as in the Collatz problem, and no known method controls it.",
    "where": ""
   },
   {
@@ -110,13 +128,25 @@
  "check": [
   ". /etc/profile.d/lean.sh      # after scripts/setup-lean.sh",
   "holdouts/1RB0RE_1LC0RA_0LD0LB_1RE0LB_1RF---_0RB0RC/lean/check.sh",
+  "python3 holdouts/1RB0RE_1LC0RA_0LD0LB_1RE0LB_1RF---_0RB0RC/py/walk_lean.py machine",
+  "g++ -O3 -march=native -o walkfast holdouts/1RB0RE_1LC0RA_0LD0LB_1RE0LB_1RF---_0RB0RC/c/walkfast.cpp && ./walkfast A 3000000",
   "gcc -O2 -o triage tools/c/triage.c && ./triage 1RB0RE_1LC0RA_0LD0LB_1RE0LB_1RF---_0RB0RC 1000000000",
   "gcc -O2 -o accel holdouts/1RB0RE_1LC0RA_0LD0LB_1RE0LB_1RF---_0RB0RC/c/accel.c && ./accel 1e16",
   "gcc -O2 -o /tmp/segs_98520 holdouts/1RB0RE_1LC0RA_0LD0LB_1RE0LB_1RF---_0RB0RC/c/segs.c && python3 holdouts/1RB0RE_1LC0RA_0LD0LB_1RE0LB_1RF---_0RB0RC/py/macro_check.py 3e16"
  ],
  "explainer": {
-  "lede": "Nobody knows. The tape of this machine is a list of counters, each a block of ones followed by a block of <code>10</code>s. The head wears the last one down four ones at a time. When it is used up, the counter before it ticks once and a new, longer last counter is built, like the digits of an odometer.",
+  "lede": "Nobody knows. The machine builds block after block at the right end of its tape. How long the next block gets depends on one number k: each round makes it about 5/2 times larger or cuts it in half, and its last binary digit decides which. That rule is now proved for every size. The machine can only halt if k ever comes back down to a small value, or if a long run of growing rounds uses up a whole block of ones.",
   "facts": [
+   {
+    "level": "kernel",
+    "value": "k → 5k/2 or k/2",
+    "text": "The rule for every round, proved in Lean for every size."
+   },
+   {
+    "level": "trusted",
+    "value": "100,000,008 rounds",
+    "text": "k never came back down; it now has 16,090,312 binary digits, after more than 10<sup>9.6·10<sup>6</sup></sup> steps."
+   },
    {
     "level": "trusted",
     "value": "1.4&middot;10<sup>16</sup> steps",
@@ -131,16 +161,6 @@
     "level": "native",
     "value": "10<sup>7</sup> steps",
     "text": "No halt, proved in Lean; the first 10,000 by the kernel alone."
-   },
-   {
-    "level": "kernel",
-    "value": "both sweeps",
-    "text": "One sweep of the last counter, in either of its two modes, proved in Lean for every size."
-   },
-   {
-    "level": "heuristic",
-    "value": "6.70&times;10<sup>523</sup> steps",
-    "text": "No halt in the accelerated simulator (observed, not proved; checked against direct simulation up to 1.38&times;10<sup>10</sup> steps)."
    }
   ],
   "presets": [
@@ -152,6 +172,18 @@
    "steps": 20000
   },
   "sections": [
+   {
+    "id": "walk",
+    "eyebrow": "The rule",
+    "heading": "A walk on one number",
+    "html": [
+     "<p>Most of the time the head sweeps back and forth and turns the last block of ones into <code>10</code> pairs. Between two such batches the tape has a left part that never changes again, then a long segment of ones, a small counter beside it, and a tail whose length is given by one number k.</p>",
+     "<p>Two things can happen next. In a <b>continue</b> the tail is rebuilt about 5/2 times longer. In a <b>push</b> the long segment is frozen for good, a new one is started, and the tail is about half as long. Which one it is depends on a leftover of the last batch, in the end on the last binary digit of k. The rule holds for every length; Lean checks it from 17 rules about the tape.</p>",
+     "<p>This machine enters the walk after 204,008 steps. In 100,000,008 rounds there were 50,002,631 pushes and 49,997,377 continues, like fair coin flips. A factor 5/2 up outweighs a factor 2 down, so k grows.</p>",
+     "<p><b>What a halt needs.</b> As long as k is not small and the segment has ones left, the rule applies and the machine goes on. If a push leaves k = 5 with two extra ones in the tail, the machine halts 4,869 steps later. A segment starts with about 4k ones and loses four every few rounds, so using it up would take about k growing rounds in a row; no segment has lost more than 64 so far. So the open question is mainly whether k can ever fall all the way back. If its digits behave like coin flips the chance is about 1 in 10<sup>1.7·10<sup>6</sup></sup>, but nobody knows how to prove it is zero.</p>",
+     "<p>Three holdouts follow this same walk from different starts: <code>1RB0RE_1LC0RA_0LD0LB_1RE0LB_1RF---_0RB0RC</code>, <code>1RB---_0RC0RD_1LD0RF_0LE0LC_1RA0LC_1RC0RA</code> and <code>1RB0LD_1RC---_0RD0RE_1LE0RF_0LA0LD_1RD0RB</code>.</p>"
+    ]
+   },
    {
     "id": "shape",
     "eyebrow": "First look",
@@ -197,6 +229,6 @@
   ]
  },
  "family": "nested counters",
- "summary": "Nested counters of 1s and 10s ticked by sweeps that are proved in Lean; the events between sweeps follow a Collatz-type walk that drifts upward (observed), so halting looks very unlikely. Deepest run so far: no halt in 8.20&middot;10<sup>21,040</sup> steps (region-memo accelerator).",
+ "summary": "Nested counters. Proved in Lean for every size: the run is a Collatz-like walk on one number k (times 5/2 or 1/2, by its last digit), and the machine never halts unless k falls back to a small value or a segment is used up. Neither happened in 100,000,008 rounds (more than 10^(9.6*10^6) steps); open. One walk for three holdouts.",
  "decision": "open"
 }

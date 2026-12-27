@@ -95,6 +95,36 @@
    "where": "<code>holdouts/1RB---_0RC0RF_0RD0RA_1RE0LB_1LF0LE_1RC0LE/DRAFT_RULES.md</code>, <code>tools/ruledraft/</code>"
   },
   {
+   "level": "kernel",
+   "title": "The growing side only sends a fixed periodic signal",
+   "text": "The head's crossings of the gap between the cells &minus;1 and 0 repeat the same 4 crossings for as long as the head keeps coming back, after a lead-in of at most one. The left side is a repeated word that gains one copy in each period. So only the right side is irregular, and its input is known. This does not decide halting.",
+   "where": "<code>lean/Signal.lean</code> (<code>signal</code>, <code>signal_period</code>, <code>again</code>), general part <code>tools/lean/TM/Signal.lean</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "No halt while the irregular side alone runs 10<sup>11</sup> steps",
+   "text": "With the signal proved, the irregular side can be run alone. In 10<sup>11</sup> of its steps (run for 1RB0RA_1LC0RA_0LF0LD_1LE---_0LC0LB_1LA0RE; the pair halts together) there is no halt. That is 72,214,711 crossings and about 3&middot;10<sup>15</sup> steps of the full run, estimated.",
+   "where": "<code>tools/signal/half.cpp</code>"
+  },
+  {
+   "level": "heuristic",
+   "title": "Periods double with depth",
+   "text": "In 2&middot;10<sup>8</sup> steps of the irregular side, the crossings of every gap down to about 310 cells become periodic, and the period doubles from level to level, from 4 to 131,072 and beyond. A halt can then only come from the far end that has not settled. No rule for one level is proved.",
+   "where": "<code>tools/signal/depth.cpp</code>; measured"
+  },
+  {
+   "level": "heuristic",
+   "title": "Conjecture: tapes with gaps 2 and 3 only never halt",
+   "text": "Take a tape of 1RB0RA_1LC0RA_0LF0LD_1LE---_0LC0LB_1LA0RE in which neighbouring 1s are always 2 or 3 cells apart. All 8,192 such tapes with 12 gaps in front of a growing block ran 10<sup>6</sup> steps without a halt, while other gaps halt often. The real run reaches such a tape, so a proof of the conjecture would show that this pair never halts.",
+   "where": "<code>holdouts/1RB0RA_1LC0RA_0LF0LD_1LE---_0LC0LB_1LA0RE/c/gaps.cpp</code>; tested, not proved"
+  },
+  {
+   "level": "heuristic",
+   "title": "A rule for the irregular side that held in every test",
+   "text": "In 1RB0RA_1LC0RA_0LF0LD_1LE---_0LC0LB_1LA0RE, whenever the head turns on the right, the distances between neighbouring 1s on that side are 1, 2 or 3, and a 1 never follows a 1 or a 3. The rule held in 960,000 sweeps in which the right side was swapped at random after every sweep, keeping its first two distances, and none of them halted. Behind the first distance 3, stretches of 2s only have a fixed parity (no exception in 6,076,000 sweeps). Automata built from these rules, by hand or learned from their own false paths, do not close, so it is not a proof.",
+   "where": "<code>holdouts/1RB0RA_1LC0RA_0LF0LD_1LE---_0LC0LB_1LA0RE/py/sweep_rule.py</code>; tested, not proved"
+  },
+  {
    "level": "open",
    "title": "Does it halt from blank tape?",
    "text": "Not known. The decider pipeline of bbchallenge left it open; no proof either way is recorded here yet. <b>Next step (5 December 2026).</b> It runs the same tapes as 1RB0RA_1LC0RA_0LF0LD_1LE---_0LC0LB_1LA0RE, up to one block of the sweep counter being 4 cells longer (<code>EQUIVALENCES.md</code>), so one decoding serves both. Write the defect region's change per sweep as a rewrite on the defects (the head moves them one cell at a time, so it has bounded reach) and test it against the run; the level screen's histogram falls off roughly by halves past depth 8 although it does not pass, which hints that the region counts.",

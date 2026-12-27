@@ -89,6 +89,14 @@ Observed, not proved. Under the walk model the chance of a halt after 10^200 ste
     gcc -O2 -o /tmp/segs_98520 holdouts/1RB0RE_1LC0RA_0LD0LB_1RE0LB_1RF---_0RB0RC/c/segs.c
     python3 holdouts/1RB0RE_1LC0RA_0LD0LB_1RE0LB_1RF---_0RB0RC/py/macro_check.py 3e16 E
 
+## The walk is proved (26 December 2026)
+
+The macro map above is now a Lean theorem for every size, in the folder of `1RB0RE_1LC0RA_0LD0LB_1RE0LB_1RF---_0RB0RC`
+([`lean/Walk.lean`, `lean/Halt.lean`](../1RB0RE_1LC0RA_0LD0LB_1RE0LB_1RF---_0RB0RC/README.md), section "The walk, proved for every size"). For this machine (`not_halts_sib1`, `halts_sib1`): it is that table
+started in state E; at step 17,201 it is at the state (6, 3, 12, 2, P 69) of the walk. If the walk from there never leaves the map, this machine never halts, and if a push ever
+leaves the tail `Q 1 5`, it halts. Kernel only. Trusted: 100,000,008 rounds of the walk without leaving the map (more than 10^(9.6 * 10^6) steps). Open:
+whether it ever does.
+
 ## Pages
 
 - [`pages/holdouts/1RB---_0RC0RD_1LD0RF_0LE0LC_1RA0LC_1RC0RA/explainer.html`](../../pages/holdouts/1RB---_0RC0RD_1LD0RF_0LE0LC_1RA0LC_1RC0RA/explainer.html)

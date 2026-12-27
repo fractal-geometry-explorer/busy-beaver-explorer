@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-26",
+ "prs": [],
+ "kind": "lean",
+ "title": "Blocks machine: the last four trip shapes in Lean",
+ "text": "For 1RB0RE_1LC0RE_1LA1LD_0LB1LF_1RC1RA_1LB--- the trips where the head turns in an even last block (rebuild-left, rebuild, unwall and merge) are now proved in Lean, each by one symbolic run. So every rule of the trip table is proved for every list it applies to. The machine stays open: a halt needs a bad rebuild, and nothing yet bounds the blocks next to the rebuilds.",
+ "rests": "Lean kernel",
+ "machines": [
+  "1RB0RE_1LC0RE_1LA1LD_0LB1LF_1RC1RA_1LB---"
+ ]
+}

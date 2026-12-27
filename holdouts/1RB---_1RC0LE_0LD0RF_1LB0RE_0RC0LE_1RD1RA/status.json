@@ -16,16 +16,16 @@
   "<b>The question is open.</b> The events follow seven rules proved in Lean for every size (97.9% of the 92 million events of the first 3&middot;10<sup>9</sup> steps; 99.8% with 176 rarer rules, also proved); none halts (each ends at the next event). Halting needs C on <code>1 1 1</code> (from the table); C has even seen <code>1 1</code> only 9 times in 3&middot;10<sup>9</sup> steps, 7 before the first event and 2 during reorganizations (steps 2,425,727 and 153,303,845)."
  ],
  "halting_odds": {
-  "asof": "8 December 2026",
+  "asof": "26 December 2026",
   "log10_p_ever": null,
-  "p_ever": "no model yet",
-  "p_hunt": "not estimated (no model)",
-  "outlook": "unknown",
-  "route": "decode",
-  "target": "unknown",
-  "model": "An engine adds to a binary counter on the left and a base-3 counter on the right (7 rules proved for all sizes); a halt needs C on 1 1 1, and C meets 1 1 only right after the rare left-end visits (spaced about 36 times apart in events), where the third cell has always been 0; the irregular middle that decides that cell is not decoded.",
-  "proof": "No random model yet.",
-  "basis": "status claims 'Where C meets 1 1' (9 times in 3*10^9 steps), 'Visits to the left end', 'The counter rules, for every size' (kernel)",
+  "p_ever": "about 0 (structural, not proved)",
+  "p_hunt": "negligible",
+  "outlook": "unlikely",
+  "route": "proof",
+  "target": "regular",
+  "model": "One round is a short program on a word of base-3 digits and separators. A halt needs a round that stops, and a stop in the last block of d digits needs fewer than 3^(d - 2) visits to arrive. About 1.46 times as many or more have arrived in every round measured, because each round almost repeats the count of the round before. The count could fall by a third only after several rounds in which the front gets through almost a whole block of digits, which has a chance of about 3^-d each.",
+  "proof": "What is missing is a lower bound for the visits that arrive at the last block, for every round.",
+  "basis": "status claims 'A halt needs one of a few digit strings, and few visits' (kernel) and 'Always at least 1.458 times too many visits for a stop' (trusted), 8,000 rounds without a halt",
   "confidence": "medium"
  },
  "claims": [
@@ -160,6 +160,18 @@
    "title": "8,000 rounds, more than 10<sup>4758</sup> steps, no halt",
    "text": "The rounds followed with many visits at once to the common digits and everything else cell by cell. The program agrees with the plain machine on 20,000 random words and on the first rounds of the run. Every word on the way is made of whole digits and separators.",
    "where": "<code>cd tools/py &amp;&amp; python3 -m bbtools.push run 1RB---_1RC0LE_0LD0RF_1LB0RE_0RC0LE_1RD1RA 8000</code> (minutes), <code>python3 -m bbtools.push check</code> (seconds)"
+  },
+  {
+   "level": "kernel",
+   "title": "A halt needs one of a few digit strings, and few visits",
+   "text": "If this machine halts, some round of the program on digits and separators stops. In the last block of digits it can stop only after some 0s, a middle piece (nothing, or the digits 1 2) and then only 2s. If the block has d digits and ends in 2, fewer than 3<sup>d - 2</sup> visits may arrive.",
+   "where": "<code>stop_of_halts</code>, <code>stop_shape</code>, <code>stop_few</code>, <code>lean/Front.lean</code>; the general part is <code>tools/lean/TM/FrontStop.lean</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "Always at least 1.458 times too many visits for a stop",
+   "text": "In rounds 51 to 600 the word always ends in 2, and whenever the front reaches the last block, at least 1.458 times the visits that a stop needs arrive. The front passed at most 10 digits of the block, which has 725 digits in round 600. That this holds in every round is not proved.",
+   "where": "<code>cd tools/py &amp;&amp; python3 -m bbtools.tokens tail 1RB---_1RC0LE_0LD0RF_1LB0RE_0RC0LE_1RD1RA 600</code> (seconds)"
   },
   {
    "level": "trusted",

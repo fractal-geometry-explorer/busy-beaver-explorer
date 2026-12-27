@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-26",
+ "prs": [],
+ "kind": "negative",
+ "title": "Searching with whole blocks proves nothing new either",
+ "text": "The search for stretches of tape that never run out was rebuilt to look at whole blocks with their exact lengths. It proves none of the 454 undecided machines and none of 100 known never to halt. It also misses the block limit that is proved in Lean for 1RB1LD_0LC0RA_1RA1LC_1RE0LC_---1RF_0RD0RB, because it forgets how the blocks behind the head came from the ones before the pass.",
+ "rests": "heuristic",
+ "machines": [
+  "1RB1LD_0LC0RA_1RA1LC_1RE0LC_---1RF_0RD0RB"
+ ]
+}

@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-26",
+ "prs": [],
+ "kind": "progress",
+ "title": "The left end decides `1RB0LD_1RC0RD_1LA0RC_1RE1LB_1LF0LA_---0LE`",
+ "text": "A halt can only happen at the left end; every lap meets it in the same phase, Lean proves that turn safe and shows the two other phases halt within 8 steps, so the question is a mod-3 invariant of the left sweep.",
+ "rests": "Lean (kernel) and a direct simulation to 2*10^9 steps",
+ "machines": [
+  "1RB0LD_1RC0RD_1LA0RC_1RE1LB_1LF0LA_---0LE"
+ ]
+}

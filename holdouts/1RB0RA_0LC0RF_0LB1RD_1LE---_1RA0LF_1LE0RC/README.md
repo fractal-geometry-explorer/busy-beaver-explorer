@@ -113,7 +113,7 @@ python3 holdouts/1RB0RA_0LC0RF_0LB1RD_1LE---_1RA0LF_1LE0RC/py/gen_rules.py      
 | `py/countdown.py`, `c/ticks.c` | the countdown of the next rebuild: block side and wall side followed separately through two rounds, then the machine run on from the exact tape |
 | `py/streams.py`, `c/streams.cpp` | carry streams in compressed form; run alone it tests itself against the plain class |
 | `py/rounds.py` | the countdown followed round after round, each set up by one rule; can be stopped and continued |
-| `py/laststage.py`, `c/laststage.c` | the end of the countdown: exact walls with the binary number cut short, stand-in blocks, near misses counted |
+| `py/laststage.py`, `c/laststage.c`, `c/frontcycle.c` | the end of the countdown: exact walls with the binary number cut short, stand-in blocks, near misses counted; the rewrite of the block as a translated cycler |
 | `py/overflow.py` | the next overflow of the counter: exact carry streams, and a replay with the machine of every sweep in which a carry reaches the end |
 
 ## Family screen (F09, 13 November 2026)
@@ -387,6 +387,10 @@ Reproduce:
 
     python3 holdouts/1RB0RA_0LC0RF_0LB1RD_1LE---_1RA0LF_1LE0RC/py/slowcounter.py        # about half a minute; compiles c/sweep.c
 
+**Independent check (26 December 2026).** A program that does not use the carry table, run on the mirror machine,
+finds the same two sweeps and the same block of 58,019,099,112,297,856,786 words
+(`../1RB---_1LC0RF_1LD0LC_0RE0LF_0RD1LA_1RB0LE/py/overflow.py run`; its sweeps are counted from 25 sweeps earlier).
+
 ## The countdown of that rebuild, two rounds (24 December 2026)
 
 `py/countdown.py` starts from the exact wall at the start of the rebuild (the end of `slowcounter.py`) and follows
@@ -589,8 +593,23 @@ start of the next counter. No near miss in that last stage.
 Run again with the tape after round 5, 2 words left and blocks of 60 to 64, 100, 150, ..., 500 and 300 to 304 words,
 for 10^9 steps each: the same in all 16 cases. After 10^9 steps the tapes for B and B + 240 words (60 and 300, 61 and
 301, ..., 64 and 304) differ only in the length of the new block: the run depends on B only through B mod 5. That
-is what a uniform rewrite of the block, one stretch of words at a time, would give. If it holds for the real block of
-5.8·10^19 words (not proved), the last stage cannot halt either, and the question moves on to the counter after it:
+is what a uniform rewrite of the block, one stretch of words at a time, would give.
+
+**The rewrite is a translated cycler** (`c/frontcycle.c`, 26 December 2026). The rewrite starts at the right end of
+the block and moves left. Five block words (25 cells) become one fresh digit `10110 0110 1110 0110 0110 1110` every
+817 steps. For blocks of 300 to 304 words (all five lengths modulo 5), take the first time after step 40,000 that the
+head reaches a new leftmost cell. 817 steps later it reaches a cell 25 further left, in the same state, and the 100
+cells from there on are the same as before. In between the head stays within 37 cells right of the old front. Left of
+the front lie only untouched block words, with period 5. So the run from the second time sees what the run from the
+first one saw, 25 cells further left, and the same 817 steps repeat until the front reaches the left end of the block.
+This is the usual translated-cycler argument: a check on the machine, valid for every block length. No near miss in
+the cycle. Left of the block there is blank tape, in the real run as with the stand-in blocks. So the end of the
+rewrite, and the start of the new counter, go the same way for the real block as for a stand-in block of the same
+length modulo 5, and all five cases were run without a halt.
+
+Not covered: the start of the last stage (from the end of the countdown to the first repeat of the front) depends on
+the wall and on what is left of the binary number. Only the cases above were run. If they are typical, the last stage
+cannot halt, and the question moves on to the counter after it:
 about 1.16·10^19 fresh digits, whose state at its own overflow depends on the 8/3-type map of the section "The next
 overflow".
 

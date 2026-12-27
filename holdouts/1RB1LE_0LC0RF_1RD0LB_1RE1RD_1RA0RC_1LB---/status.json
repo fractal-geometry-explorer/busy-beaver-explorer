@@ -10,22 +10,23 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 14 December 2026.",
+ "asof": "Status as of 26 December 2026.",
  "verdict": [
-  "<b>The question is open.</b> The tape is a list of numbers in unary (blocks of 4k+3 ones) that each round trip rewrites. The rewrite is now decoded and proved in Lean: in 4-cell letters (s = <code>0111</code>, c = <code>1111</code>) a round trip replaces the word by its running XOR, so backwards in time the list evolves by the XOR cellular automaton rule 102. The layer of a few groups at the right end, where a halt would have to come from, is now decoded too: it runs as its own small machine that learns one bit from the bulk per round trip, the same model for all six machines of the two tables, and its only halting pattern (an even group followed by a touching 1) is proved in Lean. Open: an invariant of the reachable tails that excludes that pattern. No halt in 10<sup>10</sup> steps. Halting is now reduced in Lean to one statement about the right end alone (<code>EndSafe</code>, <code>lean/EndReduce.lean</code>): if every right end the end layer can reach with a free bit from the bulk makes a clean visit, the machine never halts."
+  "<b>The question is open.</b> The tape is a list of numbers in unary (blocks of 4k+3 ones) that each round trip rewrites. The rewrite is now decoded and proved in Lean: in 4-cell letters (s = <code>0111</code>, c = <code>1111</code>) a round trip replaces the word by its running XOR, so backwards in time the list evolves by the XOR cellular automaton rule 102. The layer of a few groups at the right end, where a halt would have to come from, is now decoded too: it runs as its own small machine that learns one bit from the bulk per round trip, the same model for all six machines of the two tables, and its only halting pattern (an even group followed by a touching 1) is proved in Lean. Open: whether the bulk ever delivers the bits that lead to it. No halt in 10<sup>10</sup> steps.",
+  "<b>The right end can halt.</b> A sequence of 93 bits from the bulk drives the right end of the tape into a halt, and with a chosen bulk between the run's own two ends the machine halts after 341,962 steps (<code>lean/EndHalt.lean</code>). So <code>EndSafe</code>, the statement to which <code>lean/EndReduce.lean</code> reduced the question, is false. No proof can look at the right end alone. The run from blank tape would meet such a sequence only by a coincidence far rarer than any simulation can reach."
  ],
  "halting_odds": {
-  "asof": "8 December 2026",
+  "asof": "26 December 2026",
   "log10_p_ever": null,
-  "p_ever": "small, not quantified: the end-layer model never reaches its halting pattern, even under adversarial parities",
+  "p_ever": "about 1 if the bits of the bulk behave like fair coins, not proved",
   "p_hunt": "negligible",
-  "outlook": "unlikely",
-  "route": "proof",
-  "target": "regular",
-  "model": "Rule-102 bulk (proved in Lean on 1RB1LE_0LC0RF_1RD0LB_1RE1RD_1RA0RC_1LB---) with a thin right-end layer that runs as its own small machine fed one parity bit per round trip; its only halting pattern is an even group followed by a touching 1, and with both parities allowed at every round trip no reachable tail holds it. No coin decides the halt: even adversarial bulks do not reach it. For this machine the bulk rule, the end-layer rules and the halting pattern are Lean theorems.",
-  "proof": "The decoded run has no random element: the halting configuration is excluded by the shape of the run, so a proof needs the shape as an invariant (a closed set or an induction on the decoded rules).",
-  "basis": "holdouts/LEMMA_ODDS.md 'The rule-102 end layer never makes its halting pattern' (class S: 1,500,000 tails, 46 round trips deep, every parity input, no halt; endlaws.py bfs) and ONE_LEMMA_AWAY.md; claims 'The right-end layer is its own machine' (100,000 tails per table, no halt). Outlook stays 'unlikely' rather than 'negligible' because the invariant of the tails is not proved.",
-  "confidence": "high"
+  "outlook": "probably-halts-unreachable",
+  "route": "neither",
+  "target": "coin",
+  "model": "Rule-102 bulk with a thin right-end layer that runs as its own small machine fed one bit per round trip. A sequence of 93 bits makes it halt, so nothing in the shape of the right end excludes a halt; it is left to the bits. The layer returns to its smallest state about every 11 round trips, so with fair bits the chance per return is constant, by multilevel splitting below about 1 in 10^17.",
+  "proof": "No statement about the right end alone can work, since it halts for some bit sequences. A proof would need a property of the bits that this tape's own bulk delivers.",
+  "basis": "holdouts/1RB1LE_0LC0RF_1RD0LB_1RE1RD_1RA0RC_1LB---/README.md 'The right end can halt' (py/endhalt.py check: all six machines; c/endbeam.cpp rate: the estimate, heuristic; that the real bits are close to fair is measured, not proved). At 11.6 n^2 steps for n round trips the halt would come after more than about 10^36 steps.",
+  "confidence": "low"
  },
  "claims": [
   {
@@ -175,8 +176,26 @@
   {
    "level": "kernel",
    "title": "Halting reduced to one statement about the right end",
-   "text": "If every right end reachable from the run's with a free bit from the bulk at every round trip makes a clean visit (<code>EndSafe</code>), the machine never halts. A checkpoint is the left end, a bulk of 4-cell letters that keeps its length for ever, the head in B on a 0, then the right end; the run is at one at step 137. The leftward sweep, the turn at the left end and the rightward sweep (state E or A by the running XOR) are proved letter by letter for every bulk of two or more letters, and the visit to the right end is a bounded window run that never looks at the bulk; its exit (in C, the pending letter's image in front) is one step into the next leftward sweep. So the whole question is the open statement <code>EndSafe</code> about the right end alone, which is the end-layer model with the bit free. The checkpoints agree with the run for its first 300 round trips.",
+   "text": "If every right end reachable from the run's with a free bit from the bulk at every round trip makes a clean visit (<code>EndSafe</code>), the machine never halts. A checkpoint is the left end, a bulk of 4-cell letters that keeps its length for ever, the head in B on a 0, then the right end; the run is at one at step 137. The leftward sweep, the turn at the left end and the rightward sweep (state E or A by the running XOR) are proved letter by letter for every bulk of two or more letters, and the visit to the right end is a bounded window run that never looks at the bulk; its exit (in C, the pending letter's image in front) is one step into the next leftward sweep. <code>EndSafe</code> is a statement about the right end alone, the end-layer model with the bit free; it is false (claim &ldquo;The right end can halt&rdquo;), so this theorem does not decide the machine. The checkpoints agree with the run for its first 300 round trips.",
    "where": "<code>endSafe_never_halts</code>, <code>lean/EndReduce.lean</code> (written by <code>py/endreduce.py</code> of 1RB1LE_0LC0RF_1RD0LB_1RE1RD_1RA0RC_1LB---)"
+  },
+  {
+   "level": "kernel",
+   "title": "The right end can halt",
+   "text": "<code>EndSafe</code> is false: about 95 visits with chosen bits lead from the right end of the run's own checkpoint to a visit that is not clean. So no property of the right end that holds for every content of the bulk can prove that the machine never halts.",
+   "where": "<code>not_endSafe</code>, <code>lean/EndHalt.lean</code>"
+  },
+  {
+   "level": "native",
+   "title": "A finite tape from which the machine halts",
+   "text": "With the same left end and the same right end as the run's own checkpoint, and a chosen bulk of 95 letters between them, the machine halts after 341,962 steps. The run from blank tape has the bulk s s there.",
+   "where": "<code>halts_with_bulk</code>, <code>lean/EndHalt.lean</code>"
+  },
+  {
+   "level": "heuristic",
+   "title": "Fair bits almost never do it",
+   "text": "With fair random bits the right end returns to its smallest state about every 11 round trips. By multilevel splitting (two seeds, 1,000,000 hits a level) about one return in 10<sup>11</sup> brings three defects close together, and none of 20,000,000 continuations from there halted: below about one halt in 10<sup>17</sup> returns.",
+   "where": "<code>c/endbeam.cpp</code> (<code>rate</code>)"
   },
   {
    "level": "open",
@@ -275,7 +294,13 @@
     "id": "collisions",
     "eyebrow": "The right end",
     "heading": "Halting needs a collision",
-    "html": "<p>The right-end layer is a handful of particles in a sea of odd groups: even groups (counters), <code>3_0</code>,\n<code>3_2</code>, and now and then a touching 1 (<code>1_0</code>), the halting ingredient. A touching 1 is born at\nthe end and, in the first 1,000,000 tails reached with every parity input, is gone within 4 round trips.</p>\n<p>Put a particle, then any stretch of odd groups, then a fresh touching 1: no parity sequence makes it halt. The sizes\nof the odd groups matter only when they form a fuse (all of size 3 mod 4), which lets an even group cross the whole\nstretch in one visit. A halt needs two particles to <i>collide</i>:</p>\n<div style=\"overflow-x:auto\"><table class=\"tbl\"><thead><tr><th>collision</th><th>what it makes</th></tr></thead>\n<tr><td>an even group reaches a <code>3_0</code></td><td>an even group touching the next group (<code>2_0</code>)</td></tr>\n<tr><td><code>3_0 1 3_0</code>, or <code>3_0</code> meets <code>3_0</code></td><td><code>1_5 3_0</code>, <code>3_0 3_0</code></td></tr>\n<tr><td><code>e 1 e 1 3_0</code></td><td><code>3_2 3_0</code>, which makes a new touching 1 far from the end</td></tr>\n<tr><td>an even group meets <code>3_2</code></td><td><code>e 3_2</code></td></tr>\n</table></div>\n<p>Every halting route found (4,148 of them, from left sides of two and three particles) starts with one of these, and\nnone of them ever happens in the million reachable tails, not even inside the nested round trips of a visit. The\nmissing lemma is that they never happen away from the end (<code>py/collisions.py</code>).</p>"
+    "html": "<p>The right-end layer is a handful of particles in a sea of odd groups: even groups (counters), <code>3_0</code>,\n<code>3_2</code>, and now and then a touching 1 (<code>1_0</code>), the halting ingredient. A touching 1 is born at\nthe end and, in the first 1,000,000 tails reached with every parity input, is gone within 4 round trips.</p>\n<p>Put a particle, then any stretch of odd groups, then a fresh touching 1: no parity sequence makes it halt. The sizes\nof the odd groups matter only when they form a fuse (all of size 3 mod 4), which lets an even group cross the whole\nstretch in one visit. A halt needs two particles to <i>collide</i>:</p>\n<div style=\"overflow-x:auto\"><table class=\"tbl\"><thead><tr><th>collision</th><th>what it makes</th></tr></thead>\n<tr><td>an even group reaches a <code>3_0</code></td><td>an even group touching the next group (<code>2_0</code>)</td></tr>\n<tr><td><code>3_0 1 3_0</code>, or <code>3_0</code> meets <code>3_0</code></td><td><code>1_5 3_0</code>, <code>3_0 3_0</code></td></tr>\n<tr><td><code>e 1 e 1 3_0</code></td><td><code>3_2 3_0</code>, which makes a new touching 1 far from the end</td></tr>\n<tr><td>an even group meets <code>3_2</code></td><td><code>e 3_2</code></td></tr>\n</table></div>\n<p>Every halting route found (4,148 of them, from left sides of two and three particles) starts with one of these, and\nnone of them ever happens in the million reachable tails, not even inside the nested round trips of a visit. The\nhope was that they never happen away from the end (<code>py/collisions.py</code>). They can: the next section.</p>"
+   },
+   {
+    "id": "endhalt",
+    "eyebrow": "The right end",
+    "heading": "The right end can halt",
+    "html": "<p>Feed the right end of the tape one bit per round trip, chosen by hand. All sequences of up to 46 bits are harmless, and for three weeks the plan for a proof was that every sequence is. It is not: 93 well-chosen bits end in the tail <code>1 3_2 1_0 2 3 1 5 2$</code>, and the next round trip halts. This holds for all six machines with these tapes.</p>\n<p>The bits are what a bulk delivers, so there is a tape that delivers them. Take the run's own checkpoint at step 137, keep its left end and its right end, and put 95 chosen letters between them: the machine halts after 341,962 steps. Lean checks this (<code>lean/EndHalt.lean</code>).</p>\n<div style=\"overflow-x:auto\"><table class=\"tbl\"><thead><tr><th>bulk between the two ends</th><th>what happens</th></tr></thead>\n<tr><td><code>s s</code> (the run from blank tape)</td><td>no halt in 10<sup>13</sup> steps</td></tr>\n<tr><td>95 chosen letters</td><td>halts after 341,962 steps</td></tr></table></div>\n<p>Would the real run ever meet such a sequence? The right end forgets its past about every 11 round trips and starts again from its smallest state. With coin flips for bits, an estimate puts the chance of a halt below 1 in 10<sup>17</sup> per restart, which is more than about 10<sup>36</sup> steps of waiting. It does not shrink with time, so if the real bits are like coin flips the machine halts in the end, and no computer will see it. Whether they are is not known: they come from the XOR rule, not from a coin.</p>"
    },
    {
     "id": "rules",
@@ -313,7 +338,7 @@
    }
   ]
  },
- "summary": "A bouncer whose tape, after a rightward sweep, is a word of 4-cell letters s = 0111 and c = 1111 (blocks of 4k+3 ones); each round trip replaces the word by its running XOR (proved in Lean), i.e. backwards in time the XOR rule 102; the right-end layer is decoded as a small machine fed one parity bit per round trip, with one halting pattern; what is open is an invariant that keeps that pattern out.",
+ "summary": "A bouncer whose tape, after a rightward sweep, is a word of 4-cell letters s = 0111 and c = 1111 (blocks of 4k+3 ones); each round trip replaces the word by its running XOR (proved in Lean), i.e. backwards in time the XOR rule 102; the right-end layer is decoded as a small machine fed one parity bit per round trip, with one halting pattern; a chosen sequence of 93 bits reaches that pattern, so what is open is whether the real bulk ever delivers one.",
  "family": "bouncer over a list of unary numbers",
  "decision": "open"
 }

@@ -453,8 +453,13 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
       </div>
       <div class="card">
         <h3>The second way works when its three walls come to the right end as if they were alone</h3>
-        <p>Whether three walls, an even rest and two walls next to each other leave a long token alone depends on what is left of the walls before them. If the three walls come to the right end in the plain form, as on an empty tape, it works; if they meet leftovers, it nearly always fails. On test tapes with 401 beginnings picked at random all 181 with plain arrivals make a long ladder, and 2 of the other 220 do. This fits the six cases in the run of state B up to token 82,074,788: two that worked were seen to be plain, the third is plain on a test tape with the same bunches, two that failed were not plain, and in the last one the rest was only 4 tokens. It also named one case beforehand: a long token alone at token 167,738,541, which a run of 285,000,000 tokens then showed.</p>
+        <p>Whether three walls, an even rest and two walls next to each other leave a long token alone depends on what is left of the walls before them. If the three walls come to the right end in the plain form, as on an empty tape, it works; if they meet leftovers, it nearly always fails. On test tapes with 401 beginnings picked at random all 181 with plain arrivals make a long ladder, and 2 of the other 220 do. This fits the six cases in the run of state B up to token 82,074,788: the three that worked were seen to be plain, two that failed were not plain, and in the last one the rest was only 4 tokens. It also named one case beforehand: a long token alone at token 167,738,541, which a run of 285,000,000 tokens then showed.</p>
         <p class="where"><code>py/plain_walls.py</code></p>
+      </div>
+      <div class="card">
+        <h3>Simple bunches of walls clean the right end, and then three walls come plain</h3>
+        <p>Call a bunch of walls simple if the left end sends only single walls, or walls next to each other with number 1 (after an odd rest if it starts with 0.2). In the run of state B up to token 46,000,000 the three walls 0.0 1.0 0.0 2.0 1.0 come plain in 49 of 49 cases after five or more simple bunches, and in 15 of 316 after none. The next 36 million tokens, looked at only after this was written down, give 21 of 21 and 5 of 84. There a simple bunch whose walls all reach the end at rest was followed by another of this kind 712 of 712 times. On 300 random test tapes the trend is the same but weaker: 43 of 51 and 36 of 288.</p>
+        <p class="where"><code>py/clean_walls.py</code></p>
       </div>
       <div class="card">
         <h3>No round comes back to an earlier form</h3>
@@ -616,6 +621,7 @@ python3 holdouts/1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA/py/stuck_walls.py   #
 python3 holdouts/1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA/py/row_source.py   # about 4 minutes
 python3 holdouts/1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA/py/two_walls.py   # about 2 minutes
 python3 holdouts/1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA/py/plain_walls.py   # about 1 minute
+python3 holdouts/1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA/py/clean_walls.py   # about 1 minute
 python3 holdouts/1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA/py/end_table.py table   # also: control, family</code></pre>
   </section>
   <footer>

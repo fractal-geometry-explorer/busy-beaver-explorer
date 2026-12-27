@@ -177,3 +177,16 @@ the law allows the stretch to be turned into soup. Weights on groups of up to 10
 period 3, from step 3·10^5) leaves 6 cells per visit unpaid. And the largest fall of D below its maximum so far keeps growing, slowly: 46 cells at step 1.8·10^6,
 64 at 4.7·10^7, 82 at 1.0·10^10, 91 at 2.0·10^10, and none larger up to 6·10^10 steps, when D is 40,870. That looks like a random walk with upward drift, for which no fixed bound exists.
 
+## How much a bad soup takes from the clean zone (26 December 2026)
+
+Computed with `c/worst_soup.cpp`; the machine stays open. The question was whether the zone can only ever lose a fixed number of copies, as for
+[`1RB1LD_0LC0RA_1RA1LC_1RE0LC_---1RF_0RD0RB`](../1RB1LD_0LC0RA_1RA1LC_1RE0LC_---1RF_0RD0RB/README.md), which a complete search settled.
+
+- **Rows of a repeated word do not eat without end.** Of the words of up to 6 cells with three short endings, the four that looked worst or simplest (`11110`, `00110`, `11011`, `01`) were followed to 4,800 cells:
+  the loss stays at 24, 31, 28 and 9 copies whatever the length of the row.
+- **Random soups lose like a random walk.** In 11,457 random soups of 40, 200 and 600 cells the largest loss was 32 copies. The number of soups that lose n copies falls by about a quarter for every
+  further copy, and the length of the soup makes no visible difference. That matches the e^(-0.28 n) of the random-walk model above.
+- **So a fixed limit is unlikely:** a tail like that has no last value, and losses of 100 copies would only need far more soups. The complete search needs such a limit and was not
+  tried here. By the same model the chance that the machine's own zone (about 13,600 copies at step 6·10^10) ever runs out is far below 10^-1000.
+
+      g++ -O3 -march=native -o worst_soup c/worst_soup.cpp && ./worst_soup row 11110 && ./worst_soup random 200 2e6 50 1     # 1.5 minutes

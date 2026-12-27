@@ -266,6 +266,30 @@ or an extra cell `1` a digit 1. In `lean/Front.lean`, kernel only:
 In rounds 101 to 600 at least 10^29 visits were left where the word was back in step (trusted, `bbtools.tokens run`; this is
 the smallest value over the eleven tables). That is evidence, not a proof: nobody knows a bound for all rounds.
 
+### Where the program can stop (26 December 2026)
+
+`tools/lean/TM/FrontStop.lean` proves what a stop needs; `lean/Front.lean` has it for this table (kernel only):
+
+- **If this machine halts, some round of the program stops** (`stop_of_halts`).
+- **Only a short list of digit strings can stop it** (`stop_shape`). Take a block of digits, lowest first, with no separator behind
+  it. The program stops in it only after some 0s, a middle piece, and then only 2s, at the next digit 0 or 1. The middle piece is
+  nothing, or the digits 1 2. Every other digit puts the word back in step.
+- **It also needs few visits** (`stop_few`): a block of d digits whose last digit is 2 stops the program only if fewer than
+  3^(d - 2) visits arrive.
+
+In the run the word always ends in 2, and more visits than that arrive. Checked for rounds 51 to 600 (trusted,
+`python3 -m bbtools.tokens tail 1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RA_0LE--- 600`): the front reached the last block in 366 rounds, each time with at least
+1.461 times the visits a stop needs, and passed at most 10 of its digits (the block has 727 digits in round 600).
+
+This is because a round almost repeats the count of the round before: the visits that a round adds to the last block are about
+the visits that arrive there in the next round. A stop needs that count to fall by about a third from one round to the next. The
+count changes only by rounding, by less than one visit at each digit in front of the block, so that needs several places where very
+few visits were left. Such a place arises only when the front gets through almost a whole last block at once.
+
+**What is open:** that at least 3^(d - 2) visits arrive at the last block in every round, and that none runs out before it. If that
+holds, this machine never halts. The digits of the last block behave like those of a random number, and no proof is known that
+they never form such long runs.
+
 ## Scripts
 
 - `holdouts/1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RA_0LB---/py/events.py MACHINE NAMESPACE > lean/Events.lean`: the event rules (shared by the family).

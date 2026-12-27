@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-26",
+ "prs": [],
+ "kind": "lemma",
+ "title": "Another pair splits into a fixed signal and a small irregular side",
+ "text": "In 1RB0RA_1LC0RA_0LF0LD_1LE---_0LC0LB_1LA0RE and 1RB---_0RC0RF_0RD0RA_1RE0LB_1LF0LE_1RC0LE, Lean now proves that the long growing side of the tape only sends a fixed repeating signal. The other side can be run alone, and it does not halt in 10^11 of its own steps. Its crossings become periodic at every depth measured, with periods that double from level to level, like a binary counter. Both machines stay open.",
+ "rests": "kernel",
+ "machines": [
+  "1RB0RA_1LC0RA_0LF0LD_1LE---_0LC0LB_1LA0RE",
+  "1RB---_0RC0RF_0RD0RA_1RE0LB_1LF0LE_1RC0LE"
+ ]
+}

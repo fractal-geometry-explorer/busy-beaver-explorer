@@ -165,6 +165,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>What a round leaves is worked out by a short program on digits and separators. It carries the number of visits still to be made: a separator doubles it, a digit divides it by 3. If the program never stops, the machine never halts, and it can stop only where the visits have run out in front of a digit. The Lean kernel runs its first 200 rounds.</p>
         <p class="where"><code>runs_long</code>, <code>not_halts_of_program</code>, <code>lean/Front.lean</code>; the program is <code>tools/lean/TM/FrontRun.lean</code></p>
       </div>
+      <div class="card">
+        <h3>A halt needs one of a few digit strings, and few visits</h3>
+        <p>If this machine halts, some round of the program on digits and separators stops. In the last block of digits it can stop only after some 0s, a middle piece (nothing, or the digits 1 2) and then only 2s. If the block has d digits and ends in 2, fewer than 3<sup>d - 2</sup> visits may arrive.</p>
+        <p class="where"><code>stop_of_halts</code>, <code>stop_shape</code>, <code>stop_few</code>, <code>lean/Front.lean</code>; the general part is <code>tools/lean/TM/FrontStop.lean</code></p>
+      </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
     <div class="cards">
@@ -220,6 +225,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>8,000 rounds, more than 10<sup>4758</sup> steps, no halt</h3>
         <p>The rounds followed with many visits at once to the common digits and everything else cell by cell. The program agrees with the plain machine on 20,000 random words and on the first rounds of the run. Every word on the way is made of whole digits and separators.</p>
         <p class="where"><code>cd tools/py &amp;&amp; python3 -m bbtools.push run 1RB---_1RC0LE_0LD0RF_1LB0RE_0RC0LE_1RD1RA 8000</code> (minutes), <code>python3 -m bbtools.push check</code> (seconds)</p>
+      </div>
+      <div class="card">
+        <h3>Always at least 1.458 times too many visits for a stop</h3>
+        <p>In rounds 51 to 600 the word always ends in 2, and whenever the front reaches the last block, at least 1.458 times the visits that a stop needs arrive. The front passed at most 10 digits of the block, which has 725 digits in round 600. That this holds in every round is not proved.</p>
+        <p class="where"><code>cd tools/py &amp;&amp; python3 -m bbtools.tokens tail 1RB---_1RC0LE_0LD0RF_1LB0RE_0RC0LE_1RD1RA 600</code> (seconds)</p>
       </div>
       <div class="card">
         <h3>Related holdouts</h3>

@@ -97,6 +97,60 @@ the start need a state the window cannot hand over there, such as F on a 0.)
 stream that has become short. In 3·10^9 steps neither happens; the turning point stays at about 0.4 of the tape's width.
 The window that writes the new stream cells is not decoded, so this is not a proof.
 
+## The trip back and the window (26 December 2026)
+
+**The trip back is five word rules.** From the right end to its turning point the trip back reads the tape as words,
+right to left, and is in state D each time it first reaches the first cell of the next word. There are five words, proved
+in Lean for any tape on either side (`back_*` in `lean/StreamRules.lean`, written by `py/stream_rules.py`):
+
+| word (as it lies on the tape) | rule |
+|---|---|
+| `1101 0` | `L 1101 D> 0 R` to `L D> 11011 R` |
+| `01 1` | `L 01 D> 1 R` to `L D> 010 R` |
+| `00011 0`, then `10` | `L 00011 D> 010 R` to `L D> 01010111 R` |
+| `110 0` | `L 110 D> 0 R` to `L D> 1101 R` |
+| `0001 0`, then `(10101)^j 10101110` | `L 0001 D> 0 (10101)^j 10101110 R` to `L D> 01010 (11010)^j 11010111 R`, for every j |
+
+`py/stream_back.py` (with `c/end_dump.c`) follows the real trip back: at steps 10^7, 10^8, 10^9 and 3·10^9 these rules
+carry it over the whole stream and the window, 460 to 9,086 words, and it turns within 11 to 59 cells of the place where
+the tape stops fitting them. So the turning point is simply the first place, coming from the right, where the tape is not
+a word of the trip back.
+
+**The trip right falls into step soon after the turn.** `py/stream_lock.py` follows the same trips on: after the turn, the
+trip right fits the 17 rules of the stream (above) from at most 141 cells right of the turning point to the right end (12
+trips between steps 10^8 and 3.2·10^9; mostly within 30 cells). Before that it is out of step, and this short stretch is
+the whole of the window.
+
+**The window cannot catch up with the right end.** By `lean/Untouched.lean` the machine halts only on new cells at the
+right end, and the stream brings every trip that crosses it into step, so a halt needs the window to eat its way through
+the whole stream. From `c/activezone.c` (every trip to 3·10^9 steps, 25,994 trips):
+
+| steps | trips | stream right of the window, smallest | turning point / width, largest |
+|---|---|---|---|
+| 10^6 to 10^7 | 1,028 | 310 cells | 0.72 |
+| 10^7 to 10^8 | 3,153 | 1,596 | 0.50 |
+| 10^8 to 10^9 | 10,272 | 5,967 | 0.40 |
+| 10^9 to 3·10^9 | 11,238 | 18,152 | 0.40 |
+
+Measured against the right end, the window moves by −1.19 cells per trip on average (standard deviation 6.2, at most +48
+in one trip), and since step 10^8 it has never gained more than 109 cells over any stretch of trips. To halt it would have
+to gain more than 18,000. Treated as a random walk with this drift and spread, the chance of that is about 10^−490; this is
+a heuristic, not a bound. The target recedes: the stream grows with the tape.
+
+**Every way into the stream ends soon** (`py/entry.py`, 26 December 2026). Let the head enter a stream drawn from the
+grammar of the phases at any cell, in any state, with nothing known on its left. Followed as a graph of fronts (735 of
+them, finite and without a cycle), every entry ends one of three ways: the head turns back after reading at most 11
+cells, it falls into step after at most 17 cells (from then on the 17 rules carry it to the right end), or it halts at
+once, which needs state F on a 0. So the stream really is a shield for the right end: an entry costs it at most 11
+cells. But it is not enough for a proof. A trip in step still shifts the whole stream and leaves the cells before the
+place where it fell into step to the window, and nothing about the left side stops the window from coming back again
+and again. A closed set with "anything on the left" therefore has exits: it shows only that a halt needs the stream to
+be used up first, which the window, falling behind, has never come close to.
+
+**What a proof needs.** A closed set: anything on the left, then a stretch that the two trips read by their rules (the
+22 rules of `lean/StreamRules.lean`), then the fixed right end, with exits only when the stretch is short. The rules are
+proved; the missing part is the bookkeeping of the stretch's left end, where the window works, as a regular set.
+
 ## Lean
 
 `lean/Blank.lean` (generated): the halting configurations and no halt in 10^7 steps. `lean/Rules.lean` (kernel,
@@ -113,6 +167,8 @@ to the right end in the same way. Everything rests on the active window, whose r
 
 ## For later
 
+- (26 December 2026) The trip back is decoded too (five rules) and the window is only the short stretch after the turn where
+  the trip right is out of step; a halt needs it to eat the whole stream. See "The trip back and the window".
 - (25 December 2026) With the stream decoded, a proof needs a closed description of what the window writes: words of the
   stream grammar above, handed over in step. The stream's 17 rules can be used for everything right of the window.
 - The window as a system of its own: its input is the archive cell it moves onto and what the stream sends back,
@@ -136,6 +192,8 @@ python3 py/rules.py                                                             
 python3 py/stream_rules.py > lean/StreamRules.lean                                # the 17 crossing rules
 gcc -O2 -o /tmp/stream_dump c/stream_dump.c && /tmp/stream_dump 1RB1LD_1RC0RC_1LD0RE_0LB0LA_0RF1LA_---1RC 1e9 12000 | python3 py/stream.py
 /tmp/stream_dump 1RB1LD_1RC0RC_1LD0RE_0LB0LA_0RF1LA_---1RC 1e9 12000 | python3 py/sync.py 2000
+gcc -O2 -o /tmp/end_dump c/end_dump.c && /tmp/end_dump 1RB1LD_1RC0RC_1LD0RE_0LB0LA_0RF1LA_---1RC 1e9 | python3 py/stream_back.py
+/tmp/end_dump 1RB1LD_1RC0RC_1LD0RE_0LB0LA_0RF1LA_---1RC 1e9 | python3 py/stream_lock.py
 gcc -O2 -o /tmp/right_end c/right_end.c && /tmp/right_end 1RB1LD_1RC0RC_1LD0RE_0LB0LA_0RF1LA_---1RC 3e9 1e6 100
 ```
 

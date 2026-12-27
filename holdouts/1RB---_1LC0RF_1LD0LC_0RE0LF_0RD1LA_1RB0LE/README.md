@@ -13,7 +13,7 @@ bbchallenge id 30773.
 
 ## Status
 
-**Open.** A bouncer between a growing block and a wall of exactly 1,573 cells that is a counter. The counter is now decoded (section "The digit carry rule"): 46 digits of 25 cells, 15 trips of the head per sweep, and a carry table of 73 entries that reproduces every sweep to 2·10^10 steps; Lean proves that this table never needs an entry it does not have. Carries reach each further digit 3/8 as often, so they reach the end of the wall only after about 10^38 steps; what happens then is the open question. It shares its halting question with 1RB0RA_0LC0RF_0LB1RD_1LE---_1RA0LF_1LE0RC, proved in Lean (section "One halting question for two machines").
+**Open.** A bouncer between a growing block and a wall of exactly 1,573 cells that is a counter. The counter is now decoded (section "The digit carry rule"): 46 digits of 25 cells, 15 trips of the head per sweep, and a carry table of 73 entries that reproduces every sweep to 2·10^10 steps; Lean proves that this table never needs an entry it does not have. Carries reach each further digit 3/8 as often, so they reach the end of the wall only after about 10^38 steps. What happens then has been computed (section "What happens when the counter fills up"): the counter is replaced without a halt, and near 7·10^40 steps a countdown of the whole block begins. How that ends is the open question. It shares its halting question with 1RB0RA_0LC0RF_0LB1RD_1LE---_1RA0LF_1LE0RC, proved in Lean (section "One halting question for two machines").
 
 ## What it does
 
@@ -214,6 +214,8 @@ ended at its low end, not at its far end. The present counter cannot end that wa
 the same at every sweep. Whether a carry reaching the far end can make the head turn the block into a fifth
 counter, and whether that can go wrong, is the next question.
 
+*(Answered: it does; see the next section.)*
+
 **Next steps.** (1) Prove the 73 entries for the machine (each is a finite run on one or two digits, but the head
 crosses a cell up to 27 times in one trip, so the interface between digits needs care); with `trip_good` that gives
 "no halt before a carry reaches E". (2) Decode `E` and the tail as digits, and find what ends a counter.
@@ -227,6 +229,33 @@ Reproduce (from this folder):
     python3 py/carry.py lean > lean/CarryData.lean
     . /etc/profile.d/lean.sh && lean/check.sh
     python3 py/endregion.py            # the end of the wall under 400 forced carries
+
+## What happens when the counter fills up (24 December 2026, checked again 26 December)
+
+This was computed on 24 December for the mirror machine 1RB0RA_0LC0RF_0LB1RD_1LE---_1RA0LF_1LE0RC, whose halting question is the same, and is described
+in its [README](../1RB0RA_0LC0RF_0LB1RD_1LE---_1RA0LF_1LE0RC/README.md) from the section "The next overflow, computed exactly" on: the counter fills up,
+falls apart from its far end, a slower counter takes over, and near 7·10^40 steps the block of
+58,019,099,112,297,856,786 words begins to be counted down. Fifty rounds of that countdown are followed there,
+without a halt. How it ends is open.
+
+**A second, independent computation**, on this machine, agrees up to the start of the countdown. `c/overflow.cpp`
+does not use the carry table. It cuts the wall into slices, learns from simulated sweeps in which states the head
+crosses the cuts, computes the contents of all slices at any sweep from the periodic streams of crossings, and
+simulates only the sweeps in which the head gets into the uncut rest. After each simulated sweep it compares the
+whole wall with the slices. Sweep 0 starts here at step 20,018,306, with 728 block words; the mirror page counts
+from 25 sweeps later.
+
+| event | sweep here | sweep on the mirror page |
+|---|---|---|
+| the change reaches the first 44 cells: the 46-digit counter is gone | 57,868,270,494,902,622,740 | 57,868,270,494,902,622,715 |
+| the slower counter ends, and the head runs into the block | 58,019,099,112,297,856,058 | 58,019,099,112,297,856,033 |
+
+As a test, the program was run on 27 walls with 2 to 9 digits. In the 14 whose block changes early enough for a
+plain simulation (`c/plainsweeps.cpp`, up to sweep 17,152), sweep and tape at the end are the same. This is
+computation, not proof: the skipped sweeps rest on the learned slices.
+
+    python3 py/overflow.py run         # the run to the start of the countdown (a second)
+    python3 py/overflow.py test        # the comparison with plain simulation (46 s)
 
 ## Pages
 

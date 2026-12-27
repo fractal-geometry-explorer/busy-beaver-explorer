@@ -83,7 +83,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB---_0RC1RA_1RD1RF_1LE0LF_1RB0LD_0RE0LC</p>
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.</p>
-    <p class="asof">Status as of 25 December 2026.</p>
+    <p class="asof">Status as of 26 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
@@ -134,6 +134,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>One table for four holdouts, and what is left to prove</h3>
         <p>The counter rules proved for this family use a table of seven states that stops in two places. Four holdouts follow it step for step until it stops: this one and 1RB0LD_0RC1RA_1RD1RF_1LA0LE_0RA0LC_0RA--- when it starts in E, 1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RD---_0RC0LA and 1RB0RE_1LC0RA_0LD1LB_1LA1LF_0LB0RD_0LB--- when it starts in A. Where the table stops, exactly one machine of a pair halts and the other goes on. So neither machine of the pair halts exactly when the table never stops. The run from blank tape reaches a counter frame after 507 steps of the table; if the counter pass can then be repeated for ever, neither machine of the pair halts. Whether it can is open.</p>
         <p class="where"><code>neither_halts_E</code>, <code>holdouts/1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RD---_0RC0LA/lean/Link.lean</code>; <code>reach_startE</code>, <code>never_halt_E</code>, <code>holdouts/1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RD---_0RC0LA/lean/Start.lean</code></p>
+      </div>
+      <div class="card">
+        <h3>Every end move by four token rules</h3>
+        <p>After each return the head reads the old tape on its right in four kinds of pieces (10, 0100, 0010, and 0101 or blank, which ends the move) and keeps one open group on its left. Lean proves this reading for every tape. It replaces the 26 end-move families found before, which missed some moves: on 69,000 random counter tapes (240,000 overflows) the old list was stuck about once in a hundred tapes, the token reading never. So neither machine of the pair halts if the token pass can be repeated for ever from the start frame, and it can fail only on an old tape that does not split into these pieces.</p>
+        <p class="where"><code>scan_sound_aux</code>, <code>spass_sound</code>, <code>never_halt_E'</code>, <code>holdouts/1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RD---_0RC0LA/lean/Scan.lean</code></p>
       </div>
       <div class="card">
         <h3>The twin tie is the same question as the two machines</h3>

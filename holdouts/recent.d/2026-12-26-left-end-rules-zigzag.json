@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-26",
+ "prs": [],
+ "kind": "lean",
+ "title": "The left end of a zigzag machine is now a table of 16 rules",
+ "text": "For 1RB0RF_1LC1RD_1LA1LC_1RA1RE_1RB0RB_---0LC Lean now proves what happens at the left end of the tape for every length, as long as the gap there has at least 12 blanks. A halt needs a single 1 between blanks with exactly one blank before it. In 1.4 billion sampled visits such a 1 came up next 762 times, never with that gap; from tapes like the machine's own no such 1 appeared at all. Halting stays open.",
+ "rests": "kernel",
+ "machines": [
+  "1RB0RF_1LC1RD_1LA1LC_1RA1RE_1RB0RB_---0LC"
+ ]
+}

@@ -51,12 +51,12 @@ segment takes this path: `14690.17 6.3` and later segments also show companions 
 residues. At 7.6·10^15 steps the tape is a list of big segments `1^X (10)^y` (X from 4·10^6 to 5·10^7, y between
 11 and 17), each followed by a small companion (`2.3`, `4.4`, `6.3`, `2.4`).
 
-The event cycle is read off the simulation; it is not yet a proved macro rule.
+The event cycle was read off the simulation; the map behind it is now proved ("The walk, proved for every size").
 
 ## Status
 
 **Open, and very probably never halts; deciding it is a Collatz-type problem.** The run is decoded (14 December 2026,
-below): the tape is a list of frozen segments and one active segment, and everything that happens is a map on one
+proved in Lean 26 December 2026, both below): the tape is a list of frozen segments and one active segment, and everything that happens is a map on one
 number, the length c of the tail. The map multiplies c by about 5/2 or halves it, chosen by a parity that the map keeps
 mixing, and small tails do halt. So the machine halts if and only if this walk ever comes back down to a small tail.
 It drifts upward and the tail is already enormous, so the chance is tiny (about 10^-29 after 2,000 events, about
@@ -86,10 +86,7 @@ It drifts upward and the tail is already enormous, so the chance is tiny (about 
 
 ## For later
 
-- Prove the event cycle above as macro rules (one per companion shape, with the residues of x mod 4) and turn
-  the accelerated run into a run on segment lists.
-- Extract the tick of a segment as a rule `1^x (10)^y 0 [last segment used up] -> ...` and check it by simulation for all small shapes, as for the Collatz-like holdouts in this group.
-- Find which segment shapes lead to the halting transition, and whether the nesting can ever produce them.
+- Whether the walk can leave the map (see "The walk, proved for every size").
 
 ## Check
 
@@ -108,7 +105,7 @@ python3 holdouts/1RB0LC_1RC1RA_1LD0RE_1LA1LD_0RA1RF_0LC---/py/rsim_screen.py 1RB
 
 ## Macro map: a Collatz-type walk (14 December 2026)
 
-Observed, not proved: an exact map, checked against every batch of the exact run (`c/segs.c`) to 3·10^16 steps and
+Observed here, proved since (section "The walk, proved for every size" below): an exact map, checked against every batch of the exact run (`c/segs.c`) to 3·10^16 steps and
 against the whole tape of `rsim` at 10^100 and 10^280 steps. Thread "Decode F07's chaotic bells" (brainstorm-50-dec14
 item 37).
 
@@ -154,6 +151,55 @@ python3 holdouts/1RB0RE_1LC0RA_0LD0LB_1RE0LB_1RF---_0RB0RC/py/macro_check.py 3e1
 python3 holdouts/1RB0RE_1LC0RA_0LD0LB_1RE0LB_1RF---_0RB0RC/py/rsim_compare.py 100      # whole tape at 10^100 steps
 python3 holdouts/1RB0RE_1LC0RA_0LD0LB_1RE0LB_1RF---_0RB0RC/py/small_halts.py 40 1e8
 python3 holdouts/1RB0RE_1LC0RA_0LD0LB_1RE0LB_1RF---_0RB0RC/py/walk.py 60000
+```
+
+## The walk, proved for every size (26 December 2026)
+
+**Result (`lean/Walk.lean`, `lean/Halt.lean`): the macro map of 14 December is now a theorem.** For this machine and for the two others with this
+table, `1RB---_0RC0RD_1LD0RF_0LE0LC_1RA0LC_1RC0RA` and `1RB0LD_1RC---_0RD0RE_1LE0RF_0LA0LD_1RD0RB`:
+
+- if the walk never leaves the map, the machine never halts (`not_halts_blank`, `not_halts_sib1`, `not_halts_sib2`);
+- if a push ever leaves the tail `Q 1 5`, the machine halts 4,869 steps later (`halts_blank`, `halts_sib1`, `halts_sib2`).
+
+So all three holdouts are questions about the same explicit walk with three different starts. Whether the walk stays on the map is open.
+
+**The state** is (X, y, a, b, tail): segment `1^(X+1) 0 (10)^y`, companion `1^(a+1) 0 (10)^b`, and a tail with one number, `P c` = `1 0 (10)^c` or
+`Q h k` = `1^(2h+1) 0 (10)^(2k+4) 0 1 0 0 1 0 (10)^(k-1)` with h = 0 or 1 (so C = 2k + 4 in the section above). What stands to the left is never touched.
+
+**The map** (`next`). Every event moves the companion: `(a, b) -> (a - 4, b + 2)` if a >= 4, else a refill `(2, b) -> (2b - 2, 3)` or `(0, b) -> (2b - 4, 2)`, and then
+`X -> X - 4, y -> y + 2`. The three constants belong to a >= 4, a = 2, a = 0 before the event:
+
+| tail | next tail | needs |
+|---|---|---|
+| `P c` | `Q h k` with k = floor((c - 2, 3, 1) / 2), h = 1 for c odd, even, even | c >= 3 |
+| `Q h k`, continue: h = 1 (h = 0 if a = 0) | `P (5k + 11, 9, 9)` | k >= 2 |
+| `Q h k`, push: otherwise | new segment X = 4k - (8, 10, 6), y = 8, companion 0.3, tail `Q h' k'`, k' = floor((k - 5, 5, 4) / 2), h' = 1 for k even, even, odd | k >= 5, 5, 4 |
+
+A refill also needs X >= 4. These are the only two ways to leave the map: a segment used up, or a tail that has become too short. What the machine does after
+that is not covered (except for `Q 1 5` after a push, which halts).
+
+**How it is proved.** `lean/events.py` writes the 17 tape rules between two batches of sweeps (`lean/Events.lean`, all lengths, any tape to the left).
+`lean/Walk.lean` rewrites them in the words above, adds the batches of sweeps, and proves `next_ok`: each step of the map is what the machine does.
+`next_ok`, `halts_fatal` and everything for the start in E are kernel only (axioms propext, Classical.choice, Quot.sound). The first 204,008 steps of this
+machine and the first 260,579 of `1RB0LD_1RC---_0RD0RE_1LE0RF_0LA0LD_1RD0RB` are evaluated with `native_decide`.
+
+**The walk followed further** (`c/walkfast.cpp`, trusted). One round is a push, or a continue with the `P` event after it; it uses up one binary digit of k,
+so 27 rounds are done at once on the lowest digits. 100,000,008 rounds for each start, no exit from the map:
+
+| machine | starts at step | state there | pushes | continues | digits of k (binary) |
+|---|---|---|---|---|---|
+| `1RB0RE_1LC0RA_0LD0LB_1RE0LB_1RF---_0RB0RC` | 204,008 | (397, 8, 0, 3, Q 0 48) | 50,002,631 | 49,997,377 | 16,090,312 |
+| `1RB---_0RC0RD_1LD0RF_0LE0LC_1RA0LC_1RC0RA` | 17,201 | (6, 3, 12, 2, P 69) | 50,002,468 | 49,997,540 | 16,090,690 |
+| `1RB0LD_1RC---_0RD0RE_1LE0RF_0LA0LD_1RD0RB` | 260,579 | (434, 8, 0, 3, Q 0 53) | 49,999,494 | 50,000,514 | 16,097,596 |
+
+The sweeps that build a tail k take more than k^2 steps, so each run covers more than 10^(9.6 * 10^6) steps. There were at most 29 pushes in a row, and no
+segment ticked more than 16 times. With fair coin flips the chance that k ever comes back to a small value from there is about 10^(-1.7 * 10^6).
+
+**What is left.** To show that the walk never comes back down: k is multiplied by 5/2 or 1/2 according to its last digit, which is a Collatz-type question.
+
+```sh
+python3 holdouts/1RB0RE_1LC0RA_0LD0LB_1RE0LB_1RF---_0RB0RC/py/walk_lean.py machine     # `next` against the machine: 3,681 small states
+g++ -O3 -march=native -o walkfast holdouts/1RB0RE_1LC0RA_0LD0LB_1RE0LB_1RF---_0RB0RC/c/walkfast.cpp && ./walkfast A 100000008    # also E, D; 5 to 10 minutes each, 3000000 takes 1 s
 ```
 
 ## Pages

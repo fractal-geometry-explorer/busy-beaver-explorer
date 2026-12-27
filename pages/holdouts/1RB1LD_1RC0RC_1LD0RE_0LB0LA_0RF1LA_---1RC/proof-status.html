@@ -83,12 +83,12 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB1LD_1RC0RC_1LD0RE_0LB0LA_0RF1LA_---1RC</p>
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.</p>
-    <p class="asof">Status as of 25 December 2026.</p>
+    <p class="asof">Status as of 26 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
-      <p><b>The question is open.</b> After step 731,206 the left end of the tape never moves again; the head bounces between a turning point inside the tape and the right end, and the part right of a small window is carried two cells further on each trip. That part, the stream, is now decoded: it is a word of runs of one to four 1s, and a trip crosses it by 17 rules proved in Lean. In simulation the stream pulls every trip into step, so the head reaches the right end the same way every time (all 51,382 arrivals from step 10<sup>6</sup> to 3&middot;10<sup>9</sup>), and that end is the only place where the machine can halt. What decides the question is the window, which is not decoded.</p>
+      <p><b>The question is open, and a halt is very unlikely.</b> Both trips of the head are decoded: the trip right crosses the stream by 17 rules and the trip back crosses the whole tape by 5 more, all proved in Lean, and the trip back turns where the tape stops fitting its words. The stream brings every trip right into step, so the head reaches the right end, the only place where it can halt, the same way every time. A halt needs the small out-of-step stretch after the turn to eat through the whole stream, more than 18,000 cells, while it has never gained more than 109 cells on the right end in the trips since step 10<sup>8</sup>.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -140,6 +140,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>As a trip right finds it, the stream is a word of runs of one to four 1s, each followed by one 0. At the 0 before each run the head is in one of seven phases. All 17 rules (phase and run to the next phase) are proved for any tape on either side; one of them is a carry back over a stretch <code>(00111)<sup>j</sup></code>, for every <i>j</i>.</p>
         <p class="where"><code>lean/StreamRules.lean</code> (written by <code>py/stream_rules.py</code>)</p>
       </div>
+      <div class="card">
+        <h3>The trip back</h3>
+        <p>From the right end to its turning point the trip back reads the tape as five kinds of words, right to left, in state D at the first cell of each. All five rules are proved for any tape on either side, one of them for every length of a stretch <code>(10101)<sup>j</sup></code>.</p>
+        <p class="where"><code>lean/StreamRules.lean</code> (<code>back_*</code>, written by <code>py/stream_rules.py</code>)</p>
+      </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
     <div class="cards">
@@ -186,6 +191,21 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>All 51,382 arrivals of the head on new cells at the right end from step 10<sup>6</sup> to 3&middot;10<sup>9</sup> are the same: state C and the same last 100 cells. The machine can halt only there, and only if it arrives in state E or F.</p>
         <p class="where"><code>c/right_end.c</code></p>
       </div>
+      <div class="card">
+        <h3>The trip back follows its rules to the turn</h3>
+        <p>At steps 10<sup>7</sup>, 10<sup>8</sup>, 10<sup>9</sup> and 3&middot;10<sup>9</sup> the five rules carry the trip back over the whole stream and window (460 to 9,086 words); it turns within 11 to 59 cells of where the tape stops fitting them. After the turn the trip right fits the 17 stream rules from at most 141 cells on, up to the right end (12 trips from 10<sup>8</sup> to 3.2&middot;10<sup>9</sup> steps).</p>
+        <p class="where"><code>c/end_dump.c</code>, <code>py/stream_back.py</code>, <code>py/stream_lock.py</code></p>
+      </div>
+      <div class="card">
+        <h3>The window falls behind</h3>
+        <p>Over every trip to 3&middot;10<sup>9</sup> steps the stream right of the window never gets shorter than 310, 1,596, 5,967 and 18,152 cells in the four decades from 10<sup>6</sup>; measured from the right end the window moves by &minus;1.19 cells per trip on average, at most +48 in one trip, and has gained at most 109 cells over any stretch of trips since 10<sup>8</sup> steps.</p>
+        <p class="where"><code>c/activezone.c</code></p>
+      </div>
+      <div class="card">
+        <h3>Every way into the stream ends soon</h3>
+        <p>With the stream drawn from its grammar and nothing known on the left, a trip right that enters it at any cell in any state turns back after at most 11 cells, falls into step after at most 17, or halts at once (only from state F on a 0): a finite graph of 735 fronts without a cycle. So an entry costs the stream at most 11 cells; with nothing known about the left, the window could still come back often enough to use it up, so this alone is not a proof.</p>
+        <p class="where"><code>py/entry.py</code></p>
+      </div>
     </div>
     <h3><span class="tag t-heur">heuristic</span> Evidence only</h3>
     <div class="cards">
@@ -213,7 +233,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <div class="cards">
       <div class="card open">
         <h3>Does it halt from blank tape?</h3>
-        <p>Not known. The stream is decoded and protects the right end, the only place where the machine can halt. <b>Next step (25 December 2026).</b> Describe what the window writes into the stream as words of the stream's grammar, handed over in step; with the 17 crossing rules that would give a closed set for everything right of the window.</p>
+        <p>Not known. Both trips are decoded and the stream protects the right end, the only place where the machine can halt; a halt needs the window to eat the whole stream, which it falls further behind. <b>Next step (26 December 2026).</b> A closed set with exits: anything on the left, a stretch read by the 22 trip rules, then the fixed right end. The rules are proved; what is missing is a regular description of the stretch's left end, where the window works.</p>
       </div>
     </div>
   </section>
@@ -224,7 +244,8 @@ holdouts/1RB1LD_1RC0RC_1LD0RE_0LB0LA_0RF1LA_---1RC/lean/check.sh
 gcc -O2 -o arrivals holdouts/1RB1LD_1RC0RC_1LD0RE_0LB0LA_0RF1LA_---1RC/c/arrivals.c &amp;&amp; ./arrivals 1RB1LD_1RC0RC_1LD0RE_0LB0LA_0RF1LA_---1RC 120000000 1000 -1000 100000000 | python3 holdouts/1RB1LD_1RC0RC_1LD0RE_0LB0LA_0RF1LA_---1RC/py/check_translation.py
 python3 holdouts/1RB1LD_1RC0RC_1LD0RE_0LB0LA_0RF1LA_---1RC/py/stream_rules.py &gt; holdouts/1RB1LD_1RC0RC_1LD0RE_0LB0LA_0RF1LA_---1RC/lean/StreamRules.lean
 gcc -O2 -o stream_dump holdouts/1RB1LD_1RC0RC_1LD0RE_0LB0LA_0RF1LA_---1RC/c/stream_dump.c &amp;&amp; ./stream_dump 1RB1LD_1RC0RC_1LD0RE_0LB0LA_0RF1LA_---1RC 1e9 12000 | python3 holdouts/1RB1LD_1RC0RC_1LD0RE_0LB0LA_0RF1LA_---1RC/py/stream.py
-gcc -O2 -o right_end holdouts/1RB1LD_1RC0RC_1LD0RE_0LB0LA_0RF1LA_---1RC/c/right_end.c &amp;&amp; ./right_end 1RB1LD_1RC0RC_1LD0RE_0LB0LA_0RF1LA_---1RC 3e9 1e6 100</code></pre>
+gcc -O2 -o right_end holdouts/1RB1LD_1RC0RC_1LD0RE_0LB0LA_0RF1LA_---1RC/c/right_end.c &amp;&amp; ./right_end 1RB1LD_1RC0RC_1LD0RE_0LB0LA_0RF1LA_---1RC 3e9 1e6 100
+gcc -O2 -o end_dump holdouts/1RB1LD_1RC0RC_1LD0RE_0LB0LA_0RF1LA_---1RC/c/end_dump.c &amp;&amp; ./end_dump 1RB1LD_1RC0RC_1LD0RE_0LB0LA_0RF1LA_---1RC 1e9 | python3 holdouts/1RB1LD_1RC0RC_1LD0RE_0LB0LA_0RF1LA_---1RC/py/stream_back.py &amp;&amp; ./end_dump 1RB1LD_1RC0RC_1LD0RE_0LB0LA_0RF1LA_---1RC 1e9 | python3 holdouts/1RB1LD_1RC0RC_1LD0RE_0LB0LA_0RF1LA_---1RC/py/stream_lock.py</code></pre>
   </section>
   <footer>
     <p>Built by <code>tools/pages/build_status.py</code> from <code>holdouts/1RB1LD_1RC0RC_1LD0RE_0LB0LA_0RF1LA_---1RC/status.json</code>; edit that file and rebuild rather than editing this page.</p>

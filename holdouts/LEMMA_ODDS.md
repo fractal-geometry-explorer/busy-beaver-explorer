@@ -14,8 +14,8 @@ machine is the model case: its perturbed list orbits fail at 0.5 to 1% per cross
 
 | class | what the perturbations show | lemmas |
 |---|---|---|
-| **S** structural | perturbed runs of the lemma's own model never fail | rule-102 end layer (6 machines), five halt windows (2, with one junction), cursors with an even gap, carry after a long P2, collision cascade (growing margin) |
-| **H** hazard | perturbed runs fail at a measurable rate per event; the real run survives by its orbit | Pascal list machine (4), carry signatures (2), charged pair, parity law of the 0-runs (large changes only) |
+| **S** structural | perturbed runs of the lemma's own model never fail | five halt windows (2, with one junction), cursors with an even gap, carry after a long P2, collision cascade (growing margin) |
+| **H** hazard | perturbed runs fail at a measurable rate per event; the real run survives by its orbit | Pascal list machine (4), carry signatures (2), charged pair, parity law of the 0-runs (large changes only), rule-102 end layer (6, was S until 26 December: a tiny constant rate) |
 | **V** vanishing hazard | failure needs a coincidence whose chance falls fast with size; a probabilistic non-halter | lone 1 in the rule-102 bulk, phase orbit, overflow-cycle block lists (2, was S until 14 December), zone front (catch-up must match a growing margin), Pascal bulk 303 copy bits (2), collision cascades (6: one round counter value per size loses) |
 | **M** mixed | huge margin in the run, but the model is not closed on generic inputs | round map potential below 2 |
 | **F** false or moved | the statement fails, or a thread moved it out of the tier | B-overflow transients (false at w = 36), defect in one visit (moved to orbit tier), block rules (moved), inside 000 (moved), F05 plan (moved) |
@@ -83,7 +83,9 @@ chance about 2^-100 per trip. **V**.
 
 **The rule-102 end layer never makes its halting pattern** (six machines). Perturbed adversarially: with both
 parities allowed at every round trip (any bulk at all), 1,500,000 tails reached, 46 round trips deep, no halt
-(`endlaws.py bfs`). **S**, the strongest evidence on the board.
+(`endlaws.py bfs`). It was classed **S** on that evidence, wrongly: 93 chosen bits do halt it (26 December, `py/endhalt.py`). The
+search by breadth was too shallow, since a halt needs three defects close together. With fair bits the estimated chance is below
+about 1 in 10^17 per return to the smallest right end, and it does not shrink. **H**.
 
 **The five halt windows are never met** (two machines). Perturbed (window/NOTES.md items 25-29 in the project
 folder): 1,000 random token words a.Y never halt, 1,199 of 1,200 random pure words flush, the real 160-cell prefix

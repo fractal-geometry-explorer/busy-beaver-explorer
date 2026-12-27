@@ -10,7 +10,7 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 25 December 2026.",
+ "asof": "Status as of 26 December 2026.",
  "verdict": [
   "<b>The question is open.</b> The tape is a binary counter written with four-valued digits on a periodic background (the reading of its same-table sister 1RB---_0RC1RA_1RD1RF_1LE0LF_1RB0LD_0RE0LC), with a short irregular part at the left end; when a carry runs off the top, the whole tape is re-encoded and the counter runs again over it, each old digit becoming a new one (a counter of counters). Tapes of the counter shape did not halt in a screen of 4,400 scrambled and random tapes, so the open part seems to be the left end alone; no closed set has been found. The machine can only stop when the head in state D reads two 1s. One pass of the counter, from one B-at-the-right moment to the next, is now a single rule on groups (01)<sup>p</sup>(11)<sup>q</sup>, proved in Lean for every tape; the overflow pass and every move seen in the excursion after it are proved as well. What is left is to show that no other move ever comes up. No halt in 10<sup>11</sup> steps (plain run) or 2.17&middot;10<sup>13</sup> (accelerated)."
  ],
@@ -165,6 +165,12 @@
    "title": "600 million counter passes without an unknown move",
    "text": "A compiled copy of the proved pass runs 600,000,000 passes from that frame, about 1.8&middot;10<sup>18</sup> steps, and every move is one of the proved ones. The carry runs off the top 113 passes in, 11,853 passes in and 94,887,320 passes in. The copy agrees with the Python form of the Lean definition on the first 5,000 passes. Other accelerators ran this pair further; the point here is that no further kind of move turned up.",
    "where": "<code>py/xpass_fast.cpp</code>, <code>xpass_fast_check.py</code>"
+  },
+  {
+   "level": "kernel",
+   "title": "Every end move by four token rules",
+   "text": "After each return the head reads the old tape on its right in four kinds of pieces (10, 0100, 0010, and 0101 or blank, which ends the move) and keeps one open group on its left. Lean proves this reading for every tape. It replaces the 26 end-move families found before, which missed some moves: on 69,000 random counter tapes (240,000 overflows) the old list was stuck about once in a hundred tapes, the token reading never. So neither machine of the pair halts if the token pass can be repeated for ever from the start frame, and it can fail only on an old tape that does not split into these pieces.",
+   "where": "<code>scan_sound_aux</code>, <code>spass_sound</code>, <code>never_halt_A'</code>, <code>lean/Scan.lean</code>"
   },
   {
    "level": "open",

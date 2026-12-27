@@ -1,0 +1,13 @@
+{
+ "date": "2026-12-26",
+ "prs": [],
+ "kind": "structure",
+ "title": "Three machines with one table: a settled left end never halted in 180 million tries",
+ "text": "1RB0LD_0RC1RA_1RD1RB_1RE1LE_1LF0LA_---1LA, 1RB1RF_1RC1LC_1LD0LE_---1LE_1RF0LB_0RA1RE and 1RB1LB_1LC0LD_---1LD_1RE0LA_0RF1RD_1RA1RE can only halt at the left end. Behind random tapes, the left end halts only in its first 4 extensions; in 1.8\u00b710^8 later extensions it never did. Their halting outlook is now 'unlikely'. A heuristic, not a proof.",
+ "rests": "heuristic",
+ "machines": [
+  "1RB0LD_0RC1RA_1RD1RB_1RE1LE_1LF0LA_---1LA",
+  "1RB1RF_1RC1LC_1LD0LE_---1LE_1RF0LB_0RA1RE",
+  "1RB1LB_1LC0LD_---1LD_1RE0LA_0RF1RD_1RA1RE"
+ ]
+}

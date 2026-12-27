@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-26",
+ "prs": [],
+ "kind": "structure",
+ "title": "1RB0RA_0LC0RF_0LB1RD_1LE---_1RA0LF_1LE0RC: the rewrite of the block at the end of the countdown is a translated cycler",
+ "text": "Where the countdown ends, the block is turned into fresh digits from right to left. Every 817 steps the front moves 25 cells left with the same 100 cells behind it, and the head never leaves them, for all five block lengths modulo 5. So the rewrite goes the same way for any block length, the real block of 5.8·10^19 words included. Only the start of the last stage, which depends on the wall, is not covered. The machine stays open.",
+ "rests": "computation",
+ "machines": [
+  "1RB0RA_0LC0RF_0LB1RD_1LE---_1RA0LF_1LE0RC"
+ ]
+}

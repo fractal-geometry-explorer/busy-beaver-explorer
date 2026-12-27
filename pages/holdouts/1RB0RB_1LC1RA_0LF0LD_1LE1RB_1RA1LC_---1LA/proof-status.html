@@ -83,7 +83,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB0RB_1LC1RA_0LF0LD_1LE1RB_1RA1LC_---1LA</p>
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.</p>
-    <p class="asof">Status as of 25 December 2026.</p>
+    <p class="asof">Status as of 26 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
@@ -154,6 +154,16 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>A word with a = 1 and no digit 0 halts (<code>halts_word</code>). The rule alone does not prevent this: the word <code>0 (10)^4 210</code> with a = 4, of the same shape as the real one, halts after 326 excursions (<code>bad_halts</code>).</p>
         <p class="where"><code>Digits.lean</code></p>
       </div>
+      <div class="card">
+        <h3>The digit map can be undone</h3>
+        <p>Forwards the map acts at the last digit 0, backwards at the last odd digit. No two words with a digit 0 have the same next word (<code>prev_next</code>, <code>next_inj</code>), and more digits 2 at the right end change nothing else (<code>next_tail</code>). So a round can only repeat if it comes back to its own first word.</p>
+        <p class="where"><code>Reverse.lean</code></p>
+      </div>
+      <div class="card">
+        <h3>Some tapes of this form never halt</h3>
+        <p>A word ending in <code>1 0 1 0 3</code> is back after 12 excursions with four more digits 2, whatever stands left of it, so the machine never halts from it (<code>never_halts</code>). The rule alone therefore allows both a halt and an endless run.</p>
+        <p class="where"><code>Reverse.lean</code></p>
+      </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
     <div class="cards">
@@ -205,6 +215,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>The digits 2 at the right end only grow in number, so the map runs on a list of a few dozen digits. After 4,946,862,998 excursions no digit 0 is left, with a = 4: the tape is then 9,893,726,196 cells long and grows a new leftmost cell. The word becomes about 3.3 billion digits long, so the next record is out of reach. The step count is about the square of the length.</p>
         <p class="where"><code>c/digits.cpp</code>, about a minute</p>
       </div>
+      <div class="card">
+        <h3>Which short rounds repeat</h3>
+        <p>All 4,888 words tried that have only even digits end in a halt (1,227) or a record (3,661). Of rounds from <code>0 u (10)^m 210</code> with random short u, 86 of 400 repeat for m = 0, 3 of 400 for m = 1, and none of 1,600 for m = 2 to 5. The next real round has m = 1,648,954,331.</p>
+        <p class="where"><code>py/reverse.py</code></p>
+      </div>
     </div>
     <h3><span class="tag t-heur">heuristic</span> Evidence only</h3>
     <div class="cards">
@@ -246,6 +261,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <pre><code>. /etc/profile.d/lean.sh      # after scripts/setup-lean.sh
 holdouts/1RB0RB_1LC1RA_0LF0LD_1LE1RB_1RA1LC_---1LA/lean/check.sh
 python3 holdouts/1RB0RB_1LC1RA_0LF0LD_1LE1RB_1RA1LC_---1LA/py/digit_map.py     # the digit map against the machine; &#x27;rounds&#x27; samples shortened rounds
+python3 holdouts/1RB0RB_1LC1RA_0LF0LD_1LE1RB_1RA1LC_---1LA/py/reverse.py     # the map backwards, and which rounds repeat
 g++ -O3 -march=native -o digits holdouts/1RB0RB_1LC1RA_0LF0LD_1LE1RB_1RA1LC_---1LA/c/digits.cpp &amp;&amp; ./digits     # to the next left record, about a minute
 gcc -O2 -o mrun holdouts/1RB0RB_1LC1RA_0LF0LD_1LE1RB_1RA1LC_---1LA/c/mrun.c &amp;&amp; ./mrun 1RB0RB_1LC1RA_0LF0LD_1LE1RB_1RA1LC_---1LA 2 1e10 1     # depth records</code></pre>
   </section>

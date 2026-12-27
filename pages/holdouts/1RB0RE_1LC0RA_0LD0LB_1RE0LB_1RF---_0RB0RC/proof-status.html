@@ -83,12 +83,12 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB0RE_1LC0RA_0LD0LB_1RE0LB_1RF---_0RB0RC</p>
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.</p>
-    <p class="asof">Status as of 14 December 2026.</p>
+    <p class="asof">Status as of 26 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
-      <p><b>The question is open, and the machine very probably never halts.</b> The tape is a list of nested counters (segments of ones and of <code>10</code>s); both kinds of sweep are proved in Lean for every size. The events between batches of sweeps follow an exact macro map (read off the simulation, not proved): after a short prefix the run is a Collatz-type walk on the size C of the last counter, which grows like the square root of the step count. The machine can halt only when C comes back to a small value (14 or 34); the walk drifts upward, so the chance of that is about 10<sup>-35</sup> by 10<sup>200</sup> steps and falls further as C grows.</p>
+      <p><b>The question is open, and it is now exactly a question about an explicit walk.</b> Lean proves, for every size, what happens between two batches of sweeps: one number k, half the length of the last block of the tape, is multiplied by about 5/2 or by about 1/2, depending on its last binary digit. If k never comes back to a small value and no segment of ones is used up before the next push, the machine never halts; if a push leaves k = 5 with two extra ones, it halts. In 100,000,008 rounds (more than 10<sup>9.6·10<sup>6</sup></sup> steps) neither happened and k kept growing, but no proof that this goes on forever is known.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -130,6 +130,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>The pieces of a sweep (<code>wall_right</code>, <code>ones_left</code>, <code>fill</code>) and the two whole sweeps, for every size and any tape to the left. Mode Q: <code>L 1^4 (10)^(b+2) 0 1 0 0 (10)^(c+1) A&gt;</code> to <code>L (10)^(b+4) 0 1 0 0 (10)^(c+2) A&gt;</code> in 8b + 4c + 38 steps. Mode P: <code>L 1 1 (10)^(b+1) A&gt;</code> to <code>L (10)^(b+3) A&gt;</code> in 4b + 10 steps.</p>
         <p class="where"><code>sweep</code>, <code>sweep_p</code>, <code>lean/Rules.lean</code></p>
       </div>
+      <div class="card">
+        <h3>The walk is what the machine does, for every size</h3>
+        <p>Tail P c becomes tail Q k with k about c/2; tail Q k becomes P c with c = 5k + 9 or 5k + 11 (continue), or freezes the segment and starts a new one with 4k − 6, 4k − 8 or 4k − 10 ones and k about k/2 (push). Proved from 17 tape rules, for all lengths and any tape to the left, as long as the segment has four ones left when it ticks and k is at least 5.</p>
+        <p class="where"><code>next_ok</code>, <code>lean/Walk.lean</code>; rules in <code>lean/Events.lean</code></p>
+      </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
     <div class="cards">
@@ -137,6 +142,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>No halt in the first 10<sup>7</sup> steps</h3>
         <p>The same run, evaluated by compiled code.</p>
         <p class="where"><code>blank_runs_native</code>, <code>lean/Blank.lean</code></p>
+      </div>
+      <div class="card">
+        <h3>If the walk never leaves the map, the machine never halts</h3>
+        <p>From blank tape the machine is at the state (397, 8, 0, 3, Q 0 48) of the walk after 204,008 steps (these steps are evaluated by compiled code, the rest is kernel only). If a push ever leaves the tail with two extra ones and k = 5, it halts 4,869 steps later.</p>
+        <p class="where"><code>not_halts_blank</code>, <code>halts_blank</code>, <code>halts_fatal</code>, <code>lean/Halt.lean</code></p>
       </div>
     </div>
     <h3><span class="tag t-comp">trusted</span> Computed, not proved</h3>
@@ -157,6 +167,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>python3 tools/py/bbtools/regaccel.py 1RB0RE_1LC0RA_0LD0LB_1RE0LB_1RF---_0RB0RC 6 304 mirror</code>; <code>holdouts/regaccel.json</code></p>
       </div>
       <div class="card">
+        <h3>100,000,008 rounds of the walk</h3>
+        <p>50,002,631 pushes and 49,997,377 continues; k then has 16,090,312 binary digits, which takes more than 10<sup>9.6·10<sup>6</sup></sup> steps. The walk never left the map. The program agrees with a plain version of the map every 2,700 rounds up to 54,000.</p>
+        <p class="where"><code>c/walkfast.cpp</code>, <code>py/walk_lean.py</code></p>
+      </div>
+      <div class="card">
         <h3>Related holdouts</h3>
         <p>The same table as 1RB---_0RC0RD_1LD0RF_0LE0LC_1RA0LC_1RC0RA up to renaming, started in another state; no common configuration in the first 10<sup>7</sup> steps of each. The same table as 1RB0LD_1RC---_0RD0RE_1LE0RF_0LA0LD_1RD0RB up to renaming, started in another state; no common configuration in the first 10<sup>7</sup> steps of each.</p>
         <p class="where"><code>holdouts/related.json</code>, written by <code>holdouts/related.py compute</code> (<code>tools/c/cfgmatch.c</code>, <code>tools/c/lockstep.c</code>)</p>
@@ -171,7 +186,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
       </div>
       <div class="card">
         <h3>Macro map: a Collatz-type walk</h3>
-        <p>Write <code>x.p</code> for the token <code>1^(x+1) 0 (10)^p 0</code>. After each batch of sweeps the tape is a frozen prefix, an active token X.y, a companion a.b and a tail, either <code>0.c</code> (P) or <code>h.C 0.0 0.(C/2&minus;3)</code> (Q). The companion counts down (a,b) to (a&minus;4,b+2) and refills when a&lt;4 (the active token ticks). In Q the run continues (C grows to about 5C/2) when h has the right value, and otherwise pushes: the active token freezes, a new one of length about 2C starts, and C drops to about C/2. <code>py/macro.py</code> implements this map; <code>py/macro_check.py</code> checks that from batch 8 (step 204,008) it reproduces every later batch of the exact run <code>c/segs.c</code> up to 3&middot;10<sup>16</sup> steps (71 batches, 16 pushes, 28 continues), and <code>py/rsim_compare.py</code> finds the predicted frozen segments in the tape of <code>rsim.py</code> at 10<sup>100</sup> steps (11,430 of 11,475 runs equal; the rest are the active end). The map halts only from small tails: of all Q tails with C&le;40, only C=14 and C=34 with h=2 halt (<code>py/small_halts.py</code>). Pushes and continues behave like fair coins (<code>py/walk.py</code>), so log C drifts up by about 0.16 bits per event (half of log2 2.5 minus 1). Observed, not proved.</p>
+        <p>Write <code>x.p</code> for the token <code>1^(x+1) 0 (10)^p 0</code>. After each batch of sweeps the tape is a frozen prefix, an active token X.y, a companion a.b and a tail, either <code>0.c</code> (P) or <code>h.C 0.0 0.(C/2&minus;3)</code> (Q). The companion counts down (a,b) to (a&minus;4,b+2) and refills when a&lt;4 (the active token ticks). In Q the run continues (C grows to about 5C/2) when h has the right value, and otherwise pushes: the active token freezes, a new one of length about 2C starts, and C drops to about C/2. <code>py/macro.py</code> implements this map; <code>py/macro_check.py</code> checks that from batch 8 (step 204,008) it reproduces every later batch of the exact run <code>c/segs.c</code> up to 3&middot;10<sup>16</sup> steps (71 batches, 16 pushes, 28 continues), and <code>py/rsim_compare.py</code> finds the predicted frozen segments in the tape of <code>rsim.py</code> at 10<sup>100</sup> steps (11,430 of 11,475 runs equal; the rest are the active end). The map halts only from small tails: of all Q tails with C&le;40, only C=14 and C=34 with h=2 halt (<code>py/small_halts.py</code>). Pushes and continues behave like fair coins (<code>py/walk.py</code>), so log C drifts up by about 0.16 bits per event (half of log2 2.5 minus 1). Observed, proved below.</p>
         <p class="where"><code>py/macro.py</code>, <code>py/macro_check.py</code>, <code>py/rsim_compare.py</code>, <code>py/small_halts.py</code>, <code>py/walk.py</code>, <code>c/segs.c</code>, <code>README.md</code></p>
       </div>
       <div class="card">
@@ -189,7 +204,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <div class="cards">
       <div class="card open">
         <h3>Does it halt from blank tape?</h3>
-        <p>Not known. Under the macro map it halts only if the last counter C falls back to 14 or 34 with the right parity; the walk drifts upward and no such fall is known to be impossible.</p>
+        <p>Not known. A halt needs the walk to leave its map, that is k has to fall back to a small value or a segment has to be used up. Both are extremely unlikely, but the last digit of k decides each step, as in the Collatz problem, and no known method controls it.</p>
       </div>
     </div>
   </section>
@@ -197,6 +212,8 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <h2 id="h-check">Check it yourself</h2>
     <pre><code>. /etc/profile.d/lean.sh      # after scripts/setup-lean.sh
 holdouts/1RB0RE_1LC0RA_0LD0LB_1RE0LB_1RF---_0RB0RC/lean/check.sh
+python3 holdouts/1RB0RE_1LC0RA_0LD0LB_1RE0LB_1RF---_0RB0RC/py/walk_lean.py machine
+g++ -O3 -march=native -o walkfast holdouts/1RB0RE_1LC0RA_0LD0LB_1RE0LB_1RF---_0RB0RC/c/walkfast.cpp &amp;&amp; ./walkfast A 3000000
 gcc -O2 -o triage tools/c/triage.c &amp;&amp; ./triage 1RB0RE_1LC0RA_0LD0LB_1RE0LB_1RF---_0RB0RC 1000000000
 gcc -O2 -o accel holdouts/1RB0RE_1LC0RA_0LD0LB_1RE0LB_1RF---_0RB0RC/c/accel.c &amp;&amp; ./accel 1e16
 gcc -O2 -o /tmp/segs_98520 holdouts/1RB0RE_1LC0RA_0LD0LB_1RE0LB_1RF---_0RB0RC/c/segs.c &amp;&amp; python3 holdouts/1RB0RE_1LC0RA_0LD0LB_1RE0LB_1RF---_0RB0RC/py/macro_check.py 3e16</code></pre>

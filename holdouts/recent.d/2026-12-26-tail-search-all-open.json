@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-26",
+ "prs": [],
+ "kind": "negative",
+ "title": "A general search for stretches that never run out proves nothing new",
+ "text": "The idea behind the Lean proof for 1RB1LD_0LC0RA_1RA1LC_1RE0LC_---1RF_0RD0RB was turned into a program for any machine and run on all 454 undecided ones. It proved none. It also proved none of 100 machines already known never to halt, so a miss says little. For 1RB---_0RC1RD_1LD1LF_1LE0RB_1RF1LD_1LA0LC the blocks keep growing (up to 285 in 26,122 sweeps), so the finite search from that proof cannot finish there as it stands.",
+ "rests": "heuristic",
+ "machines": [
+  "1RB---_0RC1RD_1LD1LF_1LE0RB_1RF1LD_1LA0LC"
+ ]
+}

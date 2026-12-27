@@ -110,3 +110,44 @@ start, 228 right), 17,521 ones.
 `lean/Untouched.lean` (kernel, written by `tools/haltside/lean_cert.py`): `halt_untouched`, if the run from blank tape halts, the
 head is then on a cell it has never visited, with untouched tape all the way to the left. How often the head reaches that end is in
 [HALT_SIDE.md](../HALT_SIDE.md).
+
+
+## The left end decides (26 December 2026)
+
+A halt can only happen at the left end of the tape (`halt_untouched` above), so what the head meets there is the whole
+question.
+
+- **Every lap meets the left end the same way (computed).** From step 1,614 to 2&middot;10<sup>9</sup>, all 8,280
+  arrivals at a new leftmost cell are B stepping onto blank tape with `1 0 0 0 1 0 0 1 0 0` on its right (60 cells
+  checked to 10<sup>9</sup>: identical too). This is the copying of the tape seen from the left: the left sweep always
+  reaches the end in its state `L2` (B). The only other arrival is the first one, at step 664 (A).
+- **That turn is safe (Lean, kernel, `lean/LeftEnd.lean`).** `left_turn`: from `0^inf B> 0 1 0 0 0 1 0 0 1 0 0` and
+  any tape to the right, 137 steps go 4 cells further left and leave rightward in C,
+  `0^inf 1 1 1 0 1 1 0 1 1 0 1 1 1 1 0 C>`, without halting and without reading past the word. So, with
+  `halt_untouched`: **if the machine halts, some arrival at a new leftmost cell is not of this form.**
+- **One phase off it halts at once (Lean, kernel).** The same left end met by D (`L0`) reaches F on a 0, the halting
+  configuration, in 7 steps (`left_halt_D`); met by A (`L1`), in 8 (`left_halt_A`).
+
+So the machine survives because the left sweep arrives at the left end in the same one of its three phases every lap.
+The left sweep counts blocks `1^(2k) 0` mod 3 (`lean/LeftPass.lean`) and the body it crosses is the same every lap,
+so this is a mod-3 invariant of what the zone at the right end hands over each lap. Proving it is the open step: a
+conserved residue of the zone's token word under one lap, or the body copy (point 3 above) together with the phase
+in which the left sweep leaves the zone. (`py/left_end.py` writes the Lean file; the arrival count is from a direct
+C simulation.)
+
+**There is no count by 3 to conserve; the left sweep synchronises (computed, 26 December 2026).** A search for a
+conserved residue found none: over the 3,200 laps to 3&middot;10<sup>8</sup> steps no combination mod 3 of the left end's
+position and the numbers of tokens `x`, `y`, `u`, `v` starting at each position mod 3 stays fixed, and neither the
+lap's rightmost point nor the start of the excursion that ends the lap has a fixed position mod 3 relative to the left
+end (each residue about a third of the time). Instead the phase is forced locally:
+
+- the lap's last leftward pass over the cell 200 cells right of the old left end is, in 5,810 of 5,840 laps to
+  10<sup>9</sup> steps (all but early ones), F reading 1 with the same 220 cells around it, and from there it reaches the
+  left end in B with `1 0 0 0 1 0 0 1 0 0` on its right (the start of `left_turn`) in 1,101 steps **without reading
+  any cell right of where it started** (30 and 100 cells in: 89 and 437 steps, the same);
+- putting the head, in a real lap, 30 to 1,000 cells from the left end in each of A, B and D on the block end where
+  the left sweep stands, it reaches the left end in B every time (about 1,800 laps per distance to 10<sup>8</sup> steps).
+
+So the three phases merge on the left part of the tape (the left sweep is not a pure count mod 3: `L1`'s short trips
+right break it), and what has to be proved is that the left part of the tape has the same form every lap, which is the
+body copy (point 3 above), not a statement about the zone.

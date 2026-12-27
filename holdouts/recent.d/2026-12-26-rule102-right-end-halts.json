@@ -1,0 +1,16 @@
+{
+ "date": "2026-12-26",
+ "prs": [],
+ "kind": "refutation",
+ "title": "The right end of the six rule-102 bouncers can halt: EndSafe is false",
+ "text": "The plan for deciding 1RB1LE_0LC0RF_1RD0LB_1RE1RD_1RA0RC_1LB---, 1RB---_0RC0LA_1LD0RB_1LE0LB_1LF0LC_1LB1RE, 1RB---_0RC0LA_1LD0RB_1LE1LD_1LF0LC_1LB1RE, 1RB0LE_1RC0RE_1RD0RA_1RE1LC_0LA0RF_1LE---, 1RB0RD_1RC0RE_1RD1LB_0LE0RF_1RA0LD_1LD---, 1RB1RA_1RC0RE_1RD1LB_0LE0RF_1RA0LD_1LD--- was to show that the right end of the tape never halts, whatever bits the bulk feeds it. A beam search found 93 bits that make it halt, in all six machines. For the three machines with <code>lean/EndReduce.lean</code>, <code>lean/EndHalt.lean</code> proves that <code>EndSafe</code> is false and gives a finite tape, with the run's own two ends and a chosen bulk of 92 or 95 letters, from which the machine halts after 336,549 to 351,373 steps. The machines stay open. With fair random bits the estimated chance is below about 1 in 10<sup>17</sup> per return of the right end to its smallest state, so a halt is possible but out of reach of any run.",
+ "rests": "Lean (<code>not_endSafe</code> kernel, <code>halts_with_bulk</code> native_decide) for three machines; trusted computation for all six; the rate is a heuristic estimate",
+ "machines": [
+  "1RB1LE_0LC0RF_1RD0LB_1RE1RD_1RA0RC_1LB---",
+  "1RB---_0RC0LA_1LD0RB_1LE0LB_1LF0LC_1LB1RE",
+  "1RB---_0RC0LA_1LD0RB_1LE1LD_1LF0LC_1LB1RE",
+  "1RB0LE_1RC0RE_1RD0RA_1RE1LC_0LA0RF_1LE---",
+  "1RB0RD_1RC0RE_1RD1LB_0LE0RF_1RA0LD_1LD---",
+  "1RB1RA_1RC0RE_1RD1LB_0LE0RF_1RA0LD_1LD---"
+ ]
+}

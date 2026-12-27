@@ -988,7 +988,7 @@ again, about every 3 visits, and the right end grows without a rest.
   2 or 4 tokens later in 66, and 84 tokens later in the one that makes the ladder of 385. Up to token
   58,500,000 of the run of state B (16 minutes) it happens 241 times, 209 of them from the row above. The next group was sent 2 to 4 tokens later in 239, and 84 and 2,372 tokens later in the two that
   make the ladders of 385 and 11,832. The last one took another way: there the last two walls of the bunch, sent one right after the other, had joined just before.
-- *Open:* why the right end gets the arrival below, and which steps of the left end make the second way below work.
+- *Open:* why the right end gets the arrival below, and an exact rule for the steps of the left end that make the second way below work.
 
 **Where that row comes from** (`py/row_source.py`, computed). A *bunch* is what the left end does between two rests; written as number.token, the plain bunch P is
 0.0 1.0 0.0 2.0 1.0 0.0 1.0 0.0 1.0, five walls. It is the commonest one: 2,075 of 5,161 in 25,000,000 tokens of the run of state A.
@@ -1019,12 +1019,27 @@ again, about every 3 visits, and the right end grows without a rest.
 - *Test tapes* with beginnings picked at random, even g from 50 to about 90 and n = 19: of 401 different beginnings 181 give plain arrivals, and all 181 make a ladder of 94 to 101 tokens. The other 220 come in 50
   other ways, and only 2 of them make a ladder (91 and 97 tokens). So plain is enough on these tapes, and nearly needed.
 - *A short rest* spoils it too: the ladder has at most about 5 g / 2 tokens, 9 for g = 4.
-- *The six cases in the run of state B.* Plain: 34,364,581 and 45,960,977, which leave a long token alone. For 80,958,279 the arrivals were not kept; the same bunches on a test tape give plain arrivals and a
-  ladder. Not plain: 660,093, and 34,753,861, where the three walls come right behind the long token of 34,364,581 and take it in. At 377,566 the rest is only g = 4, and the three walls do not come by themselves.
+- *The six cases in the run of state B.* Plain: 34,364,581, 45,960,977 and 80,958,279, which leave a long token alone. Not plain: 660,093, and 34,753,861, where the three walls come right behind the long token of 34,364,581 and take it in. At 377,566 the rest is only g = 4, and the three walls do not come by themselves.
 - *A prediction that came true.* The next case with even g is at token 167,738,541 (g = 4,258, n = 5), after nearly the same bunches as 45,960,977, so it was expected to leave a long token alone. A run of state B to
   285,000,000 tokens shows it: the three walls come plain, the long token is sent at 167,738,544, and the next walls are 7 tokens behind. Its ladder, about 30 tokens, would come later than this run.
 - *Up to token 170,772,858* there are five long tokens with the next walls more than 4 tokens behind: 1,405,302, 34,364,584, 45,960,980, 80,958,282 and 167,738,544. The first way made the first one, the second way the others.
-- *Open:* a rule for the left end that says which bunches before the three walls give plain arrivals.
+
+**Which steps of the left end give plain arrivals** (`py/clean_walls.py`, computed). A bunch is *simple* if it sends only single walls, or walls next to each other with number 1 (0.0 1.0 0.0 1.0, 0.0 1.1 1.0,
+0.2 1.1<sup>k</sup> 1.0), where one that starts with 0.2 must come after an odd rest. Bunches with a step 2.0, 1.2, 2.1 and so on are not simple.
+
+- *Clean stays clean.* If all walls of a simple bunch reach the end at rest one by one, those of the next simple bunch do too: 712 of 712 times between tokens 46,000,000 and 82,000,000 of the run of state B, and
+  785 of 791 times on 300 test tapes with random tokens. After an *even* rest a bunch that starts with 0.2 does so in 1 of 51 and 3 of 323 cases. This is why the second way needs an even g.
+- *The three walls* (0.0 1.0 0.0 2.0 1.0) in the run of state B, by the number of simple bunches just before them. The rule was made on the first part and written down before the second was looked at:
+
+  | simple bunches before | 0 | 1 | 2 | 3 | 4 | 5 or more |
+  |---|---|---|---|---|---|---|
+  | plain, up to token 46,000,000 | 15 of 316 | 13 of 75 | 27 of 40 | 24 of 27 | 15 of 17 | 49 of 49 |
+  | plain, tokens 46,000,000 to 82,000,000 | 5 of 84 | 6 of 21 | 1 of 7 | 4 of 4 | none came up | 21 of 21 |
+  | plain, 300 test tapes | 36 of 288 | 61 of 184 | 33 of 100 | 35 of 60 | 29 of 42 | 43 of 51 |
+
+- *So* bunches that are not simple leave something at the right end, and each simple bunch has a chance to clear it. On random tapes that takes longer than in the run.
+- *The cases of the second way:* the four that worked had 2, 8, 1 and 33 simple bunches before them, the three that did not had none. The three walls before 80,958,279 have now been seen to come plain in the run too.
+- *Open:* an exact rule for one to four simple bunches, and a proof that clean stays clean.
 
 **Control** (`end_table.py control`, 5&middot;10<sup>8</sup> steps). Matching visits alone prove little: eight unrelated token
 tapes also spend most visits in these cycles (56% to 77% at the left, 73% to 85% at the right). But the longest stretch
