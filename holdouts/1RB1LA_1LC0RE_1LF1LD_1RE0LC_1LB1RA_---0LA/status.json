@@ -13,7 +13,8 @@
  "asof": "Status as of 27 December 2026.",
  "verdict": [
   "<b>Open, probably halting; reduced in Lean to an exact map.</b> The run is a sequence of phases. In a phase, a block of x ones grows to &lfloor;3x/2&rfloor;+7 while a counter c of copies of <code>01</code> counts down by 2. When c runs out the machine halts if x is in one residue class out of four, and otherwise starts a new phase with c about x. The step, the resets and <code>halts_iff</code> (halts iff the orbit of (4, 4, 3) under the map meets a halt) are proved in Lean for all x; phases 0, 1 and 2 are evaluated exactly and do not halt. Phase 3 starts after about 10<sup>203</sup> steps; its end, after more than 10<sup>2&middot;10<sup>100</sup></sup> steps, depends on the residue mod 4 of a number with 10<sup>101</sup> digits. Heuristically each phase halts with chance 1/4.",
-  "<b>A halt is far away, and that is proved.</b> Lean shows that phase 3 lasts for more than 10<sup>2&middot;10<sup>100</sup></sup> steps without a halt (<code>no_halt_fuel</code>, kernel)."
+  "<b>A halt is far away, and that is proved.</b> Lean shows that phase 3 lasts for more than 10<sup>2&middot;10<sup>100</sup></sup> steps without a halt (<code>no_halt_fuel</code>, kernel).",
+  "<b>A phase ends in a halt for exactly one start in four.</b> This share, counted over all starting numbers, is proved (Lean, kernel). Which kind the real number is stays unknown."
  ],
  "halting_odds": {
   "asof": "6 December 2026",
@@ -23,7 +24,7 @@
   "outlook": "probably-halts-unreachable",
   "route": "neither",
   "target": "coin",
-  "model": "Each phase end halts for one residue class of x mod 4 out of four.",
+  "model": "Each phase end halts for one residue class of x mod 4 out of four. The share is proved over all starting numbers (lean/Share.lean); that the real numbers are typical is not.",
   "proof": "If the model is right the machine halts, so no non-halting proof exists, and the halt is far beyond any computation.",
   "basis": "status claim 'Probably halts, after an astronomical time'"
  },
@@ -45,6 +46,12 @@
    "title": "No halt in the first 10<sup>2&middot;10<sup>100</sup></sup> steps: the present fuel lasts",
    "text": "After 585 terms of the orbit the machine is in phase 3, with a countdown c > 2.31·10<sup>101</sup>. A step takes 2 off the countdown, only an almost used up supply can lead to a halt, and each round multiplies a number written on the tape by at least 3/2. So the machine makes more than 10<sup>2&middot;10<sup>100</sup></sup> steps before a halt is possible. Everything is checked by the kernel. This is a bound, not a decision: it says nothing about the end of the supply.",
    "where": "<code>no_halt_fuel</code>, <code>lean/Fuel.lean</code>; <code>burn_steps</code>, <code>tools/lean/TM/FuelRun.lean</code>"
+  },
+  {
+   "level": "kernel",
+   "title": "A phase ends in a halt for exactly one start in four",
+   "text": "Fix the countdown c and the tail t = 3 or 6, and let x &ge; 2 run over 2<sup>j</sup> numbers in a row, with j &ge; c + 3. Exactly a quarter of them halt at the end of the phase, and exactly three quarters start a new one. So the countdown alone never tells how a phase ends. This counts starting numbers and does not say which kind the real one is.",
+   "where": "<code>share</code>, <code>both_ends</code>, <code>lean/Share.lean</code>; <code>count</code>, <code>tools/lean/TM/FairShare.lean</code>"
   },
   {
    "level": "native",
@@ -127,7 +134,7 @@
   {
    "level": "heuristic",
    "title": "Probably halts, after an astronomical time",
-   "text": "Every reset halts for exactly one residue class in four, and the residue of x after many steps of &lfloor;3x/2&rfloor;+7 behaves like a random number. So each phase from phase 3 on halts with chance about 1/4, independently, and the machine halts with probability 1 in this model, most likely within a few phases. Each phase is exponentially longer than the one before (c&prime; is about x, and x grows like 1.5<sup>c</sup>), so a halt, if it comes, comes after a tower of exponentials of steps. This is the &laquo;probviously halting&raquo; situation: no proof either way is in sight.",
+   "text": "Every reset halts for exactly one residue class in four, and the residue of x after many steps of &lfloor;3x/2&rfloor;+7 behaves like a random number. So each phase from phase 3 on halts with chance about 1/4, independently, and the machine halts with probability 1 in this model, most likely within a few phases. Each phase is exponentially longer than the one before (c&prime; is about x, and x grows like 1.5<sup>c</sup>), so a halt, if it comes, comes after a tower of exponentials of steps. This is the &laquo;probviously halting&raquo; situation: no proof either way is in sight. The share over all starting numbers is proved (see the kernel claim on the exact share); that the numbers of the real run behave like typical ones is the heuristic part.",
    "where": ""
   },
   {
@@ -154,6 +161,11 @@
     "level": "kernel",
     "value": "10<sup>2&middot;10<sup>100</sup></sup> steps",
     "text": "No halt, proved in Lean: phase 3 lasts at least this long."
+   },
+   {
+    "level": "kernel",
+    "value": "1/4",
+    "text": "Share of all starting numbers that halt at the end of a phase. Proved in Lean."
    },
    {
     "level": "native",
@@ -218,6 +230,15 @@
      "<p>The machine pays for every round from a supply, and it can halt only when the supply is almost gone. At the moment it is in phase 3, with a countdown c > 2.31·10<sup>101</sup>. A step takes 2 off the countdown. So nothing can go wrong for a very long time, no matter how the numbers in between turn out.</p>",
      "<p>Meanwhile a number on the tape is multiplied by at least 3/2 in every round. Writing a number as a row of cells takes at least as many steps as the row is long. Lean puts the two facts together: the machine runs for more than 10<sup>2&middot;10<sup>100</sup></sup> steps without halting. No simulation could ever get there.</p>",
      "<p>This does not settle the machine. When the supply does run out, it may halt or start again with an even larger one, and nobody knows how to tell.</p>"
+    ]
+   },
+   {
+    "id": "share",
+    "eyebrow": "27 December 2026",
+    "heading": "A phase ends in a halt for exactly one start in four",
+    "html": [
+     "<p>Every step takes two off the countdown. At the end the machine halts only when x is even and the block it is turned into is even too. Over all starting numbers, even and odd are equally frequent at every step, so this happens for exactly one start in four, for every countdown.</p>",
+     "<p>This counts all starting numbers. The real machine has one particular number, and nobody knows its kind. If it behaves like a typical one, this share is its odds, but that is a guess and not a proof.</p>"
     ]
    },
    {

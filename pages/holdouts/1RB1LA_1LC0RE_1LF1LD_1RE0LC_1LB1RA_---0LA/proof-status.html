@@ -90,6 +90,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <div class="verdict">
       <p><b>Open, probably halting; reduced in Lean to an exact map.</b> The run is a sequence of phases. In a phase, a block of x ones grows to &lfloor;3x/2&rfloor;+7 while a counter c of copies of <code>01</code> counts down by 2. When c runs out the machine halts if x is in one residue class out of four, and otherwise starts a new phase with c about x. The step, the resets and <code>halts_iff</code> (halts iff the orbit of (4, 4, 3) under the map meets a halt) are proved in Lean for all x; phases 0, 1 and 2 are evaluated exactly and do not halt. Phase 3 starts after about 10<sup>203</sup> steps; its end, after more than 10<sup>2&middot;10<sup>100</sup></sup> steps, depends on the residue mod 4 of a number with 10<sup>101</sup> digits. Heuristically each phase halts with chance 1/4.</p>
       <p><b>A halt is far away, and that is proved.</b> Lean shows that phase 3 lasts for more than 10<sup>2&middot;10<sup>100</sup></sup> steps without a halt (<code>no_halt_fuel</code>, kernel).</p>
+      <p><b>A phase ends in a halt for exactly one start in four.</b> This share, counted over all starting numbers, is proved (Lean, kernel). Which kind the real number is stays unknown.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -134,6 +135,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>No halt in the first 10<sup>2&middot;10<sup>100</sup></sup> steps: the present fuel lasts</h3>
         <p>After 585 terms of the orbit the machine is in phase 3, with a countdown c > 2.31·10<sup>101</sup>. A step takes 2 off the countdown, only an almost used up supply can lead to a halt, and each round multiplies a number written on the tape by at least 3/2. So the machine makes more than 10<sup>2&middot;10<sup>100</sup></sup> steps before a halt is possible. Everything is checked by the kernel. This is a bound, not a decision: it says nothing about the end of the supply.</p>
         <p class="where"><code>no_halt_fuel</code>, <code>lean/Fuel.lean</code>; <code>burn_steps</code>, <code>tools/lean/TM/FuelRun.lean</code></p>
+      </div>
+      <div class="card">
+        <h3>A phase ends in a halt for exactly one start in four</h3>
+        <p>Fix the countdown c and the tail t = 3 or 6, and let x &ge; 2 run over 2<sup>j</sup> numbers in a row, with j &ge; c + 3. Exactly a quarter of them halt at the end of the phase, and exactly three quarters start a new one. So the countdown alone never tells how a phase ends. This counts starting numbers and does not say which kind the real one is.</p>
+        <p class="where"><code>share</code>, <code>both_ends</code>, <code>lean/Share.lean</code>; <code>count</code>, <code>tools/lean/TM/FairShare.lean</code></p>
       </div>
       <div class="card">
         <h3>The step: S<sub>t</sub>(x, c+2) reaches S<sub>t</sub>(&lfloor;3x/2&rfloor;+7, c)</h3>
@@ -210,7 +216,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
       </div>
       <div class="card">
         <h3>Probably halts, after an astronomical time</h3>
-        <p>Every reset halts for exactly one residue class in four, and the residue of x after many steps of &lfloor;3x/2&rfloor;+7 behaves like a random number. So each phase from phase 3 on halts with chance about 1/4, independently, and the machine halts with probability 1 in this model, most likely within a few phases. Each phase is exponentially longer than the one before (c&prime; is about x, and x grows like 1.5<sup>c</sup>), so a halt, if it comes, comes after a tower of exponentials of steps. This is the &laquo;probviously halting&raquo; situation: no proof either way is in sight.</p>
+        <p>Every reset halts for exactly one residue class in four, and the residue of x after many steps of &lfloor;3x/2&rfloor;+7 behaves like a random number. So each phase from phase 3 on halts with chance about 1/4, independently, and the machine halts with probability 1 in this model, most likely within a few phases. Each phase is exponentially longer than the one before (c&prime; is about x, and x grows like 1.5<sup>c</sup>), so a halt, if it comes, comes after a tower of exponentials of steps. This is the &laquo;probviously halting&raquo; situation: no proof either way is in sight. The share over all starting numbers is proved (see the kernel claim on the exact share); that the numbers of the real run behave like typical ones is the heuristic part.</p>
       </div>
     </div>
     <h3><span class="tag t-open">open</span> Open</h3>

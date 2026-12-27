@@ -1,0 +1,13 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "structure",
+ "title": "The odds of the last three fuel-burning machines, counted exactly",
+ "text": "Lean now proves which share of all starting numbers ends in a halt when the supply runs out: 1RB0LC_0LC0RF_1RD1LC_0RA1LE_---0LD_1LF1LA 1/2, 1RB0LC_1LC0RD_1LF1LA_1LB1RE_1RB1LE_---0LE 1/4, 1RB1LA_1LC0RE_1LF1LD_1RE0LC_1LB1RA_---0LA 1/4. With the four machines before, the odds of all seven fuel-burning machines are exact.",
+ "rests": "The shared Lean theorem on fair remainders, tools/lean/TM/FairShare.lean, and the kernel-checked rules of each machine. It counts starting numbers and decides none of the machines.",
+ "machines": [
+  "1RB0LC_0LC0RF_1RD1LC_0RA1LE_---0LD_1LF1LA",
+  "1RB0LC_1LC0RD_1LF1LA_1LB1RE_1RB1LE_---0LE",
+  "1RB1LA_1LC0RE_1LF1LD_1RE0LC_1LB1RA_---0LA"
+ ]
+}
