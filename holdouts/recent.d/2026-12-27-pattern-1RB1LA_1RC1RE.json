@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "progress",
+ "title": "1RB1LA_1RC1RE_1RD0RD_1LA1RC_1RF0LE_1RA---: in 97 % of the old row only four strings make a stock",
+ "text": "2,307,000 of the 2,386,495 digits of the old row are one pattern: a string K and two digits, again and again. Lean proves for any number of digits of this pattern that only four strings can stand left of the gaps behind K, and that each gives a stock that lasts. An earlier estimate (a string K every 27 digits) was wrong. A second pattern with 46,028 digits can leave a string whose stock is used up fast, at least in small models. The machine stays open.",
+ "rests": "Lean, kernel only (lean/Pattern.lean); the patterns of the real row are computed",
+ "machines": [
+  "1RB1LA_1RC1RE_1RD0RD_1LA1RC_1RF0LE_1RA---"
+ ]
+}
