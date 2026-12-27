@@ -10,21 +10,21 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 23 December 2026.",
+ "asof": "Status as of 27 December 2026.",
  "verdict": [
-  "<b>The question is open.</b> The head shuttles out from the right end over the background word <code>1110111110</code>, which it rewrites in a second phase and back (proved in Lean). It turns back at a defect or passes it depending on the defect's shape, and the excursions follow the ruler sequence of a binary counter whose bits are the defects. At the left end sits a unary counter <code>(0111)^n</code>: n grows by one at each of the rare events at that end (17 events between 3929 and 2.27&middot;10<sup>9</sup> steps, n from 6 to 22). Between the ends, domains of another pattern grow at the right end and dissolve into gliders that travel left."
+  "<b>The question is open.</b> Almost all of the tape is inert: every other cell is a <code>1</code>, and the bits between are only shifted and complemented when the head passes, whatever they are (proved in Lean). Everything happens at about two dozen <i>breaks</i>, where that rhythm slips by one cell. A break sends the head back or lets it through, about half and half, so each break is visited half as often as the one to its right and falls behind it. When the head gets through all of them, the unary counter <code>(0111)^n</code> at the left end goes up by one and a new break appears there. Two breaks that touch halt the machine (proved); along the run they move apart, but no proof is known that they always do."
  ],
  "halting_odds": {
-  "asof": "8 December 2026",
+  "asof": "27 December 2026",
   "log10_p_ever": null,
-  "p_ever": "no model yet",
-  "p_hunt": "unknown",
-  "outlook": "unknown",
-  "route": "decode",
-  "target": "unknown",
-  "model": "Glider collider with a unary counter at the slow end; the domains, gliders and how they feed the counter are not decoded, so there is no halting mechanism to randomize.",
-  "proof": "No random model yet.",
-  "basis": "none (status: next step is to identify the domain types; no halt in 2.67*10^15 steps)",
+  "p_ever": "not quantified; no halt in 52,054 births on a shortened tape",
+  "p_hunt": "about 0: the run has about three births per fourfold tape",
+  "outlook": "unlikely",
+  "route": "model",
+  "target": "word",
+  "model": "The run is a list of breaks in inert data. A halt needs two breaks to touch; old breaks are far apart (distances double), so only newborn ones at the left end are at risk, and 52,054 births on a tape cut at the right gave no halt.",
+  "proof": "The rules at a break and the halt by touching are in Lean. Missing: that the breaks beside the left end always separate. The bits between breaks become irregular, so no finite set of words was found that stays closed.",
+  "basis": "README, 'Data and breaks'; lean/Breaks.lean; c/breaks.cpp",
   "confidence": "low"
  },
  "claims": [
@@ -69,6 +69,36 @@
    "title": "No halt in the first 2.67&middot;10<sup>15</sup> steps (word-run simulator)",
    "text": "The simulator <code>c/wrun.cpp</code> keeps the tape as runs of arbitrary words (the period-10 background in its phases, the period-4 wedge) and crosses a whole run at once when one copy, alone or with the cells just behind the head, is crossed in the same state; every such rule is a finite check made when it is first used. It agrees with direct simulation on the step count at every 1000th new right end up to 2.9&middot;10<sup>9</sup> steps, and on the six wedge cycles measured directly up to 4.5&middot;10<sup>10</sup> steps. It runs 130,000,000 new right ends from blank tape without a halt in 12 minutes; the last wedge peak it reports is at step 2,672,324,840,500,211.",
    "where": "<code>holdouts/1RB0LC_1RC1RA_0RD1LE_1RE1RF_1LC0RB_---1RD/c/check_wrun.sh</code>; <code>g++ -O2 -o wrun c/wrun.cpp && ./wrun 1RB0LC_1RC1RA_0RD1LE_1RE1RF_1LC0RB_---1RD 130000000 --extrema</code>"
+  },
+  {
+   "level": "kernel",
+   "title": "A pass of the head only shifts and complements the data, for every word",
+   "text": "On a stretch where every other cell is a <code>1</code>, the cells between are free bits. The head crosses it in either direction, moves the bits by two cells and complements them; out and back leaves them unchanged. At a right end without a break it turns back and the word gets the bits <code>1 0</code> more. All for every bit word.",
+   "where": "<code>left_pass</code>, <code>right_pass</code>, <code>right_trip</code>, <code>lean/Breaks.lean</code>"
+  },
+  {
+   "level": "kernel",
+   "title": "What the head does at a break",
+   "text": "A break is a place where the rhythm slips by one cell (two neighbouring <code>0</code>s, or an even run of <code>1</code>s). From the right the head is sent back and the break moves by j + 2 bits if the bits behind it start <code>0^j 111</code>, and goes through if they start <code>0^j 10</code>, for every j; from the left it goes through if the second bit is <code>1</code>. The remaining cases are only simulated.",
+   "where": "<code>break_bounce</code>, <code>break_pass</code>, <code>break_right</code>, <code>lean/Breaks.lean</code>"
+  },
+  {
+   "level": "kernel",
+   "title": "Two breaks that touch halt the machine",
+   "text": "If the run of <code>1</code>s behind a break ends at another break when the head comes from the right, the machine halts, for every length of the run.",
+   "where": "<code>breaks_touch_halts</code>, <code>lean/Breaks.lean</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "The run is a run of its breaks; no halt in 3&middot;10<sup>8</sup> round trips",
+   "text": "<code>c/breaks.cpp</code> simulates only the breaks and skips the inert data. It agrees with the plain table on the whole tape at each of 6,000 round trips, and runs 3&middot;10<sup>8</sup> round trips without a halt: 1.2&middot;10<sup>9</sup> cells, 30 births at the left end, 27 breaks. That is nine times as many cells as the run of 2.67&middot;10<sup>15</sup> steps reached.",
+   "where": "<code>c/breaks.cpp</code>"
+  },
+  {
+   "level": "heuristic",
+   "title": "No halt in 52,054 births of a break",
+   "text": "A new break appears beside the left-end counter each time the head gets there, 3 to 22 bits from older ones; this is the likeliest place for two breaks to touch. On a tape kept short by cutting it at the right (not the machine's own run) 52,054 births passed without a halt, and the bits beside the counter were always one of two words, in turn, after the tenth birth. The real run has about three births each time its tape becomes four times longer.",
+   "where": "<code>c/breaks.cpp</code>, mode 3"
   },
   {
    "level": "kernel",
@@ -121,7 +151,7 @@
   {
    "level": "open",
    "title": "Does it halt from blank tape?",
-   "text": "Not known. Next step: Identify the domain types at the right end and their erosion, the gliders they release, and how a glider increments the counter; then accelerate the run event by event. <b>Next step (5 December 2026).</b> Identify the domain types at the right end and their erosion, the gliders they release, and how a glider increments the counter; then accelerate the run event by event. The counter at the left end is unary and gains one copy per rare event, so the list of tapes at those events (17 in the first 2.3&middot;10<sup>9</sup> steps) is the data to start from; the random-tape screen finds that defects on a lattice mod 4 and 5 never halt, consistent with the period-10 background keeping the gliders in phase.",
+   "text": "Not known. A halt needs two breaks to come together. Next step: show that newborn breaks at the left end always separate, or find data that brings two together.",
    "where": "README.md, Further work"
   }
  ],
@@ -131,17 +161,21 @@
   "gcc -O2 -o triage tools/c/triage.c && ./triage 1RB0LC_1RC1RA_0RD1LE_1RE1RF_1LC0RB_---1RD 1000000000",
   "python3 holdouts/1RB0LC_1RC1RA_0RD1LE_1RE1RF_1LC0RB_---1RD/py/rules.py      # rewrites lean/Rules.lean",
   "python3 holdouts/1RB0LC_1RC1RA_0RD1LE_1RE1RF_1LC0RB_---1RD/py/analyse.py image   # the defect picture",
-  "python3 holdouts/1RB0LC_1RC1RA_0RD1LE_1RE1RF_1LC0RB_---1RD/py/rules.py      # rewrites lean/Rules.lean",
-  "python3 holdouts/1RB0LC_1RC1RA_0RD1LE_1RE1RF_1LC0RB_---1RD/py/analyse.py image   # the defect picture",
-  "python3 holdouts/1RB0LC_1RC1RA_0RD1LE_1RE1RF_1LC0RB_---1RD/py/route.py        # rewrites lean/Route.lean"
+  "python3 holdouts/1RB0LC_1RC1RA_0RD1LE_1RE1RF_1LC0RB_---1RD/py/route.py        # rewrites lean/Route.lean",
+  "g++ -O2 -o /tmp/breaks holdouts/1RB0LC_1RC1RA_0RD1LE_1RE1RF_1LC0RB_---1RD/c/breaks.cpp && /tmp/breaks 2002 6000 5   # compares with the plain table"
  ],
  "explainer": {
-  "lede": "Nobody knows. This machine keeps a unary counter at one end of its tape and a repeated 10-cell word everywhere else; patches of another pattern appear at the far end and dissolve into gliders, and every now and then the counter goes up by one.",
+  "lede": "Nobody knows. Almost all of the tape is data that the head carries back and forth without changing it; everything happens at about two dozen breaks in its rhythm, and two breaks that touch would halt the machine.",
   "facts": [
    {
     "level": "trusted",
     "value": "2.67&middot;10<sup>15</sup> steps",
     "text": "No halt in the word-run simulator (runs of the background words crossed at once; checked against direct simulation)."
+   },
+   {
+    "level": "kernel",
+    "value": "touch = halt",
+    "text": "Two breaks that touch halt the machine, proved for every distance pattern of 1s; so far they only move apart."
    },
    {
     "level": "kernel",
@@ -218,6 +252,6 @@
   ]
  },
  "family": "Glider collider with a unary counter (0111)^n at the slow end",
- "summary": "A bouncer over the period-10 background 0 1^3 0 1^5; the slow left end holds a unary counter (0111)^n that gains one copy at each rare event (n = 22 at 2.3*10^9 steps), fed by gliders and domains coming from the right end. Accelerated run: no halt in 2.67e15 steps.",
+ "summary": "Inert data (every other cell a 1, free bits between) with about two dozen breaks; a break lets the head through at about half of the visits, so the distances double. A new break is born at the left end each time the unary counter there goes up by one. Two breaks that touch halt the machine. No halt in 3*10^8 round trips.",
  "decision": "open"
 }

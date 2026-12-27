@@ -83,12 +83,12 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB0LC_1RC1RA_0RD1LE_1RE1RF_1LC0RB_---1RD</p>
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.</p>
-    <p class="asof">Status as of 23 December 2026.</p>
+    <p class="asof">Status as of 27 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
-      <p><b>The question is open.</b> The head shuttles out from the right end over the background word <code>1110111110</code>, which it rewrites in a second phase and back (proved in Lean). It turns back at a defect or passes it depending on the defect's shape, and the excursions follow the ruler sequence of a binary counter whose bits are the defects. At the left end sits a unary counter <code>(0111)^n</code>: n grows by one at each of the rare events at that end (17 events between 3929 and 2.27&middot;10<sup>9</sup> steps, n from 6 to 22). Between the ends, domains of another pattern grow at the right end and dissolve into gliders that travel left.</p>
+      <p><b>The question is open.</b> Almost all of the tape is inert: every other cell is a <code>1</code>, and the bits between are only shifted and complemented when the head passes, whatever they are (proved in Lean). Everything happens at about two dozen <i>breaks</i>, where that rhythm slips by one cell. A break sends the head back or lets it through, about half and half, so each break is visited half as often as the one to its right and falls behind it. When the head gets through all of them, the unary counter <code>(0111)^n</code> at the left end goes up by one and a new break appears there. Two breaks that touch halt the machine (proved); along the run they move apart, but no proof is known that they always do.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -131,6 +131,21 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>blank_runs_kernel</code>, <code>lean/Blank.lean</code></p>
       </div>
       <div class="card">
+        <h3>A pass of the head only shifts and complements the data, for every word</h3>
+        <p>On a stretch where every other cell is a <code>1</code>, the cells between are free bits. The head crosses it in either direction, moves the bits by two cells and complements them; out and back leaves them unchanged. At a right end without a break it turns back and the word gets the bits <code>1 0</code> more. All for every bit word.</p>
+        <p class="where"><code>left_pass</code>, <code>right_pass</code>, <code>right_trip</code>, <code>lean/Breaks.lean</code></p>
+      </div>
+      <div class="card">
+        <h3>What the head does at a break</h3>
+        <p>A break is a place where the rhythm slips by one cell (two neighbouring <code>0</code>s, or an even run of <code>1</code>s). From the right the head is sent back and the break moves by j + 2 bits if the bits behind it start <code>0^j 111</code>, and goes through if they start <code>0^j 10</code>, for every j; from the left it goes through if the second bit is <code>1</code>. The remaining cases are only simulated.</p>
+        <p class="where"><code>break_bounce</code>, <code>break_pass</code>, <code>break_right</code>, <code>lean/Breaks.lean</code></p>
+      </div>
+      <div class="card">
+        <h3>Two breaks that touch halt the machine</h3>
+        <p>If the run of <code>1</code>s behind a break ends at another break when the head comes from the right, the machine halts, for every length of the run.</p>
+        <p class="where"><code>breaks_touch_halts</code>, <code>lean/Breaks.lean</code></p>
+      </div>
+      <div class="card">
         <h3>The sweeps over the background</h3>
         <p>Right: B crosses <code>(1110111110)^n</code> in 22n steps, leaving <code>(0111010111)^n</code>; left: C crosses the same word, leaving <code>(1101110101)^n</code>; and the two rules that restore the word from the other phase (18n steps each).</p>
         <p class="where"><code>b_sweep</code>, <code>c_sweep</code>, <code>a_sweep</code>, <code>c_sweep2</code>, <code>lean/Rules.lean</code></p>
@@ -162,6 +177,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>holdouts/1RB0LC_1RC1RA_0RD1LE_1RE1RF_1LC0RB_---1RD/c/check_wrun.sh</code>; <code>g++ -O2 -o wrun c/wrun.cpp && ./wrun 1RB0LC_1RC1RA_0RD1LE_1RE1RF_1LC0RB_---1RD 130000000 --extrema</code></p>
       </div>
       <div class="card">
+        <h3>The run is a run of its breaks; no halt in 3&middot;10<sup>8</sup> round trips</h3>
+        <p><code>c/breaks.cpp</code> simulates only the breaks and skips the inert data. It agrees with the plain table on the whole tape at each of 6,000 round trips, and runs 3&middot;10<sup>8</sup> round trips without a halt: 1.2&middot;10<sup>9</sup> cells, 30 births at the left end, 27 breaks. That is nine times as many cells as the run of 2.67&middot;10<sup>15</sup> steps reached.</p>
+        <p class="where"><code>c/breaks.cpp</code></p>
+      </div>
+      <div class="card">
         <h3>A unary counter at the left end</h3>
         <p>Each time the left end grows (steps 3929, 5610, 11471, 15584, 50005, 101010, 405859, 851096, 2437041, 6477694, 16747343, 27831296, 79148713, 162337150, 471362435, 980924104, 2265696633) it grows by exactly one cell, and the tape there reads <code>0111 01 (0111)^n 0101&hellip;</code> with n one more than at the previous event (n = 6 at 3929, 22 at 2265696633).</p>
         <p class="where"><code>py/analyse.py records</code></p>
@@ -185,6 +205,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <h3><span class="tag t-heur">heuristic</span> Evidence only</h3>
     <div class="cards">
       <div class="card">
+        <h3>No halt in 52,054 births of a break</h3>
+        <p>A new break appears beside the left-end counter each time the head gets there, 3 to 22 bits from older ones; this is the likeliest place for two breaks to touch. On a tape kept short by cutting it at the right (not the machine's own run) 52,054 births passed without a halt, and the bits beside the counter were always one of two words, in turn, after the tenth birth. The real run has about three births each time its tape becomes four times longer.</p>
+        <p class="where"><code>c/breaks.cpp</code>, mode 3</p>
+      </div>
+      <div class="card">
         <h3>Domains and gliders</h3>
         <p>In the defect picture, regions of a different pattern (black wedges) grow at the right end; when one stops growing, it is eaten from its left edge and sends gliders to the left; gliders slow down near the left end. The intervals between counter events grow irregularly (ratios 1.4 to 4).</p>
         <p class="where">the picture <code>pages/holdouts/1RB0LC_1RC1RA_0RD1LE_1RE1RF_1LC0RB_---1RD/defects.png</code></p>
@@ -204,7 +229,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <div class="cards">
       <div class="card open">
         <h3>Does it halt from blank tape?</h3>
-        <p>Not known. Next step: Identify the domain types at the right end and their erosion, the gliders they release, and how a glider increments the counter; then accelerate the run event by event. <b>Next step (5 December 2026).</b> Identify the domain types at the right end and their erosion, the gliders they release, and how a glider increments the counter; then accelerate the run event by event. The counter at the left end is unary and gains one copy per rare event, so the list of tapes at those events (17 in the first 2.3&middot;10<sup>9</sup> steps) is the data to start from; the random-tape screen finds that defects on a lattice mod 4 and 5 never halt, consistent with the period-10 background keeping the gliders in phase.</p>
+        <p>Not known. A halt needs two breaks to come together. Next step: show that newborn breaks at the left end always separate, or find data that brings two together.</p>
         <p class="where">README.md, Further work</p>
       </div>
     </div>
@@ -216,9 +241,8 @@ holdouts/1RB0LC_1RC1RA_0RD1LE_1RE1RF_1LC0RB_---1RD/lean/check.sh
 gcc -O2 -o triage tools/c/triage.c &amp;&amp; ./triage 1RB0LC_1RC1RA_0RD1LE_1RE1RF_1LC0RB_---1RD 1000000000
 python3 holdouts/1RB0LC_1RC1RA_0RD1LE_1RE1RF_1LC0RB_---1RD/py/rules.py      # rewrites lean/Rules.lean
 python3 holdouts/1RB0LC_1RC1RA_0RD1LE_1RE1RF_1LC0RB_---1RD/py/analyse.py image   # the defect picture
-python3 holdouts/1RB0LC_1RC1RA_0RD1LE_1RE1RF_1LC0RB_---1RD/py/rules.py      # rewrites lean/Rules.lean
-python3 holdouts/1RB0LC_1RC1RA_0RD1LE_1RE1RF_1LC0RB_---1RD/py/analyse.py image   # the defect picture
-python3 holdouts/1RB0LC_1RC1RA_0RD1LE_1RE1RF_1LC0RB_---1RD/py/route.py        # rewrites lean/Route.lean</code></pre>
+python3 holdouts/1RB0LC_1RC1RA_0RD1LE_1RE1RF_1LC0RB_---1RD/py/route.py        # rewrites lean/Route.lean
+g++ -O2 -o /tmp/breaks holdouts/1RB0LC_1RC1RA_0RD1LE_1RE1RF_1LC0RB_---1RD/c/breaks.cpp &amp;&amp; /tmp/breaks 2002 6000 5   # compares with the plain table</code></pre>
   </section>
   <footer>
     <p>Built by <code>tools/pages/build_status.py</code> from <code>holdouts/1RB0LC_1RC1RA_0RD1LE_1RE1RF_1LC0RB_---1RD/status.json</code>; edit that file and rebuild rather than editing this page.</p>
