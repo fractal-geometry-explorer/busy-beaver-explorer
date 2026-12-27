@@ -133,7 +133,7 @@ Ordered by how much further DeepMind says it got. On the first 5 that is more th
 | `1RB0LC_1RC0RF_1LA0LD_0LE0RA_0RB1LD_0LA---` | no | no | no | 10^57.0 | 77,075,018,636 rounds | 10^10.2 |
 | `1RB0LD_0RC0RF_1LD0RB_1LE---_0LA0LB_0LE0RA` | no | no | no | 10^25,469 | - | 10^13,855 |
 | `1RB0LE_0RC---_1RD0LA_1RE0RA_1LC0LF_0RC1LC` | no | no | no | 10^15.8 | - | 10^8.3 |
-| `1RB0LE_0RC0RA_1RD1RB_0LA0RB_1LF---_1LD1LF` | no | no | no | 10^10.5 | 11,250 rounds | 10^3.0 |
+| `1RB0LE_0RC0RA_1RD1RB_0LA0RB_1LF---_1LD1LF` | no | no | no | 10^11.0 | 300,000 sweeps | 10^3.0 |
 | `1RB0LE_1RC---_0RD0RE_1LE0RB_0LA0LF_0RC0LD` | no | no | no | 10^25,144 | - | 10^14,556 |
 | `1RB0LE_1RC1RF_1RD0RA_1LE0RC_1LC0LD_0RD---` | no | no | no | 10^2,573 | - | 10^55.7 |
 | `1RB0LF_0LC1LB_0RD1LA_1RE0RA_---1RD_1RC1LF` | no | no | no | 10^13.3 | 23,762 laps | 10^23.8 |
