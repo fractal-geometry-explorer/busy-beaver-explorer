@@ -12,7 +12,7 @@
  ],
  "asof": "Status as of 27 December 2026.",
  "verdict": [
-  "<b>The question is open, the run is decoded.</b> This machine has the table of 1RB1LE_0RC---_1RD0LA_1RE0RB_0LA0LF_0LD1LF up to renaming the states, and its run is the same base-4 odometer: blocks of the word <code>100</code> separated by walls (<code>1010</code>, <code>0</code>, <code>1110</code>, <code>1</code>: digits 0 to 3) that the head counts up by one on every trip. Lean proves the digit rules for every block length, four-trip cycles and small visits of the left end; the exact macro, checked against the direct run to 2&middot;10<sup>10</sup> steps, follows it to 6.72&times;10<sup>706</sup> steps with no halt. A halt is possible in principle: ordinary tapes of this counter do halt (one is proved in Lean), when a block of odd remainder runs out between two walls. In the real run this first happens at visit 258,332 of the left end, beyond 10<sup>20,865</sup> steps by the list model, and on shortened tapes it does not halt there. The next such moment comes only after visit 2<sup>69,304</sup>, and in 225 sample lists for it no halt was found."
+  "<b>The question is open, the run is decoded.</b> This machine has the table of 1RB1LE_0RC---_1RD0LA_1RE0RB_0LA0LF_0LD1LF up to renaming the states, and its run is the same base-4 odometer: blocks of the word <code>100</code> separated by walls (<code>1010</code>, <code>0</code>, <code>1110</code>, <code>1</code>: digits 0 to 3) that the head counts up by one on every trip. Lean proves the digit rules for every block length, four-trip cycles and small visits of the left end; the exact macro, checked against the direct run to 2&middot;10<sup>10</sup> steps, follows it to 6.72&times;10<sup>706</sup> steps with no halt. A run proved in Lean goes on to 10<sup>4000</sup> steps. A halt is possible in principle: ordinary tapes of this counter do halt (one is proved in Lean), when a block of odd remainder runs out between two walls. In the real run this first happens at visit 258,332 of the left end, beyond 10<sup>20,865</sup> steps by the list model, and on shortened tapes it does not halt there. The next such moment comes only after visit 2<sup>69,304</sup>, and in 225 sample lists for it no halt was found."
  ],
  "halting_odds": {
   "asof": "27 December 2026",
@@ -161,6 +161,12 @@
    "where": "<code>py/odometer/irregular.py</code>, <code>py/odometer/frontlist.py</code>"
   },
   {
+   "level": "native",
+   "title": "No halt in the first 10<sup>4000</sup> steps",
+   "text": "This is the table of 1RB0LD_1RC0RF_0LD0LE_1RF1LC_0LB1LE_0RA--- started in another state, so its proved run applies. The tape at each return to the right end is kept as a list of exact integers: the blocks and the digits between them with their widths. Between two visits of the left end nearly all trips are made in one or two moves, and that move is proved for any number of digits, together with a minimum number of steps (2n<sup>2</sup> for n trips). Single trips use the proved rules; the few irregular ones run on the tape itself, with equal blocks crossed at once, and the result is read back as a list. 80,000 rounds, about 6 minutes of compiled code. It says nothing about later steps.",
+   "where": "<code>holdouts/1RB0LD_1RC0RF_0LD0LE_1RF1LC_0LB1LE_0RA---/</code>: <code>blank_runs_long1</code>, <code>lean/RunLongB.lean</code>; <code>jump_spec</code>, <code>one_spec</code>, <code>count_sound1</code>, <code>lean/Run.lean</code>; checked by <code>lean/check_long.sh</code>"
+  },
+  {
    "level": "open",
    "title": "Does it halt?",
    "text": "Not known. The machine halts exactly when A reads <code>1 1</code> or C reads <code>0 1</code>. Ordinary lists of blocks and walls can get there, when an odd block (corrected length 1 mod 6) runs out between two walls with the wrong remainder modulo 96. In the real run this first happens at visit 258,332, and on shortened tapes it does no harm there. The next moment that could halt comes after visit 2<sup>69,304</sup>, and it depends on the last few dozen blocks at that time.",
@@ -188,15 +194,16 @@
  "check": [
   ". /etc/profile.d/lean.sh      # after scripts/setup-lean.sh",
   "holdouts/1RB0RD_0LC0LF_1RD1LB_0RE---_1RA0LC_0LA1LF/lean/check.sh",
+  "holdouts/1RB0LD_1RC0RF_0LD0LE_1RF1LC_0LB1LE_0RA---/lean/check_long.sh   # 10^4000 steps, compiled code, 6 min per machine",
   "gcc -O2 -o triage tools/c/triage.c && ./triage 1RB0RD_0LC0LF_1RD1LB_0RE---_1RA0LC_0LA1LF 1000000000"
  ],
  "explainer": {
-  "lede": "Nobody knows. Started on a blank tape, this Turing machine counts in base 4 with walls between blocks of <code>100</code>, the counter of a machine with the same table; followed exactly to 6.72&times;10<sup>706</sup> steps, it has not stopped. This page runs the real machine in your browser, shows the shape of its run, and lists what is known, each result marked by what it rests on.",
+  "lede": "Nobody knows. Started on a blank tape, this Turing machine counts in base 4 with walls between blocks of <code>100</code>, the counter of a machine with the same table; followed to 10<sup>4000</sup> steps by a run proved in Lean, it has not stopped. This page runs the real machine in your browser, shows the shape of its run, and lists what is known, each result marked by what it rests on.",
   "facts": [
    {
-    "level": "trusted",
-    "value": "6.72&times;10<sup>706</sup> steps",
-    "text": "No halt in the exact odometer macro, checked against the direct run to 2&middot;10<sup>10</sup> steps."
+    "level": "native",
+    "value": "10<sup>4000</sup> steps",
+    "text": "No halt, proved in Lean: many trips of the counter are one proved move."
    },
    {
     "level": "kernel",

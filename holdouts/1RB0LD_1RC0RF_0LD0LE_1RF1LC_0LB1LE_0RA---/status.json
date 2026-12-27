@@ -12,7 +12,7 @@
  ],
  "asof": "Status as of 27 December 2026.",
  "verdict": [
-  "<b>The question is open.</b> The tape is a list of blocks <code>(010)^n</code> separated by short walls <code>(10)^s</code> (s = 4, 5, 6 or 8) and, near the right end, by single 1s. Each time the head comes back to the left end in state C, the first block has lost 4 copies and the <i>i</i>-th block 3&middot;4<sup><i>i</i>&minus;1</sup> copies: a counter in base 4 whose digits are whole blocks. When the first block is down to 5 copies, a wall phase of <i>s</i>&minus;1 visits eats 3 copies per visit from the second block, which then becomes the new first block (seen: 48 &rarr; 17; predicted next: 792 &rarr; 773). The tail at the right end runs a cycle of four visits that adds one block of 4<sup>k</sup>-sized length. Shift rules are proved in Lean; the list rule is checked against the run. The rules of the list are now all proved; they carry the run for about 2<sup>31,179</sup> visits of the left end, and then its pattern breaks. A halt soon after that break is unlikely: none was found in 518 sample lists for that moment."
+  "<b>The question is open.</b> The tape is a list of blocks <code>(010)^n</code> separated by short walls <code>(10)^s</code> (s = 4, 5, 6 or 8) and, near the right end, by single 1s. Each time the head comes back to the left end in state C, the first block has lost 4 copies and the <i>i</i>-th block 3&middot;4<sup><i>i</i>&minus;1</sup> copies: a counter in base 4 whose digits are whole blocks. When the first block is down to 5 copies, a wall phase of <i>s</i>&minus;1 visits eats 3 copies per visit from the second block, which then becomes the new first block (seen: 48 &rarr; 17; predicted next: 792 &rarr; 773). The tail at the right end runs a cycle of four visits that adds one block of 4<sup>k</sup>-sized length. Shift rules are proved in Lean; the list rule is checked against the run. The rules of the list are now all proved; they carry the run for about 2<sup>31,179</sup> visits of the left end, and then its pattern breaks. A run proved in Lean covers the first 10<sup>4000</sup> steps, far before that break. A halt soon after that break is unlikely: none was found in 518 sample lists for that moment."
  ],
  "halting_odds": {
   "asof": "27 December 2026",
@@ -45,12 +45,6 @@
    "title": "No halt in the first 10<sup>7</sup> steps",
    "text": "The same run, evaluated by compiled code.",
    "where": "<code>blank_runs_native</code>, <code>lean/Blank.lean</code>"
-  },
-  {
-   "level": "native",
-   "title": "No halt in the first 10<sup>56</sup> steps",
-   "text": "A run that keeps the lengths of long runs of equal blocks as unknowns. What the head does between two visits of the same place is worked out once, for all lengths that meet its conditions, and used again whenever they are met; a pattern that only changes the lengths by fixed amounts is taken as many times as it fits in one step. Blocks of 6 cells. Every such rule carries its proof, and the theorem holds for any machine. Evaluated by compiled code. It says nothing about later steps.",
-   "where": "<code>tools/lean/far/Runs.lean</code>, <code>tools/lean/TM/SymFact.lean</code>, <code>tools/lean/TM/SymRun.lean</code>"
   },
   {
    "level": "trusted",
@@ -137,6 +131,12 @@
    "where": "<code>c/forms.cpp</code>, <code>py/past_break.py</code>, README (Past the break)"
   },
   {
+   "level": "native",
+   "title": "No halt in the first 10<sup>4000</sup> steps",
+   "text": "The tape at each return to the right end is kept as a list of exact integers: the blocks and the digits between them with their widths. Between two visits of the left end nearly all trips are made in one or two moves, and that move is proved for any number of digits, together with a minimum number of steps (2n<sup>2</sup> for n trips). Single trips use the proved rules; the few irregular ones run on the tape itself, with equal blocks crossed at once, and the result is read back as a list. 80,000 rounds, about 6 minutes of compiled code. It says nothing about later steps.",
+   "where": "<code>blank_runs_long</code>, <code>lean/RunLongA.lean</code>; <code>jump_spec</code>, <code>one_spec</code>, <code>count_sound</code>, <code>lean/Run.lean</code>; checked by <code>lean/check_long.sh</code>"
+  },
+  {
    "level": "open",
    "title": "Does it halt from blank tape?",
    "text": "Not known. Every trip of the run is proved, and by computation the machine shrinks to a small list that changes only at the visits of the left end (<code>py/list_model.py</code>). By computation the run follows the proved rules, without a halt, for about 2<sup>31,179</sup> visits of the left end. Then a first block ends at a digit of even width and the pattern of remainders breaks. In sample lists for that moment no halt was found (previous row). <b>Next step (27 December 2026).</b> Find the blocks of middle age at that moment, which decide where the irregular block runs out.",
@@ -152,6 +152,7 @@
  "check": [
   ". /etc/profile.d/lean.sh      # after scripts/setup-lean.sh",
   "holdouts/1RB0LD_1RC0RF_0LD0LE_1RF1LC_0LB1LE_0RA---/lean/check.sh",
+  "holdouts/1RB0LD_1RC0RF_0LD0LE_1RF1LC_0LB1LE_0RA---/lean/check_long.sh   # 10^4000 steps, compiled code, 6 min per machine",
   "gcc -O2 -o triage tools/c/triage.c && ./triage 1RB0LD_1RC0RF_0LD0LE_1RF1LC_0LB1LE_0RA--- 1000000000",
   "python3 holdouts/1RB0LD_1RC0RF_0LD0LE_1RF1LC_0LB1LE_0RA---/py/gen_rules.py      # rewrites lean/Rules.lean",
   "python3 holdouts/1RB0LD_1RC0RF_0LD0LE_1RF1LC_0LB1LE_0RA---/py/carry.py      # rewrites lean/Carry.lean"
@@ -170,9 +171,9 @@
     "text": "Copies lost per visit by the first, second, third block."
    },
    {
-    "level": "trusted",
-    "value": "10<sup>11</sup> steps",
-    "text": "No halt in the C simulator."
+    "level": "native",
+    "value": "10<sup>4000</sup> steps",
+    "text": "No halt, proved in Lean: many trips of the counter are one proved move."
    }
   ],
   "presets": [

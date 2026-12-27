@@ -322,6 +322,25 @@ are not classified one by one here: they include a digit `0` whose left block ha
 blocks running out, and the wide digits of the description above, which in this cutting show up as very short
 blocks) and the trips that reach the left end.
 
+### 10^4000 steps in Lean, for all three machines with this table (27 December 2026)
+
+`lean/Run.lean` puts the rules above together in one proved program. The state is the list seen from the right end: the last block, and from
+right to left each digit with its width and the block on its left. One round is two moves.
+
+- **`jump`: many trips at once.** It goes to the largest number the digits can reach before the next carry leaves the digits with
+  non-empty blocks, or before a block runs out. The block left of digit *i* has lost `loss v` copies in the net when that digit and
+  those left of it have counted to `v`; `loss` repeats with `+6` every 16, so the last `v` a block survives is a formula (`vmax_ok`). `n` trips
+  take at least 2n² steps, because the last block gains a copy in each (`many_ge`, `jump_spec`).
+- **`one`: a single trip.** Usual digits, run-out blocks and a blank left end use `tripd_A`, `tripd_B` and `left_blank` (`quick`). All
+  other trips, for example over an irregular digit or with an empty first block, run on the tape itself, with equal blocks crossed at once and the sweep
+  from the left end taken two copies at a time (`slow`). Its end is read back as a list; `readL_spec` proves the reading, and every tape can be read.
+
+In 10,000 rounds only 38 to 57 trips are of the slow kind. In a run of this length each machine makes about 2.3 rounds per visit of the left end.
+`count_sound`, `count_sound1` and `count_sound2` turn the counted steps into steps from blank tape for this machine,
+`1RB0RD_0LC0LF_1RD1LB_0RE---_1RA0LC_0LA1LF` and `1RB1LE_0RC---_1RD0LA_1RE0RB_0LA0LF_0LD1LF`. `lean/RunLongA.lean`, `RunLongB.lean` and `RunLongD.lean` (`check_long.sh`, about
+6 minutes each) make 80,000 rounds: no halt in 10^4000 steps. The time grows a little faster than the square of the number of rounds, so the
+break near visit 2^31,179 of the left end stays far out of reach.
+
 ### Halting
 
 The machine halts on reading 1 in state F. The main phase needs a1 = 1 mod 4 to come down to exactly 5; the reload
@@ -346,6 +365,7 @@ halting condition at the level of the list was not identified then; see *What is
 | kernel | **One trip of the base-4 odometer, for a carry chain of any length.** At a visit of the right end the tape is blocks `(010)^X` with digits `1`, `0`, `0111`, `0110` between them. A trip turns every trailing digit `0110` into `1` and steps the first other digit; stepping `0` takes two copies from the block on its left. Proved for any number of carried digits and any block sizes; 4,277 of the first 4,578 trips are these two theorems (raw run, no mismatch). | `trip_A`, `trip_B`, `lean/Carry.lean`; `py/trips.py` |
 | trusted | **The list at the left-end visits.** All 51 visits of the head to the left end in state C up to 1.54·10^10 steps were read off the direct run. Between consecutive visits of the main phase the first block loses 4 copies and block *i* loses 3·4^*i*−1 (every comparison agrees); a wall phase (96, 93, 90) reloads the first block with 89, which runs 89, 85, …, 5; a second wall phase (36, 33, …, 18) reloads it with 17, which runs 17, 13, 9, 5. | README.md, the map |
 | heuristic | **A deterministic counter, no sign of a halt.** The run is a nested counter whose digits are block lengths of the form 3·4^km (plus 1 at the tail); nothing random is involved, so the probviously argument does not apply. Halting needs F to read 1; hand-made tapes with other walls in front of the second block (s = 6 instead of 4 or 8) also ran 1.5·10^10 steps without a halt. | README.md |
+| native | **No halt in the first 10^4000 steps.** 80,000 rounds of the proved run on the list. | `blank_runs_long`, `lean/RunLongA.lean`; `lean/Run.lean` |
 | open | **Does it halt from blank tape?** Not known. By computation the run follows the proved rules, without a halt, for about 2^31,179 visits of the left end; then a first block ends at a digit of even width and the pattern of remainders breaks. Lists past such a break mostly go on, but some halt. | README.md, *The width is not always odd* |
 
 Levels: kernel = checked by Lean's kernel; native = Lean with `native_decide`; trusted = a computation in this repository (C or Python) that is not formally verified; heuristic = an argument or an observation, not a proof.
@@ -356,6 +376,7 @@ Write the list-level simulator (main phase, merges, tail cycle, wall phase with 
 
 ## Files
 
+- `lean/Run.lean`: the proved run on the list, for the three machines with this table; `lean/RunLongA.lean`, `RunLongB.lean`, `RunLongD.lean`: 10^4000 steps.
 - `lean/Carry.lean`: one trip of the base-4 odometer with a carry chain of any length, written by `py/carry.py`; `py/trips.py` checks it against the raw run.
 - `lean/Rules.lean`: shift rules over the (010) background, generated by `py/gen_rules.py` (`bbtools.symtm.prove` through `holdouts/1RB---_1RC0RA_1LD0RB_0LE0LC_1RE1LF_0RD0RB/py/rulegen.py`).
 - Shared tools of this worker's six G01 machines, in `holdouts/1RB---_1RC0RA_1LD0RB_0LE0LC_1RE1LF_0RD0RB/`: `py/rulegen.py` (symbolic runs and Lean rule files on top of `bbtools.symtm`), `c/evw.c` (the tape at every visit of the head to one end, as runs of given words; `TAPE=...` starts from a constructed tape), `c/longrun.c` (plain direct simulation), `c/st.c` + `py/img.py` (the defect picture).
@@ -376,6 +397,7 @@ direct simulator after 2,000,061,359 steps (`python3 holdouts/1RB0LB_1RC0LA_1LB0
 ```sh
 . /etc/profile.d/lean.sh      # after scripts/setup-lean.sh
 holdouts/1RB0LD_1RC0RF_0LD0LE_1RF1LC_0LB1LE_0RA---/lean/check.sh
+holdouts/1RB0LD_1RC0RF_0LD0LE_1RF1LC_0LB1LE_0RA---/lean/check_long.sh   # no halt in 10^4000 steps for the three machines, compiled code, 6 min each
 gcc -O2 -o triage tools/c/triage.c && ./triage 1RB0LD_1RC0RF_0LD0LE_1RF1LC_0LB1LE_0RA--- 1000000000
 python3 holdouts/1RB0LD_1RC0RF_0LD0LE_1RF1LC_0LB1LE_0RA---/py/gen_rules.py      # rewrites lean/Rules.lean
 python3 holdouts/1RB0LD_1RC0RF_0LD0LE_1RF1LC_0LB1LE_0RA---/py/carry.py          # rewrites lean/Carry.lean

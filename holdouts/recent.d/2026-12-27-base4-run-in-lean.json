@@ -1,0 +1,13 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "progress",
+ "title": "Three machines with one base-4 counter: no halt in 10^4000 steps, proved in Lean",
+ "text": "These three machines share a table and count in base 4 with blocks of the tape as digits. A program that keeps the tape as a list of numbers and makes many trips of the head in one move is now proved right in Lean. It gives 10^4000 steps without a halt for each machine; before, Lean had 10^15 to 10^16, and unproved programs 10^706 and 10^1520 for two of them. Whether they ever halt stays open.",
+ "rests": "Lean, compiled evaluation (native_decide)",
+ "machines": [
+  "1RB0LD_1RC0RF_0LD0LE_1RF1LC_0LB1LE_0RA---",
+  "1RB0RD_0LC0LF_1RD1LB_0RE---_1RA0LC_0LA1LF",
+  "1RB1LE_0RC---_1RD0LA_1RE0RB_0LA0LF_0LD1LF"
+ ]
+}
