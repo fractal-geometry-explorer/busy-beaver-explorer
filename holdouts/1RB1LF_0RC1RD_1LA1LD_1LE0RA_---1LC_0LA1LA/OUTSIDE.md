@@ -130,5 +130,5 @@ step_closed
 ## Used here
 
 - DeepMind's map ran here for 3,145,727 macro steps (200 seconds, 25 December 2026), no halt. The largest number in its state then had 290,113 digits (`tools/outside/runs.json`).
-- Deepest run in our ledger: 10^290,110 steps (trusted).
+- Deepest run in our ledger: 10^92,000,000 steps (native).
 - We have our own proved map: `lean/Map.lean` (state (a, c), halts when c − a = 10, 12 (c even) or a − c = 1, 3 (c odd)).
