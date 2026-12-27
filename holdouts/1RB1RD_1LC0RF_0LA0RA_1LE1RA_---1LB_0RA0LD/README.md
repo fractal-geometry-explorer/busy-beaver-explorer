@@ -74,6 +74,10 @@ finds no halt for up to three close walls. A halt needs four, or the end of the 
 Since 26 December 2026 Lean proves this from blank tape, births included, for walls 0 or 1 block apart:
 `H175040.halt_needs_crowd` in `lean/LeftEnd.lean` of the twin. A lower bound on the gaps is missing.
 
+Every gap keeps a remainder mod 22 between merges (`lean/Classes.lean` of the twin, kernel). The halting groups of four
+walls use 38 of 10,648 triples of remainders, but this run meets such triples about as often as chance predicts (9 of
+3,088 up to 10^100 visits), so the remainders give no bound.
+
 ## Open
 
 Halting. A proof needs a lower bound on the gaps between walls along this run.

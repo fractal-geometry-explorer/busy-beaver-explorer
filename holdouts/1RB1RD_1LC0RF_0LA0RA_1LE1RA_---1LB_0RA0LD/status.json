@@ -132,6 +132,18 @@
   },
   {
    "level": "kernel",
+   "title": "Every gap keeps its remainder mod 22",
+   "text": "Ten visits move a wall 22 cells and bring its digit back. So the distance between two neighbouring walls, corrected by a constant for each digit, keeps its remainder modulo 22 through any number of sweeps, until one of the two walls merges. The proof is about the wall map, which the two tables share.",
+   "where": "<code>holdouts/1RB0LF_0RC0LC_1LA1LD_1RE1LC_---1RA_0LC0RD/lean/Classes.lean</code> <code>passN_classes</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "A halting crowd needs one of 38 patterns of remainders",
+   "text": "Four neighbouring walls have three gaps, so 10,648 patterns of remainders. The 1,314 groups that can halt (gaps adding up to at most 16 blocks) use only 38 of them. This does not exclude a halt: in the run by jumps to 10<sup>100</sup> visits 3,088 new patterns arise and 9 of them are on the list, where chance would give about 11.0. New walls get every remainder about equally often within each parity, so no rule that avoids the 38 shows up.",
+   "where": "<code>holdouts/1RB0LF_0RC0LC_1LA1LD_1RE1LC_---1RA_0LC0RD/py/gapclass.py</code>"
+  },
+  {
+   "level": "kernel",
    "title": "Some crowds of walls do halt",
    "text": "Lean exhibits wall lists that halt: four touching walls (digits 8, 2, 5, 0 from the left) when a birth starts halt after 3,572 steps, and ten touching walls halt after 6,851 steps without a birth. So <em>no wall list halts</em> is false, and a proof that the machine runs forever has to use the distances between walls. These lists are made up; neither occurs in the run from blank tape as far as it has been followed.",
    "where": "<code>H66058.birth_crowd_halts</code>, <code>H66058.crowd_halts</code>, <code>holdouts/1RB0LF_0RC0LC_1LA1LD_1RE1LC_---1RA_0LC0RD/lean/Sibling.lean</code>"

@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "lemma",
+ "title": "Two wall counters: every gap between walls keeps a remainder mod 22",
+ "text": "In 1RB0LF_0RC0LC_1LA1LD_1RE1LC_---1RA_0LC0RD and its mirror twin 1RB1RD_1LC0RF_0LA0RA_1LE1RA_---1LB_0RA0LD, the distance between neighbouring walls keeps its remainder modulo 22 until one of them merges. Lean proves it. The groups of four close walls that can halt use only 38 of the 10,648 possible patterns of remainders. Both runs still meet such patterns about as often as chance predicts, so this does not exclude a halt. Both machines stay open.",
+ "rests": "Lean (kernel) for the remainder; computation for the patterns",
+ "machines": [
+  "1RB1RD_1LC0RF_0LA0RA_1LE1RA_---1LB_0RA0LD",
+  "1RB0LF_0RC0LC_1LA1LD_1RE1LC_---1RA_0LC0RD"
+ ]
+}

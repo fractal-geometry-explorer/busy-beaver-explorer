@@ -179,6 +179,26 @@ Call a word between two long runs a *group*: a wall, or several walls close toge
   three single walls are never a crowd (`three_walls_no_crowd`), nor is `Λ` with up to two (`left_two_no_crowd`).
   `H175040.halt_needs_crowd` is the same for the twin. A group can also be a word left over from an earlier merge.
 
+### Every gap keeps its remainder mod 22 (27 December 2026)
+
+Ten visits move a wall 22 cells to the left and bring its digit back. So for neighbouring walls with digits `t` (left) and
+`s` (right) and `n` blocks between them, `|W_t| + 7n - off(s) + off(t) mod 22` does not change in a sweep, with
+`off = 0, 2, -5, 2, -3, -3, -8, -8, -8, -15` for the digits 0 to 9. `lean/Classes.lean` proves it for any wall list and any
+number of sweeps (`passN_classes`, kernel). It changes only when one of the two walls merges.
+
+Computed with `py/gapclass.py`: the 1,314 halting groups of four walls (previous table) use 38 of the 22^3 = 10,648 triples
+of remainders. The last new one appears at gaps adding up to 12 blocks; none is added at 13 to 16.
+
+| run to 10^100 visits | this machine | `1RB1RD_1LC0RF_0LA0RA_1LE1RA_---1LB_0RA0LD` |
+|---|---|---|
+| new triples of neighbouring gaps | 3,031 | 3,088 |
+| of these on the list of 38 | 4 | 9 |
+| expected by chance | 10.8 | 11.0 |
+
+So the remainders do not exclude a halt. A new wall gets an odd remainder five times in six, all
+eleven odd ones about equally often; the even ones occur too. A halting crowd needs one of the 38 triples and, on
+top of it, gaps that close at the same time.
+
 **Open.** A proof of non-halting needs a lower bound on the gaps between walls along the run, strong enough to exclude
 four close walls. Every wall list cannot be safe, since some crowds halt.
 
@@ -196,6 +216,7 @@ gcc -O2 -o /tmp/crowds c/crowds.c && /tmp/crowds 1 4 0 20000 0 10 12     # crowd
 /tmp/m09dump 400000000 0 1 0 > /tmp/d0.txt && python3 py/jumprun.py check /tmp/d0.txt 200    # start state 2, line 18 for the twin
 python3 py/jumprun.py run /tmp/d0.txt 200 100 600                 # to 10^100 visits, about 90 s; add 29 17 for other cuts
 g++ -O2 -o /tmp/cc c/crowdclosure.cpp && /tmp/cc 2 12 40000   # groups of walls, 20 s; 3 12 100000 for three walls, 4 minutes
+python3 py/gapclass.py run /tmp/cc 16 /tmp/d0.txt 200 100    # remainders mod 22 of the gaps, about 4 minutes; dump line 18 for the twin
 python3 py/hybrid.py 199879429 60 /tmp/dump.txt  # C fast passes + symbolic births/merges, checked
 python3 py/rules.py > lean/Walls.lean            # regenerate the rules; py/reach.py 178 104 > lean/Reach.lean
 ```

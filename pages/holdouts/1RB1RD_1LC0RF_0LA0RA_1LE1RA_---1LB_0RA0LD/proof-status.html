@@ -151,6 +151,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>holdouts/1RB0LF_0RC0LC_1LA1LD_1RE1LC_---1RA_0LC0RD/lean/Groups.lean</code> <code>halt_needs_crowd</code>, <code>sweep_groups</code>, <code>crowd_not_two</code></p>
       </div>
       <div class="card">
+        <h3>Every gap keeps its remainder mod 22</h3>
+        <p>Ten visits move a wall 22 cells and bring its digit back. So the distance between two neighbouring walls, corrected by a constant for each digit, keeps its remainder modulo 22 through any number of sweeps, until one of the two walls merges. The proof is about the wall map, which the two tables share.</p>
+        <p class="where"><code>holdouts/1RB0LF_0RC0LC_1LA1LD_1RE1LC_---1RA_0LC0RD/lean/Classes.lean</code> <code>passN_classes</code></p>
+      </div>
+      <div class="card">
         <h3>Some crowds of walls do halt</h3>
         <p>Lean exhibits wall lists that halt: four touching walls (digits 8, 2, 5, 0 from the left) when a birth starts halt after 3,572 steps, and ten touching walls halt after 6,851 steps without a birth. So <em>no wall list halts</em> is false, and a proof that the machine runs forever has to use the distances between walls. These lists are made up; neither occurs in the run from blank tape as far as it has been followed.</p>
         <p class="where"><code>H66058.birth_crowd_halts</code>, <code>H66058.crowd_halts</code>, <code>holdouts/1RB0LF_0RC0LC_1LA1LD_1RE1LC_---1RA_0LC0RD/lean/Sibling.lean</code></p>
@@ -200,6 +205,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>A halt needs four walls close together</h3>
         <p>A program closes the set of all groups of up to three walls with gaps below 12 blocks (139,200 words), and of an end of the tape with up to two walls (84,453 words), under sweeps and births. None halts. A birth acts on a far group exactly like an ordinary sweep, and 100,000 random tapes with three far groups behave as computed one group at a time. So a halt needs four walls, or the end of the tape and three walls, with gaps below 12 blocks. Even then it is rare: of 8.6 million groups of four walls with gaps adding up to at most 16 blocks, 1,314 can halt. Runs between groups are taken as 24 to 60 blocks. For gaps of 0 or 1 block the Lean proof above covers this, for runs of any length.</p>
         <p class="where"><code>holdouts/1RB0LF_0RC0LC_1LA1LD_1RE1LC_---1RA_0LC0RD/c/crowdclosure.cpp</code></p>
+      </div>
+      <div class="card">
+        <h3>A halting crowd needs one of 38 patterns of remainders</h3>
+        <p>Four neighbouring walls have three gaps, so 10,648 patterns of remainders. The 1,314 groups that can halt (gaps adding up to at most 16 blocks) use only 38 of them. This does not exclude a halt: in the run by jumps to 10<sup>100</sup> visits 3,088 new patterns arise and 9 of them are on the list, where chance would give about 11.0. New walls get every remainder about equally often within each parity, so no rule that avoids the 38 shows up.</p>
+        <p class="where"><code>holdouts/1RB0LF_0RC0LC_1LA1LD_1RE1LC_---1RA_0LC0RD/py/gapclass.py</code></p>
       </div>
       <div class="card">
         <h3>How crowded the walls must be</h3>
