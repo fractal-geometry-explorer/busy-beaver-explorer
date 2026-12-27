@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "structure",
+ "title": "A base-4 counter followed to its next dangerous moment",
+ "text": "1RB0RD_0LC0LF_1RD1LB_0RE---_1RA0LC_0LA1LF can halt only when a block of irregular length runs out between two walls. Its huge block lengths hide small whole numbers, and with those the run can be followed to visit 258,332 of its left end, beyond 10^20,865 steps. There an irregular block runs out for the first time. On shortened tapes the machine does not halt at that point. The next such moment comes after visit 2^69,304. The rules used are measured, not proved, and the machine stays open.",
+ "rests": "heuristic",
+ "machines": [
+  "1RB0RD_0LC0LF_1RD1LB_0RE---_1RA0LC_0LA1LF"
+ ]
+}
