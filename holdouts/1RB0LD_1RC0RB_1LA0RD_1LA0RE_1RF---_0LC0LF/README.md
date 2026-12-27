@@ -125,10 +125,21 @@ parts of it can be looked at alone:
    longer than m (about 460 against 293 after 300 rounds). The floor still rises against that opponent. An equivalent form in one number:
    words not yet reached rise by exactly 4 per round, so it is enough that the irregular part of the tape ends before word 4k - c in
    every round k (measured: about 3k + 17). A free opponent at the far end got at most 47 words ahead of 4k, near round 24, and then fell back (beam search).
-   *This cannot be proved while forgetting the exact debt* (visits used up). Let the debt after each `L` be either 2 or 4, as an opponent likes
-   (`c/travel.cpp`, exhaustive): then there is a tape with the regular far end that every round moves 8 words to the right, so the far end is eaten at 8 words
-   per round for ever. With the exact debt (-6 to 57) no tape is moved by 4 or 8 words in one round; patterns that repeat after two or more rounds are not excluded.
-   A window of the last K words with free entry also loses 8 per round, for K = 4, 6 and 8 to 12.
+   *This cannot be proved while forgetting the exact debt* (visits used up). Let the debt after each `L` be either 2 or 4, as an opponent likes:
+   then there is a tape with the regular far end that every round moves 8 words to the right, so the far end is eaten at 8 words per round for ever
+   (`./multi 1 8 57 4`). A window of the last K words with free entry also loses 8 per round, for K = 4, 6 and 8 to 12.
+   *With the exact debt* `c/multi.cpp` looks for tapes that one, two or three rounds turn into themselves moved right by V words. The search is exhaustive for
+   the debts named:
+
+   | rounds | V | debt up to | result |
+   |---|---|---|---|
+   | 1 | 4 | 57 | found: `...LILOILIO LILOLOIIOOOOO IOOO IOOO ...`, 4 words per round |
+   | 1 | 8, 12 | 200 | none |
+   | 2 | 12 (90), 16 and 20 (57), 24 and 28 (40) | in brackets | none |
+   | 3 | 16 (24), 20 and 24 (16) | in brackets | none |
+
+   So 4 words per round can be kept up, and then the height at the far end stays where it is: an opponent who picks state and debt (below 16) in front of
+   97 words of the first pattern held it for all 200 rounds tried. Nothing that repeats within three rounds is faster. Longer or non-repeating ones are not excluded.
 2. *New low positions are laid only in short bursts.* A hit on the regular part ends at most a few words inside it. An
    opponent who picks how the defect arrives there in every round got 8 such hits in a row and then fell behind (beam search).
    Without part 1 this opponent is too strong: he can hold a low position in place by sending the defect through as `x` every time.
@@ -159,7 +170,7 @@ halting contexts `E> 1` with left `001`/`0010`/`00101` that it cannot exclude.
 ## Files
 
 - `lean/Defect.lean`, `py/defect.py`: the rounds with one defect.
-- `lean/Lane.lean`, `py/front.py`, `c/margin.cpp`, `c/travel.cpp`: the front of the tape and the margin.
+- `lean/Lane.lean`, `py/front.py`, `c/margin.cpp`, `c/multi.cpp`: the front of the tape and the margin.
 - `py/events.py` writes `lean/Events.lean` and `c/rules.txt`; `py/mined.txt`, `py/hand.py`.
 - Batch tools in `../1RB---_1LC1RF_0LE0RD_0RB0LC_1RD0LD_0RC0RA/` (`c/evcov.c`, `py/miner.py`, `py/autoev.py`, `c/ev.c`):
   `./evcov M 3000000000 22 A c/rules.txt 0 0 D:11`.
