@@ -89,6 +89,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <h2 id="h-short">In short</h2>
     <div class="verdict">
       <p><b>The question is open, and reduced exactly to a three-counter map.</b> Lean proves no halt in the first 10<sup>5,900</sup> steps (<code>no_halt_long</code>, <code>native_decide</code>, from exact step counts on the map). Every time the head turns left into D the tape is <code>X(a,b,c) = 1^a 0 (10)^b 1 D&gt; 0 1^c</code>, the same with <code>00</code> (Y), or <code>Z(a,c) = 1^a 0 D&gt; 0 1^c</code>. Lean proves the 20 rules that take each shape to the next, for all values, and (kernel only, <code>halts_iff</code> in <code>lean/Model.lean</code>) that the machine halts from blank tape exactly when the orbit of X(2,0,3) reaches some Z(a,2). That needs a run of the Y rule whose middle block empties exactly when the right block holds 3 ones: impossible by parity in the doubling stage of a round, a chance of about 1/N elsewhere. 2,000 rounds of the map (N about 10<sup>756</sup>, about 10<sup>1511</sup> steps) show no halt.</p>
+      <p><b>Halting lengths are rare, and that is proved.</b> Of the starting lengths N below 2<sup>12,000</sup>, about the size reached in the 9,500-round run, fewer than one in 10<sup>1,400</sup> halts within 400 stages (Lean, kernel). Which kind the real lengths are stays unknown.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -143,6 +144,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>Halting is the map reaching Z(a,2)</h3>
         <p>The machine halts from blank tape if and only if the orbit of X(2,0,3) under <code>nxt</code> reaches a state where <code>nxt</code> is undefined, which is exactly Z(a,2).</p>
         <p class="where"><code>halts_iff</code>, <code>lean/Model.lean</code></p>
+      </div>
+      <div class="card">
+        <h3>Few starting lengths halt: fewer than (17(m + 3R) + 1)<sup>R + 1</sup> below 2<sup>m</sup></h3>
+        <p>Start a round at X(0, 0, N) with any N &ge; 7. Of the N with N + 1 &lt; 2<sup>m</sup>, fewer than (17(m + 3R) + 1)<sup>R + 1</sup> halt within R + 1 stages, where a stage is a row of doublings and the turn after it. Two starts with the same history stay in order, so they cannot both halt. This counts lengths and does not say which kind those of the real run are.</p>
+        <p class="where"><code>few</code>, <code>runs</code>, <code>ord_turn</code>, <code>turn_none</code>, <code>lean/Few.lean</code>; <code>tools/lean/TM/History.lean</code>; counts in <code>py/few.py</code></p>
       </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>

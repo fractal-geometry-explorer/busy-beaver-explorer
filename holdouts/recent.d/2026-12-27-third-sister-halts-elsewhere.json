@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "structure",
+ "title": "The third sister can halt from other tapes too",
+ "text": "1RB0LB_0RC0LD_1LD1RE_0LA0RF_1RB0RD_0RB--- mostly repairs its tape where its two sisters halt. But it is not immune: 285 of the 43,046,721 tapes of 16 blocks halt it, one shorter tape after 4,667 steps. So a proof that it never halts has to use the blank start, as for the sisters. It stays open.",
+ "rests": "computed (failtapes.c -t), with every halt run step by step",
+ "machines": [
+  "1RB0LB_0RC0LD_1LD1RE_0LA0RF_1RB0RD_0RB---"
+ ]
+}

@@ -413,6 +413,13 @@ where j = 2 junk would happen, 9 times (rounds 6,251,915, 6,300,205, 6,308,556, 
 <!-- word-pass-run:end -->
 
 
+## Some other tapes do make it halt (27 December 2026)
+
+Started at `0^∞ A> 1 0 w 0^∞` with `w` = `10100000001001001001010000101000010010010100001001001`, this machine halts after
+119,784 steps, in round 20 (run step by step). Of 1,000 such tapes tried, 875 halt it within 60,000,000 steps. So the safe margin of the blank-tape run is not a rule that holds on every
+tape of this kind: a proof has to use the start. How such tapes were found, how old they can get (153 rounds) and what they
+say about the odds: `../1RB0LB_0RC0LD_1LD1RE_0LA0RF_1RB0RD_0RB---/README.md`, "Some other tapes do fail".
+
 ## What is established
 
 **Proved in Lean, kernel only:**

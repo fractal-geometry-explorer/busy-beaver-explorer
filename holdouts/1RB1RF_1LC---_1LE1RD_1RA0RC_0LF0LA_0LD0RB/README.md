@@ -174,6 +174,32 @@ the same bit length after 40,000 epochs as `c/emap.c`.
 
 **No halt in the first 10^5082 steps by Lean's kernel alone (27 December 2026).** The kernel runs 131,074 leaps of the map from (D, 3, 0) (`kleap` is `leap` written for the kernel). About 1.5 minutes, 2 GB. (`long_run`, `lean/LongKernel.lean`)
 
+## Few solid blocks lead to a halt (27 December 2026)
+
+**Lean (`few`, `lean/Few.lean`, kernel).** Start at the left end of a solid block 1^N with N odd, in A or in D. For all m and R: of the odd N with
+N + 4 < 2^m, fewer than **(3(m + 3R) + 1)^(R + 1)** halt within R + 1 rounds, in each of the two states. A round is a row of doublings from D
+and the one turn after it: a failed doubling, or the end of the epoch with its drain and conversion. From every other odd N the machine makes at
+least R steps (`runs`). For example, m = 450,000 is about the size of the block at the end of the longest run (447,000 bits). Of the odd lengths below
+2^450,000, fewer than one in 10^11,000 halts within 20,001 rounds, which is more than 5,000 epochs at the rate of the real run (3.5 rounds an
+epoch, computed).
+
+**Why.** Compare two starts with the same history: the same turns in the same order, and the same parity of the drain at the end of each epoch.
+The shorter one always has the smaller k and an n at least as large (`lt_turn`):
+
+* a doubling takes (n, k) to (2n + 7, k − (n + 5)/2),
+* a failed doubling takes it to (n + 6 − 2k, 2k),
+* the end of an epoch takes it to (1 or 3, 2k), or from D to (1, 2k + 2).
+
+A halt needs k = 1, so the two cannot both halt (`lt_halt`). There are therefore at most as many halting lengths as histories. Below the size
+2^m a row of doublings is shorter than m, since each one doubles n (`run_lt`). This leaves fewer than 3m + 1 choices for a round, and a round
+makes the size at most 8 times larger (`walk`). The counting itself is in `tools/lean/TM/History.lean`, shared with 1RB1LD_1RC0RA_1LA1RE_0LA0LB_0RB1RF_---1RD.
+
+**Counts** (`py/few.py`). Halting odd N in [2^j, 2^(j+1)) for j = 2, …, 14, each followed until it is 2^30 times larger: from A 1, 1, 3, 1, 2,
+5, 6, 6, 13, 9, 8, 11, 5, from D 0, 1, 1, 0, 2, 5, 5, 5, 15, 11, 10, 16, 5. The last range has 8,192 odd lengths. The script also checks the
+turns against the left-end map (all odd n < 200, k < 200) and that no two halting starts have the same history (N < 2^17, up to 6 rounds).
+
+This counts lengths. It does not say anything about the one block of the real run, so the machine stays open.
+
 ## Long orbit run (16 November 2026)
 
 `c/emap.c` iterates `emap` of `lean/Map.lean` from D(3, 0) with GMP integers, case by case, with a run of drain
@@ -199,6 +225,7 @@ python3 holdouts/1RB1RF_1LC---_1LE1RD_1RA0RC_0LF0LA_0LD0RB/py/epoch.py scan 1 30
 python3 holdouts/1RB1RF_1LC---_1LE1RD_1RA0RC_0LF0LA_0LD0RB/py/leftcheck.py
 python3 holdouts/1RB1RF_1LC---_1LE1RD_1RA0RC_0LF0LA_0LD0RB/py/leftcheck.py rules    # the rule table and its step counts against direct simulation
 python3 holdouts/1RB1RF_1LC---_1LE1RD_1RA0RC_0LF0LA_0LD0RB/py/orbit.py 60
+python3 holdouts/1RB1RF_1LC---_1LE1RD_1RA0RC_0LF0LA_0LD0RB/py/few.py    # halting lengths against the bound of lean/Few.lean, 6 s
 ```
 
 <!-- related machines: written by holdouts/related.py -->

@@ -1,6 +1,6 @@
 """Generate Specials.lean: the phases of 1RB0RE_0LC1LE_0RD1LD_1RA1LF_1LC0RA_0LB--- at the ends of the counter's
-cycles that the exact run (py/phaseiter.py) meets in its first 1,000,000 phases and that no rule of Counter.lean
-covers, proved along the symbolic run (tools/py/bbtools/symtm.py) for every b and every wall length n.
+cycles that the exact runs meet in the first 1,000,000 phases (py/phaseiter.py) and up to phase 327,320,227
+(py/blockiter.py) and that no rule of Counter.lean covers, proved along the symbolic run (tools/py/bbtools/symtm.py) for every b and every wall length n.
 
 usage: python3 specials.py > Specials.lean
 
@@ -37,6 +37,11 @@ RULES = [
      "`1 0^6 1 0^2 1 1 0 1 (001)^b` becomes `1 0^2 1 0^3 1 0^4 1 (001)^(b+1)`."),
     ("sp9", "1 0 0 1 0 0 0 1 0 0 0 0 1 (001)^b+1", "1 0 0 1 0 0 0 1 0 1 0 0 0 (000)^b 0 0 0 1", Z3,
      "`1 0^2 1 0^3 1 0^4 1 (001)^(b+1)` becomes `1 0^2 1 0^3 1 0 1 0^(3b+6) 1`."),
+    # past the first 1,000,000 phases (py/blockiter.py): BlockJump.lean
+    ("sp10", "1 0 0 1 0 0 0 1 0 1 1 0 1 (001)^b+1", "1 0 1 " + "0 " * 11 + "(000)^b 0 0 0 1", Z3,
+     "`1 0^2 1 0^3 1 0 1 1 0 1 (001)^(b+1)` becomes `1 0 1 0^(3b+14) 1`."),
+    ("sp11", "1 0 1 1 0 1 (001)^b+1", "0 1 " + "0 " * 8 + "(000)^b 0 0 0 1", Z3,
+     "`1 0 1 1 0 1 (001)^(b+1)` becomes `1 0^(3b+11) 1`."),
 ]
 
 

@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "structure",
+ "title": "Few starting blocks halt a stack machine",
+ "text": "1RB0RF_0LC1RE_---1LD_1LE0LB_0RF0LD_1RD1RA keeps a stack of block lengths. Lean now proves that two single-block starts with the same history of moves cannot both halt, and counts the histories. Of the starting lengths below 2^1,000,000, fewer than one in 10^26,000 halts within 40,000 stages.",
+ "rests": "The stack map, proved in Lean before (kernel only). It counts starts and does not decide the machine.",
+ "machines": [
+  "1RB0RF_0LC1RE_---1LD_1LE0LB_0RF0LD_1RD1RA"
+ ]
+}

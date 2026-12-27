@@ -192,6 +192,18 @@ can be checked against directly, and a Lean-checked lower bound on how far the r
 The generic part (`OrbitCore.lean`) works for any replay certificate in the format of `Pieces.lean`; the mirror
 machine 1RB0LD_0RC0RF_1LD0RB_1LE---_0LA0LB_0LE0RA uses the same file with its namespace changed.
 
+## The node map as a bound in Lean: no halt in 10^6400 steps (27 December 2026)
+
+The Lean node map says which tapes the run passes, but not when. `lean/Width.lean` gets a number of steps from the width of the tape: in n steps from blank tape the head
+writes nothing more than n cells away from itself (`cell_lt`, `time_ge_r`), so a node with a 1 in cell i to the right comes after at least i steps. `edge` finds such a cell from the class and its
+counts, and `runs_of_wide` turns the n-th node of the orbit into a bound (kernel only, given the certificate).
+
+- `no_halt_1e190` (`lean/WidthRun.lean`, in `lean/check.sh`): 10,000 nodes, no halt in the first 10^190 steps.
+- `no_halt_1e6400` (`lean/WidthRunBig.lean`, `lean/check_width.sh`, 5 minutes after `check.sh`): 10,000,000 nodes, no halt in the first **10^6400 steps**.
+
+Both rest on the `native_decide` checks of the certificate as well as on the run itself. The number of digits grows like the square root of the number of nodes. The true number of steps is larger,
+about the square of the width. The bound says nothing about later steps.
+
 ## The node map with exact step counts: no halt in 10^25,144 steps (25 December 2026)
 
 `c/deep.cpp` runs the node map of `classes_mod2.json.gz` with GMP integers and counts the steps exactly. 25 minutes took it

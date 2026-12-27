@@ -88,7 +88,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
-      <p><b>The question is open, and Collatz-like.</b> The run is a sequence of phases Z &rarr; (3Z + c)/2 on a run of zeros; Z mod 4 drives a counter in a short word at the fixed left end. Five phase rules, proved in Lean for <em>any</em> tape left of the counter, cover all but 17 of the first 1,000,000 phases, and those 17 cycle ends are proved one by one. Lean's kernel runs the resulting map 100,000 phases from blank tape (no halt in 10<sup>17610</sup> steps); <code>native_decide</code> runs it 1,000,000 phases (10<sup>176092</sup> steps). Whether a halting word ever appears depends on the residues of Z at the cycle ends, and those are the 2-adic digits of the orbit: there is no finite law for them. With free residues halting is reachable (a concrete start with a 64,000-bit Z halts), and with fair coin flips the halting rate per cycle-level step is flat, so the heuristic says it halts, far beyond any computation.</p>
+      <p><b>The question is open, and Collatz-like.</b> The run is a sequence of phases Z &rarr; (3Z + c)/2 on a run of zeros; Z mod 4 drives a counter in a short word at the fixed left end. Five phase rules, proved in Lean for <em>any</em> tape left of the counter, cover all but 17 of the first 1,000,000 phases, and those 17 cycle ends are proved one by one. Between the cycle ends a whole block of phases is one multiplication, proved in Lean: the kernel goes through 598,125 phases from blank tape (no halt in 10<sup>105,325</sup> steps), <code>native_decide</code> through 218,230,194 (10<sup>38,428,430</sup> steps), and the same program in C++ through 6,628,522,404 phases (about 10<sup>2,334,000,000</sup> steps, computed). Whether a halting word ever appears depends on the residues of Z at the cycle ends, and those are the 2-adic digits of the orbit: there is no finite law for them. With free residues halting is reachable (a concrete start with a 64,000-bit Z halts), and with fair coin flips the halting rate per cycle-level step is flat, so the heuristic says it halts, far beyond any computation.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -160,6 +160,16 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>The phase map built from these rules, proved sound, is run by Lean's kernel for 100,000 phases from blank tape.</p>
         <p class="where"><code>blank_kernel</code>, <code>iter2_kernel</code>, <code>lean/Orbit2.lean</code></p>
       </div>
+      <div class="card">
+        <h3>Blocks of phases are exact</h3>
+        <p>While a counter runs, a block of 8&middot;2<sup>i</sup> phases depends only on the low bits of Z and is computed by halving, with one large multiplication per level. Lean proves this equal to going phase by phase, for every Z and every word left of the counter, so a jump of any length is a run of the machine.</p>
+        <p class="where"><code>blk_eq</code>, <code>jump_sound</code>, <code>run3_sound</code>, <code>lean/BlockJump.lean</code></p>
+      </div>
+      <div class="card">
+        <h3>No halt in the first 10<sup>105325</sup> steps</h3>
+        <p>Lean's kernel goes through the first 598,125 phases from blank tape in blocks, with exact integers, in about half a minute.</p>
+        <p class="where"><code>blank_blocks_kernel</code>, <code>lean/BlockRun.lean</code></p>
+      </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
     <div class="cards">
@@ -177,6 +187,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>No halt in the first 10<sup>27,700</sup> steps (checked accelerated simulator)</h3>
         <p>The accelerated simulator of <code>tools/lean/TM/RSim.lean</code>, in which every move is proved (runs of a word, crossing rules checked by a run of the machine, and jumps over many periods, each checked by running one period symbolically with the counts as linear forms), runs from blank tape past 10<sup>27,700</sup> steps without a halt. The theorem is <code>run_ok</code>: if the run accounts for N steps, the machine makes N steps from blank tape. Evaluated by <code>native_decide</code> with compiled code loaded (<code>lean/check_big.sh</code>). This is a bounded run and says nothing about later steps.</p>
         <p class="where"><code>rsim_long</code>, <code>lean/RSimLong.lean</code> (<code>lean/check_big.sh</code>)</p>
+      </div>
+      <div class="card">
+        <h3>No halt in the first 10<sup>38428430</sup> steps</h3>
+        <p>The same run through 218,230,194 phases with <code>native_decide</code>, about 90 seconds. Two kinds of cycle end that come after phase 10<sup>6</sup> are proved for it.</p>
+        <p class="where"><code>blank_blocks_native</code>, <code>lean/BlockRunNative.lean</code>, <code>lean/check_big.sh</code></p>
       </div>
     </div>
     <h3><span class="tag t-comp">trusted</span> Computed, not proved</h3>
@@ -200,6 +215,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>No halt in 1,000,000 phases (about 10<sup>352,184</sup> steps), exact</h3>
         <p><code>py/phaseiter.py</code> runs the machine phase by phase from blank tape with exact integers: each phase's start and sweeps are the Lean rules (jumped over with their exact step count), and the end of each phase is run on the run-length coded tape with the shift rules of <code>symtm.py</code>, the moves that <code>lean/ends.py</code> turns into Lean proofs. No extrapolation. After 1,000,000 phases (4.1 hours) Z has 176,093 digits. Checked against the plain machine on the 17 phase starts to step 8.7&middot;10<sup>7</sup> and, at each of the first 4,000 phases, on the phase's word with a small Z of the same residue mod 8.</p>
         <p class="where"><code>python3 py/phaseiter.py 1000000 --every 20000</code>; <code>py/phaseiter.py 1 --check 120 --xcheck 4000 1</code></p>
+      </div>
+      <div class="card">
+        <h3>No halt in 6,628,522,404 phases (about 10<sup>2,334,000,000</sup> steps)</h3>
+        <p>The same blocks in C++, with the machine itself run at every cycle end. The first 10<sup>6</sup> phases take 0.3 seconds instead of 4.1 hours and give the same cycle ends as the exact phase-by-phase run; the whole run took 12 minutes.</p>
+        <p class="where"><code>py/blockiter.py</code>, <code>c/zblocks.cpp</code></p>
       </div>
       <div class="card">
         <h3>The cycles of the counter</h3>

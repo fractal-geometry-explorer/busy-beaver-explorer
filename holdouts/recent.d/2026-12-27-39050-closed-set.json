@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "search",
+ "title": "1RB0RE_1LC0LE: a search for a closed set of lists",
+ "text": "Lists with a small front can halt, but none of 270,721 random lists with a front number of at least 60 did. An exhaustive search for a set of lists that the machine cannot leave found no halt and does not close yet. The machine stays open.",
+ "rests": "computed",
+ "machines": [
+  "1RB0RE_1LC0LE_---1LD_1LE1LB_1RA0LF_0RD1LA"
+ ]
+}

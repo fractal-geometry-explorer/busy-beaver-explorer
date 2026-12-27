@@ -1,0 +1,13 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "structure",
+ "title": "Some other tapes do make two sisters halt",
+ "text": "Three open machines halt only if one small count lands in a narrow window, and their runs always miss it. That is not a rule for every tape: started from a tape of 16 blocks, 1RB0LB_0RC0LF_1LD1RE_0LA0RB_0RD0RF_0LA--- halts after 130,851 steps and 1RB1LD_0RC0LF_1LD1RE_0LA0RB_0RD1RB_0LD--- after 119,784. Some tapes run 152 rounds before they fail. So a proof has to use the blank start. None of 1,000 such tapes halted the third machine, 1RB0LB_0RC0LD_1LD1RE_0LA0RF_1RB0RD_0RB---. All three stay open.",
+ "rests": "computed (failtapes.c), with the halts run step by step",
+ "machines": [
+  "1RB0LB_0RC0LD_1LD1RE_0LA0RF_1RB0RD_0RB---",
+  "1RB0LB_0RC0LF_1LD1RE_0LA0RB_0RD0RF_0LA---",
+  "1RB1LD_0RC0LF_1LD1RE_0LA0RB_0RD1RB_0LD---"
+ ]
+}

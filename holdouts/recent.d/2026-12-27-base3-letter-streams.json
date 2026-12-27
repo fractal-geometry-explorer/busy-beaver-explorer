@@ -1,0 +1,13 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "structure",
+ "title": "A base-3 counter seen all at once",
+ "text": "The rounds of 1RB1RF_1RC0RA_1LD1RE_1LE0LE_0RA0LD_0RB--- and its two relatives can be read as letters that pass through the cells. Then everything that ever reaches a cell is one short list of counts, and that list alone decides the list at the next cell. No halt in 300,000 steps for each machine, nor from 800 random starts. The rules tried on neighbouring counts do not carry themselves along, so this is no proof. The machines stay open.",
+ "rests": "a program (letterstreams.cpp), checked against a plain run on the first 401 cells; not proved",
+ "machines": [
+  "1RB1RF_1RC0RA_1LD1RE_1LE0LE_0RA0LD_0RB---",
+  "1RB0RE_1LC1RD_1LD0LD_0RE0LC_1RA1RF_0RA---",
+  "1RB0RB_0LC0RA_1LE1LD_0LE---_1LF0LC_1RA1LB"
+ ]
+}

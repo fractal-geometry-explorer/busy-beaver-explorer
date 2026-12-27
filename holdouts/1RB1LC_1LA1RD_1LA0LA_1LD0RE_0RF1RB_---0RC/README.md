@@ -500,6 +500,36 @@ after more than n runs falls by a factor of about 0.79 per run (0.35 at n = 10, 
 epoch 52 has about 2.5 million runs. If the real words go on behaving like this, a crossing in one rebuild has a chance of the order
 of 10^-262,000. This is an estimate, not a proof.
 
+## The round rule is a theorem, and no halt in 10^144000 steps (27 December 2026)
+
+**Lean** (`lean/LeftEnd.lean`, `lean/Blocks.lean`): the calculator of the sections above, at the cut `0 0 V` of
+`py/new_cut.py`, is proved. `epoch` takes the word V of one cut to the word of the next; `epoch_sound` says that whenever
+it gives an answer, the machine goes from the one to the other, in at least the number of steps it reports. Nothing is
+assumed about V. The parts:
+
+* `left_step`: one step of the left end, for every string and every tape on the right. `dig_eq`: the string after e
+  steps is the one whose value is e with the Fibonacci weights 1, 1, 2, 3, 5, .. from the last digit on, so it can be
+  written down for an e with 100,000 digits.
+* `send_block`: whatever sends the head on in an eventually periodic word of states, a run and its 0 behind it do the same,
+  with another such word. The list of what the block goes through until it repeats is found by untrusted code and checked;
+  the cells and the number of arrivals at the e-th sending follow for every e.
+* `topRun_sound`, `back_sound`: the last run until the head comes back in A, and the way back, run directly.
+
+**No halt in the first 10^18000 steps** (`no_halt_far`, 36 rounds, 6 seconds) **and in the first 10^144000 steps**
+(`no_halt_farther`, 43 rounds, about four minutes, `lean/check_far.sh`), both by compiled evaluation. The step count is a
+lower bound: how often the left end sent the head on in the last round. Its size in bits:
+
+| rounds | cells | bits of the count |
+|---|---|---|
+| 30 | 113,928 | 10,070 |
+| 36 | 675,374 | 60,156 |
+| 40 | 2,210,014 | 197,095 |
+| 43 | 5,379,220 | 479,260 |
+
+The words are those of the Python calculator (compared through their lengths and counts to round 32). The Lean rule needs
+no first run of 3 or more, and a run of 1 is a block like any other. What it does not do is say anything about all rounds
+at once: that still needs a property of the counts (see *New material, and why the counter's value matters*).
+
 ## What is established
 
 **Proved in Lean, kernel only** (`lean/Blank.lean`): the halting configurations (`step_none_iff`); no halt in 10,000
@@ -514,7 +544,11 @@ halts exactly when F reaches the blank region at the right (`halt_at_edge`, `hal
 (`first_visit`) and the second a visit ending in B after which the tape is the same word of fives and top 6, three
 cells to the right (`second_visit`). For every k and every tape on the left.
 
-**Proved in Lean with `native_decide`**: no halt in 10^7 steps (`blank_runs_native`).
+**Proved in Lean, kernel only** (`lean/LeftEnd.lean`, `lean/Blocks.lean`): the rule from one cut `0 0 V` to the next, for
+every word V (`epoch_sound`).
+
+**Proved in Lean with `native_decide`**: no halt in 10^7 steps (`blank_runs_native`), in 10^18000 steps (`no_halt_far`,
+`lean/Rounds.lean`) and in 10^144000 steps (`no_halt_farther`, `lean/RoundsFar.lean`).
 
 **Computed** (Python, `tools/py/chain2`, exact, checked against C as above; C++ port from 5.4·10^152): no halt in 1.63·10^4920 steps; restructures at about 2.119·10^12, 2.948·10^15, 5.354·10^23, 7.508·10^31, 5.912·10^38, 3.983·10^47, 6.717·10^67, 2.796·10^88, 5.539·10^122, 3.258·10^163, 2.467·10^201, 1.874·10^295, 4.196·10^377, 3.280·10^525, 4.355·10^694, 1.230·10^946, 6.708·10^1235, 1.982·10^1699, 2.026·10^2286, 1.758·10^3033 and 3.622·10^4095 steps.
 
@@ -528,13 +562,14 @@ for each z, step counts growing by 1.618).
 **Heuristic**: the counter is of the Fibonacci kind (ratio of successive overflow gaps tends to 1.618: between
 1.6179 and 1.6181 at every overflow from z = 23 on in the epoch from step 442,705,820); the two counters on one clock.
 
-**Open**: the rule from one epoch to the next, whether a restructure can produce the halting configuration, and the
+**Open**: whether a restructure can produce the halting configuration, and the
 question.
 
 ## Status
 
 Open. Lean proves (kernel) the halting configurations, no halt in 10,000 steps and that a halt can only happen at the
-right edge; `native_decide` gives no halt in 10^7 steps. One counter law is a theorem: runs of 5 count in binary, and a
+right edge; `native_decide` gives no halt in 10^144000 steps, from the rule for one round, which is a theorem for every
+word (`lean/Blocks.lean`). One counter law is a theorem: runs of 5 count in binary, and a
 word of fives of any length under the top 6 goes through its two visits without a halt and comes back three cells to
 the right (`lean/Conveyor.lean`). The rest of the macro structure is observed or computed, not proved.
 
@@ -613,6 +648,9 @@ change of W is known only by simulation, which costs as many steps as the overfl
 | `lean/Machine.lean`, `lean/Blank.lean` | the machine, the halting configurations and bounded runs (generated) |
 | `lean/EdgeCert.lean`, `lean/Edge.lean` | the closed tape language (from `bbtools.ctl`, K = 4) and the right-edge theorem |
 | `lean/Conveyor.lean` | runs of 5 as a binary counter, and one turn of the conveyor for a word of fives of any length |
+| `lean/LeftEnd.lean` | the left end as a counter of strings with no two 0s in a row |
+| `lean/Blocks.lean` | blocks as finite machines, and the rule for one round with its proof |
+| `lean/Rounds.lean`, `lean/RoundsFar.lean` | 36 rounds (10^18000 steps, `check.sh`) and 43 rounds (10^144000 steps, `check_far.sh`) |
 | `py/blocks.py` | the tape as a chain of blocks: the five streams and their table (`streams`), the digit (`digit`), the check on the real run (`protocol`) |
 | `py/rebuild.py` | one whole epoch computed exactly, right side alone (`check`, `iterate`, `closure`) or the whole machine with its left end (`real`, `deep`) |
 | `py/clean_closure.py` | the closed set of windows for the clean part of the word (`closed`, `age`, `check`) |

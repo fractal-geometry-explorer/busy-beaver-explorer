@@ -83,12 +83,12 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB1RE_1LC1LB_1LE0LD_1LE1LC_0RF1RA_---1RA</p>
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.</p>
-    <p class="asof">Status as of 22 November 2026.</p>
+    <p class="asof">Status as of 27 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
-      <p><b>The question is open, and it is now an exact arithmetic question.</b> Read the tape as a list of runs of ones. Lean proves that from one visit of the left end to the next the list changes by an explicit map (<code>visit</code>), and that the machine halts from blank tape exactly when the orbit of the list <code>[12, 1, 1, 1, 1, 1, 1, 1, 1, 1]</code> under this map reaches a list in which every run is even (<code>halts_iff</code>). The map is a counter growing by 3/2 per epoch whose parities drive a growing stack of slower counters; a halt needs the whole stack used up. An exact simulator ran 10,000,000 epochs (more than 10<sup>3,521,825</sup> steps) without a halt. The real counter digs into the stack exactly as deep as a random 2-adic counter does, and such digs fall off geometrically (a factor 0.68 per run of the stack), so a halt looks very unlikely; it is not excluded. Lean also proves that no invariant on the parities of the runs (or on the runs mod 4, 8 or 16) can exclude it, and a list with the same stack as the real run but a different counter value halts: a proof would have to follow the 3/2 counter's arithmetic.</p>
+      <p><b>The question is open, and it is now an exact arithmetic question.</b> Read the tape as a list of runs of ones. Lean proves that from one visit of the left end to the next the list changes by an explicit map (<code>visit</code>), and that the machine halts from blank tape exactly when the orbit of the list <code>[12, 1, 1, 1, 1, 1, 1, 1, 1, 1]</code> under this map reaches a list in which every run is even (<code>halts_iff</code>). The map is a counter growing by 3/2 per epoch whose parities drive a growing stack of slower counters; a halt needs the whole stack used up (proved, <code>halt_needs</code>). Lean also proves that there is no halt in the first 10<sup>506,000</sup> steps. An exact simulator ran 10,000,000 epochs (more than 10<sup>3,521,825</sup> steps) without a halt. The real counter digs into the stack exactly as deep as a random 2-adic counter does, and such digs fall off geometrically (a factor 0.68 per run of the stack), so a halt looks very unlikely; it is not excluded. Lean also proves that no invariant on the parities of the runs (or on the runs mod 4, 8 or 16) can exclude it, and a list with the same stack as the real run but a different counter value halts: a proof would have to follow the 3/2 counter's arithmetic.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -156,6 +156,16 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>blank_to_V</code>, <code>halts_iff</code>, <code>lean/Visit.lean</code></p>
       </div>
       <div class="card">
+        <h3>A halt needs the whole stack used up</h3>
+        <p>Before the machine halts from blank tape there is a visit at which the last run is still the 1 from the start and every run except the last two is even. Until then the map copies the end of the list.</p>
+        <p class="where"><code>halt_needs</code>, <code>lean/Bottom.lean</code></p>
+      </div>
+      <div class="card">
+        <h3>No halt in the first 10<sup>2361</sup> steps</h3>
+        <p>The visit map on lists with counted 1s, a whole row of sweeps taken as one move with its exact number of steps, evaluated by Lean's kernel.</p>
+        <p class="where"><code>no_halt_kernel</code>, <code>vis_l</code>, <code>sweeps</code>, <code>lean/Epochs.lean</code></p>
+      </div>
+      <div class="card">
         <h3>No invariant on run parities, or on runs mod 4, 8 or 16</h3>
         <p>No set of parity words (the list of r mod 2 over the runs) contains the word of [12, 1<sup>9</sup>], is closed under the visit map on the domain D, and avoids every halting list; the same for residues mod 4, 8 and 16. The proof is an explicit chain of lists of D (14, 18, 20 and 56 lists): the first has the residue word of [12, 1<sup>9</sup>], each is mapped to a list with the residue word of the next, the last halts. Checked by <code>decide</code>. (Axioms: propext, Quot.sound.)</p>
         <p class="where"><code>no_parity_invariant</code>, <code>no_residue_invariant</code>, <code>lean/NoParityInvariant.lean</code>; chains from <code>py/residue_chain.py</code></p>
@@ -168,6 +178,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
     <div class="cards">
+      <div class="card">
+        <h3>No halt in the first 10<sup>506,000</sup> steps</h3>
+        <p>The same run, 4,300,000 moves, evaluated by compiled code (about six minutes).</p>
+        <p class="where"><code>no_halt_long</code>, <code>lean/EpochsLong.lean</code></p>
+      </div>
       <div class="card">
         <h3>No halt in the first 10<sup>7</sup> steps</h3>
         <p>The same run, evaluated by compiled code.</p>
@@ -276,6 +291,7 @@ python3 holdouts/1RB1RE_1LC1LB_1LE0LD_1LE1LC_0RF1RA_---1RA/py/halting_twin.py
 python3 holdouts/1RB1RE_1LC1LB_1LE0LD_1LE1LC_0RF1RA_---1RA/py/residue_chain.py 2 12 300 1
 holdouts/1RB1RE_1LC1LB_1LE0LD_1LE1LC_0RF1RA_---1RA/lean/check.sh
 holdouts/1RB1RE_1LC1LB_1LE0LD_1LE1LC_0RF1RA_---1RA/lean/check_big.sh      # 10^400 steps, about 5 minutes
+holdouts/1RB1RE_1LC1LB_1LE0LD_1LE1LC_0RF1RA_---1RA/lean/check_long.sh      # 10^506,000 steps, about six minutes
 cd holdouts/1RB1RE_1LC1LB_1LE0LD_1LE1LC_0RF1RA_---1RA &amp;&amp; python3 py/rules.py | diff - lean/Rules.lean &amp;&amp; python3 py/visit_rules.py | diff - lean/VisitRules.lean
 python3 holdouts/1RB1RE_1LC1LB_1LE0LD_1LE1LC_0RF1RA_---1RA/py/last_step.py
 python3 holdouts/1RB1RE_1LC1LB_1LE0LD_1LE1LC_0RF1RA_---1RA/py/visit.py check 3e7

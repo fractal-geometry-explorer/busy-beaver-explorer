@@ -59,6 +59,34 @@ the tape, so more than 10^563,000 machine steps). Branch counts: odd A 2,159,236
 Check: `holdouts/1RB0RF_0LC1RE_---1LD_1LE0LB_0RF0LD_1RD1RA/lean/check.sh` (StackRules, Stack, Sweep, Orbit);
 `python3 py/stackrules.py > lean/StackRules.lean` regenerates the rules.
 
+## Few starts A(a) lead to a halt (27 December 2026)
+
+Start the stack map at any A(a), the tape `0^inf E> 0 (10)^a 1 0^inf`. The real run is there with a = 103 at step 36,757.
+
+**Lean (`few`, `lean/Few.lean`, kernel).** For all m and R: of the a with 2a + 5 < 2^m, fewer than **(7(m + R) + 1)^(R + 1)** stop within R + 1
+stages. A stage is a row of pushes and the turn after it (below). To stop means to halt or to meet a block too small for the proved rules, so
+the bound covers the halts. From every other a the machine makes at least R steps (`runs`). For example, of the a below 2^1,000,000 fewer than one in
+10^26,000 stops within 40,001 stages. In that time the counters gain about 9,500 bits (measured rate, see below).
+
+**Turns.** One turn is a step of A, a push, the entry into a sweep, or the sweep over the next two blocks (`turn`, proved to be what the machine
+does in `turn_go`). It stops at A(0), A(2), at S(a; ...) with a ≤ 3, and when the sweep meets a block 0, 1, 2, 3 or 5. The halts are A(0) and
+S(1; ...). There are 7 kinds of turns; at a stop the kind also says which small value it was.
+
+**Why few stop.** Compare two states with the same number of blocks, where each block of one is shorter than the same block of the other
+(`Lt`). In every rule of the map a new counter is a sum of old ones with positive factors, rounded and shifted by a constant. So if both states make the same kind of turn, they stay in this order
+(`lt_turn`). At a stop of the same kind both would have the same small value, which is impossible (`lt_stop`). All starts are in this order, so
+two starts with the same history cannot both stop, and there are at most as many stopping starts as histories. Below the size 2^m a row
+of pushes is shorter than m (`run_lt`), which leaves fewer than 7m + 1 choices for a stage, and a stage at most doubles the size (`walk`).
+The counting is in `tools/lean/TM/History.lean`, shared with 1RB1RF_1LC---_1LE1RD_1RA0RC_0LF0LA_0LD0RB and
+1RB1LD_1RC0RA_1LA1RE_0LA0LB_0RB1RF_---1RD.
+
+**Counts** (`py/few.py`). Starts a in [2^j, 2^(j+1)) for j = 2, ..., 14, each followed until it is 2^30 times larger. Halts: 1, 1, 2, 1, 6, 4, 3, 4,
+2, 1, 2, 2, 2. Small blocks: 2, 5, 6, 9, 5, 9, 9, 8, 6, 9, 7, 9, 6. So of the 16,384 starts in the last range, 8 stop. The first halting a are 4, 12,
+17, 28, 60, 72, 74, 81. The script also checks the turns against the machine table (3 ≤ a < 50) and that no two stopping starts have the same history
+(2a + 5 < 2^16, up to 10 stages). From random starts of 100 or 1,000 bits, 100 stages add 23 to 24 bits.
+
+This counts starts. It does not say which kind a = 103 is, so the machine stays open.
+
 ## What it does
 
 `C(e) = 0^inf 1 E> 0 (01)^e 0^inf`, `P(a,b) = 0^inf 111 (0111)^a 01 E> 0 (01)^b 0^inf`.
@@ -164,6 +192,7 @@ no invariant mod 2..12.
 
 ```sh
 . /etc/profile.d/lean.sh && holdouts/1RB0RF_0LC1RE_---1LD_1LE0LB_0RF0LD_1RD1RA/lean/check.sh
+python3 holdouts/1RB0RF_0LC1RE_---1LD_1LE0LB_0RF0LD_1RD1RA/py/few.py            # stopping starts against the bound of lean/Few.lean
 ```
 
 ## The stack map T in closed form, and a run to 10^51,839 steps (4 December 2026)

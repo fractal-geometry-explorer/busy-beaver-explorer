@@ -12,7 +12,7 @@
  ],
  "asof": "Status as of 27 December 2026.",
  "verdict": [
-  "<b>The question is open.</b> Lean proves no halt in the first 10,000 steps by the kernel alone and in the first 10<sup>7</sup> with <code>native_decide</code>; the C simulator finds no halt in the first 10<sup>9</sup> steps; an exact macro simulator (blocks of 2 cells) finds no halt in the first 10<sup>15</sup> steps."
+  "<b>The question is open.</b> Lean proves no halt in the first 10<sup>9</sup> steps by the kernel alone and in the first 10<sup>21</sup> with <code>native_decide</code>; the C simulator finds no halt in the first 10<sup>9</sup> steps; an exact macro simulator (blocks of 2 cells) finds no halt in the first 10<sup>15</sup> steps."
  ],
  "halting_odds": {
   "asof": "24 December 2026",
@@ -45,12 +45,6 @@
    "title": "No halt in the first 10<sup>7</sup> steps",
    "text": "The same run, evaluated by compiled code.",
    "where": "<code>blank_runs_native</code>, <code>lean/Blank.lean</code>"
-  },
-  {
-   "level": "native",
-   "title": "No halt in the first 10<sup>12</sup> steps",
-   "text": "A run on blocks of 8 cells that takes the block behind the head along and crosses equal blocks in one move. Every move comes from a table that Lean checks, and the theorem that such a run stands for the machine's own steps holds for any machine. Evaluated by compiled code. It says nothing about later steps.",
-   "where": "<code>tools/lean/far/Runs.lean</code>, <code>tools/lean/TM/CarryRun.lean</code>"
   },
   {
    "level": "trusted",
@@ -167,6 +161,18 @@
    "where": "<code>../1RB1RF_1RC0RA_1LD1RE_1LE0LE_0RA0LD_0RB---/lean/TickRule.lean</code>, checked by that folder's <code>lean/check.sh</code>"
   },
   {
+   "level": "kernel",
+   "title": "Many rounds at once, as a list of counts, with their steps",
+   "text": "One round is a letter that passes through the cells from left to right. Lean proves a program that takes any list of such letters through the next few cells and returns the list handed on, with a count of steps that is never too high; equal letters are taken all at once. If the program comes to the end of the list with the count C, the machine makes at least C steps without a halt. With 320 rounds this gives 10<sup>9</sup> steps, by the kernel alone. The theorem is proved for this machine's own table, by renaming the states of 1RB1RF_1RC0RA_1LD1RE_1LE0LE_0RA0LD_0RB---.",
+   "where": "<code>go_sound</code>, <code>Stream.pass_zone</code>, <code>run_sound</code>, <code>holdouts/1RB1RF_1RC0RA_1LD1RE_1LE0LE_0RA0LD_0RB---/lean/ListRun.lean</code>; <code>runsB_kernel</code>, <code>ListBlank.lean</code>"
+  },
+  {
+   "level": "native",
+   "title": "No halt in the first 10<sup>21</sup> steps",
+   "text": "The same program with 2,100,000 rounds, evaluated by compiled code. This is a bounded run and says nothing about later steps.",
+   "where": "<code>runsB_native</code>, <code>holdouts/1RB1RF_1RC0RA_1LD1RE_1LE0LE_0RA0LD_0RB---/lean/ListLong.lean</code> (<code>lean/check_big.sh</code>)"
+  },
+  {
    "level": "open",
    "title": "Does it halt from blank tape?",
    "text": "Not known.",
@@ -194,6 +200,8 @@
  "check": [
   ". /etc/profile.d/lean.sh      # after scripts/setup-lean.sh",
   "holdouts/1RB0RE_1LC1RD_1LD0LD_0RE0LC_1RA1RF_0RA---/lean/check.sh",
+  "holdouts/1RB1RF_1RC0RA_1LD1RE_1LE0LE_0RA0LD_0RB---/lean/check.sh",
+  "holdouts/1RB1RF_1RC0RA_1LD1RE_1LE0LE_0RA0LD_0RB---/lean/check_big.sh",
   "gcc -O2 -o triage tools/c/triage.c && ./triage 1RB0RE_1LC1RD_1LD0LD_0RE0LC_1RA1RF_0RA--- 1000000000",
   "gcc -O2 -o mrun holdouts/1RB0RE_1LC1RD_1LD0LD_0RE0LC_1RA1RF_0RA---/c/mrun.c && ./mrun 1RB0RE_1LC1RD_1LD0LD_0RE0LC_1RA1RF_0RA--- 2 1000000000000000"
  ],
@@ -212,8 +220,8 @@
    },
    {
     "level": "native",
-    "value": "10<sup>12</sup> steps",
-    "text": "No halt, proved in Lean; the first 10,000 by the kernel alone."
+    "value": "10<sup>21</sup> steps",
+    "text": "No halt, proved in Lean; the first 10<sup>9</sup> by the kernel alone."
    },
    {
     "level": "trusted",

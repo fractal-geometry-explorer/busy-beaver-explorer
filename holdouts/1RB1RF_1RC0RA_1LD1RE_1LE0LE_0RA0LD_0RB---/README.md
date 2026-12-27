@@ -38,7 +38,7 @@ always on a 0, 74,846 times at least 7 cells from both ends (`c/sstat.c`). Open.
 
 ## Status
 
-Open. Lean (`lean/Blank.lean`): the halting configurations (`step_none_iff`), no halt in 10,000 steps by the kernel, in 10,000,000 by `native_decide`. C: no halt in 10^9 steps (`tools/c/triage.c`) and in 10^15 steps (`c/mrun.c`, exact macro simulation). The structure described here is observed, not proved.
+Open. Lean (`lean/Blank.lean`): the halting configurations (`step_none_iff`), no halt in 10,000 steps by the kernel, in 10,000,000 by `native_decide`; `lean/ListBlank.lean`, `lean/ListLong.lean`: no halt in 10^9 steps by the kernel, in 10^21 by `native_decide`. C: no halt in 10^9 steps (`tools/c/triage.c`) and in 10^15 steps (`c/mrun.c`, exact macro simulation). The structure described here is observed, not proved.
 
 ## First look
 
@@ -704,6 +704,59 @@ unfinished mark the number behind it grows by one, and the condition has no pric
 g++ -O2 -o shortwords holdouts/1RB1RF_1RC0RA_1LD1RE_1LE0LE_0RA0LD_0RB---/c/shortwords.cpp && ./shortwords test 15 16 && ./shortwords pairs 13 150
 ```
 
+## Rounds as letters that pass through the cells (27 December 2026, eighth pass)
+
+The word map e has nine local rules (sixth pass). A round x -> e(1x) can be read from left to right: something enters the word, rewrites the cells it passes and moves on. What can be under way is one of eight
+letters, each standing for a map on the rest of the word: e, R = e(1x), D = e(001x), F = e(0x), and, inside a digit only, e(00x), e(10x), e(100x), e(1001x). So a run is this: the letter R is sent in again and again, and every
+cell reads the letters one after the other and hands letters on.
+
+Let S_k be the endless stream of letters that arrives at cell k, for k beyond the start word. S_(k+1) depends on S_k alone, and the machine never halts exactly when all S_k are defined. Time has gone from the picture: one stream
+holds all rounds at once.
+
+**The streams are short.** Write a stream as blocks (h, E): h letters e, then one letter E other than e. In every case seen, S_k is a short list of blocks followed by one block (h, R) repeated for ever. After H = 1000, that is (1000 R)(1000 R)..., the next streams at the cuts are
+
+```
+ 334D 1001R 1001R ...
+ 111F  334R  334R 1004R ...
+  37R  111D  335R 1005R ...
+  13D  111R  112D 1006R ...
+```
+
+The first block is divided by 3 at each step (4 cells). A block behind R is passed on almost unchanged, a block behind D or F is divided by 3 as well. [`c/letterstreams.cpp`](c/letterstreams.cpp) does one step in constant time per block:
+
+- `check 200`: the streams of the three starts agree with a plain letter-by-letter run of 200 rounds on the first 401 cells.
+- `run 300000`: about 964,000 cells for each of the three starts, no halt; the list never has more than 12 blocks.
+- `far 800 1500`: 800 streams (H R)(H R)... with random H up to 3^30, 1,500 steps each: no halt, at most 14 blocks. A Python version did 23 million such steps with H up to 3^40: no halt.
+
+**What the counts look like.** In these runs the count behind a block (h, R) is at least h - 3, unless that block is the first one, and behind (h, D) or (h, F) it is about 3h or more (at least 3h - 4). Two or three places apart the tie is
+even closer. Only streams in which a small count follows a large one were seen to halt, such as (126 F)(0 F) or (172 R)(1 R).
+
+**What stops a proof.** One would like a rule "h' >= h - c behind R, h' >= 3h - c behind D and F" with constants that one step carries over to the next stream. `words SEC LEN` starts from the constants seen in real runs, makes random lists that just
+keep the rules, leaves out those that halt within 20 steps, and enlarges a constant whenever the next list needs it.
+
+- Rules on neighbours only (`LEN` 1): the constants grow past 50 in 8 minutes, as large as the counts tested. No use.
+- Rules on blocks up to three apart (`LEN` 3): much slower growth (3 to 20 for a pair R, R; 1 to 5 for R, F), but it had not stopped after 11.5 million lists.
+- The reason is visible in the lists: a run of small counts behind a large one stays small while the large one grows by one at each step. The rules allow long runs of that kind; none of the real streams seen has them.
+
+So a closed statement needs a bound on such runs of small counts as well. None is proved, and the three machines stay open. The step from one list to the next is proved in Lean (next section); the tie between the counts is not.
+
+```sh
+g++ -O2 -fopenmp -o letterstreams holdouts/1RB1RF_1RC0RA_1LD1RE_1LE0LE_0RA0LD_0RB---/c/letterstreams.cpp && ./letterstreams check 200 && ./letterstreams run 300000 && ./letterstreams far 800 1500 && ./letterstreams words 25 3
+```
+
+## The list of counts in Lean (27 December 2026, ninth pass)
+
+[`lean/ListRun.lean`](lean/ListRun.lean) proves the step from one list of letters to the next, together with the machine steps it stands for.
+
+- `go` sends one letter through a few known cells and returns the new cells, the letters handed on, and the steps made there. `go_sound` proves it from the nine rules.
+- `many` sends h letters e at once through cells that are base-3 digits or pairs 01: a digit d becomes (d + h) mod 3 and hands on (d + h) / 3 letters. It counts 4 steps per letter and digit, which is less than the machine makes.
+- `Zs.copies` handles the repeated block at the end of the list: once one copy leaves the cells unchanged and hands on exactly one block, all copies do.
+- `run_sound`: start with n rounds, follow the list from cells to cells until it is empty. If the count is then C, the machine makes at least C steps without a halt.
+
+With 320 rounds the kernel alone gets past 10^9 steps ([`lean/ListBlank.lean`](lean/ListBlank.lean)); with 2,100,000 rounds `native_decide` gets past 10^21 ([`lean/ListLong.lean`](lean/ListLong.lean), about four minutes with `check_big.sh`). The count grows a little faster than
+the cube of the number of rounds: 4.3&middot;10^10 for 1,000, 5.8&middot;10^13 for 10,000 and 7.9&middot;10^16 for 100,000 rounds from blank tape in state D. All three holdouts with this table are covered; the other two by renaming the states, one of them in a mirror.
+These are bounded runs: the question stays open.
+
 ## Pages
 
 - [`pages/holdouts/1RB1RF_1RC0RA_1LD1RE_1LE0LE_0RA0LD_0RB---/explainer.html`](../../pages/holdouts/1RB1RF_1RC0RA_1LD1RE_1LE0LE_0RA0LD_0RB---/explainer.html)
@@ -715,6 +768,7 @@ g++ -O2 -o shortwords holdouts/1RB1RF_1RC0RA_1LD1RE_1LE0LE_0RA0LD_0RB---/c/short
 
 ```sh
 . /etc/profile.d/lean.sh && holdouts/1RB1RF_1RC0RA_1LD1RE_1LE0LE_0RA0LD_0RB---/lean/check.sh
+holdouts/1RB1RF_1RC0RA_1LD1RE_1LE0LE_0RA0LD_0RB---/lean/check_big.sh   # no halt in 10^21 steps, about 4 minutes
 gcc -O2 -o mrun holdouts/1RB1RF_1RC0RA_1LD1RE_1LE0LE_0RA0LD_0RB---/c/mrun.c && ./mrun 1RB1RF_1RC0RA_1LD1RE_1LE0LE_0RA0LD_0RB--- 2 1000000000000000
 gcc -O2 -I tools/c -o sstat holdouts/1RB1RF_1RC0RA_1LD1RE_1LE0LE_0RA0LD_0RB---/c/sstat.c && ./sstat 1RB1RF_1RC0RA_1LD1RE_1LE0LE_0RA0LD_0RB--- 100000000
 python3 holdouts/1RB1RF_1RC0RA_1LD1RE_1LE0LE_0RA0LD_0RB---/py/passes.py rules      # then: digits, lists, marker, resets, windows, samerun, counter, inner, long, merge, ceiling, cleaning, closure, bulkcheck, far

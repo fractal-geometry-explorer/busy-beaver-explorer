@@ -88,7 +88,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
-      <p><b>The question is open.</b> Lean proves no halt in the first 10,000 steps by the kernel alone and in the first 10<sup>7</sup> with <code>native_decide</code>; the C simulator finds no halt in the first 10<sup>9</sup> steps; an exact macro simulator (blocks of 2 cells) finds no halt in the first 10<sup>15</sup> steps.</p>
+      <p><b>The question is open.</b> Lean proves no halt in the first 10<sup>9</sup> steps by the kernel alone and in the first 10<sup>21</sup> with <code>native_decide</code>; the C simulator finds no halt in the first 10<sup>9</sup> steps; an exact macro simulator (blocks of 2 cells) finds no halt in the first 10<sup>15</sup> steps.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -125,6 +125,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>The list simulator of the shared library, proved to agree with the machine's semantics, runs 10,000 steps from blank tape without a halt, evaluated by Lean's kernel.</p>
         <p class="where"><code>blank_runs_kernel</code>, <code>lean/Blank.lean</code></p>
       </div>
+      <div class="card">
+        <h3>Many rounds at once, as a list of counts, with their steps</h3>
+        <p>One round is a letter that passes through the cells from left to right. Lean proves a program that takes any list of such letters through the next few cells and returns the list handed on, with a count of steps that is never too high; equal letters are taken all at once. If the program comes to the end of the list with the count C, the machine makes at least C steps without a halt. With 320 rounds this gives 10<sup>9</sup> steps, by the kernel alone. The theorem is proved for this machine's own table, by renaming the states and exchanging left and right of 1RB1RF_1RC0RA_1LD1RE_1LE0LE_0RA0LD_0RB---.</p>
+        <p class="where"><code>go_sound</code>, <code>Stream.pass_zone</code>, <code>run_sound</code>, <code>holdouts/1RB1RF_1RC0RA_1LD1RE_1LE0LE_0RA0LD_0RB---/lean/ListRun.lean</code>; <code>runsD_kernel</code>, <code>ListBlank.lean</code></p>
+      </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
     <div class="cards">
@@ -134,9 +139,9 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>blank_runs_native</code>, <code>lean/Blank.lean</code></p>
       </div>
       <div class="card">
-        <h3>No halt in the first 10<sup>12</sup> steps</h3>
-        <p>A run on blocks of 8 cells that takes the block behind the head along and crosses equal blocks in one move. Every move comes from a table that Lean checks, and the theorem that such a run stands for the machine's own steps holds for any machine. Evaluated by compiled code. It says nothing about later steps.</p>
-        <p class="where"><code>tools/lean/far/Runs.lean</code>, <code>tools/lean/TM/CarryRun.lean</code></p>
+        <h3>No halt in the first 10<sup>21</sup> steps</h3>
+        <p>The same program with 2,100,000 rounds, evaluated by compiled code. This is a bounded run and says nothing about later steps.</p>
+        <p class="where"><code>runsD_native</code>, <code>holdouts/1RB1RF_1RC0RA_1LD1RE_1LE0LE_0RA0LD_0RB---/lean/ListLong.lean</code> (<code>lean/check_big.sh</code>)</p>
       </div>
     </div>
     <h3><span class="tag t-comp">trusted</span> Computed, not proved</h3>
@@ -207,6 +212,8 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <h2 id="h-check">Check it yourself</h2>
     <pre><code>. /etc/profile.d/lean.sh      # after scripts/setup-lean.sh
 holdouts/1RB0RB_0LC0RA_1LE1LD_0LE---_1LF0LC_1RA1LB/lean/check.sh
+holdouts/1RB1RF_1RC0RA_1LD1RE_1LE0LE_0RA0LD_0RB---/lean/check.sh
+holdouts/1RB1RF_1RC0RA_1LD1RE_1LE0LE_0RA0LD_0RB---/lean/check_big.sh
 gcc -O2 -o triage tools/c/triage.c &amp;&amp; ./triage 1RB0RB_0LC0RA_1LE1LD_0LE---_1LF0LC_1RA1LB 1000000000
 gcc -O2 -o mrun holdouts/1RB0RB_0LC0RA_1LE1LD_0LE---_1LF0LC_1RA1LB/c/mrun.c &amp;&amp; ./mrun 1RB0RB_0LC0RA_1LE1LD_0LE---_1LF0LC_1RA1LB 2 1000000000000000</code></pre>
   </section>

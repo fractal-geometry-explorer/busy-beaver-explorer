@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "bound",
+ "title": "The width of the tape gives 10^6400 proved steps",
+ "text": "This open machine is now proved in Lean not to halt in its first 10^6400 steps from blank tape, up from 10^7. Lean already had an exact map of the tapes it passes, but no step counts. The width of the tape is used instead: a tape that is N cells wide needs at least N steps. The run uses compiled code. It says nothing about later steps, and the machine stays open.",
+ "rests": "native",
+ "machines": [
+  "1RB0LE_1RC---_0RD0RE_1LE0RB_0LA0LF_0RC0LD"
+ ]
+}

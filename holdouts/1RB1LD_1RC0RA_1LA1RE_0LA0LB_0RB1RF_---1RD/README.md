@@ -113,6 +113,32 @@ Open, reduced to the three-counter map. Lean, kernel only: `lean/Rules.lean` (20
 `native_decide`. C (`c/canon.c`) + `py/orbit.py validate`: every transition of the direct run up to 1.1·10^10 steps
 is the map's, with the map's step count. `py/orbit.py run 2000`: no halt in 2,000 rounds (about 10^1511 steps).
 
+## Few starting lengths lead to a halt (27 December 2026)
+
+Start at X(0, 0, N), the tape `1 D> 0 1^N`, as each round of the real run does, but with any N ≥ 7.
+
+**Lean (`few`, `lean/Few.lean`, kernel).** For all m and R: of the N with N + 1 < 2^m, fewer than **(17(m + 3R) + 1)^(R + 1)** halt within
+R + 1 stages. A stage is a row of doublings and the turn after it (below). From every other N the machine makes at least R steps (`runs`).
+For example, m = 12,000 is about the size of the counters after the 9,500 rounds of the long run below. Of the lengths below 2^12,000, fewer than one
+in 10^1,400 halts within 401 stages; in that time the counters of the real run gain about 80 bits (computed).
+
+**Turns.** One turn is a whole stay in X, with the Y and Z after it, up to the next X(a, b, c) with b ≤ 1 (`turn`, proved to be what the
+machine does in `turn_go`; X(0, 0, N) is passed over to X(7, 0, N − 6)). There are 17 kinds. The doubling (a, 0, c) → (2a + 8, 0, c − a − 6), for
+a = 3t + 1 and c ≥ a + 7, comes in rows. A turn can halt only at X(a, b, a + b + 3) (`turn_none`).
+
+**Why few halt.** Compare two states with the same b, where one has the larger c and an a that is not larger. If both make the same kind of
+turn, this stays so, one way or the other (`ord_turn`). In that order c − a is never the same for both, so they cannot both halt. All starts
+are in this order, so two starts with the same history of turns cannot both halt, and there are at most as many halting lengths as
+histories. Below the size 2^m a row of doublings is shorter than m (`run_lt`), which leaves fewer than 17m + 1 choices for a stage, and a stage makes
+the size at most 8 times larger (`walk`). The counting is in `tools/lean/TM/History.lean`, shared with
+1RB1RF_1LC---_1LE1RD_1RA0RC_0LF0LA_0LD0RB.
+
+**Counts** (`py/few.py`). Halting N in [2^j, 2^(j+1)) for j = 2, …, 14, each followed until it is 2^30 times larger: 0, 1, 4, 3, 2, 3, 3, 4, 2,
+4, 8, 19, 14. The last range has 16,384 lengths. The script also checks the turns against the counter map (a < 70, c < 140) and that no two halting
+starts have the same history (N < 2^16, up to 10 stages).
+
+This counts lengths. It does not say anything about the one N of each round of the real run, so the machine stays open.
+
 ## Long orbit run (16 November 2026)
 
 `c/xyz.c` iterates the register map (`nxt` of `lean/Model.lean`, in the real counts of `py/orbit.py` `single`, bulk
@@ -138,4 +164,5 @@ PYTHONPATH=tools/py python3 holdouts/1RB1LD_1RC0RA_1LA1RE_0LA0LB_0RB1RF_---1RD/p
 gcc -O2 -o /tmp/canon holdouts/1RB1LD_1RC0RA_1LA1RE_0LA0LB_0RB1RF_---1RD/c/canon.c && /tmp/canon 11000000000 | python3 holdouts/1RB1LD_1RC0RA_1LA1RE_0LA0LB_0RB1RF_---1RD/py/orbit.py validate
 python3 holdouts/1RB1LD_1RC0RA_1LA1RE_0LA0LB_0RB1RF_---1RD/py/orbit.py run 2000
 python3 holdouts/1RB1LD_1RC0RA_1LA1RE_0LA0LB_0RB1RF_---1RD/py/exact.py          # the rule table and its step counts against direct simulation, ~3 s
+python3 holdouts/1RB1LD_1RC0RA_1LA1RE_0LA0LB_0RB1RF_---1RD/py/few.py            # halting lengths against the bound of lean/Few.lean
 ```

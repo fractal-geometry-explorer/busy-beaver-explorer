@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "structure",
+ "title": "A Fibonacci counter's round rule is proved, and with it no halt in 10^144000 steps",
+ "text": "1RB1LC_1LA1RD_1LA0LA_1LD0RE_0RF1RB_---0RC rebuilds its tape in rounds, each exponentially longer than the last. Lean now proves a rule that computes the tape after a round from the tape before it, for every tape, without running the round. 43 rounds computed with it give no halt in the first 10^144000 steps; the proved bound was 10^7. Whether a later round halts is still open.",
+ "rests": "Lean's kernel for the rule (epoch_sound); native_decide for the bounds (no_halt_far, no_halt_farther)",
+ "machines": [
+  "1RB1LC_1LA1RD_1LA0LA_1LD0RE_0RF1RB_---0RC"
+ ]
+}

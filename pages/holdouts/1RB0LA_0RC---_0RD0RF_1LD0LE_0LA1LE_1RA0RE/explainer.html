@@ -192,13 +192,14 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
 <div class="wrap">
 <header class="hero">
   <p class="crumb"><a href="../index.html">Busy Beaver Explorer</a> / holdouts / 1RB0LA_0RC---_0RD0RF_1LD0LE_0LA1LE_1RA0RE / explained</p>
-  <span class="eyebrow">A 6-state Busy Beaver machine · Status as of 25 December 2026.</span>
+  <span class="eyebrow">A 6-state Busy Beaver machine · Status as of 27 December 2026.</span>
   <h1>Does this machine ever halt?</h1>
   <p class="machine-id">1RB0LA_0RC---_0RD0RF_1LD0LE_0LA1LE_1RA0RE</p>
   <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
   <div class="col"><p class="lede">Nobody knows. A pair of 0s rides right through the first block of 1s, leaving <code>1 0</code> pairs behind; at the end of the block it becomes a glider, and every two pairs make another one, each knocking a hole 3 cells left. Rounds cost about the square of the width and add a few cells, so the width grows like the cube root of the time. The whole machine is a short map on two lists of numbers, proved in Lean.</p></div>
   <div class="facts">
     <div class="fact"><span class="ev c">Computed</span><b>2.2&middot;10<sup>30</sup> steps</b><span class="small">No halt, by the map on lists with exact step counts.</span></div>
+    <div class="fact"><span class="ev n">native_decide</span><b>10<sup>25</sup> steps</b><span class="small">No halt, proved with step counts for the map (lean/ListLong.lean).</span></div>
     <div class="fact"><span class="ev k">Kernel</span><b>halts iff the map stops</b><span class="small">The machine equals a short map on two lists of numbers (lean/ListMap.lean).</span></div>
     <div class="fact"><span class="ev k">Kernel</span><b>86 templates</b><span class="small">Every stop-point move of the run to 10<sup>10</sup> steps, proved for all lengths (lean/Templates.lean).</span></div>
     <div class="fact"><span class="ev k">Kernel</span><b>odd rounds</b><span class="small">A round from a first block of length 4k+3 or 4k+5 is proved for all k and all second blocks.</span></div>
@@ -362,7 +363,7 @@ el.querySelector('.first').onclick=function(){i=0;draw();};el.querySelector('.la
 <section id="ledger">
   <span class="eyebrow">What is known</span>
   <h2>Every result, by what it rests on</h2>
-  <div class="col"><p>Status as of 25 December 2026. The same list as the <a href="proof-status.html">proof-status page</a>, built from the same file.</p></div>
+  <div class="col"><p>Status as of 27 December 2026. The same list as the <a href="proof-status.html">proof-status page</a>, built from the same file.</p></div>
   <div class="lfilter" role="group" aria-label="Filter by evidence level">
     <button type="button" data-f="all" aria-pressed="true">All</button>
     <button type="button" data-f="kernel" aria-pressed="false">Kernel</button>
@@ -390,6 +391,8 @@ el.querySelector('.first').onclick=function(){i=0;draw();};el.querySelector('.la
     <div class="litem" data-level="trusted"><div><span class="ev c">Computed</span><div class="w"><code>tools/py/g13/macro.py check</code>, <code>tools/py/bbtools/stopmacro.py</code></div></div><div><b>The macro simulator equals the plain run</b><p>All 119,061 stop points from step 1,024 to 3&middot;10<sup>8</sup> agree, step count, left part and blocks, with a plain simulation.</p></div></div>
     <div class="litem" data-level="trusted"><div><span class="ev c">Computed</span><div class="w"><code>tools/py/g13/macro.py run</code></div></div><div><b>The stack to 10<sup>10</sup> steps</b><p>At all 1,240,285 stop points to 10<sup>10</sup> steps every block after the first has at least 3 cells. The left part (sampled at every 37th stop point) uses only 13 of the 64 six-cell words, never <code>111</code> or <code>000</code>, and holds at most 6 marks and seams at once.</p></div></div>
     <div class="litem" data-level="kernel"><div><span class="ev k">Kernel</span><div class="w"><code>lean/ListMap.lean</code>, <code>lean/ListRules.lean</code> (written by <code>py/list_rules.py</code>)</div></div><div><b>The map on lists</b><p>The tape is two lists of numbers, the runs of 1s left and right of the head. Every line of the map is proved for all numbers and lists, and the machine halts from blank tape if and only if the map stops (<code>halts_iff</code>). The map stops only when a sweep is down to a single 1 with exactly one empty run after it (<code>next_none_iff</code>).</p></div></div>
+    <div class="litem" data-level="kernel"><div><span class="ev k">Kernel</span><div class="w"><code>halt_needs</code>, <code>good_next</code>, <code>lean/ListHalt.lean</code></div></div><div><b>What must happen before a halt</b><p>Before the machine halts from blank tape, a sweep opens on top of a 1 while the first block is exactly 2, or is 1 with nothing after it. Until then the left list has only entries 0, 1 and 2, no 2 has a 0 on top of it, every block after the first has at least 3 cells, and the map always has a next move.</p></div></div>
+    <div class="litem" data-level="native"><div><span class="ev n">native_decide</span><div class="w"><code>no_halt_long</code>, <code>lean/ListLong.lean</code>, <code>lean/ListFast.lean</code></div></div><div><b>No halt in the first 10<sup>25</sup> steps</b><p>The map on lists with proved step counts: a row of gliders is one move with its exact number of steps, every other move counts as 0. Two thousand million such moves are evaluated by compiled code (about eight minutes); the same theorem gives 10<sup>10</sup> steps in the kernel.</p></div></div>
     <div class="litem" data-level="kernel"><div><span class="ev k">Kernel</span><div class="w"><code>lean/ListMap.lean</code></div></div><div><b>Other tapes halt, or never finish a round</b><p>From the round start 10 8 39 the machine halts (<code>some_tape_halts</code>). From the round start 8 3 one round goes on for ever and the machine never halts (<code>some_tape_never_ends_its_round</code>, <code>endless</code>). Nothing here says that blank tape reaches such a tape.</p></div></div>
     <div class="litem" data-level="trusted"><div><span class="ev c">Computed</span><div class="w"><code>c/list_run.cpp run</code>, <code>py/list_map.py</code></div></div><div><b>No halt in the first 2.2&middot;10<sup>30</sup> steps (map on lists)</b><p>The map, with exact step counts, run for 8.6&middot;10<sup>9</sup> rounds from blank tape: tape 5.2&middot;10<sup>10</sup> cells, no halt, no 3 in the left list, and no sweep opened on a block of 2 above a 1, which is the first thing a halt needs. The map agrees with the plain machine, tape and step count, on 57,177 random moves and at all 668 round starts of the first 10<sup>9</sup> steps.</p></div></div>
     <div class="litem" data-level="trusted"><div><span class="ev c">Computed</span><div class="w"><code>c/list_run.cpp starts</code>, <code>random</code></div></div><div><b>No halt from 1,076,400 small round starts</b><p>Round starts <i>a b</i>, <i>a b</i> 3 and <i>a b</i> 6 with <i>a</i>, <i>b</i> up to 600, each followed to ten times its size: none halts, 395 have a round that does not end within 3,000 moves of the map. For random round starts of L cells the chance of such a round before the tape doubles is about 0.35/L.</p></div></div>
@@ -400,6 +403,7 @@ el.querySelector('.first').onclick=function(){i=0;draw();};el.querySelector('.la
   <h2>Commands</h2>
   <pre><code>. /etc/profile.d/lean.sh      # after scripts/setup-lean.sh
 holdouts/1RB0LA_0RC---_0RD0RF_1LD0LE_0LA1LE_1RA0RE/lean/check.sh
+holdouts/1RB0LA_0RC---_0RD0RF_1LD0LE_0LA1LE_1RA0RE/lean/check_long.sh      # 10^25 steps, about 8 minutes
 gcc -O2 -o triage tools/c/triage.c &amp;&amp; ./triage 1RB0LA_0RC---_0RD0RF_1LD0LE_0LA1LE_1RA0RE 1000000000
 python3 holdouts/1RB0LA_0RC---_0RD0RF_1LD0LE_0LA1LE_1RA0RE/py/rules.py | diff - holdouts/1RB0LA_0RC---_0RD0RF_1LD0LE_0LA1LE_1RA0RE/lean/Rules.lean
 gcc -O2 -o tmrun tools/c/tmrun.c &amp;&amp; ./tmrun 1RB0LA_0RC---_0RD0RF_1LD0LE_0LA1LE_1RA0RE 1000000000 at E L 100000 &gt; el.txt &amp;&amp; python3 holdouts/1RB0LA_0RC---_0RD0RF_1LD0LE_0LA1LE_1RA0RE/py/rounds.py el.txt

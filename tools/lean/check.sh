@@ -142,6 +142,9 @@ build "$HERE" TM/WordCounter.lean
 # TM.Push (the two-word sweepers as one map on one side of the tape) is imported directly too.
 echo "== tools/lean/TM/Push.lean"
 build "$HERE" TM/Push.lean
+# TM.History (two starts with the same history cannot both halt, so few starts halt) is imported directly too.
+echo "== tools/lean/TM/History.lean"
+build "$HERE" TM/History.lean
 # TM.SameTable (the same table with the states renamed, or in a mirror, started in another state) is imported directly too.
 echo "== tools/lean/TM/SameTable.lean"
 build "$HERE" TM/SameTable.lean

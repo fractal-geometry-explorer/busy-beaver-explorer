@@ -215,6 +215,12 @@
    "where": "<code>holdouts/1RB0LB_0RC0LD_1LD1RE_0LA0RF_1RB0RD_0RB---/c/junkpair.c</code>, <code>py/junkmargin.py</code>, <code>py/junkshapes.py</code>"
   },
   {
+   "level": "trusted",
+   "title": "Some other tapes do fail",
+   "text": "Of the 43,046,721 tapes of 16 blocks, 1,344,350 meet <code>111</code>, which halts this machine. Run step by step, all 1,000 such tapes tried halt it, one of them after 130,851 steps in round 20. The oldest failing tape found runs 152 rounds first. So no rule about the word end alone, or about every tape after a fixed small number of rounds, can prove that the blank-tape run never halts. On 111,840 changed copies of the machine's own word, 111,840,000 rounds brought 600 junk events, all of the safe shape.",
+   "where": "<code>holdouts/1RB0LB_0RC0LD_1LD1RE_0LA0RF_1RB0RD_0RB---/c/failtapes.c</code>, <code>py/failtapes_check.py</code>"
+  },
+  {
    "level": "open",
    "title": "Does it halt from blank tape?",
    "text": "Not known. It halts only if a visit meets <code>111</code>, which needs a junk event (a count running out with one visit just before a 1) after a digit block that took exactly 3 visits, followed by a round that enters at offset 2. All 113 junk events so far (20,000,000 rounds) followed a doubler and were harmless; one after a digit needs a count of 4 to 7 where the run always brings at least 8. No invariant of the last blocks alone can exclude the dangerous one: one visit more at 60 cells before the end leads to <code>111</code> two rounds later about once every 3,500 rounds, so a proof has to control the deficit of the count along the whole word. In the deficit form (<code>lean/Deficit.lean</code>) the danger is a parity: the deficit entering the last <code>000</code> block of a junk round must be odd.",

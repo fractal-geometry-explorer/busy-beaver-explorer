@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "run",
+ "title": "Equal-blocks machine: no halt in more than 10^(7.7 billion) steps",
+ "text": "The run on small numbers now reaches level 25.8 billion without a halt, twelve times as far as before. It took about four hours on three cores. The chance that the machine halts later is still somewhat below one percent.",
+ "rests": "a computed run; the laws it uses are proved in Lean",
+ "machines": [
+  "1RB1LE_1LC0RA_0RF0LD_1LE1LA_1RC0LB_---1RC"
+ ]
+}

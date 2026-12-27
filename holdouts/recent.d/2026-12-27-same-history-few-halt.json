@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "structure",
+ "title": "Two blocks with the same history cannot both halt",
+ "text": "1RB1RF_1LC---_1LE1RD_1RA0RC_0LF0LA_0LD0RB turns a solid block of 1s into a longer one by doublings that sometimes fail. Lean now proves that two block lengths with the same history of doublings cannot both halt, and counts the histories. Of the odd lengths below 2^450,000, fewer than one in 10^11,000 halts within 20,000 rounds.",
+ "rests": "The left-end map, proved in Lean before (kernel only). It counts lengths and does not decide the machine.",
+ "machines": [
+  "1RB1RF_1LC---_1LE1RD_1RA0RC_0LF0LA_0LD0RB"
+ ]
+}

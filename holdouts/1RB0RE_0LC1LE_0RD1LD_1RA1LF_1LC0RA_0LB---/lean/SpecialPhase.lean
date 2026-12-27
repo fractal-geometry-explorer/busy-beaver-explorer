@@ -118,4 +118,30 @@ theorem phase_sp9 (b j : Nat) : ∃ s, 6 * j + 18 ≤ s ∧
   rw [show 3 * b + 6 = 3 + 3 * b + 3 by omega, ← zeros]
   rfl
 
+/-! Met past the first 1,000,000 phases (BlockJump.lean). -/
+
+theorem phase_sp10 (b j : Nat) : ∃ s, 6 * j + 18 ≤ s ∧
+    steps s (PS (C1 (app [false, true, false, false, false, true, false, false, true] blank) 0 (b + 1)) (4 * j + 11)) = some (PS (S2t (app [false, true] blank) (3 * b + 14) 0) (6 * j + 18)) := by
+  obtain ⟨s, hs⟩ := to_end (rep 3 [false] (C1 (app [false, true, false, false, false, true, false, false, true] blank) 0 (b + 1))) j
+  rw [show 4 * j + 11 = 4 * j + 8 + 3 by omega, show PS (C1 (app [false, true, false, false, false, true, false, false, true] blank) 0 (b + 1)) (4 * j + 8 + 3) =
+    PS (rep 3 [false] (C1 (app [false, true, false, false, false, true, false, false, true] blank) 0 (b + 1))) (4 * j + 8) by unfold PS; rw [rep_add]]
+  have e : 3 * (2 * j + 1) + 15 = 6 * j + 18 := by omega
+  have h := sp10 b (2 * j + 1); rw [z15] at h; try rw [cons_false_blank] at h
+  refine ⟨_, by omega, fin (steps_seq trans hs h) e ?_⟩
+  unfold S2t
+  rw [show 3 * b + 14 = 3 + 3 * b + 11 by omega, ← zeros]
+  rfl
+
+theorem phase_sp11 (b j : Nat) : ∃ s, 6 * j + 18 ≤ s ∧
+    steps s (PS (C1 (app [false, true] blank) 0 (b + 1)) (4 * j + 11)) = some (PS (S2t blank (3 * b + 11) 0) (6 * j + 18)) := by
+  obtain ⟨s, hs⟩ := to_end (rep 3 [false] (C1 (app [false, true] blank) 0 (b + 1))) j
+  rw [show 4 * j + 11 = 4 * j + 8 + 3 by omega, show PS (C1 (app [false, true] blank) 0 (b + 1)) (4 * j + 8 + 3) =
+    PS (rep 3 [false] (C1 (app [false, true] blank) 0 (b + 1))) (4 * j + 8) by unfold PS; rw [rep_add]]
+  have e : 3 * (2 * j + 1) + 15 = 6 * j + 18 := by omega
+  have h := sp11 b (2 * j + 1); rw [z15] at h; try rw [cons_false_blank] at h
+  refine ⟨_, by omega, fin (steps_seq trans hs h) e ?_⟩
+  unfold S2t
+  rw [show 3 * b + 11 = 3 + 3 * b + 8 by omega, ← zeros]
+  rfl
+
 end H53125

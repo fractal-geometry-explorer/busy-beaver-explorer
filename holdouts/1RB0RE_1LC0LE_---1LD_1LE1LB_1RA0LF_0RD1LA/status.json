@@ -131,6 +131,12 @@
    "where": "<code>next_home</code>, <code>lean/CaseRun.lean</code> (<code>lean/check_cases.sh</code>); the calculation is proved in <code>lean/Cases.lean</code> (<code>next_visit</code>, kernel); count by <code>py/caserows.py</code>"
   },
   {
+   "level": "heuristic",
+   "title": "A big front seems to keep the machine from halting",
+   "text": "Short random lists behind the prefix can halt, almost always from a front <code>6 4 0 0 b</code> with a small b. With a front number of at least 60 and the shapes of the run behind it, none of 270,721 random lists halted. An exhaustive search for a set of lists that the phases do not leave found no halt either, but it does not close: one phase can read through any number of short levels.",
+   "where": "<code>c/bigfront.cpp</code>, <code>c/closure.cpp</code>, <code>py/walks.py</code>"
+  },
+  {
    "level": "trusted",
    "title": "The proved rules cover 67% of the first 10<sup>9</sup> steps",
    "text": "Drain, build, the end of a build and the rebuild rules, chosen along the direct run; every predicted tape was met. The rest is mostly the same phases in front of a block that starts with short junk, a different one nearly every time.",

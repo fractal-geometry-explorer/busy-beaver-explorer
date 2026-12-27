@@ -75,9 +75,10 @@ A start is not the normal one when x stays just below a power of two, about one 
 **How far this goes.**
 
 - Lean's kernel: no halt in 2·10^70 steps (`short_run`). With compiled code: no halt in 2·10^39,000 steps (`long_run`, 150 s).
-- A program (`c/levels.cpp`, with `py/levels_far.py`): one unbroken run from level 1,001 to level 2,147,483,588 without a halt. It has
-  520,168,749 long levels; 61,786 did not fit the fast program and were redone exactly. The tape is then longer than 2^(2·10^9) cells, so this is
-  more than 10^(640 million) steps. The levels below 1,001 are covered by `long_run`.
+- A program (`c/levels.cpp`, with `py/levels_far.py`): one unbroken run from level 1,001 to level 25,769,803,877 without a halt. It has
+  8,310,368,630 long levels; 474,729 did not fit the fast program and were redone exactly. The tape is then longer than 2^(2.5·10^10) cells, so
+  this is more than 10^(7.7 billion) steps. The part beyond level 2,147,483,588 took about four hours on three cores (`py/levels_far.py 35` does the
+  same run without restarts). The levels below 1,001 are covered by `long_run`.
 - The program was compared with DeepMind's map on full numbers at all 1,449 odd levels up to 2,999 (`py/levels.py check`).
 
 **The odds.** A halt at an even level i after T rounds needs 2^T | i + 2, and a − b = 0 at that round. Near misses (a − b < i) are rare. Summed over
@@ -92,6 +93,8 @@ them, 2^T / i is the expected number of halts, if a − b behaves like a random 
 | 2^25 to 2^26 | 138 | 0.0020 |
 | 2^27 to 2^28 | 270 | 0.0019 |
 | 2^29 to 2^30 | 504 | 0.0013 |
+
+The run has since gone about 4.5 doublings past this table, without a halt.
 
 For even exponents there are almost none. If the numbers go on falling like this, the chance of a halt beyond the run is somewhat below one percent. An
 earlier version of this page said 10^-300; that treated the counters as random numbers of their full size, which they are not. Both

@@ -192,14 +192,14 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
 <div class="wrap">
 <header class="hero">
   <p class="crumb"><a href="../index.html">Busy Beaver Explorer</a> / holdouts / 1RB1LC_1LA1RD_1LA0LA_1LD0RE_0RF1RB_---0RC / explained</p>
-  <span class="eyebrow">A 6-state Busy Beaver machine · Status as of 24 December 2026.</span>
+  <span class="eyebrow">A 6-state Busy Beaver machine · Status as of 27 December 2026.</span>
   <h1>Does this machine ever halt?</h1>
   <p class="machine-id">1RB1LC_1LA1RD_1LA0LA_1LD0RE_0RF1RB_---0RC</p>
   <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
-  <div class="col"><p class="lede">Nobody knows. Started on a blank tape, this Turing machine has run for 10<sup>11</sup> steps without stopping. It is a counter of the Fibonacci kind that rewrites a word of binary digits, rebuilt at rare restructures. This page runs the real machine in your browser and lists what is known.</p></div>
+  <div class="col"><p class="lede">Nobody knows. Started on a blank tape, this Turing machine does not stop in its first 10<sup>144000</sup> steps (proved in Lean). It is a counter of the Fibonacci kind that rewrites a word of binary digits, rebuilt at rare restructures. This page runs the real machine in your browser and lists what is known.</p></div>
   <div class="facts">
-    <div class="fact"><span class="ev n">native_decide</span><b>10<sup>9</sup> steps</b><span class="small">No halt, proved in Lean; the deepest Lean bound in the ledger below.</span></div>
     <div class="fact"><span class="ev c">Computed</span><b>1.63&middot;10<sup>4,920</sup> steps</b><span class="small">No halt; the deepest run in the ledger below.</span></div>
+    <div class="fact"><span class="ev n">native_decide</span><b>10<sup>144000</sup> steps</b><span class="small">Lean proves there is no halt before this step: 43 rebuilds of the tape, computed by a rule that is proved for every word.</span></div>
     <div class="fact"><span class="ev k">Kernel</span><b>right edge</b><span class="small">Lean proves a halt can only happen at the right end of the tape.</span></div>
     <div class="fact"><span class="ev h">Heuristic</span><b>&phi; = 1.618</b><span class="small">The growth factor of the counter's overflow times.</span></div>
   </div>
@@ -338,7 +338,7 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
 <section id="ledger">
   <span class="eyebrow">What is known</span>
   <h2>Every result, by what it rests on</h2>
-  <div class="col"><p>Status as of 24 December 2026. The same list as the <a href="proof-status.html">proof-status page</a>, built from the same file.</p></div>
+  <div class="col"><p>Status as of 27 December 2026. The same list as the <a href="proof-status.html">proof-status page</a>, built from the same file.</p></div>
   <div class="lfilter" role="group" aria-label="Filter by evidence level">
     <button type="button" data-f="all" aria-pressed="true">All</button>
     <button type="button" data-f="kernel" aria-pressed="false">Kernel</button>
@@ -351,7 +351,9 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
     <div class="litem" data-level="kernel"><div><span class="ev k">Kernel</span><div class="w"><code>halt_at_edge</code>, <code>halts_iff_edge</code>, <code>lean/Edge.lean</code>, <code>lean/EdgeCert.lean</code></div></div><div><b>A halt can only happen at the right edge</b><p>A closed tape language from windows of 4 cells covers every configuration of the run from blank tape; in all of its abstract configurations where F can read a 0 (the only halting transition), the tape right of the head is blank. So the machine halts exactly when F steps onto the blank region right of everything written.</p></div></div>
     <div class="litem" data-level="kernel"><div><span class="ev k">Kernel</span><div class="w"><code>blank_runs_kernel</code>, <code>lean/Blank.lean</code></div></div><div><b>No halt in the first 10,000 steps</b><p>The list simulator of the shared library, proved to agree with the machine's semantics, runs 10,000 steps from blank tape without a halt, evaluated by Lean's kernel.</p></div></div>
     <div class="litem" data-level="native"><div><span class="ev n">native_decide</span><div class="w"><code>blank_runs_native</code>, <code>lean/Blank.lean</code></div></div><div><b>No halt in the first 10<sup>7</sup> steps</b><p>The same run, evaluated by compiled code.</p></div></div>
-    <div class="litem" data-level="native"><div><span class="ev n">native_decide</span><div class="w"><code>tools/lean/far/Runs.lean</code>, <code>tools/lean/TM/CarryRun.lean</code></div></div><div><b>No halt in the first 10<sup>9</sup> steps</b><p>A run on blocks of 9 cells that takes the block behind the head along and crosses equal blocks in one move. Every move comes from a table that Lean checks, and the theorem that such a run stands for the machine's own steps holds for any machine. Evaluated by compiled code. It says nothing about later steps.</p></div></div>
+    <div class="litem" data-level="kernel"><div><span class="ev k">Kernel</span><div class="w"><code>left_step</code>, <code>dig_eq</code>, <code>lean/LeftEnd.lean</code>; <code>send_block</code>, <code>epoch_sound</code>, <code>lean/Blocks.lean</code></div></div><div><b>One round of the machine is a computation, proved for every word</b><p>Cut the run whenever the head stands in state A on a new blank cell with the tape <code>0 0 V</code>. The function <code>epoch</code> computes the word V of the next cut from the word of this one, in time about linear in the word, and gives a number of steps that lie between the two. <code>epoch_sound</code> proves that whenever it gives an answer, the machine really goes there, and takes at least that many steps. The proof covers the left end (it counts through the strings of 0s and 1s with no two 0s in a row; <code>dig_eq</code> names the string after any number of steps), every block of 1s under every eventually periodic stream (<code>send_block</code>), the last run and the way back.</p></div></div>
+    <div class="litem" data-level="native"><div><span class="ev n">native_decide</span><div class="w"><code>no_halt_far</code>, <code>lean/Rounds.lean</code></div></div><div><b>No halt in the first 10<sup>18000</sup> steps</b><p>36 rounds from the first cut (step 76), evaluated by compiled code in 6 seconds; in the last one the left end sends the head on more than 10<sup>18000</sup> times.</p></div></div>
+    <div class="litem" data-level="native"><div><span class="ev n">native_decide</span><div class="w"><code>no_halt_farther</code>, <code>lean/RoundsFar.lean</code></div></div><div><b>No halt in the first 10<sup>144000</sup> steps</b><p>The same for 43 rounds (a word of 5,379,220 cells at the end), about four minutes; checked by <code>lean/check_far.sh</code>, not by <code>lean/check.sh</code>.</p></div></div>
     <div class="litem" data-level="trusted"><div><span class="ev c">Computed</span><div class="w"><code>tools/c/tmrun.c</code></div></div><div><b>No halt in the first 10<sup>11</sup> steps</b><p>The C simulator <code>tools/c/tmrun.c</code> runs 10<sup>11</sup> steps without a halt; 423 cells visited, 339 ones at the end.</p></div></div>
     <div class="litem" data-level="trusted"><div><span class="ev c">Computed</span><div class="w"><code>tmrun ... records</code>, read in pairs of cells</div></div><div><b>The overflow configurations of the run</b><p>Every time C is at the left end on <code>0 1 0</code>, the tape from the head on is <code>(1 0)^z</code> followed by odd blocks of 1s separated by single 0s (a string of binary digits read in pairs). In the first 10<sup>11</sup> steps z rises by one from each such moment to the next, except at 11 restructures where it falls back to 1 (the first such moment is at step 40): steps 105, 184, 529, 660, 3,423, 13,944, 149,177, 370,694, 1,993,257, 442,705,820 and 75,515,153,373.</p></div></div>
     <div class="litem" data-level="heuristic"><div><span class="ev h">Heuristic</span><div class="w">the records of the 10<sup>11</sup>-step run</div></div><div><b>A Fibonacci counter</b><p>Within an epoch the ratio of successive overflow times tends to 1.618 (1.534, 1.583, 1.604, 1.609 at z = 37, 39, 41, 42): the counter has Fibonacci-many states per digit count.</p></div></div>
@@ -388,6 +390,7 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
   <h2>Commands</h2>
   <pre><code>. /etc/profile.d/lean.sh      # after scripts/setup-lean.sh
 holdouts/1RB1LC_1LA1RD_1LA0LA_1LD0RE_0RF1RB_---0RC/lean/check.sh
+holdouts/1RB1LC_1LA1RD_1LA0LA_1LD0RE_0RF1RB_---0RC/lean/check_far.sh   # 43 rounds, about 4 minutes
 gcc -O2 -o tmrun tools/c/tmrun.c &amp;&amp; ./tmrun 1RB1LC_1LA1RD_1LA0LA_1LD0RE_0RF1RB_---0RC 100000000000 records 100000</code></pre>
 </section>
 <footer class="foot">
