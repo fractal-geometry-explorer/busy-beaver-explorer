@@ -180,7 +180,7 @@ Ordered by how much further DeepMind says it got. On the first 5 that is more th
 | `1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_0RB---` | yes | deep | no | 10^166.3 | - | 10^6,229 |
 | `1RB1RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RC---` | yes | deep | no | 10^165.8 | - | 10^4,996 |
 | `1RB---_0RC0RD_1LD0RF_0LE0LC_1RA0LC_1RC0RA` | no | no | no | 10^11,595 | 100,000,008 rounds | 10^15,627 |
-| `1RB0RC_1RC1RA_1LD0RA_0LE1RA_---1LF_1RB0LF` | yes | deep | no | 10^36.0 | 10,000,000 rounds | 10^2,028 |
+| `1RB0RC_1RC1RA_1LD0RA_0LE1RA_---1LF_1RB0LF` | yes | deep | no | 10^60.0 | 10,000,000 rounds | 10^2,028 |
 | `1RB---_1RC0LD_0LB0RE_1LB1LC_1RD1RF_1RD1RA` | no | no | no | 10^21.8 | 10^649 cells of tape | 10^2,469 |
 | `1RB0LD_1LC1RE_1LF0RA_1LA1LD_1RC0RE_---1LC` | yes | short | no | 10^298.1 | - | 10^1,582 |
 | `1RB1RF_1LC0RE_1RD0LC_0LB0RA_1LD1RD_1RB---` | yes | short | no | 10^124.1 | 10^292 bounces | 10^1,081 |
