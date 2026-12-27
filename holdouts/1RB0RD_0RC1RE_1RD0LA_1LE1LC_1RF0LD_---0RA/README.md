@@ -110,6 +110,20 @@ The start of the third cycle is evaluated by `decide` in the kernel; the rest is
 (`tools/lean/TM/FuelRun.lean`, kernel), shared by seven machines that burn a fuel counter. The bounds before were
 10^2,899 (Lean) and 10^81,027 (computed) steps. This says nothing about what happens when the supply is gone.
 
+## A cycle ends in a halt for one start in five (27 December 2026)
+
+Lean (`lean/Share.lean`, kernel): from `P m n` with n = 3k + 3 + r the stack m loses 1 word when r = 0 and 2 when r = 1 or 2, and with one word left
+the machine halts when r = 1. Of any 3^j values of n in a row (j ≥ m), exactly **(3^j - (-2)^m 3^(j-m)) / 5** halt at the end of
+the cycle (`share`). As a share this is
+
+    (1 - (-2/3)^m) / 5      (0, 1/3, 1/9, 7/27, 13/81, ... for m = 0, 1, 2, 3, 4, ...)
+
+The others end with an empty stack or start a new one. Both kinds occur for every stack m ≥ 1, for arbitrarily large n (`both_ends`).
+
+**Why.** The remainders after division by 3 are exact dice. If the number is α t + β with α not divisible by 3 and t runs over 3^j numbers in a row, then each remainder is equally frequent, and after a step the number has this form again for each remainder. So all orders of remainders are equally frequent, and the number of starts with each ending follows from the supply alone. The shared theorem is `tools/lean/TM/FairShare.lean`.
+
+This counts starting numbers. It does not say which kind the number of the real run is, so the question of halting stays open.
+
 ## Pages
 
 - [`pages/holdouts/1RB0RD_0RC1RE_1RD0LA_1LE1LC_1RF0LD_---0RA/explainer.html`](../../pages/holdouts/1RB0RD_0RC1RE_1RD0LA_1LE1LC_1RF0LD_---0RA/explainer.html)

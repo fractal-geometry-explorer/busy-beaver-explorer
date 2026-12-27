@@ -13,7 +13,8 @@
  "asof": "Status as of 27 December 2026.",
  "verdict": [
   "<b>The question is open, and reduced exactly to a question about numbers.</b> Lean proves (kernel) that the machine halts from blank tape if and only if the orbit of (0, 5) under an explicit map <code>next</code> on pairs of numbers reaches <code>none</code> (<code>halts_iff</code>, <code>lean/Macro.lean</code>). The orbit passes through the rounds with fuel 5, 14 and 185 without halting; the fourth round has fuel 22,205,951,667,644,132,025,548 and decides on the parity of a 3/2-map iterated about 10<sup>22</sup> times, out of reach of any computation. Heuristically each round halts with probability about 1/3, so the machine probably halts, but after a number of steps with about 10<sup>21</sup> digits.",
-  "<b>A halt is far away, and that is proved.</b> Lean shows that the fourth round lasts for more than 10<sup>1.9&middot;10<sup>21</sup></sup> steps without a halt (<code>no_halt_fuel</code>, kernel)."
+  "<b>A halt is far away, and that is proved.</b> Lean shows that the fourth round lasts for more than 10<sup>1.9&middot;10<sup>21</sup></sup> steps without a halt (<code>no_halt_fuel</code>, kernel).",
+  "<b>A round ends in a halt for one start in three.</b> Counted over all starting numbers, the share that halts is known exactly (Lean, kernel). Which kind the real number is stays unknown."
  ],
  "halting_odds": {
   "asof": "6 December 2026",
@@ -23,7 +24,7 @@
   "outlook": "probably-halts-unreachable",
   "route": "neither",
   "target": "coin",
-  "model": "A round with fuel z halts when z equals the fuel spent before some odd u: 33.6% of values.",
+  "model": "A round with fuel z halts when z equals the fuel spent before some odd u: 33.6% of values. The share is proved over all starting numbers (lean/Share.lean); that the real numbers are typical is not.",
   "proof": "If the model is right the machine halts, so no non-halting proof exists, and the halt is far beyond any computation.",
   "basis": "status claim 'Each round halts with chance about 1/3'"
  },
@@ -71,6 +72,12 @@
    "where": "<code>halts_iff</code>, <code>round</code>, <code>lean/Macro.lean</code>"
   },
   {
+   "level": "kernel",
+   "title": "A round ends in a halt for one start in three",
+   "text": "Fix the fuel z and let k run over 2<sup>j</sup> numbers in a row, with j &gt; z. Exactly (2&middot;2<sup>j</sup> + (&minus;1)<sup>z</sup>2<sup>j&minus;z</sup>)/6 of them halt at the end of the round, a share of 1/3 + (&minus;1/2)<sup>z</sup>/6. All others start a new round, and both endings occur for every z (<code>share</code>, <code>both_ends</code>). This counts starting numbers and does not say which kind the real one is.",
+   "where": "<code>share</code>, <code>both_ends</code>, <code>lean/Share.lean</code>; <code>count</code>, <code>tools/lean/TM/FairShare.lean</code>"
+  },
+  {
    "level": "native",
    "title": "No halt in the first 10<sup>121,000</sup> steps (checked accelerated simulator)",
    "text": "The accelerated simulator of <code>tools/lean/TM/RSim.lean</code>, in which every move is proved (runs of a word, crossing rules checked by a run of the machine, and jumps over many periods, each checked by running one period symbolically with the counts as linear forms), runs from blank tape past 10<sup>121,000</sup> steps without a halt. The theorem is <code>run_ok</code>: if the run accounts for N steps, the machine makes N steps from blank tape. Evaluated by <code>native_decide</code> with compiled code loaded (<code>lean/check_big.sh</code>). This is a bounded run and says nothing about later steps.",
@@ -97,7 +104,7 @@
   {
    "level": "heuristic",
    "title": "Each round halts with chance about 1/3",
-   "text": "Every round starts at k = 0, so the sequence of k values is the same in every round; only the fuel z decides where it stops. Writing u = k + 2 the sequence is u &rarr; 3&lceil;u/2&rceil; from u = 2, and a round with fuel z halts exactly when z equals the fuel spent before some odd u. For z up to 20,000 that is 33.6% of the values. If the reset values behave like random numbers, the machine halts with probability 1, in some round after the third.",
+   "text": "Every round starts at k = 0, so the sequence of k values is the same in every round; only the fuel z decides where it stops. Writing u = k + 2 the sequence is u &rarr; 3&lceil;u/2&rceil; from u = 2, and a round with fuel z halts exactly when z equals the fuel spent before some odd u. For z up to 20,000 that is 33.6% of the values. If the reset values behave like random numbers, the machine halts with probability 1, in some round after the third. The share 1/3 over all starting numbers is proved (see the kernel claim on the exact share); that the numbers of the real run behave like typical ones is the heuristic part.",
    "where": "<code>py/orbit.py</code>"
   },
   {
@@ -121,6 +128,11 @@
     "level": "kernel",
     "value": "10<sup>1.9&middot;10<sup>21</sup></sup> steps",
     "text": "No halt, proved in Lean: the fourth round lasts at least this long."
+   },
+   {
+    "level": "kernel",
+    "value": "1/3",
+    "text": "Share of all starting numbers that halt when the supply runs out, for a large supply. Proved in Lean."
    },
    {
     "level": "kernel",
@@ -196,6 +208,15 @@
      "<p>The machine pays for every round from a supply, and it can halt only when the supply is almost gone. At the moment it is in the fourth round, with 22,205,951,667,644,132,025,548 units of fuel. A round of the map costs at most two units. So nothing can go wrong for a very long time, no matter how the numbers in between turn out.</p>",
      "<p>Meanwhile a number on the tape is multiplied by at least 3/2 in every round. Writing a number as a row of cells takes at least as many steps as the row is long. Lean puts the two facts together: the machine runs for more than 10<sup>1.9&middot;10<sup>21</sup></sup> steps without halting. No simulation could ever get there.</p>",
      "<p>This does not settle the machine. When the supply does run out, it may halt or start again with an even larger one, and nobody knows how to tell.</p>"
+    ]
+   },
+   {
+    "id": "share",
+    "eyebrow": "27 December 2026",
+    "heading": "A round ends in a halt for one start in three",
+    "html": [
+     "<p>A round has a supply of fuel z. An even number k costs one unit, an odd number costs two. The machine halts when the fuel is gone and k is odd. Over all starting numbers, even and odd are equally frequent at every step, so the round is a game with a fair coin: the machine halts exactly when the coin game lands on zero with an odd number. For fuel z = 0, 1, 2, 3 the share of halting starts is 1/2, 1/4, 3/8, 5/16, and it closes in on 1/3.</p>",
+     "<p>This counts all starting numbers. The real machine has one particular number, and nobody knows its kind. If it behaves like a typical one, these shares are its odds, but that is a guess and not a proof.</p>"
     ]
    },
    {

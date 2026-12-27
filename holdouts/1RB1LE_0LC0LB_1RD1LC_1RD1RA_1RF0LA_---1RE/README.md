@@ -67,6 +67,24 @@ The start of the fourth epoch is evaluated by `decide` in the kernel; the rest i
 (`tools/lean/TM/FuelRun.lean`, kernel), shared by seven machines that burn a fuel counter. The bounds before were
 10^106,000 (Lean) and 10^213,008 (computed) steps. This says nothing about what happens when the supply is gone.
 
+## An epoch ends in a halt for one start in five (27 December 2026)
+
+Lean (`lean/Share.lean`, kernel): from `A 1 c d` the countdown d loses 2 when c is even and 3 when c is odd. An epoch can end in three ways: a
+halt, an endless run right (never halts), or a new epoch. Over 2^j values of c in a row (j > d) let h be the number that halt and u the
+number that run right for ever. Then
+
+    2^d (5h - 2^j)² ≤ 5·4^j       (`share_halt`)
+    2^d (10u - 3·2^j)² ≤ 20·4^j   (`share_run`)
+
+for every d ≥ 1. So the share of halts is **1/5** and the share of endless runs is **3/10**, each up to an error of at most 1/√(5·2^d); the three
+endings together are all starts (`total`), so a new epoch has the share 1/2. All three endings occur for every d ≥ 3, for arbitrarily large c (`all_ends`).
+
+The proof uses a form that is exact: with x and y the values of 5h - 2^j at d - 1 and d, 2^d (2y² + 2xy + x²) = 5·4^j (`form_halt`).
+
+**Why.** The parities are exact coin flips. If the number is α t + β with α odd and t runs over 2^j numbers in a row, then half are even and half are odd, and after a step the number has this form again for each half. So all orders of even and odd are equally frequent, and the number of starts with each ending follows from the supply alone. The shared theorem is `tools/lean/TM/FairShare.lean`.
+
+This counts starting numbers. It does not say which kind the number of the real run is, so the question of halting stays open.
+
 ## Pages
 
 - [`pages/holdouts/1RB1LE_0LC0LB_1RD1LC_1RD1RA_1RF0LA_---1RE/explainer.html`](../../pages/holdouts/1RB1LE_0LC0LB_1RD1LC_1RD1RA_1RF0LA_---1RE/explainer.html)

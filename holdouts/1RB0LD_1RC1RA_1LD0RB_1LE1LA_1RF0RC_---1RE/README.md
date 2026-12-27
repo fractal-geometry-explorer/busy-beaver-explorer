@@ -112,6 +112,16 @@ The start of the fourth epoch is evaluated by `native_decide`; the rest is the g
 (`tools/lean/TM/FuelRun.lean`, kernel), shared by seven machines that burn a fuel counter. The bounds before were
 10^36,300 (Lean) and 10^203,569 (computed) steps. This says nothing about what happens when the supply is gone.
 
+## An epoch ends in a halt for exactly half of all starts (27 December 2026)
+
+Lean (`lean/Share.lean`, kernel): from the phase start `(a, K, j)` each phase removes one of the a cells of the wall. With no cell left
+the machine halts when K is even and builds a new wall when K is odd. Of any 2^i values of K in a row (i > a), exactly **half**
+halt at the end of the wall and half build a new wall, for every a and j (`share`). Both endings occur for arbitrarily large K (`both_ends`).
+
+**Why.** The parities are exact coin flips. If the number is α t + β with α odd and t runs over 2^j numbers in a row, then half are even and half are odd, and after a step the number has this form again for each half. So all orders of even and odd are equally frequent, and the number of starts with each ending follows from the supply alone. The shared theorem is `tools/lean/TM/FairShare.lean`.
+
+This counts starting numbers. It does not say which kind the number of the real run is, so the question of halting stays open.
+
 ## Pages
 
 - [`pages/holdouts/1RB0LD_1RC1RA_1LD0RB_1LE1LA_1RF0RC_---1RE/explainer.html`](../../pages/holdouts/1RB0LD_1RC1RA_1LD0RB_1LE1LA_1RF0RC_---1RE/explainer.html)

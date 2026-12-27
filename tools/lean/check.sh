@@ -172,6 +172,9 @@ build "$HERE" TM/PlaneWalk.lean
 # TM.FuelRun (a machine that burns fuel cannot halt before the fuel is gone) is imported directly too.
 echo "== tools/lean/TM/FuelRun.lean"
 build "$HERE" TM/FuelRun.lean
+# TM.FairShare (over q^k starts in a row all remainder sequences are equally frequent) is imported directly too.
+echo "== tools/lean/TM/FairShare.lean"
+build "$HERE" TM/FairShare.lean
 if [ $# -eq 0 ]; then
   mkdir -p "$HERE/out/Test"
   for f in BB2 BB4 Loop2 Loop2Cert Examples ListFrame Sync Cycle PdsBB4 Cover DfaPair; do

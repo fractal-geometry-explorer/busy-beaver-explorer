@@ -1,0 +1,14 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "structure",
+ "title": "The odds of four fuel-burning machines, counted exactly",
+ "text": "Four machines use up a supply and then halt or start again. Lean now proves which share of all starting numbers ends in a halt: 1RB0RE_1LC1LD_0RA0LD_1LB0LA_1RF1RA_---1LB 1/3, 1RB0LD_1RC1RA_1LD0RB_1LE1LA_1RF0RC_---1RE 1/2, 1RB0RD_0RC1RE_1RD0LA_1LE1LC_1RF0LD_---0RA 1/5 and 1RB1LE_0LC0LB_1RD1LC_1RD1RA_1RF0LA_---1RE 1/5 (it runs right for ever for another 3/10). Until now these were estimates from coin flips.",
+ "rests": "One shared Lean theorem on fair remainders, tools/lean/TM/FairShare.lean, and the kernel-checked rules of each machine. It counts starting numbers and decides none of the four machines.",
+ "machines": [
+  "1RB0RE_1LC1LD_0RA0LD_1LB0LA_1RF1RA_---1LB",
+  "1RB0LD_1RC1RA_1LD0RB_1LE1LA_1RF0RC_---1RE",
+  "1RB0RD_0RC1RE_1RD0LA_1LE1LC_1RF0LD_---0RA",
+  "1RB1LE_0LC0LB_1RD1LC_1RD1RA_1RF0LA_---1RE"
+ ]
+}

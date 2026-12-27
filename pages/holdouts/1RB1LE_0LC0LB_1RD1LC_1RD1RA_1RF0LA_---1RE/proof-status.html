@@ -91,6 +91,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
       <p><b>The question is open, and is now a question about a 3/2 map.</b> In configurations <code>X(k, m) = A&gt;0 0 (10)^k 1^m 0</code> (blank on both sides) the machine sends <i>k</i> to about 3<i>k</i>/2 and <i>m</i> down by 2 or 3 according to the parity of <i>k</i>. When <i>m</i> runs out the machine halts, runs right forever on blank tape, or starts a new epoch with <i>m</i> ≈ 3<i>k</i>.</p>
       <p><b>Where the run is.</b> Exactly computed: epochs start with m = 6, 41, 16,169 and then a 1,139-digit number. The fourth epoch would take about 10<sup>1138</sup> macro steps, far out of reach, so the outcome cannot be computed. With fair-coin parities each epoch ends in a halt with probability 1/5, in a run to infinity with probability 3/10 and in a new epoch with probability 1/2: overall the machine halts with probability 2/5 (Racheline's estimate on the bbchallenge wiki, recovered here exactly).</p>
       <p><b>A halt is far away, and that is proved.</b> Lean shows that the fourth epoch lasts for more than 10<sup>6&middot;10<sup>1136</sup></sup> steps without a halt (<code>no_halt_fuel</code>, kernel).</p>
+      <p><b>An epoch ends in a halt for one start in five.</b> Counted over all starting numbers, the share that halts is known exactly (Lean, kernel). Which kind the real number is stays unknown.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -141,6 +142,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>The machine halts from blank tape if and only if the orbit of DeepMind's map <code>DM.next</code> on the states A(a, c, d) = 0<sup>&infin;</sup> 1<sup>a</sup> A&gt; (10)<sup>c</sup> 1<sup>d+1</sup> 0<sup>&infin;</sup> and Run(a) from A(2, 0, 1) stops. Proved here on this repository's machine semantics with core Lean (it used to be a cited axiom from google-deepmind/cryptids): every case of the map is a symbolic rule (<code>lean/DMRules.lean</code>, from <code>py/dmrules.py</code>), the passes of the A(1, c, d) cases are an induction (<code>rounds</code>).</p>
         <p class="where"><code>deepmind_halts_iff</code>, <code>step_rel</code>, <code>lean/DMMap.lean</code></p>
       </div>
+      <div class="card">
+        <h3>An epoch ends in a halt for one start in five</h3>
+        <p>Fix the countdown d &ge; 1 and let c run over 2<sup>j</sup> numbers in a row, with j &gt; d and j &ge; 3. The share that halts at the end of the epoch is 1/5 and the share that runs right for ever is 3/10, each up to an error of at most 1/&radic;(5&middot;2<sup>d</sup>) (<code>share_halt</code>, <code>share_run</code>). The rest, half of all, start a new epoch. All three endings occur for every d &ge; 3 (<code>all_ends</code>). This counts starting numbers and does not say which kind the real one is.</p>
+        <p class="where"><code>share_halt</code>, <code>share_run</code>, <code>all_ends</code>, <code>lean/Share.lean</code>; <code>count</code>, <code>tools/lean/TM/FairShare.lean</code></p>
+      </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
     <div class="cards">
@@ -187,7 +193,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <div class="cards">
       <div class="card">
         <h3>Halts with probability 2/5</h3>
-        <p>With y = k + 6 the rule is y ↦ ⌈3y/2⌉, m −2 for y even and −3 for y odd. If parities are fair coins, the countdown lands on m = 3, 2, 1 with probabilities 2/5, 2/5, 1/5, and the end rules give: new epoch 1/2, halt 1/5, run away 3/10. So the run halts with probability 2/5 and becomes a translated cycler (D running right) with probability 3/5, after astronomically many steps either way.</p>
+        <p>With y = k + 6 the rule is y ↦ ⌈3y/2⌉, m −2 for y even and −3 for y odd. If parities are fair coins, the countdown lands on m = 3, 2, 1 with probabilities 2/5, 2/5, 1/5, and the end rules give: new epoch 1/2, halt 1/5, run away 3/10. So the run halts with probability 2/5 and becomes a translated cycler (D running right) with probability 3/5, after astronomically many steps either way. The shares 1/5, 3/10 and 1/2 over all starting numbers are proved (see the kernel claim on the exact share); that the numbers of the real run behave like typical ones is the heuristic part.</p>
         <p class="where"><code>py/macro.py odds</code></p>
       </div>
     </div>

@@ -90,6 +90,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <div class="verdict">
       <p><b>The question is open, and reduced to a parity question about one fixed integer sequence.</b> Lean proves (kernel) that the machine halts from blank tape <em>if and only if</em> some epoch ends with an even number of <code>1 0</code> pairs (<code>halts_iff</code>), and (<code>native_decide</code>) that the first three epochs end odd, so a halt can come at the end of the fourth epoch at the earliest, after more than 10<sup>9&middot;10<sup>39,989</sup></sup> steps; its outcome depends on the parity of a term of the sequence with an index of 39,991 digits, which nobody can compute.</p>
       <p><b>A halt is far away, and that is proved.</b> Lean shows that the fourth epoch lasts for more than 10<sup>9&middot;10<sup>39,989</sup></sup> steps without a halt (<code>no_halt_fuel</code>, <code>native_decide</code> for the start).</p>
+      <p><b>An epoch ends in a halt for exactly half of all starts.</b> Counted over all starting numbers, the share that halts is known exactly (Lean, kernel). Which kind the real number is stays unknown.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -145,6 +146,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>The list simulator of the shared library, proved to agree with the machine's semantics, runs 10,000 steps from blank tape without a halt.</p>
         <p class="where"><code>blank_runs_kernel</code>, <code>lean/Blank.lean</code></p>
       </div>
+      <div class="card">
+        <h3>An epoch ends in a halt for exactly half of all starts</h3>
+        <p>Fix the wall a and let K run over 2<sup>i</sup> numbers in a row, with i &gt; a. Exactly half of them halt when the wall is used up, and exactly half build a new wall (<code>share</code>). So the wall alone never tells how an epoch ends (<code>both_ends</code>). This counts starting numbers and does not say which kind the real one is.</p>
+        <p class="where"><code>share</code>, <code>both_ends</code>, <code>lean/Share.lean</code>; <code>count</code>, <code>tools/lean/TM/FairShare.lean</code></p>
+      </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
     <div class="cards">
@@ -191,7 +197,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <div class="cards">
       <div class="card">
         <h3>Probably halts, unimaginably late</h3>
-        <p>If the parity of K at the end of each epoch behaves like a fair coin, the machine halts at the end of epoch 4 with probability 1/2, of epoch 5 with probability 1/4, and so on: it halts with probability 1, but no one can compute when, nor prove it.</p>
+        <p>If the parity of K at the end of each epoch behaves like a fair coin, the machine halts at the end of epoch 4 with probability 1/2, of epoch 5 with probability 1/4, and so on: it halts with probability 1, but no one can compute when, nor prove it. The share 1/2 over all starting numbers is proved (see the kernel claim on the exact share); that the numbers of the real run behave like typical ones is the heuristic part.</p>
       </div>
     </div>
     <h3><span class="tag t-open">open</span> Open</h3>

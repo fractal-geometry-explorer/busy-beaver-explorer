@@ -14,7 +14,8 @@
  "verdict": [
   "<b>The question is open, and is now a question about a 3/2 map.</b> In configurations <code>X(k, m) = A&gt;0 0 (10)^k 1^m 0</code> (blank on both sides) the machine sends <i>k</i> to about 3<i>k</i>/2 and <i>m</i> down by 2 or 3 according to the parity of <i>k</i>. When <i>m</i> runs out the machine halts, runs right forever on blank tape, or starts a new epoch with <i>m</i> ≈ 3<i>k</i>.",
   "<b>Where the run is.</b> Exactly computed: epochs start with m = 6, 41, 16,169 and then a 1,139-digit number. The fourth epoch would take about 10<sup>1138</sup> macro steps, far out of reach, so the outcome cannot be computed. With fair-coin parities each epoch ends in a halt with probability 1/5, in a run to infinity with probability 3/10 and in a new epoch with probability 1/2: overall the machine halts with probability 2/5 (Racheline's estimate on the bbchallenge wiki, recovered here exactly).",
-  "<b>A halt is far away, and that is proved.</b> Lean shows that the fourth epoch lasts for more than 10<sup>6&middot;10<sup>1136</sup></sup> steps without a halt (<code>no_halt_fuel</code>, kernel)."
+  "<b>A halt is far away, and that is proved.</b> Lean shows that the fourth epoch lasts for more than 10<sup>6&middot;10<sup>1136</sup></sup> steps without a halt (<code>no_halt_fuel</code>, kernel).",
+  "<b>An epoch ends in a halt for one start in five.</b> Counted over all starting numbers, the share that halts is known exactly (Lean, kernel). Which kind the real number is stays unknown."
  ],
  "halting_odds": {
   "asof": "6 December 2026",
@@ -24,7 +25,7 @@
   "outlook": "coin-unreachable",
   "route": "neither",
   "target": "coin",
-  "model": "Parities of y -> ceil(3y/2) drive a countdown: per epoch halt 1/5, run away 3/10, new epoch 1/2.",
+  "model": "Parities of y -> ceil(3y/2) drive a countdown: per epoch halt 1/5, run away 3/10, new epoch 1/2. The share is proved over all starting numbers (lean/Share.lean); that the real numbers are typical is not.",
   "proof": "If the model is right the machine halts, so no non-halting proof exists, and the halt is far beyond any computation.",
   "basis": "status claim 'Halts with probability 2/5'"
  },
@@ -80,7 +81,7 @@
   {
    "level": "heuristic",
    "title": "Halts with probability 2/5",
-   "text": "With y = k + 6 the rule is y ↦ ⌈3y/2⌉, m −2 for y even and −3 for y odd. If parities are fair coins, the countdown lands on m = 3, 2, 1 with probabilities 2/5, 2/5, 1/5, and the end rules give: new epoch 1/2, halt 1/5, run away 3/10. So the run halts with probability 2/5 and becomes a translated cycler (D running right) with probability 3/5, after astronomically many steps either way.",
+   "text": "With y = k + 6 the rule is y ↦ ⌈3y/2⌉, m −2 for y even and −3 for y odd. If parities are fair coins, the countdown lands on m = 3, 2, 1 with probabilities 2/5, 2/5, 1/5, and the end rules give: new epoch 1/2, halt 1/5, run away 3/10. So the run halts with probability 2/5 and becomes a translated cycler (D running right) with probability 3/5, after astronomically many steps either way. The shares 1/5, 3/10 and 1/2 over all starting numbers are proved (see the kernel claim on the exact share); that the numbers of the real run behave like typical ones is the heuristic part.",
    "where": "<code>py/macro.py odds</code>"
   },
   {
@@ -88,6 +89,12 @@
    "title": "Halts if and only if DeepMind's map stops",
    "text": "The machine halts from blank tape if and only if the orbit of DeepMind's map <code>DM.next</code> on the states A(a, c, d) = 0<sup>&infin;</sup> 1<sup>a</sup> A&gt; (10)<sup>c</sup> 1<sup>d+1</sup> 0<sup>&infin;</sup> and Run(a) from A(2, 0, 1) stops. Proved here on this repository's machine semantics with core Lean (it used to be a cited axiom from google-deepmind/cryptids): every case of the map is a symbolic rule (<code>lean/DMRules.lean</code>, from <code>py/dmrules.py</code>), the passes of the A(1, c, d) cases are an induction (<code>rounds</code>).",
    "where": "<code>deepmind_halts_iff</code>, <code>step_rel</code>, <code>lean/DMMap.lean</code>"
+  },
+  {
+   "level": "kernel",
+   "title": "An epoch ends in a halt for one start in five",
+   "text": "Fix the countdown d &ge; 1 and let c run over 2<sup>j</sup> numbers in a row, with j &gt; d and j &ge; 3. The share that halts at the end of the epoch is 1/5 and the share that runs right for ever is 3/10, each up to an error of at most 1/&radic;(5&middot;2<sup>d</sup>) (<code>share_halt</code>, <code>share_run</code>). The rest, half of all, start a new epoch. All three endings occur for every d &ge; 3 (<code>all_ends</code>). This counts starting numbers and does not say which kind the real one is.",
+   "where": "<code>share_halt</code>, <code>share_run</code>, <code>all_ends</code>, <code>lean/Share.lean</code>; <code>count</code>, <code>tools/lean/TM/FairShare.lean</code>"
   },
   {
    "level": "native",
@@ -122,6 +129,11 @@
     "level": "kernel",
     "value": "10<sup>6&middot;10<sup>1136</sup></sup> steps",
     "text": "No halt, proved in Lean: the fourth epoch lasts at least this long."
+   },
+   {
+    "level": "kernel",
+    "value": "1/5",
+    "text": "Share of all starting numbers that halt when the supply runs out, for a large supply. Proved in Lean."
    },
    {
     "level": "trusted",
@@ -161,6 +173,15 @@
      "<p>The machine pays for every round from a supply, and it can halt only when the supply is almost gone. At the moment it is in the fourth epoch, with a countdown with 1,139 digits. A round takes at most 3 off the countdown. So nothing can go wrong for a very long time, no matter how the numbers in between turn out.</p>",
      "<p>Meanwhile a number on the tape is multiplied by at least 3/2 in every round. Writing a number as a row of cells takes at least as many steps as the row is long. Lean puts the two facts together: the machine runs for more than 10<sup>6&middot;10<sup>1136</sup></sup> steps without halting. No simulation could ever get there.</p>",
      "<p>This does not settle the machine. When the supply does run out, it may halt, run to the right forever, or start again with an even larger supply, and nobody knows how to tell.</p>"
+    ]
+   },
+   {
+    "id": "share",
+    "eyebrow": "27 December 2026",
+    "heading": "An epoch ends in a halt for one start in five",
+    "html": [
+     "<p>An even number c takes 2 off the countdown d, an odd number takes 3. How the countdown lands decides the ending: a halt, an endless run to the right, or a new epoch. Over all starting numbers, even and odd are equally frequent at every step, so an epoch is a game with a fair coin. The share of halts goes 0, 1/2, 0, 1/4, 1/4, 1/8, 1/4, 3/16 for d = 0 to 7 and closes in on 1/5. The endless runs close in on 3/10, and half of the starts begin a new epoch.</p>",
+     "<p>This counts all starting numbers. The real machine has one particular number, and nobody knows its kind. If it behaves like a typical one, these shares are its odds, but that is a guess and not a proof.</p>"
     ]
    }
   ],

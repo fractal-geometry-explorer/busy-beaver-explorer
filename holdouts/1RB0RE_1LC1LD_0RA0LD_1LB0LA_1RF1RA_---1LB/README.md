@@ -84,6 +84,19 @@ The start of the fourth round is evaluated by `decide` in the kernel; the rest i
 (`tools/lean/TM/FuelRun.lean`, kernel), shared by seven machines that burn a fuel counter. The bounds before were
 10^121,000 (Lean) and 10^461,585 (computed) steps. This says nothing about what happens when the supply is gone.
 
+## A round ends in a halt for one start in three (27 December 2026)
+
+Lean (`lean/Share.lean`, kernel): a round starts at `D(k, 0, z)` and pays 1 unit of fuel when k is even and 2 when k is odd.
+Of any 2^j values of k in a row (j > z), exactly **(2·2^j + (-1)^z 2^(j-z)) / 6** halt at the end of the round (`share`). As a share this is
+
+    1/3 + (-1/2)^z / 6      (1/2, 1/4, 3/8, 5/16, ... for z = 0, 1, 2, 3, ...)
+
+All others start a new round. Both endings occur for every fuel z, for arbitrarily large k (`both_ends`).
+
+**Why.** The parities are exact coin flips. If the number is α t + β with α odd and t runs over 2^j numbers in a row, then half are even and half are odd, and after a step the number has this form again for each half. So all orders of even and odd are equally frequent, and the number of starts with each ending follows from the supply alone. The shared theorem is `tools/lean/TM/FairShare.lean`.
+
+This counts starting numbers. It does not say which kind the number of the real run is, so the question of halting stays open.
+
 ## Pages
 
 - [`pages/holdouts/1RB0RE_1LC1LD_0RA0LD_1LB0LA_1RF1RA_---1LB/explainer.html`](../../pages/holdouts/1RB0RE_1LC1LD_0RA0LD_1LB0LA_1RF1RA_---1LB/explainer.html)
