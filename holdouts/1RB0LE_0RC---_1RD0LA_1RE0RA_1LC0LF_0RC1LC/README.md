@@ -500,6 +500,25 @@ cells, and on the way out it rewrites it back, with four. Merge and shift are a 
 at the break. In the flip the outgoing sweep turned around at the marker and went in a second time, which
 is what the left bounce rule describes.
 
+## The real wall to bounce 5·10^10 (27 December 2026)
+
+`c/runs.cpp` was run on from its state at bounce 1.5·10^9 to bounce 5·10^10 (four chunks, 1.6 hours in all;
+states at 1.5·10^9, 4·10^9, 2·10^10 and 5·10^10 kept in the project folder as `runs_state_*.txt`). The step count
+grows with the square of the bounce number (8·10^18 steps at 1.5·10^9 bounces, 4·10^15 at 3.3·10^7), so this is
+about 10^22 steps, an estimate. The tape is then 25,000,190,234 blocks.
+
+- Every bounce had a rule (0 bounces without one after bounce 13). So if the table is right on these walls, the
+  machine does not halt in this range.
+- One event: at bounce 9,580,176,590 both levels flip. The inner marker becomes `<0>` at place 3. The outer
+  marker moves from place 117,965 to 307,341, a factor of 2.6 (the section on several markers expects about 2).
+  The stretch is 1 after the flip.
+- From then to bounce 5·10^10 the wall has exactly these two irregular blocks besides the final `<0>`. A third
+  irregular block never appears, so the span, which needs three irregular blocks, is never defined, let alone
+  below 4.
+
+So the real run keeps its two markers 300,000 places apart for at least 3.5 times as many bounces as before. The
+next flip of both levels would come at roughly 2 to 8 times 9.6·10^9 bounces, beyond this run.
+
 ## Status and evidence
 
 - **Lean** (`lean/Blank.lean`, generated):
