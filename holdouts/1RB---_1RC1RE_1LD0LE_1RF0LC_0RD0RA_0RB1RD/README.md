@@ -80,10 +80,11 @@ level 1 of about 10^(5e12) cells. Meeting one is not halting, though: no small c
 nonhalting**. A finite list of extra lemmas for the small cases would not close the question: the stacks above level
 1 that the map can reach form an infinite set (1,214,567 different ones within 60 cells), and each small case leads
 to new shapes (levels such as `(2, 0)`, `(0, 6)`, `(7, 1)`). What would close it is a statement about every stack.
-A candidate: no tape with the head in state C at its right end, blank to the right, ever halts. The relative
-1RB1RE_1LC0LE_1RD0LB_0RA1RC_0RC0RF_1RA--- (whose state A is state C here) has checked it for every excursion that
-reads at most 60 cells of the tape (200,500,042 cases, none halts; its README), without a proof for all tapes; here,
-simple window abstractions of the tape find only spurious halts.
+The candidate "no tape with the head in state C at its right end, blank to the right, ever halts" is false: with the
+10,784 cells of `holdouts/1RB1RE_1LC0LE_1RD0LB_0RA1RC_0RC0RF_1RA---/py/halting_left.txt` to the left, this machine
+halts after 6,884,197 steps from state C and after 6,884,155 from state B (plain simulation, 27 December 2026; that
+relative has the same table, and its README says how the tape was built). No tape halts within 60 cells of context
+(200,500,042 cases, same README). So the statement has to be about a restricted set of stacks that contains the orbit.
 
 **Step counts and halting time (9 December 2026, `lean/StackTime.lean`, kernel).** `phi_time`: a step of phi
 from a stack whose level 1 has m units takes at least m machine steps (its first move alone does). `torbit` adds these

@@ -1,0 +1,14 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "evidence",
+ "title": "Four open machines: a tape on which they do halt",
+ "text": "The four open machines of one table do halt if a certain word of 10,784 cells stands to the left of the head: 6,884,155 steps, checked by plain simulation. So the hoped-for proof, that they never halt whatever stands to the left, is impossible. A proof must use which tapes the run from blank tape builds. That run is still open.",
+ "rests": "Direct simulation of one constructed tape; the word is in the repository.",
+ "machines": [
+  "1RB1RE_1LC0LE_1RD0LB_0RA1RC_0RC0RF_1RA---",
+  "1RB0LD_0RC1RA_1RD1RE_1LA0LE_0RA0RF_1RC---",
+  "1RB---_1RC1RE_1LD0LE_1RF0LC_0RD0RA_0RB1RD",
+  "1RB0RE_1LC0RA_0LD1LB_1LA1LE_0LB0LF_1LD---"
+ ]
+}
