@@ -10,7 +10,7 @@
  "intro": [
   "Nobody knows whether this six-state machine halts from blank tape. The tape is almost all 1s: blocks separated by single 0s, plus one double 0 near the left end. At the left end a zigzag cuts the first block down to two thirds of its length, over and over, a little like writing a number in base 3/2; at the right end the machine merges blocks back together."
  ],
- "asof": "Status as of 22 November 2026.",
+ "asof": "Status as of 27 December 2026.",
  "verdict": [
   "<b>The question is open, but it is now one local event.</b> Lean proves (kernel only) that the machine is a rewriting system on lists of block lengths, the <em>block map</em>, and that it halts from blank tape if and only if a zigzag of the block map cuts a block down to exactly 3 cells next to a block of exactly 8 cells (<code>halts_iff_8</code>). Equivalently, a block of m cells with i cells on its left, with m a multiple of 3 and i + 2m/3 = 10. Before this, halting was known to need the frame <code>0 1 1 C&gt;0 1</code> at the start of a sweep on a bad block list. By <code>native_decide</code> none of the first 10<sup>8</sup> frames is critical (3.0·10<sup>11</sup> machine steps). With one cut per step Lean reaches 10<sup>28</sup> steps without a halt (<code>native_decide</code>). Whether the two small blocks ever meet is not known; counted from random starts, the chance is below 10<sup>&minus;18</sup>."
  ],

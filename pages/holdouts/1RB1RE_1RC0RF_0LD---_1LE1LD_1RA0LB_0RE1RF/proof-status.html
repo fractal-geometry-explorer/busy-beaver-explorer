@@ -83,12 +83,12 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB1RE_1RC0RF_0LD---_1LE1LD_1RA0LB_0RE1RF</p>
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.</p>
-    <p class="asof">Status as of 22 November 2026.</p>
+    <p class="asof">Status as of 27 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
-      <p><b>The question is open.</b> Sweeps back and forth, each sweep rewriting the whole tape into its other form (011 to 100, 10 to 11, a period-12 word to its partner); a period-3 zone at the left end, then a few huge blocks of longer words (12, 15, 30 cells) that are built up and eaten in turn, and a short tail on the right; a halt needs a rightward sweep to meet 0001. Lean proves the sweep rules over the background words and the only local pattern that leads to a halt; no halt in 10<sup>9</sup> steps of the plain simulator, none in 1.0&middot;10<sup>16</sup> steps of an accelerated one (not verified).</p>
+      <p><b>The question is open.</b> The head sweeps back and forth, and each sweep rewrites the whole tape into its other form (011 and 100, 10 and 11, a period-12 word and its partner). The tape is a short period-3 zone at the left end, then a few huge blocks of longer words (12, 15 and 30 cells) that are built up and eaten in turn, then a short tail. Lean proves the 9 sweep rules and that a halt needs a rightward sweep to meet 0001; eleven rules proved for the same table started in another state describe the whole run. Lean (compiled evaluation) proves no halt in the first 10<sup>13</sup> steps; an accelerated run that is not proved goes past 10<sup>16</sup>. Random short tapes halt early or not at all, so a late halt looks very unlikely (below about 10<sup>&minus;20</sup>, heuristic), but no invariant that forbids it is known.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">

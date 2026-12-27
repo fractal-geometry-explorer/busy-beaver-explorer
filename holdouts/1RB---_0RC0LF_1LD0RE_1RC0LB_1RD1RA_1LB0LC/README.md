@@ -27,8 +27,7 @@ end. The right side is the bouncer (sqrt growth).
 
 ## Status
 
-Open. Kernel: halting configurations, no halt in 10^4 steps (10^7 native), the six recoding rules. Halting needs A
-to read a 1. CTL (K = 2..5) and NGramCPS (widths 2-8, -H, -U) fail.
+Open. Lean, kernel: the halting configurations, the six recoding sweeps, **the rule for a whole cycle for a list of any length** (`cycle_rule`), that a cycle whose counter runs out at an even block does not halt, and **halts if and only if the run with whole cycles jumped stops** (also for whole rounds). Lean, compiled evaluation: **no halt in the first 10^25 steps** (10^6 cycles). Trusted: no halt in 3·10^7 cycles, about 10^31 steps (`queue_run.cpp`). A halt needs about 17 rare hits on the last two blocks in one cycle: made-up rows halt (one ordinary row of 200 blocks halts after 338,117,287 steps, in the README below), and at the measured rates a halt would come only after about 10^150 steps, or never (rough model). Missing: a rule for what the far end of the row can become. Item 1 of *For later* is done (`cycle_rule`).
 
 ## For later
 

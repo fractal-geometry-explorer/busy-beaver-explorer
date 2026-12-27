@@ -30,6 +30,10 @@ Passes (proved for any n): A moving right rewrites q (rotation `0110101101010110
 
 The only halt is D reading a 1, and D is entered only from C reading a 0: `C> 0 1` halts (`halt_C`).
 
+## Status (27 December 2026)
+
+Open. Lean, kernel: the halting configurations, every way to a halt (`B> 0 0 1` two steps before), the three passes over the regions. Lean, compiled evaluation: **no halt in the first 2·10^14 steps** (checked accelerated simulator `tools/lean/TM/RSim.lean`). The same table started in another state is described by eleven rules proved in Lean (see *Eleven rules* below). Trusted, not proved: no halt in 1.2·10^20 steps of the C++ accelerated run. Heuristic: random short tapes halt early or never, so a late halt looks very unlikely (below about 10^-20, see *How likely a halt is*). Missing: the exact rule of one round on the row of regions.
+
 ## What is proved, and where
 
 - `lean/Blank.lean` (generated): the halting configurations; no halt in 10⁴ steps (kernel) and 10⁷ (`native_decide`).

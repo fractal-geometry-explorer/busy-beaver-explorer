@@ -10,9 +10,9 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 13 November 2026.",
+ "asof": "Status as of 27 December 2026.",
  "verdict": [
-  "<b>The question is open.</b> With <code>a = 0001</code> and <code>b = 001</code>, at the left extensions the tape is <code>C&gt; b a^m b^x1 a b^x2 a ... a b^xk</code>. The run lengths x<sub>i</sub> are mostly even and rise across the tape in plateaus of equal values with outliers (at step 5,543,681,176: 4, 2, 2, ..., 6 (11 times), 10 (5 times), 12, ..., 16, 18, 20, ..., up to above 120), and the width grows like 1.16&middot;&radic;t. The sweeps (which complement <code>001</code> &harr; <code>110</code> and similar words) are proved in Lean; the rule that updates the staircase is not known."
+  "<b>The question is open.</b> This is the table of <code>1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC</code> started in another state, and its tape is the same kind of queue: runs of 001 separated by single 0001, rewritten by every sweep, every entry growing by 2 per cycle while new small entries join at the left. Lean proves the sweep rules, the rule for one whole cycle for a list of any length, and that this machine halts if and only if the run of the shared table with whole cycles jumped stops; that run (compiled evaluation) gives no halt in the first 10<sup>25</sup> steps. A halt needs the end of the row to line up in one rare way. Made-up rows can halt like that, and a rough model puts an eventual halt near certain but only after about 10<sup>150</sup> steps or later (not proved)."
  ],
  "halting_odds": {
   "asof": "27 December 2026",
@@ -235,7 +235,7 @@
    }
   ]
  },
- "summary": "A long staircase of runs of 001 separated by 0001: the run lengths form a slowly rising sequence of plateaus (4, 6, ..., 120 across the tape), each sweep rewriting it; a small counter of 0001s sits at the left end. The width grows like the square root of the step count. Not understood; halting open. Accelerated run: no halt in 8.72e11 steps.",
+ "summary": "A queue of counters, the same table as 1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC from another start: runs of 001 separated by 0001, rewritten by every sweep, each entry growing by 2 per cycle and new small entries pushed at the left. Lean proves the cycle rule and no halt in 10^25 steps; a rough model expects a halt only after about 10^150 steps.",
  "family": "staircase of run lengths (sweeping counter)",
  "decision": "open"
 }
