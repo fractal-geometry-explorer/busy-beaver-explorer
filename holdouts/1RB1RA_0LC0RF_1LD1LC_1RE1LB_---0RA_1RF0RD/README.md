@@ -95,6 +95,32 @@ This fits the failures so far: arguments that look at a fixed small number of ne
 
       g++ -O3 -march=native -o word_entropy c/word_entropy.cpp && ./word_entropy 3e7      # 1.5 minutes
 
+## The run as a number in Lean, and a budget that cannot work (27 December 2026)
+
+**No halt in the first 10^18 steps, proved with `native_decide`.** `tools/lean/TM/ClimbRun.lean` is a fast run for any table with a run of ones that one
+state climbs and another comes back down. The run of ones is a number, and W is a list of blocks of 12 cells; how the head crosses a block is looked up in a
+table that Lean computes once. The library file proves that the loop follows the machine, for every tape. `lean/ClimbDefs.lean` starts it at step 46,510
+(100 ones, W 157 cells; that start is checked by the kernel), and `lean/ClimbLong.lean` runs it to 10^18 steps, about 10^9 visits. The sibling has the same
+theorem, through its mirror image. The bound was 10^7 steps in Lean before. The C simulators had gone further (8.6·10^18 steps for the sibling),
+but without a proof that they are right.
+
+**A budget on small pieces of W cannot prove that the run is never used up.** Give every piece of K cells of W a price of at least 1. If no visit ever
+raised the total price by more than 1, W would never grow by more than one cell a visit on balance, and since every visit adds a one, the run would never
+get shorter for good: the main step of a proof that the machine never halts. `py/budget_lp.py` computes the best possible prices on the visits of the real run (a linear program in floating point, not a proof):
+
+| cells in a piece | visits used | smallest possible "largest raise in a visit" (needed: at most 1) |
+|---|---|---|
+| 4 | 20,000 | 9.25 |
+| 6 | 20,000 | 8.47 |
+| 8 | 20,000 | 7.48 |
+| 10 | 40,000 | 6.85 |
+| 12 | 80,000 | 6.24 |
+
+The number falls slowly, by about 0.4 per extra cell, so pieces of up to 12 cells are far from enough (the earlier program stopped at 6). What a bite
+costs is spread over long stretches of W. More visits can only raise these numbers.
+
+    python3 py/budget_lp.py 12 80000      # 1 minute, needs numpy and scipy
+
 ## Status
 
 * **Lean (kernel)**: `lean/Edge.lean`, `halts_iff_edge`: the machine halts from blank tape iff E reaches the blank
@@ -102,7 +128,8 @@ This fits the failures so far: arguments that look at a fixed small number of ne
   `python3 -m bbtools.ctl 1RB1RA_0LC0RF_1LD1LC_1RE1LB_---0RA_1RF0RD 3 lean H81504 Blank`).
 * **Lean (kernel)**: `lean/Rules.lean` (from `py/rules.py`): `descend`, `climb` (and odd-length versions) for
   every run length and every tape left of it.
-* Lean (`lean/Blank.lean`): no halt in 10^4 steps (kernel), 10^7 (`native_decide`).
+* Lean (`lean/Blank.lean`): no halt in 10^4 steps (kernel), 10^7 (`native_decide`); `lean/ClimbLong.lean`, `blank_runs_far`: no halt in 10^18 steps
+  (`native_decide`, `lean/check_big.sh`, about 15 minutes; not part of `lean/check.sh`).
 * **Trusted**: `py/blocksim.py` crosses the run at once (checked against the C simulator at every visit to
   3·10^6 steps, `py/bscheck.py`); 2·10^10 steps without a halt (`c/wallstat.c`: 144,695 right-end extensions, all in B).
 * **Trusted**: `c/runsim.c` (the run as a number; agrees with its cell-by-cell mode): no halt in 3·10^7 visits =

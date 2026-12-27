@@ -46,6 +46,10 @@ Open.
 * **Kernel**: `lean/Edge.lean`, `halts_iff_left_edge`: the machine halts from blank tape iff C reads a 0 with only
   blank tape on its left (closed tape language of 3-cell windows, `lean/EdgeCert.lean`, and the library lemma
   `TM.CTL.halt_left_blank`). Since the tape is `0^inf 1^N W`, that is: iff W eats the whole run.
+* **Lean (`native_decide`)**: `lean/ClimbLong.lean`, `blank_runs_far`: no halt in 10^18 steps. The run of 1s is a number and W a list of blocks of 12
+  cells, in a loop that `tools/lean/TM/ClimbRun.lean` proves to follow the machine; it runs the mirrored table, and `runs_mirror` carries the bound back
+  (`lean/check_big.sh`, about 15 minutes; not part of `lean/check.sh`). The sibling's README has the details, and why a budget on pieces of up to 12 cells
+  of W cannot prove that the run is never used up.
 * **Exact (script)**: the tables of the two machines are mirror images up to the renaming (`py/sibling.py`).
 * **Trusted**: the two runs stay in step (same W, run one shorter) at 3·10^7 visits; no halt in 3·10^7 visits =
   864,573,434,721,961 steps (`c/runsim.c`, the run as a number, agrees with its cell-by-cell mode).

@@ -210,6 +210,9 @@ build "$HERE" TM/WalkShare.lean
 echo "== tools/lean/TM/PairCount.lean and SubTripleCount.lean"
 build "$HERE" TM/PairCount.lean
 build "$HERE" TM/SubTripleCount.lean
+# TM.ClimbRun (a word next to a run of ones kept as a number, for the climbing-run pair) is imported directly too.
+echo "== tools/lean/TM/ClimbRun.lean"
+build "$HERE" TM/ClimbRun.lean
 if [ $# -eq 0 ]; then
   mkdir -p "$HERE/out/Test"
   for f in BB2 BB4 Loop2 Loop2Cert Examples ListFrame Sync Cycle PdsBB4 Cover DfaPair; do

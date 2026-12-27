@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "bound",
+ "title": "Two machines with a counting run of ones: no halt in 10^18 steps, proved in Lean",
+ "text": "1RB1RA_0LC0RF_1LD1LC_1RE1LB_---0RA_1RF0RD and its mirror-image relative 1RB1RA_1LC1RE_---0LD_1LE1LD_0RA0LF_1LF0LB keep a long run of ones next to an irregular word, and halt only if the word eats the whole run. Lean now proves that neither halts in its first 10^18 steps (before: 10^7), with a loop that keeps the run of ones as a number. A search also shows that no budget counting pieces of up to 12 cells of the word can prove that the run is never used up. Both machines stay open.",
+ "rests": "Lean with native_decide (blank_runs_far); the budget search is a linear program in floating point",
+ "machines": [
+  "1RB1RA_0LC0RF_1LD1LC_1RE1LB_---0RA_1RF0RD",
+  "1RB1RA_1LC1RE_---0LD_1LE1LD_0RA0LF_1LF0LB"
+ ]
+}
