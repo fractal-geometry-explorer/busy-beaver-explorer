@@ -4,8 +4,7 @@ usage: XPF=path/to/xpass_fast python3 py/pair_cert.py A|E PASS1,PASS2,...   (xpa
 
 At each given pass, read the body as lean/Clock.lean's annotated tokens (far end first from xpass_fast -tok -at).
 For every pair of neighbouring digits (X nearer, Y farther) it bounds the pair value 8*gap + ph at the next overflow
-from below: its value now, plus Phi(suffix from X, 1) - 1 carries that must still reach X before a carry leaves
-the top (run_pot, pot_atc; best ghost bit per digit), minus 4 for each wall that can still cross X or be eaten by Y
+from below: its value now, plus Phi(part of the body from Y to the top, 1) - 1 (Clock.lean part 6, cv_atc; best ghost bit per digit), minus 4 for each wall that can still cross X or be eaten by Y
 (hv_atc).  A pair whose bound is at least 46 is at least 4 W's apart at overflow.  It prints the pairs that fail.
 """
 import os,subprocess,sys
@@ -65,7 +64,7 @@ for line in o.splitlines():
         wn-=wg
         if X[2]==-1: continue
         val=8*g+PH[X[1]][IX.index(Y[1])]
-        A=X[4]-1
+        A=Y[4]-1
         E=2*wn+wg
         if val+A-4*E<46: bad.append((j,X[0],g))
     print(t,'digits',len(digs),'walls',totw,'pairs failing',len(bad),'last failing (digit from far, token idx, gap):',bad[-3:] if bad else None,'body tokens',len(body))
