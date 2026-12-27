@@ -73,6 +73,7 @@ During a countdown there are no defects at all, so a halt can only come inside a
 
 **Proved in Lean with `native_decide`:**
 
+- **No halt in the first 2^91,000,000 steps, more than 10^27,390,000 (27 December 2026).** The round map on a queue: the right counter is one huge number, kept as its lowest digits (at most 64) and the list of the gaps between the 1s above them. A round reads and rewrites only the low end and adds one new top digit. `loc_sound` proves that a round on the queue is a round of the map, for every state. Compiled code then runs 350,000 rounds from the state 128 rounds after the start (2.5 minutes, 5.3 GB, `lean/check_queue.sh`). (`far_queue_native`, `lean/Queue.lean`, `lean/QueueRun.lean`, with the shared `tools/lean/TM/GapQueue.lean`)
 - **No halt in the first 10^7 steps.** The same run, evaluated by compiled code. (`blank_runs_native`, `lean/Blank.lean`)
 
 **Trusted computation (C/Python, not Lean):**
@@ -105,6 +106,7 @@ From the repository root:
 ```
 . /etc/profile.d/lean.sh      # after scripts/setup-lean.sh
 holdouts/1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RB0RF_1RC---/lean/check.sh
+holdouts/1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RB0RF_1RC---/lean/check_queue.sh      # the long run on the queue, 2.5 minutes, 5.3 GB
 cd holdouts/1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RB0RF_0RB--- && python3 py/gen_rules.py 1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RB0RF_1RC--- H114206 | diff - ../1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RB0RF_1RC---/lean/Rules.lean
 gcc -O2 -o holdouts/1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RB0RF_0RB---/c/acc holdouts/1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RB0RF_0RB---/c/acc.c && python3 holdouts/1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RB0RF_0RB---/py/accel.py 1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RB0RF_1RC--- 200
 gcc -O2 -o tmrun tools/c/tmrun.c && ./tmrun 1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RB0RF_1RC--- 20000000000
