@@ -123,6 +123,19 @@ So the halting question is about the counter's frontier, where its deep trips (t
 the old heap. A proof could go in two steps: the settled counter for every tape beyond it (as the driver of
 [`halving-cascade`](../halving-cascade/README.md), section 6), then what a deep trip does to the heap.
 
+## Calls depend on the block lengths mod 4 (27 December 2026)
+
+`py/calls.py` writes the seven rules `Ret` of `lean/Recursion.lean` as a function on bit lists; `python3 calls.py check` confirms
+that iterating it gives the tape of the machine at its first 300 visits of the right end. With it (`python3 calls.py mod4`):
+lengthen every block of 10 or more cells of a real tape by a multiple of 4, and in 1,146 of 1,200 trials the call makes the same
+rules in the same tree, only with longer zigzags; the other 54 have a short block in the way. So on long blocks a call depends only
+on the lengths mod 4, which is the handle for proving the counter for blocks of any length.
+
+It is not yet a short rule. The residues mod 4 of the first k + 1 blocks decide those of the first k at the next visit (a few
+exceptions, all in the last block), but they take 10, 31, 89, 253 and 746 values for k = 2 to 6 (6,000 visits), and the
+digits of the counter are not single residues: a block's residue follows a cycle of 12 visits that also moves its neighbours.
+The base-3 digits have to be read off the positions of the borders, and that encoding is not found.
+
 ## Deciders tried (F11, 13 November 2026)
 
 None closes. Each reaches a halting configuration in its abstraction, which says nothing about halting.
