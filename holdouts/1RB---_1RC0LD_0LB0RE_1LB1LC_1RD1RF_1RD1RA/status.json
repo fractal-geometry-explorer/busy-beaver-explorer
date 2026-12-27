@@ -13,7 +13,7 @@
  ],
  "asof": "Status as of 27 December 2026.",
  "verdict": [
-  "<b>The question is open, but very probably the machine never halts.</b> An exact accelerated run finds no halt until the tape is about 10<sup>13,165</sup> cells long. The known halting tapes need several neighbouring blocks with small counts, and with counts of three digits or more not even two such neighbours were seen in more than 10 million passes (measured, not proved). Lean proves no halt in the first 10,000 steps by the kernel alone and in the first 10<sup>7</sup> with <code>native_decide</code>; the C simulator finds no halt in the first 10<sup>9</sup> steps.",
+  "<b>The question is open, but very probably the machine never halts.</b> An exact accelerated run finds no halt until the tape is about 10<sup>13,165</sup> cells long. The known halting tapes need several neighbouring blocks with small counts, and with counts of three digits or more not even two such neighbours were seen in more than 10 million passes (measured, not proved). Lean proves no halt in the first 10<sup>20000</sup> steps with compiled code, and in the first 10,000 by the kernel alone.",
   "<b>Where a halt would come from.</b> The machine halts only in state A reading 1, which needs C to read a 1 followed by three more 1s: C, E, F and A then each read a 1 in turn. A tape made of <code>10</code> and <code>110</code> never has three 1s in a row; only the transition phases write longer blocks of 1s, and C has never met one.",
   "<b>What a proof needs.</b> The main loop and a single pass are proved in Lean for all sizes. It is not true that small blocks which start apart stay apart: two passes can bring them together. But a large block shrinks only by about a factor 4 at a time, and at least every second time it swallows a block behind it (measured, no exception in 11,123 cases; what a single pass does to the block is proved in Lean). New blocks have an even count (proved) and are normally swallowed at the next merge, so there are few of them. But one small tape without extra blocks builds four, by counts that hit small values exactly. Missing is an argument that such exact hits do not add up."
  ],
@@ -21,7 +21,7 @@
   "asof": "27 December 2026",
   "log10_p_ever": -1000,
   "p_ever": "below 10^-1000 if a halt needs several neighbouring small counts, as in all halting tapes known",
-  "p_hunt": "none: the chance falls with the size, and the tape is already 10^13,165 cells long",
+  "p_hunt": "none: the chance falls with the size, and Lean has already excluded a halt in the first 10^20000 steps",
   "outlook": "negligible",
   "route": "proof",
   "target": "power",
@@ -54,6 +54,12 @@
    "title": "No halt in the first 10<sup>12</sup> steps",
    "text": "A run on blocks of 6 cells that takes the block behind the head along and crosses equal blocks in one move. Every move comes from a table that Lean checks, and the theorem that such a run stands for the machine's own steps holds for any machine. Evaluated by compiled code. It says nothing about later steps.",
    "where": "<code>tools/lean/far/Runs.lean</code>, <code>tools/lean/TM/CarryRun.lean</code>"
+  },
+  {
+   "level": "native",
+   "title": "No halt in the first 10<sup>20000</sup> steps",
+   "text": "A run on run-length tapes with counts of any size. Its moves are proved for this machine: whole main loops, all eat and all unwind rounds of a pass at once, five sweeps, and single steps. Evaluated by compiled code in about 10 minutes, separately from the usual check. It says nothing about later steps.",
+   "where": "<code>lean/Long.lean</code>, <code>lean/LongRun.lean</code>, <code>lean/check_far.sh</code>"
   },
   {
    "level": "trusted",
@@ -179,6 +185,7 @@
  "check": [
   ". /etc/profile.d/lean.sh      # after scripts/setup-lean.sh",
   "holdouts/1RB---_1RC0LD_0LB0RE_1LB1LC_1RD1RF_1RD1RA/lean/check.sh",
+  "holdouts/1RB---_1RC0LD_0LB0RE_1LB1LC_1RD1RF_1RD1RA/lean/check_far.sh      # no halt in 10^20000 steps, about 10 minutes",
   "gcc -O2 -o triage tools/c/triage.c && ./triage 1RB---_1RC0LD_0LB0RE_1LB1LC_1RD1RF_1RD1RA 1000000000",
   "g++ -O2 -o rleaccel tools/c/rleaccel.cpp && timeout 1800 ./rleaccel 1RB---_1RC0LD_0LB0RE_1LB1LC_1RD1RF_1RD1RA 6 1000000000000000 run.ck 300    # 30 minutes"
  ],
@@ -281,6 +288,6 @@
   ]
  },
  "family": "three-counter transfer machine in growing phases",
- "summary": "Tape of 10s and 110s holding three counters; in long phases one counter is drained into the other two at fixed rates (+6, +1, −2 per cycle), and each phase sets up the next about 3.9 times larger. No halt until the tape is about 10^13,165 cells long; a halt now looks very unlikely (measured, not proved).",
+ "summary": "Tape of 10s and 110s holding three counters; in long phases one counter is drained into the other two at fixed rates (+6, +1, −2 per cycle), and each phase sets up the next about 3.9 times larger. No halt in the first 10^20000 steps (Lean); a halt now looks very unlikely (measured, not proved).",
  "decision": "open"
 }

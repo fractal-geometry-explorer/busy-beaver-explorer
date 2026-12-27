@@ -14,7 +14,7 @@ bbchallenge id 68492. One of the six-state holdouts whose halting from blank tap
 ## Status
 
 Open, and very probably it never halts: no halt until the tape is about 10^13,165 cells long, and what a halt seems to need does
-not occur once the counts are large (section "How likely is a halt?"; measured, not proved). Lean (`lean/Blank.lean`): the halting configurations (`step_none_iff`), no halt in 10,000 steps by the kernel, in 10,000,000 by `native_decide`. C (`tools/c/tmrun.c`): no halt in 1,000,000,000 steps.
+not occur once the counts are large (section "How likely is a halt?"; measured, not proved). Lean (`lean/Blank.lean`): the halting configurations (`step_none_iff`), no halt in 10^20000 steps with compiled code (`lean/LongRun.lean`), in 10,000 steps by the kernel, in 10,000,000 by `native_decide`. C (`tools/c/tmrun.c`): no halt in 1,000,000,000 steps.
 
 ## What it does
 
@@ -655,6 +655,22 @@ around them, and the closed form of one pass built from them.
 
 Not covered in Lean: the short heads (x < 14), the heads `a^2 b^m a^x`, the tail as first block, and the nested
 passes of the transitions.
+
+## No halt in 10^20000 steps, in Lean (27 December 2026)
+
+`lean/Long.lean` (kernel; in `check.sh`) turns the proved rules into a run for counts of any size, on the run-length tapes of `tools/lean/TM/RLE.lean`. A move is one of
+
+- **jumps:** all turns of a main loop (`main_loops`), all eat rounds (`eats`), all unwind rounds (`unwinds`, `unwsX1`), at any depth of nesting;
+- **five sweeps** over a whole run of equal words, for example D over `b^(2n)`, which becomes `a^(3n)`;
+- one ordinary step.
+
+Between moves the cells near the head are folded into runs again; every such rewriting is proved to keep the tape. The jumps count as 0 steps, so the bound comes from the
+sweeps alone, and the true number of steps is larger. `lean/LongRun.lean` evaluates the run with compiled code (`native_decide`): from blank tape **no halt in the first 10^20000 steps**, in 10 minutes.
+This goes past the end of the C++ run (`c/pass/fastrun.cpp`), whose skipping rule is not proved. It starts at blank tape and does not use the chain of the next section.
+
+```sh
+holdouts/1RB---_1RC0LD_0LB0RE_1LB1LC_1RD1RF_1RD1RA/lean/check_far.sh
+```
 
 ## The run through loop 4 in Lean (27 December 2026)
 
