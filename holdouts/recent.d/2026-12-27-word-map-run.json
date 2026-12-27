@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "progress",
+ "title": "1RB0RE_1RC1RE_1LD1LC_0RB0LC_1RF0RB_---1RA: no halt in 2·10^12 steps, proved in Lean",
+ "text": "This machine rewrites a bit word once per round trip. A program that does so 16 bits at a time is proved to follow the machine, and a million round trips meet no halt: at least 2·10^12 steps, where Lean had 10^7. Whether the machine ever halts stays open.",
+ "rests": "Lean, compiled evaluation (native_decide)",
+ "machines": [
+  "1RB0RE_1RC1RE_1LD1LC_0RB0LC_1RF0RB_---1RA"
+ ]
+}

@@ -54,9 +54,9 @@
   },
   {
    "level": "native",
-   "title": "No halt in the first 10<sup>9</sup> steps",
-   "text": "A run on blocks of 8 cells that takes the block behind the head along and crosses equal blocks in one move. Every move comes from a table that Lean checks, and the theorem that such a run stands for the machine's own steps holds for any machine. Evaluated by compiled code. It says nothing about later steps.",
-   "where": "<code>tools/lean/far/Runs.lean</code>, <code>tools/lean/TM/CarryRun.lean</code>"
+   "title": "No halt in the first 2\u00b710<sup>12</sup> steps",
+   "text": "A program that rewrites the bit word 16 bits at a time is proved to follow the machine, with at least twice the word's length in steps for every round trip. A million round trips, evaluated by compiled code, meet no halt. This does not say whether the machine ever halts.",
+   "where": "<code>blank_runs_long</code>, <code>lean/FastLong.lean</code>; <code>stepF_sound</code>, <code>far</code>, <code>lean/Fast.lean</code>; checked by <code>lean/check_long.sh</code> (about 13 minutes)"
   },
   {
    "level": "kernel",
@@ -170,6 +170,7 @@
  "check": [
   ". /etc/profile.d/lean.sh      # after scripts/setup-lean.sh",
   "holdouts/1RB0RE_1RC1RE_1LD1LC_0RB0LC_1RF0RB_---1RA/lean/check.sh",
+  "holdouts/1RB0RE_1RC1RE_1LD1LC_0RB0LC_1RF0RB_---1RA/lean/check_long.sh   # the 2*10^12 step run, about 13 minutes",
   "python3 holdouts/1RB0RE_1RC1RE_1LD1LC_0RB0LC_1RF0RB_---1RA/py/rules.py | diff - holdouts/1RB0RE_1RC1RE_1LD1LC_0RB0LC_1RF0RB_---1RA/lean/Rules.lean   # Rules.lean is current",
   "gcc -O2 -o triage tools/c/triage.c && ./triage 1RB0RE_1RC1RE_1LD1LC_0RB0LC_1RF0RB_---1RA 1000000000",
   "python3 holdouts/1RB0RE_1RC1RE_1LD1LC_0RB0LC_1RF0RB_---1RA/py/route.py        # rewrites lean/Route.lean"
@@ -184,7 +185,7 @@
    },
    {
     "level": "native",
-    "value": "10<sup>9</sup> steps",
+    "value": "2\u00b710<sup>12</sup> steps",
     "text": "No halt, proved in Lean; the first 10,000 by the kernel alone."
    },
    {

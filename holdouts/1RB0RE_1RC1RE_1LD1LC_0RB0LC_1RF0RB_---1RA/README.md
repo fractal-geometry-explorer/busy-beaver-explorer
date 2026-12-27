@@ -118,6 +118,15 @@ GF(2). What is left is a statistical statement: in the first 60,000 laps the las
 **The long run.** `c/model 1000000` from `001`: 1,000,000 laps (a word of 2,000,007 bits, about 4·10^12 machine
 steps) without a halt; the pass ends in Y four times, all in the first laps, and in P otherwise.
 
+## The long run, proved (27 December 2026)
+
+`lean/Fast.lean` rewrites the word 16 bits at a time: the irregular zone as a list of numbers looked up in a table, the
+periodic block as one number with a repeat count that a pass crosses in one move. `stepF_sound` proves that this is
+the word map, `lap_steps` that a round trip ending with the word v takes at least 2|v| steps, and `far` that L passes
+are at least 2L² steps from blank tape without a halt. `lean/FastLong.lean` evaluates a million passes with compiled
+code (`native_decide`, run by `lean/check_long.sh`): **no halt in the first 2·10^12 steps**. The true count at that
+point is about 4·10^12, the run of `c/model` above. This says nothing about whether the machine ever halts.
+
 ## Powers of g, and the potential of the lead list (7 December 2026)
 
 Lead item 13 of 7 December asked for a potential (zone length against word length) that the pass automaton cannot
