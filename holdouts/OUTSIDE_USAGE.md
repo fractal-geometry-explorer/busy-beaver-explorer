@@ -7,7 +7,7 @@ Made by `tools/outside/usage.py`. It covers the machines that are open here and 
 - 83 reductions had long runs here before, 218 were run for the first time on 25 December 2026 (10 to 400 seconds each).
 - 41 machines have a map we proved ourselves, which our analyses use instead.
 - 95 reductions are neither run, nor replaced by a map of ours, nor cited in our own notes; 49 more are cited but not run. For most of them the named rules leave out cases that are only inside the proofs, so they do not make a program.
-- On 49 machines DeepMind's stated reach is more than ten times ours. They do not say how it was reached.
+- On 48 machines DeepMind's stated reach is more than ten times ours. They do not say how it was reached.
 - A gap in steps does not always mean that DeepMind got further. Some of our models run far past the step count in the table, but our notes count those runs in rounds, overflows and the like, or mark them as heuristic. The column "not in the ledger" gives such a run: from `tools/outside/our_depths.json`, checked by hand and counted in the comparison, or else the largest number of rounds found by a text search of the machine's page, which is not counted. Read the page before starting on a machine.
 - A machine that does not cite DeepMind is not a neglected one. The six marked "studied in" have a folder at the top level of the repository, and most of our work on them is there.
 
@@ -185,7 +185,6 @@ Ordered by how much further DeepMind says it got. On the first 5 that is more th
 | `1RB0LD_1LC1RE_1LF0RA_1LA1LD_1RC0RE_---1LC` | yes | short | no | 10^298.1 | - | 10^1,582 |
 | `1RB1RF_1LC0RE_1RD0LC_0LB0RA_1LD1RD_1RB---` | yes | short | no | 10^124.1 | 10^292 bounces | 10^1,081 |
 | `1RB---_1LC1RE_0LD0LC_1RD0RB_1RF0RB_0LF1RA` | yes | deep | no | 10^219.0 | 30,000,000 overflows | 10^906.2 |
-| `1RB1LE_1LC0RA_0RF0LD_1LE1LA_1RC0LB_---1RC` | yes | short | no | 10^354.0 | - | 10^901.1 |
 | `1RB1RA_1LC0RB_1LE0LD_0LB1LD_0RA0LF_---0RE` | yes | short | no | 10^15.2 | 14,082 turns | 10^549.1 |
 | `1RB0LA_1RC0RE_0LD0RF_1LA1LD_0RA1RE_---0LC` | yes | short | no | 10^18.1 | - | 10^533.9 |
 | `1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_0LC---` | yes | deep | no | 10^147.3 | - | 10^573.6 |
