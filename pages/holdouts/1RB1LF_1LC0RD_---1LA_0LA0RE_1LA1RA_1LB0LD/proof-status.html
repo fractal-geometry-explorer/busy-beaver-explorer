@@ -171,6 +171,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>iterF_shift</code>, <code>fast_sound</code>, <code>round_long</code>, <code>no_halt_of_fast</code>, <code>lean/OrbitFast.lean</code></p>
       </div>
       <div class="card">
+        <h3>No halt in the first 10<sup>8,180</sup> steps, by Lean&rsquo;s kernel alone</h3>
+        <p>Lean&rsquo;s kernel itself runs 32,768 rounds of the map from (11, empty tail), by halving (<code>fast</code>). Unlike the longer run above, this does not trust the compiler.</p>
+        <p class="where"><code>long_run</code>, <code>lean/LongKernel.lean</code></p>
+      </div>
+      <div class="card">
         <h3>An empty tail has 35 safe rounds ahead of it</h3>
         <p>From the empty tail no starting length n &ge; 7 halts in the next 35 rounds. The empty tail comes back in about 39% of the rounds, and each time a halt is at least 36 rounds away. Proved from a table of the 653 tails within 35 rounds of the empty one.</p>
         <p class="where"><code>no_halt_35</code>, <code>orbit_safe_35</code>, <code>lean/HaltDistance.lean</code> (<code>lean/check_distance.sh</code>)</p>

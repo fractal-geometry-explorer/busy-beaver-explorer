@@ -149,6 +149,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>In suitable counts u, v every round is a subtraction (u &lt; v: the smaller count is tripled, plus a constant) or a turn (u &ge; v + 2), and the halt is u = v or u = v + 1. If a list of moves, applied without checking which count is larger, starts at large counts, has no long row of subtractions and ends with both counts large enough, then every move was the right one and no round on the way halts.</p>
         <p class="where"><code>tie</code>, <code>far_steps</code>, <code>lean/Blocks.lean</code>; <code>follow</code>, <code>tools/lean/TM/PairBlocks.lean</code></p>
       </div>
+      <div class="card">
+        <h3>No halt in the first 10<sup>12,074</sup> steps, by Lean&rsquo;s kernel alone</h3>
+        <p>Lean&rsquo;s kernel itself runs 131,072 rounds of the plain map, one by one (<code>tools/lean/TM/PairRun.lean</code>), so 65,536 rounds of the machine. Unlike the longer run above, this does not trust the compiler.</p>
+        <p class="where"><code>long_run</code>, <code>lean/LongKernel.lean</code></p>
+      </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
     <div class="cards">

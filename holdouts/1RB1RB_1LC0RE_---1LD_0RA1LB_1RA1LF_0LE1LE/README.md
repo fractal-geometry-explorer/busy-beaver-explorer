@@ -174,6 +174,8 @@ That program is not proved; the run below is.
 by `lean/check_big.sh`, about 25 minutes), and none in the first 2^306,000,001 > 10^92,000,000 steps. The earlier Lean bound was
 10^28,800 steps. `lean/check.sh` does 10^6 rounds (`million_rounds`). This is still a bounded run: it says nothing about later rounds.
 
+**No halt in the first 10^12074 steps by Lean's kernel alone (27 December 2026).** The kernel runs 131,072 rounds of the plain map, one by one (`tools/lean/TM/PairRun.lean`), so 65,536 rounds of the machine. About 30 seconds. (`long_run`, `lean/LongKernel.lean`)
+
 ## Long orbit run (16 November 2026)
 
 `tools/c/redmaps.c rb` iterates `next` of `lean/Round.lean` from (3, 1, false) with GMP integers, case by case as in the

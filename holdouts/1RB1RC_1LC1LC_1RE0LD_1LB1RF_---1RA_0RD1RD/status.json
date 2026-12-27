@@ -136,6 +136,12 @@
    "where": "<code>billion_rounds</code>, <code>lean/BlocksLong.lean</code> (<code>lean/check_big.sh</code>); 10<sup>6</sup> rounds: <code>million_rounds</code>, <code>lean/MillionRounds.lean</code>"
   },
   {
+   "level": "kernel",
+   "title": "No halt in the first 10<sup>12,103</sup> steps, by Lean&rsquo;s kernel alone",
+   "text": "Lean&rsquo;s kernel itself runs 131,072 rounds of the map, one by one (<code>tools/lean/TM/PairRun.lean</code>). Unlike the longer run above, this does not trust the compiler.",
+   "where": "<code>long_run</code>, <code>lean/LongKernel.lean</code>"
+  },
+  {
    "level": "trusted",
    "title": "The same 10<sup>9</sup> rounds in C++",
    "text": "The same method in C++ with GMP finds no halt either. The counts then have 306,423,014 and 306,423,012 bits, and the longest row of subtractions is 18. The program agrees with round-by-round runs and with the Lean version where they were compared.",
@@ -161,6 +167,11 @@
     "level": "native",
     "value": "10<sup>9</sup> rounds",
     "text": "No halt, checked in Lean: more than 10<sup>92,000,000</sup> steps (compiled evaluation)."
+   },
+   {
+    "level": "kernel",
+    "value": "10<sup>12,103</sup> steps",
+    "text": "No halt, checked by Lean&rsquo;s kernel alone."
    },
    {
     "level": "kernel",
@@ -257,6 +268,6 @@
    }
   ]
  },
- "summary": "Halts iff a two-counter map (subtract the smaller count from the larger and triple it) lands on its diagonal; reduction proved in Lean, no hit in 10<sup>6</sup> rounds. Deepest run so far: no halt in 2.01&middot;10<sup>100,309</sup> steps (region-memo accelerator). Accelerated run: no halt in 1.00e290330 steps.",
+ "summary": "Halts iff a two-counter map (subtract the smaller count from the larger and triple it) lands on its diagonal; reduction proved in Lean, no hit in 10<sup>6</sup> rounds. Deepest run so far: no halt in 2.01&middot;10<sup>100,309</sup> steps (region-memo accelerator). Accelerated run: no halt in 1.00e290330 steps. Lean's kernel alone: no halt in the first 10^12103 steps.",
  "decision": "open"
 }

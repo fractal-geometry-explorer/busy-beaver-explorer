@@ -112,6 +112,12 @@
    "where": "<code>closed_long</code>, <code>lean/ClosedLong.lean</code> (<code>lean/check_long.sh</code>)"
   },
   {
+   "level": "kernel",
+   "title": "No halt in the first 10<sup>15,300</sup> steps, by Lean&rsquo;s kernel alone",
+   "text": "Lean&rsquo;s kernel itself runs 65,537 resets from the block 1<sup>44</sup> (<code>kG</code> is <code>G</code> written for the kernel). Unlike the longer run above, this does not trust the compiler.",
+   "where": "<code>long_run</code>, <code>lean/LongKernel.lean</code>"
+  },
+  {
    "level": "native",
    "title": "No halt in the first 10<sup>284</sup> steps (checked accelerated simulator)",
    "text": "The accelerated simulator of <code>tools/lean/TM/RSim.lean</code>, in which every move is proved (runs of a word, crossing rules checked by a run of the machine, and jumps over many periods, each checked by running one period symbolically with the counts as linear forms), runs from blank tape past 10<sup>284</sup> steps without a halt. The theorem is <code>run_ok</code>: if the run accounts for N steps, the machine makes N steps from blank tape. Evaluated by <code>native_decide</code> with compiled code loaded (<code>lean/check_big.sh</code>). This is a bounded run and says nothing about later steps.",
@@ -159,6 +165,11 @@
     "level": "trusted",
     "value": "8.64&middot;10<sup>29,359</sup> steps",
     "text": "No halt in the run-length accelerator (proved cycle jumps, best-mode driver: every block size, back window, motif tape and rule option tried, switched when the run stalls)."
+   },
+   {
+    "level": "kernel",
+    "value": "10<sup>15,300</sup> steps",
+    "text": "No halt, checked by Lean&rsquo;s kernel alone."
    },
    {
     "level": "trusted",
@@ -254,7 +265,7 @@
    }
   ]
  },
- "summary": "Bouncer whose tape is (10)^x 1^y: each sweep trades two pairs for six 1s; when the pairs run out the block 1^t is recycled by an explicit map, and it is a Lean theorem that the machine halts iff the orbit of 44 hits t = 2^(j+1) - 2j - 7. Lean: one reset in closed form, and no halt in the first 10<sup>585,000</sup> steps.",
+ "summary": "Bouncer whose tape is (10)^x 1^y: each sweep trades two pairs for six 1s; when the pairs run out the block 1^t is recycled by an explicit map, and it is a Lean theorem that the machine halts iff the orbit of 44 hits t = 2^(j+1) - 2j - 7. Lean: one reset in closed form, and no halt in the first 10<sup>585,000</sup> steps. Lean's kernel alone: no halt in the first 10^15300 steps.",
  "family": "two-region bouncer with a Collatz-like reset",
  "decision": "open"
 }

@@ -1,0 +1,23 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "lean",
+ "title": "Long runs by Lean's kernel alone, for 13 machines",
+ "text": "Thirteen open machines have a proved map on numbers and a long run of it by native_decide, which trusts Lean's compiler. Now Lean's kernel alone runs each map too: no halt in the first 10^1620 to 10^46100 steps, and for 1RB0LE_1LC0RD_0RA1LD_0LC1RA_1LF1LA_---1LA in the first 2^(10^253) steps. Two library files make this possible: tools/lean/TM/KRun.lean (runs of 100,000 steps and more in the kernel) and tools/lean/TM/PairRun.lean (the maps that subtract the smaller count and triple it). All 13 stay open.",
+ "rests": "Lean, kernel (LongKernel.lean of each machine)",
+ "machines": [
+  "1RB---_1RC1LE_0RD0RF_0RE0LA_1LF0LB_1LA1LD",
+  "1RB1RF_1LC---_1LE1RD_1RA0RC_0LF0LA_0LD0RB",
+  "1RB0LF_1LC1RA_0RE0RD_---1LE_1LF1RC_1LC1LA",
+  "1RB1RC_1LC1LC_1RE0LD_1LB1RF_---1RA_0RD1RD",
+  "1RB1RB_1LC0RE_---1LD_0RA1LB_1RA1LF_0LE1LE",
+  "1RB1LF_0RC1RD_1LA1LD_1LE0RA_---1LC_0LA1LA",
+  "1RB1RC_1LC1LE_1RA1RD_0RF0RE_1LA0LB_---1RA",
+  "1RB0LC_0LC1RF_1LE1RD_0RC1RC_0LA1LA_---1RA",
+  "1RB0LE_1LC0RD_0RA1LD_0LC1RA_1LF1LA_---1LA",
+  "1RB1LB_1LC1LA_1RD0LB_1RA1RE_1RF0RD_---1RD",
+  "1RB1LF_1LC0RD_---1LA_0LA0RE_1LA1RA_1LB0LD",
+  "1RB0LD_1RC1RF_1LA0RA_0LA0LE_1LD1LA_0RB---",
+  "1RB0LB_1LC0RE_1LA1LD_0LC---_0RB0RF_1RE1RB"
+ ]
+}

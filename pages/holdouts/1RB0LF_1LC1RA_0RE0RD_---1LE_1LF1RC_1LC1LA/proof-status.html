@@ -159,6 +159,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>For even t &ge; 6 the next block has 3t/2 + 1 ones, plus 2 when t/2 is odd. For odd t &ge; 7 let e = (t + 11)/2, let s be the least number with e + s + 2 &le; 2<sup>s+3</sup>, P = e + s and B = 2<sup>s+2</sup>: the machine halts if P = B, and otherwise the next block has P + 2B &minus; 7 + 2(P mod 2) ones (6B + s &minus; 5 + 2(s mod 2) in the one case P = 2B &minus; 2, a restart). So the rounds inside a reset need not be followed one by one. The block always grows, and the machine halts from blank tape iff the orbit of 44 under this map ends.</p>
         <p class="where"><code>chain_last</code>, <code>G_sem</code>, <code>G_grows</code>, <code>halts_iff_G</code>, <code>lean/ClosedMap.lean</code></p>
       </div>
+      <div class="card">
+        <h3>No halt in the first 10<sup>15,300</sup> steps, by Lean&rsquo;s kernel alone</h3>
+        <p>Lean&rsquo;s kernel itself runs 65,537 resets from the block 1<sup>44</sup> (<code>kG</code> is <code>G</code> written for the kernel). Unlike the longer run above, this does not trust the compiler.</p>
+        <p class="where"><code>long_run</code>, <code>lean/LongKernel.lean</code></p>
+      </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
     <div class="cards">

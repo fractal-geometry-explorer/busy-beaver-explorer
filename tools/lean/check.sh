@@ -127,6 +127,12 @@ build "$HERE" TM/PairBlocks.lean
 # TM.ResidueWalk (walks steered by the remainders of a growing number, many rounds at once) is imported directly too.
 echo "== tools/lean/TM/ResidueWalk.lean"
 build "$HERE" TM/ResidueWalk.lean
+# TM.KRun (long runs of a map on numbers in Lean's kernel) is imported directly too.
+echo "== tools/lean/TM/KRun.lean"
+build "$HERE" TM/KRun.lean
+# TM.PairRun (the maps of TM.PairBlocks in Lean's kernel) is imported directly too.
+echo "== tools/lean/TM/PairRun.lean"
+build "$HERE" TM/PairRun.lean
 # TM.MovingShield (two runs that differ in a finite part of a growing end halt together) is imported directly too.
 echo "== tools/lean/TM/MovingShield.lean"
 build "$HERE" TM/MovingShield.lean
@@ -142,6 +148,9 @@ build "$HERE" TM/Front.lean
 # TM.FrontRun (the rounds on whole digits and separators as a program) is imported directly too.
 echo "== tools/lean/TM/FrontRun.lean"
 build "$HERE" TM/FrontRun.lean
+# TM.FrontFar (the same program for compiled code: very long runs) is imported directly too.
+echo "== tools/lean/TM/FrontFar.lean"
+build "$HERE" TM/FrontFar.lean
 # TM.FrontStop (where that program can stop: a short list of digit strings) is imported directly too.
 echo "== tools/lean/TM/FrontStop.lean"
 build "$HERE" TM/FrontStop.lean

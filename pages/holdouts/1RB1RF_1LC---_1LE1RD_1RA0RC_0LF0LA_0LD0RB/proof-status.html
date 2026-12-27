@@ -155,6 +155,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>A run of doublings in state D and a run of drains each have a closed form, so they can be done at once. The orbit of these leaps ends exactly when the machine halts. While n is odd, a step changes W = n + 2k by at most 6, so x = n/W is doubled mod 1 at each step up to a small drift, and an epoch reads the binary digits of x: a 0 is a doubling, a 1 a failed doubling, which changes the state; a 0 read in state A ends the epoch. Each epoch starts with x close to 0, so nearly all its steps are one run of doublings.</p>
         <p class="where"><code>dbl</code>, <code>drains</code>, <code>leap_spec</code>, <code>halts_iff_leap</code>, <code>weight</code>, <code>lean/Leap.lean</code></p>
       </div>
+      <div class="card">
+        <h3>No halt in the first 10<sup>5,082</sup> steps, by Lean&rsquo;s kernel alone</h3>
+        <p>Lean&rsquo;s kernel itself runs 131,074 leaps of the map from (D, 3, 0) (<code>kleap</code> is <code>leap</code> written for the kernel). Unlike the longer run above, this does not trust the compiler.</p>
+        <p class="where"><code>long_run</code>, <code>lean/LongKernel.lean</code></p>
+      </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
     <div class="cards">

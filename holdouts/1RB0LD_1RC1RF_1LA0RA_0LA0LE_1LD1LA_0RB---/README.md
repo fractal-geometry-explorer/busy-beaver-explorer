@@ -77,6 +77,8 @@ z mod 3^k and y, and `z + 3^k a` ends at `z' + 4^k a`. So `fast` makes the steps
 (`lean/OrbitLong.lean`, `native_decide`): 2^29 macro steps stay inside the rules, and the next one passes machine step
 10^134,151,000. `no_halt_kernel` gives 10^500 steps by the kernel alone.
 
+**No halt in the first 10^32740 steps by Lean's kernel alone (27 December 2026).** The kernel runs 131,072 macro steps of the map from (0, 0), by halving (`fast`). About 20 seconds, 4 GB. (`long_run`, `lean/LongKernel.lean`)
+
 **Computed (trusted)**: `py/check.py 1e9` runs the machine 10^9 steps and finds every wall exactly at the step and
 with the whole tape the map predicts, and no other wall. `py/orbit.py 1e6`: 10^6 macro steps, no exit; at the end
 y = 2,999,377 and z has 124,940 decimal digits; after the first step y never fell below 4; the residues of z mod 3

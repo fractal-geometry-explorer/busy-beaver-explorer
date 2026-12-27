@@ -382,6 +382,8 @@ or an extra cell `1` a digit 1. In `lean/Front.lean`, kernel only:
 - **If the program never stops, the machine never halts** (`not_halts_of_program`).
 - **The machine is still running after 10^111 steps** (`runs_long`): the kernel runs the first 200 rounds of the program, and
   every visit takes at least one step.
+- **The machine is still running after 10^4700 steps** (`runs_far`, `lean/Far.lean`, `native_decide`): 8,000 rounds of the same program in
+  compiled code, which `tools/lean/TM/FrontFar.lean` proves equal to the one the kernel runs. `lean/check_big.sh`, about two minutes.
 
 `python3 -m bbtools.tokens check` compares the program with the machine's visits on random words, stops included (trusted).
 In rounds 101 to 600 at least 10^29 visits were left where the word was back in step (trusted, `bbtools.tokens run`; this is

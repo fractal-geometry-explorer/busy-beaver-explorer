@@ -157,6 +157,12 @@
    "where": "<code>runs_long</code>, <code>not_halts_of_program</code>, <code>lean/Front.lean</code>; the program is <code>tools/lean/TM/FrontRun.lean</code>"
   },
   {
+   "level": "native",
+   "title": "No halt in the first 10<sup>4700</sup> steps",
+   "text": "Lean runs 8,000 rounds of the program on digits and separators with compiled code (<code>native_decide</code>). The fast form of the program is proved equal to the one that the kernel runs for 200 rounds. This is a bounded run and says nothing about later steps.",
+   "where": "<code>runs_far</code>, <code>lean/Far.lean</code> (<code>lean/check_big.sh</code>, about two minutes); the fast form is <code>tools/lean/TM/FrontFar.lean</code>"
+  },
+  {
    "level": "trusted",
    "title": "8,000 rounds, more than 10<sup>4758</sup> steps, no halt",
    "text": "The rounds followed with many visits at once to the common digits and everything else cell by cell. The program agrees with the plain machine on 20,000 random words and on the first rounds of the run. Every word on the way is made of whole digits and separators.",
@@ -202,6 +208,7 @@
  "check": [
   ". /etc/profile.d/lean.sh      # after scripts/setup-lean.sh",
   "holdouts/1RB---_1RC0LE_0LD0RF_1LB0RE_0RC0LE_1RD1RA/lean/check.sh",
+  "holdouts/1RB---_1RC0LE_0LD0RF_1LB0RE_0RC0LE_1RD1RA/lean/check_big.sh      # 10^4700 steps, about two minutes",
   "gcc -O2 -o tmrun tools/c/tmrun.c && ./tmrun 1RB---_1RC0LE_0LD0RF_1LB0RE_0RC0LE_1RD1RA 100000000000",
   "gcc -O2 -o ctxcount holdouts/1RB---_1LC1RF_0LE0RD_0RB0LC_1RD0LD_0RC0RA/c/ctxcount.c && ./ctxcount 1RB---_1RC0LE_0LD0RF_1LB0RE_0RC0LE_1RD1RA 1e10 C 3"
  ],

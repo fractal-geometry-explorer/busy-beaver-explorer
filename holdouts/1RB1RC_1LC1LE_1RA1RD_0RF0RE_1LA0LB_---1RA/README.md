@@ -109,6 +109,7 @@ zero, that is iff the odd values of the orbit ever outnumber twice the even ones
 - `lean/Macro.lean`: the sweeps by induction, `next`, `round`, `round_halt`.
 - `lean/Reduction.lean`: the orbit from blank tape, `halts_iff`, `halts_iff'`, `first_rounds`.
 - `lean/RoundsFast.lean`, `lean/RoundsNum.lean`, `lean/RoundsLong.lean`: many rounds at once, and the long run.
+- **No halt in the first 10^46100 steps by Lean's kernel alone (27 December 2026).** The kernel runs 131,072 rounds of the map, by halving (`fast`). About 20 seconds, 3.5 GB. (`long_run`, `lean/LongKernel.lean`)
 - `py/orbit.py`: the map, its long iteration, and the check against direct simulation.
 - `py/exact.py`: the rule table with exact step counts against direct simulation.
 

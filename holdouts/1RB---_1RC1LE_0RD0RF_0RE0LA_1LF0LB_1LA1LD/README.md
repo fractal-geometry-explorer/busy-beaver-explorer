@@ -107,6 +107,7 @@ for some k >= 0.
 - Lean, `native_decide` (`lean/LeapLong.lean`, `lean/check_long.sh`, 3.5 minutes): 5,000,009 leaps, more than 615,000
   rounds, so **no halt in the first 10^216,000 steps**. The leaps pass through the same points as `Early.lean` at rounds
   20 and 200.
+- **No halt in the first 10^5659 steps by Lean's kernel alone (27 December 2026).** The kernel runs 131,074 leaps of the map from (7, 1, 0) (`kleap` is `leap` written for the kernel). About 2 minutes, 2 GB. (`long_run`, `lean/LongKernel.lean`)
 - Lean (`lean/Blank.lean`): no halt in 10^4 steps (kernel) and 10^7 (`native_decide`).
 - C + Python (`py/samplemap.py check`): every sample of the first 10^10 steps from step 216 on follows the map
   (51,486 B, 173 C, 43 A, 18 R steps; 22 samples show a solid tape: one inside each R step and 4 before step 216).

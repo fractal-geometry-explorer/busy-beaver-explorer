@@ -184,6 +184,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>The same run, evaluated by compiled code.</p>
         <p class="where"><code>blank_runs_native</code>, <code>lean/Blank.lean</code></p>
       </div>
+      <div class="card">
+        <h3>No halt in the first 10<sup>4700</sup> steps</h3>
+        <p>Lean runs 8,000 rounds of the program on digits and separators with compiled code (<code>native_decide</code>). The fast form of the program is proved equal to the one that the kernel runs for 200 rounds. This is a bounded run and says nothing about later steps.</p>
+        <p class="where"><code>runs_far</code>, <code>lean/Far.lean</code> (<code>lean/check_big.sh</code>, about two minutes); the fast form is <code>tools/lean/TM/FrontFar.lean</code></p>
+      </div>
     </div>
     <h3><span class="tag t-comp">trusted</span> Computed, not proved</h3>
     <div class="cards">
@@ -278,6 +283,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <h2 id="h-check">Check it yourself</h2>
     <pre><code>. /etc/profile.d/lean.sh      # after scripts/setup-lean.sh
 holdouts/1RB---_1RC0LE_0LD0RF_1LB0RE_0RC0LE_1RD1RA/lean/check.sh
+holdouts/1RB---_1RC0LE_0LD0RF_1LB0RE_0RC0LE_1RD1RA/lean/check_big.sh      # 10^4700 steps, about two minutes
 gcc -O2 -o tmrun tools/c/tmrun.c &amp;&amp; ./tmrun 1RB---_1RC0LE_0LD0RF_1LB0RE_0RC0LE_1RD1RA 100000000000
 gcc -O2 -o ctxcount holdouts/1RB---_1LC1RF_0LE0RD_0RB0LC_1RD0LD_0RC0RA/c/ctxcount.c &amp;&amp; ./ctxcount 1RB---_1RC0LE_0LD0RF_1LB0RE_0RC0LE_1RD1RA 1e10 C 3</code></pre>
   </section>

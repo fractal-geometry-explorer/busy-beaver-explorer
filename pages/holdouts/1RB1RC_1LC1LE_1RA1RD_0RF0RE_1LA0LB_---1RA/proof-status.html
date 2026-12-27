@@ -151,6 +151,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>go_shift</code>, <code>fast_sound</code>, <code>no_halt_kernel</code>, <code>lean/RoundsFast.lean</code></p>
       </div>
       <div class="card">
+        <h3>No halt in the first 10<sup>46,100</sup> steps, by Lean&rsquo;s kernel alone</h3>
+        <p>Lean&rsquo;s kernel itself runs 131,072 rounds of the map, by halving (<code>fast</code>). Unlike the longer run above, this does not trust the compiler.</p>
+        <p class="where"><code>long_run</code>, <code>lean/LongKernel.lean</code></p>
+      </div>
+      <div class="card">
         <h3>The counter runs out for at most a share (34/55)<sup>m+2</sup> of all starting numbers</h3>
         <p>With the counter at m: of any 2<sup>k</sup> starting numbers in a row, at most a share (34/55)<sup>m+2</sup> halts within k machine steps, for every k. Counting shows that the long-run share is within 0.0002 of this bound for small counters. This counts starting numbers and does not say which kind the real one is.</p>
         <p class="where"><code>rare</code>, <code>lean/Rare.lean</code>; <code>tools/lean/TM/WalkShare.lean</code>; counts in <code>holdouts/1RB1RA_0LC1LE_1LD1LC_1LA0LB_1LF1RE_---0RA/py/rare_count.py</code></p>

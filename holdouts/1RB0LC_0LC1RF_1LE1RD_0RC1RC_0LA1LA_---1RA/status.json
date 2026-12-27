@@ -101,6 +101,12 @@
    "where": "<code>orbit_100k</code>, <code>no_halt_100k</code>, <code>lean/Orbit.lean</code>"
   },
   {
+   "level": "kernel",
+   "title": "No halt in the first 10<sup>25,384</sup> steps, by Lean&rsquo;s kernel alone",
+   "text": "Lean&rsquo;s kernel itself runs 131,072 events of the map from U(4, 3) (<code>kn</code> is <code>next</code> without the step counts). Unlike the longer run above, this does not trust the compiler.",
+   "where": "<code>long_run</code>, <code>lean/LongKernel.lean</code>"
+  },
+  {
    "level": "trusted",
    "title": "The pass map against direct simulation, including odd a",
    "text": "Sample the run when the head is in A at the left end. From step 118 the tape is U(a, b) = <code>A&gt; 011011 1^a 0 1^b</code> or V(a, b) = <code>A&gt; 1110 1^a 0 1^b</code>. The next such configuration is given by an explicit map with cases on a mod 4, the parity of b, and b compared with a (written out in <code>py/emap.py</code>): for example U(a, b) with a = 0 mod 4 and odd b &ge; 7 goes to U((3a+16)/2, b&minus;5), and with a and b even and b &le; a&minus;2 to V(3b+4, a&minus;b&minus;1). The map was checked against direct simulation for every start with a &lt; 60 and b &lt; 70 (7,980 starts the map covers), 300 random starts with 15 &le; a &lt; 2,000, and 84 starts with small odd a and large b. Both halves are now also proved in Lean (above).",
@@ -166,6 +172,11 @@
     "level": "trusted",
     "value": "10<sup>253,351</sup> steps",
     "text": "No halt in an accelerated run (DeepMind's reduction, run as a program)."
+   },
+   {
+    "level": "kernel",
+    "value": "10<sup>25,384</sup> steps",
+    "text": "No halt, checked by Lean&rsquo;s kernel alone."
    },
    {
     "level": "kernel",
@@ -257,7 +268,7 @@
    }
   ]
  },
- "summary": "A 3/2-Collatz step on a mixed with Euclid-like subtractions on a second number b. Lean proves it halts iff the map's orbit from U(4, 3) meets both numbers even with b - a = 4 or -2, and that no congruence mod M <= 10,000 rules this out; the whole map is proved and 10^5 passes are checked (probviously non-halting, P(halt) ~ 2/a). Accelerated run: no halt in 1.00e253351 steps.",
+ "summary": "A 3/2-Collatz step on a mixed with Euclid-like subtractions on a second number b. Lean proves it halts iff the map's orbit from U(4, 3) meets both numbers even with b - a = 4 or -2, and that no congruence mod M <= 10,000 rules this out; the whole map is proved and 10^5 passes are checked (probviously non-halting, P(halt) ~ 2/a). Accelerated run: no halt in 1.00e253351 steps. Lean's kernel alone: no halt in the first 10^25384 steps.",
  "family": "3/2-Collatz on a with a Euclid-like second number b; halts at b = 1",
  "decision": "open"
 }

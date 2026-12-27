@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "progress",
+ "title": "1RB1LA_1RC1RE_1RD0RD_1LA1RC_1RF0LE_1RA---: two more gaps of the real run are decoded",
+ "text": "Two later gaps of the real run have one word repeated about 10^29 and 10^31 times on their left. What the machine does there is now proved in Lean for every number of copies. The first gap is too short to use up the copies, so no new stock is made there. At the second one the block behind the copies turns into a stock, and the copies become a second stock in front of it. Some other places where the real run makes a stock are not covered yet. The machine stays open.",
+ "rests": "Lean, kernel only (lean/Copies.lean, lean/GapCopies.lean); the first gap agrees with the run with the real block lengths, the second one with cell by cell runs of small tapes",
+ "machines": [
+  "1RB1LA_1RC1RE_1RD0RD_1LA1RC_1RF0LE_1RA---"
+ ]
+}

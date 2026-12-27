@@ -169,6 +169,8 @@ No modulus can settle this machine, so what is left is the order of the counts, 
 first count u takes at least 2u steps to reach (`steps_big`). `lean/check.sh` does 10^6 rounds in a few seconds
 (`million_rounds`). Before, Lean had 10,000 rounds and 10^43,100 steps, and the round-by-round C run had 2*10^7 rounds.
 
+**No halt in the first 10^12103 steps by Lean's kernel alone (27 December 2026).** The kernel runs 131,072 rounds of the map, one by one (`tools/lean/TM/PairRun.lean`). About 30 seconds. (`long_run`, `lean/LongKernel.lean`)
+
 `tools/c/subtriple_blocks.cpp` is the same method in C++, for this machine and for the two with the same kind of map
 ([`1RB1RB_1LC0RE_---1LD_0RA1LB_1RA1LF_0LE1LE`](../1RB1RB_1LC0RE_---1LD_0RA1LB_1RA1LF_0LE1LE/README.md), [`1RB1LF_0RC1RD_1LA1LD_1LE0RA_---1LC_0LA1LA`](../1RB1LF_0RC1RD_1LA1LD_1LE0RA_---1LC_0LA1LA/README.md)). It gives the same counts as the
 round-by-round runs (compared modulo 10^9 + 7 after 1,000 and 60,001 rounds, and by their lengths after 2*10^7) and as the Lean version

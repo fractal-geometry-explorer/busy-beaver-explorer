@@ -77,6 +77,12 @@
    "where": "<code>map_long</code>, <code>lean/MapLong.lean</code>, <code>lean/MapFast.lean</code>"
   },
   {
+   "level": "kernel",
+   "title": "No halt in the first 10<sup>16,360</sup> steps, by Lean&rsquo;s kernel alone",
+   "text": "Lean&rsquo;s kernel itself runs 65,536 E-steps of the map from E(4, 124), by halving (<code>fast</code>). Unlike the longer run above, this does not trust the compiler.",
+   "where": "<code>long_run</code>, <code>lean/LongKernel.lean</code>"
+  },
+  {
    "level": "trusted",
    "title": "10<sup>6</sup> map steps without the counter running out",
    "text": "Python iterates the map (exact big integers) 10<sup>6</sup> steps past the E-event at step 1.08&middot;10<sup>10</sup>; the counter never goes below 58. The map was also checked against direct simulation: 25 consecutive E-events of the run from blank tape (up to 1.1&middot;10<sup>10</sup> steps, step counts exact) and 546 starts E(a, m) with 1 &le; a &le; 7, 2 &le; m &le; 79.",
@@ -139,6 +145,11 @@
     "level": "native",
     "value": "10<sup>134,151,000</sup> steps",
     "text": "No halt: the counter stays positive for 2<sup>29</sup> rounds (Lean, compiled evaluation)."
+   },
+   {
+    "level": "kernel",
+    "value": "10<sup>16,360</sup> steps",
+    "text": "No halt, checked by Lean&rsquo;s kernel alone."
    },
    {
     "level": "kernel",
@@ -229,7 +240,7 @@
    }
   ]
  },
- "summary": "Antihydra-like: a gap m grows by 4/3 per step while a counter a moves by +6, -1 or +4 with m mod 3; it can only halt if the counter, now drifting up by 3 per step, ever runs out. No halt in the first 10<sup>134,151,000</sup> steps (Lean, compiled evaluation).",
+ "summary": "Antihydra-like: a gap m grows by 4/3 per step while a counter a moves by +6, -1 or +4 with m mod 3; it can only halt if the counter, now drifting up by 3 per step, ever runs out. No halt in the first 10<sup>134,151,000</sup> steps (Lean, compiled evaluation). Lean's kernel alone: no halt in the first 10^16360 steps.",
  "family": "Antihydra-like m -> 4m/3 with a +6/-1/+4 counter",
  "decision": "open"
 }

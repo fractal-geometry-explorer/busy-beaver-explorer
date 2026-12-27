@@ -154,6 +154,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>Apply a list of moves without checking which count is larger. If it starts at a round start with u + v &ge; 3<sup>N+2</sup>, has at most N subtractions in a row, and ends with u &ge; 3<sup>N+1</sup> and v &ge; 0, then every move was the right one and no round on the way halts.</p>
         <p class="where"><code>follow</code>, <code>lean/Sizes.lean</code></p>
       </div>
+      <div class="card">
+        <h3>No halt in the first 10<sup>12,103</sup> steps, by Lean&rsquo;s kernel alone</h3>
+        <p>Lean&rsquo;s kernel itself runs 131,072 rounds of the map, one by one (<code>tools/lean/TM/PairRun.lean</code>). Unlike the longer run above, this does not trust the compiler.</p>
+        <p class="where"><code>long_run</code>, <code>lean/LongKernel.lean</code></p>
+      </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
     <div class="cards">

@@ -96,6 +96,12 @@
   },
   {
    "level": "kernel",
+   "title": "No halt in the first 10<sup>1,620</sup> steps, by Lean&rsquo;s kernel alone",
+   "text": "Lean&rsquo;s kernel itself runs 2,048 epochs of the map from (5, T0), by halving (<code>fast</code>). Unlike the longer run above, this does not trust the compiler.",
+   "where": "<code>long_run</code>, <code>lean/LongKernel.lean</code>"
+  },
+  {
+   "level": "kernel",
    "title": "Tails and counters that do halt",
    "text": "A tail that is one block of ones halts within one epoch whenever its length has the parity of Y. With the tail of the real run's own first epoch, every counter 512 + 1024 a halts in its tenth epoch (the real counter is 5). So a proof that the machine runs forever must use the value of Y, not only the tail.",
    "where": "<code>halts_ones</code>, <code>lean/Reset.lean</code>; <code>halts_T0</code>, <code>lean/EpochFast.lean</code>"
@@ -165,6 +171,11 @@
     "level": "native",
     "value": "10<sup>13,352,000</sup> steps",
     "text": "No halt, proved in Lean: 2<sup>24</sup> epochs of the proved map (compiled evaluation)."
+   },
+   {
+    "level": "kernel",
+    "value": "10<sup>1,620</sup> steps",
+    "text": "No halt, checked by Lean&rsquo;s kernel alone."
    },
    {
     "level": "kernel",
@@ -258,6 +269,6 @@
   ]
  },
  "family": "5/2 Collatz-like counter feeding a carry chain",
- "summary": "Epochs: a counter Y of a's is turned into 5Y ones and back into about 5Y/2 a's; the parity of Y (a Mahler-like 5/2 sequence) drives a carry into a growing tail of digits. Lean proves that the machine halts iff one explicit map of (Y, tail) reaches a halting epoch, and that this does not happen in the first 10<sup>13,352,000</sup> steps (2<sup>24</sup> epochs, compiled evaluation). Halts only if the carry ever runs to the end of the tail; open.",
+ "summary": "Epochs: a counter Y of a's is turned into 5Y ones and back into about 5Y/2 a's; the parity of Y (a Mahler-like 5/2 sequence) drives a carry into a growing tail of digits. Lean proves that the machine halts iff one explicit map of (Y, tail) reaches a halting epoch, and that this does not happen in the first 10<sup>13,352,000</sup> steps (2<sup>24</sup> epochs, compiled evaluation). Halts only if the carry ever runs to the end of the tail; open. Lean's kernel alone: no halt in the first 10^1620 steps.",
  "decision": "open"
 }

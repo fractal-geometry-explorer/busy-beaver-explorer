@@ -116,6 +116,8 @@ Lean files: `lean/Machine.lean`, `lean/Blank.lean` (generated), `lean/Rules.lean
 lean/Rules.lean`), `lean/Epoch.lean`, `lean/Reset.lean`, `lean/EpochFast.lean`, `lean/EpochRun.lean`,
 `lean/EpochLong.lean` (`check_long.sh`).
 
+**No halt in the first 10^1620 steps by Lean's kernel alone (27 December 2026).** The kernel runs 2,048 epochs of the map from (5, T0), by halving (`fast`). About 30 seconds, 6 GB. (`long_run`, `lean/LongKernel.lean`)
+
 ## Pages
 
 - [`pages/holdouts/1RB1LB_1LC1LA_1RD0LB_1RA1RE_1RF0RD_---1RD/explainer.html`](../../pages/holdouts/1RB1LB_1LC1LA_1RD0LB_1RA1RE_1RF0RD_---1RD/explainer.html)

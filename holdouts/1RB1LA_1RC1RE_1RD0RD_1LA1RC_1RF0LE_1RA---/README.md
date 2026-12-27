@@ -288,8 +288,8 @@ the one before, while the counter needs only a few words per string. The first t
 by `safe_return` it cannot halt before the next visit to the left edge. So each collapse with an odd number of new left cells seems to end in a larger copy of the same picture. With an even number the
 head comes back in D and the old row goes on as before.
 
-**Open.** That a gap turns into a stock is now proved for the strings of the next section. Missing is a list of all strings that can stand left of a gap: in the real run the next two
-ways over a string K have a string left of the gap in which one inert piece is repeated about 10^29 and 10^31 times, and there no record is known. The real
+**Open.** That a gap turns into a stock is now proved for the strings of the next section. Missing is a list of all strings that can stand left of a gap.
+In the part of the real row that was followed there are at least two more places (new gaps of about 8*10^29 and 3*10^33 cells) where the head leaves another string behind it, and these are not proved. The real
 row was followed for about 60 of its 2,386,495 digits, not to its end. Rows with a short gap at the left edge behave differently: there the head comes to the edge many times, and random rows do halt (section "What a halt needs").
 
 ### How a gap becomes a stock (Lean, 27 December 2026)
@@ -323,6 +323,31 @@ In the real run the block left of the gap at the first K has N = 121,318,327,050
 and the run by jumps has 80,878,884,700,051,073,938,872 words there, one less. That is what the last packet leaves: a block of 98 words, which has the same remainder mod 3 and the same digit, gives 64
 where the table says 65. This is the second of the seven stocks above.
 I5 did not occur in these runs.
+
+### Two gaps with many copies of a word on their left (Lean, 27 December 2026)
+
+After the first string K of the real run, the next two ways over K of the same kind (6 cells before the string) have a string left of the gap in which one word is repeated k times:
+
+| | string left of the gap, nearest cells last | k | block behind it | new gap |
+|---|---|---|---|---|
+| first gap | `a 1^6 a 1^8 (a^2 u 1^6)^k u a 1^6 a 1^8 a^4 u a 1^8 u^2` | about 4.07*10^29 | u^1221230266606666870654352201245 | about 5.2*10^31 cells |
+| second gap | `(a 1^6 a u a 1^8 u^2)^k a^4 u a 1^8 u^2 a 1^6 a 1^8 u a^2 u 1^6 a 1^6 a u a 1^8 a^4 u a 1^8 u^2 a^4 u a 1^8 u^2` | about 5.95*10^31 | u^1905584446484155238933419663368813 | about 5.3*10^34 cells |
+
+`lean/Copies.lean` runs a list of carries on such a tape for all k >= 40 at once. A block of copies is crossed in one command, after the crossing of one copy has been checked. `lean/GapCopies.lean` uses it (kernel only):
+
+1. **First gap: no stock yet** (`first_gap`). After 112,349 packets there are seven new digits, and then the packets run in a loop: a turn is five carries at the right place, 5 * 4^7 = 81,920 packets in all, and
+   uses up two copies. The block behind the copies only answers. All copies would need about 1.7*10^34 packets, but the gap has room for 1.3*10^31. So the next string comes when only one copy in 1,300 is gone.
+   If the gap were long enough for all copies, the block would become a stock at the end (`first_stock` with `end40_ok`, `end41_ok` for an even and an odd number of copies).
+2. **Second gap: two stocks** (`second_gap`, `second_gap_counter`). In one carry every copy sends a packet to the block and turns into another word. 2,653 packets after the way over K, for every k, the block has been
+   turned into a stock. With N words u and digit d left when all copies have sent their packet, it has m = (2 N + (d mod 2) - 22 - t) / 3 words w, with t < 6 (`second_words`).
+3. **The copies are a stock too** (`second_rounds`). In front of the new stock stand k - 4 copies of the word `1 u 1^5 0 a^4 u a^3 1` (34 cells). They are used up like a stock: 14 copies for every 7 new digits, whatever stands
+   behind them. So they last for about k/2 digits, and j rounds take more than 4^(7 j) packets (`second_long`).
+
+*Checks.* `py/after/copies.py` compares the first rule with the real run (by jumps). In the first gap 13,026,456,177,137,779,953,646,423,479,955 packets arrive. That is room for 159,014,357,631,076,415,449,785,441 turns,
+which leave 406,758,726,820,293,470,720,551,162,850 copies. The run has 406,758,726,820,293,470,720,551,162,848 there, two less, because the turn that is under way has already begun to use them.
+In the second gap the real run was followed only as far as the way over K: the run by jumps has no quick way for a carry in which 6*10^31 copies send a packet each. By the rule the new stock has about 1.29*10^33 words,
+60 times as many as the largest one above. `py/after/copies_small.py` checks this rule cell by cell on 18 small tapes (40, 41 and 60 copies, blocks of 300 to 302 words): after exactly 2,653 packets there are always
+k - 4 copies of the new word, and the stock has the predicted length or one word more, because the string left of it can begin with a word w.
 
 ## The second counter (24 December 2026)
 
@@ -843,7 +868,7 @@ string) and the feeding on the run of w.
 
 ## Status
 
-Open. Lean: `lean/Counter.lean`, `lean/Induct.lean`, `lean/Second.lean`, `lean/Zone.lean`, `lean/Nested.lean` (the counter rule, the bottom moves and the nested counter, see above), `lean/Regular.lean` (the left end that never runs out), `lean/Collapse.lean` (what a collapse does), `lean/GapStock.lean` (how a gap becomes a stock), `lean/Gap.lean` (the way back over a string that stopped it), `lean/Parity.lean` and `lean/Inside.lean` (the parity set at the left edge, no halt away from it), `lean/Front.lean` (what a halt needs), `lean/Edge.lean` and `lean/Return.lean` (no halt before the next visit to the left edge, from any return to the right end), `lean/Collapses.lean` (the first sweep of a collapse is survived), `lean/AnyRow.lean` (any row on the grid is crossed), `lean/Survive.lean` (the collapse at the end of all stocks is survived), `lean/Blank.lean` (halting configurations, no halt in 10^4 steps by the kernel, 10^7 by
+Open. Lean: `lean/Counter.lean`, `lean/Induct.lean`, `lean/Second.lean`, `lean/Zone.lean`, `lean/Nested.lean` (the counter rule, the bottom moves and the nested counter, see above), `lean/Regular.lean` (the left end that never runs out), `lean/Collapse.lean` (what a collapse does), `lean/GapStock.lean` (how a gap becomes a stock), `lean/Copies.lean` and `lean/GapCopies.lean` (the same with many copies of a word left of the gap), `lean/Gap.lean` (the way back over a string that stopped it), `lean/Parity.lean` and `lean/Inside.lean` (the parity set at the left edge, no halt away from it), `lean/Front.lean` (what a halt needs), `lean/Edge.lean` and `lean/Return.lean` (no halt before the next visit to the left edge, from any return to the right end), `lean/Collapses.lean` (the first sweep of a collapse is survived), `lean/AnyRow.lean` (any row on the grid is crossed), `lean/Survive.lean` (the collapse at the end of all stocks is survived), `lean/Blank.lean` (halting configurations, no halt in 10^4 steps by the kernel, 10^7 by
 `native_decide`), `lean/Rules.lean`. No halt in the first 10^1436813 steps
 (`lean/WholeRun.lean`, `native_decide`). The only halting
 transition is F reading 1: the machine halts exactly when A reads a 0 that is followed by `1 0 1`.
@@ -864,7 +889,7 @@ transition is F reading 1: the machine halts exactly when A reads a 0 that is fo
   The whole chain of the real run is followed to the left edge by a simulator proved in Lean (`lean/Chain.lean`, `lean/WholeRun.lean`).
   The collapse there is survived (`lean/Survive.lean`), and a second sweep follows it.
   On model rows the whole old row is erased before the next visit to the left edge; the real row begins the same way.
-  That a gap turns into a stock is proved for five strings left of the gap (`lean/GapStock.lean`). Next: the strings with a long repeated piece, and then the walk of the counter from one string K to the next.
+  That a gap turns into a stock is proved for five strings left of the gap (`lean/GapStock.lean`). Strings with k copies of a word are done for two gaps of the real run (`lean/GapCopies.lean`). Next: the other places where a stock is made in the real run, and then the walk of the counter from one string K to the next.
 * The left end: which left ends halt, collapse or become regular (section "Left ends"). What a full collapse does is
   proved (section "What a collapse does"), also where a string K stops it. The way back over that
   string is proved for all lengths as long as the left part answers (section "The way back over the string"). The run on

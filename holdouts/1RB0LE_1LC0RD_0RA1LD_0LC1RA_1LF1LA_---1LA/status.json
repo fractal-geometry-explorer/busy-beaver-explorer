@@ -10,7 +10,7 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 25 December 2026.",
+ "asof": "Status as of 27 December 2026.",
  "verdict": [
   "<b>Open; the whole map is now known and no halt is in sight.</b> Sample the run when the head is in state E at the left end reading 1: the tape is EL(m, T) = <code>E&gt; 1 00 1^m T</code> where T is a short list of runs <code>0 1^a1 0 1^a2 &hellip;</code>. One round sends m to (4m + c)/3 and T to T&prime;, where c and T&prime; depend only on m mod 3 and T (once m is large compared with T). This exact round map matches every EL event of the direct run up to 5&middot;10<sup>9</sup> steps and was iterated 100,000 rounds (past 10<sup>24990</sup> steps) without a halt. The tail is mostly a single growing run that is absorbed into m whenever m &equiv; 1 (mod 3); none of the 4,545 rounds tried, including synthetic tails, halts.",
   "<b>Third pass.</b> The halting condition is found: with the list T = [a, &hellip;], the first run a is swallowed when m = 1 mod 3 and otherwise grows by 4/3 while the main run pays, m&prime; = (4m &minus; a)/3; the machine halts when a reaches 4m (+14). That needs about 4m/a rounds in a row without m = 1 mod 3, so it is probviously non-halting; and because a regular language cannot compare a with m, no closed tape language can prove it (the pushdown reduction fails with every DFA tried). No halt in 10<sup>18</sup> steps by macro simulation."
@@ -106,6 +106,12 @@
    "title": "No halt in the first 2^(10<sup>8,384,490</sup>) steps",
    "text": "2<sup>26</sup> = 67,108,864 rounds of the proved map (the last one alone is later than step 10<sup>16,768,000</sup>), evaluated by compiled code, then the bound on the quotient.",
    "where": "<code>no_halt_double</code>, <code>no_halt_long</code>, <code>lean/RoundLong.lean</code>, <code>lean/check_long.sh</code>"
+  },
+  {
+   "level": "kernel",
+   "title": "No halt in the first 2<sup>10<sup>253</sup></sup> steps, by Lean&rsquo;s kernel alone",
+   "text": "Lean&rsquo;s kernel itself runs 2,048 rounds of the map, by halving (<code>fast</code>), and then uses the bound of <code>TailBound.lean</code>. Unlike the longer run above, this does not trust the compiler.",
+   "where": "<code>long_run</code>, <code>lean/LongKernel.lean</code>"
   },
   {
    "level": "trusted",
@@ -235,6 +241,11 @@
     "text": "No halt in the run-length accelerator (proved cycle jumps, blocks of 6)."
    },
    {
+    "level": "kernel",
+    "value": "2<sup>10<sup>253</sup></sup> steps",
+    "text": "No halt, checked by Lean&rsquo;s kernel alone."
+   },
+   {
     "level": "trusted",
     "value": "a &ge; 4m",
     "text": "The halting condition: the first run of the list reaches four times the main run."
@@ -330,6 +341,6 @@
   ]
  },
  "family": "4/3 Bell with a draining second counter (lottery)",
- "summary": "A 4/3 map on a run of 1s whose tail list holds a second counter that drains the main one: it halts exactly if that counter reaches four times the main run, which needs an astronomically long streak of m mod 3 ≠ 1; probviously non-halting, and no regular invariant can prove it. The round map is proved in Lean, and so is that a halt needs a tail about as long as the main run. Proved: no halt in the first 2^(10<sup>8,384,490</sup>) steps.",
+ "summary": "A 4/3 map on a run of 1s whose tail list holds a second counter that drains the main one: it halts exactly if that counter reaches four times the main run, which needs an astronomically long streak of m mod 3 ≠ 1; probviously non-halting, and no regular invariant can prove it. The round map is proved in Lean, and so is that a halt needs a tail about as long as the main run. Proved: no halt in the first 2^(10<sup>8,384,490</sup>) steps. Lean's kernel alone: no halt in the first 2^(10^253) steps.",
  "decision": "open"
 }

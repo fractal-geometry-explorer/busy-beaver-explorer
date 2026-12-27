@@ -130,6 +130,12 @@
    "where": "<code>billion_rounds</code>, <code>lean/BlocksLong.lean</code> (<code>lean/check_big.sh</code>); 10<sup>6</sup> rounds: <code>million_rounds</code>, <code>lean/MillionRounds.lean</code>"
   },
   {
+   "level": "kernel",
+   "title": "No halt in the first 10<sup>12,095</sup> steps, by Lean&rsquo;s kernel alone",
+   "text": "Lean&rsquo;s kernel itself runs 131,072 rounds of the plain map, one by one (<code>tools/lean/TM/PairRun.lean</code>). Unlike the longer run above, this does not trust the compiler.",
+   "where": "<code>long_run</code>, <code>lean/LongKernel.lean</code>"
+  },
+  {
    "level": "trusted",
    "title": "The same 10<sup>9</sup> rounds in C++",
    "text": "Blocks of rounds are found from the leading digits of the two counts and applied to the exact counts as one affine map. 10<sup>9</sup> rounds pass without a halt; the counts then have 306,419,577 and 306,419,577 bits. The program agrees with the Lean version where they were compared (three round numbers up to 10<sup>6</sup>).",
@@ -156,6 +162,11 @@
     "level": "native",
     "value": "10<sup>92,000,000</sup> steps",
     "text": "No halt, checked in Lean: the first 10<sup>9</sup> rounds (compiled evaluation)."
+   },
+   {
+    "level": "kernel",
+    "value": "10<sup>12,095</sup> steps",
+    "text": "No halt, checked by Lean&rsquo;s kernel alone."
    },
    {
     "level": "kernel",
@@ -241,6 +252,6 @@
    }
   ]
  },
- "summary": "Two blocks of ones (a, c) follow a piecewise-linear map with c about tripled each round; Lean proves, with no extra assumption, that it halts iff the orbit hits c - a = 10, 12 (c even) or a - c = 1, 3 (c odd); 2·10^7 rounds miss them. Deepest run so far: no halt in 9.15&middot;10<sup>96,987</sup> steps (region-memo accelerator). Accelerated run: no halt in 1.00e290110 steps.",
+ "summary": "Two blocks of ones (a, c) follow a piecewise-linear map with c about tripled each round; Lean proves, with no extra assumption, that it halts iff the orbit hits c - a = 10, 12 (c even) or a - c = 1, 3 (c odd); 2·10^7 rounds miss them. Deepest run so far: no halt in 9.15&middot;10<sup>96,987</sup> steps (region-memo accelerator). Accelerated run: no halt in 1.00e290110 steps. Lean's kernel alone: no halt in the first 10^12095 steps.",
  "decision": "open"
 }
