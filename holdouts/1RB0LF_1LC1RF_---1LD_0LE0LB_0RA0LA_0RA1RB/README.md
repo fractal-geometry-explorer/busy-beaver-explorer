@@ -8,7 +8,7 @@ beyond the generated bounded runs is proved in Lean here; DeepMind's Lean reduct
 is compiled here and decides nothing by itself. Lean (kernel) proves the simple round trip for every digit list
 (`lean/Round.lean`) and the reset map as a function on digit lists (`lean/Map.lean`); evaluated by the kernel along
 the orbit, it shows **no halt in the first 10^95 steps** (101 resets, `lean/Run.lean`), and by compiled evaluation
-no halt in the first 10^986 steps (1,001 resets). The reset rule (`py/reset_sim.py`, now matched by the Lean map)
+no halt in the first 10^1966 steps (2,001 resets). The reset rule (`py/reset_sim.py`, now matched by the Lean map)
 follows the orbit through 2,999 resets without a halt; it also shows how a halt can happen from other digit lists.
 
 | state | read 0 | read 1 |
@@ -79,8 +79,8 @@ seven resets above and the first one.
 
 **Lean, the resets** (`lean/Map.lean` to `lean/Run.lean`, kernel, axioms `propext` and `Quot.sound` only):
 `resetMap_sound`, the reset map on digit lists; `orbitFrom_sound`, the chain of round trips and resets from the blank
-tape; `no_halt_1e95`, no halt in the first 10^95 steps, by kernel evaluation of 101 resets; `no_halt_1e986` (native),
-1,001 resets. See the section below.
+tape; `no_halt_1e95`, no halt in the first 10^95 steps, by kernel evaluation of 101 resets; `no_halt_1e1966` (native),
+2,001 resets. See the section below.
 
 **Heuristic.** Resets 8 to 10, the level-up rule, and the reset rule of `py/reset_sim.py`, which follows the orbit
 through 2,999 resets without a halt (below).
@@ -233,7 +233,8 @@ never wrong. Everything is checked by Lean's kernel, with the axioms `propext` a
 Lean's kernel evaluates the chain through the visit after the 101st reset in about 90 seconds. That tape's last 1
 lies about 1.2·10^95 cells right of the head, so **the machine does not halt in its first 10^95 steps**
 (`no_halt_1e95`). Compiled evaluation (`native_decide`, which also trusts the compiler) goes on to the visit after
-reset 1,001: no halt in the first 10^986 steps (`no_halt_1e986`, about 40 seconds).
+reset 2,001: no halt in the first 10^1966 steps (`no_halt_1e1966`, about 5 minutes; until 27 December it went to reset 1,001 and 10^986
+steps). Run in Lean's interpreter (`OrbitProbe.lean`), the map answers every reset through 4,501, where the run was stopped after 28 minutes.
 
 The Lean map and `py/reset_sim.py` agree on every reset of the orbit that the Python rule follows in 4 minutes
 (resets 2 to 2,347, compared by a hash of each list every 250 resets; list by list on resets 2 to 300), and on
