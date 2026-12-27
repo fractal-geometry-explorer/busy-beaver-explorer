@@ -89,6 +89,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <h2 id="h-short">In short</h2>
     <div class="verdict">
       <p><b>The question is open, and it is now the Pascal machine's list question.</b> Lean (kernel) proves that this machine never halts if the Pascal table's list program never fails from <code>EO [b, a, b, a] none 1</code>, the same hypothesis that settles <code>1RB1RC_1RC1RB_1LD0RA_1LE1LD_1LF0LC_0LA---</code> (<code>lean/NoBreakB.lean</code>: the slow twin's no-break argument carried over to this start). The passes are simple rewritings, proved in Lean for every length, but their composition produces a digit string with no visible regularity. The machine halts only if E, moving right, finds a 0 followed by another 0 (and a 1 two cells later) inside the tape; so far a 0 under E inside the tape has always had a 1 after it.</p>
+      <p><b>A model of the near end shows no halt.</b> The letters nearest the head can be followed on their own from stage to stage (<code>nearend.cpp</code>). They reproduce every recorded event of the exact run and then repeat for ever with a period of 17 stages, the cycle of the Pascal machine <code>1RB0RE_0RC---_1LD1LE_1LE1LD_1RF0LC_1RA1RF</code>, in which nothing goes wrong. This is a model, not a proof.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -217,6 +218,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>A digit string</h3>
         <p>With the head in D at the left end, the tape reads as runs of 1 separated by single 0s, alternating 1 and 4j + 1 (j = 0, 1, 2, &hellip;; seen up to j = 8): a string of digits j. The string changes completely from one round trip to the next with no visible pattern, while the tape grows by about 2 cells per round trip on the left (square root of the steps) and very slowly on the right.</p>
         <p class="where"><code>tools/c/tokrun.c</code></p>
+      </div>
+      <div class="card">
+        <h3>The near end repeats with period 17 and never halts</h3>
+        <p>Keeping only the letters nearest the head from epoch end to epoch end gives a deterministic orbit. It agrees with all 37 recorded events of the exact run (3&middot;10<sup>7</sup> list steps) in order, kind and the 16 nearest letters, and then repeats with period 17 epochs, without a failure. The cycle is that of 1RB0RE_0RC---_1LD1LE_1LE1LD_1RF0LC_1RA1RF. That the rest of the zone does not matter is observed, not proved.</p>
+        <p class="where"><code>py/nearend_twins.py</code> in the folder of 1RB1RA_1RC0RF_1RD0RD_1LE---_0LC1LF_1RA0LE, <code>c/nearend.cpp</code> of 1RB0RE_0RC---_1LD1LE_1LE1LD_1RF0LC_1RA1RF</p>
       </div>
     </div>
     <h3><span class="tag t-open">open</span> Open</h3>

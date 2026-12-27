@@ -177,6 +177,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>g++ -O2 -o rleaccel tools/c/rleaccel.cpp && ./rleaccel 1RB0RB_1LC1RA_0LE1LD_0RE1LF_---1LA_1LD0LC 2b 575000000</code></p>
       </div>
       <div class="card">
+        <h3>No halt in the first 2.42&times;10<sup>18</sup> steps (exact macro run, 12-cell blocks)</h3>
+        <p>The macro simulator <code>tools/msim12/msim.c</code> (blocks of 12 cells, long runs of equal blocks crossed in one go; exact: every macro step is a run of the machine, counted step for step) ran from blank tape to step 2,417,588,270,371,797,600 without a halt, in 90 seconds. At this block size it gives the same state, head position and tape as the direct simulator <code>tools/c/tmrun.c</code> after 100,003,452 steps. This is a bounded run and says nothing about later steps.</p>
+        <p class="where"><code>python3 tools/msim12/run.py 90 1RB0RB_1LC1RA_0LE1LD_0RE1LF_---1LA_1LD0LC</code>; <code>tools/msim12/results.json</code></p>
+      </div>
+      <div class="card">
         <h3>What the December screens found</h3>
         <p>The best-mode accelerator (<code>rleaccel_rec.py auto</code>, 120 s, every block size and back width raced) reached 2.2&middot;10<sup>12</sup> steps with no halt and no proved cycle (<code>auto-sweep.tsv</code>). No whole-tape translated cycle (<code>globcycle</code>, K = 1, K = 2). Quick_Sim's proof system leaves it undecided (stopped at its loop limit after 50,000 loops; <code>iqs-sweep.tsv</code>). The level screen does not pass (no counter with levels at a tape end; <code>holdouts/levgram.json</code>). Closed-language searches (token grammars, one-counter closed languages, weighted FAR) do not close. Random-tape screen: tapes resampled from its own blocks never halt, while uniform random tapes halt 36% of the time (<code>fuzzscreen-sweep.tsv</code>; a signal, not a proof). Reduced systems: DeepMind's Lean files, compiled here, give a stack reduction (PR 55).</p>
         <p class="where"><code>holdouts/recent-proofs/followup/</code> (sweeps of 3 and 4 December, read for this machine on 5 December 2026)</p>

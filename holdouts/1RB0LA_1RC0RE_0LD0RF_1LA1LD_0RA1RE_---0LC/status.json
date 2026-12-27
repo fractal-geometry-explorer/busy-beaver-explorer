@@ -10,21 +10,21 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. Its run is a sequence of epochs, each starting from one long reservoir of blocks and a short tail. For seven of the eight tails that have turned up, the next epoch is now known for every size (a symbolic run, not yet in Lean). The eighth, S1, starts an epoch that contains a binary counter, and what the counter leaves behind is not understood. This page lists what has been established, sorted by what each result rests on."
  ],
- "asof": "Status as of 13 November 2026.",
+ "asof": "Status as of 27 December 2026.",
  "verdict": [
-  "<b>The question is open.</b> Lean proves by the kernel the round-trip rule of the main regime and the 14-trip cycle of the second one for all sizes. A symbolic run of the accelerated simulator gives the epoch map for the tails S0 and S2 to S7 for every reservoir size n &ge; 2000 (28 classes by n mod 4, none halts; checked against the plain simulator, not in Lean). Epochs with the tail S1 run a binary counter with about log<sub>2</sub> n digits, and their outcome depends on those digits: no finite set of classes covers them. No halt in the first 4.9&middot;10<sup>14</sup> steps (accelerated run)."
+  "<b>The question is open.</b> Lean proves by the kernel the round-trip rule of the main regime and the 14-trip cycle of the second one for all sizes. A symbolic run of the accelerated simulator gives the epoch map for the tails S0 and S2 to S7 for every reservoir size n &ge; 2000 (28 classes by n mod 4, none halts; checked against the plain simulator, not in Lean). Epochs with the tail S1 run a binary counter with about log<sub>2</sub> n digits, and their outcome depends on those digits: no finite set of classes covers them. No halt in the first 4.9&middot;10<sup>14</sup> steps (accelerated run). <b>One rare outcome of the counter levels leads to a halt</b> (27 December 2026): if the digits of the counters behave like random digits, the machine halts, but only after hundreds of millions of levels."
  ],
  "halting_odds": {
-  "asof": "8 December 2026",
-  "log10_p_ever": null,
-  "p_ever": "unknown; at most about 3*10^-3 per S1 epoch if any digit string halts at all",
-  "p_hunt": "below about 10^-2: 100 times the compute reaches only one or two more epochs",
-  "outlook": "unknown",
-  "route": "model",
+  "asof": "27 December 2026",
+  "log10_p_ever": 0,
+  "p_ever": "about 1 if the digits of the counters behave like random digits (about 2*10^-9 per level)",
+  "p_hunt": "about 10^-9: 100 times the compute reaches one or two more levels",
+  "outlook": "probably-halts-unreachable",
+  "route": "neither",
   "target": "coin",
-  "model": "Seven of eight epoch tails are settled for every n by residue classes mod 4 and never halt; the S1 epochs count in binary to about n/4 and their outcome depends on those digits, which can be modelled as random. No S1 epoch has been seen to halt (500 exact epochs from n in 2000-2299 and 5000-5199, 600 random-digit samples), so the per-epoch chance is below about 3/1100 or exactly 0; epochs grow 8 to 22 times each.",
-  "proof": "If the model is right the machine halts, so no non-halting proof exists, and the halt is far beyond any computation.",
-  "basis": "digest claims 'No S1 epoch halts in two sampled ranges', 'Taking the counter apart is not a finite-state process', 'An S1 epoch contains a binary counter'; the 3/1100 bound is the rule of three on the 1,100 halt-free samples (my calculation)",
+  "model": "The run is a sequence of levels, most of them a few times as long as the one before. 7% of the levels are counters whose digits decide the next tail. The tail B(u) = 1001111011110 (111100)^u 1111000111 halts for every u >= 17 tried, and random digits give u >= 17 with a chance of about 3*10^-8.",
+  "proof": "If the model is right the machine halts, so no non-halting proof exists, and the halt is far beyond any computation. A level of the run's form does halt (Lean), so no invariant shared by all levels can prove non-halting.",
+  "basis": "Claims 'A level that halts' and 'How often a counter level leads to a halt'; the chance is extrapolated from 3,369 samples with u <= 11, so it may be off by a factor of about 3.",
   "confidence": "low"
  },
  "claims": [
@@ -135,6 +135,24 @@
    "title": "Does it halt from blank tape?",
    "text": "Not known. For seven of the eight tails seen, the epoch map is settled for every n &ge; 2000 by symbolic runs, and no class halts. Everything now rests on the S1 epochs. An S1 epoch counts in binary up to about n/4 and then takes the number apart, and the result depends on the digits. A proof that it never halts needs an invariant that holds for every digit string, which is a different kind of argument from a finite set of residue classes. The run from blank tape is in an S1 epoch from step 4.9&middot;10<sup>14</sup> (n = 7090149); the S1 epoch before it (n = 18924) ended at <code>E(350131, S3)</code>.",
    "where": ""
+  },
+  {
+   "level": "native",
+   "title": "A level that halts",
+   "text": "The level with b = 60 and tail <code>1001111011110 (111100)^17 1111000111</code> halts after exactly 447,797 steps (stated for the first machine of the table; this machine is the same table started in another state). This says nothing about the run from blank tape.",
+   "where": "<code>holdouts/1RB0RE_0LC0RF_1LD1LC_1RA0LD_0RD1RE_---0LB/lean/HaltExample.lean</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "A counter that leads to a halt",
+   "text": "A counter level that ends with the 38 digits 10001111111111111111111111011010111010 leads to that tail and halts: plain simulation from the end of the count halts after step 12,597,129.",
+   "where": "<code>holdouts/1RB0RE_0LC0RF_1LD1LC_1RA0LD_0RD1RE_---0LB/c/levels.cpp</code> (<code>check</code>)"
+  },
+  {
+   "level": "heuristic",
+   "title": "How often a counter level leads to a halt",
+   "text": "With random digits the tail with u units comes about five times less often for every two more units; u &ge; 17 has a chance of about 3&middot;10<sup>-8</sup> per counter level, about 2&middot;10<sup>-9</sup> per level.",
+   "where": "<code>holdouts/1RB0RE_0LC0RF_1LD1LC_1RA0LD_0RD1RE_---0LB/LEVELS.md</code>"
   },
   {
    "level": "trusted",
@@ -279,7 +297,7 @@
    }
   ]
  },
- "summary": "Bouncer in epochs A> (01111)^n S. For seven of eight tails the next epoch is known for every n (28 classes mod 4, n' = 8n + c or 9n/2 + c, none halts; symbolic run, not Lean). The tail S1 starts an epoch with a binary counter of about log n digits whose outcome depends on the digits: open. Accelerated run: no halt in 5.52e10 steps.",
+ "summary": "Bouncer in epochs A> (01111)^n S. For seven of eight tails the next epoch is known for every n (28 classes mod 4, n' = 8n + c or 9n/2 + c, none halts; symbolic run, not Lean). The tail S1 starts an epoch with a binary counter of about log n digits whose outcome depends on the digits: open. Accelerated run: no halt in 5.52e10 steps. A rare outcome of the counter levels leads to a halt (about 2e-9 per level with random digits), so it probably halts, far out of reach.",
  "family": "epochs with a reservoir; seven tails settled by classes mod 4, the eighth (S1) runs a binary counter",
  "decision": "open"
 }

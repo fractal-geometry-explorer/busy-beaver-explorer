@@ -82,18 +82,54 @@ visits 2, 6, 7, 24, 41, 244 and 254 (step ~10^41); since visit 274 the first blo
 exactly 4 per visit, so the next run-out of the first block comes at visit ~30,985, out of reach of this run.  The
 walls met at the visits are `(1010)^r` with r in {1, 2, 3, 4, 6, 8, 10, 12, 14, 16, 20}, apart from one wall holding a
 short block (12 words) about to run out at visit 16; the left end is `10` at all but 52 visits, the others being the
-foldings after the run-outs.  Nothing new happened at any run-out.
+foldings after the run-outs.  The run-out at visit 44/45 is of a second kind, see below.
 
 ### How it could halt
 
 The halting transition is D1.  D is entered only by A1 = 0RD and C0 = 1RD, so the machine halts exactly when A reads
 `1 1` or C reads `0 1` (`halts_A_11`, `halts_C_01`); these are the sister's `D>1 1` and `A>0 1`.  None of the odometer
-moves, visits, spawns, merges or foldings seen so far writes either: two adjacent 1s appear only briefly next to the
-moving head.  A halt needs a local shape that has never occurred: a run-out of a kind not seen yet (two short blocks
-side by side, a run-out next to a transient left end, ...).  The question is now about the list of block lengths and
-the order in which they run out, not about the machine's cells.  The run is deterministic and its run-outs come at
-ever sparser times (each first-block run-out needs about 4 times more visits than the last), with nothing random to
-put odds on: a proof that the run-outs always take the shapes seen (a closed set of shapes) is the route.
+moves, visits, spawns, merges or foldings seen in the run writes either: two adjacent 1s appear only briefly next to the
+moving head.  But ordinary lists of blocks and walls do reach a halt (next section), so the odometer's rules do not
+exclude one; it depends on the block lengths and the order in which blocks run out.
+
+### Run-outs of the second kind (27 December 2026): the odometer can halt
+
+**The list model** (`py/odometer/listmodel.py`).  The tape at every R-instant follows from a few numbers.  Let
+G = 0, -2, -3, -4 and H = 0, +1, -1, -1 for the digits 0, 1, 2, 3 of a single wall (G = 0, -2, -3, -5 and H = 0, 0, -1, -1
+for merged walls).  A block between a wall with digit d and a wall with digit e has R + G(d) + H(e) words, and R changes
+only when the wall on its left completes a turn: by -6.  When R reaches 0 both walls show 0 and they merge.  With the
+rules for the left end (in the file) this gives the real run's tape at all 1,087 R-instants from step 59,567 to
+3,000,000, and random lists agree too.  Two kinds of first block:
+
+- *Odd* first block at the left end `10`, every R a multiple of 6 (this run, from the start-up to visit 44).
+- When the first block then has length 1 mod 4, it runs out one phase early.  The visit that follows does nothing at the
+  right end (no new wall, no extra word), so the block made in that period gets R = 1 or 5 mod 6: an **odd block**.
+  The first block is even from then on.  (Parity: "first block odd" plus the number of odd blocks keeps its parity.)
+
+**This run did it at visit 44/45**: the first block becomes 804 words, and the block born at visit 46/47 has R = 1 mod 6.
+At visit 254 it has become the second block (over 10^6 words), and all others are regular.  So "folded each time the
+same way" was wrong for visit 45.
+
+**Lists of this kind halt** (`c/kinds.cpp`, random lists with inner blocks up to 25 words and up to 4 walls, 10^6 steps each):
+
+| kind | lists | halt |
+|---|---|---|
+| first block odd, no odd block | 6,345 | 0 |
+| first block even, one odd block, R = 5 mod 6 | 2,381 | 17, all from lists that start with an empty first block after `10` |
+| first block even, one odd block, R = 1 mod 6 | 2,432 | 58 |
+
+A halt comes when the odd block runs out between two walls, and depends on R modulo 96, the phase and the two walls.  A
+list of the first kind can get there by itself: `a^7 1010 a^54 110` (the shape of the real tape at step 3,020,
+`a^21 1010 a^5 110`) halts after 9,592,168 steps (**Lean**, `listStart_halts` in `lean/HaltingList.lean`,
+`native_decide`).  Of 400 random lists of the first kind, 30 halted within 300 visits of the left end
+(`py/odometer/hazard.py`): 22 of them by visit 31, 5 between visits 34 and 45, 3 between
+76 and 83 (all 8 that were checked cell by cell do halt).
+
+**What comes next here** (from the list model, not computed as a run): the first block runs out near visit 30,985; the odd
+block is still long then and becomes the first block, with length 1 mod 4 at the left end `10`.  So its own run-out, more
+than 10^5 visits later, is again of the second kind and makes a new odd block.  Whether one of these odd blocks ever runs out
+between two walls with the wrong remainder is the open question.  It is arithmetic of the block lengths; no closed set of
+wall shapes can settle it.
 
 ## Status
 
@@ -121,9 +157,10 @@ Open.  The only halt is D reading a 1.
 - The general visit in Lean: per-block lemmas of the zigzag (phase in, parity of the block, wall shape -> phase out)
   and an induction over the list.  With the induction over carry chains this makes the period map on the block list
   a theorem, as for the sister machine.
-- Classify the run-outs (shared with 1RB1LE_0RC---_1RD0LA_1RE0RB_0LA0LF_0LD1LF): which local shapes occur when a
-  block empties, depending on the digits of its neighbours; a closed set of shapes would be the non-halting proof
-  of both machines at once (the start-ups differ, the rules do not).
+- A closed set of run-out shapes cannot be the proof: ordinary lists halt (`lean/HaltingList.lean`).  A proof would have to
+  follow the block lengths modulo powers of 2.  In the real run all old walls have even r and the lengths of old blocks are
+  divisible by high powers of 2; whether that keeps the odd block harmless is not known.
+- Add the run-out of an odd block between two walls to `listmodel.py` (the two walls cancel and the neighbouring blocks join).
 
 ## Deep exact run
 

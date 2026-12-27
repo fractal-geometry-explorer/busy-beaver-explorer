@@ -9,7 +9,11 @@
 typedef long long ll;
 struct Split {};
 enum { HALT = 6, BAD = 7, FOREVER = 8 };
+#ifdef BIG                                                             // sizes up to 2^120
+typedef __int128 Num;
+#else
 typedef ll Num;
+#endif
 static inline bool ge(Num x, ll c) { return x >= c; }
 static inline bool eq(Num x, ll c) { return x == c; }
 static inline Num sub(Num x, ll c) { return x - c; }
@@ -81,7 +85,7 @@ template <class N> static inline void step(State<N> &s) {
 template <class N> static inline bool single(const State<N> &s) { return s.q == 3 && !s.L.n && s.R.n == 3 && eq(s.R.a[2], 0) && eq(s.R.a[1], 0); }
 template <class N> static inline void start(State<N> &s, N n) { s.q = 3; s.L.n = 0; s.R.n = 3; s.R.a[0] = n; s.R.a[1] = s.R.a[2] = Mk<N>::num(0); }
 // the next single tape after D [] [0 0 n]: its size, or -1 halt, -2 no rule, -3 never, -4 step limit
-static ll fnum(ll n, ll limit, ll *steps = 0) {
+static Num fnum(Num n, ll limit, ll *steps = 0) {
     State<Num> s; start(s, (Num)n);
     for (ll i = 0; i < limit; i++) {
         step(s); if (steps) ++*steps;

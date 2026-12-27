@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "evidence",
+ "title": "Long falls of the block are rare, not forbidden",
+ "text": "This machine halts only if a block at the right end of its tape runs out. Followed ten times further, for 300 million rounds, it never lost more than 3 words in a row. But the same machine started from a random tape did lose 4 in a row, once in 630 million rounds, on tape it had written itself. So no property shared by all such tapes limits a fall to 3 words in a row. The machine stays open.",
+ "rests": "computation",
+ "machines": [
+  "1RB1RE_1RC0LD_1LB---_1RA1LD_1RA0RF_1RE0LC"
+ ]
+}

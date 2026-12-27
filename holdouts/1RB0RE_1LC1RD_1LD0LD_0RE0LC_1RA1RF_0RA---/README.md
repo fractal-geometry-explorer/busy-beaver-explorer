@@ -111,6 +111,13 @@ needs two skipped cells with nothing but digits `0a` between them in every case 
 halts. This run is on such a tape at step 192 (sea 6, tail `0a 0a 0c`). Its digits of value 1 in place j sit behind a sea
 of at least 2·3^j pairs in 900,000 resets, with one exception (`0b` in place 9 at n = 29,904, ratio 1.52). This machine stays open.
 
+## One inequality that almost carries itself (27 December 2026)
+
+Same table, so the second section of this date in [`../1RB1RF_1RC0RA_1LD1RE_1LE0LE_0RA0LD_0RB---/README.md`](../1RB1RF_1RC0RA_1LD1RE_1LE0LE_0RA0LD_0RB---/README.md) holds here too. On a clean reset tape let V be the
+number the base-3 counter shows and S the main sea plus the gaps between digits, weighted by place value. None of 9.7 million random
+tapes with V at most S (in every place) halts, and 263 of the 113 million clean tapes after them leave that set, at most three resets
+after the start. If "V at most S never halts" is true for all lengths, this machine never halts. It is not proved.
+
 ## Pages
 
 - [`pages/holdouts/1RB0RE_1LC1RD_1LD0LD_0RE0LC_1RA1RF_0RA---/explainer.html`](../../pages/holdouts/1RB0RE_1LC1RD_1LD0LD_0RE0LC_1RA1RF_0RA---/explainer.html)

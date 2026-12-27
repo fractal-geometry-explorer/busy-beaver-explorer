@@ -101,8 +101,8 @@ stretches that repeat, which are kept as a count. It was compared with a plain s
 the table's start in state C and for the three starts of 1RB0RF_1LC1RD_1LA1LC_1RA1RE_1RB0RB_---0LC.
 
 **Risky moves happen here.** A halt needs a single 1 between blanks. The harmless kind is made with exactly one 1 left of the head. A *risky* one is made by
-the cells `100` or `110` before a blank with more than one 1 left of the head, or by `011` on a run of three ones. (For the relative
-1RB0RF_1LC1RD_1LA1LC_1RA1RE_1RB0RB_---0LC Lean proves that a halt needs such a move, and its run has made none; here this is not proved.) The real run has made 9 in 7.5·10^11
+the cells `100` or `110` before a blank with more than one 1 left of the head, or by `011` on a run of three ones. `halt_needs_risky` in
+`lean/Three.lean` (kernel) proves that a halt from blank tape needs one of these moves first; `halt_needs_risky_C` says the same for the start in state C. The real run has made 9 in 7.5·10^11
 steps and 15 in 1.1·10^13.
 
 **Made-up tapes halt** (`./fast G R1 1e10` and so on: a gap and 60 random frames right of the head).

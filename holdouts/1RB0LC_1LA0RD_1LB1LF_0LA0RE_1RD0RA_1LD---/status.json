@@ -15,16 +15,16 @@
   "<b>The question is open.</b> The head sweeps the whole tape. Its background is the period-3 word <code>100</code>, written in three phases; the phases change at walls, and the walls come in groups of three domains of nearly equal length, separated by <code>000</code>. The leftward sweeps over the domains are proved shift rules, but how the walls move between sweeps has not been made into a rule. Lean proves no halt in the first 10,000 steps by the kernel alone and in the first 10<sup>7</sup> with <code>native_decide</code>, and proves the shift rules of the sweeps (<code>lean/Rules.lean</code>); the C simulator finds no halt in the first 10<sup>9</sup> steps. The whole run to 10<sup>11</sup> steps is a table of 15 shift rules and 19 collisions, and the windows that halt are listed (<code>lean/Collisions.lean</code>, <code>collisions.txt</code>)."
  ],
  "halting_odds": {
-  "asof": "8 December 2026",
+  "asof": "27 December 2026",
   "log10_p_ever": null,
-  "p_ever": "no model yet",
-  "p_hunt": "unknown",
-  "outlook": "unknown",
+  "p_ever": "about 1 in a rough model (extrapolated, not proved)",
+  "p_hunt": "negligible",
+  "outlook": "probably-halts-unreachable",
   "route": "decode",
   "target": "unknown",
-  "model": "A bouncer over 100 in three phases with groups of three near-equal domains in a shrinking staircase; the wall motion is not a rule, so the halt (1 C> 1 at a wall) has no model.",
-  "proof": "No random model yet.",
-  "basis": "status claim 'Groups of three domains, a shrinking staircase' (heuristic); no halt to 8.62*10^11 steps",
+  "model": "Same table as 1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC, run from its state C (Lean Siblings.lean in that folder). The tape is a queue of blocks; the cheapest road to a halt found needs 17 hits on the last two blocks in one row of short counters. The spread of the counters is the same at every tape size. In 120 million cycles each further hit was 12, 37, 66 and about 150 times rarer than the one before; with 150 for all later ones a halt comes after about 10^38 cycles or 10^150 steps, and probably later.",
+  "proof": "A non-halting proof would have to show that the far end never makes the list of blocks needed; an ordinary-looking list that halts exists.",
+  "basis": "Taken over from 1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC, whose measurements cover all three start states: queue_run.cpp: no halt in 3*10^7 cycles (about 10^31 steps, by a rule proved in Lean) for each start state; no halt in 10^25 steps inside Lean; no halt in 1.00*10^15 steps with whole rounds jumped; halt_road.cpp: hits counted in 1.2*10^8 cycles, search for roads not complete",
   "confidence": "low"
  },
  "claims": [

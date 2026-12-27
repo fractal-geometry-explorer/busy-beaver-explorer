@@ -66,6 +66,12 @@
   },
   {
    "level": "trusted",
+   "title": "No halt in the first 1.93&times;10<sup>18</sup> steps (exact macro run, 12-cell blocks)",
+   "text": "The macro simulator <code>tools/msim12/msim.c</code> (blocks of 12 cells, long runs of equal blocks crossed in one go; exact: every macro step is a run of the machine, counted step for step) ran from blank tape to step 1,930,766,112,783,286,337 without a halt, in 90 seconds. At this block size it gives the same state, head position and tape as the direct simulator <code>tools/c/tmrun.c</code> after 100,010,086 steps. This is a bounded run and says nothing about later steps.",
+   "where": "<code>python3 tools/msim12/run.py 90 1RB1RC_1LC0RE_1LD0LB_1RA1LC_1RA0RF_---0RC</code>; <code>tools/msim12/results.json</code>"
+  },
+  {
+   "level": "trusted",
    "title": "The sweep map ignores the block; the events",
    "text": "At each visit of the left end in state D the tape is <code>D&gt;0 1^n R</code>. The visit-level simulator <code>memosim</code> (8 block cells and R, the rest by formula) agrees with the direct run in block, R and step count at each of 20,000 visits after visit 200. Events after visits 5, 9, 29, 137 and 167,887: at the last one the block is 1<sup>335,500</sup>, the head leaves the region in state C at step 84,443,579,279, and the new region is 167,752 pairs <code>01</code> plus a 305-cell tail (335,809 cells).",
    "where": "<code>holdouts/1RB1RC_1LC0RE_1LD0LB_1RA1LC_1RA0RF_---1RE/c/memosim.c</code>, <code>c/resetsim.c</code>"

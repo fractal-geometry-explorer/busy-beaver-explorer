@@ -89,6 +89,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <h2 id="h-short">In short</h2>
     <div class="verdict">
       <p><b>The question is open.</b> Lean (kernel) proves that this machine never halts if the Pascal table's list program never fails from <code>EO [b, a, b, a] none 0</code>, a list state of its own (<code>lean/NoBreakC.lean</code>: the slow twin's no-break argument carried over to this start). Between visits of the head the tape is a word over the two letters <code>1</code> and <code>10</code> (no two 0s side by side). Each sweep acts on it like one generation of a cellular automaton whose patterns look random. The run proceeds in waves: a chaotic region spreads from the left end across the whole tape and freezes behind a slower front; each wave starts with three quick bursts of growth at the left end. Successive waves take about 3.06 times longer. The bbchallenge wiki lists it as "chaotic 1dCA in bell"; the same table started in states C, D, E, F is four other holdouts.</p>
+      <p><b>A model of the near end shows no halt.</b> The letters nearest the head can be followed on their own from stage to stage (<code>nearend.cpp</code>). They reproduce every recorded event of the exact run and then repeat for ever with a period of 17 stages, the cycle of the Pascal machine <code>1RB0RE_0RC---_1LD1LE_1LE1LD_1RF0LC_1RA1RF</code>, in which nothing goes wrong. This is a model, not a proof.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -209,13 +210,18 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <div class="cards">
       <div class="card">
         <h3>Halting looks like a matter of chance</h3>
-        <p>Each wave ends with the chaotic content reaching the left end, where a halt (A reading 1) could happen. If the content arriving there were random with a fixed small chance p per wave of being a halting one, the machine would halt after about 1/p waves, i.e. after roughly 3.06<sup>1/p</sup> steps: a halt would be likely eventually but unobservably late. Whether any reachable left-end content halts is not known.</p>
+        <p>Each wave ends with the chaotic content reaching the left end, where a halt (A reading 1) could happen. If the content arriving there were random with a fixed small chance p per wave of being a halting one, the machine would halt after about 1/p waves, i.e. after roughly 3.06<sup>1/p</sup> steps: a halt would be likely eventually but unobservably late. Whether any reachable left-end content halts is not known. (27 December 2026: the letters near the head do not behave like chance after all; see the claim on the near end.)</p>
         <p class="where">reasoning from the wave structure</p>
       </div>
       <div class="card">
         <h3>Growth shape: exp/sqrt</h3>
         <p>Left of the start, the visited part of the tape grows like the logarithm of the step count: each new cell costs a roughly constant factor more time, the signature of a <em>counter</em> or of a Collatz-like map whose values are written on the tape (fitted exponent 0.07). Right of the start it grows like the square root of the step count, the signature of a head sweeping back and forth across the whole tape and adding a cell or a few at the end of each sweep (a <em>bouncer</em>-like shape) (fitted exponent 0.503).</p>
         <p class="where"><code>tools/py/bbtools/triage.py</code></p>
+      </div>
+      <div class="card">
+        <h3>The near end repeats with period 17 and never halts</h3>
+        <p>Keeping only the letters nearest the head from epoch end to epoch end gives a deterministic orbit. It agrees with all 36 recorded events of the exact run (3&middot;10<sup>7</sup> list steps) in order, kind and the 16 nearest letters, and then repeats with period 17 epochs, without a failure. The cycle is that of 1RB0RE_0RC---_1LD1LE_1LE1LD_1RF0LC_1RA1RF. That the rest of the zone does not matter is observed, not proved.</p>
+        <p class="where"><code>py/nearend_twins.py</code> in the folder of 1RB1RA_1RC0RF_1RD0RD_1LE---_0LC1LF_1RA0LE, <code>c/nearend.cpp</code> of 1RB0RE_0RC---_1LD1LE_1LE1LD_1RF0LC_1RA1RF</p>
       </div>
     </div>
     <h3><span class="tag t-open">open</span> Open</h3>

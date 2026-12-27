@@ -186,17 +186,17 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
 <div class="wrap">
 <header class="hero">
   <p class="crumb"><a href="../index.html">Busy Beaver Explorer</a> / holdouts / 1RB1LE_0RC0RB_1RD1RF_1LA0LE_0LD0LB_---0RD / explained</p>
-  <span class="eyebrow">A 6-state Busy Beaver machine · Status as of 16 November 2026.</span>
+  <span class="eyebrow">A 6-state Busy Beaver machine · Status as of 27 December 2026.</span>
   <h1>Does this machine ever halt?</h1>
   <p class="machine-id">1RB1LE_0RC0RB_1RD1RF_1LA0LE_0LD0LB_---0RD</p>
   <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
-  <div class="col"><p class="lede">Nobody knows. Started on a blank tape, this machine builds a chain of counters at its right end, the last of them proved in Lean, fed by a part of the tape nobody has decoded yet. This page runs the real machine in your browser and lists what is known.</p></div>
+  <div class="col"><p class="lede">Nobody knows. After a while this machine repeats two fixed patterns of visits to a growing word of digits. This page runs the real machine in your browser and lists what is known.</p></div>
   <div class="facts">
-    <div class="fact"><span class="ev c">Computed</span><b>10<sup>222</sup> steps</b><span class="small">No halt in an accelerated run (DeepMind's reduction, run as a program).</span></div>
+    <div class="fact"><span class="ev c">Computed</span><b>10<sup>22175</sup> steps</b><span class="small">No halt in 136 rounds of an exact program that makes many visits at once.</span></div>
     <div class="fact"><span class="ev c">Computed</span><b>30,000,000,000 steps</b><span class="small">No halt in the C simulator; 699 cells visited.</span></div>
     <div class="fact"><span class="ev k">Kernel</span><b>Odometer</b><span class="small">The base-3 counter at the right end, proved for every size.</span></div>
     <div class="fact"><span class="ev n">native_decide</span><b>10<sup>7</sup> steps</b><span class="small">No halt, proved in Lean; the first 10,000 by the kernel alone.</span></div>
-    <div class="fact"><span class="ev o">Open</span><b>The left part</b><span class="small">Most of the tape is not decoded.</span></div>
+    <div class="fact"><span class="ev h">Heuristic</span><b>0 of 9,300</b><span class="small">Random words that halt in rounds 29 to 41; earlier rounds have a few.</span></div>
   </div>
   <div class="else" aria-label="Other proofs and outside reports">
     <div class="proof"><strong>A halts-iff map in DeepMind's Lean, compiled here</strong><a href="https://github.com/google-deepmind/cryptids/blob/2170247/BusyBeaver/BB6/Accelerations/OdometerReduction/M_1RB1LE_0RC0RB_1RD1RF_1LA0LE_0LD0LB_HHH0RD.lean">M_1RB1LE_0RC0RB_1RD1RF_1LA0LE_0LD0LB_HHH0RD.lean</a> in <a href="https://github.com/google-deepmind/cryptids/pull/96">google-deepmind/cryptids pull request 96</a> (commit <code>2170247</code>, 10 December 2026; merged into their main branch on 11 December 2026, merge commit <code>9bfe470</code>) proves <code>IsHalt target &harr; CollatzHalts next start</code>: the machine halts from blank tape if and only if an explicit map reaches its halting case. We built it with Lean v4.35.0-rc4 on 2026-12-24 (<code>BusyBeaver.M_1RB1LE_0RC0RB_1RD1RF_1LA0LE_0LD0LB_HHH0RD.isHalt_iff_acceleration</code>); it rests only on the axioms propext, Classical.choice, Quot.sound, and its transition table was checked against this machine. This repository has no finished halts-iff map for this machine. Halting itself stays open.</div>
@@ -292,7 +292,7 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
   <span class="eyebrow">Structure</span>
   <h2>A chain of counters</h2>
 <p>The right part of the tape is a chain of counters, each counting the overflows of the one before it; the crossing profile, the number of times the head moves from each cell to the next one (<code>c/cross.c</code>, 10<sup>9</sup> steps, cells -174 to 398), shows them as stretches of constant ratio:</p>
-<div style="overflow-x:auto"><table class="tbl"><tr><th>cells at 10<sup>9</sup> steps</th><th>crossings</th><th>part</th></tr><tr><td>355 to 398</td><td>×1/3 every 4 cells going right (172,414 at 355 … 57,470 at 359 … 1 at 398)</td><td>the <b>odometer</b>, base 3, 4-cell digits (proved)</td></tr><tr><td>319 to 354</td><td>×2 every 6 cells going right (13,xxx at 331-336, 26,xxx at 337-342, 51,7xx at 343-348, 103,4xx at 349-354)</td><td>a binary counter with 6-cell digits (observed)</td></tr><tr><td>302 to 318</td><td>×1/3 every 4 cells going right (370,307 at 302 … 13,730 at 314)</td><td>another base-3 stretch (observed)</td></tr><tr><td>-174 to 302</td><td>up to about 10 million, several bumps</td><td>not decoded</td></tr></table></div>
+<div style="overflow-x:auto"><table class="tbl"><tr><th>cells at 10<sup>9</sup> steps</th><th>crossings</th><th>part</th></tr><tr><td>355 to 398</td><td>×1/3 every 4 cells going right (172,414 at 355 … 57,470 at 359 … 1 at 398)</td><td>the <b>odometer</b>, base 3, 4-cell digits (proved)</td></tr><tr><td>319 to 354</td><td>×2 every 6 cells going right (13,xxx at 331-336, 26,xxx at 337-342, 51,7xx at 343-348, 103,4xx at 349-354)</td><td>a binary counter with 6-cell digits (observed)</td></tr><tr><td>302 to 318</td><td>×1/3 every 4 cells going right (370,307 at 302 … 13,730 at 314)</td><td>another base-3 stretch (observed)</td></tr><tr><td>-174 to 302</td><td>up to about 10 million, several bumps</td><td>the left end and the first part of the word</td></tr></table></div>
 </section>
 <section id="counter">
   <span class="eyebrow">Proved</span>
@@ -307,8 +307,8 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
 <section id="open">
   <span class="eyebrow">Open</span>
   <h2>What is left</h2>
-<ul><li>The rest of the tape (cells -174 to 302 at 10<sup>9</sup>): which counters it holds and how they feed the chain on the right.</li><li>Why C never reads 1 with a 0 to its right.</li></ul>
-<ul><li>Direct C simulation (<code>c/longrun.c</code>): 30,000,000,000 steps, no halt; at the end cells -186 to 512 (699 cells), 302 ones.</li><li>The frame map (<code>py/frames.py</code>, <code>bbtools.listframe</code>) is checked for 10<sup>6</sup> frames in Lean.</li><li>No macro-level accelerator.</li></ul>
+<ul><li>Which words let a round halt, and whether the run ever makes one.</li></ul>
+<ul><li>Direct C simulation (<code>c/longrun.c</code>): 30,000,000,000 steps, no halt; at the end cells -186 to 512 (699 cells), 302 ones.</li><li>The frame map (<code>py/frames.py</code>, <code>bbtools.listframe</code>) is checked for 10<sup>6</sup> frames in Lean.</li><li>The program <code>c/rounds.cpp</code>: 136 rounds, more than 10<sup>22175</sup> steps, no halt.</li></ul>
 </section>
 <section id="shape">
   <span class="eyebrow">First look</span>
@@ -322,7 +322,7 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
 <section id="ledger">
   <span class="eyebrow">What is known</span>
   <h2>Every result, by what it rests on</h2>
-  <div class="col"><p>Status as of 16 November 2026. The same list as the <a href="proof-status.html">proof-status page</a>, built from the same file.</p></div>
+  <div class="col"><p>Status as of 27 December 2026. The same list as the <a href="proof-status.html">proof-status page</a>, built from the same file.</p></div>
   <div class="lfilter" role="group" aria-label="Filter by evidence level">
     <button type="button" data-f="all" aria-pressed="true">All</button>
     <button type="button" data-f="kernel" aria-pressed="false">Kernel</button>
@@ -341,7 +341,11 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
     <div class="litem" data-level="trusted"><div><span class="ev c">Computed</span><div class="w"><code>c/cross.c</code></div></div><div><b>A chain of counters</b><p>The crossing profile at 10<sup>9</sup> steps: ×1/3 every 4 cells going right over 355 to 398 (the odometer), ×2 every 6 cells going right over 319 to 354, ×1/3 every 4 cells over 302 to 318; the cells -174 to 302 show no simple pattern.</p></div></div>
     <div class="litem" data-level="trusted"><div><span class="ev c">Computed</span><div class="w"><code>c/longrun.c</code></div></div><div><b>No halt in the first 30,000,000,000 steps</b><p>The C simulator runs 30,000,000,000 steps from blank tape without a halt; at the end cells -186 to 512 (699 cells), 302 ones.</p></div></div>
     <div class="litem" data-level="trusted"><div><span class="ev c">Computed</span><div class="w"><code>python3 tools/outside/run_maps.py 200 1RB1LE_0RC0RB_1RD1RF_1LA0LE_0LD0LB_---0RD</code></div></div><div><b>No halt in the first 10<sup>222</sup> steps (accelerated run, DeepMind's reduction)</b><p>DeepMind's reduction of this machine (google-deepmind/cryptids, Lean; our plain copy is <code>outside/dm_map.lean</code>), compiled and run by <code>tools/outside/run_maps.py</code> from its start, makes 655,359 macro steps without a halt, in 200 seconds. The largest number in its state then has 225 digits. The tape is as wide as that number up to a factor of 100 (compared in the first 120 states), and the head has visited every written cell, so that is more than 10<sup>222</sup> machine steps. The copy is tested, not proved: its first 500 tapes occur, in order, in the direct run. It says nothing about later steps.</p></div></div>
-    <div class="litem" data-level="open"><div><span class="ev o">Open</span></div><div><b>Does it halt from blank tape?</b><p>Not known. Needed: the rules of the left and middle part of the tape and of how they feed the chain on the right, then why C never reads 1 with a 0 to its right.</p></div></div>
+    <div class="litem" data-level="trusted"><div><span class="ev c">Computed</span><div class="w"><code>py/left.py</code></div></div><div><b>The run is two fixed maps on a word, in turn</b><p>From step 2,064,048 the tape is a fixed left end of 73 cells and a word. In one round the head enters the word once in state D and seven times in state B, in the next round (D, B) four times and then B eight times; each round puts <code>011011</code> in front of the word. The left end does this for every word whose answers to D and B are A and D.</p></div></div>
+    <div class="litem" data-level="trusted"><div><span class="ev c">Computed</span><div class="w"><code>c/rounds.cpp</code></div></div><div><b>No halt in 136 rounds, more than 10<sup>22175</sup> steps</b><p>An exact program applies very many entries at once. It agrees with plain steps on 3,000 random words, 23 halts included, and with the first seven rounds of the run. After 136 rounds the word has 2,206,773 cells and nothing has halted.</p></div></div>
+    <div class="litem" data-level="heuristic"><div><span class="ev h">Heuristic</span><div class="w"><code>README.md</code></div></div><div><b>A halt looks unlikely</b><p>With random digits in the word, a round of the first kind halts in 57 of 16,478 tries at rounds 19 to 27, and in none of 9,300 at rounds 29 to 41. Halts stop as the block of digits at the end of the word gets long, and in the run that block has 14,043 digits at round 133. This is an estimate, not a proof.</p></div></div>
+    <div class="litem" data-level="heuristic"><div><span class="ev h">Heuristic</span><div class="w"><code>py/gain.py</code></div></div><div><b>The visits of a round grow on the way through the word</b><p>Now and then three digits turn into two doubling pieces, and in the tests never back. In 1,600 random words the visits that leave the word were at worst 2<sup>8.3</sup> times fewer than the plain count, whatever the length, and blocks of 192 digits always gained at least 2<sup>150</sup>. In rounds 19 to 99 of the run at least 2<sup>20</sup> visits go past the old end of the word each time. If this holds in every round, the machine never halts. It is not proved. Blocks of random digits that gain nothing get rarer by about a fifth with each digit, but they exist at every length tried up to 35, so a proof has to say something about the digits that the run really makes.</p></div></div>
+    <div class="litem" data-level="open"><div><span class="ev o">Open</span></div><div><b>Does it halt from blank tape?</b><p>Not known. Needed: which words let a round halt, and whether the run ever makes one.</p></div></div>
 </section>
 <section id="check">
   <span class="eyebrow">Check it yourself</span>
@@ -350,7 +354,8 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
 holdouts/1RB1LE_0RC0RB_1RD1RF_1LA0LE_0LD0LB_---0RD/lean/check.sh
 gcc -O2 -o longrun holdouts/1RB1LE_0RC0RB_1RD1RF_1LA0LE_0LD0LB_---0RD/c/longrun.c &amp;&amp; ./longrun 1RB1LE_0RC0RB_1RD1RF_1LA0LE_0LD0LB_---0RD 100000000000
 gcc -O2 -o cross holdouts/1RB1LE_0RC0RB_1RD1RF_1LA0LE_0LD0LB_---0RD/c/cross.c &amp;&amp; ./cross 1RB1LE_0RC0RB_1RD1RF_1LA0LE_0LD0LB_---0RD 1000000000
-gcc -O2 -o vislaws holdouts/1RB1LE_0RC0RB_1RD1RF_1LA0LE_0LD0LB_---0RD/c/vislaws.c &amp;&amp; ./vislaws 1RB1LE_0RC0RB_1RD1RF_1LA0LE_0LD0LB_---0RD 1000000000 R 359 4</code></pre>
+gcc -O2 -o vislaws holdouts/1RB1LE_0RC0RB_1RD1RF_1LA0LE_0LD0LB_---0RD/c/vislaws.c &amp;&amp; ./vislaws 1RB1LE_0RC0RB_1RD1RF_1LA0LE_0LD0LB_---0RD 1000000000 R 359 4
+g++ -O2 -std=c++17 -o rounds holdouts/1RB1LE_0RC0RB_1RD1RF_1LA0LE_0LD0LB_---0RD/c/rounds.cpp -lgmpxx -lgmp -lpthread &amp;&amp; ROUNDS=./rounds python3 holdouts/1RB1LE_0RC0RB_1RD1RF_1LA0LE_0LD0LB_---0RD/py/left.py check 3000</code></pre>
 </section>
 <footer class="foot">
   <p>Built by <code>tools/pages/build_explainer.py</code> from <code>holdouts/1RB1LE_0RC0RB_1RD1RF_1LA0LE_0LD0LB_---0RD/status.json</code>; edit that file and rebuild rather than editing this page.</p>

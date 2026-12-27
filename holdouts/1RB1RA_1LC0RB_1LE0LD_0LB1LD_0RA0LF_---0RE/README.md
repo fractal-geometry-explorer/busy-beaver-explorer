@@ -171,6 +171,13 @@ start, 31,625 right), 29,068 ones.
 - [`pages/holdouts/1RB1RA_1LC0RB_1LE0LD_0LB1LD_0RA0LF_---0RE/explainer.html`](../../pages/holdouts/1RB1RA_1LC0RB_1LE0LD_0LB1LD_0RA0LF_---0RE/explainer.html)
 - [`pages/holdouts/1RB1RA_1LC0RB_1LE0LD_0LB1LD_0RA0LF_---0RE/proof-status.html`](../../pages/holdouts/1RB1RA_1LC0RB_1LE0LD_0LB1LD_0RA0LF_---0RE/proof-status.html)
 
+## A level that halts (27 December 2026)
+
+The counter levels are decoded, for this machine and the two others with its table: the next tail can be computed for a counter of any length. One rare
+outcome, the tail `1001111011110 (111100)^17 1111000111`, leads to a halt (Lean, `native_decide`), and a 38-digit counter that
+produces it is known. With random digits the chance is about 2·10^-9 per level, so the machine probably halts, far beyond any
+computation; this is a model, not a proof. Details and program: [`LEVELS.md`](../1RB0RE_0LC0RF_1LD1LC_1RA0LD_0RD1RE_---0LB/LEVELS.md).
+
 ## Check
 
 ```sh

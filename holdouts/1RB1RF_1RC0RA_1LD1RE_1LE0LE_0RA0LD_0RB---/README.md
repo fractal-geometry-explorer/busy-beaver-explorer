@@ -419,6 +419,102 @@ halts within the round, but 3,021 (1.4%) are outside the bound at the next reset
 place. In the real run that is balanced by later rounds that drop places, and which rounds do so depends on the lowest base-3 digits
 of n. So the missing invariant has to join the size of n, the top digits and the lowest digits of n.
 
+## One inequality that almost carries itself (27 December 2026, second pass)
+
+The section above asks for a property that joins the main sea, the top digits and the widths. This is a candidate.
+Everything here is computed, not proved ([`c/ratio.cpp`](c/ratio.cpp)); the machines stay open.
+
+Call a reset tape *clean* if it is `0 A>(10)^n` and digits on one grid: no skipped cell, no half-done digit, low digit
+`0a`, top digit of value 2. For the digits below the top, with widths w_i and values d_i, put
+
+    V_i = sum of d_j 3^j over j <= i,        S_i = n + sum of w_j 3^j over j < i,
+
+so V_i is the number the counter shows up to place i, and S_i is the main sea plus the gaps below place i, each
+weighted by its place value: about the number of ticks one round can feed into those places. The *ratio* of the tape is
+the largest V_i/S_i over the digits that are not 0.
+
+- *Ratio at most 1 never halts, as far as tested.* 9,673,950 random clean tapes of ratio at most 1 (seas 4 to 5,000
+  pairs, 1 to 11 digits, widths 0 to 30, six in ten drawn to sit just below the bound) were followed for 30 or 60
+  resets. None halts. This contains the tapes with all digits 0 of the section above (ratio 0), so it settles all three
+  machines if it is true for every length.
+- *It almost carries itself.* Of the 112,975,456 clean reset tapes met on the way, 263 have a ratio above 1 (largest
+  1.77): 262 two resets after the start and one three resets after it. Later clean tapes were all back at or below 1.
+  Example: `9: 0a 4a 0c 1a 7a 0c` goes to `17: 0c | 0a 0b 6a 0c` and then to `18: 0a 0c 0c 6a 0c`, ratio 24/18.
+- *The bound is not far from the truth.* In a second test of tapes with ratio up to 1.35, followed for 4 resets, none
+  of 89,516,092 below 1.2 halts; the lowest ratio that halts is 1.2146 (`4: 0a 27b 0a 0c 2a 0b 11a 30c 0c`), 34 halts
+  in all.
+- *The real runs keep it with room to spare.* From the zero tapes `3: 0a 0c` (this machine at step 64) and `6: 0a 0a 0c`
+  (`1RB0RE_1LC1RD_1LD0LD_0RE0LC_1RA1RF_0RA---` at step 192), none of the 100,394 and 100,546 clean tapes in the first
+  300,000 resets is above 1; after the first 100 resets the largest ratios are 0.79 and 0.83.
+
+This differs from the bound "n is at least 2·3^j" above by counting the gaps: a digit far up may be nonzero over a short
+main sea if a wide gap below it fed it. That is why redrawn widths broke the earlier bound and do not break this one.
+
+**Where the inequality comes from.** One round makes it true, whatever the tape was before.
+
+- From random clean tapes of any ratio up to 1,000, no clean tape one reset later is above 1 (two runs, 16 million clean tapes in
+  8 resets). The exceptions are again the ones two resets after the start, and a few after three or four.
+- The reason, read off the rules (not proved): the marker goes through the whole digit list in a round, and every digit it passes
+  is absorbed or becomes a digit 0. What the new list shows was counted by the inner marker while it moved through the
+  leftmost sea, one tick a pair, so it cannot exceed the length of that sea and the gaps it went through.
+
+**The machine cleans up its own tape** ([`c/junk.cpp`](c/junk.cpp)). Of 8,530,700 tapes `0 A>(10)^n` with a completely random tail
+(1 to 40 pieces: digits, seas, loose cells), 3,044,107 halt, and all of them within the first 8 rounds: 2,729,648 in round 1, then
+231,644, 69,908, 10,732, 1,905, 231, 34 and 5. The other 5,486,593 are still running after 40 rounds or 3,000,000 single steps. Late halts
+need long tails. So a halt needs damage that is still being worked off; the runs from blank tape start with none.
+
+**Local patterns.** From round 8 on, 1,453,212 different tapes of such runs were cut into digits with widths 0, 1 and "2 or more". Drawing new tapes
+from the windows of W neighbouring items seen there, and keeping (S_i - V_i)/3^i at least as large as the smallest value seen for
+the same window, 145 of 30,000 tapes halt for W = 3, 18 for W = 4 and 1 for W = 5. All of those looked at have a digit `0a` or `1a` right before a
+skipped cell in the wrong place: allowed behind a tail that starts with `0c |`, fatal in a first stretch such as `0a 1b 0a |`. That is
+a condition for a finite automaton. The set is not closed as it stands: 15 to 25% of the drawn tapes give a tape outside it one round
+later, mostly by a small amount below a bound, since the smallest values seen are not the true minima.
+
+The next section turns this into one set of tapes.
+
+```sh
+g++ -O2 -o ratio holdouts/1RB1RF_1RC0RA_1LD1RE_1LE0LE_0RA0LD_0RB---/c/ratio.cpp
+./ratio 11 420 300 9 1.0 60; ./ratio 12 420 5000 11 1.0 30          # ratio at most 1 (7 minutes each)
+./ratio 13 420 100 8 1.35 4; ./ratio 14 420 2000 10 1.35 4 50       # where halts begin
+./ratio 21 60 100 8 1000 8; ./ratio 22 60 5000 10 1000 8 200        # any ratio
+g++ -O2 -o junk holdouts/1RB1RF_1RC0RA_1LD1RE_1LE0LE_0RA0LD_0RB---/c/junk.cpp
+./junk 1 100 30 8 40; ./junk 2 100 1000 14 40; ./junk 3 100 200 25 40; ./junk 4 100 100000 40 40
+```
+
+(The runs stop after a set time, so a repeat gives slightly different totals.)
+
+## A set of tapes that every member comes back to (27 December 2026, third pass)
+
+Computed, not proved; if it is proved, all three machines never halt. [`c/turnset.cpp`](c/turnset.cpp) defines the set and tests it.
+
+Take the tape whenever E reads a 0 and the cells right of the head are `1` and a clean digit list (seas, digits 0, 1, 2, top digit 2). The set asks
+for three things:
+
+- *Shape.* Left of the head stand seas `(10)^k`, k at least 1, with breaks between them: walls `11`, and the marks `0`, `1`, `011`. A mark comes only
+  behind the first sea or behind a wall. The left side ends in `1`, `11` or `111`. (A few limits on small seas are in the program.)
+- *Parity.* Left of every mark, the number of pairs `10` plus the number of walls is even.
+- *Inequality.* Let D be the sum of the seas from the head back to the first mark, each divided by 3 for every wall between it and the head.
+  For every digit that is not 0, the number the counter shows up to that digit is at most D + 1, D or 0, by the ending `1`, `111` or `11`.
+
+What was tested:
+
+- 32,000,000 random tapes of the set (up to 5 seas of up to 300 pairs on the left, up to 7 digits on the right, two thirds of them filled up
+  to the bound): every one is in the set again without halting, 99.7% of them at the very next digit list and the rest later (at most 543
+  digit lists).
+- The first 400,000 steps of the three starts A, B and D: all 5,164 tapes with a digit list are in the set.
+- 1,076,130 different tapes with a digit list from runs that start with all digits 0: 959 are not in the set.
+- The conditions matter. In earlier versions of the same test, 0 to 2 of 1.5 million tapes halted without the parity rule, and 2 of 36 million with
+  a D that also counts seas beyond the first mark.
+
+To never halt it is enough that every tape of the set comes back to the set, so the set need not be closed step by step. *What is missing*
+is the proof of that return for all lengths. The returns at the next digit list look like local rules of the kind in `lean/TickRule.lean`; the long
+ones run through many digit lists and need an induction.
+
+```sh
+g++ -O2 -o turnset holdouts/1RB1RF_1RC0RA_1LD1RE_1LE0LE_0RA0LD_0RB---/c/turnset.cpp
+./turnset 1 8000000 6; ./turnset 2 8000000 20; ./turnset 3 8000000 60; ./turnset 4 8000000 300    # up to 10 minutes each
+```
+
 ## Pages
 
 - [`pages/holdouts/1RB1RF_1RC0RA_1LD1RE_1LE0LE_0RA0LD_0RB---/explainer.html`](../../pages/holdouts/1RB1RF_1RC0RA_1LD1RE_1LE0LE_0RA0LD_0RB---/explainer.html)

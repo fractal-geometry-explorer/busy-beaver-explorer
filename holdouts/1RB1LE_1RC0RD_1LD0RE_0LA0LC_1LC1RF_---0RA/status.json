@@ -165,6 +165,12 @@
   },
   {
    "level": "trusted",
+   "title": "No halt in the first 1.01&times;10<sup>12</sup> steps (exact macro run, 12-cell blocks)",
+   "text": "The macro simulator <code>tools/msim12/msim.c</code> (blocks of 12 cells, long runs of equal blocks crossed in one go; exact: every macro step is a run of the machine, counted step for step) ran from blank tape to step 1,010,492,846,557 without a halt, in 90 seconds. At this block size it gives the same state, head position and tape as the direct simulator <code>tools/c/tmrun.c</code> after 100,000,001 steps. This is a bounded run and says nothing about later steps.",
+   "where": "<code>python3 tools/msim12/run.py 90 1RB1LE_1RC0RD_1LD0RE_0LA0LC_1LC1RF_---0RA</code>; <code>tools/msim12/results.json</code>"
+  },
+  {
+   "level": "trusted",
    "title": "Frame by frame the twin's run",
    "text": "From step 22.7&middot;10<sup>6</sup> on, each token frame is the frame of <code>1RB0RC_1LC0RE_0LD0LB_1RA1LE_1LB1RF_---0RD</code> with the last two tokens <code>1 0</code> of the right word replaced by <code>0</code>, reached 67 steps earlier, then 77, then 87 after the next resets (each reset here is 10 steps shorter). Checked for 3&middot;10<sup>6</sup> frames across the reset at step 81.58&middot;10<sup>6</sup>, and at every epoch start of the twin's epoch extrapolation.",
    "where": "<code>holdouts/1RB0RC_1LC0RE_0LD0LB_1RA1LE_1LB1RF_---0RD/py/twin.py</code>, <code>py/epochs.py run N twin</code> there"

@@ -186,12 +186,13 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
 <div class="wrap">
 <header class="hero">
   <p class="crumb"><a href="../index.html">Busy Beaver Explorer</a> / holdouts / 1RB1RF_1LC0RB_1RD0LC_1LE1RA_0RC1LB_---1RE / explained</p>
-  <span class="eyebrow">A 6-state Busy Beaver machine · Status as of 14 December 2026.</span>
+  <span class="eyebrow">A 6-state Busy Beaver machine · Status as of 27 December 2026.</span>
   <h1>Does this machine ever halt?</h1>
   <p class="machine-id">1RB1RF_1LC0RB_1RD0LC_1LE1RA_0RC1LB_---1RE</p>
   <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
-  <div class="col"><p class="lede">This machine fills its tape with short blocks of 1s, mostly three or four long, and both ends of the tape grow like the logarithm of the step count, the mark of counters. Its macro rules have not been worked out yet. It has run 10<sup>10</sup> steps without halting.</p></div>
+  <div class="col"><p class="lede">This machine fills its tape with short blocks of 1s, mostly three or four long, and both ends of the tape grow like the logarithm of the step count, the mark of counters. Read as a word of a few letters, the tape changes by 28 small rules in each round. An exact program for these rules finds no halt in more than 10<sup>2814</sup> steps.</p></div>
   <div class="facts">
+    <div class="fact"><span class="ev c">Computed</span><b>10<sup>2814</sup> steps</b><span class="small">No halt in 100,000 rounds of the exact rules.</span></div>
     <div class="fact"><span class="ev c">Computed</span><b>2.89&middot;10<sup>10</sup> steps</b><span class="small">No halt in the run-length accelerator (proved cycle jumps, blocks of 5, a back symbol).</span></div>
     <div class="fact"><span class="ev c">Computed</span><b>10<sup>10</sup> steps</b><span class="small">No halt in the C simulator.</span></div>
     <div class="fact"><span class="ev n">native_decide</span><b>10<sup>7</sup> steps</b><span class="small">No halt, proved in Lean; the first 10,000 by the kernel alone.</span></div>
@@ -208,7 +209,7 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
     <div><span class="ev h">Heuristic</span> evidence and estimates</div>
     <div><span class="ev o">Open</span> not known</div>
   </div>
-  <nav class="toc" aria-label="Sections"><a href="#machine">The machine</a><a href="#run">Watch it run</a><a href="#glance">The run at a glance</a><a href="#tape">Blocks of three and four</a><a href="#halt">Where a halt could happen</a><a href="#later">What is not known</a><a href="#screen">Which family it belongs to</a><a href="#shape">The shape of the run</a><a href="#ledger">What is known</a><a href="#check">Check it</a></nav>
+  <nav class="toc" aria-label="Sections"><a href="#machine">The machine</a><a href="#run">Watch it run</a><a href="#glance">The run at a glance</a><a href="#tape">Blocks of three and four</a><a href="#rounds">The rounds, and how deep the port gets</a><a href="#halt">Where a halt could happen</a><a href="#later">What is not known</a><a href="#screen">Which family it belongs to</a><a href="#shape">The shape of the run</a><a href="#ledger">What is known</a><a href="#check">Check it</a></nav>
 </header>
 <section id="machine">
   <span class="eyebrow">The machine</span>
@@ -293,6 +294,15 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
 <p>The tape is blocks of 1s, mostly <code>1^3</code> on the left and <code>1^3</code> or <code>1^4</code> on the right, separated by gaps of one, two, four or five 0s. For example, at step 920,800,871 the left end reads <code>C&gt;0 0^2 1^3 0^2 1^3 0 1^3 0^2 1^3 0 1^3 0^2 1 0^2 1^3 0 ...</code>, and the right end has long runs <code>(1^4 0)^n</code>.</p>
 <p>Both ends grow like the logarithm of the step count: each new cell at an end costs a roughly constant factor more time, as for a counter. Between two visits to an end many blocks change, so the counter, if it is one, has a more complicated set of digits than binary.</p>
 </section>
+<section id="rounds">
+  <span class="eyebrow"></span>
+  <h2>The rounds, and how deep the port gets</h2>
+<p>At each return to the left end the tape is a word of letters: a doubler <code>D = 1110</code>, a transparent <code>o = 01110</code> and the binary digits <code>000</code> and <code>010</code>, with a few fragments. A plain call passes through <code>o</code> once and through <code>D</code> twice, and it adds one to a digit. Each round is one special call, the <em>port</em>, which rewrites letters on its way. The 28 rules for this are theorems in Coq.</p>
+<p>The left part of the word stops changing. So a program can skip it and work on the last few thousand letters only. In one minute it runs 100,000 rounds, more than 10<sup>2814</sup> steps, without a halt.</p>
+<p><b>A halt needs the port to reach the right end.</b> There sits a binary counter, and the port has to get through all of its digits in one round. The table shows how far it got in the rounds from 201 to 100,000.</p>
+<div style="overflow-x:auto"><table class="tbl"><thead><tr><th>deepest digit used</th><th>rounds</th></tr></thead><tbody><tr><td>0 (did not get in)</td><td>64,503</td></tr><tr><td>1 to 4</td><td>27,017</td></tr><tr><td>5 to 8</td><td>7,217</td></tr><tr><td>9 to 12</td><td>952</td></tr><tr><td>13 to 17</td><td>110</td></tr><tr><td>23</td><td>1</td></tr></tbody></table></div>
+<p>The counter itself has 9,346 digits by then and gains about one every 11 rounds. If each further digit stays about half as likely, the chance of a halt is far below 10<sup>-2000</sup>. This is not a proof: how deep the port gets depends on the digits it meets, and no rule for them is known.</p>
+</section>
 <section id="halt">
   <span class="eyebrow">Halting</span>
   <h2>Where a halt could happen</h2>
@@ -301,7 +311,7 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
 <section id="later">
   <span class="eyebrow">Open</span>
   <h2>What is not known</h2>
-<p>Not known: the digits of the counter (which words play the part of digits), the carry rule, and whether a carry can ever produce <code>1 1 1 F&gt;0</code>.</p>
+<p>The rules of a round are known. Not known is a rule for the digits of the counter at the right end at the moment when the port arrives, so nobody can prove that the port never gets through.</p>
 </section>
 <section id="screen">
   <span class="eyebrow">Family screen, 13 November 2026</span>
@@ -326,7 +336,7 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
 <section id="ledger">
   <span class="eyebrow">What is known</span>
   <h2>Every result, by what it rests on</h2>
-  <div class="col"><p>Status as of 14 December 2026. The same list as the <a href="proof-status.html">proof-status page</a>, built from the same file.</p></div>
+  <div class="col"><p>Status as of 27 December 2026. The same list as the <a href="proof-status.html">proof-status page</a>, built from the same file.</p></div>
   <div class="lfilter" role="group" aria-label="Filter by evidence level">
     <button type="button" data-f="all" aria-pressed="true">All</button>
     <button type="button" data-f="kernel" aria-pressed="false">Kernel</button>
@@ -351,6 +361,8 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
     <div class="litem" data-level="trusted"><div><span class="ev c">Computed</span><div class="w"><code>py/roundmodel/model.py</code>, <code>py/roundmodel/laws.txt</code>, README (The round as a letter system)</div></div><div><b>The round is one port call; 28 laws replay the run</b><p>At each return to the left end the tape is 0inf C&gt; 0 1110 Z and the next one is 0inf C&gt; 0 1110 P(Z), where P(Z) is one call on 110 Z. 28 laws on the letters 1110, 01110, 000, 010 and a few fragments, each a bounded symbolic run, reproduce all 247 rounds to 2&middot;10<sup>10</sup> steps; the law model runs 2,500 rounds without a halt.</p></div></div>
     <div class="litem" data-level="kernel"><div><span class="ev k">Kernel</span><div class="w"><code>busycoq/BinDblRound.v</code> (<code>sh busycoq/check.sh BUSYCOQ</code>, busycoq BB6 1db1e73, Coq 8.20.1)</div></div><div><b>The 28 round laws and the round lemma are Coq theorems</b><p>Each law is a busycoq <code>segRLs</code> (or, at the right end, <code>sideRLs</code>) fact about one call on a word prefix, proved by busycoq's bounded checkers; the lemma <code>round</code> says <code>K Z -&gt;+ K Z'</code> whenever a port call takes Z to Z', with <code>K Z = 0inf C&gt; 0 1110 Z</code>. Closed under the global context. Still needed for a proof: an invariant on the words on which the port never meets <code>0110</code>.</p></div></div>
     <div class="litem" data-level="heuristic"><div><span class="ev h">Heuristic</span><div class="w"><code>py/roundmodel/sat.py</code>, <code>py/roundmodel/endseq.py</code>, <code>py/roundmodel/bwalk.py</code></div></div><div><b>A halt needs a port to meet a damaged doubler at the right end</b><p>Only the port P halts, and only on 0110. A k-gram saturation of the laws (windows up to 6) leaves only meetings at the right end. There the word ends in a binary counter of pure digits that the port nibbles from its low end: in a 1,705-round model run the port never got more than 7 digits into it after round 150, while the counter grew to 160 digits. Keeping it long enough needs a lower bound on the calls that reach it, which depends on the whole middle.</p></div></div>
+    <div class="litem" data-level="trusted"><div><span class="ev c">Computed</span><div class="w"><code>c/rounds.cpp</code>, <code>py/roundmodel/cmp_rounds.py</code></div></div><div><b>No halt in 100,000 rounds, more than 10<sup>2814</sup> steps</b><p>An exact program for the 28 rules runs 100,000 rounds in under a minute. It skips the left part of the word, which no longer changes. The word then has 182,328 letters, 172,774 of them fixed, and 9,346 digits in the counter at the right end. No port event reached the end word after round 102. The program gives the same word as the older model after each of the first 700 rounds, and 181 of these were compared with the machine.</p></div></div>
+    <div class="litem" data-level="heuristic"><div><span class="ev h">Heuristic</span><div class="w"><code>c/rounds.cpp</code></div></div><div><b>The port gets half as often to each further digit</b><p>From round 201 to 100,000 the deepest digit that a port event used in the right-end counter was at most 10 in all but 330 rounds, at most 17 in all but one, and 23 in that one. The counter had 1,963 digits at round 20,000 and 9,346 at round 100,000.</p></div></div>
     <div class="litem" data-level="open"><div><span class="ev o">Open</span></div><div><b>Does it halt from blank tape?</b><p>Not known. The macro configuration family has not been found.</p></div></div>
 </section>
 <section id="check">
@@ -360,7 +372,8 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
 holdouts/1RB1RF_1LC0RB_1RD0LC_1LE1RA_0RC1LB_---1RE/lean/check.sh
 gcc -O2 -o triage tools/c/triage.c &amp;&amp; ./triage 1RB1RF_1LC0RB_1RD0LC_1LE1RA_0RC1LB_---1RE 1000000000
 gcc -O2 -o tmrun tools/c/tmrun.c &amp;&amp; ./tmrun 1RB1RF_1LC0RB_1RD0LC_1LE1RA_0RC1LB_---1RE 10000000000
-cd tools/py &amp;&amp; python3 -m bbtools.ctl 1RB1RF_1LC0RB_1RD0LC_1LE1RA_0RC1LB_---1RE 5</code></pre>
+cd tools/py &amp;&amp; python3 -m bbtools.ctl 1RB1RF_1LC0RB_1RD0LC_1LE1RA_0RC1LB_---1RE 5
+cd holdouts/1RB1RF_1LC0RB_1RD0LC_1LE1RA_0RC1LB_---1RE/c &amp;&amp; g++ -O2 -o rounds rounds.cpp -lgmpxx -lgmp &amp;&amp; ./rounds 100000 20000   # 1 minute</code></pre>
 </section>
 <footer class="foot">
   <p>Built by <code>tools/pages/build_explainer.py</code> from <code>holdouts/1RB1RF_1LC0RB_1RD0LC_1LE1RA_0RC1LB_---1RE/status.json</code>; edit that file and rebuild rather than editing this page.</p>

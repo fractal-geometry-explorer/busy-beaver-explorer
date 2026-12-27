@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "negative",
+ "title": "Why the never-halts proof for 1RB0LC_1RC0RA does not close yet",
+ "text": "For 1RB0LC_1RC0RA_1LD1LA_1RE1LD_---1RF_0RD1RA, a proof that it never halts was reduced to one lemma about trips of the head into a row of blocks. The lemma holds in 72 million tested trips. An induction over the last few blocks cannot prove it: a rare ending really occurs after which the outcome depends on the whole row. The lemma may fail for some very long rows, so a proof has to use which rows the run itself meets. The machine stays open.",
+ "rests": "computation and a paper argument",
+ "machines": [
+  "1RB0LC_1RC0RA_1LD1LA_1RE1LD_---1RF_0RD1RA"
+ ]
+}

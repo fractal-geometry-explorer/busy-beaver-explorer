@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "analysis",
+ "title": "A machine that should halt, but hardly within reach",
+ "text": "1RB0LE_0RC0RD_1LC0RB_0RE1RD_1LF1LE_0LA--- halts exactly when a certain carry is a power of 2 (Lean). New counts say how likely that is. Among 20,000 random starts of the same kind, 3,606 halt, 0.180 per start, where a simple random model expects 0.179. For the real run the same model says that it halts in the end, but the chance grows extremely slowly: 3% up to 10^13 steps of the map, 50% only by 10^37. So far 2.45*10^12 are done. This corrects an earlier estimate, which was far too high. The machine stays open.",
+ "rests": "counts from an exact C program and a random model that fits them; not a proof",
+ "machines": [
+  "1RB0LE_0RC0RD_1LC0RB_0RE1RD_1LF1LE_0LA---"
+ ]
+}

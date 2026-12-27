@@ -2,7 +2,7 @@
 
 bbchallenge id 151599. One of the six-state holdouts whose halting from blank tape is open. (group G07).
 Family: **two-symbol-pair rewriting system (three states D, E, B on bits) driven by a zig-zag over a block**.
-Decision: **open** (no halt in 3·10^7 rounds = 8.39·10^15 steps; the evidence points to an invariant, not found yet).
+Decision: **open** (it halts only if the block runs out, Lean; no halt in 3·10^8 rounds).
 
 | state | read 0 | read 1 |
 |---|---|---|
@@ -155,9 +155,52 @@ g++ -O2 -std=c++17 -o /tmp/fallsearch fallsearch.cpp
 /tmp/fallsearch 25000000 200 6 0.1 < /tmp/t5.txt                                      # a fall of 5: minutes, 6 GB
 ```
 
+## Falls on tape the machine has written itself (27 December 2026)
+
+The tapes of the section above were built by hand, and the machine could not have written them: run backwards, the
+region of 184 pairs has no earlier round at all, and the one of 63 pairs has only one. So the question was whether tape
+written by the machine is better. It is, but only by a factor.
+
+**What the machine writes.** Every new pair starts as a 1 and is changed only by visits, so a region is a row of 1s
+after some list of visits. At a cut between two pairs the list has to be one that the left side can answer and one that
+the right side can produce. Asking for both gives closed sets without a halt from m = 5 on (m - 1 visits remembered,
+`region/past.py patterns`), and they are close to the truth: 4, 8, 15, 26, 47, 87, 151 patterns of 1 to 7 visits, where
+20,000 real rounds show 4, 8, 15, 26, 47, 85, 144. With m up to 13 they still allow eight losses in a row.
+
+**A past does not prevent a fall.** With the right part of the tape run backwards, `region/fallsearch.cpp` finds
+tapes that lose four in a row after 1, 2, 3, 4, 5, 7, 8 and 9 given earlier rounds. Two were run on the machine
+(`region/past.py chain`), for example block lengths 11, 13, 13, 14, 15, 14, 15, 15, 16, 17, then 16, 15, 14, 13.
+
+**How often.**
+
+| start | rounds or tapes | three losses in a row | four in a row |
+|---|---|---|---|
+| uniformly random tape, first rounds | 807,874,560 tapes | 5,425,255 | 192 |
+| blank tape (from round 1,000) | 300,000,000 rounds | 758,346 | 0 |
+| three random tapes of 6,000 pairs, long runs | 630,000,000 rounds | 1,593,053 | 1 |
+
+The one case is at round 2,582,858 after a random start (seed 3), in a round that read 67 pairs of a region of two
+million, so on tape written by the machine. That run has settled to the statistics of the real one: 0.29 words a round,
+and in 200,000 pairs the same 62 of 64 words of 6 bits (`100010` and `101010` missing).
+
+**What it means.** No property that all such tapes share can limit a fall to 3 in a row, and nothing suggests a limit
+at a larger number. Long falls look very rare (four in a row about once in 10^9 rounds) rather than impossible, while
+the block grows by 0.29 words a round. So the open condition has the shape of the probabilistic cryptids: practically
+certain, with no known method of proof. A proof would have to use the start from the blank tape.
+
+```sh
+cd holdouts/1RB1RE_1RC0LD_1LB---_1RA1LD_1RA0RF_1RE0LC/region
+python3 past.py patterns && python3 past.py chain                                     # 2 s
+gcc -O2 -o /tmp/psim ../c/psim.c && /tmp/psim 1000 1 /tmp/L1e3.txt > /dev/null
+gcc -O2 -o /tmp/fastround fastround.c && /tmp/fastround /tmp/L1e3.txt 300000000 -2    # 20 minutes, 270 MB
+python3 past.py start 3 > /tmp/s3.txt && /tmp/fastround /tmp/s3.txt 2600000 -2        # 10 s: four in a row
+g++ -O3 -march=native -o /tmp/fallrate fallrate.cpp && /tmp/fallrate 1 280            # 5 minutes, 50 of 2*10^8 tapes
+python3 past.py targets 3 > /tmp/p3.txt && /tmp/fallsearch 3000000 250 6 0.1 < /tmp/p3.txt    # 1 minute
+```
+
 ## Next steps
 
-* The block: use the words the run itself writes (they avoid `100010` and `101010`, for example) to exclude long falls.
+* The block: no local rule can do it (section above). Low priority unless the start from the blank tape gives a handle.
 * (Done by the round lemma.) Find the language of the words right of the head. They are built by only two processes: D moving left turns
   `0 1^m` (m ≥ 1) into `a a 1^(m-1)`, and E's returns (`<D a a`, `<D 1 b`, `<D 1 0`). The halt needs
   `0 1 1 <D` in front of `0` or `b` with no `b` to eat the two a's (`E> b a -> <D 1 b`), so the invariant has to say

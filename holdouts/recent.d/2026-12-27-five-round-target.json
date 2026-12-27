@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "structure",
+ "title": "Five rounds, not four, are the statement to prove",
+ "text": "1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC0LF_0LC--- never halts if no word of its round map breaks down after a fixed number of rounds. The four-round version looked safe, because short words get only 45/64 of the way. Long repeating words get much further: one of 977 tokens reaches 0.963. After five rounds nothing found gets past one half. Every repeating pattern of up to 20 tokens was tried: in round five a copy loses at most a quarter of what it lost before. The machine and its three sisters with the same table stay open.",
+ "rests": "computed (a search)",
+ "machines": [
+  "1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC0LF_0LC---"
+ ]
+}

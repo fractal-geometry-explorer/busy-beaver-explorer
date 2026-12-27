@@ -463,6 +463,84 @@ tokens dies after three rounds either (`all L`, exhaustive), and no run of the s
 
 Read "three-round" as "four-round", and Im³ as Im⁴, in what follows and in the attempt above.
 
+**All start words at once (27 December 2026): the four-round statement is still open, and 45/64 is not the limit.**
+`c/cascade.cpp` reads a start word token by token and follows all its rounds together. What can still happen depends only
+on two counts, one mode bit and a few pending cells per round, so finitely many states cover start words of every length
+as long as the counts stay below a limit.
+
+- *It is much stronger than the older searches.* It finds breakdowns after one, two and three rounds in seconds, among them
+  `VQVQVVQVQVKVKVKVKVQVQVVKQVVQVQQVQVQVKVKVQV` (42 tokens, three rounds).
+- *After four rounds it finds none.* The search is complete (57,235,992 states) for all start words, of any length, with C-counts below
+  49 in the first five rounds, D-counts below 1,026 in the fifth and below 258 in the first four. For three rounds, limits of
+  13, 65, 258 and 258 are enough to find a breakdown.
+- *The value 45/64 above was only where the annealing got stuck.* This word of 109 tokens has δ_end = 0.8229 after four rounds:
+  `VVKQVQVVQVQVQVQVVQVKKVQVQVQVQVVVKQVQVVQVQVQVQKKKVKVQVQVQVQVQVVVKQVQVVQQQVKVKVKVKVVKVQKVKVKVKVKVKVQVVQVQVQVQVV`.
+  So there is no sign of a fixed margin that a proof could aim at.
+- *What the complete search shows instead.* Once the D-count x of the fifth round has reached 8, its C-count n is never below 3
+  (a breakdown needs 0), and at n = 3 or 4 the next token is never K-like, the only kind that lowers n there. For three rounds the same
+  holds as long as the limit on n is at most 10, and fails at 11. So this may be a true barrier or only one that needs larger counts.
+- *A finite proof was tried and not reached.* `cascade digits` keeps large counts only modulo a power of 2, which covers all start words.
+  Without a false breakdown and without FULL it would prove the statement. Coarse settings give false breakdowns. Modulo 32 in every round
+  gave none in 40 million states, but the search was far from finished.
+
+      g++ -O3 -std=c++20 -o cascade c/cascade.cpp
+      ./cascade beam 3 20000 60 1                  # a breakdown after three rounds, in seconds
+      ./cascade all 4 49 49 1026 258 7e7           # four rounds: complete, none (35 s, 5 GB)
+      ./cascade digits 4 32 4e7                    # the attempt at a finite proof
+
+**Long words use up the margin after four rounds (27 December 2026).** The value 45/64 belongs to short words. Long
+words of the form a xⁿ b come much closer to 1. The word
+
+    VVVVQVVQ (VQVQVQVVVVVVVQVKKKKKKKVQVQVQVQVQ)^30 VVKQVVVKV        (977 tokens)
+
+has δ_end = 0.984, 0.987, 0.966, 0.992, **0.963** at rounds 0 to 4, then 0.014 at round 5 and at most 0.007 in the
+four rounds after that.
+
+- *Why length matters.* In a stretch without gains the losses of the repeats add up: every copy of x at the same
+  height loses the same amount. A pattern can lose as much per copy at round 4 as it ever did before (the best
+  ratio found is 0.997), so a word that comes close to 1 at rounds 0 to 3 can also do so at round 4.
+- *What this does to the four-round statement.* No word was found that breaks down after four rounds, so it still
+  stands. But it has no visible margin, and a proof by a bound like δ_end ≤ 1 − c needs c < 0.037.
+- *The five-round statement keeps its margin.* The best pattern found loses at round 5 a quarter of its largest
+  earlier loss per copy, at round 6 less than 1/140. The largest δ_end found after five rounds is still 1/2,
+  also with long words, and 0.29 after six. So the better target is: *if next^5(w) is defined, then δ_end ≤ 1/2 at
+  the round after it.* It settles the four machines in the same way, since rounds 0 to 61 are computed.
+
+All of this is a search (computed), not a proof. The pieces without a gain do not become simpler with the rounds:
+in 250 random words followed for 12 rounds, every round has some 140 to 300 different ones, up to about 28 tokens long.
+A proof has to bound their losses, not list them.
+
+    ./late_death repeat 4 60 1 40 VQVQVVVVQVKKKKVQVQVQVQVQ    # 0.96 after four rounds, in a minute
+    ./late_death repeat 5 60 1 40 VQVQVKVVQVKVQVQK            # 0.5 after five rounds
+    ./late_death repeat 3 100 1 30                            # finds breakdowns after three rounds
+
+**Every repeating pattern of up to 20 tokens (27 December 2026).** A long word can only collect losses without limit in a
+stretch without gains, because every gain makes the later losses 8 times smaller. So take a balanced pattern x (as
+many V as K and Q, never below its start), repeat it, and measure what one copy loses in each round. All patterns
+were tried (computed, `patterns L`):
+
+| tokens in x | round 1 | round 2 | round 3 | round 4 | round 5 | round 6 | rounds 7, 8 |
+|---|---|---|---|---|---|---|---|
+| 14 | 1,508 | 458 | 198 | 62 | 0 | 0 | 0 |
+| 16 | 5,434 | 1,313 | 453 | 138 | 22 | 4 | 0 |
+| 18 | 19,889 | 3,587 | 1,042 | 279 | 7 | 1 | 0 |
+| 20 | 74,863 | 10,711 | 2,484 | 608 | 49 | 0 | 0 |
+| largest loss, against the largest earlier one | 2.04 | 1.04 | 1.04 | 1.00 | **0.25** | 0.06 | – |
+
+The table counts the patterns that still lose something in that round, out of 4,862·2^9 = 2,489,344 at 18 tokens and
+17,199,104 at 20. The extreme value 0.25 belongs to `VQVQVKVVQVKVQVQK` and a few relatives of 16 tokens; at 18 and 20 tokens it is 0.13. The
+annealing over longer patterns found nothing above 0.25 either.
+
+So the target splits in two. *Repeats:* a pattern without a gain loses at round 5 at most 1/4 of what it lost in one
+of the rounds before. *The rest:* what gains and the ends of a word add stays below the other 3/4. The first part is
+linear in the number of copies, so it could be proved by induction over the word. Neither part is proved.
+
+A small exact fact that helps: a run of K and Q tokens between two Vs has no gain exactly when all of them after the
+first are K-like. (If a later one is Q-like and answers B, the token before it gains. If it answers A, the token after it
+answers B, and it gains itself.)
+
+    for p in 0 1 2 3; do ./late_death patterns 18 $p 4 & done; wait    # 20 seconds on 4 cores; add the counts, take the largest ratio
+
 What a proof needs is still the tree-automaton description proposed above: Im³ described by the subtree registers
 g and γ mod 2^k with bounded attributes, together with a bound of the form inner + descent < 1 on that description.
 
@@ -534,7 +612,10 @@ Open.
 - `py/qweight.py law N` / `random N` / `images L` / `orbits N R`: the Q-weight law, the survival test W_K + P < 1, and which round words die.
 - `py/descent_weights.py L` / `py/descent_gmax.py L`: Ψ, P and δ_end by depth; the largest subtree register g on images and on the run.
 - `py/descent_stats.py L` / `py/descent_factors.py L k SEED N`: δ_end by depth and by number of gains; the factor-language test.
-- `c/late_death.cpp`: `follow WORD`, `all L`, `search D SECONDS SEED MAXLEN ITER`: aimed search for words that die late.
+- `c/cascade.cpp`: `all` / `beam` / `digits`: breakdowns after D rounds over all start words at once.
+- `c/late_death.cpp`: `follow WORD`, `all L`, `search D SECONDS SEED MAXLEN ITER`: aimed search for words that die late;
+  `repeat D SECONDS SEED MAXREP [X]`: the same for long words a xⁿ b;
+  `patterns L [PART PARTS]`: the loss per copy, by round, of every repeating pattern of L tokens.
 - `py/descent.py exhaustive L D` / `random N LMAX R SEED` / `hill D RESTARTS SEED`: at which round after an arbitrary start word a death can happen (0, 1 or 2 so far).
 - `py/potential.py rounds N` / `random N` / `laws N` / `margin N` / `structure N` / `psi N`: the potential σ and the sum Λ on the round words, the claim
   "Λ < 2 gives a next round" on random words, the token and height laws of the map, the survival margin, the subtree laws of the two registers, and the monotonicity of the inner weight Ψ.
@@ -548,8 +629,8 @@ The round is proved in Lean for every word (`round_step`), so non-halting is now
 (`nonhalt_of_rounds`). By the potential above, it is enough that every round word is balanced, starts with V and
 has Λ(u) < 2. Left:
 
-0. (14 December, corrected 25 December) Prove the four-round descent above (three rounds are not enough): find the defect a dying word must have, and show that it
-   cannot survive three preimages. That alone closes this machine and its three siblings.
+0. (14 December, corrected 25 and 27 December) Prove the five-round descent above (three rounds are not enough, four leave no margin): find the defect a dying word must have, and show that it
+   cannot survive that many preimages. That alone closes this machine and its three siblings.
 1. A set of words that the round map keeps, inside {balanced, starts with V, Λ < 2}. The run suggests a frozen head
    `V^a s V^8 s V^9 s V^15 ...` (s alternating K and Q, a growing by one every two rounds), with the rest of the
    path far above height a and a straight final descent. Random words of the plain shape are not kept, so the set

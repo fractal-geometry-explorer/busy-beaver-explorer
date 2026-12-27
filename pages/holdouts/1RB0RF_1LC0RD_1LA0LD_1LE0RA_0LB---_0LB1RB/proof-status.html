@@ -83,7 +83,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB0RF_1LC0RD_1LA0LD_1LE0RA_0LB---_0LB1RB</p>
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.</p>
-    <p class="asof">Status as of 25 December 2026.</p>
+    <p class="asof">Status as of 27 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
@@ -129,6 +129,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>The shift rules of a sweep</h3>
         <p>Going right, F turns each word x = 10111110 into y = 10011001 (26 steps a word, <code>right_pass</code>); going left, B turns them back (20 steps a word, <code>left_pass</code>); at the left end A starts the next pass over the leading segment (<code>left_end</code>). For every n and every tape around.</p>
         <p class="where"><code>lean/Rules.lean</code> (from <code>py/rules.py</code>)</p>
+      </div>
+      <div class="card">
+        <h3>The rule table of a bounce, for all sizes</h3>
+        <p>One bounce goes left over the wall once, turns round and comes back. The merge, the shift, the push, the marker step, the flip, the left bounce at a marker, the end step and the turn are proved for walls of any length and values of any size, with any tape left of the turning point. A bounce by one of these rules never halts. Not proved: that the real run only meets walls these rules cover. The table is this machine's in a mirror, with other names of the states; the added rule, a flip at a block <code>[4k]</code> inside the wall, is <code>ret_flip_inner</code>.</p>
+        <p class="where"><code>holdouts/1RB0LE_0RC---_1RD0LA_1RE0RA_1LC0LF_0RC1LC/lean/Table.lean</code> (<code>merge_row</code>, <code>shift_row</code>, <code>marker_row</code>, <code>flip_row</code>, <code>left_bounce_row</code>, <code>ret_push</code>, <code>ret_at_marker</code>, <code>ret_bare</code>); compared with the machine by <code>py/check_table.py</code></p>
       </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>

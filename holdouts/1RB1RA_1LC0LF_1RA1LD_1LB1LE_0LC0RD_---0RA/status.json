@@ -13,7 +13,7 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 24 November 2026.",
+ "asof": "Status as of 27 December 2026.",
  "verdict": [
   "<b>The question is open.</b> The behaviour is decoded completely: during a visit of the left end the tape is a stack of frames (a block of 1s and a block of 0s each) and a word over the tokens <code>110</code> and <code>111</code>, and twelve transitions on these reproduce the run from blank tape step for step (that the machine follows them is proved in Lean). One of them is the halt. It can only happen in the cascade that follows a visit reaching the right end of the tape, and there it looks like a matter of chance: random words halt at a few in a thousand such visits, and the run has had 31 of them in its first 2,097,152 visits (1.3&middot;10<sup>13</sup> steps) without halting. The earlier conjecture that every word over the two tokens leads to such a word again is false: a word of 19 tokens halts (Lean)."
  ],
@@ -234,6 +234,12 @@
    "title": "The reduction also decides 1RB0RF_1LC1RD_1LA1LC_1RA1RE_0RB0LD_---0LC",
    "text": "<a href=\"../1RB0RF_1LC1RD_1LA1LC_1RA1RE_0RB0LD_---0LC/explainer.html\"><code>1RB0RF_1LC1RD_1LA1LC_1RA1RE_0RB0LD_---0LC</code></a> is this table started in another state: its sibling started in B reaches the model state CALL(3, &epsilon;) after four steps, and the reduction here holds from any such state, so that machine halts iff the same map halts from there (<code>halts_iff_from</code>).",
    "where": "<code>lean/Sibling.lean</code>"
+  },
+  {
+   "level": "kernel",
+   "title": "A halt needs one of a few rare moves first",
+   "text": "Before a halt the machine must make a single 1 between blanks while more than one 1 stands directly left of the head, or read a run of exactly three ones as 0 1 1 1 0. (Stated for the table of 1RB0RF_1LC1RD_1LA1LC_1RA1RE_0RB0LD_---0LC, which is this one mirrored with the states renamed.)",
+   "where": "<code>holdouts/1RB0RF_1LC1RD_1LA1LC_1RA1RE_0RB0LD_---0LC/lean/Three.lean</code>, <code>halt_needs_risky_C</code>"
   },
   {
    "level": "trusted",

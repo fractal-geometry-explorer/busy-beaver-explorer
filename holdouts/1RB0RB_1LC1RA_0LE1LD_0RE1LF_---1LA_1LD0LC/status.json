@@ -89,6 +89,12 @@
    "where": "<code>g++ -O2 -o rleaccel tools/c/rleaccel.cpp && ./rleaccel 1RB0RB_1LC1RA_0LE1LD_0RE1LF_---1LA_1LD0LC 2b 575000000</code>"
   },
   {
+   "level": "trusted",
+   "title": "No halt in the first 2.42&times;10<sup>18</sup> steps (exact macro run, 12-cell blocks)",
+   "text": "The macro simulator <code>tools/msim12/msim.c</code> (blocks of 12 cells, long runs of equal blocks crossed in one go; exact: every macro step is a run of the machine, counted step for step) ran from blank tape to step 2,417,588,270,371,797,600 without a halt, in 90 seconds. At this block size it gives the same state, head position and tape as the direct simulator <code>tools/c/tmrun.c</code> after 100,003,452 steps. This is a bounded run and says nothing about later steps.",
+   "where": "<code>python3 tools/msim12/run.py 90 1RB0RB_1LC1RA_0LE1LD_0RE1LF_---1LA_1LD0LC</code>; <code>tools/msim12/results.json</code>"
+  },
+  {
    "level": "heuristic",
    "title": "Halting needs the left end",
    "text": "At every excursion start in the first 3·10<sup>6</sup> steps the 0s inside the tape are single, so the halting patterns can only form at the leftmost block.",

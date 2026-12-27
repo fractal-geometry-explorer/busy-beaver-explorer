@@ -152,6 +152,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>holdouts/1RB0RF_1LC1RA_0RD0LC_1LB1RE_---0RA_1RC1RA/c/mrun.c</code></p>
       </div>
       <div class="card">
+        <h3>No halt in the first 4.13&times;10<sup>14</sup> steps (exact macro run, 12-cell blocks)</h3>
+        <p>The macro simulator <code>tools/msim12/msim.c</code> (blocks of 12 cells, long runs of equal blocks crossed in one go; exact: every macro step is a run of the machine, counted step for step) ran from blank tape to step 413,397,352,967,016 without a halt, in 90 seconds. At this block size it gives the same state, head position and tape as the direct simulator <code>tools/c/tmrun.c</code> after 100,000,294 steps. This is a bounded run and says nothing about later steps.</p>
+        <p class="where"><code>python3 tools/msim12/run.py 90 1RB0RF_1LC1RA_0RD0LC_1LB1RE_---0RA_1RC1RA</code>; <code>tools/msim12/results.json</code></p>
+      </div>
+      <div class="card">
         <h3>The halting state, seen from the run</h3>
         <p>In the first 10<sup>8</sup> steps state E was entered 58,016 times, always reading a 1 (E0 halts); 57,572 of those times the head was at least 7 cells from both ends of the tape.</p>
         <p class="where"><code>c/sstat.c</code></p>

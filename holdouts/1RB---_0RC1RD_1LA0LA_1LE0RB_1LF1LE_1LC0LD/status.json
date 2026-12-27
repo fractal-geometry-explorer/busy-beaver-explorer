@@ -12,20 +12,21 @@
  ],
  "asof": "Status as of 27 December 2026.",
  "verdict": [
-  "<b>The question is open.</b> Lean (kernel) proves that this machine never halts if the Pascal table's list program never fails from <code>EO [b, a, b, a] none 0</code>, a list state of its own (<code>lean/NoBreakC.lean</code>: the slow twin's no-break argument carried over to this start). Between visits of the head the tape is a word over the two letters <code>1</code> and <code>10</code> (no two 0s side by side). Each sweep acts on it like one generation of a cellular automaton whose patterns look random. The run proceeds in waves: a chaotic region spreads from the left end across the whole tape and freezes behind a slower front; each wave starts with three quick bursts of growth at the left end. Successive waves take about 3.06 times longer. The bbchallenge wiki lists it as \"chaotic 1dCA in bell\"; the same table started in states C, D, E, F is four other holdouts."
+  "<b>The question is open.</b> Lean (kernel) proves that this machine never halts if the Pascal table's list program never fails from <code>EO [b, a, b, a] none 0</code>, a list state of its own (<code>lean/NoBreakC.lean</code>: the slow twin's no-break argument carried over to this start). Between visits of the head the tape is a word over the two letters <code>1</code> and <code>10</code> (no two 0s side by side). Each sweep acts on it like one generation of a cellular automaton whose patterns look random. The run proceeds in waves: a chaotic region spreads from the left end across the whole tape and freezes behind a slower front; each wave starts with three quick bursts of growth at the left end. Successive waves take about 3.06 times longer. The bbchallenge wiki lists it as \"chaotic 1dCA in bell\"; the same table started in states C, D, E, F is four other holdouts.",
+  "<b>A model of the near end shows no halt.</b> The letters nearest the head can be followed on their own from stage to stage (<code>nearend.cpp</code>). They reproduce every recorded event of the exact run and then repeat for ever with a period of 17 stages, the cycle of the Pascal machine <code>1RB0RE_0RC---_1LD1LE_1LE1LD_1RF0LC_1RA1RF</code>, in which nothing goes wrong. This is a model, not a proof."
  ],
  "halting_odds": {
-  "asof": "8 December 2026",
+  "asof": "27 December 2026",
   "log10_p_ever": null,
-  "p_ever": "about 1 if each wave has a fixed chance; that chance is unknown",
-  "p_hunt": "unknown",
-  "outlook": "unknown",
-  "route": "model",
-  "target": "coin",
-  "model": "A chaotic one-dimensional automaton spreads over the tape in waves 3.06 times longer each; a halt (A reading 1) needs the right content at the left end at the end of a wave. A fixed chance p per wave would mean a halt after about 1/p waves, but no p has been measured and it may be 0.",
-  "proof": "If the model is right the machine halts, so no non-halting proof exists, and the halt is far beyond any computation.",
-  "basis": "status claim 'Halting looks like a matter of chance'; same table as 1RB0LF_1RC1RB_1RD0RA_1RE0RE_1LF---_0LD1LA (Pascal list program); lean/NoBreakC.lean reduces halting to the list orbit from EO [b, a, b, a] none 0 (kernel)",
-  "confidence": "low"
+  "p_ever": "no halt in the near-end orbit (deterministic model, period 17 epochs)",
+  "p_hunt": "about 0: the model has no halt",
+  "outlook": "unlikely",
+  "route": "proof",
+  "target": "word",
+  "model": "This machine follows the list program of 1RB0RE_0RC---_1LD1LE_1LE1LD_1RF0LC_1RA1RF (one direction proved in Lean: it never halts if the list program never fails from its start). The near-end orbit of its start reproduces 36 of 36 events of the exact run (3e7 list steps) and then repeats with period 17 epochs without a failure; it is the cycle of 1RB0RE_0RC---_1LD1LE_1LE1LD_1RF0LC_1RA1RF itself.",
+  "proof": "As for 1RB0RE_0RC---_1LD1LE_1LE1LD_1RF0LC_1RA1RF: that the far part's traces near the head die out is a chance-like event of data in every epoch, observed and not proved; no known method proves it.",
+  "basis": "README, 'The near-end orbit' (c/nearend.cpp of 1RB0RE_0RC---_1LD1LE_1LE1LD_1RF0LC_1RA1RF, py/nearend_twins.py of 1RB1RA_1RC0RF_1RD0RD_1LE---_0LC1LF_1RA0LE), 27 December 2026; lean/NoBreakC.lean reduces non-halting to the list orbit from EO [b, a, b, a] none 0 (kernel)",
+  "confidence": "medium"
  },
  "claims": [
   {
@@ -91,7 +92,7 @@
   {
    "level": "heuristic",
    "title": "Halting looks like a matter of chance",
-   "text": "Each wave ends with the chaotic content reaching the left end, where a halt (A reading 1) could happen. If the content arriving there were random with a fixed small chance p per wave of being a halting one, the machine would halt after about 1/p waves, i.e. after roughly 3.06<sup>1/p</sup> steps: a halt would be likely eventually but unobservably late. Whether any reachable left-end content halts is not known.",
+   "text": "Each wave ends with the chaotic content reaching the left end, where a halt (A reading 1) could happen. If the content arriving there were random with a fixed small chance p per wave of being a halting one, the machine would halt after about 1/p waves, i.e. after roughly 3.06<sup>1/p</sup> steps: a halt would be likely eventually but unobservably late. Whether any reachable left-end content halts is not known. (27 December 2026: the letters near the head do not behave like chance after all; see the claim on the near end.)",
    "where": "reasoning from the wave structure"
   },
   {
@@ -117,6 +118,12 @@
    "title": "One bounce is one row of Pascal's triangle mod 2 (Lean)",
    "text": "This table is the table of the slow Pascal twin 1RB0RE_1RC0RC_1LD---_0LB1LE_1RF0LD_1RA1RF with the states renamed (or read in a mirror; <code>is_map</code>). Its proof that one bounce turns the zone of 4-cell letters u = <code>1110</code>, v = <code>1111</code> into the next row of Pascal's triangle mod 2 (<code>lean/Bounce.lean</code> there, copied into <code>lean/P121862/</code>) holds for any zone and surrounding tape, so it holds here: the rule the CA fit found in the bell. The inner wall, frozen blocks and right end are not covered.",
    "where": "<code>bounce</code>, <code>bounces</code>, <code>lean/TwinBounce.lean</code>"
+  },
+  {
+   "level": "heuristic",
+   "title": "The near end repeats with period 17 and never halts",
+   "text": "Keeping only the letters nearest the head from epoch end to epoch end gives a deterministic orbit. It agrees with all 36 recorded events of the exact run (3&middot;10<sup>7</sup> list steps) in order, kind and the 16 nearest letters, and then repeats with period 17 epochs, without a failure. The cycle is that of 1RB0RE_0RC---_1LD1LE_1LE1LD_1RF0LC_1RA1RF. That the rest of the zone does not matter is observed, not proved.",
+   "where": "<code>py/nearend_twins.py</code> in the folder of 1RB1RA_1RC0RF_1RD0RD_1LE---_0LC1LF_1RA0LE, <code>c/nearend.cpp</code> of 1RB0RE_0RC---_1LD1LE_1LE1LD_1RF0LC_1RA1RF"
   },
   {
    "level": "open",

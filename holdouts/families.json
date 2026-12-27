@@ -1461,7 +1461,7 @@
      "pr": [],
      "map": false,
      "dm": "reduction",
-     "route": "model",
+     "route": "proof",
      "tier": "",
      "threads": []
     },
@@ -1575,7 +1575,7 @@
      "pr": [],
      "map": false,
      "dm": "",
-     "route": "model",
+     "route": "proof",
      "tier": "",
      "threads": []
     },
@@ -3739,7 +3739,7 @@
      "pr": [],
      "map": false,
      "dm": "map",
-     "route": "decode",
+     "route": "proof",
      "tier": "",
      "threads": []
     },
@@ -4338,7 +4338,7 @@
      "pr": [],
      "map": false,
      "dm": "",
-     "route": "model",
+     "route": "neither",
      "tier": "",
      "threads": []
     },
@@ -4514,7 +4514,7 @@
      "pr": [],
      "map": false,
      "dm": "",
-     "route": "decode",
+     "route": "neither",
      "tier": "",
      "threads": []
     },
@@ -4708,7 +4708,7 @@
      "pr": [],
      "map": false,
      "dm": "",
-     "route": "decode",
+     "route": "neither",
      "tier": "",
      "threads": []
     },
@@ -6430,11 +6430,9 @@
      "pr": [],
      "map": false,
      "dm": "",
-     "route": "decode",
+     "route": "model",
      "tier": "nearly",
-     "threads": [
-      "Decode deep tapes of G11 and G12 machines"
-     ]
+     "threads": []
     }
    ]
   },

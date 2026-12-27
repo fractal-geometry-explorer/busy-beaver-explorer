@@ -83,15 +83,15 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB1LE_0RC0RB_1RD1RF_1LA0LE_0LD0LB_---0RD</p>
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.</p>
-    <p>The right part of the tape is a chain of counters, each counting the carries of the one before: a base-3 stretch, a binary counter with 6-cell digits, and at the right end a base-3 odometer with 4-cell digits whose law is proved in Lean for every size. The rest of the tape, of copies of <code>110</code> separated by <code>0</code>, <code>000</code> or <code>100</code>, is not decoded.</p>
-    <p class="asof">Status as of 16 November 2026.</p>
+    <p>After about two million steps the tape is a fixed left end and a long word on its right. The left end repeats two fixed patterns of visits to the word, so the run is two maps on a word applied in turn. The word is built from the digits of base-3 counters and from pieces that double the number of visits; at the far right it is a base-3 odometer whose law is proved in Lean for every size.</p>
+    <p class="asof">Status as of 27 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
-      <p><b>The question is open.</b> No halt in 30,000,000,000 steps of the C simulator; Lean proves no halt in the first 10<sup>7</sup> steps (<code>native_decide</code>), the run-length frame map for 10<sup>6</sup> frames, and the law of the odometer at the right end for every size.</p>
-      <p><b>Where a halt would come from.</b> Only F0 halts and F is entered only from C reading 1 (<code>1RF</code>), millions of times (5,555,291 in 10<sup>8</sup> steps), always onto a 1.</p>
-      <p><b>What is missing.</b> The left and middle part of the tape, and an invariant explaining why C never reads 1 with a 0 to its right.</p>
+      <p><b>The question is open, and a halt looks unlikely.</b> The run is two fixed maps on a word, applied in turn. No halt in 136 rounds, more than 10<sup>22175</sup> steps.</p>
+      <p><b>Where a halt would come from.</b> Inside the word, when the visits of a round run out at a place where the word is out of step. With random digits this happens now and then in early rounds and no longer in rounds 29 to 41.</p>
+      <p><b>What is missing.</b> A reason why the digits that the run makes are never the rare bad ones that let a round's visits run out near the end of the word.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -174,14 +174,35 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>DeepMind's reduction of this machine (google-deepmind/cryptids, Lean; our plain copy is <code>outside/dm_map.lean</code>), compiled and run by <code>tools/outside/run_maps.py</code> from its start, makes 655,359 macro steps without a halt, in 200 seconds. The largest number in its state then has 225 digits. The tape is as wide as that number up to a factor of 100 (compared in the first 120 states), and the head has visited every written cell, so that is more than 10<sup>222</sup> machine steps. The copy is tested, not proved: its first 500 tapes occur, in order, in the direct run. It says nothing about later steps.</p>
         <p class="where"><code>python3 tools/outside/run_maps.py 200 1RB1LE_0RC0RB_1RD1RF_1LA0LE_0LD0LB_---0RD</code></p>
       </div>
+      <div class="card">
+        <h3>The run is two fixed maps on a word, in turn</h3>
+        <p>From step 2,064,048 the tape is a fixed left end of 73 cells and a word. In one round the head enters the word once in state D and seven times in state B, in the next round (D, B) four times and then B eight times; each round puts <code>011011</code> in front of the word. The left end does this for every word whose answers to D and B are A and D.</p>
+        <p class="where"><code>py/left.py</code></p>
+      </div>
+      <div class="card">
+        <h3>No halt in 136 rounds, more than 10<sup>22175</sup> steps</h3>
+        <p>An exact program applies very many entries at once. It agrees with plain steps on 3,000 random words, 23 halts included, and with the first seven rounds of the run. After 136 rounds the word has 2,206,773 cells and nothing has halted.</p>
+        <p class="where"><code>c/rounds.cpp</code></p>
+      </div>
     </div>
     <h3><span class="tag t-heur">heuristic</span> Evidence only</h3>
-    <p class="empty">Nothing yet.</p>
+    <div class="cards">
+      <div class="card">
+        <h3>A halt looks unlikely</h3>
+        <p>With random digits in the word, a round of the first kind halts in 57 of 16,478 tries at rounds 19 to 27, and in none of 9,300 at rounds 29 to 41. Halts stop as the block of digits at the end of the word gets long, and in the run that block has 14,043 digits at round 133. This is an estimate, not a proof.</p>
+        <p class="where"><code>README.md</code></p>
+      </div>
+      <div class="card">
+        <h3>The visits of a round grow on the way through the word</h3>
+        <p>Now and then three digits turn into two doubling pieces, and in the tests never back. In 1,600 random words the visits that leave the word were at worst 2<sup>8.3</sup> times fewer than the plain count, whatever the length, and blocks of 192 digits always gained at least 2<sup>150</sup>. In rounds 19 to 99 of the run at least 2<sup>20</sup> visits go past the old end of the word each time. If this holds in every round, the machine never halts. It is not proved. Blocks of random digits that gain nothing get rarer by about a fifth with each digit, but they exist at every length tried up to 35, so a proof has to say something about the digits that the run really makes.</p>
+        <p class="where"><code>py/gain.py</code></p>
+      </div>
+    </div>
     <h3><span class="tag t-open">open</span> Open</h3>
     <div class="cards">
       <div class="card open">
         <h3>Does it halt from blank tape?</h3>
-        <p>Not known. Needed: the rules of the left and middle part of the tape and of how they feed the chain on the right, then why C never reads 1 with a 0 to its right.</p>
+        <p>Not known. Needed: which words let a round halt, and whether the run ever makes one.</p>
       </div>
     </div>
   </section>
@@ -191,7 +212,8 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
 holdouts/1RB1LE_0RC0RB_1RD1RF_1LA0LE_0LD0LB_---0RD/lean/check.sh
 gcc -O2 -o longrun holdouts/1RB1LE_0RC0RB_1RD1RF_1LA0LE_0LD0LB_---0RD/c/longrun.c &amp;&amp; ./longrun 1RB1LE_0RC0RB_1RD1RF_1LA0LE_0LD0LB_---0RD 100000000000
 gcc -O2 -o cross holdouts/1RB1LE_0RC0RB_1RD1RF_1LA0LE_0LD0LB_---0RD/c/cross.c &amp;&amp; ./cross 1RB1LE_0RC0RB_1RD1RF_1LA0LE_0LD0LB_---0RD 1000000000
-gcc -O2 -o vislaws holdouts/1RB1LE_0RC0RB_1RD1RF_1LA0LE_0LD0LB_---0RD/c/vislaws.c &amp;&amp; ./vislaws 1RB1LE_0RC0RB_1RD1RF_1LA0LE_0LD0LB_---0RD 1000000000 R 359 4</code></pre>
+gcc -O2 -o vislaws holdouts/1RB1LE_0RC0RB_1RD1RF_1LA0LE_0LD0LB_---0RD/c/vislaws.c &amp;&amp; ./vislaws 1RB1LE_0RC0RB_1RD1RF_1LA0LE_0LD0LB_---0RD 1000000000 R 359 4
+g++ -O2 -std=c++17 -o rounds holdouts/1RB1LE_0RC0RB_1RD1RF_1LA0LE_0LD0LB_---0RD/c/rounds.cpp -lgmpxx -lgmp -lpthread &amp;&amp; ROUNDS=./rounds python3 holdouts/1RB1LE_0RC0RB_1RD1RF_1LA0LE_0LD0LB_---0RD/py/left.py check 3000</code></pre>
   </section>
   <footer>
     <p>Built by <code>tools/pages/build_status.py</code> from <code>holdouts/1RB1LE_0RC0RB_1RD1RF_1LA0LE_0LD0LB_---0RD/status.json</code>; edit that file and rebuild rather than editing this page.</p>

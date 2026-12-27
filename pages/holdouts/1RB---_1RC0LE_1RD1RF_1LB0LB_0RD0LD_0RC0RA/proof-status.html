@@ -166,6 +166,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>At the left-end visits in state D the first run loses one period-6 word and the second gains one period-9 word every two visits (750 per 1,500 visits from 5.5&middot;10<sup>8</sup> to 8.0&middot;10<sup>8</sup> steps); the frozen runs to the right have lengths 133, 88, 58, 38, 15.</p>
         <p class="where"><code>python3 py/view.py 2e9 1500 blocks D L 9</code></p>
       </div>
+      <div class="card">
+        <h3>No halt in the first 9.32&times;10<sup>14</sup> steps (exact macro run, 12-cell blocks)</h3>
+        <p>The macro simulator <code>tools/msim12/msim.c</code> (blocks of 12 cells, long runs of equal blocks crossed in one go; exact: every macro step is a run of the machine, counted step for step) ran from blank tape to step 931,978,776,724,863 without a halt, in 90 seconds (it stopped there because the tape no longer compresses into few enough runs of blocks). At this block size it gives the same state, head position and tape as the direct simulator <code>tools/c/tmrun.c</code> after 100,007,848 steps. This is a bounded run and says nothing about later steps.</p>
+        <p class="where"><code>python3 tools/msim12/run.py 90 1RB---_1RC0LE_1RD1RF_1LB0LB_0RD0LD_0RC0RA</code>; <code>tools/msim12/results.json</code></p>
+      </div>
     </div>
     <h3><span class="tag t-heur">heuristic</span> Evidence only</h3>
     <div class="cards">

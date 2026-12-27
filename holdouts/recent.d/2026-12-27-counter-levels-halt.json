@@ -1,0 +1,13 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "evidence",
+ "title": "Three open machines with one table probably halt, far out of reach",
+ "text": "Three machines are the same table started in three states. Their runs go through levels, and what follows some levels depends on the binary digits of a counter. That step is now computed for counters of any length. One rare outcome leads to a halt, and a 38-digit counter that produces it is known. With random digits the chance is about 2 in a billion per level, so all three probably halt, after hundreds of millions of levels. The runs so far have passed about a dozen.",
+ "rests": "Lean (native_decide) for one level that halts; plain simulation for the counter that leads to such a level; the odds are a model with random digits, extrapolated from 153,000 samples.",
+ "machines": [
+  "1RB0LA_1RC0RE_0LD0RF_1LA1LD_0RA1RE_---0LC",
+  "1RB0RE_0LC0RF_1LD1LC_1RA0LD_0RD1RE_---0LB",
+  "1RB1RA_1LC0RB_1LE0LD_0LB1LD_0RA0LF_---0RE"
+ ]
+}

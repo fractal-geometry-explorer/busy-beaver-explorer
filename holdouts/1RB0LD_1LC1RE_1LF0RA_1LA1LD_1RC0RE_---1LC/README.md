@@ -97,6 +97,13 @@ Classes that keep the first a and last b runs of each of the q nearest stretches
 of the tape are kept exactly. The finest one tried (a = b = q = 2, lengths 1, 2, "3 or more", last three runs exact)
 was undecided after 52,693,306 cases, with 5.8 million waiting.
 
+**A guided search for a halt (27 December 2026).** With the right side blank and any tape on the left, no halt is known. That is what the guess predicts for the time after the first good word. A similar guess about another machine
+had passed millions of tests before a guided search broke it, so we ran one here (`tools/oneside/guided.cpp`). It finds halting tapes on 7 of the 19 sides where complete and random searches had found none. On this machine ten runs
+(up to 40,000 tapes at once, up to 400 free cells) found no halt. They looked only for halts, not for a word that is not good. The guess stands, and is still not proved.
+
+In the first 1.5 million right sides (all left parts of up to 22 free cells) no step from one free cell to the next made the right side shorter. The first n cells of these right sides take 114, 323, 916, 2,612 and 7,447 values
+(with the state) for n = 8, 10, 12, 14 and 16. The numbers up to 14 no longer grow with depth. They rise by a factor of about 1.7 per cell, so a list of beginnings does not stay small.
+
 ## Files
 
 - `py/rules.py` writes `lean/Counter.lean` (`tools/py/bbtools/hubrules.py`).

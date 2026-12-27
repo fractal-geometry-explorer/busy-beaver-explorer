@@ -329,7 +329,8 @@ whose carries stop at that digit). On a made-up wall with 3 digits the replay gi
 of the machine.
 
 **So: no halt before about 7·10^40 steps, if the table is right, and the present counter ends by turning into a
-slow counter, not by a rebuild.** The slow counter needs its own table; the next section finds it and
+slow counter, not by a rebuild.** (27 December 2026: now proved in Lean for the sister machine, by another route and with the same
+number of sweeps; see "The present counter, proved to its end" in [its README](../1RB---_1LC0RF_1LD0LC_0RE0LF_0RD1LA_1RB0LE/README.md).) The slow counter needs its own table; the next section finds it and
 follows that counter to its end.
 
 **Where it becomes hard.** After a rebuild from a block of n words the counter has about n/5 fresh digits. The

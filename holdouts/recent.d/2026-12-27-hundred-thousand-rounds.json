@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "run",
+ "title": "100,000 rounds of a letter program without a halt",
+ "text": "1RB1RF_1LC0RB_1RD0LC_1LE1RA_0RC1LB_---1RE rewrites a word of a few letters by 28 small rules in each round. A new exact program skips the left part of the word, which no longer changes, and runs 100,000 rounds in under a minute: more than 10^2814 steps without a halt (before: 2,500 rounds). A halt needs one special call to get through a binary counter at the right end. That counter now has 9,346 digits, and the call never got more than 23 digits into it. Each further digit is reached about half as often, so a halt is far less likely than 10^-2000. The machine stays open.",
+ "rests": "an exact C++ program, compared with the older model on 700 rounds and with the machine on 181; the 28 rules are Coq theorems; the odds are a rough extrapolation",
+ "machines": [
+  "1RB1RF_1LC0RB_1RD0LC_1LE1RA_0RC1LB_---1RE"
+ ]
+}

@@ -83,12 +83,12 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB---_1LC0RF_1LD0LC_0RE0LF_0RD1LA_1RB0LE</p>
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.</p>
-    <p class="asof">Status as of 26 December 2026.</p>
+    <p class="asof">Status as of 27 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
-      <p><b>The question is open.</b> The head bounces between a block that grows at the left end and a wall of exactly 1,573 cells at the right end. The wall is a counter, now decoded: 46 digits of 25 cells, 15 trips of the head per sweep and a carry table of 73 entries, which reproduces every sweep to 2&middot;10<sup>10</sup> steps. What happens then has been computed: near 10<sup>38</sup> steps the counter fills up and is replaced without a halt, and near 7&middot;10<sup>40</sup> steps a countdown of the whole block begins. How that countdown ends is the question.</p>
+      <p><b>The question is open.</b> No halt in the first 6.98&middot;10<sup>40</sup> steps, proved in Lean. The head bounces between a block that grows at the left end and a wall at the right end that is a counter with 46 digits of 25 cells. The digits exchange only two kinds of signals, and every row of digits answers them, so the counter can be computed by arithmetic instead of step by step. Lean proves it to its end: after exactly 57,868,270,494,902,623,468 sweeps the tape is a known wall of 1,581 cells behind a block of about 5.8&middot;10<sup>19</sup> words, and a slower counter starts. What comes next has been computed, not proved: the slower counter ends too, and a countdown of the whole block begins. How that countdown ends is the question.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -149,6 +149,16 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>On digit strings whose neighbours are among 240 allowed pairs, each trip of the table lands on such a string again and never meets a pair (carry, digit) outside the 73 entries, for strings of every length; from the 46 digits of the wall at step 20,018,306 the table never gets stuck, at any number of trips, until a carry runs off the last digit. About the table only: its link to the machine is the simulation above.</p>
         <p class="where"><code>trip_good</code>, <code>wall0_never_stuck</code>, <code>lean/Carry.lean</code></p>
       </div>
+      <div class="card">
+        <h3>Two signals between the digits, for every row of digits</h3>
+        <p>At the edge between two digits the head goes over and comes back in only two kinds of conversation, called <code>b</code> and <code>d</code>. For each of the 32 digits and both signals Lean checks the new digit and the signals sent on, for both answers the tape on the right may give. No entry is missing, so a row of digits of any length and content answers every list of signals, without a halt.</p>
+        <p class="where"><code>digits_answer</code>, <code>lean/Signals.lean</code></p>
+      </div>
+      <div class="card">
+        <h3>The present counter, proved to its end</h3>
+        <p>One sweep sends <code>bdbbb bdbbb bdbbb</code> into the first digit, for every length of the block (<code>sweep</code>). Every digit turns 40 signals of this periodic word into 15 of the same word and is then back where it was (<code>digit_40</code>), so any number of sweeps is arithmetic (<code>epoch_sound</code>). In 14 sweeps the end of the wall answers in another way; these are run cell by cell. Result: from the fresh wall, behind a block of any length n, the machine reaches after exactly 57,868,270,494,902,623,468 sweeps and at least 6.98&middot;10<sup>40</sup> steps an explicit wall of 1,581 cells, without a halt. The number agrees with the one computed earlier from the carry table for the sister machine.</p>
+        <p class="where"><code>present_counter</code>, <code>lean/Epochs.lean</code>, written by <code>py/epochs.py</code></p>
+      </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
     <div class="cards">
@@ -156,6 +166,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>No halt in the first 10<sup>7</sup> steps</h3>
         <p>The same run, evaluated by compiled code.</p>
         <p class="where"><code>blank_runs_native</code>, <code>lean/Blank.lean</code></p>
+      </div>
+      <div class="card">
+        <h3>No halt in the first 6.98&middot;10<sup>40</sup> steps</h3>
+        <p>From blank tape the machine is at the fresh wall after 4,492,849 steps (compiled evaluation); the theorem above does the rest. The exact bound is 69,<wbr>835,<wbr>472,<wbr>094,<wbr>403,<wbr>210,<wbr>643,<wbr>089,<wbr>976,<wbr>079,<wbr>194,<wbr>126,<wbr>445,<wbr>768 steps.</p>
+        <p class="where"><code>first_wall</code>, <code>no_halt_before</code>, <code>lean/Present.lean</code></p>
       </div>
     </div>
     <h3><span class="tag t-comp">trusted</span> Computed, not proved</h3>
@@ -243,7 +258,8 @@ gcc -O2 -o good holdouts/1RB---_1LC0RF_1LD0LC_0RE0LF_0RD1LA_1RB0LE/c/good.c &amp
 gcc -O2 -o lockstep holdouts/1RB---_1LC0RF_1LD0LC_0RE0LF_0RD1LA_1RB0LE/c/lockstep.c &amp;&amp; ./lockstep 1e11   # about 17 minutes
 python3 holdouts/1RB---_1LC0RF_1LD0LC_0RE0LF_0RD1LA_1RB0LE/py/overflow.py run   # what happens when the counter fills up (test: against plain simulation, 46 s)
 node holdouts/1RB---_1LC0RF_1LD0LC_0RE0LF_0RD1LA_1RB0LE/py/pair/test_pair.js   # the page&#x27;s engine against the Coq and Lean numbers
-sh holdouts/1RB---_1LC0RF_1LD0LC_0RE0LF_0RD1LA_1RB0LE/coq/build.sh /path/to/busycoq   # the Coq proof, Coq 8.20.1, busycoq&#x27;s BB6 branch</code></pre>
+sh holdouts/1RB---_1LC0RF_1LD0LC_0RE0LF_0RD1LA_1RB0LE/coq/build.sh /path/to/busycoq   # the Coq proof, Coq 8.20.1, busycoq&#x27;s BB6 branch
+python3 holdouts/1RB---_1LC0RF_1LD0LC_0RE0LF_0RD1LA_1RB0LE/py/epochs.py check   # the arithmetic of the present counter against the machine</code></pre>
   </section>
   <footer>
     <p>Built by <code>tools/pages/build_status.py</code> from <code>holdouts/1RB---_1LC0RF_1LD0LC_0RE0LF_0RD1LA_1RB0LE/status.json</code>; edit that file and rebuild rather than editing this page.</p>

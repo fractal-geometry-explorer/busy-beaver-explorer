@@ -10,21 +10,21 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 9 December 2026.",
+ "asof": "Status as of 27 December 2026.",
  "verdict": [
-  "<b>The question is open, the run is decoded.</b> This machine has the table of 1RB1LE_0RC---_1RD0LA_1RE0RB_0LA0LF_0LD1LF up to renaming the states, and its run is the same base-4 odometer: blocks of the word <code>100</code> separated by walls (<code>1010</code>, <code>0</code>, <code>1110</code>, <code>1</code>: digits 0 to 3) that the head counts up by one on every trip. Lean proves the digit rules for every block length, four-trip cycles and small visits of the left end; the exact macro, checked against the direct run to 2&middot;10<sup>10</sup> steps, follows it to 6.72&times;10<sup>706</sup> steps with no halt. A halt needs a run-out of a block of a kind never seen; whether one can come is open."
+  "<b>The question is open, the run is decoded.</b> This machine has the table of 1RB1LE_0RC---_1RD0LA_1RE0RB_0LA0LF_0LD1LF up to renaming the states, and its run is the same base-4 odometer: blocks of the word <code>100</code> separated by walls (<code>1010</code>, <code>0</code>, <code>1110</code>, <code>1</code>: digits 0 to 3) that the head counts up by one on every trip. Lean proves the digit rules for every block length, four-trip cycles and small visits of the left end; the exact macro, checked against the direct run to 2&middot;10<sup>10</sup> steps, follows it to 6.72&times;10<sup>706</sup> steps with no halt. A halt is possible in principle: ordinary tapes of this counter do halt (one is proved in Lean), when a block of odd remainder runs out between two walls. The real run has carried one such block since visit 45 of the left end. How it will end is open."
  ],
  "halting_odds": {
-  "asof": "9 December 2026",
+  "asof": "27 December 2026",
   "log10_p_ever": null,
-  "p_ever": "small (structural, not quantified)",
+  "p_ever": "not quantified: 7% of random starts of the same kind halt, nearly all of them early (before visit 100 of the left end)",
   "p_hunt": "small",
-  "outlook": "unlikely",
+  "outlook": "unknown",
   "route": "proof",
   "target": "regular",
-  "model": "The same base-4 odometer of walls as its same-table relative 1RB1LE_0RC---_1RD0LA_1RE0RB_0LA0LF_0LD1LF; no odometer rule, visit or fold writes A>1 1 or C>0 1, and every run-out to 6.72·10^706 steps folded the same harmless way, so a halt would need a wall shape or run-out kind never seen.",
-  "proof": "The decoded run has no random element: the halting configurations are excluded by the shape of the run, so a proof needs that shape as an invariant (a closed set of run-out shapes, or an induction on the decoded rules), shared with the relative.",
-  "basis": "Status claims 'The odometer rules, for every block length' and 'Chained moves' (Lean), 'Exact odometer macro' (computed, validated to 2*10^10 steps); README 'How it could halt'; far.py run to 6.72·10^706 steps (only (1010)^r walls and one transient).",
+  "model": "A base-4 odometer of walls. Halts come from blocks whose corrected length is not a multiple of 6 when they run out between two walls; the real run carries such blocks. In 400 random starts, 30 halted within 300 visits of the left end: 27 by visit 45, 3 between visits 76 and 83, none later.",
+  "proof": "No closed set of wall shapes can prove it: ordinary lists of blocks and walls halt (Lean). A proof has to follow the block lengths modulo powers of 2.",
+  "basis": "Lean listStart_halts; c/kinds.cpp; py/odometer/hazard.py 300 400 12; py/odometer/listmodel.py; far.py run to 6.72·10^706 steps",
   "confidence": "low"
  },
  "claims": [
@@ -121,14 +121,32 @@
   {
    "level": "trusted",
    "title": "No halt in the first 6.72&times;10<sup>706</sup> steps (exact odometer macro)",
-   "text": "The sister machine's exact macro (one trip cell by cell with long blocks cut down, many trips of the odometer in closed form, the step count included), run from this machine's first return to the right end (step 427, <code>00 a^3 1010 a^5 110</code>), reached step 6.72&times;10<sup>706</sup> through 4,881 visits of the left end with 584 walls and no halt. Check against this machine's own direct simulator <code>c/rtrips.c</code> to 2&middot;10<sup>10</sup> steps: all 113,864 single trips agree (state, tape, step count) and the macro agrees at all 35 visits of the left end. The first block ran out at visits 2, 6, 7, 24, 41, 244 and 254 (step ~10<sup>41</sup>) and folded into the left end each time the same way; since visit 274 the first block, 122,844 words, counts down by exactly 4 per visit (next run-out near visit 30,985). The walls at the visits are <code>(1010)^r</code> with r in {1, 2, 3, 4, 6, 8, 10, 12, 14, 16, 20}, apart from one wall holding a short block at visit 16. This is a bounded run and says nothing about later steps.",
+   "text": "The sister machine's exact macro (one trip cell by cell with long blocks cut down, many trips of the odometer in closed form, the step count included), run from this machine's first return to the right end (step 427, <code>00 a^3 1010 a^5 110</code>), reached step 6.72&times;10<sup>706</sup> through 4,881 visits of the left end with 584 walls and no halt. Check against this machine's own direct simulator <code>c/rtrips.c</code> to 2&middot;10<sup>10</sup> steps: all 113,864 single trips agree (state, tape, step count) and the macro agrees at all 35 visits of the left end. The first block ran out at visits 2, 6, 7, 24, 41, 244 and 254 (step ~10<sup>41</sup>) and folded into the left end (after visit 44 in a second way, see the claim on the odd block); since visit 274 the first block, 122,844 words, counts down by exactly 4 per visit (next run-out near visit 30,985). The walls at the visits are <code>(1010)^r</code> with r in {1, 2, 3, 4, 6, 8, 10, 12, 14, 16, 20}, apart from one wall holding a short block at visit 16. This is a bounded run and says nothing about later steps.",
    "where": "<code>py/odometer/validate.py 2e10</code>, <code>py/odometer/far.py</code>; <code>data/odometer/summary.json</code>, <code>data/odometer/visits_sample.json</code>"
+  },
+  {
+   "level": "native",
+   "title": "An ordinary odometer tape halts",
+   "text": "The tape <code>a^7 1010 a^54 110</code> (a = <code>100</code>), head on the last 1 in state A, halts after 9,592,168 steps. It has the same shape as the real tape at step 3,020, <code>a^21 1010 a^5 110</code>. So the odometer's rules do not exclude a halt, and no closed set of wall shapes can prove that the machine never halts. The real run does not pass through this tape as far as it is computed.",
+   "where": "<code>listStart_halts</code>, <code>lean/HaltingList.lean</code>"
+  },
+  {
+   "level": "heuristic",
+   "title": "The tape from a few numbers, and one odd block",
+   "text": "A block between a wall with digit d and a wall with digit e has R + G(d) + H(e) words, with fixed small corrections G and H; R falls by 6 per full turn of the wall on its left. This model gives the real tape at all 1,087 returns to the right end between steps 59,567 and 3,000,000. In the real run every R is a multiple of 6 until visit 44; the run-out there is of a second kind and makes one block with R = 1 mod 6. At visit 2,313 it is still the only one.",
+   "where": "<code>py/odometer/listmodel.py</code>; README, 'Run-outs of the second kind'"
+  },
+  {
+   "level": "heuristic",
+   "title": "How often such lists halt",
+   "text": "Random lists, 10<sup>6</sup> steps each: no odd block, 0 of 6,345 halt; one odd block with R = 5 mod 6, 17 of 2,381, all from starts with an empty first block; one with R = 1 mod 6, 58 of 2,432. Of 400 random lists without an odd block, followed by the exact macro for 300 visits of the left end, 30 halt: 27 by visit 45, 3 between visits 76 and 83.",
+   "where": "<code>c/kinds.cpp</code>, <code>py/odometer/hazard.py</code>"
   },
   {
    "level": "open",
    "title": "Does it halt?",
-   "text": "Not known. The cells are decoded: the machine halts exactly when A reads <code>1 1</code> or C reads <code>0 1</code>, and no odometer move, visit, new wall, merge or fold seen so far writes either. A halt needs a local shape never seen: a run-out of a block of a new kind (two short blocks side by side, a run-out next to a transient left end, ...). Open: the visit of the left end in Lean for any number of walls (an induction over the wall list with the zigzag's phase), the induction over carry chains, and a classification of the run-outs; a closed set of run-out shapes would prove this machine and its relative non-halting at once.",
-   "where": "README, 'How it could halt'"
+   "text": "Not known. The machine halts exactly when A reads <code>1 1</code> or C reads <code>0 1</code>. Ordinary lists of blocks and walls can get there, when an odd block (corrected length 1 mod 6) runs out between two walls with the wrong remainder modulo 96. The real run carries one odd block, now the second block with over 10<sup>6</sup> words. By the list model it becomes the first block near visit 30,985, and its own run-out, more than 10<sup>5</sup> visits later, makes the next odd block. Whether one of them ever runs out in a halting way is open.",
+   "where": "README, 'Run-outs of the second kind'"
   },
   {
    "level": "trusted",
@@ -198,7 +216,7 @@
     "eyebrow": "Can it halt?",
     "heading": "A on 11, or C on 01",
     "html": [
-     "<p>The only halt is D reading a 1. D comes only from A reading a 1 (it writes 0 and moves right) or from C reading a 0 (it writes 1 and moves right), so the machine halts exactly when A meets <code>11</code> or C meets <code>01</code>. No odometer move, visit, new wall, merge or fold seen so far writes either; a halt needs a run-out of a block of a kind never seen. Whether the run-outs always take the shapes seen is the open question, the same as for the relative 1RB1LE_0RC---_1RD0LA_1RE0RB_0LA0LF_0LD1LF.</p>"
+     "<p>The only halt is D reading a 1. D comes only from A reading a 1 (it writes 0 and moves right) or from C reading a 0 (it writes 1 and moves right), so the machine halts exactly when A meets <code>11</code> or C meets <code>01</code>. No odometer move writes either in the run so far. But other tapes of the same counter do halt: <code>a<sup>7</sup> 1010 a<sup>54</sup> 110</code> stops after 9,592,168 steps (proved in Lean). It happens when a block runs out between two walls and its length has the wrong remainder. In this machine's own run all inner blocks were regular until visit 45 of the left end, where one irregular block was made. It is still on the tape, with more than a million words. How it ends is the open question.</p>"
     ]
    },
    {

@@ -10,22 +10,22 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 4 December 2026.",
+ "asof": "Status as of 27 December 2026.",
  "verdict": [
-  "<b>The question is open, and it is now proved in Lean to be a question about a simple map on lists of numbers.</b> At the moments the head, in A, is at the left wall, the tape is a list of blocks of 1s separated by <code>00</code>. From one such moment to the next the list changes by a <em>halving cascade</em>: halve the first block, carry the other half into the next block, and go on halving while the value halved was even. Lean proves that the machine halts from blank tape <b>iff</b> the orbit of (1, 1) under this map reaches a cascade that runs past the last block with a carry that is a power of 2 (<code>halts_iff</code>). Iterating the map 6&middot;10<sup>10</sup> times from the start finds none."
+  "<b>The question is open, and it is now proved in Lean to be a question about a simple map on lists of numbers.</b> At the moments the head, in A, is at the left wall, the tape is a list of blocks of 1s separated by <code>00</code>. From one such moment to the next the list changes by a <em>halving cascade</em>: halve the first block, carry the other half into the next block, and go on halving while the value halved was even. Lean proves that the machine halts from blank tape <b>iff</b> the orbit of (1, 1) under this map reaches a cascade that runs past the last block with a carry that is a power of 2 (<code>halts_iff</code>). Iterating the map 2.45&middot;10<sup>12</sup> times from the start finds none. A random model says that it halts in the end, but that the chance grows extremely slowly: about 50% by 10<sup>37</sup> steps of the map."
  ],
  "halting_odds": {
-  "asof": "8 December 2026",
-  "log10_p_ever": null,
-  "p_ever": "unknown: the naive model says about 1 (about 1 expected hit per tenfold of map steps), but it predicted about 10 hits in the 6*10^10 map steps already run and none occurred",
-  "p_hunt": "naive model about 0.8 for 100 times the compute; the observed zero makes that unreliable",
-  "outlook": "unknown",
+  "asof": "27 December 2026",
+  "log10_p_ever": 0,
+  "p_ever": "about 1 in the long run in a random model, but very slowly: about 50% by 10^37 map steps, 63% by 10^59",
+  "p_hunt": "about 3% for going on from 2.45*10^12 to 10^13 map steps, 11% to 10^15",
+  "outlook": "probably-halts-unreachable",
   "route": "model",
   "target": "power",
-  "model": "Lean proves the machine halts iff a carry that runs past the end of the cascade list is a power of 2. About 2% of map steps produce such a carry, of size comparable to the blocks (the block sum is 3t + 2), so the naive chance per carry is about 1/(c ln 2) and the expected number of hits grows like the logarithm of t. The carries are not independent: their odd parts cluster (23*2^k occurred 27 times and 7*2^k 12 times below 3*10^6 steps, where about 6 each are expected, while odd part 1 occurred 0 times and odd part 3 twice), so the effective number of trials is unknown.",
-  "proof": "The halting set is a residue-type condition (a power of 2 or a relative), so an invariant on the low digits could in principle exclude it; this is where a structural proof is most plausible.",
-  "basis": "digest claims 'The sum grows by 3 per step; halting is a question of chance' and 'No residue shield on the carries past the end'; my own run of the cascade map (py/cascade.py step rule) to 3*10^6 steps: 61,271 past-end carries, sum of 1/(c ln 2) about 0.9 to 1.4 per decade, none a power of 2, and the odd-part counts above",
-  "confidence": "low"
+  "model": "Lean proves the machine halts iff a carry past the end of the list is a power of 2. A number near c is a power of 2 with chance 1/(c ln 2). Summed over the carries of the run this grows only like 0.674 ln(ln t + 3.22), because the share of map steps with such a carry falls like 1/ln t.",
+  "proof": "No residue class shields the carries, so no simple invariant is in sight.",
+  "basis": "c/odds.c: the sum over the real run to 4.2*10^9 map steps follows the formula within 0.0002 per factor of 4 from 4*10^6 on; 20,000 random lists: 0.180 halts per list against 0.179 expected, 3,000 longer runs: 0.300 against 0.298",
+  "confidence": "medium"
  },
  "claims": [
   {
@@ -107,6 +107,12 @@
    "where": "<code>c/carry_residues.c</code>"
   },
   {
+   "level": "heuristic",
+   "title": "How likely a halt is: 50% by 10<sup>37</sup> map steps",
+   "text": "A number near c is a power of 2 with chance 1/(c ln 2). On random lists this predicts the halts well: 0.180 per list against 0.179 expected (20,000 lists), and 0.300 against 0.298 (3,000 longer runs). On the real run the sum of these chances grows like 0.674 ln(ln t + 3.22). From 2.45&middot;10<sup>12</sup> map steps on that gives a chance of 3% up to 10<sup>13</sup>, 11% up to 10<sup>15</sup>, 50% up to 10<sup>37</sup> and 63% up to 10<sup>59</sup>.",
+   "where": "<code>c/odds.c</code>"
+  },
+  {
    "level": "open",
    "title": "Does it halt from blank tape?",
    "text": "Not known, and now exactly a question about the map: does the orbit of [1, 1] under F ever run past the end of the list with a carry that is a power of 2? That reduction is a Lean theorem (<code>halts_iff</code>); the question about the map is open (Collatz-like).",
@@ -119,7 +125,8 @@
   "gcc -O2 -o cascade holdouts/1RB0LE_0RC0RD_1LC0RB_0RE1RD_1LF1LE_0LA---/c/cascade.c && ./cascade 20000000000 1000000000",
   "gcc -O2 -o triage tools/c/triage.c && ./triage 1RB0LE_0RC0RD_1LC0RB_0RE1RD_1LF1LE_0LA--- 1000000000",
   "python3 holdouts/1RB0LE_0RC0RD_1LC0RB_0RE1RD_1LF1LE_0LA---/py/rules.py > holdouts/1RB0LE_0RC0RD_1LC0RB_0RE1RD_1LF1LE_0LA---/lean/Rules.lean   # regenerate the rules",
-  "g++ -O2 -o rleaccel tools/c/rleaccel.cpp && timeout 1800 ./rleaccel 1RB0LE_0RC0RD_1LC0RB_0RE1RD_1LF1LE_0LA--- 1 1000000000000000 run.ck 300    # 30 minutes"
+  "g++ -O2 -o rleaccel tools/c/rleaccel.cpp && timeout 1800 ./rleaccel 1RB0LE_0RC0RD_1LC0RB_0RE1RD_1LF1LE_0LA--- 1 1000000000000000 run.ck 300    # 30 minutes",
+  "gcc -O2 -o odds holdouts/1RB0LE_0RC0RD_1LC0RB_0RE1RD_1LF1LE_0LA---/c/odds.c -lm && ./odds random 20000 3e4 1 && ./odds orbit 4.2e9   # 1 minute"
  ],
  "explainer": {
   "lede": "Nobody knows. Started on a blank tape this machine keeps a short list of numbers on its tape and halves them in cascades, like the carries of a binary counter; it halts only if one carry is ever exactly a power of 2. This page runs the real machine in your browser and explains the cascade.",
@@ -186,6 +193,16 @@
     ]
    },
    {
+    "id": "odds",
+    "heading": "Will it ever halt?",
+    "html": [
+     "<p>Near a number c, about one number in 0.69 c is a power of 2. So each carry c past the end of the list has a chance of 1/(c ln 2) to stop the machine, if carries behave like random numbers. They do on other lists: of 20,000 random lists 3,606 halt, 0.180 per list, where this count expects 0.179.</p>",
+     "<p>On the real run the chances add up very slowly. The carries grow with time, and the first block takes longer to use up, so a carry past the end also gets rarer. Each fourfold increase of the time adds less than the one before:</p>",
+     "<div style=\"overflow-x:auto\"><table class=\"tbl\"><thead><tr><th>steps of the map</th><th>expected halts added</th><th>formula</th></tr></thead><tbody><tr><td>1.0 to 4.1 million</td><td>0.0526</td><td>0.0526</td></tr><tr><td>16 to 66 million</td><td>0.0457</td><td>0.0455</td></tr><tr><td>262 to 1,049 million</td><td>0.0402</td><td>0.0401</td></tr><tr><td>1.0 to 4.2 billion</td><td>0.0379</td><td>0.0379</td></tr></tbody></table></div>",
+     "<p>The formula 0.674 ln(ln t + 3.22) grows without bound, so in this model the machine halts in the end. But 2.45&middot;10<sup>12</sup> steps of the map are done, and from there the chance is 3% up to 10<sup>13</sup> steps, 11% up to 10<sup>15</sup> and 50% only by 10<sup>37</sup>. No computer gets that far one step at a time. This is a model, not a proof.</p>"
+    ]
+   },
+   {
     "id": "proof",
     "eyebrow": "Lean",
     "heading": "How the reduction is proved",
@@ -209,7 +226,7 @@
    }
   ]
  },
- "summary": "A halving cascade on a list of numbers (blocks of 1s): halve the first, carry half into the next while the halved value is even; Lean proves the machine halts iff a carry that runs past the last block is a power of 2. No such carry in 6*10^10 map steps.",
+ "summary": "A halving cascade on a list of numbers (blocks of 1s): halve the first, carry half into the next while the halved value is even; Lean proves the machine halts iff a carry that runs past the last block is a power of 2. No such carry in 2.45*10^12 map steps; a random model puts a halt at 50% by 10^37 map steps.",
  "family": "halving cascade (carry while even) on a list of blocks",
  "decision": "open"
 }

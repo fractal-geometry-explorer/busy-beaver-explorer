@@ -1,6 +1,7 @@
 // fastround.c: exact rounds of the D/E system of 1RB1RE_1RC0LD_1LB---_1RA1LD_1RA0RF_1RE0LC with the block as a counter (both sweeps as jumps).
 // usage: fastround Rfile rounds T    Rfile: a region dump of c/psim.c (bits, then "(k)"); prints per round "k depth" (T = 0)
-// or "k depth last-T-bits" (T > 0); T < 0 prints only the end.  Equal to c/psim.c at round 1,001,000 (k = 292,621, 831,866 pairs).
+// or "k depth last-T-bits" (T > 0); T = -1 prints only the end; T = -2 also
+// counts losses in a row and the fall below the best so far, and prints every run of four or more losses.  Equal to c/psim.c at round 1,001,000 (k = 292,621, 831,866 pairs).
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -30,8 +31,11 @@ static int round_(long k,long*kout){
 }
 int main(int argc,char**argv){ L=malloc(CAP); FILE*f=fopen(argv[1],"r"); long k=0; int c; ln=0;
   while((c=fgetc(f))!=EOF){ if(c=='0'||c=='1')L[ln++]=c; else if(c=='('){if(fscanf(f,"%ld",&k)!=1)return 1;break;} }
-  long N=atol(argv[2]); int T=atoi(argv[3]);
-  for(long t=0;t<N;t++){ long k2; long before=ln; int r=round_(k,&k2); if(r){printf("STOP %d at %ld\n",r,t);return 0;} k=k2;
+  long N=atol(argv[2]); int T=atoi(argv[3]); long run=0,best=k,runs[16]={0},fall[16]={0};
+  for(long t=0;t<N;t++){ long k2; long before=ln; int r=round_(k,&k2); if(r){printf("STOP %d at %ld\n",r,t);return 0;} 
+    if(T==-2){ if(k2<k){ run++; runs[run<15?run:15]++; if(run>=4){printf("%ld losses in a row, round +%ld, k=%ld, depth %ld\n",run,t+1,k2,before-minh);fflush(stdout);} } else run=0;
+      if(k2>best)best=k2; fall[best-k2<15?best-k2:15]++; if((t+1)%30000000==0){printf("round +%ld k=%ld R=%ld; losses in a row",t+1,k2,ln);for(int i=1;i<8;i++)printf(" %ld",runs[i]);printf("; below the best");for(int i=0;i<8;i++)printf(" %ld",fall[i]);putchar('\n');fflush(stdout);} }
+    k=k2;
     if(T>0){ printf("%ld %ld ",k,before-minh); fwrite(L+(ln>T?ln-T:0),1,ln>T?T:ln,stdout); putchar('\n'); } else if(T==0) printf("%ld %ld\n",k,before-minh); }
   fprintf(stderr,"end k=%ld ln=%ld\n",k,ln);
 }

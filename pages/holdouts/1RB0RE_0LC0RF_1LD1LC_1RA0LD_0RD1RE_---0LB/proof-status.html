@@ -83,12 +83,12 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB0RE_0LC0RF_1LD1LC_1RA0LD_0RD1RE_---0LB</p>
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.</p>
-    <p class="asof">Status as of 13 November 2026.</p>
+    <p class="asof">Status as of 27 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
-      <p><b>The question is open.</b> The run is a sequence of <em>levels</em>, each about 2 to 6.6 times as long as the one before. Every single visit of the left end in the common phases is a Lean theorem for all block sizes, and for the four common level types the map from one level to the next is an exact formula. But some levels contain a binary counter, and what follows them depends on the binary digits of a block length; no closed description of those levels has been found. The machine halts exactly when the head, in state A, stands on a 0 followed by 1 0; that has not happened in 5.6&middot;10<sup>15</sup> steps.</p>
+      <p><b>The question is open.</b> The run is a sequence of <em>levels</em>, each about 2 to 6.6 times as long as the one before. Every single visit of the left end in the common phases is a Lean theorem for all block sizes, and for the four common level types the map from one level to the next is an exact formula. But some levels contain a binary counter, and what follows them depends on the binary digits of a block length; no closed description of those levels has been found. The machine halts exactly when the head, in state A, stands on a 0 followed by 1 0; that has not happened in 5.6&middot;10<sup>15</sup> steps. <b>One rare outcome of the counter levels leads to a halt</b> (27 December 2026): if the digits of the counters behave like random digits, the machine halts, but only after hundreds of millions of levels.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -158,6 +158,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>The same run, evaluated by compiled code.</p>
         <p class="where"><code>blank_runs_native</code>, <code>lean/Blank.lean</code></p>
       </div>
+      <div class="card">
+        <h3>A level that halts</h3>
+        <p>The level with b = 60 and tail <code>1001111011110 (111100)^17 1111000111</code> halts after exactly 447,797 steps. This says nothing about the run from blank tape.</p>
+        <p class="where"><code>holdouts/1RB0RE_0LC0RF_1LD1LC_1RA0LD_0RD1RE_---0LB/lean/HaltExample.lean</code></p>
+      </div>
     </div>
     <h3><span class="tag t-comp">trusted</span> Computed, not proved</h3>
     <div class="cards">
@@ -185,6 +190,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>Every sweep is a small transducer, and most turns are local walls</h3>
         <p>Cut into sweeps (turn = the head moves back more than 8 cells), every sweep in the first 3&middot;10<sup>7</sup> steps is a run of a one-way transducer whose states are crossing sequences: 15 states for rightward sweeps, 14 for leftward ones. All 40 transitions pass an exact cell-by-cell check against the table, so the transducers describe a sweep exactly on every tape they accept. Busiest rewrites that change the tape: rightward <code>100</code> &rarr; <code>001</code>, leftward <code>0101</code> &rarr; <code>1100</code> (tape order). A run of 3&middot;10<sup>8</sup> steps needs 1 new states. Where a sweep stops: rightward turns are decided by the arriving state and 16 cells on each side (185 walls); leftward turns are decided by the arriving state and 8 cells on each side (12 walls) (3&middot;10<sup>7</sup> steps).</p>
         <p class="where"><code>holdouts/1RB0RE_0LC0RF_1LD1LC_1RA0LD_0RD1RE_---0LB/TRANSDUCERS.md</code>, <code>tools/sweep-transducer/</code></p>
+      </div>
+      <div class="card">
+        <h3>A counter that leads to a halt</h3>
+        <p>A counter level that ends with the 38 digits 10001111111111111111111111011010111010 leads to that tail and halts: plain simulation from the end of the count halts after step 12,597,129.</p>
+        <p class="where"><code>holdouts/1RB0RE_0LC0RF_1LD1LC_1RA0LD_0RD1RE_---0LB/c/levels.cpp</code> (<code>check</code>)</p>
       </div>
       <div class="card">
         <h3>Related holdouts</h3>
@@ -218,6 +228,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>Draft rule table (batch decode pass, 2026-12-21): scattered</h3>
         <p>At 10^9 steps the 19113 visits to the tape ends show 406 different kinds of change (16 of them first seen in the second half); the 10 most common cover only 67%. A visit often changes the tape far from the end the head came from (83% of visits change a word in the far half; median 3 words changed, 90th percentile 6): the interior is rewritten all the time, as in a gas of moving defects, not only at the ends. The accelerated run (rleaccel_rec, setting 5b) reached about 10^7 steps. Commonest kinds: L-end visits D→D (6884 times): x0 at N2 → x0 + 1; x1 at N5 → x1 + 1; x2 at N7 → x2 − 1 | R-end visits A→E (921 times): x0 at N2 → x0 − 1; z0 → 2; z1 → -1/2·x0 + 2701; z2 → 2, rewriting 10 f^* to g^* 0 f^* g^* 0 at N1 | L-end visits D→D (920 times): x0 at N2 → x0 + 1; x1 at N5 → x1 − 3; z0 → 7; z1 → 2, rewriting nothing to 10 g^* h^* at N6.</p>
         <p class="where"><code>holdouts/1RB0RE_0LC0RF_1LD1LC_1RA0LD_0RD1RE_---0LB/DRAFT_RULES.md</code>, <code>tools/ruledraft/</code></p>
+      </div>
+      <div class="card">
+        <h3>How often a counter level leads to a halt</h3>
+        <p>With random digits the tail with u units comes about five times less often for every two more units; u &ge; 17 has a chance of about 3&middot;10<sup>-8</sup> per counter level, about 2&middot;10<sup>-9</sup> per level.</p>
+        <p class="where"><code>holdouts/1RB0RE_0LC0RF_1LD1LC_1RA0LD_0RD1RE_---0LB/LEVELS.md</code></p>
       </div>
     </div>
     <h3><span class="tag t-open">open</span> Open</h3>

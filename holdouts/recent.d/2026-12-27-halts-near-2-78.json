@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "finding",
+ "title": "A machine that almost certainly halts after about 10^69 steps",
+ "text": "1RB1RA_1LC0RC_---0LD_0LE0RF_1RE0RA_0LF1LB keeps coming back to one solid block of 1s, a little longer each time. The block lengths from which it halts can now be found by solving an equation, up to 2^117. One of them, 294732277761814256673903, lies on the run: 1.9 million starts in a row below it all merge and stop exactly there. Lean proves that it halts from 200,000 lengths in a row. It is not yet a proof for the run from blank tape. That run would have to jump over the whole row at once to miss it. It gains 16 cells at a time on average, and 332 was the most in 120 million random tries, but nobody has a bound that holds for every length.",
+ "rests": "exact C++ and Python programs with rules proved in Lean; Lean with native_decide for the row of 200,000; the last step is an estimate, not a proof",
+ "machines": [
+  "1RB1RA_1LC0RC_---0LD_0LE0RF_1RE0RA_0LF1LB"
+ ]
+}
