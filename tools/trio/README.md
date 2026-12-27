@@ -8,7 +8,8 @@ where to cut the tape, when to read the tape in).
 It is an exact simulator, not a reduced game: it keeps the whole tape and the exact number of steps. The leaps are
 checked by comparison with the machine and argued below. Proved in Lean: the counter left of the seam for every width
 (`lean/Clock.lean`), the rule for a full block of any length (`lean/FullBlock.lean`), and for the third machine the first
-twelve cells right of the seam and the four words after them and the next four words (`lean/Prefix3.lean`, `lean/Digits3.lean`, `lean/Block3.lean`, `lean/ZCount.lean`, `lean/Long4.lean`, `lean/Layers.lean`, below; and for the first two machines `lean/Uni.lean`).
+twelve cells right of the seam and the four words after them and the next four words (`lean/Prefix3.lean`, `lean/Digits3.lean`, `lean/Block3.lean`, `lean/ZCount.lean`, `lean/Long4.lean`, `lean/Layers.lean`, below; and for the first two machines `lean/Uni.lean`), and that none of the three halts before its long block fills
+(`lean/Bound.lean`).
 
 ## Result (25 December 2026)
 
@@ -66,7 +67,8 @@ width j + 7; `py/counter/hybrid3.py` of the second; `py/rlmodel.py` of the third
 
 ## When the long block fills up
 
-**A filling can halt these machines, but the next one of each real tape does not seem to.** (Corrected on 25 December 2026: the
+**A filling can halt these machines. No filling with nearly the real leading digits was seen to halt, but those digits alone do not
+decide it** (see [the filling again](#the-filling-again-with-a-model-of-the-joints-27-december-2026) below). (Corrected on 25 December 2026: the
 first version of this section left out a halt that a side test had found.) On short blocks with nearly the leading digits of the
 real block no case halts. The filling then leaves the full block where it is and
 starts a new, far longer one behind it, with a new small counter at the end. That is the same form as before, one level
@@ -271,7 +273,7 @@ So the layered map, and with `machine3_of_layers` the machine, runs without halt
 the first width where 8·⌊bE(2^k)/81⌋ ≥ 3^40,722,649,898, about k = 6.45·10^10, the width at which the table above sees a new
 block. Past that point, carries from the long block reach the small block in every width, and a new argument is needed.
 This bound is on paper: the pieces are proved in Lean (`runL_ok`, `zcount_all`, the block rules), but the wipe of v' and the
-three facts are not yet stated there.
+three facts are not yet stated there. (Now they are: next sections.)
 
 ## The first two machines are the same layered map, in Lean (27 December 2026)
 
@@ -299,6 +301,62 @@ form lasts while the long block does not fill: until then the blocks in front of
 it is wiped in every width, and only the glider leaves it. So on paper none of the three machines halts before its long
 block fills, near width 6.45·10^10, 2.11·10^15 and 2.4·10^74. What the filling does is the open question of the section on
 fillings above.
+
+## None of the three halts before its long block fills, in Lean (27 December 2026)
+
+The argument above is now a proof (`lean/Bound.lean`; compiled in about 20 seconds with its four new files):
+
+| machine | reaches width | long block | so no halt in the first |
+|---|---|---|---|
+| `1RB0LD_1RC0RB_1RD1RF_1LE0LD_1RB1LA_---0RE` (`machine1_runs`) | 2,114,973,785,529,663 | 1,334,399,889,591,203 digits | 2^2,114,973,785,529,663 steps |
+| `1RB0RA_1RC1RF_1LD0LC_1RA1LE_1RA0LC_---0RD` (`machine2_runs`) | about 2.39·10^74 | about 1.508·10^74 digits | 2^(2.38·10^74) steps |
+| `1RB1RF_1LC0LB_1RE1LD_1RE0LB_1RA0RE_---0RC` (`machine3_runs`) | 64,543,872,998 | 40,722,649,898 digits | 2^64,543,872,998 steps |
+
+The bound of the third machine is not new: `no_halt_filling` in its own folder reaches width 64,543,873,000 by another route.
+The first two are checked by the kernel alone; the third starts from `start13` of `Long4.lean`, evaluated by compiled code.
+
+- `Wipe.lean`: looks wipe a block of any length. A block showing at most 3^j + 5 with j + 4 digits or more is clean after
+  few looks, and sends on either nothing or five visits in `E` (the glider `2 1`).
+- `Compact.lean`, `Runs.lean`: the layered map on numbers instead of lists of digits, proved to agree with the map of
+  `Layers.lean`, and run by the kernel from the start to widths 117, 326 and 75, where the counter at the far end has at most
+  three digits.
+- `Width.lean`: one whole width for any numbers. Five looks on a counter of at most three digits leave a half-cleared digit only
+  at its top, and the visits that follow take that digit off (40 cases). So the tape keeps its form.
+- `Bound.lean`: the induction over the widths, and the comparison of 2^k with 3^M by 2^50508 < 3^31867, so no number of that
+  size is ever written out.
+
+## The filling again, with a model of the joints (27 December 2026)
+
+Everything in this section is computed on shortened tapes, not proved. `joints.py` is the layered map with any short words of
+cells between the blocks, so it goes on where `layers.py` stops. It keeps the whole tape; words are run cell by cell. On 1,500
+random small tapes it agrees with the machine itself wherever it gives an answer (1,308 tapes and one halt; 185 it does not model).
+
+**With nearly the real leading digits** (error below 0.01 in the exponent, 200 cases per machine, 700 widths behind the filling)
+nothing halts. In 126, 131 and 119 cases a new, far longer block stands behind the old one with a counter of at most two digits,
+the form of `Width.lean` one level up; 74, 67 and 81 had not come to that form yet, and 2 runs of the second machine were given up.
+
+**With any length** (`survey`: 60 to 399 digits, 4 starts for each, 12 widths behind the filling) some fillings halt, on each of the
+three machines: at length 230 on the first, 207 on the second, 217 and 248 on the third. `trio.cpp`, run from the same tapes, halts in
+the same widths (411, 566, 346 and 395).
+
+**The dangerous form is a short block** behind the full one, with the word `0110` behind it. It appears in 4 to 5% of these cases, at 18 to 20 of
+the 340 lengths on each machine. `joints.py` gives all of them up, so they need `trio.cpp`. Of 12 such tapes given to it (28 seconds
+each), one halts (third machine, length 83, width 160), 6 go on for 40 widths without a halt, and 5 hit the time limit.
+
+**The leading digits do not decide.** The short block also forms at some lengths whose leading digits are very near the real ones. Lengths
+up to 3,000, 30 widths behind the filling:
+
+| machine | error below 0.002, 3 starts each: short block | error below 0.01, 1 start each: short block | halts |
+|---|---|---|---|
+| `1RB0LD_1RC0RB_1RD1RF_1LE0LD_1RB1LA_---0RE` | 0 of 36 | 2 of 57 (lengths 1210, 2140) | 0 |
+| `1RB0RA_1RC1RF_1LD0LC_1RA1LE_1RA0LC_---0RD` | 0 of 27 | 2 of 61 (lengths 695, 1666) | 0 |
+| `1RB1RF_1LC0LB_1RE1LD_1RE0LB_1RA0RE_---0RC` | 7 of 39 (lengths 1428, 1787, 2399) | 6 of 57 (also 816, 2040, 2146) | 0 |
+
+Of the six lengths of the third machine, `trio.cpp` follows four (1428, 1787, 2040, 2146) for 31 widths behind the filling and one (2399) for about 20
+without a halt; the others, and the four of the first two machines, were not followed. So no halt was seen with nearly the real leading digits,
+but whether the real filling is of the harmless kind also depends on low digits of 2^k near k = 6.45·10^10, 2.11·10^15 and 2.4·10^74,
+which nobody has computed. For the third machine this agrees with the halting branch found earlier (`collision/README.md` in its folder,
+"The filling").
 
 ## Checks
 
@@ -328,6 +386,10 @@ python3 fill.py 2 survey 100 1                    # fillings with arbitrary lead
 python3 fill.py 3 99 10 25 8                      # 8 of the 162 fillings, about a minute
 python3 layers.py 400 --invariant                 # the layered digit map of the third machine, from width 13
 python3 layers.py 1500 --machine 1 --invariant    # the first machine, from width 1 (--machine 2: the second)
+python3 joints.py selftest 1500                   # the model with joints against the machine
+python3 joints.py 1 200 1 700                     # 200 fillings with nearly the real leading digits (needs mpmath)
+python3 joints.py 2 survey 60 400 4 12            # every length: short blocks and halts
+python3 joints.py 3 survey 60 3000 3 30 0.002     # only lengths with nearly the real leading digits
 ```
 
 The cost per width is a few hundred to a few thousand simulated visits, up to 50,000 on the first machine, where the small

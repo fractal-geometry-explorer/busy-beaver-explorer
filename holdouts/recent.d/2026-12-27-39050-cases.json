@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "lean",
+ "title": "1RB0RE_1LC0LE: junk where two sizes are compared",
+ "text": "The next phase of this machine can depend on which of two block lengths is larger. A calculation proved in Lean now splits into such cases by itself and settles all sizes in one evaluation. It covers 165 kinds of junk, which are 98.9% of the phase starts in a long run (counted, not proved). The machine stays open.",
+ "rests": "native",
+ "machines": [
+  "1RB0RE_1LC0LE_---1LD_1LE1LB_1RA0LF_0RD1LA"
+ ]
+}

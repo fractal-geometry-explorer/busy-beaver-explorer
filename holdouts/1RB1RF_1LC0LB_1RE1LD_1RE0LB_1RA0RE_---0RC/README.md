@@ -652,6 +652,17 @@ and 317 as in the exact run. On paper (checked by `layers.py --invariant`), it n
 near width 6.45·10^10: in every width the long block is wiped clean, the small counter can only lose digits, and the third
 block is wiped clean. Past that point is open.
 
+### No halt before the long block fills, in Lean (27 December 2026)
+
+**The machine reaches width 64,543,872,998 with its long block of 40,722,649,898 digits, so it does not halt in the first
+2^64,543,872,998 steps** (`machine3_reaches`, `machine3_runs` in [`Bound.lean`](../../tools/trio/lean/Bound.lean), checked by the kernel, except the start at width 13 by compiled code). This bound is not new for this machine: `no_halt_filling` reaches width 64,543,873,000 by another route. New is that the same proof covers all three machines.
+In every width the blocks in front are wiped clean, and the counter at the far end, once it has at most three digits, can only get shorter.
+
+What the filling does stays open. On shortened tapes with nearly the real leading digits, none of 200 halts (119 come back to the old form
+one level up within 700 widths, the rest not yet). But fillings of other lengths can halt (lengths 217 and 248, the same in two programs), and the leading digits alone do not decide the
+outcome; it depends on low digits of 2^k that are not known. Details:
+[`tools/trio/`](../../tools/trio/README.md#the-filling-again-with-a-model-of-the-joints-27-december-2026).
+
 ## Pages
 
 - [`pages/holdouts/1RB1RF_1LC0LB_1RE1LD_1RE0LB_1RA0RE_---0RC/explainer.html`](../../pages/holdouts/1RB1RF_1LC0LB_1RE1LD_1RE0LB_1RA0RE_---0RC/explainer.html)

@@ -29,9 +29,12 @@ question does not close.
 - Lean, kernel: a carry that crosses the blocks into the irregular left region `P` and comes back (a *jump*), for
   every number of blocks and every tape around it, with the change to `P` as a Lean function `J` (`lean/Jump.lean`).
 - Trusted computation (C++ and Python, `py/accel/`): the next ten left-end events (S2 to S11) do not halt, as far as
-  the passes through `P` go. But the carry region `R` next to the counter is a second irregular clock whose jumps
-  get about twice as rare each time; it cannot be simulated to the S events, so a halt there is not excluded. A halt
-  needs a run of exactly two 1s, and away from the head all runs seen are odd; proving that parity would close the gap.
+  the passes through `P` go.
+- Lean, kernel: **a halt needs blank tape left of the head** (`halt_at_left_end`, `lean/OddRuns.lean`), because all runs
+  of 1s left of the head are odd, the leftmost one excepted. So the machine can halt only at the left end. The carry
+  region `R` next to the counter is a second irregular clock that cannot be simulated to the S events, but no halt can
+  happen there.
+- Measured on made-up left parts: a level ends with a halt instead of an S event in about 1 to 2 of 100 cases.
 
 ## What the tape is made of
 
@@ -209,32 +212,72 @@ Two consequences:
 
 1. Reaching the 1.7·10⁸th jump of level 2 takes something like 2^(10⁸) carries into `R`, far more than the counter
    alone suggested. The order of events is unchanged.
-2. **The J hunt does not cover `R`.** If `R` halted before its `N`th jump, the machine would halt at the first level
+2. **The J hunt does not cover `R`**, but it does not have to: since `halt_at_left_end` (below), `R` cannot halt. Before that
+   proof, this was a gap: if `R` halted before its `N`th jump, the machine would halt at the first level
    whose S event comes after `N` jumps. `R` has been run without a halt for 32 jumps (2.8·10¹¹ carries); level 2
-   needs 170,793,835. So "no halt at levels 2 to 10" is shown only for the passes through `P` and the S events.
+   needs 170,793,835.
 
-A third gap, smaller: at an S event the old `R` stays where it is, between the old blocks and the blocks made from
+One gap is left: at an S event the old `R` stays where it is, between the old blocks and the blocks made from
 the old counter (`P' B^a X B^b Q`). From level 3 on, jumps must cross these remnants `X`. For one remnant (from an
 `R` 3,000,000 carries old) the first three jumps through it agree with `J`; nothing is proved.
 
-### Why a halt away from the left end looks impossible
+### A halt away from the left end is impossible (Lean, kernel)
 
-Following the table backwards: F reading 0 is entered only from E reading 1, E only from A reading 1, and A reads a
-1 only when it arrives from the right out of D reading 0, which C reading 0 enters. So a halt needs the head in
-state C on the last cell of `0 1 1 0 0` (moving left): **a run of exactly two 1s**. Every piece of the tape (units,
-blocks, `Q`, `101011101110`, the wall) is made of runs of odd length, and so far the run keeps it that way:
+`lean/OddRuns.lean` proves, for the whole run from blank tape:
 
-- from blank tape, in 10⁸ steps (checked every 1,024 steps), no run of 1s of even length lies more than 3 cells from
-  the head and from both ends of the tape, except three at step 52,224 in the early irregular phase;
-- in the `R` orbit, no even run in `R` after any of the first 3·10⁸ carries, and E read a 1 with a 1 on its left
-  6.4·10⁸ times and never with a 0 on its left.
+* **Left of the head, the tape is made of runs of 1s separated by single 0s, and every run between two 0s has odd
+  length.** Only the leftmost run may be even (`inv_from_blank`).
+* **At a halt, every cell left of the head is 0** (`halt_at_left_end`).
+* The same for any stretch of tape: from a configuration whose left tape is a stretch of this form in front of any other
+  tape, the machine halts only after the head has come to the end of the stretch (`no_halt_inside`).
 
-At the left end the blank tape can close a run of two, which is how the synthetic `P B^2 Q` test halts. So the
-natural lemma is: *every run of 1s between two 0s, away from the head and from the left end, has odd length*. It
-would show that the machine can only halt at the left end, in a pass through `P` or an S event, which is exactly
-what the J hunt follows, and it would close the gap in `R`. Closed tape languages over windows of K cells with a
-parity rule (K up to 10, `py/parity_ctl.py K 59129`) do not prove it: they lose the parity of runs that
-the head is rewriting.
+The proof is short, because one more fact makes it an invariant of single steps: the state fixes the parity of the run
+directly left of the head, whatever stands on the right.
+
+| state | 1s directly left of the head |
+|---|---|
+| A, F | even (0 included) |
+| B, E | odd |
+| C reading 0 | odd, or 0 behind a complete run |
+| C reading 1 | any |
+| D reading 0 | odd |
+| D reading 1 | even |
+
+F is entered only from E on a 1. E has an odd number of 1s on its left, so F lands on a 1, unless E stands on the last 1
+of the tape. In terms of the tape, the machine halts when the leftmost run is exactly `11` and the carry arrives there in
+state D on a 0 (`halts_from_two`). The leftmost run becomes even when E steps over the left end from a leftmost run of
+one 1.
+
+So the only trials for a halt are the visits to the left end. All of them happen in passes through `P`, which the J hunt
+follows, or in S events, which it computes. What the hunt still assumes is the gap named above, that jumps cross old
+`R` regions without a change to `J`.
+
+An earlier attempt with windows of up to 10 cells and a parity rule (`py/parity_ctl.py`) lost the parity of
+the run that the head is rewriting. Here the state supplies it.
+
+### How often a level ends with a halt (measured)
+
+`py/accel/trials.cpp` follows `J` from many made-up regions `P` until the pass halts or comes back in state B, and then
+runs the S event. *Random* means random odd runs with single 0s between them; *pieces* are the first cells of
+`P2` to `P11`, so their left ends are real ones.
+
+| P | cells | S event | halt | rate |
+|---|---|---|---|---|
+| random | 24 | 98 | 46 | 32% |
+| random | 40 | 155 | 28 | 15% |
+| random | 70 | 314 | 14 | 4% |
+| random | 110 | 3,830 | 69 | 1.8% |
+| random | 150 | 2,065 | 30 | 1.4% |
+| random | 190 | 730 | 14 | 1.9% |
+| pieces | 50 to 99 | 100 | 8 | 7% |
+| pieces | 100 to 149 | 125 | 1 | 1% |
+
+The rate falls with the length at first and then stays near 1.5%. (Trials
+that did not finish in 3 seconds are left out: 6% at 24 cells, 0.4 to 4% at the others.)
+The run met levels with 406 to 652 cells, too long to test like this. If the rate is the same there, ten levels without a halt were to be expected, and the machine should halt
+some day, after some 60 levels. But a level takes about 2.8 times as many jumps as the one before
+(1.7·10⁸ at level 2, 6.1·10¹¹ at level 10, which took ten days). So each further level costs about three times as much for a chance of
+1 to 2 in 100: a halt in reach of the hunt is unlikely.
 
 ## Where it could halt
 
@@ -255,8 +298,8 @@ tape (from S1 on, the counters have odd length), but it shows that halting at th
 Each S event is a fresh trial for halting, so there is no parametrized family of configurations to prove invariant.
 The times between S events grow like a tower: level k+1 starts with a counter of about 8^(previous wall) values.
 
-If each S event halts with some fixed small probability, the machine "probviously" halts, but only at a time beyond
-any feasible computation. The levels themselves can be computed by iterating `J` on a few hundred cells, without the
+If each level ends in a halt with a fixed small probability (about 1.5% on test regions, see above), the machine
+"probviously" halts, but only at a time beyond any feasible computation. The levels themselves can be computed by iterating `J` on a few hundred cells, without the
 counter, which costs about the number of jumps.
 
 ## What is proved
@@ -270,6 +313,7 @@ counter, which costs about the number of jumps.
 | `lean/LeftParts.lean`, `lean/LeftRules.lean` | the left parts `L_0..L_17`, `P`, `B`, `Q_0..Q_6` and the runs `fe_run_*`, `s1_run`, `fo_run_*` (`py/gen_left.py`, `py/left_parts.json`) | kernel |
 | `lean/Left.lean` | `fe` (k < 17), `s1`, `fo` (k < 6) as moves between phase-R configurations, for all counter and wall lengths | kernel |
 | `lean/Frontier.lean` | `reach_L17`, `reach_S1`, `reach_jump` (blank tape to just before the seventh carry into `L1`), `no_halt_early : ∀ t ≤ 8^(p0+1), ∃ c, steps t init = some c` | kernel, on top of native `reach_s0` |
+| `lean/OddRuns.lean` | `inv_step`, `inv_from_blank` (runs of 1s left of the head are odd), `halt_at_left_end`, `no_halt_inside`, `halts_from_two` | kernel |
 | `lean/Jump.lean` | `cross_blocks_left`, `cross_blocks_right`, `pass` (the map `J`), `jump`, `jump_halts`, `jump_exits_B`: a jump through any number of blocks, for every tape around it | kernel |
 | `lean/JumpCheck.lean` | `pass` agrees with `jhunt.cpp` on the first jump from `P3` | kernel (`decide +kernel`) |
 | `py/accel/` | S2 after 2,266,846,918 carries into `L1`; S3 after 170,793,835 jumps; S4 after 2,048,289,505 jumps; S5 after 1,018,741,077 jumps; S6 after 2,860,203,590 jumps; S7 after 13,354,778,653 jumps; S8 after 40,057,703,509 jumps; S9 after 73,225,819,064 jumps; S10 after 14,859,736,878 jumps; S11 after 607,379,766,601 jumps (`jhunt.cpp`) | trusted |
@@ -289,6 +333,7 @@ ODD=1 ./acc 8 < Lp24.txt      # level 1: S2 after 2266846918 events, about 30 s
 JUMP=1 ./acc 8 < P2.txt       # level 2: S3 after 170793835 jumps, a few minutes
 MEMCAP=1500000000 python3 chain.py P3.txt 3   # level 3 (about 50 min, S4 -> P4.txt), then level 4 onwards
 g++ -O2 -o jhunt jhunt.cpp && LR_CKPT=. ./jhunt P4.txt 4   # levels 4 on, with checkpoints in ./state.txt
+g++ -O2 -o trials trials.cpp && ./trials random 110 60 1 && ./trials pieces 100 60 P?.txt P1?.txt   # rate of halts, 2 minutes
 g++ -O2 -o rorbacc rorbacc.cpp && ./rorbacc 25 600    # the R orbit to its 25th jump (about 40 s)
 ```
 
@@ -296,10 +341,8 @@ g++ -O2 -o rorbacc rorbacc.cpp && ./rorbacc 25 600    # the R orbit to its 25th 
 
 ## For later
 
-1. The parity lemma of "Why a halt away from the left end looks impossible": every run of 1s between two 0s, more
-   than a few cells from the head and from the left end, is odd. It would leave the left end as the only place to
-   halt and close the gap in `R`. A closed language needs to keep the parity of the run the head is rewriting, so
-   the next try is a hand-made automaton on the units and blocks rather than raw windows.
+1. Prove that a jump through an old `R` region does the same to `P` as `J`. With `halt_at_left_end`, "no halt before S11"
+   would then rest only on running `J`.
 2. Keep iterating `J` (longrun job `1RB0LE_0RC0RA_1LD0LC_1LA0LB_1RA1LF_---0LC-S-hunt`, level 11 on `P11`): levels
    have taken 10⁹ to 6·10¹¹ jumps (level 10: 6.07·10¹¹ jumps, about ten days), about 5·10⁷ jumps a minute.
 3. Lean: with `jump`, the level-2 pass sequence is `pass` iterated 170,793,835 times; a compiled check of that

@@ -10,7 +10,7 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 25 December 2026.",
+ "asof": "Status as of 27 December 2026.",
  "verdict": [
   "<b>The question is open, and the route to a proof has changed.</b> The machine is a binary counter that gains 39 or 42 every 8 sweeps. Lean proves that a halt can only come out of a <em>B-overflow</em> transient (once every second doubling), and that the machine never halts if every such transient ends in a normal sweep again. On 7 December the transients were tabulated with the counter cut out of the tape: the digits a transient leaves are a closed form, 8&middot;&lfloor;(2<sup>w+1</sup> &minus; 7)/81&rfloor;, and the clean-up that follows fails for the first time at width 36 (around 10<sup>22</sup> steps). There a travelling digit pattern crosses the whole block and turns its far end into a small base-3 counter, and the machine never makes a normal sweep again. So the one-lemma route is closed. A model of the whole tape follows the run through this new regime to width 2,359 (beyond 10<sup>700</sup> steps) without a halt. Lean now proves that no halt happens before the flip of width 64,543,873,000 (more than 2<sup>6&middot;10<sup>10</sup></sup> steps). From width 64,543,873,016 the number the machine writes meets the far end, and there one branch in 27 of the end's possible states halts four widths later; which branch the run takes depends on digits not computed yet."
  ],
@@ -297,6 +297,12 @@
    "title": "The same reduction for any list of layers, past width 36",
    "text": "At width 36 the wipe of the low digits leaves a pair 2 1 that walks the whole long block, and the carries run past the end of the tape. From then on the tape is a list of layers, each copies of 011 and a block of base-3 digits. For any list of layers the block rules pass on looks and visits in E to the next layer, an E past the end writes a new 011, and an E on a half-cleared top digit moves that digit into the next block. So the machine never halts if this layered map answers every width from 13 on. The start at width 13 is evaluated by compiled code; the rest is checked by the kernel.",
    "where": "<code>machine3_of_layers</code>, <code>tools/trio/lean/Layers.lean</code>"
+  },
+  {
+   "level": "native",
+   "title": "No halt before the long block fills, by the proof shared with two other machines",
+   "text": "The machine reaches width 64,543,872,998 with its long block of 40,722,649,898 digits, so it does not halt in the first 2<sup>64,543,872,998</sup> steps. The kernel runs the layered map to the width where the counter at the far end has at most three digits; from there one lemma covers every later width: the looks wipe the blocks in front clean, and the counter can only get shorter. The start at width 13 is evaluated by compiled code. An earlier proof, <code>no_halt_filling</code>, reaches width 64,543,873,000 by another route.",
+   "where": "<code>machine3_runs</code>, <code>tools/trio/lean/Bound.lean</code>"
   },
   {
    "level": "trusted",

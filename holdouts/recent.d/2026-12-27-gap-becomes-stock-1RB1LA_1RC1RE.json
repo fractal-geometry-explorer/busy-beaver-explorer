@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "progress",
+ "title": "1RB1LA_1RC1RE_1RD0RD_1LA1RC_1RF0LE_1RA---: how an erased piece of the old row turns into a new stock is proved",
+ "text": "When the machine erases a piece of its old row, a gap is left. It is now proved in Lean that the counter in the gap then turns the last block of N words into a new stock of about 2N/3 words, after a fixed number of trips, for every block length and every row behind the gap. It covers the first such gap of the real run, where the computed run shows a stock of 80,878,884,700,051,073,938,872 words. Some later gaps of the real run have other strings at their left end and are not covered yet. The machine stays open.",
+ "rests": "Lean, kernel only (lean/GapStock.lean); the lengths agree with eight stocks in model rows and, up to one word, with the run with the real block lengths",
+ "machines": [
+  "1RB1LA_1RC1RE_1RD0RD_1LA1RC_1RF0LE_1RA---"
+ ]
+}

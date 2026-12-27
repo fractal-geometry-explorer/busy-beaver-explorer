@@ -83,12 +83,12 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB1RE_1LC1RE_---1LD_1LE0LB_0RF0LD_1RD1RA</p>
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.</p>
-    <p class="asof">Status as of 7 December 2026.</p>
+    <p class="asof">Status as of 27 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
-      <p><b>The question is open, and now exactly a question about an explicit map.</b> At every visit of the left end the tape is a list of blocks <code>a<sup>x0</sup> 110 a<sup>x1</sup> 110 &hellip;</code> (<code>a = 01</code>). A round halves blocks from the left as long as a carry survives and pours the halves into the blocks on the right: a single block x becomes (3x+5)/2 when odd and [x/2&minus;1, 0, x] when even, an odd first block x0 becomes (x0&minus;3)/2. Lean proves every phase of the round for every size and the halts-iff (kernel, <code>lean/Map.lean</code>): the machine halts from blank tape if and only if the orbit of the phase map from A [7] stops, which happens exactly when a first block of 1 appears (away from a few small shapes the map steps raw, which the orbit has not met), i.e. when a run of odd rounds starts with x0+3 a power of two. The proved map ran 6,934,011 rounds on the GMP engine (numbers of 2,183,637 bits) without a halt.</p>
+      <p><b>The question is open, and now exactly a question about an explicit map.</b> Lean proves no halt in the first 10<sup>330,000</sup> steps (<code>no_halt_long</code>, <code>native_decide</code>: the proved map makes the tape that wide, and a wide tape takes as many steps to write). At every visit of the left end the tape is a list of blocks <code>a<sup>x0</sup> 110 a<sup>x1</sup> 110 &hellip;</code> (<code>a = 01</code>). A round halves blocks from the left as long as a carry survives and pours the halves into the blocks on the right: a single block x becomes (3x+5)/2 when odd and [x/2&minus;1, 0, x] when even, an odd first block x0 becomes (x0&minus;3)/2. Lean proves every phase of the round for every size and the halts-iff (kernel, <code>lean/Map.lean</code>): the machine halts from blank tape if and only if the orbit of the phase map from A [7] stops, which happens exactly when a first block of 1 appears (away from a few small shapes the map steps raw, which the orbit has not met), i.e. when a run of odd rounds starts with x0+3 a power of two. The proved map ran 6,934,011 rounds on the GMP engine (numbers of 2,183,637 bits) without a halt.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -152,6 +152,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>No halt in the first 10<sup>200</sup> steps, in Lean</h3>
         <p>The checked accelerated simulator of the shared library, in which every move and every jump is proved, runs this machine from blank tape past 10<sup>200</sup> steps without a halt, evaluated by compiled code.</p>
         <p class="where"><code>rsim_long</code>, <code>lean/RSimLong.lean</code>, checked by <code>lean/check_big.sh</code></p>
+      </div>
+      <div class="card">
+        <h3>No halt in the first 10<sup>330,000</sup> steps</h3>
+        <p>A 1 in cell i of either side of the tape takes at least i steps from blank tape (<code>TM.PowSieve.time_ge</code>). At a round start <code>A bl</code> whose last block is not empty the last cell of the tape is a 1, <code>lenR bl + 1</code> cells right of the head (<code>A_last</code>), and every state the phase map reaches is the configuration of some step of the run from blank tape (<code>reach</code>). With compiled code (<code>lean/check_long.sh</code>, about 15 minutes) 2.5&middot;10<sup>7</sup> steps of the map reach a round start whose last 1 is more than 10<sup>330,000</sup> cells out, so the machine does not halt in its first 10<sup>330,000</sup> steps; 10<sup>5</sup> map steps already give 10<sup>1,300</sup> (<code>no_halt_native</code>, in <code>check.sh</code>).</p>
+        <p class="where"><code>no_halt_long</code>, <code>lean/Long.lean</code>; <code>A_last</code>, <code>reach</code>, <code>runs_of_reachW</code>, <code>no_halt_native</code>, <code>lean/Width.lean</code></p>
       </div>
     </div>
     <h3><span class="tag t-comp">trusted</span> Computed, not proved</h3>
@@ -223,6 +228,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <pre><code>. /etc/profile.d/lean.sh      # after scripts/setup-lean.sh
 holdouts/1RB1RE_1LC1RE_---1LD_1LE0LB_0RF0LD_1RD1RA/lean/check.sh
 holdouts/1RB1RE_1LC1RE_---1LD_1LE0LB_0RF0LD_1RD1RA/lean/check_big.sh      # 10^200 steps, about 2 minutes
+holdouts/1RB1RE_1LC1RE_---1LD_1LE0LB_0RF0LD_1RD1RA/lean/check_long.sh      # 2.5·10^7 map steps: no halt in 10^330000 steps (compiled, about 15 minutes)
 python3 holdouts/1RB1RE_1LC1RE_---1LD_1LE0LB_0RF0LD_1RD1RA/py/maprules.py &gt; holdouts/1RB1RE_1LC1RE_---1LD_1LE0LB_0RF0LD_1RD1RA/lean/MapRules.lean
 python3 holdouts/1RB1RE_1LC1RE_---1LD_1LE0LB_0RF0LD_1RD1RA/py/run.py 1e100 &gt; /tmp/rounds.txt
 python3 holdouts/1RB1RE_1LC1RE_---1LD_1LE0LB_0RF0LD_1RD1RA/py/rounds.py /tmp/rounds.txt

@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "progress",
+ "title": "A halt needs two bad arrivals at the right end",
+ "text": "1RB0LB_1RC1LC_1LD1RE_---0LA_1LE0RF_1RA0LF and 1RB0LB_1RC1LC_1LD1RE_---0LA_1RE0RF_1RA0LF keep a short regular block at the left end of the tape and rebuild it when it is used up. Lean now proves that a halt needs the head to run through to the blank right end twice while this block is missing, whatever the irregular middle of the tape contains. In 2.3 times 10^11 steps of each machine the last arrival with a missing block was at step 14,912 for the first and at step 135 for the second. Both stay open.",
+ "rests": "Lean kernel (Block.lean, a closed set that looks at the next four letters); the arrivals are counted by a program",
+ "machines": [
+  "1RB0LB_1RC1LC_1LD1RE_---0LA_1LE0RF_1RA0LF",
+  "1RB0LB_1RC1LC_1LD1RE_---0LA_1RE0RF_1RA0LF"
+ ]
+}

@@ -1,0 +1,28 @@
+# Holdouts that can halt only at one end of their tape
+
+Written by `tools/haltside/blankside.py`. For @PASS@ of the @OPEN@ open holdouts, a halt from blank tape can happen only
+when at most `n` cells lie between the head and the blank tape on a named side. For @BLANK@ of them `n` is 0: **all cells on that
+side of the head are 0**. Lean proves it for each of the @PASS@ (`BlankSide.all_halt_near_end`, `tools/haltside/lean`, by compiled
+evaluation).
+
+So such a machine cannot halt in the middle of its tape. Between two visits to the named end nothing has to be checked, and a
+search for a halt only has to follow those visits. The statement gives no estimate of the odds.
+
+The @KNOWN@ open holdouts of [HALT_SIDE.md](HALT_SIDE.md) can only halt on *untouched* tape, which is stronger; they are not
+repeated here. The other open holdouts are not settled by this method: it finds a possible halt further inside the tape, which
+may or may not really occur.
+
+**Method.** Each half tape is replaced by a short summary, for example its last few runs of equal cells, with the length of a run
+kept only up to a cap and a remainder. For most machines the point is a parity: for example, every run of 1s between two 0s has odd
+length. From blank tape, the program collects all situations that can follow one another (state, cell under the head, the two
+summaries). If every halt among them is at an end of the tape, so is every real halt.
+
+- **side**: the side of the head on which the tape ends at a halt; **n**: at most this many cells of it are not beyond the end
+- **summary**: what is kept of a half tape. "2 runs, 1s 2/2, 0s 2/1" is the last 2 runs, with cap 2 and step 2 for runs of 1s
+  (this keeps the parity) and cap 2 and step 1 for runs of 0s
+- **states**, **situations**: sizes of the automata that read the left and the right half tape, and of the closed set
+- **odds**: the outlook recorded in the machine's `status.json`
+
+| machine | side | n | summary | states | situations | odds |
+|---|---|---|---|---|---|---|
+@ROWS@

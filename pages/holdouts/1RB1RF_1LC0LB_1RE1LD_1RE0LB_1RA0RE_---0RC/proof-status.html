@@ -83,7 +83,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB1RF_1LC0LB_1RE1LD_1RE0LB_1RA0RE_---0RC</p>
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.</p>
-    <p class="asof">Status as of 25 December 2026.</p>
+    <p class="asof">Status as of 27 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
@@ -227,6 +227,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>The same reduction for any list of layers, past width 36</h3>
         <p>At width 36 the wipe of the low digits leaves a pair 2 1 that walks the whole long block, and the carries run past the end of the tape. From then on the tape is a list of layers, each copies of 011 and a block of base-3 digits. For any list of layers the block rules pass on looks and visits in E to the next layer, an E past the end writes a new 011, and an E on a half-cleared top digit moves that digit into the next block. So the machine never halts if this layered map answers every width from 13 on. The start at width 13 is evaluated by compiled code; the rest is checked by the kernel.</p>
         <p class="where"><code>machine3_of_layers</code>, <code>tools/trio/lean/Layers.lean</code></p>
+      </div>
+      <div class="card">
+        <h3>No halt before the long block fills, by the proof shared with two other machines</h3>
+        <p>The machine reaches width 64,543,872,998 with its long block of 40,722,649,898 digits, so it does not halt in the first 2<sup>64,543,872,998</sup> steps. The kernel runs the layered map to the width where the counter at the far end has at most three digits; from there one lemma covers every later width: the looks wipe the blocks in front clean, and the counter can only get shorter. The start at width 13 is evaluated by compiled code. An earlier proof, <code>no_halt_filling</code>, reaches width 64,543,873,000 by another route.</p>
+        <p class="where"><code>machine3_runs</code>, <code>tools/trio/lean/Bound.lean</code></p>
       </div>
     </div>
     <h3><span class="tag t-comp">trusted</span> Computed, not proved</h3>

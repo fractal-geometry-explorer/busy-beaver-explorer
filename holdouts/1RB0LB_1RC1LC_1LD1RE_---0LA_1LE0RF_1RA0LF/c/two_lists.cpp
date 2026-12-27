@@ -27,6 +27,9 @@ static void bs(int j) { while (j-- > 0) put(1); }
 // The class of the left list (lean/Safe.lean): true if it is z, that is, from the far end an odd number of runs of one 1, then a longer run.
 static u64 classZ;
 static bool isZ() { int i = 0; while (i < nl && Lr[i] == 1) i++; return i % 2 && i < nl; }
+// The block (lean/Block.lean): the list begins at the far end with the runs 1, 2, 1, 2.
+static u64 blockless, blocklessLast;
+static bool block() { return nl > 3 && Lr[0] == 1 && Lr[1] == 2 && Lr[2] == 1 && Lr[3] == 2; }
 
 int main(int argc, char **argv) {
     if (argc < 3) return puts("usage: two_lists L|R SECONDS [RULES]"), 1;
@@ -40,7 +43,15 @@ int main(int argc, char **argv) {
     bool left = true;
     static const int right[2][7][2] = {{{4, 28}, {2, 4}, {14, 6}, {8, 2}, {0, 4}, {18, 4}, {0, 4}},
                                        {{4, 28}, {2, 4}, {14, 2}, {2, 2}, {0, 4}, {18, 4}, {0, 4}}};
+    bool wasBlock = true;
     while (rules < limit) {
+        if (nl > 3 && block() != wasBlock) {
+            wasBlock = !wasBlock;
+            // letters that do not continue the pattern of period 4 which the old block leaves behind
+            int k = nr - 1;
+            while (k > 4 && R[k] == R[k - 4]) k--;
+            if (!wasBlock && steps > 20000) printf("block broken at step %llu: %d letters on the right, %d of them behind the image of the old block\n", steps, nr, k - 3);
+        }
         if ((++rules & 0xffffff) == 0 && limit == ~0ull && time(0) - t0 > secs) break;
         if (nr > N - 1000000 || nl > N - 1000) { end = "list full"; break; }
         if (left) {
@@ -78,6 +89,7 @@ int main(int argc, char **argv) {
             } else run(k - 3), run(2), m = 0, steps += s == lD ? 30 : 36, s = s == lD ? E : F6, left = false;
         } else if (!nr) {
             rightEnd[s]++, classZ += isZ();
+            if (!block()) blockless++, blocklessLast = steps;
             switch (s) {
             case A: run(m + 1), run(2), m = 2, steps += 60; break;
             case B: if (L) m += 2; else run(m + 2), m = 2; steps += 25; break;
@@ -115,7 +127,7 @@ done:
     printf("arrivals at the left end in A, B, D, D3: %llu %llu %llu %llu\n", leftEnd[0], leftEnd[1], leftEnd[2], leftEnd[3]);
     printf("arrivals at the right end in A, B, C, E, F4, F5, F6:");
     for (u64 x : rightEnd) printf(" %llu", x);
-    printf("\nof these with a left list of class z: %llu", classZ);
+    printf("\nof these with a left list of class z: %llu; without the block: %llu, the last at step %llu", classZ, blockless, blocklessLast);
     printf("\nD3 at a run of 1: %llu\nstretches of alternating letters, length: how often written\n", d3one);
     for (int i = 1; i < 4096; i++) if (stretches[i]) printf("%d: %llu\n", i, stretches[i]);
     if (limit != ~0ull) {

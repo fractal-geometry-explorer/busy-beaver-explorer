@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "progress",
+ "title": "What breaks the block, and a corrected expectation",
+ "text": "In 1RB0LB_1RC1LC_1LD1RE_---0LA_1LE0RF_1RA0LF and 1RB0LB_1RC1LC_1LD1RE_---0LA_1RE0RF_1RA0LF a halt is only possible while a block at the left end is broken. Lean now proves that a trip can break it only if it comes to it in state A; in the run it broke only on the first visit to the left end after an arrival at the right end. While it is broken, just 90 to 600 irregular letters keep the head from the right end, and their number does not clearly grow. So the danger does not fade as the tape grows, as had been expected. If these letters behave like random ones, the first machine would halt some time, unimaginably late, and the second would almost surely run to the right for ever. Both stay open.",
+ "rests": "Lean kernel (Block.lean) for what can break the block; the counts are computed, the chances are an experiment with random letters",
+ "machines": [
+  "1RB0LB_1RC1LC_1LD1RE_---0LA_1LE0RF_1RA0LF",
+  "1RB0LB_1RC1LC_1LD1RE_---0LA_1RE0RF_1RA0LF"
+ ]
+}

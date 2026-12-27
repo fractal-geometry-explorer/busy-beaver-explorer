@@ -88,7 +88,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
-      <p><b>The question is open.</b> Lean proves no halt in the first 10,000 steps by the kernel alone and in the first 10<sup>18</sup> with <code>native_decide</code>; the C simulator finds no halt in the first 10<sup>9</sup> steps. An exact block macro run (validated against the direct simulator) finds no halt in the first 1.04&middot;10<sup>18</sup> steps; the irregular zone collapses at tape widths growing by a factor about 2.671. Lean proves that a halt needs the regular blocks at the left end of the tape to run out first; this has not happened in the first 2.2&middot;10<sup>10</sup> steps. Lean also proves that a halt needs the head to run through to the blank right end at a moment when the left end is not of the safe kind; all 114 arrivals there so far were safe.</p>
+      <p><b>The question is open.</b> Lean proves no halt in the first 10,000 steps by the kernel alone and in the first 10<sup>18</sup> with <code>native_decide</code>; the C simulator finds no halt in the first 10<sup>9</sup> steps. An exact block macro run (validated against the direct simulator) finds no halt in the first 1.04&middot;10<sup>18</sup> steps; the irregular zone collapses at tape widths growing by a factor about 2.671. Lean proves that a halt needs the regular blocks at the left end of the tape to run out first; this has not happened in the first 2.2&middot;10<sup>10</sup> steps. Lean also proves that a halt needs two arrivals of the head at the blank right end while the block at the left end is broken; in 2&middot;10<sup>11</sup> steps the last arrival with a broken block was at step 135.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -159,6 +159,16 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>A halt needs the right end of the tape</h3>
         <p>There is a set of safe situations that no rule leaves, whatever stands to the right of the head, as long as the head is not at the blank right end. None of them is a halt. If the machine halts from blank tape, then at some moment the head stands at the blank right end while the runs of 1s at the far left do not begin with an odd number of single 1s followed by a longer run.</p>
         <p class="where"><code>halts_needs</code>, <code>next_safe</code>, <code>lean/Safe.lean</code></p>
+      </div>
+      <div class="card">
+        <h3>A halt needs two bad arrivals at the right end</h3>
+        <p>Say that the block is there if the tape begins at the far left with runs of 1, 2, 1 and 2 ones. From any configuration with the block, whatever the rest of the tape is, the head comes to the blank right end only in a safe way. So a halt needs an arrival at the right end while the block is missing, and after it another arrival with an unsafe left end. The proof is a closed set of configurations that looks at the next four letters of the tape, checked by Lean's kernel.</p>
+        <p class="where"><code>halts_needs_two</code>, <code>ok_of_block</code>, <code>next_ok</code>, <code>lean/Block.lean</code></p>
+      </div>
+      <div class="card">
+        <h3>Only a trip that comes in state A can break the block</h3>
+        <p>A trip to the left that comes to the block (any number of words 10110101 at the left end) in state B, D or D3 cannot break it before the head has been at the right end, whatever stands on the right.</p>
+        <p class="where"><code>block_keeps</code>, <code>lean/Block.lean</code></p>
       </div>
       <div class="card">
         <h3>One arrival at the right end in state E would prove that it never halts</h3>
@@ -232,6 +242,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>holdouts/1RB0LB_1RC1LC_1LD1RE_---0LA_1LE0RF_1RA0LF/c/two_lists.cpp</code></p>
       </div>
       <div class="card">
+        <h3>No arrival at the right end without the block since the first steps</h3>
+        <p>In 1.51&middot;10<sup>10</sup> rules of the map on two lists (2.41&middot;10<sup>11</sup> steps) the last arrival at the right end without the block was at step 135. The block was missing in 0.023 percent of the rules.</p>
+        <p class="where"><code>holdouts/1RB0LB_1RC1LC_1LD1RE_---0LA_1LE0RF_1RA0LF/c/two_lists.cpp</code></p>
+      </div>
+      <div class="card">
         <h3>The longest repeat of 1001 grows slowly</h3>
         <p>In 2.07&middot;10<sup>11</sup> steps the longest stretch of alternating letters has 14 letters. Each further letter makes a stretch several times rarer, without a cut-off, so a fixed bound is not to be expected.</p>
         <p class="where"><code>holdouts/1RB0LB_1RC1LC_1LD1RE_---0LA_1LE0RF_1RA0LF/c/two_lists.cpp</code>, README</p>
@@ -268,6 +283,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>A new block nearly always grows at once, but not behind every field</h3>
         <p>Started right after a replacement with a random field without a period, the machine has a new block of 6 words after 9 visits to the left end in all but 16 of 4,000,000 cases, and never halted. Some periodic fields do make it halt: one such tape halts after 13,574 steps. So a proof has to use a property of the field.</p>
         <p class="where"><code>holdouts/1RB0LB_1RC1LC_1LD1RE_---0LA_1LE0RF_1RA0LF/c/after_replacement.cpp</code>, README</p>
+      </div>
+      <div class="card">
+        <h3>What happens when the block breaks</h3>
+        <p>The block breaks again and again, each time right after an arrival at the right end. Then a stretch of about 90 to 330 irregular letters keeps the head from the right end, and it does not grow. With 100 random letters in that stretch the head reaches the right end in 1.9 of 100 cases; 3 in 1,000 run to the right for ever, 3 in a million halt.</p>
+        <p class="where"><code>holdouts/1RB0LB_1RC1LC_1LD1RE_---0LA_1LE0RF_1RA0LF/c/two_lists.cpp</code>, <code>holdouts/1RB0LB_1RC1LC_1LD1RE_---0LA_1LE0RF_1RA0LF/c/after_break.cpp</code></p>
       </div>
     </div>
     <h3><span class="tag t-open">open</span> Open</h3>

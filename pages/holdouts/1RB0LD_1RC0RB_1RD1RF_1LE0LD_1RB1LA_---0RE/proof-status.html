@@ -84,7 +84,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.</p>
     <p><p>Unlike most machines of its group, this one is not slow on the right: the head sweeps the whole tape again and again, and the tape grows like a power of the step count (about t<sup>0.66</sup>: 57,266 cells after 10<sup>9</sup> steps). Almost all of the tape is one long periodic run: the word <code>0110</code> repeated when the head has just reached the left end, the word <code>1110</code> when it has just reached the right end. Each sweep turns every word into the other one (the rightward sweep turns <code>0110</code> into <code>1110</code>, the leftward one back). Near the left end sits a short irregular part (<code>0 (110)^32 0 (110)^3 0 110 &hellip;</code> around step 2.5·10<sup>8</sup>) that acts as a counter and decides how far the next sweeps go; the width grows in jumps (by 1,621, 3,237, 3,217, 6,473 and 6,477 cells between the turns listed below), which roughly double every second jump.</p></p>
-    <p class="asof">Status as of 25 December 2026.</p>
+    <p class="asof">Status as of 27 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
@@ -160,6 +160,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>The machine never halts if an explicit map on layers of digit blocks answers every width</h3>
         <p>The right half starts with the word 011, which turns the clock's visits into 2<sup>k</sup> visits in E and then 3&middot;2<sup>k</sup> looks for the tape behind it. At width 1 that tape is a list of layers, each copies of 011 and a block of base-3 digits ((011)<sup>2</sup> (0011)<sup>5</sup>). So the machine never halts if the layered map of 1RB1RF_1LC0LB_1RE1LD_1RE0LB_1RA0RE_---0RC, started there, answers every width. Checked by the kernel; nothing is evaluated by compiled code.</p>
         <p class="where"><code>machine1_of_layers</code>, <code>tools/trio/lean/Uni.lean</code></p>
+      </div>
+      <div class="card">
+        <h3>No halt before the long block fills: none in the first 2<sup>2,114,973,785,529,663</sup> steps</h3>
+        <p>The machine reaches width 2,114,973,785,529,663 with its long block of 1,334,399,889,591,203 digits, so it does not halt in the first 2<sup>2,114,973,785,529,663</sup> steps. The kernel runs the layered map to the width where the counter at the far end has at most three digits; from there one lemma covers every later width: the looks wipe the blocks in front clean, and the counter can only get shorter. Nothing is evaluated by compiled code.</p>
+        <p class="where"><code>machine1_runs</code>, <code>tools/trio/lean/Bound.lean</code></p>
       </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
@@ -256,9 +261,9 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>c/game.cpp</code> with a block length and a first number</p>
       </div>
       <div class="card">
-        <h3>The next filling of the long block does not halt the machine, as tested on short blocks; later ones may</h3>
-        <p>The long block (1,334,399,889,591,204 words) fills up near width 2.11&middot;10<sup>15</sup>. On short blocks with nearly the same leading digits, none of 729 states of the small counters and none of 66 random variants halts: a new, far longer block forms behind the full one. This is no proof for the real tape. With other leading digits a filling can halt: 1 of 657 made-up fillings of 1RB0RA_1RC1RF_1LD0LC_1RA1LE_1RA0LC_---0RD does, 0 of 201 and 0 of 150 for the other two machines with this table. So later fillings may halt.</p>
-        <p class="where"><code>tools/trio/fill.py</code>, <code>tools/trio/fills.txt</code>, <code>tools/trio/fill_halt.txt</code></p>
+        <h3>The next filling of the long block: no halt seen with nearly the real leading digits, but they do not decide it</h3>
+        <p>The long block (1,334,399,889,591,204 words) fills up near width 2.11&middot;10<sup>15</sup>. On short blocks with nearly the same leading digits, none of 729 states of the small counters and none of 66 random variants halts: a new, far longer block forms behind the full one. A second model, run 700 widths behind the filling, sees no halt in 200 cases with nearly the real leading digits. This is no proof for the real tape. With other lengths a filling can halt: a made-up block of 230 digits does, in two programs. Dangerous is a short block that forms behind the full one, and whether it forms depends on low digits of 2<sup>k</sup> that are not known, not on the leading digits alone.</p>
+        <p class="where"><code>tools/trio/fill.py</code>, <code>tools/trio/fills.txt</code>, <code>tools/trio/fill_halt.txt</code>, <code>tools/trio/joints.py</code></p>
       </div>
     </div>
     <h3><span class="tag t-open">open</span> Open</h3>

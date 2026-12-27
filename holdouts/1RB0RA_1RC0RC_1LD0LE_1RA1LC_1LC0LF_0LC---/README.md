@@ -842,6 +842,48 @@ decide how many gains the fall has in a single round.
     python3 py/gains.py ages 38
     python3 py/gains.py drop 80 14
 
+**What stands below a fixed height: a finite list, whatever happens above (27 December 2026, computed).** Read a round word as a path. Keep
+the tokens below a height H, and write one X for every stretch of the path at height H or more. In the run this *form* is `XQQQQQQQ`
+for H = 7 in rounds 5 to 28: the last fall ends in seven Qs. When a round has few gains, new Vs can appear below H. This
+section shows that this alone does no harm.
+
+A stretch X acts on the tokens behind it only through the two counts. Write x + 1 = 2^h + e and m·n = 2^E·(1 − d), with h, m and E as above. X
+raises e by some amount and d by some amount. Call these its *disturbance*, in units of 2^−H for e and of 2^−(H+1+3c) for d, c being the number of gains in
+front of X. X may also have any number of gains.
+
+> Suppose a round word starts with at least 8 Vs, its path stays at height 7 or more until the last fall, and from then on every stretch at height
+> 7 or more has a disturbance of at most 8 units, in both counts, in every round. Then every later round is defined, and the machine never halts.
+
+`c/lowforms.cpp` proves this by listing every form that can follow. Every stretch may choose its disturbance and its gains anew in each round, so it covers more
+than the machine does. Below height 7 the token rules are followed exactly. The list closes with 7,600 forms, and none of
+them can break down. It takes half a minute. Smaller cases:
+
+| height H | allowed disturbance | forms |
+|---|---|---|
+| 4 | 1 | 34 |
+| 5 | 2 | 85 |
+| 6 | 4 | 387 |
+| 7 | 8 | 7,600 |
+
+So a disturbance of 1/16 of the full count does no harm. The statement asks for nothing about the number of gains.
+
+- *Checks.* In 5,000 rounds of random words that keep to the bounds (3,001 rounds with H = 6, 2,000 with H = 7) the next form was in the list each time. An earlier version
+  of the program failed this test in one round, and the mistake was corrected.
+- *On the run.* The largest disturbance is 2 units in e and below 1 in d from round 8 to round 28, for this machine. For the three sisters it is at most 2 in all rounds computed up to 22.
+- *What is missing* is a proof that the disturbance stays below 8 units. The proved bound of the section "Proved: after 12 rounds the weight is bounded" is too weak:
+  it gives 54 units for a piece without a gain. A search for bad words, which pushes the disturbance in e as high as it can, reached 5 units two rounds after the
+  start and only 2 units after five rounds, because new Vs that appear low down soon rise out of the way. (That search is not part of this folder.)
+- *A trap for the next attempt.* Bounding the disturbance piece by piece does not work. If each piece that leaves the low part may meet the worst counts in every round, it
+  still adds about 2 units ten rounds later. The bound has to follow neighbouring pieces together.
+- *More digits are too expensive.* The 54 units come from automata that know two binary digits of each count (`c/stretches.cpp`). With three digits the automata grow
+  5 to 7 times per round (1,061,581 states after four rounds, 5,335,033 after five), and two digits need twelve rounds. So this way does not lead from 54 to 8.
+- *Another trap.* If the letters K and Q just below height H are forgotten, the list no longer closes. It does close if the letter directly behind a V is kept.
+
+      g++ -O3 -std=c++17 -pthread -o lowforms c/lowforms.cpp
+      ./lowforms list 7 8 5
+      python3 py/lowforms.py check ./lowforms 7 8 2000 2
+      python3 py/lowforms.py run 28 7
+
 What a proof needs is still the tree-automaton description proposed above: Im³ described by the subtree registers
 g and γ mod 2^k with bounded attributes, together with a bound of the form inner + descent < 1 on that description.
 
@@ -924,6 +966,7 @@ Open.
 - `py/sixrounds.py follow S [ROUNDS]` / `search ROUNDS LETTERS SECONDS SEED` / `oneround`: the weight on the cells of a stretch over several rounds; why weights by neighbours cannot shrink in every round.
 - `c/lowend.cpp`: `H X N G [list]`: every form of the last part of a round word, from height H down, if the part in front loses little.
 - `c/weight12.cpp`: `run 12 3 64`, a piece without a gain in 12 rounds weighs at most 64·2^−(lowest height); `fall 11 3 64`, the same for pieces of a last fall; `law`, the height law; `check WORDS SEED`.
+- `c/lowforms.cpp`: `list H N GAINS`, every form of the part of a round word below height H, if the stretches above disturb it by at most N units; `py/lowforms.py check` / `run`: the list against real rounds, the disturbance along the run.
 - `py/gains.py run ROUNDS [START]` / `check SECONDS SEED` / `search ROUND LETTERS SECONDS SEED`: gains, floor and last fall by round; the argument "eight gains are enough" on random words; start words with few gains.
 - `c/stretches.cpp`: `run J [BITS HIGH]`, no stretch without a gain in 12 rounds keeps losing; `check WORDS SEED`.
 - `py/descent.py exhaustive L D` / `random N LMAX R SEED` / `hill D RESTARTS SEED`: at which round after an arbitrary start word a death can happen (0, 1 or 2 so far).

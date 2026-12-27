@@ -116,6 +116,18 @@ orbit states and 3,500 evaluations), its first 185 states were found in order in
 tape, and its round starts equal those of the earlier phase model for 20,000 rounds. On the GMP engine it ran
 49,716,608 map steps, 6,934,011 rounds, to numbers of 2,183,637 bits: no halt and no raw step.
 
+## A wide tape takes long to write (Lean, 27 Dec 2026)
+
+`lean/Width.lean`: a 1 in cell i of either side takes at least i steps from blank tape (`TM.PowSieve.time_ge`). At a
+round start `A bl` with a nonempty last block the last cell of the tape is a 1, `lenR bl + 1` cells right of the head
+(`A_last`); `itr` follows `next` and `reach` says each state it reaches is the configuration of a step of the run
+from blank tape. `runs_of_reachW`: if the map reaches such a round start (within 100 steps after `k`), the machine
+runs that many steps without halting. `no_halt_native` (in `check.sh`): 10^5 map steps, 10^1300 steps.
+**`no_halt_long`** (`lean/Long.lean`, `native_decide`, `lean/check_long.sh`, compiled code, about 15 minutes):
+2.5·10^7 map steps reach a round start whose last 1 is more than 10^330000 cells out, so the machine does not
+halt in its first 10^330000 steps (the proved bound was 10^7). The blocks grow by about 3/2 a round, so the width
+grows exponentially with the number of map steps (10^13207 cells after 10^6 map steps, 10^132173 after 10^7).
+
 ## Does it halt?
 
 The only halt is C reading 0. On the lists above it happens in exactly two ways (all 2,899 lists of up to three
@@ -195,6 +207,7 @@ C (`tools/c/triage.c`): no halt in 1,000,000,000 steps. Python: no halt in 10^40
 
 ```sh
 . /etc/profile.d/lean.sh && holdouts/1RB1RE_1LC1RE_---1LD_1LE0LB_0RF0LD_1RD1RA/lean/check.sh
+holdouts/1RB1RE_1LC1RE_---1LD_1LE0LB_0RF0LD_1RD1RA/lean/check_long.sh    # 10^330000 steps, about 15 minutes
 python3 holdouts/1RB1RE_1LC1RE_---1LD_1LE0LB_0RF0LD_1RD1RA/py/run.py 1e100 > /tmp/rounds.txt
 python3 holdouts/1RB1RE_1LC1RE_---1LD_1LE0LB_0RF0LD_1RD1RA/py/rounds.py /tmp/rounds.txt
 python3 holdouts/1RB1RE_1LC1RE_---1LD_1LE0LB_0RF0LD_1RD1RA/py/orbit.py test 6000

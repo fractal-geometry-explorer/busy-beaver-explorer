@@ -10,7 +10,7 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 9 December 2026.",
+ "asof": "Status as of 27 December 2026.",
  "verdict": [
   "<b>The question is open.</b> The tape is a list of even blocks of 1s; at the left wall the leftmost block is halved again and again (the machine halts if it ever reaches 2, i.e. if a chain starts from a power of two), then a long sweep redistributes the blocks; open, number-theoretic.",
   "Lean proves the halving at the wall for every block size and every tape (<code>halve_W</code>), that a chain starting from a power of two halts (<code>W_pow_halts</code>), that a chain from 2<sup>j</sup>·q stops at q, and that the blank tape reaches the wall shape; also no halt in the first 10<sup>7</sup> steps. The long sweep from an odd block back to the wall (the sandpile part) is observation only, so halting is not reduced to a number question in Lean.",
@@ -119,6 +119,12 @@
    "title": "Halting = a chain starting at a power of two",
    "text": "The machine halts if some wall configuration <code>W(x, R)</code> of the run has x a power of two (a theorem, above). The converse now follows from the map of the doubled pair: by <code>haltsX_iff</code> (kernel) the machine halts exactly when <code>F10.nxt</code> stops, and the map stops only when every block of a record has length 1 or when a wall chain starts at a power of two (see the claim on the common map). The chain starts look random and grow, so the expected number of powers of two hit converges: probably nonhalting, unproved.",
    "where": "README"
+  },
+  {
+   "level": "native",
+   "title": "A halt can happen only at the left end of the tape",
+   "text": "At a halt from blank tape, at most one cell lies between the head and the blank tape on its left: all cells from the second one on are 0. A closed set of 933 situations, checked by compiled code, over automata that keep the last four cells of each half tape.",
+   "where": "<code>BlankSide.all_halt_near_end</code>, <code>tools/haltside/lean</code>, <code>holdouts/HALT_BLANK_SIDE.md</code>"
   },
   {
    "level": "trusted",

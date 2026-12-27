@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "lean",
+ "title": "The round map of two counter machines, in Lean",
+ "text": "1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RF1RC_1RA--- and 1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RF0LE_1RA--- share one round map, so far proved only in Coq. Lean now proves it from their tables, for the rounds with odd X, with a bound on the steps. The kernel runs 32,768 rounds of each: no halt in the first 10^83589 steps of the first and 10^85093 of the second. Before, the kernel had 10,000 steps. Both stay open.",
+ "rests": "Lean, kernel (RoundMap.lean, RoundMapCheck.lean)",
+ "machines": [
+  "1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RF1RC_1RA---",
+  "1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RF0LE_1RA---"
+ ]
+}

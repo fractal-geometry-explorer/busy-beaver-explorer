@@ -141,6 +141,37 @@ halts sooner or later, but only after a number of steps that is exponential in 3
 forbids it: the word `0 (10)^4 210` with a = 4, of the same shape as the real one, halts after 326 excursions
 (`bad_halts`).
 
+**Three moves** (27 December, `c/outcomes.cpp`). The digits can also be read as a list of pairs of cells, nearest first: a digit d is d pairs `1` and then a pair
+`0`. Three moves a, c and d act on such a list. Each changes the first pair and sends a list of moves on to the pair behind it:
+
+| move | first pair 0 | first pair 1 |
+|---|---|---|
+| a | becomes 1 | becomes 0 |
+| d | stays 0, sends c | stays 1 |
+| c | becomes 1, sends a | becomes 0, sends d, then c |
+
+One excursion puts a pair 1 in front and does c on the rest. At the left end the rest x of the leftmost block is 0 or 1: a flips it, d at x = 0 adds a pair 0, **c at
+x = 0 halts**, and c at x = 1 is a left record. So a round `u (1 0)^k 2 1 0` ends when the first c arrives at the left end, and the parity of the a's that arrived before
+decides between a halt and a record. The row of 2s at the right end sends the fixed stream c a d c d c a, over and over, into `u (1 0)^k`.
+
+This was meant to predict the next real round (k = 1,648,954,331) without running it. It does not. Simplified with all relations between short lists of moves (up to 7
+moves, such as a a = nothing and d a d a = a d a d), the stream that comes out behind k pairs `1 0` still gets about 1.4 times longer with every pair. The ends of the rounds, with a = 4 and k = 0, 1, 2, … (H halt, R record):
+
+| u | ends |
+|---|---|
+| 0 | HRRRHRRRHRHRRRHRHRRRHRRRHRRR |
+| 01 | RHHRHRHHHHHRHRRHHHHRRRHRRHRRHH |
+| 03 | RHRHRRRRRHHHRRRHHRHRRRRRRRHHH |
+| 02 | HRHRHRHHRRHRHHHRHHRRHRHHH |
+| 012 | RHRHHHRRHRRRRRRRRRRRRHRR |
+| 0100 | HRHRHRRRHRHRHRRRHRHHHRRRH |
+
+For u = 0 no odd k halts, up to k = 27. For the other u we see no pattern. All values up to k = 7 were compared with `step` of `py/digit_map.py` and agree. So the
+outcome of the next real round stays unknown.
+
+    g++ -O2 -std=c++17 -o outcomes c/outcomes.cpp
+    ./outcomes 0 4 20 3e9
+
 **The rule backwards, and words that never halt** (26 December, `lean/Reverse.lean`, `py/reverse.py`). The map can be undone.
 Forwards it acts at the last digit 0; backwards it acts at the last *odd* digit c: the digits right of c tell what `Y` was,
 and `X−1 0 G(Y)` or `P+1 G(Y)` tells which case it was. So no two words with a digit 0 have the same next word

@@ -603,6 +603,17 @@ a block of 149 digits, the long block of about 1.5·10^74 digits from width 246,
 counter of at most 3 digits, which can only shorten it. On paper this goes on until the long block fills near width
 2.4·10^74; what happens there is the open part.
 
+### No halt before the long block fills, in Lean (27 December 2026)
+
+**The machine reaches width about 2.39·10^74 with its long block of about 1.508·10^74 digits, so it does not halt in the first
+2^(2.38·10^74) steps** (`machine2_reaches`, `machine2_runs` in [`Bound.lean`](../../tools/trio/lean/Bound.lean), checked by the kernel, nothing compiled).
+In every width the blocks in front are wiped clean, and the counter at the far end, once it has at most three digits, can only get shorter.
+
+What the filling does stays open. On shortened tapes with nearly the real leading digits, none of 200 halts (131 come back to the old form
+one level up within 700 widths, the rest not yet). But fillings of other lengths can halt (length 207, the same in two programs), and the leading digits alone do not decide the
+outcome; it depends on low digits of 2^k that are not known. Details:
+[`tools/trio/`](../../tools/trio/README.md#the-filling-again-with-a-model-of-the-joints-27-december-2026).
+
 ## Pages
 
 - [`pages/holdouts/1RB0RA_1RC1RF_1LD0LC_1RA1LE_1RA0LC_---0RD/explainer.html`](../../pages/holdouts/1RB0RA_1RC1RF_1LD0LC_1RA1LE_1RA0LC_---0RD/explainer.html)
