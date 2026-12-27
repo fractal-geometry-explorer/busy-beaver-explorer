@@ -150,7 +150,7 @@ Ordered by how much further DeepMind says it got. On the first 5 that is more th
 | `1RB1LA_1RC1RD_0LA0LD_1RE1LC_0RF0LF_---0RA` | no | no | no | 10^11.8 | - | 10^1.1 |
 | `1RB1LB_1LC0RD_0LE1LA_0RF1RA_1LE0LA_---0RB` | no | no | no | 10^13.7 | - | 10^1.9 |
 | `1RB1LC_0LC---_1RE1LD_1RD0LA_1RF0RC_0RA1RC` | no | no | no | 10^999.0 | - | 10^547.5 |
-| `1RB1LC_1RC0RF_1RD0LB_1RE0LD_1LF---_0RA1LA` | no | no | no | 10^186,095 | 3,000 rounds | 10^15,070 |
+| `1RB1LC_1RC0RF_1RD0LB_1RE0LD_1LF---_0RA1LA` | no | no | no | 10^(5·10^769) | 3,000 rounds | 10^15,070 |
 | `1RB1LD_1LC0RD_0LA0RB_0LE1LF_1RF0LC_0RB---` | no | no | no | 10^1,271 | 6,376 turns | 10^1,068 |
 | `1RB1LD_1RC0LE_1LA1RE_0LF1LA_1RB0RB_---0LB` | no | no | no | 10^16.8 | 100,000,000 turns | 10^8.2 |
 | `1RB1RA_1LC0RC_---0LD_0LE0RF_1RE0RA_0LF1LB` | no | no | no | 10^21.5 | - | 10^9.8 |
