@@ -15,16 +15,16 @@
   "<b>The question is open.</b> The machine is a base-4 counter of walls in a sea of <code>100</code>. Lean proves that it is the holdout <code>1RB1LA_0LC0RE_1LD1LB_1RE1LF_1RC0RA_0RC---</code> started in another state, although the two tables differ in one place, and proves one sweep for every carry chain of any length. An exact digit model ran past 10<sup>503</sup> steps without a halt."
  ],
  "halting_odds": {
-  "asof": "25 December 2026",
-  "log10_p_ever": null,
-  "p_ever": "small (structural, not quantified)",
+  "asof": "27 December 2026",
+  "log10_p_ever": -6,
+  "p_ever": "about 10^-6 (rough)",
   "p_hunt": "negligible",
   "outlook": "unlikely",
   "route": "proof",
-  "target": "regular",
-  "model": "A base-4 wall counter with exact rules. It can halt only when a digit dies next to a wall in phase S1 (K = 1) with drift 2, 6 or 10. The closest pair seen in 10^503 sweeps had drift 482, near sweep 10,000; those first seen after sweep 10^10 are above 5*10^11.",
-  "proof": "The rules are exact and proved. A proof needs an invariant that keeps K = 1 apart from the drifts 2, 6 and 10; one for the table's other start may serve both.",
-  "basis": "Lean sweep rules, the merger table on both tables and the event run (py/hunt.py).",
+  "target": "receding",
+  "model": "A halt needs a digit to die after a neighbour in phase K = 1 with a gap of exactly 2, 6 or 10 to the digit on its right. Gaps are spread evenly up to sweeps/4^p (p digits on the right), so the danger sits at the left end, where sizes are about 4^i times the number of overflows a digit lives. The remaining chance falls like one over the number of overflows.",
+  "proof": "No residue, sign or size rule keeps the gaps away from 2, 6 and 10: births give both signs, and all values of K occur. A proof would have to exclude a coincidence between two left-end digits.",
+  "basis": "py/gaps.py: 1,171 dangerous gaps of both starts to about 10^1100 sweeps; 6,278 overflows by 10^1086 sweeps; the next left-end digit in phase K = 1 runs out after about 47,000 more, with a gap of 4.9*10^8.",
   "confidence": "low"
  },
  "claims": [
@@ -67,7 +67,7 @@
   {
    "level": "trusted",
    "title": "No halt in the first 10<sup>503</sup> steps",
-   "text": "The event engine does stretches of plain sweeps in closed form and every other sweep symbolically. It passed 10<sup>503</sup> sweeps in 45 seconds without a halt; each sweep is at least one step. The closest pair that could have led to a halt had drift 482, at sweep 10,389, New such pairs keep appearing, but every one first seen after sweep 10<sup>10</sup> had a drift above 5&middot;10<sup>11</sup>.",
+   "text": "The event engine does stretches of plain sweeps in closed form and every other sweep symbolically. It passed 10<sup>503</sup> sweeps in 45 seconds without a halt; each sweep is at least one step. The closest pair that could have led to a halt had drift 482, at sweep 10,389, New such pairs keep appearing, but every one first seen after sweep 10<sup>10</sup> had a drift above 5&middot;10<sup>11</sup>. This holds in the bulk of the tape, not at its left end.",
    "where": "<code>python3 py/hunt.py run 45 1e5</code>"
   },
   {
@@ -117,6 +117,12 @@
    "title": "What the December screens found",
    "text": "The best-mode accelerator (<code>rleaccel_rec.py auto</code>, 120 s, every block size and back width raced) reached 2.3&middot;10<sup>11</sup> steps with no halt and no proved cycle (<code>auto-sweep.tsv</code>). No whole-tape translated cycle (<code>globcycle</code>, K = 1, K = 2). Quick_Sim's proof system leaves it undecided (stopped at its loop limit after 50,000 loops; <code>iqs-sweep.tsv</code>). The level screen passes: the run's history at a tape end compresses like a counter with levels (K = 3, deepest level 25, compression 4707.4; <code>holdouts/levgram.json</code>). Closed-language searches (token grammars, one-counter closed languages, weighted FAR) do not close. Random-tape screen: 96% of the 156 gaps between defects of its own tape are multiples of 3 (<code>fuzzscreen-sweep.tsv</code>; a signal, not a proof). Reduced systems: DeepMind's Lean files, compiled here, give a stack reduction (PR 58).",
    "where": "<code>holdouts/recent-proofs/followup/</code> (sweeps of 3 and 4 December, read for this machine on 5 December 2026)"
+  },
+  {
+   "level": "heuristic",
+   "title": "The remaining danger sits at the left end of the tape",
+   "text": "A halt needs two neighbouring digits to run out with a gap of exactly 2, 6 or 10. Over 1,171 such dangerous gaps in the two runs of this table, to about 10<sup>1100</sup> sweeps, a gap is about as large as sweeps/4<sup>p</sup>, where p digits stand on its right, and spread evenly up to that size. In the bulk of the tape this is huge, but at the left end sizes grow only with the number of overflows. So the remaining chance of a halt is about 10<sup>-6</sup> and falls like one over that number. This is an estimate, not a proof.",
+   "where": "<code>py/gaps.py</code>"
   },
   {
    "level": "open",

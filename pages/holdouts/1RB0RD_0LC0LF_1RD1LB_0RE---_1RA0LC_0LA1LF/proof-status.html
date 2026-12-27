@@ -88,7 +88,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
-      <p><b>The question is open, the run is decoded.</b> This machine has the table of 1RB1LE_0RC---_1RD0LA_1RE0RB_0LA0LF_0LD1LF up to renaming the states, and its run is the same base-4 odometer: blocks of the word <code>100</code> separated by walls (<code>1010</code>, <code>0</code>, <code>1110</code>, <code>1</code>: digits 0 to 3) that the head counts up by one on every trip. Lean proves the digit rules for every block length, four-trip cycles and small visits of the left end; the exact macro, checked against the direct run to 2&middot;10<sup>10</sup> steps, follows it to 6.72&times;10<sup>706</sup> steps with no halt. A halt is possible in principle: ordinary tapes of this counter do halt (one is proved in Lean), when a block of odd remainder runs out between two walls. In the real run this first happens at visit 258,332 of the left end, beyond 10<sup>20,865</sup> steps by the list model, and on shortened tapes it does not halt there. The next such moment comes only after visit 2<sup>69,304</sup>.</p>
+      <p><b>The question is open, the run is decoded.</b> This machine has the table of 1RB1LE_0RC---_1RD0LA_1RE0RB_0LA0LF_0LD1LF up to renaming the states, and its run is the same base-4 odometer: blocks of the word <code>100</code> separated by walls (<code>1010</code>, <code>0</code>, <code>1110</code>, <code>1</code>: digits 0 to 3) that the head counts up by one on every trip. Lean proves the digit rules for every block length, four-trip cycles and small visits of the left end; the exact macro, checked against the direct run to 2&middot;10<sup>10</sup> steps, follows it to 6.72&times;10<sup>706</sup> steps with no halt. A halt is possible in principle: ordinary tapes of this counter do halt (one is proved in Lean), when a block of odd remainder runs out between two walls. In the real run this first happens at visit 258,332 of the left end, beyond 10<sup>20,865</sup> steps by the list model, and on shortened tapes it does not halt there. The next such moment comes only after visit 2<sup>69,304</sup>, and in 225 sample lists for it no halt was found.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -236,8 +236,13 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
       </div>
       <div class="card">
         <h3>Which run-outs halt, and how often</h3>
-        <p>In 1,440 small lists an irregular block halts the machine in the visit where it runs out in one case only: remainder 1, right behind the first block, a single wall on its left and a merged wall on its right, one of the two phases, an even first block. Four other lists halt 17 visits later. On pieces of the real list, 4 of 224 cycles started by hand ended in a halt.</p>
+        <p>In 1,440 small lists an irregular block halts the machine in the visit where it runs out in one case only: remainder 1, right behind the first block, a single wall on its left and a merged wall on its right, one of the two phases, an even first block. Four other lists halt 17 visits later. On pieces of the real list, 2 of 163 cycles started by hand ended in a halt.</p>
         <p class="where"><code>py/odometer/halting_case.py</code>, <code>py/odometer/cycle_odds.py</code>, README</p>
+      </div>
+      <div class="card">
+        <h3>No halt found near visit 2<sup>69,308</sup></h3>
+        <p>The odd block that comes to the front near visit 2<sup>69,304</sup> is used up near visit 2<sup>69,308</sup>. All old blocks agree on their distance then. In 225 sample lists with that distance the exact macro passes the moment without a halt and leaves one new irregular block. Followed further, 149 lists came to an end without a halt and 76 were not finished. A sample, not a proof.</p>
+        <p class="where"><code>py/odometer/moment.py</code>; <code>c/forms.cpp</code> and <code>py/past_break.py</code> of the third machine with this table</p>
       </div>
     </div>
     <h3><span class="tag t-open">open</span> Open</h3>

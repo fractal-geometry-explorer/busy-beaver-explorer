@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "analysis",
+ "title": "1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LF---_0RD1LB: more units and more pairs in front of the right end",
+ "text": "In 1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LF---_0RD1LB, three colliding units in front of the right end give no halt in 825 million states of an exact search, which did not finish. 200,000 random tapes with two to four close pairs in front of a real right end do not halt either. The machine stays open.",
+ "rests": "trusted computation (incomplete) and plain simulation",
+ "machines": [
+  "1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LF---_0RD1LB"
+ ]
+}

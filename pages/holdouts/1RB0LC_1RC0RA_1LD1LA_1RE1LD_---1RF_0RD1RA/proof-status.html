@@ -237,6 +237,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>holdouts/1RB0LC_1RC0RA_1LD1LA_1RE1LD_---1RF_0RD1RA/DRAFT_RULES.md</code>, <code>tools/ruledraft/</code></p>
       </div>
       <div class="card">
+        <h3>A law for one trip, and what a proof still needs</h3>
+        <p>If the head enters a word that is not a full row in state D and then reads the cells 10 10 10 ..., it is in state B with a last block of one 1 after every pair from the second on. This held for 39 million random words. An induction by computer covers last blocks of up to 6 ones, but not longer ones, whose clock can break halfway. For made-up clock readings the law is false there; for readings that real words produce no failure is known. A word that ends on a row of F cells lasted at most 2.5&middot;2<sup>F/4</sup> ticks in every test, while the smallest reading found to break the law is 85&middot;2<sup>F/4</sup>. A proof needs both bounds for every size.</p>
+        <p class="where"><code>c/round_map.cpp</code> (<code>law</code>, <code>ticks</code>), <code>c/row_life.cpp</code>; README, section "A simpler law, and why counting cases cannot prove it"</p>
+      </div>
+      <div class="card">
         <h3>The proof by a closed class of tapes meets an obstacle</h3>
         <p>The proof plan is to show that a certain form of tape at the right end always comes back. It needs one lemma about trips of the head into a row of blocks. The lemma holds in all 72 million trips tested, but an induction that looks only at the last few blocks cannot prove it: a rare ending, <code>0 11 0 1 0 1</code>, really occurs, first seen in a word of 58 cells, and after it the outcome depends on the whole word before it. The lemma may be false for some very long words. This says nothing against the machine running for ever; it says that a proof has to use which words the run itself meets.</p>
         <p class="where"><code>c/triplemma.cpp</code>, README step 13</p>
@@ -258,7 +263,9 @@ gcc -O2 -o tmrun tools/c/tmrun.c &amp;&amp; ./tmrun 1RB0LC_1RC0RA_1LD1LA_1RE1LD_
 gcc -O2 -o ctxcount holdouts/1RB---_1LC1RF_0LE0RD_0RB0LC_1RD0LD_0RC0RA/c/ctxcount.c &amp;&amp; ./ctxcount 1RB0LC_1RC0RA_1LD1LA_1RE1LD_---1RF_0RD1RA 1e10 F 3
 ./tmrun 1RB0LC_1RC0RA_1LD1LA_1RE1LD_---1RF_0RD1RA 30000000000 records 100000 &gt; rec.txt &amp;&amp; python3 holdouts/1RB0LC_1RC0RA_1LD1LA_1RE1LD_---1RF_0RD1RA/py/periods.py rec.txt B
 g++ -O2 -std=c++17 -o round_map holdouts/1RB0LC_1RC0RA_1LD1LA_1RE1LD_---1RF_0RD1RA/c/round_map.cpp &amp;&amp; ulimit -s unlimited &amp;&amp; ./round_map trips 5 25 24 &amp;&amp; ./round_map round 5 25 24 0 &amp;&amp; ./round_map table 1 30 24 &amp;&amp; ./round_map run 200000000
-g++ -O2 -std=c++17 -o case_list holdouts/1RB0LC_1RC0RA_1LD1LA_1RE1LD_---1RF_0RD1RA/c/case_list.cpp &amp;&amp; ./case_list 1 15 45</code></pre>
+g++ -O2 -std=c++17 -o case_list holdouts/1RB0LC_1RC0RA_1LD1LA_1RE1LD_---1RF_0RD1RA/c/case_list.cpp &amp;&amp; ./case_list 1 15 45
+./round_map law 1 40 24 &amp;&amp; ./round_map law 2 40 60 &amp;&amp; ./round_map ticks 1 30
+g++ -O2 -std=c++17 -o row_life holdouts/1RB0LC_1RC0RA_1LD1LA_1RE1LD_---1RF_0RD1RA/c/row_life.cpp &amp;&amp; ./row_life life 21 &amp;&amp; ./row_life readings 18 100 13</code></pre>
   </section>
   <footer>
     <p>Built by <code>tools/pages/build_status.py</code> from <code>holdouts/1RB0LC_1RC0RA_1LD1LA_1RE1LD_---1RF_0RD1RA/status.json</code>; edit that file and rebuild rather than editing this page.</p>

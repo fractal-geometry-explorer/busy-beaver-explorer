@@ -27,6 +27,7 @@ sys.path.insert(0, HERE)
 import fast  # noqa: E402
 import frames  # noqa: E402
 import hybrid  # noqa: E402
+import hybrid2  # noqa: E402
 import rle  # noqa: E402
 
 H = {(6, -4), (10, -6), (14, -8), (0, -10), (0, -2), (0, 0), (16, -4), (4, -2)}
@@ -103,7 +104,7 @@ def run(machine, N, log=None):
     cls = fast.Fast2 if fast.f05_run.needs_raw(fa) else fast.Fast
     h = cls(fa)
     tm = Timing()
-    sim = hybrid.FastRLE(fa)
+    sim = (hybrid2.PeelRLE if fast.f05_run.needs_raw(fa) else hybrid.FastRLE)(fa)
     sim.q = ord(st) - 65
     h.sim = sim
     h.top = []

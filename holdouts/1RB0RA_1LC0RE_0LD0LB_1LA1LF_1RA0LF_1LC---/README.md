@@ -237,6 +237,42 @@ Can the real run reach one of the halting tapes above? Not by anything seen: the
 least 2·(unsaturated shuttles) + 12 cells long and the larger ones are thousands of cells long. That is evidence,
 not a proof.
 
+## A much deeper exact run, and which tapes are safe (27 December 2026)
+
+**No halt in the first 10^79 steps** (`c/deep.cpp`, 900 seconds; before: 1.25·10^15). When the head steps left onto a long
+run, everything to its left is one call: the program works it out once with the lengths of the long runs as symbols and
+keeps the answer as a linear map on the lengths, with the lower bounds under which it holds. Repeats inside a call are
+replayed on symbols and jumped only as far as the bounds allow. Nothing is estimated. At the end the tape has 152 runs.
+Checks: its points up to 2·10^11 steps are those of `py/rsim.py` (all 1,358), and on random tapes it halts at the same
+step as `py/rsim.py`, or neither halts (`py/deep_check.py`: 3,000 of 3,000, 445 of them halting).
+
+**Forgetting the long lengths** (`c/resample.cpp`). Every run of at least L cells gets a new random length with the same
+remainder mod 4, again at every single move, as short as L itself half of the time. Runs shorter than L stay exact.
+
+| L | random tapes (all runs at least L), 10,000 each, 60 trips | from blank tape, 20,000 tapes, 100 trips |
+|---|---|---|
+| 8 | 61 halt | |
+| 10 | 10 halt | |
+| 12 | 1 halts | 0 halt |
+| 14 | 0 halt | |
+| 16 | 0 halt (also 0 of 1,500 over 2,000 trips) | 0 halt |
+
+So a finite description of the tape (exact below 16, remainder mod 4 above) probably suffices for a proof. The remainders
+alone do not (section "Do nearby tapes halt? Yes").
+
+**What has to be remembered** (`c/places.cpp`). Give each run of the list a *place*: the state of one fixed 39-state automaton
+that has read the remainders mod 4 of the runs before it, and the next K runs. Collect the places seen in 160,000 trips from
+random long tapes, then build random lists using only places that were seen. With K = 1, 19 of 36,835 such lists halt,
+with K = 2, 3 of 36,353, and with K = 3 none of 39,200.
+
+**The closed set is not found.** `c/both_sides.cpp` looks for it: the nearest run on each side of the head is kept, the runs beyond only
+as the state of an automaton, and an automaton state is opened again in every way it was ever reached. Such a set is closed
+whatever the automata are, so one without a halt would settle this machine. A halt in the set yields a new test that splits a
+state, and the search starts again. In four settings it learned 30 to 39 tests; the sets then passed 50 to 260 million
+configurations, every finished one still contained a halt of a tape that the real run never shows, and the last ran out of memory. A variant with the exact list to the
+right of the head passed 58 million cases without a halt, still growing, when memory ran out. Neither outcome says anything
+about halting. The next idea is to keep less on the right: the places above do not depend on what follows to the right.
+
 ## Halting
 
 The only halting transition is F on a 1. F comes from E on a 1 (after B wrote a 0 just left of it, so F reads that 0)
@@ -250,7 +286,7 @@ k = 1. The regular trips cannot halt: the theorems above give their whole run.
 Open. Kernel: halting configurations, 10,000 steps, the sweep moves (`lean/Rules.lean`), the counter's increment
 for every carry depth (`lean/Counter.lean`), the run-boundary events and the shuttle lemma for every list of
 saturated runs and every number of shuttles (`lean/Transfer.lean`). Native: 10^7 steps. Trusted: no halt in the
-first 10^14 steps (3,153,668 trips, 23,850,932 cells, `py/rsim.py`); nearby tapes that halt (`py/validate.py`).
+first 10^79 steps (`c/deep.cpp`) and, by a plainer program, in the first 10^14 (3,153,668 trips, 23,850,932 cells, `py/rsim.py`); nearby tapes that halt (`py/validate.py`).
 Heuristic: the counter reading, the description of transfers, nesting, merges, the self-similar right end,
 condition Q.
 
@@ -263,7 +299,7 @@ condition Q.
   the inner moved runs behind it over a long run (`py/monitor.py` has the per-level numbers).
 * The closed-language search with a sharper abstraction (keep the phase of the far tape, e.g. the last state that
   crossed each run): real tapes with every long run cut to 8 to 11 cells never halted in the test above, so a
-  regular invariant with "long" meaning 8 or more is not excluded.
+  regular invariant with "long" meaning 8 or more is not excluded. (December: 8 is too short, 14 or 16 looks right, see above.)
 
 Working notes with every step and number: `/mnt/project-files/g09-ternary/notes.md` (outside the repository).
 

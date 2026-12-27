@@ -54,22 +54,26 @@ theorem near_two : ∀ a b c d e f g : Bool, ¬ (a = false ∧ b = false ∧ c =
 variable {Q : Type} [DecidableEq Q] {δ : Q → Bool → Option (Bool × Dir × Q)} {q₀ : Q} {C : Cert Q}
 
 /-- From the left end of any tape without four 1s in a row, a run that halts first comes back to the left end. -/
-theorem returns_any (hb : C.b = 6) (hc : ∀ q, C.check δ q₀ q = true) (h0 : C.start δ q₀ true nearAny farAny = true)
+theorem returns_any (hb : (C.b, C.hd) = (6, true)) (hc : ∀ q, C.check δ q₀ q = true) (h0 : C.start δ q₀ true nearAny farAny = true)
     {c d : Cfg Q} {n : Nat} (h : AtLeft q₀ c) (h4 : ¬ FourOnes c.r) (hs : steps δ n c = some d) (hh : step δ d = none) :
     ∃ m e, 0 < m ∧ m ≤ n ∧ steps δ m c = some e ∧ AtLeft q₀ e := by
+  obtain ⟨hb, ht⟩ := Prod.mk.inj hb
   have hf : ∀ i, farAny (bits 7 fun j => c.r (j + i)) = true := fun i =>
     far_any _ _ _ _ _ _ _ (fun k => h4 ⟨0 + i, k.1, by simpa [Nat.add_comm, Nat.add_left_comm] using k.2⟩)
       (fun k => h4 ⟨1 + i, by simpa [Nat.add_comm, Nat.add_left_comm] using k⟩)
       (fun k => h4 ⟨2 + i, by simpa [Nat.add_comm, Nat.add_left_comm] using k⟩)
       (fun k => h4 ⟨3 + i, by simpa [Nat.add_comm, Nat.add_left_comm] using k⟩)
+  show ∃ m e, _ ∧ _ ∧ _ ∧ AtEnd q₀ true e
+  rw [← ht]
   exact back_first hc (by rw [h.2.1]; exact h0) h.1 h.2.2
     (by rw [hb]; exact near_any _ _ _ _ _ _ _ (fun k => h4 ⟨0, h.2.1, k⟩) (hf 1))
     (fun i => by rw [hb]; exact hf (i + 2)) hs hh
 
 /-- The same if the fuel is not 1 and no four 1s stand behind two 0s. -/
-theorem returns_two (hb : C.b = 6) (hc : ∀ q, C.check δ q₀ q = true) (h0 : C.start δ q₀ true nearTwo farTwo = true)
+theorem returns_two (hb : (C.b, C.hd) = (6, true)) (hc : ∀ q, C.check δ q₀ q = true) (h0 : C.start δ q₀ true nearTwo farTwo = true)
     {c d : Cfg Q} {n : Nat} (h : AtLeft q₀ c) (h1 : ¬ FuelOne c.r) (h2 : ¬ BehindZeros c.r) (hs : steps δ n c = some d)
     (hh : step δ d = none) : ∃ m e, 0 < m ∧ m ≤ n ∧ steps δ m c = some e ∧ AtLeft q₀ e := by
+  obtain ⟨hb, ht⟩ := Prod.mk.inj hb
   have k0 : ∀ i, ¬ (c.r (0 + (i + 1)) = false ∧ c.r (0 + 1 + (i + 1)) = false ∧ c.r (0 + 1 + 1 + (i + 1)) = true ∧
       c.r (0 + 1 + 1 + 1 + (i + 1)) = true ∧ c.r (0 + 1 + 1 + 1 + 1 + (i + 1)) = true ∧
       c.r (0 + 1 + 1 + 1 + 1 + 1 + (i + 1)) = true) := fun i k =>
@@ -78,20 +82,23 @@ theorem returns_two (hb : C.b = 6) (hc : ∀ q, C.check δ q₀ q = true) (h0 : 
       c.r (0 + 1 + 1 + 1 + (i + 1)) = true ∧ c.r (0 + 1 + 1 + 1 + 1 + (i + 1)) = true ∧
       c.r (0 + 1 + 1 + 1 + 1 + 1 + (i + 1)) = true ∧ c.r (0 + 1 + 1 + 1 + 1 + 1 + 1 + (i + 1)) = true) := fun i k =>
     h2 (.inr ⟨i + 1, by simpa [Nat.add_comm, Nat.add_left_comm] using k⟩)
+  show ∃ m e, _ ∧ _ ∧ _ ∧ AtEnd q₀ true e
+  rw [← ht]
   exact back_first hc (by rw [h.2.1]; exact h0) h.1 h.2.2
     (by rw [hb]; exact near_two _ _ _ _ _ _ _ (k0 0) (k1 0) (fun k => h2 (.inl k)) h1)
     (fun i => by rw [hb]; exact far_two _ _ _ _ _ _ _ (k0 (i + 1)) (k1 (i + 1))) hs hh
 
 /-- **What a halt needs.**  If the run from blank tape in state `q₁` halts after `n` steps, then at its last visit of the
 left end, after `m` steps, the tape has four 1s in a row, and either the fuel is 1 or four 1s stand behind two 0s. -/
-theorem halt_needs {C' : Cert Q} {q₁ : Q} (hb : C.b = 6) (hb' : C'.b = 6) (hc : ∀ q, C.check δ q₀ q = true)
+theorem halt_needs {C' : Cert Q} {q₁ : Q} (hb : (C.b, C.hd) = (6, true)) (hb' : (C'.b, C'.hd) = (6, true)) (hc : ∀ q, C.check δ q₀ q = true)
     (hc' : ∀ q, C'.check δ q₀ q = true) (h0 : C.start δ q₀ true nearAny farAny = true)
     (h0' : C'.start δ q₀ true nearTwo farTwo = true) (h1 : C.start δ q₁ false zeros zeros = true) {n : Nat} {d : Cfg Q}
     (hs : steps δ n (blankCfg q₁) = some d) (hh : step δ d = none) :
     ∃ m e, m ≤ n ∧ steps δ m (blankCfg q₁) = some e ∧ AtLeft q₀ e ∧ FourOnes e.r ∧ (FuelOne e.r ∨ BehindZeros e.r) ∧
       ∀ k x, 0 < k → k ≤ n - m → steps δ k e = some x → ¬ AtLeft q₀ x := by
   obtain ⟨m, e, _, mn, he, ha⟩ := back_first (c := blankCfg q₁) hc h1 rfl (fun _ => rfl)
-    (by rw [hb]; rfl) (fun _ => by rw [hb]; rfl) hs hh
+    (by rw [(Prod.mk.inj hb).1]; rfl) (fun _ => by rw [(Prod.mk.inj hb).1]; rfl) hs hh
+  rw [(Prod.mk.inj hb).2] at ha
   have hs' : steps δ (n - m) e = some d := by
     rw [← steps_after m _ he, show m + (n - m) = n by omega]; exact hs
   obtain ⟨k, x, hk, hx, hl, hd, hn⟩ := last_visit ha hs' hh

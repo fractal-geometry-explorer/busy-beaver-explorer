@@ -110,8 +110,32 @@ in the first 10^503 steps. The tape then has more than 800 digits.
 At the landing points it lists every digit with K = 1 that will die before its left and right neighbours. The smallest Δ
 on that list is **482**, at sweep 10,389; a halt needs 2, 6 or 10. New pairs keep appearing (252 different Δ in the
 run, up to its end), but with far larger Δ: the smallest that first appears after sweep 10^10 is about 5.5·10^11, at sweep
-10^74, and after sweep 10^100 every new one is above 10^98. So a halt looks unlikely, but that is an observation about this run and
-not a proof.
+10^74, and after sweep 10^100 every new one is above 10^98. This is the bulk of the
+tape; the next section shows that the left end is different.
+
+## The danger sits at the left end (27 December 2026)
+
+Measured with `py/gaps.py` (trusted engine, not a proof), for both starts of the table: 39,276 events of this run to 10^1108 sweeps and 39,424 of
+the run of `1RB1LA_0LC0RE_1LD1LB_1RE1LF_1RC0RA_0RC---` to 10^1104, with no halt.
+
+- **A gap is as large as its place allows.** Let z have p digits on its right, so its place has taken about sweeps/4^p carries. Over the 1,171
+  dangerous gaps first seen after 10^30 sweeps (K(y, x) = 1, x dies first), Δ(x, z) is within a factor 10 of sweeps/4^p in 886 cases. Smaller ratios
+  get about ten times rarer per power of ten, as for numbers spread evenly up to that size. A gap of 10^12 seen after 10^75 sweeps is no exception:
+  there sweeps/4^p is 10^8.
+- **So depth alone does not help.** The tape has about log4(sweeps) digits, so near the left end sweeps/4^p is small however deep the run is. There the
+  sizes are set by how many left-end overflows a digit lives: the i-th digit from the left loses 4^(i−1) words per overflow. At 10^1086 sweeps this run
+  has had 6,278 overflows, and its first digits live between 10^3 and 10^8 more. The gaps "above 10^98" of the section before belong to the bulk.
+- **What comes next at the left end.** The third digit from the left has K = 1 and runs out after about 47,000 more overflows, with Δ = 4.9·10^8 to its
+  right. Δ changes only by small constants while its neighbours stay, so that death does not halt. A halt there needs new pairs, made by later deaths.
+- **Rough odds.** With chance about 12/Δ at a dangerous death, and Δ at least about 4^i times the overflows so far, the chance of a halt from here is
+  about 10^-6, and it falls like one over the number of overflows. For the other start the forecast of its left end already covers 1.09·10^6
+  overflows, which leaves about 10^-7. Both are guesses at the order of magnitude, not bounds.
+- **No sign or size rule for births.** The hope was that births set Δ to large numbers of one sign, so that sums could not come down to 2, 6 or 10. Of
+  7,832 births here 2,597 have Δ > 0 and 5,235 have Δ < 0, and births with a run as short as 191 still occur at 1,066 digits.
+- **One congruence.** From the definitions Δ(x, z) ≡ 4·K(x, z) − 6 mod 16; it held at all 72 million pairs looked at. The three halting values 2, 6, 10
+  are K(x, z) = 2, 3, 0, and all of these occur, so it does not exclude a halt.
+
+Next: the forecast of the left end (`py/forecast.py` of the other folder) from a deep tape of this run would test the overflows where the danger is.
 
 ## A second, independent decoding agrees, and no residue forbids the halt (25 December 2026)
 

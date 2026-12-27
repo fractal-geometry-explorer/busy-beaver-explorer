@@ -340,6 +340,12 @@ python3 holdouts/1RB1LA_0LC0RE_1LD1LB_1RE1LF_1RC0RA_0RC---/py/drift_events.py da
 python3 holdouts/1RB1LA_0LC0RE_1LD1LB_1RE1LF_1RC0RA_0RC---/py/drift_events.py top 19 1.09e6 1500 # about 2 minutes
 ```
 
+**Correction (27 December 2026): the gaps do not simply grow with the run.** Measured to 10^1104 sweeps with `py/gaps.py` of
+[`1RB0RE_1LC1LF_1RA1LD_0LB---_1RF1LE_0LB0RA`](../1RB0RE_1LC1LF_1RA1LD_0LB---_1RF1LE_0LB0RA/README.md): a dangerous Δ(x, z) has the size of sweeps/4^p, where z has p digits
+on its right, and is spread evenly up to that size. In the bulk of the tape this is huge, but near the left end the sizes
+are only about 4^i times the number of overflows a digit lives (i the index from the left). So nearly all of the remaining chance lies in the top digits. With the forecast to 1.09·10^6 overflows it is about 10^-7,
+falling like one over the number of overflows, not the 10^-11 that a sum over the pairs already seen suggests.
+
 ## Event engine to the next top digit (14 December 2026)
 
 **Trusted, bounded: no halt in the first 1.29·10^5723 steps** (exact step count in `data/event_run_16500.json`),

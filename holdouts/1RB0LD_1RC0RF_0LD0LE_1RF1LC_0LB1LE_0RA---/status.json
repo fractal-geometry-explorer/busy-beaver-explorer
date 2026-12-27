@@ -10,21 +10,21 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 5 December 2026.",
+ "asof": "Status as of 27 December 2026.",
  "verdict": [
-  "<b>The question is open.</b> The tape is a list of blocks <code>(010)^n</code> separated by short walls <code>(10)^s</code> (s = 4, 5, 6 or 8) and, near the right end, by single 1s. Each time the head comes back to the left end in state C, the first block has lost 4 copies and the <i>i</i>-th block 3&middot;4<sup><i>i</i>&minus;1</sup> copies: a counter in base 4 whose digits are whole blocks. When the first block is down to 5 copies, a wall phase of <i>s</i>&minus;1 visits eats 3 copies per visit from the second block, which then becomes the new first block (seen: 48 &rarr; 17; predicted next: 792 &rarr; 773). The tail at the right end runs a cycle of four visits that adds one block of 4<sup>k</sup>-sized length. Shift rules are proved in Lean; the list rule is checked against the run. The rules of the list are now all proved; they carry the run for about 2<sup>31,179</sup> visits of the left end, and then its pattern breaks."
+  "<b>The question is open.</b> The tape is a list of blocks <code>(010)^n</code> separated by short walls <code>(10)^s</code> (s = 4, 5, 6 or 8) and, near the right end, by single 1s. Each time the head comes back to the left end in state C, the first block has lost 4 copies and the <i>i</i>-th block 3&middot;4<sup><i>i</i>&minus;1</sup> copies: a counter in base 4 whose digits are whole blocks. When the first block is down to 5 copies, a wall phase of <i>s</i>&minus;1 visits eats 3 copies per visit from the second block, which then becomes the new first block (seen: 48 &rarr; 17; predicted next: 792 &rarr; 773). The tail at the right end runs a cycle of four visits that adds one block of 4<sup>k</sup>-sized length. Shift rules are proved in Lean; the list rule is checked against the run. The rules of the list are now all proved; they carry the run for about 2<sup>31,179</sup> visits of the left end, and then its pattern breaks. A halt soon after that break is unlikely: none was found in 518 sample lists for that moment."
  ],
  "halting_odds": {
-  "asof": "8 December 2026",
+  "asof": "27 December 2026",
   "log10_p_ever": null,
-  "p_ever": "no model yet",
+  "p_ever": "not quantified: no halt in 518 sample lists for the break near visit 2^31,191; on the relative with this table about 1% of random cycles of this kind halt",
   "p_hunt": "unknown",
   "outlook": "unknown",
   "route": "decode",
   "target": "unknown",
-  "model": "A deterministic base-4 counter of (010)^n blocks, decoded: every trip rule is proved, and a small list that changes only at the left-end visits is left. The run follows them for about 2^31179 left-end visits, then its pattern of remainders breaks; what comes after is not decoded, and small lists past such a break rarely halt.",
+  "model": "A deterministic base-4 counter of (010)^n blocks, decoded: every trip rule is proved, and a small list that changes only at the left-end visits is left. The run follows them for about 2^31179 left-end visits, then its pattern of remainders breaks; the dangerous moment after it, near visit 2^31191, does not halt in any of the 26 forms the newest blocks were seen to take. It leaves one irregular block; in 518 sample lists followed to its end none halts, and 36 of them start another cycle.",
   "proof": "No random model yet.",
-  "basis": "status claims 'A deterministic counter, no sign of a halt' and 'Does it halt'; the same table started elsewhere, 1RB1LE_0RC---_1RD0LA_1RE0RB_0LA0LF_0LD1LF, is a base-4 odometer followed to 10^1520 steps with no halting shape",
+  "basis": "status claims 'A deterministic counter, no sign of a halt' and 'Does it halt'; the same table started elsewhere, 1RB1LE_0RC---_1RD0LA_1RE0RB_0LA0LF_0LD1LF, is a base-4 odometer followed to 10^1520 steps with no halting shape; c/forms.cpp; py/past_break.py",
   "confidence": "low"
  },
  "claims": [
@@ -125,9 +125,15 @@
    "where": "<code>lean/Carry.lean</code>, written by <code>py/carry.py</code>; <code>py/trips.py 3e7</code>; <code>lean/Second.lean</code>, written by <code>py/second.py</code>, <code>lean/Cycle.lean</code>, <code>lean/SecondCount.lean</code>, <code>lean/Wide.lean</code>, <code>lean/LeftEnd.lean</code>, <code>c/visit_classes.c</code>, <code>py/list_model.py</code>"
   },
   {
+   "level": "heuristic",
+   "title": "Past the break: no halt found near visit 2<sup>31,191</sup>",
+   "text": "After the even width the next first block has a wrong length, and the dangerous moment is when it is used up. All 1,612 old blocks left then agree on their distance mod 4<sup>40</sup>. At that distance the newest blocks take 9 forms, the same from six starts; the own run shows them in 89% of the cases, and 17 more forms in the rest. The exact macro passes the moment in all 26 without a halt and leaves one irregular block. In 524 sample lists it was followed further: 518 ended without a halt, 6 were not finished. A sample, not a proof.",
+   "where": "<code>c/forms.cpp</code>, <code>py/past_break.py</code>, README (Past the break)"
+  },
+  {
    "level": "open",
    "title": "Does it halt from blank tape?",
-   "text": "Not known. Every trip of the run is proved, and by computation the machine shrinks to a small list that changes only at the visits of the left end (<code>py/list_model.py</code>). By computation the run follows the proved rules, without a halt, for about 2<sup>31,179</sup> visits of the left end. Then a first block ends at a digit of even width and the pattern of remainders breaks. <b>Next step (24 December 2026).</b> Write the list rule for the lists after such a break: small ones mostly go on, one halts.",
+   "text": "Not known. Every trip of the run is proved, and by computation the machine shrinks to a small list that changes only at the visits of the left end (<code>py/list_model.py</code>). By computation the run follows the proved rules, without a halt, for about 2<sup>31,179</sup> visits of the left end. Then a first block ends at a digit of even width and the pattern of remainders breaks. In sample lists for that moment no halt was found (previous row). <b>Next step (27 December 2026).</b> Find the blocks of middle age at that moment, which decide where the irregular block runs out.",
    "where": "README.md, Further work"
   },
   {

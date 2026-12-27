@@ -15,16 +15,16 @@
   "<b>The question is open.</b> The machine is a base-4 counter of walls in a sea of <code>100</code>, incremented from the right end. Lean proves one sweep for every carry chain (any length) for every edge event seen: the overflow, four kinds of merger and seven left-end cases; an exact digit simulator, checked against the direct run, ran to 2.2&middot;10<sup>15</sup> steps without a halt or an unknown event (accelerated by symbolic macros, 16 November: to 2.88&middot;10<sup>90</sup> steps; by an exact event engine, 14 December: to 1.29&middot;10<sup>5723</sup> steps). No closed set of digit configurations has been found: the safe mergers depend on a mod-4 relation between neighbouring digits."
  ],
  "halting_odds": {
-  "asof": "9 December 2026",
-  "log10_p_ever": null,
-  "p_ever": "small (structural, not quantified)",
+  "asof": "27 December 2026",
+  "log10_p_ever": -7,
+  "p_ever": "about 10^-7 (rough)",
   "p_hunt": "negligible",
   "outlook": "unlikely",
   "route": "proof",
-  "target": "regular",
-  "model": "A base-4 wall counter: every event seen (sweeps, overflows, four kinds of merge, left-end cases) is a Lean rule for any carry chain and none reaches F on a 1, so a halt would need a new kind of event; the neighbour invariant K mod 4 fixes each merge in advance, but at depth all four values occur and only known walls have resulted. Every new neighbour pair gets its K and drift by a fixed rule (births K = 3; gaps add at deaths); a halt needs a death after an S1 with drift 2, 6 or 10, and the closest approach in the exact run to 1.49e90 steps was 74,718, near 1e15 steps.",
-  "proof": "The decoded run has no random element: the halting configuration is excluded by the shape of the run, so a proof needs the shape as an invariant (a closed set or an induction on the decoded rules).",
-  "basis": "Status claims 'Why it probably never halts', 'The neighbour invariant K fixes every merge in advance' and 'Top-part forecast' (no halt or unknown event for 1.09*10^6 overflow cycles after 2.88*10^90 steps).",
+  "target": "receding",
+  "model": "A halt needs a digit to die after a neighbour in phase K = 1 with a gap of exactly 2, 6 or 10 to the digit on its right. Gaps are spread evenly up to sweeps/4^p (p digits on the right), so the danger sits at the left end, where sizes are about 4^i times the number of overflows a digit lives. The remaining chance falls like one over the number of overflows.",
+  "proof": "No residue, sign or size rule keeps the gaps away from 2, 6 and 10: births give both signs, and all values of K occur. A proof would have to exclude a coincidence between two left-end digits.",
+  "basis": "py/gaps.py: 1,171 dangerous gaps of both starts to about 10^1100 sweeps; the left end is forecast to 1.09*10^6 overflows without a halt.",
   "confidence": "low"
  },
  "claims": [
@@ -175,8 +175,14 @@
   {
    "level": "heuristic",
    "title": "The odds of a halt shrink as the run goes on",
-   "text": "If the right neighbour's run at a dangerous death were spread evenly up to its size, each would halt with chance about 12/&Delta;. Over the pairs seen that sums to 1.6&middot;10<sup>-4</sup> for the exact run, nearly all of it near 10<sup>15</sup> steps (inside the exact no-halt bound), and 2.7&middot;10<sup>-11</sup> for the top part over 10<sup>6</sup> cycles; the gaps grow with the run.",
+   "text": "If the right neighbour's run at a dangerous death were spread evenly up to its size, each would halt with chance about 12/&Delta;. Over the pairs seen that sums to 1.6&middot;10<sup>-4</sup> for the exact run, nearly all of it near 10<sup>15</sup> steps (inside the exact no-halt bound), and 2.7&middot;10<sup>-11</sup> for the top part over 10<sup>6</sup> cycles; the gaps in the bulk of the tape grow with the run. These sums cover only pairs already seen; see the next claim for what is still to come.",
    "where": "README, section &ldquo;How births and mergers set K and the drift&rdquo;"
+  },
+  {
+   "level": "heuristic",
+   "title": "The remaining danger sits at the left end of the tape",
+   "text": "A halt needs two neighbouring digits to run out with a gap of exactly 2, 6 or 10. Over 1,171 such dangerous gaps in the two runs of this table, to about 10<sup>1100</sup> sweeps, a gap is about as large as sweeps/4<sup>p</sup>, where p digits stand on its right, and spread evenly up to that size. In the bulk of the tape this is huge, but at the left end sizes grow only with the number of overflows. So the remaining chance of a halt is about 10<sup>-7</sup> and falls like one over that number. This is an estimate, not a proof.",
+   "where": "<code>py/gaps.py</code> of 1RB0RE_1LC1LF_1RA1LD_0LB---_1RF1LE_0LB0RA"
   },
   {
    "level": "open",

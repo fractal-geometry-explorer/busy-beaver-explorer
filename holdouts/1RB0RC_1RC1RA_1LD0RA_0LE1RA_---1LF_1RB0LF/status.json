@@ -12,7 +12,8 @@
  ],
  "asof": "Status as of 27 December 2026.",
  "verdict": [
-  "<b>The question is open; the macro behaviour is decoded.</b> The left end moves 16 cells per round, the middle is a run of 11-cell blocks, and the right end is a list of counters (runs of <code>110</code>) that drain into each other in epochs, with slower counters that tick once per epoch. Lean proves ten rounds of the drain phase for every counter value; the run, followed with a run-length simulator and cycle jumps, has no halt in 9.1&middot;10<sup>35</sup> steps, and no new local word has appeared since round 1.64&middot;10<sup>8</sup>."
+  "<b>The question is open; the macro behaviour is decoded.</b> The left end moves 16 cells per round, the middle is a run of 11-cell blocks, and the right end is a list of counters (runs of <code>110</code>) that drain into each other in epochs, with slower counters that tick once per epoch. Lean proves ten rounds of the drain phase for every counter value; the run, followed with a run-length simulator and cycle jumps, has no halt in 9.1&middot;10<sup>35</sup> steps, and no new local word has appeared since round 1.64&middot;10<sup>8</sup>.",
+  "Lean now proves that the machine is a small game on two lists of numbers: it halts exactly when the game stops. The same holds for its twin 1RB1RD_1LC0RD_0LE1RD_1RA0RB_---1LF_1RA0LF. Whether the game stops from the blank tape is not known."
  ],
  "halting_odds": {
   "asof": "9 December 2026",
@@ -22,7 +23,7 @@
   "outlook": "unlikely",
   "route": "proof",
   "target": "blocked",
-  "model": "Counter hierarchy (README 'The counters'): fast counters drain in epochs, slower ones tick once per epoch. A halt needs a separator or junction word that hands the right sweep to a b-run in state C (C1 A1 C0). All 70-odd separator words met do not; new words appear only when a slow counter runs out (five at the level-2 rebuild near round 10^8, none since, to round 2.6*10^17). Random model: about five new words per rebuild, each halting with chance about 1/125 (none of about 125 separator and junction words did).",
+  "model": "Counter hierarchy (README 'The counters'): fast counters drain in epochs, slower ones tick once per epoch. A halt needs a separator or junction word that hands the right sweep to a b-run in state C (C1 A1 C0). All 70-odd separator words met do not; new words appear only when a slow counter runs out (five at the level-2 rebuild near round 10^8, none since, to round 2.6*10^17). Random model: about five new words per rebuild, each halting with chance about 1/125 (none of about 125 separator and junction words did). Since 27 December the machine is an exact game on two lists (Lean); in the halts found, a 0' gets a second mark through 0 1 0'. In 3*10^9 moves 2 0' came 4,292 times and neither 0 2 0' nor 0 1 0' came.",
   "proof": "The drain phase is proved in Lean (drain_iter); what is missing is the finite table of epoch transitions with the parities and remainders mod 3 of the counters, and an invariant that every separator word hands state A to the next counter, at every level of the hierarchy.",
   "basis": "status claims 'The counters', 'Ten rounds of the drain phase, for every counter value' and 'No halt in 9.1*10^35 steps (run-length simulator with cycle jumps)'; README sections 'Long runs' and 'The halting configuration'",
   "confidence": "low"
@@ -125,10 +126,28 @@
    "where": "<code>g++ -O2 -o macro c/macro.cpp &amp;&amp; JUMP=10 ./macro 258644570606619664 1000000000000000 4</code>"
   },
   {
+   "level": "kernel",
+   "title": "The machine halts exactly when a game on two lists of numbers stops",
+   "text": "Runs of 1s left of the head and segments 0<sup>j</sup> 101 (with at most a few 1s in front) right of it are lists of numbers; one pass of the head over a segment, and the one kind of turn, are moves on them. For every such tape the machine halts iff the game stops. From blank tape: this machine halts iff the game stops from one run 1 and segments 1, end; the twin 1RB1RD_1LC0RD_0LE1RD_1RA0RB_---1LF_1RA0LF halts iff it stops from segments 0, end.",
+   "where": "<code>halts_iff</code>, <code>blank_halts_iff</code>, <code>blankB_halts_iff</code>, <code>lean/Game.lean</code>"
+  },
+  {
+   "level": "kernel",
+   "title": "A tape made only of the words 00 and 101 can halt",
+   "text": "The row TTT.TT.TT.T.TT.TT.TTT.TT.TT (T = 101, . = 00) halts; directly, after 146,393 steps. This settles in the negative a guess made here the same day, that no such row halts. The empty row reaches, after one turn, the position of the run from blank tape, so no property of all rows can prove that the machine runs forever.",
+   "where": "<code>row27_halts</code>, <code>lean/Game.lean</code>"
+  },
+  {
    "level": "trusted",
-   "title": "Rows of the words 00 and 101 that were tried do not halt",
-   "text": "With blank to the left, state F on a 0, then a 0 and a row of words 00 and 101: none of the 131,070 rows of at most 16 words halts within 10<sup>5</sup> steps, and none of 3,000 random rows within 5&middot;10<sup>6</sup>. Counters and most separators are rows of these words. That no such row ever halts is a conjecture.",
-   "where": "<code>c/wordtapes.cpp</code>"
+   "title": "Near misses in the game",
+   "text": "In the two halting rows found, the halt comes from a segment 0' that gets a second mark through the chain 0 1 0', 1' 0', 0 0', 0''. In 3&middot;10<sup>9</sup> moves from blank tape for each of the two machines, the head met 2 0' about 4,300 times, but never 0 2 0' or 0 1 0'.",
+   "where": "<code>c/game.cpp</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "Rows of the words 00 and 101 rarely halt",
+   "text": "With blank to the left, state F on a 0, then a 0 and a row of words 00 and 101: none of the 131,070 rows of at most 16 words halts within 10<sup>5</sup> steps, and 1 of 400,000 random rows of at most 20 words 101 (with 00s between them) stops within 20,000 moves of the game.",
+   "where": "<code>c/wordtapes.cpp</code>, <code>c/game.cpp</code>"
   },
   {
    "level": "trusted",
@@ -317,7 +336,18 @@
     "html": [
      "<p>Cut the tape somewhere to the right of the head and look at the far piece. Thousands of different pieces appear in the run, but they behave in only about ten to twenty ways: pieces of the same kind lead to a halt, or do not, in the same situations. If a short list of kinds with fixed rules between them left no way to halt, that would prove that the machine runs forever.</p>",
      "<p>A program tried every way to complete the rules for the kinds seen in one sample, and none works. Longer lists were searched only in part, and a program that keeps refining the kinds went into the thousands without an end. So this road is not closed, but a proof of this type, if there is one, is not small.</p>",
-     "<p>One smaller question came out of it. Write a tape as a row of the two words <code>00</code> and <code>101</code>. None of the 131,070 rows of at most 16 words halts in the time tried, while many random tapes do. Nobody has shown why.</p>"
+     "<p>One smaller question came out of it: can a tape written with only the two words <code>00</code> and <code>101</code> halt? None of the 131,070 shortest ones does in the time tried. The next section answers it.</p>"
+    ]
+   },
+   {
+    "id": "game",
+    "eyebrow": "The exact rules",
+    "heading": "A game on two lists of numbers",
+    "html": [
+     "<p>The whole machine can be written as a game. Left of the head there are blocks of 1s; write down their lengths. Right of the head there are copies of <code>101</code>; write down how many 0s stand before each one. The head walks along the right list, adds to the left list as it goes, and at some point turns: it takes the nearest number of the left list and puts it in front of the right list.</p>",
+     "<p>When it turns at a 0 in the right list, it leaves a mark on the next number. A 0 that gets two marks stops the machine. Lean proves that this is the only way: the machine halts exactly when the game stops.</p>",
+     "<p>The game is quick to play, and it answered the question about <code>00</code> and <code>101</code>: such a tape can halt. The one found has 27 words and stops after 146,393 steps, also checked in Lean. Halts are rare, though: 1 in 400,000 random tapes of that size.</p>",
+     "<p>The blank tape gives the simplest starting lists of all. Over three billion moves, a 0 with one mark was in place more than 4,000 times, but the second mark never came close. Nobody knows whether it ever comes.</p>"
     ]
    },
    {

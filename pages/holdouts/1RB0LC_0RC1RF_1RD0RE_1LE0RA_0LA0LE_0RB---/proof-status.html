@@ -83,14 +83,14 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_0RB---</p>
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.</p>
-    <p class="asof">Status as of 13 November 2026.</p>
+    <p class="asof">Status as of 27 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
       <p><b>The question is open.</b> The machine runs a base-5 counter written as markers between blocks; Lean proves its regular sweeps for all block lengths, and an exact fast simulator finds no halt in 10<sup>16</sup> steps. It can only halt if two of the rare <i>merges</i> of drifting markers happen close together, which nothing here decides.</p>
-      <p><b>Family F05.</b> One of 40 holdouts on the same five-state core; the family's exact block-list map runs this machine for 7.7&middot;10<sup>22</sup> steps without a halt.</p>
       <p><b>Start twin.</b> Proved in Lean to share one question with <code>1RB0LC_0RC0RB_1LD0RE_0LE1LF_1LA0LB_0LD---</code> (the same table from another start), under a condition on the block lists of one run.</p>
+      <p><b>Family F05.</b> One of 40 holdouts on the same five-state core; the family's exact block-list map runs this machine for 2.9&middot;10<sup>200</sup> steps without a halt.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -164,9 +164,14 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <h3><span class="tag t-comp">trusted</span> Computed, not proved</h3>
     <div class="cards">
       <div class="card">
-        <h3>No halt in the first 7.7&middot;10<sup>22</sup> steps (exact block-list map)</h3>
-        <p>The machine run as a map on block lists (clean visits by the closed form, a Lean theorem; every other visit by the exact run-length simulator, memoised) reaches step 7.7&middot;10<sup>22</sup> without a halt: 58 returns to the left end, 21 entries into F, all reading 0, all with the tape of the proved harmless kind around the head (<code>010001000100[F]011010101010</code> (15&times;); <code>010001000100[F]011010110101</code> (6&times;)). The list has 16 blocks at the last left-end event. Its F-events (step and cell read) agree with the plain cell-by-cell simulation of the machine on the first 3&middot;10<sup>9</sup> steps (4 F-events). This machine's F0 leaves a gadget <code>0 1</code> between two blocks after an F-event, so lists with the gadget are simulated on the raw tape, which is slower: hence the smaller step count.</p>
+        <h3>No halt in the first 2.9&middot;10<sup>200</sup> steps (exact block-list map)</h3>
+        <p>The machine run as a map on block lists (clean visits by the closed form, a Lean theorem; every other visit by the exact run-length simulator, memoised) reaches step 2.9&middot;10<sup>200</sup> without a halt: 530 returns to the left end, 183 entries into F, all reading 0, all with the tape of the proved harmless kind around the head (<code>010001000100[F]011010101010</code> (136&times;); <code>010001000100[F]011010110101</code> (47&times;)). The list has 143 blocks at the last left-end event. Its F-events (step and cell read) agree with the plain cell-by-cell simulation of the machine on the first 3&middot;10<sup>9</sup> steps (4 F-events). This machine's F0 leaves a gadget <code>0 1</code> between two blocks after an F-event, so lists with the gadget are simulated on the raw tape, which is slower: hence the smaller step count.</p>
         <p class="where"><code>data/f05_run.json</code>, <code>holdouts/1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0RA---/py/f05_run.py</code> (<code>hybrid2.py</code>)</p>
+      </div>
+      <div class="card">
+        <h3>No halt in 2,500 returns to the left end, nor later in the first blocks</h3>
+        <p>The family's exact map, here without step counts, finds no halt in the first 2,500 returns of the head to the left end (about 10<sup>895</sup> steps): F is entered 828 times and always reads 0. From there only the first 150 blocks were followed, to return number 10<sup>53.6</sup> (rounds without a merge jumped in closed form): no halt there either. The smallest new drift b(i+1) &minus; 5&middot;b(i) made on the way is 87,352,830 in size; a halt needs one within about 10 of 0. If merges make drifts spread evenly over their size, the chance of a halt after return 2,500 is below about 2&middot;10<sup>-8</sup>; that last step is a heuristic, not a proof.</p>
+        <p class="where"><code>holdouts/1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_0LB---/py/front.py</code>, <code>holdouts/1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0RA---/py/front_family.py</code>, <code>holdouts/1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0RA---/data/front_family.json</code></p>
       </div>
       <div class="card">
         <h3>No halt in the first 10<sup>9</sup> steps</h3>
@@ -213,7 +218,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <div class="cards">
       <div class="card">
         <h3>Halting would need two exceptional events close together</h3>
-        <p>A clean visit cannot halt, and in the runs every exceptional event with long blocks around it ends without a halt; short lists of the same shape do halt. When block i runs out, the next block has about the length of their drift, so a second event close by needs a drift near 0 at that moment. Observed at the left-end events of this run: after step 10<sup>20</sup> the smallest drift in absolute value is 15,542. New drifts are made of sums and differences of earlier blocks, which grow with the run, so close pairs of events should become ever rarer; but nothing proved keeps a drift away from 0, and the figures are sampled at the left-end events only.</p>
+        <p>A clean visit cannot halt, and in the runs every exceptional event with long blocks around it ends without a halt; short lists of the same shape do halt. When block i runs out, the next block has about the length of their drift, so a second event close by needs a drift near 0 at that moment. Observed at the left-end events of this run: after step 10<sup>20</sup> the smallest drift in absolute value is 15,542, after step 10<sup>100</sup> it is 708,600. New drifts are made of sums and differences of earlier blocks, which grow with the run, so close pairs of events should become ever rarer; but nothing proved keeps a drift away from 0, and the figures are sampled at the left-end events only.</p>
         <p class="where"><code>data/f05_run.json</code> (<code>drift</code>), <code>holdouts/1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0RA---/py/f05_run.py</code></p>
       </div>
       <div class="card">
@@ -241,8 +246,8 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
 holdouts/1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_0RB---/lean/check.sh
 python3 holdouts/1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_0RB---/py/check.py
 python3 holdouts/1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0LC---/py/far.py 1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_0RB--- 1e16
-python3 holdouts/1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0RA---/py/f05_run.py 1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_0RB--- 1e22          # the exact block-list map; writes data/f05_run.json
-python3 holdouts/1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0RA---/py/gen_starttwins.py --check    # the start relation and the first rounds</code></pre>
+python3 holdouts/1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0RA---/py/gen_starttwins.py --check    # the start relation and the first rounds
+python3 holdouts/1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0RA---/py/f05_run.py 1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_0RB--- 1e200          # the exact block-list map; writes data/f05_run.json</code></pre>
   </section>
   <footer>
     <p>Built by <code>tools/pages/build_status.py</code> from <code>holdouts/1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_0RB---/status.json</code>; edit that file and rebuild rather than editing this page.</p>

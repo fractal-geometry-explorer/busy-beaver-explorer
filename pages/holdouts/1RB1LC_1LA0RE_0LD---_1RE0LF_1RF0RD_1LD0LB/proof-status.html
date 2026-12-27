@@ -83,12 +83,12 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB1LC_1LA0RE_0LD---_1RE0LF_1RF0RD_1LD0LB</p>
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.</p>
-    <p class="asof">Status as of 26 December 2026.</p>
+    <p class="asof">Status as of 27 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
-      <p><b>The question is open.</b> Left of the start the tape is a list of blocks of <code>a = 10</code> separated by <code>s = 01100</code>, with one junction cell j somewhere. Lean proves three kinds of rounds, each for all block lengths: the junction in the first block moves a word over (two more on the left, one fewer on the right); the junction in a later block makes the first block pay one word, the block before the junction gain three and the block after it lose one, the blocks in between being crossed unchanged (proved with up to two blocks between); and with no junction, the first block pays one word into a run of <code>1001100</code> words at the right end. The second kind is the tripling: a block of c words that the junction passes comes back as 3c plus a few. Jumping over these rounds, the run is followed exactly (checked against the machine to 10<sup>11</sup> steps) to 10<sup>12</sup> steps without a halt. The junction meeting a separator and the first block running out are instances of three junction rules, now proved for lists of any length. But some lists of the same form halt: Lean checks one with seven blocks, which stops after 31,746 steps. So a proof that the machine runs for ever has to use more than the form of the tape. A simulator on the block lengths runs to about 10<sup>20</sup> steps without a halt.</p>
+      <p><b>The question is open.</b> Left of the start the tape is a list of blocks of <code>a = 10</code> separated by <code>s = 01100</code>, with one junction cell j somewhere. Lean proves three kinds of rounds, each for all block lengths: the junction in the first block moves a word over (two more on the left, one fewer on the right); the junction in a later block makes the first block pay one word, the block before the junction gain three and the block after it lose one, the blocks in between being crossed unchanged (proved with up to two blocks between); and with no junction, the first block pays one word into a run of <code>1001100</code> words at the right end. The second kind is the tripling: a block of c words that the junction passes comes back as 3c plus a few. Jumping over these rounds, the run is followed exactly (checked against the machine to 10<sup>11</sup> steps) to 10<sup>12</sup> steps without a halt. The junction meeting a separator and the first block running out are instances of three junction rules, now proved for lists of any length. But some lists of the same form halt: Lean checks one with seven blocks, which stops after 31,746 steps. So a proof that the machine runs for ever has to use more than the form of the tape. A simulator on the block lengths runs to about 10<sup>20</sup> steps without a halt. Lean also proves that a halt can come only from a tape that holds the word <code>1111</code> at the last visit of the left end, and in the first 10<sup>10</sup> steps the run never has it there.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -124,6 +124,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>No halt in the first 10,000 steps</h3>
         <p>The list simulator of the shared library, proved to agree with the machine's semantics, runs 10,000 steps from blank tape without a halt, evaluated by Lean's kernel.</p>
         <p class="where"><code>blank_runs_kernel</code>, <code>lean/Blank.lean</code></p>
+      </div>
+      <div class="card">
+        <h3>A halt needs the word <code>1111</code></h3>
+        <p>Take the visits of the left end: state D on a 1, blank tape beyond. If the run from blank tape halts, then at its last such visit <code>1111</code> stands on the tape, read from the head to the right. The proof covers every tape: a closed set of 13,848 local situations, checked by the kernel.</p>
+        <p class="where"><code>halt_needs_word</code>, <code>lean/NeedsWord.lean</code>, <code>tools/lean/TM/NeedsWord.lean</code>, <code>tools/foursweep/gen_needs_word.py</code></p>
       </div>
       <div class="card">
         <h3>Rounds at the left end, for all sizes</h3>
@@ -202,6 +207,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>holdouts/1RB0LE_1RC1RF_1RD0RA_1LE0RC_1LC0LD_0RD---/c/births.cpp</code>, <code>run 1RD E 480</code></p>
       </div>
       <div class="card">
+        <h3>The word <code>1111</code> does not appear in 10<sup>10</sup> steps</h3>
+        <p>At none of the 96,254 visits of the left end in state D on a 1 is the word on the tape. Written into the tape at such a visit, at a random place, it led to no halt before the next visit in 1,000 trials, so a halt needs more than this word.</p>
+        <p class="where"><code>tools/foursweep/word_run.cpp</code></p>
+      </div>
+      <div class="card">
         <h3>Related holdouts</h3>
         <p>The same table as 1RB0LC_1RC0RA_1LA0LD_1LE0RB_1RD1LF_0LA--- up to renaming, started in another state; no common configuration in the first 10<sup>7</sup> steps of each. The same table as 1RB0RC_1LC0LD_1RA0LB_1LE0RA_1RD1LF_0LC--- up to renaming, started in another state; no common configuration in the first 10<sup>7</sup> steps of each. The same table as 1RB0LC_1LA1RF_1LD0LE_1RE0RA_1LC0RD_0RE--- up to renaming and mirroring, started in another state; no common configuration in the first 10<sup>7</sup> steps of each. The same table as 1RB0RD_1LC0RA_1LA0LB_1RE0LC_1LD1RF_0RB--- up to renaming and mirroring, started in another state; no common configuration in the first 10<sup>7</sup> steps of each.</p>
         <p class="where"><code>holdouts/related.json</code>, written by <code>holdouts/related.py compute</code> (<code>tools/c/cfgmatch.c</code>, <code>tools/c/lockstep.c</code>)</p>
@@ -243,7 +253,8 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
 holdouts/1RB1LC_1LA0RE_0LD---_1RE0LF_1RF0RD_1LD0LB/lean/check.sh
 python3 holdouts/1RB1LC_1LA0RE_0LD---_1RE0LF_1RF0RD_1LD0LB/lean/sweeps_check.py 3e8   # the sweep theorems against the real run
 gcc -O2 -o m5fast holdouts/1RB1LC_1LA0RE_0LD---_1RE0LF_1RF0RD_1LD0LB/c/m5fast.c &amp;&amp; SZ=268435456 ./m5fast 12 11   # validation, 7 minutes
-./m5fast 18   # the long run (stopped by a timeout)</code></pre>
+./m5fast 18   # the long run (stopped by a timeout)
+g++ -O2 -o word_run tools/foursweep/word_run.cpp &amp;&amp; echo &#x27;1RB1LC_1LA0RE_0LD---_1RE0LF_1RF0RD_1LD0LB L D 1 1111&#x27; | ./word_run 1e10 1000      # 3 minutes</code></pre>
   </section>
   <footer>
     <p>Built by <code>tools/pages/build_status.py</code> from <code>holdouts/1RB1LC_1LA0RE_0LD---_1RE0LF_1RF0RD_1LD0LB/status.json</code>; edit that file and rebuild rather than editing this page.</p>

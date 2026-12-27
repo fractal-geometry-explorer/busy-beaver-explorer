@@ -18,6 +18,32 @@ def listlike(R):
     return True
 
 
+class PeelRLE(FastRLE):
+    """FastRLE that also crosses a run on the left when the literal cells it needs in front of the head are still
+    folded in a run on the right: one copy of that word is unfolded first (and folded back if no rule applies).
+    Without it the head walks a run of `0010` next to a run of `01` one copy at a time."""
+
+    def try_cross(self):
+        if FastRLE.try_cross(self):
+            return True
+        r, l = self.right, self.left
+        if not (r and l and len(r[-1][0]) > 1 and len(l[-1][0]) > 1 and l[-1][1] >= 2):
+            return False
+        w, n = r[-1]
+        r.pop()
+        if n > 1:
+            r.append([w, n - 1])
+        lits = [[(c,), 1] for c in reversed(w)]
+        r.extend(lits)
+        if FastRLE.try_cross(self):
+            return True
+        del r[-len(lits):]
+        if n > 1:
+            r.pop()
+        r.append([w, n])
+        return False
+
+
 class Hybrid2(hybrid.Hybrid):
     def __init__(self, *a, **k):
         super().__init__(*a, **k)
@@ -37,7 +63,7 @@ class Hybrid2(hybrid.Hybrid):
             return st, pre, X, T
         self.stats["sim"] += 1
         self.stats["maxdepth"] = max(self.stats.get("maxdepth", 0), depth)
-        sim = FastRLE(self.m)
+        sim = PeelRLE(self.m)
         sim.right = runs_of(((0,), l))
         sim.q = 0
         return self._finish(sim, t0, depth, self.memo, l)
@@ -66,7 +92,7 @@ class Hybrid2(hybrid.Hybrid):
             return st, pre, X, T
         self.stats["raw"] += 1
         self.stats["maxdepth"] = max(self.stats.get("maxdepth", 0), depth)
-        sim = FastRLE(self.m)
+        sim = PeelRLE(self.m)
         sim.right = [[w, n] for w, n in key]
         sim.q = 0
         return self._finish(sim, t0, depth, self.rawmemo, key)

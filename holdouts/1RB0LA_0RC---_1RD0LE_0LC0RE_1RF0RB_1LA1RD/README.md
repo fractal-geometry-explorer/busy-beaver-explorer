@@ -47,6 +47,23 @@ the carry of a base-3/2 counter: three units in, two out).
 Find the digit values of `10`/`110`/`1110` and the carry rule of the right counter, and what a left-end visit does to
 it; then state the Collatz-like map, if that is what it is.
 
+## Fifth round (27 December 2026): the shape of the round words
+
+`py/shape.py` checks, for rounds 10 to 1,499, that every word splits into blocks `1+0*` of five kinds only:
+x = `10`, y = `100`, u = `110`, v = `1100`, z = `1000`, with 19 allowed neighbour pairs (never vu, vv, vz, zu,
+zv, zz) and never the triples uxu, uxv, uxz, vyu, vyv, vyz, zyu, zyv, zyz. Each word ends in a single `1`, and
+every round's call reaches it: between 19 and 30 calls arrive there, so the whole word is rewritten each round
+and grows by about 17 cells. Read as the call reads it, a word is a zone of doublers `1010` with a few digits and
+exactly one defect (a single extra cell), followed by pure base-3/2 digits `100`/`010`/`110`. A `010` that a call
+enters acts as the absorber and becomes `110`, which agrees with the digit cycle, so the digit zone is a pure gear
+chain.
+
+`python3 py/shape.py random 20000` gives random words of the grammar up to 3,000 calls: no call halts, and whenever
+the calls reach the end the output keeps the grammar (10,601 of 10,601). The grammar breaks only where the calls die
+inside the word (3,476 of 9,399 such cases), which never happens in the run. So a proof can be split in two:
+(a) the grammar is kept whenever every letter receives at least one call, a finite-state statement about the letters;
+(b) every round's call reaches the end, a budget argument on the counts (as for busycoq's Long49b).
+
 ## Fourth round (27 December 2026): the round frame and the letters in Lean
 
 `lean/Rounds.lean` proves the round frame: after 14 steps the tape is `0^inf 10101 F> 0^inf`; `Call w w'` says a
@@ -120,7 +137,7 @@ Scripts: `python3 py/rounds.py check` (rounds 0 to 14 against a plain simulation
 
 ## Scripts
 
-`py/rules.py` writes `lean/Rules.lean`; `py/letters.py` writes `lean/Letters.lean`. C tools of the batch: `../1RB---_0LC0RB_1RA1LD_0RD1LE_1LF0LA_1LB0LE/c/`.
+`py/rules.py` writes `lean/Rules.lean`; `py/letters.py` writes `lean/Letters.lean`; `py/shape.py` checks the shape of the round words. C tools of the batch: `../1RB---_0LC0RB_1RA1LD_0RD1LE_1LF0LA_1LB0LE/c/`.
 
 
 ## First look

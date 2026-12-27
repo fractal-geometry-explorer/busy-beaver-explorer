@@ -84,7 +84,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.</p>
     <p>It is one of five machines that share states A to E (<code>1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA?RF_F---</code>) and differ only in what E writes on a 1 and in state F. All five run the same machinery, a nested base-5 odometer built from blocks of the word <code>1000</code>; they differ only in how a rare collision is resolved, the one place where state F is used.</p>
-    <p class="asof">Status as of 13 November 2026.</p>
+    <p class="asof">Status as of 27 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
@@ -93,8 +93,8 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
       <p><b>Where a halt would have to come from.</b> The machine halts only in F reading a 1, and F is entered only from E reading a 1, right after D wrote a 1 on a 0: so a halt needs <code>D&gt;0 1 1</code> somewhere. In the run F is entered only 3 times (steps 49,249, 18,721,952 and 18,863,922), always when two <code>g4</code> gadgets meet across an empty block (or at a gadget made by such an event), and it always reads a 0.</p>
       <p><b>No closed set of shapes.</b> The irregular gadgets form a closed alphabet, but the tape language they span contains halting tapes: the trap <code>101</code>, and a tape of regular gadgets with every block of length ≥ 2 that halts (both proved in Lean). So the decision has to come from relations between block lengths, which no shape-level (CTL-style) argument captures.</p>
       <p><b>Pushed to 3.52·10<sup>17</sup> steps.</b> An accelerated simulator, validated round by round against the plain machine up to 2·10<sup>10</sup> steps, finds no halt and no trap in the first 3.52·10<sup>17</sup> steps.</p>
-      <p><b>Family F05.</b> One of 40 holdouts on the same five-state core; the family's exact block-list map runs this machine for 4.8&middot;10<sup>200</sup> steps without a halt.</p>
       <p><b>Twin.</b> Proved in Lean to share one question with <code>1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_0LA---</code>: both runs meet a bad F-entry together, and if they never do, the two machines halt together.</p>
+      <p><b>Family F05.</b> One of 40 holdouts on the same five-state core; the family's exact block-list map runs this machine for 4.8&middot;10<sup>200</sup> steps without a halt.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -198,6 +198,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>data/f05_run.json</code>, <code>holdouts/1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0RA---/py/f05_run.py</code> (<code>hybrid.py</code>)</p>
       </div>
       <div class="card">
+        <h3>No halt in 2,500 returns to the left end, nor later in the first blocks</h3>
+        <p>The family's exact map, here without step counts, finds no halt in the first 2,500 returns of the head to the left end (about 10<sup>965</sup> steps): F is entered 1,541 times and always reads 0. From there only the first 150 blocks were followed, to return number 10<sup>46.2</sup> (rounds without a merge jumped in closed form): no halt there either. The smallest new drift b(i+1) &minus; 5&middot;b(i) made on the way is 101,263,374 in size; a halt needs one within about 10 of 0. If merges make drifts spread evenly over their size, the chance of a halt after return 2,500 is below about 1&middot;10<sup>-8</sup>; that last step is a heuristic, not a proof.</p>
+        <p class="where"><code>holdouts/1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_0LB---/py/front.py</code>, <code>holdouts/1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0RA---/py/front_family.py</code>, <code>holdouts/1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0RA---/data/front_family.json</code></p>
+      </div>
+      <div class="card">
         <h3>No halt in the first 10<sup>9</sup> steps</h3>
         <p>The C simulator <code>tools/c/triage.c</code> runs 10<sup>9</sup> steps without a halt; at the end 80,974 cells have been visited and 28,406 of them hold a 1.</p>
         <p class="where"><code>holdouts/triage.json</code></p>
@@ -272,8 +277,8 @@ python3 holdouts/1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_1RC---/py/shapes.py 1RB0RC_1
 python3 holdouts/1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_1RC---/py/witness_search.py
 python3 holdouts/1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_1RC---/py/accsim.py validate 20000000000      # about 2 minutes
 python3 holdouts/1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_1RC---/py/accsim.py run 1e17 2400 log.txt       # 40 minutes
-python3 holdouts/1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0RA---/py/f05_run.py 1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_1RC--- 1e200          # the exact block-list map; writes data/f05_run.json
-python3 holdouts/1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0RA---/py/gen_twins.py --check    # the ten twin pairs and their windows</code></pre>
+python3 holdouts/1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0RA---/py/gen_twins.py --check    # the ten twin pairs and their windows
+python3 holdouts/1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0RA---/py/f05_run.py 1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_1RC--- 1e200          # the exact block-list map; writes data/f05_run.json</code></pre>
   </section>
   <footer>
     <p>Built by <code>tools/pages/build_status.py</code> from <code>holdouts/1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_1RC---/status.json</code>; edit that file and rebuild rather than editing this page.</p>

@@ -132,6 +132,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>For every n and every tape around: B, with 01111 behind it, turns (01010000000)<sup>n+1</sup> into (01111111111)<sup>n+1</sup> in 53 steps a word; F, on the first of twelve 0s, turns (01111111111)<sup>n</sup> on its left into (10100000000)<sup>n</sup> on its right in 19 steps a word; and F on the first of four 0s turns (011)<sup>n</sup> into (101)<sup>n</sup> in 11 steps a word.</p>
         <p class="where"><code>bulk_right</code>, <code>bulk_left</code>, <code>list_left</code>, <code>lean/Shifts.lean</code> (from <code>py/rules.py</code>)</p>
       </div>
+      <div class="card">
+        <h3>Halts exactly when a game on two lists of numbers stops</h3>
+        <p>Proved for the table of 1RB0RC_1RC1RA_1LD0RA_0LE1RA_---1LF_1RB0LF, which is this one up to the names of the states: its run from blank tape in state B, which is this machine's run, halts iff the game stops from one run 1 and segments 0, end. The renaming itself is an exact comparison of the tables, not part of the Lean statement.</p>
+        <p class="where"><code>blankB_halts_iff</code>, <code>holdouts/1RB0RC_1RC1RA_1LD0RA_0LE1RA_---1LF_1RB0LF/lean/Game.lean</code></p>
+      </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
     <div class="cards">

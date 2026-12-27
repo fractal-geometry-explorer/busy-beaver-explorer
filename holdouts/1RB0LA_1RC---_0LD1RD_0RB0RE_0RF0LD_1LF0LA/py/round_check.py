@@ -18,7 +18,7 @@ from collections import Counter
 from psim import first_restart, run_round
 
 def M(n): return (2 * 4**(n + 1) - 5) // 3            # the full counter 2^n 1
-def Z2(N): return 0 if N == 0 else 12 + sum(2 * 4**j for j in range(2, N + 1))
+def Z2(N): return 0 if N == 0 else 12 + 2 * (4**(N + 1) - 16) // 3      # 12 + the sum of 2*4^j, 2 <= j <= N
 def KS(N, x):
     out = []
     while N >= 2: out.append(x + 3 * N + 9); x = 2 * 4**N - 3 * N - 8; N -= 1

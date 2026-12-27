@@ -8,10 +8,10 @@ Every open holdout whose halting question is reduced to **one stated condition**
 |---|---|---|---|
 | [Structural lemmas](#structural-lemmas) | A structural lemma. Lean (or Coq) proves that the machine never halts if one statement about its run holds; the statement is an invariant of tapes or rounds, believed true, and no number theory is in the way. These are the cheapest wins. | 21 | 47 |
 | [Conditions that merge two questions](#conditions-that-merge-two-questions) | One condition makes two open questions one. Proving it does not decide either machine, but halves the work. | 3 | 24 |
-| [Halts-iff arithmetic orbits](#halts-iff-arithmetic-orbits) | A proved halts-iff for an explicit arithmetic orbit, or a condition that runs have shown to be a global question about the whole run (entries moved here from the other tiers say so in their note). The condition is one sentence, but it is a Collatz-like question: only a halt found by computation, or a new number-theoretic idea, settles it. | 69 | 196 |
+| [Halts-iff arithmetic orbits](#halts-iff-arithmetic-orbits) | A proved halts-iff for an explicit arithmetic orbit, or a condition that runs have shown to be a global question about the whole run (entries moved here from the other tiers say so in their note). The condition is one sentence, but it is a Collatz-like question: only a halt found by computation, or a new number-theoretic idea, settles it. | 69 | 197 |
 | [One named piece missing](#one-named-piece-missing) | One named missing piece, but not yet a precise statement with a proved reduction. Writing the statement down (and proving the reduction) would move the entry up to the lemma tier. | 9 | 12 |
 
-In all, 257 of the <!-- n:undecided -->454<!-- /n --> undecided holdouts appear on the board. The cheapest wins are at the top of the first tier; orbit entries are listed for completeness, since one sentence there is a Collatz-like problem, not a lemma.
+In all, 258 of the <!-- n:undecided -->454<!-- /n --> undecided holdouts appear on the board. The cheapest wins are at the top of the first tier; orbit entries are listed for completeness, since one sentence there is a Collatz-like problem, not a lemma.
 
 **Lemma odds.** The class column says how close each condition comes to failing when the lemma's own model is perturbed ([LEMMA_ODDS.md](LEMMA_ODDS.md)); a dot means not measured.
 
@@ -478,7 +478,7 @@ A proved halts-iff for an explicit arithmetic orbit, or a condition that runs ha
 | [No charge left by a front merge ever halts the counter](#no-charge-left-by-a-front-merge-ever-halts-the-counter) | 1 | H |
 | [The 3-adic phase orbit never reaches a halt](#the-3-adic-phase-orbit-never-reaches-a-halt) | 4 | V |
 | [The zone never reaches the right end](#the-zone-never-reaches-the-right-end) | 1 | V |
-| [The F05 plan (base-5 marker counter)](#the-f05-plan-base-5-marker-counter) | 42 | F |
+| [The F05 plan (base-5 marker counter)](#the-f05-plan-base-5-marker-counter) | 43 | F |
 | [RoundGood: six start-twin pairs](#roundgood-six-start-twin-pairs) | 12 | V |
 | [Antihydra](#antihydra) | 1 | V |
 | [N is a power of two at a super step](#n-is-a-power-of-two-at-a-super-step) | 1 | V |
@@ -727,7 +727,7 @@ A proved halts-iff for an explicit arithmetic orbit, or a condition that runs ha
 
 **Condition.** Every entry into state F in the run is in the context 1 0 0 0 D>1 1, which Family.lean's fevent proves harmless (F then reads 0).
 
-**Machines (42).**
+**Machines (43).**
 
 - [1RB---_0LC0LB_1RF0LD_1RE0RB_1LB0RC_0RD1RA](1RB---_0LC0LB_1RF0LD_1RE0RB_1LB0RC_0RD1RA/)
 - [1RB0LC_0RC0RB_1LD0RE_0LE0LB_1LA1RF_0LD---](1RB0LC_0RC0RB_1LD0RE_0LE0LB_1LA1RF_0LD---/)
@@ -769,6 +769,7 @@ A proved halts-iff for an explicit arithmetic orbit, or a condition that runs ha
 - [1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_1RD---](1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_1RD---/)
 - [1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA1RF_0LD---](1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA1RF_0LD---/)
 - [1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA1RF_0RC---](1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA1RF_0RC---/)
+- [1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA1RF_0RE---](1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA1RF_0RE---/)
 - [1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA1RF_1RE---](1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA1RF_1RE---/)
 - [1RB1LF_1LC0RD_0LD0LC_1RE0LA_0RA0RC_0RE---](1RB1LF_1LC0RD_0LD0LC_1RE0LA_0RA0RC_0RE---/)
 
@@ -1891,6 +1892,7 @@ One named missing piece, but not yet a precise statement with a proved reduction
 | [1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_1RD---](1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_1RD---/) | The F05 plan (base-5 marker counter) (orbit) | F |
 | [1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA1RF_0LD---](1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA1RF_0LD---/) | The F05 plan (base-5 marker counter) (orbit); F05 twin windows: ten pairs (pair) | F, H |
 | [1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA1RF_0RC---](1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA1RF_0RC---/) | The F05 plan (base-5 marker counter) (orbit); F05 twin windows: ten pairs (pair) | F, H |
+| [1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA1RF_0RE---](1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA1RF_0RE---/) | The F05 plan (base-5 marker counter) (orbit) | F |
 | [1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA1RF_1RE---](1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA1RF_1RE---/) | The F05 plan (base-5 marker counter) (orbit); F05 twin windows: ten pairs (pair) | F, H |
 | [1RB0RC_1LC0RE_0LD0LB_1RA1LE_1LB1RF_---0RD](1RB0RC_1LC0RE_0LD0LB_1RA1LE_1LB1RF_---0RD/) | The link of two token counters never breaks (pair) | · |
 | [1RB0RC_1LC1LA_1RD0LB_1RE1RC_1RA0RF_1RC---](1RB0RC_1LC1LA_1RD0LB_1RE1RC_1RA0RF_1RC---/) | The game on two lists never stops (lemma) | · |

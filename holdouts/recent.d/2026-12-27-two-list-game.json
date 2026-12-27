@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "lean",
+ "title": "Two holdouts become one game on two lists of numbers",
+ "text": "1RB0RC_1RC1RA_1LD0RA_0LE1RA_---1LF_1RB0LF and 1RB1RD_1LC0RD_0LE1RD_1RA0RB_---1LF_1RA0LF share a table. Lean now proves that each halts exactly when a small game on two lists of numbers stops. The game also shows that a tape made only of the words 00 and 101 can halt: 27 words, 146,393 steps. From the blank tape neither game stopped in 3 billion moves, and both machines stay open.",
+ "rests": "kernel",
+ "machines": [
+  "1RB0RC_1RC1RA_1LD0RA_0LE1RA_---1LF_1RB0LF",
+  "1RB1RD_1LC0RD_0LE1RD_1RA0RB_---1LF_1RA0LF"
+ ]
+}

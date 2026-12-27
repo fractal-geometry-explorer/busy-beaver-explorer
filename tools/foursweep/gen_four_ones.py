@@ -44,7 +44,13 @@ def near_ok(kind, s):
     return far_ok(kind, s) and not s.startswith("01111") and not fuel_one
 
 
-def closure(kind, A, B, RULES, home):
+class Halts(Exception):
+    """The set is too coarse: it holds the halting move."""
+
+
+def closure(far_ok, near_ok, blank_start, A, B, RULES, home, head=1):
+    """The situations met from the end `home` (on the symbol `head`), and from the blank tape in state A if asked.
+    Raises Halts if the halting move is met."""
     pa, pb = 4 ** (A - 1), 4 ** (B - 1)
     blank = sum(2 * 4 ** i for i in range(A))
     far = [collections.defaultdict(set), collections.defaultdict(set)]   # left, right: word less its last cell -> last cells
@@ -70,7 +76,7 @@ def closure(kind, A, B, RULES, home):
 
     def step(q, h, l, r):
         if RULES[q][h] is None:
-            raise SystemExit(f"the halting move is met with {A} and {B} cells")
+            raise Halts
         w, d, p = RULES[q][h]
         if d == "R":
             add(0, l, pa)
@@ -83,15 +89,15 @@ def closure(kind, A, B, RULES, home):
     for m in range(1 << B):
         bits = format(m, f"0{B}b")
         w = sum((2 + int(c)) * 4 ** i for i, c in enumerate(bits))
-        if far_ok(kind, bits):
+        if far_ok(bits):
             add(1, w, pb)
-        if near_ok(kind, bits):
-            step(home, 1, blank, w)
-        if kind == "any" and m == 0:
+        if near_ok(bits):
+            step(home, head, blank, w)
+        if blank_start and m == 0:
             step(0, 0, blank, w)                 # the blank tape, state A
     while todo:
         q, h, l, r = todo.pop()
-        if (q, h, l) != (home, 1, blank):
+        if (q, h, l) != (home, head, blank):
             step(q, h, l, r)
     return seen, far
 
@@ -227,7 +233,8 @@ START = "set_option maxRecDepth 100000 in\ntheorem {} : cert.start {} .{} {} {} 
 
 def certificate(kind, tm, home, mirror):
     A, B = SIZE[kind]
-    seen, far = closure(kind, A, B, rules(tm, mirror), "ABCDEF".index(home))
+    seen, far = closure(lambda s: far_ok(kind, s), lambda s: near_ok(kind, s), kind == "any", A, B, rules(tm, mirror),
+                        "ABCDEF".index(home))
     tab = "mirrored" if mirror else "trans"
     defs = [wrap("gramsL", tree(far[0])), wrap("gramsR", tree(far[1]))]
     by = collections.defaultdict(lambda: collections.defaultdict(set))

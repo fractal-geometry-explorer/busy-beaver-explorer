@@ -10,9 +10,9 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 25 December 2026.",
+ "asof": "Status as of 27 December 2026.",
  "verdict": [
-  "<b>The question is open.</b> The left end runs a binary decrement over bits separated by blocks of <code>10</code> (proved in Lean for every number of borrows, and many decrements at once); a halt needs the head in A on four 0s in a row (proved in Lean), which the counter makes only when two neighbouring blocks are empty at once. Perturbing the block lengths of a real configuration makes the machine halt, so non-halting depends on the arithmetic of the lengths; the rewriting rule for an empty block is now known from simulation, and by it a halt still to come has a chance of about 10<sup>-5</sup> (heuristic).",
+  "<b>The question is open.</b> The left end runs a binary decrement over bits separated by blocks of <code>10</code> (proved in Lean for every number of borrows, and many decrements at once); a halt needs the head in A on four 0s in a row (proved in Lean), which the counter makes only when two neighbouring blocks are empty at once. Perturbing the block lengths of a real configuration makes the machine halt, so non-halting depends on the arithmetic of the lengths; the rewriting rule for an empty block is now known from simulation, and by it a halt still to come has a chance of about 10<sup>-5</sup> (heuristic). Lean also proves that a halt can come only from a tape that holds the word <code>00001</code> at the last visit of the left end, and in the first 10<sup>10</sup> steps the run never has it there.",
   "<b>Proved bound.</b> Lean shows no halt in the first 10<sup>1000</sup> steps: a run-length simulator, proved correct, that makes every run of regular decrements in one jump (<code>native_decide</code>)."
  ],
  "halting_odds": {
@@ -53,6 +53,12 @@
    "title": "The decrement for every number of borrows",
    "text": "At a left-end visit the tape is <code>A&gt; 0 (10)^x b1 (10)^y1 b2 (10)^y2 &hellip;</code>. If the lowest set bit is b<sub>j</sub> and the blocks y<sub>1</sub> &hellip; y<sub>j</sub> are not empty, one visit clears b<sub>j</sub>, sets the bits below it, takes one copy from y<sub>j</sub> and adds two to x, in 6(x + y<sub>1</sub> + &hellip; + y<sub>j&minus;1</sub>) + 10 steps, for every bit list and all lengths: seven short passes checked by <code>rfl</code>, the crossings of <code>lean/Rules.lean</code>, and an induction over the zero bits on the way out and on the way back.",
    "where": "<code>dec_step</code>, <code>dec_core</code>, <code>lean/Dec.lean</code>"
+  },
+  {
+   "level": "kernel",
+   "title": "A halt needs the word <code>00001</code>",
+   "text": "Take the visits of the left end: state D on a 1, blank tape beyond. If the run from blank tape halts, then at its last such visit <code>00001</code> stands on the tape, read from the head to the right. The proof covers every tape: a closed set of 4,391 local situations, checked by the kernel.",
+   "where": "<code>halt_needs_word</code>, <code>lean/NeedsWord.lean</code>, <code>tools/lean/TM/NeedsWord.lean</code>, <code>tools/foursweep/gen_needs_word.py</code>"
   },
   {
    "level": "kernel",
@@ -147,6 +153,12 @@
    "where": "<code>never_halts_180268_of_wIter</code>, <code>holdouts/1RB0RE_0RC1RE_1RD1LE_0LE---_1RA1LF_1RF0LC/lean/Kin.lean</code>"
   },
   {
+   "level": "trusted",
+   "title": "The word <code>00001</code> does not appear in 10<sup>10</sup> steps",
+   "text": "At none of the 126,443 visits of the left end in state D on a 1 is the word on the tape. Written into the tape at such a visit, at a random place, it leads to a halt before the next visit in 142 of 991 trials.",
+   "where": "<code>tools/foursweep/word_run.cpp</code>"
+  },
+  {
    "level": "open",
    "title": "Does it halt from blank tape?",
    "text": "Not known. It halts exactly if the head meets four 0s in a row in state A, which in the walls model, as long as the other gaps nearby are not short, needs two walls 0 to touch when the gap in front of them is exactly 1. Nothing found excludes that.",
@@ -167,7 +179,8 @@
   "holdouts/1RB1LF_1RC0RA_0RD1RA_1RE1LA_0LA---_1RF0LD/lean/check_far.sh          # 10^1000 steps, about 30 minutes",
   "python3 holdouts/1RB1LF_1RC0RA_0RD1RA_1RE1LA_0LA---_1RF0LD/py/walls.py random 1",
   "python3 holdouts/1RB1LF_1RC0RA_0RD1RA_1RE1LA_0LA---_1RF0LD/py/walls.py run",
-  "python3 holdouts/1RB1LF_1RC0RA_0RD1RA_1RE1LA_0LA---_1RF0LD/py/walls.py far 150 60"
+  "python3 holdouts/1RB1LF_1RC0RA_0RD1RA_1RE1LA_0LA---_1RF0LD/py/walls.py far 150 60",
+  "g++ -O2 -o word_run tools/foursweep/word_run.cpp && echo '1RB1LF_1RC0RA_0RD1RA_1RE1LA_0LA---_1RF0LD L D 1 00001' | ./word_run 1e10 1000      # 3 minutes"
  ],
  "explainer": {
   "lede": "Nobody knows, but it probably runs forever. The left end of the tape is a binary counter: one-cell bits between blocks of 10s, and every time a bit is cleared the block after it pays one copy. It can only halt if two neighbouring blocks run out at the same time, and we estimate the chance of that at about one in 100,000.",
@@ -250,6 +263,15 @@
      "<p>After 10<sup>9</sup> steps the tape spans 85,032 cells (56,027 left of the start, 102 right), with a density of 1s of 0.5.</p>",
      "<p>The tape (run-length coded, <code>1^5</code> is five 1s, <code>C&gt;0</code> the head in state C on a 0) at some of the last moments the head reached a new cell, cut to 400 characters:</p><div style=\"overflow-x:auto\"><table class=\"tbl\"><thead><tr><th>side</th><th>step</th><th>tape</th></tr></thead><tbody><tr><td>left</td><td>953,740,692</td><td><code>F&gt;0 1^2 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1</code></td></tr><tr><td>left</td><td>969,392,794</td><td><code>F&gt;0 1^2 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1</code></td></tr><tr><td>left</td><td>985,096,020</td><td><code>F&gt;0 1^2 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1</code></td></tr><tr><td>right</td><td>657,291,291</td><td><code>1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0</code></td></tr><tr><td>right</td><td>791,428,797</td><td><code>1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0</code></td></tr><tr><td>right</td><td>883,300,275</td><td><code>1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0</code></td></tr></tbody></table></div>",
      "<p>These are measurements of one bounded run, sorted by <code>tools/py/bbtools/triage.py</code>; the macro structure behind them is the next thing to find.</p>"
+    ]
+   },
+   {
+    "id": "needed-word",
+    "eyebrow": "The danger",
+    "heading": "Every halt goes through the word 00001",
+    "html": [
+     "<p>Watch the machine each time its head is back at the left end of the tape, in state D on a 1. Lean proves, for every tape and not only for the ones the run makes: as long as the word <code>00001</code> is not on the tape, read from the head to the right, the machine comes back to that end before it can halt. So if it ever halts, the word was there at the last visit.</p>",
+     "<p>In the first 10<sup>10</sup> steps the machine is at that end 126,443 times, and the word is never there. Written into the tape at such a visit, at a random place, it leads to a halt before the next visit in 142 of 991 trials. Nobody has proved that the run never makes the word.</p>"
     ]
    },
    {

@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "lean",
+ "title": "Two open machines are one machine started in two states",
+ "text": "We proved in Lean that these two machines, started on the same tape and outside one state, either both halt or both run on. As open problems they are one table started in two states. Their runs fall into step early and are still in step 8.4 million phases later. The answers are very likely the same, but that is not proved. The second machine now also has a proved phase map and no halt in its first 10^11,817,000 steps.",
+ "rests": "Lean: halts_iff_twin and halts_iff by the kernel, in_step_long and no_halt_long by native_decide",
+ "machines": [
+  "1RB1RF_1LC1RD_1LA1LC_1RA0RE_1RD1LA_---0LE",
+  "1RB0RE_1RC0RF_1LD1RA_1LB1LD_1RA1LB_---0LD"
+ ]
+}

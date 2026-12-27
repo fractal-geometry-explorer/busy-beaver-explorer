@@ -43,6 +43,18 @@ Phases from blank tape (`py/phasemap.py`; the start steps of phases 1-9 are iden
 | 8 | 2,349,492,124 | empty | 103,762 | 1 |
 | 9 | 16,707,143,908 | empty | 276,710 | 2 |
 
+## What a halt needs: the word `110110` (27 December 2026)
+
+**Proved** (Lean, kernel only, `halt_needs_word` in `lean/NeedsWord.lean`; axioms `propext`, `Classical.choice`, `Quot.sound`).
+Look at the tape whenever the head is at the right end: state A on a 0, blank tape beyond. If the run from blank tape halts,
+then at its last such visit the word `110110` stands on the tape, read from the head to the left (`011011` as it stands on the tape). From any
+tape without the word, whether the run makes it or not, the machine comes back to the right end before it can halt.
+The certificate has 5,523 local situations.
+
+**Computed** (`tools/foursweep/word_run.cpp`). In the first 10^10 steps the word is on the tape at none of the 91,997 visits.
+The word alone is not enough, though: written into the tape at such a visit, at a random place, it led to no halt before the next
+visit in 994 trials. A halt needs more than this word, so a sharper condition should exist.
+
 ## Status
 
 Open.

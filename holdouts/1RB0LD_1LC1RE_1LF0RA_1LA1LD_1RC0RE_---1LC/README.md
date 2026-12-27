@@ -105,8 +105,32 @@ In the first 1.5 million right sides (all left parts of up to 22 free cells) no 
 (with the state) for n = 8, 10, 12, 14 and 16. The numbers up to 14 no longer grow with depth. They rise by a factor of about 1.7 per cell, so a list of beginnings does not stay small.
 
 **No proof by a small automaton (27 December 2026).** A finite automaton that reads the right side from its far end, with a table of how the head comes back out, would prove that the machine never halts. No automaton with up to 16 states
-does (complete, `tools/oneside/automaton.py`). Nine states are enough to tell 10,000 right sides that occur from 36,000 that lead to a halt, but that automaton is not closed: with only the class of a word known, some returns lead to a halt that
+does (complete, `tools/oneside/automaton.py`; runs of 28 minutes each at 19, 23, 28 and 34 states gave no answer). Nine states are enough to tell 10,000 right sides that occur from 36,000 that lead to a halt, but that automaton is not closed: with only the class of a word known, some returns lead to a halt that
 does not happen.
+
+**Stretches: what makes a right side safe (27 December 2026, `c/stretches.cpp`; tests, not proofs).** Let the head stand on a left cell that was never read. It is then in state A or D. Call a right side unsafe if some values of the cells further
+left lead to a halt before the head passes the known right cells. Cut the right side at every `00` into stretches.
+
+- Every shortest unsafe beginning of 3 to 16 cells ends in `100`. So a halt needs the head to arrive at the end of a stretch.
+- All 609 stretches of 3 to 15 cells that end in `01` are safe. Of the 985 that end in `11`, 585 are.
+- All 3,346 right sides of up to 17 cells whose stretches are each safe are safe as a whole. A single `1` is allowed as a stretch too, but not as the first one.
+- In 85 million right sides from random runs, all but 0.08% have only stretches that end in `01` (or are a single `1`), with exactly two 0s between them. The exceptions: the last stretch, or more rarely an inner one, ends in `11`, or there is a `000`.
+
+This is not a proof yet, because "every stretch is safe" is not kept from one free cell to the next. With A on a free cell that holds a 0, `1110101001001` becomes `11110111010001` (a `000`), and `101101011` becomes `1101001011`, where the
+stretch `1011` is unsafe on its own and only the stretch in front protects it. We looked for a tighter rule and found none:
+
+- the pieces of k cells that can occur (k up to 20);
+- the gaps between doubled cells, 2 to 6 gaps in a row, lengths exact up to a limit and then mod 2 or 4;
+- 3 or 4 exact gaps in a row, taken from the real runs.
+
+Each of them lets in an unsafe right end such as `...10111` or `...10011`. Such ends do occur, and whether they are safe depends on cells far to the left of them. A proof needs a rule that ties the two together.
+
+**What protects an unsafe end (27 December 2026).** We put every safe front of up to 13 cells before twelve right ends (tests, with at most 24 cells in all).
+
+- Two of the ends, `101011` and `1101011`, are safe behind every front, and `1011` behind all but 1 in 200 of the longest ones.
+- `10111`, `10011` and others are safe behind only some fronts, and neither the last 10 nor the first 11 cells of the front decide it in every case.
+- Replacing the front by the last K crossings of the head at the cut does not work either: with K = 8 a halt appears after 1.5 million cases, with K = 4 to 7 within 250. Doing this at every spot at once, with K up to 16, also leads to a halt each time
+  (`tools/oneside/histories.cpp`; 16 is without the nearest cells and with a learned automaton of 9 states instead). It is always the same one, at a right end `0111`, after a history that looks like a real one.
 
 ## Files
 
@@ -114,6 +138,7 @@ does not happen.
 - `py/events.py` writes `lean/Events.lean` and `c/rules.txt`; `py/mined.txt`, `py/hand.py`.
 - Batch tools in `../1RB---_1LC1RF_0LE0RD_0RB0LC_1RD0LD_0RC0RA/`: `./evcov M 3000000000 -134 E c/rules.txt 0 0 'C:<00'`.
 - `lean/rules.py` writes `lean/Rules.lean`; `lean/Sweep.lean` is written by hand.
+- `c/stretches.cpp`: which stretches are safe, and which occur (usage in the file).
 - `c/late_halts.c`, `c/all_lefts.cpp`, `c/epoch_ends.cpp`: the tests of the six-word guess (usage in each file).
 
 ## Next steps

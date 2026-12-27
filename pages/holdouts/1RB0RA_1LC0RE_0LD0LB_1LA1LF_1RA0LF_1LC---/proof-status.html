@@ -83,7 +83,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB0RA_1LC0RE_0LD0LB_1LA1LF_1RA0LF_1LC---</p>
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.</p>
-    <p class="asof">Status as of 16 November 2026.</p>
+    <p class="asof">Status as of 27 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
@@ -223,6 +223,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>holdouts/1RB0RA_1LC0RE_0LD0LB_1LA1LF_1RA0LF_1LC---/c/good.c</code>, <code>py/goodrun.py</code></p>
       </div>
       <div class="card">
+        <h3>No halt in the first 10<sup>79</sup> steps</h3>
+        <p>An exact run that treats everything to the left of the head as one call and remembers the answer as a linear map on the run lengths, with the bounds under which it holds. It agrees with the plain run-length simulator on all 1,358 points up to 2&middot;10<sup>11</sup> steps and on 3,000 random tapes, 445 of which halt.</p>
+        <p class="where"><code>c/deep.cpp</code>, <code>py/deep_check.py</code></p>
+      </div>
+      <div class="card">
         <h3>Related holdouts</h3>
         <p>The same table as 1RB1RF_1LC0LB_1RE0LD_1LB0RF_0RA0RC_1RE--- up to renaming and mirroring, started in another state; no common configuration in the first 10<sup>7</sup> steps of each. The same table as 1RB0LE_0RC0RA_1RD1RF_1LA0LD_1LD0RF_1RB--- up to renaming and mirroring, started in another state; no common configuration in the first 10<sup>7</sup> steps of each. The same table as 1RB0LF_1RC0RB_1LD0RA_0LE0LC_1LB1LF_1LD--- up to renaming, started in another state; no common configuration in the first 10<sup>7</sup> steps of each.</p>
         <p class="where"><code>holdouts/related.json</code>, written by <code>holdouts/related.py compute</code> (<code>tools/c/cfgmatch.c</code>, <code>tools/c/lockstep.c</code>)</p>
@@ -260,6 +265,21 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>The description grows slowly: 20 to 27 level-2 tokens at every record from 2.6&middot;10<sup>8</sup> to 1.7&middot;10<sup>10</sup> steps, and 12 to 47 runs in the macro simulator (blocks of 4 cells) at the sampled records up to 2&middot;10<sup>16</sup> steps. The machine shares its table with 1RB1RF_1LC0LB_1RE0LD_1LB0RF_0RA0RC_1RE--- (states renamed, some of the four mirrored; <code>related.json</code>), started in another state. On the screen the four runs show the same list of blocks at the same moments. For example near step 6.4&middot;10<sup>7</sup> all four tapes read (mirrored) blocks of 3, 1,546, 39, 1,753, 117, 1,467 and 997 pairs <code>01</code> and then a last block, of 4,405 pairs in 1RB1RF_1LC0LB&hellip; and of 4,407 pairs here. The four last blocks differ by 2, 4 and 6 pairs and the records come at slightly different steps. This is an observation at the sampled records: it is not a proof that the runs correspond, and nothing about halting is carried over. For 1RB1RF_1LC0LB&hellip; the right end is proved in Lean to be a base-3 counter on the separators of such a list (<code>bb6-1RB1RF_1LC0LB/lean/Counter.lean</code>). Those theorems are about that machine's table with its own state names; they apply here only after the renaming is carried through, which has not been done. A list of blocks with a base-3 counter is F06.</p>
         <p class="where">the README, section &ldquo;Family screen&rdquo;</p>
       </div>
+      <div class="card">
+        <h3>Lengths of 16 or more seem to matter only mod 4</h3>
+        <p>Every run of at least 16 cells is given a new random length with the same remainder mod 4 at every move. From blank tape none of 20,000 such runs of 100 trips halts, from random tapes with long runs none of 10,000. With threshold 8 instead of 16, 61 of 10,000 halt. So a proof by a finite description of the tape looks possible.</p>
+        <p class="where"><code>c/resample.cpp</code></p>
+      </div>
+      <div class="card">
+        <h3>What a proof has to remember</h3>
+        <p>Describe each run of the tape by the state of a fixed 39-state automaton that has read the runs before it, and by the next three runs. Of 39,200 random tapes built only from descriptions that were seen, none halts. With one or two neighbours instead of three, 19 of 36,835 and 3 of 36,353 halt.</p>
+        <p class="where"><code>c/places.cpp</code></p>
+      </div>
+      <div class="card">
+        <h3>A search for a closed set did not finish</h3>
+        <p>The program summarises both sides of the tape by automata and learns from every false halt. In four settings the sets passed 50 to 260 million configurations, and every finished one still contained a halt that the real run never shows. This says nothing about whether the machine halts.</p>
+        <p class="where"><code>c/both_sides.cpp</code></p>
+      </div>
     </div>
     <h3><span class="tag t-open">open</span> Open</h3>
     <div class="cards">
@@ -284,7 +304,12 @@ python3 holdouts/1RB0RA_1LC0RE_0LD0LB_1LA1LF_1RA0LF_1LC---/py/monitor.py 1e14 ou
 python3 holdouts/1RB0RA_1LC0RE_0LD0LB_1LA1LF_1RA0LF_1LC---/py/shift4.py check 300
 python3 holdouts/1RB0RA_1LC0RE_0LD0LB_1LA1LF_1RA0LF_1LC---/py/farend.py check
 gcc -O2 -o good holdouts/1RB0RA_1LC0RE_0LD0LB_1LA1LF_1RA0LF_1LC---/c/good.c &amp;&amp; ./good 3 1e11
-python3 holdouts/1RB0RA_1LC0RE_0LD0LB_1LA1LF_1RA0LF_1LC---/py/goodrun.py 1e14 3   # about 7 minutes; 0 for start A</code></pre>
+python3 holdouts/1RB0RA_1LC0RE_0LD0LB_1LA1LF_1RA0LF_1LC---/py/goodrun.py 1e14 3   # about 7 minutes; 0 for start A
+g++ -O2 -std=c++17 -o deep holdouts/1RB0RA_1LC0RE_0LD0LB_1LA1LF_1RA0LF_1LC---/c/deep.cpp -lgmpxx -lgmp &amp;&amp; ./deep run 60 10
+python3 holdouts/1RB0RA_1LC0RE_0LD0LB_1LA1LF_1RA0LF_1LC---/py/deep_check.py ./deep 1 300
+g++ -O2 -o resample holdouts/1RB0RA_1LC0RE_0LD0LB_1LA1LF_1RA0LF_1LC---/c/resample.cpp &amp;&amp; ./resample 9 20000 100 16 .5 1 6
+g++ -O2 -o places holdouts/1RB0RA_1LC0RE_0LD0LB_1LA1LF_1RA0LF_1LC---/c/places.cpp &amp;&amp; ./places 3 1 400 400
+g++ -O2 -std=c++17 -o both_sides holdouts/1RB0RA_1LC0RE_0LD0LB_1LA1LF_1RA0LF_1LC---/c/both_sides.cpp &amp;&amp; ./both_sides 1 0 16 300 tests</code></pre>
   </section>
   <footer>
     <p>Built by <code>tools/pages/build_status.py</code> from <code>holdouts/1RB0RA_1LC0RE_0LD0LB_1LA1LF_1RA0LF_1LC---/status.json</code>; edit that file and rebuild rather than editing this page.</p>

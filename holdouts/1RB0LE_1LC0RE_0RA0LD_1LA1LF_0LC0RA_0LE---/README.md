@@ -374,6 +374,10 @@ all 263 returns among the first 400 changes of era. The other changes end as ord
 the failures looked at, the chain is so short that it fills again before the next full event. So the chain gains a constant number of binary digits per
 change, and only runs of zeros or twos at the low end of N, which add one word per digit, can use up its room.
 
+**Why sizes alone cannot close the lemma** (`py/room.py` in `1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RA_0LB---`; measured, not proved). Over 880 changes of
+era the counter N was always just wide enough that a run of zeros and twos through all its digits would use up the room in the chain (within 4.2 bits).
+The runs seen are as long as those of random digits, so a proof has to say something about the base-3 digits of N. The sibling's README has the numbers.
+
 The files are written by `1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RA_0LB---/py/wave_port.py` from those of `1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_1LE---`. Its
 `check` compares the law with direct runs: 1,500 random chains, no mismatch. Narrower
 words and the lemma `StageChanges` are still open.

@@ -20,15 +20,15 @@
  "halting_odds": {
   "asof": "27 December 2026",
   "log10_p_ever": 0,
-  "p_ever": "about 1 in a random model tested on made-up tapes (23 halts in 430)",
-  "p_hunt": "about 1 in 3 up to 10^15 steps (about a day at 10^10 steps a second), even odds near 10^16",
-  "outlook": "probably-halts-reachable",
-  "route": "hunt",
+  "p_ever": "about 1 in a random model tested on made-up tapes (32 halts in 489)",
+  "p_hunt": "about 5% per tenfold of steps; about 2% for the next day of running (3*10^14 to 10^15 steps)",
+  "outlook": "probably-halts-unreachable",
+  "route": "neither",
   "target": "word",
   "model": "In the proved stack model a halt is a returning head meeting a frame of one 1 and one 0, possible only in the cascade after a visit reaches the right end; random words halt in about 0.4% of such visits, and they come at about 1.5 per doubling of the visit count.",
   "proof": "A finite word state must reach a halting word; the model expects a halt.",
-  "basis": "430 made-up tapes, 23 halts, for the same table (holdouts/1RB0RF_1LC1RD_1LA1LC_1RA1RE_0RB0LD_---0LC/c/fast.cpp); replaces the older estimate of visit 2^150, which assumed a constant rate per doubling",
-  "confidence": "low"
+  "basis": "489 made-up tapes, 32 halts, for the same table (holdouts/1RB0RF_1LC1RD_1LA1LC_1RA1RE_0RB0LD_---0LC/c/fast.cpp); agrees with the README's estimate of a halt near visit 2^150",
+  "confidence": "medium"
  },
  "claims": [
   {

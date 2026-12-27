@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "structure",
+ "title": "Two halts that are less remote than they looked",
+ "text": "These two machines are one table with two starts. A halt needs two neighbouring blocks to run out almost together. The gaps seen deep in the run are astronomically large, which made a halt look impossible in practice. But the size of a gap depends on its place: at the left end of the tape it grows only with the number of overflows. A rough estimate puts the remaining chance near 10^-6 for one machine and 10^-7 for the other. An attempt to exclude the coincidence by the signs of the gaps failed, since both signs occur. Both machines stay open.",
+ "rests": "computation",
+ "machines": [
+  "1RB0RE_1LC1LF_1RA1LD_0LB---_1RF1LE_0LB0RA",
+  "1RB1LA_0LC0RE_1LD1LB_1RE1LF_1RC0RA_0RC---"
+ ]
+}
