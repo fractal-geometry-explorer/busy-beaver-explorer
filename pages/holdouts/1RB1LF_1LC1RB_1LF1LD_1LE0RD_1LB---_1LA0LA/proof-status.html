@@ -83,7 +83,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB1LF_1LC1RB_1LF1LD_1LE0RD_1LB---_1LA0LA</p>
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape. Seen in pairs of cells, each visit of the growing left end applies one recursive map to the tape; that map runs a counter in base 4 whose levels are long blocks of the word 111010. The counter itself can never halt; what the head does on the rare occasions it reaches the right end is not understood.</p>
-    <p class="asof">Status as of 23 November 2026.</p>
+    <p class="asof">Status as of 27 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
@@ -126,6 +126,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>blank_runs_kernel</code>, <code>lean/Blank.lean</code></p>
       </div>
       <div class="card">
+        <h3>The word recursion, for every word and every tape to the left</h3>
+        <p>A visit of the growing end does what G(a T) = 0<sup>a</sup> h(T), h() = 2, h(0 a T) = (3 + a) T, h(k T) = 1 + G<sup>k</sup>(2 + T) says, unless a hit reaches the last digit. Short words that come back after a few hits with new units in front do so in front of any rest.</p>
+        <p class="where"><code>moves</code>, <code>visit</code>, <code>lean/Visits.lean</code>; <code>Hit.pos</code>, <code>Rule.many</code>, <code>hits_sound</code>, <code>tools/lean/TM/DigitVisit.lean</code></p>
+      </div>
+      <div class="card">
         <h3>Only a right-end event can halt</h3>
         <p>From every wall visit, that is, whenever the head stands on blank tape at the growing end, there is no halt before the next right-end event (<code>safe_return</code>, <code>sister_halts_iff</code>). So a halt can only come between a right-end event and the next wall visit.</p>
         <p class="where"><code>holdouts/1RB1LA_1RC1RE_1RD0RD_1LA1RC_1RF0LE_1RA---/lean/Return.lean</code>, <code>lean/Edge.lean</code>; README section 'What it does'</p>
@@ -164,9 +169,9 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>blank_runs_native</code>, <code>lean/Blank.lean</code></p>
       </div>
       <div class="card">
-        <h3>No halt in the first 10<sup>15</sup> steps</h3>
-        <p>A run on blocks of 12 cells that takes the block behind the head along and crosses equal blocks in one move. Every move comes from a table that Lean checks, and the theorem that such a run stands for the machine's own steps holds for any machine. Evaluated by compiled code. It says nothing about later steps.</p>
-        <p class="where"><code>tools/lean/far/Runs.lean</code>, <code>tools/lean/TM/CarryRun.lean</code></p>
+        <h3>No halt in the first 10<sup>295</sup> steps</h3>
+        <p>48,766,073 steps cell by cell, then more than 2<sup>493</sup> visits of the left end by a proved program for the word recursion. It treats each level of the counter in one step, whatever the number of visits. It stops at the seventh right-end event, which comes within 2<sup>494</sup> visits.</p>
+        <p class="where"><code>no_halt_10_295</code>, <code>lean/Far.lean</code> (<code>lean/check_far.sh</code>)</p>
       </div>
       <div class="card">
         <h3>No halt before the next right-end event</h3>
@@ -267,6 +272,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <h2 id="h-check">Check it yourself</h2>
     <pre><code>. /etc/profile.d/lean.sh      # after scripts/setup-lean.sh
 holdouts/1RB1LF_1LC1RB_1LF1LD_1LE0RD_1LB---_1LA0LA/lean/check.sh
+holdouts/1RB1LF_1LC1RB_1LF1LD_1LE0RD_1LB---_1LA0LA/lean/check_far.sh
 cd holdouts/1RB1LF_1LC1RB_1LF1LD_1LE0RD_1LB---_1LA0LA/py &amp;&amp; python3 rules.py &gt; ../lean/Rules.lean
 python3 gmodel.py 3000000
 gcc -O2 -o tmrun ../../../tools/c/tmrun.c &amp;&amp; TMRUN=./tmrun python3 bscheck.py 1RB1LF_1LC1RB_1LF1LD_1LE0RD_1LB---_1LA0LA 111010 F L 2000000

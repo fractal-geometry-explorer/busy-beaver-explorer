@@ -97,6 +97,7 @@ phases and their step counts are the same for both; the right-end events differ.
 
 ## Status
 
+* **Lean (native)**: no halt in the first 10^295 steps (`lean/Far.lean`, see "The long run in Lean").
 * **Lean (kernel)**, `lean/Rules.lean` (written by `py/rules.py`), for every count and every surrounding tape:
   the pair moves `reflect`, `flipX0/1`, `flipY0/1`, `turn0/1`, `digit1`, `digit`; the wall moves `bounce`,
   `cross`; the counter phases `phase1`, `phase2`, `phase4_in`, `phase4_out`; and `pure_tape_halts`.
@@ -603,6 +604,25 @@ the cost is in the plain feeding, not in the searches.
 
 Trust, unchanged: the local rules are in Lean; the engine rules are exact by construction, checked in code; the
 laws between phases, the law phases and the emitter jumps are observations, checked each time they are used.
+
+## The long run in Lean (27 December 2026)
+
+**No halt in the first 10^295 steps** (`no_halt_10_295`, `lean/Far.lean`, `native_decide`, a few seconds; run
+`lean/check_far.sh`).
+
+The program (`tools/lean/TM/DigitVisit.lean`, kernel, one file for both machines) works on words of digits with the units
+`1 0` counted. `Hit.nil`, `Hit.zero` and `Hit.pos` prove the recursion for every word and every tape to the left, from the
+head moves in `Rules.lean`. On top of that it knows a few short words that come back after 1 or 4 hits, with new units in
+front of them and one hit passed on; each is found by any search and checked by running the recursion on the short word
+alone, with the rest unknown (`Rule.many`). So a level takes any number of hits in one step, and a quarter of them go to the
+next level: 2^e visits cost one pass over the levels, whatever e is. `hits_sound` says that the result is a run of the
+machine, with a lower bound for its steps. No rules for fuel, eaters or phases are needed as long as the fuel is a list
+that can be written out.
+
+The run is 48,766,073 steps cell by cell, to the first word of pairs after the last early event, then more than 2^493
+visits. The program stops at the seventh right-end event: the hit that reaches the last digit comes within 2^494 visits, which
+agrees with the accelerated run above (visit 4.1·10^148). Beyond it Lean would need the event itself (a proved simulator for
+cells and words together) and a counted token for the fuel `(1 0 0)^m`, which is then about 10^147 long.
 
 ## Pages
 
