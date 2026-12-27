@@ -514,6 +514,33 @@ A proof has to bound their losses, not list them.
     ./late_death repeat 5 60 1 40 VQVQVKVVQVKVQVQK            # 0.5 after five rounds
     ./late_death repeat 3 100 1 30                            # finds breakdowns after three rounds
 
+**Every repeating pattern of up to 20 tokens (27 December 2026).** A long word can only collect losses without limit in a
+stretch without gains, because every gain makes the later losses 8 times smaller. So take a balanced pattern x (as
+many V as K and Q, never below its start), repeat it, and measure what one copy loses in each round. All patterns
+were tried (computed, `patterns L`):
+
+| tokens in x | round 1 | round 2 | round 3 | round 4 | round 5 | round 6 | rounds 7, 8 |
+|---|---|---|---|---|---|---|---|
+| 14 | 1,508 | 458 | 198 | 62 | 0 | 0 | 0 |
+| 16 | 5,434 | 1,313 | 453 | 138 | 22 | 4 | 0 |
+| 18 | 19,889 | 3,587 | 1,042 | 279 | 7 | 1 | 0 |
+| 20 | 74,863 | 10,711 | 2,484 | 608 | 49 | 0 | 0 |
+| largest loss, against the largest earlier one | 2.04 | 1.04 | 1.04 | 1.00 | **0.25** | 0.06 | – |
+
+The table counts the patterns that still lose something in that round, out of 4,862·2^9 = 2,489,344 at 18 tokens and
+17,199,104 at 20. The extreme value 0.25 belongs to `VQVQVKVVQVKVQVQK` and a few relatives of 16 tokens; at 18 and 20 tokens it is 0.13. The
+annealing over longer patterns found nothing above 0.25 either.
+
+So the target splits in two. *Repeats:* a pattern without a gain loses at round 5 at most 1/4 of what it lost in one
+of the rounds before. *The rest:* what gains and the ends of a word add stays below the other 3/4. The first part is
+linear in the number of copies, so it could be proved by induction over the word. Neither part is proved.
+
+A small exact fact that helps: a run of K and Q tokens between two Vs has no gain exactly when all of them after the
+first are K-like. (If a later one is Q-like and answers B, the token before it gains. If it answers A, the token after it
+answers B, and it gains itself.)
+
+    for p in 0 1 2 3; do ./late_death patterns 18 $p 4 & done; wait    # 20 seconds on 4 cores; add the counts, take the largest ratio
+
 What a proof needs is still the tree-automaton description proposed above: Im³ described by the subtree registers
 g and γ mod 2^k with bounded attributes, together with a bound of the form inner + descent < 1 on that description.
 
@@ -587,7 +614,8 @@ Open.
 - `py/descent_stats.py L` / `py/descent_factors.py L k SEED N`: δ_end by depth and by number of gains; the factor-language test.
 - `c/cascade.cpp`: `all` / `beam` / `digits`: breakdowns after D rounds over all start words at once.
 - `c/late_death.cpp`: `follow WORD`, `all L`, `search D SECONDS SEED MAXLEN ITER`: aimed search for words that die late;
-  `repeat D SECONDS SEED MAXREP [X]`: the same for long words a xⁿ b.
+  `repeat D SECONDS SEED MAXREP [X]`: the same for long words a xⁿ b;
+  `patterns L [PART PARTS]`: the loss per copy, by round, of every repeating pattern of L tokens.
 - `py/descent.py exhaustive L D` / `random N LMAX R SEED` / `hill D RESTARTS SEED`: at which round after an arbitrary start word a death can happen (0, 1 or 2 so far).
 - `py/potential.py rounds N` / `random N` / `laws N` / `margin N` / `structure N` / `psi N`: the potential σ and the sum Λ on the round words, the claim
   "Λ < 2 gives a next round" on random words, the token and height laws of the map, the survival margin, the subtree laws of the two registers, and the monotonicity of the inner weight Ψ.
