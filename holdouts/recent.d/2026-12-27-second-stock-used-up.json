@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "structure",
+ "title": "The second stock is used up too: no halt in 10^939129 steps",
+ "text": "1RB1LA_1RC1RE_1RD0RD_1LA1RC_1RF0LE_1RA--- runs a base-4 counter that eats one finite stock of words after another. Lean now proves the rounds in which a stock is eaten for any tape on its left, and finds that there are two kinds: 11 words for 2 digits, or 27 words for 4 digits. The end of a stock like the first one is proved for all eleven remainders of its length. Applied to the run from blank tape, the second stock of 2,287,789 words must also be used up before a halt, so there is none in the first 10^939129 steps. A simulated list of later stocks, published earlier today, was wrong from the seventh entry on and is corrected. Whether the machine halts is still open.",
+ "rests": "Lean kernel for the rounds and ends (AnyStock.lean, EndAll.lean); native_decide for the real run (LongRun.lean)",
+ "machines": [
+  "1RB1LA_1RC1RE_1RD0RD_1LA1RC_1RF0LE_1RA---"
+ ]
+}
