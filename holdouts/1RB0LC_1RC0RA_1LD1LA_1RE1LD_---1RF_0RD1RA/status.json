@@ -157,6 +157,12 @@
    "where": ""
   },
   {
+   "level": "heuristic",
+   "title": "The proof by a closed class of tapes meets an obstacle",
+   "text": "The proof plan is to show that a certain form of tape at the right end always comes back. It needs one lemma about trips of the head into a row of blocks. The lemma holds in all 72 million trips tested, but an induction that looks only at the last few blocks cannot prove it: a rare ending, <code>0 11 0 1 0 1</code>, really occurs, first seen in a word of 58 cells, and after it the outcome depends on the whole word before it. The lemma may be false for some very long words. This says nothing against the machine running for ever; it says that a proof has to use which words the run itself meets.",
+   "where": "<code>c/triplemma.cpp</code>, README step 13"
+  },
+  {
    "level": "trusted",
    "title": "Related holdouts",
    "text": "The same table as 1RB0RF_1LC1LF_1RD1LC_---1RE_0RC1RF_1RA0LB up to renaming, started in another state; no common configuration in the first 10<sup>7</sup> steps of each.",

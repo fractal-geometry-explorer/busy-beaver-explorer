@@ -293,6 +293,27 @@ that answers the head each time it comes back out of P.
    and mod 4) makes the whole tick close for every x from 10 to 18, even or odd, where step 4 failed; the folding is
    not justified yet, so this is evidence, not a proof.
 
+13. **Why an induction over the last few blocks does not close (27 December 2026; paper argument and tests, not Lean).**
+   `c/triplemma.cpp` computes trips by descending block by block and checks the claim of step 5 at every nested trip:
+   overflow words answer D or E, all others B or C. No exception in 14 million words of up to 80 cells grown from earlier
+   answers, nor in 57 million trips met while crossed blocks count down (words of up to 100 cells).
+   - *What an induction needs.* Read a word from the left; an overflow word alternates between places for an odd block and
+     places for a 2 or a 3, and any other block ends the pattern for good. Let R be the answer of the word before a crossed
+     block of u cells. The head then makes trips on `R 0 1 0 1`, and each two ones of the block send it back once more with
+     `0 1` attached. The words met this way alternate between a last block of 5 or more and a last single 1. The induction
+     works as long as a word `y 0 1` of the second kind never has the last block of y at a place for an odd block:
+     every step keeps this, except possibly one. If the head came back in C just before and one last 1 of the crossed
+     block is left, the word leaves as `r 0 11 0 1 0 1`, and what happens next depends on whether r, sent through
+     further trips, ever becomes an overflow word.
+   - *That step occurs.* It is rare: it never came up in the 72 million trips above, and in about 1 of 6,000 aimed starts
+     (`triplemma aimed`). The shortest example found has 58 cells: after 8,199 steps the word
+     `101101110110101101011011 0 1^31 0 1` answers B over a word that ends in `0 11 0 1 0 1` (also run on the plain machine).
+   - *Consequence.* Breaking the claim takes several such steps nested in each other, with r an overflow word at the right
+     moment. No such word was found, and none is expected at sizes that can be tested. But repeated trips do turn
+     ordinary words into overflow words, so no condition on the last few blocks can exclude it. This explains why the
+     automata of steps 8 and 11 and the black box of step 12 do not close. "Every visit in V is followed by a visit in V" may
+     be false for some very long words; a proof has to use which words the real run meets.
+
 So the invariant, and with it "the machine never halts", is reduced to two statements that are tested but not proved:
 the rest of the trip lemma in 5 (that the head otherwise comes back in B or C over a block word; the part about
 D and E is 6) and phase 2 for all a, all lists of even blocks and all x.
@@ -367,6 +388,7 @@ for an odd length, and an answer D starts the walk of F through the clocks (`wal
   condition and the search for an automaton of right sides (steps 7 and 8).
 - `py/level_grammar.py`, `c/right_sides.c`, `c/level_growth.cpp`, `c/level_dfa.h`, `c/level_closure.cpp`: the grammar of
   right sides, its tests and the automaton built from it (steps 9 to 11).
+- `c/triplemma.cpp`: aimed tests of the trip lemma (step 13).
 - `c/hopscan.c` (every walk of F over 0s in the real run), `c/smallwords.c` (all small words with a clock) and
   `c/acps.cpp` (the closed-set search with marked cells; does not close).
 
