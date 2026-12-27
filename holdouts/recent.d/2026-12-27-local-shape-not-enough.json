@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "structure",
+ "title": "A halt that is rare but not excluded by the local shape of the tape",
+ "text": "This machine has never come near its halt in 2^17783 steps, and it looked as if the shape of its tape rules a halt out. A test with random tapes built from the run's own neighbourhoods says otherwise: even with seven neighbouring blocks taken from the run, a few of them halt. So a proof that it never halts needs more than local shape, for example remainders of the numbers on the tape. The machine stays open.",
+ "rests": "computation",
+ "machines": [
+  "1RB1RD_1LC0RF_1LD0LB_1RE0RB_---1RA_0LA1RC"
+ ]
+}
