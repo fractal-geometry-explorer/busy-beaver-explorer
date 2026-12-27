@@ -51,12 +51,6 @@
   },
   {
    "level": "native",
-   "title": "No halt in the first 10<sup>9</sup> steps",
-   "text": "A run on blocks of 8 cells that takes the block behind the head along and crosses equal blocks in one move. Every move comes from a table that Lean checks, and the theorem that such a run stands for the machine's own steps holds for any machine. Evaluated by compiled code. It says nothing about later steps.",
-   "where": "<code>tools/lean/far/Runs.lean</code>, <code>tools/lean/TM/CarryRun.lean</code>"
-  },
-  {
-   "level": "native",
    "title": "No halt in the first 10<sup>15</sup> steps",
    "text": "A program on two numbers, the zone and the frozen word as bit rows, that takes many list steps at once: away from the head a bounce multiplies the row by 1 + z<sup>2</sup> mod 2, so 2<sup>k</sup> bounces change a far part by a shift and one XOR. Lean proves for every state that such a jump is what the machine does, and counts the steps. The engine is the one of <a href=\"../1RB0RE_0RC---_1LD1LE_1LE1LD_1RF0LC_1RA1RF/explainer.html\">1RB0RE_0RC---_1LD1LE_1LE1LD_1RF0LC_1RA1RF</a>. This machine is that table in a mirror, started in state D; its list program starts at step 46 from <code>EO [b, a, b, a, a, a] none 0</code>. Evaluated by compiled code. It says nothing about later steps.",
    "where": "<code>blank_runs_1e15</code>, <code>lean/LongRun15.lean</code>; <code>blank_runs_1e12</code>, <code>runs_of_far</code>, <code>lean/LongRun.lean</code>; <code>nx_ok</code>, <code>far_steps</code>, <code>lean/Far.lean</code> of 1RB0RE_0RC---_1LD1LE_1LE1LD_1RF0LC_1RA1RF; checked by <code>holdouts/1RB0RE_0RC---_1LD1LE_1LE1LD_1RF0LC_1RA1RF/py/far_check.py</code>"

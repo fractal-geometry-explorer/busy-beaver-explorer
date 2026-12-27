@@ -208,6 +208,17 @@ at 4.1·10^9, it has exactly the same list as `wallev.cpp`; on 60 random startin
 **No halt in the first 10^890 sweeps** (1.53·10^10 collisions; before: 10^550). Every wall met so far was `00` or `001`. The last
 state, 0.8 GB, is kept in the longrun job `1RB1RC_1LC0RC_0RA0LD_0LE---_0LF1LD_1LC1LE-wall-hunt3`; the hunt is stopped there because larger states
 do not fit the project's storage. This is a trusted computation, not a proof.
+## A long run in Lean: no halt in 10^70 steps (27 December 2026)
+
+`lean/GapsRun.lean` (`no_halt_70`, `native_decide`, `lean/check_gaps.sh`, about 3 minutes) follows the run from blank tape for
+10^70 steps (Lean had 10^12). The tape is a list of irregular spots and of the alternating stretches `0101...` between them. The
+head crosses a stretch in a fixed rhythm, and what it does at a spot depends only on the spot, the side, the state and a few
+cells around it, so each meeting is run once and remembered. When the last meetings repeat the ones before them, the cycle is run once
+more with the lengths of the stretches as variables, and then all the cycles that the lengths allow are done at once.
+
+The program is `tools/lean/TM/Meet.lean` and `TM/MeetFind.lean`, the ideas of `tools/c/meetrun.cpp` with a proof for every move,
+for every machine (`move_ok`, `jump_more`, `far_sound`, kernel). Only the choice of the meetings and cycles is unproved, and a
+wrong choice can only make the check fail. A bounded run says nothing about later steps.
 
 ## Pages
 

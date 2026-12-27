@@ -48,9 +48,9 @@
   },
   {
    "level": "native",
-   "title": "No halt in the first 10<sup>14</sup> steps",
-   "text": "A run on blocks of 6 cells that takes the block behind the head along and crosses equal blocks in one move. Every move comes from a table that Lean checks, and the theorem that such a run stands for the machine's own steps holds for any machine. Evaluated by compiled code. It says nothing about later steps.",
-   "where": "<code>tools/lean/far/Runs.lean</code>, <code>tools/lean/TM/CarryRun.lean</code>"
+   "title": "No halt in the first 10<sup>60</sup> steps",
+   "text": "The tape is a list of irregular spots and of the alternating stretches between them. Each meeting of the head with a spot is run once and remembered, and when the head repeats a cycle, the cycle is run once with the lengths as variables and then all the cycles that the lengths allow are done at once. The program that does this is proved right for every machine by the kernel. Evaluated by <code>native_decide</code> with compiled code loaded. This is a bounded run and says nothing about later steps.",
+   "where": "<code>no_halt_60</code>, <code>lean/GapsRun.lean</code> (<code>lean/check_gaps.sh</code>); <code>far_sound</code>, <code>tools/lean/TM/MeetFind.lean</code>"
   },
   {
    "level": "trusted",
@@ -146,6 +146,7 @@
  "check": [
   ". /etc/profile.d/lean.sh      # after scripts/setup-lean.sh",
   "holdouts/1RB---_1RC0RA_1LD0RB_0LE0LC_1RE1LF_0RD0RB/lean/check.sh",
+  "holdouts/1RB---_1RC0RA_1LD0RB_0LE0LC_1RE1LF_0RD0RB/lean/check_gaps.sh   # 10^60 steps, compiled code, 3 min",
   "gcc -O2 -o triage tools/c/triage.c && ./triage 1RB---_1RC0RA_1LD0RB_0LE0LC_1RE1LF_0RD0RB 1000000000",
   "python3 holdouts/1RB---_1RC0RA_1LD0RB_0LE0LC_1RE1LF_0RD0RB/py/gen_rules.py      # rewrites lean/Rules.lean"
  ],

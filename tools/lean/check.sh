@@ -219,6 +219,10 @@ build "$HERE" TM/CarryWave.lean
 # TM.PlaneWalk (walks on two growing numbers steered by n mod 4, many rounds at once) is imported directly too.
 echo "== tools/lean/TM/PlaneWalk.lean"
 build "$HERE" TM/PlaneWalk.lean
+# TM.Meet and TM.MeetFind (a run on irregular spots and the alternating gaps between them, many cycles at once) are imported directly too.
+echo "== tools/lean/TM/Meet.lean, TM/MeetFind.lean"
+build "$HERE" TM/Meet.lean
+build "$HERE" TM/MeetFind.lean
 # TM.FuelRun (a machine that burns fuel cannot halt before the fuel is gone) is imported directly too.
 echo "== tools/lean/TM/FuelRun.lean"
 build "$HERE" TM/FuelRun.lean

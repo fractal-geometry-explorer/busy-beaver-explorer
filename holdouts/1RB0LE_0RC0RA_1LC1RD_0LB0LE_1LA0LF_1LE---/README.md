@@ -126,6 +126,18 @@ No halt in the first 2.45x10^18 steps: the macro simulator `holdouts/1RB0LB_1RC0
 from blank tape to step 2,458,141,250,941,616,248. It is exact, and at this block size it agrees with the
 direct simulator after 2,000,004,500 steps (`python3 holdouts/1RB0LB_1RC0LA_1LB0RD_1RE1RD_1RB1RF_1LA---/py/deep.py run 240`, then `verify`).
 
+## A long run in Lean: no halt in 10^55 steps (27 December 2026)
+
+`lean/GapsRun.lean` (`no_halt_55`, `native_decide`, `lean/check_gaps.sh`, about 3 minutes) follows the run from blank tape for
+10^55 steps (Lean had 10^14). The tape is a list of irregular spots and of the alternating stretches `0101...` between them. The
+head crosses a stretch in a fixed rhythm, and what it does at a spot depends only on the spot, the side, the state and a few
+cells around it, so each meeting is run once and remembered. When the last meetings repeat the ones before them, the cycle is run once
+more with the lengths of the stretches as variables, and then all the cycles that the lengths allow are done at once.
+
+The program is `tools/lean/TM/Meet.lean` and `TM/MeetFind.lean`, the ideas of `tools/c/meetrun.cpp` with a proof for every move,
+for every machine (`move_ok`, `jump_more`, `far_sound`, kernel). Only the choice of the meetings and cycles is unproved, and a
+wrong choice can only make the check fail. A bounded run says nothing about later steps.
+
 ## Pages
 
 - [`pages/holdouts/1RB0LE_0RC0RA_1LC1RD_0LB0LE_1LA0LF_1LE---/explainer.html`](../../pages/holdouts/1RB0LE_0RC0RA_1LC1RD_0LB0LE_1LA0LF_1LE---/explainer.html)
@@ -136,6 +148,7 @@ direct simulator after 2,000,004,500 steps (`python3 holdouts/1RB0LB_1RC0LA_1LB0
 ```sh
 . /etc/profile.d/lean.sh      # after scripts/setup-lean.sh
 holdouts/1RB0LE_0RC0RA_1LC1RD_0LB0LE_1LA0LF_1LE---/lean/check.sh
+holdouts/1RB0LE_0RC0RA_1LC1RD_0LB0LE_1LA0LF_1LE---/lean/check_gaps.sh    # 10^55 steps, about 3 minutes
 gcc -O2 -o triage tools/c/triage.c && ./triage 1RB0LE_0RC0RA_1LC1RD_0LB0LE_1LA0LF_1LE--- 1000000000
 python3 holdouts/1RB0LE_0RC0RA_1LC1RD_0LB0LE_1LA0LF_1LE---/py/gen_rules.py      # rewrites lean/Rules.lean
 gcc -O2 -o evw holdouts/1RB---_1RC0RA_1LD0RB_0LE0LC_1RE1LF_0RD0RB/c/evw.c && ./evw 1RB0LE_0RC0RA_1LC1RD_0LB0LE_1LA0LF_1LE--- 1000000000 A L 01,10 | less -S   # the tape at each visit
