@@ -710,3 +710,38 @@ first entry (30 October) was a fit near 10¹⁰ steps; t/w² keeps growing (142 
 `k`.  With it the two-block part of the run is a closed-form map on `(x, b)`, and the question "can the last block come
 down to 9 or 6 with the right residues" becomes one about this map alone, plus the excursions to three or more blocks
 after an offset 0.
+
+## 27 December 2026: the pass map with whole loops at once, 10²⁴ steps in Lean and 10³⁰ in C++
+
+**The map.**  In a recursive pass almost all steps of the block machine are the loop over the words `0 1 1` (`tail_two`).  With
+the words kept run by run and `i` rounds of the loop done in one step (`18i + 10ai + 20i(i-1)` machine steps, `tail_iterC`), a
+pass takes 6.0 steps of the block machine on average over 10¹⁰ passes and at most 270.  No other step needed a shortcut, on one
+block to the left or on many (up to 21).  Lean: `lean/Fast.lean` (kernel), 1.9 µs a pass compiled; C++: `c/passes.cpp`, 0.08 µs.
+Both give the pass start `1^11866 0 1^17246` at step 1,000,110,302,407 after 8,257 passes.
+
+**The run.**  `pass 10000000000 step 1784247828462302280369149831609 last 26140048481 blocks 1 lowest 523419`: no halt in the first 10³⁰ steps.  The step count stays 1.784·n³ after n passes.
+
+**Falls of the last block** (runs of passes that each shrink it), length:count from blank tape up to the pass; `lowest` is the
+smallest last block since the line before:
+
+| pass | lowest | falls |
+|---|---|---|
+| 1000000 | 923 | 1:175093 2:84543 3:44261 4:14063 5:7722 6:2238 7:1184 8:385 9:206 10:75 11:36 12:14 13:3 15:1 |
+| 10000000 | 14075 | 1:1750915 2:848224 3:440398 4:140224 5:76746 6:23500 7:11406 8:3987 9:2112 10:766 11:342 12:130 13:59 14:22 15:9 16:1 17:2 |
+| 100000000 | 6651 | 1:17511382 2:8484268 3:4400902 4:1405059 5:765432 6:235125 7:113795 8:39716 9:21158 10:7299 11:3346 12:1474 13:589 14:232 15:90 16:35 17:15 18:3 19:4 20:2 21:1 |
+| 1000000000 | 2459 | 1:175097792 2:84846651 3:44005375 4:14049265 5:7653549 6:2351759 7:1139999 8:395037 9:213114 10:73501 11:33416 12:14971 13:6285 14:2156 15:900 16:347 17:141 18:50 19:29 20:5 21:4 22:1 24:1 32:1 |
+| 10000000000 | 523419 | 1:1750947499 2:848524400 3:439990134 4:140531493 5:76522923 6:23501705 7:11406962 8:3957090 9:2130521 10:734600 11:333889 12:149086 13:62464 14:21349 15:9043 16:3379 17:1478 18:607 19:258 20:96 21:41 22:12 23:3 24:4 25:1 32:1 |
+
+Each further step has chance about 0.41, at every length up to 22 and at every size of the last block between the size of the tape
+and 1/500 of it (0.38 to 0.42).  A step comes from a last block 1 mod 3 (chance 1/3) or a multiple of 3 (1/3) with offset 0
+(about 1/4 of these).  A step shrinks the block by 2/3, so the chance of being at a fraction r of the tape goes like r^2.2.
+
+**One fall does not fit.**  Passes 271,093,313 to 271,093,345 or so: 32 shrinking passes in a row, from 744,074,036 down to
+2,459 (`left` stays near 6·10⁸ to 8·10⁸, two to four blocks).  The rule above expects about 0.003 falls of that length or more in the
+whole run.  Its steps are ordinary (five groups: offset 0 at a multiple of 3, then as many steps as 3 divides the last block
+plus 5), and nothing in it was found that explains it.  It also breaks the bound "last block at least 1.38 times the square root
+of the number of ones" that held up to 10¹⁶ steps: here it is 0.08 times.
+
+**Odds.**  In the last tenfold of passes the last block was below 2^-10 of the pass number in about 1 pass in 10⁷.  Down to 6 at
+pass n ≥ 10¹⁰ it is 2^-30 or less, so about 10⁻⁷·2^(-20·2.2) = 5·10⁻²¹ at pass 10¹⁰, falling like n^-2.2; summed over all later
+passes this is about 5·10⁻¹¹.  The one fall that does not fit says that this may be too low by some orders.  Heuristic.

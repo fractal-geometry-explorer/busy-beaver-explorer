@@ -1,0 +1,9 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "bound",
+ "title": "1RB1RA_1LC1LD_1LD0LB_1RE0RF_---1RD_1RA1RB: no halt in 10^24 steps, proved in Lean, and 10^30 in C++",
+ "text": "This machine moves between lists of numbers by a rule proved in Lean before. The rule now does its long loops in one step, so each application takes a few operations however wide the tape is. A hundred million applications give 10^24 steps without a halt in Lean (10^12 before), and ten billion in C++ give 10^30. A halt needs the last number to fall from the size of the tape to 6 or below. Such falls get rarer as the tape grows, and one after this run has a chance of about 10^-10, but a single fall went much deeper than that count expects, so the figure is rough. Whether the machine halts stays open.",
+ "rests": "Lean with native_decide (FastRun.lean); the rule itself by the kernel (Fast.lean); 10^30 is a trusted C++ run; the odds are heuristic",
+ "machines": []
+}
