@@ -101,6 +101,28 @@ size and does not exclude zero. If the chance per contact stays near 0.3% and ea
 the machine halts with probability 1 in the long run but only after hundreds of epochs, each exponentially longer
 than the one before: there is nothing to hunt, and if it halts there is no non-halting proof to find.
 
+## A visit is one recursive rule (27 December 2026)
+
+Read the whole tape at a visit, block included, as a list of bits `x_0 x_1 ...` (the first cell of each pair, nearest the head first). Three moves act on such a list from its near end:
+
+| move | on `0 rest` | on `1 rest` |
+|---|---|---|
+| `b` (head comes in state B) | `0 d(rest)` | `1 rest` |
+| `d` (state D) | `1 e(rest)` | `0 rest` |
+| `e` (state E) | `1 b(rest)` | `0 d(e(rest))` |
+
+**One visit is `xs -> 0 d(xs)`**, for every list on which `d` ends before the end of the list (Lean, kernel: `Act.run`, `visit_next`, `lean/Moves.lean`). So the counter does have a law, which earlier versions of this page said was missing:
+
+* The first k bits never depend on the bits behind them. (Tested first by changing the deep bits, then a theorem: the rule never looks back.)
+* The block of words `0100` is left alone, and four visits add one word to it and do `d, e, e, d, b` to the rest (`visit_block`, `period`).
+* A deep pass still cannot be predicted by a formula. Rows of up to 7 moves all act differently (3^7 of them, tested on the first 10 bits), and the rows sent on to bit 40 contain
+  about 2^n different pieces of length n, up to n = 8. The first bits come back with periods that double about once per bit. So the counter is a mix of independent moves, and the next event is still out of reach.
+
+`lean/MovesRun.lean` turns the rule into a program (8 bits at a time with a table; the first 32 bits return after 2^26 rows and are followed once) and proves it sound (`no_halt`). `lean/MovesRunBig.lean`: **no halt in the first 10^23 steps**,
+2.04·10^11 visits after visit 9,312 (`native_decide`, `lean/check_big.sh`, about 16 minutes).
+
+`tools/tilerules` finds rules of this kind from a table and was run on all open machines.
+
 ## Status
 
 Open (cryptid: a chaotic counter, and a small chance of a halt at each of an unbounded sequence of ever rarer
@@ -118,7 +140,9 @@ far-end contacts).
   without a halt; no halt in 1.87e12 steps (accelerated run).
 - **Heuristic:** the front speed (15.6 cells per doubling) and the 2^1180 estimate; the chance per far-end contact
   (about 0.3% after burn-in, from the random-region model).
-- **Open:** a law for the return part of a sweep (the counter), and which far-end contacts halt.
+- **Kernel (27 December):** `lean/Moves.lean`: a visit is `xs -> 0 d(xs)`, the block is inert, four visits (above).
+- **native_decide (27 December):** no halt in the first 10^23 steps (`lean/MovesRunBig.lean`).
+- **Open:** which far-end contacts halt, and what the counter has done to the tape by then.
 
 ```sh
 gcc -O2 -o sweepcheck holdouts/1RB1RD_1LC1RA_---1LD_1LE0RA_1LF0LE_0RB0LB/c/sweepcheck.c
@@ -145,10 +169,8 @@ gcc -O2 -o rvis holdouts/1RB1RC_1LC0RE_1LD0LB_1RA1LC_1RA0RF_---0RC/c/rvis.c
 
 ## Next steps
 
-A law for the return part of a sweep: the leftward pass is a three-mode transducer (above), but the zigzags of the
-way back launch new passes and no digit structure was found. For the halting question the far-end rebuild is the
-place to look: it is a small process on an erased zone, and a description of which erased runs and tails lead to
-`0 0 1 E>0` would turn the 0.3% into an exact statement about the tail of epoch 3.
+The law of a sweep is known (above), and it mixes, so no jump to the next event is in sight. For the halting question the far-end rebuild is the place to look: it is a small process on an erased zone, and a description of
+which erased runs and tails lead to `0 0 1 E>0` would turn the 0.3% into an exact statement about the tail of epoch 3.
 
 ## Pages
 
