@@ -161,6 +161,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>leap_spec</code>, <code>halts_iff_leap</code>, <code>lean/Leap.lean</code></p>
       </div>
       <div class="card">
+        <h3>No halt in the first 10<sup>5,659</sup> steps, by Lean&rsquo;s kernel alone</h3>
+        <p>Lean&rsquo;s kernel itself runs 131,074 leaps of the map from (7, 1, 0) (<code>kleap</code> is <code>leap</code> written for the kernel). Unlike the longer run above, this does not trust the compiler.</p>
+        <p class="where"><code>long_run</code>, <code>lean/LongKernel.lean</code></p>
+      </div>
+      <div class="card">
         <h3>No invariant made of congruences and polynomial conditions</h3>
         <p>A proof of non-halting by invariant needs a set of map points that contains the orbit, that the map never leaves and that never reaches H. On the line m = 1, s = 0 (where R steps with s = 0 land) the halting basin contains x = 2<sup>k+3</sup> &minus; k &minus; 5 for every k, and these values meet every residue class mod M at arbitrarily large x (checked for every M &le; 64; for every M it is a classic fact). So any such set that is, on each residue class mod M, eventually always true or always false along the line (every Boolean combination of congruences and integer polynomial sign conditions is) holds on the line only at bounded x; likewise on the line m = 3 with 5&middot;2<sup>k+1</sup> &minus; k &minus; 6. Lean concludes: if the R steps land at arbitrarily large x, no invariant of this kind exists. Conditions that never settle along a residue class (for example ones that depend on floor(log<sub>2</sub> x) periodically) are not covered.</p>
         <p class="where"><code>no_tame_invariant</code>, <code>no_poly_invariant1</code>, <code>bounded1</code>, <code>bounded3</code>, <code>lean/NoTame.lean</code>; shared lemmas in <code>tools/lean/TM/Tame.lean</code>; witnesses from <code>tools/py/tame_witnesses.py</code></p>

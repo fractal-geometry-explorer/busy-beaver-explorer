@@ -1,5 +1,5 @@
 import Map
-import PairCount
+import TM.PairCount
 
 /-!
 # How few pairs `(a, b)` lead to a halt

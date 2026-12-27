@@ -192,13 +192,14 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
 <div class="wrap">
 <header class="hero">
   <p class="crumb"><a href="../index.html">Busy Beaver Explorer</a> / holdouts / 1RB0LE_1LC0RD_0RA1LD_0LC1RA_1LF1LA_---1LA / explained</p>
-  <span class="eyebrow">A 6-state Busy Beaver machine · Status as of 25 December 2026.</span>
+  <span class="eyebrow">A 6-state Busy Beaver machine · Status as of 27 December 2026.</span>
   <h1>Does this machine ever halt?</h1>
   <p class="machine-id">1RB0LE_1LC0RD_0RA1LD_0LC1RA_1LF1LA_---1LA</p>
   <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
   <div class="col"><p class="lede">Nobody knows yet, but its map is now fully known: a run of 1s grows by 4/3 every round while a short list after it is rewritten. In 100,000 rounds, far beyond any computer's reach of direct simulation, it never stops.</p></div>
   <div class="facts">
     <div class="fact"><span class="ev c">Computed</span><b>1.13&middot;10<sup>113,280</sup> steps</b><span class="small">No halt (region-memo accelerator); the deepest run in the ledger below.</span></div>
+    <div class="fact"><span class="ev k">Kernel</span><b>2<sup>10<sup>253</sup></sup> steps</b><span class="small">No halt, checked by Lean&rsquo;s kernel alone.</span></div>
     <div class="fact"><span class="ev c">Computed</span><b>a &ge; 4m</b><span class="small">The halting condition: the first run of the list reaches four times the main run.</span></div>
     <div class="fact"><span class="ev h">Heuristic</span><b>&lt; 2<sup>&minus;100,000</sup></b><span class="small">Chance of that from round 40 on: probviously non-halting.</span></div>
     <div class="fact"><span class="ev c">Computed</span><b>10<sup>24990</sup> steps</b><span class="small">100,000 rounds of the exact round map without a halt.</span></div>
@@ -342,7 +343,7 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
 <section id="ledger">
   <span class="eyebrow">What is known</span>
   <h2>Every result, by what it rests on</h2>
-  <div class="col"><p>Status as of 25 December 2026. The same list as the <a href="proof-status.html">proof-status page</a>, built from the same file.</p></div>
+  <div class="col"><p>Status as of 27 December 2026. The same list as the <a href="proof-status.html">proof-status page</a>, built from the same file.</p></div>
   <div class="lfilter" role="group" aria-label="Filter by evidence level">
     <button type="button" data-f="all" aria-pressed="true">All</button>
     <button type="button" data-f="kernel" aria-pressed="false">Kernel</button>
@@ -364,6 +365,7 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
     <div class="litem" data-level="kernel"><div><span class="ev k">Kernel</span><div class="w"><code>rounds_bound</code>, <code>lean/TailBound.lean</code></div></div><div><b>The quotient of main run and tail drops by at most 1 per round</b><p>If m / (|T| + 68) is at least N + 1, the next N rounds do not halt, whatever the residues of m are, and m grows by about (4/3)<sup>N</sup> in them.</p></div></div>
     <div class="litem" data-level="kernel"><div><span class="ev k">Kernel</span><div class="w"><code>no_halt_kernel</code>, <code>lean/TailBound.lean</code></div></div><div><b>No halt in the first 2<sup>10<sup>30</sup></sup> steps</b><p>256 rounds of the proved map, then the bound on the quotient. Lean's kernel alone, standard axioms.</p></div></div>
     <div class="litem" data-level="native"><div><span class="ev n">native_decide</span><div class="w"><code>no_halt_double</code>, <code>no_halt_long</code>, <code>lean/RoundLong.lean</code>, <code>lean/check_long.sh</code></div></div><div><b>No halt in the first 2^(10<sup>8,384,490</sup>) steps</b><p>2<sup>26</sup> = 67,108,864 rounds of the proved map (the last one alone is later than step 10<sup>16,768,000</sup>), evaluated by compiled code, then the bound on the quotient.</p></div></div>
+    <div class="litem" data-level="kernel"><div><span class="ev k">Kernel</span><div class="w"><code>long_run</code>, <code>lean/LongKernel.lean</code></div></div><div><b>No halt in the first 2<sup>10<sup>253</sup></sup> steps, by Lean&rsquo;s kernel alone</b><p>Lean&rsquo;s kernel itself runs 2,048 rounds of the map, by halving (<code>fast</code>), and then uses the bound of <code>TailBound.lean</code>. Unlike the longer run above, this does not trust the compiler.</p></div></div>
     <div class="litem" data-level="trusted"><div><span class="ev c">Computed</span><div class="w"><code>py/roundmap.py check 5e9</code></div></div><div><b>The round map matches the direct run</b><p>EL(m, T) = <code>E&gt; 1 00 1^m T</code> (head at the left end, reading 1). From EL(11, <code>0 1^2</code>) at step 213, every one of the 30 EL events of the direct C run up to 5&middot;10<sup>9</sup> steps is the one the round map predicts, step count included.</p></div></div>
     <div class="litem" data-level="trusted"><div><span class="ev c">Computed</span><div class="w"><code>py/roundmap.py</code>, engine <code>../1RB0LD_0RC1RD_1LA1RA_1LE0LE_1RF0LA_0RA---/py/rounds.py</code></div></div><div><b>A round depends on m only mod 3</b><p>For each (r, tail) pair used, five representatives m = 3j + r with m large compared with the tail (j from max(10, 4|T|/3+1)) give the same new tail, the same c = 3m&prime; &minus; 4m, and step counts on one quadratic polynomial in j.</p></div></div>
     <div class="litem" data-level="trusted"><div><span class="ev c">Computed</span><div class="w"><code>py/roundmap.py iterate 100000</code> (25 s)</div></div><div><b>100,000 rounds without a halt</b><p>From blank tape: 100,000 rounds, the last beyond 10<sup>24990</sup> steps with m &asymp; 10<sup>12495</sup>; the tail is back to <code>0 1^2</code> in 47,685 rounds, is never longer than 249 cells, and only 44 (residue, tail) pairs occur.</p></div></div>

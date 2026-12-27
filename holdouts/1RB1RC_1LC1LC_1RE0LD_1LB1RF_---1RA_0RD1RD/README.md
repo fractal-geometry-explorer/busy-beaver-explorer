@@ -169,6 +169,8 @@ No modulus can settle this machine, so what is left is the order of the counts, 
 first count u takes at least 2u steps to reach (`steps_big`). `lean/check.sh` does 10^6 rounds in a few seconds
 (`million_rounds`). Before, Lean had 10,000 rounds and 10^43,100 steps, and the round-by-round C run had 2*10^7 rounds.
 
+**No halt in the first 10^12103 steps by Lean's kernel alone (27 December 2026).** The kernel runs 131,072 rounds of the map, one by one (`tools/lean/TM/PairRun.lean`). About 30 seconds. (`long_run`, `lean/LongKernel.lean`)
+
 `tools/c/subtriple_blocks.cpp` is the same method in C++, for this machine and for the two with the same kind of map
 ([`1RB1RB_1LC0RE_---1LD_0RA1LB_1RA1LF_0LE1LE`](../1RB1RB_1LC0RE_---1LD_0RA1LB_1RA1LF_0LE1LE/README.md), [`1RB1LF_0RC1RD_1LA1LD_1LE0RA_---1LC_0LA1LA`](../1RB1LF_0RC1RD_1LA1LD_1LE0RA_---1LC_0LA1LA/README.md)). It gives the same counts as the
 round-by-round runs (compared modulo 10^9 + 7 after 1,000 and 60,001 rounds, and by their lengths after 2*10^7) and as the Lean version
@@ -190,6 +192,22 @@ about 25 minutes on one core: the orbit never reaches u = v or u = v + 1. After 
 
     gcc -O2 -o redmaps tools/c/redmaps.c -l:libgmp.so.10 && ./redmaps rc 20000000 1000000 rc.ck
 
+## Few pairs (u, v) lead to a halt (27 December 2026)
+
+**Lean (`rare`, `lean/Rare.lean`, kernel).** Of all pairs (u, v) with u + v in [N, N + 2^k), at most **8 · 2^k** halt within k rounds, in each of the two families. A size u + v = s has s − 2 pairs with u ≥ 3, so this is a share of at most 8/(N − 2). From all other pairs with u ≥ 3 the machine makes at least k steps (`runs`).
+
+**Why** (`tools/lean/TM/SubTripleCount.lean`, shared by three machines). The halting pairs of one line u − v = 0 or 1 are (1, 1) apart. Now fix a sequence of rounds in front.
+The starts that go through it and end on that line are again equally spaced, by some step (P, R). So at most one of them falls into P + R
+sizes in a row. One more round in front, which triples one number and subtracts it from the other, makes the step (P, P + 3R) or
+(P + 3R, P). There are 2^n sequences of n rounds, but the steps grow faster: the sum of 1/(P + R) over all sequences is at most
+4/(P + R) + 3/(P + 2R) (`pot_step`). For the step (1, 1) that is 3; the true sum is 2.587 (computed).
+
+**Counts** (`py/rare_count.py`). The true sum predicts 5.17 halting pairs for each size. Halting pairs per size, each start followed until it is 2^30 times larger (families P, Q): 5.06, 5.05 for the sizes 100 to 199; 5.14, 5.13 for 400 to 499; 5.23, 5.18 for 1,600 to 1,659; 5.10, 5.10 for 6,400 to 6,419.
+
+1RB1RB_1LC0RE_---1LD_0RA1LB_1RA1LF_0LE1LE has the same rounds with the two numbers exchanged, and the same bound. 1RB1LF_0RC1RD_1LA1LD_1LE0RA_---1LC_0LA1LA has other constants; there the bound is 10 · 2^k.
+
+This counts pairs. The real run is one sequence of pairs, and nothing here says that it avoids the rare ones, so the machine stays open.
+
 ## Pages
 
 - [`pages/holdouts/1RB1RC_1LC1LC_1RE0LD_1LB1RF_---1RA_0RD1RD/explainer.html`](../../pages/holdouts/1RB1RC_1LC1LC_1RE0LD_1LB1RF_---1RA_0RD1RD/explainer.html)
@@ -202,4 +220,5 @@ about 25 minutes on one core: the orbit never reaches u = v or u = v + 1. After 
 python3 holdouts/1RB1RC_1LC1LC_1RE0LD_1LB1RF_---1RA_0RD1RD/lean/rules.py | diff - holdouts/1RB1RC_1LC1LC_1RE0LD_1LB1RF_---1RA_0RD1RD/lean/Rules.lean
 python3 holdouts/1RB1RC_1LC1LC_1RE0LD_1LB1RF_---1RA_0RD1RD/py/orbit.py 1000000      # about 30 s
 python3 holdouts/1RB1RC_1LC1LC_1RE0LD_1LB1RF_---1RA_0RD1RD/py/orbit.py rules        # the rule table and its step counts against direct simulation
+python3 holdouts/1RB1RC_1LC1LC_1RE0LD_1LB1RF_---1RA_0RD1RD/py/rare_count.py   # halting pairs against the bound of lean/Rare.lean, 10 s
 ```

@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "structure",
+ "title": "A stack of counters is polynomial arithmetic",
+ "text": "In 1RB1LE_0RC0RA_0RD1RF_1LD1LA_0LA0LE_0LB--- the nested counters act on the tape as polynomials with coefficients 0 and 1. Reading 2^k letters at once is a division by 1 + x^(2^k), which takes only shifts and exclusive ors. A new program computes whole rounds this way and reaches about 1.1e20 steps from blank tape (before: 1.5e15) without a halt. The machine stays open: similar tapes halt at a rate of a few percent per tenfold of steps.",
+ "rests": "a program (omegafast.cpp), checked against two slower ones on shorter runs; the arithmetic is proved by hand, not in Lean",
+ "machines": [
+  "1RB1LE_0RC0RA_0RD1RF_1LD1LA_0LA0LE_0LB---"
+ ]
+}

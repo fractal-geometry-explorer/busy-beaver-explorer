@@ -221,6 +221,18 @@
    "where": "<code>fast_native</code>, <code>lean/AtmFast.lean</code>"
   },
   {
+   "level": "kernel",
+   "title": "The steps behind the moves of the arithmetic machine",
+   "text": "A plain glider on a first block of b + 1 cells takes exactly 6b + 16 steps of the Turing machine, and j of them in a row take j(6b + 16) + 3j(j &minus; 1), for all lengths and any tape around. Counting 1 for every other move gives a proved lower bound on the steps of the whole run (<code>runC_reach</code>). Nearly all steps are spent on gliders, so the bound is close to the true number.",
+   "where": "<code>glider_steps</code>, <code>pops_steps</code>, <code>runs_ok</code>, <code>lean/AtmSteps.lean</code>"
+  },
+  {
+   "level": "native",
+   "title": "No halt in the first 10<sup>25</sup> steps",
+   "text": "10<sup>9</sup> moves of <code>fast</code> from the third round start, all inside the rules, with the proved step counts, evaluated by compiled Lean in about five minutes.",
+   "where": "<code>no_halt_long</code>, <code>lean/AtmLong.lean</code>, <code>lean/check_long.sh</code>"
+  },
+  {
    "level": "trusted",
    "title": "A quarter round gives exactly &lfloor;(b + 1)/4&rfloor;",
    "text": "When the bottom run of a round opens and its sub-round ends in a <code>split</code> on it, the next round starts on a first block of &lfloor;(b + 1)/4&rfloor;, b the first block of the round: all 1,365,678,465 such rounds among the first 10<sup>10</sup>, and random rounds of two to four blocks. 13.66% of rounds are of this kind: b odd (0.481), then the run above the first mark odd (0.530), then the sub-round ending in a split (0.536).",

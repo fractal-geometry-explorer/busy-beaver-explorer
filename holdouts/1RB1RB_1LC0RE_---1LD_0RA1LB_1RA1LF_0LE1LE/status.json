@@ -12,7 +12,8 @@
  ],
  "asof": "Status as of 27 December 2026.",
  "verdict": [
-  "<b>The question is open, and is now a question about a simple map.</b> Lean proves (kernel only) that the machine halts from blank tape if and only if the orbit of (3, 1, R1) under the round map <code>next</code> reaches a pair with <i>i</i> = <i>j</i> or <i>i</i> + 1 = <i>j</i>. A run checked in Lean shows that this does not happen in the first 5&middot;10<sup>8</sup> rounds, more than 10<sup>92,000,000</sup> steps; heuristically the chance that it ever happens is negligible (a probviously non-halting cryptid). Remainders alone can never prove it: for every modulus Lean gives a round start with the same remainders as the machine's own from which the machine halts."
+  "<b>The question is open, and is now a question about a simple map.</b> Lean proves (kernel only) that the machine halts from blank tape if and only if the orbit of (3, 1, R1) under the round map <code>next</code> reaches a pair with <i>i</i> = <i>j</i> or <i>i</i> + 1 = <i>j</i>. A run checked in Lean shows that this does not happen in the first 5&middot;10<sup>8</sup> rounds, more than 10<sup>92,000,000</sup> steps; heuristically the chance that it ever happens is negligible (a probviously non-halting cryptid). Remainders alone can never prove it: for every modulus Lean gives a round start with the same remainders as the machine's own from which the machine halts.",
+  "<b>Halting pairs are rare, and that is proved.</b> Of all pairs with i + j between N and N + 2<sup>k</sup> &minus; 1, at most a share of 8/(N &minus; 2) halts within k rounds (Lean, kernel). Which kind the pairs of the real run are stays unknown."
  ],
  "halting_odds": {
   "asof": "27 December 2026",
@@ -23,7 +24,7 @@
   "route": "proof",
   "target": "exact",
   "model": "i - j looks like a random number of the size of i; a round with n-bit numbers hits with chance 2^-n.",
-  "proof": "Two growing numbers must coincide exactly; no congruence can exclude that (Lean, for every modulus: halts_every_modulus), so a proof needs control of sizes along a chaotic orbit (Collatz-hard).",
+  "proof": "Two growing numbers must coincide exactly; no congruence can exclude that (Lean, for every modulus: halts_every_modulus), so a proof needs control of sizes along a chaotic orbit (Collatz-hard). Lean bounds the share of pairs of size N to N + 2^k - 1 that halt within k rounds by 8/(N - 2) (rare, lean/Rare.lean); that the real pairs are typical is not proved.",
   "basis": "chance per round about 1/(size of the counts), summed after 10^9 rounds (about 3.06*10^8 bits)"
  },
  "claims": [
@@ -119,6 +120,12 @@
   },
   {
    "level": "kernel",
+   "title": "Few pairs halt: at most 8&middot;2<sup>k</sup> of the sizes N to N + 2<sup>k</sup> &minus; 1",
+   "text": "The size of a pair is i + j. Of all pairs of 2<sup>k</sup> sizes in a row, from N on, at most 8&middot;2<sup>k</sup> halt within k rounds, a share of at most 8/(N &minus; 2). From all other pairs the machine makes at least k/2 rounds. This counts pairs and does not say which kind the pairs of the real run are.",
+   "where": "<code>rare</code>, <code>runs</code>, <code>lean/Rare.lean</code>; <code>tools/lean/TM/SubTripleCount.lean</code>; counts in <code>1RB1RC_1LC1LC_1RE0LD_1LB1RF_---1RA_0RD1RD/py/rare_count.py</code>"
+  },
+  {
+   "level": "kernel",
    "title": "The rounds are one plain map, and the end of a block certifies the block",
    "text": "In suitable counts u, v every round is a subtraction (u &lt; v: the smaller count is tripled, plus a constant) or a turn (u &ge; v + 2), and the halt is u = v or u = v + 1. If a list of moves, applied without checking which count is larger, starts at large counts, has no long row of subtractions and ends with both counts large enough, then every move was the right one and no round on the way halts.",
    "where": "<code>tie</code>, <code>far_steps</code>, <code>lean/Blocks.lean</code>; <code>follow</code>, <code>tools/lean/TM/PairBlocks.lean</code>"
@@ -128,6 +135,12 @@
    "title": "No halt in the first 5&middot;10<sup>8</sup> rounds, nor in the first 10<sup>92,000,000</sup> steps",
    "text": "Blocks of rounds are found from the leading digits, applied to the exact counts as one affine map, and accepted by the size law. The run of 10<sup>9</sup> rounds of the plain map is evaluated by <code>native_decide</code> with compiled code loaded; the rest is checked by the kernel. This is a bounded run and says nothing about later rounds.",
    "where": "<code>billion_rounds</code>, <code>lean/BlocksLong.lean</code> (<code>lean/check_big.sh</code>); 10<sup>6</sup> rounds: <code>million_rounds</code>, <code>lean/MillionRounds.lean</code>"
+  },
+  {
+   "level": "kernel",
+   "title": "No halt in the first 10<sup>12,074</sup> steps, by Lean&rsquo;s kernel alone",
+   "text": "Lean&rsquo;s kernel itself runs 131,072 rounds of the plain map, one by one (<code>tools/lean/TM/PairRun.lean</code>), so 65,536 rounds of the machine. Unlike the longer run above, this does not trust the compiler.",
+   "where": "<code>long_run</code>, <code>lean/LongKernel.lean</code>"
   },
   {
    "level": "trusted",
@@ -156,6 +169,11 @@
     "level": "native",
     "value": "10<sup>92,000,000</sup> steps",
     "text": "No halt, checked in Lean: the first 5&middot;10<sup>8</sup> rounds (compiled evaluation)."
+   },
+   {
+    "level": "kernel",
+    "value": "10<sup>12,074</sup> steps",
+    "text": "No halt, checked by Lean&rsquo;s kernel alone."
    },
    {
     "level": "kernel",
@@ -235,6 +253,18 @@
     ]
    },
    {
+    "id": "few",
+    "eyebrow": "27 December 2026",
+    "heading": "Few pairs halt",
+    "html": [
+     "<p>The real run has one sequence of pairs. One can also start from any pair and ask how many pairs lead to a halt.</p>",
+     "<p>Take one way to halt and one fixed sequence of rounds before it. The pairs that go through exactly these rounds and then halt lie on a line, at equal distances. Every round triples one of the numbers, so each further round in front moves them further apart. There are twice as many sequences with each round, but the distances grow faster than that.</p>",
+     "<p>Lean adds this up over all sequences: of the pairs with i + j between N and N + 2<sup>k</sup> &minus; 1, at most a share of 8/(N &minus; 2) halts within k rounds. The method predicts about 5.17 halting pairs for each value of i + j, and a computer count agrees.</p>",
+     "<p>Another holdout, 1RB1RC_1LC1LC_1RE0LD_1LB1RF_---1RA_0RD1RD, does the same rounds with its two numbers exchanged, so the count holds for both.</p>",
+     "<p>So a halt is rare among pairs. No proof says that the pairs of the real run are not among the rare ones.</p>"
+    ]
+   },
+   {
     "id": "sizes",
     "eyebrow": "27 December 2026",
     "heading": "Following the sizes, a block at a time",
@@ -246,6 +276,6 @@
    }
   ]
  },
- "summary": "Two blocks of 1s play a Euclid-like game with tripling, (i, j) to (i - j - 1, 3j + 2) and similar; Lean proves it halts iff the orbit reaches i = j or i + 1 = j, which no iterate up to 10<sup>6</sup> rounds does. Deepest run so far: no halt in 1.86&middot;10<sup>100,539</sup> steps (region-memo accelerator). Accelerated run: no halt in 1.00e290076 steps.",
+ "summary": "Two blocks of 1s play a Euclid-like game with tripling, (i, j) to (i - j - 1, 3j + 2) and similar; Lean proves it halts iff the orbit reaches i = j or i + 1 = j, which no iterate up to 10<sup>6</sup> rounds does. Deepest run so far: no halt in 1.86&middot;10<sup>100,539</sup> steps (region-memo accelerator). Accelerated run: no halt in 1.00e290076 steps. Lean's kernel alone: no halt in the first 10^12074 steps.",
  "decision": "open"
 }

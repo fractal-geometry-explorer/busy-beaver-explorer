@@ -204,6 +204,13 @@ gcc -O2 -o longrun holdouts/1RB---_1RC0RA_1LD0RB_0LE0LC_1RE1LF_0RD0RB/c/longrun.
 gcc -O2 -o st holdouts/1RB---_1RC0RA_1LD0RB_0LE0LC_1RE1LF_0RD0RB/c/st.c && ./st 1RB0LC_1RC0RA_1LA0LD_1LE0RB_1LC1LF_0LA--- 30000000 1500 st.pgm && python3 holdouts/1RB---_1RC0RA_1LD0RB_0LE0LC_1RE1LF_0RD0RB/py/img.py st.pgm pages/holdouts/1RB0LC_1RC0RA_1LA0LD_1LE0RB_1LC1LF_0LA---/defects.png 1400 1500 2
 ```
 
+## No halt in the first 10^1000 steps, in Lean (27 December 2026)
+
+`far_4 : Runs t4 1000` in [`FarRun4.lean`](../1RB0LE_1RC1RF_1RD0RA_1LE0RC_1LC0LD_0RD---/lean/FarRun4.lean): this machine makes 10^1000 steps from
+blank tape without halting (`native_decide`, about 80 seconds). The program behind it moves whole crossings of a cursor at once and
+follows the meetings of cursors cell by cell; it is proved correct for all twelve machines of the cursor core together. See the same
+section in [`1RB0LE_1RC1RF_1RD0RA_1LE0RC_1LC0LD_0RD---`](../1RB0LE_1RC1RF_1RD0RA_1LE0RC_1LC0LD_0RD---/README.md). The machine stays open.
+
 <!-- related machines: written by holdouts/related.py -->
 
 ## Related machines

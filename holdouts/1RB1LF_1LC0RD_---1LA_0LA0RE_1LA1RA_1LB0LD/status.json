@@ -125,6 +125,12 @@
   },
   {
    "level": "kernel",
+   "title": "No halt in the first 10<sup>8,180</sup> steps, by Lean&rsquo;s kernel alone",
+   "text": "Lean&rsquo;s kernel itself runs 32,768 rounds of the map from (11, empty tail), by halving (<code>fast</code>). Unlike the longer run above, this does not trust the compiler.",
+   "where": "<code>long_run</code>, <code>lean/LongKernel.lean</code>"
+  },
+  {
+   "level": "kernel",
    "title": "An empty tail has 35 safe rounds ahead of it",
    "text": "From the empty tail no starting length n &ge; 7 halts in the next 35 rounds. The empty tail comes back in about 39% of the rounds, and each time a halt is at least 36 rounds away. Proved from a table of the 653 tails within 35 rounds of the empty one.",
    "where": "<code>no_halt_35</code>, <code>orbit_safe_35</code>, <code>lean/HaltDistance.lean</code> (<code>lean/check_distance.sh</code>)"
@@ -205,6 +211,11 @@
     "level": "trusted",
     "value": "1.13&middot;10<sup>46,615</sup> steps",
     "text": "No halt in the run-length accelerator (proved cycle jumps, blocks of 4)."
+   },
+   {
+    "level": "kernel",
+    "value": "10<sup>8,180</sup> steps",
+    "text": "No halt, checked by Lean&rsquo;s kernel alone."
    },
    {
     "level": "native",
@@ -290,6 +301,6 @@
    }
   ]
  },
- "summary": "A 4/3 growth map on one block of ones (n -> 4·floor((n-1)/3) + const) with a stack-like 'tail' at the right end; Lean proves the round map for every tail (computed by a simulator that never looks at n) and the reduction to its orbit; some tails halt, the orbit has not met one in 2<sup>32</sup> rounds. Lean: no halt in the first 10<sup>67,075,000</sup> steps, and never within 35 rounds of an empty tail.",
+ "summary": "A 4/3 growth map on one block of ones (n -> 4·floor((n-1)/3) + const) with a stack-like 'tail' at the right end; Lean proves the round map for every tail (computed by a simulator that never looks at n) and the reduction to its orbit; some tails halt, the orbit has not met one in 2<sup>32</sup> rounds. Lean: no halt in the first 10<sup>67,075,000</sup> steps, and never within 35 rounds of an empty tail. Lean's kernel alone: no halt in the first 10^8180 steps.",
  "decision": "open"
 }

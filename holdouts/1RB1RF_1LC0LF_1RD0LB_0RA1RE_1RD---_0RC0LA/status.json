@@ -271,8 +271,20 @@
   {
    "level": "kernel",
    "title": "Every old tape grows by about one per cluster",
-   "text": "Count the digits of a tape, and one more for each wall that doubles the count behind it (3.3). Lean proves that no pass lowers this size, and that reading any old tape of the usual tokens gives at least its size plus one for every cluster between two runs of W's, minus a fixed cost for two rare patterns. So tapes with many clusters grow fast. Open: that the rare patterns stay rare, and that this growth outpaces the runs of W's near the far end.",
+   "text": "Count the digits of a tape, and one more for each wall that doubles the count behind it (3.3). Lean proves that no pass lowers this size, and that reading any old tape of the usual tokens gives at least its size plus one for every cluster between two runs of W's, minus a fixed cost for two rare patterns. So tapes with many clusters grow fast.",
    "where": "<code>lean/Grow.lean</code> in the folder of <code>1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RD---_0RC0LA</code>, <code>epoch_grow</code>"
+  },
+  {
+   "level": "kernel",
+   "title": "Digits are never lost, and every long gap is bounded",
+   "text": "For any old tape of the usual tokens, Lean proves that the next tape has at least as many digits, plus one for every cluster that does not end in a 3.3. New 3.3's come only from places where two tokens are at most one W apart. And every run of W's is at most about 5 times 2 to the size of what lies beyond it, with one factor 2 for each a or d inside a cluster.",
+   "where": "<code>lean/Runs.lean</code> and <code>lean/Laws.lean</code> in the folder of <code>1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RD---_0RC0LA</code>, <code>run_bound</code>, <code>digits_grow</code>, <code>threes_few</code>"
+  },
+  {
+   "level": "kernel",
+   "title": "One round rewrites the tape by a simple letter rule",
+   "text": "Write every group as one of three letters, with a digit looking like a W. Lean proves that a carry never changes this word, and that a whole round of the counter rewrites it letter by letter with a machine of six states, for any old tape. Near the far end every wall group gains one wall and every gap loses two W's. So the next tape is known without following a single carry, except for the places of its digits. Open: a lower bound for those places, which would settle the race with the next overflow.",
+   "where": "<code>lean/Code.lean</code> in the folder of <code>1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RD---_0RC0LA</code>, <code>core_code</code>, <code>code_epoch</code>, <code>tau_stretch</code>"
   },
   {
    "level": "trusted",

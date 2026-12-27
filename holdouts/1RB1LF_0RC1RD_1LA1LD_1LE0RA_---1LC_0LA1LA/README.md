@@ -147,6 +147,8 @@ That program is not proved; the run below is.
 by `lean/check_big.sh`, about 28 minutes), and none in the first 2^306,000,001 > 10^92,000,000 steps. The earlier Lean bound was
 10^39,000 steps. `lean/check.sh` does 10^6 rounds (`million_rounds`). This is still a bounded run: it says nothing about later rounds.
 
+**No halt in the first 10^12095 steps by Lean's kernel alone (27 December 2026).** The kernel runs 131,072 rounds of the plain map, one by one (`tools/lean/TM/PairRun.lean`). About 30 seconds. (`long_run`, `lean/LongKernel.lean`)
+
 ## Long orbit run (16 November 2026)
 
 `tools/c/redmaps.c mapc` iterates `mapc` of `lean/Map.lean` from (74, 30) with GMP integers, case by case as in the
@@ -157,6 +159,22 @@ about 25 minutes on one core: the orbit never reaches `.halt` or `.small` (`.sma
 
     gcc -O2 -o redmaps tools/c/redmaps.c -l:libgmp.so.10 && ./redmaps mapc 20000000 1000000 mapc.ck
 
+## Few pairs (a, c) lead to a halt (27 December 2026)
+
+**Lean (`rare`, `lean/Rare.lean`, kernel).** Of all pairs (a, c) with even a and a + c in [N, N + 2^k), at most **10 · 2^k** halt within k rounds. A size a + c = s has at least (s − 9)/2 pairs with even a ≥ 4 and c ≥ 6, so this is a share of at most 20/(N − 9). From all other pairs with even a ≥ 4 and c ≥ 6 the machine makes at least k steps (`runs`).
+
+**Why** (`tools/lean/TM/SubTripleCount.lean`, shared by three machines). The halting pairs of one line c − a = 10, 12 (c even) or −1, −3 (c odd) are (2, 2) apart. The parity of c is a tag that a round keeps or changes, so each sequence of rounds has fixed constants. Now fix a sequence of rounds in front.
+The starts that go through it and end on that line are again equally spaced, by some step (P, R). So at most one of them falls into P + R
+sizes in a row. One more round in front, which triples one number and subtracts it from the other, makes the step (P, P + 3R) or
+(P + 3R, P). There are 2^n sequences of n rounds, but the steps grow faster: the sum of 1/(P + R) over all sequences is at most
+4/(P + R) + 3/(P + 2R) (`pot_step`). For the step (1, 1) that is 3; the true sum is 2.587 (computed).
+
+**Counts** (`../1RB1RC_1LC1LC_1RE0LD_1LB1RF_---1RA_0RD1RD/py/rare_count.py`). The true sum predicts 5.17 halting pairs for each size. Halting pairs per size, each start followed until it is 2^30 times larger: 4.58 for the sizes 100 to 199, 5.02 for 400 to 499, 5.15 for 1,600 to 1,659, 5.75 for 6,400 to 6,419.
+
+1RB1RC_1LC1LC_1RE0LD_1LB1RF_---1RA_0RD1RD and 1RB1RB_1LC0RE_---1LD_0RA1LB_1RA1LF_0LE1LE share one map with other constants; there the bound is 8 · 2^k.
+
+This counts pairs. The real run is one sequence of pairs, and nothing here says that it avoids the rare ones, so the machine stays open.
+
 ## Pages
 
 - [`pages/holdouts/1RB1LF_0RC1RD_1LA1LD_1LE0RA_---1LC_0LA1LA/explainer.html`](../../pages/holdouts/1RB1LF_0RC1RD_1LA1LD_1LE0RA_---1LC_0LA1LA/explainer.html)
@@ -166,6 +184,7 @@ about 25 minutes on one core: the orbit never reaches `.halt` or `.small` (`.sma
 
 ```sh
 . /etc/profile.d/lean.sh && holdouts/1RB1LF_0RC1RD_1LA1LD_1LE0RA_---1LC_0LA1LA/lean/check.sh
+python3 holdouts/1RB1RC_1LC1LC_1RE0LD_1LB1RF_---1RA_0RD1RD/py/rare_count.py   # halting pairs against the bound of lean/Rare.lean, 10 s
 ```
 
 ## Compared with DeepMind's proof

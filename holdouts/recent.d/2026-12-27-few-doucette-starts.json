@@ -1,0 +1,15 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "structure",
+ "title": "Few starts of Doucette's sequence reach a halting power",
+ "text": "Five open machines follow variants of Doucette's sequence and halt only at a power of 2 (or, for the last one, 3): 1RB1LA_1LC0RE_1LF1LD_0RB0LA_1RC1RE_---0LD, 1RB1LA_0LC0RC_1LE1RD_1RE1RC_1LF0LA_---1LE, 1RB0RB_1LC1RE_1LF0LD_1RA1LD_1RC1RB_---1LC, 1RB0RF_1RC1RF_1LD0LE_---1LC_1RA1LE_1LC1RB and 1RB0RB_1LB0LC_1RD1LC_1RE0RA_0RF1RA_---1LB. Lean now counts the starts that get there. Of the starts below 2^(10^9), fewer than one in 10^200,000,000 halts within ten million rounds. A computer count finds a handful of halting starts between 2^k and 2^(k+1) for every k up to 13.",
+ "rests": "The sequences, proved in Lean before for each machine, and a count of the numbers before each number (kernel only). It counts starts and does not decide the machines.",
+ "machines": [
+  "1RB1LA_1LC0RE_1LF1LD_0RB0LA_1RC1RE_---0LD",
+  "1RB1LA_0LC0RC_1LE1RD_1RE1RC_1LF0LA_---1LE",
+  "1RB0RB_1LC1RE_1LF0LD_1RA1LD_1RC1RB_---1LC",
+  "1RB0RF_1RC1RF_1LD0LE_---1LC_1RA1LE_1LC1RB",
+  "1RB0RB_1LB0LC_1RD1LC_1RE0RA_0RF1RA_---1LB"
+ ]
+}

@@ -165,6 +165,8 @@ blank tape if and only if the orbit of (11, `011`) halts (`halts_iff`); s rounds
 `lean/RoundLong.lean` (`native_decide`, `lean/check_long.sh`): 2^26 = 67,108,864 rounds, so **no halt in the first
 10^16,768,000 steps** (`no_halt_long`). The best bound before was 1.13·10^113,280 steps, by a program that is not proved.
 
+**No halt in the first 2^(10^253) steps by Lean's kernel alone (27 December 2026).** The kernel runs 2,048 rounds of the map, by halving (`fast`), and then uses the bound of `TailBound.lean`. About 30 seconds, 6 GB. (`long_run`, `lean/LongKernel.lean`)
+
 `lean/BlocksLast.lean` (kernel): **no halt while the blocks last, whatever stands on the right.** The cells between the blocks and the
 head fall into 12 classes, and F reading 0 is possible in none of them (`run_ne_halt`). So a round can halt only after all ⌊m/3⌋ blocks have
 been taken (`round_halt_short`), and if the machine halts from blank tape, the run comes to such a round (`halts_needs_short`). That is the

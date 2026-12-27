@@ -58,6 +58,7 @@ for Antihydra.
 | native | 20,000 rounds: no halt in more than 10⁵⁰⁰⁰ steps (`no_halt_native`, `native_bound`); the counter is then 60,462 | `lean/Orbit.lean` |
 | kernel | `go_shift`: k rounds depend only on m mod 3^k and a, so `fast` makes rounds by halving; no halt in 10⁵⁰⁰ steps (`no_halt_kernel_fast`) | `lean/MapFast.lean` |
 | native | **2²⁹ rounds with a positive counter: no halt in 10^134,151,000 steps** (`map_long`) | `lean/MapLong.lean`, `lean/check_long.sh` (5 min, 1 GB) |
+| kernel | **no halt in 10^16360 steps** by the kernel alone: 65,536 E-steps of the map from E(4, 124), by halving (`fast`) (about 15 seconds, 3 GB) | `long_run`, `lean/LongKernel.lean` |
 | kernel | **`deepmind_halts_iff`: halts iff the orbit of DeepMind's map stops** (was a cited axiom); each clause of the map is a rule of `lean/DMRules.lean`, written by `tools/deepmind/dmproof.py` | `lean/DMMap.lean` |
 | trusted | 10⁶ rounds after step 1.08·10¹⁰ without the counter going below 58; the map against direct simulation (25 consecutive E-events of the blank run up to 1.1·10¹⁰ steps with exact step counts; all 546 starts 1 ≤ a ≤ 7, 2 ≤ m ≤ 79) | `py/emap.py` |
 | heuristic | random walk with drift +3: P(counter ever runs out) ≈ 10^−28,700 | above |

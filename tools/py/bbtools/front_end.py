@@ -5,6 +5,7 @@ to a place with g tokens left, 3^g < 250 (r + 1)^2.  This program writes the Lea
 and measures how far the runs stay away from the condition.
 
 usage: python3 -m bbtools.front_end write              holdouts/*/lean/End.lean for all eleven
+       python3 -m bbtools.front_end far                holdouts/*/lean/Far.lean and check_big.sh for all eleven (8,000 rounds)
        python3 -m bbtools.front_end near MACHINE K     fewest tokens left in rounds 200 to K, against what a halt needs (1000: 5 s)
        python3 -m bbtools.front_end weight MACHINE K   3^d / (visits expected at the last block of d digits), its largest value
 """
@@ -96,7 +97,7 @@ An instance of `tools/lean/TM/FrontEnd.lean`, written by `tools/py/bbtools/front
 
 namespace {ns}.End
 
-open TM TM.Push TM.Front {ns}.Front
+open TM TM.Push TM.Front {ns}.Push {ns}.Front
 
 /-- The beginning of the word after {R} rounds; no later round of a run without a halt changes it. -/
 def P : List Tok := {toks(word[:k])}
@@ -123,6 +124,49 @@ end {ns}.End
     path = os.path.join(ROOT, 'holdouts', name, 'lean', 'End.lean')
     open(path, 'w').write(text)
     print('wrote', name, 'P', k, 'Q', cut - k)
+
+
+# Far.lean: after FAR rounds more than 10^STEPS visits have been counted, for each of the eleven
+FAR, STEPS = 8000, 4700
+
+
+def far(name):
+    d = os.path.join(ROOT, 'holdouts', name, 'lean')
+    front = open(os.path.join(d, 'Front.lean')).read()
+    ns = re.search(r'namespace (H\d+)\.Front', front).group(1)
+    bound = re.search(r'(steps_of_mir <\| )?runs_bound (rows \(\.in[lr] rfl\) cbase one_ok start)', front)
+    minutes = 'about eight minutes' if rule(name) == 'rule_a' else 'about two minutes'
+    with open(os.path.join(d, 'Far.lean'), 'w') as f:
+        f.write(f"""import Front
+import TM.FrontFar
+
+/-!
+# {name}: {FAR:,} rounds in compiled code
+
+An instance of `tools/lean/TM/FrontFar.lean`, written by `tools/py/bbtools/front_end.py`.  Check it with `check_big.sh`
+({minutes}).
+-/
+
+namespace {ns}.Far
+
+open TM TM.Push TM.Front {ns}.Push {ns}.Front
+
+/-- **The machine is still running after `10 ^ {STEPS}` steps** (`native_decide`). -/
+theorem runs_far : ∃ c, TM.steps trans (10 ^ {STEPS}) (blankCfg .A) = some c :=
+  {bound.group(1) or ''}far_bound {bound.group(2)} (k := {FAR}) (f := 1000000) (by native_decide)
+
+end {ns}.Far
+""")
+    p = os.path.join(d, 'check_big.sh')
+    with open(p, 'w') as f:
+        f.write(f"""#!/bin/bash
+# {FAR:,} rounds, more than 10^{STEPS} steps (Far.lean), with compiled code loaded for native_decide
+# (tools/lean/check_native.sh): {minutes}.
+set -e
+cd "$(dirname "$0")"
+../../../tools/lean/check_native.sh . "Machine.lean Push.lean Front.lean" Far.lean
+""")
+    os.chmod(p, 0o755)
 
 
 def near(name, k):
@@ -159,7 +203,10 @@ def weight(name, k):
 
 
 if __name__ == '__main__':
-    if sys.argv[1:] == ['write']:
+    if sys.argv[1:] == ['far']:
+        for name in ONE:
+            far(name)
+    elif sys.argv[1:] == ['write']:
         for m in ONE:
             write(m)
     elif len(sys.argv) == 4 and sys.argv[1] in ('near', 'weight'):

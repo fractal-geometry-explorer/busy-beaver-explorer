@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "structure",
+ "title": "One counter, two starts: no halt in 10^2500 steps",
+ "text": "1RB0LC_1RC0RC_1LD0RB_1LA0LE_1LD1LF_1LD--- and 1RB0RE_1LC0RD_1LD0LD_1RA0LC_1RA1RF_1RA--- run the same table from two different starts. All rules of their counter were already proved in Lean for every size. Now Lean also replays both runs with these rules, keeping every digit, and counts the steps: neither machine halts in its first 10^2500 steps. Before, Lean had 10^7 steps, and the longest runs by a program were about 10^1067 and 10^691. Both stay open.",
+ "rests": "Lean with compiled code (native_decide)",
+ "machines": [
+  "1RB0LC_1RC0RC_1LD0RB_1LA0LE_1LD1LF_1LD---",
+  "1RB0RE_1LC0RD_1LD0LD_1RA0LC_1RA1RF_1RA---"
+ ]
+}

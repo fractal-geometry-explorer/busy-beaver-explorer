@@ -192,7 +192,7 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
 <div class="wrap">
 <header class="hero">
   <p class="crumb"><a href="../index.html">Busy Beaver Explorer</a> / holdouts / 1RB0RB_1LB0LC_1RD1LC_1RE0RA_0RF1RA_---1LB / explained</p>
-  <span class="eyebrow">A 6-state Busy Beaver machine · Status as of 18 November 2026.</span>
+  <span class="eyebrow">A 6-state Busy Beaver machine · Status as of 27 December 2026.</span>
   <h1>Does this machine ever halt?</h1>
   <p class="machine-id">1RB0RB_1LB0LC_1RD1LC_1RE0RA_0RF1RA_---1LB</p>
   <p class="stand cryptid"><b>Open: a cryptid</b><span>Its halting is thought to come down to a Collatz-like question that no known method decides (the community's label, not a result).</span></p>
@@ -236,7 +236,7 @@ Start: D(0, 3, 1), reached after 13 raw TM steps</pre>
     <div><span class="ev h">Heuristic</span> evidence and estimates</div>
     <div><span class="ev o">Open</span> not known</div>
   </div>
-  <nav class="toc" aria-label="Sections"><a href="#machine">The machine</a><a href="#run">Watch it run</a><a href="#glance">The run at a glance</a><a href="#tape">Ones with a single hole</a><a href="#map">Divide by 3, or grow by a third</a><a href="#rules">Exact tapes, exact step counts</a><a href="#halting">Only through 3&lt;sup&gt;k&lt;/sup&gt; + 1</a><a href="#doucette-family">The Doucette family</a><a href="#shape">The shape of the run</a><a href="#ledger">What is known</a><a href="#check">Check it</a></nav>
+  <nav class="toc" aria-label="Sections"><a href="#machine">The machine</a><a href="#run">Watch it run</a><a href="#glance">The run at a glance</a><a href="#tape">Ones with a single hole</a><a href="#map">Divide by 3, or grow by a third</a><a href="#rules">Exact tapes, exact step counts</a><a href="#halting">Only through 3&lt;sup&gt;k&lt;/sup&gt; + 1</a><a href="#doucette-family">The Doucette family</a><a href="#few">Few starts halt</a><a href="#shape">The shape of the run</a><a href="#ledger">What is known</a><a href="#check">Check it</a></nav>
 </header>
 <section id="machine">
   <span class="eyebrow">The machine</span>
@@ -353,6 +353,14 @@ Start: D(0, 3, 1), reached after 13 raw TM steps</pre>
 <p>In every row, a is about D/(2&middot;2<sup>v</sup>) (base 3: D/(3&middot;3<sup>v</sup>)), so a term grows by a factor that depends only on v: about 3/2 when v = 0 and closer to 1 when v is larger (Space Needle: about 5/2 when v = 0; base 3: about 4/3). A power of b is hit only if all the low digits of D line up at once. The exceptions are values the sequences never take in their first 20,000 terms (checked in exact arithmetic); they are in the Lean statements so that the equivalences hold with no assumption. Proving that any of these sequences avoids the powers of b forever is open, and is a question of the same kind as the Collatz problem.</p>
 <p><b>More on the sequences:</b> <a href="../doucette-family.html">the Doucette family page</a> has what can be proved about the last step before a halt, the backward trees of the powers, runs of 10<sup>9</sup> terms of every sequence and an in-browser runner.</p>
 </section>
+<section id="few">
+  <span class="eyebrow">27 December 2026</span>
+  <h2>Few starts halt</h2>
+<p>The real run has one start. One can also begin the sequence at any number D and ask how often it reaches a halting power of three.</p>
+<p>Write D = 3<sup>v</sup> &middot; a, where 3 does not divide a. If the next number and v are known, D can be worked out again, up to a few cases. A number below 2<sup>m</sup> has v smaller than m, so only a few numbers can lead to a given next number. Lean adds this up: fewer than (4(m + 2R) + 1)<sup>R + 1</sup> of the pairs (D, r) with 4 &le; D &lt; 2<sup>m</sup> and r = 1 or 2 halt within R rounds.</p>
+<p>A computer count agrees. Between 2<sup>k</sup> and 2<sup>k+1</sup>, for k from 3 to 13, the numbers of halting starts are 4, 3, 0, 0, 1, 0, 2, 0, 0, 1, 1. The last range has 8,192 numbers.</p>
+<p>This counts starts. No proof says that the start of the real run is not one of the rare ones.</p>
+</section>
 <section id="shape">
   <span class="eyebrow">First look</span>
   <h2>The shape of the run</h2>
@@ -365,7 +373,7 @@ Start: D(0, 3, 1), reached after 13 raw TM steps</pre>
 <section id="ledger">
   <span class="eyebrow">What is known</span>
   <h2>Every result, by what it rests on</h2>
-  <div class="col"><p>Status as of 18 November 2026. The same list as the <a href="proof-status.html">proof-status page</a>, built from the same file.</p></div>
+  <div class="col"><p>Status as of 27 December 2026. The same list as the <a href="proof-status.html">proof-status page</a>, built from the same file.</p></div>
   <div class="lfilter" role="group" aria-label="Filter by evidence level">
     <button type="button" data-f="all" aria-pressed="true">All</button>
     <button type="button" data-f="kernel" aria-pressed="false">Kernel</button>
@@ -391,6 +399,7 @@ Start: D(0, 3, 1), reached after 13 raw TM steps</pre>
     <div class="litem" data-level="trusted"><div><span class="ev c">Computed</span><div class="w"><code>tools/py/bbtools/ctl.py</code></div></div><div><b>No closed tape language from windows up to 7</b><p><code>bbtools.ctl</code> with K = 2 to 7 closes but allows a halt (7 to 386 abstract halting configurations); n-gram CPS (widths 3 to 7, -H, -U) fails, as it must: the halting family above is real.</p></div></div>
     <div class="litem" data-level="heuristic"><div><span class="ev h">Heuristic</span><div class="w"><code>README.md</code></div></div><div><b>Why it probably never halts</b><p>A division chain p &rarr; (p&minus;2)/3 &rarr; &hellip; ends at 2 only if it starts at p = 3<sup>k</sup> &minus; 1, and chains start at N &minus; 2 or N &minus; 3 with N growing by a factor about 4/3 per step. So the run would have to land exactly on one of the sparse numbers 3<sup>k</sup> + 1 (and then pass a test mod 3). Treating N as random at its scale, the expected number of such hits beyond N &asymp; 10<sup>5</sup> is about &Sigma;<sub>k&ge;11</sub> 3/(3<sup>k</sup> ln(4/3)) &asymp; 10<sup>-4</sup>.</p></div></div>
     <div class="litem" data-level="kernel"><div><span class="ev k">Kernel</span><div class="w"><code>last_step</code>, <code>halt_from_r1</code>, <code>lean/Preimage.lean</code>, <code>lean/PowMod.lean</code></div></div><div><b>Which values step onto a power of three</b><p>From r = 1 a term steps onto 3<sup>n</sup> only if it has exactly one factor 3, with n &equiv; 3 (mod 4) if &rho; = 1 and n &equiv; 0 (mod 4) if &rho; = 2; from r = 2 only if v = 0, or v = 2, &rho; = 2 and n &equiv; 4 (mod 6). A pure power of 3 never steps onto another. So a halt reached from r = 1 has n &equiv; 0 or 3 (mod 12).</p></div></div>
+    <div class="litem" data-level="kernel"><div><span class="ev k">Kernel</span><div class="w"><code>few_starts</code>, <code>lean/Few.lean</code>; <code>few</code>, <code>tools/lean/TM/FewStarts.lean</code>; counts in <code>holdouts/1RB1LA_1LC0RE_1LF1LD_0RB0LA_1RC1RE_---0LD/py/few.py</code></div></div><div><b>Few starts halt: fewer than (4(m + 2R) + 1)<sup>R + 1</sup> below 2<sup>m</sup> within R rounds</b><p>Of all pairs (D, r) with 4 &le; D &lt; 2<sup>m</sup> and r = 1 or 2, fewer than (4(m + 2R) + 1)<sup>R + 1</sup> reach a halting power of three within R rounds of the sequence, for all R and m. The next number and the exponent v of 3 (with a few more bits) determine the number before it, so every number has few numbers before it. This counts starts and does not say which kind the real one is.</p></div></div>
     <div class="litem" data-level="trusted"><div><span class="ev c">Computed</span><div class="w"><code>tools/doucette/djump.py M86 1000000000</code>, <code>tools/doucette/results/run_M86.json</code></div></div><div><b>No power of three in the first 10<sup>9</sup> terms</b><p>The sequence followed for 1,000,000,000 terms by the fast 2-adic algorithm (the low digits run alone, by the shift identity of <code>tools/doucette/lean/Shift.lean</code>; every possible halt checked by the exact map). The last term has 198,650,412 base-3 digits; the largest valuation is 18, first at term 680,991,685. The counts of each valuation fit the geometric law of random digits.</p></div></div>
     <div class="litem" data-level="open"><div><span class="ev o">Open</span></div><div><b>Does it halt?</b><p>Not proved either way. By the kernel claims above, the question is exactly whether the orbit of (3, 1) under the hole map ever reaches p = 2 with r divisible by 3 (equivalently, a sample of length 3<sup>k</sup> + 1 with 3 | k followed by its division chain), a Collatz-like question with no visible invariant that rules it out.</p></div></div>
 </section>

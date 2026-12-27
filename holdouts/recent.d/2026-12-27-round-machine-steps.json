@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "progress",
+ "title": "Two round machines: no halt in 10^25 steps, now with proved step counts",
+ "text": "The arithmetic model of these two machines was proved in Lean, but how many steps its moves stand for was only tested. Lean now counts them: gliders exactly, every other move as at least one step. With 10^9 moves of the model this gives no halt in the first 10^25 steps for both. Both stay open.",
+ "rests": "Lean; the long runs use native_decide (compiled evaluation, about five minutes each)",
+ "machines": [
+  "1RB0LA_0RC---_0RD0RF_1LD0LE_0LA1LE_0RA0LA",
+  "1RB0LA_0RC0RF_0RD0RA_1LD0LE_0LA1LE_---1LB"
+ ]
+}

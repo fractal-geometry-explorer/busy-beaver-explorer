@@ -83,7 +83,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB0RC_1LC0LD_1RA0LB_1LE0RA_1LB1LF_0LC---</p>
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.</p>
-    <p class="asof">Status as of 26 December 2026.</p>
+    <p class="asof">Status as of 27 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
@@ -149,9 +149,9 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>blank_runs_native</code>, <code>lean/Blank.lean</code></p>
       </div>
       <div class="card">
-        <h3>No halt in the first 10<sup>11</sup> steps</h3>
-        <p>A run on blocks of 6 cells that takes the block behind the head along and crosses equal blocks in one move. Every move comes from a table that Lean checks, and the theorem that such a run stands for the machine's own steps holds for any machine. Evaluated by compiled code. It says nothing about later steps.</p>
-        <p class="where"><code>tools/lean/far/Runs.lean</code>, <code>tools/lean/TM/CarryRun.lean</code></p>
+        <h3>No halt in the first 10<sup>1000</sup> steps</h3>
+        <p>A program that moves the list of numbers many rounds at a time (rounds without a cursor, a cursor that crosses repeated patterns of numbers, a cursor inside a number) and follows meetings of cursors cell by cell. Lean's kernel checks that every move of the program is a run of the machine; the run itself is evaluated by compiled code. The same program serves the twelve machines with this table.</p>
+        <p class="where"><code>far_5</code>, <code>holdouts/1RB0LE_1RC1RF_1RD0RA_1LE0RC_1LC0LD_0RD---/lean/FarRun1.lean</code>, <code>next_ok</code>, <code>FarMoves.lean</code></p>
       </div>
     </div>
     <h3><span class="tag t-comp">trusted</span> Computed, not proved</h3>
@@ -237,6 +237,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <h2 id="h-check">Check it yourself</h2>
     <pre><code>. /etc/profile.d/lean.sh      # after scripts/setup-lean.sh
 holdouts/1RB0RC_1LC0LD_1RA0LB_1LE0RA_1LB1LF_0LC---/lean/check.sh
+holdouts/1RB0LE_1RC1RF_1RD0RA_1LE0RC_1LC0LD_0RD---/lean/check_far.sh 1     # the run of 10^1000 steps, about 4 minutes
 gcc -O2 -o triage tools/c/triage.c &amp;&amp; ./triage 1RB0RC_1LC0LD_1RA0LB_1LE0RA_1LB1LF_0LC--- 1000000000</code></pre>
   </section>
   <footer>

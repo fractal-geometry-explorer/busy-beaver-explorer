@@ -65,8 +65,7 @@ counter from two different starts. The counter is worked out in
 [that machine's README](../1RB0LC_1RC0RC_1LD0RB_1LA0LE_1LD1LF_1LD---/README.md#the-counter-december-2026). In this machine's orientation:
 
 - the tick above is that README's carry rule, proved there in Lean for every digit list (`H83065.carry` in
-  `../1RB0LC_1RC0RC_1LD0RB_1LA0LE_1LD1LF_1LD---/lean/Counter.lean`, for the mirrored table; the renaming is checked by `py/counter.py check-pair`, not in
-  Lean);
+  `../1RB0LC_1RC0RC_1LD0RB_1LA0LE_1LD1LF_1LD---/lean/Counter.lean`, for the mirrored table; the renaming is `H131775.table` in `FarRun.lean` there);
 - the *merge* events are drops (a digit whose c runs out merges with its neighbour, busycoq Sk1Class2_v2's
   `Mdrop_spec`);
 - the *end* events are overflows: the carry passes every digit, or reaches a *wall*, a digit 1 whose first block is a
@@ -81,6 +80,11 @@ exact count in `../1RB0LC_1RC0RC_1LD0RB_1LA0LE_1LD1LF_1LD---/data/counter_runs.j
 Unlike the other start, here sweeps that pass a digit whose fuel is down to its last unit (rare events) keep happening near the far end of the
 tape all along. Neither busycoq proof of the class carries over directly: the halting method of `Sk1Class2_v4.v`
 needs a halt within reach, and the invariant of `Sk1Class2_v2.v` assumes that every digit 1 can be passed.
+
+**Proved** (`native_decide`, 27 December 2026): no halt in the first **10^2500** steps from blank tape. The run is replayed with
+the rules of the counter that are proved in Lean for every size, and the plain carries still ahead at the end give the
+number of steps (`H131775.far_run_big`, `../1RB0LC_1RC0RC_1LD0RB_1LA0LE_1LD1LF_1LD---/lean/FarRunD.lean`; a short version with 10^100 steps is
+`H131775.far_run` in `FarRun.lean` there). The mirror and the renaming of the states are part of that proof.
 
 ## What a halt needs: the word `111` (27 December 2026)
 
@@ -122,6 +126,10 @@ So the word is dangerous, and a proof that this machine never halts can aim at o
 - Find which block configurations lead to F reading 1.
 
 ## Check
+
+```sh
+. /etc/profile.d/lean.sh && holdouts/1RB0LC_1RC0RC_1LD0RB_1LA0LE_1LD1LF_1LD---/lean/check_far.sh FarRunD.lean    # 10^2500 steps, about 10 minutes
+```
 
 ```sh
 gcc -O2 -o blocks holdouts/1RB0RE_1LC0RD_1LD0LD_1RA0LC_1RA1RF_1RA---/c/blocks.c && ./blocks 300000000 0 > blocks.txt

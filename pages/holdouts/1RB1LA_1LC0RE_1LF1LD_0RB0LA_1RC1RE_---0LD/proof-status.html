@@ -91,6 +91,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <div class="verdict">
       <p><b>The question is open, and equivalent to a question about a simple sequence.</b> Lean proves, checked by the kernel alone, that the machine halts from blank tape if and only if some term of the sequence D<sub>0</sub> = 6, D<sub>k+1</sub> = D<sub>k</sub> + v + 3a, where D<sub>k</sub> = 2<sup>v</sup>(2a+1), is a power of two (<code>halts_iff_pow2</code>).</p>
       <p><b>None of the first 300,000 terms is</b> (Lean, <code>native_decide</code>; the first 20,000 by the kernel), nor of the first 3&middot;10<sup>6</sup> (C). Lean turns the terms into steps: the machine does not halt in its first 2<sup>938,000</sup> steps (10<sup>6</sup> terms, compiled code; 2<sup>18,000</sup> by the kernel alone). The terms grow by a factor of about 1.92 per step and their number of factors 2 stays small (at most 24 so far), so a power of two would be an extraordinary coincidence: the machine is <em>probviously</em> non-halting. A proof would need control of the 2-adic valuations of a sequence defined by additions, which is beyond current methods.</p>
+      <p><b>Halting starts are rare, and that is proved.</b> Of the starts D &lt; 2<sup>m</sup>, fewer than (m + 2R + 1)<sup>R + 1</sup> halt within R rounds (Lean, kernel). Below 2<sup>1,000,000,000</sup> and for ten million rounds that is fewer than one in 10<sup>200,000,000</sup>. Which kind the real start is stays unknown.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -165,6 +166,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>Which values step onto a power of two</h3>
         <p>If F(D) = 2<sup>n</sup> with v = v2(D), then 2<sup>n+1</sup> &equiv; 2v &minus; 3 (mod 2<sup>v+1</sup> + 3). Worked out for v &le; 8: v = 1, 4, 7 are impossible; v = 0 needs n &equiv; 0 (mod 4), v = 2 needs n &equiv; 9 (mod 10), v = 3 needs n &equiv; 12 (mod 18), v = 5, 6, 8 one class modulo 66, 130, 204. Unlike the other four machines of the family, this does not bound v.</p>
         <p class="where"><code>last_step_congr</code>, <code>last_step_small</code>, <code>lean/Preimage.lean</code></p>
+      </div>
+      <div class="card">
+        <h3>Few starts halt: fewer than (m + 2R + 1)<sup>R + 1</sup> below 2<sup>m</sup> within R rounds</h3>
+        <p>Of all starts D &lt; 2<sup>m</sup>, fewer than (m + 2R + 1)<sup>R + 1</sup> reach a power of two within R rounds of the sequence, for all R and m. The next number and the exponent v of 2 (with a few more bits) determine the number before it, so every number has few numbers before it. This counts starts and does not say which kind the real one is.</p>
+        <p class="where"><code>few_starts</code>, <code>lean/Few.lean</code>; <code>few</code>, <code>tools/lean/TM/FewStarts.lean</code>; counts in <code>holdouts/1RB1LA_1LC0RE_1LF1LD_0RB0LA_1RC1RE_---0LD/py/few.py</code></p>
       </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>

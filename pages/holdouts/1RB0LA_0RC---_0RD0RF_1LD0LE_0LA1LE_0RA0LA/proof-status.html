@@ -171,6 +171,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>fast_kernel</code>, <code>lean/AtmFast.lean</code></p>
       </div>
       <div class="card">
+        <h3>The steps behind the moves of the arithmetic machine</h3>
+        <p>A plain glider on a first block of b + 1 cells takes exactly 6b + 16 steps of the Turing machine, and j of them in a row take j(6b + 16) + 3j(j &minus; 1), for all lengths and any tape around. Counting 1 for every other move gives a proved lower bound on the steps of the whole run (<code>runC_reach</code>). Nearly all steps are spent on gliders, so the bound is close to the true number.</p>
+        <p class="where"><code>glider_steps</code>, <code>pops_steps</code>, <code>runs_ok</code>, <code>lean/AtmSteps.lean</code></p>
+      </div>
+      <div class="card">
         <h3>Nine short-run rules: the left end is always inside the rules</h3>
         <p>The arithmetic machine now also moves when a seam lies on a run of no pair or one pair (eight frame moves, by the general glider step <code>a_pop</code> and four new pieces) and when an even stretch meets a last block of 3. All are part of <code>next</code> and proved in <code>next_sound</code>. With them a round start with any first block (1, 2, 3 included) is an ordinary round, so a chain of quarter rounds at the left end cannot leave the rules.</p>
         <p class="where"><code>next</code>, <code>shortEnd</code>, <code>a_split2</code>, <code>a_split0</code>, <code>a_end0</code>, <code>a_end3</code>, <code>lean/Atm.lean</code></p>
@@ -232,6 +237,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>The run stays inside the rules to round 17,931,685 (about 1.78&middot;10<sup>22</sup> steps)</h3>
         <p>10<sup>8</sup> moves of <code>fast</code>, evaluated by compiled Lean. By the tested step counts that is machine step 1.78&middot;10<sup>22</sup>, past the old accelerated run.</p>
         <p class="where"><code>fast_native</code>, <code>lean/AtmFast.lean</code></p>
+      </div>
+      <div class="card">
+        <h3>No halt in the first 10<sup>25</sup> steps</h3>
+        <p>10<sup>9</sup> moves of <code>fast</code> from the third round start, all inside the rules, with the proved step counts, evaluated by compiled Lean in about five minutes.</p>
+        <p class="where"><code>no_halt_long</code>, <code>lean/AtmLong.lean</code>, <code>lean/check_long.sh</code></p>
       </div>
     </div>
     <h3><span class="tag t-comp">trusted</span> Computed, not proved</h3>

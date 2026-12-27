@@ -171,6 +171,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>Of all events with a even and N &le; a + b &lt; N + 2<sup>k</sup>, at least 2<sup>k</sup>(N &minus; 2)/2 of them for each letter, at most 25&middot;2<sup>k</sup> come to a halt or to one of the other special pairs within k passes, for all N and k. The starts with the same moves lie on one line, and the sum of 1/(P + R) over the steps (P, R) of all these lines is at most 15. This counts events and does not say which kind the real one is.</p>
         <p class="where"><code>rare</code>, <code>count</code>, <code>pairs</code>, <code>runs</code>, <code>lean/Rare.lean</code>; counts in <code>py/rare_count.py</code></p>
       </div>
+      <div class="card">
+        <h3>No halt in the first 10<sup>25,384</sup> steps, by Lean&rsquo;s kernel alone</h3>
+        <p>Lean&rsquo;s kernel itself runs 131,072 events of the map from U(4, 3) (<code>kn</code> is <code>next</code> without the step counts). Unlike the longer run above, this does not trust the compiler.</p>
+        <p class="where"><code>long_run</code>, <code>lean/LongKernel.lean</code></p>
+      </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
     <div class="cards">

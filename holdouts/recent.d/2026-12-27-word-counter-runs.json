@@ -1,0 +1,16 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "progress",
+ "title": "Six word-and-counter machines: proved runs of up to 2^1,000,000 steps",
+ "text": "In these six open machines a word counts down while a counter counts up, with an irregular step whenever one of them runs out. Lean now takes a whole countdown at once, as one subtraction and one addition, and uses the proved map only at the irregular steps. So 1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_0RB--- and 1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RC--- do not halt in the first 2^1,000,000 steps, 1RB1RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RC--- in 2^350,000, 1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_0LC--- in 2^290,000, 1RB1RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RA--- in 2^118,000 and 1RB1RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RE--- in 2^13,000. The best proved bounds before were 10^7 steps (1.7·10^9 for 1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_0LC---), and unproved computations had reached at most 2^7,386. All six stay open.",
+ "rests": "Lean, native_decide (compiled evaluation); the maps and the jump are proved in the kernel",
+ "machines": [
+  "1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_0LC---",
+  "1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_0RB---",
+  "1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RC---",
+  "1RB1RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RA---",
+  "1RB1RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RC---",
+  "1RB1RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RE---"
+ ]
+}

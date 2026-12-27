@@ -71,6 +71,12 @@
    "where": "<code>orbit_long</code>, <code>lean/OrbitLong.lean</code>, <code>lean/OrbitFast.lean</code>"
   },
   {
+   "level": "kernel",
+   "title": "No halt in the first 10<sup>32,740</sup> steps, by Lean&rsquo;s kernel alone",
+   "text": "Lean&rsquo;s kernel itself runs 131,072 macro steps of the map from (0, 0), by halving (<code>fast</code>). Unlike the longer run above, this does not trust the compiler.",
+   "where": "<code>long_run</code>, <code>lean/LongKernel.lean</code>"
+  },
+  {
    "level": "native",
    "title": "No halt in the first 10<sup>2400</sup> steps",
    "text": "The orbit with its step counts, evaluated by compiled code for 10,000 macro steps (proved to be a run of the machine, <code>orbT_sound</code>, kernel): it stays inside the rules and takes more than 10<sup>2400</sup> steps.",
@@ -164,6 +170,11 @@
     "level": "native",
     "value": "10<sup>134,151,000</sup> steps",
     "text": "No halt, proved in Lean: 2<sup>29</sup> steps of the proved map (compiled evaluation)."
+   },
+   {
+    "level": "kernel",
+    "value": "10<sup>32,740</sup> steps",
+    "text": "No halt, checked by Lean&rsquo;s kernel alone."
    },
    {
     "level": "kernel",
@@ -296,6 +307,6 @@
   ]
  },
  "family": "Collatz-like (z -> 4z/3, Antihydra-like counter)",
- "summary": "A wall of 0s is eaten three cells per sweep while a block of 10s grows by two; each wall maps (3k+r, y) to (4k+c, y+d) with (c, d) = (1, +4), (5, +6), (8, &minus;1), a Collatz-like map whose counter y drifts upward; proved in Lean that it never halts unless y ever reaches 0 at a z not divisible by 3. It halts exactly if an explicit map stops (Lean, kernel). No halt in the first 10<sup>134,151,000</sup> steps (Lean, compiled evaluation).",
+ "summary": "A wall of 0s is eaten three cells per sweep while a block of 10s grows by two; each wall maps (3k+r, y) to (4k+c, y+d) with (c, d) = (1, +4), (5, +6), (8, &minus;1), a Collatz-like map whose counter y drifts upward; proved in Lean that it never halts unless y ever reaches 0 at a z not divisible by 3. It halts exactly if an explicit map stops (Lean, kernel). No halt in the first 10<sup>134,151,000</sup> steps (Lean, compiled evaluation). Lean's kernel alone: no halt in the first 10^32740 steps.",
  "decision": "open"
 }

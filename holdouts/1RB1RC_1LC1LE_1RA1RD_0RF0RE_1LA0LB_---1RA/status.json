@@ -89,6 +89,12 @@
    "where": "<code>rounds_long</code>, <code>lean/RoundsLong.lean</code>"
   },
   {
+   "level": "kernel",
+   "title": "No halt in the first 10<sup>46,100</sup> steps, by Lean&rsquo;s kernel alone",
+   "text": "Lean&rsquo;s kernel itself runs 131,072 rounds of the map, by halving (<code>fast</code>). Unlike the longer run above, this does not trust the compiler.",
+   "where": "<code>long_run</code>, <code>lean/LongKernel.lean</code>"
+  },
+  {
    "level": "native",
    "title": "No halt in the first 10<sup>3,200</sup> steps (checked accelerated simulator)",
    "text": "The accelerated simulator of <code>tools/lean/TM/RSim.lean</code>, in which every move is proved (runs of a word, crossing rules checked by a run of the machine, and jumps over many periods, each checked by running one period symbolically with the counts as linear forms), runs from blank tape past 10<sup>3,200</sup> steps without a halt. The theorem is <code>run_ok</code>: if the run accounts for N steps, the machine makes N steps from blank tape. Evaluated by <code>native_decide</code> with compiled code loaded (<code>lean/check_big.sh</code>). This is a bounded run and says nothing about later steps.",
@@ -145,6 +151,11 @@
     "level": "native",
     "value": "10<sup>189,076,000</sup> steps",
     "text": "No halt, proved in Lean: 2<sup>29</sup> rounds of the proved map (compiled evaluation)."
+   },
+   {
+    "level": "kernel",
+    "value": "10<sup>46,100</sup> steps",
+    "text": "No halt, checked by Lean&rsquo;s kernel alone."
    },
    {
     "level": "kernel",
@@ -242,6 +253,6 @@
    }
   ]
  },
- "summary": "Antihydra variant: halts iff a counter driven by the parities of n ↦ ~3n/2 (+2 even, −1 odd) falls below zero; reduction proved in Lean. No halt in the first 10<sup>189,076,000</sup> steps (Lean, compiled evaluation); the counter is then above 268 million.",
+ "summary": "Antihydra variant: halts iff a counter driven by the parities of n ↦ ~3n/2 (+2 even, −1 odd) falls below zero; reduction proved in Lean. No halt in the first 10<sup>189,076,000</sup> steps (Lean, compiled evaluation); the counter is then above 268 million. Lean's kernel alone: no halt in the first 10^46100 steps.",
  "decision": "open"
 }

@@ -89,6 +89,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <h2 id="h-short">In short</h2>
     <div class="verdict">
       <p><b>The question is open, and reduced to a map.</b> Lean's kernel proves that the machine halts from blank tape iff the orbit of an explicit map on two counts reaches <code>u = v</code> or <code>u = v + 1</code>, and a run checked in Lean shows that the first 10<sup>9</sup> rounds, more than 10<sup>92,000,000</sup> steps, do not get there. A probability argument says it never will. Remainders alone can never prove it: for every modulus Lean gives a round start with the same remainders as the machine's own from which the machine halts.</p>
+      <p><b>Halting pairs are rare, and that is proved.</b> Of all pairs with u + v between N and N + 2<sup>k</sup> &minus; 1, at most a share of 8/(N &minus; 2) halts within k rounds (Lean, kernel). Which kind the pairs of the real run are stays unknown.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -150,9 +151,19 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>halts_every_modulus</code>, <code>lean/NoModulus.lean</code>; <code>lean/AnyModulus.lean</code></p>
       </div>
       <div class="card">
+        <h3>Few pairs halt: at most 8&middot;2<sup>k</sup> of the sizes N to N + 2<sup>k</sup> &minus; 1</h3>
+        <p>The size of a pair is u + v. Of all pairs of 2<sup>k</sup> sizes in a row, from N on, at most 8&middot;2<sup>k</sup> halt within k rounds, a share of at most 8/(N &minus; 2). From all other pairs with u &ge; 3 the machine makes at least k steps. This counts pairs and does not say which kind the pairs of the real run are.</p>
+        <p class="where"><code>rare</code>, <code>runs</code>, <code>lean/Rare.lean</code>; <code>tools/lean/TM/SubTripleCount.lean</code>; counts in <code>py/rare_count.py</code></p>
+      </div>
+      <div class="card">
         <h3>The size law: the end of a block certifies the whole block</h3>
         <p>Apply a list of moves without checking which count is larger. If it starts at a round start with u + v &ge; 3<sup>N+2</sup>, has at most N subtractions in a row, and ends with u &ge; 3<sup>N+1</sup> and v &ge; 0, then every move was the right one and no round on the way halts.</p>
         <p class="where"><code>follow</code>, <code>lean/Sizes.lean</code></p>
+      </div>
+      <div class="card">
+        <h3>No halt in the first 10<sup>12,103</sup> steps, by Lean&rsquo;s kernel alone</h3>
+        <p>Lean&rsquo;s kernel itself runs 131,072 rounds of the map, one by one (<code>tools/lean/TM/PairRun.lean</code>). Unlike the longer run above, this does not trust the compiler.</p>
+        <p class="where"><code>long_run</code>, <code>lean/LongKernel.lean</code></p>
       </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>

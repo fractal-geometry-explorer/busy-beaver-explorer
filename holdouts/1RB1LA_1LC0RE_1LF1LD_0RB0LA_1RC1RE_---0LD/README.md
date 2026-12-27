@@ -137,10 +137,26 @@ bring a decision nearer: the chance of a halt was already negligible, and nothin
 . /etc/profile.d/lean.sh && holdouts/1RB1LA_1LC0RE_1LF1LD_0RB0LA_1RC1RE_---0LD/lean/check.sh   # about 2 minutes
 cd holdouts/1RB1LA_1LC0RE_1LF1LD_0RB0LA_1RC1RE_---0LD
 python3 py/gen_rules.py | diff - lean/Rules.lean
+python3 py/few.py                       # halting starts of all five machines of the family (4 s)
 python3 py/exact.py                     # the rule table and its step counts against direct simulation
 gcc -O2 -o /tmp/verify c/verify.c && /tmp/verify 30000000000 | tail -3
 gcc -O2 -o /tmp/doucette c/doucette.c && /tmp/doucette 3000000 500000
 ```
+
+## Few starts halt (27 December 2026)
+
+**Lean (`few_starts`, `lean/Few.lean`, kernel).** Let the sequence of this machine (Doucette's form) begin at any number. Fewer than
+**(m + 2R + 1)^(R + 1)** starts D < 2^m reach a power of two within R rounds, for all R and m. This count hardly grows with the number of
+starts, which is 2^m. Of the starts below 2^(10^9), fewer than one in 10^200,000,000 halts within ten million rounds.
+
+**Why.** Write D = 2^v·a. The next number, together with v, gives D back,
+because for a fixed v a larger a gives a larger next number. A number below 2^m has v < m. So every number has few numbers before it, and
+few starts lead to the halting powers within R rounds. The general count is `few` in `tools/lean/TM/FewStarts.lean`, shared by the five machines
+of the Doucette family.
+
+**Counts.** Halting starts D in [2^k, 2^(k+1)) for k = 3, …, 13, each followed until it is 2^30 times larger (`py/few.py`): 1, 1, 1, 2, 1, 4, 1, 2, 2, 3, 1.
+So only a handful halts, even among the 8,192 numbers of the last range. This counts starts. It does not say anything about
+the one start of the real run, so the machine stays open.
 
 ## Pages
 

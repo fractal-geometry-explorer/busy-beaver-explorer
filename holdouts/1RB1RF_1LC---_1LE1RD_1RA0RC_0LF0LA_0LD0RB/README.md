@@ -172,6 +172,8 @@ iteration itself is Python).
 **no halt in the first 10^269,000 steps**. The leaps give the same epoch values as `py/orbit.py` (first 13 compared) and
 the same bit length after 40,000 epochs as `c/emap.c`.
 
+**No halt in the first 10^5082 steps by Lean's kernel alone (27 December 2026).** The kernel runs 131,074 leaps of the map from (D, 3, 0) (`kleap` is `leap` written for the kernel). About 1.5 minutes, 2 GB. (`long_run`, `lean/LongKernel.lean`)
+
 ## Long orbit run (16 November 2026)
 
 `c/emap.c` iterates `emap` of `lean/Map.lean` from D(3, 0) with GMP integers, case by case, with a run of drain

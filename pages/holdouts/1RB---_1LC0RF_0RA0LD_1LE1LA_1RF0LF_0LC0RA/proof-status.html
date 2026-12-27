@@ -213,6 +213,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>The same run, evaluated by compiled code.</p>
         <p class="where"><code>blank_runs_native</code>, <code>lean/Blank.lean</code></p>
       </div>
+      <div class="card">
+        <h3>No halt in the first 10<sup>4700</sup> steps</h3>
+        <p>Lean runs 8,000 rounds of the program on digits and separators with compiled code (<code>native_decide</code>). The fast form of the program is proved equal to the one that the kernel runs for 200 rounds. This is a bounded run and says nothing about later steps.</p>
+        <p class="where"><code>runs_far</code>, <code>lean/Far.lean</code> (<code>lean/check_big.sh</code>, about two minutes); the fast form is <code>tools/lean/TM/FrontFar.lean</code></p>
+      </div>
     </div>
     <h3><span class="tag t-comp">trusted</span> Computed, not proved</h3>
     <div class="cards">
@@ -306,6 +311,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <h2 id="h-check">Check it yourself</h2>
     <pre><code>. /etc/profile.d/lean.sh      # after scripts/setup-lean.sh
 holdouts/1RB---_1LC0RF_0RA0LD_1LE1LA_1RF0LF_0LC0RA/lean/check.sh
+holdouts/1RB---_1LC0RF_0RA0LD_1LE1LA_1RF0LF_0LC0RA/lean/check_big.sh      # 10^4700 steps, about two minutes
 gcc -O2 -o triage tools/c/triage.c &amp;&amp; ./triage 1RB---_1LC0RF_0RA0LD_1LE1LA_1RF0LF_0LC0RA 1000000000
 python3 -m bbtools.ctl 1RB---_1LC0RF_0RA0LD_1LE1LA_1RF0LF_0LC0RA 6   # from tools/py
 gcc -O2 -o cascade_events holdouts/1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RA_0LB---/c/cascade_events.c &amp;&amp; ./cascade_events 1RB---_1LC0RF_0RA0LD_1LE1LA_1RF0LF_0LC0RA 0 300000000 0 | python3 holdouts/1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RA_0LB---/py/cascade_check.py

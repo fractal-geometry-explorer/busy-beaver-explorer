@@ -11,7 +11,7 @@
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.",
   "<p>Both ends of the tape grow logarithmically. The left end is a long run of <code>10</code> after a few 0s (24 copies at step 556,283,168, 25 at step 1,678,517,170). The right end is a run of <code>110</code> (15 copies at step 1.8·10<sup>9</sup>). In between lies a word of short digits (<code>10</code>, <code>110</code>, <code>1110</code>) in no fixed order that changes at each pass, like the digits of a counter, and decides when the head next reaches the left end. It is the same kind of machine as <a href=\"../1RB---_1LC1RF_0LE0RD_0RB0LC_1RD0LD_0RC0RA/explainer.html\">1RB---_1LC1RF_0LE0RD_0RB0LC_1RD0LD_0RC0RA</a>. No exact rule for the middle has been found.</p>"
  ],
- "asof": "Status as of 28 November 2026.",
+ "asof": "Status as of 27 December 2026.",
  "verdict": [
   "<b>The question is open.</b> The machine can halt only from <code>1 C&gt; 1 1</code> (both directions proved in Lean); in 20,000,000,000 steps that never happens. In the first 10<sup>9</sup> steps C had <code>1 C&gt; 1 0</code> about 2.9·10<sup>7</sup> times and <code>0 C&gt; 1 1</code> about 8.8·10<sup>7</sup> times, but never <code>1 C&gt; 1 1</code>: two of the three cells match all the time, the third never.",
   "<b>New, 14 November 2026.</b> The whole run is now one rule: the tape is a binary counter with <i>doublers</i> (words 1010, 000, 100), and each round sends one defect through it. A tape with one defect cannot halt; a halt needs two defects to meet. In 100,000 rounds there was no halt, and in the 4,500 rounds followed word by word every defect disappeared long before the next one started. Whether that is always so is the open question.",
@@ -51,12 +51,6 @@
    "title": "No halt in the first 10<sup>7</sup> steps",
    "text": "The same run, evaluated by compiled code.",
    "where": "<code>blank_runs_native</code>, <code>lean/Blank.lean</code>"
-  },
-  {
-   "level": "native",
-   "title": "No halt in the first 10<sup>132</sup> steps",
-   "text": "A run that remembers what the head does in each part of the tape it has met before. The tape is a tree of blocks of 8 cells, so counters inside counters are crossed one digit at a time. Every remembered run carries its proof, and the theorem holds for any machine. Evaluated by compiled code. It says nothing about later steps.",
-   "where": "<code>tools/lean/far/Runs.lean</code>, <code>tools/lean/TM/Memo.lean</code>"
   },
   {
    "level": "trusted",
@@ -161,6 +155,18 @@
    "where": "<code>lean/Link.lean</code> (written by <code>py/linkgen.py</code>), with <code>lean/Tokens.lean</code> and <code>lean/Total.lean</code> and <code>lean/Need.lean</code> of the twin"
   },
   {
+   "level": "kernel",
+   "title": "A round as a program",
+   "text": "A round is worked out in one pass over the tape, with the number of visits that arrive at a word carried along: a doubler doubles it, a digit halves it, and the travelling defect has a few rules of its own. Whole blocks of doublers or digits are handled at once. Lean proves that whatever this program returns is the tape after the round, and that the round takes at least as many steps as the largest number of visits it saw (<code>run_sound</code>, <code>far_sound</code>, <code>still_running</code>).",
+   "where": "the twin's <code>lean/Program.lean</code>, and <code>lean/FarLink.lean</code> (written by <code>py/farlink.py</code>)"
+  },
+  {
+   "level": "native",
+   "title": "No halt in the first 10<sup>11,000</sup> steps",
+   "text": "The program runs the 20,000 rounds from round 9 on in about four minutes of compiled code, and Lean concludes that the machine is still running after 10<sup>11,000</sup> steps (<code>runs_far</code>). In every one of these rounds the defect got a visit wherever it needed one. The longer computed run of 500,000 rounds is not proved in Lean. This is a bound, not a proof that the machine never halts.",
+   "where": "<code>lean/Far.lean</code>, <code>lean/check_big.sh</code>"
+  },
+  {
    "level": "trusted",
    "title": "No halt in more than 10<sup>284,283</sup> steps: every defect followed for 500,000 rounds",
    "text": "The twin's token engine followed 500,000 rounds of the shared system (more than 2<sup>944,371</sup> steps of the twin): every defect died inside the tape about halfway in, and no two defects ever met. The defect gets into the digit end in 30.8% of the rounds and eats at most 60 words there. Because Lean proves that this machine's rounds are the same token rounds, these are also 500,000 rounds of this machine (its step counts differ, but each visit of the counter takes at least one step here too).",
@@ -200,6 +206,7 @@
  "check": [
   ". /etc/profile.d/lean.sh      # after scripts/setup-lean.sh",
   "holdouts/1RB0LF_1LC1RC_0RA0LD_0LE1RE_0RF0LC_1RC---/lean/check.sh",
+  "holdouts/1RB0LF_1LC1RC_0RA0LD_0LE1RE_0RF0LC_1RC---/lean/check_big.sh   # 20,000 rounds in compiled code (4 minutes)",
   "gcc -O2 -o tmrun tools/c/tmrun.c && ./tmrun 1RB0LF_1LC1RC_0RA0LD_0LE1RE_0RF0LC_1RC--- 20000000000",
   "gcc -O2 -o ctxcount holdouts/1RB---_1LC1RF_0LE0RD_0RB0LC_1RD0LD_0RC0RA/c/ctxcount.c && ./ctxcount 1RB0LF_1LC1RC_0RA0LD_0LE1RE_0RF0LC_1RC--- 1e9 C 3 -1"
  ],
@@ -223,7 +230,7 @@
    },
    {
     "level": "native",
-    "value": "10<sup>132</sup> steps",
+    "value": "10<sup>11,000</sup> steps",
     "text": "No halt, proved in Lean; the first 10,000 by the kernel alone."
    },
    {

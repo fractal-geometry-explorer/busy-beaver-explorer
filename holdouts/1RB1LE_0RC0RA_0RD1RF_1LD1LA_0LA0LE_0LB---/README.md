@@ -1,6 +1,6 @@
 # 1RB1LE_0RC0RA_0RD1RF_1LD1LA_0LA0LE_0LB---
 
-bbchallenge id 103399. The tape is a stack of number pairs (a, m) = 00 (10)^a 1^m left of the head and a word right of it. On the regular part of the tape three rules and a parity law, proved in Lean, keep the machine from halting; irregular blocks born at the left end can cause a halt, and random starting tapes keep halting at a steady rate. No halt in 1.5e15 steps.
+bbchallenge id 103399. The tape is a stack of number pairs (a, m) = 00 (10)^a 1^m left of the head and a word right of it. On the regular part of the tape three rules and a parity law, proved in Lean, keep the machine from halting; irregular blocks born at the left end can cause a halt, and random starting tapes keep halting at a steady rate. No halt in about 1.1·10^20 steps.
 
 | state | read 0 | read 1 |
 |---|---|---|
@@ -48,7 +48,7 @@ What this shows:
 - The front of the word has almost no memory. If only the first 100, 1,000 or 10,000 bits of the word at round 250 are known,
   they are used up after 42, 98 and 218 rounds; after that only 12 to 17 bits are certain, and these repeat with period 4.
   Everything else at the front comes from ever deeper in the tape.
-- So jumping ahead fails: to know the front many rounds later one needs a very long stretch of tape, and
+- So jumping many rounds ahead at once fails: to know the front many rounds later one needs a very long stretch of tape, and
   repeated squaring of `Ω` needed over 24 million states by round 1,024.
 
 ## Can it halt?
@@ -78,10 +78,54 @@ bits keep arriving from the deep there is no visible reason for it to drop to ze
 
 A memoised simulation (hash-consed tape tiles) does not help: the number of distinct tiles grows about like the step count.
 
+## Rounds as polynomial arithmetic (27 December 2026)
+
+`c/omegafast.cpp` computes whole rounds `W -> Ω(W)` in a time that grows about like the length of the word, not like the number of steps. A tenfold of
+steps then costs about three times as much, not ten.
+
+**The counters form a simple group.** Let `s_a` be a counter that has already read `a` letters `G`: `s_a(G t) = Z s_(a+1)(t)` and `s_a(Z t) = G τ^a(t)` with `τ = s_0`.
+Put `v = τ^(-1) s_1`, that is `v(G t) = G v(t)`, `v(Z t) = Z τ(t)`. Then `s_a = τ v^a`: both send `G^i Z t` to the same word, because `v^a(G^i Z t) = G^i Z τ^a(t)`.
+The element `c = τ v^(-1)` satisfies `c² = 1`, and its conjugates `c_i = v^i c v^(-i)` commute with each other. So a product of counters is `v^n`
+times a product of some `c_i`, which is the same as a number `n` and a polynomial `P` with coefficients 0 and 1 (the lamplighter group). In these terms, with `d = P(1)`,
+one letter does this:
+
+- the letter is swapped if `d = 1`; let `i = 1` if `Z` is read and `e = 1` if `Z` is written;
+- `n' = n + e - i` and `P' = (x^e P + e + i x^(n')) / (1 + x)`.
+
+`m` letters together divide by `(1 + x)^m`, and for `m = 2^k` that is `1 + x^m`: the letters written depend only on `P` modulo `1 + x^m`, and everything is
+done with shifts and exclusive ors of 64-bit words, by halving. The program checks that every division is exact. A row `s_(a1), s_(a2), ...` can be read back from `(P, n)`.
+`py/polylaw.py` compares the law with the plain definition of `s_a` on random rows and words. 
+
+Proof (by hand) that `c_i² = 1` and that the `c_i` commute, by induction on the length of the word. Since `τ = c_0 v`, `τ^i = c_0 ... c_(i-1) v^i`. On a word starting with `G`, `c_i`
+writes `Z` and goes on as `τ^i τ v^(-i) = c_0 ... c_i v`; on `Z` it writes `G` and goes on as the inverse, `c_(-1) c_0 ... c_(i-1) v^(-1)` up to order. So `c_i c_j` keeps the first letter and goes on as
+the product of `c_(-1) ... c_(i-1)` and `c_(-1) ... c_(j-1)` after `G` (indices one higher after `Z`). On shorter words these commute and have square 1, so the product does not depend on
+the order of `i` and `j`, and it is 1 for `i = j`. (For negative `i` the product `c_0 ... c_i` is read as `(1 + x^(i+1)) / (1 + x)`.) The law for one letter follows by adding up these terms.
+
+**The irregular words.** Outside the letters `G`, `Z` the word has only a few dozen irregular places (about 100 to 140 pieces at 10^17 to 10^18 steps), closer together at the front.
+An irregular place turns one counter in the row into another block, and this defect moves slowly along the row. The program follows each defect with the
+exact block rules of `c/omega.cpp` (with a table of answers for 3 letters at a time) and treats the counters between defects as polynomials.
+
+**Checks.** The words are the same as those of `c/omega.cpp` in all of the first 330 rounds; the word of 799,126 cells at step 294,420,070,683 is the same as the tape of
+`c/rulesim.cpp`; two versions with different block sizes and splitting give the same word at round 1,864 (274,932,335 cells). It finds the known halt of `cut 150 180 3244` in round 134,
+and three further halts of cut words in rounds 62, 78, 78 were repeated by a plain simulation.
+
+**Result.** No halt from blank tape in the first 2,560 rounds. The word then has 15,536,689,159 cells, which is about 1.1·10^20 steps. (The step number is an estimate, 0.46 times the square of the length, which fits the exact runs.)
+
+The rate of halts of cut words does not seem to fall with the size: 7 of 400 cuts at round 300 (30-bit windows, 200 rounds each) and 8 of 200 at round 420 (40-bit windows, 150 rounds each) halt,
+about 1 to 3 in 10,000 rounds. A tenfold of steps takes about 250 rounds, so the chance of a halt per tenfold is a few percent, as estimated below from changed blocks.
+
+```sh
+g++ -O3 -march=native -w -pthread -o omegafast holdouts/1RB1LE_0RC0RA_0RD1RF_1LD1LA_0LA0LE_0LB---/c/omegafast.cpp
+./omegafast words 330                  # the word after each round, as omega words
+./omegafast run 2.7e8                  # to about 3e16 steps, a minute or two on 4 cores; state in ./state
+python3 holdouts/1RB1LE_0RC0RA_0RD1RF_1LD1LA_0LA0LE_0LB---/py/polylaw.py
+```
+
 ## What is proved
 
 - Lean, kernel only (`lean/Blank.lean`, generated): the halting configurations (`step_none_iff`) and no halt in the first 10,000 steps; with `native_decide`, none in the first 10<sup>7</sup>.
 - Lean, kernel only (`lean/Counter.lean`): all the rules above for every count and every surrounding tape, with step counts; the parity law; and that each regular rule leaves the halting question unchanged (`regular`); the closed form of the counter (`Pow`, `halts_pow`).
+- C++ (`c/omegafast.cpp`, trusted): no halt in the first 2,560 rounds, about 1.1·10^20 steps.
 - C++ (`c/rulesim.cpp`, trusted): no halt in the first 1.5·10<sup>15</sup> steps. Its tape equals a direct run cell for cell at step 1,000,051,193.
 - Lean, kernel only (`lean/Rules.lean`, written by `py/rules.py`): the shift rules by which the sweeps cross `(10)^n` and `(01)^n` blocks (states A, B, E), each one flipping the phase of the block (`shift_l_A_10`, `shift_r_B_10`, `shift_l_E_01`).
 - C (`tools/c/triage.c`, trusted): no halt in the first 10<sup>9</sup> steps.
@@ -97,8 +141,8 @@ is about 3 percent per tenfold. This is an estimate from nearby tapes, not a the
 
 ## Open
 
-Whether it halts. The run was stopped at 1.5·10^15 steps because each further tenfold costs ten times as much for the same
-small chance. Not done: a proof in Lean that gaps before `1^5` keep their length mod 4.
+Whether it halts. The run with whole rounds was stopped at about 1.1·10^20 steps. A further tenfold costs about three times as much as the last one, for a chance of a few percent,
+and the word (one bit per letter) then no longer fits the space for saved states. Not done: a proof in Lean that gaps before `1^5` keep their length mod 4.
 
 ## Reproduce
 

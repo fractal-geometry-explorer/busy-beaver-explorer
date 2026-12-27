@@ -89,6 +89,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <h2 id="h-short">In short</h2>
     <div class="verdict">
       <p><b>The question is open, and reduced to a map.</b> Lean's kernel proves, with no extra assumption, that the machine halts from blank tape if and only if the orbit of an explicit two-variable map from (74, 30) reaches one of four exact differences. A run checked in Lean shows that this does not happen in the first 10<sup>9</sup> rounds, more than 10<sup>92,000,000</sup> steps; the numbers then have about 3&middot;10<sup>8</sup> bits, and the chance of a later hit is astronomically small, but no proof is known. Remainders alone can never prove it: for every modulus Lean gives a round start with the same remainders as the machine's own from which the machine halts.</p>
+      <p><b>Halting pairs are rare, and that is proved.</b> Of all pairs with a + c between N and N + 2<sup>k</sup> &minus; 1, at most a share of 20/(N &minus; 9) halts within k rounds (Lean, kernel). Which kind the pairs of the real run are stays unknown.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -150,9 +151,19 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>halts_every_modulus</code>, <code>lean/NoModulus.lean</code>; <code>lean/AnyModulus.lean</code></p>
       </div>
       <div class="card">
+        <h3>Few pairs halt: at most 10&middot;2<sup>k</sup> of the sizes N to N + 2<sup>k</sup> &minus; 1</h3>
+        <p>The size of a pair is a + c. Of all pairs with even a of 2<sup>k</sup> sizes in a row, from N on, at most 10&middot;2<sup>k</sup> halt within k rounds, a share of at most 20/(N &minus; 9). From all other pairs with even a &ge; 4 and c &ge; 6 the machine makes at least k steps. This counts pairs and does not say which kind the pairs of the real run are.</p>
+        <p class="where"><code>rare</code>, <code>runs</code>, <code>lean/Rare.lean</code>; <code>tools/lean/TM/SubTripleCount.lean</code>; counts in <code>1RB1RC_1LC1LC_1RE0LD_1LB1RF_---1RA_0RD1RD/py/rare_count.py</code></p>
+      </div>
+      <div class="card">
         <h3>The rounds are one plain map, and the end of a block certifies the block</h3>
         <p>In suitable counts u, v every round is a subtraction (u &lt; v: the smaller count is tripled, plus a constant) or a turn (u &ge; v + 2), and the halt is u = v or u = v + 1. If a list of moves, applied without checking which count is larger, starts at large counts, has no long row of subtractions and ends with both counts large enough, then every move was the right one and no round on the way halts.</p>
         <p class="where"><code>tie</code>, <code>far_steps</code>, <code>lean/Blocks.lean</code>; <code>follow</code>, <code>tools/lean/TM/PairBlocks.lean</code></p>
+      </div>
+      <div class="card">
+        <h3>No halt in the first 10<sup>12,095</sup> steps, by Lean&rsquo;s kernel alone</h3>
+        <p>Lean&rsquo;s kernel itself runs 131,072 rounds of the plain map, one by one (<code>tools/lean/TM/PairRun.lean</code>). Unlike the longer run above, this does not trust the compiler.</p>
+        <p class="where"><code>long_run</code>, <code>lean/LongKernel.lean</code></p>
       </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>

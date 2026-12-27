@@ -126,6 +126,12 @@
    "where": "<code>leap_long</code>, <code>lean/LeapLong.lean</code> (<code>lean/check_long.sh</code>)"
   },
   {
+   "level": "kernel",
+   "title": "No halt in the first 10<sup>5,659</sup> steps, by Lean&rsquo;s kernel alone",
+   "text": "Lean&rsquo;s kernel itself runs 131,074 leaps of the map from (7, 1, 0) (<code>kleap</code> is <code>leap</code> written for the kernel). Unlike the longer run above, this does not trust the compiler.",
+   "where": "<code>long_run</code>, <code>lean/LongKernel.lean</code>"
+  },
+  {
    "level": "native",
    "title": "No halt in the first 10<sup>234</sup> steps (checked accelerated simulator)",
    "text": "The accelerated simulator of <code>tools/lean/TM/RSim.lean</code>, in which every move is proved (runs of a word, crossing rules checked by a run of the machine, and jumps over many periods, each checked by running one period symbolically with the counts as linear forms), runs from blank tape past 10<sup>234</sup> steps without a halt. The theorem is <code>run_ok</code>: if the run accounts for N steps, the machine makes N steps from blank tape. Evaluated by <code>native_decide</code> with compiled code loaded (<code>lean/check_big.sh</code>). This is a bounded run and says nothing about later steps.",
@@ -192,6 +198,11 @@
     "level": "trusted",
     "value": "1.75&middot;10<sup>22,434</sup> steps",
     "text": "No halt in the run-length accelerator (proved cycle jumps, best-mode driver: every block size, back window, motif tape and rule option tried, switched when the run stalls)."
+   },
+   {
+    "level": "kernel",
+    "value": "10<sup>5,659</sup> steps",
+    "text": "No halt, checked by Lean&rsquo;s kernel alone."
    },
    {
     "level": "native",
@@ -299,6 +310,6 @@
   ]
  },
  "family": "Collatz-like map on two counters (halts iff an orbit hits a near-power of 2)",
- "summary": "A six-case map on two counters, (10)^x and 1^m, proved in Lean to describe the run exactly; the machine halts iff a doubling chain of the map lands on x = (m+7)(2^(k+1)-1)/2 - k - 1, a Collatz-like condition (proved in Lean); Lean: no halt in the first 10<sup>216,000</sup> steps (615,000 rounds).",
+ "summary": "A six-case map on two counters, (10)^x and 1^m, proved in Lean to describe the run exactly; the machine halts iff a doubling chain of the map lands on x = (m+7)(2^(k+1)-1)/2 - k - 1, a Collatz-like condition (proved in Lean); Lean: no halt in the first 10<sup>216,000</sup> steps (615,000 rounds). Lean's kernel alone: no halt in the first 10^5659 steps.",
  "decision": "open"
 }

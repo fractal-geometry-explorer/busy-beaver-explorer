@@ -189,14 +189,14 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>blank_runs_native</code>, <code>lean/Blank.lean</code></p>
       </div>
       <div class="card">
-        <h3>No halt in the first 10<sup>566</sup> steps</h3>
-        <p>A run that remembers what the head does in each part of the tape it has met before. The tape is a tree of blocks of 8 cells, so counters inside counters are crossed one digit at a time. Every remembered run carries its proof, and the theorem holds for any machine. Evaluated by compiled code. It says nothing about later steps.</p>
-        <p class="where"><code>tools/lean/far/Runs.lean</code>, <code>tools/lean/TM/Memo.lean</code></p>
-      </div>
-      <div class="card">
         <h3>10<sup>7</sup> steps of the complete map</h3>
         <p>The complete macro map is applied 10<sup>7</sup> times from the step-27 configuration by compiled evaluation and never fails; 3 of these steps are simulated stretches, the rest proved closed forms. (With the theorem above the machine does not halt in its first 27 + 10<sup>7</sup> steps; the true count is far larger, since a regular step takes at least 33.)</p>
         <p class="where"><code>mrun_native</code>, <code>blank_runs_mmacro</code>, <code>lean/Bound.lean</code></p>
+      </div>
+      <div class="card">
+        <h3>No halt in the first 2<sup>350,000</sup> steps (more than 10<sup>105,360</sup>)</h3>
+        <p>46,000 rounds of the closed-form map <code>bstep</code> with compiled code (16 minutes), each a jump over all regular steps up to the next anomaly or collision and one step of the map. A regular step lowers the word's number by 2 and raises the counter by 1, and the two lists are determined by these numbers, so any number of regular steps is one subtraction and one addition. The jump is proved in the kernel; the evaluation uses <code>native_decide</code>.</p>
+        <p class="where"><code>no_halt_long</code>, <code>lean/LongRun.lean</code>, <code>lean/check_long.sh</code>; <code>regular</code>, <code>lean/Long.lean</code>; <code>tools/lean/TM/WordCounter.lean</code></p>
       </div>
     </div>
     <h3><span class="tag t-comp">trusted</span> Computed, not proved</h3>
@@ -287,6 +287,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <h2 id="h-check">Check it yourself</h2>
     <pre><code>. /etc/profile.d/lean.sh      # after scripts/setup-lean.sh
 holdouts/1RB1RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RC---/lean/check.sh
+holdouts/1RB1RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RC---/lean/check_long.sh      # 16 minutes
 python3 holdouts/1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_0LC---/py/validate.py events 1RB1RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RC--- 2e10
 python3 holdouts/1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_0LC---/py/hyb.py 1RB1RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RC--- 300
 python3 holdouts/1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_0LC---/py/phases.py 1RB1RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RC--- 300

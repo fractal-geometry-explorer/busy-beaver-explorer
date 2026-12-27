@@ -130,6 +130,12 @@
    "where": "<code>leap_long</code>, <code>lean/LeapLong.lean</code> (<code>lean/check_long.sh</code>)"
   },
   {
+   "level": "kernel",
+   "title": "No halt in the first 10<sup>5,082</sup> steps, by Lean&rsquo;s kernel alone",
+   "text": "Lean&rsquo;s kernel itself runs 131,074 leaps of the map from (D, 3, 0) (<code>kleap</code> is <code>leap</code> written for the kernel). Unlike the longer run above, this does not trust the compiler.",
+   "where": "<code>long_run</code>, <code>lean/LongKernel.lean</code>"
+  },
+  {
    "level": "trusted",
    "title": "No halt in the first 5.95&middot;10<sup>1,050</sup> steps (accelerated run, best mode)",
    "text": "The run-length simulator <code>tools/py/bbtools/rleaccel_rec.py</code> (runs crossed in one step, cycle jumps used only after a symbolic proof of the one-cycle rule, proofs that may apply earlier rules, one-cycle Collatz rules for residue classes, exact step counts), driven by the best-mode driver <code>tools/py/bbtools/rleaccel_auto.py</code>: every setting (block size, back window, motif tape, rule options) starts from blank tape and the better half goes on each round; when the winner stalls, its tape is converted to every other setting and they race again. Each conversion is checked cell for cell against the tape it replaces, and leaves the step count unchanged. Schedule: blocks of 2 with a back symbol from the start. It runs 28,621,000 macro steps from blank tape without a halt, in 86 seconds. That is more than 5.95&middot;10<sup>1,050</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.",
@@ -166,6 +172,11 @@
     "level": "trusted",
     "value": "5.95&middot;10<sup>1,050</sup> steps",
     "text": "No halt in the run-length accelerator (proved cycle jumps, best-mode driver: every block size, back window, motif tape and rule option tried, switched when the run stalls)."
+   },
+   {
+    "level": "kernel",
+    "value": "10<sup>5,082</sup> steps",
+    "text": "No halt, checked by Lean&rsquo;s kernel alone."
    },
    {
     "level": "kernel",
@@ -245,6 +256,6 @@
    }
   ]
  },
- "summary": "At the left end the tape is 1^n (01)^k 111; the next left-end state is an explicit map on (state, n, k): doubling n at the cost of (n+5)/2 pairs, draining pairs into ones. Lean proves the map and that it halts iff the orbit of D(3,0) reaches n odd, k = 1 (a doubling in D leaving one pair, 2k = n+7). Lean: no halt in the first 10<sup>269,000</sup> steps (375,000 epochs).",
+ "summary": "At the left end the tape is 1^n (01)^k 111; the next left-end state is an explicit map on (state, n, k): doubling n at the cost of (n+5)/2 pairs, draining pairs into ones. Lean proves the map and that it halts iff the orbit of D(3,0) reaches n odd, k = 1 (a doubling in D leaving one pair, 2k = n+7). Lean: no halt in the first 10<sup>269,000</sup> steps (375,000 epochs). Lean's kernel alone: no halt in the first 10^5082 steps.",
  "decision": "open"
 }

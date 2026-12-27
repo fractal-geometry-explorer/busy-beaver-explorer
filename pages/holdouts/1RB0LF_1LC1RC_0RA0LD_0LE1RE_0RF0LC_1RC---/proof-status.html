@@ -84,7 +84,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.</p>
     <p><p>Both ends of the tape grow logarithmically. The left end is a long run of <code>10</code> after a few 0s (24 copies at step 556,283,168, 25 at step 1,678,517,170). The right end is a run of <code>110</code> (15 copies at step 1.8·10<sup>9</sup>). In between lies a word of short digits (<code>10</code>, <code>110</code>, <code>1110</code>) in no fixed order that changes at each pass, like the digits of a counter, and decides when the head next reaches the left end. It is the same kind of machine as <a href="../1RB---_1LC1RF_0LE0RD_0RB0LC_1RD0LD_0RC0RA/explainer.html">1RB---_1LC1RF_0LE0RD_0RB0LC_1RD0LD_0RC0RA</a>. No exact rule for the middle has been found.</p></p>
-    <p class="asof">Status as of 28 November 2026.</p>
+    <p class="asof">Status as of 27 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
@@ -159,6 +159,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>Lean proves, on the generated table of this machine, that every token rule of the twin (words <code>L = 1010</code>, <code>O = 000</code>, <code>I = 100</code>, defects <code>10</code>, <code>1</code>, <code>0</code>) is a run of this machine from five entry forms: B after <code>1 0</code> computes A, C after <code>1 0</code> or <code>1 1</code> computes Ê, B after <code>0 0</code> or C after <code>1 0</code> on <code>0 W</code> computes E0, each for any tape further left (<code>sound</code>, 25 generated runs). One round: in E on <code>0 0 0 1 0 S</code> the machine reaches E two cells further left on <code>0 0 0 1 0 1 0 A(S)</code> (<code>round_run</code>), and from blank tape it is there with S empty after 4 steps (<code>start</code>). From blank tape it is at the start of round 9 (E on <code>0 0 0 1 0 x a9</code>) at step 7,834 (<code>round9</code>, kernel evaluation). With the twin's one-defect theorem and its fuel <code>nx</code>: if every round from 9 on has <code>nx W ≤ 1</code> on its tape <code>x W</code>, this machine never halts from blank tape (<code>nonhalt_of_need</code>, the twin's hypothesis word for word). A first version, <code>nonhalt_of_clean</code>, assumed every defect dies from round 0; that is false (round 2's defect survives), so it was vacuous and is removed. Only <code>propext</code> and <code>Quot.sound</code>.</p>
         <p class="where"><code>lean/Link.lean</code> (written by <code>py/linkgen.py</code>), with <code>lean/Tokens.lean</code> and <code>lean/Total.lean</code> and <code>lean/Need.lean</code> of the twin</p>
       </div>
+      <div class="card">
+        <h3>A round as a program</h3>
+        <p>A round is worked out in one pass over the tape, with the number of visits that arrive at a word carried along: a doubler doubles it, a digit halves it, and the travelling defect has a few rules of its own. Whole blocks of doublers or digits are handled at once. Lean proves that whatever this program returns is the tape after the round, and that the round takes at least as many steps as the largest number of visits it saw (<code>run_sound</code>, <code>far_sound</code>, <code>still_running</code>).</p>
+        <p class="where">the twin's <code>lean/Program.lean</code>, and <code>lean/FarLink.lean</code> (written by <code>py/farlink.py</code>)</p>
+      </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
     <div class="cards">
@@ -168,9 +173,9 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>blank_runs_native</code>, <code>lean/Blank.lean</code></p>
       </div>
       <div class="card">
-        <h3>No halt in the first 10<sup>132</sup> steps</h3>
-        <p>A run that remembers what the head does in each part of the tape it has met before. The tape is a tree of blocks of 8 cells, so counters inside counters are crossed one digit at a time. Every remembered run carries its proof, and the theorem holds for any machine. Evaluated by compiled code. It says nothing about later steps.</p>
-        <p class="where"><code>tools/lean/far/Runs.lean</code>, <code>tools/lean/TM/Memo.lean</code></p>
+        <h3>No halt in the first 10<sup>11,000</sup> steps</h3>
+        <p>The program runs the 20,000 rounds from round 9 on in about four minutes of compiled code, and Lean concludes that the machine is still running after 10<sup>11,000</sup> steps (<code>runs_far</code>). In every one of these rounds the defect got a visit wherever it needed one. The longer computed run of 500,000 rounds is not proved in Lean. This is a bound, not a proof that the machine never halts.</p>
+        <p class="where"><code>lean/Far.lean</code>, <code>lean/check_big.sh</code></p>
       </div>
     </div>
     <h3><span class="tag t-comp">trusted</span> Computed, not proved</h3>
@@ -279,6 +284,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <h2 id="h-check">Check it yourself</h2>
     <pre><code>. /etc/profile.d/lean.sh      # after scripts/setup-lean.sh
 holdouts/1RB0LF_1LC1RC_0RA0LD_0LE1RE_0RF0LC_1RC---/lean/check.sh
+holdouts/1RB0LF_1LC1RC_0RA0LD_0LE1RE_0RF0LC_1RC---/lean/check_big.sh   # 20,000 rounds in compiled code (4 minutes)
 gcc -O2 -o tmrun tools/c/tmrun.c &amp;&amp; ./tmrun 1RB0LF_1LC1RC_0RA0LD_0LE1RE_0RF0LC_1RC--- 20000000000
 gcc -O2 -o ctxcount holdouts/1RB---_1LC1RF_0LE0RD_0RB0LC_1RD0LD_0RC0RA/c/ctxcount.c &amp;&amp; ./ctxcount 1RB0LF_1LC1RC_0RA0LD_0LE1RE_0RF0LC_1RC--- 1e9 C 3 -1</code></pre>
   </section>
