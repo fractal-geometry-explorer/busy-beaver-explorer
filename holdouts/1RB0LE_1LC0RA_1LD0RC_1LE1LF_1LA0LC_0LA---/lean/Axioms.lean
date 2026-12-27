@@ -1,4 +1,5 @@
 import Macro
+import FourOnes
 
 /-! What the main theorems rest on: only `propext`, `Classical.choice`, `Quot.sound` (no `native_decide`). -/
 
@@ -17,3 +18,6 @@ import Macro
 #print axioms H122192.mid0_d
 #print axioms H122192.mid0_b
 #print axioms H122192.merge_b
+#print axioms H122192.sweep_returns_any
+#print axioms H122192.sweep_returns_two
+#print axioms H122192.halt_four_ones

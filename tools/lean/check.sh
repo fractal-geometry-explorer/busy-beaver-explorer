@@ -104,6 +104,11 @@ build "$HERE" TM/Tiling.lean
 # TM.Untouched (machines that can only halt on untouched tape) is imported directly too.
 echo "== tools/lean/TM/Untouched.lean"
 build "$HERE" TM/Untouched.lean
+# TM.OneSweep (from any tape, back to one end before a halt) and TM.FourOnes (its use for one table) are imported directly too.
+for f in OneSweep FourOnes; do
+  echo "== tools/lean/TM/$f.lean"
+  build "$HERE" "TM/$f.lean"
+done
 # TM.Multiplier (two odometers whose digits multiply, with jumps) is imported directly too.
 echo "== tools/lean/TM/Multiplier.lean"
 build "$HERE" TM/Multiplier.lean

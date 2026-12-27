@@ -10,21 +10,21 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 24 November 2026.",
+ "asof": "Status as of 27 December 2026.",
  "verdict": [
-  "<b>The question is open.</b> The machine is a macro machine on lists of numbers: the tape at the left end is <code>A&gt;1 (10)^N sep (10)^w1 sep &hellip; (10)^wk sep W</code>, and one sweep takes the fuel N to N&minus;2 and rewrites the start of W by one of a dozen local rules. Lean (kernel) proves such a sweep, with the done blocks w1&hellip;wk arbitrary (any number, any values &ge; 2), for the window rules that carry the run; the machine has no halting move inside them. The full list of rules (<code>py/mac14.py</code>) is checked against the machine for 2&middot;10<sup>7</sup> steps sweep by sweep and at all 33 refills up to 10<sup>10</sup> steps, and runs 187,450 sweeps without meeting a case it does not cover. Not proved: the rare fuel-1 sweep and windows with small values, and above all that the run never leaves the rules."
+  "<b>The question is open.</b> The machine is a macro machine on lists of numbers: the tape at the left end is <code>A&gt;1 (10)^N sep (10)^w1 sep &hellip; (10)^wk sep W</code>, and one sweep takes the fuel N to N&minus;2 and rewrites the start of W by one of a dozen local rules. Lean (kernel) proves such a sweep, with the done blocks w1&hellip;wk arbitrary (any number, any values &ge; 2), for the window rules that carry the run; the machine has no halting move inside them. The full list of rules (<code>py/mac14.py</code>) is checked against the machine for 2&middot;10<sup>7</sup> steps sweep by sweep and at all 33 refills up to 10<sup>10</sup> steps, and runs 187,450 sweeps without meeting a case it does not cover. Lean also proves that the machine can halt only in a sweep that starts with four 1s in a row on the tape. The run does meet four in a row, rarely, and so far always harmlessly. Not proved: the rare fuel-1 sweep and windows with small values, and above all that the run never leaves the rules."
  ],
  "halting_odds": {
-  "asof": "8 December 2026",
+  "asof": "27 December 2026",
   "log10_p_ever": null,
-  "p_ever": "about 0 for structural reasons (not proved)",
+  "p_ever": "small (not estimated)",
   "p_hunt": "negligible",
   "outlook": "unlikely",
   "route": "proof",
   "target": "regular",
-  "model": "A deterministic counter with fuel on a list of blocks; none of the proved window rules has a halting move, and the block-list map ran 10^2708 sweeps without leaving its rules once six rarer rules were added.",
-  "proof": "The decoded run has no random element: the halting configuration is excluded by the shape of the run, so a proof needs the shape as an invariant (a closed set or an induction on the decoded rules).",
-  "basis": "status claims 'The window rules', '187,450 sweeps inside the rules' and '10^2708 sweeps of the block-list map'",
+  "model": "A deterministic counter with fuel on a list of blocks; none of the proved window rules has a halting move, and the block-list map ran 10^2708 sweeps without leaving its rules once six rarer rules were added. A halt needs four 1s in a row on the tape (proved); unless the fuel is 1 they must stand behind two 0s. The run meets four in a row twice in its first 4,800 refills, never behind two 0s.",
+  "proof": "Every halt goes through a tape with four 1s in a row, behind two 0s unless the fuel is 1 (Lean). A proof needs an invariant of this run that rules such tapes out; it is not true from every starting tape.",
+  "basis": "status claims 'A halt needs four 1s in a row', '10^2708 sweeps of the block-list map' and 'Four 1s in a row are rare and so far harmless'",
   "confidence": "medium"
  },
  "claims": [
@@ -51,6 +51,12 @@
    "title": "The window rules",
    "text": "With fuel &ge; 3 and any done blocks: the pair rule <code>x s y &rarr; x+4 s&#773; y&minus;1</code> (<code>pair_dot</code>, <code>pair_bang</code>), <code>append</code>, <code>p1_bd</code>, <code>p1_bb</code>, <code>p1_db</code>, <code>p1_dd</code> (two blocks merge), <code>merge</code>, <code>end_db</code>, <code>next</code>, <code>end_b</code>, <code>restart2</code>, and the rarer <code>mid_db</code>, <code>merge_b</code>, <code>mid0_d</code>, <code>mid0_b</code>; and the pair rule on the fuel block itself (<code>own_dot</code>, <code>own_bang</code>, with step counts).",
    "where": "<code>lean/Macro.lean</code>"
+  },
+  {
+   "level": "kernel",
+   "title": "A halt needs four 1s in a row",
+   "text": "From the left end (state A on a 1, blank tape to the left) of any tape, the machine comes back to the left end before it can halt if the tape has no four 1s in a row, and also if the fuel is not 1 and no four 1s stand behind two 0s. So if the run from blank tape halts, then at its last visit of the left end the tape has four 1s in a row, and either the fuel is 1 or the four 1s stand behind two 0s. The proof is two closed sets of 7,226 and 6,258 local situations, checked by the kernel; it covers every tape, not only lists of blocks.",
+   "where": "<code>sweep_returns_any</code>, <code>sweep_returns_two</code>, <code>halt_four_ones</code>, <code>lean/FourOnes.lean</code>, <code>tools/lean/TM/FourOnes.lean</code>, <code>tools/lean/TM/OneSweep.lean</code>, <code>tools/foursweep/gen_four_ones.py</code>"
   },
   {
    "level": "kernel",
@@ -89,6 +95,12 @@
    "where": "<code>py/blockmap.py</code>, <code>py/run_far.py</code>, <code>data/run_far_20261124.txt</code>"
   },
   {
+   "level": "trusted",
+   "title": "Four 1s in a row are rare and so far harmless",
+   "text": "In the first 4,800 refills (10<sup>264</sup> sweeps) the window has four 1s in a row twice, both times as <code>10 ! 0 ! 0 ! 1 . 2</code>, where they do not stand behind two 0s, and which returns normally. In 180 random lists of blocks, up to 1,500 refills each, it happens at 61 visits, always in that shape, and no list halts. Of all 8,388,608 tapes of 23 cells, 18,461 halt in the first sweep, all with four 1s in a row, and all but 130 with them behind two 0s; those 130 have fuel 1.",
+   "where": "<code>py/four_ones.py</code>, <code>c/all_tapes.cpp</code>"
+  },
+  {
    "level": "heuristic",
    "title": "Growth shape: fixed/sqrt",
    "text": "Left of the start, the visited part of the tape grows like the square root of the step count, the signature of a head sweeping back and forth across the whole tape and adding a cell or a few at the end of each sweep (a <em>bouncer</em>-like shape) (fitted exponent 0.498). Right of the start it stopped growing in the second half of the run (bounded so far, or growing so slowly that no record fell in the last half).",
@@ -103,7 +115,7 @@
   {
    "level": "open",
    "title": "Does it halt from blank tape?",
-   "text": "Not known. A proof would need an invariant on the lists that the macro rules preserve (so that no window ever falls outside them), plus Lean proofs of the remaining cases: the sweep with fuel 1 (two rules in one visit), the windows with small values, and the rules on the fuel block other than the pair rule. The block-list map ran 10<sup>2708</sup> sweeps without a gap once six rarer rules were added, but rare new windows may keep appearing.",
+   "text": "Not known. A halt needs four 1s in a row on the tape (proved), behind two 0s unless the fuel is 1. The run meets four in a row, but so far never behind two 0s in its window; what is missing is a proof that this stays so. A proof would need an invariant on the lists that the macro rules preserve (so that no window ever falls outside them), plus Lean proofs of the remaining cases: the sweep with fuel 1 (two rules in one visit), the windows with small values, and the rules on the fuel block other than the pair rule. The block-list map ran 10<sup>2708</sup> sweeps without a gap once six rarer rules were added, but rare new windows may keep appearing.",
    "where": ""
   },
   {
@@ -121,7 +133,9 @@
   "gcc -O2 -o r14 holdouts/1RB0LE_1LC0RA_1LD0RC_1LE1LF_1LA0LC_0LA---/py/r14.c && ./r14 1e10 100000 > r14.txt && python3 holdouts/1RB0LE_1LC0RA_1LD0RC_1LE1LF_1LA0LC_0LA---/py/cmp.py r14.txt",
   "python3 holdouts/1RB0LE_1LC0RA_1LD0RC_1LE1LF_1LA0LC_0LA---/py/far.py 1e12 300 600",
   "python3 holdouts/1RB0LE_1LC0RA_1LD0RC_1LE1LF_1LA0LC_0LA---/py/check_rules.py 3000 1 mid; python3 holdouts/1RB0LE_1LC0RA_1LD0RC_1LE1LF_1LA0LC_0LA---/py/check_jump.py 112",
-  "python3 holdouts/1RB0LE_1LC0RA_1LD0RC_1LE1LF_1LA0LC_0LA---/py/run_far.py 3000 500      # 50 minutes, to 10^2708 sweeps"
+  "python3 holdouts/1RB0LE_1LC0RA_1LD0RC_1LE1LF_1LA0LC_0LA---/py/run_far.py 3000 500      # 50 minutes, to 10^2708 sweeps",
+  "python3 tools/foursweep/gen_four_ones.py 1RB0LE_1LC0RA_1LD0RC_1LE1LF_1LA0LC_0LA---      # rewrites lean/FourOnes.lean",
+  "python3 holdouts/1RB0LE_1LC0RA_1LD0RC_1LE1LF_1LA0LC_0LA---/py/four_ones.py run 4800; g++ -O2 -fopenmp -o all_tapes holdouts/1RB0LE_1LC0RA_1LD0RC_1LE1LF_1LA0LC_0LA---/c/all_tapes.cpp && ./all_tapes 23"
  ],
  "explainer": {
   "lede": "Nobody knows. The tape turns out to be a list of numbers, written as blocks of 10s, with a fuel counter at the left end. Each sweep of the head spends 2 units of fuel and does one small piece of arithmetic at the first unfinished block; when the fuel runs out, a finished block becomes the new fuel. Lean proves the sweep exactly; the rules have run 187,450 sweeps without a gap.",
@@ -130,6 +144,11 @@
     "level": "kernel",
     "value": "one sweep",
     "text": "Exact, for any list of done blocks and 12 window rules (Lean)."
+   },
+   {
+    "level": "kernel",
+    "value": "four 1s",
+    "text": "The machine can halt only in a sweep that starts with four 1s in a row on the tape (Lean, for every tape)."
    },
    {
     "level": "trusted",
@@ -227,13 +246,24 @@
     ]
    },
    {
+    "id": "four",
+    "eyebrow": "27 December 2026",
+    "heading": "A halt needs four 1s in a row",
+    "html": [
+     "<p>Lean now proves what a halt needs, for <b>every</b> tape. Put the head at the left end, in state A on a 1, with blank tape to its left. If the tape has no four 1s in a row, the machine comes back to the left end before it can halt. The same is true if every <code>1111</code> has something other than two 0s before it, unless the fuel is exactly 1. So the machine can halt only from a tape with <code>001111</code> on it, or in the rare sweep with fuel 1 (<code>halt_four_ones</code>). The proof lists every local situation such a sweep can meet, 6 cells to the left of the head and 7 to the right, and none of them is the halting move.</p>",
+     "<p>The run does meet four 1s in a row, but so far not behind two 0s. In its first 4,800 refills (10<sup>264</sup> sweeps) the window has them twice, at about sweep 10<sup>203</sup> and sweep 10<sup>256</sup>:</p>",
+     "<div style=\"overflow-x:auto\"><table class=\"tbl\"><thead><tr><th>window</th><th>cells</th><th>what happens</th></tr></thead><tbody><tr><td><code>x ! 0 ! 0 ! 1 . 2</code></td><td><code>&hellip;10 1111 0 0 1010&hellip;</code></td><td>met twice by the run; comes back normally</td></tr><tr><td><code>x . 0 ! 0 ! 0 ! 1 . 1 . 0 ! 1 .</code></td><td><code>&hellip;10 0 1111 0 0 10 01100&hellip;</code></td><td>halts; not met so far</td></tr></tbody></table></div>",
+     "<p>In 180 other lists of blocks, chosen at random and run for up to 1,500 refills each, four in a row turned up at 61 visits, always in the first shape. Nobody has a proof that the second shape cannot appear in this run. A computer search for a finite list of allowed local shapes did not settle it.</p>"
+    ]
+   },
+   {
     "id": "proved",
     "eyebrow": "Status",
     "heading": "What is proved and what is missing",
     "html": [
      "<p><b>Lean, kernel</b>: the cell pieces of a sweep (<code>lean/Rules.lean</code>, written by <code>bbtools.symtm</code>), one whole sweep for any done blocks and the window rules above, including three of the five rarer ones (<code>lean/Macro.lean</code>).</p>",
      "<p><b>Computed</b>: the full macro machine (<code>py/mac14.py</code>) checked against the machine sweep by sweep for 2&middot;10<sup>7</sup> steps and at every refill up to 10<sup>10</sup>; 187,450 sweeps without leaving its rules.</p>",
-     "<p><b>Missing</b>: the fuel-1 sweep, small-value windows, the two folding windows and the other fuel-block rules in Lean; a statement that puts all rules together as one map on lists; and an invariant showing the lists always stay inside the rules. Halting would need a window outside every rule; inside the rules proved in Lean the machine never reaches the halting move F1.</p>"
+     "<p><b>Missing</b>: the fuel-1 sweep, small-value windows, the two folding windows and the other fuel-block rules in Lean; a statement that puts all rules together as one map on lists; and an invariant showing the lists always stay inside the rules. Halting would need a window outside every rule; inside the rules proved in Lean the machine never reaches the halting move F1. Such a window must contain four 1s in a row, as shown above.</p>"
     ]
    },
    {

@@ -153,6 +153,24 @@ Closed-tape-language searches do not close: `tools/c/ngramcps.c` up to width 16 
 history) ends UNKNOWN or at its limit, and a run-length version of the same idea reaches a halt as soon as block
 sizes are forgotten, as it must, given `lean/Escape.lean`.
 
+## What a halt needs: four 1s in a row (27 December 2026)
+
+**Proved** (Lean, kernel only, `halt_four_ones` in `lean/FourOnes.lean`; axioms `propext`, `Classical.choice`, `Quot.sound`).
+Look at the tape whenever the head is at the right end: state C on a 1, blank tape to the right. If the run from blank tape
+halts, then at its last such visit the tape, read from the head to the left, has four 1s in a row, and either
+- those four 1s come right after two 0s (`001111` read to the left, so `111100` on the tape; or `01111` right behind the head), or
+- the tape begins with exactly one `10` read to the left (rare).
+
+The argument holds for every tape, not only for those of the known form: from any other tape the machine comes back to the
+right end before it can halt. It is the theorem of [`1RB0LE_1LC0RA_1LD0RC_1LE1LF_1LA0LC_0LA---`](../1RB0LE_1LC0RA_1LD0RC_1LE1LF_1LA0LC_0LA---/README.md#what-a-halt-needs-four-1s-in-a-row-27-december-2026),
+which has the same table in a mirror, started in another state. The certificates here have 7,215 and 6,258 local situations.
+
+**What this says about the triple.** Three cursor cells `1 1 1` after an `a = 01` are `01111` on the tape. A cursor that arrives
+as a 0 right of them makes `1111 0 01`, which is of exactly this kind; one that arrives as a 1 does not. So the halting shape
+described above is not just the one that was found: every halt goes through a `111100`, except perhaps from a tape that ends in a
+single `01`. **Not proved:** that the run never builds one. In its first 8*10^9 steps the run has no four 1s in a row at any of
+its 129,718 visits of the right end in state C (`c/ends.c`).
+
 ## Which queues lead to a halt
 
 A triple that a birth leaves standing is not yet a halt. Two more things decide it: the cells left of the triple,
