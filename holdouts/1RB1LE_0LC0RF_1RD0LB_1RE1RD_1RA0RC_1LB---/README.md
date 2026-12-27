@@ -509,7 +509,12 @@ with about 10^6 letters, and the right end that is run cell by cell never has mo
 gives the same run in Python). The same files, written by `py/endrun.py write`, are in the folders of
 1RB1LE_0LC0RF_1RD0LB_1RE1RD_1RA0RC_1LB--- and 1RB0LE_1RC0RE_1RD0RA_1RE1LC_0LA0RF_1LE---, and also of
 1RB1RA_1RC0RE_1RD1LB_0LE0RF_1RA0LD_1LD--- (step sum 4,922,632,427,510) and 1RB0RD_1RC0RE_1RD1LB_0LE0RF_1RA0LD_1LD---
-(4,919,420,735,426), whose right end run cell by cell reaches 71 cells. For the second,
+(4,919,420,735,426), whose right end run cell by cell reaches 71 cells. The two mirrored machines 1RB---_0RC0LA_1LD0RB_1LE0LB_1LF0LC_1LB1RE and
+1RB---_0RC0LA_1LD0RB_1LE1LD_1LF0LC_1LB1RE get it through their mirror: their run is the run of the table of
+1RB0RD_1RC0RE_1RD1LB_0LE0RF_1RA0LD_1LD--- (1RB1RA_1RC0RE_1RD1LB_0LE0RF_1RA0LD_1LD---) started in F, so `py/endreduce.py write` and
+`py/endrun.py write` write `EndReduce.lean` and `EndRun.lean` for that start into their copy folders `lean/P<id>/`, and
+their `lean/BoundRun.lean` carries the run of 10^6 round trips back through the mirror (step sums 4,914,828,324,724 and
+4,916,235,846,676). For the second,
 `py/endreduce.py write` now writes its `lean/EndReduce.lean` too (states C, D, E, exit state A).
 
 The jump over 2^k round trips that took the trusted run to 3·10^21 steps is not in Lean. It would need the identity

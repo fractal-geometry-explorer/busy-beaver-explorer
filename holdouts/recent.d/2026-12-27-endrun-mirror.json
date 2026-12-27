@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "bound",
+ "title": "Whole round trips through the mirror for the two mirrored XOR sweepers, no halt in 4.9·10^12 steps",
+ "text": "1RB---_0RC0LA_1LD0RB_1LE0LB_1LF0LC_1LB1RE and 1RB---_0RC0LA_1LD0RB_1LE1LD_1LF0LC_1LB1RE run, seen in a mirror, the tables of two XOR sweepers started in another state. Their end reduction is now written for that start, and the round-trip simulator proved sound in Lean runs on it. A million round trips, carried back through the mirror, give no halt in the first 4.9·10^12 steps for both, up from 10^7 in Lean. Both machines stay open.",
+ "rests": "Lean with native_decide (run_long in lean/BoundRun.lean; go_sound in lean/P<id>/EndRun.lean and the mirror in lean/XorMirror.lean, kernel)",
+ "machines": [
+  "1RB---_0RC0LA_1LD0RB_1LE0LB_1LF0LC_1LB1RE",
+  "1RB---_0RC0LA_1LD0RB_1LE1LD_1LF0LC_1LB1RE"
+ ]
+}
