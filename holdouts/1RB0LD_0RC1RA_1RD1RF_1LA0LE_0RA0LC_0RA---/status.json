@@ -221,6 +221,12 @@
    "where": "<code>lean/Code.lean</code> in the folder of <code>1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RD---_0RC0LA</code>, <code>core_code</code>, <code>code_epoch</code>, <code>tau_stretch</code>"
   },
   {
+   "level": "kernel",
+   "title": "What the counter can still take is bounded from below, almost exactly",
+   "text": "A table of 598 far ends and one constant for every other group give a number that falls by at most one with every pass and is at most 0 at an overflow. Unlike the earlier bound it loses nothing at a <code>3.3</code>. A sharper certificate that the old tape is used up in time follows. In rounds 4 to 13 of both starts, with shortened tapes, the bound stays above 0.27 times 2 to the size (by script). Open: how often a cluster ends in <code>3.3</code>, the one pattern that works against the race.",
+   "where": "<code>lean/Lower.lean</code>, <code>lean/FarCert.lean</code>, <code>py/far_table.py</code> in the folder of <code>1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RD---_0RC0LA</code>"
+  },
+  {
    "level": "trusted",
    "title": "The certificate holds in later epochs, as far as the tape was kept",
    "text": "Both starts were followed for 20 to 28 epochs, with each overflow word cut to its first 60, 100 or 160 tokens. The old tape was used up every time, and in every epoch the certificate holds at some pass up to the cut. It can fail in the last run of W's, which grows without bound only because the tokens behind it were cut off. Cut tapes are not the real ones, so it is still open whether the certificate holds in every real epoch.",
