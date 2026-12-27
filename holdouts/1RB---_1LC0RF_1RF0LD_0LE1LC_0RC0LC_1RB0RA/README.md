@@ -136,6 +136,23 @@ exceptions, all in the last block), but they take 10, 31, 89, 253 and 746 values
 digits of the counter are not single residues: a block's residue follows a cycle of 12 visits that also moves its neighbours.
 The base-3 digits have to be read off the positions of the borders, and that encoding is not found.
 
+## The digits are the borders (27 December 2026)
+
+Measured with the call rules (`py/digits.py`, visits 2,000 to 8,000 of the right end, every second visit). Number the borders (two
+equal neighbouring cells) from the head and take each one's distance from the head mod 4. Border k repeats with period exactly 3^k
+visits for k = 1 to 8 (checked to 30,000 visits). Within the period it holds one position for 3^(k-1) visits, a second one for the
+next 3^(k-1), and in the third stretch it flickers between two values in the rhythm of the borders before it:
+
+    border 1:  2 1 0
+    border 2:  1 1 1  0 2 2  3 3 3
+    border 3:  2 (9 times)  0 (9 times)  3 1 1 1 3 3 3 1 1
+
+So the counter is an odometer whose k-th digit is the position of the k-th border. This fits the three positions of `border_4`,
+`border_1` and `border_3` in `lean/Recursion.lean`: two calls turn back at a border and the third passes and works on the next
+one; the flicker is the third stretch, where calls pass. The mod-4 residues of the blocks (previous section) mix neighbouring
+digits, which is why they looked irregular. What a proof needs is that the three calls of a pass act on the deeper borders as one
+step of the next digit. That is not yet shown.
+
 ## Deciders tried (F11, 13 November 2026)
 
 None closes. Each reaches a halting configuration in its abstraction, which says nothing about halting.
