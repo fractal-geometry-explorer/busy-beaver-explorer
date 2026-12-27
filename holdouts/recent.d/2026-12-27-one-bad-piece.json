@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "progress",
+ "title": "In a pair-list machine, one bad piece never splits",
+ "text": "For 1RB1RE_1LC0RA_---1LD_1LA0LF_0LB0LC_1RB0LB an exhaustive check shows that a single bad piece in the bulk stays at most one bad piece per round, and survives only as (2, 1) or (8, 1); the dangerous (8, 1) pieces of the run are, all but two, the second form of a (2, 1) left by a turn.",
+ "rests": "trusted computation (exhaustive, Python) and the run (C)",
+ "machines": [
+  "1RB1RE_1LC0RA_---1LD_1LA0LF_0LB0LC_1RB0LB"
+ ]
+}

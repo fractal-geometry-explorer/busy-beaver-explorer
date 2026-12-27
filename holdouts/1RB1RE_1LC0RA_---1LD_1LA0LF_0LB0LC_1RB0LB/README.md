@@ -263,6 +263,38 @@ gcc -O2 -o /tmp/turnex holdouts/1RB1RE_1LC0RA_---1LD_1LA0LF_0LB0LC_1RB0LB/c/turn
 python3 holdouts/1RB1RE_1LC0RA_---1LD_1LA0LF_0LB0LC_1RB0LB/py/arrivalreach.py < /tmp/arrivals.txt
 ```
 
+## How the turns make (8, 1) (27 December 2026)
+
+The previous section found that every halt needs an (8, 1) close to an ending in state E. This section asks where the (8, 1) come from.
+
+**One bad piece stays one bad piece (exhaustive).** `py/defects.py` uses the automaton of `py/bulkinv.py`, with `a` kept exactly below 16. The list of pieces in I0 may now also contain one given bad piece. The program explores every such list and every starting state of the rightward sweep. After the first 2 pieces, one round can finish only these bad pieces:
+
+| bad piece in the list | bad pieces one round can make | most on one list |
+|---|---|---|
+| (2, 1) | (2, 1), (8, 1), (8, 4), (12, 4) | 1 |
+| (8, 1) | (2, 1), (8, 1), (12, 4) | 1 |
+| (6, 1), (10, 1), (12, 1) | (2, 1), (8, 1), (8, 4), (12, 4) | 1 |
+| (2, 2), (6, 2), (8, 2), (12, 2) | (2, 1), (6, 4) | 1 |
+| (4, 2), and (a, 4) for a = 2, 4, 6, 8, 12 | none | 0 |
+
+So a bad piece never splits in two. A piece with k = 4 is always gone after one round. A bad piece survives only as (2, 1) or (8, 1), and the only way to an (8, 1) is through a (2, 1) or (8, 1), or through (6, 1), (10, 1) or (12, 1), which the run does not make. `python3 py/defects.py validate` compares the table with `left_sweep` and `right_sweep` on 2,000 random lists for each bad piece, and finds no bad piece outside the table. On the machine itself (`c/heal.c`, one (2, 1) among 99 good pieces, 2,000 tapes), one round leaves nothing in 69%, a (2, 1) in 17% and an (8, 1) in 13%.
+
+**In the run.** `c/origin81.c` follows the 34 pieces (8, 1) of the completed rightward sweeps to 10^10 steps:
+- 32 were a (2, 1) in the round before, 30 of them within 3 pieces of the same place;
+- 1 was an (8, 1) in the round before;
+- 1 had no bad piece in the round before, so that turn made it directly.
+
+So the (8, 1) are almost all second forms of the (2, 1) that the turns leave near the end, as the table predicts.
+
+**What a proof would now need.**
+1. The turns leave only bad pieces of the kinds in the table, and a bounded number of them.
+2. When an arrival in state E comes, a (2, 1) that has become (8, 1) is never in plain reach of the ending, or behind just one stopper in a halting way.
+
+```sh
+python3 holdouts/1RB1RE_1LC0RA_---1LD_1LA0LF_0LB0LC_1RB0LB/py/defects.py && python3 holdouts/1RB1RE_1LC0RA_---1LD_1LA0LF_0LB0LC_1RB0LB/py/defects.py validate   # 10 s
+gcc -O2 -o /tmp/origin81 holdouts/1RB1RE_1LC0RA_---1LD_1LA0LF_0LB0LC_1RB0LB/c/origin81.c && /tmp/origin81 10000000000   # 1 min
+```
+
 ## First look
 
 Growth class **sqrt/sqrt** (left: sqrt, exponent 0.501; right: sqrt,
