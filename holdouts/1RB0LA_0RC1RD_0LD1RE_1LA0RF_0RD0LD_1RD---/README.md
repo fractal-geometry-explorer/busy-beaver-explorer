@@ -56,6 +56,10 @@ outcomes are more varied (`(00101)^2 …`, `(0010100)^2 …`); those are the nex
 **Twin.** Mirroring and renaming the states (A→B, B→C, C→D, D→A) gives `1RB0LF_1LC0RB_0LD1LA_0RA1LE_0LA0RA_1LA---` (group G02): the same
 machine started in another state; these rules hold there in mirror image.
 
+The twin's README has the most promising line for both (24 to 27 December 2026): a halt needs one run length to use up
+another, and inequalities on three neighbouring groups of runs look enough to rule that out when constants are ignored.
+Not proved.
+
 ## What is proved
 
 | level | result | where |

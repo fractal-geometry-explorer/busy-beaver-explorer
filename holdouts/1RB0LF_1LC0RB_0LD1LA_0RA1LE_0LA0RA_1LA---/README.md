@@ -153,6 +153,21 @@ Open.
   group on the left as well does not lower it either.
   What helped: starting from d >= 1.5 V instead of d >= V, minimising the largest error instead of the sum, and
   replacing the inequalities a critical check uses by their combination on the whole window.
+- **Whole unwindings instead of single stages: two neighbouring groups are not enough, three look enough** (27 December
+  2026, `py/neighbour_region.py`; computed in floating point, not proved). In the same large-run model, one event is
+  now a whole unwinding (the last group dies, then the one before it, and so on, until one joins the next group or the
+  root is reached). For a group (G, D), the next group (x, c) and the length Y behind both, two inequalities found by
+  hand hold for every group but the root on 98,176 sampled windows at the ends of stages, with 9% and 7% to spare:
+  x + c/2 >= Y and 3D/4 + x/2 >= Y + 7c/8. By hand, the second one survives a join and gives the first one after the
+  next feeding; what keeps it true involves the group before.
+  The program encloses all windows of K neighbouring groups in convex cones and adds the points where an event leaves
+  them. **K = 2**: the cones keep growing at the same rate and after 10 steps contain windows from which a halt is
+  possible. **K = 3**: the growth over 12,000 directions falls from 20 in the first step to at most 3.3 in each of steps
+  5 to 18, and the margin to a halt stays at 0.2 all the time, where 0 would allow one.
+  **What is missing**: the cones for K = 3 did not stop growing, so they are not an invariant yet. A search for slightly
+  larger cones with few faces that are closed exactly reached 4,700 faces with failures of about 0.004 and was stopped.
+  Even a closed set would be a statement on the model only: the constants it ignores matter for the short runs at the
+  right end, where tapes with other short lengths do halt.
 - **The run is the orbit of one integer under a first-return map** (24 December 2026, `py/return_map.py`; trusted,
   same replay and jump heuristic as `py/fast_rounds.py`). The tail of the round start keeps coming back to the
   short tail: 346 of the first 2,000 round starts are `A> 1 (01)^4 1 (01)^N 0 (01)^13`. Such a tape is the single
@@ -217,6 +232,7 @@ gcc -O2 -o nbhd holdouts/1RB0LF_1LC0RB_0LD1LA_0RA1LE_0LA0RA_1LA---/c/nbhd.c && .
 python3 holdouts/1RB0LF_1LC0RB_0LD1LA_0RA1LE_0LA0RA_1LA---/py/sweeps.py table; python3 holdouts/1RB0LF_1LC0RB_0LD1LA_0RA1LE_0LA0RA_1LA---/py/sweeps.py events 2e12   # the transducers; round starts (2 minutes)
 g++ -O2 -o pass_check holdouts/1RB0LF_1LC0RB_0LD1LA_0RA1LE_0LA0RA_1LA---/c/pass_check.cpp && ./pass_check 25; python3 holdouts/1RB0LF_1LC0RB_0LD1LA_0RA1LE_0LA0RA_1LA---/py/margins.py 400 1   # what a halt needs; the adversary test
 python3 holdouts/1RB0LF_1LC0RB_0LD1LA_0RA1LE_0LA0RA_1LA---/py/group_model.py 12   # the large-run model and the opponent (30 seconds)
+python3 holdouts/1RB0LF_1LC0RB_0LD1LA_0RA1LE_0LA0RA_1LA---/py/neighbour_region.py 2 12 60 400; python3 holdouts/1RB0LF_1LC0RB_0LD1LA_0RA1LE_0LA0RA_1LA---/py/neighbour_region.py 3 18 120 150   # cones on 2 and on 3 neighbouring groups (4 and 8 minutes; numpy, scipy)
 python3 holdouts/1RB0LF_1LC0RB_0LD1LA_0RA1LE_0LA0RA_1LA---/py/return_map.py orbit 345; python3 holdouts/1RB0LF_1LC0RB_0LD1LA_0RA1LE_0LA0RA_1LA---/py/return_map.py 8 10008   # the first-return map (4 minutes; 25 minutes on one core)
 python3 holdouts/1RB0LF_1LC0RB_0LD1LA_0RA1LE_0LA0RA_1LA---/py/fast_rounds.py 2000 --tails   # 2,000 rounds and the pieces of the tails (1 minute)
 python3 holdouts/1RB0LF_1LC0RB_0LD1LA_0RA1LE_0LA0RA_1LA---/py/closure_gaps.py   # the closure test; --lean writes lean/Closure.lean

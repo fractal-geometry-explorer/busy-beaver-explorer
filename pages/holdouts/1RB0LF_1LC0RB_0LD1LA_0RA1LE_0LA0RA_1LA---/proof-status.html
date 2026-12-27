@@ -219,6 +219,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>At 10^9 steps the visits to the tape ends follow 31 kinds of change, and the 10 most common cover 100% of them, so the run inside a phase is a short rule table (below). A visit often changes the tape far from the end the head came from (67% of visits change a word in the far half; median 3 words changed, 90th percentile 3): the interior is rewritten all the time, as in a gas of moving defects, not only at the ends. The accelerated run (rleaccel_rec, setting 6b) reached about 10^263 steps. Commonest kinds: L-end visits A→A (10175 times): x0 at N0 → x0 + 3; x1 at N2 → x1 − 2; x2 at N4 → x2 + 1 | L-end visits A→A (10 times): x0 at N0 → x0 + 3; x1 at N4 → x1 + 1, rewriting 1 a^* 0 to 1100 at N1 | L-end visits A→E (10 times): x0 at N2 → x0 + 1; z0 → 2; z1 → y0 − 2, rewriting a^* 1100 to 1 b^* 0 a^* 11 at N0.</p>
         <p class="where"><code>holdouts/1RB0LF_1LC0RB_0LD1LA_0RA1LE_0LA0RA_1LA---/DRAFT_RULES.md</code>, <code>tools/ruledraft/</code></p>
       </div>
+      <div class="card">
+        <h3>Inequalities on three neighbouring groups look enough to rule out a halt in the large-run model</h3>
+        <p>In the model that ignores constants and leaves every parity free, a halt needs one length to use up another. Convex cones around all windows of K neighbouring groups are grown until whole unwindings no longer leave them. For K = 2 they keep growing and allow a halt after 10 steps. For K = 3 the growth falls from 20 in the first step to at most 3.3 in each of steps 5 to 18, and the margin to a halt stays at 0.2 (0 would allow one). The cones did not stop growing completely, the numbers are floating point, and the model ignores the constants that matter for short runs, so this is no proof.</p>
+        <p class="where"><code>py/neighbour_region.py</code></p>
+      </div>
     </div>
     <h3><span class="tag t-open">open</span> Open</h3>
     <div class="cards">
