@@ -2,7 +2,7 @@
  "generated": false,
  "group": "G07",
  "family": "counter with a halving carry wave (Collatz-like)",
- "summary": "A counter whose digits are blocks of 1s: each cycle starts a carry wave that halves the digits it passes while they are odd; proved in Lean that it halts iff a wave reaches the left end carrying 2^t - 1 (halts_iff); no halt for 9&middot;10<sup>52</sup> steps; open (Collatz-like).",
+ "summary": "A counter whose digits are blocks of 1s: each cycle starts a carry wave that halves the digits it passes while they are odd; proved in Lean that it halts iff a wave reaches the left end carrying 2^t - 1 (halts_iff); no halt in the first 10<sup>60</sup> steps; open (Collatz-like).",
  "decision": "open",
  "title": "What is known about 1RB1RC_1LC0LE_1RD1RC_1LB0RA_---0LF_1RD1LF",
  "description": "Proof status of the six-state BB(6) holdout 1RB1RC_1LC0LE_1RD1RC_1LB0RA_---0LF_1RD1LF.",
@@ -15,12 +15,12 @@
  ],
  "asof": "Status as of 5 December 2026.",
  "verdict": [
-  "<b>The question is open, but reduced to arithmetic.</b> Lean proves (kernel) that the machine halts from blank tape exactly when an explicit map on lists of numbers reaches <code>none</code>: when a carry wave arrives at the left end of the tape with the value 1, i.e. when the value carried onto the leftmost digit is of the form 2<sup>t</sup>&minus;1. Iterating the map exactly shows no halt for the first 9&middot;10<sup>52</sup> steps; heuristically the chance of a halt is negligible. <b>Same question as</b> 1RB0LD_1LC1RD_0LE1LA_0RB1RD_---0LF_1RA1LF (group G05): Lean proves (kernel) that it halts iff this map reaches none."
+  "<b>The question is open, but reduced to arithmetic.</b> Lean proves (kernel) that the machine halts from blank tape exactly when an explicit map on lists of numbers reaches <code>none</code>: when a carry wave arrives at the left end of the tape with the value 1, i.e. when the value carried onto the leftmost digit is of the form 2<sup>t</sup>&minus;1. The digits can be settled one by one for all time, which gives no halt in the first 10<sup>60</sup> steps (Lean, <code>native_decide</code>); heuristically the chance of a later halt is about 10<sup>&minus;30</sup>. <b>Same question as</b> 1RB0LD_1LC1RD_0LE1LA_0RB1RD_---0LF_1RA1LF (group G05): Lean proves (kernel) that it halts iff this map reaches none."
  ],
  "halting_odds": {
-  "asof": "6 December 2026",
-  "log10_p_ever": -24,
-  "p_ever": "below 2^-80",
+  "asof": "27 December 2026",
+  "log10_p_ever": -30,
+  "p_ever": "about 10^-30",
   "p_hunt": "negligible",
   "outlook": "negligible",
   "route": "proof",
@@ -73,15 +73,9 @@
    "where": "<code>halts_iff</code>, <code>lean/Wave.lean</code> (pieces in <code>lean/Rules.lean</code>, from <code>py/rules.py</code>)"
   },
   {
-   "level": "trusted",
-   "title": "No halt in the first 9&middot;10<sup>52</sup> steps",
-   "text": "The digit map iterated exactly (Python integers, with the step count of every piece), accelerated by memoizing the effect of the lowest digits until a wave leaves them: 29 visits of the left end, none with the value 1. The map and its step counts were compared with the direct run at every cycle start up to 5&middot;10<sup>7</sup> steps, and the accelerated run with the plain map up to 2&middot;10<sup>6</sup> cycles.",
-   "where": "<code>py/fast.py</code>, <code>py/model.py check</code>"
-  },
-  {
    "level": "heuristic",
    "title": "Almost surely it never halts",
-   "text": "A halt needs the value carried onto the leftmost digit to be 2<sup>t</sup>&minus;1, all ones in binary. These values grow by a few bits per visit of the left end (85 bits by 10<sup>52</sup> steps) and most of them are even; if their bits were random the chance of ever seeing all ones from here on would be below 2<sup>-80</sup>.",
+   "text": "A halt needs the value carried onto the leftmost digit to be 2<sup>t</sup>&minus;1, all ones in binary. These values grow by a few bits per visit of the left end (more than 100 bits by 10<sup>60</sup> steps) and most of them are even; if their bits were random the chance of ever seeing all ones from here on would be about 10<sup>&minus;30</sup>.",
    "where": "<code>py/fast.py</code>"
   },
   {
@@ -95,6 +89,18 @@
    "title": "Same halting question as 1RB0LD_1LC1RD_0LE1LA_0RB1RD_---0LF_1RA1LF (group G05)",
    "text": "<b>One halting question with 1RB0LD_1LC1RD_0LE1LA_0RB1RD_---0LF_1RA1LF and 1RB1RA_1LC0RC_1RE0LD_0RE0LF_1RA---_1RB1LF.</b> Lean proves (kernel only) that 1RB0LD_1LC1RD_0LE1LA_0RB1RD_---0LF_1RA1LF halts from blank tape if and only if the carry-wave map of 1RB1RA_1LC0RC_1RE0LD_0RE0LF_1RA---_1RB1LF reaches <code>none</code> (<code>H141594.halts_iff_iter</code>); the two G07 machines have the same map in their own reductions (<code>halts_iff</code> in their <code>lean/Wave.lean</code>; the copied definitions are checked identical by <code>tools/embed/same_defs.py</code>). So the three machines halt together or not at all. The correspondence: a G07 cycle start is the G05 gap <code>gap 2 ([4, 6, 7, 14] ++ ds) []</code>; 68 macro steps reach the wave; the G05 block at the gap is the G07 wave value plus one, so an odd value passing on is an even block passing on, and the halt at value 1 is the halt at block 1. Found by the embedding screen of 8 December 2026: the tables are 6 to 8 transitions apart, so no table comparison links them. <b>Also in Coq (8 December 2026).</b> <code>Eqv_CarryWave.v</code> and <code>Eqv_CarryWave3.v</code>, built on busycoq (branch BB6 of ccz181078/busycoq, Coq 8.20.1), proves <code>halts tmK c0 &lt;-&gt; iter_halts next [26; 13; 9; 6]</code> for each of the three machines and so <code>CarryWave.eqv12</code> and <code>CarryWave3.eqv13</code>: they halt together; <code>Print Assumptions</code> says closed under the global context. It is a separate proof from the step rules up, not a translation of the Lean files; it decides none of the three. The file is in <code>1RB0LD_1LC1RD_0LE1LA_0RB1RD_---0LF_1RA1LF/coq/</code>; submitted upstream as busycoq pull requests #139 and #140 (8 December 2026). The maintainer merged a shorter version into busycoq BB6 on 9 December 2026 (<a href=\"https://github.com/ccz181078/busycoq/blob/BB6/verify/Eqv_CarryWaveShort.v\"><code>verify/Eqv_CarryWaveShort.v</code></a>, commit <a href=\"https://github.com/ccz181078/busycoq/commit/20f59334d93f682ee02771ae2605949a3a9b5372\">20f5933</a>): one file, one shared frame map for all three machines, theorems <code>CarryWave.eqv12</code> and <code>CarryWave.eqv13</code>.",
    "where": "<code>1RB0LD_1LC1RD_0LE1LA_0RB1RD_---0LF_1RA1LF/lean/SameOrbit.lean</code>, <code>holdouts/EMBEDDING_SCREEN.md</code>, <code>1RB0LD_1LC1RD_0LE1LA_0RB1RD_---0LF_1RA1LF/coq/Eqv_CarryWave.v</code>, <code>1RB0LD_1LC1RD_0LE1LA_0RB1RD_---0LF_1RA1LF/coq/Eqv_CarryWave3.v</code>"
+  },
+  {
+   "level": "kernel",
+   "title": "Halting read off digit by digit; no halt in the first 2<sup>61</sup> steps",
+   "text": "The machine halts from blank tape iff at some digit the first wave to arrive has size 1 (<code>halts_iff_first</code>). What a digit does depends only on the list of waves it gets, and a digit that repeats after some periods of its list is settled for all time (<code>level</code> in <code>tools/lean/TM/CarryWave.lean</code>). The kernel settles the first 26 digits this way, which gives 2<sup>61</sup> steps (<code>kernel_lasts</code>).",
+   "where": "<code>lean/CarryLink.lean</code>, <code>tools/lean/TM/CarryWave.lean</code>"
+  },
+  {
+   "level": "native",
+   "title": "No halt in the first 10<sup>60</sup> steps",
+   "text": "Each digit runs alone on the list of waves it gets from the digit before, and that list is periodic from some place on. So a finite check settles a digit for all time. This is done for the first 70 digits; the digits above are run until the 97th gets its first wave, of size at least 2<sup>101</sup>. No first wave has size 1 before that, and a wave of size a takes at least (a/2&minus;1)<sup>2</sup> steps. Evaluated by <code>native_decide</code> (trusts Lean's compiler).",
+   "where": "<code>lean/CarryLong.lean</code>, <code>long_run</code>; <code>lean/check_long.sh</code>"
   },
   {
    "level": "open",
@@ -112,6 +118,7 @@
  "check": [
   ". /etc/profile.d/lean.sh      # after scripts/setup-lean.sh",
   "holdouts/1RB1RC_1LC0LE_1RD1RC_1LB0RA_---0LF_1RD1LF/lean/check.sh",
+  "holdouts/1RB1RC_1LC0LE_1RD1RC_1LB0RA_---0LF_1RD1LF/lean/check_long.sh    # 5 minutes, 4 GB",
   "python3 holdouts/1RB1RC_1LC0LE_1RD1RC_1LB0RA_---0LF_1RD1LF/py/model.py check 5e7",
   "python3 holdouts/1RB1RC_1LC0LE_1RD1RC_1LB0RA_---0LF_1RD1LF/py/fast.py 25"
  ],
@@ -125,7 +132,7 @@
    },
    {
     "level": "trusted",
-    "value": "9&middot;10<sup>52</sup> steps",
+    "value": "10<sup>60</sup> steps",
     "text": "No halt in the exact iteration of that map."
    },
    {
@@ -175,7 +182,7 @@
     "eyebrow": "What is left",
     "heading": "A question about binary digits",
     "html": [
-     "<div class=\"col\"><p>Whether the map ever gives <code>none</code> is a question about numbers only. Iterated exactly, it shows no halt for the first 9&middot;10<sup>52</sup> steps of the machine. Waves reach the leftmost digit rarely (once every several times more cycles than the previous time), and the values they bring grow: 7, 11, 10, 13, 17, 19, 23, 29 bits in the first 2&middot;10<sup>7</sup> cycles, 85 bits by 10<sup>52</sup> steps. A halt needs one of them to be all ones in binary. If the bits behaved like coin flips the chance would shrink like 2<sup>&minus;bits</sup> at every visit, and it is already far below one in a trillion trillion.</p><p>So the machine almost surely runs forever, but proving it means showing that this deterministic process never produces 2<sup>t</sup>&minus;1. That is a Collatz-like problem: easy to state, with no known method to settle it.</p></div>"
+     "<div class=\"col\"><p>Whether the map ever gives <code>none</code> is a question about numbers only. A digit does not see what is to its left, so the digits can be done one after the other: each gets a list of waves that repeats for ever from some point on, and a finite check settles it for all time. Lean does this for the first 70 digits and runs on to the 97th: no halt in the first 10<sup>60</sup> steps. Waves reach the leftmost digit rarely (once every several times more cycles than the previous time), and the values they bring grow: 7, 11, 10, 13, 17, 19, 23, 29 bits in the first 2&middot;10<sup>7</sup> cycles, more than 100 bits by 10<sup>60</sup> steps. A halt needs one of them to be all ones in binary. If the bits behaved like coin flips the chance would shrink like 2<sup>&minus;bits</sup> at every visit, and it is already far below one in a trillion trillion.</p><p>So the machine almost surely runs forever, but proving it means showing that this deterministic process never produces 2<sup>t</sup>&minus;1. That is a Collatz-like problem: easy to state, with no known method to settle it.</p></div>"
     ]
    },
    {

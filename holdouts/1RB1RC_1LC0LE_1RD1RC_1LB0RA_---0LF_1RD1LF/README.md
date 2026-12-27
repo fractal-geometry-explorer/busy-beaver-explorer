@@ -40,6 +40,38 @@ step counts). Iterated with `py/fast.py`: 29 visits of the left end of the tape 
 the chance is below 2^-80. Also in Lean: the halting configurations and 10^7 steps (`lean/Blank.lean`) and the shift
 rules for blocks of 1s (`lean/Shifts.lean`).
 
+## The digits one by one (27 December 2026)
+
+A digit does not see what is to its left. So it can be run alone on the list of waves it gets from the digit to its right:
+
+    digit d, wave of size c:  a = d + c
+      a odd:  the digit becomes a/2 + 1, and a wave goes on
+      a even: the digit becomes a/2 + 3, and the wave stops
+      either way the next digit is owed a/2 (rounded down); a wave that goes on carries all that is owed
+
+The first digit gets the same wave (61) for ever. When a digit gets a list that is periodic from some place on, it does again
+the same after a few periods (1, 2, 4 or 5 of them in every case seen), so what it lets through is periodic from some place on
+too. One finite computation thus settles a digit **for all time**, and then the next one can be done. A digit that is still
+missing at the left end is a digit 0, and the machine halts exactly when the first wave to reach such a digit has size 1.
+
+**In Lean (kernel):** [`tools/lean/TM/CarryWave.lean`](../../tools/lean/TM/CarryWave.lean) proves all this for every machine
+that follows the digit map (`pushes_cons`, `level`, `firstArrivals_sound`, `Model.halts_iff`), and `lean/CarryLink.lean` applies it here:
+
+- `halts_iff_first`: the machine halts iff at some digit the first wave has size 1;
+- `kernel_lasts`: the first 26 digits settled by the kernel alone, no halt in the first 2^61 steps.
+
+**No halt in the first 10^60 steps** (`long_run` in `lean/CarryLong.lean`, `native_decide`, `lean/check_long.sh`, about
+5 minutes): the first 70 digits are settled for all time, and the digits above are run on the beginning of what the 70th
+lets through, until the 97th gets its first wave, of size at least 2^101. A wave of size a costs more than (a/2 - 1)^2 steps.
+
+The same in C++ with the lengths of the lists: [`cpp/cascade.cpp`](../1RB1RA_1LC0RC_1RE0LD_0RE0LF_1RA---_1RB1LF/cpp/cascade.cpp). In a minute it gets to the 99th digit.
+
+**What it says about halting.** The period of the lists grows by about a quarter per digit on average, but not steadily:
+it falls by half when a digit repeats after one period, and is 14,425,027 waves at the 70th digit. If it ever came down to
+a period in which every wave stops, no wave would leave that digit again and the machine would provably never halt. With
+periods this long there is no reason to expect that. The first waves have 5 to 102 bits so far, about one bit more per
+digit, and at most 5 ones at the end. If their low bits are coin flips, the chance of a halt later on is about 10^-30.
+
 ## Is there a mod-2^t obstruction?
 
 The digit map and its start are the twin's, so the test there applies unchanged: no residue obstruction (the values
@@ -48,7 +80,9 @@ at the left end have coin-flip trailing 1s, random starts halt at the rate chanc
 
 ## Next steps
 
-As for the twin: structure in the values that reach the left end, or a longer run with a bounded memo.
+* Structure in the first waves: a residue obstruction is ruled out above, so an invariant that keeps them away from 1 would
+  have to use more of this orbit than its residues.
+* A reason why the periods of the lists cannot come down again, or a digit where they do.
 
 ## First look
 

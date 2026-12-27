@@ -88,7 +88,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
-      <p><b>The question is open, and reduced in Lean to a question about one carry chain.</b> The tape is a row of blocks of 1s with one moving gap; Lean proves (kernel) that the machine follows a block machine and halts <em>if and only if</em> the block machine halts (<code>halts_iff</code>), which happens exactly when a sweep reaches the left end of the tape carrying a block whose size is a power of two (<code>mstep_halt_iff</code>, <code>wall_chain</code>, <code>wall_odd</code>). With <code>native_decide</code>: no halt in the first 2.2&middot;10<sup>14</sup> steps. The block machine run in C: no halt in the first 10<sup>11</sup> sweeps (1.95&middot;10<sup>22</sup> steps); only 17 sweeps in all reached the left end, carrying 3, 3, 7, 9, 25, 23, 26, 106, 1292, 649, 7148, 94000, 281084, 6578056, 283561618, 7939115926, 10931368378, none a power of two. <b>Same question as the G07 pair</b> 1RB1RA_1LC0RC_1RE0LD_0RE0LF_1RA---_1RB1LF and 1RB1RC_1LC0LE_1RD1RC_1LB0RA_---0LF_1RD1LF: Lean proves (kernel) that this machine halts iff their carry-wave map reaches none (<code>halts_iff_iter</code>), so the three halt together or not at all, and that map's exact run gives no halt here in the first 3&middot;10<sup>26</sup> steps.</p>
+      <p><b>The question is open, and reduced in Lean to a question about one carry chain.</b> The tape is a row of blocks of 1s with one moving gap; Lean proves (kernel) that the machine follows a block machine and halts <em>if and only if</em> the block machine halts (<code>halts_iff</code>), which happens exactly when a sweep reaches the left end of the tape carrying a block whose size is a power of two (<code>mstep_halt_iff</code>, <code>wall_chain</code>, <code>wall_odd</code>). With <code>native_decide</code>: no halt in the first 2.2&middot;10<sup>14</sup> steps. The block machine run in C: no halt in the first 10<sup>11</sup> sweeps (1.95&middot;10<sup>22</sup> steps); only 17 sweeps in all reached the left end, carrying 3, 3, 7, 9, 25, 23, 26, 106, 1292, 649, 7148, 94000, 281084, 6578056, 283561618, 7939115926, 10931368378, none a power of two. <b>Same question as the G07 pair</b> 1RB1RA_1LC0RC_1RE0LD_0RE0LF_1RA---_1RB1LF and 1RB1RC_1LC0LE_1RD1RC_1LB0RA_---0LF_1RD1LF: Lean proves (kernel) that this machine halts iff their carry-wave map reaches none (<code>halts_iff_iter</code>), so the three halt together or not at all, and that map, digit by digit, gives no halt in the first 10<sup>60</sup> steps (Lean, <code>native_decide</code>).</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -154,6 +154,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p><b>One halting question with 1RB1RA_1LC0RC_1RE0LD_0RE0LF_1RA---_1RB1LF and 1RB1RC_1LC0LE_1RD1RC_1LB0RA_---0LF_1RD1LF.</b> Lean proves (kernel only) that 1RB0LD_1LC1RD_0LE1LA_0RB1RD_---0LF_1RA1LF halts from blank tape if and only if the carry-wave map of 1RB1RA_1LC0RC_1RE0LD_0RE0LF_1RA---_1RB1LF reaches <code>none</code> (<code>H141594.halts_iff_iter</code>); the two G07 machines have the same map in their own reductions (<code>halts_iff</code> in their <code>lean/Wave.lean</code>; the copied definitions are checked identical by <code>tools/embed/same_defs.py</code>). So the three machines halt together or not at all. The correspondence: a G07 cycle start is the G05 gap <code>gap 2 ([4, 6, 7, 14] ++ ds) []</code>; 68 macro steps reach the wave; the G05 block at the gap is the G07 wave value plus one, so an odd value passing on is an even block passing on, and the halt at value 1 is the halt at block 1. Found by the embedding screen of 8 December 2026: the tables are 6 to 8 transitions apart, so no table comparison links them. <b>Also in Coq (8 December 2026).</b> <code>Eqv_CarryWave.v</code> and <code>Eqv_CarryWave3.v</code>, built on busycoq (branch BB6 of ccz181078/busycoq, Coq 8.20.1), proves <code>halts tmK c0 &lt;-&gt; iter_halts next [26; 13; 9; 6]</code> for each of the three machines and so <code>CarryWave.eqv12</code> and <code>CarryWave3.eqv13</code>: they halt together; <code>Print Assumptions</code> says closed under the global context. It is a separate proof from the step rules up, not a translation of the Lean files; it decides none of the three. The file is in <code>1RB0LD_1LC1RD_0LE1LA_0RB1RD_---0LF_1RA1LF/coq/</code>; submitted upstream as busycoq pull requests #139 and #140 (8 December 2026). The maintainer merged a shorter version into busycoq BB6 on 9 December 2026 (<a href="https://github.com/ccz181078/busycoq/blob/BB6/verify/Eqv_CarryWaveShort.v"><code>verify/Eqv_CarryWaveShort.v</code></a>, commit <a href="https://github.com/ccz181078/busycoq/commit/20f59334d93f682ee02771ae2605949a3a9b5372">20f5933</a>): one file, one shared frame map for all three machines, theorems <code>CarryWave.eqv12</code> and <code>CarryWave.eqv13</code>.</p>
         <p class="where"><code>1RB0LD_1LC1RD_0LE1LA_0RB1RD_---0LF_1RA1LF/lean/SameOrbit.lean</code>, <code>holdouts/EMBEDDING_SCREEN.md</code>, <code>1RB0LD_1LC1RD_0LE1LA_0RB1RD_---0LF_1RA1LF/coq/Eqv_CarryWave.v</code>, <code>1RB0LD_1LC1RD_0LE1LA_0RB1RD_---0LF_1RA1LF/coq/Eqv_CarryWave3.v</code></p>
       </div>
+      <div class="card">
+        <h3>Halting read off digit by digit; no halt in the first 2<sup>61</sup> steps</h3>
+        <p>The machine halts from blank tape iff at some digit the first wave to arrive has size 1 (<code>halts_iff_first</code>). What a digit does depends only on the list of waves it gets, and a digit that repeats after some periods of its list is settled for all time (<code>level</code> in <code>tools/lean/TM/CarryWave.lean</code>). The kernel settles the first 26 digits this way, which gives 2<sup>61</sup> steps (<code>kernel_lasts</code>).</p>
+        <p class="where"><code>lean/CarryLink.lean</code>, <code>tools/lean/TM/CarryWave.lean</code></p>
+      </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
     <div class="cards">
@@ -166,6 +171,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>No halt in the first 10<sup>7</sup> steps, directly</h3>
         <p>The list simulator from blank tape (the first 10,000 by the kernel alone).</p>
         <p class="where"><code>blank_runs_native</code>, <code>blank_runs_kernel</code>, <code>lean/Blank.lean</code></p>
+      </div>
+      <div class="card">
+        <h3>No halt in the first 10<sup>60</sup> steps</h3>
+        <p>Each digit runs alone on the list of waves it gets from the digit before, and that list is periodic from some place on. So a finite check settles a digit for all time. This is done for the first 70 digits; the digits above are run until the 97th gets its first wave, of size at least 2<sup>101</sup>. No first wave has size 1 before that, and a wave of size a takes at least (a/2&minus;1)<sup>2</sup> steps. Evaluated by <code>native_decide</code> (trusts Lean's compiler).</p>
+        <p class="where"><code>lean/CarryLong.lean</code>, <code>long_run</code>; <code>lean/check_long.sh</code></p>
       </div>
     </div>
     <h3><span class="tag t-comp">trusted</span> Computed, not proved</h3>
@@ -184,11 +194,6 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>What the December screens found</h3>
         <p>The best-mode accelerator (<code>rleaccel_rec.py auto</code>, 120 s, every block size and back width raced) reached 4.6&middot;10<sup>11</sup> steps with no halt and no proved cycle (<code>auto-sweep.tsv</code>). No whole-tape translated cycle (<code>globcycle</code>, K = 1, K = 2). Quick_Sim's proof system leaves it undecided (stopped at its loop limit after 50,000 loops; <code>iqs-sweep.tsv</code>). The level screen does not pass (no counter with levels at a tape end; <code>holdouts/levgram.json</code>). Closed-language searches (token grammars, one-counter closed languages, weighted FAR) do not close. Random-tape screen: not even uniform random tapes halt (<code>fuzzscreen-sweep.tsv</code>; a signal, not a proof).</p>
         <p class="where"><code>holdouts/recent-proofs/followup/</code> (sweeps of 3 and 4 December, read for this machine on 5 December 2026)</p>
-      </div>
-      <div class="card">
-        <h3>No halt in the first 10<sup>26</sup> steps (via the G07 map)</h3>
-        <p>By <code>halts_iff_iter</code> this machine halts only if the G07 map reaches <code>none</code>; the exact accelerated run of that map (1RB1RA_1LC0RC_1RE0LD_0RE0LF_1RA---_1RB1LF/py/fast.py) finds no <code>none</code> in its first 4.6&middot;10<sup>24</sup> cycles. Each cycle is at least 68 macro steps of this machine, each at least one machine step, so there is no halt in the first 3&middot;10<sup>26</sup> steps. (The left-end visits of the two machines come at nearly the same step counts, so the true range is about the G07 machine's 9&middot;10<sup>52</sup> steps; that is observed, not counted.)</p>
-        <p class="where"><code>1RB1RA_1LC0RC_1RE0LD_0RE0LF_1RA---_1RB1LF/py/fast.py</code></p>
       </div>
       <div class="card">
         <h3>No halt in the first 6.35·10<sup>16</sup> steps (accelerated run)</h3>
@@ -216,6 +221,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <h2 id="h-check">Check it yourself</h2>
     <pre><code>. /etc/profile.d/lean.sh      # after scripts/setup-lean.sh
 holdouts/1RB0LD_1LC1RD_0LE1LA_0RB1RD_---0LF_1RA1LF/lean/check.sh
+holdouts/1RB0LD_1LC1RD_0LE1LA_0RB1RD_---0LF_1RA1LF/lean/check_long.sh    # 5 minutes, 4 GB
 python3 holdouts/1RB0LD_1LC1RD_0LE1LA_0RB1RD_---0LF_1RA1LF/py/macro.py check 1e8
 python3 holdouts/1RB0LD_1LC1RD_0LE1LA_0RB1RD_---0LF_1RA1LF/py/macro.py walls 1e6
 gcc -O2 -o sweeps holdouts/1RB0LD_1LC1RD_0LE1LA_0RB1RD_---0LF_1RA1LF/c/sweeps.c &amp;&amp; ./sweeps 100000000000

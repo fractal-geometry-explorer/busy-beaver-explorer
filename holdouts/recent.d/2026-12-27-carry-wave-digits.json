@@ -1,0 +1,13 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "bound",
+ "title": "Three open machines with one question: no halt in the first 10^60 steps",
+ "text": "The machines 1RB1RA_1LC0RC_1RE0LD_0RE0LF_1RA---_1RB1LF, 1RB1RC_1LC0LE_1RD1RC_1LB0RA_---0LF_1RD1LF and 1RB0LD_1LC1RD_0LE1LA_0RB1RD_---0LF_1RA1LF count with a row of digits through which carry waves run. Each digit can be looked at alone: it is a small machine fed by the digit before it, and what it receives repeats for ever from some point on. So a finite check settles a digit for all time. Lean proves this and settles the first 70 digits; the run past them shows no halt in the first 10^60 steps. The machines halt exactly when the first wave to reach some new digit has size 1. They stay open.",
+ "rests": "checked by Lean, the long run with compiled evaluation",
+ "machines": [
+  "1RB1RA_1LC0RC_1RE0LD_0RE0LF_1RA---_1RB1LF",
+  "1RB1RC_1LC0LE_1RD1RC_1LB0RA_---0LF_1RD1LF",
+  "1RB0LD_1LC1RD_0LE1LA_0RB1RD_---0LF_1RA1LF"
+ ]
+}

@@ -75,12 +75,44 @@ in the first 4.6·10^24 cycles, **9·10^52 steps**, never with the value 1. The 
 
 **Heuristic.** If the low bits of these values behave like random bits, a value of b bits is all ones with
 probability about 2^-(b-1); the values grow by a few bits from one visit of the left end to the next, so the chance
-of a halt from now on is about 10^-8. The machine almost certainly never halts, but a proof would need to control
-the binary digits of these values: a Collatz-like question.
+of a halt after the steps now covered is about 10^-30 (see "The digits one by one"). The machine almost certainly never
+halts, but a proof would need to control the binary digits of these values: a Collatz-like question.
 
 Lean also has: the halting configurations and 10^7 steps (`lean/Blank.lean`), and the shift rules for crossing
 blocks of 1s in both directions, for any length (`lean/Shifts.lean`, kernel). Simulation: no halt in 10^11 steps
 (`tmrun`).
+
+## The digits one by one (27 December 2026)
+
+A digit does not see what is to its left. So it can be run alone on the list of waves it gets from the digit to its right:
+
+    digit d, wave of size c:  a = d + c
+      a odd:  the digit becomes a/2 + 1, and a wave goes on
+      a even: the digit becomes a/2 + 3, and the wave stops
+      either way the next digit is owed a/2 (rounded down); a wave that goes on carries all that is owed
+
+The first digit gets the same wave (61) for ever. When a digit gets a list that is periodic from some place on, it does again
+the same after a few periods (1, 2, 4 or 5 of them in every case seen), so what it lets through is periodic from some place on
+too. One finite computation thus settles a digit **for all time**, and then the next one can be done. A digit that is still
+missing at the left end is a digit 0, and the machine halts exactly when the first wave to reach such a digit has size 1.
+
+**In Lean (kernel):** [`tools/lean/TM/CarryWave.lean`](../../tools/lean/TM/CarryWave.lean) proves all this for every machine
+that follows the digit map (`pushes_cons`, `level`, `firstArrivals_sound`, `Model.halts_iff`), and `lean/CarryLink.lean` applies it here:
+
+- `halts_iff_first`: the machine halts iff at some digit the first wave has size 1;
+- `kernel_lasts`: the first 26 digits settled by the kernel alone, no halt in the first 2^61 steps.
+
+**No halt in the first 10^60 steps** (`long_run` in `lean/CarryLong.lean`, `native_decide`, `lean/check_long.sh`, about
+5 minutes): the first 70 digits are settled for all time, and the digits above are run on the beginning of what the 70th
+lets through, until the 97th gets its first wave, of size at least 2^101. A wave of size a costs more than (a/2 - 1)^2 steps.
+
+The same in C++ with the lengths of the lists: [`cpp/cascade.cpp`](../1RB1RA_1LC0RC_1RE0LD_0RE0LF_1RA---_1RB1LF/cpp/cascade.cpp). In a minute it gets to the 99th digit.
+
+**What it says about halting.** The period of the lists grows by about a quarter per digit on average, but not steadily:
+it falls by half when a digit repeats after one period, and is 14,425,027 waves at the 70th digit. If it ever came down to
+a period in which every wave stops, no wave would leave that digit again and the machine would provably never halt. With
+periods this long there is no reason to expect that. The first waves have 5 to 102 bits so far, about one bit more per
+digit, and at most 5 ones at the end. If their low bits are coin flips, the chance of a halt later on is about 10^-30.
 
 ## Is there a mod-2^t obstruction?
 
@@ -105,14 +137,13 @@ bits are constrained" would need the map to avoid all-ones residues for some str
   to be expected either.
 
 The halting question therefore looks Collatz-like in the strict sense: the low bits of the carried values behave like
-coin flips, and the expected number of halts from now on is about 10^-8 (heuristic, as above).
+coin flips, and the expected number of halts from now on is about 10^-30 (heuristic, as above).
 
 ## Next steps
 
-* `py/fast.py` runs out of memory after about 30 visits of the left end (the memo of the deep levels grows); a
-  bounded memo would push the range further.
-* Structure in the values carried onto the leftmost digit: a residue obstruction is ruled out above, so an invariant
-  that keeps them away from `2^t - 1` would have to use more of this orbit than its residues.
+* Structure in the first waves: a residue obstruction is ruled out above, so an invariant that keeps them away from 1 would
+  have to use more of this orbit than its residues.
+* A reason why the periods of the lists cannot come down again, or a digit where they do.
 
 ## First look
 
