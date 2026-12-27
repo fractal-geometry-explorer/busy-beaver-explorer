@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "structure",
+ "title": "No halt in 10^28 steps for a machine that should halt near 10^69",
+ "text": "1RB1RA_1LC0RC_---0LD_0LE0RF_1RE0RA_0LF1LB keeps coming back to one solid block of 1s, a little longer each time, and should halt after about 10^69 steps. Lean now follows its proved block rules up to a block of 5.6*10^9 cells, in 56 parts at the same time, and finds no halt in the first 10^28 steps (it was 10^12). The machine stays open.",
+ "rests": "Lean's kernel for the rules (far_runs), Lean with native_decide for the run (runs_far)",
+ "machines": [
+  "1RB1RA_1LC0RC_---0LD_0LE0RF_1RE0RA_0LF1LB"
+ ]
+}

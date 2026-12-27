@@ -13,7 +13,7 @@
  "asof": "Status as of 27 December 2026.",
  "verdict": [
   "<b>This machine almost certainly halts, after about 10<sup>69</sup> steps. This is not proved.</b> The run keeps coming back to a tape with one solid block of 1s, a little longer each time. From H = 294,732,277,761,814,256,673,903 cells, about 2<sup>78</sup>, the machine halts, and a run started from any of 1,900,000 lengths in a row below H lands exactly on H. Lean proves that it halts from 200,000 lengths in a row. What is missing is a proof that the run from blank tape does not jump over all of them in one go. It gains 16 cells at a time on average, and 332 is the most seen in 120 million tries.",
-  "Lean (kernel) reduces it to a rewriting system on lists of block lengths: the machine halts iff the block map reaches one of 4 critical frames; the map runs 10<sup>8</sup> frames without one in Lean (native) and 10<sup>10</sup> in C. Lean proves no halt in the first 10,000 steps by the kernel alone and in the first 10<sup>7</sup> with <code>native_decide</code>; the C simulator finds no halt in the first 10<sup>9</sup> steps; an exact macro simulator (blocks of 12 cells) finds no halt in the first 10<sup>12</sup> steps."
+  "Lean (kernel) reduces it to a rewriting system on lists of block lengths: the machine halts iff the block map reaches one of 4 critical frames; the map runs 10<sup>8</sup> frames without one in Lean (native) and 10<sup>10</sup> in C. Lean proves no halt in the first 10,000 steps by the kernel alone and in the first 10<sup>7</sup> with <code>native_decide</code>, and, from the block map, in the first 10<sup>28</sup>; the C simulator finds no halt in the first 10<sup>9</sup> steps; an exact macro simulator (blocks of 12 cells) finds no halt in the first 10<sup>12</sup> steps."
  ],
  "halting_odds": {
   "asof": "27 December 2026",
@@ -46,6 +46,12 @@
    "title": "No halt in the first 10<sup>7</sup> steps",
    "text": "The same run, evaluated by compiled code.",
    "where": "<code>blank_runs_native</code>, <code>lean/Blank.lean</code>"
+  },
+  {
+   "level": "native",
+   "title": "No halt in the first 10<sup>28</sup> steps (from the proved block map)",
+   "text": "The run from blank tape is followed from single tape to single tape, up to one solid block of 5.6&middot;10<sup>9</sup> cells. The cut in the ratio 3 : 1, with all its rounds, is one step of the proved block map. Lean follows 56 parts of the run at the same time and checks that each part ends exactly where the next one starts. Only the steps of the cuts are counted, k rounds as at least 10 k<sup>2</sup>. Evaluated by compiled code (about 7 minutes on 4 cores).",
+   "where": "<code>runs_far</code>, <code>lean/TrunkFar.lean</code> (with <code>far_runs</code>, <code>lean/Trunk.lean</code>)"
   },
   {
    "level": "native",
@@ -158,6 +164,7 @@
  ],
  "check": [
   ". /etc/profile.d/lean.sh      # after scripts/setup-lean.sh",
+  "holdouts/1RB1RA_1LC0RC_---0LD_0LE0RF_1RE0RA_0LF1LB/lean/check_far.sh   # no halt in 10^28 steps, about 7 minutes on 4 cores",
   "holdouts/1RB1RA_1LC0RC_---0LD_0LE0RF_1RE0RA_0LF1LB/lean/check.sh",
   "python3 holdouts/1RB1RA_1LC0RC_---0LD_0LE0RF_1RE0RA_0LF1LB/py/blockmap.py check 2000000      # the block map against the machine, step by step",
   "gcc -O2 -o triage tools/c/triage.c && ./triage 1RB1RA_1LC0RC_---0LD_0LE0RF_1RE0RA_0LF1LB 1000000000",
@@ -173,6 +180,11 @@
     "level": "trusted",
     "value": "about 10<sup>69</sup> steps",
     "text": "Here it should halt: all of 1.9 million runs from neighbouring starts stop at one and the same tape."
+   },
+   {
+    "level": "native",
+    "value": "10<sup>28</sup> steps",
+    "text": "No halt, from the proved block map, followed in 56 parts at once."
    },
    {
     "level": "native",
