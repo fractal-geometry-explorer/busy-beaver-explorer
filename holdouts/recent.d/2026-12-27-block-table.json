@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "bound",
+ "title": "10^13 steps in Lean, checked in ten parts",
+ "text": "The open machine 1RB0RD_1LC1LB_---1LD_1RA0RE_1RD0LF_1LE0LD makes 10^13 steps from blank tape without halting, now a Lean theorem (compiled evaluation) instead of a C run; Lean's bound was 10^9. The new simulator tools/lean/TM/BlockTable.lean works for any machine: blocks of cells with one table of moves, tape far behind the head forgotten, and a long run cut into parts that are checked side by side. The machine stays open.",
+ "rests": "native_decide",
+ "machines": [
+  "1RB0RD_1LC1LB_---1LD_1RA0RE_1RD0LF_1LE0LD"
+ ]
+}

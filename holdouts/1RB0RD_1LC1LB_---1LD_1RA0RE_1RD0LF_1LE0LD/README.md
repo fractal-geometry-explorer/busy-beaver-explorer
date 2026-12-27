@@ -34,7 +34,7 @@ See [decode/NOTES.md](decode/NOTES.md): one trip in four reaches the right end. 
 
 ## Status
 
-Open. Lean (`lean/Blank.lean`): the halting configurations, no halt in 10^4 steps (kernel) and 10^7 (`native_decide`). C: no halt in 10^9 steps. Lean (`lean/Rules.lean`, kernel): the shift rules `shiftD`, `shiftA` (over `(10)^n`, leaving `(01)^n`) and `shiftE` (over `(01)^n`, leaving `(10)^n`), for every n and any surrounding tapes. Trusted: the left-end six-step counter (`py/leftcounter.py`). The full map is not found.
+Open. Lean: no halt in 10^13 steps (`lean/Run13.lean`, `native_decide`), the halting configurations (`lean/Blank.lean`). Lean (`lean/Rules.lean`, kernel): the shift rules `shiftD`, `shiftA` (over `(10)^n`, leaving `(01)^n`) and `shiftE` (over `(01)^n`, leaving `(10)^n`), for every n and any surrounding tapes. Trusted: the left-end six-step counter (`py/leftcounter.py`). The full map is not found.
 
 ## Later
 
@@ -381,4 +381,23 @@ g++ -O3 -march=native -o /tmp/rightauto c/rightauto.cpp && /tmp/rightauto 16 9 4
 ```sh
 . /etc/profile.d/lean.sh && holdouts/1RB0RD_1LC1LB_---1LD_1RA0RE_1RD0LF_1LE0LD/lean/check.sh
 python3 holdouts/1RB0RD_1LC1LB_---1LD_1RA0RE_1RD0LF_1LE0LD/py/leftcounter.py 1000000000
+```
+
+## 10^13 steps in Lean (27 December 2026)
+
+`runs_long` (`lean/Run13.lean`): **the machine makes 10^13 steps from blank tape without halting.** Until now this rested on the C program `c/blockhunt.c`; Lean's own bound was 10^9.
+
+The simulator is `tools/lean/TM/BlockTable.lean` and works for any machine. The tape is cut into blocks of 16 cells, and a table says for every block, side and state how the head leaves the block again. Each entry comes from a run inside the
+block that brings its own proof. The machine leaves nearly all of its tape behind for good, so blocks far behind the head are forgotten: the statements say "for some tape there", and a run that wanted such a block back would stop
+and prove nothing. A block visit takes on average 16 steps here, and Lean makes about 10^9 steps a second.
+
+The run is cut at ten places, one shortly after each multiple of 10^12 steps, so that the parts can be checked side by side. `c/parts.cpp` finds the places and picks those from which the head later goes back least; `py/parts.py` writes them to
+`lean/Place1.lean` and so on. Neither is trusted: Lean checks that each place leads to the next.
+
+This is evaluated by compiled code (`native_decide`), and it says nothing about later steps.
+
+```sh
+g++ -O3 -march=native -o /tmp/parts c/parts.cpp && mkdir -p /tmp/places && /tmp/parts 1e12 10 /tmp/places   # about 2 hours; goes on where it stopped
+python3 py/parts.py /tmp/places
+lean/check_long.sh                                                                                         # ten parts of about 20 minutes, 3 at a time
 ```

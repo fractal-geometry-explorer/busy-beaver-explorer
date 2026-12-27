@@ -217,6 +217,9 @@ echo "== tools/lean/TM/SymFact.lean"
 build "$HERE" TM/SymFact.lean
 echo "== tools/lean/TM/SymRun.lean"
 build "$HERE" TM/SymRun.lean
+# TM.BlockTable (a run on blocks of cells with one table, for machines that leave most of the tape behind) is imported directly too.
+echo "== tools/lean/TM/BlockTable.lean"
+build "$HERE" TM/BlockTable.lean
 # TM.DfaPairExit (the same with exits: a halt comes only after an exit) is imported directly too.
 echo "== tools/lean/TM/DfaPairExit.lean"
 build "$HERE" TM/DfaPairExit.lean

@@ -82,13 +82,13 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <h1>What is known about 1RB0RD_1LC1LB_---1LD_1RA0RE_1RD0LF_1LE0LD</h1>
     <p class="machine">1RB0RD_1LC1LB_---1LD_1RA0RE_1RD0LF_1LE0LD</p>
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
-    <p>Nobody knows whether this six-state machine halts from blank tape. This page describes what its run looks like at the level of words and counters, what a halt would need, and what is still missing. The description comes from simulation (first look, about an hour of study); nothing beyond the bounded runs is proved.</p>
+    <p>Nobody knows whether this six-state machine halts from blank tape. This page describes what its run looks like at the level of words and moves, what a halt would need, and what is still missing.</p>
     <p class="asof">Status as of 27 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
-      <p><b>The question is open.</b> Lean proves no halt in the first 10<sup>7</sup> steps, a C run none in 10<sup>13</sup>. The macro structure described below is observed in the simulation, not proved.</p>
+      <p><b>The question is open.</b> Lean proves no halt in the first 10<sup>13</sup> steps. The machine is seven short moves (proved), and what is missing is one statement: that no tape on the left leads from the right end to a halt.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -159,9 +159,9 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>blank_runs_native</code>, <code>lean/Blank.lean</code></p>
       </div>
       <div class="card">
-        <h3>No halt in the first 10<sup>9</sup> steps</h3>
-        <p>A run on blocks of 8 cells that takes the block behind the head along and crosses equal blocks in one move. Every move comes from a table that Lean checks, and the theorem that such a run stands for the machine's own steps holds for any machine. Evaluated by compiled code. It says nothing about later steps.</p>
-        <p class="where"><code>tools/lean/far/Runs.lean</code>, <code>tools/lean/TM/CarryRun.lean</code></p>
+        <h3>No halt in the first 10<sup>13</sup> steps</h3>
+        <p>A run on blocks of 16 cells with one table of moves; each entry of the table brings its own proof, and tape far behind the head is forgotten. The run is cut into ten parts that are checked one by one and then joined. Evaluated by compiled code. It says nothing about later steps.</p>
+        <p class="where"><code>runs_long</code>, <code>lean/Run13.lean</code>, <code>tools/lean/TM/BlockTable.lean</code></p>
       </div>
     </div>
     <h3><span class="tag t-comp">trusted</span> Computed, not proved</h3>

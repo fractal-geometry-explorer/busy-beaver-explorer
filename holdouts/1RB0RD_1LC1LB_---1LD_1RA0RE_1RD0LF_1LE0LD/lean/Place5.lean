@@ -1,0 +1,16 @@
+import Long
+
+/-! A place on the run from blank tape: `visits5` table visits after the one before.  Found by `c/parts.cpp`, written by `py/parts.py`,
+checked by `Part5.lean`. -/
+
+namespace H180739
+
+open TM
+
+def visits5 : Nat := 62529765376
+
+def place5 : BlockTable.X :=
+  ⟨BlockTable.unpack 16 195 0x4d4ad355aaaa5352352d52d5ad55aaaa52aaaaab4aaaaaad5352aaad54d4aaab4d2aaaab4aaaaaabaaaad552aaaa2aaaaaadaaaaaad4d2aaaab454aaaaad552aab552aaaab55aaaa552a2aab5555aaad52aaaaadd5524aaad4d32b54aad5552aaaad52aaaaabaad4b52a554aaab5b55252aaab5552aaad5554aa5555aab5554aaaad5554ab5554aaaaab52aab55554aaab55552aaab5d4aa4aaad55552aaaab54aaaab5552aad555aaaab5522aaa55554aabb555aaaaad54aaaa5552aab554aa34abaaad4aaa5555aab552aaaaab52aaad5355aa2aabaab552aaaaab54aaaad5352aab4dd554aaaa4aaaaaadaaaad52aaaaad554aaaa1352ad532aaad5554aaaad5552aaaad52aaaad55aaaa54aaaad5b52aaaaa5552aaab552aad5552aaab5552aaaaad4aaad555aaaa5554d555aaaaab524aaa555552abb5552aaaad55554ab55552aaab5554aaaab54b4aad2b54aaaad5552ab555554a4aad5555aaad5aaaaad5aaaa552aaad54aaad5556aaaab5555542aad555556ab2b5555555555aad5d55652aaad55,
+   BlockTable.unpack 16 21 0x5555aa555556a555555aaa5555aaa9555aaaa555aaaa955aaa55556aab56aaa9556aaaaa5aaaaa55a, 0, 5000557700882⟩
+
+end H180739
