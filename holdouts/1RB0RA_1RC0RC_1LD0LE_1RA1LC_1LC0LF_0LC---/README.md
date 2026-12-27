@@ -463,6 +463,31 @@ tokens dies after three rounds either (`all L`, exhaustive), and no run of the s
 
 Read "three-round" as "four-round", and Im³ as Im⁴, in what follows and in the attempt above.
 
+**All start words at once (27 December 2026): the four-round statement is still open, and 45/64 is not the limit.**
+`c/cascade.cpp` reads a start word token by token and follows all its rounds together. What can still happen depends only
+on two counts, one mode bit and a few pending cells per round, so finitely many states cover start words of every length
+as long as the counts stay below a limit.
+
+- *It is much stronger than the older searches.* It finds breakdowns after one, two and three rounds in seconds, among them
+  `VQVQVVQVQVKVKVKVKVQVQVVKQVVQVQQVQVQVKVKVQV` (42 tokens, three rounds).
+- *After four rounds it finds none.* The search is complete (57,235,992 states) for all start words, of any length, with C-counts below
+  49 in the first five rounds, D-counts below 1,026 in the fifth and below 258 in the first four. For three rounds, limits of
+  13, 65, 258 and 258 are enough to find a breakdown.
+- *The value 45/64 above was only where the annealing got stuck.* This word of 109 tokens has δ_end = 0.8229 after four rounds:
+  `VVKQVQVVQVQVQVQVVQVKKVQVQVQVQVVVKQVQVVQVQVQVQKKKVKVQVQVQVQVQVVVKQVQVVQQQVKVKVKVKVVKVQKVKVKVKVKVKVQVVQVQVQVQVV`.
+  So there is no sign of a fixed margin that a proof could aim at.
+- *What the complete search shows instead.* Once the D-count x of the fifth round has reached 8, its C-count n is never below 3
+  (a breakdown needs 0), and at n = 3 or 4 the next token is never K-like, the only kind that lowers n there. For three rounds the same
+  holds as long as the limit on n is at most 10, and fails at 11. So this may be a true barrier or only one that needs larger counts.
+- *A finite proof was tried and not reached.* `cascade digits` keeps large counts only modulo a power of 2, which covers all start words.
+  Without a false breakdown and without FULL it would prove the statement. Coarse settings give false breakdowns. Modulo 32 in every round
+  gave none in 40 million states, but the search was far from finished.
+
+      g++ -O3 -std=c++20 -o cascade c/cascade.cpp
+      ./cascade beam 3 20000 60 1                  # a breakdown after three rounds, in seconds
+      ./cascade all 4 49 49 1026 258 7e7           # four rounds: complete, none (35 s, 5 GB)
+      ./cascade digits 4 32 4e7                    # the attempt at a finite proof
+
 What a proof needs is still the tree-automaton description proposed above: Im³ described by the subtree registers
 g and γ mod 2^k with bounded attributes, together with a bound of the form inner + descent < 1 on that description.
 
@@ -534,6 +559,7 @@ Open.
 - `py/qweight.py law N` / `random N` / `images L` / `orbits N R`: the Q-weight law, the survival test W_K + P < 1, and which round words die.
 - `py/descent_weights.py L` / `py/descent_gmax.py L`: Ψ, P and δ_end by depth; the largest subtree register g on images and on the run.
 - `py/descent_stats.py L` / `py/descent_factors.py L k SEED N`: δ_end by depth and by number of gains; the factor-language test.
+- `c/cascade.cpp`: `all` / `beam` / `digits`: breakdowns after D rounds over all start words at once.
 - `c/late_death.cpp`: `follow WORD`, `all L`, `search D SECONDS SEED MAXLEN ITER`: aimed search for words that die late.
 - `py/descent.py exhaustive L D` / `random N LMAX R SEED` / `hill D RESTARTS SEED`: at which round after an arbitrary start word a death can happen (0, 1 or 2 so far).
 - `py/potential.py rounds N` / `random N` / `laws N` / `margin N` / `structure N` / `psi N`: the potential σ and the sum Λ on the round words, the claim
