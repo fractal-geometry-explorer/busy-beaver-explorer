@@ -201,8 +201,8 @@ Ordered by how much further DeepMind says it got. On the first 6 that is more th
 | `1RB0LC_0RC0RB_1LD0RE_0LE1LF_1LA0LB_0LD---` | yes | deep | no | 10^242.8 | 253,757 sweeps | 10^384.0 |
 | `1RB0LB_1RC0LA_1RD---_0RE1LD_1LF0RF_1LA1RB` | yes | short | no | 10^19.9 | - | 10^102.5 |
 | `1RB1LC_1LA1RE_0RD0LA_---1LB_1LD0RF_0RE1RB` | yes | deep | no | 10^320.4 | 10^347 steps | 10^425.3 |
-| `1RB---_1LC0LC_1RD1LB_1LE1RD_0LA1LF_1LD0RF` | yes | short | no | 10^15.4 | 150,000 rounds | 10^92.2 |
 | `1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA` | yes | deep | no | 10^10.0 | - | 10^86.2 |
+| `1RB---_1LC0LC_1RD1LB_1LE1RD_0LA1LF_1LD0RF` | yes | short | no | 10^20.2 | 150,000 rounds | 10^92.2 |
 | `1RB0LC_1RC0RA_1LD1LA_1RE1LD_---1RF_0RD1RA` | yes | short | no | 10^117.4 | - | 10^188.3 |
 | `1RB0LB_1RC1LD_1LD0RD_1LE0RC_1LF---_0LA1RF` | no | no | no | 10^19.7 | - | 10^90.6 |
 | `1RB0RA_1LC0RA_0LF0LD_1LE---_0LC0LB_1LA0RE` | no | no | no | 10^13.3 | 226,517 sweeps | 10^79.0 |
