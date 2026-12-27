@@ -99,7 +99,7 @@ forced by anything known.
 
 A larger sample (27 December 2026, `py/perturb.py random SEED 700 50`, seeds 101 to 104): 135 of 2,800 random tapes
 halt within 10^50 steps, namely 62 below 10^10, then 38, 26, 6 and 3 per further factor of 10^10. If the real run
-behaves like them, a halt after 10^70,169 steps has a chance below about 10^-5 (rough). Every round of the partner
+behaves like them, a halt after 10^100000 steps has a chance below about 10^-5 (rough). Every round of the partner
 machine is an exact rule on binary words, proved in Lean: see `../1RB---_1RC1RF_1LD1RA_1LB0LE_1LF1LF_0RB0LD/README.md`.
 
 ## For later
@@ -192,7 +192,8 @@ representation of the timers that is not stored digit by digit.
 
 ## The run as a model on chunk lists, and what the timers do (9 December 2026)
 
-**Every sweep of the run is one of 33 rules, and Lean proves that a halt needs a sweep start none of them covers.**
+**Every sweep of the run is one of 34 rules, and Lean proves that a halt needs a sweep start none of them covers.**
+(Until 27 December 2026 there were 33; the last row of the table is new, see the next section.)
 At the start of a sweep read the tape as a list of *chunks* (w, n): a word w followed by n copies of a = 001. The first
 word is the *lead* (empty, or `1010` right after a carry ran into an end), then come the separators `0`, `011`, `00`,
 `0101` (digits 0..3) or, where a block has run out and two separators touch, one of fourteen fused words (`010100`,
@@ -200,7 +201,7 @@ word is the *lead* (empty, or `1010` right after a carry ran into an end), then 
 chunk is the end of the tape (`01`, `011`, `01101` or `010101`, with n = 0). A sweep runs right over the lead block
 and over every chunk `0101` or `01010101` (two digits 3 with no block between: the list ts of carried digits),
 stops at the next chunk, changes it and comes back. What happens depends only on that chunk, so one sweep is a
-function on chunk lists with 33 cases (`py/model.py`, the table at its top):
+function on chunk lists with 34 cases (`py/model.py`, the table at its top):
 
 | family | where the carry stops | rules |
 |---|---|---|
@@ -209,6 +210,7 @@ function on chunk lists with 33 cases (`py/model.py`, the table at its top):
 | T | the word `010`: an internal overflow (the lead becomes `1010`) | 1 |
 | E | an end: `01` (the overflow), `011`, `01101`, `010101`, or no end word | 5 |
 | I, J | an internal end `01` or `010101`, more digits 3, then `0`, `00` or `011` | 6 |
+| I | an internal end `01`, more digits 3, then the end `01` | 1 |
 
 After the rule, `norm` merges a chunk with no copies into the next one and an empty word into the block before it.
 
@@ -228,8 +230,8 @@ After the rule, `norm` merges a chunk with no copies into the next one and an em
 
 The rules cover every regular sweep of the counter form, short timers included; the model gets stuck only where two fused words meet or a carry reaches
 a word outside the table (a carry that reaches the word `1` is a halt: F reads 1). On those two tapes it gets stuck
-after 35 and 128 sweeps, at an internal end `01` followed by the end `01`, long before the halts at steps 309,457
-and 4,905,443.
+after 339 and 1,464 sweeps, where two fused words meet (`011011` at the end; `01101101` behind a carry), before the halts at
+steps 309,457 and 4,905,443.
 
 **What the timers do.** Index the digits from the top (j = 0 is the highest). `py/accel3.py` already uses that digit
 j's timer runs out at a fixed moment X = E + V/4^K (E the number of overflows, V the counter value, K digits): the
@@ -253,7 +255,39 @@ near; the low part (the newborn digits that run out at each overflow) is where t
 its timing is fixed by n0 at the overflow. What is left for a proof is an arithmetic statement about the
 run-out moments of the run from blank tape: that the model never gets stuck.
 
+## Past 10^100000 steps in Lean, and a rule that was missing (27 December 2026)
+
+**Lean proves that the machine is still running after 3·10^100000 steps** (`runs_far` in `lean/Far.lean`; compiled code, about
+seven minutes). That is further than `py/accel3.py` went (10^70169), and it no longer rests on a Python program.
+
+*The program* (`lean/Fast.lean`) is the idea of `py/accel3.py` in a form that Lean can prove right. The regular digits of the
+counter are one number v: digit i is v / 4^i mod 4 and its timer is a_i - v / 4^(i+1) with a constant a_i that never changes
+while the digit lives. A stored limit, the smallest v at which a timer from digit i on runs out, says how far v can go. So any
+number of sweeps between two irregular ones is one addition. Where a timer runs out, the lowest digits are taken out as chunks, the
+irregular sweeps are made by the rules of the model, and the regular digits go back. More than eight regular digits below an
+irregular chunk become a lazy number of their own. 10^5000 steps take 2 seconds, 10^20000 take 18, 10^80000 take 265.
+
+*The proof* (`lean/FastSound.lean`, kernel): `Incs t` is t counts on a digit list, a run of at least t p + t(t-1)/2 steps
+(`lean/CostRules.lean`: each sweep takes at least as many steps as the lead block has copies); `ups_count` says that t counts
+turn v into v + t as long as no timer runs out; `adv_sound` covers every move of the program.
+
+*The missing rule.* The model of 9 December had 33 rules, checked along the run to 10^300 steps. Near 10^5140 steps (a counter
+of 4,269 digits) the run makes a sweep that none of them covers: every digit is 3, the top block has already fused into an
+internal end `01`, and the carry crosses it and then runs into the end `01` of the tape. The two half-turns cancel, so the
+internal end acts as one more digit 3:
+
+    C> a^(p+2) (0101 a^(x+1)).. 01 a^(y+1) (0101 a^(z+1)).. 01   ->   C> a^(p+3) (0 a^(x+2)).. 0 a^(y+2) (0 a^(z+2)).. 01
+
+This is rule `I_end` in `py/model.py` and `lean/ModelRules.lean`, for all block lengths. With it the model covers every sweep up to
+3·10^100000 steps. It is also where the two halting tapes of `lean/Perturbed.lean` first got stuck, after 35 and 128
+sweeps; with the new rule they go on to 339 and 1,464 sweeps.
+
+What stays open: whether the model ever gets stuck later. The bound says nothing about that.
+
 ## Files
+
+- `lean/Fast.lean`, `lean/FastSound.lean`: the program for many sweeps at once and its proof; `lean/Far.lean`: the run past
+  3·10^100000 steps (`lean/check_big.sh`, not part of `check.sh`); `lean/CostRules.lean` (generated by `py/costrules.py`).
 
 - `lean/Rules.lean` (generated by `py/rules.py`): `step0`..`step2`, one sweep without carry with its exact step count;
   `sweep0`..`sweep2`, one sweep with any list of carried digits (by induction on the list, `lean/Seq.lean`).
@@ -278,12 +312,12 @@ Open. Lean (`lean/Blank.lean`): the halting configurations (`step_none_iff`), no
 the kernel, in 10,000,000 by `native_decide`. Lean (`lean/Rules.lean`, kernel): the sweep rules. C
 (`tools/c/triage.c`): no halt in 1,000,000,000 steps. Python (`py/accel.py`): no halt in 10^2000 steps; (`py/accel2.py`, same rules applied locally): no halt in 10^7387 steps; (`py/accel3.py`, lazy timers, checked against `accel2.py`): no halt in 10^70169 steps. Lean (`lean/Perturbed.lean`, `native_decide`): two
 tapes of the counter form with short timers halt, so the tape shape alone does not decide the question. Lean
-(`lean/Model.lean`, kernel): a halt needs the 33-rule chunk model to get stuck (`halts_imp_stuck`); Python
+(`lean/Model.lean`, kernel): a halt needs the 34-rule chunk model to get stuck (`halts_imp_stuck`); Python
 (`py/model.py`): it does not get stuck up to 10^300 steps.
 
 ## Halts together with `1RB---_1RC1RF_1LD1RA_1LB0LE_1LF1LF_0RB0LD` (5 December 2026)
 
-`../R04-pair/lean/Pair.lean`, kernel only: this machine halts from blank tape if and only if `1RB---_1RC1RF_1LD1RA_1LB0LE_1LF1LF_0RB0LD` does (`R04.halts_iff`; X = `1RB---_1RC1RF_1LD1RA_1LB0LE_1LF1LF_0RB0LD`, Y = `1RB1RE_1LC0RF_1LA0LD_1LE1LC_0RA0LC_1RA---`). With Y's states renamed F, A, B, C, D, E to A-F, the two tables differ only in C1 (`1RA` against `0RA`) and E1 (`1LF` against `1LD`). A joint machine on one tape with a third symbol, a *mark* for a cell where X has 1 and Y has 0, runs both: every step of it is one step of X and one or three of Y, and a closed tape language of 134 abstract configurations shows that marks are read only where the two machines agree, so the joint machine can stop only where both halt. The two holdouts are one open question, and this machine's run to 10^70,169 steps without a halt is now also a run of X of about 3·10^70,168 steps. See [`../R04-pair/README.md`](../R04-pair/README.md).
+`../R04-pair/lean/Pair.lean`, kernel only: this machine halts from blank tape if and only if `1RB---_1RC1RF_1LD1RA_1LB0LE_1LF1LF_0RB0LD` does (`R04.halts_iff`; X = `1RB---_1RC1RF_1LD1RA_1LB0LE_1LF1LF_0RB0LD`, Y = `1RB1RE_1LC0RF_1LA0LD_1LE1LC_0RA0LC_1RA---`). With Y's states renamed F, A, B, C, D, E to A-F, the two tables differ only in C1 (`1RA` against `0RA`) and E1 (`1LF` against `1LD`). A joint machine on one tape with a third symbol, a *mark* for a cell where X has 1 and Y has 0, runs both: every step of it is one step of X and one or three of Y, and a closed tape language of 134 abstract configurations shows that marks are read only where the two machines agree, so the joint machine can stop only where both halt. The two holdouts are one open question, and this machine's proved run past 3·10^100000 steps is a run of X past 10^100000 steps (`R04.runsX`). See [`../R04-pair/README.md`](../R04-pair/README.md).
 
 ## Pages
 

@@ -13,19 +13,19 @@
  "asof": "27 December 2026",
  "verdict": [
   "<b>The question is open.</b> The machine is a base-4 counter whose digits are defects in a periodic background. Lean proves its rounds for all block lengths; the collisions of digits, which happen because the blocks between them run out at a critical rate, are only described empirically, and a tape of the same shape is proved to halt, so a proof has to follow the block lengths exactly.",
-  "Lean proves that this machine halts from blank tape if and only if <a href=\"../1RB1RE_1LC0RF_1LA0LD_1LE1LC_0RA0LC_1RA---/explainer.html\"><code>1RB1RE_1LC0RF_1LA0LD_1LE1LC_0RA0LC_1RA---</code></a> does (<code>R04.halts_iff</code>): a joint machine with a third tape symbol for the cells where the two tapes differ runs both, step for step up to a three-step detour, so the two holdouts are one open question. The deepest run of the other machine, about 10<sup>70169</sup> steps without a halt (trusted Python), is therefore also a run of this one of about 3&middot;10<sup>70168</sup> steps."
+  "Lean proves that this machine halts from blank tape if and only if <a href=\"../1RB1RE_1LC0RF_1LA0LD_1LE1LC_0RA0LC_1RA---/explainer.html\"><code>1RB1RE_1LC0RF_1LA0LD_1LE1LC_0RA0LC_1RA---</code></a> does (<code>R04.halts_iff</code>): a joint machine with a third tape symbol for the cells where the two tapes differ runs both, step for step up to a three-step detour, so the two holdouts are one open question. Lean also proves that the other machine is still running after 3&middot;10<sup>100,000</sup> steps, so this one is still running after 10<sup>100,000</sup> steps (<code>R04.runsX</code>)."
  ],
  "halting_odds": {
   "asof": "27 December 2026",
   "log10_p_ever": -5,
   "p_ever": "below about 10^-5 (rough, from random tapes of the same shape)",
-  "p_hunt": "negligible: the run already covers 10^70169 steps",
+  "p_hunt": "negligible: the proved run already covers 10^100000 steps",
   "outlook": "unlikely",
   "route": "model",
   "target": "exact",
   "model": "A base-4 counter whose blocks are countdown timers; a halt needs several short blocks close together. Similar random tapes halt mostly early, and the real run is far past that stage. The figure assumes that the run behaves like those random tapes.",
   "proof": "A proof has to follow the block lengths of the real run exactly, since tapes of the same shape halt.",
-  "basis": "2,800 random tapes of the same shape (py/perturb.py random, seeds 101 to 104, in the folder of 1RB1RE_1LC0RF_1LA0LD_1LE1LC_0RA0LC_1RA---): 135 halt within 10^50 steps, namely 62 below 10^10, then 38, 26, 6 and 3 per further factor of 10^10. If the share still to halt falls only like 1/(number of digits), a run past 10^70169 steps has about 10^-6 left; a faster fall gives less.",
+  "basis": "2,800 random tapes of the same shape (py/perturb.py random, seeds 101 to 104, in the folder of 1RB1RE_1LC0RF_1LA0LD_1LE1LC_0RA0LC_1RA---): 135 halt within 10^50 steps, namely 62 below 10^10, then 38, 26, 6 and 3 per further factor of 10^10. If the share still to halt falls only like 1/(number of digits), a run past 10^100000 steps has about 10^-6 left; a faster fall gives less.",
   "confidence": "low"
  },
  "claims": [
@@ -46,12 +46,6 @@
    "title": "No halt in the first 10<sup>7</sup> steps",
    "text": "The same run, evaluated by compiled code.",
    "where": "<code>blank_runs_native</code>, <code>lean/Blank.lean</code>"
-  },
-  {
-   "level": "native",
-   "title": "No halt in the first 10<sup>15</sup> steps",
-   "text": "A run on blocks of 6 cells that takes the block behind the head along and crosses equal blocks in one move. Every move comes from a table that Lean checks, and the theorem that such a run stands for the machine's own steps holds for any machine. Evaluated by compiled code. It says nothing about later steps.",
-   "where": "<code>tools/lean/far/Runs.lean</code>, <code>tools/lean/TM/CarryRun.lean</code>"
   },
   {
    "level": "trusted",
@@ -132,6 +126,12 @@
    "where": "<code>R04.halts_iff</code>, <code>holdouts/R04-pair/lean/Pair.lean</code>"
   },
   {
+   "level": "native",
+   "title": "No halt in the first 10<sup>100,000</sup> steps (through the partner)",
+   "text": "Lean proves that a run of <a href=\"../1RB1RE_1LC0RF_1LA0LD_1LE1LC_0RA0LC_1RA---/explainer.html\"><code>1RB1RE_1LC0RF_1LA0LD_1LE1LC_0RA0LC_1RA---</code></a> of 3 n steps is a run of this machine of at least n steps (<code>R04.runsX</code>, kernel), and that that machine is still running after 3&middot;10<sup>100,000</sup> steps (<code>runs_far</code>, compiled code). The two theorems are checked in two separate builds with the same machine file.",
+   "where": "<code>../R04-pair/lean/Pair.lean</code>, <code>../1RB1RE_1LC0RF_1LA0LD_1LE1LC_0RA0LC_1RA---/lean/Far.lean</code>"
+  },
+  {
    "level": "kernel",
    "title": "One round is an exact map on binary words",
    "text": "For every binary word, collisions and the end of the tape included, one round of the machine is the map <code>next</code>, and the machine halts from blank tape if and only if the iteration of <code>next</code> from <code>101</code> meets a word that begins with pieces <code>10</code> and <code>010</code> and then <code>011</code>.",
@@ -157,7 +157,8 @@
   "python3 holdouts/1RB---_1RC1RF_1LD1RA_1LB0LE_1LF1LF_0RB0LD/py/counter.py 1e10   # the counter rule against the C simulator",
   "holdouts/R04-pair/lean/check.sh    # R04.halts_iff, the pair halts together",
   "node holdouts/R04-pair/py/check_layers.js    # the explainer's four-layer panel: X, Y and J side by side, and the closed language",
-  "python3 holdouts/1RB---_1RC1RF_1LD1RA_1LB0LE_1LF1LF_0RB0LD/py/word.py --check   # the word map against the machine on 50,000 random words"
+  "python3 holdouts/1RB---_1RC1RF_1LD1RA_1LB0LE_1LF1LF_0RB0LD/py/word.py --check   # the word map against the machine on 50,000 random words",
+  "holdouts/1RB1RE_1LC0RF_1LA0LD_1LE1LC_0RA0LC_1RA---/lean/check_big.sh   # the partner past 3*10^100000 steps (8 minutes, 3 GB)"
  ],
  "explainer": {
   "lede": "Nobody knows. The machine counts in base 4 with digits written as defects in a periodic background, and the empty stretches between digits run out at exactly the rate that makes digits collide. It is the same question as for <code>1RB1RE_1LC0RF_1LA0LD_1LE1LC_0RA0LC_1RA---</code>: Lean proves the two halt together, because one machine on a tape with a third symbol runs both. This page runs both machines in your browser and shows that machine layer by layer.",
@@ -223,7 +224,7 @@
      "<p>In state 6 X is in F and Y in D; in state 7 X is in D and Y halfway through its detour, with a 1 right of the head that J has already cleared. Everywhere else, J's state is X's state and Y's renamed state. A dash in J's table (layer 2) is a place where J has no move: A reading 1, where both machines halt, and every other dash (a mark read in A, B, C, D or F, state 6 not on a mark, state 7 not on a 1) a place where J could not follow both machines.</p>",
      "<h3>How the proof is put together</h3>",
      "<ol><li><b>J and the readings.</b> J (<code>lean/Joint.lean</code>) works on the numbers 0, 1, 2 and states 0 to 7. <code>cfgX</code> reads a mark as 1 and J's state through X's letters; <code>cfgY</code> reads a mark as 0, J's state through Y's letters, and in state 7 the cell right of the head as 1.</li><li><b>Step for step.</b> Wherever J has a move, it is one step of X (<code>simX</code>) and one or three steps of Y (<code>simY</code>, which needs the cell right of the head to be 0 in state 7; <code>good_step</code> shows every step of J leaves it so).</li><li><b>Start.</b> J's start, a single mark with the head right of it in B, is X after one step (<code>startX</code>) and Y at its start (<code>startY</code>). So after n steps of J, X has made n + 1 steps and Y at least n (<code>run</code>).</li><li><b>Where J can stop.</b> The closed language of <code>lean/Cert.lean</code> (generated by <code>py/cert.py</code>: the 3-cell closure of J from its start) contains J's start (<code>cert_starts</code>) and is closed under its step (<code>cert_closed</code>), both by <code>decide</code>. Inside it J stops only in A reading a plain 1 (<code>stop_ok</code>), where X (in A on 1) and Y (in F on 1) both halt. Layer 4.</li><li><b>The pair.</b> So X halts if and only if J stops (<code>haltsX_iff</code>) if and only if Y halts (<code>haltsY_iff</code>), and <code>halts_iff</code> is their composition. <code>#print axioms R04.halts_iff</code> lists only <code>propext</code>, <code>Classical.choice</code> and <code>Quot.sound</code>.</li></ol>",
-     "<p>What transfers: X and Y step together up to the detours, so a run of either without a halt is a run of the other of at least a third as many steps. The deepest run of Y, about 10<sup>70169</sup> steps (<code>py/accel3.py</code>, trusted Python), is a run of X of about 3&middot;10<sup>70168</sup>. The two counter descriptions on these pages, X's base-4 counter written in defects and Y's base-4 counter with timers, are two readings of one run. What the proof does not do is decide halting: the closed language only says where marks can sit near the head, nothing about the counter, and it allows J to stop. Whether J ever stops is the open question for both machines.</p>"
+     "<p>What transfers: X and Y step together up to the detours, so a run of either without a halt is a run of the other of at least a third as many steps. Lean proves this (<code>R04.runsX</code>), and that Y is still running after 3&middot;10<sup>100,000</sup> steps, so X is still running after 10<sup>100,000</sup>. The two counter descriptions on these pages, X's base-4 counter written in defects and Y's base-4 counter with timers, are two readings of one run. What the proof does not do is decide halting: the closed language only says where marks can sit near the head, nothing about the counter, and it allows J to stop. Whether J ever stops is the open question for both machines.</p>"
     ]
    },
    {
@@ -234,7 +235,7 @@
      "<div style=\"overflow-x:auto\"><table class=\"tbl\"><thead><tr><th>read</th><th>in E</th><th>in D</th></tr></thead><tbody><tr><td><code>010</code></td><td><code>001</code>, stay in E</td><td><code>010</code>, stay in D</td></tr><tr><td><code>10</code></td><td><code>01</code>, go to D</td><td><code>00</code>, go to E</td></tr></tbody></table></div>",
      "<p>The turn changes <code>11</code> to <code>00</code> and <code>00</code> to <code>01</code> and starts the way back in E. At the left end the head writes <code>1</code> (in E) or <code>01</code> (in D) in front. The rest of the word stays as it was.</p>",
      "<p>From blank tape the words are <code>101</code>, <code>1000101</code>, <code>010101101</code>, <code>01010010001</code>, <code>0101001001011</code> and so on. <b>The machine halts exactly when a word starts with pieces <code>10</code> and <code>010</code> followed by <code>011</code>.</b> By the link above, the same question decides <code>1RB1RE_1LC0RF_1LA0LD_1LE1LC_0RA0LC_1RA---</code>.</p>",
-     "<p>How likely is that? Of 2,800 random tapes of the counter shape, 135 halt within 10<sup>50</sup> steps, but 62 of those within the first 10<sup>10</sup> and only 3 after 10<sup>40</sup>. The real run is past 10<sup>70168</sup> steps. If it behaves like the random tapes, the chance of a halt is below about 10<sup>-5</sup>. This is a rough estimate, not a proof.</p>"
+     "<p>How likely is that? Of 2,800 random tapes of the counter shape, 135 halt within 10<sup>50</sup> steps, but 62 of those within the first 10<sup>10</sup> and only 3 after 10<sup>40</sup>. The real run is past 10<sup>100,000</sup> steps. If it behaves like the random tapes, the chance of a halt is below about 10<sup>-5</sup>. This is a rough estimate, not a proof.</p>"
     ]
    },
    {

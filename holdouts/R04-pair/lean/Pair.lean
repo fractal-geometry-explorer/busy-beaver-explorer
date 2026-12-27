@@ -99,7 +99,7 @@ theorem good_step {c c' : JC} (h : jstep c = some c') : Good c' := by
 
 /-- Every step of J is one step of Y, or three (the detour: Y's `C` reads the mark's 0 and goes back over it). -/
 theorem simY {c c' : JC} (hg : Good c) (h : jstep c = some c') :
-    ∃ k, H175626.steps (k + 1) (cfgY c) = some (cfgY c') := by
+    ∃ k, k ≤ 2 ∧ H175626.steps (k + 1) (cfgY c) = some (cfgY c') := by
   obtain ⟨l, r, s⟩ := c
   unfold jstep at h
   simp only at h
@@ -114,11 +114,11 @@ theorem simY {c c' : JC} (hg : Good c) (h : jstep c = some c') :
     all_goals simp only [Option.some.injEq] at h; subst h
     case some.inr.inr.inr.inr.inr.inr.inr.inr.inr.inr.inr.inr.inr =>
       have h1 : r 1 = 0 := hg rfl
-      refine ⟨2, ?_⟩
+      refine ⟨2, Nat.le_refl _, ?_⟩
       simp [H175626.steps, TM.steps, TM.step, cfgY, mp, hx, py, stY, H175626.trans]
       constructor <;> funext n <;> rcases n with _ | _ | _ | n <;> first | rfl | simp [TM.cons, h1, mp, jtail, jcons, py]
     all_goals
-      refine ⟨0, ?_⟩
+      refine ⟨0, Nat.zero_le _, ?_⟩
       simp [H175626.steps, TM.steps, TM.step, cfgY, mp, hx, py, stY, H175626.trans] <;>
       first
         | rfl
@@ -144,14 +144,14 @@ theorem startY : cfgY jinit = H175626.init := by
   have e2 : mp py jblank = TM.blank := rfl
   simp [e1, e2]
 
-/-- After `n` steps of J: X has made `n + 1` steps and Y at least `n`, to the matching configurations. -/
+/-- After `n` steps of J: X has made `n + 1` steps and Y between `n` and `3 n`, to the matching configurations. -/
 theorem run : ∀ (n : Nat) {c : JC}, jsteps n jinit = some c →
     H83770.steps (n + 1) H83770.init = some (cfgX c) ∧ Good c ∧
-      ∃ m, n ≤ m ∧ H175626.steps m H175626.init = some (cfgY c)
+      ∃ m, (n ≤ m ∧ m ≤ 3 * n) ∧ H175626.steps m H175626.init = some (cfgY c)
   | 0, c, h => by
     simp only [jsteps, Option.some.injEq] at h
     subst h
-    refine ⟨startX, ?_, 0, Nat.le_refl _, ?_⟩
+    refine ⟨startX, ?_, 0, by omega, ?_⟩
     · intro h7; cases h7
     · rw [startY]; rfl
   | n + 1, c, h => by
@@ -163,7 +163,7 @@ theorem run : ∀ (n : Nat) {c : JC}, jsteps n jinit = some c →
       obtain ⟨hX, hg, m, hm, hY⟩ := run n hn
       have hX1 : H83770.steps 1 (cfgX d) = some (cfgX c) := by
         simp only [H83770.steps, TM.steps, simX h]
-      obtain ⟨k, hk⟩ := simY hg h
+      obtain ⟨k, hk2, hk⟩ := simY hg h
       refine ⟨TM.steps_seq H83770.trans hX hX1, good_step h, m + (k + 1), by omega,
         TM.steps_seq H175626.trans hY hk⟩
 
@@ -211,7 +211,7 @@ theorem haltsY_iff : H175626.HaltsFromBlank ↔ JStops := by
     · intro n
       obtain ⟨c, hc⟩ := defined_of_not_stops hJ n
       obtain ⟨_, _, m, hm, hY⟩ := run n hc
-      exact ⟨m, hm, n, hm, c, hc, hY⟩
+      exact ⟨m, hm.1, n, hm.1, c, hc, hY⟩
     · rintro m ⟨n, _, c, _, hY⟩
       exact ⟨_, hY⟩
   · rintro ⟨n, c, hc, hs⟩
@@ -226,5 +226,34 @@ theorem haltsY_iff : H175626.HaltsFromBlank ↔ JStops := by
 /-- **The two machines halt together.** -/
 theorem halts_iff : H83770.HaltsFromBlank ↔ H175626.HaltsFromBlank :=
   haltsX_iff.trans haltsY_iff.symm
+
+/-- **A long run of Y is a long run of X.**  Y takes at most three steps for one of X, so if Y is still running after `3 n`
+steps, X is still running after `n`. -/
+theorem runsX {n : Nat} (h : ∃ c, H175626.steps (3 * n) H175626.init = some c) :
+    ∃ c, H83770.steps n H83770.init = some c := by
+  suffices H : ∀ k ≤ n, ∃ c, jsteps k jinit = some c by
+    obtain ⟨c, hc⟩ := H n (Nat.le_refl _)
+    exact TM.steps_le H83770.trans (a := n) (b := 1) (run n hc).1
+  intro k
+  induction k with
+  | zero => intro _; exact ⟨jinit, rfl⟩
+  | succ k ih =>
+    intro hk
+    obtain ⟨c, hc⟩ := ih (by omega)
+    cases hs : jstep c with
+    | some d => exact ⟨d, by simp [jsteps, hc, hs]⟩
+    | none =>
+      exfalso
+      obtain ⟨h0, h1⟩ := stop_cfg hc hs
+      obtain ⟨_, _, m, hm, hY⟩ := run k hc
+      have hn : TM.step H175626.trans (cfgY c) = none := by
+        obtain ⟨l, r, s⟩ := c
+        simp only at h0 h1
+        subst h0
+        simp [TM.step, cfgY, stY, mp, py, h1, H175626.trans]
+      have := TM.steps_halt H175626.trans hY hn (3 * n - m - 1)
+      rw [show m + (3 * n - m - 1 + 1) = 3 * n by omega] at this
+      obtain ⟨d, hd⟩ := h
+      exact absurd (hd.symm.trans this) (by simp)
 
 end R04

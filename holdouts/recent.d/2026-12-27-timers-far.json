@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "lean",
+ "title": "A counter with timers: no halt in 10^100000 steps, and a move nobody had listed",
+ "text": "Lean now has a program that makes any number of sweeps of 1RB1RE_1LC0RF_1LA0LD_1LE1LC_0RA0LC_1RA--- at once, proved right, and runs it past 3*10^100000 steps without a halt, further than the earlier Python run (10^70169). The partner 1RB---_1RC1RF_1LD1RA_1LB0LE_1LF1LF_0RB0LD is therefore still running after 10^100000 steps. On the way, near 10^5140 steps, the run made a sweep that the 33 known rules did not cover; it is now the 34th. Both machines stay open.",
+ "rests": "Lean with compiled code (native_decide) for the run; Lean kernel for the program and the rules",
+ "machines": [
+  "1RB1RE_1LC0RF_1LA0LD_1LE1LC_0RA0LC_1RA---",
+  "1RB---_1RC1RF_1LD1RA_1LB0LE_1LF1LF_0RB0LD"
+ ]
+}
