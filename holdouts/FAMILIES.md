@@ -37,7 +37,7 @@ Each family now also shows three things read from today's files:
 | - | **[F01](#f01-periodic-blocks-driven-by-a-bounded-engine-rest-34-machines)** Periodic blocks driven by a bounded engine (rest) | 34 | neither 3 · proof 20 · decode 11 | lemma 7 · orbit 11 · nearly 1 | 1 on 1 | no shared technique found | |
 | - | **[F02](#f02-clock-and-word-and-two-counter-shift-overflow-counters-rest-13-machines)** Clock-and-word and two-counter shift-overflow counters (rest) | 13 | model 1 · proof 11 · decode 1 | lemma 2 · orbit 6 | 2 on 2 | no shared technique found | |
 | - | **[F03](#f03-binary-counters-with-markers-epochs-and-resets-rest-8-machines)** Binary counters with markers, epochs and resets (rest) | 8 | proof 7 · decode 1 | lemma 2 · pair 2 · orbit 1 · nearly 2 | 1 on 1 | no shared technique found | |
-| - | **[F06](#f06-other-block-list-countdown-counters-skelet-1-like-rest-17-machines)** Other block-list countdown counters (Skelet 1-like) (rest) | 17 | model 3 · proof 10 · decode 4 | orbit 4 | 1 on 1 | no shared technique found | |
+| - | **[F06](#f06-other-block-list-countdown-counters-skelet-1-like-rest-17-machines)** Other block-list countdown counters (Skelet 1-like) (rest) | 17 | model 3 · proof 11 · decode 3 | orbit 4 | 1 on 1 | no shared technique found | |
 | - | **[F07](#f07-chaotic-bells-over-block-lists-rest-22-machines)** Chaotic bells over block lists (rest) | 22 | hunt 2 · proof 9 · decode 11 | orbit 2 · nearly 2 | 1 on 1 | no shared technique found | |
 | - | **[F08](#f08-counter-beside-a-chaotic-edge-or-wall-rest-26-machines)** Counter beside a chaotic edge or wall (rest) | 26 | hunt 1 · neither 4 · model 3 · proof 15 · decode 2 | lemma 5 · orbit 2 · nearly 2 | 3 on 6 | no shared technique found | |
 | - | **[F09](#f09-bouncers-over-lists-of-counters-rest-10-machines)** Bouncers over lists of counters (rest) | 10 | model 1 · proof 2 · decode 7 | lemma 1 · nearly 1 | none | no shared technique found | |
@@ -46,7 +46,7 @@ Each family now also shows three things read from today's files:
 
 R00, the outside proofs awaiting compilation, is empty: Compiled on 21 and 22 November 2026 (`tools/coq/busycoq/prs-43-68`): every machine proof in PRs 43 to 68 compiles, including PR 60's 836 native_compute jobs, and all 34 machines moved to decided.
 
-In all: routes hunt 14 · neither 56 · model 38 · proof 272 · decode 69 · none 5; on the board 244 (lemma 47 · pair 22 · orbit 163 · nearly 12); 79 machines have a thread.
+In all: routes hunt 14 · neither 56 · model 38 · proof 273 · decode 68 · none 5; on the board 244 (lemma 47 · pair 22 · orbit 163 · nearly 12); 79 machines have a thread.
 
 ## Recommended next attacks
 
@@ -56,7 +56,7 @@ Read from the columns above (9 December 2026); these point at gaps, they are not
 - **Cheap machines with no thread:** 59 machines are on the `lemma` or `pair` tier of the board or on route `verify` or `hunt` and have no thread (F01 7, F02 1, F03 4, F07 2, F09 1, F10 1, F11 9, R01 20, R05 3, R12 4, R15 7); they are listed in the next section.
 - **Halt hunts:** 14 machines are on route `verify` or `hunt`; 5 of them have a thread.
 - **Structural lemmas:** 47 machines are on the `lemma` tier; 19 of them have a thread.
-- **Decode first:** 69 machines have no random model yet (route `decode`), 15 of them with a thread; the residual F families hold most of them.
+- **Decode first:** 68 machines have no random model yet (route `decode`), 15 of them with a thread; the residual F families hold most of them.
 
 ## Cheap machines with no thread
 
@@ -682,12 +682,12 @@ No technique shared by several of these is in sight; they are listed so that eve
 
 ### F06 Other block-list countdown counters (Skelet 1-like) (rest) (17 machines)
 
-**Now (9 December 2026).** Routes: model 3 · proof 10 · decode 4. Board: orbit 4. Threads: Prove the Skelet 1-like fuel lemma.
+**Now (9 December 2026).** Routes: model 3 · proof 11 · decode 3. Board: orbit 4. Threads: Prove the Skelet 1-like fuel lemma.
 
 | machine | standing | community class | table set | 13 Nov family | route | board | notes |
 |---|---|---|---|---|---|---|---|
 | [`1RB0LD_1RC1RE_1LA0LD_1LB1LC_0RA1RF_1RA---`](1RB0LD_1RC1RE_1LA0LD_1LB1LC_0RA1RF_1RA---/README.md) | open | Skelet 1-like Class 1 | T16 (4) | F06 | proof | orbit |  |
-| [`1RB0RE_1LC0RE_1LA1LD_0LB1LF_1RC1RA_1LB---`](1RB0RE_1LC0RE_1LA1LD_0LB1LF_1RC1RA_1LB---/README.md) | open | Skelet 1-like Class 1 | T16 (4) | F06 | decode | orbit |  |
+| [`1RB0RE_1LC0RE_1LA1LD_0LB1LF_1RC1RA_1LB---`](1RB0RE_1LC0RE_1LA1LD_0LB1LF_1RC1RA_1LB---/README.md) | open | Skelet 1-like Class 1 | T16 (4) | F06 | proof | orbit |  |
 | [`1RB1RC_1LC1LE_1RD0RA_1LB0RA_0LD1LF_1LD---`](1RB1RC_1LC1LE_1RD0RA_1LB0RA_0LD1LF_1LD---/README.md) | open | Skelet 1-like Class 1 | T16 (4) | F06 | proof | orbit |  |
 | [`1RB1RE_1LC0LD_1RA0LD_1LA1LB_0RC1RF_1RC---`](1RB1RE_1LC0LD_1RA0LD_1LA1LB_0RC1RF_1RC---/README.md) | open | Skelet 1-like Class 1 | T16 (4) | F06 | proof | orbit |  |
 | [`1RB---_1RC0RA_1LD0RB_0LE0LC_1RE1LF_0RD0RB`](1RB---_1RC0RA_1LD0RB_0LE0LC_1RE1LF_0RD0RB/README.md) | open | Chaotic Ack-like Bell | T28 (3) | F06 | proof | - |  |
