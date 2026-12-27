@@ -83,12 +83,12 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB0RF_0LC---_1LD1LC_1RE0LA_1RA1RD_0RD1RF</p>
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.</p>
-    <p class="asof">Status as of 22 November 2026.</p>
+    <p class="asof">Status as of 27 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
-      <p><b>The question is open.</b> Sweeps back and forth, each sweep rewriting the whole tape into its other form (011 to 100, 10 to 11, a period-12 word to its partner); a period-3 zone at the left end, then a few huge blocks of longer words (12, 15, 30 cells) that are built up and eaten in turn, and a short tail on the right; a halt needs a rightward sweep to meet 0001. Lean proves the sweep rules over the background words and the only local pattern that leads to a halt, and no halt in the first 8&middot;10<sup>15</sup> steps (<code>native_decide</code>, with rsim's jumps checked in Lean); no halt in 10<sup>9</sup> steps of the plain simulator, none in 3&middot;10<sup>13</sup> steps of an accelerated one, nor in 1.8&middot;10<sup>17</sup> steps of another (neither verified).</p>
+      <p><b>The question is open.</b> Sweeps back and forth, each sweep rewriting the whole tape into its other form (011 to 100, 10 to 11, a period-12 word to its partner); a period-3 zone at the left end, then a few huge blocks of longer words (12, 15, 30 cells) that are built up and eaten in turn, and a short tail on the right; a halt needs a rightward sweep to meet 0001. With each side of the tape written as the list of its run lengths, the machine is a map of ten rules, and it halts exactly when that map stops (Lean, <code>halts_iff_runs</code>). Lean also proves the sweep rules over the background words and the only local pattern that leads to a halt, and no halt in the first 8&middot;10<sup>15</sup> steps (<code>native_decide</code>, with rsim's jumps checked in Lean); no halt in 10<sup>9</sup> steps of the plain simulator, none in 3&middot;10<sup>13</sup> steps of an accelerated one, nor in 1.8&middot;10<sup>17</sup> steps of another (neither verified).</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -134,6 +134,16 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>The only way to a halt</h3>
         <p>The machine halts only when B reads a 1, and the only way there is D reading <code>0 0 0 1</code> (D, E and A each write a 1 and step right, and B meets the 1.</p>
         <p class="where"><code>halt_pred</code>, <code>halt_needs_pattern</code>, <code>lean/Halt.lean</code></p>
+      </div>
+      <div class="card">
+        <h3>The machine is a map on two lists of run lengths</h3>
+        <p>Each side of the tape is the list of the lengths of its runs of 1s. On such lists, of any length, the machine is a map of ten rules in four modes, with one halting case, and it halts from blank tape if and only if the map, started from two empty lists, stops. The same holds for the three holdouts with this table, which start in the other three modes.</p>
+        <p class="where"><code>halts_iff_runs</code>, <code>halts_iff_from</code>, <code>lean/Runs.lean</code>; <code>lean/Starts.lean</code></p>
+      </div>
+      <div class="card">
+        <h3>A halt needs a cut in front of an empty run</h3>
+        <p>Only one rule can put two empty runs side by side inside the tape: a rightward sweep turning at a run of length 1 whose next run is empty. If the machine halts, that happened earlier. It is a necessary condition; it is not known to be sufficient.</p>
+        <p class="where"><code>halt_needs_cut</code>, <code>lean/Runs.lean</code></p>
       </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
@@ -185,6 +195,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>No halt in the first 1.8&middot;10<sup>17</sup> steps (another accelerated run)</h3>
         <p>The C++ port of the accelerated simulator <code>rsim.py</code> (tape equal to direct simulation at 4 points up to 1.1&middot;10<sup>10</sup>) runs 180,830,972,685,456,069 steps from blank tape without a halt (3 hours, 151 jumps; rules exact, tape-level jumps validated, not proved).</p>
         <p class="where"><code>holdouts/1RB1RA_1LC0RD_1LD1LB_1LE0LF_0RA---_0LB1LF/c/rsim_fast.cpp</code></p>
+      </div>
+      <div class="card">
+        <h3>No such cut in 2&middot;10<sup>10</sup> rules</h3>
+        <p>From each of the four starts, 2&middot;10<sup>10</sup> rules (about 6&middot;10<sup>10</sup> machine steps) make no cut in front of an empty run. The next run had length 1, 2 or 3 at every cut inside the tape. Closed sets of windows on the lists do not explain this: every size tried reaches the halt or grows too big.</p>
+        <p class="where"><code>c/cuts.c</code>, <code>c/windows.cpp</code></p>
       </div>
       <div class="card">
         <h3>Related holdouts</h3>
