@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "progress",
+ "title": "1RB0LE_0RC---_1RD0LA_1RE0RA_1LC0LF_0RC1LC and its mirror twin: no halt in 10^30 steps, in Lean",
+ "text": "These two machines have the same table up to left and right, and start in different states. A program that takes a whole pass over the long regular part of the tape in one move is proved correct in Lean, and it shows that neither machine halts in its first 10^30 steps from blank tape; before, Lean had 10^12 and the longest exact run was 7*10^15. Both machines stay open.",
+ "rests": "proved in Lean; the long runs use native_decide",
+ "machines": [
+  "1RB0LE_0RC---_1RD0LA_1RE0RA_1LC0LF_0RC1LC",
+  "1RB0RF_1LC0RD_1LA0LD_1LE0RA_0LB---_0LB1RB"
+ ]
+}

@@ -12,7 +12,7 @@
  ],
  "asof": "Status as of 27 December 2026.",
  "verdict": [
-  "<b>The question is open, and the run is decoded.</b> At the growing end the tape is a list of numbers (blocks of 1s between single 0s), and one bounce of the head changes a few of them by a fixed rule table, the same as for the mirror twin <code>1RB0LE_0RC---_1RD0LA_1RE0RA_1LC0LF_0RC1LC</code> with one rule added. The table equals the machine at every bounce of the first 30,000 where it has a rule (all but 10, near the start). On its own it runs 2.1 billion bounces, about 1.7&middot;10<sup>19</sup> steps by estimate, without a halt. Nothing of the table is proved. A halt would need several markers close together; this run keeps two, far apart."
+  "<b>The question is open, and the run is decoded.</b> At the growing end the tape is a list of numbers (blocks of 1s between single 0s), and one bounce of the head changes a few of them by a fixed rule table, the same as for the mirror twin <code>1RB0LE_0RC---_1RD0LA_1RE0RA_1LC0LF_0RC1LC</code> with one rule added. The table equals the machine at every bounce of the first 30,000 where it has a rule (all but 10, near the start). On its own it runs 2.1 billion bounces, about 1.7&middot;10<sup>19</sup> steps by estimate, without a halt. The rows of the table are proved in Lean, and with them that the machine does not halt in its first 10<sup>30</sup> steps. A halt would need several markers close together; this run keeps two, far apart."
  ],
  "halting_odds": {
   "asof": "25 December 2026",
@@ -48,9 +48,9 @@
   },
   {
    "level": "native",
-   "title": "No halt in the first 10<sup>12</sup> steps",
-   "text": "A run on blocks of 8 cells that takes the block behind the head along and crosses equal blocks in one move. Every move comes from a table that Lean checks, and the theorem that such a run stands for the machine's own steps holds for any machine. Evaluated by compiled code. It says nothing about later steps.",
-   "where": "<code>tools/lean/far/Runs.lean</code>, <code>tools/lean/TM/CarryRun.lean</code>"
+   "title": "No halt in the first 10<sup>30</sup> steps",
+   "text": "A program that runs the proved rule table on runs of equal values, and takes a whole pass over the long regular part of the tape in one move. Lean's kernel proves that every move stands for the machine's own steps, at least as many as it counts; the program itself is evaluated by compiled code. It starts from the tape after 246,875 steps and never meets a tape without a proved rule. It says nothing about later steps.",
+   "where": "<code>twin_runs_long</code>, <code>holdouts/1RB0LE_0RC---_1RD0LA_1RE0RA_1LC0LF_0RC1LC/lean/LongTwin.lean</code> (<code>check_long.sh</code> there)"
   },
   {
    "level": "trusted",
@@ -251,7 +251,7 @@
    }
   ]
  },
- "summary": "A list of numbers changed by a fixed rule table at each bounce, the same table as its mirror twin's; two markers that stay far apart; no halt in 2.1 billion bounces (about 1.7*10^19 steps, estimated).",
+ "summary": "A list of numbers changed by a fixed rule table at each bounce, the same table as its mirror twin's; two markers that stay far apart; no halt in 10^30 steps, in Lean.",
  "family": "segmented bouncer: list with markers (rule table, shared with the mirror twin)",
  "decision": "open"
 }
