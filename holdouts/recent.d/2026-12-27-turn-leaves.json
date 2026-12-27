@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "progress",
+ "title": "A pair-list machine's turns leave only one family of bad pieces",
+ "text": "For 1RB1RE_1LC0RA_---1LD_1LA0LF_0LB0LC_1RB0LB, 26 million full rounds from the real endings leave only (2, 1), (8, 1) and k = 4 pieces near the end, and an exhaustive check shows that this family is closed and never multiplies in the bulk; a proof would still need a closed set of endings in place of the ones seen in the run.",
+ "rests": "heuristic tests (C) and trusted computation (exhaustive, Python)",
+ "machines": [
+  "1RB1RE_1LC0RA_---1LD_1LA0LF_0LB0LC_1RB0LB"
+ ]
+}

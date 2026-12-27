@@ -155,6 +155,12 @@
    "where": "<code>py/defects.py</code>, <code>c/origin81.c</code> in <code>holdouts/1RB1RE_1LC0RA_---1LD_1LA0LF_0LB0LC_1RB0LB/</code>"
   },
   {
+   "level": "heuristic",
+   "title": "What one turn leaves",
+   "text": "One full round from each of the 67 real endings in front of every list of 4 small bulk pieces (26,171,875 rounds): no halt, and the only bad pieces left are (2, 1), (8, 1) and pieces (a, 4), at most 4 on one tape, all within 14 pieces of the right end. Exhaustively on the bulk abstraction, two bad pieces of this family give at most two after a round, only of the family, and pieces (a, 4) die in one round: the bad pieces never multiply in the bulk.",
+   "where": "<code>c/turnleave.c</code>, <code>py/defects.py</code> in <code>holdouts/1RB1RE_1LC0RA_---1LD_1LA0LF_0LB0LC_1RB0LB/</code>"
+  },
+  {
    "level": "open",
    "title": "Does it halt from blank tape?",
    "text": "Not known. Two statements would be needed: the endings the map produces at the right end never lead to a halt inside the tape, and no turn reaches the leftmost piece. <b>Next step (24 December 2026).</b> Describe the endings as a closed set: on the real tape the last piece is very restricted, and inside halts were not seen after the second turn from a random start.",
