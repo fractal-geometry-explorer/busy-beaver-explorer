@@ -121,7 +121,7 @@
   {
    "level": "heuristic",
    "title": "A rule for the irregular side that held in every test",
-   "text": "In 1RB0RA_1LC0RA_0LF0LD_1LE---_0LC0LB_1LA0RE, whenever the head turns on the right, the distances between neighbouring 1s on that side are 1, 2 or 3, and a 1 never follows a 1 or a 3. The rule held in 960,000 sweeps in which the right side was swapped at random after every sweep, keeping its first two distances, and none of them halted. Thirty automata built from it do not close, so it is not a proof.",
+   "text": "In 1RB0RA_1LC0RA_0LF0LD_1LE---_0LC0LB_1LA0RE, whenever the head turns on the right, the distances between neighbouring 1s on that side are 1, 2 or 3, and a 1 never follows a 1 or a 3. The rule held in 960,000 sweeps in which the right side was swapped at random after every sweep, keeping its first two distances, and none of them halted. Behind the first distance 3, stretches of 2s only have a fixed parity (no exception in 6,076,000 sweeps). Automata built from these rules, by hand or learned from their own false paths, do not close, so it is not a proof.",
    "where": "<code>holdouts/1RB0RA_1LC0RA_0LF0LD_1LE---_0LC0LB_1LA0RE/py/sweep_rule.py</code>; tested, not proved"
   },
   {
