@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "structure",
+ "title": "1RB1RF_1RC0RB_0RD1LF_1LE1RE_1LA---_1RA0LC: two matching runs can halt it or make it run for ever (Lean proof)",
+ "text": "1RB1RF_1RC0RB_0RD1LF_1LE1RE_1LA---_1RA0LC: the run can be decided when two neighbouring runs of 10 pairs are used up at the same moment. With a separator 1 and another pair behind them the machine halts, with nothing behind them it runs for ever; both are proved for every length, and so are the four rules for a left run that is used up first. Of 4,500 random tapes 10 halt and 539 run for ever. From blank tape no such match has turned up in 1,283,653,632 frames. The machine stays open.",
+ "rests": "Lean kernel (Ends.lean, UsedUp.lean)",
+ "machines": [
+  "1RB1RF_1RC0RB_0RD1LF_1LE1RE_1LA---_1RA0LC"
+ ]
+}
