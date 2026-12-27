@@ -118,6 +118,29 @@ for some k >= 0.
 - Python (`py/heuristic.py`): the chance-of-a-hit sum (1/h per doubling chain) is 0.3187 over the whole orbit,
   under 10^-4 of it after round 20; x has 583 bits at round 1,000. The remainders at chain ends cover all of [0, h) (192 of 1,409 in the lowest tenth).
 
+## Few starts K(x, 1, 0) lead to a halt (27 December 2026)
+
+Start the map at K(x, 1, 0), the tape `1^4 0 (10)^x 1` with the head in C on the blank right of it. The real run is there with x = 7 at step 216.
+
+**Lean (`few`, `lean/Few.lean`, kernel).** For all m and R: of the x with 2x + 3 < 2^m, fewer than **(3(m + 3R) + 1)^(R + 1)** halt within
+R + 1 stages. A stage is a row of C steps with s = 0 and the turn after it: an A step, an A' step, or a C step with s = 1 with the whole B phase and the
+R step behind it. From every other x the machine makes at least R steps (`runs`). For example, of the x below 2^1,000,000 fewer than one in
+10^39,900 halts within 40,001 stages. In that time the size gains about 6,700 bits (measured rate).
+
+**Why.** Compare two starts whose runs make the same turns, with the same parity of x at the start of each B phase. At every stage one of them has
+the smaller x and an m at least as large (`lt_turn`). A halt needs x = 0, so the two cannot both halt. So there are at most as many halting
+starts as histories. Below the size 2^m a row of C steps is shorter than m, since each one doubles m.
+
+**The same walk as 1RB1RF_1LC---_1LE1RD_1RA0RC_0LF0LA_0LD0RB.** With k = x + 1, n = m and D for s = 0, the samples with odd m move
+exactly as the left-end states (n, k) of that machine (`turn_adv`): C is its doubling, A its failed doubling. The walk and its count are now shared,
+in `tools/lean/TM/PairWalk.lean`. The two machines differ in how a run enters the walk, so this does not say that they halt together.
+
+**Counts** (`py/few.py`). Halting x in [2^j, 2^(j+1)) for j = 2, ..., 14, each followed until it is 2^30 times larger: 1, 3, 1, 2, 5, 6, 6, 13, 9,
+8, 11, 5, 10. The last range has 16,384 starts. The script also checks the walk against the sample map (odd m < 120, x < 119) and that no two halting
+starts have the same history (2x + 3 < 2^17, up to 6 stages).
+
+This counts starts. It does not say which kind x = 7 is, so the machine stays open.
+
 ## Later
 
 1. The question is now pure arithmetic, and stated so in Lean (`halts_iff_chain_start`): does the orbit of
@@ -186,6 +209,7 @@ polynomials).
 
 ```sh
 . /etc/profile.d/lean.sh && holdouts/1RB---_1RC1LE_0RD0RF_0RE0LA_1LF0LB_1LA1LD/lean/check.sh
+python3 holdouts/1RB---_1RC1LE_0RD0RF_0RE0LA_1LF0LB_1LA1LD/py/few.py            # halting starts against the bound of lean/Few.lean
 python3 holdouts/1RB---_1RC1LE_0RD0RF_0RE0LA_1LF0LB_1LA1LD/py/gen_rules.py > holdouts/1RB---_1RC1LE_0RD0RF_0RE0LA_1LF0LB_1LA1LD/lean/Rules.lean   # regenerate the rules
 python3 holdouts/1RB---_1RC1LE_0RD0RF_0RE0LA_1LF0LB_1LA1LD/py/samplemap.py check 10000000000   # the map on the run, a few minutes
 python3 holdouts/1RB---_1RC1LE_0RD0RF_0RE0LA_1LF0LB_1LA1LD/py/samplemap.py orbit 10000         # the map iterated, ~1 min

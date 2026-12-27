@@ -89,6 +89,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <h2 id="h-short">In short</h2>
     <div class="verdict">
       <p><b>The question is open, and Collatz-like.</b> The run follows a map on (x, m, s), and Lean proves it: the machine halts from blank tape if and only if the map's orbit from (7, 1, 0) reaches the halting case. That happens exactly when, during a chain of doubling steps, x lands on one particular value; Lean has followed the map through more than 615,000 rounds without such a landing, which gives no halt in the first 10<sup>216,000</sup> steps, but nothing rules it out in general.</p>
+      <p><b>Halting starts are rare, and that is proved.</b> Of the starts K(x, 1, 0) with x below 2<sup>1,000,000</sup>, fewer than one in 10<sup>39,900</sup> halts within 40,000 stages (Lean, kernel). Whether the real start x = 7 is one of the rare ones stays unknown.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -149,6 +150,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>The halting condition is a near-power-of-2 condition</h3>
         <p>Only rule C with s = 0 can lead to the halting case. Along a chain of such C steps m runs through (m+7)2<sup>i</sup> &minus; 7, and Lean proves, by induction on the chain length, that a chain from (x, m, 0) ends in H exactly when x + k + 1 = (m+7)(2<sup>k+1</sup>&minus;1)/2 for some k &ge; 0 (after an R step with m = 1: x = 2<sup>k+3</sup> &minus; k &minus; 5), and otherwise leaves through A or A&prime;. So the machine halts from blank tape iff some point of the orbit meets this condition.</p>
         <p class="where"><code>chain</code>, <code>exit_step</code>, <code>chain_hit</code>, <code>halts_iff_chain</code>, <code>halts_iff_chain_start</code>, <code>crit_m1</code>, <code>crit_m3</code>, <code>lean/Chain.lean</code></p>
+      </div>
+      <div class="card">
+        <h3>Few starts K(x, 1, 0) halt: fewer than (3(m + 3R) + 1)<sup>R + 1</sup> below 2<sup>m</sup></h3>
+        <p>Start the map at K(x, 1, 0) with any x. Of the x with 2x + 3 &lt; 2<sup>m</sup>, fewer than (3(m + 3R) + 1)<sup>R + 1</sup> halt within R + 1 stages, where a stage is a row of C steps with s = 0 and the turn after it. Two starts with the same history stay in order, so they cannot both halt. The walk is the same as that of 1RB1RF_1LC---_1LE1RD_1RA0RC_0LF0LA_0LD0RB. This counts starts and does not say which kind the real start x = 7 is.</p>
+        <p class="where"><code>few</code>, <code>runs</code>, <code>turn_adv</code>, <code>lean/Few.lean</code>; <code>lt_turn</code>, <code>tools/lean/TM/PairWalk.lean</code>; counts in <code>py/few.py</code></p>
       </div>
       <div class="card">
         <h3>No halt in the first 200 rounds, checked exactly</h3>
@@ -255,7 +261,8 @@ python3 holdouts/1RB---_1RC1LE_0RD0RF_0RE0LA_1LF0LB_1LA1LD/py/samplemap.py small
 python3 holdouts/1RB---_1RC1LE_0RD0RF_0RE0LA_1LF0LB_1LA1LD/py/heuristic.py 1000
 holdouts/1RB---_1RC1LE_0RD0RF_0RE0LA_1LF0LB_1LA1LD/lean/check_big.sh
 python3 tools/py/tame_witnesses.py check 1 3 5 1000
-holdouts/1RB---_1RC1LE_0RD0RF_0RE0LA_1LF0LB_1LA1LD/lean/check_long.sh</code></pre>
+holdouts/1RB---_1RC1LE_0RD0RF_0RE0LA_1LF0LB_1LA1LD/lean/check_long.sh
+python3 holdouts/1RB---_1RC1LE_0RD0RF_0RE0LA_1LF0LB_1LA1LD/py/few.py</code></pre>
   </section>
   <footer>
     <p>Built by <code>tools/pages/build_status.py</code> from <code>holdouts/1RB---_1RC1LE_0RD0RF_0RE0LA_1LF0LB_1LA1LD/status.json</code>; edit that file and rebuild rather than editing this page.</p>
