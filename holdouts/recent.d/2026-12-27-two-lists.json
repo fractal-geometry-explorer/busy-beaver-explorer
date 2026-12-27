@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "progress",
+ "title": "Two block machines are now exact rules on two lists",
+ "text": "For 1RB0LB_1RC1LC_1LD1RE_---0LA_1LE0RF_1RA0LF and its sister with E0 = 1RE, Lean proves that the whole run is one map on two lists, both tape ends included, and that the machine halts exactly when a trip to the left uses up its list in one of two states. The hope that repeats of 1001 stay below a fixed length does not hold up: the proved rules can lengthen them, and in 2·10^11 steps the longest one keeps growing slowly.",
+ "rests": "Lean kernel for the rules and the halting condition; an exact run for the growth of the repeats",
+ "machines": [
+  "1RB0LB_1RC1LC_1LD1RE_---0LA_1LE0RF_1RA0LF",
+  "1RB0LB_1RC1LC_1LD1RE_---0LA_1RE0RF_1RA0LF"
+ ]
+}

@@ -182,3 +182,27 @@ It is the form that a replacement leaves, with a periodic field of a special kin
 fields and 12 to 19 old words, none of 750,000 halted (one of 8,000 in an earlier run did). About 2 of these fields in a hundred take 9 to 38 visits, and about 1 in 200 is not decided within 600,000 steps.
 So a proof that the machine never halts has to say something about the field too: that it is never of this kind when a block is replaced.
 If replacements go on for ever and the field behaves like a random one, each of them is another small chance to halt.
+
+## The whole machine on two lists (27 December 2026)
+
+**`lean/ListMachine.lean` (kernel).** The rules of the trips and of both ends of the tape, put together into one map `next` on two lists: on the left the
+lengths of the runs of 1s, on the right the letters `a = 01` and `b = 10`, both with the nearest first and blank tape behind.
+
+- `next_steps`: every rule of the map is a run of the machine, for all lists.
+- `halts_iff`: **the machine halts from blank tape if and only if the map comes to a trip to the left that has used up the whole left list and is in
+  state D or D3.** The block at the left end needs no rule of its own; it is a part of the list.
+- `threes`: in the whole run a run of three 1s is always followed by a run of 2, 5, 8, ... ones, so two runs of three are never neighbours.
+
+`c/two_lists.cpp` runs the map from blank tape: 1.30·10^10 rules, 2.08·10^11 steps, no halt. Arrivals at the left end: 139,120 in A, 16 in B,
+none in D or D3. After more than 300 million steps its step count and tape were the same as in a direct run.
+
+**Do the repeats of `1001` stay short?** The known halting field above has 26 copies of `1001`, which is 52 alternating letters. A repeat of `1001` is a stretch of alternating letters.
+
+- One trip cannot write a long one: a trip to the left writes alternating letters only while it reads runs of three, and by `threes` these are never neighbours.
+- Several trips can. `repeats_grow` (kernel): there are two lists that obey the law of `threes` and have no two different letters side by side, and from them the
+  map makes 12 alternating letters in 351 rules. So the rules and this law alone do not keep the repeats short. Whether the run from blank tape can meet such lists is not known.
+- In the run the longest stretch grows slowly. In 2.08·10^11 steps it reached 13 letters (first at step 6.2·10^7). Stretches were written up to 4, 6, 8, 10 and 12 letters 1,325,080, 89,294, 586, 53 and
+  6 times: each further letter makes them several times rarer, with no cut-off in sight. That is what a random field would do, and then the longest one grows like the logarithm of the
+  time (an expectation, not a result).
+
+So "the repeats stay below a fixed length" is probably false, and a proof that the machine never halts needs something else about the moment of a replacement.

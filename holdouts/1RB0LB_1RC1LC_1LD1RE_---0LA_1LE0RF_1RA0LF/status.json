@@ -23,7 +23,7 @@
   "route": "proof",
   "target": "unknown",
   "model": "A regular block at the left end protects the only place where the machine can halt. Now and then it is replaced by a new block, always in the same way. A halt needs a new block to start while the last ones are still short.",
-  "proof": "Find a property of the irregular field that every trip keeps and that rules out the few fields behind which a replacement leads to a halt.",
+  "proof": "Find a property of the irregular field at the moment of a replacement that rules out the few fields behind which a replacement leads to a halt. Short repeats of 1001 are not enough: they seem to grow slowly.",
   "basis": "status claims 'A halt needs the regular blocks at the left end to run out first' and 'Blocks are replaced in one fixed way'",
   "confidence": "low"
  },
@@ -153,6 +153,30 @@
    "title": "A new block nearly always grows at once, but not behind every field",
    "text": "Started right after a replacement with a random field without a period, the machine has a new block of 6 words after 7 visits to the left end in all but 25 of 8,000,000 cases, and never halted. Some periodic fields do make it halt: one such tape halts after 53,171 steps. So a proof has to use a property of the field.",
    "where": "<code>c/after_replacement.cpp</code>, README"
+  },
+  {
+   "level": "kernel",
+   "title": "The whole machine on two lists, with the exact condition for a halt",
+   "text": "On the left the lengths of the runs of 1s, on the right the letters 01 and 10: one map on these two lists gives the whole run from step 80 on, both blank ends included. The machine halts from blank tape if and only if the map comes to a trip to the left that has used up the whole left list and is in state D or D3.",
+   "where": "<code>next_steps</code>, <code>halts_iff</code>, <code>lean/ListMachine.lean</code>"
+  },
+  {
+   "level": "kernel",
+   "title": "Two runs of three 1s are never neighbours",
+   "text": "In the whole run a run of three 1s is always followed by a run of 2, 5, 8, ... ones. A trip to the left can write a long repeat of 1001 only by reading many runs of three in a row, so one trip never does.",
+   "where": "<code>threes</code>, <code>lean/ListMachine.lean</code>"
+  },
+  {
+   "level": "kernel",
+   "title": "Several trips can build a longer repeat of 1001",
+   "text": "There are lists that obey the law of the runs of three and have no two different letters side by side, from which the machine makes 12 alternating letters. So this law does not keep the repeats short. Whether the run from blank tape meets such lists is not known.",
+   "where": "<code>repeats_grow</code>, <code>lean/ListMachine.lean</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "The longest repeat of 1001 grows slowly",
+   "text": "In 2.08&middot;10<sup>11</sup> steps the longest stretch of alternating letters has 13 letters. Each further letter makes a stretch several times rarer, without a cut-off, so a fixed bound is not to be expected.",
+   "where": "<code>c/two_lists.cpp</code>, README"
   },
   {
    "level": "open",
