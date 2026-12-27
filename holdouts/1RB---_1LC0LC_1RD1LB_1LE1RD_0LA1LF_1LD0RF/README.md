@@ -11,6 +11,14 @@ bbchallenge id 130302.
 | E | 0LA | 1LF |
 | F | 1LD | 0RF |
 
+## The same machine as another holdout (27 December 2026)
+
+Up to renaming states this table and that of [`1RB1LF_1LC1RB_1LE1LD_1LB0RD_1LF---_1LA0LA`](../1RB1LF_1LC1RB_1LE1LD_1LB0RD_1LF---_1LA0LA/README.md) differ only in how a short detour is
+made (2 steps against 4). From every tape and every state but the one passed through there, one machine halts if and only if the other does
+(`halts_iff_twin`, `lean/Twin.lean` in that folder, kernel). That machine from blank tape is this one started in state C.
+Rules and accelerators proved for one hold for the other. The two runs share no configuration in 3·10^7 steps, so the
+two halting questions stay apart.
+
 ## Status
 
 **Open; block rules and the halting pattern proved (Lean, kernel), strong evidence that it never halts.** The

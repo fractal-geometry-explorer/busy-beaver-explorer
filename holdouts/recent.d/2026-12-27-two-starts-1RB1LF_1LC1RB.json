@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "lean",
+ "title": "Another pair of open machines is one machine with two starts",
+ "text": "We compared all open machines on every possible tape, not only on their own runs. Besides the pairs already known, two new ones came out, and both are proved in Lean. This is the second. What is proved for one of the two now holds for the other. Their runs differ, so both questions stay open. A search along the real runs of all 608 machines found no further pair that must have the same answer.",
+ "rests": "Lean kernel (halts_iff_twin) and two searches (holdouts/two-starts/c)",
+ "machines": [
+  "1RB1LF_1LC1RB_1LE1LD_1LB0RD_1LF---_1LA0LA",
+  "1RB---_1LC0LC_1RD1LB_1LE1RD_0LA1LF_1LD0RF"
+ ]
+}

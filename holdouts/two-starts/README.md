@@ -60,6 +60,28 @@ The screen missed it. So `1RB0RE_1LC0RA_1LA1LD_1LA---_0RF0LB_0LD1RE`, `1RB1RD_1L
 `1RB0LC_1RC0RF_1LA0LD_0LE0RA_0RB1LD_0LA---` are one table started in A, C and B. All of it is proved in Lean
 (kernel only, `bb6-holdout/lean/BB6/Starts.lean`), also that the three runs never meet.
 
+## Two pairs that hold on every tape (27 December 2026)
+
+The screen above misses pairs in which one state is only a stepping stone: it also starts the second machine in the middle of a
+detour, where the two need not agree. `c/alltape.cpp` leaves such states out and asks for more elsewhere: from related states the two
+machines must come back together, or both halt, on **every** tape. On the 465 open machines (detours up to 40 steps) it
+finds the pairs of equal tables, pair 14, and two new ones:
+
+| | first machine | second machine | start | mirror | the detour | proof |
+|---|---|---|---|---|---|---|
+| 26 | `1RB1RF_1LC1RD_1LA1LC_1RA0RE_1RD1LA_---0LE` | `1RB0RE_1RC0RF_1LD1RA_1LB1LD_1RA1LB_---0LD` | B | no | through F, 3 steps each | `lean/Twin.lean` in the first folder |
+| 27 | `1RB1LF_1LC1RB_1LE1LD_1LB0RD_1LF---_1LA0LA` | `1RB---_1LC0LC_1RD1LB_1LE1RD_0LA1LF_1LD0RF` | C | no | through E, 2 steps against 4 | `lean/Twin.lean` in the first folder |
+
+`halts_iff_twin` (kernel) says in both: from every tape and every state but the stepping stone, one halts if and only if the
+other does. So rules and accelerators can be carried over without looking at the run. Pair 26 is also in step from its
+own two starts, see its folder. The runs of pair 27 have no configuration in common in 3·10^7 steps of each.
+
+**No further ties.** `c/couple.cpp` follows any two runs side by side, with whatever states they come back in. For the 387 pairs
+that last 2·10^6 steps and contain an open machine, the real runs from blank tape were compared (3·10^6 steps each). 45 pairs share more than
+100 configurations; all 45 were tied in `related.json` and `equivalences.json` already, directly or through a third machine. One was tied
+only through a third machine: `1RB1LF_1LC0RD_0LD0LC_1RE0LA_0RA0RC_0RE---` runs in step with
+`1RB---_0LC0LB_1RF0LD_1RE0RB_1LB0RC_0RD1RA` from the latter's step 3 on (observed, 10^9 steps, 72,025 detours of 3 steps against 1 or the like).
+
 ## Proofs
 
 Four pairs are proved in Lean (kernel only, no `native_decide`): `one_table` in each file says that the first machine halts from blank tape
@@ -85,4 +107,6 @@ g++ -O2 -pthread -o near holdouts/two-starts/c/near.cpp && g++ -O2 -pthread -o m
 ./near pairs 1e8 200 < holdouts/two-starts/pairs.txt                          # under 2 minutes
 ./meet 5e8 < holdouts/two-starts/pairs.txt                                    # under 1 minute
 holdouts/two-starts/lean/check.sh
+g++ -O2 -o alltape holdouts/two-starts/c/alltape.cpp && ./alltape holdouts/BB6_holdouts_465.txt 16 0                       # 25 s
+g++ -O2 -pthread -o couple holdouts/two-starts/c/couple.cpp && ./couple holdouts/negative_results/BB6_holdouts_608.txt 1e5 30 3000   # 3 s
 ```
