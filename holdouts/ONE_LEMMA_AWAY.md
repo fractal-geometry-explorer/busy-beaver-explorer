@@ -223,9 +223,9 @@ A structural lemma. Lean (or Coq) proves that the machine never halts if one sta
 
 **Lemma odds.** class S (structural: perturbed runs of the lemma's own model never fail).
 
-**Evidence.** Over 3·10^7 rounds the block grows by 0.29 words a round to 8.7 million words, and is never more than 4 words below an earlier value. Random regions behave the same way.
+**Evidence.** Over 3·10^8 rounds the block grows by 0.29 words a round to 87 million words, never loses more than 3 words in a row, and is never more than 4 words below its best.
 
-**Note.** 26 December: a bound on the fall of 4 words for every region, the plan of 23 December, is false. A region of 184 pairs makes the block fall 5 rounds in a row, and Lean has a tape with the right left end and a block of 4 words that halts. A proof has to use what the run itself writes.
+**Note.** 26 December: a bound on the fall of 4 words for every region, the plan of 23 December, is false. A region of 184 pairs makes the block fall 5 rounds in a row, and Lean has a tape with the right left end and a block of 4 words that halts. 27 December: tape written by the machine itself is no escape. Started from a random tape it lost four in a row after 2.6 million rounds (once in 6.3·10^8 rounds), so long falls look very rare, not impossible, and no property shared by all such tapes limits a fall to 3 in a row.
 
 ### The head never meets the dangerous block in the bouncing phase
 
