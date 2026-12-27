@@ -1,0 +1,14 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "proof",
+ "title": "Exact laws for the shared-table counter, and a rule that fails",
+ "text": "For the four holdouts that follow the table of 1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RD---_0RC0LA: Lean proves that every pass of the counter lowers its value by exactly 1 and keeps its number of cells, walls included, which bounds every run from above. An exact simulator that jumps whole stretches runs the two starts past pass 2^161 and 2^333 with no halt. It also shows that walls form growing clusters in later epochs, so the old-tape rule used so far cannot hold for every epoch. A certificate that ignores wall positions held in all nine epochs tried, but is not proved. All four stay open.",
+ "rests": "Lean kernel; trusted scripts",
+ "machines": [
+  "1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RD---_0RC0LA",
+  "1RB0RE_1LC0RA_0LD1LB_1LA1LF_0LB0RD_0LB---",
+  "1RB---_0RC1RA_1RD1RF_1LE0LF_1RB0LD_0RE0LC",
+  "1RB0LD_0RC1RA_1RD1RF_1LA0LE_0RA0LC_0RA---"
+ ]
+}

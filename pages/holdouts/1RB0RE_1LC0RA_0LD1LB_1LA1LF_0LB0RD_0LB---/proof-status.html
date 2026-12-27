@@ -185,6 +185,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>While an epoch reads the old tape, Lean follows the near groups and the reading position together: with the old tape described by a language (groups of the deep set, digits at least 4 W's apart except five wall clusters, then blanks), 221 states are closed, and a pass from any of them with a nonempty deep part leads to one of them or overflows at the far end. Every pass of the four known epochs over their first 20,000 old groups is in one of these states from the epoch-start fit on, and their old tapes are in the language beyond the start. Lean also proves that the four known epoch starts enter a state with a nonempty deep part, for every old tape beyond their windows that is in the language. Still open: that the deep part stays nonempty, and that later old tapes are in the language.</p>
         <p class="where"><code>scanL_sound</code>, <code>spass_window</code>, <code>RS_ok</code>, <code>rs_step</code>, <code>ep_entry</code>, <code>lean/OldRead.lean</code></p>
       </div>
+      <div class="card">
+        <h3>Two exact laws of the counter, walls included</h3>
+        <p>Read the counter's digits as a number with a = 0, b = 1, c = 0, d = -1 and the fused digit = 0. Lean proves that every pass lowers this value by exactly 1, wherever the walls are, so the passes until a carry leaves the top lie between the value minus 2 to the number of digits, and the value minus 1. Counting every token except b as a cell, a pass also keeps the number of cells. Together they bound every run of W and every wall's distance from above.</p>
+        <p class="where"><code>val_atc</code>, <code>cells_atc</code>, <code>run_val</code>, <code>run_val_le</code>, <code>laws_iter</code>, <code>sv_run</code>, <code>lean/Value.lean</code></p>
+      </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
     <div class="cards">
@@ -245,6 +250,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>The counter's clock is a formula of the group list</h3>
         <p>How many passes until the next carry leaves the counter can be computed from the digits, walls and runs next to the head: each digit passes on two of every four carries that reach it, and a wall below a digit is a timer that, when empty, fuses the digit once and then moves up a digit. Composing these per-digit lives from the top down gives the exact count on 4,000 of 4,000 random counters, and on the run from blank tape it gives the pass of the next overflow exactly (start A from pass 20,000 on: pass 94,887,320). The race it is meant for: after an overflow the old tape is used up in about half the previous epoch, while the next overflow comes vastly later, and in every digestion the simulator reaches (the whole of four, up to 47,440,673 passes long: 54,441,461 tested passes) a counter whose old tape is cut short never overflows before the real run reads further. Not yet a proof.</p>
         <p class="where"><code>py/counter_time.py</code> in the folder of 1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RD---_0RC0LA</p>
+      </div>
+      <div class="card">
+        <h3>Later epochs: the old tape is always used up, but walls cluster</h3>
+        <p>An exact simulator that jumps whole stretches of passes carries start A through its overflow near pass 2<sup>161</sup> and start E through the one near pass 2<sup>333</sup>, with no halt; every overflow finds the old tape used up. In these epochs clusters of three and more adjacent walls appear deep in the counter, so the old-tape rule of the 221-state invariant (<code>lean/OldRead.lean</code>) fails there and cannot serve every epoch. A certificate that does not depend on where the walls are (a potential of the groups against the requirement of the unread old tape) holds from the first pass in all nine epochs tried. It is not proved in Lean, and that every later old tape meets it is open.</p>
+        <p class="where"><code>py/epoch_jump.py</code>, <code>py/race_cert.py</code> in the folder of <code>1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RD---_0RC0LA</code></p>
       </div>
       <div class="card">
         <h3>Related holdouts</h3>

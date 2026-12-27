@@ -197,6 +197,18 @@
    "where": "<code>scanL_sound</code>, <code>spass_window</code>, <code>RS_ok</code>, <code>rs_step</code>, <code>ep_entry</code>, <code>lean/OldRead.lean</code>"
   },
   {
+   "level": "kernel",
+   "title": "Two exact laws of the counter, walls included",
+   "text": "Read the counter's digits as a number with a = 0, b = 1, c = 0, d = -1 and the fused digit = 0. Lean proves that every pass lowers this value by exactly 1, wherever the walls are, so the passes until a carry leaves the top lie between the value minus 2 to the number of digits, and the value minus 1. Counting every token except b as a cell, a pass also keeps the number of cells. Together they bound every run of W and every wall's distance from above.",
+   "where": "<code>val_atc</code>, <code>cells_atc</code>, <code>run_val</code>, <code>run_val_le</code>, <code>laws_iter</code>, <code>sv_run</code>, <code>lean/Value.lean</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "Later epochs: the old tape is always used up, but walls cluster",
+   "text": "An exact simulator that jumps whole stretches of passes carries start A through its overflow near pass 2<sup>161</sup> and start E through the one near pass 2<sup>333</sup>, with no halt; every overflow finds the old tape used up. In these epochs clusters of three and more adjacent walls appear deep in the counter, so the old-tape rule of the 221-state invariant (<code>lean/OldRead.lean</code>) fails there and cannot serve every epoch. A certificate that does not depend on where the walls are (a potential of the groups against the requirement of the unread old tape) holds from the first pass in all nine epochs tried. It is not proved in Lean, and that every later old tape meets it is open.",
+   "where": "<code>py/epoch_jump.py</code>, <code>py/race_cert.py</code> in the folder of <code>1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RD---_0RC0LA</code>"
+  },
+  {
    "level": "open",
    "title": "Does it halt from blank tape?",
    "text": "Not known. The halting pattern <code>1 D&gt; 1</code> could arise at the markers between u-blocks or at the turn; the markers' rule (how a group of gaps is rewritten when the head passes) was not derived. <b>Next step (5 December 2026).</b> 1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RD---_0RC0LA writes the same tape at every new cell (<code>holdouts/related.json</code>, same_tapes), so a re-sync proof (<code>tools/py/syncpair.py</code>) would make one question of the two. Then state the marker rule in DeepMind's one-sided word-stack reduction (PR 68, compiled here), with u and v as stack letters: every defect gap in the random-tape screen is even, which suggests the markers move in steps of two cells. The sibling 1RB0RE_1LC0RA_0LD1LB_1LA1LE_0LB0LF_1LD--- should be checked against the same rule.",

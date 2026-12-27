@@ -659,6 +659,58 @@ A wall moves outward one gap at a time. It closes on the farther digit by one W 
 it jumps over that digit when they meet (`w b → f`, then `f → b w`). Right after a jump it sits next to the digit
 it jumped. So a proof has to rule out a jump within the last few carries to reach that digit before overflow.
 
+### Two exact laws of the counter, walls included (27 December 2026)
+
+`lean/Value.lean` (kernel) has two quantities that every pass changes by a fixed amount, whatever the walls do.
+
+- **The value.** Read the digits as a number, nearest digit lowest, with a = 0, b = 1, c = 0, d = -1, f = 0. Every pass
+  lowers it by exactly 1 (`val_atc`, `val_asstep`). A carry can leave the top only when the value is at most
+  2^(digits), and it leaves before the value would fall below 1. So the passes left lie between `value - 2^digits` and
+  `value - 1` (`run_val`, `run_val_le`). The potential `Φ` gives a sharper lower bound, the upper bound is new.
+- **The cells.** Count every token as one cell, except b. A pass keeps this number, and only the end adds to it, one
+  cell per W written (`cells_atc`, `cells_asstep`).
+
+For the part of the body beyond any digit, cells plus value never increases (`sv_atc`, `sv_asstep`, `laws_iter`): a
+carry that enters it takes 1 off the value and brings at most one cell. So **every run of W, and every wall's
+distance, is bounded from above** by that sum at the time the digit was written (`sv_run`).
+
+### Whole epochs in seconds, and what the later old tapes look like (27 December 2026)
+
+`py/epoch_jump.py` (trusted) does the token pass in jumps, up to the next fused digit or the next carry that leaves the
+tokens. It gives the same group lists as `xpass_fast` at the overflows at passes 13,988,797 (start E) and 94,887,320
+(start A), and the same overflow times on 1,500 random counters. It carries start E through its overflow near pass
+2^333 (about 2 minutes) and start A through the one near 2^161 (about 10 s). **Every overflow finds the old tape used up,
+and neither start halts before those passes.**
+
+These runs show that **the old-tape rule of `lean/OldRead.lean` fails in later epochs.** The rule wants walls 4 W's
+apart except in five clusters. But each epoch turns an old cluster of k adjacent walls into one of k + 1. Start E
+has three adjacent walls 54 tokens (not counting W's) from the far end at its overflow near pass 2^128.5, about 989 W's
+deep, and start A has them 75 tokens deep near 2^161. No finite list of clusters will do, so following each wall to
+show that it stays away from the digits cannot close the proof.
+
+### A race certificate that does not ask where the walls are (27 December 2026)
+
+What a proof needs is only that the old tape is used up before the next overflow (`lean/Close.lean`). `py/race_cert.py`
+(trusted, not proved) tests that directly, with two ingredients:
+
+- **A potential for every group list**, not only counter tokens: each group is a map x to 2^D x + B, composed from the
+  far end. A pass lowers x by at most 1, and an overflow needs x <= 0. The table B solves the inequalities for the
+  ways a group can pass or turn a carry. A few pairs of large groups that no run showed break them.
+- **The requirement of the unread old tape**: the least x that lasts until the tape is used up, taking the worst case
+  wherever the front group is not known. The reading position, the leftover 01's and the front group take only 12
+  combinations at the reading ends, in a scan of 3,000 old tapes with walls and digits placed at random (script not in
+  the repository).
+
+If x is at least the requirement once, the epoch uses up its old tape. **In all nine epochs tried (start A's from pass
+113 to its overflow near 2^161, start E's from pass 35 to its overflow near 2^333) this holds from the first pass on**:
+x = 2 with requirement 2. On 1,200 random old tapes the certificate held 653 times, and the tape was used up each time.
+
+What is left for a proof: the potential and the reading automaton in Lean, and that every real old tape meets the
+requirement. The second part is the hard one. It does not follow from the certificate of the epoch before: in a
+separate test of about 24,000 random old tapes (script not in the repository), 3 to 7% of those that pass led to one
+that does not. The dangerous case is several `3.3` near the far end with few walls around them, before a long run of
+W: they let the run grow, but reading them writes no new digit. The run bound of `lean/Value.lean` limits those runs.
+
 ### Each epoch start reads only a short window of the old tape (27 December 2026)
 
 At an epoch start the frame is `⟨[], y⟩`: no groups, and the old tape `y` = `00101 010010` followed by the converted
@@ -725,6 +777,10 @@ applies whole sweeps symbolically, so that the run can go beyond 10^11.
   of the four known later epoch starts into the far invariant (`fitXF_spec`, `ep_fit`).
 - `lean/OldTape.lean`: a pass over the old tape keeps the far invariant if the groups it reads lie in `Dset2`
   (`core_pass1`, `core_far`, `xf_step`).
+- `lean/Value.lean`: the value and the cells of a counter body, exact under every pass, and the run bound (`val_atc`,
+  `cells_atc`, `sv_atc`, `run_val`, `run_val_le`, `laws_iter`, `sv_run`).
+- `py/epoch_jump.py`: whole epochs in jumps, checks against `xpass_fast`, wall clusters at each overflow.
+- `py/race_cert.py`: the race certificate (potential of the groups against the requirement of the unread old tape).
 - `lean/OldRead.lean`, `py/old_read.py`, `py/old_read_emit.py`: the reading position tied to the near groups, 221
   states (`scanL_sound`, `spass_window`, `RS_ok`, `rs_step`, `ep_entry`).
 - `py/excursion_moves.py`, `py/excursion_families.txt`, `py/excursion_lean.py`, `py/excursion_fam_lean.py`: the end-move
