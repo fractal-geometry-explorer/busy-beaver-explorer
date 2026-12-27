@@ -62,6 +62,13 @@ Same table, so the results in the section of this date of [`../1RB1RF_1RC0RA_1LD
 needs two skipped cells with nothing but digits `0a` between them in every case tried, and none of 182,000 random tapes whose digits are all 0
 halts. This run joins that of the machine named above near 1.3·10^13 steps, so the same statement decides both. This machine stays open.
 
+## One inequality that almost carries itself (27 December 2026)
+
+Same table (in a mirror), so the second section of this date in [`../1RB1RF_1RC0RA_1LD1RE_1LE0LE_0RA0LD_0RB---/README.md`](../1RB1RF_1RC0RA_1LD1RE_1LE0LE_0RA0LD_0RB---/README.md) holds here too. On a clean reset tape let V be the
+number the base-3 counter shows and S the main sea plus the gaps between digits, weighted by place value. None of 9.7 million random
+tapes with V at most S (in every place) halts, and 263 of the 113 million clean tapes after them leave that set, at most three resets
+after the start. If "V at most S never halts" is true for all lengths, this machine never halts. It is not proved.
+
 ## Pages
 
 - [`pages/holdouts/1RB0RB_0LC0RA_1LE1LD_0LE---_1LF0LC_1RA1LB/explainer.html`](../../pages/holdouts/1RB0RB_0LC0RA_1LE1LD_0LE---_1LF0LC_1RA1LB/explainer.html)

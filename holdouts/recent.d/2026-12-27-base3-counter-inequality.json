@@ -1,0 +1,13 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "structure",
+ "title": "An inequality for three base-3 counters",
+ "text": "Three holdouts share one table. At the start of a round, compare the number the counter shows with the length of the tape weighted by place value. None of 9.7 million random tapes where the number is not larger halts, and later rounds almost always keep it so. This would settle all three if proved. It is not.",
+ "rests": "heuristic",
+ "machines": [
+  "1RB1RF_1RC0RA_1LD1RE_1LE0LE_0RA0LD_0RB---",
+  "1RB0RE_1LC1RD_1LD0LD_0RE0LC_1RA1RF_0RA---",
+  "1RB0RB_0LC0RA_1LE1LD_0LE---_1LF0LC_1RA1LB"
+ ]
+}

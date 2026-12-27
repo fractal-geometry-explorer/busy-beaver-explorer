@@ -419,6 +419,49 @@ halts within the round, but 3,021 (1.4%) are outside the bound at the next reset
 place. In the real run that is balanced by later rounds that drop places, and which rounds do so depends on the lowest base-3 digits
 of n. So the missing invariant has to join the size of n, the top digits and the lowest digits of n.
 
+## One inequality that almost carries itself (27 December 2026, second pass)
+
+The section above asks for a property that joins the main sea, the top digits and the widths. This is a candidate.
+Everything here is computed, not proved ([`c/ratio.cpp`](c/ratio.cpp)); the machines stay open.
+
+Call a reset tape *clean* if it is `0 A>(10)^n` and digits on one grid: no skipped cell, no half-done digit, low digit
+`0a`, top digit of value 2. For the digits below the top, with widths w_i and values d_i, put
+
+    V_i = sum of d_j 3^j over j <= i,        S_i = n + sum of w_j 3^j over j < i,
+
+so V_i is the number the counter shows up to place i, and S_i is the main sea plus the gaps below place i, each
+weighted by its place value: about the number of ticks one round can feed into those places. The *ratio* of the tape is
+the largest V_i/S_i over the digits that are not 0.
+
+- *Ratio at most 1 never halts, as far as tested.* 9,673,950 random clean tapes of ratio at most 1 (seas 4 to 5,000
+  pairs, 1 to 11 digits, widths 0 to 30, six in ten drawn to sit just below the bound) were followed for 30 or 60
+  resets. None halts. This contains the tapes with all digits 0 of the section above (ratio 0), so it settles all three
+  machines if it is true for every length.
+- *It almost carries itself.* Of the 112,975,456 clean reset tapes met on the way, 263 have a ratio above 1 (largest
+  1.77): 262 two resets after the start and one three resets after it. Later clean tapes were all back at or below 1.
+  Example: `9: 0a 4a 0c 1a 7a 0c` goes to `17: 0c | 0a 0b 6a 0c` and then to `18: 0a 0c 0c 6a 0c`, ratio 24/18.
+- *The bound is not far from the truth.* In a second test of tapes with ratio up to 1.35, followed for 4 resets, none
+  of 89,516,092 below 1.2 halts; the lowest ratio that halts is 1.2146 (`4: 0a 27b 0a 0c 2a 0b 11a 30c 0c`), 34 halts
+  in all.
+- *The real runs keep it with room to spare.* From the zero tapes `3: 0a 0c` (this machine at step 64) and `6: 0a 0a 0c`
+  (`1RB0RE_1LC1RD_1LD0LD_0RE0LC_1RA1RF_0RA---` at step 192), none of the 100,394 and 100,546 clean tapes in the first
+  300,000 resets is above 1; after the first 100 resets the largest ratios are 0.79 and 0.83.
+
+This differs from the bound "n is at least 2·3^j" above by counting the gaps: a digit far up may be nonzero over a short
+main sea if a wide gap below it fed it. That is why redrawn widths broke the earlier bound and do not break this one.
+
+*What a proof needs.* (1) The exact rules from one clean tape to the next. Between two of them there are reset tapes with
+a skipped cell, for which V and S have to be extended. (2) The tapes that exceed 1 for a round, described exactly and
+added to the set. (3) That a carry reading `11` forces a ratio above 1. None of the three is done.
+
+```sh
+g++ -O2 -o ratio holdouts/1RB1RF_1RC0RA_1LD1RE_1LE0LE_0RA0LD_0RB---/c/ratio.cpp
+./ratio 11 420 300 9 1.0 60; ./ratio 12 420 5000 11 1.0 30          # ratio at most 1 (7 minutes each)
+./ratio 13 420 100 8 1.35 4; ./ratio 14 420 2000 10 1.35 4 50       # where halts begin
+```
+
+(The runs stop after a set time, so a repeat gives slightly different totals.)
+
 ## Pages
 
 - [`pages/holdouts/1RB1RF_1RC0RA_1LD1RE_1LE0LE_0RA0LD_0RB---/explainer.html`](../../pages/holdouts/1RB1RF_1RC0RA_1LD1RE_1LE0LE_0RA0LD_0RB---/explainer.html)
