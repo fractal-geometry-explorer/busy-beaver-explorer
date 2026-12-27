@@ -86,10 +86,22 @@ plain count: at worst they are smaller by a factor 2^8.3, whatever the length, a
 and about 2^4000 in round 99.
 A halt in a round where many visits are left has not been seen; it is expected only where they run out.
 
-**A way to a proof.** Show from an exact table that (1) a round loses at most a fixed factor on any word, (2) a long block of digits
-gains, and (3) the visits that go past the end leave a new long block of digits. Then every round goes far past the end and none halts. The table looks
-small: with many visits, the entries into any later part of the word are runs of only five kinds, B, (B D), (B D D), (F D) and C, where D is repeated while
-the answer is E and C while the answer is B. None of (1) to (3) is proved, and with the worst digits in every round (3) may fail.
+**An exact law behind it (observed).** With many visits, the entries into any later part of the word are runs of only five kinds, B,
+(B D), (B D D), (F D) and C, where D is repeated while the answer is E and C while the answer is B. Compare the first of these runs with
+the plain count: in the samples the ratio took only three values, 1 for (B D), 1/3 for (B D D) and 6 for C, at every place of
+the word. The later runs took a few more values, times 108 for each group of three digits changed so far.
+
+**Why this is not yet a proof.** It would be enough that a long block of digits must change somewhere, whatever its digits are. The tests
+speak against that. Blocks of random digits that gain less than one factor 108 (`py/gain.py block 3000 30`):
+
+| digits in the block | 15 | 20 | 25 | 30 | 35 |
+|---|---|---|---|---|---|
+| blocks tried | 2,500 | 2,500 | 3,000 | 3,000 | 2,500 |
+| gain less than 108 | 722 | 281 | 78 | 8 | 7 |
+
+The share falls by roughly a fifth with each digit, so with random digits the 14,043 digits at round 133 would fail with a chance far
+below 10^-1000. But bad blocks exist at every length tried, so a proof has to say something about the digits that the run
+really makes. That is the same gap as for the eleven two-word sweepers.
 
 ## External: DeepMind mixed-radix bi-stack model (Dec 2026)
 
@@ -122,7 +134,8 @@ that region showing the right stack never starts with `010` in rightward mode.
 ## Open questions
 
 - Whether some round halts. Random digits suggest that none does.
-- The exact table of a round on G and digits in its five kinds of runs, and with it the three steps above.
+- A proof of the exact law above, from the table of a round in its five kinds of runs.
+- Why the digits that the run makes are never bad ones.
 
 ## Scripts
 
