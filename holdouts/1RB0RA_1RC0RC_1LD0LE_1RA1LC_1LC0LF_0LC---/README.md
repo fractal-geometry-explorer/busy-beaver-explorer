@@ -488,6 +488,32 @@ as long as the counts stay below a limit.
       ./cascade all 4 49 49 1026 258 7e7           # four rounds: complete, none (35 s, 5 GB)
       ./cascade digits 4 32 4e7                    # the attempt at a finite proof
 
+**Long words use up the margin after four rounds (27 December 2026).** The value 45/64 belongs to short words. Long
+words of the form a xⁿ b come much closer to 1. The word
+
+    VVVVQVVQ (VQVQVQVVVVVVVQVKKKKKKKVQVQVQVQVQ)^30 VVKQVVVKV        (977 tokens)
+
+has δ_end = 0.984, 0.987, 0.966, 0.992, **0.963** at rounds 0 to 4, then 0.014 at round 5 and at most 0.007 in the
+four rounds after that.
+
+- *Why length matters.* In a stretch without gains the losses of the repeats add up: every copy of x at the same
+  height loses the same amount. A pattern can lose as much per copy at round 4 as it ever did before (the best
+  ratio found is 0.997), so a word that comes close to 1 at rounds 0 to 3 can also do so at round 4.
+- *What this does to the four-round statement.* No word was found that breaks down after four rounds, so it still
+  stands. But it has no visible margin, and a proof by a bound like δ_end ≤ 1 − c needs c < 0.037.
+- *The five-round statement keeps its margin.* The best pattern found loses at round 5 a quarter of its largest
+  earlier loss per copy, at round 6 less than 1/140. The largest δ_end found after five rounds is still 1/2,
+  also with long words, and 0.29 after six. So the better target is: *if next^5(w) is defined, then δ_end ≤ 1/2 at
+  the round after it.* It settles the four machines in the same way, since rounds 0 to 61 are computed.
+
+All of this is a search (computed), not a proof. The pieces without a gain do not become simpler with the rounds:
+in 250 random words followed for 12 rounds, every round has some 140 to 300 different ones, up to about 28 tokens long.
+A proof has to bound their losses, not list them.
+
+    ./late_death repeat 4 60 1 40 VQVQVVVVQVKKKKVQVQVQVQVQ    # 0.96 after four rounds, in a minute
+    ./late_death repeat 5 60 1 40 VQVQVKVVQVKVQVQK            # 0.5 after five rounds
+    ./late_death repeat 3 100 1 30                            # finds breakdowns after three rounds
+
 What a proof needs is still the tree-automaton description proposed above: Im³ described by the subtree registers
 g and γ mod 2^k with bounded attributes, together with a bound of the form inner + descent < 1 on that description.
 
@@ -560,7 +586,8 @@ Open.
 - `py/descent_weights.py L` / `py/descent_gmax.py L`: Ψ, P and δ_end by depth; the largest subtree register g on images and on the run.
 - `py/descent_stats.py L` / `py/descent_factors.py L k SEED N`: δ_end by depth and by number of gains; the factor-language test.
 - `c/cascade.cpp`: `all` / `beam` / `digits`: breakdowns after D rounds over all start words at once.
-- `c/late_death.cpp`: `follow WORD`, `all L`, `search D SECONDS SEED MAXLEN ITER`: aimed search for words that die late.
+- `c/late_death.cpp`: `follow WORD`, `all L`, `search D SECONDS SEED MAXLEN ITER`: aimed search for words that die late;
+  `repeat D SECONDS SEED MAXREP [X]`: the same for long words a xⁿ b.
 - `py/descent.py exhaustive L D` / `random N LMAX R SEED` / `hill D RESTARTS SEED`: at which round after an arbitrary start word a death can happen (0, 1 or 2 so far).
 - `py/potential.py rounds N` / `random N` / `laws N` / `margin N` / `structure N` / `psi N`: the potential σ and the sum Λ on the round words, the claim
   "Λ < 2 gives a next round" on random words, the token and height laws of the map, the survival margin, the subtree laws of the two registers, and the monotonicity of the inner weight Ψ.
@@ -574,8 +601,8 @@ The round is proved in Lean for every word (`round_step`), so non-halting is now
 (`nonhalt_of_rounds`). By the potential above, it is enough that every round word is balanced, starts with V and
 has Λ(u) < 2. Left:
 
-0. (14 December, corrected 25 December) Prove the four-round descent above (three rounds are not enough): find the defect a dying word must have, and show that it
-   cannot survive three preimages. That alone closes this machine and its three siblings.
+0. (14 December, corrected 25 and 27 December) Prove the five-round descent above (three rounds are not enough, four leave no margin): find the defect a dying word must have, and show that it
+   cannot survive that many preimages. That alone closes this machine and its three siblings.
 1. A set of words that the round map keeps, inside {balanced, starts with V, Λ < 2}. The run suggests a frozen head
    `V^a s V^8 s V^9 s V^15 ...` (s alternating K and Q, a growing by one every two rounds), with the rest of the
    path far above height a and a straight final descent. Random words of the plain shape are not kept, so the set
