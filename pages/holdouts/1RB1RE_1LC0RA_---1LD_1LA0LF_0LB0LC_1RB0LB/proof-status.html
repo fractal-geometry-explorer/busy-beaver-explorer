@@ -223,6 +223,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>Left end: after the left turn the tape starts with 0110 or 01101010, then the cells of the left sweep (all 1,038 long leftward sweeps to 10<sup>8</sup> steps); from these two starts the bulk check finishes one junk piece and then only pieces of the bulk kind (exhaustive). Right end: one bad piece among 99 good ones is gone from the bulk within 6 rounds (18,000 tests on the machine, no halt); in the run no bad piece is more than 18 pieces from the right end. Cascades: on every list of 3 to 5 small pieces with stoppers on the left, one defect halts inside only if the list has a piece (a, 1) with a not 2 or 4 and another (a', 1) with a' = 2 mod 4 (exhaustive, up to 26.9 million lists); in 11,525 sweeps to 10<sup>10</sup> steps that happened twice, with no halt.</p>
         <p class="where"><code>py/ends.py</code>, <code>c/heal.c</code>, <code>c/defect4.c</code>, <code>c/danger.c</code> in <code>holdouts/1RB1RE_1LC0RA_---1LD_1LA0LF_0LB0LC_1RB0LB/</code></p>
       </div>
+      <div class="card">
+        <h3>Whole turns from the real endings</h3>
+        <p>Each of the 67 endings that the run makes at arrivals, in front of every list of 4 pieces drawn from the small pieces of the bulk kind and (2, 1), with stoppers further left: no halt in 30,617,392 turns. With (8, 1) allowed, 11,632 halts, every one from an ending in state E with an (8, 1) at most one stopper from the ending. In the run (11,464 arrivals to 10<sup>10</sup> steps) no arrival in state E with a = 3 mod 4 has an (8, 1) within plain reach; 9 have one behind a single stopper, and none halted.</p>
+        <p class="where"><code>c/turnex.c</code>, <code>py/arrivalreach.py</code> in <code>holdouts/1RB1RE_1LC0RA_---1LD_1LA0LF_0LB0LC_1RB0LB/</code></p>
+      </div>
     </div>
     <h3><span class="tag t-open">open</span> Open</h3>
     <div class="cards">
