@@ -539,12 +539,51 @@ What was tested:
   halt, nearly all with the word `0 1 000 0011` or its other readings (a 1 directly behind a short digit whose own sea is one pair).
 
 *What is missing.* The set is not closed under one turn. Most of the 17% that leave it do so in a few ways: a short digit right at the head is used up
-and L ends in a wall sequence with the wrong parity, or the seas behind it are one unit too short. A set closed under one turn would make the proof a
+and L ends in a wall sequence with the wrong parity, or the seas behind it are one unit too short. It is not close to closed
+either: of 30,000 random members only 3,354 (11%) stay inside for 300 turns in a row. A set closed under one turn would make the proof a
 finite list of sweep rules plus an inequality for each; that is the version to look for before writing Lean.
 
 ```sh
 g++ -O2 -o shiftset holdouts/1RB1RF_1RC0RA_1LD1RE_1LE0LE_0RA0LD_0RB---/c/shiftset.cpp
 ./shiftset 1 3000000 12 0; ./shiftset 2 3000000 40 1; ./shiftset 3 3000000 9 3; ./shiftset 4 1500000 100 2    # up to 10 minutes each
+```
+
+## One condition at the start of a round (27 December 2026, fifth pass)
+
+Computed, not proved; if it is proved, all three machines never halt. This replaces the longer lists of rules of the third and fourth pass.
+A *round* starts when E reads a 0, everything to the left is blank and the cell to the right is `1`. The right side is then a digit list. The set:
+
+- the digits are zeros, then at most one short digit m = `000` with at least one pair `01` before it, then any digits 0, 1, 2, and the top digit is 2;
+- let m stand at place k and let G = w_k + w_(k-1)/3 + ... + w_0/3^k be the sea up to m in units of that place. Every digit 1 or 2 that stands
+  at place k + 1 + j below the top has G >= 3^(j+1).
+
+What was tested with [`c/roundset.cpp`](c/roundset.cpp):
+
+- 1,200,000 random tapes of the set, 206,274 of them with a digit 1 or 2 below the top: all are in the set again at the start of a later round, none halts.
+  81% are back after one round, 97% after two, all within 7.
+- 7,644 tapes where the inequality is tight, all of some small shapes: all are back within 4 rounds, none halts.
+- 300,000 random tapes that break only the inequality: 419 halt before they come into the set. So the inequality is needed in some form.
+- The run from the blank tape (A) is in the set at step 6. In its first 3·10^9 steps, 421 later round starts are in the set and 20 are not.
+
+*Why it should carry over.* (An argument, not a proof. (10)^k is written k.) One digit hit acts on the left side alone, computed on examples:
+
+- `a 0 b` becomes `a+1 0 b-1` and the head comes back in state A; with b = 0 it becomes `a+1`, less its last 0, and the head comes back in state F.
+  So a mark 0 is a countdown, and the number v on the right goes up by one with each hit.
+- When the countdown ends, F stands at the lowest digit d of v, after a sea n. If d = 0, the digit turns into two more pairs: n becomes n + 2 + w and v
+  becomes v/3 + w, with w the next sea. If d = 2, it turns into a wall `11`: v becomes (v-2)/3 + w and a new sea w starts. At the blank end the
+  whole left side is read as the next list, all zeros. If d = 1, `0011` turns into `1000`: that is where m comes from, with u = (v-1)/3 behind it.
+- S, the sea so far in units of the current place, goes to S + 2 + w or S/3 + w in the same steps. So v <= S is kept, and when m is made,
+  G >= v = 3u + 1. That is at least 3^(j+1) + 1 for every digit of u that is not 0.
+- In the next round G hits are available at m, and about 3^(j+1) hits are enough to carry through the digit at distance j. After that u is all zeros
+  and v counts hits only, so v <= S holds again.
+
+*What is missing.* The last point for every u and every choice of seas, and the few rounds that start outside the set: nearly all of them differ
+only in the last two or three digits, where the list grows at the blank end.
+
+```sh
+g++ -O2 -o roundset holdouts/1RB1RF_1RC0RA_1LD1RE_1LE0LE_0RA0LD_0RB---/c/roundset.cpp
+./roundset 1 700000 60; ./roundset 2 500000 200; ./roundset loose 3 300000 60; ./roundset orbit 3000000000      # about a minute each
+for a in "3 2 0" "4 1 0" "5 0 0" "6 0 0" "2 4 0" "3 1 1" "4 0 1" "2 3 2"; do ./roundset tight $a; done
 ```
 
 ## Pages
