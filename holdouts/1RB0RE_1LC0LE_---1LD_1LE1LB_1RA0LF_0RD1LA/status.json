@@ -137,6 +137,12 @@
    "where": "<code>c/bigfront.cpp</code>, <code>c/closure.cpp</code>, <code>py/walks.py</code>"
   },
   {
+   "level": "heuristic",
+   "title": "Any list seems to do behind a front number of 100",
+   "text": "With the fixed prefix and a front number from 100 to 299, none of 300,000 random lists behind it halted within 100,000 rules. Five words <code>1111110</code> already hide what stands behind them: in 60 million random passes the head always came back in the same way. What is missing for a proof is a bound on how many words a list can use up.",
+   "where": "<code>c/anylist.cpp</code>; the twin 1RB1RD_1LC0RF_1LD0LB_1RE0RB_---1RA_0LA1RC would be settled by the same proof"
+  },
+  {
    "level": "trusted",
    "title": "The proved rules cover 67% of the first 10<sup>9</sup> steps",
    "text": "Drain, build, the end of a build and the rebuild rules, chosen along the direct run; every predicted tape was met. The rest is mostly the same phases in front of a block that starts with short junk, a different one nearly every time.",

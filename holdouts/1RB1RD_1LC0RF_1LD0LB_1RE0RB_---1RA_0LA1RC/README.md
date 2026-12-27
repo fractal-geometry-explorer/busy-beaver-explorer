@@ -151,7 +151,7 @@ rules for whole phases, and a fast run with proved jumps. [`Twin.lean`](../1RB0R
   So the phase rules, proved for any list behind the front, hold for both, and the two machines ask one question: does the front ever break, from `0 0 5` or from `0 0 10`?
 - `runs_kernel`: no halt in 10^6 steps, by the kernel alone. `runs_long` ([`TwinLong.lean`](../1RB0RE_1LC0LE_---1LD_1LE1LB_1RA0LF_0RD1LA/lean/TwinLong.lean)): **no halt in 10^20000 steps**, by `native_decide` (about 5 minutes). The bound was 10^5000 before.
 
-A closed set of lists for one machine that also contains the start of the other would settle both. The search for one is described in the other folder. The machine stays open.
+A closed set of lists for one machine that also contains the start of the other would settle both. The search for one is described in the other folder; its last tests suggest that any list will do behind a front number of 100 or more. The machine stays open.
 
 ```sh
 holdouts/1RB0RE_1LC0LE_---1LD_1LE1LB_1RA0LF_0RD1LA/lean/check_twin.sh
