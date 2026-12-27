@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "halts",
+ "title": "The halt of a returning machine, now also in Lean",
+ "text": "1RB0LF_0RC0RB_1LC1LD_1RE0RD_---0RA_1LA0LF halts. An outside Rocq proof (busycoq, Return436.v) showed this on 18 December 2026; now Lean proves it too. The head returns to the blank left side a number of times that has 380 digits, and the proof follows them with an evaluator that calls itself on tails of the tape. The new symbolic simulator for returns and the evaluator are in the shared library.",
+ "rests": "Lean with native_decide (halts); the evaluator and its rules are proved by the kernel",
+ "machines": [
+  "1RB0LF_0RC0RB_1LC1LD_1RE0RD_---0RA_1LA0LF"
+ ]
+}
