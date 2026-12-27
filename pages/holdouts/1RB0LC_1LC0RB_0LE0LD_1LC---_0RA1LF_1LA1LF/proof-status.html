@@ -191,6 +191,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>The run-length simulator <code>tools/py/bbtools/rleaccel_rec.py</code> (runs crossed in one step, cycle jumps used only after a symbolic proof of the one-cycle rule, proofs that may apply earlier rules, one-cycle Collatz rules for residue classes, exact step counts), driven by the best-mode driver <code>tools/py/bbtools/rleaccel_auto.py</code>: every setting (block size, back window, motif tape, rule options) starts from blank tape and the better half goes on each round; when the winner stalls, its tape is converted to every other setting and they race again. Each conversion is checked cell for cell against the tape it replaces, and leaves the step count unchanged. Schedule: blocks of 6 with 2 blocks carried behind, no Collatz rules from the start; blocks of 12 with a back symbol, no Collatz rules from macro step 1,149,000. It runs 3,295,000 macro steps from blank tape without a halt, in 46 seconds. That is more than 2.34&middot;10<sup>12</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.</p>
         <p class="where"><code>python3 tools/py/bbtools/rleaccel_auto.py 1RB0LC_1LC0RB_0LE0LD_1LC---_0RA1LF_1LA1LF --replay '6b2:c@0,12b:c@1149000' --macro 3295000</code></p>
       </div>
+      <div class="card">
+        <h3>No halt in the first 1.17&times;10<sup>18</sup> steps (exact macro run, 12-cell blocks)</h3>
+        <p>The macro simulator <code>tools/msim12/msim.c</code> (blocks of 12 cells, long runs of equal blocks crossed in one go; exact: every macro step is a run of the machine, counted step for step) ran from blank tape to step 1,170,506,486,033,686,909 without a halt, in 90 seconds. At this block size it gives the same state, head position and tape as the direct simulator <code>tools/c/tmrun.c</code> after 100,011,266 steps. This is a bounded run and says nothing about later steps.</p>
+        <p class="where"><code>python3 tools/msim12/run.py 90 1RB0LC_1LC0RB_0LE0LD_1LC---_0RA1LF_1LA1LF</code>; <code>tools/msim12/results.json</code></p>
+      </div>
     </div>
     <h3><span class="tag t-heur">heuristic</span> Evidence only</h3>
     <div class="cards">

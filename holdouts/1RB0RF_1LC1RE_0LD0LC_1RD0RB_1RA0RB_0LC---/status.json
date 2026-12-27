@@ -126,6 +126,12 @@
   },
   {
    "level": "trusted",
+   "title": "No halt in the first 9.23&times;10<sup>11</sup> steps (exact macro run, 12-cell blocks)",
+   "text": "The macro simulator <code>tools/msim12/msim.c</code> (blocks of 12 cells, long runs of equal blocks crossed in one go; exact: every macro step is a run of the machine, counted step for step) ran from blank tape to step 922,803,833,200 without a halt, in 90 seconds. At this block size it gives the same state, head position and tape as the direct simulator <code>tools/c/tmrun.c</code> after 100,000,044 steps. This is a bounded run and says nothing about later steps.",
+   "where": "<code>python3 tools/msim12/run.py 90 1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_0LC---</code>; <code>tools/msim12/results.json</code>"
+  },
+  {
+   "level": "trusted",
    "title": "Accelerated simulator agrees with direct runs",
    "text": "<code>py/hyb.py</code> reproduces every F-event time of the direct run up to 2&middot;10<sup>10</sup> steps, and 7 direct runs of 3&middot;10<sup>8</sup> steps from random mid-phase Q events end where it predicts (for the first machine of the family, also 64,065 consecutive Q events of one phase and 11 more mid-phase checks).",
    "where": "<code>py/validate.py</code>, <code>py/hyb.py</code> in 1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_0LC---"

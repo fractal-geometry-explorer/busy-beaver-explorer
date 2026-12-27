@@ -193,6 +193,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>g++ -O2 -o rleaccel tools/c/rleaccel.cpp && ./rleaccel 1RB0LF_1RC0RB_0RD0RA_1RE0LD_1LF---_1LA1LF 4 378200000</code></p>
       </div>
       <div class="card">
+        <h3>No halt in the first 5.48&times;10<sup>15</sup> steps (exact macro run, 12-cell blocks)</h3>
+        <p>The macro simulator <code>tools/msim12/msim.c</code> (blocks of 12 cells, long runs of equal blocks crossed in one go; exact: every macro step is a run of the machine, counted step for step) ran from blank tape to step 5,483,002,787,815,530 without a halt, in 90 seconds. At this block size it gives the same state, head position and tape as the direct simulator <code>tools/c/tmrun.c</code> after 100,000,676 steps. This is a bounded run and says nothing about later steps.</p>
+        <p class="where"><code>python3 tools/msim12/run.py 90 1RB0LF_1RC0RB_0RD0RA_1RE0LD_1LF---_1LA1LF</code>; <code>tools/msim12/results.json</code></p>
+      </div>
+      <div class="card">
         <h3>Where a halt can happen (closed tape language, 5-cell windows)</h3>
         <p>The closure search of <code>bbtools.ctl</code> with windows of 5 cells is closed but allows halts; the halting abstract configurations constrain the neighbourhood of a halt: a halt (E reading 1) needs <code>10100</code>, <code>10101</code> or <code>10110</code> to the left (nearest first); any right side starting with 1. A Python check, not a Lean certificate (the Lean library only has the right-edge and no-halt corollaries, which do not apply).</p>
         <p class="where"><code>python3 -m bbtools.ctl 1RB0LF_1RC0RB_0RD0RA_1RE0LD_1LF---_1LA1LF 5</code></p>

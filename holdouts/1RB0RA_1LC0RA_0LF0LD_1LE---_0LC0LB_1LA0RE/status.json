@@ -77,6 +77,12 @@
    "where": "<code>g++ -O2 -o rleaccel tools/c/rleaccel.cpp && ./rleaccel 1RB0RA_1LC0RA_0LF0LD_1LE---_0LC0LB_1LA0RE 6b 616400000</code>"
   },
   {
+   "level": "trusted",
+   "title": "No halt in the first 4.04&times;10<sup>15</sup> steps (exact macro run, 12-cell blocks)",
+   "text": "The macro simulator <code>tools/msim12/msim.c</code> (blocks of 12 cells, long runs of equal blocks crossed in one go; exact: every macro step is a run of the machine, counted step for step) ran from blank tape to step 4,041,723,819,949,509 without a halt, in 90 seconds. At this block size it gives the same state, head position and tape as the direct simulator <code>tools/c/tmrun.c</code> after 100,006,743 steps. This is a bounded run and says nothing about later steps.",
+   "where": "<code>python3 tools/msim12/run.py 90 1RB0RA_1LC0RA_0LF0LD_1LE---_0LC0LB_1LA0RE</code>; <code>tools/msim12/results.json</code>"
+  },
+  {
    "level": "heuristic",
    "title": "The sweep number is a binary counter",
    "text": "In the 31,158 sweeps of the first 2&middot;10<sup>9</sup> steps, every sweep adds 1 to the last block and, except a handful where the number of blocks changes, makes exactly one more change: a <em>move</em> M<sub>k</sub> (block 2k+1 gains a 1, block 2k+2 loses one; blocks counted from the last, which is block 0) or a <em>split</em> S<sub>k,j</sub> (block 2k+1 loses one, a block j places further left gains two, the next one loses one). The level k is the number of trailing zeros of the sweep number n in binary (n odd: k = 0; n = 2 mod 4: k = 1; ...), and M or S follows n mod 2<sup>k+2</sup> and the parities of the blocks further left. Frequencies halve with each level, like the carries of a binary counter.",

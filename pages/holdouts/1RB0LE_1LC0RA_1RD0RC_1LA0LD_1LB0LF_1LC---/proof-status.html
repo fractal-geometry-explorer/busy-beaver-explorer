@@ -240,6 +240,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>g++ -O2 -o rleaccel tools/c/rleaccel.cpp && ./rleaccel 1RB0LE_1LC0RA_1RD0RC_1LA0LD_1LB0LF_1LC--- 6b 284000000</code></p>
       </div>
       <div class="card">
+        <h3>No halt in the first 8.66&times;10<sup>11</sup> steps (exact macro run, 12-cell blocks)</h3>
+        <p>The macro simulator <code>tools/msim12/msim.c</code> (blocks of 12 cells, long runs of equal blocks crossed in one go; exact: every macro step is a run of the machine, counted step for step) ran from blank tape to step 865,789,805,421 without a halt, in 90 seconds. At this block size it gives the same state, head position and tape as the direct simulator <code>tools/c/tmrun.c</code> after 100,019,886 steps. This is a bounded run and says nothing about later steps.</p>
+        <p class="where"><code>python3 tools/msim12/run.py 90 1RB0LE_1LC0RA_1RD0RC_1LA0LD_1LB0LF_1LC---</code>; <code>tools/msim12/results.json</code></p>
+      </div>
+      <div class="card">
         <h3>F never reads a 1 in 2&middot;10<sup>8</sup> steps</h3>
         <p>In the first 2&middot;10<sup>8</sup> steps the machine is in state F 111,044 times, every time on a 0: the halting transition F1 is never close to firing in a way the run shows.</p>
         <p class="where"><code>c/visits.c</code></p>

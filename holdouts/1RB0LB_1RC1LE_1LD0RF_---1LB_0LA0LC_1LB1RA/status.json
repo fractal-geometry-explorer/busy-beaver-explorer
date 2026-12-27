@@ -69,6 +69,12 @@
   },
   {
    "level": "trusted",
+   "title": "No halt in the first 3.92&times;10<sup>11</sup> steps (exact macro run, 12-cell blocks)",
+   "text": "The macro simulator <code>tools/msim12/msim.c</code> (blocks of 12 cells, long runs of equal blocks crossed in one go; exact: every macro step is a run of the machine, counted step for step) ran from blank tape to step 391,661,993,806 without a halt, in 90 seconds. At this block size it gives the same state, head position and tape as the direct simulator <code>tools/c/tmrun.c</code> after 100,030,043 steps. This is a bounded run and says nothing about later steps.",
+   "where": "<code>python3 tools/msim12/run.py 90 1RB0LB_1RC1LE_1LD0RF_---1LB_0LA0LC_1LB1RA</code>; <code>tools/msim12/results.json</code>"
+  },
+  {
+   "level": "trusted",
    "title": "How much of the ordered left end a random tape can destroy",
    "text": "The first D cells of a real left end were put in front of random cells and followed for 60 rounds. With D = 400 (6,816 trials) the first 64 cells never took a new form, but in 7 percent of the trials fewer than 160 cells still agreed with the real run at some round. With D = 60 the ordered part was nearly always broken. No trial halted. So a longer ordered part protects better, but no depth was found at which the loss stops.",
    "where": "<code>c/tail_loss.cpp</code>"

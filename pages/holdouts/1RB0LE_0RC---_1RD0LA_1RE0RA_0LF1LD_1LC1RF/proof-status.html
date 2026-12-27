@@ -161,6 +161,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>python3 tools/py/bbtools/rleaccel_auto.py 1RB0LE_0RC---_1RD0LA_1RE0RA_0LF1LD_1LC1RF --replay '8b3:c@0,12b2:c@6726000,12b2:co@13838000' --macro 14661000</code></p>
       </div>
       <div class="card">
+        <h3>No halt in the first 8.29&times;10<sup>18</sup> steps (exact macro run, 12-cell blocks)</h3>
+        <p>The macro simulator <code>tools/msim12/msim.c</code> (blocks of 12 cells, long runs of equal blocks crossed in one go; exact: every macro step is a run of the machine, counted step for step) ran from blank tape to step 8,289,905,110,690,873,109 without a halt, in 90 seconds. At this block size it gives the same state, head position and tape as the direct simulator <code>tools/c/tmrun.c</code> after 100,008,050 steps. This is a bounded run and says nothing about later steps.</p>
+        <p class="where"><code>python3 tools/msim12/run.py 90 1RB0LE_0RC---_1RD0LA_1RE0RA_0LF1LD_1LC1RF</code>; <code>tools/msim12/results.json</code></p>
+      </div>
+      <div class="card">
         <h3>The right end grows in rare events</h3>
         <p>Up to 3&middot;10<sup>9</sup> steps the right end grows in 23 bursts (at 4452, 34862, &hellip;, 349120206, 601597011, 1209167380, 2298066779, 2605468340); they alternate between two shapes, ending <code>&hellip;1100</code> and <code>&hellip;0101100</code>.</p>
         <p class="where"><code>py/analyse.py records</code></p>

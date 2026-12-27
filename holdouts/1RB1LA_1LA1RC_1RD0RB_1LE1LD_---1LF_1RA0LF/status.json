@@ -45,6 +45,12 @@
   },
   {
    "level": "trusted",
+   "title": "No halt in the first 6.26&times;10<sup>11</sup> steps (exact macro run, 12-cell blocks)",
+   "text": "The macro simulator <code>tools/msim12/msim.c</code> (blocks of 12 cells, long runs of equal blocks crossed in one go; exact: every macro step is a run of the machine, counted step for step) ran from blank tape to step 626,089,652,494 without a halt, in 90 seconds. At this block size it gives the same state, head position and tape as the direct simulator <code>tools/c/tmrun.c</code> after 100,000,016 steps. This is a bounded run and says nothing about later steps.",
+   "where": "<code>python3 tools/msim12/run.py 90 1RB1LA_1LA1RC_1RD0RB_1LE1LD_---1LF_1RA0LF</code>; <code>tools/msim12/results.json</code>"
+  },
+  {
+   "level": "trusted",
    "title": "Growth at the right end",
    "text": "At the times the tape grows on the right, it ends <code>b 1^k b 1 1 D&gt;0</code> (b = <code>110</code>), and k grows by 10 for every factor of about 4 in time: k = 71, 81, 91, 101, 111, 121, 131 at steps 403,611,844, 407,740,602, 424,255,680, 490,315,950, 754,557,084, 1,811,521,682 and 6,039,380,104.",
    "where": "<code>tools/c/tmrun.c</code> (records)"

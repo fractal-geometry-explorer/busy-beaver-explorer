@@ -59,6 +59,12 @@
    "where": "<code>g++ -O2 -o rleaccel tools/c/rleaccel.cpp && ./rleaccel 1RB0LF_1RC0RB_0RD0RA_1RE1LE_1RF---_1LA1LF 4 438000000</code>"
   },
   {
+   "level": "trusted",
+   "title": "No halt in the first 3.28&times;10<sup>15</sup> steps (exact macro run, 12-cell blocks)",
+   "text": "The macro simulator <code>tools/msim12/msim.c</code> (blocks of 12 cells, long runs of equal blocks crossed in one go; exact: every macro step is a run of the machine, counted step for step) ran from blank tape to step 3,279,037,840,952,941 without a halt, in 90 seconds. At this block size it gives the same state, head position and tape as the direct simulator <code>tools/c/tmrun.c</code> after 100,001,119 steps. This is a bounded run and says nothing about later steps.",
+   "where": "<code>python3 tools/msim12/run.py 90 1RB0LF_1RC0RB_0RD0RA_1RE1LE_1RF---_1LA1LF</code>; <code>tools/msim12/results.json</code>"
+  },
+  {
    "level": "heuristic",
    "title": "Growth shape: power/sqrt",
    "text": "Left of the start, the visited part of the tape grows like the square root of the step count, the signature of a head sweeping back and forth across the whole tape and adding a cell or a few at the end of each sweep (a <em>bouncer</em>-like shape) (fitted exponent 0.509). Right of the start it grows like a power of the step count other than 1/2 (fitted exponent 0.195).",
