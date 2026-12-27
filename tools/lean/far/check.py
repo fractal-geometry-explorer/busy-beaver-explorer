@@ -4,7 +4,7 @@
 usage: . /etc/profile.d/lean.sh; python3 tools/lean/far/check.py [--jobs 4] [--limit SECONDS] [--redo] [MACHINE...]
 
 Each theorem is checked exactly as it stands in Runs.lean, after the lines above the first theorem. The results go to results.csv
-(machine, cells in a block, exponent, seconds, ok); a theorem that is already there with "ok" is skipped unless --redo is given.
+(machine, cells in a block or "tree B CAP", exponent, seconds, ok); a theorem that is already there with "ok" is skipped unless --redo is given.
 Lean can also check Runs.lean in one go (tools/lean/check_native.sh tools/lean/far Far.lean Runs.lean), one theorem after the other.
 """
 import argparse, csv, os, re, shutil, subprocess, sys, tempfile, time
@@ -12,7 +12,8 @@ from concurrent.futures import ThreadPoolExecutor
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "results.csv")
-THM = re.compile(r'^theorem «(.+?)» : NoHalt "\1" (\d+) := no_halt (\d+) \(by native_decide\)$', re.M)
+# "no_halt K" or "no_halt_tree B CAP"
+THM = re.compile(r'^theorem «(.+?)» : NoHalt "\1" (\d+) := no_halt( \d+|_tree \d+ \d+) \(by native_decide\)$', re.M)
 
 
 def read_results():
@@ -38,7 +39,7 @@ def main():
     a = ap.parse_args()
     text = open(os.path.join(HERE, "Runs.lean")).read()
     head = text[:text.index("\ntheorem ")]
-    todo = [(m.group(0), m.group(1), m.group(3), m.group(2)) for m in THM.finditer(text)]
+    todo = [(m.group(0), m.group(1), m.group(3).lstrip("_ "), m.group(2)) for m in THM.finditer(text)]
     assert len(todo) == text.count("\ntheorem "), "a theorem of Runs.lean does not have the expected form"
     order = [t[1] for t in todo]
     res = {} if a.redo and not a.machines else read_results()

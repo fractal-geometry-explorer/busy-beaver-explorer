@@ -182,11 +182,6 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>blank_runs_native</code>, <code>lean/Blank.lean</code></p>
       </div>
       <div class="card">
-        <h3>No halt in the first 10<sup>16</sup> steps</h3>
-        <p>A run on blocks of 8 cells that takes the block behind the head along and crosses equal blocks in one move. Every move comes from a table that Lean checks, and the theorem that such a run stands for the machine's own steps holds for any machine. Evaluated by compiled code. It says nothing about later steps.</p>
-        <p class="where"><code>tools/lean/far/Runs.lean</code>, <code>tools/lean/TM/CarryRun.lean</code></p>
-      </div>
-      <div class="card">
         <h3>No halt in the first 10<sup>2000</sup> steps</h3>
         <p>Lean proves it for all 40 machines of the family by one run on block lists that are kept <em>lazily</em>: each block carries the change that the blocks after it still have to undergo, so a visit costs one operation however long the list is. Every move of that run is proved to be a run of the machine (<code>move_spec</code>). The 10<sup>2000</sup> steps are one evaluation by compiled code (<code>native_decide</code>, about two minutes); 10<sup>100</sup> steps take a second, and 10<sup>12</sup> steps are checked by Lean's kernel alone.</p>
         <p class="where"><code>wall_far</code>, <code>lean/WallRunFar.lean</code>; <code>wall_native</code>, <code>wall_kernel</code>, <code>lean/WallRun.lean</code>; <code>tools/lean/TM/WallBlocks.lean</code></p>

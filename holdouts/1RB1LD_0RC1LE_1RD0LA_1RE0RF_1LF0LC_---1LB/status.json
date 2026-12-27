@@ -10,7 +10,7 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 25 December 2026.",
+ "asof": "Status as of 27 December 2026.",
  "verdict": [
   "<b>The question is open.</b> One round of a phase is proved in Lean for all sizes (<code>round</code> in <code>lean/Rules.lean</code>), and so are half a round for any left part and three shift rules. The whole run is known as a map on block sizes, checked against the machine but not proved here. In every run the left end stays in 26 situations from which it cannot halt directly; why it does is not proved."
  ],
@@ -195,6 +195,12 @@
    "title": "A list of pieces holds the run, but lets halting tapes in",
    "text": "At the left end the tape is a chain of short pieces with numbers between them. A list of 1,880 fronts and pieces holds every start at the left end of the real run from the fourth on, up to start 56,473. But the list is too loose to be a proof. A fast test of about 11 million chains finds some that halt, the shortest after 2,113 moves, when a number is 0. Stricter rules were tried too: 23 other limits for the numbers, and rules that allow a tape when every window of 3 to 5 neighbouring blocks is known. All eleven sets of windows let in a halting tape, the largest only at 186,140 windows. So a proof probably needs a rule that ties the numbers to each other.",
    "where": "<code>py/pieces.py</code>, <code>py/windows.py</code>, README"
+  },
+  {
+   "level": "trusted",
+   "title": "Two or three neighbouring blocks do not decide it",
+   "text": "Take only the tapes that start with <code>1^11</code> and allow one when all its groups of two neighbouring blocks have been seen before, with all long blocks counted as one kind. Such a rule can be grown from the shapes the run returns to, and it stops growing at 153 pairs. It then allows a tape that halts after 2,779 steps. With groups of three neighbours the same happens at 1,136 groups, with a halt after 4,287 steps. Every group was forced, so no rule of this kind with groups of two or three can prove that the machine runs forever. For groups of four the test found no halt but is not finished.",
+   "where": "<code>c/front_windows.cpp</code>, README"
   },
   {
    "level": "open",

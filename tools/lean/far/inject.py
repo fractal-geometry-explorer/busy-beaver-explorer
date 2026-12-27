@@ -11,9 +11,19 @@ import csv, json, math, os, re
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.join(HERE, "..", "..", "..")
 WHERE = "<code>tools/lean/far/Runs.lean</code>, <code>tools/lean/TM/CarryRun.lean</code>"
+WHERE_TREE = "<code>tools/lean/far/Runs.lean</code>, <code>tools/lean/TM/Memo.lean</code>"
 
 
 def claim(r):
+    if r["K"].startswith("tree"):
+        return {
+            "level": "native",
+            "title": f"No halt in the first 10<sup>{r['e']}</sup> steps",
+            "text": "A run that remembers what the head does in each part of the tape it has met before. The tape is a tree of blocks of "
+                    f"{r['K'].split()[1]} cells, so counters inside counters are crossed one digit at a time. Every remembered run carries "
+                    "its proof, and the theorem holds for any machine. Evaluated by compiled code. It says nothing about later steps.",
+            "where": WHERE_TREE,
+        }
     return {
         "level": "native",
         "title": f"No halt in the first 10<sup>{r['e']}</sup> steps",
@@ -36,7 +46,7 @@ def reach(c):
 
 
 def inject(j, r):
-    c = [x for x in j["claims"] if x.get("where") != WHERE]
+    c = [x for x in j["claims"] if x.get("where") not in (WHERE, WHERE_TREE)]
     if max(map(reach, c)) >= int(r["e"]):
         j["claims"] = c
         return

@@ -776,6 +776,25 @@ The certificate is one-sided: a failure does not mean an early overflow.
 A sharper potential was tried too. It counts a `3.3` as a doubling once a digit and a wall lie beyond it, and it passed 550,000
 random single passes (script not in the repository). It held and failed in the same epochs wherever both were compared, so it is not needed so far.
 
+### Every old tape grows by about one per cluster (27 December 2026)
+
+`lean/Grow.lean` (kernel) proves a growth law for the reading of any row of the tokens W a d w f 2.6 P F, with nothing
+assumed about it. The size of a group list is its number of digits, plus one for each group that holds a `3.3`, because a
+`3.3` doubles what the groups can count. A cluster is a stretch of other tokens between two W's.
+
+- No pass lowers the size (`cap_core`).
+- When the old tape has been read, the size of the groups is at least the size of the old tape, plus the number of clusters
+  that ended, minus 2 for each cluster ending in P or F, minus 1 for each a or d inside a cluster, minus 2 (`epoch_grow`).
+
+The two costs are real: a `3.3` between two W's comes back as two walls. They are rare, though. With words cut to 100 tokens,
+both real starts have no cluster of the first kind from epoch 6 to 28, and no a or d inside a cluster. Random tapes settle
+the same way after about eight epochs. But one tape without them can lead to one that has one or two, so this is not a rule
+that holds from each tape to the next. `read_graph.py size` compares the law with random old tapes.
+
+What is still missing for a proof: (1) a bound on how many costly places a later tape can have, (2) the potential of the
+certificate in terms of the size, (3) runs of W's at most a constant times 2 to the size before them, with a constant
+small enough for (2), and (4) the far end, where the clusters are few and the constant -2 counts.
+
 ### Each epoch start reads only a short window of the old tape (27 December 2026)
 
 At an epoch start the frame is `⟨[], y⟩`: no groups, and the old tape `y` = `00101 010010` followed by the converted
@@ -847,7 +866,8 @@ applies whole sweeps symbolically, so that the run can go beyond 10^11.
 - `py/epoch_jump.py`: whole epochs in jumps, checks against `xpass_fast`, wall clusters at each overflow.
 - `lean/GroupPot.lean`: the potential of a whole group list (`pot_core`, `pot_ovf`, `no_ovf`, `pot_read`, `spass_pot`).
 - `lean/ReadCert.lean`: the certificate (`cert`, `cert_run`) and what follows for the machines (`never_halt_A_cert`, `never_halt_E_cert`).
-- `py/read_graph.py`: the reading of any old tape as a finite graph (`graph`, `check`, `orbits N`).
+- `lean/Grow.lean`: the size of the groups against the size and the clusters of the old tape (`cap_core`, `epoch_grow`).
+- `py/read_graph.py`: the reading of any old tape as a finite graph (`graph`, `check`, `size`, `orbits N`).
 - `py/race_cert.py`: the race certificate (potential of the groups against the requirement of the unread old tape).
 - `lean/OldRead.lean`, `py/old_read.py`, `py/old_read_emit.py`: the reading position tied to the near groups, 221
   states (`scanL_sound`, `spass_window`, `RS_ok`, `rs_step`, `ep_entry`).

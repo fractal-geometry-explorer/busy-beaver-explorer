@@ -87,7 +87,8 @@ Writing n = c_i + d with 0 < d < 10·2^i − 1, the offset d becomes 3d + i + 3,
 roughly triples and wraps into the next level or the one after. `py/orbit.py cmp 10000` checks that this closed form
 equals Lean's `next` for all n < 10,000, and the closed form is now proved in Lean for every n (`lean/Closed.lean`,
 kernel only: with h_k = 5·2^k − k − 6 = c_{k−1}, `next_closed` gives `next n = some (3n + 3k + 14 − 10·2^k)` for
-h_k < n < h_{k+1}, and `next_halt` gives `next (h k) = none` for k ≥ 1). The three holdouts 1RB0LD_1LC0RA_1RA1LB_1LA1LE_1RF0LC_---0RE, 1RB1LC_1RC0LD_1LA0RB_1LB1LE_1RF0LA_---0RE and 1RB1RE_1LC0RA_1RD0LB_1LB1RC_1LF0RD_---0LE iterate the same function f(n) = 3n − 10·2^k + 3k + 14 (h_k < n < h_{k+1}, halt at n = h_k), the second in the coordinate N = 2n + 2, from different starts (n = 4, 10, 1); the three orbits share no value in their first 20,000 steps (checked in Python). No congruence can prove that this orbit avoids the h_k: for every modulus dividing 2^16·3^9 no set of residue classes holds the orbit, is kept by the map and misses every h_k (kernel, `no_cong_10` and `no_cong_1` in [`1RB0LD_1LC0RA_1RA1LB_1LA1LE_1RF0LC_---0RE/lean/Congruence.lean`](../1RB0LD_1LC0RA_1RA1LB_1LA1LE_1RF0LC_---0RE/lean/Congruence.lean)). The same holds for **every** modulus M and every start: `no_cong_ever` in [`1RB0LD_1LC0RA_1RA1LB_1LA1LE_1RF0LC_---0RE/lean/CongAll.lean`](../1RB0LD_1LC0RA_1RA1LB_1LA1LE_1RF0LC_---0RE/lean/CongAll.lean) (kernel) proves that a property of the residues mod M that misses the h_k and is kept by the map from level K on holds at no value of any level ≥ K, so neither a congruence nor a 2-adic class can trap this orbit; adding the size of n inside its level at finite resolution does not help either (`py/trapsize.py` there). The orbit of 1:
+h_k < n < h_{k+1}, and `next_halt` gives `next (h k) = none` for k ≥ 1). The three holdouts 1RB0LD_1LC0RA_1RA1LB_1LA1LE_1RF0LC_---0RE, 1RB1LC_1RC0LD_1LA0RB_1LB1LE_1RF0LA_---0RE and 1RB1RE_1LC0RA_1RD0LB_1LB1RC_1LF0RD_---0LE iterate the same function f(n) = 3n − 10·2^k + 3k + 14 (h_k < n < h_{k+1}, halt at n = h_k), the second in the coordinate N = 2n + 2, from different starts (n = 4, 10, 1); the three orbits never
+share a value (`runs_apart`, Lean, kernel; section on the few starts below). No congruence can prove that this orbit avoids the h_k: for every modulus dividing 2^16·3^9 no set of residue classes holds the orbit, is kept by the map and misses every h_k (kernel, `no_cong_10` and `no_cong_1` in [`1RB0LD_1LC0RA_1RA1LB_1LA1LE_1RF0LC_---0RE/lean/Congruence.lean`](../1RB0LD_1LC0RA_1RA1LB_1LA1LE_1RF0LC_---0RE/lean/Congruence.lean)). The same holds for **every** modulus M and every start: `no_cong_ever` in [`1RB0LD_1LC0RA_1RA1LB_1LA1LE_1RF0LC_---0RE/lean/CongAll.lean`](../1RB0LD_1LC0RA_1RA1LB_1LA1LE_1RF0LC_---0RE/lean/CongAll.lean) (kernel) proves that a property of the residues mod M that misses the h_k and is kept by the map from level K on holds at no value of any level ≥ K, so neither a congruence nor a 2-adic class can trap this orbit; adding the size of n inside its level at finite resolution does not help either (`py/trapsize.py` there). The orbit of 1:
 
 | k | n | level i (c_i < n ≤ c_{i+1}) |
 |---|---|---|
@@ -193,6 +194,32 @@ lands on h_t, because such an orbit needs more steps than that to get there.
 This replaces the scan of 24 December, which reached t = 10^8 in Python and was not proved
 (`tools/sweep/residue/README.md`). It does not decide the machine. The walks end like independent draws, one in three
 at each step, and ruling out a long one for every t is a question about the base-3 digits of powers of two.
+
+## Few starts halt, and the three sister runs never meet (27 December 2026)
+
+**Lean (kernel).** The map f(n) = 3n − 10·2^k + 3k + 14 for h_k < n < h_{k+1} is injective: no two numbers have the same next number
+(`Stp.inj`). The numbers reached from level k lie between 5·2^k − 1 and 20·2^k − 7, so only two neighbouring levels can reach the same
+number, and those two give different remainders by 3. Two results follow.
+
+* **`few` (`tools/lean/TM/PowSieve.lean`)**: of the 5·2^k − 2 numbers n with h_k < n < h_{k+1}, at most D(D+1) land on a threshold within D
+  rounds, for every k and D. For each d and each threshold there is at most one start that lands on it after exactly d
+  rounds, and from level k only the 2d thresholds h_(k+1), …, h_(k+2d) can be met then. The sum of 2d up to D is D(D+1).
+* **`runs_apart`**: the runs of the three holdouts that share this map, from n = 4, 10 and 1, never have a number in common. If two runs
+  met, one start would lie on the run of the other, and the first few numbers rule that out. So at most one of the three machines can land on any
+  given threshold. `orb_run` (`lean/Rare.lean`) says that the run of this machine from blank tape is the path of f from 1.
+
+**Counts** (`../1RB0LD_1LC0RA_1RA1LB_1LA1LE_1RF0LC_---0RE/py/few.py`, all rounds and the thresholds up to h_3000). About two starts per level halt, whatever the level:
+
+| levels k | halting starts per level | most at one level |
+|---|---|---|
+| 1 to 10 | 2.00 | 5 |
+| 11 to 100 | 2.14 | 6 |
+| 101 to 1000 | 2.00 | 9 |
+| 1001 to 2500 | 2.00 | 11 |
+
+The longest way back from a threshold has 19 rounds. So at level 66,605, where the run from 4 is after 10⁵ rounds, at most one number in
+10^20,000 lands on a threshold within the next million rounds. This counts numbers. It does not say anything about the one number of a real run,
+so the three machines stay open.
 
 ## Pages
 

@@ -269,6 +269,12 @@
    "where": "<code>py/read_graph.py</code> in the folder of <code>1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RD---_0RC0LA</code>"
   },
   {
+   "level": "kernel",
+   "title": "Every old tape grows by about one per cluster",
+   "text": "Count the digits of a tape, and one more for each wall that doubles the count behind it (3.3). Lean proves that no pass lowers this size, and that reading any old tape of the usual tokens gives at least its size plus one for every cluster between two runs of W's, minus a fixed cost for two rare patterns. So tapes with many clusters grow fast. Open: that the rare patterns stay rare, and that this growth outpaces the runs of W's near the far end.",
+   "where": "<code>lean/Grow.lean</code> in the folder of <code>1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RD---_0RC0LA</code>, <code>epoch_grow</code>"
+  },
+  {
    "level": "trusted",
    "title": "The certificate holds in later epochs, as far as the tape was kept",
    "text": "Both starts were followed for 20 to 28 epochs, with each overflow word cut to its first 60, 100 or 160 tokens. The old tape was used up every time, and in every epoch the certificate holds at some pass up to the cut. It can fail in the last run of W's, which grows without bound only because the tokens behind it were cut off. Cut tapes are not the real ones, so it is still open whether the certificate holds in every real epoch.",

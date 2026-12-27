@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "negative",
+ "title": "1RB1LD_0RC1LE: neighbour rules fail on rare tapes",
+ "text": "A rule that only lists which two or three neighbouring blocks may stand together looked closed and safe in millions of random tapes. A test of all short tapes shows that it is not: both rules must grow a little more, and then allow a tape that halts. For four neighbours no halt was found, but the test is not finished. The machine stays open.",
+ "rests": "computation",
+ "machines": [
+  "1RB1LD_0RC1LE_1RD0LA_1RE0RF_1LF0LC_---1LB"
+ ]
+}

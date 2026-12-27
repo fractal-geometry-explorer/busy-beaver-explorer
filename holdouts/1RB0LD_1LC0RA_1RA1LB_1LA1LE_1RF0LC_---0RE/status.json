@@ -12,7 +12,8 @@
  ],
  "asof": "Status as of 27 December 2026.",
  "verdict": [
-  "<b>Open, and probably never halting.</b> Every so often the tape is P(n) = <code>(10)^n A&gt; 0</code>. Lean (kernel) proves a computable macro step from P(n) to P(n&prime;) or to a halt, for every n, from 21 symbolic rules, and proves that the machine halts from blank tape if and only if the orbit of this macro step from P(4) stops. Its value follows a closed form, proved for every n: with h<sub>k</sub> = 5&middot;2<sup>k</sup> &minus; k &minus; 6 (3, 12, 31, 70, 149, &hellip;) and h<sub>k</sub> &lt; n &lt; h<sub>k+1</sub>, P(n) goes to P(3n &minus; 10&middot;2<sup>k</sup> + 3k + 14), and P(h<sub>k</sub>) halts. So the machine halts if and only if the orbit of 4 ever lands exactly on some h<sub>k</sub>. Lean proves that this takes more than 2<sup>10,000,000,000</sup> machine steps, by walking backwards from each h<sub>k</sub> with remainders (compiled code; 2<sup>20,000</sup> by the kernel alone). A target is hit by chance about once in 2<sup>k</sup> tries while k grows by about two thirds of a bit per step, so the chance of a halt later on is about 10<sup>&minus;20,000</sup>."
+  "<b>Open, and probably never halting.</b> Every so often the tape is P(n) = <code>(10)^n A&gt; 0</code>. Lean (kernel) proves a computable macro step from P(n) to P(n&prime;) or to a halt, for every n, from 21 symbolic rules, and proves that the machine halts from blank tape if and only if the orbit of this macro step from P(4) stops. Its value follows a closed form, proved for every n: with h<sub>k</sub> = 5&middot;2<sup>k</sup> &minus; k &minus; 6 (3, 12, 31, 70, 149, &hellip;) and h<sub>k</sub> &lt; n &lt; h<sub>k+1</sub>, P(n) goes to P(3n &minus; 10&middot;2<sup>k</sup> + 3k + 14), and P(h<sub>k</sub>) halts. So the machine halts if and only if the orbit of 4 ever lands exactly on some h<sub>k</sub>. Lean proves that this takes more than 2<sup>10,000,000,000</sup> machine steps, by walking backwards from each h<sub>k</sub> with remainders (compiled code; 2<sup>20,000</sup> by the kernel alone). A target is hit by chance about once in 2<sup>k</sup> tries while k grows by about two thirds of a bit per step, so the chance of a halt later on is about 10<sup>&minus;20,000</sup>.",
+  "<b>Halting starts are rare, and that is proved.</b> Of the 5&middot;2<sup>k</sup> &minus; 2 numbers at level k, at most D(D + 1) halt within D rounds (Lean, kernel). At level 66,605 and for a million rounds that is at most one in 10<sup>20,000</sup>. Lean also proves that the runs of the three machines that share this map never meet."
  ],
  "halting_odds": {
   "asof": "6 December 2026",
@@ -23,7 +24,7 @@
   "route": "proof",
   "target": "exact",
   "model": "The orbit must land exactly on h_k = 5*2^k - k - 6; about 2^-k per macro step, k growing 0.66 per step.",
-  "proof": "Two growing numbers must coincide exactly; no congruence can exclude that, so a proof needs control of sizes along a chaotic orbit (Collatz-hard).",
+  "proof": "Two growing numbers must coincide exactly; no congruence can exclude that, so a proof needs control of sizes along a chaotic orbit (Collatz-hard). Lean bounds the number of starts at level k that halt within D rounds by D(D + 1), out of 5*2^k - 2 (few, tools/lean/TM/PowSieve.lean); that the real start is typical is not proved.",
   "basis": "status claim 'Probviously non-halting', from the end of the 10^5 checked steps"
  },
  "claims": [
@@ -145,6 +146,18 @@
    "hand": true
   },
   {
+   "level": "kernel",
+   "title": "Few starts halt: at most D(D + 1) of 5&middot;2<sup>k</sup> &minus; 2",
+   "text": "The map n &rarr; 3n &minus; 10&middot;2<sup>k</sup> + 3k + 14 is injective. So of the 5&middot;2<sup>k</sup> &minus; 2 numbers between h<sub>k</sub> and h<sub>k+1</sub>, at most D(D + 1) land on a halting value within D rounds, for all k and D. A count finds about two per level. This counts numbers and does not say which kind the real one is.",
+   "where": "<code>few_halt</code>, <code>lean/Rare.lean</code>; <code>few</code>, <code>Stp.inj</code>, <code>tools/lean/TM/PowSieve.lean</code>; counts in <code>holdouts/1RB0LD_1LC0RA_1RA1LB_1LA1LE_1RF0LC_---0RE/py/few.py</code>"
+  },
+  {
+   "level": "kernel",
+   "title": "The three machines with this map never share a number",
+   "text": "The runs of 1RB0LD_1LC0RA_1RA1LB_1LA1LE_1RF0LC_---0RE, 1RB1LC_1RC0LD_1LA0RB_1LB1LE_1RF0LA_---0RE and 1RB1RE_1LC0RA_1RD0LB_1LB1RC_1LF0RD_---0LE follow the same map from 4, 10 and 1. Because the map is injective, runs that met would have to be parts of one run, and they are not. So at most one of the three can land on any given halting value.",
+   "where": "<code>orb_run</code>, <code>lean/Rare.lean</code>; <code>runs_apart</code>, <code>tools/lean/TM/PowSieve.lean</code>"
+  },
+  {
    "level": "open",
    "title": "Does it halt from blank tape?",
    "text": "Not known. It halts if and only if the orbit of 4 under the map reaches some h<sub>k</sub> (given the closed form; with only the Lean macro step: if and only if <code>pstep</code> ever returns a halt along the orbit).",
@@ -185,6 +198,11 @@
     "level": "native",
     "value": "2<sup>10,000,000,000</sup> steps",
     "text": "No halt, proved in Lean by walking backwards from every possible halting value with remainders; 2<sup>20,000</sup> steps by the kernel alone."
+   },
+   {
+    "level": "kernel",
+    "value": "D(D + 1)",
+    "text": "At most this many of the 5&middot;2<sup>k</sup> &minus; 2 numbers at level k halt within D rounds. Proved in Lean for every k and D."
    },
    {
     "level": "heuristic",
@@ -252,6 +270,17 @@
     "heading": "Walking backwards from a halt",
     "html": [
      "<p>Instead of following the run forwards, start from a halting value h<sub>t</sub> = 5&middot;2<sup>t</sup> &minus; t &minus; 6 and ask which number came before it. There is at most one, (x + 10&middot;2<sup>k</sup> &minus; 3k &minus; 14) / 3, and one time in three it is not a whole number, so there is none.</p><p>This needs only the remainder of 2<sup>t</sup> after division by a power of 3, never the huge number itself. Lean proves that the shortcut is right and tries every t from 600 up to ten billion. Each walk ends within 101 steps, while a run from the small start would need far more steps to get that high. So no halt happens before the tape has more than 2<sup>10,000,000,000</sup> cells.</p><p>It does not settle the machine: nobody knows how to rule out a long walk for every t at once. That is a question about the base-3 digits of powers of two.</p>"
+    ]
+   },
+   {
+    "id": "few",
+    "eyebrow": "27 December 2026",
+    "heading": "Few starts halt, and three runs never meet",
+    "html": [
+     "<p>The map never sends two numbers to the same number. The rule changes at each halting value. The rules on the two sides of a halting value can lead to the same region, but their results leave different remainders when divided by 3. Lean proves this for all numbers.</p>",
+     "<p>So the way back from a halting value never branches. For each number of rounds there is at most one start that lands on it. Call the numbers between two neighbouring halting values h<sub>k</sub> and h<sub>k+1</sub> level <i>k</i>. There are 5&middot;2<sup><i>k</i></sup> &minus; 2 of them, and Lean proves that at most <i>D</i>(<i>D</i> + 1) of them halt within <i>D</i> rounds. A count finds about two per level, for level 10 as well as for level 2,500.</p>",
+     "<p>Three open machines follow this map, from the starts 4, 10 and 1: <code>1RB0LD_1LC0RA_1RA1LB_1LA1LE_1RF0LC_---0RE</code>, <code>1RB1LC_1RC0LD_1LA0RB_1LB1LE_1RF0LA_---0RE</code> and <code>1RB1RE_1LC0RA_1RD0LB_1LB1RC_1LF0RD_---0LE</code>. If two of these runs ever met, one start would have to lie on the run of the other. It does not, so the three runs never share a number, and no two of them can halt at the same value.</p>",
+     "<p>This counts numbers. No proof says that the number of the real run is not one of the rare ones.</p>"
     ]
    },
    {

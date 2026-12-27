@@ -10,7 +10,7 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 13 November 2026.",
+ "asof": "Status as of 27 December 2026.",
  "verdict": [
   "<b>The question is open, and it is now a question about a small system of events, proved in Lean.</b> The machine is a counter ticked once per round trip across a growing wall, and the tick is a carry automaton on the counter's digits. When a carry runs through all the digits it reads the last cell, and one of four things happens, each proved for every wall and every digit string: the last cell is set, the counter gains a digit, the whole wall is turned into counter digits, or the machine halts. So the machine halts from blank tape exactly when this event system reaches a halting event (kernel only). In the run from blank tape the first such event comes about 1.96&middot;10<sup>20</sup> steps in and turns a wall of 8,072,508,833 pairs into digits; the next one is of the order of 2<sup>2.5&middot;10<sup>9</sup></sup> sweeps later, and which kind it is is not known."
  ],
@@ -45,12 +45,6 @@
    "title": "No halt in the first 10<sup>7</sup> steps",
    "text": "The same run, evaluated by compiled code.",
    "where": "<code>blank_runs_native</code>, <code>lean/Blank.lean</code>"
-  },
-  {
-   "level": "native",
-   "title": "No halt in the first 10<sup>16</sup> steps",
-   "text": "A run on blocks of 12 cells that takes the block behind the head along and crosses equal blocks in one move. Every move comes from a table that Lean checks, and the theorem that such a run stands for the machine's own steps holds for any machine. Evaluated by compiled code. It says nothing about later steps.",
-   "where": "<code>tools/lean/far/Runs.lean</code>, <code>tools/lean/TM/CarryRun.lean</code>"
   },
   {
    "level": "trusted",
@@ -167,6 +161,12 @@
    "where": "<code>README.md</code>, <code>py/events.py</code>"
   },
   {
+   "level": "native",
+   "title": "No halt in the first 10<sup>58</sup> steps",
+   "text": "After the conversion the counter begins with 8,072,508,832 ones. The first 2<sup>96</sup> sweeps on it are checked at once: that power of the sweep, applied to a few hundred ones, is described by a table of about 50 million entries, and all sweeps but the first stop inside these ones. The first stops in the digits behind them. A sweep over a wall of n + 1 pairs takes at least 6n steps, which gives the bound. Lean proves the checker and the step count; compiled code checks the table. A smaller table gives 10<sup>34</sup> steps in the everyday check. This is a bounded run and says nothing about later steps.",
+   "where": "<code>long_run_far</code>, <code>lean/LongRunFar.lean</code> (<code>check_big.sh</code>); <code>long_run</code>, <code>lean/LongRun.lean</code>; <code>row_sweeps</code>, <code>sweeps_long</code>, <code>lean/Powers.lean</code>"
+  },
+  {
    "level": "open",
    "title": "Does it halt from blank tape?",
    "text": "Not known. It halts if and only if the event system reaches a halting event from the counter after the first end event. That needs the carry to read the last cell in state b on a 0 or in state c on a 1.",
@@ -182,6 +182,7 @@
  "check": [
   ". /etc/profile.d/lean.sh      # after scripts/setup-lean.sh",
   "holdouts/1RB0RD_1LC0RA_1LF1LD_0RE0LC_---1LB_1RB1RC/lean/check.sh",
+  "holdouts/1RB0RD_1LC0RA_1LF1LD_0RE0LC_---1LB_1RB1RC/lean/check_big.sh   # 4 minutes, 5 GB",
   "python3 holdouts/1RB0RD_1LC0RA_1LF1LD_0RE0LC_---1LB_1RB1RC/py/automaton.py",
   "python3 holdouts/1RB0RD_1LC0RA_1LF1LD_0RE0LC_---1LB_1RB1RC/py/slp.py",
   "python3 holdouts/1RB0RD_1LC0RA_1LF1LD_0RE0LC_---1LB_1RB1RC/py/events.py check",

@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "bound",
+ "title": "Two block-halving machines: no halt within 10^27 steps, proved",
+ "text": "Lean now proves that 1RB1LA_1LC0RE_---0LD_1LA0LF_1RA1RE_1LA0LB and its sister 1RB1LA_1LC0RE_---0LD_1RE0LF_1RA1RE_1LA0LB do not halt within the first 10^27 steps (before: 10^7). Every move of their exact map on block lengths gets a proved lower bound on its steps, and the map is then followed for 10^10 moves. Both machines stay open, and by the counts so far they may well halt some day.",
+ "rests": "compiled code (native_decide) for the run; the map and its step counts are checked by the kernel",
+ "machines": [
+  "1RB1LA_1LC0RE_---0LD_1LA0LF_1RA1RE_1LA0LB",
+  "1RB1LA_1LC0RE_---0LD_1RE0LF_1RA1RE_1LA0LB"
+ ]
+}

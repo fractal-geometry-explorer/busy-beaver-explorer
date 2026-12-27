@@ -172,6 +172,8 @@ The proofs that closed this month all started from a rule statement short enough
   `TM/CarryRun.lean` is the one for tapes that repeat in blocks (6 to 16 cells) while the head steps back a little on its way: about
   2·10^7 moves a second, one move for a whole run of equal blocks. `tools/lean/far/Runs.lean` has its runs for many open machines,
   one line each: add a line, run `check.py`, then `inject.py`.
+  `TM/Memo.lean` is the one for counters inside counters: it remembers what the head does in each part of a short tape
+  (10^100 to 10^800 steps in half a minute where it suits; useless when the tape keeps growing without repeating).
 - **Kernel only when it is cheap, `native_decide` when it is not, and say which.** Split big `decide +kernel` goals into
   chunks. Use the shared build cache (`/mnt/project-files/notes/lean-cache.md`), and run `LEAN_CACHE=off` once before
   queuing a patch.

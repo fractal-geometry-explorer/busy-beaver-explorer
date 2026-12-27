@@ -21,6 +21,10 @@ range (`no_landing`, given `sweep … = true`).
 An orbit from a small start needs more than 100 steps to get to `h t` with `t ≥ 600`, so a walk that ends sooner rules
 out the landing.  `landing` puts this together for an orbit given step by step.  A landing on `h t` needs a tape with
 more than `2^t` cells, so it comes after more than `2^t` steps (`time_ge`, `runs_to`).
+
+The last two sections use the remainders by 3 once more.  No two numbers have the same next number (`Stp.inj`), so the runs of
+the three machines never share a number (`runs_apart`), and of the `5·2^k - 2` numbers of level `k` at most `D (D + 1)` land on a
+threshold within `D` steps (`few`).
 -/
 
 set_option autoImplicit false
@@ -574,5 +578,180 @@ theorem Hit.big {t y : Nat} (h : Hit t y) (ht : 10 ≤ t) : 4 * 2 ^ t < y := by
   have := pow_gap (show t - 1 - 2 + 2 ≤ t - 1 by omega)
   have := pow_lt (t - 1 - 2)
   omega
+
+/-! ## The map is injective -/
+
+theorem pow_mod3 : ∀ k : Nat, 2 ^ k % 3 ≠ 0
+  | 0 => by decide
+  | k + 1 => by have := pow_mod3 k; rw [Nat.pow_succ]; omega
+
+/-- **No two numbers have the same next number.**  The numbers reached from level `k` lie between `5·2^k - 1` and `20·2^k - 7`, so only
+two neighbouring levels can reach the same number, and these two give different remainders by 3. -/
+theorem Stp.inj {k k' x y z : Nat} (s : Stp k x z) (s' : Stp k' y z) : x = y := by
+  have key : ∀ {k k' x y : Nat}, k < k' → Stp k x z → Stp k' y z → False := by
+    intro k k' x y h ⟨a, b, c⟩ ⟨a', b', c'⟩
+    rcases Nat.lt_or_ge (k + 1) k' with h₁ | h₁
+    · have h₂ := pow_gap (show k + 2 ≤ k' by omega)
+      omega
+    · obtain rfl : k' = k + 1 := by omega
+      have := pow_mod3 k
+      rw [Nat.pow_succ] at c'
+      omega
+  rcases Nat.lt_trichotomy k k' with h | h | h
+  · exact (key h s s').elim
+  · subst h; obtain ⟨-, -, c⟩ := s; obtain ⟨-, -, c'⟩ := s'; omega
+  · exact (key h s' s).elim
+
+theorem Stp.lt {k x y : Nat} (s : Stp k x y) : x < y := by obtain ⟨a, b, c⟩ := s; omega
+
+/-- `Run a i x`: the map leads from `a` to `x` in `i` steps. -/
+inductive Run (a : Nat) : Nat → Nat → Prop
+  | zero : Run a 0 a
+  | succ {i x y k : Nat} : Run a i x → Stp k x y → Run a (i + 1) y
+
+theorem Run.le {a i x : Nat} (r : Run a i x) : a + i ≤ x := by
+  induction r with
+  | zero => omega
+  | succ _ s ih => have := s.lt; omega
+
+/-- If runs from `a` and `b` meet, one of the two numbers is on the run of the other. -/
+theorem Run.meet {a b i j x : Nat} (r : Run a i x) (r' : Run b j x) : (∃ m, Run a m b) ∨ ∃ m, Run b m a := by
+  induction r generalizing j with
+  | zero => exact .inr ⟨j, r'⟩
+  | succ r s ih =>
+    cases r' with
+    | zero => exact .inl ⟨_, .succ r s⟩
+    | succ r' s' => exact ih (by rw [s.inj s']; exact r')
+
+theorem Stp.fun {k k' x y z : Nat} (s : Stp k x y) (s' : Stp k' x z) : y = z := by
+  obtain ⟨a, b, c⟩ := s
+  obtain ⟨a', b', c'⟩ := s'
+  obtain rfl := level_unique a b a' b'
+  omega
+
+theorem Run.head {a b i x : Nat} (r : Run a i x) (h : a < x) {k : Nat} (s : Stp k a b) : ∃ j, Run b j x := by
+  induction r with
+  | zero => omega
+  | @succ i x y k' r s' ih =>
+    rcases Nat.lt_or_ge a x with h' | h'
+    · obtain ⟨j, r'⟩ := ih h'; exact ⟨_, .succ r' s'⟩
+    · obtain rfl : a = x := by have := r.le; omega
+      exact ⟨0, by rw [s.fun s']; exact .zero⟩
+
+/-- **The runs from 1, 4 and 10 never share a number.** -/
+theorem runs_apart {i j x : Nat} : ¬ (Run 1 i x ∧ Run 4 j x) ∧ ¬ (Run 1 i x ∧ Run 10 j x) ∧ ¬ (Run 4 i x ∧ Run 10 j x) := by
+  have s1 : Stp 0 1 7 := by unfold Stp; decide
+  have s7 : Stp 1 7 18 := by unfold Stp; decide
+  have s4 : Stp 1 4 9 := by unfold Stp; decide
+  have s9 : Stp 1 9 24 := by unfold Stp; decide
+  have a14 : ∀ m, ¬ Run 1 m 4 := fun m r => by
+    obtain ⟨_, r⟩ := r.head (by omega) s1; have := r.le; omega
+  have a10 : ∀ m, ¬ Run 1 m 10 := fun m r => by
+    obtain ⟨_, r⟩ := r.head (by omega) s1
+    obtain ⟨_, r⟩ := r.head (by omega) s7; have := r.le; omega
+  have a40 : ∀ m, ¬ Run 4 m 10 := fun m r => by
+    obtain ⟨_, r⟩ := r.head (by omega) s4
+    obtain ⟨_, r⟩ := r.head (by omega) s9; have := r.le; omega
+  refine ⟨fun ⟨r, r'⟩ => ?_, fun ⟨r, r'⟩ => ?_, fun ⟨r, r'⟩ => ?_⟩ <;> rcases r.meet r' with ⟨m, h⟩ | ⟨m, h⟩
+  · exact a14 m h
+  · have := h.le; omega
+  · exact a10 m h
+  · have := h.le; omega
+  · exact a40 m h
+  · have := h.le; omega
+
+/-! ## Few starts halt -/
+
+/-- `x` lies between two thresholds, at level `k`. -/
+def At (k x : Nat) : Prop := 5 * 2 ^ k < x + k + 6 ∧ x + k + 7 < 10 * 2 ^ k
+
+/-- The level goes up by at most 2 a step, so there are `2d` thresholds that can be met after `d` steps. -/
+theorem Run.hit_level {k a d x t : Nat} (ha : At k a) (r : Run a d x) (h : Hit t x) : d ≠ 0 ∧ k + 1 ≤ t ∧ t ≤ k + 2 * d := by
+  have key : ∀ {d x}, Run a d x → ∀ k', At k' x → k ≤ k' ∧ k' ≤ k + 2 * d := by
+    intro d x r
+    induction r with
+    | zero => intro k' h; have := level_unique ha.1 ha.2 h.1 h.2; omega
+    | succ r s ih =>
+      intro k' h
+      have := s.level_le h.1 h.2
+      have := ih _ ⟨s.1, s.2.1⟩
+      omega
+  cases r with
+  | zero =>
+    exfalso
+    unfold Hit At at *
+    rcases Nat.lt_trichotomy t k with h' | h' | h'
+    · have := pow_mono h'; omega
+    · subst h'; omega
+    · have := pow_mono h'; omega
+  | succ r s =>
+    have := s.hit_level h
+    have := key r _ ⟨s.1, s.2.1⟩
+    omega
+
+theorem Run.inj {a b i x : Nat} (r : Run a i x) (r' : Run b i x) : a = b := by
+  induction r with
+  | zero => cases r'; rfl
+  | succ r s ih => cases r' with
+    | succ r' s' => exact ih (by rw [s.inj s']; exact r')
+
+theorem Hit.inj {t x y : Nat} (h : Hit t x) (h' : Hit t y) : x = y := by unfold Hit at *; omega
+
+/-- The start that lands on `h t` after `d` steps, or 0. -/
+noncomputable def source (d t : Nat) : Nat := open Classical in if h : ∃ a x, Run a d x ∧ Hit t x then h.choose else 0
+
+theorem source_eq {a d t x : Nat} (r : Run a d x) (h : Hit t x) : source d t = a := by
+  have e : ∃ a x, Run a d x ∧ Hit t x := ⟨a, x, r, h⟩
+  obtain ⟨y, r', h'⟩ := e.choose_spec
+  unfold source; rw [dite_eq_left e]
+  rw [h'.inj h] at r'
+  exact r'.inj r
+
+/-- **Few starts halt.**  Level `k` has `5·2^k - 2` numbers.  At most `D (D + 1)` of them land on a threshold within `D` steps. -/
+theorem few (k : Nat) : ∀ D, ∃ L : List Nat, L.length = D * (D + 1) ∧
+    ∀ a d x t, At k a → d ≤ D → Run a d x → Hit t x → a ∈ L
+  | 0 => ⟨[], rfl, fun a d x t ha hd r h => by
+      have := r.hit_level ha h; omega⟩
+  | D + 1 => by
+    obtain ⟨L, hl, hL⟩ := few k D
+    refine ⟨L ++ (List.range (2 * (D + 1))).map fun i => source (D + 1) (k + 1 + i), ?_, fun a d x t ha hd r h => ?_⟩
+    · simp [hl, Nat.mul_add, Nat.add_mul]; omega
+    · rcases Nat.lt_or_ge D d with h' | h'
+      · obtain rfl : d = D + 1 := by omega
+        have l := r.hit_level ha h
+        refine List.mem_append_right _ (List.mem_map.2 ⟨t - (k + 1), List.mem_range.2 (by omega), ?_⟩)
+        rw [show k + 1 + (t - (k + 1)) = t by omega]
+        exact source_eq r h
+      · exact List.mem_append_left _ (hL a d x t ha h' r h)
+
+/-- A number on a run from level `k` is a threshold or lies at a level. -/
+theorem Run.at {k a i x : Nat} (ha : At k a) (r : Run a i x) (h : ∀ t, ¬ Hit t x) : ∃ k', At k' x := by
+  have := r.le
+  obtain ⟨k', h' | h'⟩ := level_or_hit (y := x) (x + 1) k (by omega) (by have := ha.1; omega)
+  · exact (h _ h').elim
+  · exact ⟨k', h'⟩
+
+/-- An orbit that follows the map and stops at the thresholds is a `Run`. -/
+theorem run_of_orb {orb : Nat → Option Nat} {a k : Nat} (h₀ : orb 0 = some a) (ha₀ : 0 < a) (ha : At k a)
+    (hs : ∀ i n k, orb i = some n → 0 < n → 5 * 2 ^ k < n + k + 6 → n + k + 7 < 10 * 2 ^ k →
+      orb (i + 1) = some (3 * n + 3 * k + 14 - 10 * 2 ^ k))
+    (hn : ∀ i, orb i = none → orb (i + 1) = none) (hh : ∀ i x t, orb i = some x → 1 ≤ t → Hit t x → orb (i + 1) = none) :
+    ∀ i x, orb i = some x → Run a i x
+  | 0, x, h => by rw [h₀] at h; cases h; exact .zero
+  | i + 1, y, h => by
+    cases e : orb i with
+    | none => rw [hn i e] at h; cases h
+    | some x =>
+      have r := run_of_orb h₀ ha₀ ha hs hn hh i x e
+      have hx := r.le
+      obtain ⟨k', h'⟩ := r.at ha fun t ht => by
+        have : 1 ≤ t := by
+          apply Classical.byContradiction; intro h0
+          obtain rfl : t = 0 := by omega
+          unfold Hit at ht; omega
+        rw [hh i x t e this ht] at h; cases h
+      rw [hs i x k' e (by omega) h'.1 h'.2] at h
+      cases h
+      exact r.succ ⟨h'.1, h'.2, by have := h'.1; omega⟩
 
 end TM.PowSieve

@@ -154,6 +154,9 @@ build "$HERE" TM/DfaPair.lean
 # TM.CarryRun (a fast run on blocks of cells, one block carried behind the head) is imported directly too.
 echo "== tools/lean/TM/CarryRun.lean"
 build "$HERE" TM/CarryRun.lean
+# TM.Memo (a memoized run on a tree of blocks, for counters nested in counters) is imported directly too.
+echo "== tools/lean/TM/Memo.lean"
+build "$HERE" TM/Memo.lean
 # TM.DfaPairExit (the same with exits: a halt comes only after an exit) is imported directly too.
 echo "== tools/lean/TM/DfaPairExit.lean"
 build "$HERE" TM/DfaPairExit.lean

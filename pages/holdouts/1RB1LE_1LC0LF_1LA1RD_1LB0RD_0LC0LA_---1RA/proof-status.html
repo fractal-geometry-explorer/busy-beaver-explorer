@@ -182,6 +182,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>blank_runs_native</code>, <code>lean/Blank.lean</code></p>
       </div>
       <div class="card">
+        <h3>No halt in the first 10<sup>311</sup> steps</h3>
+        <p>A run that remembers what the head does in each part of the tape it has met before. The tape is a tree of blocks of 8 cells, so counters inside counters are crossed one digit at a time. Every remembered run carries its proof, and the theorem holds for any machine. Evaluated by compiled code. It says nothing about later steps.</p>
+        <p class="where"><code>tools/lean/far/Runs.lean</code>, <code>tools/lean/TM/Memo.lean</code></p>
+      </div>
+      <div class="card">
         <h3>The frame map from blank tape</h3>
         <p>The run from blank tape reaches the first frame (<code>init_f0</code>, kernel), and the frame map is defined for its first 100,000 frames (<code>native_decide</code>). If it is defined forever along this orbit, the machine never halts (<code>no_halt_of_total</code>).</p>
         <p class="where"><code>init_f0</code>, <code>frames_100000</code>, <code>no_halt_of_total</code>, <code>lean/Frames.lean</code></p>

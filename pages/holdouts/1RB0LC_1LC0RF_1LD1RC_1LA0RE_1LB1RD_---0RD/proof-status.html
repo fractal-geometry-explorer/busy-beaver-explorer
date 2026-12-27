@@ -180,11 +180,6 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>blank_runs_native</code>, <code>lean/Blank.lean</code></p>
       </div>
       <div class="card">
-        <h3>No halt in the first 10<sup>9</sup> steps</h3>
-        <p>A run on blocks of 8 cells that takes the block behind the head along and crosses equal blocks in one move. Every move comes from a table that Lean checks, and the theorem that such a run stands for the machine's own steps holds for any machine. Evaluated by compiled code. It says nothing about later steps.</p>
-        <p class="where"><code>tools/lean/far/Runs.lean</code>, <code>tools/lean/TM/CarryRun.lean</code></p>
-      </div>
-      <div class="card">
         <h3>No halt in the first 10<sup>12</sup> steps</h3>
         <p>Every step of the list program is given its exact number of machine steps, for every stack and every list (<code>nextT_sound</code>, kernel). The list program is then run for 2,240,000 stops by compiled code.</p>
         <p class="where"><code>runs_1e12</code>, <code>lean/ListFar.lean</code>, <code>lean/Far.lean</code>, <code>lean/check_far.sh</code></p>
