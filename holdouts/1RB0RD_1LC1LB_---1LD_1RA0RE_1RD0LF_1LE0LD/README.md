@@ -352,6 +352,25 @@ A false halt is a halt from a word that the automaton accepts but that is not re
 g++ -O2 -o /tmp/rightlist c/rightlist.cpp && /tmp/rightlist list 38 && for p in 0 1 2 3; do /tmp/rightlist trips 29 $p; done && /tmp/rightlist group 36 34 6 34 2 12
 ```
 
+## An automaton for the right side, with the left side kept exactly (27 December 2026)
+
+The earlier searches for a closed set forget part of the left side. That is not needed: if a finite automaton reads the right side from the far end towards the head and only its state is kept,
+the left sides that occur with each state form a regular language, which can be computed without any loss. This would settle the machine if some automaton gave a set without a halt, and it asks for the most favourable form of such a proof.
+
+**It needs at least 14 states** (computation, checked by a second program). Suppose the run reaches a tape whose right side ends in a word u at the far end, and the same tape with v in place of u halts. Then u and v need different states.
+`c/rightsplit.cpp` finds 14 words of up to 9 cells for which this happens in all 91 pairs. The list is [`data/rightsplit.txt`](data/rightsplit.txt), one run for each pair, and `py/rightsplit.py` replays all of them.
+The largest set found grows with the length of the words: 11 words of up to 7 cells, 13 of up to 8, 14 of up to 9. For 10 cells the search found 13, but there it had few tries for each pair.
+
+**None found with 14 to 24 states** (`c/rightauto.cpp`). A random search over 5.2 million automata (N = 14, 16, 20 and 24) found no closed set. In the best ones a false halt appears after 48 to 60 rounds of the computation. This is a sample, not a complete search.
+
+**Is there a reason why no automaton can work?** Not found. An endless family of words that all need different states would show it. For 44 families u v^k that the machine can really build on the far side (v of up to 6 cells, k = 0..8),
+tests with 6,000 tries for each pair gave no conflict within a family, except for `10` against `1001`. So long repeated stretches do not cause the trouble, and the conflicts come from irregular words.
+
+```sh
+g++ -O3 -o /tmp/rightsplit c/rightsplit.cpp && /tmp/rightsplit 9 95 3 > /tmp/w.txt; python3 py/rightsplit.py < data/rightsplit.txt
+g++ -O3 -march=native -o /tmp/rightauto c/rightauto.cpp && /tmp/rightauto 16 9 40 0.3
+```
+
 ## Pages
 
 - [`pages/holdouts/1RB0RD_1LC1LB_---1LD_1RA0RE_1RD0LF_1LE0LD/explainer.html`](../../pages/holdouts/1RB0RD_1LC1LB_---1LD_1RA0RE_1RD0LF_1LE0LD/explainer.html)
