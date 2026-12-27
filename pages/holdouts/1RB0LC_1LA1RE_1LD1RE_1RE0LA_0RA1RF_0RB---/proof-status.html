@@ -83,7 +83,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB0LC_1LA1RE_1LD1RE_1RE0LA_0RA1RF_0RB---</p>
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.</p>
-    <p class="asof">Status as of 25 December 2026.</p>
+    <p class="asof">Status as of 27 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
@@ -141,6 +141,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>The word right of the head is a list of numbers, and the head builds blocks inside it by the same rules as in the main block, so the tape is a stack of counters. Each of the rules is proved for all lengths. Started at the word 1 with 6 blocks (186 steps from blank tape), the machine never halts if the rules always have an answer, that is, if no level needs a block when it has none and the main block keeps at least 3. That this holds at every stage is open; it holds at the 30,000 stages computed.</p>
         <p class="where"><code>rule_ok</code>, <code>not_halts_sister2_rules</code>, <code>holdouts/1RB1LC_1LA0RD_0LB1LF_1RE1LC_1LC0RB_0LA---/lean/Nest.lean</code> and <code>Rungs.lean</code></p>
       </div>
+      <div class="card">
+        <h3>No halt in the first 10<sup>400</sup> steps</h3>
+        <p>About 20,000 moves of the stack, evaluated by Lean's kernel. A move is one proved rule, or a whole row of trips of the head at once (<code>row</code>, <code>row_main</code>, for every length of the row). At the end M ones stand next to the head, and that takes at least M steps from blank tape.</p>
+        <p class="where"><code>no_halt_kernel2</code>, <code>far_ok</code>, <code>holdouts/1RB1LC_1LA0RD_0LB1LF_1RE1LC_1LC0RB_0LA---/lean/NestFast.lean</code></p>
+      </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
     <div class="cards">
@@ -153,6 +158,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>No halt in the first 10<sup>22,800</sup> steps (checked accelerated simulator)</h3>
         <p>The accelerated simulator of <code>tools/lean/TM/RSim.lean</code>, in which every move is proved (runs of a word, crossing rules checked by a run of the machine, and jumps over many periods, each checked by running one period symbolically with the counts as linear forms), runs from blank tape past 10<sup>22,800</sup> steps without a halt. The theorem is <code>run_ok</code>: if the run accounts for N steps, the machine makes N steps from blank tape. Evaluated by <code>native_decide</code> with compiled code loaded (<code>lean/check_big.sh</code>). This is a bounded run and says nothing about later steps.</p>
         <p class="where"><code>rsim_long</code>, <code>lean/RSimLong.lean</code> (<code>lean/check_big.sh</code>)</p>
+      </div>
+      <div class="card">
+        <h3>No halt in the first 10<sup>200,000</sup> steps (stack of counters)</h3>
+        <p>The same with 9,758,591 moves, evaluated by compiled code (about two minutes). It says nothing about later steps.</p>
+        <p class="where"><code>no_halt_long2</code>, <code>far_ok</code>, <code>holdouts/1RB1LC_1LA0RD_0LB1LF_1RE1LC_1LC0RB_0LA---/lean/NestLong2.lean</code> (<code>check_nest_long.sh</code>)</p>
       </div>
     </div>
     <h3><span class="tag t-comp">trusted</span> Computed, not proved</h3>
@@ -238,12 +248,14 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <h2 id="h-check">Check it yourself</h2>
     <pre><code>. /etc/profile.d/lean.sh      # after scripts/setup-lean.sh
 holdouts/1RB0LC_1LA1RE_1LD1RE_1RE0LA_0RA1RF_0RB---/lean/check.sh
+holdouts/1RB1LC_1LA0RD_0LB1LF_1RE1LC_1LC0RB_0LA---/lean/check.sh
 python3 holdouts/1RB0LC_1LA1RE_1LD1RE_1RE0LA_0RA1RF_0RB---/py/emap.py blank 4e10
 python3 holdouts/1RB0LC_1LA1RE_1LD1RE_1RE0LA_0RA1RF_0RB---/py/emap.py search 40
 python3 holdouts/1RB0LD_0RC1RD_1LA1RA_1LE0LE_1RF0LA_0RA---/py/ctxround.py 1RB0LC_1LA1RE_1LD1RE_1RE0LA_0RA1RF_0RB--- L A 1 check 1e9
 python3 holdouts/1RB0LD_0RC1RD_1LA1RA_1LE0LE_1RF0LA_0RA---/py/ctxround.py 1RB0LC_1LA1RE_1LD1RE_1RE0LA_0RA1RF_0RB--- L A 1 orbit 438
 python3 holdouts/1RB0LD_0RC1RD_1LA1RA_1LE0LE_1RF0LA_0RA---/py/ctxround.py 1RB0LC_1LA1RE_1LD1RE_1RE0LA_0RA1RF_0RB--- L A 1 bfs 22
-holdouts/1RB0LC_1LA1RE_1LD1RE_1RE0LA_0RA1RF_0RB---/lean/check_big.sh</code></pre>
+holdouts/1RB0LC_1LA1RE_1LD1RE_1RE0LA_0RA1RF_0RB---/lean/check_big.sh
+holdouts/1RB1LC_1LA0RD_0LB1LF_1RE1LC_1LC0RB_0LA---/lean/check_nest_long.sh NestLong2.lean      # 10^200,000 steps, about two minutes</code></pre>
   </section>
   <footer>
     <p>Built by <code>tools/pages/build_status.py</code> from <code>holdouts/1RB0LC_1LA1RE_1LD1RE_1RE0LA_0RA1RF_0RB---/status.json</code>; edit that file and rebuild rather than editing this page.</p>

@@ -135,6 +135,10 @@ of it by the same rules as in the main block, so the tape is a stack of counters
 machine never halts if the rules always have an answer, that is, if no level runs out of blocks. That the ladder goes on forever no longer
 has to be assumed. The condition holds at the 30,000 stages computed (`py/nest32.py run`) and is open for all stages.
 
+**No halt in 10^200,000 steps** (27 December 2026, `no_halt_long1` in `lean/NestLong1.lean` of the same folder). The proved rules, with whole rows of
+trips taken at once, are followed until a block next to the head is longer than 10^200,000 cells, which takes at least as many steps. Compiled evaluation
+(`native_decide`, about two minutes, `lean/check_nest_long.sh NestLong1.lean`); 10^400 steps in the kernel (`lean/NestFast.lean`).
+
 <!-- related machines: written by holdouts/related.py -->
 
 ## Related machines

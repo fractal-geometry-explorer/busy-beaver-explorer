@@ -1,0 +1,13 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "progress",
+ "title": "Three stacks of 3/2 counters: no halt in 10^200,000 steps, proved",
+ "text": "These three machines share one table, up to names and mirror image, and differ in the start. Their tape is a stack of counters that each grow by 3/2, with rules already proved in Lean for all lengths. Lean now follows the rules, many trips of the head at a time, for 10^200,000 steps of each machine: none halts by then. The longest runs computed before had 10^176,000 steps, and the proved bounds were 10^37,300 or less. The machines stay open.",
+ "rests": "Lean; the long runs use native_decide (compiled evaluation, about two minutes each)",
+ "machines": [
+  "1RB1LC_1LA0RD_0LB1LF_1RE1LC_1LC0RB_0LA---",
+  "1RB1LC_1LC0RF_0LF1LD_0LE---_1RF1LC_1LE0RA",
+  "1RB0LC_1LA1RE_1LD1RE_1RE0LA_0RA1RF_0RB---"
+ ]
+}
