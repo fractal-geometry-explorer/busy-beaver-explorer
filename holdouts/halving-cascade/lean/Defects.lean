@@ -194,30 +194,34 @@ theorem stop_needs_touch : ∀ (k : Nat) (x : Gas), x.Ok → ∀ z, run k x.cfg 
       rw [hi] at h3
       simp [run, hn] at h3
 
+/-- A machine with the core halts only after the core has stopped. -/
+theorem core_stops {Q : Type} {δ : Q → Bool → Option (Bool × Dir × Q)} {e : Role → Q} {f2 : Q}
+    (H : IsCore δ e f2) {x : Cfg Role} {d : Cfg Q} (hr : Rel e f2 x d) (hh : Halts δ d) :
+    ∃ k z, run k x = some z ∧ next z = none := by
+  apply Classical.byContradiction
+  intro hn
+  have all : ∀ k, ∃ y, run k x = some y := by
+    intro k
+    induction k with
+    | zero => exact ⟨x, rfl⟩
+    | succ k ih =>
+      obtain ⟨y, hy⟩ := ih
+      cases hx : next y with
+      | none => exact absurd ⟨k, y, hy, hx⟩ hn
+      | some z => exact ⟨z, by rw [run_add k 1 hy]; simp only [run, hx]⟩
+  refine not_halts_of_forall δ (fun n => ?_) hh
+  obtain ⟨y, hy⟩ := all n
+  obtain ⟨m, d', hm, h1, _⟩ := follow δ H n hr hy
+  have : m = n + (m - n) := by omega
+  rw [this] at h1
+  exact steps_le δ h1
+
 /-- **A machine with the core that halts from a row** has first come to touching defects or to an end of the row. -/
 theorem halt_needs_touch {Q : Type} {δ : Q → Bool → Option (Bool × Dir × Q)} {e : Role → Q} {f2 : Q}
     (H : IsCore δ e f2) {x : Gas} (h : x.Ok) {d : Cfg Q} (hr : Rel e f2 x.cfg d) (hh : Halts δ d) :
     ∃ j y n d', run j x.cfg = some (Gas.cfg y) ∧ y.Ok ∧ (y.Touch ∨ y.AtEnd) ∧
       steps δ n d = some d' ∧ Rel e f2 y.cfg d' := by
-  have stop : ∃ k z, run k x.cfg = some z ∧ next z = none := by
-    apply Classical.byContradiction
-    intro hn
-    have all : ∀ k, ∃ y, run k x.cfg = some y := by
-      intro k
-      induction k with
-      | zero => exact ⟨x.cfg, rfl⟩
-      | succ k ih =>
-        obtain ⟨y, hy⟩ := ih
-        cases hx : next y with
-        | none => exact absurd ⟨k, y, hy, hx⟩ hn
-        | some z => exact ⟨z, by rw [run_add k 1 hy]; simp only [run, hx]⟩
-    refine not_halts_of_forall δ (fun n => ?_) hh
-    obtain ⟨y, hy⟩ := all n
-    obtain ⟨m, d', hm, h1, _⟩ := follow δ H n hr hy
-    have : m = n + (m - n) := by omega
-    rw [this] at h1
-    exact steps_le δ h1
-  obtain ⟨k, z, hz, hn⟩ := stop
+  obtain ⟨k, z, hz, hn⟩ := core_stops H hr hh
   obtain ⟨j, y, _, h1, h2, h3⟩ := stop_needs_touch k x h z hz hn
   obtain ⟨n, d', _, h4, h5⟩ := follow δ H j hr h1
   exact ⟨j, y, n, d', h1, h2, h3, h4, h5⟩

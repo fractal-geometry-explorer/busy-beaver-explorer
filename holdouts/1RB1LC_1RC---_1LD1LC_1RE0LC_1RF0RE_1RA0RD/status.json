@@ -168,6 +168,12 @@
    "where": "<code>gas_moves</code>, <code>halt_needs_touch</code>, <code>holdouts/halving-cascade/lean/Defects.lean</code>"
   },
   {
+   "level": "kernel",
+   "title": "Of all touching pairs of defects only 00&middot;1&middot;00 can halt",
+   "text": "A computation follows every touching pair of defects through every order of heads: 16 cases. All but one path end with the two apart, gone or in one harmless piece. The machine halts only if two <code>00</code> stand one cell apart and four heads in a row turn back there. Lean proves the rules for every row and all gap lengths, and that a halt needs this pair with a turning head, or three defects at one place, or an end of the tape. Whether the run ever sends four such heads is open.",
+   "where": "<code>two_moves</code>, <code>halt_needs_twin</code>, <code>twin1</code> to <code>twin4</code>, <code>holdouts/halving-cascade/lean/Touching.lean</code>; <code>py/touching.py</code>"
+  },
+  {
    "level": "native",
    "title": "No halt in the first 10<sup>12</sup> steps (Lean)",
    "text": "The tape is kept as a row of defects and gap lengths, and a gap is crossed at once. Lean proves that this is the machine's own run, with its exact number of steps, and evaluates it from blank tape by compiled code.",
