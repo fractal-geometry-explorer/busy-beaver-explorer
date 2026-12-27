@@ -68,6 +68,12 @@
    "where": "<code>tools/c/tmrun.c</code> (records at the left end)"
   },
   {
+   "level": "kernel",
+   "title": "The main loop, proved",
+   "text": "Lean proves the main loop for every size: from the left-end event <code>B&gt;0 0 (10)^(6i+10) 0 10 (110)^(i+1) (10)^(z+2) 0 10 W</code> the machine reaches <code>B&gt;0 0 (10)^(6i+16) 0 10 (110)^(i+2) (10)^z 0 10 W</code>, for all <i>i</i>, <i>z</i> and every tape <i>W</i> beyond, and <i>m</i> turns at once. Every loop of the run starts at (10, 1) and keeps <i>y</i> = (<i>x</i>&minus;4)/6. A turn is a chain of proved pieces: trips that turn two words 10 into one word 110, a walk that rewrites ten words 110 into fifteen words 10, a link for each odd residue of the 110-block mod 10, and a second phase that turns three 1s into one word 110 per sweep. The transition phases between loops are not covered.",
+   "where": "<code>main_loop</code>, <code>main_loops</code>, <code>cycle</code>, <code>lean/MainLoop.lean</code>"
+  },
+  {
    "level": "trusted",
    "title": "Growing phases",
    "text": "Loops start at (x, y, z, c) = (10, 1, 80, 18) at step 256,267, (10, 1, 319, 71) at step 8,230,627, and (10, 1, 1232, 274) at step 501,539,030: z and c grow by a factor near 3.9 per phase. A loop runs until z is used up (about z/2 cycles); then a transition phase, in which the tape holds long blocks of 1s, builds the next loop.",

@@ -1,0 +1,9 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "structure",
+ "title": "The main loop of a block-rewriting holdout proved for every size",
+ "text": "1RB---_1RC0LD_0LB0RE_1LB1LC_1RD1RF_1RD1RA spends most of its time in a loop that, at each return to the left end, adds six words 10 and one word 110 and uses up two words 10 further right. Lean now proves this loop for every size, as a chain of nine kinds of pieces: trips that turn two words 10 into one word 110, a walk that rewrites ten words 110 into fifteen words 10, five links for the residues of the 110-block, and a second phase. The transitions between loops are not covered, and the machine stays open.",
+ "rests": "Lean kernel",
+ "machines": ["1RB---_1RC0LD_0LB0RE_1LB1LC_1RD1RF_1RD1RA"]
+}
