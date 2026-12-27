@@ -389,3 +389,29 @@ of cells, so a proof must show that the machine does not build them.
     ./runmap check 30000000; ./runmap run 60; ./runmap losses 1 200000 20000 7 150
 
 Next: what stands left of the block before the visits that take 6 cells, and how the machine builds it.
+
+## One bound that would settle the machine (27 December 2026)
+
+Count all cells that a left part takes from the block over all later visits together (gains of 4 a visit taken off).
+
+- **What would be enough** (`lean/LossBound.lean`, `lean/LossBoundRun.lean`): `never_halts_of_loss_bound` proves that if a left part of n
+  cells without `00` never takes more than 3n/11 + 1000 cells, the machine never halts from blank tape. The left part may be any
+  tape, so nothing about the real run has to be shown: at step 2.2·10^10 the block has 124,737 cells and the left part 453,692.
+  The ratio is 0.244, 0.268, 0.276 and 0.277 at visits 12,800, 51,200, 204,800 and 819,200, and 0.278 at 1.5·10^15 steps. **The
+  bound (`LossBound`) is not proved.**
+- **What was found** (`c/total_loss.cpp`). All left parts of up to 30 cells: at most 7 cells lost. Repeated words of up to 28 cells
+  (70,959 words): at most 3 cells for each 17 (runs `1 2 3 1 5`, 3k - 1 cells for k copies). Irregular tapes, by random search: 19 from 60
+  (`3 5 3 5 2 2 1 2 6 2 2 3 6 2 1`), 22 from 70 (`4 2 1 3 1 1 1 1 1 1 1 1 2 2 5 2 4 2 3 1 5 2 1`), 32 from 160, 42 from 240. All are
+  within n/4 + 5. The search is weak for long tapes: for 240 cells it only reaches what repeated words of the best kind give.
+- **What failed.** A search that builds the tape as the head reaches it does not get past 24 cells lost: the head first runs down the
+  whole new part and the losses come afterwards, so good beginnings cannot be told from bad ones. An exact rule by an automaton
+  that reads the far part: the far parts of up to 16 cells (1,597) already behave in 538 different ways in front of 300 near
+  parts, and the number grows by about 1.4 a cell.
+
+An earlier section says that a bound in step with the length would not be enough, from losses of 0.3 to 0.4 cells a cell. Those were
+tapes of 20 to 80 cells, where a constant part of about 5 cells counts for much.
+
+    g++ -O2 -march=native -o total_loss holdouts/1RB0RD_0LC1LD_1RA1LA_1RE1LB_---0RF_1RA1RF/c/total_loss.cpp
+    ./total_loss all 24; ./total_loss words 18; ./total_loss ratio 50
+
+Next: prove `LossBound`, or find a family of tapes that takes more than 3 cells in 11.

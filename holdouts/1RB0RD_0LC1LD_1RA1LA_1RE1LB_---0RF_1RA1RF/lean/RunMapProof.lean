@@ -268,13 +268,16 @@ theorem go_spec (n : Nat) (c₀ : Config) : ∀ (fuel : Nat) (f : Bool) (x : Nat
       · next hn => exact (a.mono trans hn).runs trans
       · exact ih f' x' L' R' (t + d) h a
 
-/-- A run of the program gives a time without a halt from blank tape. -/
-theorem go_blank (n fuel : Nat) (h : goBlank n fuel = true) : ∃ c, steps n init = some c := by
-  refine go_spec n init fuel _ _ _ _ _ h (ReachGe.of_steps trans ?_)
+/-- The tape after 138 steps. -/
+theorem start_spec : steps 138 init = some (cfg true 3 (.ones 0 .nil) (.run 6 (.ones 0 (.run 4 .nil)))) := by
   have h := blank_reaches (δ := trans) (q := .A) (n := 138) (c := ⟨[false, true], [true, true, true, false, true, true, true, true, true, true, false, true, false, true, true, true, true, false], .F⟩) (by decide +kernel)
   refine h.trans ?_
   show some (Cfg.mk (cons false (cons true blank)) _ _) = some (Cfg.mk (cons false (cons true (cons false blank))) _ _)
   rw [cons_false_blank]; rfl
+
+/-- A run of the program gives a time without a halt from blank tape. -/
+theorem go_blank (n fuel : Nat) (h : goBlank n fuel = true) : ∃ c, steps n init = some c :=
+  go_spec n init fuel _ _ _ _ _ h (ReachGe.of_steps trans start_spec)
 
 /-- No halt in the first 10^6 steps, checked by the kernel. -/
 theorem no_halt_1e6 : ∃ c, steps (10 ^ 6) init = some c := go_blank (10 ^ 6) (10 ^ 6) (by decide +kernel)

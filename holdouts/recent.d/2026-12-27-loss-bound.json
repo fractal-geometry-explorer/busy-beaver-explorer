@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "lean",
+ "title": "1RB0RD_0LC1LD: one bound would prove that it never halts",
+ "text": "This machine halts only if the long block at the right end of its tape is used up. Lean now proves: if no tape of n cells can take more than 3n/11 + 1000 cells from the block in all, the machine never halts. The worst repeated tape found takes 3 cells in 17, well below that. The bound is not proved, and the machine stays open.",
+ "rests": "Lean with native_decide for the implication; the bound is a conjecture",
+ "machines": [
+  "1RB0RD_0LC1LD_1RA1LA_1RE1LB_---0RF_1RA1RF"
+ ]
+}

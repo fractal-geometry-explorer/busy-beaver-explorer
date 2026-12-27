@@ -88,7 +88,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
-      <p><b>The question is open.</b> Lean proves no halt in the first 10<sup>13</sup> steps, and a C++ program finds none in 1.5&middot;10<sup>15</sup>. Both follow the machine on runs of 1s with moves that Lean proves. Lean also proves that it can halt only after the regular stretch at the right end of the tape has run out: the block at the right end has to be used up. That block has 36 million cells by now, and a visit has never taken more than 7 from it.</p>
+      <p><b>The question is open.</b> Lean proves no halt in the first 10<sup>13</sup> steps, and a C++ program finds none in 1.5&middot;10<sup>15</sup>. Both follow the machine on runs of 1s with moves that Lean proves. Lean also proves that it can halt only after the regular stretch at the right end of the tape has run out: the block at the right end has to be used up. That block has 36 million cells by now, and a visit has never taken more than 7 from it. Lean reduces the question to one bound that is not proved: if a left part of n cells never takes more than 3n/11 + 1000 cells from the block in all, the machine never halts.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -171,6 +171,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>No halt in the first 10<sup>13</sup> steps</h3>
         <p>The run as a program on two lists of numbers, the lengths of the runs of 1s on each side of the head; a stretch of single 1s is one entry. The long block at the right end then costs one move and not its length. Lean proves that every move of the program is a run of the machine, for all lengths, and that the counted steps are at most the machine's steps. Compiled code runs the program (about 9 minutes). The kernel alone checks 10<sup>6</sup> steps this way (<code>no_halt_1e6</code>).</p>
         <p class="where"><code>no_halt_1e13</code>, <code>lean/LongRun.lean</code>; <code>next_spec</code>, <code>go_blank</code>, <code>lean/RunMapProof.lean</code>; program <code>lean/RunMap.lean</code></p>
+      </div>
+      <div class="card">
+        <h3>A bound on all losses together would prove that it never halts</h3>
+        <p>Suppose that a left part of n cells, whatever it looks like, never takes more than 3n/11 + 1000 cells from the block over all later visits together. Then the machine never halts from blank tape: at step 2.2&middot;10<sup>10</sup> the real block is longer than that (124,737 cells against 453,692 on its left). Lean proves this implication. <b>The bound itself is not proved.</b></p>
+        <p class="where"><code>never_halts_of_loss_bound</code>, <code>lean/LossBoundRun.lean</code>; <code>LossBound</code>, <code>lean/LossBound.lean</code></p>
       </div>
       <div class="card">
         <h3>A halt needs the regular stretch at the right end to run out first</h3>
@@ -257,6 +262,16 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>./runmap losses 1 1500000 20000 7 150</code>, <code>c/runmap.cpp</code></p>
       </div>
       <div class="card">
+        <h3>No tape found takes more than a quarter of its length plus 5</h3>
+        <p>Every left part of up to 30 cells takes at most 7 cells. Repeated words of up to 28 cells (70,959 words) take at most 3 cells for each 17 cells of tape, about 0.176 a cell (runs 1 2 3 1 5). Searches over irregular tapes of up to 240 cells found 19 cells lost from 60 and 22 from 70 at worst. The real block is 0.278 times as long as the part left of it. The searches are not exhaustive above 30 cells, and longer tapes were searched less well.</p>
+        <p class="where"><code>./total_loss all 24</code>, <code>./total_loss words 18</code>, <code>./total_loss ratio 50</code>, <code>c/total_loss.cpp</code></p>
+      </div>
+      <div class="card">
+        <h3>No small automaton gives the worst loss</h3>
+        <p>The worst loss of a tape does not seem to follow from finitely many kinds of far parts. The 1,597 far parts of up to 16 cells behave in 538 different ways in front of 300 near parts, and the number grows by about 1.4 for each further cell. So an exact price for the far part by a small automaton is not to be had this way; an upper bound could still exist.</p>
+        <p class="where">README</p>
+      </div>
+      <div class="card">
         <h3>A set of visit-end tapes: typical ones are safe, but the set does not close</h3>
         <p>Take the tapes at the ends of 21,201 real visits as runs: 743 triples of consecutive runs and 178 four-run endings occur. On 16,800 random tapes built from these, one visit never costs more than 4 cells, never halts, and leaves a tape whose triples are in the set in 99.6% of cases and whose ending is in the set in 98.7% (<code>py/visit_language.py</code>). Adding the leak and repeating, the sets grow slowly (776 triples, 216 endings after seven rounds) and have not settled. Sampled, not proved. <b>Correction.</b> Drawn uniformly and followed up (<code>py/visit_closure.py</code>), the triples close only at 2,053 of 2,744 and then 19 of 99,352 visits cost more than 4 cells; with four or five runs the sets keep growing. So this is not an invariant.</p>
       </div>
@@ -280,7 +295,8 @@ python3 holdouts/1RB0RD_0LC1LD_1RA1LA_1RE1LB_---0RF_1RA1RF/py/runsim.py 2e7   # 
 python3 holdouts/1RB0RD_0LC1LD_1RA1LA_1RE1LB_---0RF_1RA1RF/py/budget.py 1e8   # gain and loss of the block per wall visit (35 s)
 g++ -O2 -std=c++17 -o /tmp/closure_ngram holdouts/1RB0RD_0LC1LD_1RA1LA_1RE1LB_---0RF_1RA1RF/c/closure_ngram.cpp &amp;&amp; /tmp/closure_ngram 6 6 6 10 3000000   # compiled closure test, small setting (3 s; fails, as it must)
 g++ -O2 -march=native -o runmap holdouts/1RB0RD_0LC1LD_1RA1LA_1RE1LB_---0RF_1RA1RF/c/runmap.cpp &amp;&amp; ./runmap check 30000000 &amp;&amp; ./runmap run 60    # 2*10^12 steps in a minute
-./runmap losses 1 200000 20000 7 150    # losses on made-up tapes, half a minute</code></pre>
+./runmap losses 1 200000 20000 7 150    # losses on made-up tapes, half a minute
+g++ -O2 -march=native -o total_loss holdouts/1RB0RD_0LC1LD_1RA1LA_1RE1LB_---0RF_1RA1RF/c/total_loss.cpp &amp;&amp; ./total_loss all 24 &amp;&amp; ./total_loss words 18 &amp;&amp; ./total_loss ratio 50    # 2 minutes</code></pre>
   </section>
   <footer>
     <p>Built by <code>tools/pages/build_status.py</code> from <code>holdouts/1RB0RD_0LC1LD_1RA1LA_1RE1LB_---0RF_1RA1RF/status.json</code>; edit that file and rebuild rather than editing this page.</p>
