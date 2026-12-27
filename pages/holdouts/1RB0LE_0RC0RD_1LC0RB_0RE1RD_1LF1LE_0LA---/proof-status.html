@@ -83,12 +83,12 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB0LE_0RC0RD_1LC0RB_0RE1RD_1LF1LE_0LA---</p>
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.</p>
-    <p class="asof">Status as of 4 December 2026.</p>
+    <p class="asof">Status as of 27 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
-      <p><b>The question is open, and it is now proved in Lean to be a question about a simple map on lists of numbers.</b> At the moments the head, in A, is at the left wall, the tape is a list of blocks of 1s separated by <code>00</code>. From one such moment to the next the list changes by a <em>halving cascade</em>: halve the first block, carry the other half into the next block, and go on halving while the value halved was even. Lean proves that the machine halts from blank tape <b>iff</b> the orbit of (1, 1) under this map reaches a cascade that runs past the last block with a carry that is a power of 2 (<code>halts_iff</code>). Iterating the map 6&middot;10<sup>10</sup> times from the start finds none.</p>
+      <p><b>The question is open, and it is now proved in Lean to be a question about a simple map on lists of numbers.</b> At the moments the head, in A, is at the left wall, the tape is a list of blocks of 1s separated by <code>00</code>. From one such moment to the next the list changes by a <em>halving cascade</em>: halve the first block, carry the other half into the next block, and go on halving while the value halved was even. Lean proves that the machine halts from blank tape <b>iff</b> the orbit of (1, 1) under this map reaches a cascade that runs past the last block with a carry that is a power of 2 (<code>halts_iff</code>). Iterating the map 2.45&middot;10<sup>12</sup> times from the start finds none. A random model says that it halts in the end, but that the chance grows extremely slowly: about 50% by 10<sup>37</sup> steps of the map.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -189,6 +189,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>The machine halts iff a carry past the end of the list is a power of 2. Over the first 10<sup>8</sup> map steps (1,703,929 such carries) every residue class mod 3, mod 5 and mod 7 occurs, with frequencies equal to within 0.5%, and the 2-adic valuations 0, 1, 2, ... occur with frequencies halving each time (852,866, 425,917, 213,010, ...). So no small-modulus invariant excludes a power of 2. DeepMind's reduction of this machine (modes F, B1, B0; <code>odd_cascade_B1</code>, <code>cfg_Halt_B0</code>) is the same cascade map.</p>
         <p class="where"><code>c/carry_residues.c</code></p>
       </div>
+      <div class="card">
+        <h3>How likely a halt is: 50% by 10<sup>37</sup> map steps</h3>
+        <p>A number near c is a power of 2 with chance 1/(c ln 2). On random lists this predicts the halts well: 0.180 per list against 0.179 expected (20,000 lists), and 0.300 against 0.298 (3,000 longer runs). On the real run the sum of these chances grows like 0.674 ln(ln t + 3.22). From 2.45&middot;10<sup>12</sup> map steps on that gives a chance of 3% up to 10<sup>13</sup>, 11% up to 10<sup>15</sup>, 50% up to 10<sup>37</sup> and 63% up to 10<sup>59</sup>.</p>
+        <p class="where"><code>c/odds.c</code></p>
+      </div>
     </div>
     <h3><span class="tag t-open">open</span> Open</h3>
     <div class="cards">
@@ -205,7 +210,8 @@ holdouts/1RB0LE_0RC0RD_1LC0RB_0RE1RD_1LF1LE_0LA---/lean/check.sh
 gcc -O2 -o cascade holdouts/1RB0LE_0RC0RD_1LC0RB_0RE1RD_1LF1LE_0LA---/c/cascade.c &amp;&amp; ./cascade 20000000000 1000000000
 gcc -O2 -o triage tools/c/triage.c &amp;&amp; ./triage 1RB0LE_0RC0RD_1LC0RB_0RE1RD_1LF1LE_0LA--- 1000000000
 python3 holdouts/1RB0LE_0RC0RD_1LC0RB_0RE1RD_1LF1LE_0LA---/py/rules.py &gt; holdouts/1RB0LE_0RC0RD_1LC0RB_0RE1RD_1LF1LE_0LA---/lean/Rules.lean   # regenerate the rules
-g++ -O2 -o rleaccel tools/c/rleaccel.cpp &amp;&amp; timeout 1800 ./rleaccel 1RB0LE_0RC0RD_1LC0RB_0RE1RD_1LF1LE_0LA--- 1 1000000000000000 run.ck 300    # 30 minutes</code></pre>
+g++ -O2 -o rleaccel tools/c/rleaccel.cpp &amp;&amp; timeout 1800 ./rleaccel 1RB0LE_0RC0RD_1LC0RB_0RE1RD_1LF1LE_0LA--- 1 1000000000000000 run.ck 300    # 30 minutes
+gcc -O2 -o odds holdouts/1RB0LE_0RC0RD_1LC0RB_0RE1RD_1LF1LE_0LA---/c/odds.c -lm &amp;&amp; ./odds random 20000 3e4 1 &amp;&amp; ./odds orbit 4.2e9   # 1 minute</code></pre>
   </section>
   <footer>
     <p>Built by <code>tools/pages/build_status.py</code> from <code>holdouts/1RB0LE_0RC0RD_1LC0RB_0RE1RD_1LF1LE_0LA---/status.json</code>; edit that file and rebuild rather than editing this page.</p>

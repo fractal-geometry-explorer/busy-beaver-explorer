@@ -62,15 +62,32 @@ into new blocks c/2, c/4, ... until odd; if c is a power of 2 it reaches a block
 
 ## Open
 
-Whether a carry past the end is ever a power of 2: a question about the map only (the machine's part is proved). Under a naive randomness model the expected number of such events
-grows like log(time), so the model says "halts eventually, astronomically late"; nothing proves either way.
+Whether a carry past the end is ever a power of 2: a question about the map only (the machine's part is proved). In a random model
+the machine halts in the end, but the chance grows only like log log(time): see the next section. Nothing proves either way.
+
+## How likely is a halt? (27 December 2026)
+
+A number near c is a power of 2 with chance 1/(c ln 2). [`c/odds.c`](c/odds.c) adds this up over all carries c past
+the end.
+
+- **The model is right on random lists.** 20,000 random lists with sum about 3,000, run from step 1,000 to 30,000:
+  3,606 halt, 0.180 per list, where 0.179 is expected. 3,000 lists run to step 10^6: 899 halt, 0.300 against 0.298.
+- **On the real run the sum grows like log log t.** Per factor of 4 in the number t of map steps it grows by 0.0526,
+  0.0487, 0.0457, 0.0428, 0.0402, 0.0379 (up to 4.2·10^9). This is 0.674 ln(ln t + 3.22) to within 0.0002 per line.
+  The reason: carries grow like t, and the share of map steps with a carry past the end falls like 1/ln t (2.1% at
+  step 1,000, 0.72% on average up to 4.2·10^9), because a block of size s takes about log2(s) halvings to use up.
+- **What is left**, from the 2.45·10^12 map steps done: chance of a halt 3% up to 10^13, 11% up to 10^15, 50% up to
+  10^37, 63% up to 10^59.
+
+An earlier estimate here (about one expected halt per tenfold of time) was too high. Going on step by step is not
+worth much: 10^13 adds 3%. A real gain needs a way to jump over many map steps at once.
 
 ## For later
 
 - Look for structure in the carries past the end (mod powers of 2) that could exclude powers of 2.
 - Push the map iteration further: done to 2.45·10^12 map steps on 10 December 2026 with `c/cascade_lr.c` (the Lean `F`
   case for case, resumable under longrun; no `none`, smallest odd part of a carry past the end still 3; see
-  [`tools/sweep/gmp/RUNS.md`](../../tools/sweep/gmp/RUNS.md)). Next: continue the paused job toward 10^13.
+  [`tools/sweep/gmp/RUNS.md`](../../tools/sweep/gmp/RUNS.md)). Going on to 10^13 has a chance of about 3% to find a halt.
 
 ## Reproduce
 
