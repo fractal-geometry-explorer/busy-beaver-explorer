@@ -143,6 +143,12 @@
    "where": "<code>attractor/shapes.cpp</code> in the folder of <code>1RB0LD_0RC1RA_1RD1RB_1RE1LE_1LF0LA_---1LA</code>"
   },
   {
+   "level": "trusted",
+   "title": "A halt needs a crossing the run never shows",
+   "text": "Between two left extensions the head crosses the cut 12 cells right of the leftmost cell with only 23 pairs of consecutive signals (state leaving, state coming back) in 10<sup>10</sup> steps. Closing the left end with the crossings held to these pairs gives 18 shapes of 8 cells and no halt, with the cells up to the cut free; one list of 323 triples for every cut 24 or more cells in gives 125 shapes and no halt. Holding only the deep side to the list brings the halts back, so the list is about the traffic both ways.",
+   "where": "<code>holdouts/1RB1RF_1RC1LC_1LD0LE_---1LE_1RF0LB_0RA1RE/traffic/</code> (sigreal.cpp, sigall.cpp, closure2.cpp)"
+  },
+  {
    "level": "open",
    "title": "Does it halt from blank tape?",
    "text": "Not known. The shallow near miss (D on a 1 with <code>1 0 1</code> on its left) happens tens of millions of times, so the safety comes from the order of pieces, not from a rare event. No invariant is known. A halt would have to happen at the far left end; regular descriptions of the tape tried so far (FAR/CTL automata, and pushdown abstractions with a k-testable description of one side for k up to 16) all fail to close, and the tape is not in the segment form of the recursive-sweep machines of busycoq PR 115.",

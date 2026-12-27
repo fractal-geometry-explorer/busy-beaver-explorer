@@ -86,6 +86,10 @@ Observed, not proved: at every new leftmost cell the state and the first 24 cell
 and random tapes fall into the same list within 30 left extensions. The tapes that do halt start differently. Programs, numbers and why this is not
 yet a proof: [`attractor/`](../1RB0LD_0RC1RA_1RD1RB_1RE1LE_1LF0LA_---1LA/attractor/README.md).
 
+## Crossings deep in the tape (27 December 2026)
+
+Trusted computation, details in [`traffic/`](traffic/README.md). Put a cut 12 cells right of the leftmost cell and record the signals across it (state leaving, state coming back) between two left extensions. The run to 10^10 steps shows only 23 pairs of consecutive signals there, and with the crossings restricted to them the left end closes: 18 shapes of 8 cells, no halt, with the cells up to the cut free. One list of 323 triples for every cut 24 or more cells in also closes it (125 shapes of 16 cells). So a halt needs a crossing never seen in the run. The list constrains both sides of the cut: holding only the deep side to it brings the halts back, so a proof must also explain what the left end sends.
+
 <!-- related machines: written by holdouts/related.py -->
 
 ## Related machines
