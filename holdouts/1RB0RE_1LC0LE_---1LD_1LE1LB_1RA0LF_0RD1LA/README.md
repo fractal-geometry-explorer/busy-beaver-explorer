@@ -120,7 +120,7 @@ where it could happen.
   (`lean/CaseRun.lean`) has 165 kinds without lower limits on the sizes. Next: a set of lists that the phases do not leave. The candidate is "the
   front number is at least 60 or so, with strings of a finite set behind it" (see "A search for a closed set of lists"); a rule for a head that
   goes through any number of short levels in one phase is there, but that search has not finished (see "Levels as steps, and what a halt needs"). Allowing any list behind
-  a big N cannot work: some lists halt behind N = 2,373 (see "Lists that halt behind a big front"). What stands behind N has to be restricted, for example to the entries that the machine writes.
+  a big N cannot work: some lists halt behind N = 2,373 (see "Lists that halt behind a big front"). What stands behind N has to be restricted: see "Zeros in pairs, and exceptions" for a candidate.
 - Find an invariant grammar of the level lists (the junk words J_r and the three tails) closed under the rules; with
   the edge theorem it would prove non-halting.
 
@@ -509,8 +509,27 @@ that the machine writes (`6 0 0 5`, `0 0 10`, `4 5 5`, `6 10` and twelve more) n
 **How much a list can eat.** With an endless row of words in front, no list found by hill climbing or by choosing its entries when they are read ate more than p + 9 words in p passes, or 2p + 3. How long a list stays
 unsettled has no fixed limit: `0 1^m 0` takes about m passes. So the bound asked for above may well hold, but it does not give what was wanted from it.
 
-**Next.** The statement to prove needs a condition on the list behind N. A candidate that fits all the data: a big front, and behind it only entries that the machine writes at visits (0, 4, 5, 6, 8, 10 and larger ones, never 1, 2, 3 or 7).
-First show that a phase keeps this condition; then that the next front stays big.
+**The numbers alone do not decide it.** `(8 0 4)` uses only numbers that occur in the run. What the run never has is its single zero. The next section takes the zeros into account.
+
+## Zeros in pairs, and exceptions (27 December 2026)
+
+Computed (`c/exceptions.cpp`), nothing is proved. In 5·10^9 rules from blank tape (42,023 visits), the zeros behind the front come in pairs at every visit, and every other number is at least 4. Call a list behind N *regular*
+if it is like that, and count an *exception* for each run of zeros of another length and for each number 1, 2 or 3. All three halting patterns are full of exceptions: the first sweep of the head turns `(6 5 1)^k` into `(0 0 5 0 5)^k`
+by itself, and `(8 0 4)^k` has one single zero in each repeat.
+
+**Three things measured:**
+
+1. *Without exceptions the front grows.* Random regular lists behind N ≥ 1000 left a next front (15 for each word, plus the first large number) of at least 1.15 N. Behind N from 250 to 400 the smallest was 0.7 N in 2.3 million lists
+   `u^k`, with u any of the patterns of up to four pieces and random ones of six, where the pieces are `0 0` and the numbers 4 to 13. None halted.
+2. *An exception costs a fixed amount.* Behind N ≥ 600, each repeat of `0 0 5 0 5` lowers the smallest next front by about 15, the value of one word: 1.17 N with none, 0.74 N with 20, 0.25 N with 40.
+3. *A visit adds at most one.* In 4.4 million visits from regular lists and from lists with up to 12 exceptions the number of exceptions went up by one 159 times, never by more, and it often went down. The new exception is a single zero right behind
+   the number at the end of the row of words, as in `0 0 80 0 5`.
+
+**What would follow.** If N' ≥ 1.1 N − 15 d − c and d' ≤ d + 1 hold for the front N and the number d of exceptions at every visit, with a fixed c, then from a large enough front the front grows geometrically and d only by one at a time, so the machine never
+halts, and the twin 1RB1RD_1LC0RF_1LD0LB_1RE0RB_---1RA_0LA1RC does not either. This allows any regular list, so no closed set of strings is needed.
+
+**What has been tried for a proof.** One pass over an endless row of words with any regular list behind it, as a finite graph in which the unread part may be any regular list. All graphs so far (up to 2.9 million states) still contain runs that take words without end.
+Those runs forget entries that the head wrote and read them again as something else. In directed searches for the hungriest list no list took more than p + 9 words in p passes, so the graphs are too coarse and the bound may still be true.
 
 ## Pages
 
@@ -547,6 +566,7 @@ g++ -O2 -o /tmp/anylist ../c/anylist.cpp && /tmp/anylist row 1 500000    # what 
 for s in 1 2 3; do /tmp/anylist far $s 100000 100 100000; done         # random lists behind a front number from 100, 3 minutes
 g++ -O3 -o /tmp/bfh ../c/bigfront_halts.cpp && /tmp/bfh check           # five lists that halt behind a big front, 1 s
 /tmp/bfh search 7 100 400 900; /tmp/bfh written 7 100 200 800; /tmp/bfh units 7 300; /tmp/bfh blank 10000000000   # 100 s, 100 s, 4 minutes, 4 minutes
+g++ -O3 -o /tmp/exc ../c/exceptions.cpp && /tmp/exc few 1 50 1000 && /tmp/exc many 1 50 600 && /tmp/exc units 1 50 4   # what exceptions cost
 python3 ends.py                                                        # the tables of Ends.lean, 9 s
 (cd ../c && g++ -O3 -o /tmp/lev levels.cpp && echo '0 0 10 6 0 0 5 $' | PROV=1 /tmp/lev 150 3 40 1000 0 2 9 6)   # levels as steps, 40 s, does not finish
 (cd ../c && g++ -O3 -o /tmp/lv last_visits.cpp) && (cd /tmp && for s in 1 2 3 4; do ./lv 48 2 $s; done) && python3 last_visits.py /tmp/gh?   # starts before a halt, 4 minutes
