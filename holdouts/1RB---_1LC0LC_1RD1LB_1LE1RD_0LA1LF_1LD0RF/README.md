@@ -129,7 +129,7 @@ of the chain (1.372·10^15, see below) and far beyond. This is a bounded run and
 
 ## No halt in 10^24000 steps, in Lean (27 December 2026)
 
-`no_halt_10_24000` (`lean/Far.lean`, `native_decide`; run `lean/check_far.sh`, half a minute): the machine makes 10^24000 steps from
+`no_halt_10_24000` (`lean/Far.lean`, `native_decide`; run `lean/check_far.sh`, a minute): the machine makes 10^24000 steps from
 blank tape without a halt. The best before was 1.57·10^20 steps, with an unproved simulator.
 
 At the growing end the tape is a word over the pairs `11` and `10`. A visit of that end (B on a blank cell) applies one recursive map

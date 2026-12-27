@@ -48,9 +48,9 @@
   },
   {
    "level": "native",
-   "title": "No halt in the first 10<sup>4450</sup> steps",
-   "text": "38,496 steps cell by cell, 107,335 visits of the left end by a proved program for the word recursion, 1,109,563,795 steps cell by cell through the reset, then more than 2<sup>7405</sup> visits by the program. It treats each level of the counter in one step, whatever the number of visits. The next right-end event comes at about visit 2<sup>7430.5</sup>.",
-   "where": "<code>no_halt_10_4450</code>, <code>lean/Far.lean</code> (<code>lean/check_far.sh</code>)"
+   "title": "No halt in the first 10<sup>4471</sup> steps",
+   "text": "One run from blank tape by a proved program that works on cells inside the tape and on a word of digits at the growing end, and finds its rules while it runs. It goes through the reset at step 19,979,462,790 and makes all visits up to the next right-end event, at about step 7&middot;10<sup>4473</sup>.",
+   "where": "<code>no_halt_10_4471</code>, <code>lean/Far.lean</code> (<code>lean/check_far.sh</code>)"
   },
   {
    "level": "kernel",

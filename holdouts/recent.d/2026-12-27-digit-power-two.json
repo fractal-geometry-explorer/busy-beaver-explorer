@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "structure",
+ "title": "A counter followed through its overflow after 3·10^297 steps, on to 10^24000, in Lean",
+ "text": "1RB1LF_1LC1RB_1LF1LD_1LE0RD_1LB---_1LA0LA can only halt when its counter overflows and the head comes back to the right end of the tape. The proved run stopped at the overflow after about 3·10^297 steps. It now goes through it: one run from blank tape follows the head all the way out again, over a tape of half a million runs of cells, and on to 10^24000 steps without a halt. The program finds the rules it needs while it runs and tells the exact visit of an overflow in one pass. Its near-twin 1RB1LF_1LC1RB_1LE1LD_1LB0RD_1LF---_1LA0LA gets from 10^4450 to 10^4471 steps, just before its own next overflow; the way out of that one is too long for this program. Both machines stay open.",
+ "rests": "Lean with native_decide (no_halt_10_24000, no_halt_10_4471); the program is proved in the kernel",
+ "machines": [
+  "1RB1LF_1LC1RB_1LF1LD_1LE0RD_1LB---_1LA0LA",
+  "1RB1LF_1LC1RB_1LE1LD_1LB0RD_1LF---_1LA0LA"
+ ]
+}

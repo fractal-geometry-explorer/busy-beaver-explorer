@@ -1,39 +1,21 @@
 import Visits
+import TM.DigitPower
 
 /-!
-# No halt in the first 10^4450 steps
+# No halt in the first 10^4471 steps
 
-The run from blank tape: 38,496 steps on the list simulator, 107,335 visits by the program of `tools/lean/TM/DigitVisit.lean`
-up to step 19,979,462,790, where a visit reaches the right end (the reset); 1,109,563,795 steps through it on the list
-simulator, to the next word of pairs; then more than 2^7405 visits, by the same program.
+One run from blank tape by the program of `tools/lean/TM/DigitPower.lean`: cells and runs of words where the head works inside the
+tape, and the word recursion for the visits of the growing end.  It goes through every overflow of the counter up to the one after
+about `7 * 10^4473` steps, and makes all visits before that one, more than `2^7424`.
 -/
 
 namespace H34090
 
-open TM TM.DigitVisit
-
-/-- Short words that come back after a few hits; `Rule.ok` checks each. -/
-def rules : List Rule := [
-  ⟨[4, 0, 3, 1, 0, 0, 3], 1, 0, 1⟩, ⟨[4, 0, 0, 0], 1, 0, 1⟩, ⟨[4, 0, 3, 3], 1, 0, 1⟩,
-  ⟨[4, 1, 0, 0, 1, 0, 0, 0, 0, 0], 1, 0, 1⟩, ⟨[4, 3], 1, 0, 1⟩, ⟨[4, 0, 3, 0, 0, 0], 1, 0, 1⟩,
-  ⟨[0, 0, 0, 0, 0, 0, 0], 4, 2, 1⟩, ⟨[0, 0, 0, 0, 3], 4, 2, 1⟩, ⟨[3, 0, 0, 0, 0, 0], 4, 2, 1⟩,
-  ⟨[3, 0, 0, 3], 4, 2, 1⟩, ⟨[0, 0, 0, 0, 1, 0, 0, 0, 0, 0], 4, 2, 1⟩, ⟨[3, 0, 0, 1, 0, 0, 0, 0, 0], 4, 2, 1⟩,
-  ⟨[4, 1, 0, 0, 0, 3, 0, 3, 1, 0, 0, 3], 1, 0, 1⟩, ⟨[4, 1, 0, 0, 3], 1, 0, 1⟩, ⟨[4, 1, 0, 0, 0, 0, 0], 1, 0, 1⟩,
-  ⟨[4, 1, 0, 0, 1, 0, 0, 0, 3, 0, 0, 0], 1, 0, 1⟩, ⟨[0, 0, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 0, 0, 0], 4, 2, 1⟩,
-  ⟨[0, 0, 0, 0, 1, 0, 0, 1, 0, 0, 0, 0, 0], 4, 2, 1⟩, ⟨[3, 0, 0, 0, 3, 1, 0, 0, 1, 0, 0, 0, 0, 0], 4, 2, 1⟩,
-  ⟨[0, 0, 0, 0, 0, 3, 1, 0, 0, 0, 0, 0], 4, 2, 1⟩, ⟨[3, 0, 0, 1, 0, 0, 1, 0, 0, 0, 0, 0], 4, 2, 1⟩,
-  ⟨[0, 0, 0, 0, 1, 0, 0, 3], 4, 2, 1⟩, ⟨[4, 1, 0, 0, 0, 3, 1, 0, 0, 0, 0, 0], 1, 0, 1⟩,
-  ⟨[3, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 0, 0, 0], 4, 2, 1⟩, ⟨[4, 0, 3, 1, 0, 0, 1, 0, 0, 0, 0, 0], 1, 0, 1⟩,
-  ⟨[3, 0, 0, 0, 3, 1, 0, 0, 0, 0, 0], 4, 2, 1⟩, ⟨[4, 1, 0, 0, 1, 0, 0, 0, 3, 3], 1, 0, 1⟩,
-  ⟨[4, 1, 0, 0, 0, 3, 0, 3, 0, 0, 0], 1, 0, 1⟩]
-
-/-- How many visits (in pairs) the program makes at once. -/
-def ladder : List Nat := (List.range 148).map (fun i => 2 ^ (50 * i + 4)) ++ [2 ^ 7400, 2 ^ 7402, 2 ^ 7403, 2 ^ 7404]
+open TM TM.DigitVisit TM.DigitPower
 
 set_option exponentiation.threshold 20000 in
-theorem no_halt_10_4450 : ∃ c, steps (10 ^ 4450) init = some c :=
-  far_after moves (n := 38496) (rules := rules) (f := 100000000) (v := 1)
-    (l := [32768, 16384, 4096, 256, 128, 32, 2]) (v' := 1) (m := 1109563795) (rules' := rules) (f' := 100000000) (w := 3)
-    (l' := ladder) (c := FCfg.blank .A) (by native_decide)
+theorem no_halt_10_4471 : ∃ c, steps (10 ^ 4471) init = some c :=
+  far_run moves (rules := stock) (frames := stockF) (ws := [[false], [true]]) (x := { m := 2 ^ 14000, k := 2 ^ 7424, g := 4 })
+    (fuel := 100000) .A (by native_decide)
 
 end H34090

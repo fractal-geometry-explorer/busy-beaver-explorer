@@ -1,5 +1,5 @@
 #!/bin/bash
-# The long run (Far.lean), with compiled code loaded: half a minute, about 1 GB. LEAN, LEANLIB as for tools/lean/check.sh.
+# The long run (Far.lean), with compiled code loaded: a minute, about 1 GB. LEAN, LEANLIB as for tools/lean/check.sh.
 set -e
 cd "$(dirname "$0")"
 ulimit -s 1000000 2>/dev/null || ulimit -s "$(ulimit -H -s)" || true
