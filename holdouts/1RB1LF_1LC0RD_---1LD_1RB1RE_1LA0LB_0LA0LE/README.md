@@ -127,6 +127,9 @@ with N the long block. For example at step 547,364,700: `1^1 [19] 1^19 [13] 1^25
   runs of `tools/c/ngramcps.c`) did no better: every search that finished reached a halting configuration, and those that keep numbers up to 12
   exactly, as the previous point asks for, outgrew 6 GB at 70 to 90 million configurations. Reason seen in traced cases: the
   description lets a piece from the far end of the list turn up in the middle.
+- **Classes by behaviour do not close either (27 December 2026).** `tools/c/behaviour_ctl.cpp` sorts stretches of tape by how they react to the head. The
+  left parts of the real tapes show few reactions (335 classes at depth 4 in 2.4·10^8 steps), but 43 settings, some with a left automaton
+  completed over all words, all reached an abstract halt or kept growing (to 9·10^7 configurations).
 - **The numbers next to the big block come from a small table (observed; the table is heuristic).** Call a visit to the left
   end a round end if the list ends in `1^k [N]` with a new N that is 2 mod 6. The runs from both starts (to step 10^1,630) have
   2,781 round ends with a list of at least 6 gaps, and the last two numbers before N, read exactly below 12 and mod 6 from 12 up,
