@@ -2,7 +2,8 @@
 marked group.
 
 usage: python3 carry_law.py blank [STEPS=300000]   the map against the machine from blank tape, every operation
-       python3 carry_law.py law                     for each mark and gap: the tail lengths that halt
+       python3 carry_law.py law                     for each mark and gap: the short tails that halt
+       python3 carry_law.py tails                   the halting tails of lean/DeepCarry.lean against single moves
 """
 import os, sys
 
@@ -73,6 +74,7 @@ def halts(L):
 
 
 def law():
+    # for m = 0, 3, 6, 9 the values depend on what stands behind the 80 groups (here a 5)
     print('tape: ... 1^80 m 1^x 0 1^q, numbers of lean/StackMap.lean, q > 4x; halts exactly at these q - 4x (x = 7..14, q - 4x < 60)')
     for m in (0, 2, 3, 4, 5, 6, 7, 8, 9):
         out = {0: set(), 1: set()}
@@ -81,6 +83,29 @@ def law():
         print(f'  m = {m}: x even {sorted(out[0])}, x odd {sorted(out[1])}')
 
 
+def tail(n, x, j):
+    """`tail n x j` of lean/DeepCarry.lean"""
+    k, r = divmod(5*x + 3*j + 7, 4)
+    if n == 0: return 4*x + 2*j + 6 + r % 2
+    return 4*x + 2*j + 7 + r % 2 + tail(n - 1, 5*k + (0, 2, 3, 5)[r], 1 if r < 2 else 0)
+
+
+def tails():
+    """`carry_law` and `carry_never`: all tails b <= 125, gaps x < 5, marks m < 9, and three things behind the long gap"""
+    found = 0
+    for x in range(5):
+        for m in (1, 2, 4, 5, 7, 8):
+            law = {tail(n, x, m // 3) for n in range(4)} if m % 3 == 2 else set()
+            for b in range(126):
+                y = 2*(b + 1) // 5 + 1
+                for behind in ([5], [0, 1, 1], [2, 2]):
+                    assert halts([1] * (b + 1) + [0] + [1] * x + [m] + [1] * y + behind) == (b in law), (x, m, b)
+                found += b in law
+    print(f'{found} halting tails among 3,780, all as in the law')
+    for x, m in ((0, 2), (7, 2), (7, 5)): print(f'  x = {x}, m = {m}: q - 4x =', [tail(n, x, m // 3) + 1 - 4*x for n in range(5)])
+
+
 if __name__ == '__main__':
     if sys.argv[1] == 'blank': blank(int(float(sys.argv[2])) if len(sys.argv) > 2 else 300000)
+    elif sys.argv[1] == 'tails': tails()
     else: law()
