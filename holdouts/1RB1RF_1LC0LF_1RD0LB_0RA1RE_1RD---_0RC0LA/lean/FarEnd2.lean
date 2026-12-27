@@ -5,9 +5,9 @@ import FarEnd
 
 In later epochs (start A's fourth, start E's third) the far end of the counter overflows with groups `3.3` deep in the
 counter, which `FarEnd.lean` does not allow. Allowing `3.3` deep forces `2.4` (`Rs 3.3`) and `3.6` (`MRs 3.3 3`) too.
-This file repeats the near-end and far-end invariant with the deep set `Dset2 = Dset + 3.3, 2.4, 3.6` and the 18 far
-shapes `RF2` (the closure, with a far window of 6 groups, of `RF` and of the far parts seen at later overflows;
-`py/slot_farD.py` with the larger set). Since 2.4, 3.3 and 3.6 now also begin far shapes, the far part is no longer
+This file repeats the near-end and far-end invariant with the deep set `Dset2 = Dset + 3.3, 2.4, 3.6` and the 14 far
+shapes `RF2` (the closure, with a far window of 3 groups, of the far parts of `RF`, of those seen at later overflows
+and of those with which `TailInv.lean`'s tail invariant ends; `py/slot_farD.py` with the larger set). Since 2.4, 3.3 and 3.6 now also begin far shapes, the far part is no longer
 found by skipping deep groups: the checks ask for some split into deep groups and a far shape (`splitOK`). The same
 results hold: `inv_step2` keeps the invariant pass after pass and `inv_overflow2` gives slot 2.5 or 2.6 at every
 overflow from it.
@@ -24,24 +24,20 @@ def inD2 (g : Grp) : Bool := Dset2.contains g
 def DP2 : List Grp := [(2, 2), (2, 3), (2, 5), (3, 5), (4, 3), (3, 3), (3, 6)]
 
 def RF2 : List (List Grp) :=
-  [[(2, 2), (3, 3), (3, 5), (2, 3), (2, 5), (1, 4)],
-   [(2, 3), (2, 3), (3, 5), (2, 3), (2, 5), (1, 4)],
-   [(2, 3), (2, 3), (3, 5), (3, 5), (2, 6), (1, 4)],
-   [(2, 4), (2, 1), (3, 5), (2, 6), (1, 4)],
-   [(2, 4), (2, 3), (2, 1), (2, 3), (2, 5), (1, 4)],
-   [(2, 4), (3, 5), (2, 1), (2, 6), (1, 4)],
-   [(2, 4), (3, 5), (2, 3), (2, 5), (1, 4)],
+  [[(2, 1), (2, 6), (1, 4)],
+   [(2, 2), (2, 5), (1, 4)],
+   [(2, 3), (2, 5), (1, 4)],
+   [(2, 4), (2, 5), (1, 4)],
+   [(2, 5), (1, 4)],
+   [(2, 5), (2, 5), (1, 4)],
    [(2, 6), (1, 4)],
-   [(2, 7), (2, 3), (2, 1), (2, 1), (2, 6), (1, 4)],
-   [(3, 3), (2, 1), (2, 3), (3, 5), (5, 2), (1, 3)],
-   [(3, 3), (2, 1), (3, 5), (2, 6), (1, 4)],
-   [(3, 3), (2, 3), (2, 1), (2, 1), (2, 6), (1, 4)],
-   [(3, 3), (2, 3), (2, 1), (2, 3), (2, 5), (1, 4)],
-   [(3, 3), (2, 3), (3, 5), (2, 3), (2, 5), (1, 4)],
-   [(3, 3), (3, 5), (2, 1), (2, 6), (1, 4)],
-   [(3, 3), (3, 5), (2, 3), (2, 5), (1, 4)],
-   [(3, 6), (2, 3), (3, 5), (5, 2), (1, 3)],
-   [(3, 6), (3, 5), (2, 6), (1, 4)]]
+   [(3, 3), (2, 5), (1, 4)],
+   [(3, 4), (2, 6), (1, 4)],
+   [(3, 5), (2, 6), (1, 4)],
+   [(3, 5), (5, 2), (1, 3)],
+   [(3, 6), (2, 6), (1, 4)],
+   [(3, 7), (2, 6), (1, 4)],
+   [(4, 3), (2, 6), (1, 4)]]
 
 /-- Some split of `l` into groups of `Dset2` followed by a far shape of `RF2`. -/
 def splitOK (l : List Grp) : Bool :=
@@ -253,7 +249,7 @@ def farOK2 (fw : List Grp) : Bool :=
     | none => slotOK fw
     | some f0 => f0.e == 3 && splitOK f0.gs
 
-theorem RF2_ok : RF2.all farOK2 = true := by decide
+theorem RF2_ok : RF2.all farOK2 = true := by decide +kernel
 
 theorem far_step2 (f f' : Frame) (u0 fw : List Grp) (g : Grp) (he : f.e ≠ 0)
     (hgs : f.gs = u0 ++ g :: fw) (hu : ∀ x ∈ u0, isPass x = true) (hDg : inD2 g = true) (hg : isPass g = true)
@@ -344,7 +340,7 @@ def emptyOK2 (e : Nat) (w : List Grp) : Bool :=
     | none => slotOK fw
     | some f0 => R.contains (f0.e, f0.gs.take 3) && splitOK (f0.gs.drop 3)
 
-theorem R_empty_ok2 : R.all (fun s => emptyOK2 s.1 s.2) = true := by decide
+theorem R_empty_ok2 : R.all (fun s => emptyOK2 s.1 s.2) = true := by decide +kernel
 
 theorem R_inD2 : R.all (fun s => s.2.all inD2) = true := by decide
 

@@ -169,7 +169,7 @@
   {
    "level": "kernel",
    "title": "The far-end invariant, widened for later epochs",
-   "text": "In later epochs (start A's fourth, start E's third) the far end of the counter overflows with a group 3.3 deep in the counter, outside the deep set of the earlier far-end proof. Lean repeats that proof with 3.3, 2.4 and 3.6 allowed deep and 18 far shapes (the closure of the earlier 14 and of the far parts seen at later overflows): the invariant is kept pass after pass, and every overflow from it has slot 2.5 or 2.6. The far ends followed carry by carry enter it and stay in it until they overflow. Not shown: that the excursions lead back into it.",
+   "text": "In later epochs (start A's fourth, start E's third) the far end of the counter overflows with a group 3.3 deep in the counter, outside the deep set of the earlier far-end proof. Lean repeats that proof with 3.3, 2.4 and 3.6 allowed deep and 14 short far shapes (the closure of the earlier ones, of the far parts seen at later overflows and of those with which the tail invariant ends): the invariant is kept pass after pass, and every overflow from it has slot 2.5 or 2.6. The far ends followed carry by carry enter it and stay in it until they overflow. Not shown: that the excursions lead back into it.",
    "where": "<code>inv_step2</code>, <code>inv_overflow2</code>, <code>inv_iter2</code>, <code>lean/FarEnd2.lean</code>"
   },
   {
@@ -177,6 +177,12 @@
    "title": "An epoch start reads only a short window of the old tape",
    "text": "Each pass early in an epoch reads about one group of the old counter. Lean proves that the first n passes of an epoch start depend only on the part of the old tape they read: for the last known epoch starts of start A (after pass 94,887,320) and start E (after 13,988,797), the first 42 and 30 old top groups fix the far end that the epoch builds, whatever lies deeper. In Python runs, not in Lean, a window of 60 to 120 old top groups also predicts the top at the next overflow, and in the predicted later epochs the far end enters the widened far-end invariant before the overflow and stays in it.",
    "where": "<code>tIter_window</code>, <code>epA4_window</code>, <code>epE4_window</code>, <code>lean/Window.lean</code>"
+  },
+  {
+   "level": "kernel",
+   "title": "Far ends with a repeated tail, for every repeat count",
+   "text": "Before the far end of a later epoch settles into the widened far-end invariant, it has the form S (3.2 2.1)^k E with E = 5.2 1.3 or 6.8 1.3: the epoch start writes one unit 3.2 2.1 per old group it reads, and the epoch's carries eat them one at a time. Lean proves that a pass turning before the tail carries it along unchanged and that a pass over S eats one unit, and on top of that an invariant for every k at once with 6 tail states: every pass leads again to a tail state or, once no unit is left, into the widened far-end invariant, and every overflow has slot 2.5 or 2.6. In all six predicted later epochs of the Python runs, checked at every pass, the far end is in one of the two invariants from pass 109 at the latest until the overflow. Not shown: that the real run reaches them after each epoch start.",
+   "where": "<code>pass_append</code>, <code>pass_eat</code>, <code>step_tail</code>, <code>overflow_tail</code>, <code>tail_iter</code>, <code>lean/TailInv.lean</code>"
   },
   {
    "level": "open",

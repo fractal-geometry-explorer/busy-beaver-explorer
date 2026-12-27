@@ -517,14 +517,34 @@ real start E run already has such a `3.3` at its third overflow. Runs on through
 do not halt.
 
 `lean/FarEnd2.lean` (kernel) repeats the invariant with the deep set `Dset2` = D + `3.3`, `2.4`, `3.6` (`3.3` forces
-the other two: `Rs 3.3 = 2.4`, `MRs 3.3 3 = 3.6`) and 18 far shapes `RF2`, the closure of `RF` and of four far parts
-seen at later overflows (`py/slot_farD.py 6 py/slot_farD2_seeds.txt --with33`, kept in `py/slot_RF2.txt`). Since 2.4,
+the other two: `Rs 3.3 = 2.4`, `MRs 3.3 3 = 3.6`) and 14 short far shapes `RF2` of at most three groups, the closure of
+the far parts of `RF`, of those seen at later overflows and of those with which the tail invariant below ends
+(`py/slot_farD.py 3 py/slot_farD2_seeds.txt --with33`, kept in `py/slot_RF2.txt`; a first version had 18 shapes of up to
+six groups). Since 2.4,
 3.3 and 3.6 also begin far shapes, the checks ask for some split of the tape into deep groups and a far shape
 (`splitOK`) instead of skipping deep groups. The near windows `R` are unchanged, a deep `2.4` is a new C-turn
 (`pass_deep2`), and as before: `inv_step2` keeps the invariant pass after pass, `inv_overflow2` gives slot 2.5 or 2.6
 at every overflow from it, `inv_iter2` chains them. The four far ends followed carry by carry enter this invariant
-(start A's fourth epoch after 5,224 of its 7,272 carries) and stay in it until they overflow. Not shown: that the
+(start A's fourth epoch after 5,224 of its 7,272 carries, checked with the first version) and stay in it until they
+overflow. Not shown: that the
 real run's excursions lead back into it.
+
+### Far ends with a repeated tail (27 December 2026)
+
+Before the far end of a later epoch settles into `lean/FarEnd2.lean`'s invariant it has the form `S (3.2 2.1)^k E`
+(nearest first), with `E` = `5.2 1.3` or `6.8 1.3`: the epoch start writes one unit `3.2 2.1` per old wall or digit it
+reads (see the next section), and the carries of the epoch eat them one at a time. `lean/FarTail.lean` (kernel) has the
+two moves: a pass that turns before the tail carries the tail along unchanged (`pass_append`), and a pass over an `S`
+that passes completely merges the first unit into `3.5` (`pass_eat`). `lean/TailInv.lean` (kernel) builds on them an
+invariant for every `k` at once: window of `R`, deep part in `Dset2`, then one of 6 tail states `(S, E)` of `RT` and
+the tail. `RT_ok` and `R_empty_okT` check by computation that every pass leads again to a tail state or, once no unit
+is left, into `FarEnd2`'s invariant (`step_tail`), and that every overflow from it has slot 2.5 or 2.6
+(`overflow_tail`); `tail_iter` chains passes through both invariants. `py/slot_tail.py` (seeds
+`py/slot_tail_seeds.txt`, the far ends of start A's fourth and start E's third and fourth epoch starts) computes `RT`
+and the far parts with which it ends. In all six predicted later epochs of the Python runs below (three after start A's
+overflow at 11,853, three after start E's at 2,210), checked at every pass, the far end is in one of the two invariants
+from pass 109 at the latest until the overflow. Not shown: that the real run reaches these invariants after each epoch
+start.
 
 ### Each epoch start reads only a short window of the old tape (27 December 2026)
 
@@ -587,6 +607,8 @@ applies whole sweeps symbolically, so that the run can go beyond 10^11.
   invariant with 3.3, 2.4 and 3.6 allowed deep (`inv_step2`, `inv_overflow2`, `inv_iter2`).
 - `lean/Window.lean`: the first passes of an epoch start read only a prefix of the old tape (`tIter_window`,
   `epA4_window`, `epE4_window`).
+- `lean/FarTail.lean`, `lean/TailInv.lean`, `py/slot_tail.py` (seeds `py/slot_tail_seeds.txt`): far ends with a repeated
+  tail, for every repeat count (`pass_append`, `pass_eat`, `step_tail`, `overflow_tail`, `tail_iter`).
 - `py/excursion_moves.py`, `py/excursion_families.txt`, `py/excursion_lean.py`, `py/excursion_fam_lean.py`: the end-move
   catalogue and the generators of `lean/ExcursionRaw.lean` and `lean/ExcursionFam.lean`; `lean/Excursion.lean`,
   `lean/XPass.lean`: the extended pass (`xpass_sound`); `py/xpass.py`: its Python twin, checked against the macro model.
