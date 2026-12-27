@@ -10,21 +10,21 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 14 December 2026.",
+ "asof": "Status as of 27 December 2026.",
  "verdict": [
   "<b>The question is open.</b> The machine is a base-4 counter of walls in a sea of <code>110</code>, incremented from the right end. Lean proves one sweep for every carry chain (any length), the two kinds of merger, the walk of T after an overflow and steps of the top's cycle; an exact digit simulator, checked against the direct run to 2&middot;10<sup>9</sup> steps, ran to 8.6&middot;10<sup>15</sup> steps without a halt or an unknown event; accelerated by symbolic macros (16 November), to 3.55&middot;10<sup>38</sup> steps; by an exact event engine (14 December), to 6.40&middot;10<sup>996</sup> steps. A closed set of digit configurations is not yet assembled."
  ],
  "halting_odds": {
-  "asof": "8 December 2026",
-  "log10_p_ever": null,
-  "p_ever": "small (structural, not quantified)",
+  "asof": "27 December 2026",
+  "log10_p_ever": -26,
+  "p_ever": "about 10^-26 (rough)",
   "p_hunt": "negligible",
   "outlook": "unlikely",
   "route": "proof",
-  "target": "regular",
-  "model": "A base-4 wall counter: every event seen is one of a small catalogue of Lean rules, none of which produces the halting shape 0 1 F> 1, and the invariant Q mod 16 restricts the merges out of a cycle to the two catalogued kinds.",
-  "proof": "The decoded run has no random element: the halting configuration is excluded by the shape of the run, so a proof needs the shape as an invariant (a closed set or an induction on the decoded rules).",
-  "basis": "Status claims 'Why it probably never halts', 'A neighbour invariant mod 16' (unchanged in 286,401 triples) and 'Top-part forecast' (no halt for 2.26*10^6 overflow cycles after 4.79*10^63 steps).",
+  "target": "receding",
+  "model": "A base-4 wall counter. In all small cases tried, a halt needs the first and third digit at the left end to run out in the same cycle with a gap of exactly 11. Between merges the right end repeats every 14 overflows and leaves evenly spaced digits, inside which this cannot happen. The left end is followed to 5.6*10^24 cycles without a halt.",
+  "proof": "The run looks like a list of timers with one steady rule and 14 rules for merges. A proof could describe the whole run by these rules and exclude the gap 11; merges that come close together are still to be treated.",
+  "basis": "py/leftend.py (cases, inner, follow, check) and py/bottom.py (steady, phases); README section of 27 December 2026.",
   "confidence": "medium"
  },
  "claims": [
@@ -147,6 +147,24 @@
    "title": "A neighbour invariant mod 16, and only two kinds of merge out of a cycle",
    "text": "In the abstract digit model (three digits w y x: their phases W0..W3 and the left run of x, changed by a carry into x as in the sweep theorems: x's own steps change its run by &minus;1, &minus;2, 0, +3, y's steps W1&rarr;W2 and W3&rarr;W0 take 2 from it, w steps once per cycle of y), Q = run(x) + h(x) + g(y) + 4&middot;phase(w) mod 16 with h = (0,1,3,3) and g = (0,0,2,2) is unchanged by every carry; the run of x is odd exactly when x is W0; and a cycle of x that ends in W0 with run 1 (next: a W1 with run 0, the merge case) leaves y in W0 or W2, the two merges of the catalogue. On the digit model: Q changed in 0 of 286,401 neighbour triples over 61,990 plain sweeps. The link between the abstract rule and the tape is read off <code>lean/Sweeps.lean</code>, not proved as one theorem.",
    "where": "<code>carry_Q</code>, <code>carry_parity</code>, <code>merge_left</code>, <code>lean/Invariant.lean</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "A halt needs the first and third digit at the left end to run out together",
+   "text": "In 5,460 small cases at the left end, all halts but two have a third run of exactly 16a + 11, where a is the first run and a &equiv; 3 mod 4; in the other two, three digits run out together. In 5,504 cases with two or three digits running out close together in the middle of the tape there is no halt. Every tape was run by the exact macro engine. This lists cases; it is not a proof that no other way exists.",
+   "where": "<code>py/leftend.py cases</code>, <code>py/leftend.py inner</code>"
+  },
+  {
+   "level": "heuristic",
+   "title": "No halt at the left end for 5.64&middot;10<sup>24</sup> cycles",
+   "text": "The first 41 digits of the state at 4.79&middot;10<sup>63</sup> steps are followed alone, since digits further right act on them only through carries. The program knows how many digits are still exact. It passes 30 merges without a halt and repeats the five merges of the older forecast at the same cycles. Check: from the state at 3.55&middot;10<sup>38</sup> steps it gives all 20 digits it calls exact of the later state. The reduced tape is an argument checked on data, not a proof.",
+   "where": "<code>py/leftend.py follow 41</code>, <code>py/leftend.py check</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "The right end repeats every 14 overflows, and a merge disturbs it in only 14 ways",
+   "text": "Measured with the exact event engine from the state at 4.79&middot;10<sup>63</sup> steps. While no digit runs out higher up, the last digits come back to the same lives (runs in units of what a digit loses per cycle) after 14 overflows, with one more digit, and leave digits evenly spaced by 3.5 cycles. After a merge higher up, tried at 28 successive overflows, the right end always settles into the same cycle, and the digits it leaves depend only on the position in the cycle of 14.",
+   "where": "<code>py/bottom.py steady</code>, <code>py/bottom.py phases</code>"
   },
   {
    "level": "open",
