@@ -47,6 +47,23 @@ the carry of a base-3/2 counter: three units in, two out).
 Find the digit values of `10`/`110`/`1110` and the carry rule of the right counter, and what a left-end visit does to
 it; then state the Collatz-like map, if that is what it is.
 
+## Fourth round (27 December 2026): the round frame and the letters in Lean
+
+`lean/Rounds.lean` proves the round frame: after 14 steps the tape is `0^inf 10101 F> 0^inf`; `Call w w'` says a
+call from `F` with `01` on its left turns `w` into `w'` and comes back in `A` leaving `00`, for every tape further
+left; and a returned call plus 25 steps is the next round with `10 w'`. `not_halts_of_rounds`: if every round's call
+returns, the machine never halts.
+
+`lean/Letters.lean` (written by `py/letters.py`) proves one call on 11 letters for every word `X` behind them:
+the doubler `1010` (two calls on `X`), the absorber `0 -> 1`, the digit `100 -> 010 -> 110 -> 100` (1, 0, 1 calls), and
+the ports `1011(011)^m 010` and `1011(011)^m 0010` for m = 0, 1, 2. `lean/Gears.lean` takes any number of calls at
+once: k calls on `1010 X` pass 2k to `X` (`calls_D`), and k calls on a digit move it k phases and pass 2 for every 3
+(`calls_digit`, `turn`). All kernel, standard axioms.
+
+Still missing: the ports for every m, the halting letters as lemmas, and a `Good` condition on round words that
+survives a round. The bigram grammar of the letters seen in the run is not enough: random words that obey it reach
+halting letters, so the condition needs counts.
+
 ## Third round (14 December 2026): the round map, and an exact simulator to 10^4809 steps
 
 **The run is one call stack, renewed each round.** At the start of every round the tape is
@@ -103,7 +120,7 @@ Scripts: `python3 py/rounds.py check` (rounds 0 to 14 against a plain simulation
 
 ## Scripts
 
-`py/rules.py` writes `lean/Rules.lean`. C tools of the batch: `../1RB---_0LC0RB_1RA1LD_0RD1LE_1LF0LA_1LB0LE/c/`.
+`py/rules.py` writes `lean/Rules.lean`; `py/letters.py` writes `lean/Letters.lean`. C tools of the batch: `../1RB---_0LC0RB_1RA1LD_0RD1LE_1LF0LA_1LB0LE/c/`.
 
 
 ## First look
