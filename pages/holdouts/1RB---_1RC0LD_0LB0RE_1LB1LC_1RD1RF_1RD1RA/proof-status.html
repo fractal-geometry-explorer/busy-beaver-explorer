@@ -91,7 +91,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <div class="verdict">
       <p><b>The question is open, but very probably the machine never halts.</b> An exact accelerated run finds no halt until the tape is about 10<sup>13,165</sup> cells long. The known halting tapes need several neighbouring blocks with small counts, and with counts of three digits or more not even two such neighbours were seen in more than 10 million passes (measured, not proved). Lean proves no halt in the first 10,000 steps by the kernel alone and in the first 10<sup>7</sup> with <code>native_decide</code>; the C simulator finds no halt in the first 10<sup>9</sup> steps.</p>
       <p><b>Where a halt would come from.</b> The machine halts only in state A reading 1, which needs C to read a 1 followed by three more 1s: C, E, F and A then each read a 1 in turn. A tape made of <code>10</code> and <code>110</code> never has three 1s in a row; only the transition phases write longer blocks of 1s, and C has never met one.</p>
-      <p><b>What a proof needs.</b> The main loop and a single pass are proved in Lean for all sizes. It is not true that small blocks which start apart stay apart: two passes can bring them together. But a large block shrinks only by about a factor 4 at a time, and at least every second time it swallows a block behind it (measured, no exception in 11,123 cases; what a single pass does to the block is proved in Lean). Missing are the step from one pass to many and a bound on the number of blocks.</p>
+      <p><b>What a proof needs.</b> The main loop and a single pass are proved in Lean for all sizes. It is not true that small blocks which start apart stay apart: two passes can bring them together. But a large block shrinks only by about a factor 4 at a time, and at least every second time it swallows a block behind it (measured, no exception in 11,123 cases; what a single pass does to the block is proved in Lean). New blocks have an even count (proved) and are normally swallowed at the next merge, so there are few of them. But one small tape without extra blocks builds four, by counts that hit small values exactly. Missing is an argument that such exact hits do not add up.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -142,6 +142,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>What a pass does to the block behind the front, proved</h3>
         <p>For all sizes and any tape further right: a block of count 8e+5 is cut to 2e+2 and everything behind it stays; with count 8e+9 it is cut and the next block is joined to it; with count 4d+7 it becomes part of the front; with an even count the gap behind it disappears at once. Gaps of at least 5 (2 for the third case, any for the last). For even counts only the first part of the pass is proved.</p>
         <p class="where"><code>lean/Merge.lean</code> (<code>shrink_keep</code>, <code>shrink_swallow</code>, <code>grow_keep</code>, <code>merge_even</code>)</p>
+      </div>
+      <div class="card">
+        <h3>The step that adds a block, proved</h3>
+        <p>From <code>0 a 0 a b^(8e+5) a^(z+5) R</code> the machine reaches <code>0 a^10 0 a b a^(9e+5) 0 a b^(2e+2) a^(z+1) R</code> for all e, z and every tape R (a = 10, b = 110). The new block always has an even count.</p>
+        <p class="where"><code>lean/AddBlock.lean</code> (<code>add_block</code>)</p>
       </div>
       <div class="card">
         <h3>The run through loop 4, proved</h3>
@@ -215,6 +220,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
       <div class="card">
         <h3>A large block shrinks by a factor 4 at a time and has to swallow others</h3>
         <p>When a large block behind the front shrinks, all blocks behind it stay only if its count is 5 mod 8, and the new count is then even; otherwise it swallows at least one of them. No exception in 11,123 shrinks on random tapes. So a block with few others behind it cannot become small next to one of them. Small blocks that start apart can meet, though: an explicit tape does it in two passes.</p>
+        <p class="where"><code>c/pass/shrink_rule.py</code></p>
+      </div>
+      <div class="card">
+        <h3>Extra blocks are rare and short-lived when the counts are large</h3>
+        <p>From random tapes with one block and a tail, an extra block appeared 109 times in 652,117 left-end tapes, always alone and always with an even count. With small counts there can be more: an explicit tape without extra blocks has four ordinary blocks after 105 passes.</p>
         <p class="where"><code>c/pass/shrink_rule.py</code></p>
       </div>
       <div class="card">

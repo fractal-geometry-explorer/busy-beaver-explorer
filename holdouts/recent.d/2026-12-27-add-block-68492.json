@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "finding",
+ "title": "Why the tape has so few blocks, and why that is not yet a proof",
+ "text": "The run of this machine never had more than three blocks between the head and the tail. Now we know the usual reason: the step that adds a block is proved in Lean, the new block always has an even count, and an even block loses the gap behind it at the next merge. But there is no general bound of three. A small tape without extra blocks builds four, because some counts hit small values exactly. A proof has to show that such hits do not add up. The machine stays open.",
+ "rests": "Lean kernel",
+ "machines": [
+  "1RB---_1RC0LD_0LB0RE_1LB1LC_1RD1RF_1RD1RA"
+ ]
+}
