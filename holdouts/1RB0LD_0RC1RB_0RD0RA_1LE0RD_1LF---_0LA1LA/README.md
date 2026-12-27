@@ -27,6 +27,23 @@ Halting: E on a 1, entered only from D on a 0 (writing 1, moving left): a halt i
 Growth: 474 side switches in 10^9 steps; after 5·10^8 they are ≈ 0.246·w² steps apart and add ≈ 8 cells each, so
 width ~ t^(1/3) (fitted 0.327; 4,362 cells). `py/shape.py` and `py/switches.py` print all of this from a `tmrun ... records` log.
 
+## Few starts halt (27 December 2026)
+
+The run from blank tape comes to round (4, 11) of the round map `rnext` (`lean/RoundsTM.lean`). One can start at (x, 11) for any x, or at (x, c) for any c, and ask
+how many x lead to a halt.
+
+**Lean (`few`, `lean/Few.lean`, kernel).** For every c and R: of **all** x, fewer than **4^(R + 1)** halt from (x, c) within R + 1 rounds. For x + c ≥ 15 the
+machine does the same (`halts`, `runs`). For example, of the x below 2^1,000,000 fewer than one in 10^12,000 halts within 480,000 rounds.
+
+**Why few halt.** Take x < x' whose runs make the same kinds of rounds: up, down with even c, down with odd c. The first run always has the smaller x and at least
+as large a c (`Ord`). A halt needs 2x − c = 1 or 2, and 2x − c is always smaller in the first run. So the two runs cannot both halt in the same way, and
+at most one start belongs to each history.
+
+**Counts** (`py/few.py late`). Of the 4,096 starts x < 2^12, 18, 162, 853 and 1,508 halt within 10, 100, 1,000 and 10,000 rounds.
+
+The sum x + c grows by only a few per round, so a long tape needs very many rounds to double. The bound speaks about the early part of a run. It counts
+starts and does not say whether x = 4 is one of the rare ones. The machine stays open.
+
 ## Later
 
 1. ~~Find the rule that maps one side switch to the next~~: done, see "Decoded" below (the round map, `lean/Rounds.lean`).

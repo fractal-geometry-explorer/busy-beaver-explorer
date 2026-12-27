@@ -10,9 +10,10 @@
  "intro": [
   "Nobody knows whether this six-state machine halts from blank tape. At the left end its tape is two long blocks of 1s split by a single 0 (<code>0 0 1^1428 0 1^2925 0 1 1</code>); by the time the head reaches the right end, the left part has become a long run of 0s and the right part one long block of 1s (<code>1 1 1 1 0^476 1^3868 0 0</code>)."
  ],
- "asof": "Status as of 9 December 2026.",
+ "asof": "Status as of 27 December 2026.",
  "verdict": [
-  "<b>The question is open; the dynamics are decoded.</b> In whole rounds, DeepMind's halts-iff map is a map on the pair (x zeros, c ones): (x, c) &rarr; (3x+3, c&minus;2x+2) when c &ge; 2x, and (x&minus;h&minus;2, 3h+5) or (x&minus;h&minus;2, 3h+8) when c = 2h or 2h+1 is smaller; it stops (the machine halts) exactly when c = 2x&minus;2 or 2x&minus;1 (Lean, kernel, proved from the machine itself with no axiom: <code>lean/RoundsTM.lean</code>). With the exact step count of every round, Lean proves no halt in the first 7&middot;10<sup>27</sup> steps (<code>lean/Long.lean</code>, <code>native_decide</code>). The total x + c grows by 3 or 5 a round, and the split point u = x/(x+c) follows the expanding map u &rarr; 3u (u &lt; 1/3), u &rarr; (3u&minus;1)/2 (u &gt; 1/3): the machine halts if the split point ever lands exactly on 1/3. A random model gives about 0.35 expected landings per tenfold of rounds, so it expects a halt eventually; none has occurred in the 8.9&middot;10<sup>12</sup> rounds run upstream (about 3.5 expected). A faster halt hunt on the round map is running toward 10<sup>15</sup> rounds (at 2.08&middot;10<sup>13</sup> on 9 December, no halt)."
+  "<b>The question is open; the dynamics are decoded.</b> In whole rounds, DeepMind's halts-iff map is a map on the pair (x zeros, c ones): (x, c) &rarr; (3x+3, c&minus;2x+2) when c &ge; 2x, and (x&minus;h&minus;2, 3h+5) or (x&minus;h&minus;2, 3h+8) when c = 2h or 2h+1 is smaller; it stops (the machine halts) exactly when c = 2x&minus;2 or 2x&minus;1 (Lean, kernel, proved from the machine itself with no axiom: <code>lean/RoundsTM.lean</code>). With the exact step count of every round, Lean proves no halt in the first 7&middot;10<sup>27</sup> steps (<code>lean/Long.lean</code>, <code>native_decide</code>). The total x + c grows by 3 or 5 a round, and the split point u = x/(x+c) follows the expanding map u &rarr; 3u (u &lt; 1/3), u &rarr; (3u&minus;1)/2 (u &gt; 1/3): the machine halts if the split point ever lands exactly on 1/3. A random model gives about 0.35 expected landings per tenfold of rounds, so it expects a halt eventually; none has occurred in the 8.9&middot;10<sup>12</sup> rounds run upstream (about 3.5 expected). A faster halt hunt on the round map is running toward 10<sup>15</sup> rounds (at 2.08&middot;10<sup>13</sup> on 9 December, no halt).",
+  "<b>Halting starts are rare, and that is proved.</b> Of the starts (x, 11) of the round map with x below 2<sup>1,000,000</sup>, fewer than one in 10<sup>12,000</sup> halts within 480,000 rounds (Lean, kernel). The blank tape gives x = 4, and the theorem does not decide that one."
  ],
  "halting_odds": {
   "asof": "9 December 2026",
@@ -23,7 +24,7 @@
   "route": "hunt",
   "target": "exact",
   "model": "x + c grows by 3 or 5 a round and u = x/(x+c) follows u -> 3u, (3u-1)/2 (uniform invariant density); a round halts when 3x = S+1 or S+2, probability (2/3)/S with S about 4.33 rounds.",
-  "proof": "Two growing numbers must coincide exactly along an expanding map; no congruence excludes it (halting pairs occur in every residue class reached mod 3^j, and have as many ancestors as other pairs), so a proof would need size control along a chaotic orbit.",
+  "proof": "Two growing numbers must coincide exactly along an expanding map; no congruence excludes it (halting pairs occur in every residue class reached mod 3^j, and have as many ancestors as other pairs), so a proof would need size control along a chaotic orbit. Lean bounds the number of starts (x, c) that halt within R + 1 rounds by 4^(R + 1) for each c (few, lean/Few.lean); nothing is proved about the start (4, 11) of the real run.",
   "basis": "new: lean/RoundsTM.lean (no axiom); per-value near-miss counts in 10^10 rounds match the model (c/nearmiss.c)"
  },
  "claims": [
@@ -118,6 +119,12 @@
    "where": "<code>no_halt_long</code>, <code>lean/Long.lean</code>, <code>lean/check_long.sh</code>"
   },
   {
+   "level": "kernel",
+   "title": "Few starts halt: fewer than 4<sup>R + 1</sup> of all x",
+   "text": "For every c, fewer than 4<sup>R + 1</sup> of all x halt from round (x, c) within R + 1 rounds. Two starts whose runs make the same kinds of rounds stay in order, and a halt needs 2x &minus; c = 1 or 2, which cannot hold in both. The blank tape gives (4, 11). This counts starts and does not decide the machine.",
+   "where": "<code>few</code>, <code>halts</code>, <code>runs</code>, <code>lean/Few.lean</code>; <code>count_all</code>, <code>tools/lean/TM/History.lean</code>; counts in <code>py/few.py</code>"
+  },
+  {
    "level": "heuristic",
    "title": "The split point is an expanding map; random model",
    "text": "x + c grows by 3 or 5 per round, and u = x/(x+c) follows u &rarr; 3u (u &lt; 1/3), u &rarr; (3u&minus;1)/2 (u &gt; 1/3). A halt is u landing exactly on 1/3. With u uniform a round of total S halts with probability (2/3)/S, which sums to about 0.35 per tenfold of rounds: a halt with probability 1, slowly. In 10<sup>10</sup> rounds every near-miss value d = c&minus;2x+2 from &minus;30 to 30 occurs about as often as the model says (1.5 times) except the halting values 0 and 1, which never occur.",
@@ -141,7 +148,8 @@
   "holdouts/1RB0LD_0RC1RB_0RD0RA_1LE0RD_1LF---_0LA1LA/lean/check.sh",
   "holdouts/1RB0LD_0RC1RB_0RD0RA_1LE0RD_1LF---_0LA1LA/lean/check_long.sh   # about 7 minutes",
   "gcc -O2 -o triage tools/c/triage.c && ./triage 1RB0LD_0RC1RB_0RD0RA_1LE0RD_1LF---_0LA1LA 1000000000",
-  "gcc -O2 -o tmrun tools/c/tmrun.c && ./tmrun 1RB0LD_0RC1RB_0RD0RA_1LE0RD_1LF---_0LA1LA 1000000000 records 100000 > rec.txt && python3 holdouts/1RB0LD_0RC1RB_0RD0RA_1LE0RD_1LF---_0LA1LA/py/shape.py rec.txt a=10 && python3 holdouts/1RB0LD_0RC1RB_0RD0RA_1LE0RD_1LF---_0LA1LA/py/switches.py rec.txt a=10"
+  "gcc -O2 -o tmrun tools/c/tmrun.c && ./tmrun 1RB0LD_0RC1RB_0RD0RA_1LE0RD_1LF---_0LA1LA 1000000000 records 100000 > rec.txt && python3 holdouts/1RB0LD_0RC1RB_0RD0RA_1LE0RD_1LF---_0LA1LA/py/shape.py rec.txt a=10 && python3 holdouts/1RB0LD_0RC1RB_0RD0RA_1LE0RD_1LF---_0LA1LA/py/switches.py rec.txt a=10",
+  "python3 holdouts/1RB0LD_0RC1RB_0RD0RA_1LE0RD_1LF---_0LA1LA/py/few.py bound"
  ],
  "explainer": {
   "lede": "Nobody knows. The tape is two long blocks of 1s at the left end and a long run of 0s plus one block at the right end; each trip across costs about the width squared, for several cells of growth, so the width grows like the cube root of the time.",
@@ -197,6 +205,17 @@
     "heading": "Why the width grows like t<sup>1/3</sup>",
     "html": [
      "<p>The head goes back and forth across the whole tape. After step 5·10<sup>8</sup> there are 106 side switches (extensions of the tape on the other side from the last one), on average 4,681,061 steps apart, which is about 0.246·w<sup>2</sup> for the final width w = 4362; each adds about 8.1 cells to the width. A constant gain per w<sup>2</sup> steps gives w<sup>3</sup> ~ t. The fitted exponent of the width after step 10<sup>7</sup> is 0.327.</p>"
+    ]
+   },
+   {
+    "id": "few",
+    "eyebrow": "27 December 2026",
+    "heading": "Few starts lead to a halt",
+    "html": [
+     "<p>The blank tape leads to the pair (4, 11) of the round map. One can start with any other first number x and ask how many of these starts halt.</p>",
+     "<p>Take two starts whose runs make the same kinds of rounds. The smaller x then stays the smaller one, and the other number stays at least as large. A halt needs a fixed difference between twice the first number and the second. This cannot happen in both runs, so each history belongs to at most one halting start.</p>",
+     "<p>There are three kinds of rounds, so there are few histories. Lean adds them up. Of the starts below 2<sup>1,000,000</sup>, fewer than one in 10<sup>12,000</sup> halts within 480,000 rounds.</p>",
+     "<p>A computer count finds that 853 of the 4,096 starts below 2<sup>12</sup> halt within 1,000 rounds. This counts starts. The machine itself has x = 4, and no proof says that it is not one of the rare ones.</p>"
     ]
    },
    {

@@ -1,0 +1,14 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "structure",
+ "title": "Halting starts are rare for four more machines",
+ "text": "Four open machines follow a map on two or three numbers once whole sweeps are taken as one turn. Lean now proves that two starts with the same history cannot both halt, or for one of them cannot both come near a halt. Of the starts below 2^1,000,000, fewer than one in 10^12,000 to 10^14,000 does within the first 320,000 to 600,000 turns. The families contain the starts of the real runs.",
+ "rests": "The maps, proved in Lean before (kernel only). It counts starts and does not decide the machines.",
+ "machines": [
+  "1RB0LD_0RC1RB_0RD0RA_1LE0RD_1LF---_0LA1LA",
+  "1RB0LE_1LC1RA_1RA1LD_0LC0LA_0RE1RF_0RC---",
+  "1RB1LF_1RC1RF_0LD1RE_---1LC_0RB1RE_1LA0LE",
+  "1RB1RF_0LC0RF_1RD1LC_---0LE_0RC1LF_1RA0LE"
+ ]
+}

@@ -83,7 +83,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB1RF_0LC0RF_1RD1LC_---0LE_0RC1LF_1RA0LE</p>
     <p class="stand cryptid"><b>Open: a cryptid</b><span>Its halting is thought to come down to a Collatz-like question that no known method decides (the community's label, not a result).</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. Its tape is mostly long blocks of 1s and of <code>10</code>s. This page lists what has been established about it, sorted by what each result rests on.</p>
-    <p class="asof">Status as of 27 November 2026.</p>
+    <p class="asof">Status as of 27 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
@@ -91,6 +91,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
       <p><b>The question is open.</b> Lean proves no halt in the first 10,000 steps by the kernel alone and in the first 10<sup>7</sup> with <code>native_decide</code>; the C simulator finds no halt in the first 10<sup>9</sup> steps; an exact macro simulator (blocks of 2 cells) finds no halt in the first 10<sup>15</sup> steps.</p>
       <p><b>What Lean proves.</b> The whole frame map: 11 tape shapes, 66 cases, each proved for all sizes by a symbolic run (<code>next_sound</code>), and the cases where the map is undefined halt (<code>none_halts</code>). So the machine halts from blank tape if and only if the map, iterated from the frame the run reaches after 6 steps, reaches one of those cases (<code>halts_iff</code>). By <code>native_decide</code> the first 10<sup>8</sup> frames (about 9.7&middot;10<sup>11</sup> machine steps) do not. Whether the orbit ever does is open.</p>
       <p><b>The frame map run far.</b> <code>c/framemap.c</code> iterates the same Lean map in C (its cases generated from the Lean files), jumping over whole sweeps by the Lean lemma <code>sweep</code>. In 62 minutes on one core it went 2.9&middot;10<sup>21</sup> frames (10<sup>11</sup> rounds, 1.5&middot;10<sup>32</sup> machine steps) without reaching a halting case. Seen from the rule form, the map is the tent map on u = 2x/(2x + y), and a halt is the orbit landing exactly on the middle; the closest tapes that could have halted (y odd) were 2 away, such as B(31690290, 63380583).</p>
+      <p><b>Halting starts are rare, and that is proved.</b> Of the tapes B(x, 2) with x below 2<sup>1,000,000</sup>, fewer than one in 10<sup>13,000</sup> halts within 340,000 turns of the rule map (Lean, kernel). The blank tape leads to x = 2, and the theorem does not decide that one.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -150,6 +151,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>The rules are a tent map with drift</h3>
         <p>For the rule map of the rule form, in n = 2x + y and d = 2x &minus; y: d &ge; 0 (y even) gives n + 4 and n &minus; 2d + 4; d &ge; 3 (y odd) gives n + 3 and n &minus; 2d + 9; d &le; &minus;3 gives n + 1 and n + 2d + 7; d = &minus;2 and d = 1 are one-off tapes; the halt is d = &minus;1 and nowhere else. The map is the one of <code>py/rules.py</code>, transcribed; it is checked against the machine there, not in Lean.</p>
         <p class="where"><code>lean/Tent.lean</code> (<code>tent</code>, <code>op_none_iff</code>)</p>
+      </div>
+      <div class="card">
+        <h3>Few starts halt: fewer than 7<sup>R + 1</sup> of all x</h3>
+        <p>For every y, fewer than 7<sup>R + 1</sup> of all x halt from B(x, y) = 1<sup>2x</sup> F&gt; 1<sup>y</sup> within R + 1 turns of the rule map, which Lean now derives from the frame map for all x and y. Two starts whose runs make the same kinds of turns stay comparable, and y = 2x + 1 cannot hold in both. The blank tape gives B(2, 2). This counts starts and does not decide the machine.</p>
+        <p class="where"><code>few</code>, <code>turn_iter</code>, <code>halts</code>, <code>runs</code>, <code>lean/Few.lean</code>; <code>count_all</code>, <code>tools/lean/TM/History.lean</code>; counts in <code>py/few.py</code></p>
       </div>
       <div class="card">
         <h3>Three tapes lead to one, and one tape leads to the halt</h3>
@@ -269,7 +275,8 @@ python3 holdouts/1RB1RF_0LC0RF_1RD1LC_---0LE_0RC1LF_1RA0LE/py/framemap.py verify
 gcc -O2 -o mrun holdouts/1RB1RF_0LC0RF_1RD1LC_---0LE_0RC1LF_1RA0LE/c/mrun.c &amp;&amp; ./mrun 1RB1RF_0LC0RF_1RD1LC_---0LE_0RC1LF_1RA0LE 2 1000000000000000
 gcc -O2 -o framemap holdouts/1RB1RF_0LC0RF_1RD1LC_---0LE_0RC1LF_1RA0LE/c/framemap.c -lm &amp;&amp; ./framemap run 100000000000000000000 1000000000
 python3 holdouts/1RB1RF_0LC0RF_1RD1LC_---0LE_0RC1LF_1RA0LE/py/tent.py
-gcc -O2 -o rounds holdouts/1RB1RF_0LC0RF_1RD1LC_---0LE_0RC1LF_1RA0LE/c/rounds.c -lm &amp;&amp; ./rounds 100000000000 10000000000</code></pre>
+gcc -O2 -o rounds holdouts/1RB1RF_0LC0RF_1RD1LC_---0LE_0RC1LF_1RA0LE/c/rounds.c -lm &amp;&amp; ./rounds 100000000000 10000000000
+python3 holdouts/1RB1RF_0LC0RF_1RD1LC_---0LE_0RC1LF_1RA0LE/py/few.py bound</code></pre>
   </section>
   <footer>
     <p>Built by <code>tools/pages/build_status.py</code> from <code>holdouts/1RB1RF_0LC0RF_1RD1LC_---0LE_0RC1LF_1RA0LE/status.json</code>; edit that file and rebuild rather than editing this page.</p>

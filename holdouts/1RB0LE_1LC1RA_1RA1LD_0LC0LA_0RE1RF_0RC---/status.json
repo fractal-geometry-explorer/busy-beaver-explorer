@@ -13,7 +13,8 @@
  "asof": "Status as of 27 December 2026.",
  "verdict": [
   "<b>The question is open, and it is now exactly a question about one orbit of a three-number map.</b> Lean proves (kernel, core Lean) that the machine halts if and only if DeepMind's map on C(m, k, b) = 0<sup>&infin;</sup> 1<sup>m</sup> (10)<sup>k</sup> C&gt; 1<sup>b</sup> 0<sup>&infin;</sup> stops, and that this happens exactly when the orbit visits a state with m = 3b + 1.",
-  "<b>Where the run is.</b> Iterated from C(0, 0, 2) for 2.0&middot;10<sup>26</sup> steps of the map (1.07&middot;10<sup>40</sup> machine steps, 10<sup>13</sup> walls): no halt. Sizes reach about 8&middot;10<sup>13</sup>. The orbit came within 1 of the halting line m = 3b + 1 several times (m &minus; 3b = 0 or 2), last at m &asymp; 1.3&middot;10<sup>11</sup>; about 3.6 hits were expected so far if m &minus; 3b behaved like a random number of the size of b, and none came (chance about 3%). Heuristically each new decade of sizes has a chance of about 0.28 of a halt, so a halt may well come, far out of reach."
+  "<b>Where the run is.</b> Iterated from C(0, 0, 2) for 2.0&middot;10<sup>26</sup> steps of the map (1.07&middot;10<sup>40</sup> machine steps, 10<sup>13</sup> walls): no halt. Sizes reach about 8&middot;10<sup>13</sup>. The orbit came within 1 of the halting line m = 3b + 1 several times (m &minus; 3b = 0 or 2), last at m &asymp; 1.3&middot;10<sup>11</sup>; about 3.6 hits were expected so far if m &minus; 3b behaved like a random number of the size of b, and none came (chance about 3%). Heuristically each new decade of sizes has a chance of about 0.28 of a halt, so a halt may well come, far out of reach.",
+  "<b>Halting starts are rare, and that is proved.</b> Of the starts C(m, 0, 2) with m below 2<sup>1,000,000</sup>, fewer than one in 10<sup>12,000</sup> halts within 320,000 turns of the map (Lean, kernel). The blank tape gives m = 0, and the theorem does not decide that one."
  ],
  "halting_odds": {
   "asof": "27 December 2026",
@@ -24,7 +25,7 @@
   "route": "hunt",
   "target": "exact",
   "model": "d = m - 3b at sweep starts is flat near 1 (about 0.27 sweep starts per value per decade of b); d = 1 halts.",
-  "proof": "Two growing numbers must coincide exactly; no congruence can exclude that, so a proof needs control of sizes along a chaotic orbit (Collatz-hard).",
+  "proof": "Two growing numbers must coincide exactly; no congruence can exclude that, so a proof needs control of sizes along a chaotic orbit (Collatz-hard). Lean bounds the number of starts C(m, k, b) that halt within R + 1 turns by 8^(R + 1) for each k and b (few, lean/Few.lean); nothing is proved about the start C(0, 0, 2) of the real run.",
   "basis": "new: rate read off the status claim 'Near misses' (669 starts with |d-1| <= 100); map steps grow like size^2"
  },
  "claims": [
@@ -96,6 +97,12 @@
   },
   {
    "level": "kernel",
+   "title": "Few starts halt: fewer than 8<sup>R + 1</sup> of all m",
+   "text": "For all k and b, fewer than 8<sup>R + 1</sup> of all m halt from C(m, k, b) within R + 1 turns, a turn being a whole sweep of the map and the row after it. Two starts whose runs make the same kinds of turns stay in order, and a halt needs m = 2, which cannot hold in both. The blank tape gives C(0, 0, 2). This counts starts and does not decide the machine.",
+   "where": "<code>few</code>, <code>halts</code>, <code>runs</code>, <code>turn_iter</code>, <code>lean/Few.lean</code>; <code>count_all</code>, <code>tools/lean/TM/History.lean</code>; counts in <code>py/few.py</code>"
+  },
+  {
+   "level": "kernel",
    "title": "The two shortcuts of the fast iterator",
    "text": "<code>left_step</code>: for q &ge; 1 and r &lt; 3, q + 1 steps of the map take C(3q + r, k, q + 2 + c) to C(4q + 2k + 2 + (2 if r = 1 else 0), 1, c) (q sweeps, then the small-left clause). <code>wall_step</code>: b + 1 steps take C(3b + d, k, b) to C(d + 1, 0, 2(k + 2b) + 2) (b sweeps, then the wall).",
    "where": "<code>left_step</code>, <code>wall_step</code>, <code>lean/Batch.lean</code>"
@@ -139,7 +146,8 @@
   "gcc -O2 -o far holdouts/1RB0LE_1LC1RA_1RA1LD_0LC0LA_0RE1RF_0RC---/c/far.c && ./far 3600",
   "gcc -O2 -o triage tools/c/triage.c && ./triage 1RB0LE_1LC1RA_1RA1LD_0LC0LA_0RE1RF_0RC--- 1000000000",
   "gcc -O2 -o tmrun tools/c/tmrun.c && ./tmrun 1RB0LE_1LC1RA_1RA1LD_0LC0LA_0RE1RF_0RC--- 1000000000 records 100000 > rec.txt && python3 holdouts/1RB0LE_1LC1RA_1RA1LD_0LC0LA_0RE1RF_0RC---/py/shape.py rec.txt a=10 && python3 holdouts/1RB0LE_1LC1RA_1RA1LD_0LC0LA_0RE1RF_0RC---/py/switches.py rec.txt a=10",
-  "g++ -O3 -march=native -I tools/c -o hunt holdouts/1RB0LE_1LC1RA_1RA1LD_0LC0LA_0RE1RF_0RC---/c/hunt.cpp && echo \"0 80401645836884 88792257963184 21149243146240\" > hunt.txt && ./hunt run 300000000000000 hunt.txt   # goes on from 2.11e13 walls"
+  "g++ -O3 -march=native -I tools/c -o hunt holdouts/1RB0LE_1LC1RA_1RA1LD_0LC0LA_0RE1RF_0RC---/c/hunt.cpp && echo \"0 80401645836884 88792257963184 21149243146240\" > hunt.txt && ./hunt run 300000000000000 hunt.txt   # goes on from 2.11e13 walls",
+  "python3 holdouts/1RB0LE_1LC1RA_1RA1LD_0LC0LA_0RE1RF_0RC---/py/few.py bound"
  ],
  "explainer": {
   "lede": "Nobody knows. The tape is a block of 1s, a stretch 1010&hellip; and a second block of 1s. Lean proves that the machine halts exactly when the left block, the stretch and the right block reach sizes m, k, b with m = 3b + 1 at the start of a sweep; the orbit has come within 1 of that line, but not onto it.",
@@ -770,6 +778,17 @@
      ],
      "note": "Starts at C(0, 0, 2), step 2 from blank tape. The panel does the arithmetic of the proved rules; it does not simulate the machine. A halt would show as m = 2, k = 0 with b &ge; 2, where no rule applies."
     }
+   },
+   {
+    "id": "few",
+    "eyebrow": "27 December 2026",
+    "heading": "Few starts lead to a halt",
+    "html": [
+     "<p>The blank tape starts the map at C(0, 0, 2). One can start with any other first number m and ask how many of these starts halt.</p>",
+     "<p>Take two starts whose runs make the same kinds of turns. The smaller m then stays the smaller one, the middle number is the same, and the last one stays at least as large. A halt needs m to be exactly 2. This cannot happen in both runs, so each history belongs to at most one halting start.</p>",
+     "<p>There are seven kinds of turns, so there are few histories. Lean adds them up. Of the starts below 2<sup>1,000,000</sup>, fewer than one in 10<sup>12,000</sup> halts within 320,000 turns.</p>",
+     "<p>A computer count finds that 477 of the 4,096 starts below 2<sup>12</sup> halt within 1,000 turns. This counts starts. The machine itself has m = 0, and no proof says that it is not one of the rare ones.</p>"
+    ]
    },
    {
     "id": "growth",

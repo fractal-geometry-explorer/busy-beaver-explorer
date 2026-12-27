@@ -82,6 +82,22 @@ The sweep trades three 1s on the left and one on the right for two `10` pairs. W
 turns the stretch into a new right block; when the left block runs down below 3 first, the stretch becomes a new left
 block about twice as long. A halt needs a run of sweeps that empties both blocks at once, leaving one 1: m = 3b + 1.
 
+## Few starts halt (27 December 2026)
+
+The run from blank tape starts at `C(0, 0, 2)` of the map. One can start at `C(m, 0, 2)` for any m, or with any other k and b, and ask how many m lead to a halt.
+
+**Lean (`few`, `lean/Few.lean`, kernel).** For all k, b and R: of **all** m, fewer than **8^(R + 1)** halt from `C(m, k, b)` within R + 1 turns. A turn is a
+whole sweep `C(m + 3, k, b + 1) → C(m, k + 2, b)` and the row after it. The machine does the same (`halts`, `runs`). For example, of the m below
+2^1,000,000 fewer than one in 10^12,000 halts within 320,000 turns.
+
+**Why few halt.** Take m < m' whose runs make the same kinds of turns (seven kinds). Then k is always equal, m is smaller in the first run and b is at least as large
+(`Ord`). A halt needs m = 2 and k = 0, which cannot hold in both runs. So at most one start belongs to each history.
+
+**Counts** (`py/few.py late`). Of the 4,096 starts m < 2^12, 17, 91, 477 and 1,276 halt within 10, 100, 1,000 and 10,000 turns.
+
+A turn makes the tape longer by only a few cells, so the bound speaks about the early part of a run from a large m. It counts starts and does not say
+whether m = 0 is one of the rare ones. The machine stays open.
+
 ## Later
 
 1. Find a reason why the orbit avoids m = 3b + 1 at sweep starts. The work is now about one map step per unit of

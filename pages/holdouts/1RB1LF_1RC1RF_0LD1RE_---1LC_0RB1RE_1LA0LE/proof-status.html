@@ -90,6 +90,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <div class="verdict">
       <p><b>The question is open.</b> Counting the steps of the map, Lean proves no halt in the first 10<sup>28</sup> steps (<code>no_halt_long</code>, <code>native_decide</code>). At every right-end visit in state B the tape is <code>T(c, a, b) = [1^2 0 (10)^c] 1^a 0 (10)^b B&gt;0</code>. With an even pool a, and u = b + 2, v = a/2 + b + 3, the next visit is T(c, a − 2b − 2, 2b + 2) when 2u &lt; v (u doubles, v grows by one); when 2u &gt; v a carry replaces u by 2u − v; when 2u = v the pool becomes odd: T(c, 2v − 3, 0). An odd pool is doubled down until it cannot pay, then leaves a bracket behind or swallows the one that is there. The only halting visits are T(none, 1, b), reached exactly from odd pools A = 2<sup>k+2</sup> − 2k − 3 without a bracket. Both layers are theorems checked by Lean's kernel: the machine halts iff this right-end map reaches T(none, 1, b), and, one level up, iff the doubling map in (u, v), odd pools and brackets included, reaches an odd pool A = 2<sup>k+2</sup> − 2k − 3 without a bracket.</p>
       <p><b>How far it has been followed.</b> The exact map (<code>c/fast.c</code>) was run for 10<sup>11</sup> operations: 50,000,005,600 right-end visits, of the order of 10<sup>31</sup> machine steps, 35 odd pools, 18 of them without a bracket, none of them a halting one (the closest: 989 against 1005). A later halt needs an exact hit at a modulus beyond 2<sup>37</sup>; heuristically that has probability about 10<sup>−11</sup>. Halting configurations of the same form exist (T(none, 12, 19) halts after five visits), so there is no parity or congruence argument; the map is a chaotic doubling map and no proof is in sight.</p>
+      <p><b>Starts that come near a halt are rare, and that is proved.</b> Of the visits T(none, 2, b) with b below 2<sup>1,000,000</sup>, fewer than one in 10<sup>14,000</sup> comes to an exact hit 2u = v within 600,000 operations (Lean, kernel), and no halt comes without a hit. This does not decide the machine.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -150,6 +151,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>Even pools: doubling modulo a growing modulus</h3>
         <p>For even a, with u = b + 2 and v = a/2 + b + 3: 2u &lt; v gives a visit with (2u, v + 1); 2u &gt; v is a carry to (2u − v, v); 2u = v gives T(c, 2v − 3, 0). Inside a sweep the state is unchanged by a round and moved by one operation at a carry. Now a theorem (it was checked against <code>step</code> for 7,080 configurations).</p>
         <p class="where"><code>ev_sweep</code>, <code>ev_end</code>, <code>lean/Doubling.lean</code>; <code>py/model.py check</code></p>
+      </div>
+      <div class="card">
+        <h3>Few starts come near a halt: fewer than 3<sup>R + 1</sup> of all b</h3>
+        <p>A halt needs an exact hit 2u = v first. For every p, fewer than 3<sup>R + 1</sup> of all b come from the visit T(c, 2p, b) to a hit within R + 1 operations of the doubling map. Two starts with the same doublings and carries stay in order, so 2u = v cannot hold in both. This counts starts and does not decide the machine.</p>
+        <p class="where"><code>few</code>, <code>safe</code>, <code>lean/Few.lean</code>; <code>count_all</code>, <code>tools/lean/TM/History.lean</code>; counts in <code>py/few.py</code></p>
       </div>
       <div class="card">
         <h3>Which odd pools halt</h3>
@@ -225,7 +231,8 @@ holdouts/1RB1LF_1RC1RF_0LD1RE_---1LC_0RB1RE_1LA0LE/lean/check.sh
 holdouts/1RB1LF_1RC1RF_0LD1RE_---1LC_0RB1RE_1LA0LE/lean/check_long.sh    # no_halt_long, about 50 minutes
 python3 holdouts/1RB1LF_1RC1RF_0LD1RE_---1LC_0RB1RE_1LA0LE/py/model.py check
 gcc -O2 -o rec holdouts/1RB1LF_1RC1RF_0LD1RE_---1LC_0RB1RE_1LA0LE/c/rec.c &amp;&amp; ./rec 1RB1LF_1RC1RF_0LD1RE_---1LC_0RB1RE_1LA0LE 3000000000 R B 10000000 | python3 holdouts/1RB1LF_1RC1RF_0LD1RE_---1LC_0RB1RE_1LA0LE/py/model.py checkrec
-gcc -O2 -o fast holdouts/1RB1LF_1RC1RF_0LD1RE_---1LC_0RB1RE_1LA0LE/c/fast.c &amp;&amp; ./fast 100000000000      # about 12 minutes</code></pre>
+gcc -O2 -o fast holdouts/1RB1LF_1RC1RF_0LD1RE_---1LC_0RB1RE_1LA0LE/c/fast.c &amp;&amp; ./fast 100000000000      # about 12 minutes
+python3 holdouts/1RB1LF_1RC1RF_0LD1RE_---1LC_0RB1RE_1LA0LE/py/few.py bound</code></pre>
   </section>
   <footer>
     <p>Built by <code>tools/pages/build_status.py</code> from <code>holdouts/1RB1LF_1RC1RF_0LD1RE_---1LC_0RB1RE_1LA0LE/status.json</code>; edit that file and rebuild rather than editing this page.</p>

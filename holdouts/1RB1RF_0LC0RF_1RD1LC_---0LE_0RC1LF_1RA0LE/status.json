@@ -10,11 +10,12 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. Its tape is mostly long blocks of 1s and of <code>10</code>s. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 27 November 2026.",
+ "asof": "Status as of 27 December 2026.",
  "verdict": [
   "<b>The question is open.</b> Lean proves no halt in the first 10,000 steps by the kernel alone and in the first 10<sup>7</sup> with <code>native_decide</code>; the C simulator finds no halt in the first 10<sup>9</sup> steps; an exact macro simulator (blocks of 2 cells) finds no halt in the first 10<sup>15</sup> steps.",
   "<b>What Lean proves.</b> The whole frame map: 11 tape shapes, 66 cases, each proved for all sizes by a symbolic run (<code>next_sound</code>), and the cases where the map is undefined halt (<code>none_halts</code>). So the machine halts from blank tape if and only if the map, iterated from the frame the run reaches after 6 steps, reaches one of those cases (<code>halts_iff</code>). By <code>native_decide</code> the first 10<sup>8</sup> frames (about 9.7&middot;10<sup>11</sup> machine steps) do not. Whether the orbit ever does is open.",
-  "<b>The frame map run far.</b> <code>c/framemap.c</code> iterates the same Lean map in C (its cases generated from the Lean files), jumping over whole sweeps by the Lean lemma <code>sweep</code>. In 62 minutes on one core it went 2.9&middot;10<sup>21</sup> frames (10<sup>11</sup> rounds, 1.5&middot;10<sup>32</sup> machine steps) without reaching a halting case. Seen from the rule form, the map is the tent map on u = 2x/(2x + y), and a halt is the orbit landing exactly on the middle; the closest tapes that could have halted (y odd) were 2 away, such as B(31690290, 63380583)."
+  "<b>The frame map run far.</b> <code>c/framemap.c</code> iterates the same Lean map in C (its cases generated from the Lean files), jumping over whole sweeps by the Lean lemma <code>sweep</code>. In 62 minutes on one core it went 2.9&middot;10<sup>21</sup> frames (10<sup>11</sup> rounds, 1.5&middot;10<sup>32</sup> machine steps) without reaching a halting case. Seen from the rule form, the map is the tent map on u = 2x/(2x + y), and a halt is the orbit landing exactly on the middle; the closest tapes that could have halted (y odd) were 2 away, such as B(31690290, 63380583).",
+  "<b>Halting starts are rare, and that is proved.</b> Of the tapes B(x, 2) with x below 2<sup>1,000,000</sup>, fewer than one in 10<sup>13,000</sup> halts within 340,000 turns of the rule map (Lean, kernel). The blank tape leads to x = 2, and the theorem does not decide that one."
  ],
  "halting_odds": {
   "asof": "6 December 2026",
@@ -25,7 +26,7 @@
   "route": "hunt",
   "target": "exact",
   "model": "u = 2x/(2x+y) follows the tent map; B(x, 2x+1), its exact middle, halts.",
-  "proof": "Two growing numbers must coincide exactly; no congruence can exclude that, so a proof needs control of sizes along a chaotic orbit (Collatz-hard).",
+  "proof": "Two growing numbers must coincide exactly; no congruence can exclude that, so a proof needs control of sizes along a chaotic orbit (Collatz-hard). Lean bounds the number of starts B(x, y) that halt within R + 1 turns by 7^(R + 1) for each y (few, lean/Few.lean); nothing is proved about the start B(2, 2) of the real run.",
   "basis": "status claim 'A tent map' (one expected hit per 10^4-fold growth of x); new: per 100x compute with width ~ t^(1/3)"
  },
  "claims": [
@@ -138,6 +139,12 @@
    "where": "<code>lean/Tent.lean</code> (<code>tent</code>, <code>op_none_iff</code>)"
   },
   {
+   "level": "kernel",
+   "title": "Few starts halt: fewer than 7<sup>R + 1</sup> of all x",
+   "text": "For every y, fewer than 7<sup>R + 1</sup> of all x halt from B(x, y) = 1<sup>2x</sup> F&gt; 1<sup>y</sup> within R + 1 turns of the rule map, which Lean now derives from the frame map for all x and y. Two starts whose runs make the same kinds of turns stay comparable, and y = 2x + 1 cannot hold in both. The blank tape gives B(2, 2). This counts starts and does not decide the machine.",
+   "where": "<code>few</code>, <code>turn_iter</code>, <code>halts</code>, <code>runs</code>, <code>lean/Few.lean</code>; <code>count_all</code>, <code>tools/lean/TM/History.lean</code>; counts in <code>py/few.py</code>"
+  },
+  {
    "level": "trusted",
    "title": "The binary digits of u predict only about log<sub>2</sub> n rounds",
    "text": "The tent orbit of u = 2x/(2x + y), read from its binary digits, agrees with the real fold/double word for floor(log<sub>2</sub> n) &minus; 2 rounds at the median and never more than log<sub>2</sub> n + 6 (1,003 tapes from the first 10<sup>6</sup> rounds, exact rationals). The drift terms take over after that, so the digit reading cannot test the exact middle further than applying the rules.",
@@ -189,7 +196,8 @@
   "gcc -O2 -o mrun holdouts/1RB1RF_0LC0RF_1RD1LC_---0LE_0RC1LF_1RA0LE/c/mrun.c && ./mrun 1RB1RF_0LC0RF_1RD1LC_---0LE_0RC1LF_1RA0LE 2 1000000000000000",
   "gcc -O2 -o framemap holdouts/1RB1RF_0LC0RF_1RD1LC_---0LE_0RC1LF_1RA0LE/c/framemap.c -lm && ./framemap run 100000000000000000000 1000000000",
   "python3 holdouts/1RB1RF_0LC0RF_1RD1LC_---0LE_0RC1LF_1RA0LE/py/tent.py",
-  "gcc -O2 -o rounds holdouts/1RB1RF_0LC0RF_1RD1LC_---0LE_0RC1LF_1RA0LE/c/rounds.c -lm && ./rounds 100000000000 10000000000"
+  "gcc -O2 -o rounds holdouts/1RB1RF_0LC0RF_1RD1LC_---0LE_0RC1LF_1RA0LE/c/rounds.c -lm && ./rounds 100000000000 10000000000",
+  "python3 holdouts/1RB1RF_0LC0RF_1RD1LC_---0LE_0RC1LF_1RA0LE/py/few.py bound"
  ],
  "explainer": {
   "lede": "Nobody knows. Its tape switches between two solid blocks and an alternating-then-solid pair; at the left end the alternating block about doubles at the expense of the solid one.",
@@ -299,6 +307,17 @@
      "<p><code>c/framemap.c</code> runs the Lean map itself: its 66 cases and their step counts are generated from the Lean files, and long sweeps (two cases repeated, <code>e L J R &rarr; e (L+2) (J&minus;1) (R&minus;2)</code>) are jumped in one go by the Lean lemma <code>sweep</code>. In 62 minutes on one core: 2.9&middot;10<sup>21</sup> frames, 10<sup>11</sup> rounds, 1.5&middot;10<sup>32</sup> machine steps, no halt. With d = y &minus; (2x + 1) the distance from the middle, the record approaches were:</p>",
      "<div style=\"overflow-x:auto\"><table class=\"tbl\"><thead><tr><th>round tape</th><th>d</th><th>machine step</th></tr></thead><tbody><tr><td>B(1014, 2030)</td><td>1</td><td>7.98&middot;10<sup>8</sup></td></tr><tr><td>B(278826, 557655)</td><td>2</td><td>1.65&middot;10<sup>16</sup></td></tr><tr><td>B(5118454, 10236910)</td><td>1</td><td>1.02&middot;10<sup>20</sup></td></tr><tr><td>B(31690290, 63380583)</td><td>2</td><td>2.43&middot;10<sup>22</sup></td></tr><tr><td>B(2599201108, 5198402216)</td><td>&minus;1</td><td>1.34&middot;10<sup>28</sup></td></tr><tr><td>B(47350001284, 94700002570)</td><td>1</td><td>8.09&middot;10<sup>31</sup></td></tr></tbody></table></div>",
      "<p>Only tapes with y odd can halt (d then is even), and those come only from the swap with x &lt; y/2. Of the 10<sup>11</sup> rounds a third had y odd. At x &ge; 16 none had d = 0, while the 16 even values 0 &lt; |d| &le; 16 were hit 42 times together, 2.6 each. So the miss is not yet evidence of anything: a random orbit would have missed with probability about 7%. Hits near the middle accrue at about 0.26 per tenfold growth of x, which is why a random model says it halts eventually but cannot say when: about one expected hit per 10<sup>4</sup>-fold growth of x, or 10<sup>12</sup>-fold of the step count. Nothing here proves either answer; a proof would need an arithmetic reason that keeps the exact middle out of reach.</p>"
+    ]
+   },
+   {
+    "id": "few",
+    "eyebrow": "27 December 2026",
+    "heading": "Few starts lead to a halt",
+    "html": [
+     "<p>The blank tape leads to a block of four 1s left of the head and two 1s on the right. One can start with any other even block on the left and ask how many of these starts halt.</p>",
+     "<p>Take two starts whose runs make the same kinds of turns. One of them always has the shorter left block and the longer right block, though a fold can exchange their roles. A halt needs the right block to be exactly one longer than the left. This cannot happen in both runs, so each history belongs to at most one halting start.</p>",
+     "<p>There are six kinds of turns, so there are few histories. Lean adds them up. Of the starts below 2<sup>1,000,000</sup>, fewer than one in 10<sup>13,000</sup> halts within 340,000 turns.</p>",
+     "<p>A computer count finds that 179 of the 4,096 starts below 2<sup>12</sup> halt within 1,000 turns. This counts starts. The machine itself has x = 2, and no proof says that it is not one of the rare ones.</p>"
     ]
    },
    {
