@@ -193,6 +193,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>A fast run on lists of runs, proved correct by the kernel with exact step counts: it replays a round once with variables for the large numbers and then makes K rounds at once. The evaluation to 10<sup>100000</sup> steps is by <code>native_decide</code>; 10<sup>6</sup> steps are checked by the kernel alone.</p>
         <p class="where"><code>lean/Fast.lean</code>, <code>lean/FastRun.lean</code>, <code>lean/FastLong.lean</code> (<code>check_big.sh</code>)</p>
       </div>
+      <div class="card">
+        <h3>165 kinds of junk, with the comparisons of sizes</h3>
+        <p>The next visit also depends on which of two lengths is larger. The calculation now asks such questions and goes on in every case, and one evaluation settles all sizes. For 165 kinds of junk 13,504 rows (a front list and a remainder of N by 12) are checked this way, for every N &ge; 18. By count they give the next visit at 20,090 of the 20,304 phase starts of an accelerated run (98.9%, computed). At 196 more it is proved only if the list further right allows the head to pass, which is not shown. The successors of the rows are not closed under the phases.</p>
+        <p class="where"><code>next_home</code>, <code>lean/CaseRun.lean</code> (<code>lean/check_cases.sh</code>); the calculation is proved in <code>lean/Cases.lean</code> (<code>next_visit</code>, kernel); count by <code>py/caserows.py</code></p>
+      </div>
     </div>
     <h3><span class="tag t-comp">trusted</span> Computed, not proved</h3>
     <div class="cards">
@@ -283,6 +288,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <pre><code>. /etc/profile.d/lean.sh      # after scripts/setup-lean.sh
 holdouts/1RB0RE_1LC0LE_---1LD_1LE1LB_1RA0LF_0RD1LA/lean/check.sh
 holdouts/1RB0RE_1LC0LE_---1LD_1LE1LB_1RA0LF_0RD1LA/lean/check_junk.sh
+holdouts/1RB0RE_1LC0LE_---1LD_1LE1LB_1RA0LF_0RD1LA/lean/check_cases.sh
 python3 holdouts/1RB0RE_1LC0LE_---1LD_1LE1LB_1RA0LF_0RD1LA/py/rules.py &gt; holdouts/1RB0RE_1LC0LE_---1LD_1LE1LB_1RA0LF_0RD1LA/lean/Rules.lean
 (cd holdouts/1RB0RE_1LC0LE_---1LD_1LE1LB_1RA0LF_0RD1LA/py &amp;&amp; python3 macro.py | diff - ../lean/Macro.lean)
 (cd tools/py &amp;&amp; python3 -m bbtools.ctl 1RB0RE_1LC0LE_---1LD_1LE1LB_1RA0LF_0RD1LA 4 lean H39050 Blank) | diff - holdouts/1RB0RE_1LC0LE_---1LD_1LE1LB_1RA0LF_0RD1LA/lean/EdgeCert.lean

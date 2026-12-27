@@ -358,7 +358,25 @@ end of the run. The three shorter ones were each broken when an older digit ran 
 *A correction.* The first version of `c/wall.cpp` lost a carry that runs through a long row of W3 walls above the number of sweeps skipped. The made-up tapes showed it, and the older Python program confirmed it
 in all cases tried. The merges reported above are not affected: the rules reproduce them, and the first 14 were run again with the corrected program. In 2.4 million single steps it now agrees with the Python program.
 
-Still missing: a proof of the rules, and a reason why the gap at the left end is never 11.
+**One model for the whole tape, proved in Lean** (`lean/Counter.lean`, `Model.lean`, `Halting.lean`, `Changes.lean`, kernel only; `py/leftmodel.py`). Runs are counted in pairs of words, and three more
+walls are added: U (what an overflow leaves), T (a U that received a carry) and S (what is left of a T when the digit to its right is used up).
+
+- *Exact.* One sweep on the tape is what the function `carry` says, for every list of digits (`carry_does`). The program form was compared with the machine: 524,962 sweeps from random tapes, no difference.
+- *Where it can halt.* From blank tape the machine can halt only if the list reaches a shape `Stk`: a carry arrives at an S while the digits to its right are used up as well (`halts_only_stuck`).
+  The theorem does not say that `Stk` leads to a halt, and mostly it does not. An S without a run at the very end of the tape, the most common case, is not in `Stk`: there the model gives
+  the next step.
+- *Digits see only carries.* While the first digit has a run left, the digits behind it change as if carries were put in by hand (`iter_front`).
+- *The two kinds of change.* A digit that is used up joins the W0 in front of it (`merge_w0`). In front of a W2 it stalls and takes one pair of words from the run in front every six carries, while
+  nothing further left changes (`stall`).
+- *When a stall is dangerous.* If the left neighbour is still a T, the stall ends at an S. This happens after every overflow that leaves a run of exactly one pair with two digits behind it, if the
+  digit in front is long enough (`one_pair_stops`).
+
+*Cases* (`py/leftmodel.py blocks`, `halts`). With one or two digits at the left end (460 cases) `Stk` is never reached before the next overflow. With three it is reached exactly when the third run is one pair and the
+first run is not 0 (2,197 cases). The machine itself was run from 448 such tapes for up to 6·10^7 steps. It halted in 72 cases, all with the one-pair run third from the left end and a first run that is not
+0. The other 24 tapes of that form, those with exactly one digit in front, did not halt. No tape halted with the one-pair run in fourth place or with first run 0. This fits the condition c = 16a + 11 above.
+In the cases looked at, the first run is 0 after most overflows, so that a halt needs the leftmost digit to have just run out.
+
+Still missing: the exact times of the rules above (the factors 4 and 16) are not proved, and there is no reason yet why the gap at the left end is never 11.
 
 **Rough odds.** If the gap c − 16a at the left end were spread evenly, each further merge at n cycles would hit 11 with chance about 1/(64n), so about 10^-26 is left after 5.6·10^24 cycles.
 

@@ -125,6 +125,12 @@
    "where": "<code>phase_junk</code>, <code>phase_far</code>, <code>lean/Junk.lean</code> (<code>lean/check_junk.sh</code>); tables written by <code>py/junk.py</code>, count by <code>py/junkruns.py</code>"
   },
   {
+   "level": "native",
+   "title": "165 kinds of junk, with the comparisons of sizes",
+   "text": "The next visit also depends on which of two lengths is larger. The calculation now asks such questions and goes on in every case, and one evaluation settles all sizes. For 165 kinds of junk 13,504 rows (a front list and a remainder of N by 12) are checked this way, for every N &ge; 18. By count they give the next visit at 20,090 of the 20,304 phase starts of an accelerated run (98.9%, computed). At 196 more it is proved only if the list further right allows the head to pass, which is not shown. The successors of the rows are not closed under the phases.",
+   "where": "<code>next_home</code>, <code>lean/CaseRun.lean</code> (<code>lean/check_cases.sh</code>); the calculation is proved in <code>lean/Cases.lean</code> (<code>next_visit</code>, kernel); count by <code>py/caserows.py</code>"
+  },
+  {
    "level": "trusted",
    "title": "The proved rules cover 67% of the first 10<sup>9</sup> steps",
    "text": "Drain, build, the end of a build and the rebuild rules, chosen along the direct run; every predicted tape was met. The rest is mostly the same phases in front of a block that starts with short junk, a different one nearly every time.",
@@ -213,6 +219,7 @@
   ". /etc/profile.d/lean.sh      # after scripts/setup-lean.sh",
   "holdouts/1RB0RE_1LC0LE_---1LD_1LE1LB_1RA0LF_0RD1LA/lean/check.sh",
   "holdouts/1RB0RE_1LC0LE_---1LD_1LE1LB_1RA0LF_0RD1LA/lean/check_junk.sh",
+  "holdouts/1RB0RE_1LC0LE_---1LD_1LE1LB_1RA0LF_0RD1LA/lean/check_cases.sh",
   "python3 holdouts/1RB0RE_1LC0LE_---1LD_1LE1LB_1RA0LF_0RD1LA/py/rules.py > holdouts/1RB0RE_1LC0LE_---1LD_1LE1LB_1RA0LF_0RD1LA/lean/Rules.lean",
   "(cd holdouts/1RB0RE_1LC0LE_---1LD_1LE1LB_1RA0LF_0RD1LA/py && python3 macro.py | diff - ../lean/Macro.lean)",
   "(cd tools/py && python3 -m bbtools.ctl 1RB0RE_1LC0LE_---1LD_1LE1LB_1RA0LF_0RD1LA 4 lean H39050 Blank) | diff - holdouts/1RB0RE_1LC0LE_---1LD_1LE1LB_1RA0LF_0RD1LA/lean/EdgeCert.lean",

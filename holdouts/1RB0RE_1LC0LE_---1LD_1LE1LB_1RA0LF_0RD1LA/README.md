@@ -116,8 +116,9 @@ where it could happen.
 ## Notes for later
 
 - With `phase`, `phase_short` (`lean/EndTable.lean`, `lean/ShortEnd.lean`) and `drain`/`build` (`lean/Phases.lean`) a phase is a map on lists, also when the far block
-  runs out of words once, and `phase_junk`, `phase_far` (`lean/Junk.lean`) do the same for 36 kinds of junk in front of X. Next: the junk with a separator in
-  front of a block that is too short, starting from the list that `py/junkruns.py` prints as not covered, and small N.
+  runs out of words once, and `phase_junk`, `phase_far` (`lean/Junk.lean`) do the same for 36 kinds of junk in front of X. `next_home`
+  (`lean/CaseRun.lean`) has 165 kinds without lower limits on the sizes. Next: a finite set of kinds of lists that the phases do not leave. `Cases.tree`
+  computes all successors of a kind, so the question is how to join them into fewer kinds.
 - Find an invariant grammar of the level lists (the junk words J_r and the three tails) closed under the rules; with
   the edge theorem it would prove non-halting.
 
@@ -366,6 +367,30 @@ kinds, so this is no closed system and says nothing about halting.
 **Check** (computed): 6,384 cases, two random choices of the variables for every row of all the tables with junk and of `phase`, agree with the rules
 on lists applied one by one.
 
+## Sizes compared by case splits (27 December 2026)
+
+For the junk above the calculation used one or two variables and stopped where the next visit depends on which of two numbers is larger. Now it asks and
+goes on in every case (`lean/Cases.lean`, kernel).
+
+**How.** A length or a number is a sum over any number of variables. When a move needs to know more, `stp` returns a question: is a variable 0, what is
+its remainder, or which of two variables is larger. `split` puts in each answer (for the last one, x = y + z or y = x + z + 1), and `tree` continues with
+all of them until the head is back at the left end. `next_visit` proves that one of the leaves is the next visit, for all values of the variables. So
+one evaluation settles all sizes at once and no lower limits have to be found by hand.
+
+**What was evaluated** (`lean/CaseTable.lean`, `lean/CaseRun.lean`: `kinds_ok`, `next_home`, compiled code): 165 kinds of junk with 84 rows each, seven fronts times
+twelve remainders of N. 156 kinds close in all rows and nine in some of them, 13,504 rows together. They hold for all N ≥ 18, K ≥ 3 words in front, and
+rows of any length above two or three in the junk. The list has the kinds that the accelerated run to 6,000 bits shows, except five: one closes in
+no row, and four, seen six times together, take too long.
+
+**How much of the run this covers** (computed with `py/caserows.py`, with the real sizes): 20,090 of the 20,304 phase starts, 98.9%; before it was 92%.
+In 196 more the row is proved, but the head passes over the list behind the number y, and `next_home` then asks that this list allows the passes. For those
+that has not been shown. The other 18 are not in the table. These numbers count phase starts, not steps.
+
+**Check** (computed): two random choices of the variables for each of the 13,504 rows agree with the rules on lists applied one by one.
+
+**Not shown**: the kinds are those of one run, and the leaves of the rows are not compared with the table, so this is no closed system and says nothing about
+halting.
+
 ## Pages
 
 - [`pages/holdouts/1RB0RE_1LC0LE_---1LD_1LE1LB_1RA0LF_0RD1LA/explainer.html`](../../pages/holdouts/1RB0RE_1LC0LE_---1LD_1LE1LB_1RA0LF_0RD1LA/explainer.html)
@@ -376,6 +401,7 @@ on lists applied one by one.
 ```sh
 . /etc/profile.d/lean.sh && holdouts/1RB0RE_1LC0LE_---1LD_1LE1LB_1RA0LF_0RD1LA/lean/check.sh
 holdouts/1RB0RE_1LC0LE_---1LD_1LE1LB_1RA0LF_0RD1LA/lean/check_junk.sh   # the tables with junk, 5 minutes
+holdouts/1RB0RE_1LC0LE_---1LD_1LE1LB_1RA0LF_0RD1LA/lean/check_cases.sh  # the kinds with case splits, 2 minutes
 holdouts/1RB0RE_1LC0LE_---1LD_1LE1LB_1RA0LF_0RD1LA/lean/check_big.sh    # 10^100000 steps, 34 minutes
 cd holdouts/1RB0RE_1LC0LE_---1LD_1LE1LB_1RA0LF_0RD1LA/py
 python3 macro.py | diff - ../lean/Macro.lean
@@ -390,6 +416,9 @@ python3 endings.py | diff - ../lean/EndTable.lean                       # the ta
 python3 short.py | diff - ../lean/ShortTable.lean                         # the table of the short far block, 1 s
 python3 junk.py /tmp/junk && diff /tmp/junk ../lean | grep -v '^Only'      # the tables with junk, 2 s (mkdir /tmp/junk first)
 python3 junkruns.py 1000                                               # which junk occurs in the run, 11 s
+python3 caserows.py table | diff - ../lean/CaseTable.lean                # the kinds with case splits, 1 s
+python3 caserows.py check                                              # their rows against the rules on lists, 5 minutes of processor time
+python3 caserows.py runs 6000                                          # how much of the run they cover, 2 minutes
 python3 ends.py                                                        # the tables of Ends.lean, 9 s
 python3 fronts.py 12                                                   # no short front breaks the prefix
 ```

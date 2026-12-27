@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "lean",
+ "title": "It can halt only at the left end of its tape",
+ "text": "Lean proves for 1RB0LE_0RC0RA_1LD0LC_1LA0LB_1RA1LF_---0LC that every cell left of the head is 0 at a halt: all runs of 1s left of the head are odd, except the leftmost. This closes a gap, since the region next to its counter could never be simulated far enough. On made-up left parts about 1.5% of the levels end in a halt; ten real levels have passed without one. The same idea, run by a program and checked by Lean, shows for 20 of the 448 open machines that a halt needs blank tape on one named side of the head. All stay open.",
+ "rests": "Lean kernel for this machine, compiled code for the list of 20; the rate is measured",
+ "machines": [
+  "1RB0LE_0RC0RA_1LD0LC_1LA0LB_1RA1LF_---0LC"
+ ]
+}

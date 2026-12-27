@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "bound",
+ "title": "1RB1RE_1LC1RE_---1LD_1LE0LB_0RF0LD_1RD1RA: no halt in 10^330000 steps, proved",
+ "text": "Lean already proved that this machine halts if and only if its phase map stops. The map's blocks grow by about 3/2 a round, so the tape gets exponentially wide, and a 1 at distance i from the start takes at least i steps to write. A compiled run of 2.5·10^7 map steps reaches a tape wider than 10^330000 cells, which proves no halt in the first 10^330000 steps. The proved bound was 10^7.",
+ "rests": "native",
+ "machines": [
+  "1RB1RE_1LC1RE_---1LD_1LE0LB_0RF0LD_1RD1RA"
+ ]
+}

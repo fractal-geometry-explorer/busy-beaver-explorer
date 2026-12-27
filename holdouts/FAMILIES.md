@@ -40,13 +40,13 @@ Each family now also shows three things read from today's files:
 | - | **[F06](#f06-other-block-list-countdown-counters-skelet-1-like-rest-17-machines)** Other block-list countdown counters (Skelet 1-like) (rest) | 17 | model 3 · proof 11 · decode 3 | orbit 4 | 1 on 1 | no shared technique found | |
 | - | **[F07](#f07-chaotic-bells-over-block-lists-rest-22-machines)** Chaotic bells over block lists (rest) | 22 | hunt 2 · proof 9 · decode 11 | orbit 2 · nearly 2 | 1 on 1 | no shared technique found | |
 | - | **[F08](#f08-counter-beside-a-chaotic-edge-or-wall-rest-26-machines)** Counter beside a chaotic edge or wall (rest) | 26 | hunt 1 · neither 4 · model 3 · proof 15 · decode 2 | lemma 5 · orbit 2 · nearly 2 | 3 on 6 | no shared technique found | |
-| - | **[F09](#f09-bouncers-over-lists-of-counters-rest-10-machines)** Bouncers over lists of counters (rest) | 10 | model 1 · proof 2 · decode 7 | lemma 1 · nearly 1 | none | no shared technique found | |
+| - | **[F09](#f09-bouncers-over-lists-of-counters-rest-10-machines)** Bouncers over lists of counters (rest) | 10 | neither 1 · model 1 · proof 1 · decode 7 | lemma 1 · nearly 1 | none | no shared technique found | |
 | - | **[F10](#f10-block-splitting-mess-machines-rest-38-machines)** Block-splitting 'mess' machines (rest) | 38 | hunt 1 · neither 8 · model 2 · proof 20 · decode 4 | orbit 23 | 5 on 11 | no shared technique found | |
 | - | **[F11](#f11-defect-gases-particle-seas-and-cellular-automaton-zones-rest-37-machines)** Defect gases, particle seas and cellular-automaton zones (rest) | 37 | hunt 1 · neither 6 · model 5 · proof 10 · decode 15 | lemma 8 · orbit 4 · nearly 1 | 2 on 2 | no shared technique found | |
 
 R00, the outside proofs awaiting compilation, is empty: Compiled on 21 and 22 November 2026 (`tools/coq/busycoq/prs-43-68`): every machine proof in PRs 43 to 68 compiles, including PR 60's 836 native_compute jobs, and all 34 machines moved to decided.
 
-In all: routes hunt 14 · neither 55 · model 39 · proof 272 · decode 66 · none 5; on the board 242 (lemma 45 · pair 22 · orbit 163 · nearly 12); 78 machines have a thread.
+In all: routes hunt 14 · neither 56 · model 39 · proof 271 · decode 66 · none 5; on the board 242 (lemma 45 · pair 22 · orbit 163 · nearly 12); 78 machines have a thread.
 
 ## Recommended next attacks
 
@@ -764,13 +764,13 @@ No technique shared by several of these is in sight; they are listed so that eve
 
 ### F09 Bouncers over lists of counters (rest) (10 machines)
 
-**Now (9 December 2026).** Routes: model 1 · proof 2 · decode 7. Board: lemma 1 · nearly 1. Threads: none.
+**Now (9 December 2026).** Routes: neither 1 · model 1 · proof 1 · decode 7. Board: lemma 1 · nearly 1. Threads: none.
 
 | machine | standing | community class | table set | 13 Nov family | route | board | notes |
 |---|---|---|---|---|---|---|---|
 | [`1RB---_1LC0RF_1LD0LC_0RE0LF_0RD1LA_1RB0LE`](1RB---_1LC0RF_1LD0LC_0RE0LF_0RD1LA_1RB0LE/README.md) | open | Unknown | T61 (2) | F09 | decode | - |  |
 | [`1RB0RA_0LC0RF_0LB1RD_1LE---_1RA0LF_1LE0RC`](1RB0RA_0LC0RF_0LB1RD_1LE---_1RA0LF_1LE0RC/README.md) | open | Unknown | T61 (2) | F09 | decode | - |  |
-| [`1RB0LB_1RC1LC_1LD1RE_---0LA_1LE0RF_1RA0LF`](1RB0LB_1RC1LC_1LD1RE_---0LA_1LE0RF_1RA0LF/README.md) | open | Unknown | T73 (2) | F09 | proof | - |  |
+| [`1RB0LB_1RC1LC_1LD1RE_---0LA_1LE0RF_1RA0LF`](1RB0LB_1RC1LC_1LD1RE_---0LA_1LE0RF_1RA0LF/README.md) | open | Unknown | T73 (2) | F09 | neither | - |  |
 | [`1RB0LB_1RC1LC_1LD1RE_---0LA_1RE0RF_1RA0LF`](1RB0LB_1RC1LC_1LD1RE_---0LA_1RE0RF_1RA0LF/README.md) | open | Unknown | T73 (2) | F09 | proof | - |  |
 | [`1RB0LC_0RC0RF_1RD0LE_1LA1RA_1LC1RB_0RB---`](1RB0LC_0RC0RF_1RD0LE_1LA1RA_1LC1RB_0RB---/README.md) | open | Unknown | T74 (2) | F09 | decode | - |  |
 | [`1RB1LB_1LC0RE_0LE0LD_0LC---_1LA0RF_1RE1LC`](1RB1LB_1LC0RE_0LE0LD_0LC---_1LA0RF_1RE1LC/README.md) | open | Unknown | T74 (2) | F09 | decode | - |  |

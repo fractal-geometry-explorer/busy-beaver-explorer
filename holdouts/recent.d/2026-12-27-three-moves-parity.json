@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "structure",
+ "title": "Halt or not: decided by a parity",
+ "text": "A round of 1RB0RB_1LC1RA_0LF0LD_1LE1RB_1RA1LC_---1LA is three small moves on a list of cell pairs, and it ends in a halt or not by the parity of one move at the left end. For short rounds the outcomes mostly show no pattern, so the next real round, with 1.6 billion repeats, cannot be predicted this way. The machine stays open.",
+ "rests": "a program (outcomes.cpp), compared with the proved digit map up to 7 repeats",
+ "machines": [
+  "1RB0RB_1LC1RA_0LF0LD_1LE1RB_1RA1LC_---1LA"
+ ]
+}

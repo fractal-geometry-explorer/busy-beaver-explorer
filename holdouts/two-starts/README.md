@@ -108,6 +108,7 @@ g++ -O2 -pthread -o near holdouts/two-starts/c/near.cpp && g++ -O2 -pthread -o m
 ./near pairs 1e8 200 < holdouts/two-starts/pairs.txt                          # under 2 minutes
 ./meet 5e8 < holdouts/two-starts/pairs.txt                                    # under 1 minute
 holdouts/two-starts/lean/check.sh
+holdouts/two-starts/lean/check_wall_far.sh     # 10^2000 steps of the first machine of pair 7 (WallsAFar.lean), about two minutes
 g++ -O2 -o alltape holdouts/two-starts/c/alltape.cpp && ./alltape holdouts/BB6_holdouts_465.txt 16 0                       # 25 s
 g++ -O2 -pthread -o couple holdouts/two-starts/c/couple.cpp && ./couple holdouts/negative_results/BB6_holdouts_608.txt 1e5 30 3000   # 3 s
 ```

@@ -257,6 +257,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>py/epoch_jump.py</code>, <code>py/race_cert.py</code> in the folder of <code>1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RD---_0RC0LA</code></p>
       </div>
       <div class="card">
+        <h3>Reading any old tape at least keeps the digits</h3>
+        <p>For an old tape made of any row of the usual tokens, the reading is a finite graph of 73 states, so bounds hold for every such tape at once: the digits written are at least the digits read minus 2, and at least twice the digits read minus 4 if every digit is followed by a W. Deep in the tape the certificate therefore has growing room; only the first dozen tokens are close. Of 823 random tapes that survived three epochs, none failed in the next nine. Not proved in Lean.</p>
+        <p class="where"><code>py/read_graph.py</code> in the folder of <code>1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RD---_0RC0LA</code></p>
+      </div>
+      <div class="card">
         <h3>No break of the twin tie in the first 10<sup>54</sup> steps</h3>
         <p>The region-memo accelerator (<code>tools/py/bbtools/regaccel.py</code>, blocks of 8, mirrored, 1500 s) runs the 7-state break detector 1RB---_0RC1RA_1RD1RG_1LE0LF_1RB0LD_0RE0LC_0RE--- from blank tape past step 10<sup>54</sup> without a halt, so the two machines run step for step (and neither halts) at least that long. A bounded run.</p>
         <p class="where"><code>python3 tools/py/bbtools/regaccel.py 1RB---_0RC1RA_1RD1RG_1LE0LF_1RB0LD_0RE0LC_0RE--- 8 1500 mirror</code></p>

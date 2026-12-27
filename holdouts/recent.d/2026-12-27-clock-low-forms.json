@@ -1,0 +1,14 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "structure",
+ "title": "The low end of the clock can do no harm by itself",
+ "text": "In the clock machines, every pattern that the part of the tape near its far end can take was listed, no matter what happens further in. The list has 7,600 patterns and none of them leads to a halt, as long as the rest of the tape changes the counts that reach it by at most 8 units. In the computed runs the change is at most 2 units. If someone proves that it always stays below 8, all four machines never halt. That is still open.",
+ "rests": "a complete computer search (lowforms.cpp), checked on 5,000 real rounds; the bound of 8 units is an assumption",
+ "machines": [
+  "1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC0LF_0LC---",
+  "1RB0RB_1LC0LE_1RD1LB_1RA0RD_1LB0LF_0LB---",
+  "1RB0RE_1LC1RA_1LD0LC_1LA0LA_1RA0RF_0RA---",
+  "1RB0RF_1RC0RA_1LD1RB_1LE0LD_1LB0LB_0RB---"
+ ]
+}

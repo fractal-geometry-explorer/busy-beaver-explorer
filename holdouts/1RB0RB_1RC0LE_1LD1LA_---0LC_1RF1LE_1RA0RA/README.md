@@ -38,6 +38,11 @@ In the first 10^9 steps there are 121 chains; their starting values grow irregul
 
 A chain starting at a power of two halts (a theorem). That this is the only way to halt is heuristic: the long sweep from W(odd) to the next wall is not proved. The 5-cell closed language agrees on where: it allows a halt only at the left wall, D reading 0 with one 1 to its left and blank beyond. If the chain starts behave like random numbers of size N, the chance of a power of two is about log₂N/N per chain, and the starts grow, so the expected number of hits converges: probably never halts, but nothing here proves it. *(Corrected 9 December 2026: the number of chains grows almost in step with the records, so the expected number of hits diverges, slowly, like log log of the record count. A run to 2^34 records found no hit. See the hunt section of [`../F10-doubling/README.md`](../F10-doubling/README.md).)*
 
+**Where it can halt, in Lean (27 December 2026).** At a halt from blank tape, at most one cell lies between the head and the blank
+tape on its left: every cell from the second one on is 0 (`BlankSide.all_halt_near_end`, by compiled evaluation of a small closed
+set, `tools/haltside/lean`; see [`../HALT_BLANK_SIDE.md`](../HALT_BLANK_SIDE.md)). So it halts at the left wall and nowhere else, the long
+rightward sweeps included.
+
 Closed tape language with 5-cell windows (`python3 -m bbtools.ctl M 5`, trusted Python check): a halt (D reading 0) needs the head at the left wall: one 1 to its left and blank tape beyond, `01010`/`01011` to the right (only 2 of the abstract configurations can halt). This is the halt at x = 2 of the halving chains.
 
 ## What is proved
@@ -50,8 +55,8 @@ Closed tape language with 5-cell windows (`python3 -m bbtools.ctl M 5`, trusted 
 - `lean/Rules.lean`: `two_to_halt`, `two_stuck` (kernel).
 
 Not proved: the sweep from W(odd, R) back to the next wall configuration (so the sequence of chain starts is only
-observed), and that a halt can only happen at the end of a chain (the 5-cell closed language says so, trusted
-Python). Nothing proved here decides halting.
+observed), and that every halt at the left wall is the end of a chain. (That a halt needs the left wall is proved, see
+"Where it can halt".) Nothing proved here decides halting.
 
 - `../F10-doubling/lean/Doubling.lean`, kernel only: this machine halts from blank tape if and only if
   `1RB1LA_1LA0RC_1RD1RC_1LE0RC_---0LF_1LE0LA` does (`F10.halts_iff`). Both follow one map on lists of block lengths (`F10.nxt`), this machine with every

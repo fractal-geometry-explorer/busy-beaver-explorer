@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "lean",
+ "title": "A tie with its lengths: no halt in 10^2000 steps for a 41st machine",
+ "text": "1RB0LD_0LB1RC_0RD---_1RE0RF_1LF0RA_0LA0LF halts together with a run of the forty-machine core. Lean now also bounds how far apart the two step counts can get, by a factor of 5, so the long proved run of that core gives one for this machine: 10^2000 steps by compiled code, 10^12 by the kernel alone. It stays open.",
+ "rests": "native",
+ "machines": [
+  "1RB0LD_0LB1RC_0RD---_1RE0RF_1LF0RA_0LA0LF"
+ ]
+}

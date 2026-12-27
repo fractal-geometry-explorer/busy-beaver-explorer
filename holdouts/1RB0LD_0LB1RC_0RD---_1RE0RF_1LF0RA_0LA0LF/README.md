@@ -176,6 +176,19 @@ Lean proves (`halt_together`, `../two-starts/lean/WallsATwin.lean`, kernel) that
 inside the first block. The condition is not proved. It fails only if a round uses up the first block. The two tapes still match in this way at every return to the
 2,500th (about 10^904 steps), where the first block never falls below 10. See [EQUIVALENCES.md](../EQUIVALENCES.md).
 
+## No halt in 10^2000 steps (Lean, 27 December 2026)
+
+By `two-starts/lean/WallsA.lean` this machine is tied to the forty-machine core `1RB0LC_0RC0RB_1LD0RE_0LE1LF_1LA0LB_0RE---`
+started in state C, and `tools/lean/TM/WallBlocks.lean` runs that table on lazy lists of blocks, every move proved. The tie says that the two halt
+together, not when. `two-starts/lean/TieRun.lean` checks the same certificate with the lengths of its segments: between
+two meetings the tied machine takes at most 5 steps for each step of this one, so 5·N steps there give N steps here.
+
+- `wall_kernel` (`two-starts/lean/WallsACore.lean`): no halt in 10^12 steps, checked by Lean's kernel alone.
+- `wall_far` (`two-starts/lean/WallsAFar.lean`): no halt in 10^2000 steps (`native_decide` with compiled code,
+  `two-starts/lean/check_wall_far.sh`, about two minutes; not part of `check.sh`).
+
+This is a bound only; the machine stays open.
+
 ## Reproduce
 
 ```sh

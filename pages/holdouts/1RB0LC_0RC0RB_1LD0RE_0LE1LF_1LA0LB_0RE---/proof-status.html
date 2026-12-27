@@ -89,8 +89,8 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <h2 id="h-short">In short</h2>
     <div class="verdict">
       <p><b>The question is open.</b> The machine runs a base-5 counter written as markers between blocks; Lean proves its regular sweeps for all block lengths, and an exact fast simulator finds no halt in 10<sup>16</sup> steps. It can only halt if two of the rare <i>merges</i> of drifting markers happen close together, which nothing here decides.</p>
+      <p><b>Proved bound.</b> Lean shows no halt in the first 10<sup>2000</sup> steps: a run on block lists, proved correct, in which a whole visit is one operation (<code>native_decide</code>).</p>
       <p><b>Twin.</b> Proved in Lean to share one question with <code>1RB0LC_0RC0RB_1LD0RE_0LE1LF_1LA0LB_1LB---</code>: both runs meet a bad F-entry together, and if they never do, the two machines halt together.</p>
-      <p><b>Proved bound.</b> Lean shows no halt in the first 10<sup>700</sup> steps: a run-length simulator, proved correct, that jumps over whole visits by the proved visit rule (<code>native_decide</code>).</p>
       <p><b>Family F05.</b> One of 40 holdouts on the same five-state core; the family's exact block-list map runs this machine for 3.4&middot;10<sup>200</sup> steps without a halt.</p>
     </div>
   </section>
@@ -165,6 +165,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>No halt in the first 10<sup>7</sup> steps</h3>
         <p>The same run, evaluated by compiled code.</p>
         <p class="where"><code>blank_runs_native</code>, <code>lean/Blank.lean</code></p>
+      </div>
+      <div class="card">
+        <h3>No halt in the first 10<sup>2000</sup> steps</h3>
+        <p>Lean proves it for all 40 machines of the family by one run on block lists that are kept <em>lazily</em>: each block carries the change that the blocks after it still have to undergo, so a visit costs one operation however long the list is. Every move of that run is proved to be a run of the machine (<code>move_spec</code>). The 10<sup>2000</sup> steps are one evaluation by compiled code (<code>native_decide</code>, about two minutes); 10<sup>100</sup> steps take a second, and 10<sup>12</sup> steps are checked by Lean's kernel alone.</p>
+        <p class="where"><code>wall_far</code>, <code>lean/WallRunFar.lean</code>; <code>wall_native</code>, <code>wall_kernel</code>, <code>lean/WallRun.lean</code>; <code>tools/lean/TM/WallBlocks.lean</code></p>
       </div>
       <div class="card">
         <h3>No halt in the first 10<sup>700</sup> steps (run-length simulator with the proved visit rule)</h3>
@@ -255,7 +260,8 @@ python3 holdouts/1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0LC---/py/far.py 1RB0LC_0RC0
 python3 holdouts/1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0RA---/py/gen_twins.py --check    # the ten twin pairs and their windows
 holdouts/1RB0LC_0RC0RB_1LD0RE_0LE1LF_1LA0LB_0RE---/lean/check_big.sh          # 10^100 steps, about 25 s
 holdouts/1RB0LC_0RC0RB_1LD0RE_0LE1LF_1LA0LB_0RE---/lean/check_far.sh          # 10^700 steps, about 40 minutes
-python3 holdouts/1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0RA---/py/f05_run.py 1RB0LC_0RC0RB_1LD0RE_0LE1LF_1LA0LB_0RE--- 1e200          # the exact block-list map; writes data/f05_run.json</code></pre>
+python3 holdouts/1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0RA---/py/f05_run.py 1RB0LC_0RC0RB_1LD0RE_0LE1LF_1LA0LB_0RE--- 1e200          # the exact block-list map; writes data/f05_run.json
+holdouts/1RB0LC_0RC0RB_1LD0RE_0LE1LF_1LA0LB_0RE---/lean/check_wall_far.sh     # 10^2000 steps, about two minutes</code></pre>
   </section>
   <footer>
     <p>Built by <code>tools/pages/build_status.py</code> from <code>holdouts/1RB0LC_0RC0RB_1LD0RE_0LE1LF_1LA0LB_0RE---/status.json</code>; edit that file and rebuild rather than editing this page.</p>

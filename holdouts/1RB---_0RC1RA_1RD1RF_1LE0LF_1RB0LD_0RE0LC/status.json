@@ -197,6 +197,12 @@
    "where": "<code>cert_run</code>, <code>never_halt_A_cert</code>, <code>never_halt_E_cert</code>, <code>lean/ReadCert.lean</code> in the folder of <code>1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RD---_0RC0LA</code>"
   },
   {
+   "level": "trusted",
+   "title": "Reading any old tape at least keeps the digits",
+   "text": "For an old tape made of any row of the usual tokens, the reading is a finite graph of 73 states, so bounds hold for every such tape at once: the digits written are at least the digits read minus 2, and at least twice the digits read minus 4 if every digit is followed by a W. Deep in the tape the certificate therefore has growing room; only the first dozen tokens are close. Of 823 random tapes that survived three epochs, none failed in the next nine. Not proved in Lean.",
+   "where": "<code>py/read_graph.py</code> in the folder of <code>1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RD---_0RC0LA</code>"
+  },
+  {
    "level": "open",
    "title": "Does it halt from blank tape?",
    "text": "Not known. The self-similar structure is described here, but its rules were not derived or proved; this machine was left at a first analysis. <b>Next step (5 December 2026).</b> Its run is step for step the run of 1RB0LD_0RC1RA_1RD1RF_1LA0LE_0RA0LC_0RA--- (<code>holdouts/related.json</code>), and on 5 December DeepMind's one-sided word-stack reduction (PR 68) was compiled here for both. Read the rebuilds off that reduced system: the counter passes are pushes and pops of the stack, so a rebuild should be a recognisable stack event. A re-sync proof between the two tables (<code>tools/py/syncpair.py</code>) would make it one question.",

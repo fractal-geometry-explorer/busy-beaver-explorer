@@ -131,6 +131,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>stock_end_any</code>, <code>ends_all_ok</code>, <code>stock_split</code>, <code>lean/EndAll.lean</code>; <code>conv_count</code>, <code>lean/EndOfStock.lean</code>; <code>whole_stock</code>, <code>lean/WholeStock.lean</code></p>
       </div>
       <div class="card">
+        <h3>How a gap becomes a stock</h3>
+        <p>When the head comes over a string K or I5, the row behind it is erased and a gap is left. Then a fixed number of packets, 2,653 to 4,198 for the string that a walking counter has at its right end, uses up what stands right of the last block, and the block of N words u turns into a stock of about 2N/3 words w. Proved for every block length, every distance, every row behind the string and every tape on the left that answers the packets, if the erased block is long enough for the packets. The same is proved for the string at the first K that the real run meets after its collapse (3,798,493 packets). Later strings of the real run are not covered yet.</p>
+        <p class="where"><code>gap_stock</code>, <code>gap_stock_counter</code>, <code>gap_words</code>, <code>gapEnds_ok</code>, <code>lean/GapStock.lean</code>; checked against runs by <code>py/after/gap_rule.py</code>; README section 'How a gap becomes a stock'</p>
+      </div>
+      <div class="card">
         <h3>Two kinds of rounds, over any tape on the left</h3>
         <p>A stock is eaten in rounds. The first kind uses 11 words, adds 2 digits and sends one packet across the stock. The second kind uses 27 words, adds 4 digits and sends 5 packets across. A stock like the first one leads to the second kind if it ends with 12 or 17 words left, otherwise to the first. Both hold for any stock length and any tape on the left that answers the packets.</p>
         <p class="where"><code>roundsA</code>, <code>roundsB</code>, <code>enter12_ok</code>, <code>enter17_ok</code>, <code>far_any</code>, <code>lean/AnyStock.lean</code></p>

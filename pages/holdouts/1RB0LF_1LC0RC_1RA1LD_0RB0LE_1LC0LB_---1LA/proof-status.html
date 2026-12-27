@@ -88,7 +88,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
-      <p><b>The question is open.</b> The machine is a base-4 counter of walls in a sea of <code>110</code>, incremented from the right end. Lean proves one sweep for every carry chain (any length), the two kinds of merger, the walk of T after an overflow and steps of the top's cycle; an exact digit simulator, checked against the direct run to 2&middot;10<sup>9</sup> steps, ran to 8.6&middot;10<sup>15</sup> steps without a halt or an unknown event; accelerated by symbolic macros (16 November), to 3.55&middot;10<sup>38</sup> steps; by an exact event engine (14 December), to 6.40&middot;10<sup>996</sup> steps. A closed set of digit configurations is not yet assembled.</p>
+      <p><b>The question is open.</b> The machine is a base-4 counter of walls in a sea of <code>110</code>, incremented from the right end. Lean proves one sweep for every carry chain (any length), the two kinds of merger, the walk of T after an overflow and steps of the top's cycle; an exact digit simulator, checked against the direct run to 2&middot;10<sup>9</sup> steps, ran to 8.6&middot;10<sup>15</sup> steps without a halt or an unknown event; accelerated by symbolic macros (16 November), to 3.55&middot;10<sup>38</sup> steps; by an exact event engine (14 December), to 6.40&middot;10<sup>996</sup> steps. Lean also proves that a halt from blank tape must pass through one kind of digit shape; that this shape never comes up in a bad way is not proved.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -149,6 +149,21 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>A neighbour invariant mod 16, and only two kinds of merge out of a cycle</h3>
         <p>In the abstract digit model (three digits w y x: their phases W0..W3 and the left run of x, changed by a carry into x as in the sweep theorems: x's own steps change its run by &minus;1, &minus;2, 0, +3, y's steps W1&rarr;W2 and W3&rarr;W0 take 2 from it, w steps once per cycle of y), Q = run(x) + h(x) + g(y) + 4&middot;phase(w) mod 16 with h = (0,1,3,3) and g = (0,0,2,2) is unchanged by every carry; the run of x is odd exactly when x is W0; and a cycle of x that ends in W0 with run 1 (next: a W1 with run 0, the merge case) leaves y in W0 or W2, the two merges of the catalogue. On the digit model: Q changed in 0 of 286,401 neighbour triples over 61,990 plain sweeps. The link between the abstract rule and the tape is read off <code>lean/Sweeps.lean</code>, not proved as one theorem.</p>
         <p class="where"><code>carry_Q</code>, <code>carry_parity</code>, <code>merge_left</code>, <code>lean/Invariant.lean</code></p>
+      </div>
+      <div class="card">
+        <h3>One model for the whole tape</h3>
+        <p>The tape at a sample is a list of digits. For every such list, one sweep of the machine is what a short function on lists says. The function leaves out a few shapes and says so.</p>
+        <p class="where"><code>carry_does</code>, <code>lean/Model.lean</code></p>
+      </div>
+      <div class="card">
+        <h3>From blank tape it can halt only through one kind of shape</h3>
+        <p>If the machine halts, its list of digits first reaches a shape in which a carry arrives at the rest of a digit whose right neighbour was used up just after an overflow, while the digits further right are used up as well. The converse is not claimed: from most such shapes the machine goes on.</p>
+        <p class="where"><code>halts_only_stuck</code>, <code>lean/Halting.lean</code></p>
+      </div>
+      <div class="card">
+        <h3>The two kinds of change when a digit is used up</h3>
+        <p>A digit without a run joins the W0 in front of it, or stalls in front of a W2 and uses up the run there, one pair of words every six carries, while nothing further left changes. Digits see only the carries that arrive, not what stands to their right. A run of exactly one pair after an overflow, with two digits behind it and a long digit in front, leads to the shape above. The exact times of the merge rules are not proved.</p>
+        <p class="where"><code>merge_w0</code>, <code>stall</code>, <code>iter_front</code>, <code>one_pair_stops</code>, <code>lean/Changes.lean</code></p>
       </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
@@ -236,6 +251,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>The tape is a list of timers. If a digit runs out with a run of 1 mod 4, all times behind it become 4 times as long. With a run of 3 mod 4 it stalls while the digits behind live on by the same rules, and then all times behind become 16 times as long. With a few extra cases these rules give every length exactly after 14 merges of the real tape (1,896 digits) and after every cycle of 21,191 made-up tapes. The rules alone follow the tape to cycle 4,718,838 with 331,817 digits. They do not cover the first places of the tape. Measured, not proved.</p>
         <p class="where"><code>py/timer_rules.py random</code>, <code>real</code>; <code>c/timers.cpp</code></p>
       </div>
+      <div class="card">
+        <h3>Which left ends halt, in small cases</h3>
+        <p>In 2,197 cases with three digits at the left end, the shape is reached before the next overflow exactly when the third run is one pair of words and the first run is not 0. The machine itself, run for up to 6&middot;10<sup>7</sup> steps from 448 tapes with a run of one pair in third or fourth place, halted from 72, all of that form.</p>
+        <p class="where"><code>py/leftmodel.py blocks</code>, <code>halts</code>; <code>c/direct.c</code></p>
+      </div>
     </div>
     <h3><span class="tag t-heur">heuristic</span> Evidence only</h3>
     <div class="cards">
@@ -264,7 +284,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <div class="cards">
       <div class="card open">
         <h3>Does it halt from blank tape?</h3>
-        <p>Not known. It would halt only through <code>0 1 F&gt; 1</code>, which no rule found produces. What is missing is a set of digit configurations (a bigram language over walls and short runs) shown closed under one sweep, the overflow rule for chains of any length, and the assembly in Lean.</p>
+        <p>Not known. It could halt only through <code>0 1 F&gt; 1</code>, and from blank tape only after the shape of <code>halts_only_stuck</code>. What is missing is a reason why the first and third digit at the left end never run out together in the one bad way, and a proof of the exact times of the merge rules.</p>
       </div>
     </div>
   </section>

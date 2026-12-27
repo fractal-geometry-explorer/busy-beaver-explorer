@@ -719,6 +719,32 @@ from the certificate of the epoch before: in a separate test of about 24,000 ran
 that does not. The dangerous case is several `3.3` near the far end with few walls around them, before a long run of
 W: they let the run grow, but reading them writes no new digit. The run bound of `lean/Value.lean` limits those runs.
 
+### Reading any old tape at least keeps the digits (27 December 2026)
+
+`py/read_graph.py` (trusted; the bounds are exact for its graph, not proved in Lean) looks at every possible old tape at
+once: any row of the tokens W w a d f P F. What a pass reads depends only on the leftover 01's, the rest of a half-read
+token and the front group, which take 73 values from the start of an epoch. A bound on what is written against what is
+used up is then a question about cycles of this graph:
+
+- For every old tape, the digits written are at least the digits read minus 2.
+- With at least one W after every digit, they are at least twice the digits read minus 4, wherever the walls are.
+- A `3.3` writes no digit, although it doubles the runs behind it. This is the only way to lose the race.
+
+So deep in the old tape the potential grows like 4^k and the runs like 2^k in the number k of digits read. In seven
+known epochs (three from start A, four from start E; script not in the repository) the potential was more than 16 times
+the run at every run of W's read in the steady way, and this ratio grows with depth.
+Only the first dozen tokens are close.
+
+The first tokens settle by themselves. Random old tapes were followed for 12 epochs, cut to 16 tokens each time
+(`read_graph.py orbits 50`). Of 1,862 starts, 1,039 did not use up a tape within the first three epochs. Of the 823
+others none failed later, and their words begin with `1.4 a w f` or `1.4 2.6` and two digits.
+
+A plan for the open part, with the invariant to carry from one overflow word to the next: (1) the bounds above in Lean;
+(2) each run of W's is at most C times 2 to the number of digits and `3.3` before it (`lean/Value.lean` has this for
+counters without `3.3`); (3) the `3.3` before any place are outnumbered by the digits, up to a constant; (4) digits
+beyond the first few are at least one W apart (`lean/Clock.lean`, part 4, bounds these gaps); (5) a finite check of the
+first tokens. Step 5 has the least room: the potential there is only about twice what is needed.
+
 ### Each epoch start reads only a short window of the old tape (27 December 2026)
 
 At an epoch start the frame is `⟨[], y⟩`: no groups, and the old tape `y` = `00101 010010` followed by the converted
@@ -790,6 +816,7 @@ applies whole sweeps symbolically, so that the run can go beyond 10^11.
 - `py/epoch_jump.py`: whole epochs in jumps, checks against `xpass_fast`, wall clusters at each overflow.
 - `lean/GroupPot.lean`: the potential of a whole group list (`pot_core`, `pot_ovf`, `no_ovf`, `pot_read`, `spass_pot`).
 - `lean/ReadCert.lean`: the certificate (`cert`, `cert_run`) and what follows for the machines (`never_halt_A_cert`, `never_halt_E_cert`).
+- `py/read_graph.py`: the reading of any old tape as a finite graph (`graph`, `check`, `orbits N`).
 - `py/race_cert.py`: the race certificate (potential of the groups against the requirement of the unread old tape).
 - `lean/OldRead.lean`, `py/old_read.py`, `py/old_read_emit.py`: the reading position tied to the near groups, 221
   states (`scanL_sound`, `spass_window`, `RS_ok`, `rs_step`, `ep_entry`).

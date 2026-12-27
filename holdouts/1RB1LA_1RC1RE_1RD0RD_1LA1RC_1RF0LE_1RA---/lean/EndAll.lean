@@ -65,6 +65,35 @@ def EndData.okFrom (E : EndData) (S : List Bool) : Bool :=
 /-- The record starts from bottom 0, `words` words of the stock and the string `XL 0`. -/
 def EndData.ok (E : EndData) : Bool := E.okFrom (BL 0 ++ Wn E.words ++ XL 0)
 
+/-- **The conversion as one packet**: the head goes through the string `strA`, turns the block behind it into m + used words w, and comes back. -/
+theorem EndData.turn (E : EndData) {S : List Bool} (hE : E.okFrom S = true) {m : Nat} {Y1 Y2 Y3 Y4 : Tape} {lit e : List Bool} {as : List Nat} {b : Nat}
+    (h1 : Take 1 Y1 Y2) (h2 : ConvT (m + E.used) Y2 (app lit Y3)) (h3 : runS b as lit Z12 .D = some e) (h4 : Resp as b Y3 Y4) :
+    V (app E.strA Y1) (app (E.strC ++ Wn (E.used - E.back)) (rep m wL (app e Y4))) := by
+  simp only [EndData.okFrom, Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq] at hE
+  obtain ⟨⟨⟨⟨⟨-, kF⟩, kR⟩, -⟩, -⟩, hb, hu⟩ := hE
+  intro R
+  obtain ⟨Z, rfl, hv⟩ := h1
+  unfold isL at kF; split at kF
+  · rename_i n r' hl
+    have hr := eq_of_beq kF; subst hr
+    have s1 := lrun_sound trans 20000 0 _ _ _ _ hl Z R
+    rw [← app_app, app_U, ← app_app, ← app_app] at s1
+    obtain ⟨n2, s2⟩ := hv.lcfg (app Z12 (app E.restF R))
+    obtain ⟨n3, s3⟩ := h2.run (app E.restF R)
+    obtain ⟨n4, s4⟩ := runS_sound b as lit Z12 .D e h3 h4 (rep (m + E.used) cw (app E.restF R))
+    obtain ⟨n5, s5⟩ := cross_cw (m + E.used) (app e Y4) (app E.restF R)
+    unfold isR at kR; split at kR
+    · rename_i n' l' hr
+      have hr2 := eq_of_beq kR; subst hr2
+      have s6 := lrun_sound trans 20000 0 _ _ _ _ hr (app (Wn (E.used - E.back)) (rep m wL (app e Y4))) R
+      have ew : app (Wn E.back) (app (Wn (E.used - E.back)) (rep m wL (app e Y4))) = rep (m + E.used) wL (app e Y4) := by
+        rw [app_Wn, app_Wn, ← rep_add, ← rep_add]; congr 1; omega
+      rw [ew] at s6
+      rw [← app_app]
+      exact ⟨_, steps_seq trans (steps_seq trans (steps_seq trans (steps_seq trans (steps_seq trans s1 s2) s3) s4) s5) s6⟩
+    · cases kR
+  · cases kF
+
 /-- **The end of a stock, for a checked record and any string S at the start.**  Over any tape Y that answers the packets: new levels, the bottom `fin`, and a new
 stock of m words, when the conversion makes m + used steps. -/
 theorem stock_end_from (E : EndData) {S : List Bool} (hE : E.okFrom S = true) {m : Nat} {Y Y1 Y2 Y3 Y4 : Tape} {lit e : List Bool} {as : List Nat} {b : Nat}
@@ -72,33 +101,11 @@ theorem stock_end_from (E : EndData) {S : List Bool} (hE : E.okFrom S = true) {m
     (h3 : runS b as lit Z12 .D = some e) (h4 : Resp as b Y3 Y4) :
     ∃ t f, 1 ≤ t ∧ Row (levs E.progA + levs E.progC) f ∧
       Trips t (app S Y) (f (app E.fin (rep m wL (app e Y4)))) := by
+  have c := E.turn hE h1 h2 h3 h4
   simp only [EndData.okFrom, Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq] at hE
-  obtain ⟨⟨⟨⟨⟨kA, kF⟩, kR⟩, kC⟩, kq⟩, hb, hu⟩ := hE
+  obtain ⟨⟨⟨⟨⟨kA, -⟩, -⟩, kC⟩, kq⟩, -, -⟩ := hE
   obtain ⟨t1, f1, r1, k1⟩ := exec_sound _ _ _ kA h0
   obtain ⟨t2, f2, r2, k2⟩ := exec_sound _ _ _ kC (quiet_resp _ kq (rep m wL (app e Y4)))
-  have c : V (app E.strA Y1) (app (E.strC ++ Wn (E.used - E.back)) (rep m wL (app e Y4))) := by
-    intro R
-    obtain ⟨Z, rfl, hv⟩ := h1
-    unfold isL at kF; split at kF
-    · rename_i n r' hl
-      have hr := eq_of_beq kF; subst hr
-      have s1 := lrun_sound trans 20000 0 _ _ _ _ hl Z R
-      rw [← app_app, app_U, ← app_app, ← app_app] at s1
-      obtain ⟨n2, s2⟩ := hv.lcfg (app Z12 (app E.restF R))
-      obtain ⟨n3, s3⟩ := h2.run (app E.restF R)
-      obtain ⟨n4, s4⟩ := runS_sound b as lit Z12 .D e h3 h4 (rep (m + E.used) cw (app E.restF R))
-      obtain ⟨n5, s5⟩ := cross_cw (m + E.used) (app e Y4) (app E.restF R)
-      unfold isR at kR; split at kR
-      · rename_i n' l' hr
-        have hr2 := eq_of_beq kR; subst hr2
-        have s6 := lrun_sound trans 20000 0 _ _ _ _ hr (app (Wn (E.used - E.back)) (rep m wL (app e Y4))) R
-        have ew : app (Wn E.back) (app (Wn (E.used - E.back)) (rep m wL (app e Y4))) = rep (m + E.used) wL (app e Y4) := by
-          rw [app_Wn, app_Wn, ← rep_add, ← rep_add]; congr 1; omega
-        rw [ew] at s6
-        rw [← app_app]
-        exact ⟨_, steps_seq trans (steps_seq trans (steps_seq trans (steps_seq trans (steps_seq trans s1 s2) s3) s4) s5) s6⟩
-      · cases kR
-    · cases kF
   have k3 := Trips.add (Trips.one ⟨_, (app_app _ _ _).symm, c⟩) k2
   obtain ⟨f3, r3, k4⟩ := r1.trips k3
   refine ⟨t1 + 4 ^ levs E.progA * (1 + t2), _, ?_, r3.comp r2, ?_⟩

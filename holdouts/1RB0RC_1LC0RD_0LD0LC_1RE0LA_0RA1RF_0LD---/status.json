@@ -14,6 +14,7 @@
  "asof": "Status as of 27 December 2026.",
  "verdict": [
   "<b>The question is open.</b> The run is understood as a nested odometer whose regular rounds are proved in Lean, but its irregular events (blocks running empty) are only observed, not proved to come from a closed list; nothing like a proof of non-halting is in sight.",
+  "<b>Proved bound.</b> Lean shows no halt in the first 10<sup>2000</sup> steps: a run on block lists, proved correct, in which a whole visit is one operation (<code>native_decide</code>).",
   "<b>Where a halt would have to come from.</b> The machine halts only in F reading a 1, and F is entered only from E reading a 1, right after D wrote a 1 on a 0: so a halt needs <code>D&gt;0 1 1</code> somewhere. In the run F is entered only 3 times in the first 2·10<sup>9</sup> steps (first at step 49,249), always when two <code>g4</code> gadgets meet across an empty block (or at a gadget made by such an event), and it always reads a 0.",
   "<b>No closed set of shapes.</b> The irregular gadgets form a closed alphabet, but the tape language they span contains halting tapes: the trap <code>101</code>, and a tape of regular gadgets with every block of length ≥ 2 that halts (both proved in Lean). So the decision has to come from relations between block lengths, which no shape-level (CTL-style) argument captures.",
   "<b>Pushed to 2.77·10<sup>17</sup> steps.</b> An accelerated simulator, validated round by round against the plain machine up to 2·10<sup>10</sup> steps, finds no halt and no trap in the first 2.77·10<sup>17</sup> steps.",
@@ -99,6 +100,13 @@
    "title": "No halt in 2,500 returns to the left end, nor later in the first blocks",
    "text": "The family's exact map, here without step counts, finds no halt in the first 2,500 returns of the head to the left end (about 10<sup>948</sup> steps): F is entered 1,150 times and always reads 0. From there only the first 150 blocks were followed, to return number 10<sup>40.0</sup> (rounds without a merge jumped in closed form): no halt there either. The smallest new drift b(i+1) &minus; 5&middot;b(i) made on the way is 7,534,479,848 in size; a halt needs one within about 10 of 0. If merges make drifts spread evenly over their size, the chance of a halt after return 2,500 is below about 3&middot;10<sup>-10</sup>; that last step is a heuristic, not a proof.",
    "where": "<code>holdouts/1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_0LB---/py/front.py</code>, <code>holdouts/1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0RA---/py/front_family.py</code>, <code>holdouts/1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0RA---/data/front_family.json</code>"
+  },
+  {
+   "level": "native",
+   "tag": "F05-lazy",
+   "title": "No halt in the first 10<sup>2000</sup> steps",
+   "text": "Lean proves it for all 40 machines of the family by one run on block lists that are kept <em>lazily</em>: each block carries the change that the blocks after it still have to undergo, so a visit costs one operation however long the list is. Every move of that run is proved to be a run of the machine (<code>move_spec</code>). The 10<sup>2000</sup> steps are one evaluation by compiled code (<code>native_decide</code>, about two minutes); 10<sup>100</sup> steps take a second, and 10<sup>12</sup> steps are checked by Lean's kernel alone.",
+   "where": "<code>wall_far</code>, <code>lean/WallRunFar.lean</code>; <code>wall_native</code>, <code>wall_kernel</code>, <code>lean/WallRun.lean</code>; <code>tools/lean/TM/WallBlocks.lean</code>"
   },
   {
    "level": "kernel",
@@ -219,7 +227,8 @@
   "python3 holdouts/1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA1RF_0LD---/py/accsim.py validate 20000000000      # about 2 minutes",
   "python3 holdouts/1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA1RF_0LD---/py/accsim.py run 1e17 2400 log.txt       # 40 minutes",
   "python3 holdouts/1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0RA---/py/gen_twins.py --check    # the ten twin pairs and their windows",
-  "python3 holdouts/1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0RA---/py/f05_run.py 1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA1RF_0LD--- 1e200          # the exact block-list map; writes data/f05_run.json"
+  "python3 holdouts/1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0RA---/py/f05_run.py 1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA1RF_0LD--- 1e200          # the exact block-list map; writes data/f05_run.json",
+  "holdouts/1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA1RF_0LD---/lean/check_wall_far.sh     # 10^2000 steps, about two minutes"
  ],
  "explainer": {
   "lede": "Nobody knows. This machine is a nested counter: the tape is a row of blocks, and between them small gadgets count to five and carry to the right, like the wheels of an odometer that eat the blocks they sit between. This page runs the real machine in your browser and explains the counter; the rounds of the counter are proved in Lean.",
@@ -238,6 +247,11 @@
     "level": "trusted",
     "value": "F on a 0",
     "text": "State F is entered only in rare collisions, always on a 0."
+   },
+   {
+    "level": "native",
+    "value": "10<sup>2000</sup> steps",
+    "text": "No halt, proved in Lean (compiled code)."
    }
   ],
   "presets": [
@@ -335,6 +349,6 @@
   ]
  },
  "family": "nested base-5 odometer on blocks (1RB0RC_1LC0RD_0LD0LC_1RE0LA family)",
- "summary": "A nested base-5 odometer: gadgets between blocks of 1000s count mod 5 and carry right, a carry into the tape end inserts a new level; state F is reached only when two g4 gadgets collide across an empty block, and always reads 0 there.",
+ "summary": "A nested base-5 odometer: gadgets between blocks of 1000s count mod 5 and carry right, a carry into the tape end inserts a new level; state F is reached only when two g4 gadgets collide across an empty block, and always reads 0 there. Deepest run so far: no halt in 10<sup>2000</sup> steps (proved in Lean).",
  "decision": "open"
 }

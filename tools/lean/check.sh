@@ -118,6 +118,9 @@ build "$HERE" TM/MultiplierUnits.lean
 # TM.MultiplierBlocks (the same odometers followed on whole blocks of digits) is imported directly too.
 echo "== tools/lean/TM/MultiplierBlocks.lean"
 build "$HERE" TM/MultiplierBlocks.lean
+# TM.WallBlocks (the marker counter of the forty F05 machines, block lists kept lazily) is imported directly too.
+echo "== tools/lean/TM/WallBlocks.lean"
+build "$HERE" TM/WallBlocks.lean
 # TM.PairBlocks (whole blocks of rounds for the maps that subtract the smaller count and triple it) is imported directly too.
 echo "== tools/lean/TM/PairBlocks.lean"
 build "$HERE" TM/PairBlocks.lean

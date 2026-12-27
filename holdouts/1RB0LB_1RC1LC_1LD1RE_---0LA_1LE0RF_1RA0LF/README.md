@@ -31,8 +31,8 @@ See [the decode notes](../1RB0LB_1RC1LC_1LD1RE_---0LA_1LE0RF_1RA0LF/decode/NOTES
 
 ## For later
 
-Show that the head never runs from the left end to the blank right end while the block at the left end is being rebuilt; see
-[A halt needs the right end](#a-halt-needs-the-right-end-27-december-2026).
+Show that the head never runs to the blank right end while the block 1, 2, 1, 2 at the left end is missing; see
+[A halt needs two bad arrivals at the right end](#a-halt-needs-two-bad-arrivals-at-the-right-end-27-december-2026).
 
 ## First look
 
@@ -223,8 +223,51 @@ field to the blank right end while the block at the left end is being rebuilt.
 **In the run (`c/two_lists.cpp`; computed).** In 1.41·10^10 rules (2.25·10^11 steps) the head came to the right end 343 times, each time with a list of class `z`.
 
 **What is missing.** The class is lost for a short time while the left end is being rebuilt. A halt would need the head to run from there through the whole field to the right end before the
-class is back. That never happened, and the longer the field gets the less likely it looks (an expectation). A proof would have to show that a trip turns
+class is back. That has not happened since the first steps. A proof would have to show that a trip turns
 before the end of a long field, and that again depends on the letters of the field.
+
+## A halt needs two bad arrivals at the right end (27 December 2026)
+
+**`lean/Block.lean` (kernel).** The **block** is there if the tape begins at the far left end with the runs of 1s 1, 2, 1, 2. Take any configuration with the block, with anything between it and
+the head, any state and any letters on the right. The head then runs on until it comes to the blank right end, and at that moment the left list is of class `z`, so nothing bad has
+happened (`ok_of_block`, `next_ok`, `z_of_ok`). This is true for **every** field on the right, although the block may be used up, replaced and built again on the way. If the block is there at the
+right end, the argument starts afresh. So:
+
+`halts_needs_two`: **if the machine halts from blank tape, then after every moment with the block there is an arrival at the right end without the block, and later another one
+on a list not of class `z`.** An arrival with the block there does no harm.
+
+The proof is a closed set of configurations that looks at a class of the left list, the state, the number of 1s behind the head (up to 5, then its parity) and the next four letters. With three
+letters no such set was found.
+
+**In the run (`c/two_lists.cpp`; computed).** In 1.47·10^10 rules (2.33·10^11 steps) there were 343 arrivals at the right end. Only 13 arrivals came without the block, the last at step 14,912.
+After a replacement the block was back after at most two more arrivals at the left end; the block was missing in 0.024 percent of the rules, never for more than 160,000 in a row.
+
+**What is missing.** A proof that the head does not come to the right end, twice, during these short times. The known halting tapes do exactly that: their field is so regular that the head runs through
+it while the block is missing. How likely that is, see the next section.
+
+## What breaks the block (27 December 2026)
+
+**`block_keeps` (`lean/Block.lean`, kernel).** A trip to the left that comes to the block 1, 2, 1, (2, 2, 1)^n in state B, D or D3 cannot break it, for every n of at least 1 and every field on the right: until the head has been at the right end,
+the runs 1, 2, 1, 2 are there whenever the list has four runs or more. So the block breaks only if a trip comes to it in state A.
+
+**In the run (`c/two_lists.cpp`; computed).** The block does break again and again. It broke only on the first visit to the left end after an arrival at the right end. After such a visit the
+right side begins with the image of the old block, a pattern of period 4, and only what lies behind it is irregular. After a long block that is short: 298, 550, 575, 359, 354, 473 and 415 (breaks at steps 2.1·10^6 to 3.6·10^10).
+Between these there are breaks soon after another one; then the letters behind the image are many, with long regular stretches.
+While the block is missing the head crosses the image and usually goes only a few letters further. So it is this short stretch that keeps it from the right end, not the length of the tape.
+An earlier version of this page expected bad arrivals to become less and less likely because the tape grows. That was wrong.
+
+**What to expect if these letters behave like random ones (an estimate, not a result).** `after_break.cpp` starts at a break with random letters behind the image of the old block:
+
+| random letters | head at the right end while the block is missing | halts | block back |
+|---|---|---|---|
+| 70 | 6.1 in 100 | 5 in 100,000 | nearly all others |
+| 100 | 2.1 in 100 | 1 in 100,000 | nearly all others |
+| 120 | 1.1 in 100 | about 1 in a million | nearly all others |
+| 200 | 0.09 in 100 | 0 of a million | all |
+
+At the 300 to 600 letters of the real run a halt has, by extrapolation, a chance of about one in a billion or less at each break. But the number of letters does not clearly grow, and breaks go on, one or two for every tenfold
+number of steps. If it stays so for ever, the chances do not add up to a small number, and a halt would come some time, after a number of steps that itself has hundreds of millions of digits or more. A proof that
+the machine never halts would have to show that the letters behind the image never fit.
 
 ## No halt in the first 10^18 steps, proved in Lean (27 December 2026)
 

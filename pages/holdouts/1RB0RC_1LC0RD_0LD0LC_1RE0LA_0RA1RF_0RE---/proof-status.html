@@ -89,6 +89,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <h2 id="h-short">In short</h2>
     <div class="verdict">
       <p><b>The question is open.</b> The machine is a base-5 counter written as walls in a sea of <code>1000</code> blocks (described below; its one-sweep and carry rules are proved in Lean). It can halt only during a rare event, the merger of two walls; a merger is harmless when its neighbouring gaps are not small (next gap at least 2, left gap at least 11 blocks, by symbolic runs of every merger type), but the same mergers halt when a neighbour is close, so the question is whether two mergers ever happen close together, and an exact map on the block lengths finds no halt in the first 10<sup>200</sup> steps. A proof would have to show that mergers never come close together; that has not been done.</p>
+      <p><b>Proved bound.</b> Lean shows no halt in the first 10<sup>2000</sup> steps: a run on block lists, proved correct, in which a whole visit is one operation (<code>native_decide</code>).</p>
       <p><b>Family F05.</b> One of 40 holdouts on the same five-state core; the family's exact block-list map runs this machine for 1.2&middot;10<sup>200</sup> steps without a halt.</p>
     </div>
   </section>
@@ -158,6 +159,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>No halt in the first 10<sup>15</sup> steps</h3>
         <p>A run on blocks of 8 cells that takes the block behind the head along and crosses equal blocks in one move. Every move comes from a table that Lean checks, and the theorem that such a run stands for the machine's own steps holds for any machine. Evaluated by compiled code. It says nothing about later steps.</p>
         <p class="where"><code>tools/lean/far/Runs.lean</code>, <code>tools/lean/TM/CarryRun.lean</code></p>
+      </div>
+      <div class="card">
+        <h3>No halt in the first 10<sup>2000</sup> steps</h3>
+        <p>Lean proves it for all 40 machines of the family by one run on block lists that are kept <em>lazily</em>: each block carries the change that the blocks after it still have to undergo, so a visit costs one operation however long the list is. Every move of that run is proved to be a run of the machine (<code>move_spec</code>). The 10<sup>2000</sup> steps are one evaluation by compiled code (<code>native_decide</code>, about two minutes); 10<sup>100</sup> steps take a second, and 10<sup>12</sup> steps are checked by Lean's kernel alone.</p>
+        <p class="where"><code>wall_far</code>, <code>lean/WallRunFar.lean</code>; <code>wall_native</code>, <code>wall_kernel</code>, <code>lean/WallRun.lean</code>; <code>tools/lean/TM/WallBlocks.lean</code></p>
       </div>
     </div>
     <h3><span class="tag t-comp">trusted</span> Computed, not proved</h3>
@@ -240,7 +246,8 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
 holdouts/1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA1RF_0RE---/lean/check.sh
 python3 holdouts/1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_0RD---/py/wall_rules.py 1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA1RF_0RE---   # writes lean/Walls.lean
 python3 holdouts/1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_0RD---/py/walls.py 1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA1RF_0RE--- 1000000000   # the counts
-python3 holdouts/1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0RA---/py/f05_run.py 1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA1RF_0RE--- 1e200          # the exact block-list map; writes data/f05_run.json</code></pre>
+python3 holdouts/1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0RA---/py/f05_run.py 1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA1RF_0RE--- 1e200          # the exact block-list map; writes data/f05_run.json
+holdouts/1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA1RF_0RE---/lean/check_wall_far.sh     # 10^2000 steps, about two minutes</code></pre>
   </section>
   <footer>
     <p>Built by <code>tools/pages/build_status.py</code> from <code>holdouts/1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA1RF_0RE---/status.json</code>; edit that file and rebuild rather than editing this page.</p>

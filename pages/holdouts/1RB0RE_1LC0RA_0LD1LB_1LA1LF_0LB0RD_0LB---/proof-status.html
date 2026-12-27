@@ -272,6 +272,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>py/epoch_jump.py</code>, <code>py/race_cert.py</code> in the folder of <code>1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RD---_0RC0LA</code></p>
       </div>
       <div class="card">
+        <h3>Reading any old tape at least keeps the digits</h3>
+        <p>For an old tape made of any row of the usual tokens, the reading is a finite graph of 73 states, so bounds hold for every such tape at once: the digits written are at least the digits read minus 2, and at least twice the digits read minus 4 if every digit is followed by a W. Deep in the tape the certificate therefore has growing room; only the first dozen tokens are close. Of 823 random tapes that survived three epochs, none failed in the next nine. Not proved in Lean.</p>
+        <p class="where"><code>py/read_graph.py</code> in the folder of <code>1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RD---_0RC0LA</code></p>
+      </div>
+      <div class="card">
         <h3>Related holdouts</h3>
         <p>The same table as 1RB0LD_0RC1RA_1RD1RF_1LA0LE_0RA0LC_0RA--- up to renaming and mirroring, started in another state; no common configuration in the first 10<sup>7</sup> steps of each. The same tapes at another pace, whatever the states, as 1 other holdout (listed on the explainer page).</p>
         <p class="where"><code>holdouts/related.json</code>, written by <code>holdouts/related.py compute</code> (<code>tools/c/cfgmatch.c</code>, <code>tools/c/lockstep.c</code>)</p>

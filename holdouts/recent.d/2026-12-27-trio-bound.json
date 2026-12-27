@@ -1,0 +1,13 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "proof",
+ "title": "Three clock machines cannot halt before their long block fills",
+ "text": "1RB0LD_1RC0RB_1RD1RF_1LE0LD_1RB1LA_---0RE, 1RB0RA_1RC1RF_1LD0LC_1RA1LE_1RA0LC_---0RD and 1RB1RF_1LC0LB_1RE1LD_1RE0LB_1RA0RE_---0RC have one table. Lean now proves that none halts before its long block of base-3 digits is full: not in the first 2^2,114,973,785,529,663 steps, 2^(2.38·10^74) steps and 2^64,543,872,998 steps (the third bound was known, by another proof). A new model follows shortened tapes past the filling: no halt was seen with nearly the real leading digits, but on each machine some other lengths halt, and the leading digits alone do not decide it. All three stay open.",
+ "rests": "the start of the third machine is evaluated by compiled code; everything about the filling is computed on shortened tapes",
+ "machines": [
+  "1RB0LD_1RC0RB_1RD1RF_1LE0LD_1RB1LA_---0RE",
+  "1RB0RA_1RC1RF_1LD0LC_1RA1LE_1RA0LC_---0RD",
+  "1RB1RF_1LC0LB_1RE1LD_1RE0LB_1RA0RE_---0RC"
+ ]
+}

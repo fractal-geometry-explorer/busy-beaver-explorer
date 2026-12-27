@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "lean",
+ "title": "28 open machines can halt only at one end of their tape",
+ "text": "For 28 of the 448 open machines, a halt from blank tape needs the head to be at one named end of the tape: on that side at most a few cells (none for 23 of them) lie between the head and the blank tape. A program finds a small closed set for each machine and Lean checks all of them. For 1RB0RB_1RC0LE_1LD1LA_---0LC_1RF1LE_1RA0RA this replaces an unproved claim on its page. All stay open.",
+ "rests": "Lean, compiled code",
+ "machines": [
+  "1RB0RB_1RC0LE_1LD1LA_---0LC_1RF1LE_1RA0RA"
+ ]
+}

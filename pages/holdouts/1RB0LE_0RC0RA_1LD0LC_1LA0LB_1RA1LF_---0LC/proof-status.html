@@ -83,12 +83,12 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB0LE_0RC0RA_1LD0LC_1LA0LB_1RA1LF_---0LC</p>
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.</p>
-    <p class="asof">Status as of 9 December 2026.</p>
+    <p class="asof">Status as of 27 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
-      <p><b>The question is open.</b> The machine is a binary counter: left of a periodic wall the tape reads as six-cell units holding one or two bits, and every three sweeps add one. When the counter is full, the carry rewrites the left part of the tape and the counting starts over. Rarely the carry runs to the left end (an <i>S event</i>): the old counter freezes into blocks and the wall, by then astronomically long, becomes the new counter. Lean proves every rule on the way from blank tape through the first S event, for all counter and wall lengths: no halt in the first 8<sup>p0+1</sup> steps, p0 = 321,163,084,821,590,067,792,163 (a number with about 2.9&middot;10<sup>23</sup> digits). A trusted simulator gets through the next six S events without a halt in the region it follows, and Lean now proves the jump through the blocks that this simulator iterates. But the carry region next to the counter is a second irregular clock that no simulation can follow to the S events, so a halt there is not excluded. Each S event is a new, apparently random trial for halting, and the left part never settles into a pattern.</p>
+      <p><b>The question is open.</b> The machine is a binary counter: left of a periodic wall the tape reads as six-cell units holding one or two bits, and every three sweeps add one. When the counter is full, the carry rewrites the left part of the tape and the counting starts over. Rarely the carry runs to the left end (an <i>S event</i>): the old counter freezes into blocks and the wall, by then astronomically long, becomes the new counter. Lean proves every rule on the way from blank tape through the first S event, for all counter and wall lengths: no halt in the first 8<sup>p0+1</sup> steps, p0 = 321,163,084,821,590,067,792,163 (a number with about 2.9&middot;10<sup>23</sup> digits). A trusted simulator gets through the next ten S events without a halt in the region it follows, and Lean now proves the jump through the blocks that this simulator iterates. Lean also proves that the machine can halt only at the left end of its tape: at a halt, every cell left of the head is 0. So the carry region next to the counter, a second irregular clock that no simulation can follow, cannot halt. Each level is a new, apparently random trial for halting (about 1 to 2 in 100 on made-up left parts), and the left part never settles into a pattern.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -160,6 +160,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>From <code>P B^(k+1) C&gt;1 R</code> the carry crosses the k+1 blocks leftwards (14 steps each), passes through P, and comes back across the blocks (106 steps each): <code>J(P) B^k 101011101110 A&gt;0 R</code>, for every k, every tape R right of the head and every tape left of P. J is a Lean function (<code>pass</code>, a bounded run on P and one block); if that run halts the machine halts, and a special jump (out in state B) is reached the same way. The kernel checks that <code>pass</code> and <code>jhunt.cpp</code> agree on the first jump from P3.</p>
         <p class="where"><code>cross_blocks_left</code>, <code>cross_blocks_right</code>, <code>jump</code>, <code>jump_halts</code>, <code>jump_exits_B</code>, <code>lean/Jump.lean</code>; <code>pass_P3_first</code>, <code>lean/JumpCheck.lean</code></p>
       </div>
+      <div class="card">
+        <h3>The machine can halt only at the left end of its tape</h3>
+        <p>In the whole run from blank tape, every run of 1s left of the head that lies between two 0s has odd length, and the zeros between runs are single. The state fixes the parity of the run at the head. So F can read a 0 only when nothing but 0s is left of the head: a halt in the carry region or in the counter is impossible. The same holds for any stretch of tape of this form, whatever lies beyond it.</p>
+        <p class="where"><code>inv_from_blank</code>, <code>halt_at_left_end</code>, <code>no_halt_inside</code>, <code>lean/OddRuns.lean</code></p>
+      </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
     <div class="cards">
@@ -198,7 +203,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
       </div>
       <div class="card">
         <h3>Jumps, and the third to eleventh S events</h3>
-        <p>The blocks are transparent: a carry crosses them in state C and returns in state A. A carry into P (a jump) changes P by a map J that depends on P only. Iterating J: 170,793,835 jumps on P2, no halt, then the third S event, giving P3 of 460 cells; 2,048,289,505 jumps on P3, then P4 of 500 cells; 1,018,741,077 jumps on P4, then P5 of 526 cells; 2,860,203,590 jumps on P5, then P6 of 546 cells; 13,354,778,653 jumps on P6, then P7 of 566 cells; 40,057,703,509 jumps on P7, then P8 of 601 cells; 73,225,819,064 jumps on P8, then P9 of 616 cells; 14,859,736,878 jumps on P9, then P10 of 630 cells; 607,379,766,601 jumps on P10, then P11 of 652 cells. Levels 2 and 3 were reproduced exactly by a second program with checkpoints (<code>jhunt.cpp</code>), which computes each S event twice with different block counts, counters and walls. This covers the passes through P and the S events only, not the carry region R (next claims).</p>
+        <p>The blocks are transparent: a carry crosses them in state C and returns in state A. A carry into P (a jump) changes P by a map J that depends on P only. Iterating J: 170,793,835 jumps on P2, no halt, then the third S event, giving P3 of 460 cells; 2,048,289,505 jumps on P3, then P4 of 500 cells; 1,018,741,077 jumps on P4, then P5 of 526 cells; 2,860,203,590 jumps on P5, then P6 of 546 cells; 13,354,778,653 jumps on P6, then P7 of 566 cells; 40,057,703,509 jumps on P7, then P8 of 601 cells; 73,225,819,064 jumps on P8, then P9 of 616 cells; 14,859,736,878 jumps on P9, then P10 of 630 cells; 607,379,766,601 jumps on P10, then P11 of 652 cells. Levels 2 and 3 were reproduced exactly by a second program with checkpoints (<code>jhunt.cpp</code>), which computes each S event twice with different block counts, counters and walls. A halt anywhere else is impossible (<code>halt_at_left_end</code>). Assumed, and checked on samples: jumps through old carry regions change P in the same way.</p>
         <p class="where"><code>py/accel/acc.cpp</code> (<code>JUMP=1</code>), <code>py/accel/jhunt.cpp</code>, README, section Level 2 and beyond</p>
       </div>
       <div class="card">
@@ -210,9 +215,9 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <h3><span class="tag t-heur">heuristic</span> Evidence only</h3>
     <div class="cards">
       <div class="card">
-        <h3>A halt needs a run of exactly two 1s</h3>
-        <p>Tracing the table backwards, F reads 0 only after C reads 0, D reads 0, A reads 1 and E reads 1 on <code>0 1 1 0 0</code>. Every piece of the tape is made of runs of odd length; from blank tape to 10<sup>8</sup> steps and in the first 3&middot;10<sup>8</sup> carries of R, no even run lies more than 3 cells from the head and from the ends of the tape (except three at step 52,224). A proof of this parity would leave the left end as the only place to halt. Closed languages on windows of up to 10 cells with a parity rule do not prove it.</p>
-        <p class="where">README, section Why a halt away from the left end looks impossible; <code>py/parity_ctl.py</code></p>
+        <h3>A level ends in a halt in about 1 to 2 of 100 cases</h3>
+        <p>The jump map was followed on thousands of made-up left regions. With 24 cells 32% end in a halt, with 40 cells 15%, with 70 cells 4%, and with 110 to 190 cells about 1.5% (113 of 6,738). The real regions have 406 to 652 cells, too many to test like this.</p>
+        <p class="where"><code>py/accel/trials.cpp</code>, README, section How often a level ends with a halt</p>
       </div>
       <div class="card">
         <h3>Halting is possible at the left end</h3>
@@ -229,7 +234,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <div class="cards">
       <div class="card open">
         <h3>Does it halt from blank tape?</h3>
-        <p>Not known. Deciding it needs the outcome of every future S event (each computable by iterating J on a few hundred cells, with ever more jumps) and a reason why the carry region R never halts (or a halt found there), or a reason why the left end never shows E over a 1 next to a 0. The odd-run parity would give the second.</p>
+        <p>Not known. A halt can only come at a visit to the left end, so it is decided by the levels one after another: each can be computed by iterating J on a few hundred cells, but takes about three times as many jumps as the one before. A proof that it never halts would need a reason why the leftmost run never is exactly two 1s when the carry arrives.</p>
       </div>
     </div>
   </section>
