@@ -101,6 +101,17 @@ python3 holdouts/1RB0LD_1RC1RA_1LD0RB_1LE1LA_1RF0RC_---1RE/py/macro.py epochs
 python3 holdouts/1RB0LD_1RC1RA_1LD0RB_1LE1LA_1RF0RC_---1RE/py/exact.py      # the rule table and its step counts against direct simulation, ~20 s
 ```
 
+## The present fuel lasts: no halt in 10^(9·10^39989) steps (27 December 2026)
+
+After three epochs the machine is in the fourth epoch, with a wall whose length has 39,991 digits. A phase costs one cell of the wall, and only an (almost) used up
+supply can lead to a halt. So the next rounds are safe whatever the parities or remainders do, and each multiplies the
+number on the tape by at least 3/2. A number written as a block of cells takes at least as many steps to write. Together:
+
+**Lean (`no_halt_fuel`, `lean/Fuel.lean`, part of `lean/check.sh`): no halt in the first 2^(3·10^39990) > 10^(9·10^39989) steps.**
+The start of the fourth epoch is evaluated by `native_decide`; the rest is the general theorem `burn_steps`
+(`tools/lean/TM/FuelRun.lean`, kernel), shared by seven machines that burn a fuel counter. The bounds before were
+10^36,300 (Lean) and 10^203,569 (computed) steps. This says nothing about what happens when the supply is gone.
+
 ## Pages
 
 - [`pages/holdouts/1RB0LD_1RC1RA_1LD0RB_1LE1LA_1RF0RC_---1RE/explainer.html`](../../pages/holdouts/1RB0LD_1RC1RA_1LD0RB_1LE1LA_1RF0RC_---1RE/explainer.html)

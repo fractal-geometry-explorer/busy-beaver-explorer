@@ -272,6 +272,13 @@ beyond an exact run, but no collapse among the 120 top digits has a margin below
 twin run `1RB0RF_1LC1RF_1RA0LD_0LC0RE_1LD---_0RC0RD` found that even margins of 0 to 6 blocks do not halt. Details are in the
 section of 14 December of the [shared README](../1RB0LD_1RC0RF_1LA1RF_0LA0RE_1LD---_0RA0RD/README.md#past-the-next-collapse-of-the-top-digits-and-every-later-one-by-arithmetic-14-december-2026).
 
+## Many passes at once: 10^2500 steps in Lean (27 December 2026)
+
+This machine is the table of `1RB---_0RC0LA_1LD0RB_1LE0LF_1RC1LF_0LC0LB` started in state E (`halts_iff`, `lean/Tie.lean`). For that table Lean now proves a fast map of the whole run, far end and
+collapses included, and `long_run_E` in `lean/LongBound.lean` of [its folder](../1RB---_0RC0LA_1LD0RB_1LE0LF_1RC1LF_0LC0LB/README.md) proves with compiled code: **no halt in the first 10^2500 steps**
+(before: 1.1×10^1900 steps, by a program). A halt needs several neighbouring digits of the counter to run out together. Among the collapses that can be computed ahead, the
+smallest digit next to one that runs out has 2,620,972 gaps, so the odds of a halt are below about 10^-9 (heuristic). Details are in the section with the same title there.
+
 ## Pages
 
 - [`pages/holdouts/1RB1LD_1LC0RE_1LA0LD_0LB0LE_0RB0LF_1RE---/explainer.html`](../../pages/holdouts/1RB1LD_1LC0RE_1LA0LD_0LB0LE_0RB0LF_1RE---/explainer.html)

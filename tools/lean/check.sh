@@ -115,9 +115,15 @@ build "$HERE" TM/Multiplier.lean
 # TM.MultiplierUnits (what those odometers do to a word read in units of three cells) is imported directly too.
 echo "== tools/lean/TM/MultiplierUnits.lean"
 build "$HERE" TM/MultiplierUnits.lean
+# TM.MultiplierBlocks (the same odometers followed on whole blocks of digits) is imported directly too.
+echo "== tools/lean/TM/MultiplierBlocks.lean"
+build "$HERE" TM/MultiplierBlocks.lean
 # TM.PairBlocks (whole blocks of rounds for the maps that subtract the smaller count and triple it) is imported directly too.
 echo "== tools/lean/TM/PairBlocks.lean"
 build "$HERE" TM/PairBlocks.lean
+# TM.ResidueWalk (walks steered by the remainders of a growing number, many rounds at once) is imported directly too.
+echo "== tools/lean/TM/ResidueWalk.lean"
+build "$HERE" TM/ResidueWalk.lean
 # TM.MovingShield (two runs that differ in a finite part of a growing end halt together) is imported directly too.
 echo "== tools/lean/TM/MovingShield.lean"
 build "$HERE" TM/MovingShield.lean
@@ -154,6 +160,12 @@ build "$HERE" TM/Signal.lean
 # TM.PowSieve (tripling against thresholds 5·2^k - k - 6, walked backwards by remainders) is imported directly too.
 echo "== tools/lean/TM/PowSieve.lean"
 build "$HERE" TM/PowSieve.lean
+# TM.CarryWave (a row of digits, each fed by the one below and settled for all time) is imported directly too.
+echo "== tools/lean/TM/CarryWave.lean"
+build "$HERE" TM/CarryWave.lean
+# TM.FuelRun (a machine that burns fuel cannot halt before the fuel is gone) is imported directly too.
+echo "== tools/lean/TM/FuelRun.lean"
+build "$HERE" TM/FuelRun.lean
 if [ $# -eq 0 ]; then
   mkdir -p "$HERE/out/Test"
   for f in BB2 BB4 Loop2 Loop2Cert Examples ListFrame Sync Cycle PdsBB4 Cover DfaPair; do

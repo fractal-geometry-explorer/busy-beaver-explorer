@@ -1,0 +1,21 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "progress",
+ "title": "Eleven related machines: hostile last digits do not stop the token program",
+ "text": "The eleven machines whose rounds are visits to a word of digits and separators can only halt if a round runs out of visits. Overwriting the last block with random strings of the dangerous kind before most rounds never caused that in 1,788,300 rounds; overwriting the earlier blocks too did so 18 times in 610,834 rounds. A proof therefore has to follow the earlier blocks from round to round; comparing small counts of two or three consecutive rounds is not enough.",
+ "rests": "trusted computation (random tests)",
+ "machines": [
+  "1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_1LA---",
+  "1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_1LE---",
+  "1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_0LA---",
+  "1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_0LC---",
+  "1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RA_0LB---",
+  "1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RA_0LE---",
+  "1RB0LE_1LC0RE_0RA0LD_1LA0LF_0LC0RA_0RE---",
+  "1RB---_1LC0RF_0RA0LD_1LE1LA_1RF0LF_0LC0RA",
+  "1RB0LD_0LC0RE_1LA0RD_0RB0LD_1RC1RF_1RA---",
+  "1RB---_1RC0LE_0LD0RF_1LB0RE_0RC0LE_1RD1RA",
+  "1RB0LD_0LC0RE_1LA0RD_0RB0LF_1RC1LA_0RB---"
+ ]
+}

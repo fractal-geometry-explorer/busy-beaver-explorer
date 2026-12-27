@@ -53,6 +53,12 @@
    "where": "<code>blank_runs_native</code>, <code>lean/Blank.lean</code>"
   },
   {
+   "level": "native",
+   "title": "No halt in the first 10<sup>23</sup> steps, in Lean",
+   "text": "The checked accelerated simulator of the shared library, in which every move and every jump is proved, runs this machine from blank tape past 10<sup>23</sup> steps without a halt, evaluated by compiled code.",
+   "where": "<code>rsim_long</code>, <code>lean/RSimLong.lean</code>, checked by <code>lean/check_big.sh</code>"
+  },
+  {
    "level": "trusted",
    "title": "No halt in the first 10<sup>9</sup> steps",
    "text": "The C simulator <code>tools/c/triage.c</code> runs 10<sup>9</sup> steps without a halt; at the end 31,819 cells have been visited and 22,003 of them hold a 1.",
@@ -212,6 +218,7 @@
  "check": [
   ". /etc/profile.d/lean.sh      # after scripts/setup-lean.sh",
   "holdouts/1RB1RA_1LC0RE_1LE0LD_0LB1LB_1RA0LF_1LD---/lean/check.sh",
+  "holdouts/1RB1RA_1LC0RE_1LE0LD_0LB1LB_1RA0LF_1LD---/lean/check_big.sh      # 10^23 steps, 99 s",
   "python3 holdouts/1RB1RA_1LC0RE_1LE0LD_0LB1LB_1RA0LF_1LD---/py/trip.py list 30       # trips of the real run; also: table, edges, start",
   "gcc -O2 -o triage tools/c/triage.c && ./triage 1RB1RA_1LC0RE_1LE0LD_0LB1LB_1RA0LF_1LD--- 1000000000",
   "python3 holdouts/1RB1RA_1LC0RE_1LE0LD_0LB1LB_1RA0LF_1LD---/py/route.py        # rewrites lean/Route.lean"
@@ -231,8 +238,8 @@
    },
    {
     "level": "native",
-    "value": "10<sup>7</sup> steps",
-    "text": "No halt, proved in Lean; the first 10,000 by the kernel alone."
+    "value": "10<sup>23</sup> steps",
+    "text": "No halt, proved in Lean by a simulator whose moves and jumps are proved; the first 10,000 by the kernel alone."
    },
    {
     "level": "heuristic",

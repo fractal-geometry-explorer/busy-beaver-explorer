@@ -71,7 +71,8 @@ step counts; agrees with `py/macro.py` on step counts): no halt in the first 10^
 the left-end visits listed above.
 
 **Heuristic**: if the carried value v behaves like a random number of its size, a visit is fatal with chance about
-log2(v)/v; with v >= 10^10 and the visits ever rarer, the chance of a halt after the computed range is about 4·10^-9.
+log2(v)/v; with v >= 10^10 and the visits ever rarer, the chance of a halt after those sweeps is about 4·10^-9.
+With the 10^60 steps of the section "The digits one by one" it is about 10^-30.
 
 **Open**: whether a power of two ever reaches the left end. The carried value is fixed by the parities of all the
 blocks, a Collatz-like dependence; no invariant excluding powers of two is visible (the values have no fixed residue
@@ -93,6 +94,41 @@ tape reaches `P [26, 13, 9, 6]` after 90 macro steps (`start`), as the G07 machi
 Consequence: the G07 map's exact accelerated run (no `none` in 4.6·10^24 cycles) gives no halt here in the first
 3·10^26 steps (each cycle is at least 68 macro steps). The link was found by `holdouts/EMBEDDING_SCREEN.md`: the
 tables are 6 to 8 transitions apart up to renaming, so no table comparison had linked them.
+
+## The digits one by one (27 December 2026)
+
+This is about the carry-wave map of the section on the same halting question: its digits are this machine's blocks, and
+a wave of size a is a block of a + 1 at the gap.
+
+A digit does not see what is to its left. So it can be run alone on the list of waves it gets from the digit to its right:
+
+    digit d, wave of size c:  a = d + c
+      a odd:  the digit becomes a/2 + 1, and a wave goes on
+      a even: the digit becomes a/2 + 3, and the wave stops
+      either way the next digit is owed a/2 (rounded down); a wave that goes on carries all that is owed
+
+The first digit gets the same wave (61) for ever. When a digit gets a list that is periodic from some place on, it does again
+the same after a few periods (1, 2, 4 or 5 of them in every case seen), so what it lets through is periodic from some place on
+too. One finite computation thus settles a digit **for all time**, and then the next one can be done. A digit that is still
+missing at the left end is a digit 0, and the machine halts exactly when the first wave to reach such a digit has size 1.
+
+**In Lean (kernel):** [`tools/lean/TM/CarryWave.lean`](../../tools/lean/TM/CarryWave.lean) proves all this for every machine
+that follows the digit map (`pushes_cons`, `level`, `firstArrivals_sound`, `Model.halts_iff`), and `lean/CarryLink.lean` applies it here:
+
+- `halts_iff_first`: the machine halts iff at some digit the first wave has size 1;
+- `kernel_lasts`: the first 26 digits settled by the kernel alone, no halt in the first 2^61 steps.
+
+**No halt in the first 10^60 steps** (`long_run` in `lean/CarryLong.lean`, `native_decide`, `lean/check_long.sh`, about
+5 minutes): the first 70 digits are settled for all time, and the digits above are run on the beginning of what the 70th
+lets through, until the 97th gets its first wave, of size at least 2^101. A wave of size a costs more than (a/2 - 1)^2 steps.
+
+The same in C++ with the lengths of the lists: [`cpp/cascade.cpp`](../1RB1RA_1LC0RC_1RE0LD_0RE0LF_1RA---_1RB1LF/cpp/cascade.cpp). In a minute it gets to the 99th digit.
+
+**What it says about halting.** The period of the lists grows by about a quarter per digit on average, but not steadily:
+it falls by half when a digit repeats after one period, and is 14,425,027 waves at the 70th digit. If it ever came down to
+a period in which every wave stops, no wave would leave that digit again and the machine would provably never halt. With
+periods this long there is no reason to expect that. The first waves have 5 to 102 bits so far, about one bit more per
+digit, and at most 5 ones at the end. If their low bits are coin flips, the chance of a halt later on is about 10^-30.
 
 ## The same result in Coq (8 December 2026)
 

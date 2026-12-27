@@ -50,6 +50,12 @@
    "where": "<code>blank_runs_native</code>, <code>lean/Blank.lean</code>"
   },
   {
+   "level": "native",
+   "title": "No halt in the first 10<sup>15</sup> steps, in Lean",
+   "text": "The checked accelerated simulator of the shared library, in which every move and every jump is proved, runs this machine from blank tape past 10<sup>15</sup> steps without a halt, evaluated by compiled code.",
+   "where": "<code>rsim_long</code>, <code>lean/RSimLong.lean</code>, checked by <code>lean/check_big.sh</code>"
+  },
+  {
    "level": "trusted",
    "title": "No halt in the first 5.6&middot;10<sup>15</sup> steps",
    "text": "An exact accelerated simulator (blocks of 30 cells, run-length coded; a repeated cycle is skipped only after it has been re-run with the counts as free variables) runs 5,608,376,993,382,856 steps without a halt. Its tape was compared with plain step-by-step simulation at 50,000,050,596 steps: same state, all 399,483 cells equal. The shared C simulator <code>tools/c/triage.c</code> independently runs 10<sup>9</sup> steps (52,423 cells visited, 28,979 ones).",
@@ -173,6 +179,7 @@
  "check": [
   ". /etc/profile.d/lean.sh      # after scripts/setup-lean.sh",
   "holdouts/1RB0RE_0LC0RF_1LD1LC_1RA0LD_0RD1RE_---0LB/lean/check.sh   # Machine, Blank, Rules, Visits: ALL CHECKED in under a minute",
+  "holdouts/1RB0RE_0LC0RF_1LD1LC_1RA0LD_0RD1RE_---0LB/lean/check_big.sh      # 10^15 steps, 4 s",
   "python3 holdouts/1RB0RE_0LC0RF_1LD1LC_1RA0LD_0RD1RE_---0LB/py/levelmap.py   # ALL OK",
   "python3 holdouts/1RB0RE_0LC0RF_1LD1LC_1RA0LD_0RD1RE_---0LB/py/counter.py    # ALL OK",
   "python3 holdouts/1RB0RE_0LC0RF_1LD1LC_1RA0LD_0RD1RE_---0LB/py/closure.py 300   # 91 cases pass, 2 fail, NOT CLOSED (about 1 min)",

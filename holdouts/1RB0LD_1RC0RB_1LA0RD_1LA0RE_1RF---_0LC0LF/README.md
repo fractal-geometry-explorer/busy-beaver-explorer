@@ -64,6 +64,62 @@ rounds and never more than it gets. From round 50 on m = k - 10 in every round k
     python3 py/defect.py need 700
     g++ -O2 -DTHIRD -o toksim ../1RB0LE_0LC0RA_1LE0RD_0RB---_0LF0LD_1LA0LF/c/toksim.cpp && ./toksim 30000 10000   # 28 s
 
+## The front of the tape (27 December 2026)
+
+A round tape is `L^m x U` with `x` the defect. The front of `U` settles for good and only a short stretch near the digit
+end still changes. This section says why, and how much margin the defect has.
+
+**Digits travel through doublers.** The defect takes two visits to cross `I L` and leaves `L I`: a single digit `I` moves
+one word away from the head. A word made of `L` and `I L` (a *lane*) is therefore crossed always, whatever stands behind
+it, and a round turns the tape `L^m x w ...` (`w` a lane, followed by `L` or `I`) into `L^(m+1) x w ...`: all digits of the
+lane move one word and one new `L` appears in front. That is why the front looks frozen when it is read from the defect on.
+
+**Lean (kernel), `lean/Lane.lean`.**
+
+- `cross`, `lane_step`: the two statements above, for every lane and every tape behind it, given enough visits.
+- `lead`: as long as every defect died in its round, the tape of round k starts with at least (k + 7) / 2 words `L`, so the
+  defect of round k gets at least 2^((k + 7) / 2) visits. (Measured: m grows by exactly 1 in every round from 45 to 700.)
+- `nonhalt_of_need_lead`: the machine never halts if in every round k from 13 on `nx r <= 2^((k + 7) / 2)`, r being the
+  tape behind those words. The condition of `nonhalt_of_need` with the supply of visits made explicit.
+- `lc_mono`: from round to round the number of `L`s among the first j words never drops, for every j. So the height of a
+  position (doublers minus digits in front of it) never falls; it rises by 0, 2 or 4 per round, 4 where the defect is dead.
+
+**What still changes** (`py/front.py 700`): from the end of the lane to the last `L` there are 90 words in the median and 184
+at most (rounds 100 to 700), and this does not grow with k, while the tape itself has about 4k words.
+
+**The margin, against any tape** (`c/margin.cpp`, a search). The defect can outlive its round only if it gets down to height
+about 0. The digits below a certain height are always the regular far end `I O O O I O O O ...`, in which a defect dies after a few
+words. Call the lowest height in front of that regular part the floor. The program puts an arbitrary word P in front of the
+regular far end, gives the defect unlimited visits and follows the floor. It gives the same words as `py/defect.py` in four
+comparisons (up to 110 rounds). Largest fall of the floor found:
+
+| P | after 10 rounds | 20 | 30 | 40 | 60 | 120 |
+|---|---|---|---|---|---|---|
+| none | 28 | 10 | 1 | -18 | -44 | -103 |
+| all words of length 6 | 31 | 25 | 11 | -1 | -24 | -95 |
+| hill climbing, length 15 | 32 | 26 | 19 | 2 | -24 | -100 |
+| hill climbing, length 40 | 27 | 18 | 7 | -8 | -36 | -102 |
+
+So the worst tapes found cost about 30 heights for some 10 rounds; after 60 rounds the floor was higher than at the start in
+every case. In the real run the floor would have to fall from about k to 0.
+
+The same with periodic words up to 150 words long (`repeat`): never above 28 after 10 rounds, -40 after 60.
+
+**Why this is not a proof, and what would make it one.** The table is a search over short, periodic or hill-climbed P, not
+over all P. If the statement "after 60 rounds the floor is not lower" held for every P, the machine would never halt. Two
+parts of it can be looked at alone:
+
+1. *Every tape gains.* For a position j inside P, not yet in the block of `L`s in front, h_N(j) >= min(h_0(i), i <= j) + N - 13 for
+   N = 60 and 80 in all hill climbing on words of 100 to 250 letters. So the floor over the old part of the tape seems to rise by about 1 per
+   round, whatever P is. `lc_mono` proves only that it does not fall. The obvious case is a run of `O` behind an `L`: the first pass turns
+   its first `O` into `I`, the second turns that `I` into `L` and lifts everything behind it by 2.
+2. *New low positions are laid only in short bursts.* A hit on the regular part ends at most a few words inside it. An
+   opponent who picks how the defect arrives there in every round got 8 such hits in a row and then fell behind (beam search).
+   Without part 1 this opponent is too strong: he can hold a low position in place by sending the defect through as `x` every time.
+
+    python3 py/front.py 700                                   # 9 s
+    g++ -O2 -o margin c/margin.cpp -lgmpxx -lgmp && ./margin all 6 && ./margin climb 15 40 1 4 && ./margin repeat 2 20
+
 ## Earlier view: events at cell 22
 
 An **event** is the head in state A on cell 22 (cells from the start cell). Left of it: a binary counter, 4-cell
@@ -87,6 +143,7 @@ halting contexts `E> 1` with left `001`/`0010`/`00101` that it cannot exclude.
 ## Files
 
 - `lean/Defect.lean`, `py/defect.py`: the rounds with one defect.
+- `lean/Lane.lean`, `py/front.py`, `c/margin.cpp`: the front of the tape and the margin.
 - `py/events.py` writes `lean/Events.lean` and `c/rules.txt`; `py/mined.txt`, `py/hand.py`.
 - Batch tools in `../1RB---_1LC1RF_0LE0RD_0RB0LC_1RD0LD_0RC0RA/` (`c/evcov.c`, `py/miner.py`, `py/autoev.py`, `c/ev.c`):
   `./evcov M 3000000000 22 A c/rules.txt 0 0 D:11`.
@@ -95,6 +152,8 @@ halting contexts `E> 1` with left `001`/`0010`/`00101` that it cannot exclude.
 ## Next steps
 
 Show that a defect always dies in its round, for this machine or for `1RB0LE_0LC0RA_1LE0RD_0RB---_0LF0LD_1LA0LF`. The event rules above are no longer needed for that.
+For this machine it would be enough to show that the floor of `c/margin.cpp` is never lower after 60 rounds, for every word P
+in front of the regular far end. The first part to try is that every tape gains ("The front of the tape", part 1).
 
 ## Pages
 

@@ -11,7 +11,7 @@
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.",
   "<p>Both ends of the tape grow logarithmically. The left end is a long run of <code>10</code> (<code>A&gt;0 1 0 1 &hellip;</code>, 45 copies at step 1,036,573,954, 47 at step 1,865,455,620). The right end is a run of <code>110</code>. In between lies a word of short digits (<code>110</code>, <code>1100</code>, <code>1110</code>) in no fixed order that changes at each pass, like the digits of a counter, and decides when the head next reaches the left end. It is the same kind of machine as <a href=\"../1RB---_1LC1RF_0LE0RD_0RB0LC_1RD0LD_0RC0RA/explainer.html\">1RB---_1LC1RF_0LE0RD_0RB0LC_1RD0LD_0RC0RA</a>. The middle is a binary counter that one defect per round travels through (25 December 2026).</p>"
  ],
- "asof": "Status as of 25 December 2026.",
+ "asof": "Status as of 27 December 2026.",
  "verdict": [
   "<b>The question is open, but the whole run is decoded (25 December 2026).</b> The tape is a binary counter with doublers, the same as in <a href=\"../1RB0LE_0LC0RA_1LE0RD_0RB---_0LF0LD_1LA0LF/explainer.html\"><code>1RB0LE_0LC0RA_1LE0RD_0RB---_0LF0LD_1LA0LF</code></a>, and each round sends one defect through it. Lean proves that a tape with one defect cannot halt, so the machine never halts if every defect is gone by the end of its round. It was, in all 200,000 rounds that were run (more than 10<sup>91,869</sup> steps).",
   "<b>Earlier.</b> At every visit to cell 22 (state A) the binary counter on its left gets 1; the head then crosses a fixed word <code>1100 1010 (1001010)^a</code> and changes a counter of 3-cell digits further right, by a deeper change the more digits the left carry ran over. 31 event rules are proved in Lean for every size (44.7% of the 13.8 million events in 3&middot;10<sup>9</sup> steps). Every halt passes through <code>D&gt; 1 1</code> (from the table; Lean proves the halt from there), which never occurs in 3&middot;10<sup>9</sup> steps."
@@ -83,6 +83,24 @@
    "title": "It never halts if every defect dies in its round",
    "text": "Round 13 starts at step 133,679 with one defect. If every round from there on ends without a defect, the machine never halts. It is enough that a number read off the round's starting tape, <code>nx W</code>, is at most 1.",
    "where": "<code>nonhalt_of_clean</code>, <code>nonhalt_of_need</code>, <code>lean/Defect.lean</code>"
+  },
+  {
+   "level": "kernel",
+   "title": "Digits travel through the doublers",
+   "text": "The defect always crosses a stretch made of <code>L</code> and <code>I L</code>, whatever stands behind it, and turns each <code>I L</code> into <code>L I</code>. So a round brings such a stretch back unchanged with one more <code>L</code> in front of it.",
+   "where": "<code>cross</code>, <code>lane_step</code>, <code>lean/Lane.lean</code>"
+  },
+  {
+   "level": "kernel",
+   "title": "The front grows, and doublers never retreat",
+   "text": "As long as every defect died in its round, the tape of round k starts with at least (k + 7)/2 words <code>L</code>, so its defect gets at least 2<sup>(k+7)/2</sup> visits. It is enough for never halting that no defect needs more than that. Among the first j words the number of <code>L</code>s never drops from round to round, for every j.",
+   "where": "<code>lead</code>, <code>nonhalt_of_need_lead</code>, <code>lc_mono</code>, <code>lean/Lane.lean</code>"
+  },
+  {
+   "level": "heuristic",
+   "title": "No tape found that wears the margin down",
+   "text": "With any word in front of the regular far end and unlimited visits, the lowest height the defect works at fell by about 30 at most for some 10 rounds, and after 60 rounds it was higher than at the start in every case tried (all words up to length 6, hill climbing up to length 40). A search, not a proof; if it held for every word the machine would never halt.",
+   "where": "<code>c/margin.cpp</code>"
   },
   {
    "level": "trusted",
@@ -159,7 +177,7 @@
   {
    "level": "open",
    "title": "Does it halt from blank tape?",
-   "text": "Open. What is left is one statement: the defect of every round from 13 on is gone when its round ends (the hypothesis of <code>nonhalt_of_clean</code>). It is about the digits of a doubling counter.",
+   "text": "Open. What is left is one statement: the defect of every round from 13 on is gone when its round ends (the hypothesis of <code>nonhalt_of_clean</code>). It is about the digits of a doubling counter. It would follow if the margin of <code>c/margin.cpp</code> were never lower after 60 rounds, for every word in front of the regular far end.",
    "where": ""
   }
  ],
@@ -214,6 +232,16 @@
      "<p>Try it. Each press of <b>Next round</b> plays one whole round of the machine. <code>L</code> doubles a carry, <code>O</code> and <code>I</code> are binary digits, and the framed letter is the defect that the last round put in. The words that the round changed are underlined.</p>\n<div id=\"defdemo\" style=\"border:1px solid var(--line);border-radius:8px;padding:12px;\">\n<div style=\"display:flex;flex-wrap:wrap;gap:8px;align-items:center;\"><button type=\"button\" id=\"defnext\">Next round</button><button type=\"button\" id=\"deften\">10 rounds</button><button type=\"button\" id=\"defreset\">Back to round 13</button><span id=\"definfo\" style=\"color:var(--muted);\" aria-live=\"polite\"></span></div>\n<div id=\"deftape\" style=\"font-family:var(--mono);font-size:14px;line-height:1.9;overflow-wrap:anywhere;margin-top:10px;\"></div>\n</div>\n<script>\n(function(){\n  // one visit of A, the rules of py/defect.py; n is a BigInt\n  function visits(w,n){\n    var out=[],i=0;w=w.slice();\n    while(n>0n){\n      if(i===w.length)w.push(\"O\");\n      if(i===w.length-1&&\"x1z\".indexOf(w[i])>=0)w[i]=w[i]===\"z\"?\"O\":\"I\";\n      var t=w[i];\n      if(t===\"L\"){out.push(t);n*=2n;i++;continue;}\n      if(t===\"O\"||t===\"I\"){var v=n+(t===\"I\"?1n:0n);out.push(v&1n?\"I\":\"O\");n=v>>1n;i++;continue;}\n      var u=i+1<w.length?w[i+1]:\"O\",rest=w.slice(i+2),head=w.slice(0,i);\n      if(t===\"z\")w[i]=\"1\";\n      else if(u===\"O\")w=head.concat([\"O\",t],rest);\n      else if(t===\"x\")w=head.concat([\"L\"],visits([u===\"I\"?\"1\":\"x\"].concat(rest),u===\"I\"?1n:2n));\n      else if(u===\"L\")w=head.concat([\"x\",\"O\"],rest);\n      else{var c=rest.length?rest[0]:\"O\",r=rest.slice(1);\n        w=head.concat([\"O\",c===\"O\"?\"L\":\"I\"],c===\"O\"?visits(r,2n):c===\"I\"?visits([\"1\"].concat(r),1n):visits([\"x\"].concat(r),2n));}\n      n-=1n;\n    }\n    return out.concat(w.slice(i));\n  }\n  var start=\"LLLLLLLLLLxOIILIIOIILLOOOIOL\".split(\"\"),w,k,old=null,el=document.getElementById(\"deftape\"),info=document.getElementById(\"definfo\");\n  function next(){\n    old=w;var a=visits(w,1n);\n    while(a[a.length-1]===\"O\")a.pop();\n    if(a.slice(-2).join(\"\")===\"xI\")a.splice(-2,2,\"L\");\n    var m=0;while(a[m]===\"L\")m++;\n    w=a.slice(0,m).concat([\"x\"],a.slice(m));k++;\n  }\n  function show(){\n    el.textContent=\"\";\n    w.forEach(function(t,i){var s=document.createElement(\"span\");s.textContent=t;\n      if(t===\"x\"){s.style.cssText=\"border:1px solid var(--accent);border-radius:4px;padding:0 3px;margin:0 2px;font-weight:700;\";}\n      else if(t===\"L\")s.style.color=\"var(--muted)\";\n      if(old&&t!==\"x\"&&old[i]!==t)s.style.textDecoration=\"underline\";\n      el.appendChild(s);});\n    info.textContent=\"Round \"+k+\": \"+(w.length-1)+\" words, the defect gets 2^\"+w.indexOf(\"x\")+\" visits.\";\n  }\n  function reset(){w=start.slice();k=13;old=null;show();}\n  document.getElementById(\"defnext\").onclick=function(){if(k<400)next();show();};\n  document.getElementById(\"deften\").onclick=function(){for(var j=0;j<10&&k<400;j++)next();show();};\n  document.getElementById(\"defreset\").onclick=reset;\n  window.defDemo=function(){return k+\" \"+w.join(\"\");};\n  reset();\n})();\n</script>",
      "<p>Lean proves that one defect alone can never stop the machine. It would take a defect that survives its round and meets the next one. From round 40 or so the defect usually needs 6 visits, and it gets 2<sup>m</sup>, where m is the number of <code>L</code> in front of it.</p>",
      "<p>A fast program followed 200,000 rounds. Nobody can yet prove that it goes on like this, because where a defect dies depends on digits that look random.</p>"
+    ]
+   },
+   {
+    "id": "front",
+    "eyebrow": "New, 27 December 2026",
+    "heading": "Why the front of the tape settles",
+    "html": [
+     "<p>Press <b>10 rounds</b> above until round 60 or so and watch the words just after the flaw. Read from the flaw on, they are the same in every round, although the flaw runs over them each time (they are underlined because they have all moved by one place). The reason is a small exchange: when the flaw passes a digit <code>I</code> with an <code>L</code> behind it, the two swap places, <code>I L</code> becomes <code>L I</code>. Every single digit among the doublers moves one word to the right per round, all at the same speed, and a new <code>L</code> comes in at the left. Seen from the flaw, nothing has changed.</p>",
+     "<p>Lean proves this for every such stretch, whatever stands behind it. It also proves that the block of <code>L</code>s in front grows at least every second round. Each <code>L</code> doubles the number of pushes the flaw gets, so in round k it gets at least 2<sup>(k+7)/2</sup> pushes. The words that still change are a stretch near the digit end, about 90 words long, and it has not grown up to round 700.</p>",
+     "<p>Could an unlucky tape use up the safety margin? A search over arbitrary starting words found only short losses: about 30 units of height for some 10 rounds, and after 60 rounds the margin was larger than before in every case tried. That is not a proof for all words, so the question stays open.</p>"
     ]
    },
    {
@@ -278,7 +306,7 @@
    }
   ]
  },
- "summary": "The whole run is decoded: a binary counter with doublers through which each round sends one defect. Lean proves that one defect alone cannot halt, so the machine never halts if every defect dies in its round. It did in 200,000 rounds, more than 10^91,869 steps.",
+ "summary": "The whole run is decoded: a binary counter with doublers through which each round sends one defect. Lean proves that one defect alone cannot halt, so the machine never halts if every defect dies in its round. The front of the tape settles and grows (proved). Every defect died in time in 200,000 rounds, more than 10^91,869 steps.",
  "family": "two-ended counter, (10)^n left / 110 digits right",
  "decision": "open"
 }

@@ -83,12 +83,12 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB1LD_1RC1RE_0LA1LB_0LD1LC_1RF0RA_---0RC</p>
     <p class="stand cryptid"><b>Open: a cryptid</b><span>Its halting is thought to come down to a Collatz-like question that no known method decides (the community's label, not a result).</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.</p>
-    <p class="asof">Status as of 3 December 2026.</p>
+    <p class="asof">Status as of 27 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
-      <p><b>The question is open, and reduced to a Collatz-like map.</b> Lean proves (kernel only, <code>halts_iff</code> in <code>lean/Round.lean</code>) that the machine halts from blank tape exactly when the orbit of (8, 1) under the map <code>(3t, k) &rarr; (4t+4, k&minus;1)</code>, <code>(3t+1, k) &rarr; (4t+4, k+1)</code>, <code>(3t+2, k) &rarr; (4t+5, k+1)</code> reaches a pair (3t+2, 0). The counter k goes up on two residues of three and down on one; along 1,000,000 rounds of the orbit its least value after round 10 is 7 and it ends at 331,763. Halting would need this upward-drifting walk to come back to 0: almost surely never, but not proved.</p>
+      <p><b>The question is open, and reduced to a Collatz-like map.</b> Lean proves (kernel only, <code>halts_iff</code> in <code>lean/Round.lean</code>) that the machine halts from blank tape exactly when the orbit of (8, 1) under the map <code>(3t, k) &rarr; (4t+4, k&minus;1)</code>, <code>(3t+1, k) &rarr; (4t+4, k+1)</code>, <code>(3t+2, k) &rarr; (4t+5, k+1)</code> reaches a pair (3t+2, 0). The counter k goes up on two residues of three and down on one; a run checked in Lean shows that it is above 715,000,000 after 2,147,483,648 rounds, and that the machine makes more than 10<sup>714,734,353</sup> steps without a halt. Halting would need this upward-drifting walk to come back to 0: almost surely never, but not proved.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -144,6 +144,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>The machine halts from blank tape if and only if the orbit of (8, 1) under <code>next</code> reaches a pair (3t+2, 0).</p>
         <p class="where"><code>halts_iff</code>, <code>lean/Round.lean</code></p>
       </div>
+      <div class="card">
+        <h3>Many rounds at once, and rounds that are safe</h3>
+        <p>A run of s rounds sees only the last s base-3 digits of the growing number, and adding 3<sup>s</sup>b to the number adds 4<sup>s</sup>b to the result; so long runs can be done by halving. A round takes at most 1 off the counter and only a counter of 0 can halt, so a counter above C is good for C more rounds, during which the number keeps growing. A round takes at least about the square of the number in steps.</p>
+        <p class="where"><code>go_shift</code>, <code>fast_sound</code>, <code>go_safe</code>, <code>far_sound</code>, <code>tools/lean/TM/ResidueWalk.lean</code>; <code>orbit_go</code>, <code>round_time</code>, <code>far_steps</code>, <code>lean/Walk.lean</code></p>
+      </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
     <div class="cards">
@@ -151,6 +156,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>No halt in the first 10<sup>7</sup> steps</h3>
         <p>The same run, evaluated by compiled code.</p>
         <p class="where"><code>blank_runs_native</code>, <code>lean/Blank.lean</code></p>
+      </div>
+      <div class="card">
+        <h3>No halt in the first 2,862,483,636 rounds, nor in the first 10<sup>714,734,353</sup> steps</h3>
+        <p>2,147,483,648 rounds are evaluated by <code>native_decide</code> with compiled code loaded; the counter is then above 715,000,000 and the number has more than 891,286,000 bits, so the remaining rounds are safe by the kernel theorem. This is a bounded run and says nothing about later rounds.</p>
+        <p class="where"><code>long_walk</code>, <code>lean/WalkLong.lean</code> (<code>lean/check_long.sh</code>); 2<sup>20</sup> rounds: <code>million_rounds</code>, <code>lean/WalkMillion.lean</code></p>
       </div>
       <div class="card">
         <h3>No halt in the first 10<sup>62,300</sup> steps (checked accelerated simulator)</h3>
@@ -209,7 +219,8 @@ holdouts/1RB1LD_1RC1RE_0LA1LB_0LD1LC_1RF0RA_---0RC/lean/check.sh
 gcc -O2 -o triage tools/c/triage.c &amp;&amp; ./triage 1RB1LD_1RC1RE_0LA1LB_0LD1LC_1RF0RA_---0RC 1000000000
 PYTHONPATH=tools/py python3 holdouts/1RB1LD_1RC1RE_0LA1LB_0LD1LC_1RF0RA_---0RC/py/gen_rules.py     # regenerates lean/Rules.lean
 python3 holdouts/1RB1LD_1RC1RE_0LA1LB_0LD1LC_1RF0RA_---0RC/py/orbit.py 1e5 mins
-holdouts/1RB1LD_1RC1RE_0LA1LB_0LD1LC_1RF0RA_---0RC/lean/check_big.sh</code></pre>
+holdouts/1RB1LD_1RC1RE_0LA1LB_0LD1LC_1RF0RA_---0RC/lean/check_big.sh
+holdouts/1RB1LD_1RC1RE_0LA1LB_0LD1LC_1RF0RA_---0RC/lean/check_long.sh</code></pre>
   </section>
   <footer>
     <p>Built by <code>tools/pages/build_status.py</code> from <code>holdouts/1RB1LD_1RC1RE_0LA1LB_0LD1LC_1RF0RA_---0RC/status.json</code>; edit that file and rebuild rather than editing this page.</p>

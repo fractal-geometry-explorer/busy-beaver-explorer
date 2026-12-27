@@ -83,12 +83,13 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB0LD_1RC1RA_1LD0RB_1LE1LA_1RF0RC_---1RE</p>
     <p class="stand cryptid"><b>Open: a cryptid</b><span>Its halting is thought to come down to a Collatz-like question that no known method decides (the community's label, not a result).</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.</p>
-    <p class="asof">Status as of 3 December 2026.</p>
+    <p class="asof">Status as of 27 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
-      <p><b>The question is open, and reduced to a parity question about one fixed integer sequence.</b> Lean proves (kernel) that the machine halts from blank tape <em>if and only if</em> some epoch ends with an even number of <code>1 0</code> pairs (<code>halts_iff</code>), and (<code>native_decide</code>) that the first three epochs end odd, so a halt can come at the end of the fourth epoch at the earliest, after more than 10<sup>79,981</sup> steps; its outcome depends on the parity of a term of the sequence with an index of 39,991 digits, which nobody can compute.</p>
+      <p><b>The question is open, and reduced to a parity question about one fixed integer sequence.</b> Lean proves (kernel) that the machine halts from blank tape <em>if and only if</em> some epoch ends with an even number of <code>1 0</code> pairs (<code>halts_iff</code>), and (<code>native_decide</code>) that the first three epochs end odd, so a halt can come at the end of the fourth epoch at the earliest, after more than 10<sup>9&middot;10<sup>39,989</sup></sup> steps; its outcome depends on the parity of a term of the sequence with an index of 39,991 digits, which nobody can compute.</p>
+      <p><b>A halt is far away, and that is proved.</b> Lean shows that the fourth epoch lasts for more than 10<sup>9&middot;10<sup>39,989</sup></sup> steps without a halt (<code>no_halt_fuel</code>, <code>native_decide</code> for the start).</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -151,6 +152,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>The third epoch ends odd too</h3>
         <p>(seq 227097).K, a number of 132,845 bits, is odd, so the machine survives the third epoch; if it halts, it is at the end of epoch 4 or later.</p>
         <p class="where"><code>epoch3_odd</code>, <code>halts_late</code>, <code>lean/Epoch3.lean</code></p>
+      </div>
+      <div class="card">
+        <h3>No halt in the first 10<sup>9&middot;10<sup>39,989</sup></sup> steps: the present fuel lasts</h3>
+        <p>After three epochs the machine is in the fourth epoch, with a wall whose length has 39,991 digits. A phase costs one cell of the wall, only an almost used up supply can lead to a halt, and each round multiplies a number written on the tape by at least 3/2. So the machine makes more than 10<sup>9&middot;10<sup>39,989</sup></sup> steps before a halt is possible. The first part of the run is evaluated by <code>native_decide</code>, the rest is a kernel proof. This is a bound, not a decision: it says nothing about the end of the supply.</p>
+        <p class="where"><code>no_halt_fuel</code>, <code>lean/Fuel.lean</code>; <code>burn_steps</code>, <code>tools/lean/TM/FuelRun.lean</code></p>
       </div>
       <div class="card">
         <h3>No halt in the first 10<sup>7</sup> steps</h3>

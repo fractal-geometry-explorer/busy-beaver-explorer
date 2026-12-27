@@ -36,7 +36,8 @@ end is one long growing run, `... (01)^3 0 (01)^126 (10)^16 1 D>0` at step 2·10
 
 The generated `lean/Blank.lean` (the halting configurations, no halt in 10^4 steps by the kernel and 10^7 by
 `native_decide`); the sweep rule on lists of units (`lean/SweepRule.lean`); that a halt needs the long unit to be used
-up (`lean/Closed.lean`); and no halt in the first 9.8·10^10 steps (`lean/Bound.lean`, `native_decide`). See the
+up (`lean/Closed.lean`); no halt in the first 9.8·10^10 steps (`lean/Bound.lean`, `native_decide`); and that
+the machine follows the chain of units sweep for sweep (`lean/Chain.lean`). See the
 sections of 24 and 27 December below.
 
 ## Computed / observed
@@ -212,7 +213,7 @@ that the grouping itself survives:
 
 So, starting from a tape of this form, letters stay paired and **3 and 21 alternate for ever, as long as no r reaches
 the left end** and x does not run out. The start (step 20,520 and the snapshots after it) has this form. This is a proof about the chain,
-by hand plus a small closure; the chain itself rests on the sweep rule (since proved in Lean, see below); the step from sweeps to the chain is measured (since 27 December against the Lean rule itself over 12,000 rounds; see below).
+by hand plus a small closure; the chain itself rests on the sweep rule (since proved in Lean, see below); the step from sweeps to the chain is now proved too (`lean/Chain.lean`, 27 December; see the last section).
 
 **What is left.**
 
@@ -381,3 +382,33 @@ unit that is not a boundary. The run takes 161 s with compiled code: `lean/check
 gives the same sum after 10,000 sweeps (110,964,026).
 
 Check: `lean/check.sh` (includes `SweepBound.lean`), `lean/check_long.sh` (about 3 minutes).
+
+### The chain of units, proved sweep for sweep (Lean, 27 December 2026)
+
+`lean/Chain.lean` makes the chain of units a rule of its own and proves that the machine follows it. A state of the
+chain (`CS`) is the item at the left end, the units from left to right with the letters each has still to send to
+its left neighbour, and the letters waiting at the right end. `cstep` is one step: the leftmost letter in transit
+travels left through the units (`wave`) by the table of `py/unit_chain.py`, and a unit that has to send two letters
+keeps the second back. `cenc` writes a state as a list of units of the sweep rule.
+
+- **The marks are the letters in transit.** A unit that keeps an R back carries the mark `S`, and its right
+  neighbour is 2 longer; the long unit that keeps its P back is `S` and one longer, with the end unit 16 instead of
+  14; a merge under way is the pair `S0, w+2` (letters R and T still to come) or a mark `T` on the left neighbour
+  (only T to come). The left end is a small automaton with the five sizes 5, 9, 10, 14 and 19.
+- **`cstep_ok`**: `sweep (cenc s) = some (cenc s')` whenever `cstep s = some s'`. So one step of the chain is one
+  sweep of the proved rule, for chains of any length and units of any size. The proof follows a letter unit by unit;
+  the state of the way back says whether the next unit will keep an R back (`P3`) or not (`P6`).
+- **`halt_needs_chain_case`**: 18 sweeps after `start` the tape is the chain state `chainStart` (only boundaries,
+  nothing in transit; checked by the kernel), so if the machine halts from blank tape, the chain run from
+  `chainStart` comes to a state for which it has no rule. Lean's kernel only, no `native_decide`.
+- **Where the chain has no rule.** `cstep` leaves out what the run never meets: a unit that is 2 mod 3 reading R, a
+  merge next to a unit that has letters of its own, and the like. Run from `chainStart` with compiled code it takes
+  300,000 steps without a missing case (46,010 units at the end). `py/chain_step.py` has the same definitions in
+  Python: `python3 py/chain_step.py run 3000` compares each step with a sweep of `py/unit_rule.py`, and
+  `python3 py/chain_step.py random 100000 1` checks random states (about 30,000 of them have a case, and all agree).
+
+So the chain is no longer a measured description: it is the machine, step for step, as long as it has a case. What
+is still not proved is the pairing of letters and the alternation of 3 and 21 (a statement about the chain, proved
+by hand above under the assumption that no r reaches the left end), and that the long unit never runs out.
+
+Check: `lean/check.sh` (includes `Chain.lean`).

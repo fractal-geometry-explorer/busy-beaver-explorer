@@ -144,6 +144,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>blank_runs_native</code>, <code>lean/Blank.lean</code></p>
       </div>
       <div class="card">
+        <h3>No halt in the first 10<sup>22</sup> steps, in Lean</h3>
+        <p>The checked accelerated simulator of the shared library, in which every move and every jump is proved, runs this machine from blank tape past 10<sup>22</sup> steps without a halt, evaluated by compiled code.</p>
+        <p class="where"><code>rsim_long</code>, <code>lean/RSimLong.lean</code>, checked by <code>lean/check_big.sh</code></p>
+      </div>
+      <div class="card">
         <h3>If the walk never leaves the map, the machine never halts</h3>
         <p>From blank tape the machine is at the state (397, 8, 0, 3, Q 0 48) of the walk after 204,008 steps (these steps are evaluated by compiled code, the rest is kernel only). If a push ever leaves the tail with two extra ones and k = 5, it halts 4,869 steps later.</p>
         <p class="where"><code>not_halts_blank</code>, <code>halts_blank</code>, <code>halts_fatal</code>, <code>lean/Halt.lean</code></p>
@@ -212,6 +217,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <h2 id="h-check">Check it yourself</h2>
     <pre><code>. /etc/profile.d/lean.sh      # after scripts/setup-lean.sh
 holdouts/1RB0RE_1LC0RA_0LD0LB_1RE0LB_1RF---_0RB0RC/lean/check.sh
+holdouts/1RB0RE_1LC0RA_0LD0LB_1RE0LB_1RF---_0RB0RC/lean/check_big.sh      # 10^22 steps, about 2 minutes
 python3 holdouts/1RB0RE_1LC0RA_0LD0LB_1RE0LB_1RF---_0RB0RC/py/walk_lean.py machine
 g++ -O3 -march=native -o walkfast holdouts/1RB0RE_1LC0RA_0LD0LB_1RE0LB_1RF---_0RB0RC/c/walkfast.cpp &amp;&amp; ./walkfast A 3000000
 gcc -O2 -o triage tools/c/triage.c &amp;&amp; ./triage 1RB0RE_1LC0RA_0LD0LB_1RE0LB_1RF---_0RB0RC 1000000000

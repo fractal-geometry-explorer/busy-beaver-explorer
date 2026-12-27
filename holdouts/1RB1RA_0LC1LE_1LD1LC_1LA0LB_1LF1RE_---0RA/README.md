@@ -82,8 +82,26 @@ reaches the halting case** (`a` even, `p = 0`). Both directions; the axioms are 
 ## What is open
 
 Whether the walk ever stops. Proving that it never does would need control over the parity sequence of the iterates
-of `⌊3x/2⌋`, the kind of problem (Mahler's 3/2 problem) that is far out of reach. Next steps, if any: none that
-would decide it; the walk could be pushed to more iterations with GMP and the divide-and-conquer parity algorithm.
+of `⌊3x/2⌋`, the kind of problem (Mahler's 3/2 problem) that is far out of reach. No next step is known that would
+decide it.
+
+## Billions of rounds in Lean (27 December 2026)
+
+The middle block a is a number that every round divides by 2 and multiplies by 3, and its remainder mod 2 moves the left block p. Two
+facts about such walks (`tools/lean/TM/ResidueWalk.lean`, kernel) make a long run cheap:
+
+- **Blocks** (`go_shift`, `fast_sound`). s rounds see only the number mod 2^s; adding 2^s·b to the number adds 3^s·b to the
+  result. So 2s rounds are s rounds on the last digits, one multiplication, and s rounds again, halved down to 16.
+- **Safe rounds** (`go_safe`, `go_grow_two`). A round takes at most 1 off the counter, and only a counter of 0 can halt. So a
+  counter above C is good for C more rounds, whatever the remainders are, and the number keeps growing meanwhile.
+
+`lean/Walk.lean` links the walk to the machine (`orbit_go`) and bounds the time of a round (`round_time`: its k sweeps take at least 3k² steps, so a round from a takes at least a²/2).
+
+**Result (`long_walk`, `lean/WalkLong.lean`, `native_decide`): no halt in the first 6,441,967,288 rounds, nor in the first
+2^7,529,621,323 > 10^2,266,641,874 steps.** Of these rounds 4,294,967,296 are evaluated (about 15 minutes, `lean/check_long.sh`); the number
+then has more than 2,512,394,000 bits and the counter is above 2,147,000,000, so the others are safe. The Lean bound before was 10^49,500 steps.
+The bbchallenge wiki reports a run of 2^38 steps of the walk (https://wiki.bbchallenge.org/wiki/Antihydra), so this is not the longest computation; it is one whose result is a Lean theorem about the machine.
+`lean/check.sh` does the same for 2^20 rounds (`million_rounds`). A bounded run says nothing about later rounds.
 
 ## Pages
 
@@ -98,4 +116,5 @@ python3 holdouts/1RB1RA_0LC1LE_1LD1LC_1LA0LB_1LF1RE_---0RA/py/gen_rules.py | dif
 python3 holdouts/1RB1RA_0LC1LE_1LD1LC_1LA0LB_1LF1RE_---0RA/py/walk.py check 3e6
 python3 holdouts/1RB1RA_0LC1LE_1LD1LC_1LA0LB_1LF1RE_---0RA/py/exact.py     # the rule table and its step counts against direct simulation
 python3 holdouts/1RB1RA_0LC1LE_1LD1LC_1LA0LB_1LF1RE_---0RA/py/walk.py run 1000000
+holdouts/1RB1RA_0LC1LE_1LD1LC_1LA0LB_1LF1RE_---0RA/lean/check_long.sh     # the long run
 ```

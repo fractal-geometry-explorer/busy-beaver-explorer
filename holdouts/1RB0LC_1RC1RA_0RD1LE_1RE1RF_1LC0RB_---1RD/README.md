@@ -73,6 +73,7 @@ on the right, the bits behind a break being `e₁ e₂ …`:
 | break, then `0^j 1 0` | goes through to the left | `break_pass` |
 | from the left, second bit after the break `1` | goes through to the right | `break_right`, `break_right'` |
 | break whose run of bits ends at another break | **halts** | `breaks_touch_halts` |
+| two breaks with `(10)^k` between them, one choice of data around | **halts**, for every `k` | `any_distance_halts` |
 
 Not in Lean: a break followed by `0^j 1 1 0`, the remaining cases from the left, and the left end.
 
@@ -109,7 +110,7 @@ Observed with `c/breaks.cpp`, reproduced by `py/left_end.py` (45 s); nothing in 
   left-end counter at every one of 1,923 births. The real run (25 births in 30,000,000 round trips) has the same births as
   the shortened one, on at least the first 900 letters printed. So the shortened tape shows what the left end of the
   real machine will do later: **15,806 births without a halt**, where the real run has had 30.
-- **It repeats, with periods that double.** Bits and breaks beside the counter, by distance:
+- **It repeats, for as far as could be tested.** Bits and breaks beside the counter, by distance:
 
 | first letters | repeat every | from birth |
 |---:|---:|---:|
@@ -120,15 +121,29 @@ Observed with `c/breaks.cpp`, reproduced by `py/left_end.py` (45 s); nothing in 
 | 80 | 32 | 259 |
 | 130 | 32 | 354 |
 | 200 | 64 | 636 |
-| 250 | 64 | 888 |
+| 270 | 64 | 920 |
+| 300 | 1,088 = 64 × 17 | 986 |
+| 500 | 1,088 | 1,786 |
+| 600 | none seen up to 1,800 | |
 
 So close to the counter two breaks never meet, as far as this periodicity goes on. Further out, a break could only
 catch up with the next one by the jump over a stretch `(10)^n`. Such stretches become about half as frequent with every
 further `10` (longest seen within 800 letters: 13), while the gaps there are more than 160 bits.
 
-**What a proof would need.** The periods double without an end, and the number of different words of 48 bits keeps
-growing with the distance, so neither one period nor one finite set of words is enough; the doubling itself would have to be
-proved, by induction over the distance.
+**Two routes to a proof that are closed.**
+
+- *Induction over the distance with doubling periods.* The periods 2, 4, ..., 64 double only up to 270 letters; the next
+  one is 1,088 = 64 × 17. There is no regular step from one distance to the next to prove.
+- *"At a safe distance a break never catches the next one, whatever the data."* False at every distance. `lean/Breaks.lean`,
+  `any_distance_halts` (kernel only): for every `k` and every tape `L`, the tape `L 0 11 (1101)^k 11011 0101111111 01`, with the
+  head on the blank to its right in state `E`, halts after `162 + 20k` steps. It has two breaks with the free bits `(10)^k` between
+  them; the left one crosses the whole stretch in one visit. These tapes are not known to occur in the run from blank tape.
+
+A proof therefore has to use which data the run writes between its breaks, in particular that a stretch `(10)^n` as long as
+a gap never appears there. The number of different words of 48 bits keeps growing with the distance, so a finite set of words
+is not enough for that.
+
+*Correction:* an earlier version of this section said that the periods double without an end. Its table stopped at 250 letters.
 
 *Correction:* an earlier version counted 52,054 births on shortened tapes of four lengths. They are the same births,
 seen up to four times; the longest of these runs has 15,806.
@@ -250,7 +265,7 @@ section adds is that the unknown is a bounded correction per domain on top of an
 
 ## Further work
 
-Prove the doubling of periods at the left end (see "The left end evolves on its own"), or find data that brings two of them together (see "Data and breaks").
+Prove that the run never writes a stretch `(10)^n` as long as the gap between two breaks (see "The left end evolves on its own").
 
 ## First look
 

@@ -15,11 +15,11 @@
 using namespace std;typedef long long ll;
 static const char*M="1RB1LD_0RC1RC_1RD0RE_0LA0LF_0RF---_1RA1LA";struct Tr{signed char w,d,n;};static Tr TT[6][2];
 struct It{ll x,c;bool operator==(const It&o)const{return x==o.x&&c==o.c;}};typedef vector<It> Z;
-static vector<unsigned char> T(1<<21);ll simst=0,sims=0;
+static vector<unsigned char> T(1<<21);ll simst=0,sims=0,reach=0; /* reach: cells of the zone the last simulation read */
 int sim(const Z&z,ll n,Z&o,ll&n2){sims++;size_t len=0;for(auto&i:z)len+=(i.x+1)*i.c;if(len*3+n*12+4000>T.size())return 3;const int lo0=2000;fill(T.begin(),T.begin()+lo0+len+n*7+2000+len*2,0);int p=lo0;for(auto&i:z)for(ll k=0;k<i.c;k++){for(ll j=0;j<i.x;j++)T[p++]=1;T[p++]=0;}
  p-=3; /* the last 110 belongs to the body */ for(ll i=0;i<n;i++){T[p++]=1;T[p++]=1;T[p++]=0;}T[p++]=0;T[p++]=1;int hi=p,lo=lo0,s=0;
- for(ll k=0;k<400000000;k++){const Tr&t=TT[s][T[p]];if(t.n<0){simst+=k;return 1;}T[p]=t.w;p+=t.d;s=t.n;if(p<lo){lo=p;if(p<10)return 2;}
-  if(p>hi){hi=p;if((size_t)hi+10>T.size())return 3;if(s==0&&T[p-1]==1&&T[p-2]==0){int e=p-2,u=0;while(e-3>=lo&&!T[e-1]&&T[e-2]&&T[e-3])e-=3,u++;if(u>=8){simst+=k;o.clear();int a=lo;while(a<e&&!T[a])a++;ll r=0;auto add=[&](ll x){if(o.size()&&o.back().x==x)o.back().c++;else o.push_back({x,1});};for(int i=a;i<e;i++){if(T[i])r++;else{add(r);r=0;}}add(r+2);n2=u;return 0;}}}}
+ for(ll k=0;k<400000000;k++){const Tr&t=TT[s][T[p]];if(t.n<0){simst+=k;reach=lo0+(ll)len-lo;return 1;}T[p]=t.w;p+=t.d;s=t.n;if(p<lo){lo=p;if(p<10)return 2;}
+  if(p>hi){hi=p;if((size_t)hi+10>T.size())return 3;if(s==0&&T[p-1]==1&&T[p-2]==0){int e=p-2,u=0;while(e-3>=lo&&!T[e-1]&&T[e-2]&&T[e-3])e-=3,u++;if(u>=8){simst+=k;reach=lo0+(ll)len-lo;o.clear();int a=lo;while(a<e&&!T[a])a++;ll r=0;auto add=[&](ll x){if(o.size()&&o.back().x==x)o.back().c++;else o.push_back({x,1});};for(int i=a;i<e;i++){if(T[i])r++;else{add(r);r=0;}}add(r+2);n2=u;return 0;}}}}
  return 2;}
 struct Res{int e;Z o;ll n2;struct V{int kind,idx;ll base,step;vector<ll> dx,dc;ll dn;};vector<V> v;};
 struct KH{size_t operator()(const string&s)const{return hash<string>()(s);}};unordered_map<string,Res> cache;unordered_map<string,int> modk;ll hits=0,miss=0,maxm=8;

@@ -22,8 +22,8 @@
   "outlook": "unlikely",
   "route": "model",
   "target": "word",
-  "model": "The run is a list of breaks in inert data. A halt needs two breaks to touch. Beside the left end, where breaks are born, everything repeats with periods 2, 4, ..., 64 births (15,806 births seen on a shortened tape); further out a break would have to jump over a stretch (10)^n as long as the gap (over 160 bits), and such stretches halve in frequency with every further 10.",
-  "proof": "The rules at a break and the halt by touching are in Lean. Missing: the doubling of the periods at the left end, by induction over the distance; no single period and no finite set of words is enough.",
+  "model": "The run is a list of breaks in inert data. A halt needs two breaks to touch. Beside the left end, where breaks are born, everything seen repeats, with periods 2, 4, ..., 64 and then 1,088 births (15,806 births seen on a shortened tape); further out a break would have to jump over a stretch (10)^n as long as the gap (over 160 bits), and such stretches halve in frequency with every further 10.",
+  "proof": "The rules at a break and the halt by touching are in Lean. Two routes are closed: the periods at the left end do not keep doubling (64 is followed by 1,088), and at every distance some data makes two breaks meet (any_distance_halts, in Lean). Missing: that the run never writes a stretch (10)^n as long as a gap.",
   "basis": "README, 'Data and breaks' and 'The left end evolves on its own'; lean/Breaks.lean; c/breaks.cpp; py/left_end.py",
   "confidence": "low"
  },
@@ -89,6 +89,12 @@
    "where": "<code>breaks_touch_halts</code>, <code>lean/Breaks.lean</code>"
   },
   {
+   "level": "kernel",
+   "title": "At every distance, some data makes two breaks meet",
+   "text": "For every k and every tape L, the tape L 0 11 (1101)<sup>k</sup> 11011 0101111111 01, with the head on the blank to its right in state E, halts after 162 + 20k steps. It has two breaks with the free bits (10)<sup>k</sup> between them. So distance alone cannot exclude a halt; a proof has to use the data that the run writes. These tapes are not known to occur in the run from blank tape.",
+   "where": "<code>lean/Breaks.lean</code>, <code>any_distance_halts</code>"
+  },
+  {
    "level": "trusted",
    "title": "The run is a run of its breaks; no halt in 3&middot;10<sup>8</sup> round trips",
    "text": "<code>c/breaks.cpp</code> simulates only the breaks and skips the inert data. It agrees with the plain table on the whole tape at each of 6,000 round trips, and runs 3&middot;10<sup>8</sup> round trips without a halt: 1.2&middot;10<sup>9</sup> cells, 30 births at the left end, 27 breaks. That is nine times as many cells as the run of 2.67&middot;10<sup>15</sup> steps reached.",
@@ -96,8 +102,8 @@
   },
   {
    "level": "heuristic",
-   "title": "The left end repeats, with periods that double; 15,806 births without a halt",
-   "text": "New breaks appear beside the left-end counter, 3 to 22 bits from older ones. On a tape kept short by cutting it at the right, the left end behaves as in the real run (all 25 births compared agree) and does not depend on the data written in at the right (three random choices, 1,923 births, first 762 letters the same). The first 20, 40, 54, 60, 80 and 200 letters beside the counter repeat every 2, 4, 8, 16, 32 and 64 births. Observed, not proved.",
+   "title": "The left end repeats, with periods 2 to 64 and then 1,088; 15,806 births without a halt",
+   "text": "New breaks appear beside the left-end counter, 3 to 22 bits from older ones. On a tape kept short by cutting it at the right, the left end behaves as in the real run (all 25 births compared agree) and does not depend on the data written in at the right (three random choices, 1,923 births, first 762 letters the same). The first 20, 40, 54, 60, 80 and 200 letters beside the counter repeat every 2, 4, 8, 16, 32 and 64 births. The next period is 1,088 = 64 &times; 17, from 300 to 500 letters; an earlier version said that the periods keep doubling, which is wrong. Observed, not proved.",
    "where": "<code>py/left_end.py</code>, <code>c/breaks.cpp</code> modes 3 and 4"
   },
   {
@@ -151,7 +157,7 @@
   {
    "level": "open",
    "title": "Does it halt from blank tape?",
-   "text": "Not known. A halt needs two breaks to come together. Next step: prove by induction over the distance that the periods at the left end keep doubling.",
+   "text": "Not known. A halt needs two breaks to come together. Next step: prove that the run never writes a stretch (10)<sup>n</sup> as long as the gap between two breaks.",
    "where": "README.md, Further work"
   }
  ],

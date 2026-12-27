@@ -192,17 +192,17 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
 <div class="wrap">
 <header class="hero">
   <p class="crumb"><a href="../index.html">Busy Beaver Explorer</a> / holdouts / 1RB1RA_0LC1LE_1LD1LC_1LA0LB_1LF1RE_---0RA / explained</p>
-  <span class="eyebrow">A 6-state Busy Beaver machine · Status as of 3 December 2026.</span>
+  <span class="eyebrow">A 6-state Busy Beaver machine · Status as of 27 December 2026.</span>
   <h1>Antihydra: a Turing machine that is secretly a coin-flipping walk</h1>
   <p class="machine-id">1RB1RA_0LC1LE_1LD1LC_1LA0LB_1LF1RE_---0RA</p>
   <p class="stand cryptid"><b>Open: a cryptid</b><span>Its halting is thought to come down to a Collatz-like question that no known method decides (the community's label, not a result).</span></p>
-  <div class="col"><p class="lede">Nobody knows whether it halts. Lean proves that this machine halts exactly when a simple walk on numbers does: a number is multiplied by 3/2 again and again, and a counter goes up 2 for every even result and down 1 for every odd one. The machine halts only if the counter ever drops below zero. It has climbed past 500,000 and keeps climbing, but nobody can prove it never comes back.</p></div>
+  <div class="col"><p class="lede">Nobody knows whether it halts. Lean proves that this machine halts exactly when a simple walk on numbers does: a number is multiplied by 3/2 again and again, and a counter goes up 2 for every even result and down 1 for every odd one. The machine halts only if the counter ever drops below zero. It has climbed past two billion and keeps climbing, but nobody can prove it never comes back.</p></div>
   <div class="facts">
     <div class="fact"><span class="ev c">Computed</span><b>1.60&middot;10<sup>203,416</sup> steps</b><span class="small">No halt (region-memo accelerator); the deepest run in the ledger below.</span></div>
-    <div class="fact"><span class="ev n">native_decide</span><b>10<sup>49,500</sup> steps</b><span class="small">No halt, proved in Lean by the checked accelerated simulator (compiled evaluation).</span></div>
+    <div class="fact"><span class="ev n">native_decide</span><b>10<sup>2,266,641,874</sup> steps</b><span class="small">No halt, checked in Lean: 4,294,967,296 rounds of the walk, and as many more as the counter allows (compiled evaluation).</span></div>
+    <div class="fact"><span class="ev n">native_decide</span><b>2 billion</b><span class="small">The counter is above this after 4,294,967,296 steps of the walk.</span></div>
     <div class="fact"><span class="ev k">Kernel</span><b>halts ⇔ walk stops</b><span class="small">Proved in Lean for the whole run, both directions.</span></div>
-    <div class="fact"><span class="ev c">Computed</span><b>10<sup>6</sup> walk steps</b><span class="small">No stop; the counter ends near 500,000.</span></div>
-    <div class="fact"><span class="ev h">Heuristic</span><b>≈ 0.618<sup>500000</sup></b><span class="small">The chance a fair ±walk like this ever comes back down.</span></div>
+    <div class="fact"><span class="ev h">Heuristic</span><b>≈ 0.618<sup>2,147,000,000</sup></b><span class="small">The chance a fair ±walk like this ever comes back down.</span></div>
   </div>
   <div class="else" aria-label="Other proofs and outside reports">
     <div class="proof wide"><strong>Independently formalized here and in DeepMind cryptids</strong>Both this repository and DeepMind's cryptids repository prove in Lean that the machine halts from blank tape if and only if an explicit map on a few numbers reaches its halting case. The two proofs were written separately, with different variables and file layouts: theirs is <a href="https://github.com/google-deepmind/cryptids/blob/b4d84c3/BusyBeaver/BB6/Accelerations/FixedArityReduction/M_1RB1RA_0LC1LE_1LD1LC_1LA0LB_1LF1RE_HHH0RA.lean">M_1RB1RA_0LC1LE_1LD1LC_1LA0LB_1LF1RE_HHH0RA.lean</a> in <a href="https://github.com/google-deepmind/cryptids">google-deepmind/cryptids</a> (commit <code>b4d84c3</code>, 13 December 2026). We built it with Lean v4.35.0-rc4 on 2026-12-24 (<code>BusyBeaver.M_1RB1RA_0LC1LE_1LD1LC_1LA0LB_1LF1RE_HHH0RA.isHalt_iff_acceleration</code>); it rests only on the axioms propext, Classical.choice, Quot.sound, and its transition table was checked against this machine.<details class="detail"><summary>Their description of the file</summary>
@@ -234,7 +234,7 @@ Start: P(0, 3, 1), reached after 11 raw TM steps</pre>
     <div><span class="ev h">Heuristic</span> evidence and estimates</div>
     <div><span class="ev o">Open</span> not known</div>
   </div>
-  <nav class="toc" aria-label="Sections"><a href="#machine">The machine</a><a href="#run">Watch it run</a><a href="#glance">The run at a glance</a><a href="#blocks">Three blocks of ones and a sweeping head</a><a href="#walk">A number times 3/2, and a counter that flips coins</a><a href="#rules">Exact tapes, exact step counts</a><a href="#ledger">What is known</a><a href="#check">Check it</a></nav>
+  <nav class="toc" aria-label="Sections"><a href="#machine">The machine</a><a href="#run">Watch it run</a><a href="#glance">The run at a glance</a><a href="#blocks">Three blocks of ones and a sweeping head</a><a href="#walk">A number times 3/2, and a counter that flips coins</a><a href="#blocks-of-rounds">Billions of rounds, from the last digits</a><a href="#rules">Exact tapes, exact step counts</a><a href="#ledger">What is known</a><a href="#check">Check it</a></nav>
 </header>
 <section id="machine">
   <span class="eyebrow">The machine</span>
@@ -356,6 +356,13 @@ Start: P(0, 3, 1), reached after 11 raw TM steps</pre>
 })();
 </script>
 </section>
+<section id="blocks-of-rounds">
+  <span class="eyebrow">27 December 2026</span>
+  <h2>Billions of rounds, from the last digits</h2>
+<p>One round looks only at the last digit of the number, written in base 2. So a hundred rounds look only at the last hundred digits, and the rest of the number just gets multiplied along. A long run can be cut in half again and again: do the first half on the last digits, multiply the rest once, and do the second half.</p>
+<p>Lean proves this shortcut and uses it to follow the walk for 4,294,967,296 rounds in about 15 minutes. The number then has more than 2,512,394,000 binary digits, and the counter stands above 2,147,000,000.</p>
+<p>Such a counter is worth something: each round lowers it by at most 1, and only a counter of 0 can stop the machine. So the next 2,147,000,000 rounds are safe whatever their digits are. Together this gives more than 10<sup>2,266,641,874</sup> steps without a halt. It is still a bounded run, and the question for all later rounds stays open.</p>
+</section>
 <section id="rules">
   <span class="eyebrow">The recursion, rule by rule</span>
   <h2>Exact tapes, exact step counts</h2>
@@ -366,7 +373,7 @@ Start: P(0, 3, 1), reached after 11 raw TM steps</pre>
 <section id="ledger">
   <span class="eyebrow">What is known</span>
   <h2>Every result, by what it rests on</h2>
-  <div class="col"><p>Status as of 3 December 2026. The same list as the <a href="proof-status.html">proof-status page</a>, built from the same file.</p></div>
+  <div class="col"><p>Status as of 27 December 2026. The same list as the <a href="proof-status.html">proof-status page</a>, built from the same file.</p></div>
   <div class="lfilter" role="group" aria-label="Filter by evidence level">
     <button type="button" data-f="all" aria-pressed="true">All</button>
     <button type="button" data-f="kernel" aria-pressed="false">Kernel</button>
@@ -380,6 +387,8 @@ Start: P(0, 3, 1), reached after 11 raw TM steps</pre>
     <div class="litem" data-level="kernel"><div><span class="ev k">Kernel</span><div class="w"><code>blank_to_Q</code>, <code>nxt_sound</code>, <code>nxt_halt</code>, <code>orbit_reached</code>, <code>halts_iff</code>, <code>lean/Macro.lean</code></div></div><div><b>Halting is equivalent to the Antihydra walk</b><p>After 62 steps from blank tape the run is at <code>Q 2 7 2</code>. With <code>nxt (p, a)</code> = (p + 2, 3k + 4) for a = 2k + 1, (p − 1, 3k + 2) for a = 2k and p ≥ 1, and no successor for a even and p = 0: the machine halts from blank tape if and only if the orbit of (2, 7) under <code>nxt</code> stops. Both directions: a stop gives a halting run; an orbit that never stops gives runs of every length.</p></div></div>
     <div class="litem" data-level="kernel"><div><span class="ev k">Kernel</span><div class="w"><code>blank_runs_kernel</code>, <code>lean/Blank.lean</code></div></div><div><b>No halt in the first 10,000 steps</b><p>The list simulator of the shared library, proved to agree with the machine's semantics, runs 10,000 steps from blank tape without a halt, evaluated by Lean's kernel.</p></div></div>
     <div class="litem" data-level="native"><div><span class="ev n">native_decide</span><div class="w"><code>blank_runs_native</code>, <code>lean/Blank.lean</code></div></div><div><b>No halt in the first 10<sup>7</sup> steps</b><p>The same run, evaluated by compiled code.</p></div></div>
+    <div class="litem" data-level="kernel"><div><span class="ev k">Kernel</span><div class="w"><code>go_shift</code>, <code>fast_sound</code>, <code>go_safe</code>, <code>far_sound</code>, <code>tools/lean/TM/ResidueWalk.lean</code>; <code>orbit_go</code>, <code>round_time</code>, <code>far_steps</code>, <code>lean/Walk.lean</code></div></div><div><b>Many rounds at once, and rounds that are safe</b><p>A run of s rounds sees only the last s base-2 digits of the growing number, and adding 2<sup>s</sup>b to the number adds 3<sup>s</sup>b to the result; so long runs can be done by halving. A round takes at most 1 off the counter and only a counter of 0 can halt, so a counter above C is good for C more rounds, during which the number keeps growing. A round takes at least about the square of the number in steps.</p></div></div>
+    <div class="litem" data-level="native"><div><span class="ev n">native_decide</span><div class="w"><code>long_walk</code>, <code>lean/WalkLong.lean</code> (<code>lean/check_long.sh</code>); 2<sup>20</sup> rounds: <code>million_rounds</code>, <code>lean/WalkMillion.lean</code></div></div><div><b>No halt in the first 6,441,967,288 rounds, nor in the first 10<sup>2,266,641,874</sup> steps</b><p>4,294,967,296 rounds are evaluated by <code>native_decide</code> with compiled code loaded; the counter is then above 2,147,000,000 and the number has more than 2,512,394,000 bits, so the remaining rounds are safe by the kernel theorem. This is a bounded run and says nothing about later rounds. The bbchallenge wiki reports a longer computed run of the walk, 2<sup>38</sup> steps; this one is a Lean theorem about the machine.</p></div></div>
     <div class="litem" data-level="native"><div><span class="ev n">native_decide</span><div class="w"><code>rsim_long</code>, <code>lean/RSimLong.lean</code> (<code>lean/check_big.sh</code>)</div></div><div><b>No halt in the first 10<sup>49,500</sup> steps (checked accelerated simulator)</b><p>The accelerated simulator of <code>tools/lean/TM/RSim.lean</code>, in which every move is proved (runs of a word, crossing rules checked by a run of the machine, and jumps over many periods, each checked by running one period symbolically with the counts as linear forms), runs from blank tape past 10<sup>49,500</sup> steps without a halt. The theorem is <code>run_ok</code>: if the run accounts for N steps, the machine makes N steps from blank tape. Evaluated by <code>native_decide</code> with compiled code loaded (<code>lean/check_big.sh</code>). This is a bounded run and says nothing about later steps.</p></div></div>
     <div class="litem" data-level="trusted"><div><span class="ev c">Computed</span><div class="w"><code>holdouts/triage.json</code></div></div><div><b>No halt in the first 10<sup>9</sup> steps</b><p>The C simulator <code>tools/c/triage.c</code> runs 10<sup>9</sup> steps without a halt; at the end 44,299 cells have been visited and 44,296 of them hold a 1.</p></div></div>
     <div class="litem" data-level="trusted"><div><span class="ev c">Computed</span><div class="w"><code>py/walk.py run 1000000</code>, <code>py/walk.py check 3e6</code></div></div><div><b>The walk does not stop in its first 10<sup>6</sup> steps</b><p>Python big integers iterate <code>nxt</code> from (2, 7) a million times: p never falls below 2 and ends at 498,505 (a then has 584,967 bits). The first 12 points agree with a direct simulation of the machine, cell for cell, at the step counts the Lean rules give (step 62, 173, 423, …, 1,405,109).</p></div></div>
@@ -395,7 +404,8 @@ Start: P(0, 3, 1), reached after 11 raw TM steps</pre>
 holdouts/1RB1RA_0LC1LE_1LD1LC_1LA0LB_1LF1RE_---0RA/lean/check.sh
 python3 holdouts/1RB1RA_0LC1LE_1LD1LC_1LA0LB_1LF1RE_---0RA/py/gen_rules.py | diff - holdouts/1RB1RA_0LC1LE_1LD1LC_1LA0LB_1LF1RE_---0RA/lean/Rules.lean
 python3 holdouts/1RB1RA_0LC1LE_1LD1LC_1LA0LB_1LF1RE_---0RA/py/walk.py check 3e6 &amp;&amp; python3 holdouts/1RB1RA_0LC1LE_1LD1LC_1LA0LB_1LF1RE_---0RA/py/walk.py run 1000000
-holdouts/1RB1RA_0LC1LE_1LD1LC_1LA0LB_1LF1RE_---0RA/lean/check_big.sh</code></pre>
+holdouts/1RB1RA_0LC1LE_1LD1LC_1LA0LB_1LF1RE_---0RA/lean/check_big.sh
+holdouts/1RB1RA_0LC1LE_1LD1LC_1LA0LB_1LF1RE_---0RA/lean/check_long.sh</code></pre>
 </section>
 <footer class="foot">
   <p>Built by <code>tools/pages/build_explainer.py</code> from <code>holdouts/1RB1RA_0LC1LE_1LD1LC_1LA0LB_1LF1RE_---0RA/status.json</code>; edit that file and rebuild rather than editing this page.</p>

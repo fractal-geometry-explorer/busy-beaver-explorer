@@ -317,11 +317,26 @@ them is applied to the whole stretch.
 - *A second period.* From cycle 19,148 to 53,052 the merges repeat every **8,476 cycles**. Each round has five merges and adds the same block of 596 digits, whose lives go up by 8,476 from
   block to block. This continues until a digit left from before that time runs out. The program finds such periods itself and can do many rounds at once.
 - *One merge of the second kind can slow everything behind it.* In the one that ended at cycle 10,672 the digits behind it moved up nine places, so their lives became 4^9 times longer.
-- *How far.* 43 merges, to cycle 76,515, with 5,438 digits, in about 45 minutes. At the next merge the unknown bits decide (two of three small tapes differ), so from there on the program would only follow a possible tape.
+- *How far.* 43 merges, to cycle 76,515, with 5,438 digits, in about 45 minutes. At the next merge the unknown bits decide (two of three small tapes differ), so from there on the program would only follow a possible tape. The exact program below settles that merge.
 
 The run does not go beyond the 5.6·10^24 cycles of the left end alone, because new digits near the right end live only about 3,900 cycles, so merges there keep coming and each takes about a minute.
-Its use is the structure: a period of 14 cycles inside a period of 8,476 cycles. A proof could state each period as one rule. Still missing: the last bits of a digit depend on remainders mod 3
-as well as on powers of 2, so exact rules must keep both, and the rounds that follow an older digit running out are not classified.
+Its use is the structure: a period of 14 cycles inside a period of 8,476 cycles. A proof could state each period as one rule.
+
+**The same tape with exact lengths** (`c/wall.cpp`, `py/exact_merges.py`). Every run is now a whole number of full size (up to 12,000 bits), and every merge is run on the whole tape. The C++ program
+asks for the rule of each exact sweep, which is derived from the machine as before. In 3,000 single sweeps, and at the ends of merges 5 to 10, every length equals that of the older, slower program.
+
+- *How far.* 48 merges, to cycle 85,015, with 6,040 digits, in about an hour (`run`, `log`). There is no halt. Up to cycle 76,515 all 43 merges end at the same cycles as in `timers.py`.
+  The next one ends at cycle 80,066; `timers.py` had 80,067 there and had marked it as unsure.
+- *The period of 8,476 cycles comes back.* An older digit runs out at 58,365 and breaks it. One more full round runs from 61,964 to 70,440, until the next old digit runs out at 76,477. After that no
+  full round has been seen up to 85,015: a row of digits only 56 cycles apart now runs out.
+- *A simple rule for one kind of merge* (`maps`). Let a digit run out at cycle d with a run of 1 mod 4. Then every digit behind it that would run out at cycle t now runs out at **d + 4(t - d)**, and everything
+  in front stays. This held in all 21 such merges after the first, for all digits behind (up to 4,633), to within 10^-9 of the time.
+- *The other merges.* In the other 26 merges the digit had a run of 3 mod 4 (18) or was born since the last merge (8). There the times also change to c + 4^s (t - c), but c and s change along the tape:
+  they are fixed on an evenly spaced stretch and change at irregular digits. The five merges of the period do this in the same way in every round.
+- *The tape is short to write down* (`stretches`). At cycle 80,066, 46 evenly spaced stretches hold 5,543 of 5,687 digits. In a stretch with spacing p, the run of digit i+1 is exactly
+  4 times the run of digit i, plus p·4^i, minus 15,250,103.
+
+Still missing: which s and c an irregular digit gives in the second kind of merge. With that rule the whole tape could be followed as a few dozen stretches instead of thousands of digits.
 
 **Rough odds.** If the gap c − 16a at the left end were spread evenly, each further merge at n cycles would hit 11 with chance about 1/(64n), so about 10^-26 is left after 5.6·10^24 cycles.
 

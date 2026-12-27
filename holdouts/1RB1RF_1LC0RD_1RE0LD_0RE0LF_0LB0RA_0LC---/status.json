@@ -10,21 +10,21 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. It has a twin, which differs only in what A does on a 1. This page lists what is established, sorted by what each result rests on; the counter at its left end is understood, the work zone that drives it is not."
  ],
- "asof": "Status as of 25 December 2026.",
+ "asof": "Status as of 27 December 2026.",
  "verdict": [
-  "<b>The question is open.</b> It halts only when F reads a 1, which has not happened in 10<sup>100</sup> steps (proved in Lean by compiled evaluation). The tape holds a binary counter at the left end, a second binary counter in the middle whose overflow increments it, and a tail at the right that the middle counter reads at every count. Lean proves the increment of the left counter, the reset, carry and settle rules of the middle one, and what one read does to the tail: the tail is a base-3 counter written in 3-cell digits, and a read adds one to it. Lean also proves that every read of a tail of digits and markers <code>0101</code> ends, and that a carry reaching a row of k markers passes on as 2^(k-1) increments of the digits beyond. Not proved: that every count makes exactly one such read, and, for the overflows that meet a one, what the read they start does to the tail (Lean has what an overflow does at the left end). A halt could only come from these."
+  "<b>The question is open.</b> It halts only when F reads a 1, which has not happened in 10<sup>1000</sup> steps (proved in Lean by compiled evaluation). The tape holds a binary counter at the left end, a second binary counter in the middle whose overflow increments it, and a tail at the right that the middle counter reads at every count. Lean proves the increment of the left counter, the reset, carry and settle rules of the middle one, and what one read does to the tail: the tail is a base-3 counter written in 3-cell digits, and a read adds one to it. Lean also proves that every read of a tail of digits and markers <code>0101</code> ends, and that a carry reaching a row of k markers passes on as 2^(k-1) increments of the digits beyond. Not proved: that every count makes exactly one such read, and, for the overflows that meet a one, what the read they start does to the tail (Lean has what an overflow does at the left end). A halt could only come from these."
  ],
  "halting_odds": {
-  "asof": "25 December 2026",
+  "asof": "27 December 2026",
   "log10_p_ever": null,
-  "p_ever": "about 0 (heuristic, not proved)",
+  "p_ever": "below 10^-500 (heuristic, not proved)",
   "p_hunt": "negligible",
   "outlook": "unlikely",
   "route": "proof",
   "target": "unknown",
-  "model": "Rounds of a word and a stack of tokens. A halt needs a visit that empties the stack on a word 011; that word comes at most about once a round, and the room of the stack there grows with the round (at least 2^250 visits in rounds 150 to 183). Of random starting stacks a few percent halt, nearly all in the first 20 rounds.",
-  "proof": "The lower part of the stack and the end of each word follow proved rules, but no rule is known for the upper part, and some other stacks do halt, so a proof needs an invariant of the stacks this run makes.",
-  "basis": "status claims 'What a halt needs', 'The run, round by round' and 'A halt would have come early'; same structure as its twin 1RB1RD_1LC0RD_1RE0LD_0RE0LF_0LB0RA_0LC---.",
+  "model": "Rounds of a word and a stack of tokens. A halt needs a visit that empties the stack on a word 011, which comes at most once a round. For that a row of multiplier tokens about as long as the round number must lie inside the stack; such rows get rarer by a factor of about 3.4 per token (longest seen: 7, in 1,000 rounds).",
+  "proof": "The stack is regular (one block that grows by a digit every second round, blocks that stay, one long row on top), but the short rows inside it depend on the visits left over at the end of a round, which look random; a proof would have to exclude a coincidence that gets exponentially rarer.",
+  "basis": "status claims 'What a halt needs', 'The stack at the words 011, to round 1,000' and 'What a halt would take now'; same structure as its twin 1RB1RD_1LC0RD_1RE0LD_0RE0LF_0LB0RA_0LC---.",
   "confidence": "medium"
  },
  "claims": [
@@ -107,6 +107,12 @@
    "where": "<code>halts_from</code>, <code>lean/Units.lean</code>"
   },
   {
+   "level": "kernel",
+   "title": "A run on whole blocks",
+   "text": "The stack is kept as blocks: a block of L digits is one number, and <code>n</code> visits to it are one addition, with the carries passed on to the block below (<code>dgs_vn</code>). A long row of <code>d</code> over a digit 0 is followed on two numbers, its length and the visits it has passed on, even through the visits the stack cannot take (<code>dip</code>, <code>phase_sound</code>). The program built from these rules is proved right for any stack (<code>followB_sound</code>). By the kernel alone it gives no halt in 10<sup>15</sup> steps.",
+   "where": "<code>tools/lean/TM/MultiplierBlocks.lean</code>; <code>blocks_kernel</code>, <code>lean/Blocks.lean</code>"
+  },
+  {
    "level": "native",
    "title": "No halt in the first 10<sup>7</sup> steps",
    "text": "The same run, evaluated by compiled code.",
@@ -114,9 +120,9 @@
   },
   {
    "level": "native",
-   "title": "No halt in the first 10<sup>100</sup> steps",
-   "text": "The proved program above, evaluated by compiled code (<code>native_decide</code>), about a minute. 10<sup>50</sup> steps are part of the ordinary check.",
-   "where": "<code>runs_deep</code>, <code>lean/JumpDeep.lean</code>, <code>lean/check_deep.sh</code>; <code>runs_native</code>, <code>lean/Jump.lean</code>"
+   "title": "No halt in the first 10<sup>1000</sup> steps",
+   "text": "The program on blocks, evaluated by compiled code (<code>native_decide</code>), one to two minutes. 10<sup>200</sup> steps are part of the ordinary check.",
+   "where": "<code>runs_deep</code>, <code>lean/JumpDeep.lean</code>, <code>lean/check_deep.sh</code>; <code>blocks_native</code>, <code>lean/Blocks.lean</code>"
   },
   {
    "level": "trusted",
@@ -185,6 +191,12 @@
    "where": "<code>ngramcps MACHINE N [-H 1 | -U] -m 30000000</code>"
   },
   {
+   "level": "trusted",
+   "title": "The stack at the words 011, to round 1,000",
+   "text": "Followed on blocks to round 1,000 (step 2<sup>1797</sup>, no halt), at the 610 words that begin <code>011</code>, at most one in a round. The stack there is one block of one digit, then one long block of digits, then blocks separated by short rows of <code>d</code>. In every round r from 200 on the long block has (r + 41)/2 digits, rounded up. The blocks after it stay once they are written: in the median 94% of all blocks are the same again two rounds later, and new ones are added on top. Rows of <code>d</code> inside the stack are short: from round 50 on the longest one had 1, 2, 3, ... tokens 364, 151, 44, 21, 5 and 3 times, never more than 6. So the stack has much room: from round 200 on for at least 2<sup>1.5 r</sup> visits in round r, least 2<sup>351</sup> (round 205), and at least 2<sup>639</sup>, 2<sup>1060</sup> and 2<sup>1362</sup> in rounds 400-599, 600-799 and 800-999.",
+   "where": "<code>holdouts/1RB1RD_1LC0RD_1RE0LD_0RE0LF_0LB0RA_0LC---/py/block_rounds.py</code>, <code>holdouts/1RB1RD_1LC0RD_1RE0LD_0RE0LF_0LB0RA_0LC---/lean/BlockRounds.lean</code>"
+  },
+  {
    "level": "heuristic",
    "title": "Growth shape: exp/fixed",
    "text": "Left of the start, the visited part of the tape stopped growing in the second half of the run (bounded so far, or growing so slowly that no record fell in the last half). Right of the start it grows like the logarithm of the step count: each new cell costs a roughly constant factor more time, the signature of a <em>counter</em> or of a Collatz-like map whose values are written on the tape (fitted exponent 0.046).",
@@ -213,6 +225,12 @@
    "title": "A halt would have come early",
    "text": "Of 288 random starting stacks of 6 to 16 tokens that take a visit, 7 lead to a halt within 60 rounds, most of them in the first ten and one after round 19. The run from blank tape has passed 183 rounds, and its margin at the only dangerous moments grows with the round. That makes a halt very unlikely, but it is not a proof.",
    "where": "<code>holdouts/1RB1RD_1LC0RD_1RE0LD_0RE0LF_0LB0RA_0LC---/py/rounds.py</code>, <code>holdouts/1RB1RD_1LC0RD_1RE0LD_0RE0LF_0LB0RA_0LC---/lean/Rounds.lean</code>"
+  },
+  {
+   "level": "heuristic",
+   "title": "What a halt would take now",
+   "text": "One visit empties the stack at a word <code>011</code> only if a row of <code>d</code> about as long as the number of the round lies inside it, because each <code>d</code> multiplies the visits by about 2 + √2 = 3.41 and each digit halves them. The measured rows inside the stack get rarer by about that same factor of 3.4 with every token. If that goes on, a halt after round 1,000 has a chance below 10<sup>-500</sup>. The factor is what one expects if the visits left over when a stack is emptied behave like a random number; nothing is proved about that, and it is why a proof that the machine never halts is not in sight this way.",
+   "where": "<code>holdouts/1RB1RD_1LC0RD_1RE0LD_0RE0LF_0LB0RA_0LC---/py/block_rounds.py</code>"
   },
   {
    "level": "open",
@@ -244,10 +262,11 @@
   "python3 tools/outside/counters/run.py run 400 1RB1RF_1LC0RD_1RE0LD_0RE0LF_0LB0RA_0LC---",
   "holdouts/1RB1RF_1LC0RD_1RE0LD_0RE0LF_0LB0RA_0LC---/lean/check_deep.sh",
   "gcc -O2 -o tailwin holdouts/1RB1RD_1LC0RD_1RE0LD_0RE0LF_0LB0RA_0LC---/c/tailwin.c && ./tailwin 1RB1RF_1LC0RD_1RE0LD_0RE0LF_0LB0RA_0LC--- 20000000000 250000000 150000 > win.txt && python3 holdouts/1RB1RD_1LC0RD_1RE0LD_0RE0LF_0LB0RA_0LC---/py/tailcheck.py win.txt && python3 holdouts/1RB1RD_1LC0RD_1RE0LD_0RE0LF_0LB0RA_0LC---/py/cyclecheck.py win.txt",
-  "python3 holdouts/1RB1RD_1LC0RD_1RE0LD_0RE0LF_0LB0RA_0LC---/py/rounds.py"
+  "python3 holdouts/1RB1RD_1LC0RD_1RE0LD_0RE0LF_0LB0RA_0LC---/py/rounds.py",
+  "python3 holdouts/1RB1RD_1LC0RD_1RE0LD_0RE0LF_0LB0RA_0LC---/py/block_rounds.py"
  ],
  "explainer": {
-  "lede": "Nobody knows. Started on a blank tape, this Turing machine has been followed for 10<sup>100</sup> steps without stopping. This page runs the real machine in your browser, shows the shape of its run, and lists what is known, each result marked by what it rests on.",
+  "lede": "Nobody knows. Started on a blank tape, this Turing machine has been followed for 10<sup>1000</sup> steps without stopping. This page runs the real machine in your browser, shows the shape of its run, and lists what is known, each result marked by what it rests on.",
   "facts": [
    {
     "level": "kernel",
@@ -261,8 +280,8 @@
    },
    {
     "level": "native",
-    "value": "10<sup>100</sup> steps",
-    "text": "No halt, proved in Lean with compiled evaluation; 10<sup>12</sup> by the kernel alone."
+    "value": "10<sup>1000</sup> steps",
+    "text": "No halt, proved in Lean with compiled evaluation; 10<sup>15</sup> by the kernel alone."
    }
   ],
   "presets": [

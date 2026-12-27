@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "structure",
+ "title": "A counter followed with exact block lengths, and a rule for half of its changes",
+ "text": "This machine's tape is a row of blocks that shrink at fixed speeds, and the big changes come when one runs out. A new program follows more than 6,000 blocks with exact lengths through 48 such changes, past the point where the earlier program could not be sure. For one of the two kinds of change there is now a simple rule: all waiting times behind the block that ran out become four times as long. The rule was measured, not proved. The machine stays open.",
+ "rests": "computation",
+ "machines": [
+  "1RB0LF_1LC0RC_1RA1LD_0RB0LE_1LC0LB_---1LA"
+ ]
+}

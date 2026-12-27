@@ -13,6 +13,7 @@ Every other cell of a stretch of tape holds a `1`; the cells between are free bi
   turns back and moves the break, or goes through; for every length `j` of the run of bits it reads first.
 * `break_right`, `break_right'`: the head coming from the left goes through a break when the second bit after it is `0`.
 * `breaks_touch_halts`: if the next break sits right behind that run, the machine halts.
+* `any_distance_halts`: at every distance some data makes two breaks meet, so distance alone never excludes a halt.
 
 Kernel only.  Not covered: the other cases at a break, the left end (where breaks are born), and the question whether
 two breaks of the run from blank tape ever touch.
@@ -162,5 +163,43 @@ theorem break_right (L R : Tape) :
 theorem break_right' (L R : Tape) :
     steps 11 ⟨cons true (cons true L), app [true, false, true, false, true] R, .A⟩
       = some ⟨app [true, true, true, false, true, true, false] L, R, .A⟩ := rfl
+
+/-- `1 (1011)^k = (1101)^k 1`. -/
+theorem rep_rot4' (k : Nat) (T : Tape) : cons true (rep k [true, false, true, true] T)
+    = rep k [true, true, false, true] (cons true T) := by
+  induction k with
+  | zero => rfl
+  | succ k ih => simp only [rep_succ, app_cons, app_nil]; rw [← ih]
+
+/-- **Two breaks at any distance can meet.**  Tape `L 0 11 (1101)^k 11011 0101111111 01`, head on the blank to its right in
+state `E`.  It has two breaks, with the free bits `(10)^k` between them, up to a bounded number of bits.  For every `k`
+and every `L` the machine halts, after `162 + 20 k` steps: the left break crosses the whole stretch in one visit.
+So no distance between two breaks is safe for all data. -/
+theorem any_distance_halts (k : Nat) (L : Tape) :
+    ∃ c, steps (162 + 20 * k)
+        ⟨app [true, false, true, true, true, true, true, true, true, false, true, false, true, true, false, true, true]
+          (rep k [true, false, true, true] (app [true, true, false] L)), blank, .E⟩ = some c ∧ step c = none := by
+  have hb : blank = app [false, false, false, false, false, false] blank := by
+    simp only [app_cons, app_nil, cons_false_blank]
+  -- the data to the right of the stretch once the head enters it
+  let T : Tape := app [true, false, true, true, true, false, true, false, true, true, false, true, false, true, false,
+    true, true, false, false, false, false, false] blank
+  have h1 : ∀ X : Tape, steps 53 ⟨app [true, false, true, true, true, true, true, true, true, false, true, false,
+      true, true, false, true, true] X, app [false, false, false, false, false, false] blank, .E⟩
+      = some ⟨X, app [false] T, .E⟩ := fun _ => rfl
+  have h2 := cross_l trans (s := 8) (q := .E) (u := [false]) (w := [true, false, true, true])
+    (v := [true, false, true, true]) (fun _ _ => rfl) k (app [true, true, false] L) T
+  have h3 : ∀ Y : Tape, steps 4 ⟨app [true, true, false] L, app [false] Y, .E⟩
+      = some ⟨app [true, false, false] L, cons true Y, .A⟩ := fun _ => rfl
+  have h4 := cross_r trans (s := 12) (q := .A) (u := [true, false, false]) (w := [true, true, false, true])
+    (v := [true, true, true, false]) (fun _ _ => rfl) k L (cons true T)
+  have h5 : ∀ X : Tape, ∃ c, steps 105 ⟨app [true, false, false] X, cons true T, .A⟩ = some c
+      ∧ step c = none := fun _ => ⟨_, rfl, rfl⟩
+  rw [← rep_rot4'] at h4
+  obtain ⟨c, h5, hc⟩ := h5 (rep k [true, true, true, false] L)
+  refine ⟨c, ?_, hc⟩
+  rw [hb]
+  exact steps_congr trans (by omega) (steps_seq trans (h1 _) (steps_seq trans h2 (steps_seq trans (h3 _)
+    (steps_seq trans h4 h5))))
 
 end H52486

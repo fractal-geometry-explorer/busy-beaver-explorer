@@ -88,7 +88,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
-      <p><b>The question is open.</b> Lean proves the halting configurations, that the machine follows a rule on lists of units for any number of units of any size, that a halt needs the last long unit to be used up first, and no halt in the first 9.8&middot;10<sup>10</sup> steps. What is left is to show that the long unit never runs out.</p>
+      <p><b>The question is open.</b> Lean proves the halting configurations, that the machine follows a rule on lists of units and the chain of units built on it, sweep for sweep, that a halt needs the last long unit to be used up first, and no halt in the first 9.8&middot;10<sup>10</sup> steps. What is left is to show that the long unit never runs out.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -143,6 +143,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>The sweep rule holds for the machine, for any number of units of any size</h3>
         <p>If the rule sends a list of units to the next list, the machine goes from the one tape to the other in finitely many steps without halting (<code>sweep_ok</code>). The run from blank tape has such a tape at step 18,219 (<code>start_ok</code>). So a halt needs a list of units for which the rule has no case (<code>halt_needs_missing_case</code>), and a property of lists that every sweep keeps would prove that the machine never halts (<code>not_halts_of_invariant</code>).</p>
         <p class="where"><code>lean/SweepRule.lean</code>, <code>py/unit_rule.py</code></p>
+      </div>
+      <div class="card">
+        <h3>The machine follows the chain of units, sweep for sweep</h3>
+        <p>The chain of units with the letters still in transit is a rule of its own, and one step of it is one sweep of the proved sweep rule, for chains of any length. 18 sweeps after step 18,219 the tape is a chain state, so a halt from blank tape needs a state for which the chain has no rule. (Run with compiled code, the chain takes 300,000 steps from there without one.)</p>
+        <p class="where"><code>cstep_ok</code>, <code>halt_needs_chain_case</code>, <code>lean/Chain.lean</code></p>
       </div>
       <div class="card">
         <h3>A halt needs the last long unit to be used up first</h3>
@@ -206,7 +211,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
       </div>
       <div class="card">
         <h3>The machine as a chain of units passing letters</h3>
-        <p>Sorted by unit instead of by sweep, the sweep rule becomes a chain: each unit reads letters P, Q, R, T from the right and sends letters to the left by a table with two rows (size 0 or 2 mod 3); the long unit sends R P each round, and the left end writes units 3, 12 and 21. It agrees with the sweep rule in 375 of 375 single rounds and in a free run of 375 rounds (all 932 units). If the letters reaching the settled part come in pairs PQ or QP, then 3 and 21 must alternate; the pairing is measured, not proved.</p>
+        <p>Sorted by unit instead of by sweep, the sweep rule becomes a chain: each unit reads letters P, Q, R, T from the right and sends letters to the left by a table with two rows (size 0 or 2 mod 3); the long unit sends R P each round, and the left end writes units 3, 12 and 21. It agrees with the sweep rule in 375 of 375 single rounds and in a free run of 375 rounds (all 932 units). If the letters reaching the settled part come in pairs PQ or QP, then 3 and 21 must alternate; the pairing is measured, not proved. Since 27 December this is proved in Lean (see the claim on the chain below).</p>
         <p class="where"><code>py/unit_chain.py</code></p>
       </div>
       <div class="card">

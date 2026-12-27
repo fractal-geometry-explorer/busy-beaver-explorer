@@ -11,7 +11,7 @@
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.",
   "Mirrored and with its states renamed, this machine has the engine of 1RB0LE_1LC0RE_0RA0LD_1LA0LF_0LC0RA_0RE--- and the F02 two-word sweepers: a base-3 counter N with 3-cell digits at the right end (the wall of <code>110</code>s of the first look is made of its top digits), binary counters with 4-cell digits on the left, and a middle between them that is the stage layout of the family. The laws of N and of the binary streams are proved in Lean for every size."
  ],
- "asof": "Status as of 25 December 2026.",
+ "asof": "Status as of 27 December 2026.",
  "verdict": [
   "<b>The question is open.</b> No halt in 30,000,000,000 steps of the C simulator; Lean proves no halt in the first 10<sup>7</sup> steps (<code>native_decide</code>) and the laws of the outer parts of the tape for every size.",
   "<b>Followed much further.</b> The middle is the stage layout of the family; the stage law, now proved in Lean for this table, follows the run through 365 stages, about 10<sup>280</sup> events, with no halt (inside a stage every event is a case of the proved law; the changes of stage were run cell by cell).",
@@ -211,6 +211,12 @@
    "title": "Always at least 1.424 times too many visits for a stop",
    "text": "In rounds 51 to 600 the word always ends in 2, and whenever the front reaches the last block, at least 1.424 times the visits that a stop needs arrive. The front passed at most 23 digits of the block, which has 717 digits in round 600. That this holds in every round is not proved.",
    "where": "<code>cd tools/py &amp;&amp; python3 -m bbtools.tokens tail 1RB0LD_0LC0RE_1LA0RD_0RB0LF_1RC1LA_0RB--- 600</code> (seconds)"
+  },
+  {
+   "level": "trusted",
+   "title": "Hostile digits in the last block do not stop it",
+   "text": "Before most rounds, all but the last few digits of the last block were overwritten with random strings of the kind a stop needs. In 106,740 rounds nothing stopped, so the last block's digits do not seem to decide the question. With the earlier blocks overwritten as well there was no stop in 51,450 rounds, though sibling machines did stop.",
+   "where": "<code>tools/py/bbtools/token_weights.py</code>, README"
   },
   {
    "level": "trusted",

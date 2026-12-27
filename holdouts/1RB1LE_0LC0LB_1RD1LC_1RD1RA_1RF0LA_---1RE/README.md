@@ -56,6 +56,17 @@ starts with m = 3k + 5, a **1,139-digit number**.
 Done: "halts iff the map's orbit stops" is a kernel theorem (`lean/DMMap.lean`). It does not decide the machine:
 the fourth epoch is ~10^1138 macro steps long.
 
+## The present fuel lasts: no halt in 10^(6·10^1136) steps (27 December 2026)
+
+After 6,479 rounds the machine is in the fourth epoch, with a countdown with 1,139 digits. A round takes at most 3 off the countdown, and only an (almost) used up
+supply can lead to a halt. So the next rounds are safe whatever the parities or remainders do, and each multiplies the
+number on the tape by at least 3/2. A number written as a block of cells takes at least as many steps to write. Together:
+
+**Lean (`no_halt_fuel`, `lean/Fuel.lean`, part of `lean/check.sh`): no halt in the first 2^(2·10^1137) > 10^(6·10^1136) steps.**
+The start of the fourth epoch is evaluated by `decide` in the kernel; the rest is the general theorem `burn_steps`
+(`tools/lean/TM/FuelRun.lean`, kernel), shared by seven machines that burn a fuel counter. The bounds before were
+10^106,000 (Lean) and 10^213,008 (computed) steps. This says nothing about what happens when the supply is gone.
+
 ## Pages
 
 - [`pages/holdouts/1RB1LE_0LC0LB_1RD1LC_1RD1RA_1RF0LA_---1RE/explainer.html`](../../pages/holdouts/1RB1LE_0LC0LB_1RD1LC_1RD1RA_1RF0LA_---1RE/explainer.html)

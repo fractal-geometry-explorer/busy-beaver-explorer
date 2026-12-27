@@ -89,6 +89,24 @@ Open, reduced to the map above. Lean, kernel only: `lean/Rules.lean` (symbolic r
 10,000 steps by the kernel, in 10,000,000 by `native_decide`. C (`tools/c/triage.c`): no halt in 10^9 steps.
 `py/orbit.py`: 1,000,000 rounds of the map without reaching (3t+2, 0).
 
+## Billions of rounds in Lean (27 December 2026)
+
+The block length m is a number that every round divides by 3 and multiplies by 4, and its remainder mod 3 moves the counter k. Two
+facts about such walks (`tools/lean/TM/ResidueWalk.lean`, kernel) make a long run cheap:
+
+- **Blocks** (`go_shift`, `fast_sound`). s rounds see only the number mod 3^s; adding 3^s·b to the number adds 4^s·b to the
+  result. So 2s rounds are s rounds on the last digits, one multiplication, and s rounds again, halved down to 16.
+- **Safe rounds** (`go_safe`, `go_grow_two`). A round takes at most 1 off the counter, and only a counter of 0 can halt. So a
+  counter above C is good for C more rounds, whatever the remainders are, and the number keeps growing meanwhile.
+
+`lean/Walk.lean` links the walk to the machine (`orbit_go`) and bounds the time of a round (`round_time`: its u sweeps take at least 15u² steps with m <= 3u + 5, so a round from m takes at least m²).
+
+**Result (`long_walk`, `lean/WalkLong.lean`, `native_decide`): no halt in the first 2,862,483,636 rounds, nor in the first
+2^2,374,296,128 > 10^714,734,353 steps.** Of these rounds 2,147,483,648 are evaluated (about 20 minutes, `lean/check_long.sh`); the number
+then has more than 891,286,000 bits and the counter is above 715,000,000, so the others are safe. The Lean bound before was 10^62,300 steps.
+The deepest run known before was computed, not proved: 10^294,824 steps.
+`lean/check.sh` does the same for 2^20 rounds (`million_rounds`). A bounded run says nothing about later rounds.
+
 ## Pages
 
 - [`pages/holdouts/1RB1LD_1RC1RE_0LA1LB_0LD1LC_1RF0RA_---0RC/explainer.html`](../../pages/holdouts/1RB1LD_1RC1RE_0LA1LB_0LD1LC_1RF0RA_---0RC/explainer.html)
@@ -101,4 +119,5 @@ Open, reduced to the map above. Lean, kernel only: `lean/Rules.lean` (symbolic r
 PYTHONPATH=tools/py python3 holdouts/1RB1LD_1RC1RE_0LA1LB_0LD1LC_1RF0RA_---0RC/py/gen_rules.py     # regenerates lean/Rules.lean
 python3 holdouts/1RB1LD_1RC1RE_0LA1LB_0LD1LC_1RF0RA_---0RC/py/orbit.py 1e5 mins                    # iterate the map
 python3 holdouts/1RB1LD_1RC1RE_0LA1LB_0LD1LC_1RF0RA_---0RC/py/exact.py                            # the rule table and its step counts against direct simulation
+holdouts/1RB1LD_1RC1RE_0LA1LB_0LD1LC_1RF0RA_---0RC/lean/check_long.sh     # the long run
 ```

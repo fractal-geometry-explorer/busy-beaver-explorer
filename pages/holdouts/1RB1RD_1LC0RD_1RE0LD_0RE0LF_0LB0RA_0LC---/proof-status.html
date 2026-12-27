@@ -83,12 +83,12 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB1RD_1LC0RD_1RE0LD_0RE0LF_0LB0RA_0LC---</p>
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. It has a twin, which differs only in what A does on a 1. This page lists what is established, sorted by what each result rests on; the counter at its left end is understood, the work zone that drives it is not.</p>
-    <p class="asof">Status as of 25 December 2026.</p>
+    <p class="asof">Status as of 27 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
-      <p><b>The question is open.</b> It halts only when F reads a 1, which has not happened in 10<sup>100</sup> steps (proved in Lean by compiled evaluation). The tape holds a binary counter at the left end, a second binary counter in the middle whose overflow increments it, and a tail at the right that the middle counter reads at every count. Lean proves the increment of the left counter, the reset, carry and settle rules of the middle one, and what one read does to the tail: the tail is a base-3 counter written in 3-cell digits, and a read adds one to it. Lean also proves that every read of a tail of digits and markers <code>0101</code> ends, and that a carry reaching a row of k markers passes on as 2^(k-1) increments of the digits beyond. Not proved: that every count makes exactly one such read, and, for the overflows that meet a one, what the read they start does to the tail (Lean has what an overflow does at the left end). A halt could only come from these.</p>
+      <p><b>The question is open.</b> It halts only when F reads a 1, which has not happened in 10<sup>1000</sup> steps (proved in Lean by compiled evaluation). The tape holds a binary counter at the left end, a second binary counter in the middle whose overflow increments it, and a tail at the right that the middle counter reads at every count. Lean proves the increment of the left counter, the reset, carry and settle rules of the middle one, and what one read does to the tail: the tail is a base-3 counter written in 3-cell digits, and a read adds one to it. Lean also proves that every read of a tail of digits and markers <code>0101</code> ends, and that a carry reaching a row of k markers passes on as 2^(k-1) increments of the digits beyond. Not proved: that every count makes exactly one such read, and, for the overflows that meet a one, what the read they start does to the tail (Lean has what an overflow does at the left end). A halt could only come from these.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -181,6 +181,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>halts_from</code>, <code>lean/Units.lean</code></p>
       </div>
       <div class="card">
+        <h3>A run on whole blocks</h3>
+        <p>The stack is kept as blocks: a block of L digits is one number, and <code>n</code> visits to it are one addition, with the carries passed on to the block below (<code>dgs_vn</code>). A long row of <code>d</code> over a digit 0 is followed on two numbers, its length and the visits it has passed on, even through the visits the stack cannot take (<code>dip</code>, <code>phase_sound</code>). The program built from these rules is proved right for any stack (<code>followB_sound</code>). By the kernel alone it gives no halt in 10<sup>15</sup> steps.</p>
+        <p class="where"><code>tools/lean/TM/MultiplierBlocks.lean</code>; <code>blocks_kernel</code>, <code>lean/Blocks.lean</code></p>
+      </div>
+      <div class="card">
         <h3>One round of the run is one map on a word</h3>
         <p>Between rounds the tape is a word on the right of the head, the cells 0, 0, 1 in the direction away from it (the head on the second, in state B) and blank beyond. One round puts 10 in front of the word and visits it once: a visit starts in state A on the 0 next to the word and ends in state D when the head leaves that 0 on the other side. The run gets there at step 35 with the word 100101. If every round's visit ends, the machine never halts; if one halts, so does the machine. Every machine with the same six table entries (up to names and mirror) has this form, 13 open ones here.</p>
         <p class="where"><code>not_halts_of_rounds</code>, <code>halts_of_round</code>, <code>lean/Push.lean</code>; the general theorem is <code>tools/lean/TM/Push.lean</code></p>
@@ -194,9 +199,9 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>blank_runs_native</code>, <code>lean/Blank.lean</code></p>
       </div>
       <div class="card">
-        <h3>No halt in the first 10<sup>100</sup> steps</h3>
-        <p>The proved program above, evaluated by compiled code (<code>native_decide</code>), about a minute. 10<sup>50</sup> steps are part of the ordinary check.</p>
-        <p class="where"><code>runs_deep</code>, <code>lean/JumpDeep.lean</code>, <code>lean/check_deep.sh</code>; <code>runs_native</code>, <code>lean/Jump.lean</code></p>
+        <h3>No halt in the first 10<sup>1000</sup> steps</h3>
+        <p>The program on blocks, evaluated by compiled code (<code>native_decide</code>), one to two minutes. 10<sup>200</sup> steps are part of the ordinary check.</p>
+        <p class="where"><code>runs_deep</code>, <code>lean/JumpDeep.lean</code>, <code>lean/check_deep.sh</code>; <code>blocks_native</code>, <code>lean/Blocks.lean</code></p>
       </div>
     </div>
     <h3><span class="tag t-comp">trusted</span> Computed, not proved</h3>
@@ -256,6 +261,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>The n-gram Closed Position Set decider (<code>tools/c/ngramcps.c</code>) with equal widths 4, 6, 8, 10, 12 and 14, plain and with the fixed-length (1) and LRU history augmentations, either reaches a halting local configuration (UNKNOWN) or stops at 3&middot;10<sup>7</sup> local configurations: it does not prove non-halting at these settings.</p>
         <p class="where"><code>ngramcps MACHINE N [-H 1 | -U] -m 30000000</code></p>
       </div>
+      <div class="card">
+        <h3>The stack at the words 011, to round 1,000</h3>
+        <p>Followed on blocks to round 1,000 (step 2<sup>1820</sup>, no halt), at the 538 words that begin <code>011</code>, at most one in a round. The stack there is four blocks of one digit, then one long block of digits, then blocks separated by short rows of <code>d</code>. In every round r from 200 on the long block has r/2 + 46 digits, rounded up. The blocks after it stay once they are written: in the median 90% of all blocks are the same again two rounds later, and new ones are added on top. Rows of <code>d</code> inside the stack are short: from round 50 on the longest one had 1, 2, 3, ... tokens 245, 177, 49, 20, 12, 10 and 2 times, never more than 7. So the stack has much room: from round 200 on for at least 2<sup>1.0 r</sup> visits in round r, least 2<sup>218</sup> (round 211), and at least 2<sup>587</sup>, 2<sup>1092</sup> and 2<sup>1447</sup> in rounds 400-599, 600-799 and 800-999.</p>
+        <p class="where"><code>holdouts/1RB1RD_1LC0RD_1RE0LD_0RE0LF_0LB0RA_0LC---/py/block_rounds.py</code>, <code>holdouts/1RB1RD_1LC0RD_1RE0LD_0RE0LF_0LB0RA_0LC---/lean/BlockRounds.lean</code></p>
+      </div>
     </div>
     <h3><span class="tag t-heur">heuristic</span> Evidence only</h3>
     <div class="cards">
@@ -282,6 +292,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>A halt would have come early</h3>
         <p>Of 330 random starting stacks of 6 to 16 tokens that take a visit, 16 lead to a halt within 60 rounds, most of them in the first ten and none after round 19. The run from blank tape has passed 184 rounds, and its margin at the only dangerous moments grows with the round. That makes a halt very unlikely, but it is not a proof.</p>
         <p class="where"><code>holdouts/1RB1RD_1LC0RD_1RE0LD_0RE0LF_0LB0RA_0LC---/py/rounds.py</code>, <code>holdouts/1RB1RD_1LC0RD_1RE0LD_0RE0LF_0LB0RA_0LC---/lean/Rounds.lean</code></p>
+      </div>
+      <div class="card">
+        <h3>What a halt would take now</h3>
+        <p>One visit empties the stack at a word <code>011</code> only if a row of <code>d</code> about as long as the number of the round lies inside it, because each <code>d</code> multiplies the visits by about 2 + √2 = 3.41 and each digit halves them. The measured rows inside the stack get rarer by about that same factor of 3.4 with every token. If that goes on, a halt after round 1,000 has a chance below 10<sup>-500</sup>. The factor is what one expects if the visits left over when a stack is emptied behave like a random number; nothing is proved about that, and it is why a proof that the machine never halts is not in sight this way.</p>
+        <p class="where"><code>holdouts/1RB1RD_1LC0RD_1RE0LD_0RE0LF_0LB0RA_0LC---/py/block_rounds.py</code></p>
       </div>
       <div class="card">
         <h3>The right side is one tail; 16 reads per left increment</h3>
@@ -316,7 +331,8 @@ python3 tools/outside/counters/run.py check 1RB1RD_1LC0RD_1RE0LD_0RE0LF_0LB0RA_0
 python3 tools/outside/counters/run.py run 400 1RB1RD_1LC0RD_1RE0LD_0RE0LF_0LB0RA_0LC---
 holdouts/1RB1RD_1LC0RD_1RE0LD_0RE0LF_0LB0RA_0LC---/lean/check_deep.sh
 gcc -O2 -o tailwin holdouts/1RB1RD_1LC0RD_1RE0LD_0RE0LF_0LB0RA_0LC---/c/tailwin.c &amp;&amp; ./tailwin 1RB1RD_1LC0RD_1RE0LD_0RE0LF_0LB0RA_0LC--- 20000000000 250000000 150000 &gt; win.txt &amp;&amp; python3 holdouts/1RB1RD_1LC0RD_1RE0LD_0RE0LF_0LB0RA_0LC---/py/tailcheck.py win.txt &amp;&amp; python3 holdouts/1RB1RD_1LC0RD_1RE0LD_0RE0LF_0LB0RA_0LC---/py/cyclecheck.py win.txt
-python3 holdouts/1RB1RD_1LC0RD_1RE0LD_0RE0LF_0LB0RA_0LC---/py/rounds.py</code></pre>
+python3 holdouts/1RB1RD_1LC0RD_1RE0LD_0RE0LF_0LB0RA_0LC---/py/rounds.py
+python3 holdouts/1RB1RD_1LC0RD_1RE0LD_0RE0LF_0LB0RA_0LC---/py/block_rounds.py</code></pre>
   </section>
   <footer>
     <p>Built by <code>tools/pages/build_status.py</code> from <code>holdouts/1RB1RD_1LC0RD_1RE0LD_0RE0LF_0LB0RA_0LC---/status.json</code>; edit that file and rebuild rather than editing this page.</p>

@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "structure",
+ "title": "Why the front of a doubling counter settles",
+ "text": "In 1RB0LD_1RC0RB_1LA0RD_1LA0RE_1RF---_0LC0LF single digits travel through the doublers one word per round, all at the same speed, so the front of the tape comes back unchanged with one more doubler. Lean proves this for every such stretch, and that the defect of round k gets at least 2^((k+7)/2) visits as long as every earlier defect died in its round. A search over arbitrary tapes found no way to wear the safety margin down for longer than about 40 rounds, but that is not a proof. The machine stays open.",
+ "rests": "Lean kernel (Lane.lean); the margin is a search (margin.cpp)",
+ "machines": [
+  "1RB0LD_1RC0RB_1LA0RD_1LA0RE_1RF---_0LC0LF"
+ ]
+}

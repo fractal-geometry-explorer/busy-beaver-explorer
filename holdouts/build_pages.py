@@ -17,6 +17,7 @@ import math
 import os
 import re
 import sys
+from fractions import Fraction
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(HERE)
@@ -757,7 +758,7 @@ def _deepest(claims, levels):
         t = c.get("title", "")
         if c.get("level") not in levels or not _NOHALT.search(t):
             continue
-        for m in _STEPS.finditer(t):
+        for m in _step_bounds(t):
             v = _log10(m)
             if best is None or v > best[0]:
                 best = (v, m, c)
@@ -765,6 +766,8 @@ def _deepest(claims, levels):
 
 
 def _steps_html(m):
+    if m.re is _TOWER:
+        return m.group(0)
     a, e1, e2, plain = m.groups()
     if e1 or e2:
         e = int((e1 or e2).replace(",", ""))
@@ -782,6 +785,8 @@ def refresh_cards(spec):
         return spec
     facts = list(ex["facts"])
     changed = False
+    proved = _deepest(spec.get("claims", []), ("kernel", "native"))
+    tower = proved and proved[1].re is _TOWER
     for kind, levels, base, how in _CARD_GROUPS:
         best = _deepest(spec.get("claims", []), levels)
         if not best or best[0] <= base:
@@ -790,10 +795,13 @@ def refresh_cards(spec):
         for i, f in enumerate(facts):
             if f.get("level") not in levels or not _NOHALT.search(f.get("text", "") + " " + f.get("value", "")):
                 continue
-            vs = [_log10(m) for m in re.finditer(_NUM, f.get("value", "")) if m.group(0)]
+            val = f.get("value", "")
+            vs = [_log10(m) for m in (_TOWER.finditer(val) if _TOWER.search(val) else re.finditer(_NUM, val)) if m.group(0)]
             if vs and (top is None or max(vs) > top):
                 top, ti = max(vs), i
-        if top is not None and best[0] < top + 0.5:
+        if top is not None and Fraction(best[0]) < Fraction(top) + Fraction(1, 2):
+            continue
+        if kind == "trusted" and top is None and tower:   # a proved tower: no card for a run that is far shorter
             continue
         v, m, c = best
         rest = c["title"][m.end():].strip()
@@ -878,6 +886,27 @@ STUDIED_PAGES = {
 GITHUB = "https://github.com/fractal-geometry-explorer/busy-beaver-explorer/blob/main/"
 _NUM = r"(?:(\d+(?:\.\d+)?)\s*(?:·|&middot;|×|&times;)\s*)?(?:10<sup>([\d,]+)</sup>|10\^([\d,]+))|(\d[\d,]*)"
 _STEPS = re.compile(r"(?:" + _NUM + r")\s*(?:machine )?steps")
+# a tower-sized bound: 10^(a * 10^e), written 10<sup>a&middot;10<sup>e</sup></sup>
+_TOWER = re.compile(r"10<sup>(?:(\d+(?:\.\d+)?)&middot;)?10<sup>([\d,]+)</sup></sup>(?: steps)?")
+
+
+def _step_bounds(t):
+    """The matches of all step counts in a claim title, towers included."""
+    return [*_STEPS.finditer(t), *(m for m in _TOWER.finditer(t) if m.group(0).endswith("steps"))]
+
+
+def _tower_html(t, v):
+    """How to write the bound of log10 v found in the claims t, when it is a tower; "" when it is not."""
+    for c in t:
+        for m in _TOWER.finditer(c.get("title", "")):
+            if _log10(m) == v:
+                return m.group(0).removesuffix(" steps")
+    return ""
+
+
+def _sort_key(v):
+    """log10 of a bound as a number that fits in a JSON float and keeps the order."""
+    return round(v, 2) if v < 1e300 else 1e300 * (1 + math.log10(v) / 1e9)
 
 
 def studied_specs():
@@ -906,6 +935,8 @@ def build_studied_pages():
 
 
 def _log10(m):
+    if m.re is _TOWER:                      # an exact integer: too large for a float
+        return int(Fraction(m.group(1) or "1") * 10 ** int(m.group(2).replace(",", "")))
     a, e1, e2, plain = m.groups()[:4]
     if e1 or e2:
         return int((e1 or e2).replace(",", "")) + (math.log10(float(a)) if a else 0)
@@ -948,7 +979,7 @@ def lean_bound(spec, M=None):
         t = c.get("title", "")
         if c.get("level") not in ("kernel", "native") or not _NOHALT.search(t):
             continue
-        for m in _STEPS.finditer(t):
+        for m in _step_bounds(t):
             take(_log10(m), c["level"], "")
         for m in _FIRST.finditer(t):
             take(_log10(m), c["level"], _unit(m.group(5)))
@@ -966,7 +997,7 @@ def deepest_run(spec, lean=None):
         t = c.get("title", "")
         if c.get("level") not in ("kernel", "native", "trusted") or not _NOHALT.search(t):
             continue
-        for m in _STEPS.finditer(t):
+        for m in _step_bounds(t):
             if best is None or _log10(m) > best[0]:
                 best = (_log10(m), c["level"])
     return best
@@ -1009,7 +1040,7 @@ def dm_url(dm):
 
 def lean_results(M, folder, spec):
     """The index fields of a machine's Lean results: its map (mp), halt-together partners (ht), Lean no-halt bound
-    (bl, bk, and bu when it is counted in passes or frames), deepest run at any level (br, brk), DeepMind's Lean file (dm, from external.json) and the link to its Lean folder."""
+    (bl, bk, and bu when it is counted in passes or frames), deepest run at any level (br, brk), the way to write either when it is a tower (bt, rt), DeepMind's Lean file (dm, from external.json) and the link to its Lean folder."""
     red = reductions()
     mp = red["maps"].get(M)
     if mp:
@@ -1027,8 +1058,9 @@ def lean_results(M, folder, spec):
     run = deepest_run(ledger, b)
     lean = folder + "/lean" if os.path.isdir(os.path.join(REPO, folder, "lean")) else folder
     return {"mp": mp, "mt": 0 if not mp else (1 if mp["t"] == "iff" else 2), "mn": mp["n"] if mp else None,
-            "ht": red["together_by"].get(M, []), "bl": round(b[0], 2) if b else None, "bk": b[1] if b else "",
-            "bu": b[2] if b else "", "br": round(run[0], 2) if run else None, "brk": run[1] if run else "",
+            "ht": red["together_by"].get(M, []), "bl": _sort_key(b[0]) if b else None, "bk": b[1] if b else "",
+            "bu": b[2] if b else "", "br": _sort_key(run[0]) if run else None, "brk": run[1] if run else "",
+            **{k: h for k, x in (("bt", b), ("rt", run)) if x and (h := _tower_html(ledger.get("claims", []), x[0]))},
             "dm": {"k": dm["kind"], "h": dm.get("here", ""), "c": 1 if dm.get("compiled") else 0, "u": dm_url(dm)} if dm else None,
             "lean": GITHUB.replace("/blob/", "/tree/") + lean}
 
@@ -1372,9 +1404,9 @@ const LV = {kernel: "kernel", native: "native_decide", trusted: "computed"};
 function mapCell(r){ const p = r.mp; if (!p) return "";
   return `<code>${p.v}</code>${p.s ? " from <code>" + p.s + "</code>" : ""}<span class="lvl ${p.t === "iff" ? "k" : "c"}">${p.t === "iff" ? "iff, Lean" : "conditional"}</span>`; }
 function haltCell(r){ const p = r.mp; if (!p) return ""; return p.h.replace(/\^(\d+)/g, "<sup>$1</sup>"); }
-function boundCell(r){ if (r.bl == null) return ""; const v = pow10(r.bl);
+function boundCell(r){ if (r.bl == null) return ""; const v = r.bt || pow10(r.bl);
   return (r.bu ? `<span title="Lean follows the run for ${v} ${r.bu}; each takes at least one step">&ge; ${v}</span>` : v) + `<span class="lvl k">${LV[r.bk] || r.bk}</span>`; }
-function runCell(r){ if (r.br == null) return ""; return (r.bu && r.br === r.bl ? "&ge; " : "") + pow10(r.br) + `<span class="lvl k">${LV[r.brk] || r.brk}</span>`; }
+function runCell(r){ if (r.br == null) return ""; return (r.bu && r.br === r.bl ? "&ge; " : "") + (r.rt || pow10(r.br)) + `<span class="lvl k">${LV[r.brk] || r.brk}</span>`; }
 function htCell(r){ return r.ht.map(h => `<a href="${XB[h.m] || h.m + "/explainer.html"}">${h.m}</a> <span class="crumb">(${h.h.replace(/\^(\d+)/g, "<sup>$1</sup>")})</span>`).join("<br>"); }
 const DMW = {halts: "<b>halts</b>", nonhalting: "<b>never halts</b>", map: "halts-iff map", reduction: "structural reduction",
   acceleration: "acceleration (open)", cryptid: "hard cryptid"};

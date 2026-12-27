@@ -10,7 +10,7 @@
  "intro": [
   "This six-state machine is a holdout of the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 25 December 2026.",
+ "asof": "Status as of 27 December 2026.",
  "verdict": [
   "<b>The question is open.</b> In its first regime the machine is exactly two counters fed by one engine: per pair of visits the left side gets 3 (binary) and the right side gets 1 (base 3); these event rules are proved in Lean for every size (kernel), and a simulator built on them reproduces the run step for step through the first regime (computed, <code>py/phase1.py</code>). Each overflow of the left counter changes the layout and writes junk into the base-3 side; halting needs one of the sweeps after an overflow to find three 1s, which has not happened in 3.02&middot;10<sup>119</sup> steps (an exact accelerator that jumps from overflow to overflow, checked against direct simulation; 704 close calls, every one <code>1 1 0</code>)."
  ],
@@ -273,6 +273,12 @@
    "title": "Always at least 1.460 times too many visits for a stop",
    "text": "In rounds 51 to 600 the word always ends in 2, and whenever the front reaches the last block, at least 1.460 times the visits that a stop needs arrive. The front passed at most 12 digits of the block, which has 726 digits in round 600. That this holds in every round is not proved.",
    "where": "<code>cd tools/py &amp;&amp; python3 -m bbtools.tokens tail 1RB0LD_0LC0RE_1LA0RD_0RB0LD_1RC1RF_1RA--- 600</code> (seconds)"
+  },
+  {
+   "level": "trusted",
+   "title": "Hostile digits in the last block do not stop it",
+   "text": "Before most rounds, all but the last few digits of the last block were overwritten with random strings of the kind a stop needs. In 178,080 rounds nothing stopped, so the last block's digits do not seem to decide the question. With the earlier blocks overwritten as well there was 3 stops in 66,778 rounds.",
+   "where": "<code>tools/py/bbtools/token_weights.py</code>, README"
   },
   {
    "level": "trusted",

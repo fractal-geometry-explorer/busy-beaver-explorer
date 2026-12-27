@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "structure",
+ "title": "Antihydra and a relative followed for billions of rounds in Lean",
+ "text": "1RB1RA_0LC1LE_1LD1LC_1LA0LB_1LF1RE_---0RA (Antihydra) and 1RB1LD_1RC1RE_0LA1LB_0LD1LC_1RF0RA_---0RC halt only if a counter, moved by the last digit of a growing number, runs out. One shared Lean file now handles walks of this kind: many rounds are done at once from the last digits, and a high counter makes as many further rounds safe. Antihydra does not halt in its first 10^2,266,641,874 steps, the other machine not in its first 10^714,734,353. The proved bounds before were 10^49,500 and 10^62,300. For Antihydra the bbchallenge wiki reports a longer computed run, 2^38 steps of the walk. Both machines stay open.",
+ "rests": "Lean kernel for the walk and the link to each machine (TM/ResidueWalk.lean, Walk.lean); native_decide for the runs (WalkLong.lean)",
+ "machines": [
+  "1RB1RA_0LC1LE_1LD1LC_1LA0LB_1LF1RE_---0RA",
+  "1RB1LD_1RC1RE_0LA1LB_0LD1LC_1RF0RA_---0RC"
+ ]
+}

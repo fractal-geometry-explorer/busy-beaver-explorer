@@ -73,6 +73,17 @@ python3 holdouts/1RB0RE_1LC1LD_0RA0LD_1LB0LA_1RF1RA_---1LB/py/orbit.py
 python3 holdouts/1RB0RE_1LC1LD_0RA0LD_1LB0LA_1RF1RA_---1LB/py/exact.py     # the rule table and its step counts against direct simulation
 ```
 
+## The present fuel lasts: no halt in 10^(1.9·10^21) steps (27 December 2026)
+
+After 138 rounds the machine is in the fourth round, with 22,205,951,667,644,132,025,548 units of fuel. A round of the map costs at most two units, and only an (almost) used up
+supply can lead to a halt. So the next rounds are safe whatever the parities or remainders do, and each multiplies the
+number on the tape by at least 3/2. A number written as a block of cells takes at least as many steps to write. Together:
+
+**Lean (`no_halt_fuel`, `lean/Fuel.lean`, part of `lean/check.sh`): no halt in the first 2^6400000000000000000000 > 10^(1.9·10^21) steps.**
+The start of the fourth round is evaluated by `decide` in the kernel; the rest is the general theorem `burn_steps`
+(`tools/lean/TM/FuelRun.lean`, kernel), shared by seven machines that burn a fuel counter. The bounds before were
+10^121,000 (Lean) and 10^461,585 (computed) steps. This says nothing about what happens when the supply is gone.
+
 ## Pages
 
 - [`pages/holdouts/1RB0RE_1LC1LD_0RA0LD_1LB0LA_1RF1RA_---1LB/explainer.html`](../../pages/holdouts/1RB0RE_1LC1LD_0RA0LD_1LB0LA_1RF1RA_---1LB/explainer.html)

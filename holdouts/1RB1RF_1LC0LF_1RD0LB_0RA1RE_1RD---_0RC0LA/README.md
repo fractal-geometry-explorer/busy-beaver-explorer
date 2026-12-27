@@ -592,8 +592,59 @@ the language (the five clusters are the only close digits).
 `lean/OldRead.lean` (kernel) proves the step: `scanL_sound` (a scan over every continuation of the old tape covers the
 real one), `spass_window` (every pass over near groups, a deep part and a far part is one of the listed outcomes, or
 overflows at the far end), `RS_ok` (the 221 states are closed; 12 s) and `rs_step` (a frame in a state with a nonempty
-deep part goes by one pass to a frame in a state, or overflows). Still open: that the deep part stays nonempty, that
-the frame enters a state after each epoch start, and that later old tapes are in the language.
+deep part goes by one pass to a frame in a state, or overflows). `ep_entry` proves that the four known epoch starts enter a state with a nonempty deep part (after 66, 32,
+38 and 27 passes) for every old tape beyond their windows that is in the language. Still open: that the deep part
+stays nonempty, and that later old tapes are in the language.
+
+### Neighbouring digits never come closer (27 December 2026)
+
+For the next epoch's old tape to keep its digits 4 W's apart away from the start window, close digits must not form
+in the body. `lean/Clock.lean` (part 4, `bv_atc`, `bv_asstep`) proves this for every digit except walls. Count both
+runs `W` and walls `w` as cells, and treat a `ca` as an a and a c at gap -1. A passing a leaves a W behind it and a
+passing f leaves a wall behind it, while a stopping b eats the cell just nearer to it. With a bonus of one while
+the nearer digit is an a and the farther one is a c or f, every pair value `gap + bonus` is at least what it was,
+pass after pass. So a gap never falls more than one cell below any earlier value.
+
+The real epochs agree. With walls left out, the smallest gap in the middle of the body (more than 60 groups from the
+far end and 40 from the near end) is at least 11 at every checkpoint from 2,000 to 10 million passes into the
+epochs of both starts. Every close pair in the middle involves a wall `2.3`. Walls move outward through the digits
+(`w b → f`, then `f → b w`), and the lemma counts them as cells. The open parts are a separation rate for pairs born
+close at the near end, and a bound on how close walls come at overflow.
+
+### How fast neighbouring digits separate (27 December 2026)
+
+`lean/Clock.lean` part 5 (`hv_atc`, `hb_asstep`) gives the rate. Count only the W's between two neighbouring digits
+and give the pair the value `8 * gap + ph`, with a table `ph` (0 to 14) of the two digits' states, found by
+`py/pair_phase.py`. Every carry that reaches the nearer digit raises the value by at least one, so the gap grows by
+one W per eight such carries. The exception is a b that stops the carry by eating a wall: its two pairs may lose
+up to 3 each. Each wall passes each digit only once, moving outward. Digits are born close at the near end, and a pair is 4 W's apart once its nearer
+digit has received about 40 carries, minus 4 for each wall that has crossed it.
+
+Walls at overflow, measured just before the four known overflows: every pair closer than 4 W's lies within the
+first 13, 21, 56 and 50 groups from the far end (E 2,209 and 13,988,796; A 11,852 and 94,887,318). Those epochs have
+1,086 to 47 million groups. The close pairs there are mostly walls `2.3` and `3.5` digits, the digits that got the
+fewest carries, and the reader closure already checks them. What is left is to turn "a pair outside the first few
+dozen far groups has had at least 40 carries" into a count that the clock bounds.
+
+### Carries that reach each digit (27 December 2026)
+
+The clock supplies the carry count. Take the part of the body from a digit X out to the top. Every carry that
+reaches X lowers that part's potential `Φ` by at most one (`pot_atc`). A carry leaves the top only once `Φ ≤ 1`
+(`pot_exit`). So at least `Φ(part from X, 1) - 1` more carries reach X before the next overflow. Add the pair rate
+of part 5 and you get a bound on each pair's value at overflow: its value now, plus those carries, minus 4 for
+each wall that can still cross X or be eaten by its neighbour. A bound of 46 or more means a gap of at least 4 W's.
+`py/pair_cert.py` evaluates this on the real body, using the better ghost bit for each digit.
+
+Only the first few digits from the far end ever fail the bound. Checks:
+- E, from passes 22,210 to 1,002,210: the first 6 digits fail (at most 21 tokens from the far end), out of 19 or 20.
+- A, from passes 31,853 to 1,011,853: the first 6 digits fail, out of 27.
+- The next epochs, until their reading of the old tape ends:
+  - E, 14,008,797 to 25,000,000: the first 7 fail (tokens up to 63), out of 28 to 44.
+  - A, 94,907,319 to 142,000,000: the first 8 fail (tokens up to 57), out of 32 to 54.
+
+The failing pairs stay the same across each epoch. They are exactly the far region that the next start window
+reads. Two gaps remain. The step from "carries reaching the part from X" to `atc` on that part is not yet a Lean
+theorem. And walls are counted as cells here, while the old-tape rule also needs them 4 W's from digits.
 
 ### Each epoch start reads only a short window of the old tape (27 December 2026)
 
@@ -662,7 +713,7 @@ applies whole sweeps symbolically, so that the run can go beyond 10^11.
 - `lean/OldTape.lean`: a pass over the old tape keeps the far invariant if the groups it reads lie in `Dset2`
   (`core_pass1`, `core_far`, `xf_step`).
 - `lean/OldRead.lean`, `py/old_read.py`, `py/old_read_emit.py`: the reading position tied to the near groups, 221
-  states (`scanL_sound`, `spass_window`, `RS_ok`, `rs_step`).
+  states (`scanL_sound`, `spass_window`, `RS_ok`, `rs_step`, `ep_entry`).
 - `py/excursion_moves.py`, `py/excursion_families.txt`, `py/excursion_lean.py`, `py/excursion_fam_lean.py`: the end-move
   catalogue and the generators of `lean/ExcursionRaw.lean` and `lean/ExcursionFam.lean`; `lean/Excursion.lean`,
   `lean/XPass.lean`: the extended pass (`xpass_sound`); `py/xpass.py`: its Python twin, checked against the macro model.
@@ -673,6 +724,8 @@ applies whole sweeps symbolically, so that the run can go beyond 10^11.
   against `xpass_fast -frames` and the runs from blank tape, and the potential of `lean/Clock.lean`.
 - `py/xpass_fast.cpp -chain E0 E1`: the race test at an epoch start (cut the old tape where it is opened; the cut run
   must not overflow before the real run opens more).
+- `py/pair_cert.py`: the separation certificate for digit pairs at the next overflow.
+- `py/pair_phase.py`: the phase table of the pair values in `lean/Clock.lean` part 5.
 - `lean/Clock.lean`: the pass on counter tokens, the reading of the old tape at an epoch start (`run_dig`, `ep_a`,
   `ep_d`, `ep_w`), the exact clock without walls (`run_clock`) and the potential with
   walls (`run_pot`).

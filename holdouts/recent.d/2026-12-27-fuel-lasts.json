@@ -1,0 +1,17 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "structure",
+ "title": "Seven fuel-burning machines cannot halt for a tower of steps",
+ "text": "Seven open machines pay for every round from a huge supply and can halt only when it is almost gone. One shared Lean theorem turns the size of the present supply into a bound: none of them halts before the supply is used up, which takes from 10^(1.9\u00b710^21) up to 10^(10^120394) steps. The proved bounds before were between 10^2,899 and 10^121,000 steps. All seven stay open: nobody can tell what happens at the end of the supply.",
+ "rests": "Lean kernel for five machines; native_decide for the first part of the run of 1RB0LC_1LC0RD_1LF1LA_1LB1RE_1RB1LE_---0LE and 1RB0LD_1RC1RA_1LD0RB_1LE1LA_1RF0RC_---1RE (TM/FuelRun.lean, Fuel.lean)",
+ "machines": [
+  "1RB0RE_1LC1LD_0RA0LD_1LB0LA_1RF1RA_---1LB",
+  "1RB0LC_0LC0RF_1RD1LC_0RA1LE_---0LD_1LF1LA",
+  "1RB0LC_1LC0RD_1LF1LA_1LB1RE_1RB1LE_---0LE",
+  "1RB0LD_1RC1RA_1LD0RB_1LE1LA_1RF0RC_---1RE",
+  "1RB1LA_1LC0RE_1LF1LD_1RE0LC_1LB1RA_---0LA",
+  "1RB0RD_0RC1RE_1RD0LA_1LE1LC_1RF0LD_---0RA",
+  "1RB1LE_0LC0LB_1RD1LC_1RD1RA_1RF0LA_---1RE"
+ ]
+}

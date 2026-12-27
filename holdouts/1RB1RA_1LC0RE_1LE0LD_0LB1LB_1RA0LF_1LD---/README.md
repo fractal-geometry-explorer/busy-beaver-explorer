@@ -217,6 +217,16 @@ Parked on 25 December 2026. Where to go on:
 - The table of 125 crossing sequences holds what the run needs. Joined tapes need a few more. `py/trip.py edges20` gives all trips that cross no border more than 20 times
   (179 sequences, 279 edges); no trip of the experiments above that was run with it needed more.
 
+## No halt in 10<sup>23</sup> steps, in Lean (27 December 2026)
+
+`rsim_long` (`lean/RSimLong.lean`, `native_decide`): no halt in the first 10<sup>23</sup> steps from blank tape, by the
+checked accelerated simulator `tools/lean/TM/RSim.lean`, in which every move and every jump over repeated stretches is
+proved. It uses no rule of this folder. The bound in Lean was 10<sup>7</sup> before. The machine stays open.
+
+```sh
+holdouts/1RB1RA_1LC0RE_1LE0LD_0LB1LB_1RA0LF_1LD---/lean/check_big.sh      # 99 s
+```
+
 ## Reproduce
 
 ```sh

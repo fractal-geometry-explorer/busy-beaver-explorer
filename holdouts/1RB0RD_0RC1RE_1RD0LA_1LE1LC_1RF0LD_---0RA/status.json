@@ -11,11 +11,12 @@
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.",
   "Its whole run is now known to be the orbit of an explicit map on two numbers, proved in Lean: a stack of <code>m</code> words <code>1011</code> and a block of <code>n</code> ones. The block grows like <code>8n/3</code> each phase while the stack loses one or two words; when the stack runs out the machine either halts or rebuilds a much larger stack and starts again. Whether it halts is a question about the residues mod 3 of a Collatz-like sequence, of the same kind as the famous cryptid Antihydra."
  ],
- "asof": "Status as of 5 December 2026.",
+ "asof": "Status as of 27 December 2026.",
  "verdict": [
   "<b>The question is open, and reduced to a Collatz-like map (kernel).</b> Lean proves that the machine halts from blank tape if and only if the orbit of <code>(14, 5)</code> under the map <code>next</code> below reaches a point <code>(1, n)</code> with <code>n % 3 = 1</code> (<code>halts_iff</code>, <code>lean/Map.lean</code>).",
-  "<b>The first two cycles do not halt.</b> The orbit resets at phases 8 and 6,819; at phase 6,819 the stack has more than 10<sup>2900</sup> words, so the machine runs at least 10<sup>2899</sup> steps without halting (<code>runs_long</code>, <code>lean/Orbit.lean</code>, by <code>native_decide</code>). Deciding the third cycle needs about 5·10<sup>2901</sup> phases of the map: out of reach by simulation.",
-  "<b>Heuristically it halts, absurdly late.</b> If the residues mod 3 behave like coin flips, each cycle ends in a halt with probability 1/5 (simulated: 0.19 to 0.20 over 4,000 random cycles from large random starts), so the machine halts with probability 1, but each cycle is exponentially longer than the one before: a halt would come after a tower of exponentials of steps."
+  "<b>The first two cycles do not halt.</b> The orbit resets at phases 8 and 6,819; at phase 6,819 the stack has more than 10<sup>2900</sup> words, so the machine runs more than 10<sup>1.7&middot;10<sup>2901</sup></sup> steps without halting (<code>no_halt_fuel</code>, <code>lean/Fuel.lean</code>, checked by the kernel). Deciding the third cycle needs about 5·10<sup>2901</sup> phases of the map: out of reach by simulation.",
+  "<b>Heuristically it halts, absurdly late.</b> If the residues mod 3 behave like coin flips, each cycle ends in a halt with probability 1/5 (simulated: 0.19 to 0.20 over 4,000 random cycles from large random starts), so the machine halts with probability 1, but each cycle is exponentially longer than the one before: a halt would come after a tower of exponentials of steps.",
+  "<b>A halt is far away, and that is proved.</b> Lean shows that the third cycle lasts for more than 10<sup>1.7&middot;10<sup>2901</sup></sup> steps without a halt (<code>no_halt_fuel</code>, kernel)."
  ],
  "halting_odds": {
   "asof": "6 December 2026",
@@ -41,6 +42,12 @@
    "title": "No halt in the first 10,000 steps",
    "text": "The list simulator of the shared library, proved to agree with the machine's semantics, runs 10,000 steps from blank tape without a halt, evaluated by Lean's kernel.",
    "where": "<code>blank_runs_kernel</code>, <code>lean/Blank.lean</code>"
+  },
+  {
+   "level": "kernel",
+   "title": "No halt in the first 10<sup>1.7&middot;10<sup>2901</sup></sup> steps: the present fuel lasts",
+   "text": "After 6,819 phases the machine is in the third cycle, with a stack of more than 8.28·10<sup>2901</sup> words. A phase uses up at most two words, only an almost used up supply can lead to a halt, and each round multiplies a number written on the tape by at least 8/3. So the machine makes more than 10<sup>1.7&middot;10<sup>2901</sup></sup> steps before a halt is possible. Everything is checked by the kernel. This is a bound, not a decision: it says nothing about the end of the supply.",
+   "where": "<code>no_halt_fuel</code>, <code>lean/Fuel.lean</code>; <code>burn_steps</code>, <code>tools/lean/TM/FuelRun.lean</code>"
   },
   {
    "level": "native",
@@ -124,19 +131,14 @@
   "lede": "Nobody knows, and now we know exactly why. Lean proves that this machine's whole run is the orbit of a two-number map: a block of ones grows by a factor of about 8/3 each phase while a stack of <code>1011</code> words drains. It halts only if the stack runs out in one particular way, a residue question about a Collatz-like sequence. Twice it has not; the third chance comes after about 10<sup>2901</sup> phases.",
   "facts": [
    {
-    "level": "trusted",
-    "value": "1.89&middot;10<sup>70,398</sup> steps",
-    "text": "No halt in the run-length accelerator (proved cycle jumps, best-mode driver: every block size, back window, motif tape and rule option tried, switched when the run stalls)."
+    "level": "kernel",
+    "value": "10<sup>1.7&middot;10<sup>2901</sup></sup> steps",
+    "text": "No halt, proved in Lean: the third cycle lasts at least this long."
    },
    {
     "level": "kernel",
     "value": "halts ⇔ map hits (1, n≡1)",
     "text": "The run from blank tape is the orbit of an explicit map, proved in Lean."
-   },
-   {
-    "level": "native",
-    "value": "10<sup>2899</sup> steps",
-    "text": "No halt: two full cycles of the map evaluated by compiled code."
    },
    {
     "level": "heuristic",
@@ -190,7 +192,7 @@
     "heading": "Cycles, each astronomically longer than the last",
     "html": [
      "<p>From blank tape the orbit starts at <code>(14, 5)</code>. The stack of 14 drains in 8 phases (block: 5, 35, 115, 325, 885, 2371, 6341, 16931) and ends at <code>m = 1</code> with <code>r = 2</code>: a reset, to a stack of 11,292 words, at step 445,346,602.</p>",
-     "<p>That stack drains in 6,811 phases, while the block grows to 2,903 digits. It ends at <code>m = 0</code>: a reset again, to a stack of about 8.3·10<sup>2901</sup> words. Draining that takes some 5·10<sup>2901</sup> phases, and nobody can compute that far. Lean checks the two cycles (by compiled evaluation) and concludes that the machine runs at least 10<sup>2899</sup> steps without halting.</p>",
+     "<p>That stack drains in 6,811 phases, while the block grows to 2,903 digits. It ends at <code>m = 0</code>: a reset again, to a stack of about 8.3·10<sup>2901</sup> words. Draining that takes some 5·10<sup>2901</sup> phases, and nobody can compute that far. Lean checks the two cycles (by compiled evaluation) and concludes that the machine runs at least 10<sup>2899</sup> steps without halting (now more than 10<sup>1.7&middot;10<sup>2901</sup></sup>, see below).</p>",
      "<p>So the question is whether some future cycle ends in the bold cell, <code>m = 1</code> with <code>r = 1</code>. If the residues mod 3 behave like dice, a cycle ends that way with probability 1/5, and the machine eventually halts with probability 1, after a tower of exponentials of steps. This is the same kind of question as for the cryptid Antihydra: easy to state, hopeless to prove with current mathematics.</p>"
     ]
    },
@@ -200,6 +202,16 @@
     "heading": "What to try next",
     "html": [
      "<p><b>Next step (5 December 2026).</b> Parked with family R15 (Collatz-like maps): halting is the proved question whether the orbit of (14, 5) reaches (1, n) with n &equiv; 1 (mod 3), and the third cycle needs about 5&middot;10<sup>2901</sup> phases of the map. Computation cannot get there and no residue argument is in sight, so nothing concrete is planned beyond keeping the page's heuristic estimate up to date.</p>"
+    ]
+   },
+   {
+    "id": "fuel-lasts",
+    "eyebrow": "27 December 2026",
+    "heading": "Why a halt cannot come soon",
+    "html": [
+     "<p>The machine pays for every round from a supply, and it can halt only when the supply is almost gone. At the moment it is in the third cycle, with a stack of more than 8.28·10<sup>2901</sup> words. A phase uses up at most two words. So nothing can go wrong for a very long time, no matter how the numbers in between turn out.</p>",
+     "<p>Meanwhile a number on the tape is multiplied by at least 8/3 in every round. Writing a number as a row of cells takes at least as many steps as the row is long. Lean puts the two facts together: the machine runs for more than 10<sup>1.7&middot;10<sup>2901</sup></sup> steps without halting. No simulation could ever get there.</p>",
+     "<p>This does not settle the machine. When the supply does run out, it may halt or start again with an even larger one, and nobody knows how to tell.</p>"
     ]
    },
    {
@@ -217,6 +229,6 @@
   ]
  },
  "family": "Collatz-like map with a draining counter (Antihydra-like)",
- "summary": "Kernel-proved reduction to a map on two numbers: a block n grows like 8n/3 while a stack m of 1011s drains by 1 or 2 per phase; halts iff the stack runs out at m=1 with n ≡ 1 (mod 3). Two cycles pass without halting; the third needs about 10^2901 phases. Accelerated run: no halt in 1.89e70398 steps.",
+ "summary": "Kernel-proved reduction to a map on two numbers: a block n grows like 8n/3 while a stack m of 1011s drains by 1 or 2 per phase; halts iff the stack runs out at m=1 with n ≡ 1 (mod 3). Two cycles pass without halting; the third needs about 10^2901 phases. No halt in the first 10<sup>1.7&middot;10<sup>2901</sup></sup> steps (proved in Lean).",
  "decision": "open"
 }

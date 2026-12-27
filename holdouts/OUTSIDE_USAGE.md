@@ -78,17 +78,17 @@ Ordered by how much further DeepMind says it got. On the first 5 that is more th
 | `1RB0RA_1RC1RF_1LD0LC_1RA1LE_1RA0LC_---0RD` | no | no | no | 10^3,612 | - | 10^871.9 |
 | `1RB1RF_1LC0LB_1RE1LD_1RE0LB_1RA0RE_---0RC` | no | no | no | 10^3,611 | - | 10^532.6 |
 | `1RB1RA_0LC1RF_0LD1LD_1LE1LC_0RB0RA_---1RE` | no | no | no | 10^4,000 | - | 10^337.9 |
-| `1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_0LC---` | no | no | no | 10^4,788 | 8,000 rounds | 10^853.1 |
-| `1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_1LA---` | no | no | no | 10^4,798 | 8,000 rounds | 10^754.5 |
-| `1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RA_0LB---` | no | no | no | 10^4,752 | 8,000 rounds | 10^696.7 |
-| `1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_0LA---` | no | no | no | 10^4,798 | 8,000 rounds | 10^660.6 |
-| `1RB---_1LC0RF_0RA0LD_1LE1LA_1RF0LF_0LC0RA` | no | no | no | 10^4,751 | 8,000 rounds | 10^476.8 |
-| `1RB0LD_0LC0RE_1LA0RD_0RB0LF_1RC1LA_0RB---` | no | no | no | 10^4,794 | 8,000 rounds | 10^295.1 |
-| `1RB0LE_1LC0RE_0RA0LD_1LA0LF_0LC0RA_0RE---` | no | no | no | 10^4,794 | 8,000 rounds | 10^265.9 |
+| `1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_0LC---` | no | no | no | 10^4,788 | 167,700 rounds | 10^853.1 |
+| `1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_1LA---` | no | no | no | 10^4,798 | 187,710 rounds | 10^754.5 |
+| `1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RA_0LB---` | no | no | no | 10^4,752 | 143,820 rounds | 10^696.7 |
+| `1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_0LA---` | no | no | no | 10^4,798 | 112,590 rounds | 10^660.6 |
+| `1RB---_1LC0RF_0RA0LD_1LE1LA_1RF0LF_0LC0RA` | no | no | no | 10^4,751 | 199,620 rounds | 10^476.8 |
+| `1RB0LD_0LC0RE_1LA0RD_0RB0LF_1RC1LA_0RB---` | no | no | no | 10^4,794 | 106,740 rounds | 10^295.1 |
+| `1RB0LE_1LC0RE_0RA0LD_1LA0LF_0LC0RA_0RE---` | no | no | no | 10^4,794 | 111,330 rounds | 10^265.9 |
 | `1RB0LF_1RC1RB_0RD0RC_1LE1LF_1LD---_0LB1LA` | no | no | no | 10^4,625 | - | 10^52.8 |
 | `1RB0RE_1LC0RA_0LD0LB_1RE0LB_1RF---_0RB0RC` | no | no | no | 10^21,041 | 136,198,641 sweeps | 10^16,421 |
-| `1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_1LE---` | no | no | no | 10^4,751 | 8,000 rounds | 10^85.8 |
-| `1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RA_0LE---` | no | no | no | 10^4,750 | 8,000 rounds | 10^68.8 |
+| `1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_1LE---` | no | no | no | 10^4,751 | 189,990 rounds | 10^85.8 |
+| `1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RA_0LE---` | no | no | no | 10^4,750 | 192,300 rounds | 10^68.8 |
 | `1RB1LC_1LA1RD_1LA0LA_1LD0RE_0RF1RB_---0RC` | no | no | no | 10^4,920 | 5,148 sweeps | 10^59.3 |
 | `1RB1LA_0LC0RE_1LD1LB_1RE1LF_1RC0RA_0RC---` | no | no | no | 10^5,723 | 10,000,000 sweeps | 10^293.6 |
 | `1RB1LC_1LC0RD_0LE1LA_---1RA_1RF0LA_0RF0RB` | no | no | no | 10^8,000 | 499,245 rounds | 10^1,687 |
@@ -180,7 +180,7 @@ Ordered by how much further DeepMind says it got. On the first 5 that is more th
 | `1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_0RB---` | yes | deep | no | 10^166.3 | - | 10^6,229 |
 | `1RB1RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RC---` | yes | deep | no | 10^165.8 | - | 10^4,996 |
 | `1RB---_0RC0RD_1LD0RF_0LE0LC_1RA0LC_1RC0RA` | no | no | no | 10^11,595 | 100,000,008 rounds | 10^15,627 |
-| `1RB0RC_1RC1RA_1LD0RA_0LE1RA_---1LF_1RB0LF` | yes | deep | no | 10^36.0 | 10,000,000 rounds | 10^2,028 |
+| `1RB0RC_1RC1RA_1LD0RA_0LE1RA_---1LF_1RB0LF` | yes | deep | no | 10^60.0 | 10,000,000 rounds | 10^2,028 |
 | `1RB---_1RC0LD_0LB0RE_1LB1LC_1RD1RF_1RD1RA` | no | no | no | 10^21.8 | 10^649 cells of tape | 10^2,469 |
 | `1RB0LD_1LC1RE_1LF0RA_1LA1LD_1RC0RE_---1LC` | yes | short | no | 10^298.1 | - | 10^1,582 |
 | `1RB1RF_1LC0RE_1RD0LC_0LB0RA_1LD1RD_1RB---` | yes | short | no | 10^124.1 | 10^292 bounces | 10^1,081 |

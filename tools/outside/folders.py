@@ -8,6 +8,7 @@ accel_runs.json, tools/outside/{sources,maps,runs}.json and tools/outside/halt_s
 file in their bb6-* folder.
 Nothing is checked here except where the text says so.
 """
+import math
 import json
 import os
 import re
@@ -81,6 +82,10 @@ def description(files):
 
 
 def pretty(x):
+    if x > 1e15:                      # a tower-sized bound, x an exact integer
+        e = math.floor(math.log10(x) + 1e-9)
+        a = round(10 ** (math.log10(x) - e), 2) if e < 10 ** 6 else 1
+        return f"10^({a:g}·10^{e:,})" if a != 1 else f"10^(10^{e:,})"
     return f"10^{x:,.0f}" if x >= 1000 else f"10^{x:.1f}"
 
 

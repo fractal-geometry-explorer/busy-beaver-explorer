@@ -287,6 +287,16 @@ known exactly, and no halt occurs in 9.1·10^35 steps, nor in 10^33,726 rounds o
   c - 1 zeros in a row in the list, so the epoch rules become statements about lists of numbers.
 - Look for an invariant on the separator words (they all hand state A to the next counter).
 
+## No halt in 10<sup>60</sup> steps, in Lean (27 December 2026)
+
+`rsim_long` (`lean/RSimLong.lean`, `native_decide`): no halt in the first 10<sup>60</sup> steps from blank tape, by the
+checked accelerated simulator `tools/lean/TM/RSim.lean`, in which every move and every jump over repeated stretches is
+proved. It uses no rule of this folder. The bound in Lean was 10<sup>7</sup> before. The machine stays open.
+
+```sh
+holdouts/1RB0RC_1RC1RA_1LD0RA_0LE1RA_---1LF_1RB0LF/lean/check_big.sh      # 53 s
+```
+
 ## Pages
 
 - [`pages/holdouts/1RB0RC_1RC1RA_1LD0RA_0LE1RA_---1LF_1RB0LF/explainer.html`](../../pages/holdouts/1RB0RC_1RC1RA_1LD0RA_0LE1RA_---1LF_1RB0LF/explainer.html)

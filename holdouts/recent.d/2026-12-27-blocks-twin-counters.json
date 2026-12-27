@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "lean",
+ "title": "Twin counters: no halt in 10^1000 steps, and what a halt would take",
+ "text": "Lean now follows these two machines on whole blocks of digits and proves that neither halts in its first 10^1000 steps (compiled code; the bound was 10^100). A run of 1,000 rounds also shows how their stack is built: one long block that gains a digit every second round, blocks that stay once they are written, and a long row of multipliers on top. A halt needs such a row inside the stack, about as long as the number of the round. The rows seen there have at most 7 tokens and get rarer by a factor of about 3.4 with each token, so a halt looks extremely unlikely. That is a heuristic, not a proof: both stay open.",
+ "rests": "Lean, with compiled code (native_decide) for the 10^1000 steps; a computed run and a heuristic for the rest",
+ "machines": [
+  "1RB1RD_1LC0RD_1RE0LD_0RE0LF_0LB0RA_0LC---",
+  "1RB1RF_1LC0RD_1RE0LD_0RE0LF_0LB0RA_0LC---"
+ ]
+}

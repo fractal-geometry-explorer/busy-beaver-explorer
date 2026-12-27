@@ -83,7 +83,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_1LA---</p>
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state machine halts from blank tape. It belongs to a family of six holdouts with almost the same table (F0 = 1LA, E1 = 0RE). Their tapes are made of the words 10 and 110, grouped in sections split by 000, and they grow slowly to the left. This page lists what has been established, sorted by what each result rests on.</p>
-    <p class="asof">Status as of 25 December 2026.</p>
+    <p class="asof">Status as of 27 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
@@ -284,6 +284,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>Always at least 1.460 times too many visits for a stop</h3>
         <p>In rounds 51 to 600 the word always ends in 2, and whenever the front reaches the last block, at least 1.460 times the visits that a stop needs arrive. The front passed at most 9 digits of the block, which has 724 digits in round 600. That this holds in every round is not proved.</p>
         <p class="where"><code>cd tools/py &amp;&amp; python3 -m bbtools.tokens tail 1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_1LA--- 600</code> (seconds)</p>
+      </div>
+      <div class="card">
+        <h3>Hostile digits in the last block do not stop it</h3>
+        <p>Before most rounds, all but the last few digits of the last block were overwritten with random strings of the kind a stop needs. In 187,710 rounds nothing stopped, so the last block's digits do not seem to decide the question. With the earlier blocks overwritten as well there was no stop in 55,200 rounds, though sibling machines did stop.</p>
+        <p class="where"><code>tools/py/bbtools/token_weights.py</code>, README</p>
       </div>
     </div>
     <h3><span class="tag t-heur">heuristic</span> Evidence only</h3>

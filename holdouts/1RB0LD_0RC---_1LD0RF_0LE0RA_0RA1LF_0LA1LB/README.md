@@ -13,7 +13,8 @@ bbchallenge id 2336. One of the six-state holdouts whose halting from blank tape
 
 ## Status
 
-Open. Lean: a halt can only follow an overflow of the stack counter (`lean/Overflow.lean`, `halts_iff`, kernel); the halting configurations and bounded runs (`lean/Blank.lean`); the halting contexts `A> 0 1` and `1 F> 1` and 9 shift rules (`lean/Rules.lean`, kernel); the converse, that every configuration halting one step later is one of the two (`lean/HaltPred.lean`, kernel). C: no halt in 20,000,000,000 steps.
+Open. Lean: **no halt in the first 10^300 steps** (`lean/CallsRunBig.lean`, `native_decide`, `lean/check_big.sh`, 3.5 minutes);
+a halt can only follow an overflow of the stack counter (`lean/Overflow.lean`, `halts_iff`, kernel); the halting configurations and bounded runs (`lean/Blank.lean`); the halting contexts `A> 0 1` and `1 F> 1` and 9 shift rules (`lean/Rules.lean`, kernel); the converse, that every configuration halting one step later is one of the two (`lean/HaltPred.lean`, kernel). C: no halt in 20,000,000,000 steps.
 
 ## What it does
 
@@ -35,6 +36,7 @@ halts through `1 1 1`, which occurs on the real tape only rarely (first at step 
   `python3 py/d1variants.py --lean`.
 - `lean/rules.py` writes `lean/Rules.lean` (the halting context and the shift rules, proved by `bbtools.symtm`):
   `cd lean && python3 rules.py > Rules.lean`.
+- `lean/Calls.lean`, `lean/CallsRun.lean`, `lean/CallsRunBig.lean` (by hand): the simulator that makes whole calls, and its runs.
 - `lean/Overflow.lean` (by hand): the stack as a counter (`cap`, `call`) and `halts_iff`, a halt only after an
   overflow, on the token rules of `lean/D1Variants.lean`.
 - `py/overflow.py` jumps from one overflow of the stack counter to the next with exact step counts
@@ -138,6 +140,16 @@ with blank tape to its right). `py/overflow_240.txt` (`python3 py/overflow.py ru
 240 overflows: **no halt up to overflow 240, about 10^135 steps**. A longer run of the same code reached overflow
 352 without a halt. This is a computation by an unverified accelerator (trusted, not proved).
 
+**The same jumps in Lean (27 December 2026).** `lean/Calls.lean` proves (kernel) a simulator that makes a call in one pass over the
+stack (`calls_sound`), also a call that overflows (`over_sound`), with a lower bound for the steps. `lean/CallsRun.lean` runs it to
+10^100 steps, `lean/CallsRunBig.lean` to 10^300 steps. At overflow 240 it counts more than 2^444 steps, in line with the table.
+
+**Two pushes more at each overflow** (measured). Read with `10` in front, the stream at overflow k pushes L0 or L1 exactly
+2 k - 11 times, for every k from 12 to 200. They stand in the front part, in long runs with few L2 between them (16 at overflow 200);
+behind them come only calls and L2 (229 there). So the room at the end of the front part is about 2^(2 k) divided by a small power of
+3, and a halt would need a push to travel back over most of the L2. How far one travels depends on the room modulo 3, as
+described above for the defects, so this gives no proof.
+
 **What a halt would take.** At an overflow the stack is empty, so the stream is the whole state. Reading it
 gives a list of pushes and calls. A call site is *dangerous* if an overflow at that call would shift the rest into
 `10111`. In the first 240 overflow streams there are 11,457 call sites and 102 of them are dangerous, at most one per
@@ -168,6 +180,7 @@ Show that `Dies 0 (10X)` fails for every overflow stream `X` (the open half of `
 ```sh
 . /etc/profile.d/lean.sh      # after scripts/setup-lean.sh
 holdouts/1RB0LD_0RC---_1LD0RF_0LE0RA_0RA1LF_0LA1LB/lean/check.sh
+holdouts/1RB0LD_0RC---_1LD0RF_0LE0RA_0RA1LF_0LA1LB/lean/check_big.sh      # 10^300 steps, 3.5 minutes
 gcc -O2 -o tmrun tools/c/tmrun.c && ./tmrun 1RB0LD_0RC---_1LD0RF_0LE0RA_0RA1LF_0LA1LB 20000000000
 gcc -O2 -o ctxcount holdouts/1RB---_1LC1RF_0LE0RD_0RB0LC_1RD0LD_0RC0RA/c/ctxcount.c && ./ctxcount 1RB0LD_0RC---_1LD0RF_0LE0RA_0RA1LF_0LA1LB 1e9 A 2
 ```

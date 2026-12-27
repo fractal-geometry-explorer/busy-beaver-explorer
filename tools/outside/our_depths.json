@@ -45,7 +45,7 @@
   "1RB1RE_1RC0RF_0LD---_1LE1LD_1RA0LB_0RE0RF": {"found": "10^1663", "unit": "steps", "in": "status.json"},
   "1RB1RF_1LC---_1LE1RD_1RA0RC_0LF0LA_0LD0RB": {"found": "10^14,000", "unit": "steps", "in": "README.md"},
   "1RB1RF_1LC0LB_1RE1LD_1RE0LB_1RA0RE_---0RC": {"found": "10^700", "unit": "steps", "in": "README.md"},
-  "1RB1RF_1LC0RE_1LE1LD_1RE0LC_1RA1RA_1RD---": {"found": "10^73", "unit": "steps", "in": "README.md"},
+  "1RB1RF_1LC0RE_1LE1LD_1RE0LC_1RA1RA_1RD---": {"found": "10^521", "unit": "steps", "in": "README.md"},
   "1RB1RF_1LC0RE_1RD0LC_0LB0RA_1LD1RD_1RB---": {"found": "10^292", "unit": "bounces", "in": "README.md"},
   "1RB1RF_1RC0RE_1LD0RB_1RE0LC_1RA0LE_0RC---": {"found": "10^7500", "unit": "steps", "in": "README.md"}
  }

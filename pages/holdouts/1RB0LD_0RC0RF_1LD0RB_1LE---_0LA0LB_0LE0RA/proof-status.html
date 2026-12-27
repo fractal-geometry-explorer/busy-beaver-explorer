@@ -149,6 +149,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>blank_runs_native</code>, <code>lean/Blank.lean</code></p>
       </div>
       <div class="card">
+        <h3>No halt in the first 10<sup>800</sup> steps, in Lean</h3>
+        <p>The checked accelerated simulator of the shared library, in which every move and every jump is proved, runs this machine from blank tape past 10<sup>800</sup> steps without a halt, evaluated by compiled code.</p>
+        <p class="where"><code>rsim_long</code>, <code>lean/RSimLong.lean</code>, checked by <code>lean/check_big.sh</code></p>
+      </div>
+      <div class="card">
         <h3>Halts if and only if the run reaches H</h3>
         <p><code>halts_iff</code>: the machine halts from blank tape if and only if its run reaches the tape <code>101100001011011101 (0001)^P 1011000</code> (the rest blank) with the head in state F on the blank cell right of it, for some odd P &ge; 21: the shape H, seen without the mirror. A replay certificate (7,030 classes, 8,015 leaves, shift rules only, written by <code>py/replay/explore.py</code>) is checked in Lean with the verified symbolic executor of 1RB0LE_1RC---_0RD0RE_1LE0RB_0LA0LF_0RC0LD, run on the mirror machine; the soundness theorems are checked by the kernel, the evaluation of the checks is <code>native_decide</code>.</p>
         <p class="where"><code>halts_iff</code>, <code>halts_iff_Hn</code>, <code>lean/Final.lean</code>; <code>halts_iff_pre</code>, <code>lean/Replay.lean</code>; certificate <code>py/replay/cert.json.gz</code></p>
@@ -242,6 +247,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <h2 id="h-check">Check it yourself</h2>
     <pre><code>. /etc/profile.d/lean.sh      # after scripts/setup-lean.sh
 holdouts/1RB0LD_0RC0RF_1LD0RB_1LE---_0LA0LB_0LE0RA/lean/check.sh
+holdouts/1RB0LD_0RC0RF_1LD0RB_1LE---_0LA0LB_0LE0RA/lean/check_big.sh      # 10^800 steps, about 3 minutes
 R=holdouts/1RB0LD_0RC0RF_1LD0RB_1LE---_0LA0LB_0LE0RA/py/replay
 python3 $R/gen.py --check
 python3 holdouts/1RB0LE_1RC---_0RD0RE_1LE0RB_0LA0LF_0RC0LD/py/closure/stepcost.py holdouts/1RB0LD_0RC0RF_1LD0RB_1LE---_0LA0LB_0LE0RA/py/closure/classes_mod2.json.gz /tmp/m2.txt

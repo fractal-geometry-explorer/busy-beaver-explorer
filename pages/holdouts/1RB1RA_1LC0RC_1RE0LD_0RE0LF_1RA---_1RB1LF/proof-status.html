@@ -88,7 +88,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
-      <p><b>The question is open, but reduced to arithmetic.</b> Lean proves (kernel) that the machine halts from blank tape exactly when an explicit map on lists of numbers reaches <code>none</code>: when a carry wave arrives at the left end of the tape with the value 1, i.e. when the value carried onto the leftmost digit is of the form 2<sup>t</sup>&minus;1. Iterating the map exactly shows no halt for the first 9&middot;10<sup>52</sup> steps; heuristically the chance of a halt is negligible. <b>Same question as</b> 1RB0LD_1LC1RD_0LE1LA_0RB1RD_---0LF_1RA1LF (group G05): Lean proves (kernel) that it halts iff this map reaches none.</p>
+      <p><b>The question is open, but reduced to arithmetic.</b> Lean proves (kernel) that the machine halts from blank tape exactly when an explicit map on lists of numbers reaches <code>none</code>: when a carry wave arrives at the left end of the tape with the value 1, i.e. when the value carried onto the leftmost digit is of the form 2<sup>t</sup>&minus;1. The digits can be settled one by one for all time, which gives no halt in the first 10<sup>60</sup> steps (Lean, <code>native_decide</code>); heuristically the chance of a later halt is about 10<sup>&minus;30</sup>. <b>Same question as</b> 1RB0LD_1LC1RD_0LE1LA_0RB1RD_---0LF_1RA1LF (group G05): Lean proves (kernel) that it halts iff this map reaches none.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -148,6 +148,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p><b>One halting question with 1RB0LD_1LC1RD_0LE1LA_0RB1RD_---0LF_1RA1LF and 1RB1RC_1LC0LE_1RD1RC_1LB0RA_---0LF_1RD1LF.</b> Lean proves (kernel only) that 1RB0LD_1LC1RD_0LE1LA_0RB1RD_---0LF_1RA1LF halts from blank tape if and only if the carry-wave map of 1RB1RA_1LC0RC_1RE0LD_0RE0LF_1RA---_1RB1LF reaches <code>none</code> (<code>H141594.halts_iff_iter</code>); the two G07 machines have the same map in their own reductions (<code>halts_iff</code> in their <code>lean/Wave.lean</code>; the copied definitions are checked identical by <code>tools/embed/same_defs.py</code>). So the three machines halt together or not at all. The correspondence: a G07 cycle start is the G05 gap <code>gap 2 ([4, 6, 7, 14] ++ ds) []</code>; 68 macro steps reach the wave; the G05 block at the gap is the G07 wave value plus one, so an odd value passing on is an even block passing on, and the halt at value 1 is the halt at block 1. Found by the embedding screen of 8 December 2026: the tables are 6 to 8 transitions apart, so no table comparison links them. <b>Also in Coq (8 December 2026).</b> <code>Eqv_CarryWave.v</code> and <code>Eqv_CarryWave3.v</code>, built on busycoq (branch BB6 of ccz181078/busycoq, Coq 8.20.1), proves <code>halts tmK c0 &lt;-&gt; iter_halts next [26; 13; 9; 6]</code> for each of the three machines and so <code>CarryWave.eqv12</code> and <code>CarryWave3.eqv13</code>: they halt together; <code>Print Assumptions</code> says closed under the global context. It is a separate proof from the step rules up, not a translation of the Lean files; it decides none of the three. The file is in <code>1RB0LD_1LC1RD_0LE1LA_0RB1RD_---0LF_1RA1LF/coq/</code>; submitted upstream as busycoq pull requests #139 and #140 (8 December 2026). The maintainer merged a shorter version into busycoq BB6 on 9 December 2026 (<a href="https://github.com/ccz181078/busycoq/blob/BB6/verify/Eqv_CarryWaveShort.v"><code>verify/Eqv_CarryWaveShort.v</code></a>, commit <a href="https://github.com/ccz181078/busycoq/commit/20f59334d93f682ee02771ae2605949a3a9b5372">20f5933</a>): one file, one shared frame map for all three machines, theorems <code>CarryWave.eqv12</code> and <code>CarryWave.eqv13</code>.</p>
         <p class="where"><code>1RB0LD_1LC1RD_0LE1LA_0RB1RD_---0LF_1RA1LF/lean/SameOrbit.lean</code>, <code>holdouts/EMBEDDING_SCREEN.md</code>, <code>1RB0LD_1LC1RD_0LE1LA_0RB1RD_---0LF_1RA1LF/coq/Eqv_CarryWave.v</code>, <code>1RB0LD_1LC1RD_0LE1LA_0RB1RD_---0LF_1RA1LF/coq/Eqv_CarryWave3.v</code></p>
       </div>
+      <div class="card">
+        <h3>Halting read off digit by digit; no halt in the first 2<sup>61</sup> steps</h3>
+        <p>The machine halts from blank tape iff at some digit the first wave to arrive has size 1 (<code>halts_iff_first</code>). What a digit does depends only on the list of waves it gets, and a digit that repeats after some periods of its list is settled for all time (<code>level</code> in <code>tools/lean/TM/CarryWave.lean</code>). The kernel settles the first 26 digits this way, which gives 2<sup>61</sup> steps (<code>kernel_lasts</code>).</p>
+        <p class="where"><code>lean/CarryLink.lean</code>, <code>tools/lean/TM/CarryWave.lean</code></p>
+      </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
     <div class="cards">
@@ -155,6 +160,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>No halt in the first 10<sup>7</sup> steps</h3>
         <p>The same run, evaluated by compiled code.</p>
         <p class="where"><code>blank_runs_native</code>, <code>lean/Blank.lean</code></p>
+      </div>
+      <div class="card">
+        <h3>No halt in the first 10<sup>60</sup> steps</h3>
+        <p>Each digit runs alone on the list of waves it gets from the digit before, and that list is periodic from some place on. So a finite check settles a digit for all time. This is done for the first 70 digits; the digits above are run until the 97th gets its first wave, of size at least 2<sup>101</sup>. No first wave has size 1 before that, and a wave of size a takes at least (a/2&minus;1)<sup>2</sup> steps. Evaluated by <code>native_decide</code> (trusts Lean's compiler).</p>
+        <p class="where"><code>lean/CarryLong.lean</code>, <code>long_run</code>; <code>lean/check_long.sh</code></p>
       </div>
     </div>
     <h3><span class="tag t-comp">trusted</span> Computed, not proved</h3>
@@ -168,11 +178,6 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>No halt in the first 10<sup>11</sup> steps</h3>
         <p><code>tools/c/tmrun.c</code> runs 10<sup>11</sup> steps from blank tape without a halt.</p>
         <p class="where"><code>tools/c/tmrun.c</code></p>
-      </div>
-      <div class="card">
-        <h3>No halt in the first 9&middot;10<sup>52</sup> steps</h3>
-        <p>The digit map iterated exactly (Python integers, with the step count of every piece), accelerated by memoizing the effect of the lowest digits until a wave leaves them: 29 visits of the left end, none with the value 1. The map and its step counts were compared with the direct run at every cycle start up to 5&middot;10<sup>7</sup> steps, and the accelerated run with the plain map up to 2&middot;10<sup>6</sup> cycles.</p>
-        <p class="where"><code>py/fast.py</code>, <code>py/model.py check</code></p>
       </div>
       <div class="card">
         <h3>What the December screens found</h3>
@@ -194,7 +199,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
       </div>
       <div class="card">
         <h3>Almost surely it never halts</h3>
-        <p>A halt needs the value carried onto the leftmost digit to be 2<sup>t</sup>&minus;1, all ones in binary. These values grow by a few bits per visit of the left end (85 bits by 10<sup>52</sup> steps) and most of them are even; if their bits were random the chance of ever seeing all ones from here on would be below 2<sup>-80</sup>.</p>
+        <p>A halt needs the value carried onto the leftmost digit to be 2<sup>t</sup>&minus;1, all ones in binary. These values grow by a few bits per visit of the left end (more than 100 bits by 10<sup>60</sup> steps) and most of them are even; if their bits were random the chance of ever seeing all ones from here on would be about 10<sup>&minus;30</sup>.</p>
         <p class="where"><code>py/fast.py</code></p>
       </div>
     </div>
@@ -202,7 +207,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <div class="cards">
       <div class="card open">
         <h3>Does it halt from blank tape?</h3>
-        <p>Open: equivalent (Lean) to whether the digit iteration ever delivers 2<sup>t</sup>&minus;1 to the left end, a Collatz-like question about the binary digits of the carried values. <b>Next step (5 December 2026).</b> Halting is already reduced in Lean to an arithmetic iteration (a carry wave reaching the left end carrying 2<sup>t</sup> &minus; 1). Its same-tapes partner 1RB1RC_1LC0LE_1RD1RC_1LB0RA_---0LF_1RD1LF writes the same tapes, so a re-sync proof between the two tables (<code>tools/py/syncpair.py</code>) would carry the reduction over and make it one question. Then iterate the list map further with big integers, past 9&middot;10<sup>52</sup> steps, and look for a parity or residue invariant on the carried values that rules out 2<sup>t</sup> &minus; 1.</p>
+        <p>Open: equivalent (Lean) to whether the digit iteration ever delivers 2<sup>t</sup>&minus;1 to the left end, a Collatz-like question about the binary digits of the carried values. <b>Next step (5 December 2026).</b> Halting is already reduced in Lean to an arithmetic iteration (a carry wave reaching the left end carrying 2<sup>t</sup> &minus; 1). Its same-tapes partner 1RB1RC_1LC0LE_1RD1RC_1LB0RA_---0LF_1RD1LF writes the same tapes, so a re-sync proof between the two tables (<code>tools/py/syncpair.py</code>) would carry the reduction over and make it one question. Then look for a parity or residue invariant on the carried values that rules out 2<sup>t</sup> &minus; 1.</p>
       </div>
     </div>
   </section>
@@ -210,6 +215,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <h2 id="h-check">Check it yourself</h2>
     <pre><code>. /etc/profile.d/lean.sh      # after scripts/setup-lean.sh
 holdouts/1RB1RA_1LC0RC_1RE0LD_0RE0LF_1RA---_1RB1LF/lean/check.sh
+holdouts/1RB1RA_1LC0RC_1RE0LD_0RE0LF_1RA---_1RB1LF/lean/check_long.sh    # 5 minutes, 4 GB
 python3 holdouts/1RB1RA_1LC0RC_1RE0LD_0RE0LF_1RA---_1RB1LF/py/model.py check 5e7
 python3 holdouts/1RB1RA_1LC0RC_1RE0LD_0RE0LF_1RA---_1RB1LF/py/fast.py 25
 gcc -O2 -o triage tools/c/triage.c &amp;&amp; ./triage 1RB1RA_1LC0RC_1RE0LD_0RE0LF_1RA---_1RB1LF 1000000000</code></pre>
