@@ -973,4 +973,152 @@ theorem ep_w_pot (ts u1 u2 u3 u4 : List ATk) (e1 : Bool) (R : Nat) (h1 : asstep 
   have := Φ_append_ge [.W, .W, .W, .b false, .w, .w] u4 R
   omega
 
+/-! ## Part 4: neighbouring digits never come closer
+
+Read the body as its digits with the cells between them, where both runs `W` and walls `w` count as cells and a
+`ca` is an a and a c at gap `-1`.  When the carry reaches a digit, the cells between it and the next digit change
+only in two ways: an a that passes the carry on leaves a W behind it, an f that passes it on leaves a wall behind
+it (one more cell each), and a b that stops it eats the cell just nearer to it (one less).  A b stop on the far side
+comes right after a d on the near side passed the carry on and became an a, and that a gives the cell back on its
+next arrival.  So with a bonus of one while the near digit is an a and the far one a c or f, **every pair value
+`gap + bonus` is at least what it was** (`bv_atc`, `bv_asstep`), and a gap never falls more than one cell below its
+value at any earlier pass.  Close digits therefore never form inside the body: they are born close at the near
+end (each old digit adds two adjacent b's and walls, `ep_a`, `ep_d`, `ep_w`), and the digits that come close later
+are walls, which this count treats as cells and which move outward through the digits.
+-/
+
+/-- Near state of a digit token: a 0, b 1, c 2, d 3, f 4; `ca` is an a with a c just above it, so its near
+state is a.  Runs `W` and walls `w` are cells, not digits (5). -/
+def nst : ATk → Nat
+  | .a _ => 0 | .b _ => 1 | .c _ => 2 | .d _ => 3 | .f _ => 4 | .ca _ _ => 0 | _ => 5
+
+/-- The bonus of a pair (nearer digit in state `p`, farther digit in state `s`): one when the nearer digit is an
+a, which will pass the next carry on and leave a W behind it, and the farther one is a c or f, whose next stop
+eats no cell. -/
+def gb (p s : Nat) : Int := if p = 0 ∧ (s = 2 ∨ s = 4) then 1 else 0
+
+/-- The pair values of a body: the first entry pairs the nearest digit with a virtual digit in state `p` that is
+`n` cells nearer; then one entry `gap + gb` for each pair of neighbouring digits, the gap counting both `W` and
+`w` cells.  A `ca` is two digits, an a and a c, at gap `-1`. -/
+def pv : Nat → Int → List ATk → List Int
+  | _, _, [] => []
+  | p, n, .W :: t => pv p (n + 1) t
+  | p, n, .w :: t => pv p (n + 1) t
+  | p, n, .ca _ _ :: t => (n + gb p 0) :: 0 :: pv 2 0 t
+  | p, n, .a _ :: t => (n + gb p 0) :: pv 0 0 t
+  | p, n, .b _ :: t => (n + gb p 1) :: pv 1 0 t
+  | p, n, .c _ :: t => (n + gb p 2) :: pv 2 0 t
+  | p, n, .d _ :: t => (n + gb p 3) :: pv 3 0 t
+  | p, n, .f _ :: t => (n + gb p 4) :: pv 4 0 t
+
+/-- Entrywise `≤` of two lists of the same length. -/
+def LE : List Int → List Int → Prop
+  | [], [] => True
+  | x :: s, y :: t => x ≤ y ∧ LE s t
+  | _, _ => False
+
+theorem LE_refl : ∀ l : List Int, LE l l
+  | [] => trivial
+  | _ :: t => ⟨Int.le_refl _, LE_refl t⟩
+
+theorem pv_congr (p q : Nat) (h : ∀ s, gb p s = gb q s) : ∀ (t : List ATk) (n : Int), pv p n t = pv q n t
+  | [], _ => rfl
+  | .W :: t, n => by simp only [pv]; exact pv_congr p q h t _
+  | .w :: t, n => by simp only [pv]; exact pv_congr p q h t _
+  | .ca _ _ :: t, n => by simp only [pv, h]
+  | .a _ :: t, n => by simp only [pv, h]
+  | .b _ :: t, n => by simp only [pv, h]
+  | .c _ :: t, n => by simp only [pv, h]
+  | .d _ :: t, n => by simp only [pv, h]
+  | .f _ :: t, n => by simp only [pv, h]
+
+theorem pv_tail (p q : Nat) : ∀ (t : List ATk) (n m : Int), (pv p n t).tail = (pv q m t).tail
+  | [], _, _ => rfl
+  | .W :: t, n, m => by simp only [pv]; exact pv_tail p q t _ _
+  | .w :: t, n, m => by simp only [pv]; exact pv_tail p q t _ _
+  | .ca _ _ :: t, n, m => by simp only [pv, List.tail_cons]
+  | .a _ :: t, n, m => by simp only [pv, List.tail_cons]
+  | .b _ :: t, n, m => by simp only [pv, List.tail_cons]
+  | .c _ :: t, n, m => by simp only [pv, List.tail_cons]
+  | .d _ :: t, n, m => by simp only [pv, List.tail_cons]
+  | .f _ :: t, n, m => by simp only [pv, List.tail_cons]
+
+theorem gb0 (p s : Nat) (hp : p ≠ 0) : gb p s = 0 := by simp [gb, hp]
+
+/-- The ways a digit passes a carry on: d → a, a → b leaving a W behind it, f → b leaving a wall behind it. -/
+def Pass (p p' : Nat) (δ : Int) : Prop := (p = 3 ∧ p' = 0 ∧ δ = 0) ∨ (p = 0 ∧ p' = 1 ∧ δ = 1) ∨ (p = 4 ∧ p' = 1 ∧ δ = 1)
+
+theorem pv2 (t : List ATk) (n : Int) : pv 2 n t = pv 1 n t := pv_congr 2 1 (fun s => by simp [gb]) t n
+theorem pv3 (t : List ATk) (n : Int) : pv 3 n t = pv 1 n t := pv_congr 3 1 (fun s => by simp [gb]) t n
+theorem pv4 (t : List ATk) (n : Int) : pv 4 n t = pv 1 n t := pv_congr 4 1 (fun s => by simp [gb]) t n
+
+theorem pv_atc : ∀ (ts u : List ATk) (p p' : Nat) (n δ : Int), atc ts = some u → Pass p p' δ →
+    LE (pv p n ts) (pv p' (n + δ) u) := by
+  intro ts
+  induction ts with
+  | nil => intro u p p' n δ h; simp [atc] at h
+  | cons x t ih =>
+    intro u p p' n δ h hP
+    rcases hP with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ <;> cases x <;>
+      rcases t with _ | ⟨y, t'⟩ <;> (try cases y) <;>
+      simp only [atc, Option.map_eq_some_iff, Option.some.injEq, reduceCtorEq, Option.map_none, Option.map_some] at h <;>
+      first
+      | (subst h; simp [pv, LE, gb, pv2, pv3, pv4, LE_refl]; try omega)
+      | (obtain ⟨a, ha, rfl⟩ := h
+         first
+         | (have hh := ih _ 3 0 (n+1) 0 ha (by unfold Pass; omega)
+            rw [show n + 1 + 0 = n + 0 + 1 by omega] at hh; exact hh)
+         | (have hh := ih _ 0 1 (n+1) 1 ha (by unfold Pass; omega)
+            exact hh)
+         | (have hh := ih _ 4 1 (n+1) 1 ha (by unfold Pass; omega)
+            exact hh)
+         | (simp only [pv, LE]
+            refine ⟨by simp [gb]; try omega, ?_⟩
+            first
+            | exact ih _ 3 0 0 0 ha (by unfold Pass; omega)
+            | exact ih _ 0 1 0 1 ha (by unfold Pass; omega)
+            | exact ih _ 4 1 0 1 ha (by unfold Pass; omega)))
+
+theorem LE_tail : ∀ {l m : List Int}, LE l m → LE l.tail m.tail
+  | [], [], _ => trivial
+  | _ :: _, _ :: _, h => h.2
+  | [], _ :: _, h => h.elim
+  | _ :: _, [], h => h.elim
+
+theorem LE_trans : ∀ {l m r : List Int}, LE l m → LE m r → LE l r
+  | [], [], [], _, _ => trivial
+  | _ :: _, _ :: _, _ :: _, h1, h2 => ⟨Int.le_trans h1.1 h2.1, LE_trans h1.2 h2.2⟩
+  | [], [], _ :: _, _, h => h.elim
+  | [], _ :: _, _, h, _ => h.elim
+  | _ :: _, [], _, h, _ => h.elim
+  | _ :: _, _ :: _, [], _, h => h.elim
+
+/-- The pair values of a body: one entry `gap + gb` per pair of neighbouring digits, nearest pair first. -/
+def bv (ts : List ATk) : List Int := (pv 1 0 ts).tail
+
+/-- **No pass brings two neighbouring digits closer**, beyond the one cell the bonus accounts for: every pair
+value of the body is at least what it was, and the number of digits does not change. -/
+theorem bv_atc (ts u : List ATk) (h : atc ts = some u) : LE (bv ts) (bv u) := by
+  have := LE_tail (pv_atc ts u 3 0 0 0 h (by unfold Pass; omega))
+  simp only [bv]; rwa [pv_tail 1 3 ts 0 0, pv_tail 1 0 u 0 (0 + 0)]
+
+/-- The same for a pass with the end: the end adds a W in front, or turns the nearest b into a c. -/
+theorem bv_asstep (ts u : List ATk) (e e' : Bool) (h : asstep ts e = some (u, e')) : LE (bv ts) (bv u) := by
+  unfold asstep at h
+  split at h
+  · simp only [Option.some.injEq, Prod.mk.injEq] at h; obtain ⟨rfl, -⟩ := h
+    simp only [bv, pv, List.tail_cons, pv2]; exact LE_refl _
+  · simp at h
+  · simp only [Option.map_eq_some_iff] at h
+    obtain ⟨v, hv, hu⟩ := h
+    have := bv_atc _ _ hv
+    cases e <;> simp only [Bool.false_eq_true, ↓reduceIte, Prod.mk.injEq] at hu <;> obtain ⟨rfl, -⟩ := hu
+    · exact this
+    · simp only [bv, pv] at this ⊢; rwa [pv_tail 1 1 v (0 + 1) 0]
+
+/-- So a pair value never falls below its value at any earlier pass, and the gap of the pair (its `W` and `w`
+cells) is at least that value less one. -/
+theorem gap_of_bv (p s : Nat) (g : Int) : g + gb p s - 1 ≤ g := by
+  simp only [gb]; split <;> omega
+
 end U89727.Clock

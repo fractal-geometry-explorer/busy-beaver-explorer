@@ -596,6 +596,21 @@ deep part goes by one pass to a frame in a state, or overflows). `ep_entry` prov
 38 and 27 passes) for every old tape beyond their windows that is in the language. Still open: that the deep part
 stays nonempty, and that later old tapes are in the language.
 
+### Neighbouring digits never come closer (27 December 2026)
+
+For the next epoch's old tape to keep its digits 4 W's apart away from the start window, close digits must not form
+in the body. `lean/Clock.lean` (part 4, `bv_atc`, `bv_asstep`) proves this for every digit except walls. Count both
+runs `W` and walls `w` as cells, and treat a `ca` as an a and a c at gap -1. A passing a leaves a W behind it and a
+passing f leaves a wall behind it, while a stopping b eats the cell just nearer to it. With a bonus of one while
+the nearer digit is an a and the farther one is a c or f, every pair value `gap + bonus` is at least what it was,
+pass after pass. So a gap never falls more than one cell below any earlier value.
+
+The real epochs agree. With walls left out, the smallest gap in the middle of the body (more than 60 groups from the
+far end and 40 from the near end) is at least 11 at every checkpoint from 2,000 to 10 million passes into the
+epochs of both starts. Every close pair in the middle involves a wall `2.3`. Walls move outward through the digits
+(`w b → f`, then `f → b w`), and the lemma counts them as cells. The open parts are a separation rate for pairs born
+close at the near end, and a bound on how close walls come at overflow.
+
 ### Each epoch start reads only a short window of the old tape (27 December 2026)
 
 At an epoch start the frame is `⟨[], y⟩`: no groups, and the old tape `y` = `00101 010010` followed by the converted
