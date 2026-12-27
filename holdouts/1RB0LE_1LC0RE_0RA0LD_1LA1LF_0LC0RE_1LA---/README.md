@@ -284,8 +284,26 @@ count changes only by rounding, by less than one visit at each digit in front of
 few visits were left. Such a place arises only when the front gets through almost a whole last block at once.
 
 **What is open:** that at least 3^(d - 2) visits arrive at the last block in every round, and that none runs out before it. If that
-holds, this machine never halts. The digits of the last block behave like those of a random number, and no proof is known that
-they never form such long runs.
+holds, this machine never halts.
+
+### Hostile digits in the last block do not stop it (27 December 2026)
+
+All of this is trusted computation (`tools/py/bbtools/token_weights.py`), not a proof.
+
+- **Weights.** Give the front of the word weight 1, multiply by 3 behind every digit and halve behind every separator. In rounds 100
+  to 600 the weight of the word's end is never above 27.370: the last block stays short compared with the visits that arrive.
+- **The last block's digits do not seem to matter.** Starting from words of the run, most rounds were preceded by overwriting the last
+  block, all but its last 1 to 5 digits, with random strings of the kind that a stop needs. In 187,710 rounds nothing stopped.
+- **The earlier blocks may matter.** With every block overwritten in the same way there was no stop in 55,200 rounds (but
+  sibling machines did stop). The
+  run never makes such words freely: its earlier blocks were left by the counts of the rounds before.
+
+So the likely route to a proof compares each round with the round before it, place by place, and needs no statement about how the
+digits of the last block are spread. A first attempt on `1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_1LE---` (all pairs and triples of small counts
+that consecutive rounds could bring to one place) did not work: the set reaches stops, by combinations not seen in
+real runs. A proof has to remember more of the earlier rounds.
+
+Reproduce: `cd tools/py && python3 -m bbtools.token_weights hostile 1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_1LA--- 25` (also `inside`, `weights`).
 
 ## Scripts
 

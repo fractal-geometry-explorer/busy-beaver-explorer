@@ -192,7 +192,7 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
 <div class="wrap">
 <header class="hero">
   <p class="crumb"><a href="../index.html">Busy Beaver Explorer</a> / holdouts / 1RB---_1RC0LE_0LD0RF_1LB0RE_0RC0LE_1RD1RA / explained</p>
-  <span class="eyebrow">A 6-state Busy Beaver machine · Status as of 25 December 2026.</span>
+  <span class="eyebrow">A 6-state Busy Beaver machine · Status as of 27 December 2026.</span>
   <h1>Does this machine ever halt?</h1>
   <p class="machine-id">1RB---_1RC0LE_0LD0RF_1LB0RE_0RC0LE_1RD1RA</p>
   <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
@@ -379,7 +379,7 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
 <section id="ledger">
   <span class="eyebrow">What is known</span>
   <h2>Every result, by what it rests on</h2>
-  <div class="col"><p>Status as of 25 December 2026. The same list as the <a href="proof-status.html">proof-status page</a>, built from the same file.</p></div>
+  <div class="col"><p>Status as of 27 December 2026. The same list as the <a href="proof-status.html">proof-status page</a>, built from the same file.</p></div>
   <div class="lfilter" role="group" aria-label="Filter by evidence level">
     <button type="button" data-f="all" aria-pressed="true">All</button>
     <button type="button" data-f="kernel" aria-pressed="false">Kernel</button>
@@ -412,6 +412,7 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
     <div class="litem" data-level="trusted"><div><span class="ev c">Computed</span><div class="w"><code>cd tools/py &amp;&amp; python3 -m bbtools.push run 1RB---_1RC0LE_0LD0RF_1LB0RE_0RC0LE_1RD1RA 8000</code> (minutes), <code>python3 -m bbtools.push check</code> (seconds)</div></div><div><b>8,000 rounds, more than 10<sup>4758</sup> steps, no halt</b><p>The rounds followed with many visits at once to the common digits and everything else cell by cell. The program agrees with the plain machine on 20,000 random words and on the first rounds of the run. Every word on the way is made of whole digits and separators.</p></div></div>
     <div class="litem" data-level="kernel"><div><span class="ev k">Kernel</span><div class="w"><code>stop_of_halts</code>, <code>stop_shape</code>, <code>stop_few</code>, <code>lean/Front.lean</code>; the general part is <code>tools/lean/TM/FrontStop.lean</code></div></div><div><b>A halt needs one of a few digit strings, and few visits</b><p>If this machine halts, some round of the program on digits and separators stops. In the last block of digits it can stop only after some 0s, a middle piece (nothing, or the digits 1 2) and then only 2s. If the block has d digits and ends in 2, fewer than 3<sup>d - 2</sup> visits may arrive.</p></div></div>
     <div class="litem" data-level="trusted"><div><span class="ev c">Computed</span><div class="w"><code>cd tools/py &amp;&amp; python3 -m bbtools.tokens tail 1RB---_1RC0LE_0LD0RF_1LB0RE_0RC0LE_1RD1RA 600</code> (seconds)</div></div><div><b>Always at least 1.458 times too many visits for a stop</b><p>In rounds 51 to 600 the word always ends in 2, and whenever the front reaches the last block, at least 1.458 times the visits that a stop needs arrive. The front passed at most 10 digits of the block, which has 725 digits in round 600. That this holds in every round is not proved.</p></div></div>
+    <div class="litem" data-level="trusted"><div><span class="ev c">Computed</span><div class="w"><code>tools/py/bbtools/token_weights.py</code>, README</div></div><div><b>Hostile digits in the last block do not stop it</b><p>Before most rounds, all but the last few digits of the last block were overwritten with random strings of the kind a stop needs. In 198,420 rounds nothing stopped, so the last block's digits do not seem to decide the question. With the earlier blocks overwritten as well there was 4 stops in 64,069 rounds.</p></div></div>
     <div class="litem" data-level="trusted"><div><span class="ev c">Computed</span><div class="w"><code>holdouts/related.json</code>, written by <code>holdouts/related.py compute</code> (<code>tools/c/cfgmatch.c</code>, <code>tools/c/lockstep.c</code>)</div></div><div><b>Related holdouts</b><p>The same table as 1RB0LD_0LC0RE_1LA0RD_0RB0LD_1RC1RF_1RA--- up to renaming, started in another state; no common configuration in the first 10<sup>7</sup> steps of each.</p></div></div>
 </section>
 <section id="check">
