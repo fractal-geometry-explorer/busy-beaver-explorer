@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "structure",
+ "title": "The general stream program on two more machines: no halt in 2^8,000 and 2^4,000 steps",
+ "text": "1RB1RF_1LC0RE_1LE1LD_1RE0LC_1RA1RA_1RD--- does not halt in its first 2^8,000 steps (more than 10^2,408) and 1RB---_1RC0LF_1RD1RD_1RE1RA_1LF0RC_1LC1LB not in its first 2^4,000 (more than 10^1,204). Before, computed runs on lists of blocks had about 10^521 and 10^610 steps, and Lean 10^9 and 10^10. The program is the one of tools/lean/TM/Stream.lean, which knows nothing about the machines. A short trial (three settings, 8 seconds each) on 81 more open machines found no other run longer than the known ones. Both machines stay open.",
+ "rests": "Lean with native_decide (runs_far); the program is proved in the kernel (run_ok, tools/lean/TM/Stream.lean)",
+ "machines": [
+  "1RB1RF_1LC0RE_1LE1LD_1RE0LC_1RA1RA_1RD---",
+  "1RB---_1RC0LF_1RD1RD_1RE1RA_1LF0RC_1LC1LB"
+ ]
+}

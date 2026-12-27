@@ -85,12 +85,12 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.</p>
     <p><p>Seen at the moments the head, in state E, reaches a new cell on the right, the tape is a list of numbers: <code>1^(3a) 0 1^(3m<sub>1</sub>+2) 0 1^(3m<sub>2</sub>+2) 0 &hellip; 1^(3m<sub>k</sub>+2) 0 E&gt;0</code>, a first run of 1s whose length is a multiple of 3 and then blocks of 1s each two more than a multiple of 3, each followed by a single 0. In the 10<sup>11</sup>-step run 107 of the 130 such moments have exactly this form; the others are the moments when the head has just come back from the left end. The list ends in <code>2 0 0 &hellip; 0</code>, and each new cell on the right appends one more 0 (a block <code>1 1 0</code>). Further left one or two numbers change at each record, a pattern that walks left one block per record, and the time between records doubles each time: a binary clock. When the walk reaches the left part, the head visits the left end, the list is rewritten and a new walk starts.</p></p>
     <p><p>At each new cell on the right in state E the tape is <code>1^(3a) 0</code> followed by numbers m written as blocks <code>1^(3m+2) 0</code> (most m are 0, 1 or 2), ending in a 2 and a run of 0s that grows by one at each record. Between two records the head runs over the list many times and the time doubles. From record to record a disturbance (a 3 or a 4) moves one number to the left; when it reaches the left end the first number a changes and, a few records later, the phase ends and the list is rewritten.</p></p>
-    <p class="asof">Status as of 26 December 2026.</p>
+    <p class="asof">Status as of 27 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
-      <p><b>The question is open, but a halt looks very unlikely.</b> The tape is a list of blocks of 1s, and the run is an exact map on such lists, with two rules proved in Lean for every block size. A program that uses them follows 14,721 rounds, more than 2<sup>2026</sup> (about 10<sup>609</sup>) steps, without a halt. Each time the left end of the list is rebuilt, it comes out the same, on a longer and longer stretch (2,367 blocks at the last rebuild). That stretch alone does not exclude a halt: Lean checks a list that begins with 20 of its blocks and halts. What protects the run is that the rebuilt list takes a huge number of calls before its head is reached again. The machine halts exactly from <code>C&gt; x 1 1</code> (both directions in Lean).</p>
+      <p><b>The question is open, but a halt looks very unlikely.</b> Lean proves that it does not halt in the first 2<sup>4,000</sup> steps (more than 10<sup>1,204</sup>), with compiled code. The tape is a list of blocks of 1s, and the run is an exact map on such lists, with two rules proved in Lean for every block size. A program that uses them follows 14,721 rounds, more than 2<sup>2026</sup> (about 10<sup>609</sup>) steps, without a halt. Each time the left end of the list is rebuilt, it comes out the same, on a longer and longer stretch (2,367 blocks at the last rebuild). That stretch alone does not exclude a halt: Lean checks a list that begins with 20 of its blocks and halts. What protects the run is that the rebuilt list takes a huge number of calls before its head is reached again. The machine halts exactly from <code>C&gt; x 1 1</code> (both directions in Lean).</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -150,6 +150,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
     <div class="cards">
+      <div class="card">
+        <h3>No halt in the first 2<sup>4,000</sup> steps (more than 10<sup>1,204</sup>)</h3>
+        <p>A program for any machine, with compiled code (7 minutes, 1 GB). It cuts the tape into blocks and follows the states in which the head crosses each cut. Long lists of crossings repeat, so they are kept as shared terms with powers, and whole cycles are repeated at once. The program is proved in the kernel; the evaluation uses <code>native_decide</code>.</p>
+        <p class="where"><code>runs_far</code>, <code>lean/LongRun.lean</code>, <code>lean/check_long.sh</code>; <code>lean/Stream.lean</code>; <code>run_ok</code>, <code>tools/lean/TM/Stream.lean</code></p>
+      </div>
       <div class="card">
         <h3>No halt in the first 10<sup>7</sup> steps</h3>
         <p>The same run, evaluated by compiled code.</p>
@@ -264,6 +269,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <h2 id="h-check">Check it yourself</h2>
     <pre><code>. /etc/profile.d/lean.sh      # after scripts/setup-lean.sh
 holdouts/1RB---_1RC0LF_1RD1RD_1RE1RA_1LF0RC_1LC1LB/lean/check.sh
+holdouts/1RB---_1RC0LF_1RD1RD_1RE1RA_1LF0RC_1LC1LB/lean/check_long.sh     # the long run with compiled code (7 minutes, 1 GB)
 gcc -O2 -o tmrun tools/c/tmrun.c &amp;&amp; ./tmrun 1RB---_1RC0LF_1RD1RD_1RE1RA_1LF0RC_1LC1LB 100000000000
 gcc -O2 -o ctxcount holdouts/1RB---_1LC1RF_0LE0RD_0RB0LC_1RD0LD_0RC0RA/c/ctxcount.c &amp;&amp; ./ctxcount 1RB---_1RC0LF_1RD1RD_1RE1RA_1LF0RC_1LC1LB 1e10 E 4
 ./tmrun 1RB---_1RC0LF_1RD1RD_1RE1RA_1LF0RC_1LC1LB 250000000000 records 100000 &gt; rec.txt &amp;&amp; python3 holdouts/1RB---_1RC0LF_1RD1RD_1RE1RA_1LF0RC_1LC1LB/py/blocks.py rec.txt 40</code></pre>
