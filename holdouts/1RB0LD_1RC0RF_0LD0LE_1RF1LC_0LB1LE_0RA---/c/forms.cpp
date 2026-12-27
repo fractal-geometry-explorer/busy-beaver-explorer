@@ -7,7 +7,7 @@
           /tmp/forms fresh UX VISITS AGE M R      from an empty list with a last block of UX; ALL blocks older than AGE must have u = R mod 4^M
           /tmp/forms run 0 VISITS AGE M R         the own run from visit 225,750 of the right end, with its first blocks; the last three old ones must
 
-   Output: one line per form (the blocks of age at most 60, with exact u below 4096): count | width,u,age of every block kept, an example.
+   Output: one line per form (the blocks of age at most WINDOW, 60 if not given, with exact u below 4096): count | width,u,age of every block kept, an example.
    Blocks too large to run out within VISITS are marked: they keep u mod 2^64, and only the last such old one is kept. */
 #include <algorithm>
 #include <cstdint>
@@ -20,7 +20,8 @@
 struct Block { uint64_t u; long born; int width; bool large; };      // width: of the digit on its right
 
 int main(int argc, char **argv) {
-    if (argc != 7) { fprintf(stderr, "usage: forms fresh|run UX VISITS AGE M R\n"); return 1; }
+    if (argc != 7 && argc != 8) { fprintf(stderr, "usage: forms fresh|run UX VISITS AGE M R [WINDOW]\n"); return 1; }
+    long window = argc == 8 ? atol(argv[7]) : 60;
     bool run = !strcmp(argv[1], "run");
     uint64_t ux = strtoull(argv[2], 0, 10);
     long visits = atol(argv[3]), age = atol(argv[4]);
@@ -68,7 +69,7 @@ int main(int argc, char **argv) {
         for (auto &x : b) {
             uint64_t u = x.large ? (x.u & ((1ULL << 40) - 1)) | 1ULL << 40 : x.u;
             snprintf(q, sizeof q, "%d,%llu,%ld ", x.width, (unsigned long long)u, n - x.born); all += q;
-            if (n - x.born <= 60) { snprintf(q, sizeof q, "%d,%llu,%ld ", x.width, u > 4096 ? 0ULL : (unsigned long long)u, n - x.born); key += q; }
+            if (n - x.born <= window) { snprintf(q, sizeof q, "%d,%llu,%ld ", x.width, u > 4096 ? 0ULL : (unsigned long long)u, n - x.born); key += q; }
         }
         auto &f = forms[key]; if (!f.first++) f.second = all;
     }

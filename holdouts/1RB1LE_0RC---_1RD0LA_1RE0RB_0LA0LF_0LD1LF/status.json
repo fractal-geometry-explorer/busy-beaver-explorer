@@ -17,7 +17,7 @@
  "halting_odds": {
   "asof": "27 December 2026",
   "log10_p_ever": null,
-  "p_ever": "not quantified: the irregular blocks now in the run do no harm (list model); each later cycle that makes new ones would halt with a chance of about 2%, measured on the relative",
+  "p_ever": "not quantified: the irregular blocks now in the run do no harm (list model); each later cycle that makes new ones would halt with a chance of about 1%, measured on the relative",
   "p_hunt": "small",
   "outlook": "unknown",
   "route": "proof",

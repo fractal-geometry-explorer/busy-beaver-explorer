@@ -161,7 +161,7 @@ At the first moment the exact macro runs on the complete list of blocks up to 40
 the far right end is replaced.  Two different ends give the same list again.
 
 After that a new irregular block needs a run-out of the second kind (a first block of length 0 mod 4 at the left end `110`), as at visit 440.  Whether one comes is
-open.  On pieces of the relative's list about 2% of such cycles halt (its README, "Which run-outs halt, and how often").
+open.  On pieces of the relative's list about 1% of such cycles halt (its README, "Which run-outs halt, and how often").
 
 ## Status
 

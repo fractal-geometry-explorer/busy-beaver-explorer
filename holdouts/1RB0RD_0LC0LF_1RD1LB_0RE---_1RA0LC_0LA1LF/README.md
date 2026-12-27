@@ -191,27 +191,27 @@ place behind the first block, between walls of 1 to 4 and 1 to 6 merged walls, i
 
 **Pieces of the real list** (`py/odometer/cycle_odds.py`).  A cycle is started by hand: a run-out of the second kind in front of the last 300 to
 900 blocks of the list at a random visit between 40,000 and 120,000.  Every irregular block that this makes is followed until it halts the machine
-or comes to the front, through the exact macro at its run-outs.  With 30 seconds per piece, 224 of 313 pieces came to an
-end: **4 halted**, 220 did not (seeds 1000 to 1315; seed 1059 halts at the fifth run-out, the other three at the first).  In all
-four the last run-out is of a block with o = 1 at the first place.
+or comes to the front, through the exact macro at its run-outs.  With 30 seconds per piece, 163 of 251 pieces came to an
+end: **2 halted** (seed 1059 at the fifth run-out, seed 1250 at the first), 161 did not.  In both the last run-out is of a block with o = 1 at the
+first place.
 
-So a cycle halts with a chance of about 2%, on this sample.  In 149 of 205 pieces some irregular block came to the front with length 0 mod 4,
-which starts the next cycle, so the chain of cycles can also end.  That gives very roughly 7% for a halt ever, if later cycles
+So a cycle halts with a chance of about 1%, on this small sample.  In 110 of the 161 pieces some irregular block came to the front with length
+0 mod 4, which starts the next cycle, so the chain of cycles can also end.  That gives very roughly 4% for a halt ever, if later cycles
 behave like these pieces, and if no other cycles start.  Neither is known.
 
-### The run-out near visit 2^69,308 (27 December 2026): no halt
+### The run-out near visit 2^69,308 (27 December 2026): no halt found
 
-The newest blocks near a far-away visit can be found without the run (the method and its checks are in the
+The newest blocks near a far-away visit can be sampled without the run (the method and its checks are in the
 [README of the third machine with this table](../1RB0LD_1RC0RF_0LD0LE_1RF1LC_0LB1LE_0RA---/README.md), *Past the break*).
 
 - After the block with R = 1 mod 6 has come to the front near visit 2^69,304, it is used up near visit 2^69,308, by a run-out of the second kind.
   When 13 words of it are left (`py/odometer/moment.py`), all 19 old blocks right of it have the same y/8 mod 4^30 (15,002,572 mod 4^12).
-- At that distance mod 4^5 the newest blocks take about 30 forms (1,347 cases, two starts).  All 60 lists collected went through the moment in the exact macro:
-  **none halts**.  They leave one or two irregular blocks, with remainders 2, 3 or 5; the older block with R = 2 is far away and was left out.
-- Remainder 1, the only one that can halt in the visit of its run-out in the small lists above, does not occur.  In the run-out at visit 258,299 it
-  did: there the births fell on odd distances, here on even ones.
+- 225 sample lists with that distance mod 4^5 went through the moment in the exact macro: **none halts there**.  Each leaves one new block with
+  R = 1 mod 6, as at visit 258,299.
+- Followed further for 15 seconds each, 149 lists came to the end of all irregular blocks without a halt; 76 were not finished.  The older block with
+  R = 2 is far away and was left out.
 
-So the 2% per cycle above, measured at random visits, is not the risk of this moment.  That the true form is among those tried is very likely, not certain.
+This is a sample, not a proof: it says that a halt in this cycle is unlikely.
 
 ## Status
 

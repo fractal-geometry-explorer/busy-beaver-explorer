@@ -237,9 +237,9 @@ It agrees with the machine step by step on random lists (`check 1 25`: 2,891 ste
 
 *The real run past its break cannot be followed this way:* at the even width it has about 2^31,000 digits. Whether it
 halts there depends on the remainders of those digits at the next few full carries, which the old-block chain does not
-give. So the machine stays open; a halt soon after its first even width is possible but, going by the samples, not likely (*Past the break* below settles this moment, by computation).
+give. So the machine stays open; a halt soon after its first even width is possible but, going by the samples, not likely (*Past the break* below tests this on sample lists).
 
-*Past the break (27 December 2026): no halt there.* What happens after the even width can be followed after all, because the newest
+*Past the break (27 December 2026): probably no halt there.* What happens after the even width can be followed after all, because the newest
 blocks take only a few forms at a given distance from the end of an old block. The counts below come from the list
 rule and the exact macro; nothing in this part is proved.
 
@@ -251,15 +251,18 @@ rule and the exact macro; nothing in this part is proved.
   than 1,500 visits have that u mod 4^5. In 1,067 such visits from six different starts there are **9 forms**, the same from every start (one of
   them seen once). In the first 8,000,000 visits of the own run (`run`, where only the last three old blocks must agree) the same 9 make up
   3,943 of 4,422 cases; 17 more forms share the rest.
-- **None halts.** `py/past_break.py forms` runs the exact macro through the moment on each of the 9 + 17 forms. The wrong length
-  turns into one or two irregular blocks (remainder 5, or 2 and 3, mod 6) near the right end, and the counting goes on. Followed further, until the irregular blocks
-  reached the front or for a few seconds, no form halted.
+- **None halts at the moment itself.** `py/past_break.py forms` runs the exact macro through the moment on each of the 9 + 17 forms. The wrong length
+  turns into one irregular block (remainder 1 mod 6) near the right end, and the counting goes on.
+- **No halt was found later in this cycle either.** The irregular block then runs out between two walls or comes to the front, and that depends on
+  blocks of middle age too. So 524 sample lists were taken (`forms fresh` with a window of 1,500 visits, six starts) and every irregular block was
+  followed to its end: 518 finished without a halt, 6 were not finished in 15 seconds. In 36 of the 518 the last irregular block came to the front with
+  length 0 mod 4, which starts another cycle.
 
 The macro and the list model are those of
-[`1RB0RD_0LC0LF_1RD1LB_0RE---_1RA0LC_0LA1LF`](../1RB0RD_0LC0LF_1RD1LB_0RE---_1RA0LC_0LA1LF/README.md): at a left-end visit the two
-tapes are the same cell for cell (state F here is D there), so the three machines of this table now share one model. The next danger is the end
-of the irregular blocks, which depends on blocks between the newest and the 1,612 old ones, so it is not computed. That the true form
-is one of those tried is very likely, not certain.
+[`1RB0RD_0LC0LF_1RD1LB_0RE---_1RA0LC_0LA1LF`](../1RB0RD_0LC0LF_1RD1LB_0RE---_1RA0LC_0LA1LF/README.md): at a left-end visit the tape
+here is a tape of that machine (state F here is D there), so the three machines of this table now share one model. As a check, lists taken from
+`py/list_model.py` at left-end visits, where the rules are proved, evolve in the macro as they do here. The samples do not prove anything about the real run: they show
+that a halt in this cycle is unlikely (none in 518).
 
 *How far it goes now* (each run under a second, no halt in any):
 
@@ -391,8 +394,8 @@ gcc -O2 -o left_events holdouts/1RB0LD_1RC0RF_0LD0LE_1RF1LC_0LB1LE_0RA---/c/left
 ./left_events 3.2e6 3178918 blocks.txt && python3 holdouts/1RB0LD_1RC0RF_0LD0LE_1RF1LC_0LB1LE_0RA---/py/first_blocks.py blocks.txt   # the first even width, about eight minutes
 ./digits_acc 50000 1 0 1 4 A 36 B 1   # a list with an even width that halts
 python3 holdouts/1RB0LD_1RC0RF_0LD0LE_1RF1LC_0LB1LE_0RA---/py/past_break.py chain blocks.txt   # one first block past the even width, about 7 minutes
-g++ -O2 -march=native -o forms holdouts/1RB0LD_1RC0RF_0LD0LE_1RF1LC_0LB1LE_0RA---/c/forms.cpp && ./forms fresh 0 3000000 1500 5 6234536 > forms.txt   # the 9 forms, 10 s
-python3 holdouts/1RB0LD_1RC0RF_0LD0LE_1RF1LC_0LB1LE_0RA---/py/past_break.py forms forms.txt 3   # each of them through the moment, 10 s
+g++ -O2 -march=native -o forms holdouts/1RB0LD_1RC0RF_0LD0LE_1RF1LC_0LB1LE_0RA---/c/forms.cpp && ./forms fresh 0 3000000 1500 5 6234536 > forms.txt   # the 9 forms, 10 s; add 1500 for the sample lists
+python3 holdouts/1RB0LD_1RC0RF_0LD0LE_1RF1LC_0LB1LE_0RA---/py/past_break.py forms forms.txt 3 15   # each through the moment and 15 s further
 python3 holdouts/1RB0LD_1RC0RF_0LD0LE_1RF1LC_0LB1LE_0RA---/py/broken_lists.py check 1 25   # the rule for broken lists against the machine
 python3 holdouts/1RB0LD_1RC0RF_0LD0LE_1RF1LC_0LB1LE_0RA---/py/jump_check.py      # the two jump theorems against the machine
 gcc -O2 -o visit_classes holdouts/1RB0LD_1RC0RF_0LD0LE_1RF1LC_0LB1LE_0RA---/c/visit_classes.c && ./visit_classes 2.2e9   # which theorem covers each visit, 15 seconds
