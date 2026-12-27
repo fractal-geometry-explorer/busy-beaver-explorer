@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "bound",
+ "title": "Two open machines run for 10^5000 proved steps",
+ "text": "Two open machines with the same kind of counter are now proved in Lean not to halt in their first 10^5000 steps from blank tape. Before, the bounds were 10^7 and 10^300 steps. The new simulator keeps one number for the room left on the counter and works out the digits only when that room is used up. The long runs use compiled code. The Lean kernel alone checks the first 10^60 steps. This says nothing about later steps, and both machines stay open.",
+ "rests": "native",
+ "machines": [
+  "1RB1LD_1LC0RD_0LA0RB_0LE1LF_1RF0LC_0RB---",
+  "1RB0LD_0RC---_1LD0RF_0LE0RA_0RA1LF_0LA1LB"
+ ]
+}

@@ -13,7 +13,7 @@ bbchallenge id 2336. One of the six-state holdouts whose halting from blank tape
 
 ## Status
 
-Open. Lean: **no halt in the first 10^300 steps** (`lean/CallsRunBig.lean`, `native_decide`, `lean/check_big.sh`, 3.5 minutes);
+Open. Lean: **no halt in the first 10^5000 steps** (`lean/LazyRunBig.lean`, `native_decide`, `lean/check_lazy.sh`, 4 minutes);
 a halt can only follow an overflow of the stack counter (`lean/Overflow.lean`, `halts_iff`, kernel); the halting configurations and bounded runs (`lean/Blank.lean`); the halting contexts `A> 0 1` and `1 F> 1` and 9 shift rules (`lean/Rules.lean`, kernel); the converse, that every configuration halting one step later is one of the two (`lean/HaltPred.lean`, kernel). C: no halt in 20,000,000,000 steps.
 
 ## What it does
@@ -165,6 +165,21 @@ tail never uses the capacity up before a dangerous site, a statement about how p
 the other Collatz-like machines. The dangerous sites sit near the start of the tail, where the room is largest,
 which is why the margin grows; a proof would need that as a lemma (non-L2 pushes occur only near the start of the
 tail) together with a lower bound on the capacity there.
+
+## Calls put off until the next overflow: no halt in 10^5000 steps (27 December 2026)
+
+Between two overflows the stack only grows, and by `lean/Overflow.lean` all that matters of it is its room, one number. `lean/LazyCalls.lean` uses this. Its simulator `run` keeps
+that number, and next to every digit it only notes how many calls were made while the digit was on top. The digits themselves are worked out at the next overflow, in one pass down the
+stack (`fin`): a digit L0 or L1 hands on half of its calls, a digit L2 three times as many. A call then costs one subtraction and not a pass over the stack. The largest number of
+calls that one digit got is a lower bound for the steps since the last overflow, and `run` adds these up.
+
+Lean proves this right for every stack and stream (`fin_sound`, `run_sound`, `runs_of_run`; kernel only). From blank tape:
+
+- no halt in the first 10^60 steps, by the kernel alone (`no_halt_1e60`, `lean/LazyRun.lean`, about 20 seconds);
+- no halt in the first 10^5000 steps, by compiled code (`no_halt_1e5000`, `lean/LazyRunBig.lean`, `lean/check_lazy.sh`, about 4 minutes).
+
+This is further than the longest run before it (10^1509 steps, on DeepMind's reduction), which rests on an unproved program.
+The same file, with the other stream rules, does the same for [`1RB1LD_1LC0RD_0LA0RB_0LE1LF_1RF0LC_0RB---`](../1RB1LD_1LC0RD_0LA0RB_0LE1LF_1RF0LC_0RB---/README.md). These are bounds only: they say nothing about later steps, and both machines stay open.
 
 ## Next steps
 

@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "bound",
+ "title": "1RB1LD_1RC0RA_1LA1RE_0LA0LB_0RB1RF_---1RD: no halt in 10^5900 steps, proved",
+ "text": "Lean already proved that this machine halts if and only if its three-counter map reaches Z(a,2). Now every rule of the map carries its exact step count, the three loops of the map are taken in one step each, and a compiled run of 2·10^8 map steps proves no halt in the first 10^5900 steps. The proved bound was 10^289 and the deepest trusted run 10^3513.",
+ "rests": "native",
+ "machines": [
+  "1RB1LD_1RC0RA_1LA1RE_0LA0LB_0RB1RF_---1RD"
+ ]
+}

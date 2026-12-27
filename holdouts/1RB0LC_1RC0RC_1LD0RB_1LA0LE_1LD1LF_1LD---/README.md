@@ -154,6 +154,22 @@ The original description follows. Not a proof; one step is unproven (and now kno
 The partner run, 1RB0RE_1LC0RD_1LD0LD_1RA0LC_1RA1RF_1RA--- (this table from D), showed no halt in about 2·10^8
 accelerated sweeps with the same method, after which every item was above the threshold.
 
+## The run in Lean, far past the bounded runs (27 December 2026)
+
+**Proved** (`native_decide`): neither this machine nor `1RB0RE_1LC0RD_1LD0LD_1RA0LC_1RA1RF_1RA---`, the same table from
+state D in a mirror, halts in its first **10^2500** steps (`H83065.far_run_big`, `H131775.far_run_big`). A short version
+with 10^100 steps is part of `check.sh` (`far_run`, `lean/FarRun.lean`).
+
+- The run is replayed with the proved rules on the exact item lists, every digit kept, nothing replaced by a stand-in
+  (`evstepF`, `lean/FastRun.lean`; it is `evstep` of `lean/Run.lean` with a cheaper way to find how many plain carries come
+  next). From state A about 45,000 events are needed, from state D about 88,000; the replay from state A stops before event 62,084, where
+  the low part of the tape restarts as a fresh counter.
+- A plain carry takes at least 8b steps (`carry1_count`) and b grows by two each time, so K plain carries take at least
+  8K(K - 1) steps (`ff_count`). The replay stops at the first configuration with K = 10^1250 plain carries ahead (`far`).
+
+The long version takes up to ten minutes for each start (`lean/check_far.sh`). It is a bounded run and says nothing
+about later steps.
+
 ## What a halt needs: the word `111` (27 December 2026)
 
 **Proved** (Lean, kernel only, `halt_needs_word` in `lean/NeedsWord.lean`; axioms `propext`, `Classical.choice`, `Quot.sound`).
@@ -186,6 +202,7 @@ single-counter fuel invariant gives `deliver`, and whether the hidden part ever 
 `lean/Abs.lean`, `AStep.lean`), every abstract event is proved sound (`ASound.lean`, `ARun.lean`), the run of
 4,468,397 events is checked by `native_decide` (77 s with compiled code), and the last two events are `r_wmz` (M
 below d1(1,0) becomes I) and `r_haltI`. The hidden-part hypotheses are not known to hold and the planned way to prove them fails, so this theorem does not give a proof. The counter-level accelerator ran to 2.6·10^1067 steps without a halt.
+From both starts there is no halt in the first 10^2500 steps (`lean/FarRunA.lean`, `lean/FarRunD.lean`, `native_decide`).
 Deciders tried without success: `bbtools.ctl` with windows K = 2..6 (no closed language without halts), `ngramcps`
 with widths 2..6, plain and with `-H 2`, `-H 3`, `-U`.
 

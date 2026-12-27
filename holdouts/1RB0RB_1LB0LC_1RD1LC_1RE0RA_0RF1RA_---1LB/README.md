@@ -117,6 +117,21 @@ wide, which takes at least D - 4 steps to write (`run_of_term`, `lean/Far.lean`)
 The method is that of `tools/doucette/djump.py`, which had followed the sequence for 10^9 terms without a proof. The bound does not
 bring a decision nearer: the chance of a halt was already negligible, and nothing found excludes a later power of three.
 
+## Few starts halt (27 December 2026)
+
+**Lean (`few_starts`, `lean/Few.lean`, kernel).** Let the sequence of this machine (Doucette's form) begin at any number. Fewer than
+**(4(m + 2R) + 1)^(R + 1)** pairs (D, r) with 4 ≤ D < 2^m and r = 1 or 2 reach a halting power of three within R rounds, for all R and m. This count hardly grows with the number of
+starts, which is 2(2^m − 4). Of the starts below 2^(10^9), fewer than one in 10^200,000,000 halts within ten million rounds.
+
+**Why.** Write D = 3^v·a. The next number, together with v and a few more facts (is a = 1, which r), gives D back,
+because for a fixed v a larger a gives a larger next number. A number below 2^m has v < m. So every number has few numbers before it, and
+few starts lead to the halting powers within R rounds. The general count is `few` in `tools/lean/TM/FewStarts.lean`, shared by the five machines
+of the Doucette family.
+
+**Counts.** Halting starts D in [2^k, 2^(k+1)) for k = 3, …, 13, each followed until it is 2^30 times larger (`../1RB1LA_1LC0RE_1LF1LD_0RB0LA_1RC1RE_---0LD/py/few.py`): 4, 3, 0, 0, 1, 0, 2, 0, 0, 1, 1.
+So only a handful halts, even among the 8,192 numbers of the last range. This counts starts. It does not say anything about
+the one start of the real run, so the machine stays open.
+
 ## Pages
 
 - [`pages/holdouts/1RB0RB_1LB0LC_1RD1LC_1RE0RA_0RF1RA_---1LB/explainer.html`](../../pages/holdouts/1RB0RB_1LB0LC_1RD1LC_1RE0RA_0RF1RA_---1LB/explainer.html)

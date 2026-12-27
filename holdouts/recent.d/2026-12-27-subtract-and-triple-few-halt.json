@@ -1,0 +1,13 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "structure",
+ "title": "Few pairs halt when a round subtracts and triples",
+ "text": "Three machines keep two numbers; each round subtracts the smaller from the larger and triples the smaller. Lean now proves that few pairs lead to a halt: a share of at most 8/(N - 2) of the pairs of size N, within k rounds and over 2^k sizes, for two of them, and 20/(N - 9) for the third. A count finds about 5 halting pairs for each size.",
+ "rests": "The exact round maps, proved in Lean before (kernel only). It counts pairs and does not decide the machines.",
+ "machines": [
+  "1RB1RC_1LC1LC_1RE0LD_1LB1RF_---1RA_0RD1RD",
+  "1RB1RB_1LC0RE_---1LD_0RA1LB_1RA1LF_0LE1LE",
+  "1RB1LF_0RC1RD_1LA1LD_1LE0RA_---1LC_0LA1LA"
+ ]
+}

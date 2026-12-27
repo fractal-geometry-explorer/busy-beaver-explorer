@@ -7,8 +7,8 @@ For machines whose state is a pair of numbers `(a, b)`: sums over all pairs of s
 count of points that lie a fixed step `(P, R)` apart on a line (`step_count`): at most one in `P + R` sizes in a row.  `inv_mix` is the
 inequality between inverses that bounds the sum of `1 / (P + R)` over all sequences of moves.
 
-Used by `Rare.lean`; the method is that of `lean/Rare.lean` of
-1RB1RE_1LC0RA_0RD1LB_---1RC_1LF1RE_0LB0LE.
+Used by `TM.SubTripleCount` and by `lean/Rare.lean` of 1RB0LC_0LC1RF_1LE1RD_0RC1RC_0LA1LA_---1RA; the method is that of
+`lean/Rare.lean` of 1RB1RE_1LC0RA_0RD1LB_---1RC_1LF1RE_0LB0LE.
 -/
 
 namespace PairCount

@@ -192,7 +192,7 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
 <div class="wrap">
 <header class="hero">
   <p class="crumb"><a href="../index.html">Busy Beaver Explorer</a> / holdouts / 1RB0RF_1RC1RF_1LD0LE_---1LC_1RA1LE_1LC1RB / explained</p>
-  <span class="eyebrow">A 6-state Busy Beaver machine · Status as of 3 December 2026.</span>
+  <span class="eyebrow">A 6-state Busy Beaver machine · Status as of 27 December 2026.</span>
   <h1>Does this machine ever halt?</h1>
   <p class="machine-id">1RB0RF_1RC1RF_1LD0LE_---1LC_1RA1LE_1LC1RB</p>
   <p class="stand cryptid"><b>Open: a cryptid</b><span>Its halting is thought to come down to a Collatz-like question that no known method decides (the community's label, not a result).</span></p>
@@ -245,7 +245,7 @@ P(a, 2k+3, c)   -&gt; P(a+1, 2k+1, c+1)</pre>
     <div><span class="ev h">Heuristic</span> evidence and estimates</div>
     <div><span class="ev o">Open</span> not known</div>
   </div>
-  <nav class="toc" aria-label="Sections"><a href="#machine">The machine</a><a href="#run">Watch it run</a><a href="#glance">The run at a glance</a><a href="#story">One block of ones, and a map on its length</a><a href="#rules">Exact tapes, exact step counts</a><a href="#shape">The shape of the run</a><a href="#map">Iterate the map</a><a href="#doucette-family">The Doucette family</a><a href="#why">A Collatz-like question</a><a href="#ledger">What is known</a><a href="#check">Check it</a></nav>
+  <nav class="toc" aria-label="Sections"><a href="#machine">The machine</a><a href="#run">Watch it run</a><a href="#glance">The run at a glance</a><a href="#story">One block of ones, and a map on its length</a><a href="#rules">Exact tapes, exact step counts</a><a href="#shape">The shape of the run</a><a href="#map">Iterate the map</a><a href="#doucette-family">The Doucette family</a><a href="#few">Few starts halt</a><a href="#why">A Collatz-like question</a><a href="#ledger">What is known</a><a href="#check">Check it</a></nav>
 </header>
 <section id="machine">
   <span class="eyebrow">The machine</span>
@@ -372,6 +372,14 @@ P(a, 2k+3, c)   -&gt; P(a+1, 2k+1, c+1)</pre>
 <p>In every row, a is about D/(2&middot;2<sup>v</sup>) (base 3: D/(3&middot;3<sup>v</sup>)), so a term grows by a factor that depends only on v: about 3/2 when v = 0 and closer to 1 when v is larger (Space Needle: about 5/2 when v = 0; base 3: about 4/3). A power of b is hit only if all the low digits of D line up at once. The exceptions are values the sequences never take in their first 20,000 terms (checked in exact arithmetic); they are in the Lean statements so that the equivalences hold with no assumption. Proving that any of these sequences avoids the powers of b forever is open, and is a question of the same kind as the Collatz problem.</p>
 <p><b>More on the sequences:</b> <a href="../doucette-family.html">the Doucette family page</a> has what can be proved about the last step before a halt, the backward trees of the powers, runs of 10<sup>9</sup> terms of every sequence and an in-browser runner.</p>
 </section>
+<section id="few">
+  <span class="eyebrow">27 December 2026</span>
+  <h2>Few starts halt</h2>
+<p>The real run has one start. One can also begin the sequence at any number D and ask how often it reaches a power of two.</p>
+<p>Write D = 2<sup>v</sup> &middot; a, where 2 does not divide a. If the next number and v are known, D can be worked out again, up to a few cases. A number below 2<sup>m</sup> has v smaller than m, so only a few numbers can lead to a given next number. Lean adds this up: fewer than (2(m + 2R) + 1)<sup>R + 1</sup> of the starts D &lt; 2<sup>m</sup> halt within R rounds.</p>
+<p>A computer count agrees. Between 2<sup>k</sup> and 2<sup>k+1</sup>, for k from 3 to 13, the numbers of halting starts are 1, 1, 2, 1, 1, 2, 1, 1, 1, 1, 6. The last range has 8,192 numbers.</p>
+<p>This counts starts. No proof says that the start of the real run is not one of the rare ones.</p>
+</section>
 <section id="why">
   <span class="eyebrow">Why it is hard</span>
   <h2>A Collatz-like question</h2>
@@ -381,7 +389,7 @@ P(a, 2k+3, c)   -&gt; P(a+1, 2k+1, c+1)</pre>
 <section id="ledger">
   <span class="eyebrow">What is known</span>
   <h2>Every result, by what it rests on</h2>
-  <div class="col"><p>Status as of 3 December 2026. The same list as the <a href="proof-status.html">proof-status page</a>, built from the same file.</p></div>
+  <div class="col"><p>Status as of 27 December 2026. The same list as the <a href="proof-status.html">proof-status page</a>, built from the same file.</p></div>
   <div class="lfilter" role="group" aria-label="Filter by evidence level">
     <button type="button" data-f="all" aria-pressed="true">All</button>
     <button type="button" data-f="kernel" aria-pressed="false">Kernel</button>
@@ -406,6 +414,7 @@ P(a, 2k+3, c)   -&gt; P(a+1, 2k+1, c+1)</pre>
     <div class="litem" data-level="heuristic"><div><span class="ev h">Heuristic</span><div class="w"><code>holdouts/1RB0RF_1RC1RF_1LD0LE_---1LC_1RA1LE_1LC1RB/py/study.py</code> (lists them for k &#8804; 40)</div></div><div><b>Only two kinds of pass can lead to a halt</b><p>A short argument (not in Lean): f(n)+2 = 2<sup>k</sup> needs m(2<sup>j+1</sup>+1) + 2j + 3 = 2<sup>k+1</sup> (or the m = 3 exception, which never gives a power of two). Since 2<sup>j+1</sup> &#8801; &minus;1 modulo 2<sup>j+1</sup>+1, the powers of two are &#177;2<sup>i</sup> there, and 2j+3 is one of these only for j = 2 (9m+7 = 2<sup>k+1</sup>) and j = 3 (17m+9 = 2<sup>k+1</sup>). So halting values have about 1.3 preimage-or-self per binary length, among 2<sup>L</sup> numbers.</p></div></div>
     <div class="litem" data-level="heuristic"><div><span class="ev h">Heuristic</span></div><div><b>Probviously never halts</b><p>The orbit gains about 0.40 bits per pass, so it spends about 2.5 passes per binary length, each with a chance of about 2<sup>&minus;L</sup> to land on one of those values. From 80,223 bits on, the expected number of halts left is about 2<sup>&minus;80,000</sup>. No invariant forbidding a halt is known: the residues of the orbit look equidistributed.</p></div></div>
     <div class="litem" data-level="kernel"><div><span class="ev k">Kernel</span><div class="w"><code>last_step</code>, <code>halting_exponent</code>, <code>lean/Preimage.lean</code>, <code>lean/PowMod.lean</code></div></div><div><b>Which values step onto a power of two</b><p>A term steps onto 2<sup>n</sup> only if v = 2 and n &equiv; 3 (mod 6), or v = 3 and n &equiv; 6 (mod 8); the exception never does. So 17 of every 24 exponents can never be reached (the "j &isin; {2, 3}" argument, now proved).</p></div></div>
+    <div class="litem" data-level="kernel"><div><span class="ev k">Kernel</span><div class="w"><code>few_starts</code>, <code>lean/Few.lean</code>; <code>few</code>, <code>tools/lean/TM/FewStarts.lean</code>; counts in <code>holdouts/1RB1LA_1LC0RE_1LF1LD_0RB0LA_1RC1RE_---0LD/py/few.py</code></div></div><div><b>Few starts halt: fewer than (2(m + 2R) + 1)<sup>R + 1</sup> below 2<sup>m</sup> within R rounds</b><p>Of all starts D &lt; 2<sup>m</sup>, fewer than (2(m + 2R) + 1)<sup>R + 1</sup> reach a power of two within R rounds of the sequence, for all R and m. The next number and the exponent v of 2 (with a few more bits) determine the number before it, so every number has few numbers before it. This counts starts and does not say which kind the real one is.</p></div></div>
     <div class="litem" data-level="native"><div><span class="ev n">native_decide</span><div class="w"><code>rsim_long</code>, <code>lean/RSimLong.lean</code> (<code>lean/check_big.sh</code>)</div></div><div><b>No halt in the first 10<sup>24,900</sup> steps (checked accelerated simulator)</b><p>The accelerated simulator of <code>tools/lean/TM/RSim.lean</code>, in which every move is proved (runs of a word, crossing rules checked by a run of the machine, and jumps over many periods, each checked by running one period symbolically with the counts as linear forms), runs from blank tape past 10<sup>24,900</sup> steps without a halt. The theorem is <code>run_ok</code>: if the run accounts for N steps, the machine makes N steps from blank tape. Evaluated by <code>native_decide</code> with compiled code loaded (<code>lean/check_big.sh</code>). This is a bounded run and says nothing about later steps.</p></div></div>
     <div class="litem" data-level="native"><div><span class="ev n">native_decide</span><div class="w"><code>no_halt_far_long</code>, <code>lean/FarLong.lean</code>, <code>lean/check_far.sh</code>; <code>tools/lean/TM/DigitRun.lean</code></div></div><div><b>No halt in the first 2<sup>1,000,000,000</sup> &minus; 4 steps (more than 10<sup>301,029,995</sup>)</b><p>At least 2.4&middot;10<sup>9</sup> terms of the sequence were followed by compiled code, many at once: a step reads only the last digits of a term, so a run on the last digits holds for every number with these digits, and long runs are put together by halving. The method is proved in Lean; the evaluation uses <code>native_decide</code> (18 minutes). A term D is a tape about D cells wide, which takes at least D &minus; 4 steps to write.</p></div></div>
     <div class="litem" data-level="trusted"><div><span class="ev c">Computed</span><div class="w"><code>tools/doucette/djump.py M14 1000000000</code>, <code>tools/doucette/results/run_M14.json</code></div></div><div><b>No power of two in the first 10<sup>9</sup> terms</b><p>The sequence followed for 1,000,000,000 terms by the fast 2-adic algorithm (the low digits run alone, by the shift identity of <code>tools/doucette/lean/Shift.lean</code>; every possible halt checked by the exact map). The last term has 401,524,403 bits; the largest valuation is 32, first at term 161,127,945. The counts of each valuation fit the geometric law of random digits.</p></div></div>

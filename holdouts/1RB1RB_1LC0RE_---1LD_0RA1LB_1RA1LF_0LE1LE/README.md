@@ -186,6 +186,22 @@ about 25 minutes on one core: the orbit never reaches i = j or i + 1 = j. After 
 
     gcc -O2 -o redmaps tools/c/redmaps.c -l:libgmp.so.10 && ./redmaps rb 20000000 1000000 rb.ck
 
+## Few pairs (i, j) lead to a halt (27 December 2026)
+
+**Lean (`rare`, `lean/Rare.lean`, kernel).** Of all pairs (i, j) with i + j in [N, N + 2^k), at most **8 · 2^k** halt within k rounds, with either flag. A size i + j = s has at least s − 2 pairs that can start a round, so this is a share of at most 8/(N − 2). The rounds counted here are those of 1RB1RC_1LC1LC_1RE0LD_1LB1RF_---1RA_0RD1RD, with u = j and v = i. This machine shows every one of them as a round start, except when v = 0. Then it goes on to the next one, or shows the pair (1, w) with flag 0 in place of (w, 0) with flag 1, which has the same next round (`same`). From all pairs that are not counted it makes at least k/2 rounds without a halt (`runs`).
+
+**Why** (`tools/lean/TM/SubTripleCount.lean`, shared by three machines). The halting pairs of one line j − i = 0 or 1 are (1, 1) apart. Now fix a sequence of rounds in front.
+The starts that go through it and end on that line are again equally spaced, by some step (P, R). So at most one of them falls into P + R
+sizes in a row. One more round in front, which triples one number and subtracts it from the other, makes the step (P, P + 3R) or
+(P + 3R, P). There are 2^n sequences of n rounds, but the steps grow faster: the sum of 1/(P + R) over all sequences is at most
+4/(P + R) + 3/(P + 2R) (`pot_step`). For the step (1, 1) that is 3; the true sum is 2.587 (computed).
+
+**Counts** (`../1RB1RC_1LC1LC_1RE0LD_1LB1RF_---1RA_0RD1RD/py/rare_count.py`). The true sum predicts 5.17 halting pairs for each size. Halting pairs per size, each start followed until it is 2^30 times larger (flag 0, flag 1): 5.06, 5.05 for the sizes 100 to 199; 5.14, 5.13 for 400 to 499; 5.23, 5.18 for 1,600 to 1,659; 5.10, 5.10 for 6,400 to 6,419.
+
+1RB1LF_0RC1RD_1LA1LD_1LE0RA_---1LC_0LA1LA has other constants; there the bound is 10 · 2^k.
+
+This counts pairs. The real run is one sequence of pairs, and nothing here says that it avoids the rare ones, so the machine stays open.
+
 ## Pages
 
 - [`pages/holdouts/1RB1RB_1LC0RE_---1LD_0RA1LB_1RA1LF_0LE1LE/explainer.html`](../../pages/holdouts/1RB1RB_1LC0RE_---1LD_0RA1LB_1RA1LF_0LE1LE/explainer.html)
@@ -198,4 +214,5 @@ about 25 minutes on one core: the orbit never reaches i = j or i + 1 = j. After 
 cd holdouts/1RB1RB_1LC0RE_---1LD_0RA1LB_1RA1LF_0LE1LE
 python3 py/orbit.py check 22            # the first rounds of the machine against the map
 python3 py/orbit.py rules               # the rule table and its step counts against direct simulation
+python3 ../1RB1RC_1LC1LC_1RE0LD_1LB1RF_---1RA_0RD1RD/py/rare_count.py   # halting pairs against the bound of lean/Rare.lean, 10 s
 ```

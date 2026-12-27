@@ -15,6 +15,7 @@ over all paths. D is the digit count of race_cert.py.
     python3 read_graph.py graph     # the states and the bounds (exact)
     python3 read_graph.py check     # the digit bound on 600 random old tapes, read by the pass of epoch_jump.py
     python3 read_graph.py size      # the bound of lean/Grow.lean on 1,500 random old tapes
+    python3 read_graph.py laws      # the bounds of lean/Runs.lean and lean/Laws.lean on 1,500 random old tapes
     python3 read_graph.py orbits N  # N s: random old tapes cut to 16 tokens each epoch, overflows with tape left over
 """
 import collections, random, sys, time
@@ -134,6 +135,59 @@ def size_check():
     return low == 0
 
 
+def up(gs):
+    """The upper potential of lean/Runs.lean (`up`), for groups nearest first with the far group last."""
+    x = 4 - gs[-1][1]
+    for p, q, n in reversed(gs[:-1]):
+        e = p + 1 if q == 1 else p + q - 4
+        c = e // 3 + (e % 3 != 0 if q == 1 else e % 3 == 2)
+        b = (1 << (q - 1) // 3) - 1 if q > 1 else 2
+        for _ in range(n if c or b else 0):
+            x = (x << c) + b
+    return x
+
+
+def laws_check():
+    """lean/Runs.lean and lean/Laws.lean on random tapes: every run of W's, and digits, size and 3.3's once all is read."""
+    rnd = random.Random(29); runs = low = tapes = tight = 0; least = [99] * 3
+
+    def count(gs):                                # digits, size, 3.3's (with p.1, p >= 3)
+        gs = [g for g in gs if g[0] > 1]
+        d = sum((p + 1 if q == 1 else p + q - 4) // 3 * n for p, q, n in gs); s = sum(size(g[:2]) * g[2] for g in gs)
+        return d, s, s - d + sum(n for p, q, n in gs if q == 1 and p > 2)
+    for _ in range(1500):
+        w = rand_word(rnd, [], rnd.randint(3, 11)); d, s, t = count(w)
+        good = bad = pa = cr = inner = 0; l = 0   # l: 0 two W's before, 1 one W, 2 another token, 3 a 3.3
+        for p, q, n in w[-2::-1]:
+            for _ in range(min(n, 3)):
+                if (p, q) == (2, 2):
+                    good += l == 2; bad += l == 3; l = 1 if l > 1 else 0
+                else:
+                    ad = (p, q) in ((2, 5), (4, 3)); pa += ad and l == 3; inner += ad and l > 1; cr += l > 0
+                    l = 3 if (p, q) == (3, 3) else 2
+        gs, y = after_overflow(w, Old([], [])); ends = []
+
+        def trace(k, g, u):
+            nonlocal runs, low, tight
+            if not g or g[-1][0] != 1:
+                return
+            for i, (p, q, n) in enumerate(g[:-1]):
+                if (p, q) == (2, 2):
+                    L = g[i + 1:]; top = 5 << (sum(size(x[:2]) * x[2] for x in L if x[0] > 1) + inner + 1)
+                    runs += 1; low += n + up(L) + 2 > top; tight = max(tight, 5 * n / (top >> inner + 1))
+            if not u.runs:
+                ends.append(count(g))
+        epoch(gs, y, trace)
+        if ends:
+            tapes += 1
+            for d1, s1, t1 in ends:
+                gap = d1 - d - good, s1 - (s + good - bad - pa - 2), t - bad + cr + 2 - t1
+                least = [min(a, b) for a, b in zip(least, gap)]
+    print('%d runs of W looked at, %d above the bound, longest %.2f * 2^size' % (runs, low, tight))
+    print('%d random old tapes read to the end; closest to the bound for digits, size, 3.3s: %s' % (tapes, least))
+    return low == 0 and min(least) >= 0
+
+
 def rand_word(rnd, head, n):
     far = [(1, 4, 1)] + head; dg = 2
     for _ in range(n):
@@ -190,5 +244,6 @@ def orbits(sec):
 
 if __name__ == '__main__':
     a = sys.argv[1:] or ['check']
-    good = graph_report() if a[0] == 'graph' else size_check() if a[0] == 'size' else orbits(float(a[1])) if a[0] == 'orbits' else check()
+    good = graph_report() if a[0] == 'graph' else size_check() if a[0] == 'size' else laws_check() if a[0] == 'laws' else \
+        orbits(float(a[1])) if a[0] == 'orbits' else check()
     print('OK' if good else 'FAILED'); sys.exit(0 if good else 1)

@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "lean",
+ "title": "Two counters with doublers: no halt in 10^11000 steps",
+ "text": "Lean now has a program for a whole round of these two machines, proved right, and runs 20,000 rounds with it, more than 10^11000 steps, without a halt. Whether every later defect dies in its round is still open, so both machines stay open.",
+ "rests": "Lean with compiled code (native_decide) for the run; Lean kernel for the program",
+ "machines": [
+  "1RB0LE_0LC0RA_1LE0RD_0RB---_0LF0LD_1LA0LF",
+  "1RB0LF_1LC1RC_0RA0LD_0LE1RE_0RF0LC_1RC---"
+ ]
+}

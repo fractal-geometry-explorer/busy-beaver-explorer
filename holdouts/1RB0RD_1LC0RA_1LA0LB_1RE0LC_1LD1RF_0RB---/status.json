@@ -56,9 +56,9 @@
   },
   {
    "level": "native",
-   "title": "No halt in the first 10<sup>11</sup> steps",
-   "text": "A run on blocks of 14 cells that takes the block behind the head along and crosses equal blocks in one move. Every move comes from a table that Lean checks, and the theorem that such a run stands for the machine's own steps holds for any machine. Evaluated by compiled code. It says nothing about later steps.",
-   "where": "<code>tools/lean/far/Runs.lean</code>, <code>tools/lean/TM/CarryRun.lean</code>"
+   "title": "No halt in the first 10<sup>1000</sup> steps",
+   "text": "A program that moves the list of numbers many rounds at a time (rounds without a cursor, a cursor that crosses repeated patterns of numbers, a cursor inside a number) and follows meetings of cursors cell by cell. Lean's kernel checks that every move of the program is a run of the machine; the run itself is evaluated by compiled code. The same program serves the twelve machines with this table.",
+   "where": "<code>far_10</code>, <code>holdouts/1RB0LE_1RC1RF_1RD0RA_1LE0RC_1LC0LD_0RD---/lean/FarRun2.lean</code>, <code>next_ok</code>, <code>FarMoves.lean</code>"
   },
   {
    "level": "trusted",
@@ -166,6 +166,7 @@
  "check": [
   ". /etc/profile.d/lean.sh      # after scripts/setup-lean.sh",
   "holdouts/1RB0RD_1LC0RA_1LA0LB_1RE0LC_1LD1RF_0RB---/lean/check.sh",
+  "holdouts/1RB0LE_1RC1RF_1RD0RA_1LE0RC_1LC0LD_0RD---/lean/check_far.sh 2     # the run of 10^1000 steps, about 4 minutes",
   "python3 holdouts/1RB0RD_1LC0RA_1LA0LB_1RE0LC_1LD1RF_0RB---/py/sweepcheck.py 1RB0RD_1LC0RA_1LA0LB_1RE0LC_1LD1RF_0RB--- 400000000",
   "gcc -O2 -o jumps holdouts/1RB0RD_1LC0RA_1LA0LB_1RE0LC_1LD1RF_0RB---/c/jumps.c && ./jumps 1RB0RD_1LC0RA_1LA0LB_1RE0LC_1LD1RF_0RB--- 20000000000",
   "g++ -O2 -o word_run tools/foursweep/word_run.cpp && echo '1RB0RD_1LC0RA_1LA0LB_1RE0LC_1LD1RF_0RB--- R B 1 1111' | ./word_run 1e10 1000      # 3 minutes"

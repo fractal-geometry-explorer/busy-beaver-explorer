@@ -955,6 +955,13 @@ python3 holdouts/1RB0LC_1LA1RF_1LD0LE_1RE0RA_1LC0RD_0RE---/py/closure_iter.py /t
 - [`pages/holdouts/1RB0LC_1LA1RF_1LD0LE_1RE0RA_1LC0RD_0RE---/explainer.html`](../../pages/holdouts/1RB0LC_1LA1RF_1LD0LE_1RE0RA_1LC0RD_0RE---/explainer.html)
 - [`pages/holdouts/1RB0LC_1LA1RF_1LD0LE_1RE0RA_1LC0RD_0RE---/proof-status.html`](../../pages/holdouts/1RB0LC_1LA1RF_1LD0LE_1RE0RA_1LC0RD_0RE---/proof-status.html)
 
+## No halt in the first 10^1000 steps, in Lean (27 December 2026)
+
+`far_11 : Runs t11 1000` in [`FarRun3.lean`](../1RB0LE_1RC1RF_1RD0RA_1LE0RC_1LC0LD_0RD---/lean/FarRun3.lean): this machine makes 10^1000 steps from
+blank tape without halting (`native_decide`, about 80 seconds). The program behind it moves whole crossings of a cursor at once and
+follows the meetings of cursors cell by cell; it is proved correct for all twelve machines of the cursor core together. See the same
+section in [`1RB0LE_1RC1RF_1RD0RA_1LE0RC_1LC0LD_0RD---`](../1RB0LE_1RC1RF_1RD0RA_1LE0RC_1LC0LD_0RD---/README.md). The machine stays open.
+
 <!-- related machines: written by holdouts/related.py -->
 
 ## Related machines

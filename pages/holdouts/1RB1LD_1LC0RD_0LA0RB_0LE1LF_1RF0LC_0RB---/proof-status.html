@@ -84,12 +84,12 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.</p>
     <p>Right of the head the tape is a word of digits: <code>1010</code> and <code>1000</code> are the base-2 digits 0 and 1, <code>101</code> is a base-3 digit. Lean proves how a visit of the head changes such a word: a base-2 digit lets every second visit through, a base-3 digit sends the head on three times per visit. Crossing counts therefore change by products of 3 and 1/2; the factors 5/2, 3/10 and 3/5 seen between the words <code>10</code>, <code>110</code>, <code>1000</code> come from cutting the tape inside a digit. Base-3 digits become base-2 digits only when a two-cell defect, born at the right end, runs into them.</p>
-    <p class="asof">Status as of 25 December 2026.</p>
+    <p class="asof">Status as of 27 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
-      <p><b>The question is open.</b> Lean proves no halt in the first 10<sup>7</sup> steps (<code>native_decide</code>); a simulator that jumps with the digit rule finds no halt in the first 10<sup>1,271</sup> steps (trusted code).</p>
+      <p><b>The question is open.</b> Its stack is a counter, and Lean proves that a halt can only follow one of the counter's overflows (<code>halts_iff</code>, kernel). Lean also proves no halt in the first 10<sup>5000</sup> steps (<code>native_decide</code>).</p>
       <p><b>What it does.</b> Counts in a mixed base. Each time the count runs out at the left end the tape gains a base-3 digit (3 cells); each time the head reaches the right end it gains 2 cells, which travel left as a defect and turn base-3 digits into base-2 digits.</p>
       <p><b>Why it is hard.</b> A halt needs a second defect to arrive during one particular visit. In the run that is always a huge number of visits away, and the distance grows, but no invariant is known that keeps it away for ever.</p>
     </div>
@@ -124,9 +124,14 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>step_none_iff</code>, <code>lean/Blank.lean</code></p>
       </div>
       <div class="card">
-        <h3>No halt in the first 10,000 steps</h3>
-        <p>The list simulator of the shared library, proved to agree with the machine's semantics, runs 10,000 steps from blank tape without a halt, evaluated by Lean's kernel.</p>
-        <p class="where"><code>blank_runs_kernel</code>, <code>lean/Blank.lean</code></p>
+        <h3>No halt in the first 10<sup>60</sup> steps</h3>
+        <p>The simulator that puts calls off (next claim), run from blank tape and evaluated by Lean's kernel.</p>
+        <p class="where"><code>no_halt_1e60</code>, <code>lean/LazyRun.lean</code></p>
+      </div>
+      <div class="card">
+        <h3>Calls can be put off until the next overflow</h3>
+        <p>A simulator that keeps only the room of the stack, and for each digit the number of calls made while it was on top, is a run of the machine. The digits are worked out at the next overflow in one pass. The number it counts is a lower bound for the steps.</p>
+        <p class="where"><code>fin_sound</code>, <code>run_sound</code>, <code>runs_of_run</code>, <code>lean/LazyCalls.lean</code></p>
       </div>
       <div class="card">
         <h3>The digit rule</h3>
@@ -162,14 +167,9 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
     <div class="cards">
       <div class="card">
-        <h3>No halt in the first 10<sup>7</sup> steps</h3>
-        <p>The same run, evaluated by compiled code.</p>
-        <p class="where"><code>blank_runs_native</code>, <code>lean/Blank.lean</code></p>
-      </div>
-      <div class="card">
-        <h3>No halt in the first 10<sup>10</sup> steps</h3>
-        <p>A run on blocks of 9 cells that takes the block behind the head along and crosses equal blocks in one move. Every move comes from a table that Lean checks, and the theorem that such a run stands for the machine's own steps holds for any machine. Evaluated by compiled code. It says nothing about later steps.</p>
-        <p class="where"><code>tools/lean/far/Runs.lean</code>, <code>tools/lean/TM/CarryRun.lean</code></p>
+        <h3>No halt in the first 10<sup>5000</sup> steps</h3>
+        <p>That simulator from blank tape, evaluated by compiled code in about 4 minutes.</p>
+        <p class="where"><code>no_halt_1e5000</code>, <code>lean/LazyRunBig.lean</code>, <code>lean/check_lazy.sh</code></p>
       </div>
     </div>
     <h3><span class="tag t-comp">trusted</span> Computed, not proved</h3>

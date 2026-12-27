@@ -34,6 +34,7 @@ bbchallenge id 67116. G12 holdout, family: G12 word-and-counter family 1RB?RF_1L
 
 - **No halt in the first 10^7 steps.** The same run, evaluated by compiled code. (`blank_runs_native`, `lean/Blank.lean`)
 - **10^8 macro steps without a failure.** The macro map is applied 10^8 times from the step-27 configuration by compiled evaluation and never fails; with the theorem above the machine does not halt in its first 1,700,000,027 steps (the true count is larger: 17 is only the shortest macro step). (`arun_native`, `blank_runs_macro`, `lean/Bound.lean`)
+- **No halt in the first 2^290,000 steps** (more than 10^87,298). 80,000 rounds of the closed-form map `astep`, each a jump over all regular steps up to the next anomaly or collision and one step of the map, evaluated by compiled code in 24 minutes. The jump is proved in the kernel. (`no_halt_long`, `lean/LongRun.lean`, `lean/check_long.sh`)
 
 ### Trusted computation (C/Python, tested)
 
@@ -171,6 +172,7 @@ All the F events we saw happen in collisions. A collision starts when the counte
 - `Race.lean`: the invariant `Inv` (valid word, low part at least 1, at most one misaligned gap); `inv_step`: outside lost races `astep` is defined and keeps it; `not_halts_of_races`: without a lost race on the orbit the machine never halts.
 - `Cascade.lean`: the word's number `wn`, the counter's value `lowv` and the invariant `J` on them; `J_astep` (kept by every step except at `bad`) and `not_halts_of_no_pow`: the machine halts only if the orbit reaches a one-block word `[2a+2]` with low part `a` and no gaps.
 - `Bound.lean`: 10^8 macro steps succeed (compiled evaluation, about 3 minutes).
+- `Long.lean`: the map has the regular step of `TM.WordCounter`, so many regular steps can be taken at once; `LongRun.lean`: the long run.
 
 ## Reproduce
 
@@ -179,6 +181,7 @@ From the repository root:
 ```sh
 . /etc/profile.d/lean.sh      # after scripts/setup-lean.sh
 holdouts/1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_0LC---/lean/check.sh
+holdouts/1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_0LC---/lean/check_long.sh      # 24 minutes
 python3 holdouts/1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_0LC---/py/validate.py events 1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_0LC--- 2e10
 python3 holdouts/1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_0LC---/py/hyb.py 1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_0LC--- 300
 python3 holdouts/1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_0LC---/py/phases.py 1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_0LC--- 300
@@ -188,6 +191,17 @@ python3 holdouts/1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_0LC---/py/amodel.py race
 python3 holdouts/1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_0LC---/py/gen_collide.py 1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_0LC--- > holdouts/1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_0LC---/lean/Collide.lean    # regenerates the collision rules
 python3 holdouts/1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_0LC---/py/gen_collideq.py 1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_0LC--- > holdouts/1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_0LC---/lean/CollideQ.lean
 ```
+
+## A long proved run (27 December 2026)
+
+A regular step lowers the word's number by 2 and raises the counter by 1. Both lists are determined by their numbers: the
+word by its number and bit count, the counter by its value, its width and the gaps beyond it. So Lean takes k regular steps
+as one subtraction and one addition and writes the two lists out again (`tools/lean/TM/WordCounter.lean`, shared by the six
+machines of this family; `regular`, `lean/Long.lean` shows that this machine's map has that regular step). Only the
+anomalies and collisions are done one by one, by the proved map itself. `lean/LongRun.lean` runs 80,000 of them:
+**no halt in the first 2^290,000 steps** (`native_decide`).
+
+The question stays open: no anomaly or collision of the run halts, but this says nothing about later ones.
 
 ## For later
 

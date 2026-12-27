@@ -786,14 +786,61 @@ assumed about it. The size of a group list is its number of digits, plus one for
 - When the old tape has been read, the size of the groups is at least the size of the old tape, plus the number of clusters
   that ended, minus 2 for each cluster ending in P or F, minus 1 for each a or d inside a cluster, minus 2 (`epoch_grow`).
 
-The two costs are real: a `3.3` between two W's comes back as two walls. They are rare, though. With words cut to 100 tokens,
+The first cost is real: a `3.3` between two W's comes back as two walls. The second is not needed (next section). With words cut to 100 tokens,
 both real starts have no cluster of the first kind from epoch 6 to 28, and no a or d inside a cluster. Random tapes settle
 the same way after about eight epochs. But one tape without them can lead to one that has one or two, so this is not a rule
 that holds from each tape to the next. `read_graph.py size` compares the law with random old tapes.
 
-What is still missing for a proof: (1) a bound on how many costly places a later tape can have, (2) the potential of the
-certificate in terms of the size, (3) runs of W's at most a constant times 2 to the size before them, with a constant
-small enough for (2), and (4) the far end, where the clusters are few and the constant -2 counts.
+### Digits are never lost, and every run of W's is bounded by the size beyond it (27 December 2026)
+
+Four laws, in the kernel, for any old tape of the usual tokens and for every pass up to the next overflow, that frame included.
+The reading now also covers the very end of the old tape: tokens, then `0101`'s, then blank (`Runs.ck`, `ck_scan`).
+
+- **Runs** (`lean/Runs.lean`, `run_bound`). `up` is an upper potential: every pass lowers it by at least one (`up_core`), and it
+  is at most 4 times 2 to the size (`up_le`). A run of W's gets one longer only when a carry has gone through everything beyond
+  it. So a run of `r` W's with the groups `L` beyond it has `r + up L + 2 <= 5 * 2^(size L + n + 1)`, where `n` counts the a's
+  and d's inside clusters of the old tape. In random tapes the longest run is 0.88 times 2 to the size beyond it.
+- **Digits** (`lean/Laws.lean`, `digits_grow`). Once the old tape is read there are as many digits as before, plus one for every
+  cluster that does not end in `3.3`. Nothing is subtracted.
+- **Size** (`size_grow`). It grows by one for every such cluster, and falls by one only for a cluster that ends in `3.3` and for
+  an a or d right after a `3.3`; the constant is -2. This is sharper than `epoch_grow`.
+- **`3.3`'s** (`threes_few`). There are at most as many as before, less those that end a cluster, plus one for every token with
+  at most one W between it and the token before, plus 2.
+
+So of the two costly patterns one is harmless, and the other costs a `3.3` but never a digit. The clusters ending in `3.3` are
+not rare after every tape: a made-up crowded tape gave a word with about 20 of them near the far end. The real starts have at
+most one in each word up to epoch 16 (words cut to 60 or 100 tokens), because their `3.3`'s stand right before a `2.3`
+(`P w^k`), and such a pair is kept.
+`read_graph.py laws` compares all four laws with random old tapes.
+
+What is still missing for a proof: (1) the potential of the certificate from below, in digits and `3.3`'s; (2) that beyond
+every long run of a real tape the clusters outnumber the `3.3`'s that are lost, which needs a bound on how often a digit stops
+within one W of a wall; (3) the far end, where the clusters are few and the constants count. Part (3) gets larger with every
+epoch: the walls near the far end close up, and by epoch 20 the first 100 tokens form only 2 or 3 clusters. There the
+growth law gives almost nothing. The next section describes that stretch exactly.
+
+### The code of the tape: one round is a letter-by-letter rule (27 December 2026)
+
+`lean/Code.lean` (kernel). Write every group `p.q` other than `p.1` as one letter, `p + q - 1` mod 3: W, w (`2.3`) or P (`3.3`). A
+group `p.1` is no letter, but adds `p + 1` to the next letter towards the head, so `2.1` does nothing. A digit alone (`2.5`, `4.3`,
+`3.4`) then looks like a W, and a digit in a wall like the wall.
+
+- A pass whose carry turns inside the groups does not change this code (`core_code`).
+- One round turns any old tape `T` of the usual tokens into `tau T`: when `T` is used up, the code of the groups begins with `tau T`,
+  up to the next overflow (`code_epoch`). `tau` reads `T` one token at a time and has six states, a next letter `r` and a flag.
+  With the flag set, a W or a raises `r`; otherwise it writes the letter below `r` and leaves w. Any other token writes `r` and
+  leaves its own letter. The flag is off only after a W and after a `3.3`.
+
+So the next tape is known without following a carry, up to the places of its digits. On a stretch without digits, `tau` is simple
+(`tau_stretch`, `touch`): every cluster gains one w in front, every gap loses two W's, a gap of two closes, and a gap of one W
+becomes a P. This is what both real starts do near the far end. Start A, rounds 16 to 18: `P w^9 [11] w^8 P w^12`,
+`P w^9 [9] w^9 P w^12`, `P w^9 [7] w^10 P w^12`. `py/tape_code.py` compares `tau` with 16 full rounds of both real starts
+(37,000 letters) and with random old tapes, without a difference.
+
+**What the code leaves open** is where the digits are. In 18 rounds of both starts, a digit stands at 0.014 to 1.5 times 2 to the
+size beyond it, counted in letters. The upper bound is proved in a similar form for runs (`run_bound`), the lower one is only
+measured. Now and then a digit does stop inside the far stretch (start A, round 18: `P w^5 f w^6`). The code does not notice, but
+the next round then adds a cluster there. A proved lower bound, together with `tau`, would give the lengths and the size of every round, and so the race between reading the tape and the next overflow.
 
 ### Each epoch start reads only a short window of the old tape (27 December 2026)
 
@@ -867,7 +914,11 @@ applies whole sweeps symbolically, so that the run can go beyond 10^11.
 - `lean/GroupPot.lean`: the potential of a whole group list (`pot_core`, `pot_ovf`, `no_ovf`, `pot_read`, `spass_pot`).
 - `lean/ReadCert.lean`: the certificate (`cert`, `cert_run`) and what follows for the machines (`never_halt_A_cert`, `never_halt_E_cert`).
 - `lean/Grow.lean`: the size of the groups against the size and the clusters of the old tape (`cap_core`, `epoch_grow`).
-- `py/read_graph.py`: the reading of any old tape as a finite graph (`graph`, `check`, `size`, `orbits N`).
+- `lean/Runs.lean`: the upper potential and the bound for all runs of W's (`up_core`, `run_bound`).
+- `lean/Laws.lean`: digits, size and `3.3`'s of a new tape against the old one (`digits_grow`, `size_grow`, `threes_few`).
+- `lean/Code.lean`: the code of the tape, and the rule for one round (`core_code`, `code_epoch`, `tau_stretch`, `touch`).
+- `py/tape_code.py`: the same in Python (`check`, `far S N`, `places`).
+- `py/read_graph.py`: the reading of any old tape as a finite graph (`graph`, `check`, `size`, `laws`, `orbits N`).
 - `py/race_cert.py`: the race certificate (potential of the groups against the requirement of the unread old tape).
 - `lean/OldRead.lean`, `py/old_read.py`, `py/old_read_emit.py`: the reading position tied to the near groups, 221
   states (`scanL_sound`, `spass_window`, `RS_ok`, `rs_step`, `ep_entry`).

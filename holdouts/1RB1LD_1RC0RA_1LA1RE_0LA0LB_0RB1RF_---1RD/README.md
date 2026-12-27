@@ -78,6 +78,18 @@ second doubling stage) that ends at `X(2,b,1) -> X(0,0,2b+9)`. N goes 17, 57, 18
 growing about 2.4 times a round, and a round costs about N^2 steps; that is the triage shape (left side like the
 square root of the step count).
 
+## Step counts on the counter map (Lean, 27 Dec 2026)
+
+`lean/Cost.lean`: `nxtC` is `nxt` with the exact step count of each rule (`nxtC_sound`). `J` does three loops at once
+with the summed counts: `X(a+4,b,c+1) → X(a+1,b+2,c)` (`xbulk`, `XB j b = 4jb + 4j² + 9j` for j rounds),
+`X(2,b,c+1) → X(2,b+2,c)` (`xtwo`, `4jb + 4j² + 21j`) and `Y(a,b+1,c+1) → Y(a+3,b,c)` (`ybulk`, `4jb + 2j² + 11j`
+down to b). `runC` follows `J` and adds the counts; `runs_of_reachesT` turns the total into a run from blank tape with
+no halt (`X 2 0 2` is reached after 29 steps). `no_halt_native` (in `check.sh`): 10^5 steps of `J`, 10^130 steps.
+**`no_halt_long`** (`lean/Long.lean`, `native_decide`, `lean/check_long.sh`, compiled code, about 10 minutes): 2·10^8
+steps of `J` total more than 10^5900 machine steps, so the machine does not halt in its first 10^5900 steps (the
+proved bound was 10^289). The totals have 423, 1,346 and 4,267 digits after 10^6, 10^7 and 10^8 steps of `J` (the
+same in Python).
+
 ## Does it halt?
 
 Halting needs a Y run `Y(a,b,c)` with c - b = 3 exactly. In the doubling stage this is impossible by parity (there c
@@ -121,6 +133,7 @@ below N (round 907, the approach already reported). Stopped by choice, not by th
 
 ```sh
 . /etc/profile.d/lean.sh && holdouts/1RB1LD_1RC0RA_1LA1RE_0LA0LB_0RB1RF_---1RD/lean/check.sh
+holdouts/1RB1LD_1RC0RA_1LA1RE_0LA0LB_0RB1RF_---1RD/lean/check_long.sh    # 10^5900 steps, about 10 minutes
 PYTHONPATH=tools/py python3 holdouts/1RB1LD_1RC0RA_1LA1RE_0LA0LB_0RB1RF_---1RD/py/gen_rules.py      # regenerates lean/Rules.lean
 gcc -O2 -o /tmp/canon holdouts/1RB1LD_1RC0RA_1LA1RE_0LA0LB_0RB1RF_---1RD/c/canon.c && /tmp/canon 11000000000 | python3 holdouts/1RB1LD_1RC0RA_1LA1RE_0LA0LB_0RB1RF_---1RD/py/orbit.py validate
 python3 holdouts/1RB1LD_1RC0RA_1LA1RE_0LA0LB_0RB1RF_---1RD/py/orbit.py run 2000

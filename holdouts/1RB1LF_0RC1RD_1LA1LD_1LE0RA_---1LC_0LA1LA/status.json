@@ -12,7 +12,8 @@
  ],
  "asof": "Status as of 27 December 2026.",
  "verdict": [
-  "<b>The question is open, and reduced to a map.</b> Lean's kernel proves, with no extra assumption, that the machine halts from blank tape if and only if the orbit of an explicit two-variable map from (74, 30) reaches one of four exact differences. A run checked in Lean shows that this does not happen in the first 10<sup>9</sup> rounds, more than 10<sup>92,000,000</sup> steps; the numbers then have about 3&middot;10<sup>8</sup> bits, and the chance of a later hit is astronomically small, but no proof is known. Remainders alone can never prove it: for every modulus Lean gives a round start with the same remainders as the machine's own from which the machine halts."
+  "<b>The question is open, and reduced to a map.</b> Lean's kernel proves, with no extra assumption, that the machine halts from blank tape if and only if the orbit of an explicit two-variable map from (74, 30) reaches one of four exact differences. A run checked in Lean shows that this does not happen in the first 10<sup>9</sup> rounds, more than 10<sup>92,000,000</sup> steps; the numbers then have about 3&middot;10<sup>8</sup> bits, and the chance of a later hit is astronomically small, but no proof is known. Remainders alone can never prove it: for every modulus Lean gives a round start with the same remainders as the machine's own from which the machine halts.",
+  "<b>Halting pairs are rare, and that is proved.</b> Of all pairs with a + c between N and N + 2<sup>k</sup> &minus; 1, at most a share of 20/(N &minus; 9) halts within k rounds (Lean, kernel). Which kind the pairs of the real run are stays unknown."
  ],
  "halting_odds": {
   "asof": "27 December 2026",
@@ -23,7 +24,7 @@
   "route": "proof",
   "target": "exact",
   "model": "|c - a| must equal one of four small values; about 4/c per round.",
-  "proof": "Two growing numbers must coincide exactly; no congruence can exclude that (Lean, for every modulus: halts_every_modulus), so a proof needs control of sizes along a chaotic orbit (Collatz-hard).",
+  "proof": "Two growing numbers must coincide exactly; no congruence can exclude that (Lean, for every modulus: halts_every_modulus), so a proof needs control of sizes along a chaotic orbit (Collatz-hard). Lean bounds the share of pairs of size N to N + 2^k - 1 that halt within k rounds by 20/(N - 9) (rare, lean/Rare.lean); that the real pairs are typical is not proved.",
   "basis": "chance per round about 1/(size of the counts), summed after 10^9 rounds (about 3.06*10^8 bits)"
  },
  "claims": [
@@ -116,6 +117,12 @@
    "title": "No modulus can prove that it never halts",
    "text": "For every m &ge; 1 there is a round start <code>K[a, c]</code> with a &equiv; 74 and c &equiv; 30 (mod m), the remainders of the machine's own first round start <code>K[74, 30]</code>, from which the machine halts. So no set of pairs given by remainders alone separates the run from a halt. This says nothing about the run from blank tape itself.",
    "where": "<code>halts_every_modulus</code>, <code>lean/NoModulus.lean</code>; <code>lean/AnyModulus.lean</code>"
+  },
+  {
+   "level": "kernel",
+   "title": "Few pairs halt: at most 10&middot;2<sup>k</sup> of the sizes N to N + 2<sup>k</sup> &minus; 1",
+   "text": "The size of a pair is a + c. Of all pairs with even a of 2<sup>k</sup> sizes in a row, from N on, at most 10&middot;2<sup>k</sup> halt within k rounds, a share of at most 20/(N &minus; 9). From all other pairs with even a &ge; 4 and c &ge; 6 the machine makes at least k steps. This counts pairs and does not say which kind the pairs of the real run are.",
+   "where": "<code>rare</code>, <code>runs</code>, <code>lean/Rare.lean</code>; <code>tools/lean/TM/SubTripleCount.lean</code>; counts in <code>1RB1RC_1LC1LC_1RE0LD_1LB1RF_---1RA_0RD1RD/py/rare_count.py</code>"
   },
   {
    "level": "kernel",
@@ -238,6 +245,18 @@
     "html": [
      "<p>The machine halts when the two blocks differ by one of four exact amounts. A cheap way to exclude that would be to look at remainders. No such argument exists, whatever number one divides by: Lean proves that for every modulus m there are two block lengths with the same remainders as the machine's own start, 74 and 30, whose rounds do end in a halt.</p>",
      "<p>One pattern of 17 blocks of moves works for every m; only the length of the blocks depends on m. For m up to 30 the runs were also carried out in full, up to 8,090 rounds. The starts found this way are far larger than 74 and 30. So a proof would have to follow the sizes of the two blocks, not only their remainders, and the sizes look random.</p>"
+    ]
+   },
+   {
+    "id": "few",
+    "eyebrow": "27 December 2026",
+    "heading": "Few pairs halt",
+    "html": [
+     "<p>The real run has one sequence of pairs. One can also start from any pair and ask how many pairs lead to a halt.</p>",
+     "<p>Take one way to halt and one fixed sequence of rounds before it. The pairs that go through exactly these rounds and then halt lie on a line, at equal distances. Every round triples one of the numbers, so each further round in front moves them further apart. There are twice as many sequences with each round, but the distances grow faster than that.</p>",
+     "<p>Lean adds this up over all sequences: of the pairs with a + c between N and N + 2<sup>k</sup> &minus; 1, at most a share of 20/(N &minus; 9) halts within k rounds. The method predicts about 5.17 halting pairs for each value of a + c, and a computer count agrees.</p>",
+     "<p>The same count works for two other holdouts, 1RB1RC_1LC1LC_1RE0LD_1LB1RF_---1RA_0RD1RD and 1RB1RB_1LC0RE_---1LD_0RA1LB_1RA1LF_0LE1LE, whose rounds also subtract and triple.</p>",
+     "<p>So a halt is rare among pairs. No proof says that the pairs of the real run are not among the rare ones.</p>"
     ]
    },
    {

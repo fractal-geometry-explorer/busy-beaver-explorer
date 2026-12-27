@@ -382,6 +382,34 @@ a finite automaton may prove it. It is checked here up to 17 runs, for the lengt
 exact lengths. It is only observed. The runs grow with the depth, so close pairs should get rarer, but no proof is in sight.
 Both together would show that the machine never halts.
 
+## Where a run gets short: a tighter rule, and the search for an automaton (27 December 2026)
+
+**Which lengths matter.** `c/short_contexts.cpp` followed the real run for 16.2 million trips and repeated each trip with
+one run made 400 cells longer. The outcome changed only for runs of 8 cells (10 times), 9 cells (146 times) and 11 cells (twice), never for
+12 to 63 cells and never for the leftmost run. So whether a run gets short in a trip was decided only by lengths of at most 11.
+
+**The places.** The program also notes the neighbours of a run that gets short. An inner run did so only in 3 surroundings if one looks
+at the direct neighbours, 11 with two runs on each side, and 19 with three. Runs near the right end add 13, 21 and 22 more. The lists
+hardly grow any more (19 to 21 inner cases by 192 million trips), but they are not known to be complete.
+
+**The tighter rule.** A run of 8 or more cells may get short only in one of the listed surroundings (`data/ctx2`, `data/ctx3`). Otherwise lengths of 8 or more are
+free up to their remainder mod 4. With `CTX=2 FULL=2` and `CTX=3 FULL=2`, `c/hunt.cpp` found **no halt** in 16.4 and 27.4 million
+tapes with up to 22 runs, and the last run never got below 4 cells.
+
+**An automaton.** The aim is a finite description of all tapes under this rule that no trip leaves and that holds no
+halting tape. `c/rule_set.cpp` looks for one. Right of the head the tape is kept exactly, as a stack; left of it only a
+class is kept, and the classes are learned from false alarms. Two things made it harder than expected:
+
+- A halt can lie many trips after the mistake that causes it. The search now asks for more, that no trip starts with a last run of 3 cells or less.
+- The front of the tape counts in base 3, so a run k digits deep is touched only after about 3^k trips. The tests now
+  jump over whole cycles of this counter (compared with plain simulation on 26,402 tapes, no difference).
+
+**No closed set yet.** After the jumps were added, the search had learned about 320 tests and 240 classes (two runs on each side) and 240 tests
+and 180 classes (three runs) by 14:00 UTC, with 0.6 to 6 million cases per attempt. The number of classes still grows with every round.
+
+**What a closed set would prove.** That the machine never halts from a tape that keeps the rule for ever. That the real run
+keeps it is only observed, and would need its own proof.
+
 ## Halting
 
 The only halting transition is F on a 1. F comes from E on a 1 (after B wrote a 0 just left of it, so F reads that 0)

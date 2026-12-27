@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "structure",
+ "title": "Runs get short only in a few places",
+ "text": "In 16.2 million trips of the real run of this ternary counter, a run became short only next to a few patterns of neighbours. If that is made a rule, 27 million tapes with up to 22 runs give no halt, and the last run never gets below 4 cells. This has not been proved for all tapes, and it is only observed that the real run keeps the rule.",
+ "rests": "heuristic",
+ "machines": [
+  "1RB0RA_1LC0RE_0LD0LB_1LA1LF_1RA0LF_1LC---"
+ ]
+}

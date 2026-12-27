@@ -3,4 +3,4 @@
 set -e
 cd "$(dirname "$0")"
 ../../../tools/lean/check.sh . Machine.lean Blank.lean Digits.lean Rules.lean HaltPred.lean D1Variants.lean Overflow.lean \
-  Calls.lean CallsRun.lean
+  Calls.lean CallsRun.lean LazyCalls.lean LazyRun.lean

@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "structure",
+ "title": "Two ways back at most, so few blocks halt",
+ "text": "1RB0LF_1LC1RA_0RE0RD_---1LE_1LF1RC_1LC1LA turns a solid block of 1s into a longer one by an explicit map and halts only at special lengths. Lean now proves that, apart from rare restarts, at most two lengths lead to the same next length. So of the lengths below 2^1,000,000, fewer than one in 10^30,000 halts within 900,000 resets.",
+ "rests": "The closed form of the reset map, proved in Lean before (kernel only). It counts lengths and does not decide the machine.",
+ "machines": [
+  "1RB0LF_1LC1RA_0RE0RD_---1LE_1LF1RC_1LC1LA"
+ ]
+}

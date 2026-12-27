@@ -83,7 +83,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB0LC_1RC0RA_1LA0LD_1LE0RB_1RD1LF_0LA---</p>
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. Its tape is a list of counters written as runs of <code>01</code> or <code>10</code>. It has two regimes. Both are proved in Lean one round trip at a time for every size. What is not proved is how the run passes from one regime to the next. This page lists what has been established, sorted by what each result rests on.</p>
-    <p class="asof">Status as of 26 December 2026.</p>
+    <p class="asof">Status as of 27 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
@@ -164,9 +164,9 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>blank_runs_native</code>, <code>lean/Blank.lean</code></p>
       </div>
       <div class="card">
-        <h3>No halt in the first 10<sup>10</sup> steps</h3>
-        <p>A run on blocks of 14 cells that takes the block behind the head along and crosses equal blocks in one move. Every move comes from a table that Lean checks, and the theorem that such a run stands for the machine's own steps holds for any machine. Evaluated by compiled code. It says nothing about later steps.</p>
-        <p class="where"><code>tools/lean/far/Runs.lean</code>, <code>tools/lean/TM/CarryRun.lean</code></p>
+        <h3>No halt in the first 10<sup>1000</sup> steps</h3>
+        <p>A program that moves the list of numbers many rounds at a time (rounds without a cursor, a cursor that crosses repeated patterns of numbers, a cursor inside a number) and follows meetings of cursors cell by cell. Lean's kernel checks that every move of the program is a run of the machine; the run itself is evaluated by compiled code. The same program serves the twelve machines with this table.</p>
+        <p class="where"><code>far_8</code>, <code>holdouts/1RB0LE_1RC1RF_1RD0RA_1LE0RC_1LC0LD_0RD---/lean/FarRun4.lean</code>, <code>next_ok</code>, <code>FarMoves.lean</code></p>
       </div>
       <div class="card">
         <h3>And again after 7,677,126 steps, with 125 blocks</h3>
@@ -257,6 +257,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <h2 id="h-check">Check it yourself</h2>
     <pre><code>. /etc/profile.d/lean.sh      # after scripts/setup-lean.sh
 holdouts/1RB0LC_1RC0RA_1LA0LD_1LE0RB_1RD1LF_0LA---/lean/check.sh
+holdouts/1RB0LE_1RC1RF_1RD0RA_1LE0RC_1LC0LD_0RD---/lean/check_far.sh 4     # the run of 10^1000 steps, about 4 minutes
 python3 holdouts/1RB0LC_1RC0RA_1LA0LD_1LE0RB_1RD1LF_0LA---/py/phases.py 3e8
 python3 holdouts/1RB0LC_1RC0RA_1LA0LD_1LE0RB_1RD1LF_0LA---/py/gen_frontier.py      # regenerates lean/FrontierRules.lean, lean/Frontier.lean
 python3 holdouts/1RB0LC_1RC0RA_1LA0LD_1LE0RB_1RD1LF_0LA---/py/coverage.py 3e7

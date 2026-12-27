@@ -155,6 +155,21 @@ run from blank tape passes an overflow after which `Dies` holds. So the halts th
 modes) are not a separate case. They too need a halting word to line up after an overflow before the stack runs out of
 room.
 
+## Calls put off until the next overflow: no halt in 10^5000 steps (27 December 2026)
+
+Between two overflows the stack only grows, and by `lean/Overflow.lean` all that matters of it is its room, one number. `lean/LazyCalls.lean` uses this. Its simulator `run` keeps
+that number, and next to every digit it only notes how many calls were made while the digit was on top. The digits themselves are worked out at the next overflow, in one pass down the
+stack (`fin`): a digit L0 or L1 hands on half of its calls, a digit L2 three times as many. A call then costs one subtraction and not a pass over the stack. The largest number of
+calls that one digit got is a lower bound for the steps since the last overflow, and `run` adds these up.
+
+Lean proves this right for every stack and stream (`fin_sound`, `run_sound`, `runs_of_run`; kernel only). From blank tape:
+
+- no halt in the first 10^60 steps, by the kernel alone (`no_halt_1e60`, `lean/LazyRun.lean`, about 20 seconds);
+- no halt in the first 10^5000 steps, by compiled code (`no_halt_1e5000`, `lean/LazyRunBig.lean`, `lean/check_lazy.sh`, about 4 minutes).
+
+This is further than the longest run before it (10^1271 steps, `c/digit_jump.cpp`), which rests on an unproved program. The overflows and stream lengths agree with `py/overflow_240.txt` where compared (overflows 1 to 8 and 238 to 240).
+The same file, with the other stream rules, does the same for [`1RB0LD_0RC---_1LD0RF_0LE0RA_0RA1LF_0LA1LB`](../1RB0LD_0RC---_1LD0RF_0LE0RA_0RA1LF_0LA1LB/README.md). These are bounds only: they say nothing about later steps, and both machines stay open.
+
 ## Same turns as `1RB0LD_0RC---_1LD0RF_0LE0RA_0RA1LF_0LA1LB`
 
 Renaming this machine's states E, F, B, C, A, D to A, B, C, D, E, F gives `1RB0LD_0RC---_1LD0RF_0LE0RC_1RC1LF_0LA1LB`, which is `1RB0LD_0RC---_1LD0RF_0LE0RA_0RA1LF_0LA1LB` except in D1 and E0. Every record turn from the third on has the same side and width as the other machine's, shifted by one cell
@@ -176,7 +191,8 @@ steps (`blank_runs_kernel`).
 
 The digit rule, the exchange rule and one way to halt (`lean/Digits.lean`), for every tape.
 
-**Proved in Lean with `native_decide`**: no halt in 10^7 steps (`blank_runs_native`).
+The simulator that puts calls off, and no halt in 10^60 steps (`lean/LazyCalls.lean`, `lean/LazyRun.lean`).
+**Proved in Lean with `native_decide`**: no halt in 10^5000 steps (`no_halt_1e5000`).
 
 **Computed** (trusted C): no halt in 10^11 steps (`tools/c/tmrun.c`; 262 cells, 203 left and 59 right of the start,
 115 ones). All 61 left extensions have the shape above.
@@ -192,7 +208,7 @@ the halt is not confined to an edge.
 
 ## Status
 
-Open. Kernel: halting configurations, no halt in 10,000 steps, digit and exchange rules; native: no halt in 10^7 steps;
+Open. Kernel: halting configurations, no halt in 10^60 steps, digit and exchange rules; native: no halt in 10^5000 steps;
 trusted: no halt in 10^11 steps (plain) and 10^1,271 steps (jump simulator).
 
 ## How far it was run

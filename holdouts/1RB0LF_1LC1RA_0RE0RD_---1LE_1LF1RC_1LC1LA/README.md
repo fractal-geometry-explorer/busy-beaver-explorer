@@ -129,12 +129,33 @@ is known that would exclude it.
   N = 100,000, NSIM = 300).
 - `py/check_map.py N`: the fitted map against direct simulation.
 
+## Few block lengths lead to a halt (27 December 2026)
+
+**Lean (`few`, `few_halt`, `lean/Few.lean`, kernel).** For all m and R: at most **2(m + 2R)(2^(R+1) − 1)** of the lengths t with
+6 ≤ t < 2^m halt within R + 1 resets. From every other block 1^t A> the machine runs on for more than R steps. For example, m = 1,000,000 is
+about the size of the block after 2,500,000 resets (972,351 bits). Of the lengths below 2^1,000,000 fewer than one in 10^30,000 halts within 900,000
+resets.
+
+**Why.** Leave out the restarts, which are one length for each last round s. Then at most two lengths have the same next length.
+
+* Two even lengths never do (`even_inj`): t = 4k goes to 6k + 1, and t = 4k + 2 to 6k + 6.
+* Two odd lengths never do (`odd_inj`): with B = 2^(s+2), an odd length that stops in round s goes to a length between 3B − 6 and 4B − 8, or restarts.
+  These ranges do not overlap for different s.
+
+So the number of lengths that halt after exactly i resets at most doubles with i. A reset makes the block less than four times longer (`G_lt`), and below 2^m there are at
+most 2m halts and restarts to begin with (`mem_specials`).
+
+**Counts** (`py/few.py`). Halting lengths t in [2^k, 2^(k+1)) for k = 3, …, 15, each followed until it is 2^30 times larger: 2, 7, 4, 8, 4, 4,
+4, 5, 11, 13, 12, 9, 16. The last range has 32,768 lengths. This counts lengths. It does not say anything about the one block of the real run,
+so the machine stays open.
+
 ## Check
 
 ```sh
 . /etc/profile.d/lean.sh && holdouts/1RB0LF_1LC1RA_0RE0RD_---1LE_1LF1RC_1LC1LA/lean/check.sh      # about 35 s
 cd holdouts/1RB0LF_1LC1RA_0RE0RD_---1LE_1LF1RC_1LC1LA/py && python3 lean_map.py 100000 300 && python3 m2map.py 44 30
 python3 py/gen_reset.py > lean/Leaves.lean        # regenerate the leaf rules (from the folder)
+python3 py/few.py                                 # halting lengths against the bound of lean/Few.lean (7 s, from the folder)
 python3 py/exact.py                               # the rule table and its step counts against direct simulation (from the folder)
 ```
 

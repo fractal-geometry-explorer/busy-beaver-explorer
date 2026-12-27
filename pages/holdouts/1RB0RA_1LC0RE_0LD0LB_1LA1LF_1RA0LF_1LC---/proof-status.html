@@ -295,6 +295,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>Call a run inner if at least 4 runs lie to its right and it is not the leftmost. Rule: when an inner run gets below 8 cells, no other inner run below 8 cells is less than 4 places away. A search over tapes with up to 17 runs under this rule, with longer lengths known only mod 4, finds 5,556,118 tapes and no halt (it tries many choices of lengths, not all). The real run keeps the rule for 1.34 billion trips. Neither part is proved for all time.</p>
         <p class="where"><code>c/hunt.cpp</code>, <code>c/inner_short.cpp</code></p>
       </div>
+      <div class="card">
+        <h3>Runs get short only in a few places</h3>
+        <p>In 16.2 million trips of the real run, an inner run got below 8 cells only in 19 surroundings (three runs on each side), and only runs of at most 11 cells ever decided how a trip ends. If runs may get short in the listed surroundings only, a search over 27.4 million tapes with up to 22 runs finds no halt, and the last run never gets below 4 cells. A finite automaton that proves this for all tapes was looked for and not found so far. That the real run always keeps to the list is observed, not proved.</p>
+        <p class="where"><code>c/short_contexts.cpp</code>, <code>c/hunt.cpp</code>, <code>c/rule_set.cpp</code></p>
+      </div>
     </div>
     <h3><span class="tag t-open">open</span> Open</h3>
     <div class="cards">

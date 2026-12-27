@@ -54,9 +54,9 @@
   },
   {
    "level": "native",
-   "title": "No halt in the first 10<sup>14</sup> steps",
-   "text": "A run on blocks of 6 cells that takes the block behind the head along and crosses equal blocks in one move. Every move comes from a table that Lean checks, and the theorem that such a run stands for the machine's own steps holds for any machine. Evaluated by compiled code. It says nothing about later steps.",
-   "where": "<code>tools/lean/far/Runs.lean</code>, <code>tools/lean/TM/CarryRun.lean</code>"
+   "title": "No halt in the first 10<sup>2500</sup> steps",
+   "text": "The run is replayed with the rules of the counter, each proved in Lean for every size: runs of plain carries at once, then one special sweep. Every digit is kept exactly. A plain carry takes at least 8b steps and b grows by two each time, so K of them take at least 8K(K &minus; 1) steps; the replay stops at the first configuration with 10<sup>1250</sup> plain carries ahead. A short version with 10<sup>100</sup> steps is part of the everyday check. This is a bounded run and says nothing about later steps.",
+   "where": "<code>H83065.far_run_big</code>, <code>lean/FarRunA.lean</code> (<code>check_far.sh</code>); <code>H83065.far_run</code>, <code>lean/FarRun.lean</code>; <code>far</code>, <code>ff_count</code>, <code>lean/FastRun.lean</code>"
   },
   {
    "level": "trusted",
@@ -147,6 +147,7 @@
  "check": [
   ". /etc/profile.d/lean.sh      # after scripts/setup-lean.sh",
   "holdouts/1RB0LC_1RC0RC_1LD0RB_1LA0LE_1LD1LF_1LD---/lean/check.sh",
+  "holdouts/1RB0LC_1RC0RC_1LD0RB_1LA0LE_1LD1LF_1LD---/lean/check_far.sh FarRunA.lean   # about 10 minutes",
   "gcc -O2 -o triage tools/c/triage.c && ./triage 1RB0LC_1RC0RC_1LD0RB_1LA0LE_1LD1LF_1LD--- 1000000000",
   "python3 holdouts/1RB0LC_1RC0RC_1LD0RB_1LA0LE_1LD1LF_1LD---/py/counter.py check-pair",
   "gcc -O2 -o ksim holdouts/1RB0LC_1RC0RC_1LD0RB_1LA0LE_1LD1LF_1LD---/c/ksim.c && ./ksim 1RB0LC_1RC0RC_1LD0RB_1LA0LE_1LD1LF_1LD--- 2000000000 A > k.txt",
@@ -170,8 +171,8 @@
    },
    {
     "level": "native",
-    "value": "10<sup>14</sup> steps",
-    "text": "No halt, proved in Lean; the first 10,000 by the kernel alone."
+    "value": "10<sup>2500</sup> steps",
+    "text": "No halt, proved in Lean by replaying the proved rules of the counter."
    },
    {
     "level": "heuristic",

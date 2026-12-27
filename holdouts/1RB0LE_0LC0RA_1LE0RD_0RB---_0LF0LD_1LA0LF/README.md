@@ -536,6 +536,21 @@ tier: it is a question about the digits of the value v, not a lemma with bounded
     python3 py/adversary.py 200 200 2 40    # every other round: the floor and the margin stay put
     python3 py/adversary.py 200 200 3 39    # every third round: they grow
 
+## Eleventh pass (27 December 2026): 20,000 rounds in Lean
+
+The computed run of 500,000 rounds rests on a C++ engine. Lean now runs rounds itself, with a program that it has proved right
+(`lean/Program.lean`). A round is one pass over the tape with the number n of visits carried along: k doublers turn n into
+n 2^k, a block of l digits with value v turns it into (v + n) / 2^l (rounded down) and keeps (v + n) mod 2^l, and the defect
+has a few rules of its own. The program stops with nothing where a defect gets no visit, the case that the token rules do not cover.
+
+- Kernel: what the program returns is the tape after the round, and the round takes at least as many steps as the largest number
+  of visits seen (`run_sound`, `far_sound`; `still_running` in `lean/FarLink.lean` for this machine's own table).
+- Compiled code (`native_decide`, `lean/check_big.sh`, 4 minutes): 20,000 rounds from round 9 on, so **the machine is still
+  running after 10^11000 steps** (`runs_far` in `lean/Far.lean`).
+
+The twin `1RB0LF_1LC1RC_0RA0LD_0LE1RE_0RF0LC_1RC---` uses the same program and has the same bound. This does not touch the open question,
+whether every later defect gets its visit too.
+
 ## Status
 
 - Lean (kernel): `Blank.lean` and `Rules.lean` (six sweep rules).

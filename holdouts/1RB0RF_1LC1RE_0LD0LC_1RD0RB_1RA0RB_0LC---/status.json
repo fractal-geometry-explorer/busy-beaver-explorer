@@ -108,15 +108,16 @@
   },
   {
    "level": "native",
-   "title": "No halt in the first 10<sup>361</sup> steps",
-   "text": "A run that remembers what the head does in each part of the tape it has met before. The tape is a tree of blocks of 8 cells, so counters inside counters are crossed one digit at a time. Every remembered run carries its proof, and the theorem holds for any machine. Evaluated by compiled code. It says nothing about later steps.",
-   "where": "<code>tools/lean/far/Runs.lean</code>, <code>tools/lean/TM/Memo.lean</code>"
-  },
-  {
-   "level": "native",
    "title": "10<sup>8</sup> macro steps without a failure",
    "text": "The macro map is applied 10<sup>8</sup> times from the step-27 configuration by compiled evaluation and never fails; with the theorem above the machine does not halt in its first 1,700,000,027 steps (the true count is larger: 17 is only the shortest macro step).",
    "where": "<code>arun_native</code>, <code>blank_runs_macro</code>, <code>lean/Bound.lean</code>"
+  },
+  {
+   "level": "native",
+   "title": "No halt in the first 2<sup>290,000</sup> steps (more than 10<sup>87,298</sup>)",
+   "text": "80,000 rounds of the closed-form map <code>astep</code> with compiled code (24 minutes), each a jump over all regular steps up to the next anomaly or collision and one step of the map. A regular step lowers the word's number by 2 and raises the counter by 1, and the two lists are determined by these numbers, so any number of regular steps is one subtraction and one addition. The jump is proved in the kernel; the evaluation uses <code>native_decide</code>.",
+   "where": "<code>no_halt_long</code>, <code>lean/LongRun.lean</code>, <code>lean/check_long.sh</code>; <code>regular</code>, <code>lean/Long.lean</code>; <code>tools/lean/TM/WordCounter.lean</code>",
+   "hand": true
   },
   {
    "level": "trusted",
@@ -218,6 +219,7 @@
  "check": [
   ". /etc/profile.d/lean.sh      # after scripts/setup-lean.sh",
   "holdouts/1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_0LC---/lean/check.sh",
+  "holdouts/1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_0LC---/lean/check_long.sh      # 24 minutes",
   "python3 holdouts/1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_0LC---/py/validate.py events 1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_0LC--- 2e10",
   "python3 holdouts/1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_0LC---/py/hyb.py 1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_0LC--- 300",
   "python3 holdouts/1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_0LC---/py/phases.py 1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_0LC--- 300",
@@ -230,6 +232,11 @@
  "explainer": {
   "lede": "Nobody knows. Started on a blank tape, this machine keeps a word of blocks of 1s on the left and a binary counter on the right, and rewrites the word by a fixed map at every count. Every kind of step it takes is now proved in Lean and packed into one small map on lists of numbers; the machine runs for ever if that map never fails. Whether it ever fails comes down to a race that is lost only if the counter shows a very round number at the wrong moment.",
   "facts": [
+   {
+    "level": "native",
+    "value": "2<sup>290,000</sup> steps",
+    "text": "No halt, proved in Lean by jumping over the regular steps between 80,000 anomalies and collisions, with compiled code."
+   },
    {
     "level": "kernel",
     "value": "6 + 6 + 26 rules",

@@ -83,7 +83,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB0LE_0LC0RA_1LE0RD_0RB---_0LF0LD_1LA0LF</p>
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state machine halts from blank tape. Its tape is single 1s separated by gaps of one, two or three 0s, and it grows to the left. At its visits to the left end a prefix made of the word <code>0 0 1</code> grows by one word each time while the time between visits roughly doubles, then shrinks back: the behavior of a counter. This page lists what has been established, sorted by what each result rests on.</p>
-    <p class="asof">Status as of 7 December 2026.</p>
+    <p class="asof">Status as of 27 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
@@ -184,6 +184,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>The machine reaches the start of round 9, <code>0 x a9</code> with <code>a9 = L L L L O L L L I L I L I L O O I O I I</code>, at step 5,848 (list simulator evaluated by the kernel). If for the round tape <code>x W</code> of every round from 9 on <code>nx W &le; 1</code>, the machine never halts from blank tape. Round 9 itself satisfies it.</p>
         <p class="where"><code>round9</code>, <code>nonhalt_of_need</code>, <code>need_a9</code>, <code>lean/Fuel.lean</code></p>
       </div>
+      <div class="card">
+        <h3>A round as a program</h3>
+        <p>A round is worked out in one pass over the tape, with the number of visits that arrive at a word carried along: a doubler doubles it, a digit halves it, and the travelling defect has a few rules of its own. Whole blocks of doublers or digits are handled at once. Lean proves that whatever this program returns is the tape after the round, and that the round takes at least as many steps as the largest number of visits it saw (<code>run_sound</code>, <code>far_sound</code>, <code>still_running</code>).</p>
+        <p class="where"><code>lean/Program.lean</code>, <code>lean/FarLink.lean</code></p>
+      </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
     <div class="cards">
@@ -193,9 +198,9 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>blank_runs_native</code>, <code>lean/Blank.lean</code></p>
       </div>
       <div class="card">
-        <h3>No halt in the first 10<sup>148</sup> steps</h3>
-        <p>A run that remembers what the head does in each part of the tape it has met before. The tape is a tree of blocks of 8 cells, so counters inside counters are crossed one digit at a time. Every remembered run carries its proof, and the theorem holds for any machine. Evaluated by compiled code. It says nothing about later steps.</p>
-        <p class="where"><code>tools/lean/far/Runs.lean</code>, <code>tools/lean/TM/Memo.lean</code></p>
+        <h3>No halt in the first 10<sup>11,000</sup> steps</h3>
+        <p>The program runs the 20,000 rounds from round 9 on in about four minutes of compiled code, and Lean concludes that the machine is still running after 10<sup>11,000</sup> steps (<code>runs_far</code>). In every one of these rounds the defect got a visit wherever it needed one. The longer computed run of 500,000 rounds is not proved in Lean. This is a bound, not a proof that the machine never halts.</p>
+        <p class="where"><code>lean/Far.lean</code>, <code>lean/check_big.sh</code></p>
       </div>
     </div>
     <h3><span class="tag t-comp">trusted</span> Computed, not proved</h3>
@@ -351,6 +356,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <h2 id="h-check">Check it yourself</h2>
     <pre><code>. /etc/profile.d/lean.sh      # after scripts/setup-lean.sh
 holdouts/1RB0LE_0LC0RA_1LE0RD_0RB---_0LF0LD_1LA0LF/lean/check.sh
+holdouts/1RB0LE_0LC0RA_1LE0RD_0RB---_0LF0LD_1LA0LF/lean/check_big.sh   # 20,000 rounds in compiled code (4 minutes)
 python3 holdouts/1RB0LE_0LC0RA_1LE0RD_0RB---_0LF0LD_1LA0LF/py/twinforms.py 2000
 python3 holdouts/1RB0LE_0LC0RA_1LE0RD_0RB---_0LF0LD_1LA0LF/py/fuel.py 3000 20000   # margins, height check (40 s)
 python3 holdouts/1RB0LE_0LC0RA_1LE0RD_0RB---_0LF0LD_1LA0LF/py/potential.py 1500

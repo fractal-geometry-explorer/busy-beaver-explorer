@@ -14,7 +14,8 @@
  "asof": "Status as of 27 December 2026.",
  "verdict": [
   "<b>The question is open, and equivalent to a question about a simple sequence.</b> Lean proves, checked by the kernel alone, that the machine halts from blank tape if and only if some term of the sequence D<sub>0</sub> = 6, D<sub>k+1</sub> = D<sub>k</sub> + v + 3a, where D<sub>k</sub> = 2<sup>v</sup>(2a+1), is a power of two (<code>halts_iff_pow2</code>).",
-  "<b>None of the first 300,000 terms is</b> (Lean, <code>native_decide</code>; the first 20,000 by the kernel), nor of the first 3&middot;10<sup>6</sup> (C). Lean turns the terms into steps: the machine does not halt in its first 2<sup>938,000</sup> steps (10<sup>6</sup> terms, compiled code; 2<sup>18,000</sup> by the kernel alone). The terms grow by a factor of about 1.92 per step and their number of factors 2 stays small (at most 24 so far), so a power of two would be an extraordinary coincidence: the machine is <em>probviously</em> non-halting. A proof would need control of the 2-adic valuations of a sequence defined by additions, which is beyond current methods."
+  "<b>None of the first 300,000 terms is</b> (Lean, <code>native_decide</code>; the first 20,000 by the kernel), nor of the first 3&middot;10<sup>6</sup> (C). Lean turns the terms into steps: the machine does not halt in its first 2<sup>938,000</sup> steps (10<sup>6</sup> terms, compiled code; 2<sup>18,000</sup> by the kernel alone). The terms grow by a factor of about 1.92 per step and their number of factors 2 stays small (at most 24 so far), so a power of two would be an extraordinary coincidence: the machine is <em>probviously</em> non-halting. A proof would need control of the 2-adic valuations of a sequence defined by additions, which is beyond current methods.",
+  "<b>Halting starts are rare, and that is proved.</b> Of the starts D &lt; 2<sup>m</sup>, fewer than (m + 2R + 1)<sup>R + 1</sup> halt within R rounds (Lean, kernel). Below 2<sup>1,000,000,000</sup> and for ten million rounds that is fewer than one in 10<sup>200,000,000</sup>. Which kind the real start is stays unknown."
  ],
  "halting_odds": {
   "asof": "6 December 2026",
@@ -25,7 +26,7 @@
   "route": "proof",
   "target": "power",
   "model": "A term of Doucette's sequence must be a power of 2; about 2^-n for an n-bit term.",
-  "proof": "The halting set is a residue-type condition (a power of 2 or a relative), so an invariant on the low digits could in principle exclude it; this is where a structural proof is most plausible.",
+  "proof": "The halting set is a residue-type condition (a power of 2 or a relative), so an invariant on the low digits could in principle exclude it; this is where a structural proof is most plausible. Lean bounds the number of starts below 2^m that halt within R rounds by (m+2R+1)^(R+1) (few_starts, lean/Few.lean); that the real start is typical is not proved.",
   "basis": "status claim, evaluated at the end of the 10^10-term run (9,411,461,282 bits)"
  },
  "claims": [
@@ -133,6 +134,12 @@
    "title": "Which values step onto a power of two",
    "text": "If F(D) = 2<sup>n</sup> with v = v2(D), then 2<sup>n+1</sup> &equiv; 2v &minus; 3 (mod 2<sup>v+1</sup> + 3). Worked out for v &le; 8: v = 1, 4, 7 are impossible; v = 0 needs n &equiv; 0 (mod 4), v = 2 needs n &equiv; 9 (mod 10), v = 3 needs n &equiv; 12 (mod 18), v = 5, 6, 8 one class modulo 66, 130, 204. Unlike the other four machines of the family, this does not bound v.",
    "where": "<code>last_step_congr</code>, <code>last_step_small</code>, <code>lean/Preimage.lean</code>"
+  },
+  {
+   "level": "kernel",
+   "title": "Few starts halt: fewer than (m + 2R + 1)<sup>R + 1</sup> below 2<sup>m</sup> within R rounds",
+   "text": "Of all starts D &lt; 2<sup>m</sup>, fewer than (m + 2R + 1)<sup>R + 1</sup> reach a power of two within R rounds of the sequence, for all R and m. The next number and the exponent v of 2 (with a few more bits) determine the number before it, so every number has few numbers before it. This counts starts and does not say which kind the real one is.",
+   "where": "<code>few_starts</code>, <code>lean/Few.lean</code>; <code>few</code>, <code>tools/lean/TM/FewStarts.lean</code>; counts in <code>holdouts/1RB1LA_1LC0RE_1LF1LD_0RB0LA_1RC1RE_---0LD/py/few.py</code>"
   },
   {
    "level": "trusted",
@@ -265,6 +272,17 @@
      "<div style=\"overflow-x:auto\"><table class=\"tbl\" style=\"min-width:880px\"><thead><tr><th>machine and D</th><th>base</th><th>next D (r = 1)</th><th>exception</th><th>halts iff</th><th>sequence</th><th>Lean</th></tr></thead><tbody><tr><td><b>1RB1LA_1LC0RE_1LF1LD_0RB0LA_1RC1RE_---0LD</b> (this machine)<br><span class=\"small\">Space Needle. D = b + 3 at the visits X(b, 1)</span></td><td>2</td><td><code>D + 3a + v</code></td><td>none (a = 1 fits the rule)</td><td>D a power of 2</td><td>6, 10, 17, 41, 101, 251, …</td><td><code>halts_iff_pow2</code>, <code>lean/Collatz.lean</code></td></tr><tr><td><a href=\"../1RB1LA_0LC0RC_1LE1RD_1RE1RC_1LF0LA_---1LE/explainer.html\">1RB1LA_0LC0RC_1LE1RD_1RE1RC_1LF0LA_---1LE</a><br><span class=\"small\">D = p + 3 at the samples K(p, 1)</span></td><td>2</td><td><code>D + a + v</code></td><td>D = 3·2<sup>v</sup> gives D + v + 3</td><td>D a power of 2</td><td>5, 7, 10, 13, 19, 28, 33, …</td><td><code>halts_iff_doucette</code>, <code>lean/Doucette.lean</code></td></tr><tr><td><a href=\"../1RB0RB_1LC1RE_1LF0LD_1RA1LD_1RC1RB_---1LC/explainer.html\">1RB0RB_1LC1RE_1LF0LD_1RA1LD_1RC1RB_---1LC</a><br><span class=\"small\">D = p + 3 at the samples S(p, 1) that start a run of halvings</span></td><td>2</td><td><code>D + a + v + 1</code></td><td>D = 3·2<sup>v</sup> (the run ends at p = 3) gives D + v + r + 1, with r = 1 or 2 next</td><td>D a power of 2</td><td>(5, r = 2), 9, 14, 19, 29, 44, …</td><td><code>halts_iff_doucette</code>, <code>lean/Doucette.lean</code></td></tr><tr><td><a href=\"../1RB0RF_1RC1RF_1LD0LE_---1LC_1RA1LE_1LC1RB/explainer.html\">1RB0RF_1RC1RF_1LD0LE_---1LC_1RA1LE_1LC1RB</a><br><span class=\"small\">D = n + 2 at the end of each pass, P(n)</span></td><td>2</td><td><code>D + a + v + 2</code></td><td>D = 3·2<sup>v</sup> with v even, v ≥ 2, gives (3D + 3v + 10)/2</td><td>D a power of 2</td><td>6, 10, 15, 24, 30, 40, 47, …</td><td><code>halts_iff_doucette</code>, <code>lean/Doucette.lean</code></td></tr><tr><td><a href=\"../1RB0RB_1LB0LC_1RD1LC_1RE0RA_0RF1RA_---1LB/explainer.html\">1RB0RB_1LB0LC_1RD1LC_1RE0RA_0RF1RA_---1LB</a><br><span class=\"small\">D = p + 1 = 3<sup>v</sup>(3a + ρ), ρ = 1 or 2, at the samples S(p, 1) that start a run of divisions by 3</span></td><td>3</td><td><code>D + a + v + 2 + ρ</code></td><td>D = 3<sup>v</sup> (the run ends at p = 2): goes on to D + v + 3 or D + v + 1, with r = 1 or 2 next</td><td>D = 3<sup>v</sup> with v + r ≡ 1 (mod 3); for r = 1, 3 divides v</td><td>4, 8, 14, 22, 32, 46, 64, …</td><td><code>halts_iff_doucette</code>, <code>lean/Doucette.lean</code></td></tr></tbody></table></div>",
      "<p>In every row, a is about D/(2&middot;2<sup>v</sup>) (base 3: D/(3&middot;3<sup>v</sup>)), so a term grows by a factor that depends only on v: about 3/2 when v = 0 and closer to 1 when v is larger (Space Needle: about 5/2 when v = 0; base 3: about 4/3). A power of b is hit only if all the low digits of D line up at once. The exceptions are values the sequences never take in their first 20,000 terms (checked in exact arithmetic); they are in the Lean statements so that the equivalences hold with no assumption. Proving that any of these sequences avoids the powers of b forever is open, and is a question of the same kind as the Collatz problem.</p>",
      "<p><b>More on the sequences:</b> <a href=\"../doucette-family.html\">the Doucette family page</a> has what can be proved about the last step before a halt, the backward trees of the powers, runs of 10<sup>9</sup> terms of every sequence (10<sup>10</sup> for Space Needle) and an in-browser runner.</p>"
+    ]
+   },
+   {
+    "id": "few",
+    "eyebrow": "27 December 2026",
+    "heading": "Few starts halt",
+    "html": [
+     "<p>The real run has one start. One can also begin the sequence at any number D and ask how often it reaches a power of two.</p>",
+     "<p>Write D = 2<sup>v</sup> &middot; a, where 2 does not divide a. If the next number and v are known, D can be worked out again. A number below 2<sup>m</sup> has v smaller than m, so only a few numbers can lead to a given next number. Lean adds this up: fewer than (m + 2R + 1)<sup>R + 1</sup> of the starts D &lt; 2<sup>m</sup> halt within R rounds.</p>",
+     "<p>A computer count agrees. Between 2<sup>k</sup> and 2<sup>k+1</sup>, for k from 3 to 13, the numbers of halting starts are 1, 1, 1, 2, 1, 4, 1, 2, 2, 3, 1. The last range has 8,192 numbers.</p>",
+     "<p>This counts starts. No proof says that the start of the real run is not one of the rare ones.</p>"
     ]
    },
    {

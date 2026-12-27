@@ -143,6 +143,13 @@ side by side, and in 4,500 rounds every defect disappeared long before the next 
 runs of 0s noted above are the 3-cell digits. No halt in 100,000 rounds of the twin. Open: that every round's defect
 disappears in time.
 
+## Update, 27 December 2026: 20,000 rounds in Lean
+
+The twin `1RB0LE_0LC0RA_1LE0RD_0RB---_0LF0LD_1LA0LF` has a program for a whole round that Lean proved right (its `lean/Program.lean`).
+`lean/FarLink.lean` (written by `py/farlink.py`) repeats the runs of `lean/Link.lean` with a lower bound for their steps, so the
+program gives bounds for this machine too. Compiled code (`native_decide`, `lean/check_big.sh`, 4 minutes) runs 20,000 rounds
+from round 9 on: **the machine is still running after 10^11000 steps** (`runs_far` in `lean/Far.lean`). Whether it ever halts stays open.
+
 ## Files
 
 - `lean/HaltPred.lean` (every configuration that halts after exactly k more steps, k = 1, 2, 3, both directions) is written by

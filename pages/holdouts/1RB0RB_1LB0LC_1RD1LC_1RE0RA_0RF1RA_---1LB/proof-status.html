@@ -83,12 +83,13 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB0RB_1LB0LC_1RD1LC_1RE0RA_0RF1RA_---1LB</p>
     <p class="stand cryptid"><b>Open: a cryptid</b><span>Its halting is thought to come down to a Collatz-like question that no known method decides (the community's label, not a result).</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.</p>
-    <p class="asof">Status as of 18 November 2026.</p>
+    <p class="asof">Status as of 27 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
       <p><b>The question is open, and reduced in Lean to a Collatz-like map.</b> Sampled with the head at the left end, the tape is a run of ones with one hole: p ones, the hole, r ones. Lean proves, for all p, r &ge; 1, that one sample leads to the next by an explicit map f (division of p by 3 when p &equiv; 2 mod 3, a jump of the hole to the right end otherwise) in an explicit number of steps, or halts (p = 2 with r divisible by 3), and that the machine halts from blank tape <b>if and only if</b> the orbit of (3, 1) under f reaches that halting case. Following the proved map, the kernel shows no halt in the first 10<sup>3747</sup> steps. Whether the orbit ever hits the halting case is a Collatz-like question; heuristically the chance is about 10<sup>-4</sup>.</p>
+      <p><b>Halting starts are rare, and that is proved.</b> Of the pairs (D, r) with 4 &le; D &lt; 2<sup>m</sup> and r = 1 or 2, fewer than (4(m + 2R) + 1)<sup>R + 1</sup> halt within R rounds (Lean, kernel). Below 2<sup>1,000,000,000</sup> and for ten million rounds that is fewer than one in 10<sup>200,000,000</sup>. Which kind the real start is stays unknown.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -154,6 +155,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>Which values step onto a power of three</h3>
         <p>From r = 1 a term steps onto 3<sup>n</sup> only if it has exactly one factor 3, with n &equiv; 3 (mod 4) if &rho; = 1 and n &equiv; 0 (mod 4) if &rho; = 2; from r = 2 only if v = 0, or v = 2, &rho; = 2 and n &equiv; 4 (mod 6). A pure power of 3 never steps onto another. So a halt reached from r = 1 has n &equiv; 0 or 3 (mod 12).</p>
         <p class="where"><code>last_step</code>, <code>halt_from_r1</code>, <code>lean/Preimage.lean</code>, <code>lean/PowMod.lean</code></p>
+      </div>
+      <div class="card">
+        <h3>Few starts halt: fewer than (4(m + 2R) + 1)<sup>R + 1</sup> below 2<sup>m</sup> within R rounds</h3>
+        <p>Of all pairs (D, r) with 4 &le; D &lt; 2<sup>m</sup> and r = 1 or 2, fewer than (4(m + 2R) + 1)<sup>R + 1</sup> reach a halting power of three within R rounds of the sequence, for all R and m. The next number and the exponent v of 3 (with a few more bits) determine the number before it, so every number has few numbers before it. This counts starts and does not say which kind the real one is.</p>
+        <p class="where"><code>few_starts</code>, <code>lean/Few.lean</code>; <code>few</code>, <code>tools/lean/TM/FewStarts.lean</code>; counts in <code>holdouts/1RB1LA_1LC0RE_1LF1LD_0RB0LA_1RC1RE_---0LD/py/few.py</code></p>
       </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>

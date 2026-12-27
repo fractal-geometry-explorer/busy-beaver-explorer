@@ -13,7 +13,7 @@
  ],
  "asof": "Status as of 27 December 2026.",
  "verdict": [
-  "<b>The question is open.</b> The machine can halt only from <code>A&gt; 0 1</code> or <code>1 F&gt; 1</code>. Its stack is a counter, and Lean proves that a halt can only follow one of the counter's overflows (<code>halts_iff</code>, kernel). Lean also proves no halt in the first 10<sup>300</sup> steps (<code>native_decide</code>). An accelerated run that jumps from overflow to overflow finds no halt in the first 240 of them, about 10<sup>135</sup> steps. The halt is avoided by a margin that grows with every overflow, not by a local rule, and no proof of the margin is known."
+  "<b>The question is open.</b> The machine can halt only from <code>A&gt; 0 1</code> or <code>1 F&gt; 1</code>. Its stack is a counter, and Lean proves that a halt can only follow one of the counter's overflows (<code>halts_iff</code>, kernel). Lean also proves no halt in the first 10<sup>5000</sup> steps (<code>native_decide</code>). An accelerated run that jumps from overflow to overflow finds no halt in the first 240 of them, about 10<sup>135</sup> steps. The halt is avoided by a margin that grows with every overflow, not by a local rule, and no proof of the margin is known."
  ],
  "halting_odds": {
   "asof": "25 December 2026",
@@ -37,27 +37,27 @@
   },
   {
    "level": "kernel",
-   "title": "No halt in the first 10,000 steps",
-   "text": "The list simulator of the shared library, proved to agree with the machine's semantics, runs 10,000 steps from blank tape without a halt, evaluated by Lean's kernel.",
-   "where": "<code>blank_runs_kernel</code>, <code>lean/Blank.lean</code>"
+   "title": "No halt in the first 10<sup>60</sup> steps",
+   "text": "The simulator that puts calls off (next claim), run from blank tape and evaluated by Lean's kernel.",
+   "where": "<code>no_halt_1e60</code>, <code>lean/LazyRun.lean</code>"
+  },
+  {
+   "level": "kernel",
+   "title": "Calls can be put off until the next overflow",
+   "text": "A simulator that keeps only the room of the stack, and for each digit the number of calls made while it was on top, is a run of the machine. The digits are worked out at the next overflow in one pass. The number it counts is a lower bound for the steps.",
+   "where": "<code>fin_sound</code>, <code>run_sound</code>, <code>runs_of_run</code>, <code>lean/LazyCalls.lean</code>"
   },
   {
    "level": "native",
-   "title": "No halt in the first 10<sup>7</sup> steps",
-   "text": "The same run, evaluated by compiled code.",
-   "where": "<code>blank_runs_native</code>, <code>lean/Blank.lean</code>"
+   "title": "No halt in the first 10<sup>5000</sup> steps",
+   "text": "That simulator from blank tape, evaluated by compiled code in about 4 minutes.",
+   "where": "<code>no_halt_1e5000</code>, <code>lean/LazyRunBig.lean</code>, <code>lean/check_lazy.sh</code>"
   },
   {
    "level": "kernel",
    "title": "Whole calls in one go",
    "text": "A simulator that makes a call on the counter in one pass over its digits, whether the call has room or overflows, is a run of the machine, and the number it counts is a lower bound for the steps.",
    "where": "<code>calls_sound</code>, <code>over_sound</code>, <code>runs_of_far</code>, <code>lean/Calls.lean</code>"
-  },
-  {
-   "level": "native",
-   "title": "No halt in the first 10<sup>300</sup> steps",
-   "text": "That simulator from blank tape, evaluated by compiled code in 3.5 minutes. The shorter run to 10<sup>100</sup> steps is part of the usual check.",
-   "where": "<code>runs_calls_big</code>, <code>lean/CallsRunBig.lean</code>; <code>runs_calls</code>, <code>lean/CallsRun.lean</code>"
   },
   {
    "level": "trusted",

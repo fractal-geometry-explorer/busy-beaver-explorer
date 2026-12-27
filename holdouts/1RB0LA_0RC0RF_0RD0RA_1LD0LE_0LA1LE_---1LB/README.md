@@ -140,6 +140,13 @@ much further:
 - `fast_native`: 10^8 moves by `native_decide`, to round 18,069,442 (machine step 1.96·10^22). That is past the 3.94·10^21 and
   5.39·10^21 steps of the old accelerated runs, now at the level of compiled Lean.
 
+**The step counts, proved (27 December 2026).** `lean/AtmSteps.lean`: a plain glider on a first block of b + 1 cells takes
+exactly 6b + 16 steps, and j of them in a row j(6b + 16) + 3j(j - 1) (`glider_steps`, `pops_steps`). `runC` adds these up
+along the moves of `fast` and counts 1 for every other move, which is a proved lower bound on the machine's steps
+(`runC_reach`, `runs_ok`). The kernel gets no halt in 10^11 steps from 20,000 moves; `lean/AtmLong.lean` gets **no halt in
+the first 10^25 steps** from 10^9 moves (`native_decide`, about five minutes, `lean/check_long.sh`, not in `check.sh`).
+The longer runs of `atm.cpp` are still trusted.
+
 ## Short runs: the chain at the left end is harmless (23 December 2026, night)
 
 **No bound on the chains.** `tools/py/g13/atm/chains.py` follows the quarter rounds from every two-block round start.

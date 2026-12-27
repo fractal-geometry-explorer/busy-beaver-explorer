@@ -244,6 +244,27 @@ python3 holdouts/1RB0LE_1RC1RF_1RD0RA_1LE0RC_1LC0LD_0RD---/py/births_cpp_check.p
 . /etc/profile.d/lean.sh && holdouts/1RB0LE_1RC1RF_1RD0RA_1LE0RC_1LC0LD_0RD---/lean/check.sh
 ```
 
+## No halt in the first 10^1000 steps, in Lean (27 December 2026)
+
+`Runs t7 1000` in `lean/FarRun3.lean`, and the same for the eleven other machines of the cursor core (`far_1` to `far_12`):
+each makes 10^1000 steps from blank tape without halting. Before this the proved bounds were 10^7 to 10^12 steps. It decides none of
+the twelve.
+
+- **The program is proved** (kernel): `lean/Cursor.lean` has the rules of the core with the entry in which the three tables differ
+  (E reading 0) left open; `lean/Tokens.lean` writes a tape as a list of cells, runs and repeated patterns of runs;
+  `lean/FarOps.lean` follows one round cell by cell, but passes old numbers and old cursors in one move, for any tape;
+  `lean/FarMoves.lean` has the long moves: all rounds without a cursor at once (`pure_ok`), a cursor that crosses many copies of a
+  pattern of numbers (`cross_ok`), a cursor that walks inside a number (`walks_ok`). `next_ok` says that a move of the program is a
+  run of the machine. Meetings of cursors need no list of cases: they are followed cell by cell.
+- **The runs are compiled code** (`native_decide`), 70 to 90 seconds for each machine. A run stops when the first number of the list
+  has 1001 digits. After n steps no cell beyond the distance n is written (`blank_beyond`), so writing that number took more
+  than 2·10^1000 - 1 steps (`far`).
+- `lean/Twelve.lean` has the twelve tables and the renamings, written by `py/twelve.py`.
+
+```sh
+. /etc/profile.d/lean.sh && holdouts/1RB0LE_1RC1RF_1RD0RA_1LE0RC_1LC0LD_0RD---/lean/check_far.sh     # about 16 minutes; "check_far.sh 1" to "4" for a quarter each
+```
+
 <!-- related machines: written by holdouts/related.py -->
 
 ## Related machines

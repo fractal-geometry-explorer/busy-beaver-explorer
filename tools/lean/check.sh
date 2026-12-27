@@ -136,6 +136,9 @@ build "$HERE" TM/PairRun.lean
 # TM.MovingShield (two runs that differ in a finite part of a growing end halt together) is imported directly too.
 echo "== tools/lean/TM/MovingShield.lean"
 build "$HERE" TM/MovingShield.lean
+# TM.WordCounter (a word counting down against a counter counting up, whole stretches at once) is imported directly too.
+echo "== tools/lean/TM/WordCounter.lean"
+build "$HERE" TM/WordCounter.lean
 # TM.Push (the two-word sweepers as one map on one side of the tape) is imported directly too.
 echo "== tools/lean/TM/Push.lean"
 build "$HERE" TM/Push.lean
@@ -178,6 +181,9 @@ build "$HERE" TM/DigitRun.lean
 # TM.Signal (the crossings of one cut follow an eventually periodic word) is imported directly too.
 echo "== tools/lean/TM/Signal.lean"
 build "$HERE" TM/Signal.lean
+# TM.FewStarts (few starts halt when each number has few numbers before it) is imported directly too.
+echo "== tools/lean/TM/FewStarts.lean"
+build "$HERE" TM/FewStarts.lean
 # TM.PowSieve (tripling against thresholds 5·2^k - k - 6, walked backwards by remainders) is imported directly too.
 echo "== tools/lean/TM/PowSieve.lean"
 build "$HERE" TM/PowSieve.lean
@@ -196,6 +202,11 @@ build "$HERE" TM/FairShare.lean
 # TM.WalkShare (how rarely a walk that moves down by one comes down to 0) is imported directly too.
 echo "== tools/lean/TM/WalkShare.lean"
 build "$HERE" TM/WalkShare.lean
+# TM.PairCount (pairs of numbers counted on lines) and TM.SubTripleCount (few pairs halt when a round subtracts the smaller number
+# from the larger and triples it) are imported directly too.
+echo "== tools/lean/TM/PairCount.lean and SubTripleCount.lean"
+build "$HERE" TM/PairCount.lean
+build "$HERE" TM/SubTripleCount.lean
 if [ $# -eq 0 ]; then
   mkdir -p "$HERE/out/Test"
   for f in BB2 BB4 Loop2 Loop2Cert Examples ListFrame Sync Cycle PdsBB4 Cover DfaPair; do

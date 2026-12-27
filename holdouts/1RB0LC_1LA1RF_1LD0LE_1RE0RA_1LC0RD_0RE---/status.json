@@ -10,7 +10,7 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 26 December 2026.",
+ "asof": "Status as of 27 December 2026.",
  "verdict": [
   "<b>The question is open.</b> The tape is a list of blocks <code>(10)^n</code> cut by single <code>1</code>s, after a reservoir of the word <code>1010101</code> at the left end. In a <em>drain</em> each round trip moves one pair of the last block into the reservoir; when it is down to one pair a <em>rebuild</em> starts, in which a reflector Q walks left and triples the part of the list it passes. Every separator and every reservoir word is a <em>mover</em>, and Lean proves that the head crosses any run of movers unchanged, so every bounce is a lemma except the few cells where the head turns. On these lemmas an exact simulator runs 1.5&times;10<sup>18</sup> steps without a halt. Every halt would be the head in D, moving right, on <code>1 0 1 1</code>, inside one of those collisions. Every kind of collision seen is now a Lean lemma for every value of its gaps, and none halts; nothing yet shows that no other kind ever happens."
  ],
@@ -45,6 +45,12 @@
    "title": "No halt in the first 10<sup>7</sup> steps",
    "text": "The same run, evaluated by compiled code.",
    "where": "<code>blank_runs_native</code>, <code>lean/Blank.lean</code>"
+  },
+  {
+   "level": "native",
+   "title": "No halt in the first 10<sup>1000</sup> steps",
+   "text": "A program that moves the list of numbers many rounds at a time (rounds without a cursor, a cursor that crosses repeated patterns of numbers, a cursor inside a number) and follows meetings of cursors cell by cell. Lean's kernel checks that every move of the program is a run of the machine; the run itself is evaluated by compiled code. The same program serves the twelve machines with this table.",
+   "where": "<code>far_11</code>, <code>holdouts/1RB0LE_1RC1RF_1RD0RA_1LE0RC_1LC0LD_0RD---/lean/FarRun3.lean</code>, <code>next_ok</code>, <code>FarMoves.lean</code>"
   },
   {
    "level": "trusted",
@@ -248,6 +254,7 @@
  "check": [
   ". /etc/profile.d/lean.sh      # after scripts/setup-lean.sh",
   "holdouts/1RB0LC_1LA1RF_1LD0LE_1RE0RA_1LC0RD_0RE---/lean/check.sh",
+  "holdouts/1RB0LE_1RC1RF_1RD0RA_1LE0RC_1LC0LD_0RD---/lean/check_far.sh 3     # the run of 10^1000 steps, about 4 minutes",
   "gcc -O2 -o triage tools/c/triage.c && ./triage 1RB0LC_1LA1RF_1LD0LE_1RE0RA_1LC0RD_0RE--- 1000000000",
   "python3 holdouts/1RB0LC_1LA1RF_1LD0LE_1RE0RA_1LC0RD_0RE---/py/rsim_events.py 2e14 > ev.txt && python3 holdouts/1RB0LC_1LA1RF_1LD0LE_1RE0RA_1LC0RD_0RE---/py/drain_ends.py ev.txt",
   "python3 holdouts/1RB0LC_1LA1RF_1LD0LE_1RE0RA_1LC0RD_0RE---/py/mover_sim.py check 203633",
@@ -278,8 +285,8 @@
    },
    {
     "level": "native",
-    "value": "10<sup>7</sup> steps",
-    "text": "No halt, proved in Lean; the first 10,000 by the kernel alone."
+    "value": "10<sup>1000</sup> steps",
+    "text": "No halt, proved in Lean; the run by compiled code."
    },
    {
     "level": "heuristic",

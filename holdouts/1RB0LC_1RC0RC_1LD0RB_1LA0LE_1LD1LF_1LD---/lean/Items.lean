@@ -222,6 +222,27 @@ def bsh (y0 : Nat) : List (Nat × Nat) → List It × Nat
   | [] => ([], y0)
   | o :: os => ((bsh y0 os).1 ++ [.d false (bsh y0 os).2 (o.1 + 2)], o.2)
 
+/-- `bsh` in one pass, for compiled code. -/
+def bshAcc (y0 : Nat) : List (Nat × Nat) → List It → List It
+  | [], acc => acc
+  | [o], acc => .d false y0 (o.1 + 2) :: acc
+  | o :: o' :: os, acc => bshAcc y0 (o' :: os) (.d false o'.2 (o.1 + 2) :: acc)
+
+def bshFast (y0 : Nat) (os : List (Nat × Nat)) : List It × Nat :=
+  (bshAcc y0 os [], match os with | [] => y0 | o :: _ => o.2)
+
+theorem bshAcc_eq (y0 : Nat) (os : List (Nat × Nat)) (acc : List It) : bshAcc y0 os acc = (bsh y0 os).1 ++ acc := by
+  fun_induction bshAcc y0 os acc with
+  | case1 => simp [bsh]
+  | case2 => simp [bsh]
+  | case3 o o' os acc ih => rw [ih]; simp [bsh]
+
+@[csimp] theorem bsh_eq_fast : @bsh = @bshFast := by
+  funext y0 os
+  refine Prod.ext ?_ ?_
+  · simp [bshFast, bshAcc_eq]
+  · cases os <;> rfl
+
 theorem bc_bt (o : Nat × Nat) (y : Nat) (X : Tape) : bc o (bt y X) = bt o.2 (iw (.d false y (o.1 + 2)) X) := by
   simp only [bc, bt, iw]
   rw [rep_cons2 o.1 true false]; rfl
