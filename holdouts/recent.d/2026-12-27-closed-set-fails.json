@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "negative",
+ "title": "A set of tapes that looked safe does halt",
+ "text": "A computer search found a simple description of tapes, a 7-state automaton, that would have proved that 1RB0LF_0RC0LC_1LA1LD_1RE1LC_---1RA_0LC0RD and 1RB1RD_1LC0RF_0LA0RA_1LE1RA_---1LB_0RA0LD never halt. It passed 942,008 test tapes. Working backwards from known halting groups of walls gives tapes in the set that do halt, one of 2,489 cells after 8,812,278 steps. Both machines stay open. A proof has to use how far apart the walls are.",
+ "rests": "Two programs agree on the halting tape (closedset.py and a C version)",
+ "machines": [
+  "1RB0LF_0RC0LC_1LA1LD_1RE1LC_---1RA_0LC0RD",
+  "1RB1RD_1LC0RF_0LA0RA_1LE1RA_---1LB_0RA0LD"
+ ]
+}

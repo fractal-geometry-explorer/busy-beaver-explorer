@@ -185,6 +185,12 @@
    "where": "<code>py/jumprun.py</code>"
   },
   {
+   "level": "trusted",
+   "title": "A closed set of tapes that looked safe and is not",
+   "text": "A 7-state automaton describes the tapes at the visits to the left end: odd runs of ones separated by 00. The run from blank tape stays in it as far as tested, and 942,008 other tapes of the set come back to it without a halt. But the set allows walls at any distance, so halting groups of four walls can be traced back into it: one tape of 2,489 cells in the set halts after 8,812,278 steps. The same happens to every set that allows such walls at all distances, so a proof has to use the distances.",
+   "where": "<code>py/closedset.py</code>"
+  },
+  {
    "level": "open",
    "title": "Does it halt from blank tape?",
    "text": "Not known. The machine halts only when D reads a 0 with a 0 on its right (then E reads 0); <code>D&gt; 0 (11)^k 0</code> leads there. No sweep of the proved wall map does this, so a halt can only come from a birth or a merge of walls. <b>Next step (26 December 2026).</b> The measured gaps next to a merging pair look spread out evenly over all sizes, so there is no sign of a simple rule that keeps walls apart. A proof would have to rule out three small gaps at the same birth by arithmetic on the visit counts. Lean proves, from blank tape and with births, that a halt needs such a crowd. What is missing is any proved lower bound on the gaps.",

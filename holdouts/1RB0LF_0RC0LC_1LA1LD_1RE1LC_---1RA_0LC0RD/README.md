@@ -199,6 +199,21 @@ So the remainders do not exclude a halt. A new wall gets an odd remainder five t
 eleven odd ones about equally often; the even ones occur too. A halting crowd needs one of the 38 triples and, on
 top of it, gaps that close at the same time.
 
+### A closed set that fails (27 December 2026)
+
+A search over finite automata looked for a set of tapes, at the visits where the head stands in state C on a 0 with blank
+tape to its left, that no visit leaves and from which no halt comes. The best candidate has 7 states: read from the
+far end, odd runs of ones separated by `00`, and near the head a short ending. The run from blank tape is in it as far as
+tested. 942,008 other tapes of the set (all up to 45 cells, and random ones up to 8,000 cells) come back to it without a halt.
+
+It is still wrong. Its odd runs other than 11111 become walls, and it allows them at any distance. So a halting group of
+four walls can be traced back to a tape of the set: `py/closedset.py` starts from one with 2,489 cells, comes back to the set
+three times, then visits the left end with a tape outside it, 8,812,242 steps after the start, and halts 36 steps later. In a search,
+210 of 1,987 tapes built this way halt. Random tapes miss them, since three gaps must have exact lengths.
+
+Any set of tapes that allows such walls at every distance fails in the same way. A finite automaton can only forbid short
+gaps or remainders of gaps, so the distances need a separate argument.
+
 **Open.** A proof of non-halting needs a lower bound on the gaps between walls along the run, strong enough to exclude
 four close walls. Every wall list cannot be safe, since some crowds halt.
 
@@ -217,6 +232,7 @@ gcc -O2 -o /tmp/crowds c/crowds.c && /tmp/crowds 1 4 0 20000 0 10 12     # crowd
 python3 py/jumprun.py run /tmp/d0.txt 200 100 600                 # to 10^100 visits, about 90 s; add 29 17 for other cuts
 g++ -O2 -o /tmp/cc c/crowdclosure.cpp && /tmp/cc 2 12 40000   # groups of walls, 20 s; 3 12 100000 for three walls, 4 minutes
 python3 py/gapclass.py run /tmp/cc 16 /tmp/d0.txt 200 100    # remainders mod 22 of the gaps, about 4 minutes; dump line 18 for the twin
+python3 py/closedset.py                          # a tape in the failed closed set that halts
 python3 py/hybrid.py 199879429 60 /tmp/dump.txt  # C fast passes + symbolic births/merges, checked
 python3 py/rules.py > lean/Walls.lean            # regenerate the rules; py/reach.py 178 104 > lean/Reach.lean
 ```
