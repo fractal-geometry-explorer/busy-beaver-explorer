@@ -233,6 +233,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>c/reach.cpp</code>, <code>py/way_check.py</code></p>
       </div>
       <div class="card">
+        <h3>A bound that grows with the number of runs behind</h3>
+        <p>Let a run with c runs to its right count as long only from a bound on, and choose the long lengths anew before each trip, keeping remainders mod 4. With the bound c + 4 a halt is reachable from blank tape with 11 runs, with 1.5 c + 4 with 16 runs. With 2 c + 4 all 71,533,122 tapes with up to 15 runs are seen and none halts. This proves nothing about longer tapes, and the real tape gets more runs without end.</p>
+        <p class="where"><code>c/trips.cpp</code>, <code>py/trip_check.py</code></p>
+      </div>
+      <div class="card">
         <h3>Related holdouts</h3>
         <p>The same table as 1RB1RF_1LC0LB_1RE0LD_1LB0RF_0RA0RC_1RE--- up to renaming and mirroring, started in another state; no common configuration in the first 10<sup>7</sup> steps of each. The same table as 1RB0LE_0RC0RA_1RD1RF_1LA0LD_1LD0RF_1RB--- up to renaming and mirroring, started in another state; no common configuration in the first 10<sup>7</sup> steps of each. The same table as 1RB0LF_1RC0RB_1LD0RA_0LE0LC_1LB1LF_1LD--- up to renaming, started in another state; no common configuration in the first 10<sup>7</sup> steps of each.</p>
         <p class="where"><code>holdouts/related.json</code>, written by <code>holdouts/related.py compute</code> (<code>tools/c/cfgmatch.c</code>, <code>tools/c/lockstep.c</code>)</p>
@@ -285,7 +290,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <div class="cards">
       <div class="card open">
         <h3>Does it halt from blank tape?</h3>
-        <p>Not known. A proof needs the transfer as a rule (saturation, nesting, merges, entry and exit), the regular trips for the residue classes that follow a transfer, and an invariant that bounds each moved run from below by the size of the tail behind it; a halt would need several long runs to be short at the same time.</p>
+        <p>Not known. A proof needs the transfer as a rule (saturation, nesting, merges, entry and exit), the regular trips for the residue classes that follow a transfer, and an invariant that excludes the bad tapes, in which an x-run and the last run are down to 2 cells with certain remainders in between; a halt would need several long runs to be short at the same time.</p>
       </div>
     </div>
   </section>
@@ -311,7 +316,9 @@ g++ -O2 -o resample holdouts/1RB0RA_1LC0RE_0LD0LB_1LA1LF_1RA0LF_1LC---/c/resampl
 g++ -O2 -o places holdouts/1RB0RA_1LC0RE_0LD0LB_1LA1LF_1RA0LF_1LC---/c/places.cpp &amp;&amp; ./places 3 1 400 400
 g++ -O2 -std=c++17 -o both_sides holdouts/1RB0RA_1LC0RE_0LD0LB_1LA1LF_1RA0LF_1LC---/c/both_sides.cpp &amp;&amp; ./both_sides 1 0 16 300 tests
 g++ -O2 -std=c++17 -o reach holdouts/1RB0RA_1LC0RE_0LD0LB_1LA1LF_1RA0LF_1LC---/c/reach.cpp &amp;&amp; ./reach 12 13 60000000 A way12
-python3 holdouts/1RB0RA_1LC0RE_0LD0LB_1LA1LF_1RA0LF_1LC---/py/way_check.py way12 12</code></pre>
+python3 holdouts/1RB0RA_1LC0RE_0LD0LB_1LA1LF_1RA0LF_1LC---/py/way_check.py way12 12
+g++ -O2 -std=c++17 -o trips holdouts/1RB0RA_1LC0RE_0LD0LB_1LA1LF_1RA0LF_1LC---/c/trips.cpp &amp;&amp; ADD=100 WAY=way ./trips 1 4 11 60000000 1
+python3 holdouts/1RB0RA_1LC0RE_0LD0LB_1LA1LF_1RA0LF_1LC---/py/trip_check.py 1 4 way</code></pre>
   </section>
   <footer>
     <p>Built by <code>tools/pages/build_status.py</code> from <code>holdouts/1RB0RA_1LC0RE_0LD0LB_1LA1LF_1RA0LF_1LC---/status.json</code>; edit that file and rebuild rather than editing this page.</p>
