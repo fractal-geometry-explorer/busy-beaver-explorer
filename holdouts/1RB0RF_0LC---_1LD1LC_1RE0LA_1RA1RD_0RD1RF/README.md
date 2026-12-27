@@ -153,7 +153,7 @@ Read outwards from the head, each side of the tape is the list of the lengths of
 | the same with 24 or 64 runs | 0 of 10<sup>6</sup> |
 | the same with 2,000 runs | 0 of 10<sup>4</sup> (3·10<sup>6</sup> rules) |
 
-So most of the detail of a tape does not matter, and the halts that do occur are rare accidents on short lists, for example `2,1,1,1,1,2,1,1,2,2,1,1,2,2,1,5` (nearest first), which halts after 1,072 rules. A proof has to use that the lists of the real run are long when an end is reached.
+So most of the detail of a tape does not matter, and the halts in this table come from short lists, for example `2,1,1,1,1,2,1,1,2,2,1,1,2,2,1,5` (nearest first), which halts after 1,072 rules. A proof has to use that the lists of the real run are long when an end is reached. Long tapes are not safe by themselves, though: with 8 neighbouring runs changed at random, about 1 tape of the run in 10 halts at any length ([measured here](../1RB0LC_1RC1RA_1RD0RF_0LE---_1LA1LE_0RA1RF/README.md#how-likely-a-halt-is-27-december-2026), with the odds for all four starts).
 
 **Learned automata** (`c/learn.cpp`). The program learns one finite automaton for each list, told apart by which changed tapes halt, and looks for a set of (mode, left state, right state) that is closed under the rules and never halts. Such a set would be a proof.
 

@@ -10,10 +10,11 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 7 December 2026.",
+ "asof": "Status as of 27 December 2026.",
  "verdict": [
   "<b>Open, reduced (kernel) to an arithmetic iteration.</b> Lean proves that the machine halts from blank tape exactly when an explicit map on lists of numbers reaches <code>none</code>. At the visits of the head to the left end the tape is a list of digits (blocks of 1s). Each cycle runs two carry waves to the right: a wave on an even value leaves about half of it and carries the rest into the next digit, a wave on an odd value stops. The machine halts exactly when a wave leaves the right end of the tape with a value of the form 2<sup>t</sup> &minus; 2. This is the mirror image of the reduction of 1RB1RA_1LC0RC_1RE0LD_0RE0LF_1RA---_1RB1LF (odd and even exchanged; 2<sup>t</sup> &minus; 1 there). Whether such a value ever occurs is a question about binary digits of large numbers, like the Collatz problem.",
-  "<b>Deep run (7 December 2026).</b> A memoized run of the map (the mirror&rsquo;s Hashlife-style <code>fast.py</code>, ported to two waves per cycle) reaches 10<sup>15</sup> cycles: 14 waves have left the tape, the last with a 52-bit value, none of the form 2<sup>t</sup> &minus; 2. If the low bits of these values behave like coin flips the chance of a halt from here on is about 4&middot;10<sup>&minus;17</sup>."
+  "<b>Deep run (7 December 2026).</b> A memoized run of the map (the mirror&rsquo;s Hashlife-style <code>fast.py</code>, ported to two waves per cycle) reaches 10<sup>15</sup> cycles: 14 waves have left the tape, the last with a 52-bit value, none of the form 2<sup>t</sup> &minus; 2. If the low bits of these values behave like coin flips the chance of a halt from here on is about 4&middot;10<sup>&minus;17</sup>.",
+  "<b>Lean step bound (27 December 2026).</b> The step count of every cycle and the memoized run of the map are proved in Lean (kernel); run over the first 14 waves that leave the tape (1.02&middot;10<sup>15</sup> cycles) they show that the machine does not halt in the first 10<sup>32</sup> steps (native)."
  ],
  "halting_odds": {
   "asof": "6 December 2026",
@@ -60,9 +61,21 @@
   },
   {
    "level": "trusted",
-   "title": "No halt in the first 1.44·10<sup>18</sup> steps (accelerated run)",
-   "text": "<code>tools/c/rleaccel.cpp</code>, the compiled port of the run-length simulator <code>tools/py/bbtools/rleaccel.py</code> (same rules: blocks of 1 cell, runs crossed in one step, cycle jumps only after their one-cycle rule is proved symbolically; tested against the Python program by <code>tools/tests/test_rleaccel_cpp.py</code>), runs from blank tape without a halt to 1.44·10<sup>18</sup> machine steps (exact count; tape spanning 1,520,453,011 cells).  It ran about 30 minutes and was resumed from a checkpoint after interruptions, so its macro-step count (18,200,000,000) is not that of an uninterrupted run; the step count it reports is exact either way.",
+   "title": "No halt in the first 1.44\u00b710<sup>18</sup> steps (accelerated run)",
+   "text": "<code>tools/c/rleaccel.cpp</code>, the compiled port of the run-length simulator <code>tools/py/bbtools/rleaccel.py</code> (same rules: blocks of 1 cell, runs crossed in one step, cycle jumps only after their one-cycle rule is proved symbolically; tested against the Python program by <code>tools/tests/test_rleaccel_cpp.py</code>), runs from blank tape without a halt to 1.44\u00b710<sup>18</sup> machine steps (exact count; tape spanning 1,520,453,011 cells).  It ran about 30 minutes and was resumed from a checkpoint after interruptions, so its macro-step count (18,200,000,000) is not that of an uninterrupted run; the step count it reports is exact either way.",
    "where": "<code>g++ -O2 -o rleaccel tools/c/rleaccel.cpp && timeout 1800 ./rleaccel 1RB0LC_1LC0RE_1LD1LC_1LA1RD_---0RF_0LB0RD 1 1000000000000000 run.ck 300</code>"
+  },
+  {
+   "level": "native",
+   "title": "No halt in the first 10<sup>32</sup> steps",
+   "text": "The memoized run of the wave map (below) over the first 14 waves that leave the tape: 2,034,818,867,038,832 waves (1.02&middot;10<sup>15</sup> cycles) and at least 1.386&middot;10<sup>32</sup> steps from blank tape, evaluated with <code>native_decide</code> (about 6 minutes with compiled code loaded, 7 GB of memory).",
+   "where": "<code>no_halt_far</code>, <code>lean/BoundFast.lean</code>, <code>lean/check_big.sh</code>"
+  },
+  {
+   "level": "kernel",
+   "title": "Steps per cycle and the memoized run",
+   "text": "Every piece of a cycle carries a lower bound on its steps (the zigzags: at least 2k(n + k) steps for k zigzags), the wave in digit form is proved equal to the cycle map, and a Hashlife-style run that builds the effect of the lowest digits from that of fewer digits and keeps it in a hash map is proved to hold only true records. A finished run gives a step bound from blank tape.",
+   "where": "<code>nextC_ge</code>, <code>lean/Steps.lean</code>; <code>nextC_eq</code>, <code>lean/Digits.lean</code>; <code>memo_ok</code>, <code>steps_ne_of_evM</code>, <code>lean/Fast.lean</code>"
   },
   {
    "level": "trusted",

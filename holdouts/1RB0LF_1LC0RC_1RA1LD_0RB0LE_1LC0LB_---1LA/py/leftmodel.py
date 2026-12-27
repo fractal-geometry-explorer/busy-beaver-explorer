@@ -6,6 +6,8 @@ lean/Model.lean.  carry(digits, top) is one sweep.
 
   leftmodel.py check SEED N    N random tapes, up to 200 sweeps each, compared cell by cell with the machine itself
   leftmodel.py blocks          small digits behind a digit that never runs out: which ones reach the shape where the model stops
+  leftmodel.py cycles          the exact changes from one overflow to the next, as in lean/Cycle.lean and lean/Stall.lean
+  leftmodel.py gap             which runs 0, b, c, d at the left end lead to that shape
   leftmodel.py halts           such tapes run by the machine itself (compiles ../c/direct.c)
 """
 import itertools
@@ -151,6 +153,61 @@ def blocks():
     print('4 digits, second run 20 to 25, third run 9, by fourth run:', dict(sorted(n.items())))
 
 
+def shape(runs, overflows):
+    """Follow such digits over some overflows: (overflows done, digits from the S on) where the model stops, else None."""
+    l, t = [('U', c) for c in reversed(runs)], top_of(runs[0])
+    for n in range(overflows):
+        while True:
+            r = carry(l, t)
+            if r[0] != 'ok': break
+            l, t = r[1], r[2]
+        if r[0] == 'stuck': return n, l[next(i for i, x in enumerate(l) if x[0] == 'S'):]
+        l, t = [('U', r[1])] + r[2], r[3]
+    return None
+
+
+def gap():
+    for b in range(6):
+        found = [(d, shape([0, b, 100, d], 3 + b // 2)) for d in range(1, 400)]
+        print('b = %d: S at the left end for d =' % b, [d for d, s in found if s and len(s[1]) == 1],
+              ' S further inside for d =', [d for d, s in found if s and len(s[1]) > 1])
+
+
+def lose(m, runs):
+    return [c - m * 4 ** (len(runs) - 1 - i) // 2 for i, c in enumerate(runs)]
+
+
+def cycles(count=60):
+    """cycle, merge_cycle and stall_cycle of the Lean files on random tapes (runs from the right), sweep by sweep."""
+    rnd = random.Random(1); some = lambda n, a, b: [rnd.randint(a, b) for _ in range(rnd.randint(0, n))]
+    tape = lambda z, runs: (0, [('w3', z)] + [('U', c) for c in runs] + [('U', 0)], ('w0', 0))
+    done = Counter()
+    while min(done[k] for k in ('none', 'first', 'second')) < count:
+        kind = rnd.choice(['none', 'first', 'second'])
+        before, after, z, d = some(1, 9000, 9900), some(2, 40, 90), 20000, rnd.randint(40, 90)
+        m = 4 * 4 ** len(after)
+        if kind == 'none':
+            n, mid, new = 4 * m, [d], [d - m // 2]
+        elif kind == 'first':
+            r = 2 * rnd.randint(1, 15)
+            if r >= 2 * m: continue
+            n, mid, new = 4 * m + 6 * r + 2, [r, d], [d + 1 - m // 2]
+        else:
+            h, e = rnd.randint(2, 30), rnd.randint(0, 20)
+            w, i, g = {1: (6, 0, 2), 2: (6, 3, 2), 3: (20, 2, 0), 0: (16, 1, 0)}[h % 4]
+            if h + i > 4 * m: continue
+            r, c = 2 * h - 1, (h - 1) // 2 + 1 + e
+            n, mid, new = 8 * r + 3 + 6 * e + w + 4 * m - h - i, [r, c, d], [d + g - m // 2]
+        total = n * 4 ** len(before)
+        x = tape(z, before + mid + after)
+        for _ in range(4 * total + 1): x = step(*x)
+        if x != tape(2 * total - 1, [z + 1 - total // 2] + lose(n, before) + new + lose(4, after)):
+            print('DIFFERENT', kind, before, mid, after); return 1
+        done[kind] += 1
+    print('all equal:', dict(sorted(done.items())))
+    return 0
+
+
 def halts():
     exe = os.path.join(tempfile.mkdtemp(), 'direct')
     subprocess.run(['gcc', '-O2', '-o', exe, os.path.join(HERE, '..', 'c', 'direct.c')], check=True)
@@ -167,5 +224,7 @@ def halts():
 if __name__ == '__main__':
     if sys.argv[1:2] == ['check']: sys.exit(check(int(sys.argv[2]), int(sys.argv[3])))
     elif sys.argv[1:] == ['blocks']: blocks()
+    elif sys.argv[1:] == ['cycles']: sys.exit(cycles())
+    elif sys.argv[1:] == ['gap']: gap()
     elif sys.argv[1:] == ['halts']: halts()
     else: sys.exit(__doc__)

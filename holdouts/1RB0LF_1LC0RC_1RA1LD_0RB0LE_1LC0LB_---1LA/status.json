@@ -23,7 +23,7 @@
   "route": "proof",
   "target": "receding",
   "model": "A base-4 wall counter. In all small cases tried, a halt needs the first and third digit at the left end to run out in the same cycle with a gap of exactly 11. Between merges the right end repeats every 14 cycles and leaves evenly spaced digits, inside which this cannot happen. The left end is followed to 5.6*10^24 cycles without a halt.",
-  "proof": "The run looks like a list of timers with periods inside periods (14, 8,476, 75,516 and 295,196 cycles). Lean now proves an exact model of the whole tape, the two kinds of change, and the one kind of shape through which a halt must pass. What is left is a proof of the exact times and a reason why the gap at the left end is never 11.",
+  "proof": "The run looks like a list of timers with periods inside periods (14, 8,476, 75,516 and 295,196 cycles). Lean now proves an exact model of the whole tape, the two kinds of change, and the one kind of shape through which a halt must pass. The exact timing is proved for two of three common cases of change. What is left is the third case and a reason why the gap at the left end is never 11.",
   "basis": "py/leftend.py (cases, inner, follow, check) and py/bottom.py (steady, phases, kinds); README section of 27 December 2026.",
   "confidence": "medium"
  },
@@ -205,8 +205,20 @@
   {
    "level": "kernel",
    "title": "The two kinds of change when a digit is used up",
-   "text": "A digit without a run joins the W0 in front of it, or stalls in front of a W2 and uses up the run there, one pair of words every six carries, while nothing further left changes. Digits see only the carries that arrive, not what stands to their right. A run of exactly one pair after an overflow, with two digits behind it and a long digit in front, leads to the shape above. The exact times of the merge rules are not proved.",
+   "text": "A digit without a run joins the W0 in front of it, or stalls in front of a W2 and uses up the run there, one pair of words every six carries, while nothing further left changes. Digits see only the carries that arrive, not what stands to their right. A run of exactly one pair after an overflow, with two digits behind it and a long digit in front, leads to the shape above.",
    "where": "<code>merge_w0</code>, <code>stall</code>, <code>iter_front</code>, <code>one_pair_stops</code>, <code>lean/Changes.lean</code>"
+  },
+  {
+   "level": "kernel",
+   "title": "From one overflow to the next, exactly",
+   "text": "For any number of digits: if no run is used up, the next overflow comes after exactly 4<sup>n+1</sup> + 1 sweeps (n digits behind the new one), and a digit with k digits to its left has lost exactly 4<sup>k</sup>/2 pairs of words. The first run is taken to be 0.",
+   "where": "<code>cycle</code>, <code>lean/Cycle.lean</code>"
+  },
+  {
+   "level": "kernel",
+   "title": "The exact timing of two of the three common cases of change",
+   "text": "If one run is used up on the way, the whole tape at the next overflow is given exactly. An even run takes one digit away, an odd run of at least 3 takes two. The digits to the right then lose 4 or 16 times less per cycle, which proves the factors of the timer rules in these cases. Not covered: a second digit used up during the stall (9% of the changes in a long timer run), runs of 0 or 1 pair, and digits used up next to the left end.",
+   "where": "<code>merge_cycle</code>, <code>lean/Cycle.lean</code>; <code>stall_cycle</code>, <code>lean/Stall.lean</code>"
   },
   {
    "level": "trusted",
@@ -215,9 +227,15 @@
    "where": "<code>py/leftmodel.py blocks</code>, <code>halts</code>; <code>c/direct.c</code>"
   },
   {
+   "level": "heuristic",
+   "title": "What a halt at the left end would need",
+   "text": "Write the runs after an overflow, in pairs of words from the left end, as 0, b, c, d. In small cases the dangerous shape is reached exactly when b is even and d = 16b + 13. This difference does not change until a digit runs out. No rule on remainders is known that excludes it. In an evenly spaced stretch the left end keeps the same remainders and the difference grows fourfold at each merge. By the measured timer rules a halt needs two digits that run out in the wrong order; 321 of 21,424 neighbouring pairs are in that order at cycle 303,856.",
+   "where": "<code>py/leftmodel.py gap</code>, <code>py/leftend.py residues</code>; README"
+  },
+  {
    "level": "open",
    "title": "Does it halt from blank tape?",
-   "text": "Not known. It could halt only through <code>0 1 F&gt; 1</code>, and from blank tape only after the shape of <code>halts_only_stuck</code>. What is missing is a reason why the first and third digit at the left end never run out together in the one bad way, and a proof of the exact times of the merge rules.",
+   "text": "Not known. It could halt only through <code>0 1 F&gt; 1</code>, and from blank tape only after the shape of <code>halts_only_stuck</code>. What is missing is a reason why the first and third digit at the left end never run out together in the one bad way and a treatment of the cases the timing theorems leave out.",
    "where": ""
   }
  ],

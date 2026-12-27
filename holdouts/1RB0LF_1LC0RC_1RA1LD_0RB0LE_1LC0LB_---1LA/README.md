@@ -376,7 +376,34 @@ first run is not 0 (2,197 cases). The machine itself was run from 448 such tapes
 0. The other 24 tapes of that form, those with exactly one digit in front, did not halt. No tape halted with the one-pair run in fourth place or with first run 0. This fits the condition c = 16a + 11 above.
 In the cases looked at, the first run is 0 after most overflows, so that a halt needs the leftmost digit to have just run out.
 
-Still missing: the exact times of the rules above (the factors 4 and 16) are not proved, and there is no reason yet why the gap at the left end is never 11.
+**The timing, proved** (`lean/Cycle.lean`, `lean/Stall.lean`, kernel only; `py/leftmodel.py cycles` tests the same formulas). Take the tape right after an overflow, with n digits behind the new one.
+
+- *No run is used up* (`cycle`). The next overflow comes after exactly 4^(n+1) + 1 sweeps. A digit with k digits to its left has then lost exactly 4^k/2 pairs of words.
+- *First kind* (`merge_cycle`). A run of r pairs, r even and not 0, is used up on the way (run 1 mod 4 in words). Its digit is gone at the next overflow and the digit behind it has one pair more. If the
+  digits further left than those two take m carries before they overflow, the digits in front of r have put in 4m + 6r + 2 carries instead of 16m. After that they have one digit less to their left, so each
+  loses a quarter of what it lost before. This is the factor 4.
+- *Second kind* (`stall_cycle`). For odd r of at least 3 the digit stalls until the next run c is used up too. Both digits are gone at the next overflow, and the third digit is unchanged or has two pairs more. The number of
+  carries is given exactly, with four cases by (r + 1)/2 mod 4. There are two digits less, which is the factor 16.
+- *Any number of digits.* The theorems hold for any number of digits in front and behind. They are built from one notion, a row of digits that takes m carries and then overflows (`Sys`), so changes in
+  separate places of one cycle can be put together in the same way.
+
+These theorems start from a tape with first run 0. The most important case they leave out is a second-kind change in which the digit just to the right of the stalled one is used up during the stall. By
+cycle 303,856 the timer program counts 8,891 changes: 7,229 of the first kind, 871 of the second kind as in `stall_cycle`, and 791 (9%) of the second kind that are not covered. A run of 0 or 1 pair, and a digit that
+is used up next to the left end, are not covered either.
+
+**What the left end would have to do** (`py/leftmodel.py gap`, `py/leftend.py residues`). Take the tape after an overflow and write its runs in pairs from the left end as 0, b, c, d.
+
+- *The exact lengths.* For b from 0 to 5, c = 100 and d below 400, the dangerous shape at the left end is reached exactly when b is even and d = 16b + 13. This is the condition c = 16a + 11 from above in
+  other units. By `cycle`, b loses 2 pairs and d loses 32 pairs per overflow, so d - 16b does not change while no digit runs out. It is decided long before.
+- *Remainders give no easy way out.* The bad case needs d = 13 mod 32. The fifth digit of the 4.79·10^63 state has that remainder (it changed when the digit moved up a place), and the remainders of the older digits look
+  mixed. Whether some rule on remainders keeps 13 away from the fourth place is not settled.
+- *In an evenly spaced stretch it settles.* While the left end of the 4.79·10^63 state eats its way through one of the evenly spaced stretches, the first three runs keep the same remainders mod 64 (3, 21 and 29 words)
+  through 11 merges in a row, and the gap c - 16a - 11 grows by a factor of 4 each time, from 3·10^13 to 3·10^19. For a halt it must be 0, and c must be 59 mod 64.
+- *Which orders are dangerous.* By the timer rules a change multiplies the times of all digits to its right by 4 or 16 and keeps their order. So if times grow from left to right, the leftmost digit always goes
+  first, the order stays, and the first and third digit never run out together. A halt needs a digit further right that would run out before an older one to its left, or a stall that shortens the older one. On the real tape the times grow from left to right almost
+  everywhere: at cycle 303,856 only 321 of 21,424 neighbouring pairs are the other way round. This is an argument from the measured rules, not a proof about the machine.
+
+Still missing: the cases left out above, and a proof that at those few places the lengths never fall on the one bad value. The pairs in the wrong order keep being made at the right end, so no end to them is in sight.
 
 **Rough odds.** If the gap c − 16a at the left end were spread evenly, each further merge at n cycles would hit 11 with chance about 1/(64n), so about 10^-26 is left after 5.6·10^24 cycles.
 

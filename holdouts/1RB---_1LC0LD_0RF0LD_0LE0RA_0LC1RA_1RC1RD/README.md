@@ -122,6 +122,7 @@ is still pass 28; the smallest n/(12k+12) is above 2<sup>26,782</sup> for passes
 | kernel | blank tape reaches `Ev 0 .one` in 18 steps (`init_E`); the first 3,000 passes stay in the proved region, so no halt in the first 10⁴⁵⁰ steps (`orbit_3k`, `no_halt_3k`); pass 37 is at step 20,999,239,576, as direct simulation finds (`orbitT_37`) | `lean/Orbit.lean` |
 | native | the first 10⁵ passes stay in the proved region: no halt in the first 10¹⁶⁰⁰⁰ steps (`orbit_100k`, `no_halt_100k`) | `lean/Orbit.lean` |
 | kernel | **the region**: for every k and n with n < 12k + 12 (and Z_0 with any n), `Ev n (.Z k)` halts in its pass iff k is odd and n = 12k + 9 (`zregion_halt`), and otherwise reaches an E-event `EvT n' T = E> 0^6 (10)^n' T` (`zregion_ev`); the 190 lemmas `zw_<case>` give n', T and the step count of each family (axioms propext, Classical.choice, Quot.sound) | `lean/ZMap.lean`, `lean/ZRegion0.lean` … `ZRegion5.lean` |
+| kernel | **leaving the map is rare**: among any 8^j values of n in a row from N on, with tail `1`, at most a share 100/N leaves the map within j passes (`rare`; `rare_tail` for the other tails) | `lean/Rare.lean` |
 | native | **the exits for k < 20**: a fate for each of the 2,502 region starts with k < 20 besides n = 2 and the halting line, each checked by the list simulator (`exitTab_ok`); every start halts, returns to the map, or reaches a region start with k ≥ 20 (`exit_reenters`); halting from blank tape is exactly halting of the extended orbit while it avoids region starts with k ≥ 20 (`halts_iff_blank`). Axioms: propext, Classical.choice, Quot.sound, and the native_decide of `exitTab_ok` | `lean/Exits.lean`, `lean/ExitTab.lean` (`py/gen_exits.py 20`), `lean/ExitMap.lean` |
 | kernel | **a halts-iff with no hypothesis** (10 December): the hybrid run of `tools/lean/TM/Hybrid.lean` applies the extended map at E-events and, where it is stuck, runs the machine one step at a time and reads the configuration back as an E-event `Ev n T` when it is one. `halts_iff_hybrid_kernel`: the machine halts from blank tape iff the hybrid run of the table-free map (`step1`) from `Ev 0 .one` reaches `halt` (axioms propext, Classical.choice, Quot.sound only); `halts_iff_hybrid`: the same with the exit table (adds the native_decide of `exitTab_ok`); `hrun_of_orbit2`: while the orbit of `step2` is not stuck, the hybrid run is that orbit; `reenter_Z20`: from Z_20 at n = 8 (where `step2` is stuck) the run reads Z_16 at n = 17 after 8,510 steps and is back on `step2`. Excluding the stuck case itself is as hard as the halting question (a halt also needs k to catch up with n), so this is the strongest form the statement can take without a theory of the exits | `lean/Hybrid.lean` |
 | native | the same table for k < 30 (5,547 starts), checked by hand in 45 minutes | `py/gen_exits.py 30`, then `lean/check.sh` |
@@ -165,6 +166,7 @@ python3 gen_exits.py 20               # regenerate lean/ExitTab.lean, exits.json
 python3 exit_survey.py follow 14 30   # where the exits go, and the shapes of their tail words
 python3 exit_survey.py suffix         # an end word after a tail is not passive
 python3 margins.py 1e7                # 10^7 passes with margin statistics (about 2 h)
+python3 rare_count.py; python3 rare_count.py tails   # how often a start leaves the map (15 s)
 python3 zpage.py                      # the region map section of status.json (then holdouts/build_pages.py)
 ```
 
@@ -191,6 +193,29 @@ python3 zpage.py                      # the region map section of status.json (t
 - **Rounds between end events, by remainder class** (trusted). Sample the run whenever the head is in state E reading 1 with only 0s to its left. Read rightwards from the head, the tape is then `A U^m B`: one long periodic block between two short context words. For each class (A, U, B, m modulo 2, 8 or 24 (the smallest modulus that works for the context)) the next sample is simulated for six values of m and extended as an affine map of m (with a cubic step count). Along the direct run from blank tape to 3·10^9 steps (33 events) the class map predicts the next event in all 22 rounds it applies to. This is an extrapolation checked by computation, not a proof. Command: `python3 holdouts/1RB0LD_0RC1RD_1LA1RA_1LE0LE_1RF0LA_0RA---/py/ctxround.py 1RB---_1LC0LD_0RF0LD_0LE0RA_0LC1RA_1RC1RD L E 1 check 3e9`
 - **646 rounds of the class map without a halt** (heuristic). Iterated with exact integers from the event at step 146,886 of the run (A = `1 0^4`, U = `01`, m = 90, B = `(empty)`): 646 rounds without meeting a halting class; m then has 192 bits (about 10^117 steps of the machine). 81 distinct contexts occur, the longest of 1,049 cells. The iteration stops there, at a context too large for the six simulations (a second long block has formed); this is a limit of the tool, not an event of the machine. Command: `python3 holdouts/1RB0LD_0RC1RD_1LA1RA_1LE0LE_1RF0LA_0RA---/py/ctxround.py 1RB---_1LC0LD_0RF0LD_0LE0RA_0LC1RA_1RC1RD L E 1 orbit 646`
 - **No halting class among 103 contexts** (heuristic). Breadth first from the starting context, with every remainder at every context (whether or not the numbers can really produce that sequence of remainders, and only for m large compared with the contexts): 103 contexts expanded, 143 found, to depth 11. None of them halts; the search is not complete (the set of contexts keeps growing), and it says nothing about a halt that needs a context as long as the block itself. 682 classes could not be computed (their six simulations disagree or are too long). Command: `python3 holdouts/1RB0LD_0RC1RD_1LA1RA_1LE0LE_1RF0LA_0RA---/py/ctxround.py 1RB---_1LC0LD_0RF0LD_0LE0RA_0LC1RA_1RC1RD L E 1 bfs 103`
+
+## How rarely the counter catches up (27 December 2026)
+
+**Lean (`rare`, `rare_tail`, `lean/Rare.lean`, kernel).** For every N and j: among any 8^j numbers n in a row from N on, with tail `1`,
+at most a share **100/N** leaves the map within j passes. From a tail X_k, Y_k or Z_k (k ≥ 1) the share is at most
+(12k + 100)/N. All the others run on for at least j steps without a halt (`runs`).
+
+**Why.**
+
+* The passes from `1` and Z_k read n mod 2, those from X_k and Y_k read n mod 8. Over a block of 8^j starts these remainders are
+  exactly equally frequent in every pass (`mix8`), because n is always multiplied by an odd number.
+* Give a tail with index k the weight 12k + 100, and `1` the weight 100. Leaving the map needs n < 12k + 12, so n below the weight. Summed over the
+  eight remainders, the weights of the next tails are at most 179/20 of the old weight (`X_sum`, `Y_sum`). An average
+  weight grows at most by 179/160 in a pass, while n grows by 9/8 = 180/160.
+* So weight / n falls on average, and by induction on the number of digits it bounds the share that ever leaves (`bound`).
+
+By counting (`py/rare_count.py`), leaving is much rarer still. From tail `1`, only n = 8, 11, 13 and 15 below 40,000 leave the
+map at all. From X_400, out of 4,096 starts from n = 4,900 on, 140 leave within 4 passes, and none from n = 9,800 on. The
+bound is far from sharp.
+
+After the 3·10^7 passes followed above, n has 2,411,287 digits. Among starts of that size at most one in 10^2,411,280 leaves the map
+within the window of j passes. This counts starting numbers. It does not say anything about the one number of the real run, so the
+machine stays open.
 
 ## Pages
 

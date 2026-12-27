@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "bound",
+ "title": "No halt within 10^12 steps, proved",
+ "text": "Lean now proves that 1RB0LC_1LC0RF_1LD1RC_1LA0RE_1LB1RD_---0RD does not halt within the first 10^12 steps (before: 10^7), by running its exact list program with step counts. Lean also proves that one long block of 1s, of any length 4k + 4, can lead to a halt within a few trips. In the run the longest uniform stretch was 128 cells of 881,566. The machine stays open.",
+ "rests": "compiled code (native_decide) for the long run; the rules and the halting tapes are checked by the kernel; the longest stretch is measured",
+ "machines": [
+  "1RB0LC_1LC0RF_1LD1RC_1LA0RE_1LB1RD_---0RD"
+ ]
+}

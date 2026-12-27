@@ -9,12 +9,13 @@ follow    The leftmost digits of a saved exact state are followed alone.  The di
           by a constant.  When a digit runs out, a neighbour can only gain from it (up to a small constant), so the last kept
           digit lives at least as long as its run says, and everything left of it is exact as long as it lives.  When it is
           the next to run out it is dropped.
+residues  follow, and print the first runs mod 64 and the gap c - 16a - 11 whenever they change.
 check     follow from py/state_3.55e38.json, against the exact state py/state_4.79e63.json.
 
 One cycle is two overflows: from the top [0]S [1]W0 with only W0 walls to the next such tape.  Digit i (from the left, S is 0)
 loses 4^(i-1) words per cycle; run/4^(i-1) is its life, in cycles.  The tapes are run by cmacro.py, exactly.
 
-usage: python3 leftend.py cases | inner | check | follow [G]      (about 2 min, 2 min, 1 min, 5 min)
+usage: python3 leftend.py cases | inner | check | follow [G] | residues      (about 2 min, 2 min, 1 min, 5 min, 10 min)
 """
 import multiprocessing as mp
 import sys
@@ -147,6 +148,19 @@ def main():
                 print(f"after {n} cycles: all {len(top) - 3} exact digits are those of the exact state at 4.79*10^63 steps")
         merges, n, top = follow(saved("state_3.55e38.json", 34), 400, each)
         return print(f"{len(merges)} merges in {n} cycles")
+    if cmd == "residues":
+        global cycle
+        plain, seen = cycle, set()
+
+        def cycle(top, big):
+            r = [k for _, k in top[2:]]
+            key = (r[0] % 64, r[2] % 64, r[2] - 16 * r[0] - 11) if len(r) > 5 else None
+            if key and key not in seen:
+                seen.add(key)
+                print(f"{len(r)} digits, first runs mod 64: {[k % 64 for k in r[:8]]}, gap {key[2]:.3g}", flush=True)
+            return plain(top, big)
+        follow(saved("state_4.79e63.json", 42))
+        return
     top = saved("state_4.79e63.json", int(sys.argv[2]) if len(sys.argv) > 2 else 42)
     merges, n, top = follow(top)
     print(f"no halt in {n:.4g} cycles, {len(merges)} merges")

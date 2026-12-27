@@ -229,6 +229,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>At arrivals at the left end the tape is <code>0 (011)^a 101101 (101011010110)^B junk (U)^C tail</code> with B, C huge and U a word of 15, 21, 24 or 30 cells: the shape of the solved machines of this group. But there are phases with three big blocks, conversions of the whole left block, phases with a row of blocks <code>(10)^k</code>, k doubling from block to block (their number grows like the logarithm of the tape), the clean zone <code>(011)^a</code> is a third counter that shrinks at conversions, and the tails do not always cycle. Observed in plain runs to 6&middot;10<sup>10</sup> steps and accelerated runs beyond.</p>
         <p class="where"><code>README.md</code></p>
       </div>
+      <div class="card">
+        <h3>A halt gets much rarer with age</h3>
+        <p>From 4,000,000 random short starting tapes this table halts early or not at all: 7.4% halt, 8 of them after 1,000 rules and none after 3,200 (of the list rules, up to 15,000 rules followed); none of 1,500 tapes followed for 10<sup>8</sup> rules halted late. This machine has run far longer. Disorder is what kills: with 8 neighbouring run lengths changed at random, about 1 tape in 10 of the run from blank tape halts, however long the tape is, but the rules have never built such a place by themselves. A measurement, not a proof.</p>
+        <p class="where"><code>holdouts/1RB0LC_1RC1RA_1RD0RF_0LE---_1LA1LE_0RA1RF/c/odds.cpp</code></p>
+      </div>
     </div>
     <h3><span class="tag t-open">open</span> Open</h3>
     <div class="cards">

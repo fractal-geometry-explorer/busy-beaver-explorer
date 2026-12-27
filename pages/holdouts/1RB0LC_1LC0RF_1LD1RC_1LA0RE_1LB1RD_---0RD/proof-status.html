@@ -166,6 +166,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>With the first block 6, any number of blocks 3 and a last block 2, the machine halts, whatever the stack is. So there are halting tapes with lists of every length, and a proof that the machine never halts has to use more than the length of its list.</p>
         <p class="where"><code>threes_halt</code>, <code>lean/ListProg.lean</code></p>
       </div>
+      <div class="card">
+        <h3>One long block is enough for a halt</h3>
+        <p>From first block 5 with the other blocks 1 and 4k + 4, the next stop has first block 6 and k blocks 3 and a last block 2, and the machine halts, for every k and every stack. So a tape that is uniform almost from end to end can halt, however long it is.</p>
+        <p class="where"><code>next_one_block</code>, <code>one_block_halts</code>, <code>lean/OneBlock.lean</code></p>
+      </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
     <div class="cards">
@@ -178,6 +183,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>No halt in the first 10<sup>9</sup> steps</h3>
         <p>A run on blocks of 8 cells that takes the block behind the head along and crosses equal blocks in one move. Every move comes from a table that Lean checks, and the theorem that such a run stands for the machine's own steps holds for any machine. Evaluated by compiled code. It says nothing about later steps.</p>
         <p class="where"><code>tools/lean/far/Runs.lean</code>, <code>tools/lean/TM/CarryRun.lean</code></p>
+      </div>
+      <div class="card">
+        <h3>No halt in the first 10<sup>12</sup> steps</h3>
+        <p>Every step of the list program is given its exact number of machine steps, for every stack and every list (<code>nextT_sound</code>, kernel). The list program is then run for 2,240,000 stops by compiled code.</p>
+        <p class="where"><code>runs_1e12</code>, <code>lean/ListFar.lean</code>, <code>lean/Far.lean</code>, <code>lean/check_far.sh</code></p>
       </div>
     </div>
     <h3><span class="tag t-comp">trusted</span> Computed, not proved</h3>
@@ -245,6 +255,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>A halt needs the stack to take in the whole tape. In 1,024,000 trips the stack was never higher than 296 cells, and the share of trips with a stack of at least h cells falls by a factor of 10 for about every 55 cells. The tape is 3,711,236 cells long and grows. Going on like that, the chance is about 10<sup>&minus;68,000</sup> per trip. This is an extrapolation, not a proof.</p>
         <p class="where"><code>c/listprog.c</code>, README</p>
       </div>
+      <div class="card">
+        <h3>The tape never gets near uniform</h3>
+        <p>Over 243,000 trips to the right end, the longest single block or row of blocks 3 had 128 cells, on a tape of 881,566 cells (looked at every 97th trip after the first 2,000). It grows like the longest run of equal coin tosses, not like the tape.</p>
+        <p class="where"><code>c/uniform.c</code></p>
+      </div>
     </div>
     <h3><span class="tag t-open">open</span> Open</h3>
     <div class="cards">
@@ -258,6 +273,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <h2 id="h-check">Check it yourself</h2>
     <pre><code>. /etc/profile.d/lean.sh      # after scripts/setup-lean.sh
 holdouts/1RB0LC_1LC0RF_1LD1RC_1LA0RE_1LB1RD_---0RD/lean/check.sh
+holdouts/1RB0LC_1LC0RF_1LD1RC_1LA0RE_1LB1RD_---0RD/lean/check_far.sh      # the run of 10^12 steps, about 40 minutes
 gcc -O3 -march=native -o listprog holdouts/1RB0LC_1LC0RF_1LD1RC_1LA0RE_1LB1RD_---0RD/c/listprog.c &amp;&amp; ./listprog check 1000000000   # the list program against the machine
 gcc -O2 -o triage tools/c/triage.c &amp;&amp; ./triage 1RB0LC_1LC0RF_1LD1RC_1LA0RE_1LB1RD_---0RD 1000000000
 python3 holdouts/1RB0LC_1LC0RF_1LD1RC_1LA0RE_1LB1RD_---0RD/py/route.py        # rewrites lean/Route.lean

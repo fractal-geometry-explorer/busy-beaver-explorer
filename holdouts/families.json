@@ -1655,7 +1655,7 @@
      "pr": [],
      "map": false,
      "dm": "",
-     "route": "decode",
+     "route": "proof",
      "tier": "",
      "threads": [
       "Prove PR 93 neighbours miss the halt"
@@ -1691,7 +1691,7 @@
      "pr": [],
      "map": false,
      "dm": "",
-     "route": "decode",
+     "route": "proof",
      "tier": "",
      "threads": [
       "Prove PR 93 neighbours miss the halt"
@@ -1727,7 +1727,7 @@
      "pr": [],
      "map": false,
      "dm": "",
-     "route": "decode",
+     "route": "proof",
      "tier": "",
      "threads": [
       "Prove PR 93 neighbours miss the halt"
@@ -1797,7 +1797,7 @@
      "pr": [],
      "map": false,
      "dm": "",
-     "route": "decode",
+     "route": "proof",
      "tier": "",
      "threads": [
       "Prove PR 93 neighbours miss the halt"

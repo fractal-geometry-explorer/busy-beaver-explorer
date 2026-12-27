@@ -168,6 +168,24 @@
    "where": "<code>threes_halt</code>, <code>lean/ListProg.lean</code>"
   },
   {
+   "level": "kernel",
+   "title": "One long block is enough for a halt",
+   "text": "From first block 5 with the other blocks 1 and 4k + 4, the next stop has first block 6 and k blocks 3 and a last block 2, and the machine halts, for every k and every stack. So a tape that is uniform almost from end to end can halt, however long it is.",
+   "where": "<code>next_one_block</code>, <code>one_block_halts</code>, <code>lean/OneBlock.lean</code>"
+  },
+  {
+   "level": "native",
+   "title": "No halt in the first 10<sup>12</sup> steps",
+   "text": "Every step of the list program is given its exact number of machine steps, for every stack and every list (<code>nextT_sound</code>, kernel). The list program is then run for 2,240,000 stops by compiled code.",
+   "where": "<code>runs_1e12</code>, <code>lean/ListFar.lean</code>, <code>lean/Far.lean</code>, <code>lean/check_far.sh</code>"
+  },
+  {
+   "level": "heuristic",
+   "title": "The tape never gets near uniform",
+   "text": "Over 243,000 trips to the right end, the longest single block or row of blocks 3 had 128 cells, on a tape of 881,566 cells (looked at every 97th trip after the first 2,000). It grows like the longest run of equal coin tosses, not like the tape.",
+   "where": "<code>c/uniform.c</code>"
+  },
+  {
    "level": "trusted",
    "title": "No simple conserved quantity",
    "text": "Of all linear combinations, modulo 2, 3, 5 and 7, of 37 features of a stop (lengths, sums, alternating and weighted sums, counts by remainder mod 4, squares, products), none stays fixed along the run from blank tape.",
@@ -183,6 +201,7 @@
  "check": [
   ". /etc/profile.d/lean.sh      # after scripts/setup-lean.sh",
   "holdouts/1RB0LC_1LC0RF_1LD1RC_1LA0RE_1LB1RD_---0RD/lean/check.sh",
+  "holdouts/1RB0LC_1LC0RF_1LD1RC_1LA0RE_1LB1RD_---0RD/lean/check_far.sh      # the run of 10^12 steps, about 40 minutes",
   "gcc -O3 -march=native -o listprog holdouts/1RB0LC_1LC0RF_1LD1RC_1LA0RE_1LB1RD_---0RD/c/listprog.c && ./listprog check 1000000000   # the list program against the machine",
   "gcc -O2 -o triage tools/c/triage.c && ./triage 1RB0LC_1LC0RF_1LD1RC_1LA0RE_1LB1RD_---0RD 1000000000",
   "python3 holdouts/1RB0LC_1LC0RF_1LD1RC_1LA0RE_1LB1RD_---0RD/py/route.py        # rewrites lean/Route.lean",
