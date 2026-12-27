@@ -100,6 +100,21 @@ In the first 12 failed ticks, 360 redrawn stacks gave no halt, so only the word 
 Check: the map's tick starts, computed by `R02-clock-word/py/cwmodel.py`, all occur in order in the plain run: 24 map steps in the first 6·10^6 steps (`R02-clock-word/py/orbitcheck.py`).
 Whether the orbit reaches `halt` is open.
 
+## The word is the count, written in blocks (27 December 2026)
+
+Computed, not proved; the full account for the three machines with this table is in
+[`../R02-clock-word/README.md`](../R02-clock-word/README.md). Give a block `1 x 1^(2j-1) 0` of the word the weight 2 - j. The failed tick K of
+a phase is exactly the sum of the weights, and away from the front the word is the count itself in binary. The run now reaches K = 24,365,
+more than 10^7,334 steps, and the far end of the word was followed alone through 8,428 more phase ends: no halt. In 1.9 million made-up words a
+phase end halts only if the sum, taken from the far end, falls to 3 or less somewhere. In this run its lowest value in front of the digit part is now 1,698. So the
+machine almost surely never halts, but a proof has to show that the digits of the count never pull the sum down that far.
+
+```sh
+python3 holdouts/R02-clock-word/py/farend.py check 1RB0RE_1LC1RA_1LD0LC_0RE0LA_1RA1RF_0RA--- 25
+python3 holdouts/R02-clock-word/py/farend.py orbit 1RB0RE_1LC1RA_1LD0LC_0RE0LA_1RA1RF_0RA--- 600 words.txt
+python3 holdouts/R02-clock-word/py/farend.py digits words.txt
+```
+
 <!-- related machines: written by holdouts/related.py -->
 
 ## Related machines

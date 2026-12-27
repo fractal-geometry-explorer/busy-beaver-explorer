@@ -1,0 +1,13 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "structure",
+ "title": "Three clock machines are one walk",
+ "text": "For the three holdouts with one clock table, the word beside the clock is the count itself, written in blocks. A halt needs a running sum over the blocks to fall back to about 3; it is 155, 1,698 and 920 now and grows. The runs pass 10^1636, 10^7334 and 10^3130 steps. They almost surely never halt, but this is not proved.",
+ "rests": "heuristic",
+ "machines": [
+  "1RB0RA_0LC0RE_1LE1LD_0LE---_1LF0LC_1RA1LE",
+  "1RB0RE_1LC1RA_1LD0LC_0RE0LA_1RA1RF_0RA---",
+  "1RB1RF_1RC0RA_1LD1RB_1LE0LD_0RA0LB_0RB---"
+ ]
+}

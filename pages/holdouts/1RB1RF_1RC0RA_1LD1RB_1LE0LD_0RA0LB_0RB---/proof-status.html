@@ -83,12 +83,12 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB1RF_1RC0RA_1LD1RB_1LE0LD_0RA0LB_0RB---</p>
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.</p>
-    <p class="asof">Status as of 25 December 2026.</p>
+    <p class="asof">Status as of 27 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
-      <p><b>The question is open.</b> Same table as 1RB0RA_0LC0RE_1LE1LD_0LE---_1LF0LC_1RA1LE (renamed, mirrored): a clock at the right end, block +2 per tick, 2^k trips of one word map P per tick (Lean, every k); exact accelerated run past 3.64·10<sup>202</sup> steps, no halt. A halt can only come at a phase end. Lean (kernel): it halts exactly when the phase map of this table, shared by three holdouts, reaches a halt from state C.</p>
+      <p><b>The question is open.</b> Same table as 1RB0RA_0LC0RE_1LE1LD_0LE---_1LF0LC_1RA1LE (renamed, mirrored): a clock at the right end, block +2 per tick, 2^k trips of one word map P per tick (Lean, every k); exact accelerated run past 3.64·10<sup>202</sup> steps, no halt. A halt can only come at a phase end. Lean (kernel): it halts exactly when the phase map of this table, shared by three holdouts, reaches a halt from state C. The run now passes 10<sup>3,130</sup> steps. By computation, the word is the count itself written in blocks, and a halt needs a running sum over the blocks to fall back to about 3; it is 920 now and grows, so the machine almost surely never halts.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -182,6 +182,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>holdouts/R02-clock-word/py/cwmodel.py</code>, <code>orbitcheck.py</code></p>
       </div>
       <div class="card">
+        <h3>No halt in the first 10<sup>3,130</sup> steps</h3>
+        <p><code>farend.py</code> computes the word at a phase end from the word at its start without doing the trips one by one. It gives the same failed tick and the same next tick start as <code>cwmodel.py</code> wherever both were run, and follows the run from blank tape to the failed tick K = 10,400: more than 10<sup>3,130</sup> steps, no halt.</p>
+        <p class="where"><code>python3 holdouts/R02-clock-word/py/farend.py orbit 1RB1RF_1RC0RA_1LD1RB_1LE0LD_0RA0LB_0RB--- 600 words.txt</code></p>
+      </div>
+      <div class="card">
         <h3>Related holdouts</h3>
         <p>The same table as 1RB0RE_1LC1RA_1LD0LC_0RE0LA_1RA1RF_0RA--- up to renaming, started in another state; no common configuration in the first 10<sup>7</sup> steps of each. The same table as 1RB0RA_0LC0RE_1LE1LD_0LE---_1LF0LC_1RA1LE up to renaming and mirroring, started in another state; no common configuration in the first 10<sup>7</sup> steps of each.</p>
         <p class="where"><code>holdouts/related.json</code>, written by <code>holdouts/related.py compute</code> (<code>tools/c/cfgmatch.c</code>, <code>tools/c/lockstep.c</code>)</p>
@@ -203,6 +208,16 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>Halting only at the left end</h3>
         <p>A reads a 1 (the only way to F) only while the left end of the word is rebuilt, after the moving rewrite has reached it (some of these rebuilds are restarts of the last block).</p>
         <p class="where">F events of the direct run</p>
+      </div>
+      <div class="card">
+        <h3>The word is the count, written in blocks</h3>
+        <p>Give the block <code>1 x 1^(2j−1) 0</code> of the word the weight 2 − j. At every phase start computed, the failed tick K is exactly the sum of the weights. Away from the front only <code>1110</code> and <code>1011101010</code> occur, and read as 1 and 0 they are the binary digits of the count plus 2. The far end of the word runs on its own; it was followed through 3,676 more phase ends without a halt.</p>
+        <p class="where"><code>holdouts/R02-clock-word/README.md</code>, <code>py/farend.py</code>, <code>c/farend.cpp</code></p>
+      </div>
+      <div class="card">
+        <h3>What a halt needs</h3>
+        <p>Among 1.9 million made-up words, a phase end halts only if the count of some end part of the word has at most 3 binary digits (none of about 1.27 million words with 4 or more). In this run the lowest such value in front of the digit part is now 920. If the blocks were independent draws, a fall that deep would have a chance of about 10<sup>-279</sup>. This is an estimate, not a proof.</p>
+        <p class="where"><code>c/farend.cpp random</code></p>
       </div>
     </div>
     <h3><span class="tag t-open">open</span> Open</h3>
