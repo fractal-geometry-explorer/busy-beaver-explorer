@@ -289,7 +289,7 @@
   {
    "level": "native",
    "title": "The same reduction for any list of layers, past width 36",
-   "text": "At width 36 the wipe of the low digits leaves a pair 2 1 that walks the whole long block, and the carries run past the end of the tape. From then on the tape is a list of layers, each copies of 011 and a block of base-3 digits. For any list of layers the block rules pass on looks and visits in E to the next layer, and an E past the end writes a new 011. So the machine never halts if this layered map answers every width from 13 on. The start at width 13 is evaluated by compiled code; the rest is checked by the kernel.",
+   "text": "At width 36 the wipe of the low digits leaves a pair 2 1 that walks the whole long block, and the carries run past the end of the tape. From then on the tape is a list of layers, each copies of 011 and a block of base-3 digits. For any list of layers the block rules pass on looks and visits in E to the next layer, an E past the end writes a new 011, and an E on a half-cleared top digit moves that digit into the next block. So the machine never halts if this layered map answers every width from 13 on. The start at width 13 is evaluated by compiled code; the rest is checked by the kernel.",
    "where": "<code>machine3_of_layers</code>, <code>tools/trio/lean/Layers.lean</code>"
   },
   {

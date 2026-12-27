@@ -7,11 +7,16 @@ The tape right of the third block is a list of layers, each k copies of the word
 looks (lookB); a look that passes the whole block reaches the next layer, a carry out of the top passes an E on. An E
 past the last layer writes a new 011, a look there adds a digit 0 to the last block. A pair "2 1" at the bottom of a
 block moves up one digit per look; those looks are taken in one leap. The map breaks off where a visit in E meets a
-half-cleared digit (a hole); the run prints that width. Layers.lean covers all of this.
+half-cleared digit (a hole) below the top digit of a block; the run prints that width. Layers.lean covers all of this.
 
-One more step is not yet in Lean: a visit in E that meets a hole at the top digit of a block, when the next layer has one
-011, turns the hole 0000 into 0110, which with that 011 reads 011 0011: the block loses its top digit and the next block
-gains a digit 0 at its bottom. Without --no-shrink the run takes that step (first at width 74)."""
+A visit in E that meets a hole at the top digit of a block, when the next layer has one 011, turns the hole 0000 into 0110,
+which with that 011 reads 011 0011: the block loses its top digit and the next block gains a digit 0 at its bottom (in
+Layers.lean: hole_E, w6_U, the marker A). With --no-shrink the run stops there instead (width 74).
+
+With --invariant it also checks, in every width from 37 on, the three facts of the argument in tools/trio/README.md
+("Why the layered map goes on"): the long block holds v' = 8(bE(N/2) div 81 + |W3|) when the looks come, is wiped to 0
+by them and then holds 8(bE(N) div 81); it passes on E^5 first exactly when the wipe of v' ends at the glider 5; and the
+small block gets 5 looks in those widths and otherwise only visits in E."""
 import sys, subprocess, re, os, bisect
 sys.set_int_max_str_digits(0)
 here = os.path.dirname(os.path.abspath(__file__))
@@ -34,7 +39,7 @@ def sched3_runs(N):
     runs = [('E', len(W3.get(v, []))), ('C', 2 * N // 27 - f3.get(v, 0) + len(W2.get(2 * N % 27, []))), ('E', bE(N) // 81)]
     return [r for r in runs if r[1] > 0]
 class Break(Exception): pass
-SHRINK = '--no-shrink' not in sys.argv     # the step at a top hole, not yet in Lean
+SHRINK = '--no-shrink' not in sys.argv
 SHRINKS, WIDTH = [], [0]
 H = 'h'
 class Block:
@@ -111,11 +116,42 @@ def feed(layers, i, runs):
 def show(layers):
     return ' | '.join(f'(011)^{k} block of {b.m if b.m < 10**30 else "about 2^%d" % (b.m.bit_length() - 1)}: ' + ' '.join(f'{i}:{b.d[i]}' for i in b.keys[:6]) +
                       (' ...' if len(b.keys) > 6 else '') for k, b in layers)
+def value(b): return sum(v * 3 ** i for i, v in b.d.items())
+def wipe_end(v):
+    """the wipe of a block of value v by looks: 0, or the glider 5 (a pair 2 1)"""
+    while v:
+        while v % 3 == 0: v //= 3
+        if v == 5: return 5
+        v = (v - 1) // 3 if v % 3 == 1 else (v + 10) // 3
+    return 0
 if __name__ == '__main__':
     layers = [[6, Block(2675, dict(enumerate([2, 1, 2, 2, 1, 0, 2])))]]          # d13
+    INV = '--invariant' in sys.argv
+    if INV:
+        # 5 looks on a block of at most 3 digits with no hole leave a hole only at its top digit
+        import itertools
+        for m in (1, 2, 3):
+            for ds in itertools.product(range(3), repeat=m):
+                b = Block(m, dict(enumerate(ds))); b.looks(5)
+                assert all(i == m - 1 for i in b.keys if b.d[i] == H), ds
+        print('5 looks on blocks of 1 to 3 digits: a hole only at the top', flush=True)
     for k in range(13, int(sys.argv[1])):
-        WIDTH[0] = k
-        try: feed(layers, 0, sched3_runs(2 ** k))
+        WIDTH[0] = k; N = 2 ** k
+        seen = []
+        if INV and k >= 37:
+            v = vst(N); vp = 8 * (bE(N // 2) // 81 + len(W3.get(v, [])))
+            assert value(layers[0][1]) + 8 * len(W3.get(v, [])) == vp, k
+            feed0 = feed
+            def feed(L, i, runs):
+                if i == 1: seen.append(runs)
+                return feed0(L, i, runs)
+        try: feed(layers, 0, sched3_runs(N))
         except Break as e: print('breaks off in width', k, ':', e); break
+        if INV and k >= 37:
+            feed = feed0
+            assert value(layers[0][1]) == 8 * (bE(N) // 81), k
+            glider = wipe_end(vp) == 5
+            assert len(seen) == 1 and [s for s, _ in seen[0]] == (['E', 'C'] if glider else ['C']), k
+            assert not glider or seen[0][0][1] == 5, k
         print(k, show(layers)[:300], flush=True)
     print('blocks shortened at (width, layer):', SHRINKS)

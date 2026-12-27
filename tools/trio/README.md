@@ -241,12 +241,37 @@ of layers: **the machine never halts if the layered map `runL` answers `sched3 (
 `layers.py` runs the layered map with the long runs of visits counted in one go (a few seconds for 2,000 widths). It
 agrees with `model4.py` digit for digit through width 22. From width 36 on there are three layers: the long block, which
 no longer grows; a small block of 4 digits, the counter at the far end; and a third block that doubles in every width and
-is never more than its low digits. At width 74 a carry meets a half-cleared top digit `0000` of the small block, a case
-`runL` does not cover: the machine turns it into `0110`, which with the next `011` reads `011 0011`, so the small block
-loses its top digit and the third block gains a digit 0 at its bottom. With that step (not yet in Lean) the run goes on
-with no break through width 14,286, the small block shortening only at widths 74 and 317, the same two widths at which
-`trio.cpp` sees the counter at the far end get shorter. What stays open is an argument that the small block, now 2 digits,
-never meets a hole in any other place.
+is never more than its low digits. At width 74 a carry meets the half-cleared top digit `0000` of the small block. The
+machine writes `0110` there (`hole_E`), which with the next `011` reads `011 0011` (`w6_U`): the small block loses its top
+digit and the third block gains a digit 0 at its bottom. `Layers.lean` covers this step too (the marker `A` in what a block
+passes on, `ZT`), so the only way the layered map can fail is a visit in `E` meeting a half-cleared digit below the top of
+its block. The run goes on with no break through width 14,286, the small block shortening only at widths 74 and 317, the
+same two widths at which `trio.cpp` sees the counter at the far end get shorter.
+
+## Why the layered map goes on (27 December 2026; on paper, checked by `layers.py --invariant`)
+
+From width 37 on, each width does the same three things, so the layered map cannot break off until the long block
+overflows.
+
+1. **The long block is wiped clean in every width.** Its visits arrive through `(011)^6`, which multiplies each by 8 and keeps
+   its letter. Before the looks it holds v' = 8·(⌊bE(N/2)/81⌋ + |W3(vst N)|), with no half-cleared digit. Each look acts on the
+   lowest nonzero digit, and in terms of u = v/3^p this is the map u → (u−1)/3 or (u+10)/3. Every orbit ends at 0, or at 5
+   (`2 1`), which then walks up one digit per look and leaves the top with 5 visits in `E`. That takes fewer than 2k + 4.1·10^10
+   looks, and the width brings about 2^(k−1) of them, so the block ends at 0. The rest of the looks go on to the small block.
+   After that the long block holds 8·⌊bE(N)/81⌋ and no hole. So the small block gets either `C^c` or `E^5 C^c` with c about
+   2^(k−1): `E^5` exactly when the orbit of v' ends at 5 (widths 38, 41, 44, 46, 57, 71, 74, ...).
+2. **The small block can only get shorter.** Through its one `011` it sees 5 looks in those widths, and then 2c visits in `E`.
+   These carry through every digit, so a hole the looks leave is always met. On a block of at most 3 digits, 5 looks leave a
+   hole only at the top digit (all 39 cases), and a hole at the top shortens the block. The small block had 3 digits from
+   width 74 (2 from 317), so it never breaks. Between 36 and 74 it had 4 digits, which is a finite run.
+3. **The third block is wiped in every width.** It sees a few visits from the small block, then about 2^(k−7) looks, which
+   clear it. The leftover looks pass to the blank tape and add digits 0.
+
+So the layered map, and with `machine3_of_layers` the machine, runs without halting until the long block overflows. That is
+the first width where 8·⌊bE(2^k)/81⌋ ≥ 3^40,722,649,898, about k = 6.45·10^10, the width at which the table above sees a new
+block. Past that point, carries from the long block reach the small block in every width, and a new argument is needed.
+This bound is on paper: the pieces are proved in Lean (`runL_ok`, `zcount_all`, the block rules), but the wipe of v' and the
+three facts are not yet stated there.
 
 ## Checks
 
@@ -274,7 +299,7 @@ g++ -O2 -o trio trio.cpp -lgmpxx -lgmp            # needs GMP (libgmp-dev)
 python3 fill.py 3                                 # short blocks that behave like the real one
 python3 fill.py 2 survey 100 1                    # fillings with arbitrary leading digits
 python3 fill.py 3 99 10 25 8                      # 8 of the 162 fillings, about a minute
-python3 layers.py 400                             # the layered digit map of the third machine, from width 13
+python3 layers.py 400 --invariant                 # the layered digit map of the third machine, from width 13
 ```
 
 The cost per width is a few hundred to a few thousand simulated visits, up to 50,000 on the first machine, where the small

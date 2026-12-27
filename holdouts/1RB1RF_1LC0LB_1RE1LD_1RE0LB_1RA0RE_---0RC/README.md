@@ -646,8 +646,11 @@ the kernel). Run in Python, the map does not break through width 29 (`tools/trio
 open question. It does break at width 36, where the wipe of the low digits leaves a pair `2 1` that walks the whole block
 of 40,722,649,898 digits; past the end the tape becomes a list of layers, each copies of `011` and a block of digits, and
 [`Layers.lean`](../../tools/trio/lean/Layers.lean) proves the same reduction for any list of layers (`machine3_of_layers`).
-Run in Python (`tools/trio/layers.py`), the layered map, with one more step where a small block loses its top digit (not
-yet in Lean), goes on with no break through width 14,286, the blocks shortening at widths 74 and 317 as in the exact run.
+The step where a small block loses its top digit (first at width 74) is in Lean too. Run in Python
+(`tools/trio/layers.py`), the layered map goes on with no break through width 14,286, the blocks shortening at widths 74
+and 317 as in the exact run. On paper (checked by `layers.py --invariant`), it never breaks before the long block overflows
+near width 6.45·10^10: in every width the long block is wiped clean, the small counter can only lose digits, and the third
+block is wiped clean. Past that point is open.
 
 ## Pages
 
