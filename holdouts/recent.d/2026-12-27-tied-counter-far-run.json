@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "computation",
+ "title": "The fourth base-5 counter reaches 10^904 steps",
+ "text": "Three of the four holdouts that run the same base-5 counter had been followed to about 10^900 steps. 1RB0LD_0LB1RC_0RD---_1RE0RF_1LF0RA_0LA0LF had stopped at 10^17, because its table is a little different. A Lean theorem from 25 December ties it to a table that the fast exact map does cover. The map now takes it through 2,500 returns to the left end, about 10^904 steps, without a halt. The chance that it ever halts is put below about 2 in 100 million. That estimate is a heuristic, so the machine stays open.",
+ "rests": "Lean theorem one_table; exact programs f05_run.py and front.py (trusted); the odds are a heuristic",
+ "machines": [
+  "1RB0LD_0LB1RC_0RD---_1RE0RF_1LF0RA_0LA0LF"
+ ]
+}

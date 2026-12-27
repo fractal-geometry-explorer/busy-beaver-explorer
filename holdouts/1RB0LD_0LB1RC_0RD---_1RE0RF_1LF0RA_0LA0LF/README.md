@@ -26,7 +26,7 @@ Open. Proved in Lean, by the kernel unless marked:
   1,010,696 steps (`reach`), and the counter rule alone carries it 282 visits further (`counted`).
 
 Computed (trusted): the exact visit-level simulator `py/vsim.py` runs 10^17 steps (272,935,363
-visits) without a halt. Open: whether the collisions of the counter's digits can ever produce the halting
+visits) without a halt; an exact map on block lists goes on to about 10^904 steps (below). Open: whether the collisions of the counter's digits can ever produce the halting
 pattern.
 
 ## The tape: a background with digits
@@ -151,6 +151,23 @@ Started in state C (not A), the table of [`1RB0LC_0RC0RB_1LD0RE_0LE1LF_1LA0LB_0R
 So rules proved for one run can be reused for the other. The two starts differ, and the runs did not meet in 5·10^8 steps, so this does not
 tie the two halting questions. All pairs of this kind: [`two-starts`](../two-starts/README.md).
 
+## No halt in about 10^904 steps, and the odds (27 December 2026)
+
+By the theorem above, this machine halts if and only if the table of `1RB0LC_0RC0RB_1LD0RE_0LE1LF_1LA0LB_0RE---`, started in state C, does. The
+exact block-list map of family F05 covers that table, so it settles as much here as for the family (steps are those of the
+other table's run; this machine takes a few more now and then).
+
+- **Run (trusted).** No halt in 3.5·10^200 steps with `f05_run.py`: 546 returns to the left end, 193 entries into F, all reading 0
+  (a halt needs a 1). The entries in the first 3·10^9 steps agree with a cell-by-cell run. With `front.py`, without step counts: 2,500
+  returns, about 10^904 steps, 877 entries, all reading 0.
+- **The first 150 blocks, followed further (trusted).** No halt up to return 10^49.4. A halt needs a drift
+  b(i+1) - 5·b(i) within about 10 of 0 when a block runs out. The smallest new drift on the way is 557,182,948. The runs with 100
+  blocks, or started from return 1,500, find the same smallest drift.
+- **Odds (heuristic).** If merges make drifts spread evenly over their size, the chance of a halt is below about 2·10^-8.
+  The older reading, "one unit from a halting arm 40,060 times", measured the shape of the map and not the drifts.
+
+What is missing for a proof is the same as for the family: an arithmetic reason why new drifts never nearly cancel.
+
 ## Reproduce
 
 ```sh
@@ -161,6 +178,12 @@ python3 vsim.py 1RB0LD_0LB1RC_0RD---_1RE0RF_1LF0RA_0LA0LF D 1e15 A
 python3 census.py 1RB0LD_0LB1RC_0RD---_1RE0RF_1LF0RA_0LA0LF D A 1e13
 python3 frames.py 1RB0LD_0LB1RC_0RD---_1RE0RF_1LF0RA_0LA0LF D frames.json 30000 12 5236:50 2012:22
 python3 page_sections.py && python3 readme.py && cd ../../.. && python3 holdouts/build_pages.py 1RB0LD_0LB1RC_0RD---_1RE0RF_1LF0RA_0LA0LF
+```
+
+```sh
+# the far run (about 2 and 3 minutes); FAMILY_BIN: c/family.c of that folder, compiled
+cd holdouts/1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0RA---/py && FAMILY_BIN=/tmp/family python3 f05_run.py 1RB0LD_0LB1RC_0RD---_1RE0RF_1LF0RA_0LA0LF 1e200 check 3e9
+python3 holdouts/1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_0LB---/py/front.py 1RB0LD_0LB1RC_0RD---_1RE0RF_1LF0RA_0LA0LF 150 2500
 ```
 
 ## For later
