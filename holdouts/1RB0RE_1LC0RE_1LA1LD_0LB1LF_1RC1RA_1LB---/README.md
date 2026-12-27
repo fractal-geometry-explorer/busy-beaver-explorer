@@ -126,7 +126,13 @@ j blocks up to 2^j - 1, the next trip stops at the 1 in front of block j and cle
 `drain_odd1` if odd; `clear_trip`), and the counter on j + 1 blocks is then exactly 0. After an overflow with k + 1
 blocks the stops are therefore levels 1, 2, ..., k of 1, 3, 7, ..., 2^k - 1 drains each (counting the clearing trip,
 2^(k+1) - 2 trips), then the left end again. On the abstract parities this was checked for k up to 4, and the raw
-run shows the same pattern, interrupted only by the rarer rebuild and merge trips. Checks:
+run shows the same pattern, interrupted only by the rarer rebuild and merge trips. `levels` chains the levels by
+induction and `wrap` adds the trip at the left end; `wrap_next` (27 December 2026) is the whole wrap as one rule:
+from the shape right after an overflow or rebuild-left (last block 2 copies, every older block behind a 1) to the
+same shape after the next one, with one or two more blocks, and only drains and clearing trips in between. Its
+size condition is crude (every older block at least 2^(k+3) - 1 copies for k + 2 blocks; a level j costs a block at
+most 2^(j+1) copies), so in the real run, where the oldest blocks are small, it applies only to the first few wraps
+of a big list. Checks:
 
 - all 3,493 trips of the raw run in the first 3x10^7 steps follow the table (`py/trip_table.py run 3e7`: 3,391
   drain, 66 drain2, 5 drain-odd1, 8 overflow, 7 rebuild-left, 7 rebuild, 1 unwall, 8 merge);
@@ -220,7 +226,7 @@ meeting, and a proof would have to control it. All of this is measured, not prov
 ## Status
 
 Open. Lean: the halting configurations and no halt in 10^7 steps (`lean/Blank.lean`), the three sweep rules
-(`lean/Rules.lean`), and all eight trip rules of the list of blocks (`lean/Drain.lean`, for every list they apply to). Any number of plain drain trips in a row, in closed form, and one level of a wrap after an overflow (`lean/Wrap.lean`). C: no halt in 4*10^9 steps. The eight rules cover every trip of the run, and followed alone they
+(`lean/Rules.lean`), and all eight trip rules of the list of blocks (`lean/Drain.lean`, for every list they apply to). Any number of plain drain trips in a row, in closed form, and a whole wrap between two overflows or rebuilds at the left end when the blocks are large (`lean/Wrap.lean`). C: no halt in 4*10^9 steps. The eight rules cover every trip of the run, and followed alone they
 run 10^400 trips (`py/far.py`, closed-form jumps). One shape of the list halts. It is only reached after a rebuild
 next to a block that is empty or nearly empty; none of the 879 rebuilds of the first 10^100 trips is such, the
 closest had 6 and 9 copies there, and nothing proves it stays so. No invariant was found, and the drain rates say
@@ -232,9 +238,9 @@ why none is expected: a bad rebuild is a coincidence between two block sizes, ra
   places left of every rebuild, as a function of the trip number, would decide the machine; the drain rates are
   exact (block i from the right loses one copy every 2^i trips), the refills by rebuild are what is not bounded.
 - The first few blocks wear away over hundreds of decades of trips (README, "The left end"). The drains of one
-  wrap, the trip at the left end and each level after an overflow are now theorems (`lean/Wrap.lean`). Chaining the
-  levels by induction, with the block sizes they leave in closed form, would give the whole wrap as one rule; the
-  rebuild, unwall and merge trips inside a wrap would still need their own levels.
+  wrap is now one rule (`wrap_next` in `lean/Wrap.lean`), but with a crude size condition. The sharp one is that
+  block q loses about 2^(k+1-q) copies per wrap; proving it needs a count of the numbers with q - 1 trailing ones in
+  a range (`D`), and then the rebuild, unwall and merge trips inside a wrap need their own levels.
 - Compare it with `1RB0RE_1LC1LF_1RA1LD_0LB---_1RF1LE_0LB0RA`, which looks like the same mechanism in base 4.
 
 ## Check

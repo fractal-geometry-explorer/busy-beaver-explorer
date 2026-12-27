@@ -10,7 +10,9 @@ result for any number of trips: the last block gains three copies per trip, and 
 copy for every trip that stops at position `q - 1`.  `wrap_overflow` and `wrap_rebuild_left` add the trip that
 then reaches the first block.  After an overflow the old blocks stand behind separators 1, and a wrap is a run of
 levels: `level` is the drains on the lowest `j` blocks followed by the trip that clears the 1 in front of block `j`,
-after which the counter on `j + 1` blocks is 0.  Written by hand. -/
+after which the counter on `j + 1` blocks is 0.  `levels` chains them by induction, `wrap` adds the trip at the
+left end, and `wrap_next` goes from the shape right after one overflow or rebuild-left to the same shape after the
+next, when every block is large enough (a crude bound: `2^(k+3) - 1` copies).  Written by hand. -/
 
 namespace H59536
 
@@ -663,5 +665,246 @@ theorem level (x : Nat → Nat) (j N : Nat) (L : Tape) (hN : sgx x true 0 j + N 
   have hb : decide (clr z j 0 % 2 = 1) = false := by simp; omega
   simp only [sgx, hb]
   rw [show (false == true) = false from rfl, show false.toNat = 0 from rfl, sgx_zero (clr z j) j 1 hall]
+
+
+/-! ## A whole wrap -/
+
+/-- Blocks at positions `a .. a+m-1`, each behind a separator 1, then `L`. -/
+def ft (x : Nat → Nat) : Nat → Nat → Tape → Tape
+  | _, 0, L => L
+  | a, m + 1, L => cons true (rep (x a) [true, false] (ft x (a + 1) m L))
+
+theorem ft_congr (x y : Nat → Nat) (L : Tape) : ∀ (m a : Nat), (∀ i, a ≤ i → i < a + m → x i = y i) →
+    ft x a m L = ft y a m L := by
+  intro m
+  induction m with
+  | zero => intro a _; rfl
+  | succ m ih =>
+    intro a h
+    simp only [ft]
+    rw [h a (Nat.le_refl a) (by omega), ih (a + 1) (fun i h1 h2 => h i (by omega) (by omega))]
+
+theorem D_le (s q n : Nat) : D s q n ≤ n := by
+  unfold D
+  exact Nat.le_trans (List.length_filter_le _ _) (by simp)
+
+theorem sgx_lt (y : Nat → Nat) : ∀ (m a : Nat) (b : Bool), sgx y b a m < 2 ^ m := by
+  intro m
+  induction m with
+  | zero => intro a b; simp [sgx]
+  | succ m ih =>
+    intro a b
+    simp only [sgx]
+    have h1 := ih (a + 1) (decide (y a % 2 = 1) == b)
+    have h2 : (decide (y a % 2 = 1) == b).toNat ≤ 1 := Bool.toNat_le _
+    rw [pw1]
+    omega
+
+theorem X_lo (x : Nat → Nat) (j s N q : Nat) (hq : 1 ≤ q) : x q ≤ X x j s N q + N := by
+  have := D_le s (q - 1) N
+  unfold X; repeat' split
+  all_goals omega
+
+theorem X_hi (x : Nat → Nat) (j s N q : Nat) (hq : j < q) : X x j s N q = x q := by
+  unfold X; repeat' split
+  all_goals omega
+
+theorem clr_lo (z : Nat → Nat) (j q : Nat) : z q ≤ clr z j q + 2 := by
+  unfold clr; repeat' split
+  all_goals omega
+
+theorem clr_zero (z : Nat → Nat) (j : Nat) : z 0 ≤ clr z j 0 := by
+  unfold clr; repeat' split
+  all_goals omega
+
+/-- **The levels chained.**  From level `j` (blocks `0 .. j-1` behind separators 0, blocks `j+1 .. k` behind
+separators 1, any counter), if every block at positions `1 .. k` has at least `3 + 2^(k+2) - 2^(j+1)` copies, the
+run reaches the shape with all separators below block `k` equal to 0, and the blocks keep at least
+`3 + 2^(k+1)` copies.  A level `j` costs a block at most `2^(j+1)` copies. -/
+theorem levels (k : Nat) (L : Tape) : ∀ (m j : Nat) (x : Nat → Nat), j + m = k → 2 ≤ x 0 →
+    (∀ q, 1 ≤ q → q ≤ k → 3 + 2 ^ (k + 2) ≤ x q + 2 ^ (j + 1)) →
+    ∃ z, Reach (cfg x j (ft x (j + 1) m L)) (cfg z k L) ∧ 2 ≤ z 0 ∧
+      ∀ q, 1 ≤ q → q ≤ k → 3 + 2 ^ (k + 2) ≤ z q + 2 ^ (k + 1) := by
+  intro m
+  induction m with
+  | zero =>
+    intro j x hjk h0 hq
+    subst hjk
+    exact ⟨x, Reach.refl _, h0, hq⟩
+  | succ m ih =>
+    intro j x hjk h0 hq
+    have pj := pw1 j
+    have pj1 := pw1 (j + 1)
+    have pk := Nat.pow_le_pow_right (show 0 < 2 by omega) (show j + 3 ≤ k + 2 by omega)
+    rw [show 2 ^ (j + 3) = 2 * 2 ^ (j + 1 + 1) by rw [Nat.pow_succ, Nat.mul_comm]] at pk
+    have p0 : 1 ≤ 2 ^ j := Nat.one_le_two_pow
+    have hs := sgx_lt x j 0 true
+    generalize hsv : sgx x true 0 j = s at hs
+    -- the level
+    have hlev := level x j (2 ^ j - 1 - s) (ft x (j + 1 + 1) m L) (by omega) h0
+      (fun q h1 h2 => by have := D_le s (q - 1) (2 ^ j - 1 - s); have := hq q h1 (by omega); rw [hsv]; omega)
+      (by
+        rw [hsv]
+        rcases Nat.eq_zero_or_pos j with hj0 | hj0
+        · subst hj0; simp [D]; omega
+        · have := D_le s (j - 1) (2 ^ j - 1 - s); have := hq j hj0 (by omega); omega)
+      (by
+        rw [hsv]
+        rcases Nat.eq_zero_or_pos j with hj0 | hj0
+        · subst hj0; simp [X]; omega
+        · have := X_lo x j s (2 ^ j - 1 - s) j hj0; have := hq j hj0 (by omega); omega)
+      (fun hj1 _ => by
+        rw [hsv]
+        have := X_lo x j s (2 ^ j - 1 - s) j hj1; have := hq j hj1 (by omega); omega)
+      (by have := hq (j + 1) (by omega) (by omega); split <;> omega)
+    rw [hsv] at hlev
+    obtain ⟨hr, _⟩ := hlev
+    generalize hz' : clr (X x j s (2 ^ j - 1 - s)) j = z' at hr
+    have hsame : ∀ i, j + 1 + 1 ≤ i → z' i = x i := fun i hi => by
+      rw [← hz', clr_other _ j i (by omega) (by omega) (by omega), X_hi x j s _ i (by omega)]
+    have e := ft_congr x z' L m (j + 1 + 1) (fun i h1 _ => (hsame i h1).symm)
+    obtain ⟨z, hz, hz0, hzq⟩ := ih (j + 1) z' (by omega)
+      (by
+        have := clr_zero (X x j s (2 ^ j - 1 - s)) j
+        have : X x j s (2 ^ j - 1 - s) 0 = x 0 + 3 * (2 ^ j - 1 - s) := by simp [X]
+        rw [← hz']; omega)
+      (fun q h1 h2 => by
+        have := clr_lo (X x j s (2 ^ j - 1 - s)) j q
+        have := X_lo x j s (2 ^ j - 1 - s) q h1
+        have := hq q h1 h2
+        rw [← hz']; omega)
+    rw [← e] at hz
+    exact ⟨z, hr.trans hz, hz0, hzq⟩
+
+/-- The configuration after an overflow at the end of a wrap, in terms of the blocks `y` just before it. -/
+def ovf (y : Nat → Nat) (k : Nat) : Config :=
+  ⟨cons true (cons true (cons false (cons false (rep 2 [true, false] (cons false
+    (rep (y 0) [true, false] (cons true (OL1 (lst y 1 (k - 1)) (rep (y k + 2) [true, false] (cons true blank)))))))))),
+    blank, .B⟩
+
+/-- The configuration after a rebuild at the left end, in terms of the blocks `y` just before it. -/
+def rbl (y : Nat → Nat) (k : Nat) : Config :=
+  ⟨cons true (cons true (cons false (cons false (rep 2 [true, false] (cons false
+    (rep (y 0) [true, false] (cons true (OL1 (lst y 1 (k - 1)) (rep (y k + 1) [true, false]
+      (cons true (cons true (cons false (cons true blank))))))))))))), blank, .B⟩
+
+/-- **A whole wrap.**  Start at level `j` of a list of `k + 1` blocks (`k ≥ 1`) whose first block stands at the
+left end of the tape.  If every block at positions `1 .. k` has at least `3 + 2^(k+2) - 2^(j+1)` copies (and the
+last block at least 2), the run goes through every remaining level and then hits the left end: it reaches the
+configuration right after an overflow (first block odd) or right after a rebuild at the left end (first block
+even), for blocks `y` that are all odd below position `k` and have at least 3 copies each.  In particular after an
+overflow (level 1, the last block has 2 copies) the next overflow or rebuild-left is reached whenever every older
+block has at least `2^(k+2) - 1` copies, and no other kind of trip happens in between. -/
+theorem wrap (k j m : Nat) (x : Nat → Nat) (hk1 : 1 ≤ k) (hjk : j + m = k) (h0 : 2 ≤ x 0)
+    (hq : ∀ q, 1 ≤ q → q ≤ k → 3 + 2 ^ (k + 2) ≤ x q + 2 ^ (j + 1)) :
+    ∃ y : Nat → Nat, (∀ i, i < k → y i % 2 = 1 ∧ 3 ≤ y i) ∧ 3 ≤ y k ∧
+      ((y k % 2 = 1 ∧ Reach (cfg x j (ft x (j + 1) m (cons true blank))) (ovf y k)) ∨
+       (y k % 2 = 0 ∧ Reach (cfg x j (ft x (j + 1) m (cons true blank))) (rbl y k))) := by
+  obtain ⟨z, hr, hz0, hzq⟩ := levels k (cons true blank) m j x hjk h0 hq
+  have pk := pw1 k
+  have pk2 : 2 ^ (k + 2) = 4 * 2 ^ k := by rw [Nat.pow_succ, Nat.pow_succ]; omega
+  have hs := sgx_lt z k 0 true
+  generalize hsv : sgx z true 0 k = s at hs
+  have hD : ∀ q, D s q (2 ^ k - 1 - s) ≤ 2 ^ k - 1 := fun q => by have := D_le s q (2 ^ k - 1 - s); omega
+  have hin : ∀ q, 1 ≤ q → q < k → 2 + D (sgx z true 0 k) (q - 1) (2 ^ k - 1 - s) ≤ z q := fun q h1 h2 => by
+    rw [hsv]; have := hD (q - 1); have := hzq q h1 (by omega); omega
+  have hkk : 1 + D (sgx z true 0 k) (k - 1) (2 ^ k - 1 - s) ≤ z k := by
+    rw [hsv]; have := hD (k - 1); have := hzq k hk1 (Nat.le_refl k); omega
+  have hN : sgx z true 0 k + (2 ^ k - 1 - s) = 2 ^ k - 1 := by rw [hsv]; omega
+  obtain ⟨_, hodd⟩ := wrap_drains z k (2 ^ k - 1 - s) (L := cons true blank) hN hz0 hin hkk
+  have hyk : 3 ≤ X z k (sgx z true 0 k) (2 ^ k - 1 - s) k := by
+    have := X_lo z k (sgx z true 0 k) (2 ^ k - 1 - s) k hk1; have := hzq k hk1 (Nat.le_refl k); omega
+  refine ⟨X z k (sgx z true 0 k) (2 ^ k - 1 - s), hodd, hyk, ?_⟩
+  by_cases hp : X z k (sgx z true 0 k) (2 ^ k - 1 - s) k % 2 = 1
+  · exact Or.inl ⟨hp, hr.trans (wrap_overflow z k _ hk1 hN hz0 hin hkk hp hyk)⟩
+  · exact Or.inr ⟨by omega, hr.trans (wrap_rebuild_left z k _ hk1 hN hz0 hin hkk (by omega) (by omega))⟩
+
+
+/-! ## From one wrap to the next -/
+
+theorem OL1_append (l : List Nat) (c : Nat) (X : Tape) :
+    OL1 (l ++ [c]) X = rep (2 * c + 3) [true, false] (cons true (OL1 l X)) := by
+  induction l generalizing X with
+  | nil => rfl
+  | cons a l ih => exact ih _
+
+theorem ft_add (x : Nat → Nat) (L : Tape) : ∀ (j a m : Nat), ft x a (j + m) L = ft x a j (ft x (a + j) m L) := by
+  intro j
+  induction j with
+  | zero => intro a m; simp [ft]
+  | succ j ih =>
+    intro a m
+    rw [show j + 1 + m = (j + m) + 1 by omega]
+    simp only [ft]
+    rw [ih (a + 1) m, show a + 1 + j = a + (j + 1) by omega]
+
+theorem OL1_ft (y w : Nat → Nat) (M : Tape) : ∀ (j a : Nat), (∀ i, a ≤ i → i < a + j → y i % 2 = 1 ∧ 3 ≤ y i) →
+    (∀ i, a ≤ i → i < a + j → w (i + 1) = y i) →
+    cons true (OL1 (lst y a j) M) = ft w (a + 1) j (cons true M) := by
+  intro j
+  induction j with
+  | zero => intro a _ _; rfl
+  | succ j ih =>
+    intro a ho hw
+    have h := ho a (Nat.le_refl a) (by omega)
+    simp only [lst, OL1_append, ft]
+    rw [show 2 * ((y a - 3) / 2) + 3 = y a by omega, hw a (Nat.le_refl a) (by omega),
+      ih (a + 1) (fun i h1 h2 => ho i (by omega) (by omega)) (fun i h1 h2 => hw i (by omega) (by omega))]
+
+/-- The blocks after an overflow: a new last block of 2, then the old blocks one place further left, the first
+two copies longer. -/
+def shO (y : Nat → Nat) (k : Nat) : Nat → Nat := fun i =>
+  if i = 0 then 2 else if i = k + 1 then y k + 2 else y (i - 1)
+
+/-- The blocks after a rebuild at the left end: a new last block of 2, the old blocks one place further left, the
+old first block one copy longer, and a new first block of one copy. -/
+def shR (y : Nat → Nat) (k : Nat) : Nat → Nat := fun i =>
+  if i = 0 then 2 else if i = k + 2 then 1 else if i = k + 1 then y k + 1 else y (i - 1)
+
+theorem ovf_eq (y : Nat → Nat) (k : Nat) (hk : 1 ≤ k) (ho : ∀ i, i < k → y i % 2 = 1 ∧ 3 ≤ y i) :
+    ovf y k = cfg (shO y k) 1 (ft (shO y k) 2 k (cons true blank)) := by
+  simp only [ovf, cfg, tl_succ]
+  have e1 : tl (shO y k) 1 0 (ft (shO y k) 2 k (cons true blank)) =
+      rep (y 0) [true, false] (ft (shO y k) 2 k (cons true blank)) := by
+    simp only [tl, bt]; rw [show shO y k (1 + 0) = y 0 by simp [shO]; omega]
+  rw [e1, show shO y k 0 = 2 by simp [shO]]
+  have e2 := OL1_ft y (shO y k) (rep (y k + 2) [true, false] (cons true blank)) (k - 1) 1
+    (fun i h1 h2 => ho i (by omega)) (fun i h1 h2 => by simp [shO]; omega)
+  rw [e2, show k = (k - 1) + 1 by omega, ft_add, show 1 + 1 + (k - 1) = k - 1 + 1 + 1 by omega]
+  simp only [ft]
+  rw [show shO y (k - 1 + 1) (k - 1 + 1 + 1) = y (k - 1 + 1) + 2 by simp [shO]]
+  rfl
+
+theorem rbl_eq (y : Nat → Nat) (k : Nat) (hk : 1 ≤ k) (ho : ∀ i, i < k → y i % 2 = 1 ∧ 3 ≤ y i) :
+    rbl y k = cfg (shR y k) 1 (ft (shR y k) 2 (k + 1) (cons true blank)) := by
+  simp only [rbl, cfg, tl_succ]
+  have e1 : tl (shR y k) 1 0 (ft (shR y k) 2 (k + 1) (cons true blank)) =
+      rep (y 0) [true, false] (ft (shR y k) 2 (k + 1) (cons true blank)) := by
+    simp only [tl, bt]; rw [show shR y k (1 + 0) = y 0 by simp [shR]; omega]
+  rw [e1, show shR y k 0 = 2 by simp [shR]]
+  have e2 := OL1_ft y (shR y k) (rep (y k + 1) [true, false] (cons true (cons true (cons false (cons true blank)))))
+    (k - 1) 1 (fun i h1 h2 => ho i (by omega))
+    (fun i h1 h2 => by simp [shR, show i ≠ k + 1 by omega, show i ≠ k by omega, show i + 1 - 1 = i by omega])
+  rw [e2, show k + 1 = (k - 1) + (1 + 1) by omega, ft_add, show 1 + 1 + (k - 1) = k - 1 + 1 + 1 by omega]
+  simp only [ft]
+  rw [show shR y k (k - 1 + 1 + 1) = y k + 1 by simp [shR, show k - 1 + 1 + 1 = k + 1 by omega],
+    show shR y k (k - 1 + 1 + 1 + 1) = 1 by simp [shR, show k - 1 + 1 + 1 + 1 = k + 2 by omega]]
+  rfl
+
+/-- **From one wrap to the next.**  Right after an overflow or a rebuild at the left end the list has a last block
+of 2 copies and every older block behind a separator 1: the shape `cfg x 1 (ft x 2 k (1 blank))`, with `k + 2`
+blocks.  If every older block has at least `2^(k+3) - 1` copies, the run reaches the same shape again, with one
+block more (after an overflow) or two (after a rebuild at the left end), and every trip in between is a drain or a
+clearing trip. -/
+theorem wrap_next (k : Nat) (x : Nat → Nat) (h0 : x 0 = 2)
+    (hq : ∀ q, 1 ≤ q → q ≤ k + 1 → 3 + 2 ^ (k + 3) ≤ x q + 4) :
+    ∃ (x' : Nat → Nat) (k' : Nat), (k' = k + 1 ∨ k' = k + 2) ∧ x' 0 = 2 ∧
+      Reach (cfg x 1 (ft x 2 k (cons true blank))) (cfg x' 1 (ft x' 2 k' (cons true blank))) := by
+  obtain ⟨y, ho, _, h⟩ := wrap (k + 1) 1 k x (by omega) (by omega) (by omega) hq
+  rcases h with ⟨_, hr⟩ | ⟨_, hr⟩
+  · rw [ovf_eq y (k + 1) (by omega) ho] at hr
+    exact ⟨shO y (k + 1), k + 1, Or.inl rfl, by simp [shO], hr⟩
+  · rw [rbl_eq y (k + 1) (by omega) ho] at hr
+    exact ⟨shR y (k + 1), k + 1 + 1, Or.inr rfl, by simp [shR], hr⟩
 
 end H59536

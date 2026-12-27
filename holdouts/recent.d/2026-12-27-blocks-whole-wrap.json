@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "lean",
+ "title": "Blocks machine: a whole wrap of the counter as one Lean rule",
+ "text": "For 1RB0RE_1LC0RE_1LA1LD_0LB1LF_1RC1RA_1LB--- the levels of a wrap are chained by induction: from just after an overflow or rebuild at the left end, the run reaches the same shape just after the next one, with one or two more blocks, when every block is large enough. The size condition is crude, so the rule covers big lists only. The machine stays open.",
+ "rests": "Lean kernel",
+ "machines": [
+  "1RB0RE_1LC0RE_1LA1LD_0LB1LF_1RC1RA_1LB---"
+ ]
+}
