@@ -34,7 +34,6 @@ Ordered by how much further DeepMind says it got. On the first 3 that is more th
 | `1RB---_0RC1RD_1LD1LF_1LE0RB_1RF1LD_1LA0LC` | no | no | no | 10^13.0 | 256,000 sweeps | not given |
 | `1RB0LF_1RC0RB_0RD0RA_1RE0LD_1LF---_1LA1LF` | no | no | no | 10^15.7 | - | 10^2.7 |
 | `1RB0LC_1LA0RD_0RB0LF_1RA1RE_1RC---_1LC0LB` | no | no | no | 10^25.0 | - | 10^12.0 |
-| `1RB1LD_0RC0RF_1LC0LA_0LE1LD_1LA---_0RB0LF` | no | no | no | 10^20.9 | - | 10^7.4 |
 | `1RB0RE_1LC1RD_1LD0LD_0RE0LC_1RA1RF_0RA---` | no | no | no | 10^21.0 | 2,100,000 rounds | 10^6.0 |
 | `1RB0RB_0LC0RA_1LE1LD_0LE---_1LF0LC_1RA1LB` | no | no | no | 10^21.0 | 2,100,000 rounds | 10^5.9 |
 | `1RB0RC_0LA0RA_0LD0RA_1LE---_0LF1LB_1LA1LD` | no | no | no | 10^18.0 | 1,200 sweeps | 10^2.6 |
@@ -49,6 +48,7 @@ Ordered by how much further DeepMind says it got. On the first 3 that is more th
 | `1RB0RD_1RC1LE_1LD---_1RF0LE_1LD1LE_1RA0RF` | no | no | no | 10^20.2 | 1,000,000,000 sweeps | 10^2.6 |
 | `1RB0LC_1LA0RD_1LB1LF_0LA0RE_1RD0RA_1LD---` | no | no | no | 10^25.0 | - | 10^6.4 |
 | `1RB---_1LC0RF_1LD0LC_0RE0LF_0RD1LA_1RB0LE` | no | no | no | 10^40.8 | 29,299 sweeps | 10^22.0 |
+| `1RB1LD_0RC0RF_1LC0LA_0LE1LD_1LA---_0RB0LF` | no | no | no | 10^28.0 | - | 10^7.4 |
 | `1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC` | no | no | no | 10^31.0 | - | 10^3.2 |
 | `1RB0RE_1LC0RA_1LA1LD_1LA---_0RF0LB_0LD1RE` (studied in [`bb6-holdout`](../bb6-holdout/README.md)) | no | no | no | 10^37.2 | - | 10^9.2 |
 | `1RB0LD_1RC1RE_1LA0LD_1LB1LC_0RA1RF_1RA---` | no | no | no | 10^177.4 | 10,000,000,000 sweeps | 10^141.1 |
@@ -136,7 +136,7 @@ Ordered by how much further DeepMind says it got. On the first 3 that is more th
 | `1RB0LE_1RC---_0RD0RE_1LE0RB_0LA0LF_0RC0LD` | no | no | no | 10^25,144 | - | 10^14,556 |
 | `1RB0LE_1RC1RF_1RD0RA_1LE0RC_1LC0LD_0RD---` | no | no | no | 10^2,573 | - | 10^55.7 |
 | `1RB0LF_0LC1LB_0RD1LA_1RE0RA_---1RD_1RC1LF` | no | no | no | 10^41.0 | - | 10^23.8 |
-| `1RB0LF_1LC1RF_---1LD_0LE0LB_0RA0LA_0RA1RB` | no | no | no | 10^986.0 | - | 10^273.5 |
+| `1RB0LF_1LC1RF_---1LD_0LE0LB_0RA0LA_0RA1RB` | no | no | no | 10^1,966 | - | 10^273.5 |
 | `1RB0RA_1RC1RD_1LD1LB_0RF1LE_1LE0LC_---1RA` | no | no | no | 10^17.1 | - | 10^11.3 |
 | `1RB0RC_1LC0LD_1RA0LB_1LE0RA_1LB1LF_0LC---` | no | no | no | 10^2,602 | 6,000 rounds | 10^90.3 |
 | `1RB0RC_1LC0RB_1RE1LD_0LB0LF_---0RA_1LB1LD` | no | no | no | 10^13.0 | 406,479 turns | not given |
