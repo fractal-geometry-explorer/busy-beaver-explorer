@@ -237,6 +237,12 @@ table halts on 249 of them. So a halt during a visit was seen only after a level
 without that happening (`nest43.py run`, two seconds), with at least 5.3 times the triples used in every visit; the first 1,500 stages of each agree
 with `ladder.py`.
 
+**No halt in 10^103,000 steps, for all three machines** (27 December 2026, `lean/NestFast.lean`; `lean/NestLong.lean`, `NestLong1.lean`, `NestLong2.lean`).
+`fast` takes a whole row of trips through a block at once (`row`: q triples take 9q 1s from a block and put 12q on the next, for every junction).
+The steps are not counted: a block of n 1s next to the head cannot be written in fewer than about n steps (`main_steps`), and the main block
+gets longer than 10^103,000 cells. No level runs out on the way. Compiled evaluation (`native_decide`, about three minutes a machine,
+`lean/check_nest_long.sh`); the kernel alone checks 10^235 steps for this machine. This is a bounded run and does not show that no level ever runs out.
+
 **What is still open.** That no level ever runs out, which is a question about remainders under a 4/3 map. The same structure holds for the 3/2 table of
 `1RB1LC_1LA0RD_0LB1LF_1RE1LC_1LC0RB_0LA---`.
 

@@ -10,9 +10,9 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 24 December 2026.",
+ "asof": "Status as of 27 December 2026.",
  "verdict": [
-  "<b>The question is open.</b> The run is understood at the level of passes: the tape is a run of 1s with a few 0s; one 0 (the marker) moves right by 4 cells per bounce while the right end moves by 1, so a marker that starts g cells from the end catches it after about g/3 bounces and the pass ends with the tape g/3 cells wider. New markers start near the left end, so the width is multiplied by about 4/3 per pass (checked for the 21 passes to 1.6&middot;10<sup>10</sup> steps). Which marker comes next is decided by a short prefix at the left end and by residues of the width mod 3; whether that Collatz-like process ever lines up to halt is not known."
+  "<b>The question is open.</b> Lean proves that the machine does not halt in its first 10<sup>103,000</sup> steps. The run is understood at the level of passes: the tape is a run of 1s with a few 0s; one 0 (the marker) moves right by 4 cells per bounce while the right end moves by 1, so a marker that starts g cells from the end catches it after about g/3 bounces and the pass ends with the tape g/3 cells wider. New markers start near the left end, so the width is multiplied by about 4/3 per pass (checked for the 21 passes to 1.6&middot;10<sup>10</sup> steps). Which marker comes next is decided by a short prefix at the left end and by residues of the width mod 3; whether that Collatz-like process ever lines up to halt is not known."
  ],
  "halting_odds": {
   "asof": "24 December 2026",
@@ -137,6 +137,18 @@
    "where": "<code>rule_ok</code>, <code>not_halts_blank_rules</code>, <code>holdouts/1RB1RF_1RC0LD_1LB1RA_1RE1LE_0RC0LB_0RB---/lean/Nest.lean</code> and <code>Rungs.lean</code>"
   },
   {
+   "level": "kernel",
+   "title": "No halt in the first 10<sup>235</sup> steps",
+   "text": "The same run of the stack of counters, 20,001 moves, evaluated by Lean's kernel.",
+   "where": "<code>no_halt_kernel</code>, <code>lean/NestFast.lean</code>"
+  },
+  {
+   "level": "native",
+   "title": "No halt in the first 10<sup>103,000</sup> steps (stack of counters)",
+   "text": "The proved rules of the stack, with whole rows of trips through a block taken at once (9,000,027 moves), are followed until the main block is longer than 10<sup>103,000</sup> cells. A block of n 1s takes about n steps or more to write, so the machine makes that many steps without a halt. No level runs out of triples on the way. Evaluated by compiled code (about three minutes). It says nothing about later steps.",
+   "where": "<code>no_halt_long</code>, <code>holdouts/1RB1RF_1RC0LD_1LB1RA_1RE1LE_0RC0LB_0RB---/lean/NestLong.lean</code>, <code>NestFast.lean</code>"
+  },
+  {
    "level": "open",
    "title": "Does it halt from blank tape?",
    "text": "Open. The table is a stack of 4/3 counters whose rules are proved in Lean for all lengths, and by <code>not_halts_blank_rules</code> the machine never halts unless some level runs out of triples <code>010</code> where one is needed (or the main block is shorter than 12). That condition held at the 30,000 stages computed. Whether it holds for ever is a question about how long the remainders mod 3 of a 4/3 map can avoid a run-out, of the same kind as the Antihydra problem; no method is known. (Updated 27 December 2026; the end-of-regime rule asked for here earlier was extracted on 24 December as the ladder map.)",
@@ -152,6 +164,7 @@
  "check": [
   ". /etc/profile.d/lean.sh      # after scripts/setup-lean.sh",
   "holdouts/1RB1RF_1RC0LD_1LB1RA_1RE1LE_0RC0LB_0RB---/lean/check.sh",
+  "holdouts/1RB1RF_1RC0LD_1LB1RA_1RE1LE_0RC0LB_0RB---/lean/check_nest_long.sh NestLong.lean      # 10^103,000 steps, about three minutes",
   "gcc -O2 -o triage tools/c/triage.c && ./triage 1RB1RF_1RC0LD_1LB1RA_1RE1LE_0RC0LB_0RB--- 1000000000",
   "python3 holdouts/1RB1RF_1RC0LD_1LB1RA_1RE1LE_0RC0LB_0RB---/py/rules.py | diff - holdouts/1RB1RF_1RC0LD_1LB1RA_1RE1LE_0RC0LB_0RB---/lean/Rules.lean   # the rules file is current",
   "gcc -O2 -o passes holdouts/1RB1RF_1RC0LD_1LB1RA_1RE1LE_0RC0LB_0RB---/c/passes.c && ./passes 20000000000",
@@ -161,6 +174,11 @@
  "explainer": {
   "lede": "Nobody knows. This machine keeps a run of 1s with a few 0s in it. One 0, the marker, creeps to the right end of the tape while the head bounces between it and the end; each time it arrives the tape is about a third wider, and a few cells at the left end decide where the next marker starts. That is a Collatz-like map, and whether it ever leads to the one halting pattern is open.",
   "facts": [
+   {
+    "level": "native",
+    "value": "10<sup>103,000</sup> steps",
+    "text": "No halt, proved in Lean by following the machine's stack of 4/3 counters."
+   },
    {
     "level": "trusted",
     "value": "1.23&middot;10<sup>35,914</sup> steps",
@@ -282,7 +300,7 @@
    }
   ]
  },
- "summary": "A single 0 (a marker) zig-zags between itself and the right end of a run of 1s until it catches the end; each such pass makes the tape about 4/3 times wider, and a short prefix at the left end records the residues: a Collatz-like 4/3 map. Deepest run so far: no halt in 3.64&middot;10<sup>112,456</sup> steps (region-memo accelerator).",
+ "summary": "A single 0 (a marker) zig-zags between itself and the right end of a run of 1s until it catches the end; each such pass makes the tape about 4/3 times wider, and a short prefix at the left end records the residues: a Collatz-like 4/3 map. Deepest run so far: no halt in 3.64&middot;10<sup>112,456</sup> steps (region-memo accelerator). Proved in Lean: no halt in 10^103000 steps.",
  "family": "zig-zag marker, 4/3 Collatz-like growth",
  "decision": "open"
 }
