@@ -83,12 +83,12 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB0LE_0LC0RF_1LD1LC_1RA0RD_0LA1LA_1RD---</p>
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. The head sweeps across the whole tape, which holds runs of one to three 1s with short gaps and no visible repeating word. This page lists what has been established about it, sorted by what each result rests on.</p>
-    <p class="asof">25 December 2026</p>
+    <p class="asof">27 December 2026</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
-      <p><b>The question is open.</b> Lean proves the exact way a halt would happen (<code>D&gt;0 0 1 1</code>, D moving right) and that the other way in is harmless; the C simulator finds no halt in the first 10<sup>11</sup> steps, and a calculation modulo 2 finds none in the first 9&middot;10<sup>18</sup>. No closed set of left halves can exclude it, because some signals make the left half halt; whether the actual signal ever does is not known.</p>
+      <p><b>The question is open.</b> Lean proves the exact way a halt would happen (<code>D&gt;0 0 1 1</code>, D moving right) and that the other way in is harmless; there is no halt in the first 10<sup>17</sup> steps (Lean, compiled evaluation), and a C++ calculation modulo 2 finds none in the first 9&middot;10<sup>18</sup>. No closed set of left halves can exclude it, because some signals make the left half halt; whether the actual signal ever does is not known.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -156,6 +156,16 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>cleft</code>, <code>derase</code>, <code>aleft11</code>, <code>aleft10</code>, <code>eleft</code>, <code>lean/Rules.lean</code></p>
       </div>
       <div class="card">
+        <h3>Many levels at once, modulo 2</h3>
+        <p>A level of the left half passes on a running sum modulo 2 of the signal it receives. Lean proves this for 2<sup>k</sup> levels at once and proves a program that follows the front with it. A signal of n bits that is answered in the normal way is at least 8n&sup2; steps without a halt.</p>
+        <p class="where"><code>peel</code>, <code>run_ok</code>, <code>good_runs</code>, <code>lean/Stream.lean</code>, <code>lean/Blocks.lean</code></p>
+      </div>
+      <div class="card">
+        <h3>No halt in the first 4&middot;10<sup>8</sup> steps</h3>
+        <p>That program over 4,096 levels, evaluated by Lean's kernel.</p>
+        <p class="where"><code>runs_kernel</code>, <code>lean/StreamRun.lean</code></p>
+      </div>
+      <div class="card">
         <h3>No halt in the first 10,000 steps</h3>
         <p>The list simulator of the shared library, proved to agree with the machine's semantics, runs 10,000 steps from blank tape without a halt, evaluated by Lean's kernel.</p>
         <p class="where"><code>blank_runs_kernel</code>, <code>lean/Blank.lean</code></p>
@@ -164,14 +174,14 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
     <div class="cards">
       <div class="card">
+        <h3>No halt in the first 10<sup>17</sup> steps</h3>
+        <p>The same program over 2<sup>26</sup> levels, evaluated by compiled code (11 minutes).</p>
+        <p class="where"><code>runs_long</code>, <code>lean/StreamLong.lean</code> (<code>lean/check_long.sh</code>)</p>
+      </div>
+      <div class="card">
         <h3>No halt in the first 10<sup>7</sup> steps</h3>
         <p>The same run, evaluated by compiled code.</p>
         <p class="where"><code>blank_runs_native</code>, <code>lean/Blank.lean</code></p>
-      </div>
-      <div class="card">
-        <h3>No halt in the first 10<sup>10</sup> steps</h3>
-        <p>A run on blocks of 8 cells that takes the block behind the head along and crosses equal blocks in one move. Every move comes from a table that Lean checks, and the theorem that such a run stands for the machine's own steps holds for any machine. Evaluated by compiled code. It says nothing about later steps.</p>
-        <p class="where"><code>tools/lean/far/Runs.lean</code>, <code>tools/lean/TM/CarryRun.lean</code></p>
       </div>
     </div>
     <h3><span class="tag t-comp">trusted</span> Computed, not proved</h3>
@@ -242,6 +252,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <h2 id="h-check">Check it yourself</h2>
     <pre><code>. /etc/profile.d/lean.sh      # after scripts/setup-lean.sh
 holdouts/1RB0LE_0LC0RF_1LD1LC_1RA0RD_0LA1LA_1RD---/lean/check.sh
+holdouts/1RB0LE_0LC0RF_1LD1LC_1RA0RD_0LA1LA_1RD---/lean/check_long.sh      # 10^17 steps, 11 minutes
 gcc -O2 -o triage tools/c/triage.c &amp;&amp; ./triage 1RB0LE_0LC0RF_1LD1LC_1RA0RD_0LA1LA_1RD--- 1000000000
 python3 holdouts/1RB0LE_0LC0RF_1LD1LC_1RA0RD_0LA1LA_1RD---/py/route.py        # rewrites lean/Route.lean</code></pre>
   </section>

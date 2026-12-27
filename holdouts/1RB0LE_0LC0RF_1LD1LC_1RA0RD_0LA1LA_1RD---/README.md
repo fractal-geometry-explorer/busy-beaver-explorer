@@ -119,6 +119,24 @@ So `trip`, `Level.lean` and `Source.lean` reduce the question, in Lean, to the l
 The front of 60 to 300 cells at the left end is what is left. No closed set of fronts can do it, because some signals
 make the left half halt (see above). A proof has to use the actual signal.
 
+### Many levels at once, proved (27 December 2026)
+
+`lean/Stream.lean` proves the calculation modulo 2, so the long run no longer rests on a C++ program.
+
+- **Any left tape** (`lean/Blocks.lean`, written by `py/gen_blocks.py`). The left half is a list of blocks of four cells. Tables give one crossing of a block for every state, side and content, and `go`
+  follows the head until it leaves the left half (`go_ok`).
+- **One level** (`peel`). `Good n s L` says that the left tape L answers the first n bits of the signal s as a settled level does. A block `0001`, `1011` or `1001` in front can be taken off:
+  L with the block is good for s if the tape behind it is good for the running sum of s.
+- **2^k levels** (`Lag`, `run_ok`). J = 2^k levels turn s into s' with s'(i) = s(T + i) + s'(i - J), where T counts the bits used up. `run` goes down by halves: the first J levels only need about 3 J bits,
+  and all later bits follow from this rule by shifts and exclusive ors of binary numbers.
+- **Steps** (`good_runs`). n good bits are at least 8 n² steps, because each one costs a trip over the counter (`round` in `lean/Source.lean`, at least 16 n + 60 steps).
+
+A block may look settled and still be hit by an odd answer later. The program takes a block off when a few blocks in a row look settled, does a stretch again with more of them when that was too early, and
+is careful at the end of long stretches. No proof is needed for this choice: a wrong one makes `run` fail, it cannot make it lie.
+
+**Results.** No halt in 4·10^8 steps by the kernel alone (`lean/StreamRun.lean`, 4,096 levels). **No halt in 10^17 steps** with `native_decide` (`lean/StreamLong.lean`, 2^26 levels). Lean had 10^7 steps
+before. The C++ program above has gone further (800,000,000 levels). The machine stays open.
+
 ## Open, and next steps
 
 Open. Next: the D0 contexts are very lopsided (`0 1 0` in 79% of cases), which suggests a local invariant around
@@ -141,6 +159,9 @@ invariant of the left half cannot work, because some signals make it halt. What 
 | `c/trfreq.c` | how often each transition is used |
 | `lean/Source.lean` | the right part sends bit 1 forever; never halts if a left-tape property survives every bit (kernel) |
 | `lean/Level.lean`, `py/gen_level.py` | the settled block rule of the left half (kernel) and its generator |
+| `lean/Blocks.lean`, `py/gen_blocks.py` | the left half in blocks of four cells (kernel) and its generator |
+| `lean/Stream.lean`, `lean/StreamRun.lean` | the signal modulo 2, 2^k levels at once; 4·10^8 steps (kernel) |
+| `lean/StreamLong.lean`, `lean/check_long.sh` | 10^17 steps (`native_decide`, not in `check.sh`) |
 | `c/autonomy.c` | adds blocks to the counter at one trip and compares the left half at later trips |
 | `c/ctx.c` | counts the tape windows around the head each time a given state reads a given symbol |
 
@@ -163,6 +184,8 @@ of: A with 0 under the head, 1 right, 1 two right.
 
 ```sh
 . /etc/profile.d/lean.sh && holdouts/1RB0LE_0LC0RF_1LD1LC_1RA0RD_0LA1LA_1RD---/lean/check.sh
+holdouts/1RB0LE_0LC0RF_1LD1LC_1RA0RD_0LA1LA_1RD---/lean/check_long.sh      # 10^17 steps, 11 minutes
+python3 holdouts/1RB0LE_0LC0RF_1LD1LC_1RA0RD_0LA1LA_1RD---/py/gen_blocks.py | diff - holdouts/1RB0LE_0LC0RF_1LD1LC_1RA0RD_0LA1LA_1RD---/lean/Blocks.lean
 cd holdouts/1RB0LE_0LC0RF_1LD1LC_1RA0RD_0LA1LA_1RD---/c
 gcc -O2 -o longrun longrun.c && ./longrun 1RB0LE_0LC0RF_1LD1LC_1RA0RD_0LA1LA_1RD--- 100000000000      # about 20 minutes
 gcc -O2 -o runhist runhist.c && ./runhist 1RB0LE_0LC0RF_1LD1LC_1RA0RD_0LA1LA_1RD--- 10000000000
