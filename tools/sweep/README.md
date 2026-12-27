@@ -43,6 +43,10 @@ exceptions because the orbits never take those values (none in the first 20,000 
 them, so the equivalences need no assumption. Correction to the fit: in base 3 a power of 3 halts only when
 v + r ≡ 1 (mod 3) (for r = 1, when 3 | v), and otherwise the sequence goes on.
 
+Long runs of all five are proved in Lean from one shared file (`tools/lean/TM/DigitRun.lean`: many terms at once, by halving
+on the last digits): no halt in the first 2^1,000,000,000 - 4 steps for the first four and 2^330,000,000 - 4 for the last
+(`lean/FarLong.lean` in each folder, `native_decide`).
+
 **Same map, different start.** 1RB1LC_1RC0LD_1LA0RB_1LB1LE_1RF0LA_---0RE is the map of
 1RB1RE_1LC0RA_1RD0LB_1LB1RC_1LF0RD_---0LE under N = 2n + 2 (checked for every n < 200,000), started at n = 10
 instead of n = 1. The two orbits share no value in their first 5,000 steps, so this is one question about one map

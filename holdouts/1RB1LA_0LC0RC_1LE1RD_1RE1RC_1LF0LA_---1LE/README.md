@@ -90,6 +90,20 @@ and a power of two halts (`G_pow2`). `halts_iff_doucette`: the machine halts fro
 ([`1RB1LA_1LC0RE_1LF1LD_0RB0LA_1RC1RE_---0LD`](../1RB1LA_1LC0RE_1LF1LD_0RB0LA_1RC1RE_---0LD/README.md)); the five
 machines of this family are listed in [`tools/sweep/README.md`](../../tools/sweep/README.md).
 
+## A long proved run (27 December 2026)
+
+**Proved in Lean (`native_decide`): no halt in the first 2^1,000,000,000 - 4 steps**, more than 10^301,029,995
+(`no_halt_far_long`, `lean/FarLong.lean`, `lean/check_far.sh`, 17 minutes). At least 2.4·10^9 terms of the sequence were passed.
+
+A step `D` to `D + a + v` reads only the last v + 1 digits of D, and q^(v+1) b more in D are (q^(v+1) + α) b more in the next
+term. So a run of terms on the last digits holds for every number with these digits, and long runs are put together by
+halving (`tools/lean/TM/DigitRun.lean`, shared by the five machines of this family). A term D is a tape about D cells
+wide, which takes at least D - 4 steps to write (`run_of_term`, `lean/Far.lean`). `no_halt_far` does the same for
+2^2,000,000 - 4 steps in a few seconds, in `check.sh`.
+
+The method is that of `tools/doucette/djump.py`, which had followed the sequence for 10^9 terms without a proof. The bound does not
+bring a decision nearer: the chance of a halt was already negligible, and nothing found excludes a later power of two.
+
 ## Pages
 
 - [`pages/holdouts/1RB1LA_0LC0RC_1LE1RD_1RE1RC_1LF0LA_---1LE/explainer.html`](../../pages/holdouts/1RB1LA_0LC0RC_1LE1RD_1RE1RC_1LF0LA_---1LE/explainer.html)

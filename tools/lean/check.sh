@@ -154,6 +154,9 @@ build "$HERE" TM/DfaPairExit.lean
 # TM.DfaPairRuns (no long run of 1s before an exit) is imported directly too.
 echo "== tools/lean/TM/DfaPairRuns.lean"
 build "$HERE" TM/DfaPairRuns.lean
+# TM.DigitRun (sequences steered by their last digits, many terms at once) is imported directly too.
+echo "== tools/lean/TM/DigitRun.lean"
+build "$HERE" TM/DigitRun.lean
 # TM.Signal (the crossings of one cut follow an eventually periodic word) is imported directly too.
 echo "== tools/lean/TM/Signal.lean"
 build "$HERE" TM/Signal.lean

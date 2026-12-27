@@ -177,6 +177,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>The accelerated simulator of <code>tools/lean/TM/RSim.lean</code>, in which every move is proved (runs of a word, crossing rules checked by a run of the machine, and jumps over many periods, each checked by running one period symbolically with the counts as linear forms), runs from blank tape past 10<sup>24,900</sup> steps without a halt. The theorem is <code>run_ok</code>: if the run accounts for N steps, the machine makes N steps from blank tape. Evaluated by <code>native_decide</code> with compiled code loaded (<code>lean/check_big.sh</code>). This is a bounded run and says nothing about later steps.</p>
         <p class="where"><code>rsim_long</code>, <code>lean/RSimLong.lean</code> (<code>lean/check_big.sh</code>)</p>
       </div>
+      <div class="card">
+        <h3>No halt in the first 2<sup>1,000,000,000</sup> &minus; 4 steps (more than 10<sup>301,029,995</sup>)</h3>
+        <p>At least 2.4&middot;10<sup>9</sup> terms of the sequence were followed by compiled code, many at once: a step reads only the last digits of a term, so a run on the last digits holds for every number with these digits, and long runs are put together by halving. The method is proved in Lean; the evaluation uses <code>native_decide</code> (18 minutes). A term D is a tape about D cells wide, which takes at least D &minus; 4 steps to write.</p>
+        <p class="where"><code>no_halt_far_long</code>, <code>lean/FarLong.lean</code>, <code>lean/check_far.sh</code>; <code>tools/lean/TM/DigitRun.lean</code></p>
+      </div>
     </div>
     <h3><span class="tag t-comp">trusted</span> Computed, not proved</h3>
     <div class="cards">
@@ -239,7 +244,8 @@ gcc -O2 -o triage tools/c/triage.c &amp;&amp; ./triage 1RB0RF_1RC1RF_1LD0LE_---1
 gcc -O2 -o passmap holdouts/1RB0RF_1RC1RF_1LD0LE_---1LC_1RA1LE_1LC1RB/c/passmap.c &amp;&amp; ./passmap 1 3000 | python3 holdouts/1RB0RF_1RC1RF_1LD0LE_---1LC_1RA1LE_1LC1RB/py/orbit.py --check
 python3 holdouts/1RB0RF_1RC1RF_1LD0LE_---1LC_1RA1LE_1LC1RB/py/study.py 200000
 pip install gmpy2 &amp;&amp; python3 tools/doucette/djump.py M14 100000000 | head -5
-holdouts/1RB0RF_1RC1RF_1LD0LE_---1LC_1RA1LE_1LC1RB/lean/check_big.sh</code></pre>
+holdouts/1RB0RF_1RC1RF_1LD0LE_---1LC_1RA1LE_1LC1RB/lean/check_big.sh
+holdouts/1RB0RF_1RC1RF_1LD0LE_---1LC_1RA1LE_1LC1RB/lean/check_far.sh      # 18 minutes</code></pre>
   </section>
   <footer>
     <p>Built by <code>tools/pages/build_status.py</code> from <code>holdouts/1RB0RF_1RC1RF_1LD0LE_---1LC_1RA1LE_1LC1RB/status.json</code>; edit that file and rebuild rather than editing this page.</p>

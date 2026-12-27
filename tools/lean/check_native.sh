@@ -40,6 +40,7 @@ cc() {  # cc SRC_DIR FILE NAME
     gzip -c "$NAT/$3.o" > "$c.tmp.$$" && mv -f "$c.tmp.$$" "$c" || rm -f "$c.tmp.$$"
   fi
 }
+if (cd "$DIR" && grep -q "^import TM.DigitRun" $MODS); then cc "$HERE" TM/DigitRun.lean TM_DigitRun; fi
 for f in Basic Fin CTL ListFrame Sync Insert Shield Resync Rounds RLE MapOrbit RSim MacroRules Tame MacroRun PdsExit DfaPair; do cc "$HERE" "TM/$f.lean" "TM_$f"; done
 cc "$HERE" TM.lean TM_all
 if (cd "$DIR" && grep -q "^import TM.PairBlocks" $MODS); then cc "$HERE" TM/PairBlocks.lean TM_PairBlocks; fi

@@ -98,6 +98,13 @@
    "hand": true
   },
   {
+   "level": "native",
+   "title": "No halt in the first 2<sup>1,000,000,000</sup> &minus; 4 steps (more than 10<sup>301,029,995</sup>)",
+   "text": "At least 10<sup>9</sup> terms of the sequence were followed by compiled code, many at once: a step reads only the last digits of a term, so a run on the last digits holds for every number with these digits, and long runs are put together by halving. The method is proved in Lean; the evaluation uses <code>native_decide</code> (8 minutes). A term D is a tape about D cells wide, which takes at least D &minus; 4 steps to write.",
+   "where": "<code>no_halt_far_long</code>, <code>lean/FarLong.lean</code>, <code>lean/check_far.sh</code>; <code>tools/lean/TM/DigitRun.lean</code>",
+   "hand": true
+  },
+  {
    "level": "trusted",
    "title": "No halt in the first 10<sup>334,355</sup> steps (accelerated run, DeepMind's reduction)",
    "text": "DeepMind's reduction of this machine (google-deepmind/cryptids, Lean; our plain copy is <code>outside/dm_map.lean</code>), compiled and run by <code>tools/outside/run_maps.py</code> from its start, makes 1,179,647 macro steps without a halt, in 200 seconds. The largest number in its state then has 334,358 digits. The tape is as wide as that number up to a factor of 100 (compared in the first 120 states), and the head has visited every written cell, so that is more than 10<sup>334,355</sup> machine steps. The copy is tested, not proved: its first 11 tapes occur, in order, in the direct run. It says nothing about later steps.",
@@ -147,11 +154,17 @@
   "gcc -O2 -o verify c/verify.c && ./verify 30000000000 | tail -3",
   "gcc -O2 -o doucette c/doucette.c && ./doucette 3000000 500000",
   "pip install gmpy2 && python3 tools/doucette/djump.py SN 100000000 | head -5",
-  "holdouts/1RB1LA_1LC0RE_1LF1LD_0RB0LA_1RC1RE_---0LD/lean/check_long.sh      # about 7 minutes"
+  "holdouts/1RB1LA_1LC0RE_1LF1LD_0RB0LA_1RC1RE_---0LD/lean/check_long.sh      # about 7 minutes",
+  "holdouts/1RB1LA_1LC0RE_1LF1LD_0RB0LA_1RC1RE_---0LD/lean/check_far.sh      # 8 minutes"
  ],
  "explainer": {
   "lede": "Space Needle is one of the community's cryptids: whether it halts is equivalent to whether a simple sequence of numbers, 6, 10, 17, 41, 101, 251, 626, ..., ever reaches a power of two. This page shows how the machine computes that sequence, and what is proved about it.",
   "facts": [
+   {
+    "level": "native",
+    "value": "2<sup>1,000,000,000</sup> steps",
+    "text": "No halt, proved in Lean by following at least 10<sup>9</sup> terms of the sequence, many at once, with compiled code."
+   },
    {
     "level": "trusted",
     "value": "10<sup>334,355</sup> steps",
@@ -161,11 +174,6 @@
     "level": "kernel",
     "value": "Halts &hArr; 2<sup>n</sup>",
     "text": "Lean: halts from blank tape iff Doucette's sequence hits a power of two."
-   },
-   {
-    "level": "native",
-    "value": "2<sup>938,000</sup> steps",
-    "text": "No halt, proved in Lean from the first 10<sup>6</sup> terms: each term is a tape that wide, and writing it takes that many steps."
    },
    {
     "level": "native",
