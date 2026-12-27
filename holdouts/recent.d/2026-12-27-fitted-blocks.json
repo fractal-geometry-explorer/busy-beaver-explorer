@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "structure",
+ "title": "Blocks have to fit together before a halt",
+ "text": "For 1RB0LE_1RC0RF_0RD0RB_1RE0RC_1LA0LA_1RA--- Lean now proves that whenever the head runs over j pairs of cells and the machine halts later, the head must get about 2j/7 untouched pairs further. So every long block needs a long fitted row behind it. The complete lists of left parts now go up to gaps of 30,000 zeros (35,853,324 words): none halts, and at each of the 5,079 places where a stretch of blocks sends the head back the next block stops it. The machine is still open.",
+ "rests": "Lean kernel; the lists are computed",
+ "machines": [
+  "1RB0LE_1RC0RF_0RD0RB_1RE0RC_1LA0LA_1RA---"
+ ]
+}
