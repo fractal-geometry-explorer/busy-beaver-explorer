@@ -428,8 +428,47 @@ row (`Edge`): `halt_needs_twin`. `twin1` to `twin4` are the four visits, `twin2_
 **Three defects at one place** are not covered by the table. By section 7 the four visits are needed there as well, but other visits can come between them. On 30,000 random short tapes the core halted from 2,877
 in which the four visits all came during the run; in 2,865 they were four heads in a row, in 12 something else came between.
 
+## 11. Can the four heads come? Yes, from four ordinary defects next to the pair (27 December 2026)
+
+By section 10 a halt needs four heads in a row in the turning phase at the pair `00 1 00`. Is there something in the row left of the pair that never lets this happen?
+
+**No.** This row sends the four heads by itself. From the pair leftwards: `0000`, `00`, `00`, `0000`, with 3, 3, 3 and 5 cells of ground in front of them, or any multiple of 4 more
+in each gap. The head never passes the last of the four, so it does not matter what stands further left, nor what stands behind the pair.
+
+**In Lean, kernel only** (`lean/Local.lean`): `four_send_four` for gaps of any length and any rows on both sides; `nine_halt_from_senders`: each of the nine machines halts from there.
+The shortest such word found has 36 cells (`010000101010010100101000010110010010`, the head on cell 28 in the state of `a`).
+
+**Fewer than four defects need heads from outside** (`py/senders.py`, an exact search of all rows with gaps mod 4, for defects that stand far apart; a program, not Lean):
+
+| defects left of the pair | rows | what must still come in from further left, at the least |
+|---|---|---|
+| 0 | 4 | 4 heads, the phase changing 3 times in a row |
+| 1 | 24 | 5 heads, with a change of phase |
+| 2 | 144 | 4 heads, with a change of phase |
+| 3 | 864 | 2 heads, or 3 heads that are all in one phase |
+| 4 | 5,184 | nothing, for 8 of the rows |
+
+So no law about the order of the heads that come from the left end of the tape can exclude a halt, however regular that order is.
+
+**The machines' own tapes send them too.** `c/plant.cpp` runs each of the nine to 10^8 steps, puts the pair at 4,000 random places in each part of its tape, clean ground behind it, and follows the
+head from there:
+
+| place | pairs that get all four heads, mean of the nine | machines in which that happens |
+|---|---|---|
+| left third | 0.04% | 5 |
+| middle third | 3.6% | 2 (16% in each) |
+| right third | 0.47% | 8 |
+| last 5% (where the pairs arise) | 0.31% | 6 |
+
+Each of the nine has such places, and each of these halts was repeated with the plain table. (For `1RB---_1RC1RB_1LD0RB_1LE0LD_0LF0LC_1LA1RA` 36% of the pairs in the last 5% stayed undecided: the head left the tape or took over 2·10^8 steps.) Pairs a few cells apart see the same defects, so the percentages rest on fewer places than pairs.
+
+**What is left.** Nothing that stands on the tapes at 10^8 steps protects the machines; only where and when a pair arises does. A pair that arises by itself is safer than a planted one: a planted
+pair in the last 5% that gets the first head goes on to a halt in about 1 case in 160, in section 8 it was about 1 in 10,000. Why is open. A proof that one of the nine runs on forever would have to
+find the reason there. All nine stay open, and the odds of section 8 stay as they are.
+
 ## Files
 
+* `lean/Local.lean`, `py/senders.py`, `c/plant.cpp`, `c/nine.txt`: section 11.
 * `lean/Touching.lean`, `py/touching.py`: section 10.
 * `lean/Defects.lean`, `lean/Ground.lean`, `lean/Rhythms.lean`, `lean/Deep.lean`, `py/deep.py`, `lean/check_deep.sh`: section 9.
 * `c/cascade.c`: plain simulator with three outputs (defect lists per sweep, depth per sweep, wall entries).

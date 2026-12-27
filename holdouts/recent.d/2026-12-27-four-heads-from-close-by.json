@@ -1,0 +1,19 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "lean",
+ "title": "Nine machines: the four heads of a halt can come from close by",
+ "text": "In the nine open machines with one core a halt needs four heads in a row that turn back at one pair of defects. Four single defects next to the pair can send all four, whatever stands further away: each machine halts from such a tape. A pair planted in the machines' own tapes at 10^8 steps also halts at some places, in each of the nine. So nothing in the rules or on those tapes forbids a halt; what counts is where a pair arises. All nine stay open.",
+ "rests": "Lean kernel for the row that halts; planted pairs and the count of defects by program",
+ "machines": [
+  "1RB0LF_1RC0RB_0RD0RA_1RE1LE_1RF---_1LA1LF",
+  "1RB1RA_1LC0RA_1LD0LC_0LE0LB_1LF1RF_1LA---",
+  "1RB0RA_1RC0RF_1RD1LE_1RE---_1LF1LE_1RA0LE",
+  "1RB1LC_1RC---_1LD1LC_1RE0LC_1RF0RE_1RA0RD",
+  "1RB1LD_1LC---_1RE0LD_1LC1LD_1RF0RE_1RA0RC",
+  "1RB0RD_1RC1LE_1LD---_1RF0LE_1LD1LE_1RA0RF",
+  "1RB---_1RC1RB_1LD0RB_1LE0LD_0LF0LC_1LA1RA",
+  "1RB0LF_1RC0RB_0RD0RA_1RE0LD_1LF---_1LA1LF",
+  "1RB0RA_1RC0RF_0RD1LE_0LE---_1LF1LE_1RA0LC"
+ ]
+}
