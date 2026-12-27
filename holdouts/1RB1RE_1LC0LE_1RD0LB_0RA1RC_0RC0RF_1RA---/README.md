@@ -25,9 +25,15 @@ settled instead:
   without halting: 200,500,042 cases, none halts (`c/excursion_tree.c`, a complete case tree by direct simulation).
   So the epoch map has no halting case whose outcome is decided by 60 cells of context; a halt would need the head
   to go further left than that in one excursion and then meet something no shorter context produces.
+* **There is a halting excursion.** With 10,784 suitable cells to its left, the machine started in state A on blank tape
+  halts after 6,884,155 steps (`py/halting_left.py`, a plain simulation). So "it never halts, whatever stands to the
+  left" is false, and a proof has to use which left tapes the run from blank tape builds. See "A left tape that halts".
+* **A description of the left tapes alone will probably not give a proof.** With a suitable counter every word seems to be
+  reachable, the halting one too, so a proof would have to follow the actual value of the counter. Checked by replaying
+  cases, not proved. See "Which left tapes the run builds".
 * Every rule found continues without halting, and the accelerated simulation runs 8,000 epochs (about 10^8021 steps)
   from blank tape without a halt.
-* Why a proof is still missing: the natural invariant is "any tape to the left, A at the right end", and its
+* Why a proof is still missing: the natural invariant, "any tape to the left, A at the right end", is false, and
   excursions go arbitrarily deep (through chains of runs of 2 and units); the configurations inside an excursion
   tie the tape left of the head to the tape right of it over unbounded distances, and no finite-automaton
   certificate of the kinds tried captures that (see "Certificate searches that fail").
@@ -145,7 +151,7 @@ what is on the left at that moment.
 
 An excursion starts from `w A>` (any word w, blank from the head on) and ends at the next configuration of that
 form; the run from blank tape is a sequence of excursions, so **if no word w has a halting excursion, the machine
-never halts**. `c/excursion_tree.c` builds the complete case tree by plain simulation: the cells left of the start
+never halts** (since 27 December 2026 a halting word is known, see below). `c/excursion_tree.c` builds the complete case tree by plain simulation: the cells left of the start
 are unknown and a cell is fixed, both ways, only when the head first reads it.
 
     N (cells that may be read)   excursions that end   halting   not decided within N cells
@@ -220,7 +226,7 @@ it, and what happens to those does not depend on N. With a block `d >= 4` after 
     2, 0, d      ->  1, d-2       N+4        5, 7, 5, d   ->  7, 7, d-2    N+6        1, 1, 3, d   ->  d-2          N+9
 
 The only halts in this range start from C into a cell 0 with `4, 0, 0, 0, d` behind the first block, so with three empty
-blocks in a row. All reached tapes seen keep empty blocks apart. So the question is whether a trip can ever lead there.
+blocks in a row. Longer lists can halt in another way, see "A left tape that halts" below.
 
 **What a closed set has to say.** Because `E` into 0 puts a new block `N-2` in front, a list is safe only if N is large
 enough for the blocks behind it, and that need passes from block to block. In direct runs an empty block came only
@@ -237,8 +243,85 @@ right tape reduced to a learned automaton and the left tape kept as an exact sta
   agreed with a direct run). The smallest automata that keep all reached tapes and drop all exceptions
   found so far had 13 states at first and 60 to 130 after nearly 300 exact checks, with one or two new exceptions each time.
 
-So there is still no closed set, and the growth suggests that no small automaton is one. An induction over the
-block list, with the need as a number instead of a state, looks more promising.
+None closed, and none can: with an arbitrary left tape a halt is reached.
+
+### A left tape that halts
+
+The cells of the left tape are read once each, so a chain of trips with chosen cells is the same thing as a left tape.
+`py/halting_left.txt` holds the 10,784 cells of a chain that ends in a halt; `py/halting_left.py` starts the machine in
+state A on a 0 with these cells to its left and blank tape elsewhere, and simulates it. It halts after 6,884,155 steps,
+and A never stands on blank tape at the right end in between, so this is one excursion.
+
+How the chain was built (each trip was simulated; `w` stands for the last blocks of a list, `7^k` for k blocks of 7):
+
+* A block c can be put in front of a reached list once its first block can be c + 2 (the trip from E into a 0). Lists
+  have a *need*, the least first block they were found with. With a need of at most 3 any block may follow.
+* Behind a long run of 7 only two moves were seen to act:
+
+      5, 7^k, 5, c, w  ->  7^(k+1), c-2, w          5, 7^k, 2, d, w  ->  7^k, 3, d-1, w
+
+  Each further 7 in front lowers the need (for example 23, 17, 10, 8, 3), so after a few more blocks of 7 the list can be
+  used freely. In this way lists that need a very large first block, or are not reached at all, on their own turn up
+  behind enough blocks of 7.
+* The first move gives `7^k, 2, 0, 3` with need 3 from k = 8 on, then `7^k, 5, 2, 0, 3` from k = 23 on, and then
+  `7^k, 0, 0, 3` from k = 26 on: two empty blocks together. Adding a 5 in front of a list makes the number of 7s needed
+  about three times as large.
+* From `5, 7^k, 5, 0, 0, 3` the first move has no block to take 2 from. Two marks end up side by side (`... 1 1 ...`),
+  which no list of blocks has. With two more blocks of 5 in front, the next trip that reaches this place halts. The last
+  list has 716 blocks of 7.
+
+So no halt needs three empty blocks in a row, as the short lists suggested, and random or exhaustive tests with short
+lists could not see this halt. It also explains why every description of the reached lists kept growing: how many blocks
+of 7 a list needs in front of it has no small bound. Whether a tape
+like this can stand in front of the machine's own counter is the next question.
+
+### Which left tapes the run builds
+
+*(`py/left_words.py`, about ten seconds: every step named here is replayed on the plain machine. The general pattern is
+read off from these cases and is not proved in Lean.)*
+
+At the start of each epoch the tape is `P 1^x A>` with a huge counter x and a short word P in front. The next word depends
+only on P and on the remainder `r = (x - 2) mod 3`, and the next counter is
+
+    x'  =  10 q + 4 + c(P, r)        with  x = 3 q + r + 2
+
+So the left tapes of the run are the words P that some sequence of remainders builds, each with a counter behind it. Write
+P as a stack of levels (n, m), each standing for `1^n 0 (10)^m`. Then
+
+* r = 0 takes one unit from the top level, or removes the level when it has none;
+* r = 1 lets the counter swallow the top level, and the level below changes by at most one move;
+* r = 2 turns a top level (n, m) with n >= 3 into (n-3, m+7). A top level (2, m) or (0, m) is rebuilt as (2m-6, 6) or
+  (2m+5, 6), and the level below makes the move of r = 2 or loses one unit. Levels (2, m) in a row pass this on
+  downwards, and at the bottom a new level (4, 6) appears. (If the level below was itself rebuilt, it is 2m-10 in place of
+  2m-6. Small m behave differently.)
+
+**No short word halts.** With every sequence of remainders allowed, 5,689 words can be reached through words of at most 40
+cells, and none halts with any of the three remainders.
+
+**The halting tape fits in front of the counter.** Without its 9 cells next to the head, `halting_left.txt` is a word of
+10,773 cells, with 2,519 levels. With 50, 100 or 301 units behind it and r = 2 the machine halts.
+
+**Every word seems to be reachable, this one included.** `before()` gives, for any stack, a stack one epoch earlier. Going
+back again and again, a level collects units and gains three 1s for every 7, so it meets (n, 6) for every third n, odd and
+even in turn. These are the shapes in which a level can have been rebuilt just now, and then the level below makes its step
+back. A bottom level (n, 6) with n even comes from (1, (n-6)/2), which shrinks it by a factor of about 3/14 each time, down
+to (4, 6), which comes from nothing. So every level disappears in the end. Replayed in full: all 156 words of one level with
+n, m <= 12 (at most 37 epochs), a word of two levels (789 epochs) and one of three (22,453 epochs). The number of epochs
+grows by a factor of about 30 with each level, so for the halting word only single steps were tested: 20 steps back from
+it, and 1,000 steps back from random stacks of up to 13 levels, all right.
+
+**What this means for a proof.** Since 10 and 3 have no common factor, the remainders of the next L epochs run through all
+3^L sequences, once each, as x runs through the residues mod 3^L. So every sequence of remainders has a starting counter
+(the program finds one of 377 digits for the word of two levels and follows it there). If the pattern above holds in
+general, then
+
+* the machine halts from `1^x A>` on otherwise blank tape for some x, although that x is far too large to write down;
+* **no set of left tapes, however it is described, can carry a proof if it allows any large counter behind each word.**
+  Knowing the counter modulo a fixed number M does not help either: x can be moved by multiples of M until the later
+  remainders are the ones wanted, and remainder 1 repeated leads from any word back to the empty one.
+
+What keeps the run from blank tape away from the halting word is then only the actual value of its counter, as in a
+Collatz-like problem. In random runs the words stay short, and nothing suggests that the run ever halts.
 
 ## Certificate searches that fail
 
@@ -275,11 +358,11 @@ an active run of 2 whose left neighbour is a run of 2 (`2 u^p 2`) recurses furth
 second-level counter can grow without bound (a breadth-first closure of the prefixes with all three residues allowed
 does not terminate), so a proof cannot just enumerate prefixes. Two ways forward:
 
-* **All words.** Prove that no word has a halting excursion. The case tree above is the finite part; what is
-  missing is an induction for the chains of runs of 2 and units (the head's walk through `(2 | u)*` is a walk of B
-  over pairs in which the alignment shifts by one cell at each run of 2), with block lengths as parameters.
+* **A set of words** seems to be ruled out, unless it says more about the counter than its value modulo a fixed number: with a
+  suitable counter every word, the halting one included, seems to be reachable ("Which left tapes the run builds").
 * **Only the reachable prefixes.** Show that the residues needed to grow the prefix never occur; this is a
-  Collatz-like question about a mod 3 for a number multiplied by about 10/3 each epoch, and looks harder.
+  Collatz-like question about a mod 3 for a number multiplied by about 10/3 each epoch. After the above it is the only
+  one of the two left.
 
 Heuristically the machine never halts.
 
@@ -302,6 +385,8 @@ python3 $M/py/far.py 6                          # no last-k-cells FAR certificat
 g++ -O2 -std=c++17 -o /tmp/edge_words $M/c/edge_words.cpp && /tmp/edge_words 52 22 /tmp/edge_set.txt   # half a minute, 1 GB
 cmp /tmp/edge_set.txt $M/c/edge_set.txt
 python3 $M/py/block_moves.py                    # trips as moves on block lists, a few seconds
+python3 $M/py/halting_left.py                   # the left tape that halts, a second
+python3 $M/py/left_words.py                     # which left tapes can be reached, ten seconds
 g++ -O2 -std=c++17 -o /tmp/edge_set $M/c/edge_set.cpp && /tmp/edge_set $M/c/edge_set.txt all 58    # half a minute
 ```
 

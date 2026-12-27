@@ -67,7 +67,14 @@ part. So neither machine can halt before one of the three comes up. The events c
 one table: neither machine halts if every 0 that state C of [`1RB1LD_1RC0LA_0RD1RB_1RE0RF_0LA1LE_---0RA`](../1RB1LD_1RC0LA_0RD1RB_1RE0RF_0LA1LE_---0RA/README.md)'s table reads is the start of `000` or `0110`
 (`neither_halts`). **In the real runs an event does come up**, the third one, after 5,062,417 moves of that table's proved engine, at a tape of
 about 2<sup>602</sup> cells. Up to there the two machines share one run; from there they can part, so their questions stay
-two questions. The same holds for two more pairs of machines with these two tables; see
+two questions.
+
+**How long both run (Lean).** [`Fast.lean`](../1RB1LD_1RC0LA_0RD1RB_1RE0RF_0LA1LE_---0RA/lean/Fast.lean) is a faster macro engine for that table, proved for every tape: a rule costs the same for every
+block length, and calls to the far end skip the blocks between. Run on a copy of the table that halts at an event
+([`CalmMachine.lean`](../1RB1LD_1RC0LA_0RD1RB_1RE0RF_0LA1LE_---0RA/lean/CalmMachine.lean), [`CalmPair.lean`](../1RB1LD_1RC0LA_0RD1RB_1RE0RF_0LA1LE_---0RA/lean/CalmPair.lean)), it gets to the event itself, and with that this machine **does not halt in its first 10<sup>180</sup> steps**
+(`CalmLong.secondK`, `native_decide`).
+
+The same holds for two more pairs of machines with these two tables; see
 [EQUIVALENCES.md](../EQUIVALENCES.md#two-tables-in-step-three-pairs-of-open-machines-27-december-2026).
 
 ## Pages

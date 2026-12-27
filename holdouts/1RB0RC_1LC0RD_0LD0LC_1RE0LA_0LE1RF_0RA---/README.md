@@ -162,6 +162,25 @@ of each other, a question about the gaps' base-5 arithmetic for all time.
 What is left for a proof is the arithmetic of the counter: which walls meet when a gap between them closes, and
 that every merger word the run makes is one of those the theorems cover.
 
+## A proved round map: no halt in the first 1.6·10^122 steps (Lean, 27 December 2026)
+
+The gap rules above are now a checked round map. `lean/Rounds.lean` writes a sample tape as words and gaps and makes one
+sweep (`step1`, proved by `step1_sound`) for every case the run meets: the standard moves, bounces at merged words, the
+three overflow shapes, the single `0` wall, the turn right after an overflow, and the merged wall `10010100` that a
+sweep crosses like two blocks (the gaps on both sides join). `lean/Jump.lean` adds whole cycles at once. A move `JR`
+lists the wall states after it, the change of the first run and of each gap, the least value each gap must have before
+it, and a lower bound on its steps; `Sound` says what that means for every tape after the moved walls. The moves are
+`Pj` (a sweep that bounces at the first wall not in state 3, then the whole cycle of the walls below it) and `F m` (the
+whole cycle of the lowest `m` walls, from all in state 4 to all in state 3), built as `F (m+1) = F m; Pj 4; Pj 0; Pj 1;
+Pj 2` and proved sound by induction on `m` from the single-sweep moves. The checker `drive` takes the largest whole
+cycle of leading walls in state 4 that fits, else a `Pj` move that fits, else one sweep `step1`.
+
+`lean/Bound.lean` runs the checker from the sample point at step 5,477 for 539,178 moves (`native_decide`, checked
+by `lean/check_long.sh`: about 2 minutes, 20 seconds of it the run) and proves `runs_bound : ∃ c, steps (16 · 10^121) init = some c`: the machine runs at least
+1.6·10^122 steps from the blank tape without halting. These moves cover the first 1,008 rounds. `py/jumpcheck.py` is
+the same checker in Python; it agrees with the log of `py/accel.py` at every one of the 1,008 rounds and with the
+Lean run's step count.
+
 ## Notes for later
 
 A non-halting proof looks within reach but is more than a day of work: describe the configurations at the sample points as walls and gaps (gaps as exact small values or a symbolic n + k), prove the sweep, carry, merger and edge rules for every combination that can occur (the merger runs of `py/collisions.py` are the start), and show the set is closed. A closed-tape-language search over macro tokens (blocks and walls instead of cells) is the other route; windows of cells (n-gram CPS up to 40) are not enough.
@@ -190,11 +209,13 @@ tie the two halting questions. All pairs of this kind: [`two-starts`](../two-sta
 
 ```sh
 . /etc/profile.d/lean.sh && holdouts/1RB0RC_1LC0RD_0LD0LC_1RE0LA_0LE1RF_0RA---/lean/check.sh
+holdouts/1RB0RC_1LC0RD_0LD0LC_1RE0LA_0LE1RF_0RA---/lean/check_long.sh   # Bound.lean, native_decide, about 2 minutes
 python3 holdouts/1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_0RD---/py/walls.py 1RB0RC_1LC0RD_0LD0LC_1RE0LA_0LE1RF_0RA--- 1000000000
 python3 holdouts/1RB0RC_1LC0RD_0LD0LC_1RE0LA_0LE1RF_0RA---/py/wallrun.py check 3e8   # about 2 s
 python3 holdouts/1RB0RC_1LC0RD_0LD0LC_1RE0LA_0LE1RF_0RA---/py/wallrun.py run 300      # about 4 minutes
 python3 holdouts/1RB0RC_1LC0RD_0LD0LC_1RE0LA_0LE1RF_0RA---/py/bounces.py 10000000000  # 35 s
 gcc -O2 -o /tmp/cov holdouts/1RB0RC_1LC0RD_0LD0LC_1RE0LA_0LE1RF_0RA---/c/cov.c && /tmp/cov 100000000000 5477  # 6 minutes
+python3 holdouts/1RB0RC_1LC0RD_0LD0LC_1RE0LA_0LE1RF_0RA---/py/jumpcheck.py 1008   # the checker of lean/Bound.lean, 15 s
 ```
 
 <!-- related machines: written by holdouts/related.py -->

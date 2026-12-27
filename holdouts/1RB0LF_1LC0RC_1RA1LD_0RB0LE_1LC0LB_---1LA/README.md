@@ -309,9 +309,19 @@ a stretch the first and third digit are two spacings apart, so they cannot run o
 
 After a merge of the second kind it also came back to 4608 in the one position tried. How the digits it leaves depend on the digits used up is not worked out.
 
-**Why this matters.** The run looks like a list of timers with a steady rule and rules for merges. A program on that list could follow the whole tape, births included, and a
-proof could work on it instead of on the digits. Still missing: the rule for the second kind of merge, merges that come before the right end has settled (some lives in the table are short, for example 39.50),
-and exact integers in place of rounded lives.
+**The whole tape as a list of timers** (`py/timers.py`). The program starts from the exact state at 4.79·10^63 steps and follows all digits, births included. Steady stretches are done in
+closed form. At a merge only the digits nearby and the end of the tape are run exactly; about 150 digits with huge runs stand for each long stretch between them, and what happens to
+them is applied to the whole stretch.
+
+- *Check.* The full tape was run alongside through the first ten merges, both kinds included (17,776 cycles). All 1,305 digits agree: the lives to within 10^-12, and all last bits that the program claims to know.
+- *A second period.* From cycle 19,148 to 53,052 the merges repeat every **8,476 cycles**. Each round has five merges and adds the same block of 596 digits, whose lives go up by 8,476 from
+  block to block. This continues until a digit left from before that time runs out. The program finds such periods itself and can do many rounds at once.
+- *One merge of the second kind can slow everything behind it.* In the one that ended at cycle 10,672 the digits behind it moved up nine places, so their lives became 4^9 times longer.
+- *How far.* 43 merges, to cycle 76,515, with 5,438 digits, in about 45 minutes. At the next merge the unknown bits decide (two of three small tapes differ), so from there on the program would only follow a possible tape.
+
+The run does not go beyond the 5.6·10^24 cycles of the left end alone, because new digits near the right end live only about 3,900 cycles, so merges there keep coming and each takes about a minute.
+Its use is the structure: a period of 14 cycles inside a period of 8,476 cycles. A proof could state each period as one rule. Still missing: the last bits of a digit depend on remainders mod 3
+as well as on powers of 2, so exact rules must keep both, and the rounds that follow an older digit running out are not classified.
 
 **Rough odds.** If the gap c − 16a at the left end were spread evenly, each further merge at n cycles would hit 11 with chance about 1/(64n), so about 10^-26 is left after 5.6·10^24 cycles.
 

@@ -8,7 +8,7 @@
 //
 //   g++ -O2 -o round_map round_map.cpp -lgmpxx -lgmp
 //   ./round_map real SECONDS "6 3" 35 [ROUNDS [PRINT]]   the real run (its first checkpoint with n >= 30 is "6 3", n = 35, step 14,664)
-//   ./round_map rand SEED SECONDS                        n drawn at random every round
+//   ./round_map rand SEED SECONDS                        n mod 4 as the round before leaves it, the rest of n drawn at random
 //   ./round_map check SEED SECONDS                       compares rounds with a direct simulation of the full tape
 #include <bits/stdc++.h>
 #include <gmpxx.h>
@@ -41,7 +41,7 @@ int main(int c,char**v){for(int i=0;i<6;i++)for(int b=0;b<2;b++){const char*s=M+
  auto t0=clock();auto Tm=[&]{return (clock()-t0)/1e6;};string mode=v[1];map<int,ll> er;
  if(mode=="check"){mt19937_64 g(atoi(v[2]));double TL=atof(v[3]);Z z{{3,1}};ll ok=0,bad=0,ext=0;while(Tm()<TL){ll len=0;bool lg=false;for(auto&i:z){len+=(i.x+1)*i.c;lg|=i.c>=24||i.x>=44;}if(len>900){z={{3,1}};continue;}ll nn=80+len+g()%400;Z d;ll dn=0;Z a=z;int e=sim(z,nn,d,dn);mpz_class n((long)nn);int e2=round1(a,n);if(e==e2&&(e||(a==d&&n==(long)dn)))ok++,ext+=lg;else{bad++;printf("MISMATCH %s n=%lld\n",str(z).c_str(),nn);}z=d;if(e)z={{3,1}};}printf("direct simulation agrees in %lld rounds (%lld with a long block in the zone), disagrees in %lld\n",ok,ext,bad);return 0;}
  
- if(mode=="rand"){mt19937_64 g(atoi(v[2]));double TL=atof(v[3]);Z z{{3,1}};ll R=0;map<int,ll> ni;ll mxe=0;while(Tm()<TL){mpz_class n((unsigned long)((g()>>34)+(1<<28)));Z old=z;string w;int e=round1(z,n,&w);R++;if(e==1){printf("HALT after %lld rounds: zone %s n mod 512 = %ld\n",R,str(old).c_str(),n.get_si()%512);fflush(stdout);er[1]++;z={{3,1}};}else if(e){if(er[e]++<5)printf("err %d %s zone %s\n",e,w.c_str(),str(old).substr(0,200).c_str());z={{3,1}};}int k=0;for(auto&i:z)if(i.x!=2)k+=i.c,mxe=max(mxe,i.x);else mxe=max(mxe,i.c);ni[k]++;}
+ if(mode=="rand"){mt19937_64 g(atoi(v[2]));double TL=atof(v[3]);Z z{{3,1}};ll R=0;map<int,ll> ni;ll mxe=0;ll c=3;/* n mod 4 is fixed by the round before, the rest is random */while(Tm()<TL){mpz_class n((unsigned long)(((g()>>34)+(1<<28))/4*4+c));Z old=z;string w;int e=round1(z,n,&w);R++;c=e?3:mpz_class(n%4).get_si();if(e==1){printf("HALT after %lld rounds: zone %s n mod 512 = %ld\n",R,str(old).c_str(),n.get_si()%512);fflush(stdout);er[1]++;z={{3,1}};}else if(e){if(er[e]++<5)printf("err %d %s zone %s\n",e,w.c_str(),str(old).substr(0,200).c_str());z={{3,1}};}int k=0;for(auto&i:z)if(i.x!=2)k+=i.c,mxe=max(mxe,i.x);else mxe=max(mxe,i.c);ni[k]++;}
   printf("rounds %lld hits %lld miss %lld cache %zu maxmod %lld biggest %lld |",R,hits,miss,cache.size(),maxm,mxe);for(auto&x:er)printf(" e%d:%lld",x.first,x.second);printf(" | non-2:");for(auto&x:ni)printf(" %d:%.2g",x.first,x.second/(double)R);puts("");}
  else{Z z{{3,1}};/* start given as runs then n */double TL=atof(v[2]);z.clear();{stringstream s(v[3]);string t;while(s>>t){size_t p=t.find('^');z.push_back({atoll(t.c_str()),p==string::npos?1:atoll(t.c_str()+p+1)});}}mpz_class n(v[4]);ll lim=c>5?atoll(v[5]):1ll<<60,pr=c>6?atoll(v[6]):0;ll R=0;while(Tm()<TL&&R<lim){if(R<pr){gmp_printf("%lld: %s n=%Zd\n",R,str(z).c_str(),n.get_mpz_t());}string w;int e=round1(z,n,&w);if(e){printf("%s at round %lld zone %s\n %s\n",e==1?"*** HALT ***":"stop",R,str(z).substr(0,300).c_str(),w.c_str());break;}R++;}
   printf("rounds %lld bits of n %zu hits %lld miss %lld maxmod %lld zone %s %.0fs\n",R,mpz_sizeinbase(n.get_mpz_t(),2),hits,miss,maxm,str(z).substr(0,200).c_str(),Tm());}}

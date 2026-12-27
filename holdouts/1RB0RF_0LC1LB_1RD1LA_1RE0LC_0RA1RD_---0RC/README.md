@@ -68,8 +68,30 @@ part. So neither machine can halt before one of the three comes up. The events c
 one table: neither machine halts if every 0 that state C of [`1RB1LD_1RC0LA_0RD1RB_1RE0RF_0LA1LE_---0RA`](../1RB1LD_1RC0LA_0RD1RB_1RE0RF_0LA1LE_---0RA/README.md)'s table reads is the start of `000` or `0110`
 (`neither_halts`). **In the real runs an event does come up**, the third one, after 5,062,417 moves of that table's proved engine, at a tape of
 about 2<sup>602</sup> cells. Up to there the two machines share one run; from there they can part, so their questions stay
-two questions. The same holds for two more pairs of machines with these two tables; see
+two questions.
+
+**How long both run (Lean).** [`Fast.lean`](../1RB1LD_1RC0LA_0RD1RB_1RE0RF_0LA1LE_---0RA/lean/Fast.lean) is a faster macro engine for that table, proved for every tape: a rule costs the same for every
+block length, and calls to the far end skip the blocks between. Run on a copy of the table that halts at an event
+([`CalmMachine.lean`](../1RB1LD_1RC0LA_0RD1RB_1RE0RF_0LA1LE_---0RA/lean/CalmMachine.lean), [`CalmPair.lean`](../1RB1LD_1RC0LA_0RD1RB_1RE0RF_0LA1LE_---0RA/lean/CalmPair.lean)), it gets to the event itself, and with that this machine **does not halt in its first 10<sup>181</sup> steps**
+(`CalmLong.firstK`, `native_decide`). The engine for the table itself goes on: 150,000,000 rules, a tape of 2<sup>2150</sup> cells, so **no halt in
+the first 10<sup>647</sup> steps** (`FastLong.longK`, `native_decide`).
+
+The same holds for two more pairs of machines with these two tables; see
 [EQUIVALENCES.md](../EQUIVALENCES.md#two-tables-in-step-three-pairs-of-open-machines-27-december-2026).
+
+## Past 10^408 steps with the proved engine (27 December 2026)
+
+The same engine, run by a resumable compiled program (`lean/BigRunCk.lean` and `lean/bigrunck.sh` in the folder of
+`1RB1LD_1RC0LA_0RD1RB_1RE0RF_0LA1LE_---0RA`) under the longrun job
+`1RB0RF_0LC1LB_1RD1LA_1RE0LC_0RA1RD_---0RC-engine-bigrun`. It saves the engine state (the two item lists and the state) every four
+minutes and reloads it after a restart; a run stopped and resumed at 200,000 moves reaches the same tape at 300,000 moves
+(2^181 cells, 531 items) as an unbroken one. After the first chunk of 110 minutes the engine has made 29,425,705 moves from the
+empty tape in state D without stopping, and the tape is 2^1357 cells long, so **this machine does not halt in its first 10^408
+steps**. That the engine follows the machine is the kernel theorem `halts_iff_node`; that this run did not stop is a computation.
+The job goes on; moves get slower as the item lists grow (2,000 to 3,700 items now).
+
+At that point the 424 levels with more than one block have counts spread evenly mod 2, 3, 4 and 8, so the counts themselves
+show no simple congruence.
 
 ## Pages
 

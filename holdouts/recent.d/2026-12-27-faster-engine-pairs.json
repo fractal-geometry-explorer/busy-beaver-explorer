@@ -1,0 +1,16 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "bound",
+ "title": "A faster proved engine: three open machines run past 10^588 steps, and the last pair in step can part too",
+ "text": "The macro engine for one table of three open machines is now much faster and proved in Lean. It shows that 1RB0LE_0RC1RA_1RD0RF_0LE1LD_1RA1LC_---0RE does not halt in its first 10^1131 steps, and the other two not in their first 10^588 and 10^647. It also settles a hope: the last of the three pairs that run in step reaches the point where the partners can part, at a tape of about 2^1400 cells. Up to those points the partners are proved not to halt either. All six machines stay open.",
+ "rests": "checked by Lean with compiled evaluation; where the pairs can part is a computation",
+ "machines": [
+  "1RB1LD_1RC0LA_0RD1RB_1RE0RF_0LA1LE_---0RA",
+  "1RB0LE_0RC1RA_1RD0RF_0LE1LD_1RA1LC_---0RE",
+  "1RB0RF_0LC1LB_1RD1LA_1RE0LC_0RA1RD_---0RC",
+  "1RB0LC_1RC1RA_1RD0RF_0LE---_1LA1LE_0RA0RF",
+  "1RB1RE_1RC0RF_0LD---_1LE1LD_1RA0LB_0RE0RF",
+  "1RB0RF_0LC---_1LD1LC_1RE0LA_1RA1RD_0RD0RF"
+ ]
+}

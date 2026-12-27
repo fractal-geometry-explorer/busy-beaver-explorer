@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "structure",
+ "title": "1RB1LD_1RC0RB_1LA1LE_1LC0LA_1LF0RD_0LB---: the form of its lists is not enough for a proof",
+ "text": "1RB1LD_1RC0RB_1LA1LE_1LC0LA_1LF0RD_0LB--- can halt only if the one odd gap made in each stage eats its way through the whole list of gaps. A rule with seven states now says how far it gets, right in all 11,979 stages tested. A run of k gaps 5 acts only through k mod 4, and that remainder looks random. If five runs of a real list are made a little longer, the machine halts after 1,486,435 steps. So a proof has to use the exact lengths in the run from blank tape. If the remainders are random, the chance of a halt is below 1 in 10^300. The machine stays open.",
+ "rests": "computation",
+ "machines": [
+  "1RB1LD_1RC0RB_1LA1LE_1LC0LA_1LF0RD_0LB---"
+ ]
+}

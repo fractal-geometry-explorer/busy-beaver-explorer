@@ -216,6 +216,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>Measured with the exact event engine from the state at 4.79&middot;10<sup>63</sup> steps. While no digit runs out higher up, the last digits come back to the same lives (runs in units of what a digit loses per cycle) after 14 cycles, with one more digit, and leave digits evenly spaced by 14 cycles. A merge higher up is of one of two kinds, given by the run mod 4 when it ends. After the first kind, tried at 28 successive cycles, the right end always settles again, and the digits it leaves depend only on the position in the period of 14. The second kind uses up the whole left neighbour and many digits behind; its rule is not worked out.</p>
         <p class="where"><code>py/bottom.py steady</code>, <code>phases</code>, <code>kinds</code></p>
       </div>
+      <div class="card">
+        <h3>A second period of 8,476 cycles, found by following the whole tape as a list of timers</h3>
+        <p>A program follows all digits from the state at 4.79&middot;10<sup>63</sup> steps, births included; at a merge it runs only a small tape exactly. The full tape run alongside agrees with it through ten merges (17,776 cycles, 1,305 digits; lives to within 10<sup>-12</sup>). From cycle 19,148 to 53,052 the merges repeat every 8,476 cycles, and each round adds the same block of 596 digits. Measured, not proved.</p>
+        <p class="where"><code>py/timers.py check</code>, <code>run</code></p>
+      </div>
     </div>
     <h3><span class="tag t-heur">heuristic</span> Evidence only</h3>
     <div class="cards">

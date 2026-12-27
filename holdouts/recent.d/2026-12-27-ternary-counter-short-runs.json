@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "structure",
+ "title": "Short runs that keep their distance",
+ "text": "In the real run of this ternary counter, each time an inner run got shorter than 8 cells, no other inner run that short was less than 4 places away. This was checked for 1.34 billion trips. Tapes that keep this rule, with longer lengths known only mod 4, gave no halt in a search with up to 17 runs. If both hold for ever, the machine never halts. Neither is proved.",
+ "rests": "heuristic",
+ "machines": [
+  "1RB0RA_1LC0RE_0LD0LB_1LA1LF_1RA0LF_1LC---"
+ ]
+}

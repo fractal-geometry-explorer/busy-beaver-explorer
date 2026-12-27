@@ -633,6 +633,44 @@ python3 py/listmap.py                              # the overflow laws against t
 . /etc/profile.d/lean.sh && lean/check.sh       # ALL CHECKED
 ```
 
+## A whole cycle in a few operations (27 December 2026)
+
+**Lean: no halt in the first 10^1264 steps, from blank tape and from blank tape in state B** (compiled code; the second run is the
+question for 1RB1LF_0RC1RC_1LD0RD_0LE0LA_1RA0LB_---1LD). By a program: 16,000 overflow cycles from blank tape without a halt, which is more than 10^4000 steps. The machine stays open.
+
+**The idea.** A cycle has about 2^V rounds, and each round is one pass (`scanF`) over the runs, up to the first odd run. The passes nest. Four
+passes over `1, 2^m, z` are one pass over `z`, and they use up one of the m runs 2 (`layer` in `lean/FastCycle.lean`, for all sizes). So d passes over a
+layer are d/4 passes over the layer behind it, and so on, until a timer runs out and two layers merge. `adv` follows this on run-length coded lists. A cycle
+then costs about as many operations as there are timers: 1,000 cycles take a second, where `c/vcycle.c` needs 45 seconds for the first 40.
+
+- `lean/FastCycle.lean` (kernel, in `check.sh`): the layer law, `jumps_reach` (a chain of jumps is a run of the machine), `no_halt_of_jumps` (a tape
+  of more than N runs needs at least 2N steps), and 150 cycles from each start by the kernel: 7·10^22 and 2·10^18 steps.
+- `lean/LongBound.lean` (compiled code, `check_long.sh`, 3 minutes): `long_run_A`, `long_run_B`, 10,000 cycles from each start.
+- `py/fastcycle.py check`: agrees with the list map round by round on 1,832 random overflows (168 more end in the bouncer in both). The first 30 cycles
+  from both starts agree with `c/vcycle.c`.
+- `py/fastcycle.py run 16000`: 5 minutes. The last cycles have 3,337 timers and more than 2^6672 rounds each. Round number n crosses at least n
+  pairs `110` twice, so that is more than 10^4000 steps. The run from state B was followed for 10,000 cycles (10^2500 steps).
+
+**What the run shows about a halt.** A halt needs about six neighbouring timers that run out on the last pass of the same cycle. In the 16,000
+cycles not one timer did that (no run 6). There are two regions.
+
+- *Deep timers* (large D(j) = 2·4^j) run out all the time, but after the first few hundred cycles two neighbours never come close to it
+  together. When two neighbours run out in one cycle, one of them is still about D(j) or more passes away from the last one (`py/fastcycle.py near`), and
+  D(j) grows by a factor of about 1.3 per cycle.
+- *The last timers* have small D(j), so the residue is hit easily, but they run out very rarely: their lifetimes are 10^6 to 10^10 cycles by now. In
+  400,000 cycles of two slightly changed copies, cut to their last 40 to 60 timers, the last 22 places had 8 run-outs in all, never two in one cycle, and one run 6.
+
+With lifetimes L of at least 10^6 to 10^7 cycles, six timers in one cycle have a chance of about 1/L^5 over the life of the timers, times the chance of six right
+residues (3·8·32·128·512·2048, about 10^11). That is below 10^-40. This is a rough heuristic. It takes the residues as random, and nothing here is a proof that
+a halt cannot happen.
+
+```sh
+cd holdouts/1RB1LE_1RC1LF_0RD1RD_1LE0RE_0LA0LB_---1LE
+python3 py/fastcycle.py check               # 3 s
+python3 py/fastcycle.py near 3000           # 10 s; run 16000: 5 minutes
+lean/check_long.sh                          # 3 minutes
+```
+
 ## Pages
 
 - [`pages/holdouts/1RB1LE_1RC1LF_0RD1RD_1LE0RE_0LA0LB_---1LE/explainer.html`](../../pages/holdouts/1RB1LE_1RC1LF_0RD1RD_1LE0RE_0LA0LB_---1LE/explainer.html)

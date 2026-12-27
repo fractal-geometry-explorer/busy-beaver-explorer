@@ -132,6 +132,12 @@
    "where": "<code>StepPairs.PairI.in_step</code>, <code>holdouts/1RB1LD_1RC0LA_0RD1RB_1RE0RF_0LA1LE_---0RA/lean/StepPairs.lean</code>"
   },
   {
+   "level": "native",
+   "title": "No halt in the first 10<sup>72</sup> steps, up to the event of the pair",
+   "text": "A copy of table H that halts at an event has a proved macro engine (<code>Fast.lean</code>), and both machines of the pair run on while the copy does (<code>CalmPair.pairI</code>). From the empty tape the copy makes 2,174,898 rules, to a tape of 2<sup>241</sup> cells, and then stops at the third event. So this machine does not halt in its first 10<sup>72</sup> steps. The run is evaluated by <code>native_decide</code> (trusts Lean's compiler).",
+   "where": "<code>CalmLong.secondI</code>, <code>holdouts/1RB1LD_1RC0LA_0RD1RB_1RE0RF_0LA1LE_---0RA/lean/CalmLong.lean</code> (<code>lean/check_long.sh</code>)"
+  },
+  {
    "level": "trusted",
    "title": "No halt in the first 10<sup>7751</sup> steps",
    "text": "The engine of that proof file, extracted to OCaml with Coq's binary numbers realized by Zarith (its full compressed state at fast step 35,227,304 equal to that of the plain extraction's run, which was checked against direct simulation through 3&times;10<sup>9</sup> steps), ran 627,839,771 fast steps from blank tape without stopping (22 November 2026). Its tape then has more than 2<sup>25751</sup> cells, each visited at least once. Every entry into raw mode (where a halt would have to happen; the engine checks each raw step for one) falls into the same few classes as in the earlier runs: D moving right with a 0 on its left, D moving left onto a 1, B moving right, or the sibling’s halting event (C reading 0 with 1 1 1 on its left), which this machine survives each time.",

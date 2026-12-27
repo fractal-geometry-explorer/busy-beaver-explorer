@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "bound",
+ "title": "The two stack-of-trains holdouts: no halt in 2^163000 steps",
+ "text": "For the two holdouts with the table of 1RB---_1LC0LD_1RD0LB_0RF1RE_1RF0RA_0LE0RC, Lean already had exact rules on a stack of trains. A tape of width W takes at least W steps to write from blank tape, and the stack's width can be read off the rules, so 3,000,000 rules evaluated by native_decide prove no halt in the first 2^163000 steps (more than 10^49,067) for both. The proved bound was 10^7.",
+ "rests": "native",
+ "machines": [
+  "1RB---_1LC0LD_1RD0LB_0RF1RE_1RF0RA_0LE0RC",
+  "1RB0LF_0RC1RD_0LD0RA_1RC0RE_1RF---_1LA0LB"
+ ]
+}

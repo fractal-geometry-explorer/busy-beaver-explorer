@@ -11,9 +11,9 @@
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.",
   "Its tape is two counters side by side: at the start of every pass it reads <code>0 0 (10)^a 1^b 10</code>. A pass doubles a, paid for out of b; when b runs short the head bounces off the right end and continues, like a ball folding a strip. The pass-to-pass map on (a, b) is a Collatz-like piecewise linear map with slope 2. Lean proves the whole map, rebounds included, and proves that the machine halts if and only if the map reaches a pass start with at most one 1 in the right block."
  ],
- "asof": "Status as of 7 December 2026.",
+ "asof": "Status as of 27 December 2026.",
  "verdict": [
-  "<b>The question is open, and reduced to the map.</b> Lean proves, for all parameters, every case of the phase map (plain rounds, the end of a pass, the rebounds off the right end and the special small cases), and proves that the machine halts from blank tape <em>if and only if</em> iterating that map from the first pass start reaches <code>B&gt;0 0 (10)^a 1^c</code> with c &le; 1 (<code>halts_iff</code>). By <code>native_decide</code> the first 10<sup>8</sup> phases (about 2&middot;10<sup>7</sup> passes) do not; a Python copy of the map runs 10<sup>8</sup> passes without it.",
+  "<b>The question is open, and reduced to the map.</b> Lean proves, for all parameters, every case of the phase map (plain rounds, the end of a pass, the rebounds off the right end and the special small cases), and proves that the machine halts from blank tape <em>if and only if</em> iterating that map from the first pass start reaches <code>B&gt;0 0 (10)^a 1^c</code> with c &le; 1 (<code>halts_iff</code>). By <code>native_decide</code> the first 10<sup>8</sup> phases (about 2&middot;10<sup>7</sup> passes) do not; a Python copy of the map runs 10<sup>8</sup> passes without it. Counting the steps of the phase map, Lean proves no halt in the first 10<sup>27</sup> steps (<code>no_halt_long</code>, <code>native_decide</code>).",
   "<b>Where a halt can come from, exactly.</b> Lean (<code>halts_iff_start</code>, <code>lean/Odd.lean</code>) sharpens this: the machine halts from blank tape if and only if some pass start is <code>B&gt;0 0 1^h</code> with h = 2<sup>t+3</sup> &minus; 2t &minus; 5 (3, 9, 23, 53, 115, 241, 495, 1005, &hellip;). The parity of c changes only at rare end cases, every entry into odd c is such a pass start <code>B&gt;0 0 1^c<sub>0</sub></code>, and from there the run is a pure doubling chain that reaches c = 1 exactly when c<sub>0</sub> is in the family. In 10<sup>11</sup> phases there are 23 such odd starts, none in the family; the heuristic odds of a halt from here on are about 6&middot;10<sup>&minus;11</sup>.",
   "<b>Where a halt would come from.</b> From <code>B&gt;0 0 (10)^n</code> followed by blank tape the machine halts within a few steps (C and E zip right over the 10s and E reads a blank). That is the tape after a pass that ends with b = 0, which needs a coincidence of size about 1/width, and only in rare stretches where b is even.",
   "<b>Why it has not halted.</b> b is odd for long stretches (an odd b can never become 0), and the even stretches are short chains of doublings, each with a chance of order 1/width to hit 0. Iterating the map for 10<sup>8</sup> passes (tape width 2&middot;10<sup>8</sup>) gives no halt; the closest pass ended with b = 2. A proof would have to control this arithmetic coincidence, as for a Collatz-type problem."
@@ -72,6 +72,12 @@
    "title": "No halt in the first 10<sup>8</sup> phases",
    "text": "Iterating <code>next</code> from <code>PS 0 2</code>, the first 10<sup>8</sup> phases (20,000,581 pass starts) contain no <code>PS a c</code> with c &le; 1, by compiled evaluation. So a halt, if any, comes after more than 2&middot;10<sup>7</sup> passes, far beyond the 3,100 passes direct simulation reaches in 10<sup>10</sup> steps.",
    "where": "<code>no_halt_phases</code>, <code>okFor_sound</code>, <code>lean/Phases.lean</code>"
+  },
+  {
+   "level": "native",
+   "title": "No halt in the first 10<sup>27</sup> steps",
+   "text": "<code>lean/Cost.lean</code> (kernel) gives each phase of the map a lower bound for its steps: one round over a block (11)^(m+2) takes exactly 6m + 20 steps (the piece <code>pc_round</code>), so a phase of b rounds takes their exact sum (<code>q_rounds_eq</code>), and every other phase at least 0 (<code>next_cost</code>). <code>runC</code> iterates the map from PS 0 2 (4 steps from blank tape) and adds the costs; <code>runs_of_reachesT</code> turns the total into a run of the machine with that many steps and no halt. <code>no_halt_long</code> in <code>lean/Long.lean</code> checks by <code>native_decide</code> that 8&middot;10<sup>9</sup> phases total at least 10<sup>27</sup> steps (<code>lean/check_long.sh</code>, compiled code, about 25 minutes).",
+   "where": "<code>no_halt_long</code>, <code>lean/Long.lean</code>; <code>lean/Cost.lean</code>"
   },
   {
    "level": "kernel",
@@ -143,6 +149,7 @@
  "check": [
   ". /etc/profile.d/lean.sh      # after scripts/setup-lean.sh",
   "holdouts/1RB1RF_1LC1LF_0RE1LD_0LB1LD_---1RC_1RA0RD/lean/check.sh",
+  "holdouts/1RB1RF_1LC1LF_0RE1LD_0LB1LD_---1RC_1RA0RD/lean/check_long.sh    # no_halt_long, about 25 minutes",
   "gcc -O2 -o triage tools/c/triage.c && ./triage 1RB1RF_1LC1LF_0RE1LD_0LB1LD_---1RC_1RA0RD 1000000000",
   "python3 holdouts/1RB1RF_1LC1LF_0RE1LD_0LB1LD_---1RC_1RA0RD/py/passmap.py check 10000000000",
   "python3 holdouts/1RB1RF_1LC1LF_0RE1LD_0LB1LD_---1RC_1RA0RD/py/passmap.py lean 100000000",

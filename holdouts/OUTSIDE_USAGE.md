@@ -55,11 +55,11 @@ Ordered by how much further DeepMind says it got. On the first 5 that is more th
 | `1RB0RE_1LC0RA_1LA1LD_1LA---_0RF0LB_0LD1RE` (studied in [`bb6-holdout`](../bb6-holdout/README.md)) | no | no | no | 10^37.2 | - | 10^9.2 |
 | `1RB1RC_1LC0RC_0RA0LD_0LE---_0LF1LD_1LC1LE` | no | no | no | 10^41.0 | - | 10^12.9 |
 | `1RB0LD_1RC1RE_1LA0LD_1LB1LC_0RA1RF_1RA---` | no | no | no | 10^177.4 | 10,000,000,000 sweeps | 10^141.1 |
-| `1RB0LE_0RC1RA_1RD0RF_0LE1LD_1RA1LC_---0RE` | no | no | no | 10^185.0 | 10^553 cells of tape | 10^158.5 |
 | `1RB1LF_1RC0RA_0RD1RA_1RE1LA_0LA---_1RF0LD` | no | no | no | 10^1,000 | - | 10^475.6 |
 | `1RB0LA_0RC1RF_0LD1RE_1LA0RB_0RD---_1RA1RD` | no | no | no | 10^924.0 | - | 10^306.7 |
 | `1RB0LC_1LC0RB_0LE1LD_1LB1LA_0RA1LF_0LA---` | no | no | no | 10^899.0 | - | 10^277.0 |
 | `1RB0RE_0RC1RE_1RD1LE_0LE---_1RA1LF_1RF0LC` | no | no | no | 10^128.8 | 10^1199 steps | 10^397.1 |
+| `1RB0LE_0RC1RA_1RD0RF_0LE1LD_1RA1LC_---0RE` | no | no | no | 10^1,131 | - | 10^158.5 |
 | `1RB1RC_1LC1LE_1RD0RA_1LB0RA_0LD1LF_1LD---` | no | no | no | 10^16.4 | 10^1757 visits of the right end | 10^146.7 |
 | `1RB0LD_1RC0RB_1RD1RF_1LE0LD_1RB1LA_---0RE` | no | no | no | 10^2,680 | 8,900 rounds | 10^980.4 |
 | `1RB0LE_1RC0LB_1RD1RF_1RE0RB_1LA0RD_0RE---` | no | no | no | 10^1,830 | 5,692,991 sweeps | 10^76.0 |
@@ -156,9 +156,9 @@ Ordered by how much further DeepMind says it got. On the first 5 that is more th
 | `1RB1RA_1LC0RC_---0LD_0LE0RF_1RE0RA_0LF1LB` | no | no | no | 10^21.5 | - | 10^9.8 |
 | `1RB1RA_1RC0RE_0RD1LE_0LE---_1LF0LC_0RA1LC` | no | no | no | 10^14.2 | - | 10^31.7 |
 | `1RB1RA_1RC1LB_1LD0RA_1LB0LE_1LF1LD_---0LD` (studied in [`bb6-1RB1RA_1RC1LB_1LD0RA_1LB0LE`](../bb6-1RB1RA_1RC1LB_1LD0RA_1LB0LE/README.md)) | no | no | no | 10^27.0 | - | 10^10.4 |
-| `1RB1RC_1LC0RE_1LD0LB_1RA1LC_1RA0RF_---0RC` | no | no | no | 10^18.3 | 19,000 sweeps | 10^4.9 |
-| `1RB1RC_1LC0RE_1LD0LB_1RA1LC_1RA0RF_---1RE` | no | no | no | 10^18.9 | - | 10^5.2 |
-| `1RB1RC_1LC0RE_1LD0LB_1RA1LC_1RA1RF_---1RD` | no | no | no | 10^73.4 | - | 10^57.6 |
+| `1RB1RC_1LC0RE_1LD0LB_1RA1LC_1RA0RF_---0RC` | no | no | no | 10^18.3 | 400,000 sweeps | 10^4.9 |
+| `1RB1RC_1LC0RE_1LD0LB_1RA1LC_1RA0RF_---1RE` | no | no | no | 10^18.9 | 400,000 sweeps | 10^5.2 |
+| `1RB1RC_1LC0RE_1LD0LB_1RA1LC_1RA1RF_---1RD` | no | no | no | 10^73.4 | 400,000 sweeps | 10^57.6 |
 | `1RB1RD_1LC0LE_1RA0LB_1RB---_0LF0RC_0RA1LE` | no | no | no | 10^57.0 | 77,075,018,896 rounds | 10^9.2 |
 | `1RB1RE_0LC0LF_0LA0LD_1LE1LC_1RA0LB_---0RE` | no | no | no | 10^9,153 | - | 10^359.0 |
 | `1RB1RE_0LC1RF_---1LD_1LE0LD_1LA1LB_1RF0RA` | no | no | no | 10^16.0 | - | 10^11.8 |

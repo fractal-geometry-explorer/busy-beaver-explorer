@@ -234,7 +234,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
       </div>
       <div class="card">
         <h3>A bound that grows with the number of runs behind</h3>
-        <p>Let a run with c runs to its right count as long only from a bound on, and choose the long lengths anew before each trip, keeping remainders mod 4. With the bound c + 4 a halt is reachable from blank tape with 11 runs, with 1.5 c + 4 with 16 runs. With 2 c + 4 all 71,533,122 tapes with up to 15 runs are seen and none halts. This proves nothing about longer tapes, and the real tape gets more runs without end.</p>
+        <p>Let a run with c runs to its right count as long only from a bound on, and choose the long lengths anew before each trip, keeping remainders mod 4. With the bound c + 4 a halt is reachable from blank tape with 11 runs, with 1.5 c + 4 with 16 runs. With 2 c + 4 a search with up to 15 runs finds 71,533,122 tapes and no halt. This proves nothing about longer tapes, and the real tape gets more runs without end.</p>
         <p class="where"><code>c/trips.cpp</code>, <code>py/trip_check.py</code></p>
       </div>
       <div class="card">
@@ -285,6 +285,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>Describe each run of the tape by the state of a fixed 39-state automaton that has read the runs before it, and by the next three runs. Of 39,200 random tapes built only from descriptions that were seen, none halts. With one or two neighbours instead of three, 19 of 36,835 and 3 of 36,353 halt.</p>
         <p class="where"><code>c/places.cpp</code></p>
       </div>
+      <div class="card">
+        <h3>Short inner runs keep apart</h3>
+        <p>Call a run inner if at least 4 runs lie to its right and it is not the leftmost. Rule: when an inner run gets below 8 cells, no other inner run below 8 cells is less than 4 places away. A search over tapes with up to 17 runs under this rule, with longer lengths known only mod 4, finds 5,556,118 tapes and no halt (it tries many choices of lengths, not all). The real run keeps the rule for 1.34 billion trips. Neither part is proved for all time.</p>
+        <p class="where"><code>c/hunt.cpp</code>, <code>c/inner_short.cpp</code></p>
+      </div>
     </div>
     <h3><span class="tag t-open">open</span> Open</h3>
     <div class="cards">
@@ -318,7 +323,9 @@ g++ -O2 -std=c++17 -o both_sides holdouts/1RB0RA_1LC0RE_0LD0LB_1LA1LF_1RA0LF_1LC
 g++ -O2 -std=c++17 -o reach holdouts/1RB0RA_1LC0RE_0LD0LB_1LA1LF_1RA0LF_1LC---/c/reach.cpp &amp;&amp; ./reach 12 13 60000000 A way12
 python3 holdouts/1RB0RA_1LC0RE_0LD0LB_1LA1LF_1RA0LF_1LC---/py/way_check.py way12 12
 g++ -O2 -std=c++17 -o trips holdouts/1RB0RA_1LC0RE_0LD0LB_1LA1LF_1RA0LF_1LC---/c/trips.cpp &amp;&amp; ADD=100 WAY=way ./trips 1 4 11 60000000 1
-python3 holdouts/1RB0RA_1LC0RE_0LD0LB_1LA1LF_1RA0LF_1LC---/py/trip_check.py 1 4 way</code></pre>
+python3 holdouts/1RB0RA_1LC0RE_0LD0LB_1LA1LF_1RA0LF_1LC---/py/trip_check.py 1 4 way
+g++ -O2 -std=c++17 -o hunt holdouts/1RB0RA_1LC0RE_0LD0LB_1LA1LF_1RA0LF_1LC---/c/hunt.cpp &amp;&amp; ADD=100 FULL=1 DI=4 CO=4 ./hunt 0 8 15 300 1
+g++ -O2 -std=c++17 -o inner_short holdouts/1RB0RA_1LC0RE_0LD0LB_1LA1LF_1RA0LF_1LC---/c/inner_short.cpp &amp;&amp; ./inner_short 60</code></pre>
   </section>
   <footer>
     <p>Built by <code>tools/pages/build_status.py</code> from <code>holdouts/1RB0RA_1LC0RE_0LD0LB_1LA1LF_1RA0LF_1LC---/status.json</code>; edit that file and rebuild rather than editing this page.</p>

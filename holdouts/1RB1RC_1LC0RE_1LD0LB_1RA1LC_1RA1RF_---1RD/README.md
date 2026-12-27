@@ -97,10 +97,23 @@ new region (`visit_next`); coming back in state C, it reaches the visit with one
 `lean/Pairs.lean` has the pair table (`py/pairs.py`) as 48 Lean rules for any tapes on both sides: what each state
 does to `a` = 01, `b` = 11, `c` = 10, `z` = 00, entering from the left (`_l`) or from the right (`_r`).
 
+## A proved bound (27 December 2026)
+
+`lean/VisitSim.lean` (the same program for the three machines of the family, see `holdouts/1RB1RC_1LC0RE_1LD0LB_1RA1LC_1RA0RF_---0RC/README.md`) turns the visit laws into a program and proves it sound: `vstep` runs the region work of one
+visit on a finite window (the region list and `j` block pairs with a sentinel 1, j = 0..3, until the head comes back
+onto the sentinel) and applies `visit_next` or `visit_event` with the step count; `vrun` repeats it, and
+`vrun_sound` says that if the machine is at a visit at step t, it is at the visit `vrun` computes at the step it
+computes. The out and home sweeps cost nothing to compute, so a visit costs about 140 steps of region work instead
+of about 2n.
+
+- `lean/Bound.lean`: the first visit comes after 5 steps (kernel); 400,000 visits by compiled evaluation
+  (`native_decide`) give **no halt in the first 476,559,944,612 steps** (`no_halt_far`).
+
 ## Status
 
 Open (cryptid-like, but with an exact description of everything except the junk).
 
+- **Proved:** no halt in the first 476,559,944,612 steps (`native_decide`, `lean/Bound.lean`, above).
 - **Kernel:** `lean/Blank.lean` (halting configurations; no halt in 10^4 steps).
 - **native_decide:** `lean/Blank.lean` (10^7 steps); `lean/Edge.lean`: every halt from blank tape is in state F with
   blank tape from the head on (`halt_at_edge`, `halts_iff_edge`). The closure check of the certificate is by

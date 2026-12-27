@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "bound",
+ "title": "A proved round map for a drifting-wall counter",
+ "text": "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0LE1RF_0RA--- is a base-5 counter of walls in a sea of 1000 blocks. Its gap rules are now proved moves in Lean: one sweep for every case the run meets (collisions and overflows included), and whole cycles of the low walls at once, proved by induction on the number of walls. A checker of 539,178 such moves covers the first 1,008 rounds, so the machine runs at least 1.6·10^122 steps without halting. It stays open: a halt needs two collisions close together.",
+ "rests": "Lean (native_decide for the run of the checker; every move is a theorem)",
+ "machines": [
+  "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0LE1RF_0RA---"
+ ]
+}

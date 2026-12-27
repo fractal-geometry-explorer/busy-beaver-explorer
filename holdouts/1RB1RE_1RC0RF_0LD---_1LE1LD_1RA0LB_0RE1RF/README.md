@@ -101,6 +101,17 @@ there for every tape describe that table, and a halt means meeting one local pat
 followed there for 5·10<sup>9</sup> steps. See
 [that machine's section](../1RB1RA_1LC0RD_1LD1LB_1LE0LF_0RA---_0LB1LF/README.md#eleven-rules-and-what-a-halt-seems-to-need-27-december-2026).
 
+## No halt in 10<sup>13</sup> steps, in Lean (27 December 2026)
+
+`rsim_long` (`lean/RSimLong.lean`, `native_decide`): no halt in the first 10<sup>13</sup> steps from blank tape, by the
+checked accelerated simulator `tools/lean/TM/RSim.lean`, in which every move and every jump over repeated stretches is
+proved. The bound in Lean was 10<sup>7</sup> before. `rsim_1e8` (`lean/RSimBound.lean`) is a shorter run in `check.sh`. The runs of
+the tools that are not proved go further.
+
+```sh
+holdouts/1RB1RE_1RC0RF_0LD---_1LE1LD_1RA0LB_0RE1RF/lean/check_big.sh      # about 13 minutes
+```
+
 ## Pages
 
 - [`pages/holdouts/1RB1RE_1RC0RF_0LD---_1LE1LD_1RA0LB_0RE1RF/explainer.html`](../../pages/holdouts/1RB1RE_1RC0RF_0LD---_1LE1LD_1RA0LB_0RE1RF/explainer.html)

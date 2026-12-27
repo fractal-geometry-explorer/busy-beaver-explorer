@@ -282,14 +282,19 @@ tapes are the same except for one extra cell next to one of the heads. Lean prov
 heads show one of three events: the first makes one machine halt, the second the other, and after the third they can
 part. So neither machine can halt before one of the three comes up. The events can be read off
 one table: neither machine halts if every 0 that state C of [`1RB1LD_1RC0LA_0RD1RB_1RE0RF_0LA1LE_---0RA`](../1RB1LD_1RC0LA_0RD1RB_1RE0RF_0LA1LE_---0RA/README.md)'s table reads is the start of `000` or `0110`
-(`neither_halts`). No event came up in the real runs as far as they were followed: 11,000,000 moves of that table's proved engine, to a tape
-of 2<sup>874</sup> cells. So the two machines still share one run there, and a proof that no event ever comes up would settle both.
+(`neither_halts`). **In the real runs an event does come up**, the third one, at a tape of about 2<sup>1400</sup> cells
+(after 74,886,931 rules of that table's faster engine; an earlier run of 11,000,000 moves of the first engine had stopped short of it). Up to there the two machines
+share one run; from there they can part, so their questions stay two questions.
 
 **A proved bound.** [`CalmMachine.lean`](../1RB1LD_1RC0LA_0RD1RB_1RE0RF_0LA1LE_---0RA/lean/CalmMachine.lean) has a stricter copy of that table, which halts as soon as an event comes up. Every
 rule of the macro engine holds for the copy too, with the same proofs, and `CalmPair.lean` proves that both machines of the
 pair run on for as long as the copy does (the one of table W for a third as many steps). Lean's kernel runs the engine for
-20,000 moves: this machine does not halt in its first 2<sup>25</sup> steps (`CalmRun.second_lasts`, no compiled code). With compiled code
-(`native_decide`) it makes 6,000,000 moves, and this machine **does not halt in its first 10<sup>184</sup> steps** (`CalmLong.second_lasts`).
+20,000 moves: this machine does not halt in its first 2<sup>25</sup> steps (`CalmRun.second_lasts`, no compiled code).
+
+**How long both run (Lean).** [`Fast.lean`](../1RB1LD_1RC0LA_0RD1RB_1RE0RF_0LA1LE_---0RA/lean/Fast.lean) is a faster macro engine for that table, proved for every tape: a rule costs the same for every
+block length, and calls to the far end skip the blocks between. Run on a copy of the table that halts at an event
+([`CalmMachine.lean`](../1RB1LD_1RC0LA_0RD1RB_1RE0RF_0LA1LE_---0RA/lean/CalmMachine.lean), [`CalmPair.lean`](../1RB1LD_1RC0LA_0RD1RB_1RE0RF_0LA1LE_---0RA/lean/CalmPair.lean)), it gets to the event itself, and with that this machine **does not halt in its first 10<sup>420</sup> steps**
+(`CalmLong.secondJ`, `native_decide`).
 
 The same holds for two more pairs of machines with these two tables; see
 [EQUIVALENCES.md](../EQUIVALENCES.md#two-tables-in-step-three-pairs-of-open-machines-27-december-2026).
@@ -303,7 +308,7 @@ The same holds for two more pairs of machines with these two tables; see
 
 ```sh
 . /etc/profile.d/lean.sh && holdouts/1RB1RE_1RC0RF_0LD---_1LE1LD_1RA0LB_0RE0RF/lean/check.sh
-holdouts/1RB1LD_1RC0LA_0RD1RB_1RE0RF_0LA1LE_---0RA/lean/check_long.sh     # 10^184 steps, 10 minutes
+holdouts/1RB1LD_1RC0LA_0RD1RB_1RE0RF_0LA1LE_---0RA/lean/check_long.sh     # the long runs of the six machines, 15 minutes
 ```
 
 <!-- related machines: written by holdouts/related.py -->

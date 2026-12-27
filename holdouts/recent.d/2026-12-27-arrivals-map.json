@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "progress",
+ "title": "Arrivals at the right end of a pair-list machine as a map on pieces",
+ "text": "For 1RB1RE_1LC0RA_---1LD_1LA0LF_0LB0LC_1RB0LB, the step from an arrival in state E to the next one is a shift of the pieces back to the last stopper, followed by the two bulk sweeps that are already known. It agrees with the machine on 80,000 random lists, so a turn is a map on lists of pieces. What remains is a proof of the parts as rules, and a closure with the pieces cut down to classes.",
+ "rests": "heuristic tests (Python against C)",
+ "machines": [
+  "1RB1RE_1LC0RA_---1LD_1LA0LF_0LB0LC_1RB0LB"
+ ]
+}

@@ -153,6 +153,16 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>The same run, evaluated by compiled code.</p>
         <p class="where"><code>blank_runs_native</code>, <code>lean/Blank.lean</code></p>
       </div>
+      <div class="card">
+        <h3>No halt in the first 10<sup>72</sup> steps, up to the event of the pair</h3>
+        <p>A copy of table H that halts at an event has a proved macro engine (<code>Fast.lean</code>), and both machines of the pair run on while the copy does (<code>CalmPair.pairI</code>). From the empty tape the copy makes 2,174,898 rules, to a tape of 2<sup>241</sup> cells, and then stops at the third event. So this machine does not halt in its first 10<sup>72</sup> steps. The run is evaluated by <code>native_decide</code> (trusts Lean's compiler).</p>
+        <p class="where"><code>CalmLong.firstI</code>, <code>holdouts/1RB1LD_1RC0LA_0RD1RB_1RE0RF_0LA1LE_---0RA/lean/CalmLong.lean</code> (<code>lean/check_long.sh</code>)</p>
+      </div>
+      <div class="card">
+        <h3>No halt in the first 10<sup>588</sup> steps</h3>
+        <p>The faster engine for this machine's own table (<code>Fast.lean</code>, <code>run_sound</code>) makes 150,000,000 rules from the empty tape and is then on a tape of at least 2<sup>1955</sup> cells. Every cell takes at least one step. The run is evaluated by <code>native_decide</code> (trusts Lean's compiler).</p>
+        <p class="where"><code>FastLong.longI</code>, <code>holdouts/1RB1LD_1RC0LA_0RD1RB_1RE0RF_0LA1LE_---0RA/lean/FastLong.lean</code> (<code>lean/check_long.sh</code>)</p>
+      </div>
     </div>
     <h3><span class="tag t-comp">trusted</span> Computed, not proved</h3>
     <div class="cards">

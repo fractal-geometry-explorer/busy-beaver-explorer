@@ -97,5 +97,4 @@ Method and limits: [`holdouts/HALT_SHAPES.md`](../HALT_SHAPES.md).
 ## Used here
 
 - No runnable outside map, so no simulation here uses one.
-- Deepest run in our ledger: 10^185.0 steps (trusted).
-- Our own model ran deeper, a run that the ledger does not count: 10^553 cells of tape without a halt (`README.md`, computed; `tools/outside/our_depths.json`).
+- Deepest run in our ledger: 10^1,131 steps (native).

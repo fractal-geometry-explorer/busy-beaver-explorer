@@ -113,6 +113,12 @@ seen in 10^12 rules, and it is not known whether it can happen.
 A sharper form ([`lean/Gate.lean`](../1RB0RC_1LC1LA_1RD0LB_1RE1RC_1RA0RF_1RC---/lean/Gate.lean), kernel): any stop needs the head to cross two blocks 4 in a
 row with a gap 1 beside them. If that never happens, this machine never halts.
 
+## No halt in 10<sup>10</sup> steps, in Lean (27 December 2026)
+
+`longC` in [`1RB0RC_1LC1LA_1RD0LB_1RE1RC_1RA0RF_1RC---`](../1RB0RC_1LC1LA_1RD0LB_1RE1RC_1RA0RF_1RC---/README.md) (`lean/LongC.lean`, compiled evaluation) proves
+that the shared table runs 10<sup>10</sup> steps from blank tape in state C without a halt, and this machine follows that run step
+for step (`lean/Twin.lean`: `init_eq`, `steps_tw`). The bound in Lean was 10<sup>7</sup> before.
+
 <!-- related machines: written by holdouts/related.py -->
 
 ## Related machines

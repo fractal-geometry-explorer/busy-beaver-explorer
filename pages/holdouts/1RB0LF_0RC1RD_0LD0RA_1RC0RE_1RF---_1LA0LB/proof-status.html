@@ -83,12 +83,12 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB0LF_0RC1RD_0LD0RA_1RC0RE_1RF---_1LA0LB</p>
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.</p>
-    <p class="asof">Status as of 25 December 2026.</p>
+    <p class="asof">Status as of 27 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
-      <p><b>The question is open.</b> The tape is a stack of rows with markers between them, and Lean proves an exact rule for it. Lean also proves that only the last row, the one at the right end, can lead to a halt: the machine never halts unless that row has length 0, 2 or 4 when the head reads it, or the last marker <code>110100</code> is used up there. All other rows follow a fixed pattern. In 10 million reloads, more than 10<sup>756304</sup> steps, neither came close. How the last row behaves is a calculation of the Collatz kind, and nobody knows how to rule out these cases.</p>
+      <p><b>The question is open.</b> Counting the width of the tape the stack rules build, Lean proves no halt in the first 2<sup>163000</sup> steps (more than 10<sup>49,067</sup>; <code>native_decide</code>). The tape is a stack of rows with markers between them, and Lean proves an exact rule for it. Lean also proves that only the last row, the one at the right end, can lead to a halt: the machine never halts unless that row has length 0, 2 or 4 when the head reads it, or the last marker <code>110100</code> is used up there. All other rows follow a fixed pattern. In 10 million reloads, more than 10<sup>756304</sup> steps, neither came close. How the last row behaves is a calculation of the Collatz kind, and nobody knows how to rule out these cases.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -168,6 +168,16 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>The same run, evaluated by compiled code.</p>
         <p class="where"><code>blank_runs_native</code>, <code>lean/Blank.lean</code></p>
       </div>
+      <div class="card">
+        <h3>No halt in the first 2<sup>54400</sup> steps</h3>
+        <p>From blank tape a 1 in cell i takes at least i steps (<code>time_ge_l</code>: in s steps the head writes nothing beyond cell s). Every stage of the stack model has the start word at its far left end, <code>wd</code> cells from the head (<code>cfg_l_wd</code>), so a stage reached by the rules proves that many steps without a halt (<code>runs_of_rules</code>, with the renaming of states <code>ren_steps</code>). By <code>native_decide</code> 1,000,000 rules from the first stage are defined and end at a stage at least 2<sup>54400</sup> cells wide: more than 10<sup>16,375</sup> steps.</p>
+        <p class="where"><code>sister_no_halt_native</code>, <code>holdouts/1RB---_1LC0LD_1RD0LB_0RF1RE_1RF0RA_0LE0RC/lean/Width.lean</code></p>
+      </div>
+      <div class="card">
+        <h3>No halt in the first 2<sup>163000</sup> steps</h3>
+        <p>The same with 3,000,000 rules (compiled code, about a minute and 7 GB of memory): more than 10<sup>49,067</sup> steps.</p>
+        <p class="where"><code>sister_no_halt_long</code>, <code>holdouts/1RB---_1LC0LD_1RD0LB_0RF1RE_1RF0RA_0LE0RC/lean/Long2.lean</code>, <code>holdouts/1RB---_1LC0LD_1RD0LB_0RF1RE_1RF0RA_0LE0RC/lean/check_long.sh</code></p>
+      </div>
     </div>
     <h3><span class="tag t-comp">trusted</span> Computed, not proved</h3>
     <div class="cards">
@@ -242,6 +252,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <h2 id="h-check">Check it yourself</h2>
     <pre><code>. /etc/profile.d/lean.sh      # after scripts/setup-lean.sh
 holdouts/1RB0LF_0RC1RD_0LD0RA_1RC0RE_1RF---_1LA0LB/lean/check.sh
+holdouts/1RB---_1LC0LD_1RD0LB_0RF1RE_1RF0RA_0LE0RC/lean/check_long.sh    # 2^163000 steps, about two minutes, 7 GB
 python3 holdouts/1RB0LF_0RC1RD_0LD0RA_1RC0RE_1RF---_1LA0LB/py/train_map.py 20      # the exact map, both starting states
 python3 holdouts/1RB0LF_0RC1RD_0LD0RA_1RC0RE_1RF---_1LA0LB/py/gen_rules.py &gt; /tmp/Rules.lean   # regenerates lean/Rules.lean
 cd holdouts/1RB0LF_0RC1RD_0LD0RA_1RC0RE_1RF---_1LA0LB &amp;&amp; gcc -O2 -o snapR c/snapR.c &amp;&amp; ./snapR 1RB0LF_0RC1RD_0LD0RA_1RC0RE_1RF---_1LA0LB 3000000 1 C &gt; s.txt &amp;&amp; python3 py/trains.py s.txt

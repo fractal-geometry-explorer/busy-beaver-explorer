@@ -517,14 +517,60 @@ real start E run already has such a `3.3` at its third overflow. Runs on through
 do not halt.
 
 `lean/FarEnd2.lean` (kernel) repeats the invariant with the deep set `Dset2` = D + `3.3`, `2.4`, `3.6` (`3.3` forces
-the other two: `Rs 3.3 = 2.4`, `MRs 3.3 3 = 3.6`) and 18 far shapes `RF2`, the closure of `RF` and of four far parts
-seen at later overflows (`py/slot_farD.py 6 py/slot_farD2_seeds.txt --with33`, kept in `py/slot_RF2.txt`). Since 2.4,
+the other two: `Rs 3.3 = 2.4`, `MRs 3.3 3 = 3.6`) and 14 short far shapes `RF2` of at most three groups, the closure of
+the far parts of `RF`, of those seen at later overflows and of those with which the tail invariant below ends
+(`py/slot_farD.py 3 py/slot_farD2_seeds.txt --with33`, kept in `py/slot_RF2.txt`; a first version had 18 shapes of up to
+six groups). Since 2.4,
 3.3 and 3.6 also begin far shapes, the checks ask for some split of the tape into deep groups and a far shape
 (`splitOK`) instead of skipping deep groups. The near windows `R` are unchanged, a deep `2.4` is a new C-turn
 (`pass_deep2`), and as before: `inv_step2` keeps the invariant pass after pass, `inv_overflow2` gives slot 2.5 or 2.6
 at every overflow from it, `inv_iter2` chains them. The four far ends followed carry by carry enter this invariant
-(start A's fourth epoch after 5,224 of its 7,272 carries) and stay in it until they overflow. Not shown: that the
+(start A's fourth epoch after 5,224 of its 7,272 carries, checked with the first version) and stay in it until they
+overflow. Not shown: that the
 real run's excursions lead back into it.
+
+### Far ends with a repeated tail (27 December 2026)
+
+Before the far end of a later epoch settles into `lean/FarEnd2.lean`'s invariant it has the form `S (3.2 2.1)^k E`
+(nearest first), with `E` = `5.2 1.3` or `6.8 1.3`: the epoch start writes one unit `3.2 2.1` per old wall or digit it
+reads (see the next section), and the carries of the epoch eat them one at a time. `lean/FarTail.lean` (kernel) has the
+two moves: a pass that turns before the tail carries the tail along unchanged (`pass_append`), and a pass over an `S`
+that passes completely merges the first unit into `3.5` (`pass_eat`). `lean/TailInv.lean` (kernel) builds on them an
+invariant for every `k` at once: window of `R`, deep part in `Dset2`, then one of 6 tail states `(S, E)` of `RT` and
+the tail. `RT_ok` and `R_empty_okT` check by computation that every pass leads again to a tail state or, once no unit
+is left, into `FarEnd2`'s invariant (`step_tail`), and that every overflow from it has slot 2.5 or 2.6
+(`overflow_tail`); `tail_iter` chains passes through both invariants. `py/slot_tail.py` (seeds
+`py/slot_tail_seeds.txt`, the far ends of start A's fourth and start E's third and fourth epoch starts) computes `RT`
+and the far parts with which it ends. In all six predicted later epochs of the Python runs below (three after start A's
+overflow at 11,853, three after start E's at 2,210), checked at every pass, the far end is in one of the two invariants
+from pass 109 at the latest until the overflow. Not shown: that the real run reaches these invariants after each epoch
+start.
+
+### The far invariant while the old tape is read (27 December 2026)
+
+The two invariants above are stated for passes on a blank tape. Two links to the real run were missing: that the
+group list reaches them after an epoch start, and that the passes of an epoch, which read the old tape, keep them.
+
+*Entry, for the four known later epoch starts.* `fitXF` checks that a group list is, after at most 3 nearest groups,
+a deep part in `Dset2` followed by a far part of the tail invariant or of `RF2` (`fitXF_spec`). With `tIter_window`,
+`ep_fit` in `lean/TailInv.lean` (kernel) proves this for the real frames of start A after the overflows at passes
+11,853 and 94,887,320 (after 66 and 32 passes, from the first 75 and 42 old top groups) and of start E after 2,210 and
+13,988,797 (after 38 and 20 passes, from 45 and 30 groups), whatever lies deeper in the old tape.
+
+*Step, given the groups read.* `lean/OldTape.lean` (kernel) proves `xf_step`: when the groups are a nonempty deep part
+in `Dset2` and a far part of either invariant, a pass over the old tape (`spass`) either overflows at the far end
+(the deep part passes the carry and only `1.q` is left behind the far part's passing groups) or gives the groups it
+read from the old tape (`ReadNew`: `scan 2 0` after a C-turn, `scan 3 2` after an E-turn at a deep `2.1`) in front of
+again a deep part in `Dset2` and a far part of either invariant. `core_pass1` identifies the carry with the blank-tape
+pass from end 1, so `tail_far_step` and `far_step2` apply unchanged; `core_far` covers turns inside the deep part.
+
+*What is left.* The step needs the groups read to lie in `Dset2`. In the runs they do after the epoch start: in the
+known epochs A after 11,853 and E after 2,210 (23,336 and 54,644 passes on a tape cut after 300 W's), every pass from
+pass 63 (A) and 44 (E) on reads one `2.2` or nothing; the reads outside `Dset2` (such as `4.1`, `3.1`, `6.4`) all
+fall in the epoch start. But reading alone does not ensure it: in a closure over all reading phases with both scan
+types and an old tape of W's only, one combination reads `3.2` and one reads an unbounded run of W's. So a proof
+has to tie the pass type (C or E, set by the deep part) to the reading phase, as the clock episodes of
+`lean/Clock.lean` do for a body of tokens.
 
 ### Each epoch start reads only a short window of the old tape (27 December 2026)
 
@@ -587,6 +633,11 @@ applies whole sweeps symbolically, so that the run can go beyond 10^11.
   invariant with 3.3, 2.4 and 3.6 allowed deep (`inv_step2`, `inv_overflow2`, `inv_iter2`).
 - `lean/Window.lean`: the first passes of an epoch start read only a prefix of the old tape (`tIter_window`,
   `epA4_window`, `epE4_window`).
+- `lean/FarTail.lean`, `lean/TailInv.lean`, `py/slot_tail.py` (seeds `py/slot_tail_seeds.txt`): far ends with a repeated
+  tail, for every repeat count (`pass_append`, `pass_eat`, `step_tail`, `overflow_tail`, `tail_iter`), and the entry
+  of the four known later epoch starts into the far invariant (`fitXF_spec`, `ep_fit`).
+- `lean/OldTape.lean`: a pass over the old tape keeps the far invariant if the groups it reads lie in `Dset2`
+  (`core_pass1`, `core_far`, `xf_step`).
 - `py/excursion_moves.py`, `py/excursion_families.txt`, `py/excursion_lean.py`, `py/excursion_fam_lean.py`: the end-move
   catalogue and the generators of `lean/ExcursionRaw.lean` and `lean/ExcursionFam.lean`; `lean/Excursion.lean`,
   `lean/XPass.lean`: the extended pass (`xpass_sound`); `py/xpass.py`: its Python twin, checked against the macro model.

@@ -76,7 +76,7 @@ So the open step is an arithmetic invariant of the marker stack: no counter runs
 
 The table is the mirror image of 1RB1RC_1LC0RC_0RA0LD_0LE---_0LF1LD_1LC1LE, started in its state C. No decision.
 
-## Exact separator rules, and a run past 10^416 sweeps (27 December 2026)
+## Exact separator rules, and a run past 10^766 sweeps (27 December 2026)
 
 Read in a mirror, this is the table of [`1RB1RC_1LC0RC_0RA0LD_0LE---_0LF1LD_1LC1LE`](../1RB1RC_1LC0RC_0RA0LD_0LE---_0LF1LD_1LC1LE/README.md) started in its state B. That folder describes the tape as blocks
 `(10)^g` with separators between them: single `0`s that move, and walls `00` / `01`. Here are the rules for one sweep (left end to the first wall and back) as an exact map on the
@@ -92,8 +92,8 @@ list of gaps, `bounce` in `py/separators.py`:
 Trusted computation: the rules agree with the machine cell by cell on all 42,990 sweeps of the first 3·10^8 steps of both runs and on more than 5 million sweeps of random lists. The only wall
 met without a rule is `0011`, which never came up in either run (the simulator would stop there).
 
-**Deep run.** `c/wallev.cpp` goes from one collision to the next (gaps in a balanced tree, integers of up to 16,000 bits). It agrees with plain simulation at 359 checkpoints up to 3·10^10 steps. From blank tape **there is no halt in the first 10^416 sweeps**,
-so none in that many steps; the run before went to 2.66·10^23 steps. Every wall met so far was `00` or `001`. The hunt is stopped at 1.3·10^9 collisions; its last state is kept (longrun job `1RB0LB_0LC0RD_1LA1LB_0RE---_0RF1RD_1RB1RE-wall-hunt`).
+**Deep run.** `c/wallev.cpp` goes from one collision to the next (gaps in a balanced tree, integers of up to 16,000 bits). It agrees with plain simulation at 359 checkpoints up to 3·10^10 steps. From blank tape **there is no halt in the first 10^766 sweeps**,
+so none in that many steps; the run before went to 2.66·10^23 steps. Every wall met so far was `00` or `001`. The hunt is stopped at 4.1·10^9 collisions; its last state is kept (longrun job `1RB0LB_0LC0RD_1LA1LB_0RE---_0RF1RD_1RB1RE-wall-hunt2`).
 
 **Other starts halt often.** Of 120 random starting lists (1 to 8 gaps of 1 to 40, 10^7 events each) 39 halted, after 10^3 to 10^85 sweeps, every one by a `00` wall
 meeting a frozen `01` wall. Another 11,010 meetings of two `00` walls in these runs were harmless. For 12 starts with an early halt the raw machine was run cell by cell: it halted in the predicted sweep each time.

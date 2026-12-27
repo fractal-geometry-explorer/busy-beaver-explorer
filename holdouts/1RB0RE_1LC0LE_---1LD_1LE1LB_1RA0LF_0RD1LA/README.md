@@ -115,7 +115,8 @@ where it could happen.
 
 ## Notes for later
 
-- Write the phase rules (drain, build, rebuild) on the lists of `lean/Lists.lean`, where the block behind the ones can be any list.
+- With `phase` (`lean/EndTable.lean`) and `drain`/`build` (`lean/Phases.lean`) a phase is a map on lists. Next: what happens when the far block is too short
+  for all the passes, and which junk can stand at the front of X.
 - Find an invariant grammar of the level lists (the junk words J_r and the three tails) closed under the rules; with
   the edge theorem it would prove non-halting.
 
@@ -252,6 +253,62 @@ in smaller terms. The percentage of steps covered (67% above) is still the right
 
 **The twin.** `1RB1RD_1LC0RF_1LD0LB_1RE0RB_---1RA_0LA1RC` has the same table in a mirror, so the rules hold for it too; only its start is different.
 
+## No halt in 10^100000 steps, and the phases on lists (27 December 2026)
+
+**The fast run** (`lean/Fast.lean`, kernel). The lists of the section above are stored as runs `(size, count)`. When the same tape comes back
+with only its large numbers changed, the driver replaces those numbers by variables, replays the round once with the variables in place, and checks
+that it only adds a constant to each. Then it makes K rounds at once (`leap_sound`), with the exact number of machine steps in closed form. How a
+round is found is not trusted; the replay is what is proved. One such step covers every phase, so no phase rule and no table is needed.
+
+| theorem | steps without a halt | checked by |
+|---|---|---|
+| `runs_kernel` (`lean/FastRun.lean`) | 10^6 | kernel alone, 30 s |
+| `runs_native` (`lean/FastRun.lean`) | 10^120 | `native_decide`, 10 s |
+| `runs_long` (`lean/FastLong.lean`) | **10^100000** | `native_decide` with compiled code (`lean/check_big.sh`), 34 minutes |
+
+Digits grow in proportion to the rules used: 10^7 rules and jumps give 2^4278 steps, 10^8 give 2^42356. The time grows a little faster, because the
+numbers get long (1.5 minutes for 10^8, 4 minutes for 2 · 10^8, 34 minutes for 8 · 10^8). The prototype `py/fastrun.py` shows what the rounds are:
+to numbers of 2,000 binary digits, 14,287 jumps use only ten different round lengths, and three of them (16, 71 and 122 rules) make up 91%.
+The earlier run (`py/far.py`, 2^6063 steps) was a computation; this bound is a theorem.
+
+**The phases on lists** (`lean/Phases.lean`, kernel). The same phases as rules for any list behind them. A list `lev s c r` is words with separators
+`4 ... 4` of any lengths, c words at the far end, then `0 0 r`:
+
+- `pass`: one pass out and back over the whole list takes a word off its far end, and the block behind gets five 1s.
+- `visit`: three passes are one visit of the left end, **for any number of separators**: the near end gets two words, the far end loses three, and the
+  block behind grows by 15. `visit_one`: with a single block of words it loses one. `drain` and `build` repeat them.
+- `cut_ones`: coming back over words, the head cuts a block of 6(q+1) + m + 2 ones into q + 1 fives, for any lists on both sides. This is the opening of a rebuild.
+- `rounds`: each pass turns two fives into one more word and adds 5 to the block behind, for any lists on both sides.
+
+The rules `drain_c`, `build_c` and `build2_c` of `lean/Chain.lean` are the cases with no separator, `4` and `4 4`. The closings, where a rebuild or
+a build phase ends and the remainders decide, are not rewritten: they are still the tables of `lean/Rebuild.lean` and `lean/Ends.lean`.
+
+## Every ending, for any list behind (27 December 2026)
+
+The endings of a rebuild and of a build phase were tables in `lean/Rebuild.lean` and `lean/Ends.lean`, each for a few fixed tapes behind the ones. On lists
+they are one calculation (`lean/Endings.lean`, `lean/EndTable.lean`, kernel).
+
+**What stands far to the right only counts.** `Far X M` says that one pass of the head over the list `X n` leaves `X (n+1)` behind, for n < M. Every list of
+words with any separators is of this kind (`far_lev`): a pass takes a word off its far end and adds 5 to the block after it. So everything that
+decides what comes next happens on the few numbers to the left of X, and X only has to say how many passes it allows.
+
+**One evaluation is a theorem** (`ending`). `play` calculates with these few numbers. Blocks and rows whose size varies stand in it as `6(2j+3) + c`,
+`5j + c`, `6^k`, `6^(2j)`, `6^j` and `5^(2j+2)`. Every move is proved for all j and k and all X.
+
+**The table** (`rows`, 168 rows, written by `py/endings.py`): seven fronts (a rebuild, or the end of a build phase with separator `4` or `4 4` and 0, 1 or 2 words
+left), with and without a barrier `6 10` in front of X, and the twelve remainders of N mod 12. For the rebuild it gives the twelve junk words J_r known before.
+
+**Every block size at once** (`phase`): for N ≥ 72, K ≥ 4 words in front of the separator, and any X that allows N/12 + 14 passes, the visit
+
+    front 0 0 N X_0          or          front 0 0 N 6 10 X_0
+
+is followed by the visit that a row of the table gives, after at most N/12 + 14 passes over X. `phase_lev` is the case where X is a list of words with any
+separators and at least N/12 + 14 words at its far end.
+
+Compared with the older tables, the list behind no longer has to be `w^c 00`, and the `4 4` and barrier cases are treated in the same way.
+**Not covered**: N < 72, fewer than 4 words in front of the separator, a list X whose far block is too short for all the passes, and other junk than `6 10` at the
+front of X. The last two are where new small-number shapes come from, so this is not yet a closed system and says nothing about halting.
+
 ## Pages
 
 - [`pages/holdouts/1RB0RE_1LC0LE_---1LD_1LE1LB_1RA0LF_0RD1LA/explainer.html`](../../pages/holdouts/1RB0RE_1LC0LE_---1LD_1LE1LB_1RA0LF_0RD1LA/explainer.html)
@@ -261,6 +318,7 @@ in smaller terms. The percentage of steps covered (67% above) is still the right
 
 ```sh
 . /etc/profile.d/lean.sh && holdouts/1RB0RE_1LC0LE_---1LD_1LE1LB_1RA0LF_0RD1LA/lean/check.sh
+holdouts/1RB0RE_1LC0LE_---1LD_1LE1LB_1RA0LF_0RD1LA/lean/check_big.sh    # 10^100000 steps, 34 minutes
 cd holdouts/1RB0RE_1LC0LE_---1LD_1LE1LB_1RA0LF_0RD1LA/py
 python3 macro.py | diff - ../lean/Macro.lean
 g++ -O3 -o /tmp/cover ../c/cover.cpp && /tmp/cover 1000000000 20    # how much the proved rules cover, 8 s
@@ -269,6 +327,8 @@ python3 far.py 1RB0RE_1LC0LE_---1LD_1LE1LB_1RA0LF_0RD1LA 240           # the acc
 python3 visits.py 240 | python3 phases.py > /tmp/ph.txt && python3 fit.py /tmp/ph.txt   # the phase map
 python3 lists.py                                                       # the rules on lists against the machine, 3 s
 g++ -O2 -std=c++17 -o /tmp/lists ../c/lists.cpp && /tmp/lists 1e9      # the run on lists alone, 1 s
+python3 fastrun.py 2000 60                                             # the fast run in Python, 20 s
+python3 endings.py | diff - ../lean/EndTable.lean                       # the table of all endings, 1 s
 python3 ends.py                                                        # the tables of Ends.lean, 9 s
 python3 fronts.py 12                                                   # no short front breaks the prefix
 ```

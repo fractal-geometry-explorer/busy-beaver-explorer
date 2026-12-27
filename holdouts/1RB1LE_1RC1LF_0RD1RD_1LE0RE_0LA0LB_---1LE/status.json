@@ -10,21 +10,21 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "14 December 2026",
+ "asof": "27 December 2026",
  "verdict": [
-  "<b>The question is open.</b> The counter rounds, the E-chain that leads to the halting transition and the bouncer are proved in Lean for all lengths, and the machine is reduced in Lean to a map on lists of runs: it never halts if that map never reaches an overflow with an even run of 16 or more, nor a rare halting overflow with a run 12 or 14 (runs 8 to 14 proved on 14 December). That statement is a fact about the real orbit, not about block lists in general (14 December): a run 16 needs six adjacent timers whose residues mod their decrements are all at the last-pass value, and that makes lists of runs 2 and 4 halt. No timer of the real run has yet been at that residue."
+  "<b>The question is open.</b> The counter rounds, the E-chain that leads to the halting transition and the bouncer are proved in Lean for all lengths, and the machine is reduced in Lean to a map on lists of runs: it never halts if that map never reaches an overflow with an even run of 16 or more, nor a rare halting overflow with a run 12 or 14 (runs 8 to 14 proved on 14 December). That statement is a fact about the real orbit, not about block lists in general (14 December): a run 16 needs six adjacent timers whose residues mod their decrements are all at the last-pass value, and that makes lists of runs 2 and 4 halt. No timer of the real run has run out at that residue in 16,000 cycles (27 December), which is more than 10<sup>4000</sup> steps; Lean proves no halt in 10<sup>1264</sup> steps."
  ],
  "halting_odds": {
-  "asof": "14 December 2026",
-  "log10_p_ever": null,
-  "p_ever": "small (a coincidence of six adjacent timer residues in one cycle, not quantified)",
-  "p_hunt": "small: the forecast passes the next two run-outs of the top timer without a halt",
-  "outlook": "unlikely",
+  "asof": "27 December 2026",
+  "log10_p_ever": -40,
+  "p_ever": "below about 10^-40 (rough heuristic)",
+  "p_hunt": "negligible: 16,000 cycles have no timer that runs out on its last pass; the last timers live 10^6 to 10^10 cycles",
+  "outlook": "negligible",
   "route": "proof",
   "target": "coin",
   "model": "Halting is exactly an E-chain on a run of length 2 mod 3 (Lean), and the machine never halts if the Lean list map never meets an overflow with a run of 16 or more or a halting one with a run 12 or 14 (runs 8 to 14 proved). Each timer's residue mod its decrement D(j) = 2·4^j is fixed between refills and decides whether its run-out is on the last pass; a run 16 needs six adjacent timers at residue D − 1 in one cycle, and halts. Perturbed real vectors give 43 overflows with a run 6 in at most 28,000 cycles and no run of 8 in 2,000 copies.",
   "proof": "A proof has to follow the residues the real orbit gives its timers at every refill, for all time (an orbit question); lists of runs 2 and 4 with six adjacent timers at residue D − 1 halt within one cycle, so no invariant of block lists alone can work.",
-  "basis": "Status claims 'The open statement is a residue coincidence', 'The list map handles overflows with runs of 6' and the forecasts of the top timer; LEMMA_ODDS.md class V since 14 December (was S).",
+  "basis": "Status claims 'The open statement is a residue coincidence', 'The list map handles overflows with runs of 6' and the forecasts of the top timer; LEMMA_ODDS.md class V since 14 December (was S). Since 27 December: 16,000 exact cycles (py/fastcycle.py) and 400,000 cycles of changed copies; six timers with lifetimes of 10^6 to 10^7 cycles or more in one cycle, times six residues (10^11).",
   "confidence": "medium"
  },
  "claims": [
@@ -185,6 +185,24 @@
    "where": "<code>lean/EightLaw.lean</code>, <code>lean/Cycle.lean</code>, <code>py/eightlaw_lean.py</code>, <code>py/listmap.py</code>; README, section “Runs of 8 to 14 in Lean”"
   },
   {
+   "level": "kernel",
+   "title": "Four passes over one layer are one pass over the next",
+   "text": "A round of the list map is one pass over the runs. Four passes over 1, 2<sup>m</sup>, z are one pass over z and use up one of the m runs 2, for all sizes. So a whole overflow cycle, with about 2<sup>V</sup> rounds, can be computed with about as many operations as there are timers.",
+   "where": "<code>layer</code>, <code>jumps_reach</code>, <code>lean/FastCycle.lean</code>"
+  },
+  {
+   "level": "native",
+   "title": "No halt in the first 10<sup>1264</sup> steps",
+   "text": "10,000 overflow cycles, computed with the layer law and evaluated by compiled code in about 90 seconds. The first 7&middot;10<sup>22</sup> steps by the kernel alone.",
+   "where": "<code>long_run_A</code>, <code>lean/LongBound.lean</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "No halt in the first 10<sup>4000</sup> steps",
+   "text": "16,000 overflow cycles by a program that agrees with the list map round by round on 1,832 random overflows. No timer ran out on its last pass, and in the deep part two neighbouring timers never came near it together.",
+   "where": "<code>py/fastcycle.py</code>"
+  },
+  {
    "level": "open",
    "title": "Does it halt from blank tape?",
    "text": "Not known. In Lean the machine never halts if the list map from [1, 2, 1] never meets an overflow with an even run of 16 or more (six adjacent timers of −1) or a halting overflow with a run 12 or 14 (a run 14 right after another run of 10 or more). Runs of 6 are covered since 8 December, runs of 8 to 14 since 14 December. Whether such an overflow ever comes depends on the residues of the real run's timers at their refills: the statement is an orbit question, and the lemma-odds class is V.",
@@ -194,7 +212,9 @@
  "check": [
   ". /etc/profile.d/lean.sh      # after scripts/setup-lean.sh",
   "holdouts/1RB1LE_1RC1LF_0RD1RD_1LE0RE_0LA0LB_---1LE/lean/check.sh",
-  "gcc -O2 -o triage tools/c/triage.c && ./triage 1RB1LE_1RC1LF_0RD1RD_1LE0RE_0LA0LB_---1LE 1000000000"
+  "gcc -O2 -o triage tools/c/triage.c && ./triage 1RB1LE_1RC1LF_0RD1RD_1LE0RE_0LA0LB_---1LE 1000000000",
+  "python3 holdouts/1RB1LE_1RC1LF_0RD1RD_1LE0RE_0LA0LB_---1LE/py/fastcycle.py check",
+  "holdouts/1RB1LE_1RC1LF_0RD1RD_1LE0RE_0LA0LB_---1LE/lean/check_long.sh"
  ],
  "explainer": {
   "lede": "Nobody knows. Started on a blank tape, this machine runs a base-4 counter at the left end of its tape; each overflow sends the head to a stack of timers on the right, which run down at rates 9, 24, 96, … This page runs the real machine and explains the counter.",
@@ -205,9 +225,9 @@
     "text": "Counter rounds and the E-chain, proved for all lengths."
    },
    {
-    "level": "trusted",
-    "value": "3.46·10<sup>10</sup> steps",
-    "text": "No halt (direct simulation)."
+    "level": "native",
+    "value": "10<sup>1264</sup> steps",
+    "text": "No halt, proved in Lean with compiled code; more than 10<sup>4000</sup> steps by a program."
    },
    {
     "level": "kernel",
@@ -450,9 +470,18 @@
      "<p>Run one cycle here, in your browser, on the real machine. Give the timers in words from left to right (the last one is the top timer). Lists of more than 6 or 7 timers take a while: a cycle costs about 4<sup>m</sup> counter rounds.</p>",
      "<div class=\"panel\"><div class=\"controls\"><label for=\"lcIn\" style=\"font:13px var(--mono)\">timers (words, left to right)</label><input id=\"lcIn\" type=\"text\" value=\"513, 1, 221, 427, 157\" style=\"flex:1;min-width:220px;font:13px var(--mono)\"><button id=\"lcRun\" class=\"primary\" type=\"button\">Run one cycle</button><button id=\"lcNext\" type=\"button\">Feed the result back</button></div>\n<div class=\"controls\" style=\"margin-top:6px\"><span style=\"font:12px var(--mono);color:var(--muted)\">try:</span>\n<button type=\"button\" class=\"lcP\" data-w=\"513, 1, 221, 427, 157\">a real visit</button>\n<button type=\"button\" class=\"lcP\" data-w=\"884, 1000, 20, 0\">T1 = 0</button>\n<button type=\"button\" class=\"lcP\" data-w=\"884, 1000, 20, 1\">T1 = 1</button>\n<button type=\"button\" class=\"lcP\" data-w=\"884, 1000, 20, 2\">T1 = 2</button>\n<button type=\"button\" class=\"lcP\" data-w=\"884, 1000, 1, 0\">bouncer</button>\n<button type=\"button\" class=\"lcP\" data-w=\"144, 3, 49\">run-out in the middle</button></div>\n<div class=\"cap\" id=\"lcOut\" style=\"margin-top:8px;font:13px var(--mono)\"></div></div>\n<script>\n(function(){\n  // 1RB1LE_1RC1LF_0RD1RD_1LE0RE_0LA0LB_---1LE: [write, move (+1 right), next] for symbol 0 and 1; null halts\n  var T = [[[1,1,1],[1,-1,4]],[[1,1,2],[1,-1,5]],[[0,1,3],[1,1,3]],[[1,-1,4],[0,1,4]],[[0,-1,0],[0,-1,1]],[null,[1,-1,4]]];\n  var inp = document.getElementById('lcIn'), out = document.getElementById('lcOut'), last = null;\n  function words(){ return inp.value.split(/[\\s,]+/).filter(function(s){return s.length;}).map(function(s){return parseInt(s,10);}); }\n  function cycle(ws){\n    var cells = 0; ws.forEach(function(w){ cells += 3*w + 2; });\n    var N = 1; while (N < 8*cells + 4096) N *= 2; N *= 4;\n    var t = new Uint8Array(N), off = N >> 1, p = off;\n    ws.forEach(function(w, i){ for (var j = 0; j < 3*w + 1; j++) t[p++] = 1; if (i < ws.length - 1) p++; });\n    var lo = off, hi = p - 1, h = hi, s = 3, k = 0, away = false, MAX = 3e8;\n    while (k < MAX) {\n      var x = t[h], tr = T[s][x];\n      if (!tr) return {kind: 'HALT', steps: k};\n      t[h] = tr[0]; h += tr[1]; s = tr[2]; k++;\n      if (h < lo) { lo = h; if (h < 2) return {kind: 'TAPE', steps: k}; }\n      if (h > hi) { hi = h; if (h > N - 3) return {kind: 'TAPE', steps: k}; }\n      if (h < hi - 2) away = true;\n      if (s === 4 && h === lo && t[h] === 0) {           // E on the left end: is the tape 0 (110)^n 1 ?\n        var q = lo + 1, n = 0;\n        while (q + 2 <= hi && t[q] === 1 && t[q+1] === 1 && t[q+2] === 0) { n++; q += 3; }\n        if (n >= 1 && q === hi && t[q] === 1) return {kind: 'BOUNCER', steps: k, n: n};\n      }\n      if (away && s === 3 && h === hi && t[h] === 1) {\n        var bl = [], q2 = lo, odd = false;\n        while (q2 <= hi) { var v = t[q2], r = q2; while (r <= hi && t[r] === v) r++;\n          if (v) { bl.push(r - q2); if ((r - q2) % 3 !== 1) odd = true; } else if (r - q2 > 1 && bl.length) odd = true; q2 = r; }\n        return {kind: odd ? 'ODD' : 'LIST', steps: k, words: bl.map(function(b){ return (b - 1) / 3; })};\n      }\n    }\n    return {kind: 'MAX', steps: k};\n  }\n  function fmt(n){ return String(n).replace(/\\B(?=(\\d{3})+(?!\\d))/g, ','); }\n  function run(){\n    var ws = words();\n    if (!ws.length || ws.some(function(w){ return !(w >= 0); })) { out.textContent = 'give the timers as whole numbers, for example 30, 7, 12'; return; }\n    var cells = ws.reduce(function(a, w){ return a + 3*w; }, 0);\n    if (ws.length > 9 || cells > 3e5) { out.textContent = 'keep it to 9 timers and 100,000 words in all: one cycle costs about 4^(number of timers) rounds'; return; }\n    out.textContent = 'running ...';\n    setTimeout(function(){\n      var r = cycle(ws); last = r.kind === 'LIST' ? r.words : null;\n      var msg = {\n        LIST: 'back at the right end after ' + fmt(r.steps) + ' steps: timers ' + (r.words || []).join(', ') + '  (blocks 1 mod 3 again)',\n        BOUNCER: 'every timer used up after ' + fmt(r.steps) + ' steps: the tape is 0 (110)^' + r.n + ' 1, the bouncer, which never halts (lean/Bouncer.lean)',\n        HALT: 'HALT after ' + fmt(r.steps) + ' steps',\n        ODD: 'back at the right end after ' + fmt(r.steps) + ' steps, but not as a list of blocks 1 mod 3',\n        MAX: 'no end of the cycle within 3·10^8 steps', TAPE: 'the tape grew past the space reserved'}[r.kind];\n      out.textContent = msg;\n    }, 20);\n  }\n  document.getElementById('lcRun').addEventListener('click', run);\n  document.getElementById('lcNext').addEventListener('click', function(){ if (last) { inp.value = last.join(', '); run(); } });\n  Array.prototype.forEach.call(document.querySelectorAll('.lcP'), function(b){ b.addEventListener('click', function(){ inp.value = b.getAttribute('data-w'); run(); }); });\n})();\n</script>\n"
     ]
+   },
+   {
+    "id": "fast",
+    "eyebrow": "The long run",
+    "heading": "A cycle in a few operations",
+    "html": [
+     "<p>From one overflow to the next the counter needs an exponential number of rounds. But the rounds nest: four passes over one layer of the counter are one pass over the layer behind it. Lean proves this for all sizes. So a whole cycle can be computed layer by layer, with about as many operations as there are timers.</p>",
+     "<p>A program followed 16,000 cycles this way, more than 10<sup>4000</sup> steps. A halt needs about six neighbouring timers that run out on the last pass of the same cycle. Not a single one did.</p>"
+    ]
    }
   ]
  },
- "summary": "A base-4 counter on the left; its overflows reach timer blocks on the right that lose 9, 24, 96, 384, … ones per visit (exact map when none runs out); halting needs an E-chain on a run of length 2 mod 3 (proved). Twin: 1RB1LF_0RC1RC_1LD0RD_0LE0LA_1RA0LB_---1LD, which halts exactly when this machine started in state B halts (proved); two separate questions. Timer map at overflows measured exactly on all 75 timers; forecast through the first two run-outs of the top timer (both starts), no halt. One overflow cycle from 129,000 block lists, at every residue of the top timer: a list again or the bouncer (never halts, Lean), no halt; the residue does not decide.",
+ "summary": "A base-4 counter on the left; its overflows reach timer blocks on the right that lose 9, 24, 96, 384, … ones per visit (exact map when none runs out); halting needs an E-chain on a run of length 2 mod 3 (proved). Twin: 1RB1LF_0RC1RC_1LD0RD_0LE0LA_1RA0LB_---1LD, which halts exactly when this machine started in state B halts (proved); two separate questions. Timer map at overflows measured exactly on all 75 timers; forecast through the first two run-outs of the top timer (both starts), no halt. One overflow cycle from 129,000 block lists, at every residue of the top timer: a list again or the bouncer (never halts, Lean), no halt; the residue does not decide. A whole overflow cycle now takes a few operations (Lean): no halt in 10^1264 steps (Lean, native), 10^4000 by program.",
  "decision": "open"
 }

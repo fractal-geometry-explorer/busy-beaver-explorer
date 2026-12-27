@@ -144,6 +144,18 @@ does not pay. A proof would have to show that the width at an odd-stretch start 
 - Is there a closed form? In the plain case x = a + 2 doubles; the rebounds look like a reflection with modulus
   near the width. A closed form would make the map's orbit a statement about binary digits.
 
+## No halt in the first 10^27 steps (27 December 2026)
+
+`lean/Cost.lean` (kernel) puts step counts on the phase map. One round over a block `(11)^(m+2)` takes exactly 6m + 20 steps
+(`pc_round`), so a phase of b rounds takes their exact sum (`q_rounds_eq`); `cost` is that sum for a phase of
+rounds and 0 for every other phase, a lower bound for each (`next_cost`). `runC k p T` iterates the map from `p`
+and adds the costs; `runC_sound` and `runs_of_reachesT` turn its total into a run of the machine from blank tape with
+that many steps and no halt. `lean/Long.lean` (`no_halt_long`, `native_decide`; `lean/check_long.sh`, compiled code,
+about 25 minutes) checks that 8·10^9 phases from `PS 0 2` (4 steps from blank tape) total at least 10^27 steps. Steps grow like
+the cube of the number of phases (10^8 phases give about 2.7·10^21 steps), so this is the
+largest proved bound, past the trusted accelerated simulations (about 10^24 steps); the trusted C run of the
+phase map goes further, to 10^11 phases.
+
 ## First look
 
 Growth class **fixed/power** (left: power, exponent 0.348; right: fixed,

@@ -78,6 +78,37 @@ halt, and none of 3,000 longer random lists through it halted. In the real run
 So a halt would need the odd gap to eat through all these stretches first. That is not excluded: the runs of gaps 5 alone do
 not stop it, and how many stretches there are goes up and down (between 1 and 6 from the 37th to the 89th time).
 
+**Seven states for the odd gap** (`c/oddgap.cpp`, `py/changed_list.py`, 27 December 2026; tested, not proved). On its way
+from the near end to the far end the odd gap meets each gap only as E (2 mod 6) or O (5 mod 6). Write it b = 3 q + r:
+R0, R1 for r = 0 and F0, F1 for r = 1, with q even or odd. B0, B1 are F0, F1 one step of 3 later; in N the next gap becomes
+the odd gap, one larger.
+
+| state | after E | after O |
+|---|---|---|
+| R0 | F0 | F1 |
+| R1 | R0 | R1 |
+| F0 | N | B1 |
+| F1 | stops | B0 |
+| B0 | B1 | N |
+| B1 | B0 | stops |
+| N | R1 | R0 |
+
+The machine halts when the odd gap comes to the far gap in F0 or F1. The rule gave the place where the odd gap stops in all of
+11,979 stages (`oddgap walk 12000`). What it says about a proof:
+
+- *A run 5^k* takes R0, F1, B0, N round a cycle of length 4, so only k mod 4 counts. With the two gaps `2 2` or `2 8` behind the
+  run, one state of the cycle in four stops. In 11,949 new runs the four remainders of k came 2978, 3100, 2968 and 2903 times,
+  and nothing in the stage law singles one of them out.
+- *The form of the lists is not enough.* Take the real list of stage 50 and make five of its runs 5^k longer, by 5 to 15
+  gaps each, so that k mod 5 (0, 2 or 3 in every new run) stays as it was, and the width fits. The machine halts from that tape
+  after 1,486,435 steps, run cell by cell. The same works at stages 22 (two runs), 36 (three) and 70 (six). At the other
+  stages from 14 to 80 no such choice makes the odd gap halt, because it stops at the near end. So "every list of this form is
+  harmless" is false, and a proof has to use the exact lengths that occur in the run from blank tape.
+- *How far the machine is from it.* Each stage adds one piece `5^k 2 2` or `5^k 2 8` at the far end and wears pieces off the
+  near end, mostly none. From stage 6,400 on at least 2,966 pieces were always untouched. If the remainders of k are random, the
+  odd gap gets through so many with chance (3/4)^2966, about 10^-370. A crossing of a giant run of k gaps wears off about
+  2.5 k gaps in all, not only those the odd gap met.
+
 **How far the odd gap gets** (`c/stage run`, 13,002 stages). Most trips cross fewer than six runs of gaps. The longest ones cross
 one giant run 5^k and make a run of about 5^(2.5 k) in doing so: stages 756 (makes 5^12663), 1778 (31833), 4298 (79593) and 10014
 (199365). Between the place where the odd gap ends and the first safe place, counted from the far end, there were always at
@@ -161,6 +192,8 @@ cd holdouts/1RB1LD_1RC0RB_1LA1LE_1LC0LA_1LF0RD_0LB---
 g++ -O2 -o stage c/stage.cpp && ./stage run 60
 diff <(python3 py/stages.py 40) <(./stage lists 40)   # the token simulator gives the same lists
 python3 py/safe.py lean/SafeCert.lean                 # makes the same file again
+g++ -O2 -std=c++17 -o oddgap c/oddgap.cpp && ./oddgap walk 12000      # 35 s
+./oddgap change 50 | python3 py/changed_list.py       # the changed list halts
 ```
 
 ## chain2x run (10 December 2026)

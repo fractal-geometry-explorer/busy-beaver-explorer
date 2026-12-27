@@ -88,7 +88,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
-      <p><b>The question is open.</b> Right of the start the tape is a row of blocks <code>u^n</code> (u = <code>101011</code>) separated by short markers. The markers are the digits of a base-4 counter that grows by one each trip of the head, and a block gains a word when the marker on its left goes from 1 to 2 or from 3 to 0, so each block is four times the one before it plus a digit (blocks of 4<sup>j</sup> &minus; 1 words whenever all markers show 3). But the counter is not a bouncer: its lowest carry feeds on a finite stock of cells on the left, and at step 4.39&middot;10<sup>15</sup> the whole row collapses into zeros and the machine builds a new counter. The new counter obeys the same rule and lives on a stock of 6,291,404 words, which lasts for about 1,144,000 digits. When a stock is used up, the block next to it turns into the next stock, two thirds as long; this is proved for stocks and blocks of every length with the string of cells that the first stock has on its left, and the real run gets a second stock of 2,287,789 words. Lean proves that the machine does not halt before that one is used up either: no halt in the first 10<sup>939129</sup> steps. A simulation went on through 33 stocks without a halt; that part is not proved. How the chain of stocks ends, and the collapse after it, are not decoded.</p>
+      <p><b>The question is open.</b> Right of the start the tape is a row of blocks <code>u^n</code> (u = <code>101011</code>) separated by short markers. The markers are the digits of a base-4 counter that grows by one each trip of the head, and a block gains a word when the marker on its left goes from 1 to 2 or from 3 to 0, so each block is four times the one before it plus a digit (blocks of 4<sup>j</sup> &minus; 1 words whenever all markers show 3). But the counter is not a bouncer: its lowest carry feeds on a finite stock of cells on the left, and at step 4.39&middot;10<sup>15</sup> the whole row collapses into zeros and the machine builds a new counter. The new counter obeys the same rule and lives on a stock of 6,291,404 words, which lasts for about 1,144,000 digits. When a stock is used up, the block next to it turns into the next stock, two thirds as long; this is proved for stocks and blocks of every length with the string of cells that the first stock has on its left. A simulator proved correct in Lean followed the real run through all of its stocks, down to the left edge of the tape: 2,386,495 digits, and no halt in the first 10<sup>1436813</sup> steps. The next packet through the whole row starts another collapse. Its sweep stops after 33 digits. What the machine does after that is not known, and only there can it halt.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -132,8 +132,13 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
       </div>
       <div class="card">
         <h3>Two kinds of rounds, over any tape on the left</h3>
-        <p>A stock is eaten in rounds. The first kind uses 11 words, adds 2 digits and sends one packet across the stock. The second kind uses 27 words, adds 4 digits and sends 5 packets across. A stock like the first one leads to the second kind if it ends with 12 or 17 words left, otherwise to the first. Both hold for any stock length and any tape on the left that answers the packets. How a stock in the second kind of round ends is not proved.</p>
+        <p>A stock is eaten in rounds. The first kind uses 11 words, adds 2 digits and sends one packet across the stock. The second kind uses 27 words, adds 4 digits and sends 5 packets across. A stock like the first one leads to the second kind if it ends with 12 or 17 words left, otherwise to the first. Both hold for any stock length and any tape on the left that answers the packets.</p>
         <p class="where"><code>roundsA</code>, <code>roundsB</code>, <code>enter12_ok</code>, <code>enter17_ok</code>, <code>far_any</code>, <code>lean/AnyStock.lean</code></p>
+      </div>
+      <div class="card">
+        <h3>The next packet at the left edge starts a collapse</h3>
+        <p>With the cells that are left at the end of the chain, a packet that has passed the row comes back in state E right of 1 0 1 1 1. This is how a collapse begins.</p>
+        <p class="where"><code>last_packet</code>, <code>lean/WholeRun.lean</code>; <code>lean/Collapse.lean</code></p>
       </div>
       <div class="card">
         <h3>Crossing a block</h3>
@@ -214,6 +219,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>blank_runs_native</code>, <code>lean/Blank.lean</code></p>
       </div>
       <div class="card">
+        <h3>No halt in the first 10<sup>1436813</sup> steps: all stocks are used up</h3>
+        <p>A simulator whose moves are proved for every tape follows the run from blank tape through all of its stocks. It ends at a checkpoint where only one word u and 126 old cells are left of a row of 2,386,495 base-4 digits, so more than 4<sup>2386495</sup> steps have passed. One evaluation by compiled code, about 6 minutes.</p>
+        <p class="where"><code>whole_run</code>, <code>left_edge</code>, <code>lean/WholeRun.lean</code>; <code>next_sound</code>, <code>lean/Chain.lean</code>; <code>chain_steps</code>, <code>lean/FromBlank.lean</code>; <code>lean/check_long.sh</code></p>
+      </div>
+      <div class="card">
         <h3>No halt in the first 10<sup>939129</sup> steps</h3>
         <p>A simulator proved correct in Lean runs from blank tape through the first collapse to a checkpoint of the second counter near step 8&middot;10<sup>15</sup>. From there the counter must use up its stock of 6,291,404 words (more than 10<sup>688695</sup> steps), and then the next one of 2,287,789 words: every 11 words give two more base-4 digits, 1,559,861 in all. The run, the comparison of its tape with the counter's tape, and the check that the older counters on the left answer all packets are evaluated by compiled code (about 80 seconds).</p>
         <p class="where"><code>longer_run</code>, <code>long_run</code>, <code>lean/LongRun.lean</code>; <code>second_answers</code>, <code>lean/SecondStock.lean</code>; <code>deep</code>, <code>lean/Deep.lean</code>; <code>frun_reach</code>, <code>lean/Fast.lean</code>; <code>lean/check_long.sh</code>; README sections 'No halt in the first 10^688695 steps' and 'The machine's second stock'</p>
@@ -226,6 +236,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     </div>
     <h3><span class="tag t-comp">trusted</span> Computed, not proved</h3>
     <div class="cards">
+      <div class="card">
+        <h3>That collapse erases 33 digits only</h3>
+        <p>The sweep was run over each digit and inert string of the simulator's row, from the left edge on. It passes 33 digits and 11 inert strings and turns at a string that begins with K (<code>turns_K</code>). The other 2,386,462 digits stay.</p>
+        <p class="where">README section 'The whole chain, down to the left edge'</p>
+      </div>
       <div class="card">
         <h3>No halt in the first 10<sup>9</sup> steps</h3>
         <p>The C simulator <code>tools/c/triage.c</code> runs 10<sup>9</sup> steps without a halt; at the end 48,282 cells have been visited and 37,278 of them hold a 1.</p>

@@ -1,0 +1,15 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "bound",
+ "title": "Step-counted phase maps: no halt in 10^27 steps for the doubling-block family",
+ "text": "Five holdouts whose tape is an alternating block against a solid block already had their whole phase map in Lean. Now each phase carries its exact bounce step count, and a compiled run of 8 billion phases proves no halt in the first 2·10^27 steps (10^27 for the two-counter member), past the trusted simulations at about 10^24.",
+ "rests": "native",
+ "machines": [
+  "1RB1RD_0LC1RA_0RA1LC_1RA1LE_1RF0LD_---0RE",
+  "1RB1RD_0LC1RA_1LA1LC_1RA1LE_1RF0LD_---0RE",
+  "1RB1RD_0LC1RA_1RA1LC_0RB1LE_1RF0LD_---0RE",
+  "1RB1LE_1RC1RA_0LD1RB_1LE1LD_1RF0LA_---0RE",
+  "1RB1RF_1LC1LF_0RE1LD_0LB1LD_---1RC_1RA0RD"
+ ]
+}

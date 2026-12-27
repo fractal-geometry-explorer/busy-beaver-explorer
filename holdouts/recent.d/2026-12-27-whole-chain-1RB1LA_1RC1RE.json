@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "progress",
+ "title": "1RB1LA_1RC1RE_1RD0RD_1LA1RC_1RF0LE_1RA---: all stocks used up, no halt in 10^1436813 steps",
+ "text": "A simulator proved correct in Lean followed the run through all of its stocks, down to the left edge of the tape. The counter has 2,386,495 base-4 digits then, and the machine does not halt in the first 10^1436813 steps. The next packet that passes the whole row starts a collapse. Its sweep stops after 33 digits. What follows is open, and so is the machine.",
+ "rests": "Lean with native_decide (lean/WholeRun.lean, lean/Chain.lean, lean/FromBlank.lean); where the sweep stops is computed, not proved",
+ "machines": [
+  "1RB1LA_1RC1RE_1RD0RD_1LA1RC_1RF0LE_1RA---"
+ ]
+}

@@ -152,6 +152,16 @@ phases have not been decoded into an exact map.
 - Lean (`lean/Blank.lean`): no halt in 10^7 steps; C (`tools/c/triage.c`): none in 10^9.
 - No macro rule is proved yet. Next step: prove the steady conversion with symtm, list the run conversions of a walk back, and extract the map on run lengths.
 
+## No halt in the first 2^163000 steps (27 December 2026)
+
+A wide tape takes long to write: from blank tape a 1 in cell i needs at least i steps (`time_ge_l` in
+`holdouts/1RB---_1LC0LD_1RD0LB_0RF1RE_1RF0RA_0LE0RC/lean/Width.lean`, kernel). Every stage of the stack model (`Stack.lean`) has the start word at its far left end,
+`wd s` cells from the head (`cfg_l_wd`), so if the rules reach a stage `s` the run from blank tape is defined for
+`wd s` steps with no halt (`runs_of_rules`). The widths grow
+exponentially in the number of rules. By `native_decide`: 1,000,000 rules give at least 2^54700 steps (`no_halt_native`, in
+`check.sh`), and 3,000,000 rules give at least 2^163000 steps, more than 10^49,067 (`no_halt_long` in `holdouts/1RB---_1LC0LD_1RD0LB_0RF1RE_1RF0RA_0LE0RC/lean/Long.lean`;
+`check_long.sh`, compiled code, about a minute and 7 GB of memory). Before this the proved bound was 10^7 steps.
+
 ## First look
 
 Growth class **fixed/sqrt** (left: fixed, exponent 0.0; right: sqrt,

@@ -1,16 +1,12 @@
-import CalmEngine
+import CalmFar
 import StepPairs
 
 /-!
 # How long two of the paired machines run without halting
 
 The table of `CalmMachine.lean` halts at the events of `StepPairs.lean`.  So as long as it runs from blank tape in
-state B, table H (in state B) and table W (in state B of `StepPairs.lean`) run too: the machines
-`1RB0LE_0RC1RA_1RD0RF_0LE1LD_1RA1LC_---0RE` and `1RB1RE_1RC0RF_0LD---_1LE1LD_1RA0LB_0RE0RF`.  Table H takes at most
+one of the states A, B, D, both machines of the pair I, J or K of `StepPairs.lean` run too.  Table H takes at most
 three steps while table W takes one, so table W runs at least a third as many.
-
-`far_ok k` runs the engine of `CalmEngine.lean` for `k` moves and finds how far from the head a 1 stands; the run has
-taken more steps than that.
 -/
 
 namespace CalmPair
@@ -126,157 +122,7 @@ theorem both {p : H164391.St} {q : Calm.St} {n m N : Nat} (h : Start p (plain q)
     rw [e2] at h3
     exact steps_le transW h3
 
-/-! ## A 1 far from the head takes long to write -/
-
-section extent
-
-variable {Q : Type} (δ : Q → Bool → Option (Bool × Dir × Q))
-
-/-- The left tape is blank from cell `N` on, and the right tape from cell `N + 1` on. -/
-def Within (N : Nat) (c : Cfg Q) : Prop := (∀ i, N ≤ i → c.l i = false) ∧ ∀ i, N + 1 ≤ i → c.r i = false
-
-theorem within_step {N : Nat} {c c' : Cfg Q} (h : step δ c = some c') (hc : Within N c) : Within (N + 1) c' := by
-  obtain ⟨h1, h2⟩ := hc
-  unfold step at h
-  split at h
-  · cases h
-  · cases h
-    constructor
-    · intro i hi
-      obtain ⟨j, rfl⟩ : ∃ j, i = j + 1 := ⟨i - 1, by omega⟩
-      exact h1 j (by omega)
-    · intro i hi
-      exact h2 (i + 1) (by omega)
-  · cases h
-    constructor
-    · intro i hi
-      exact h1 (i + 1) (by omega)
-    · intro i hi
-      obtain ⟨j, rfl⟩ : ∃ j, i = j + 2 := ⟨i - 2, by omega⟩
-      exact h2 (j + 1) (by omega)
-
-theorem within_steps : ∀ (n N : Nat) {c c' : Cfg Q}, steps δ n c = some c' → Within N c → Within (N + n) c'
-  | 0, N, c, c', h, hc => by cases h; exact hc
-  | n + 1, N, c, c', h, hc => by
-    cases hs : step δ c with
-    | none => simp [steps, hs] at h
-    | some d =>
-      rw [steps_succ_of_step _ _ hs] at h
-      have := within_steps n (N + 1) h (within_step δ hs hc)
-      rwa [show N + (n + 1) = N + 1 + n by omega]
-
-/-- After `T` steps from blank tape a 1 at cell `i` of the left tape says `i < T`. -/
-theorem lt_of_one {q : Q} {T i : Nat} {c : Cfg Q} (h : steps δ T (blankCfg q) = some c) (h1 : c.l i = true) :
-    i < T := by
-  have := (within_steps δ T 0 h ⟨fun _ _ => rfl, fun _ _ => rfl⟩).1 i
-  rw [h1] at this
-  rcases Nat.lt_or_ge i T with hi | hi
-  · exact hi
-  · cases this (by omega)
-
-end extent
-
-/-! ## The place of a 1 in a list of items -/
-
-open Calm
-
-theorem app_length (w : List Bool) (T : Tape) (i : Nat) : app w T (w.length + i) = T i := by
-  induction w with
-  | nil => simp
-  | cons a w ih =>
-    rw [List.length_cons, show w.length + 1 + i = (w.length + i) + 1 by omega]
-    exact ih
-
-def size : Item → Nat
-  | .bits w => w.length
-  | .run kd n k => k * (word kd n).length
-
-theorem den_size (it : Item) (xs : List Item) (T : Tape) (i : Nat) : den (it :: xs) T (size it + i) = den xs T i := by
-  cases it with
-  | bits w => exact app_length w _ i
-  | run kd n k =>
-    show pw (wt kd n) k (den xs T) (k * (word kd n).length + i) = _
-    induction k generalizing i with
-    | zero => simp [pw]
-    | succ k ih =>
-      rw [show pw (wt kd n) (k + 1) (den xs T) = app (word kd n) (pw (wt kd n) k (den xs T)) by rw [app_word]; rfl,
-        show (k + 1) * (word kd n).length + i = (word kd n).length + (k * (word kd n).length + i) by
-          rw [Nat.succ_mul]; omega, app_length]
-      exact ih i
-
-/-- One more than the place of the first cell of the last item that starts with a 1, or 0. -/
-def deep : List Item → Nat
-  | [] => 0
-  | it :: xs => if deep xs = 0 then (if (pop (it :: xs)).1 then 1 else 0) else size it + deep xs
-
-theorem deep_spec (xs : List Item) : deep xs = 0 ∨ den xs blank (deep xs - 1) = true := by
-  induction xs with
-  | nil => exact Or.inl rfl
-  | cons it xs ih =>
-    unfold deep
-    by_cases h : deep xs = 0
-    · rw [ite_eq_left h]
-      by_cases h1 : (pop (it :: xs)).1 = true
-      · rw [ite_eq_left h1]
-        right
-        show den (it :: xs) blank 0 = true
-        rw [pop_spec, cons_zero, h1]
-      · rw [ite_eq_right h1]; exact Or.inl rfl
-    · rw [ite_eq_right h]
-      right
-      rw [show size it + deep xs - 1 = size it + (deep xs - 1) by omega, den_size]
-      exact ih.resolve_left h
-
-theorem run_reach : ∀ (k : Nat) {n n' : Node}, Calm.run k n = some n' → ∃ T, steps Calm.trans T n.cfg = some n'.cfg
-  | 0, n, n', h => by cases h; exact ⟨0, rfl⟩
-  | k + 1, n, n', h => by
-    unfold Calm.run at h
-    split at h
-    · cases h
-    · next m e =>
-      obtain ⟨t, ht⟩ := F_sound e
-      obtain ⟨T, hT⟩ := run_reach k h
-      exact ⟨_, steps_seq _ ht hT⟩
-
-/-- A node of the run with a 1 far to the left stands for a long run. -/
-theorem long_of_reach {q : Calm.St} {N : Nat} {n : Node} (hn : ∃ T, steps Calm.trans T (blankCfg q) = some n.cfg)
-    (hd : N ≤ deep n.L) : ∃ c, steps Calm.trans N (blankCfg q) = some c := by
-  obtain ⟨T, hT⟩ := hn
-  have : N ≤ T := by
-    rcases deep_spec n.L with h1 | h1
-    · omega
-    · have := lt_of_one Calm.trans hT h1
-      omega
-  rw [show T = N + (T - N) by omega] at hT
-  exact steps_le Calm.trans hT
-
-/-- The test that is evaluated: `k` moves from `n0` reach a node with a 1 at least `N` cells to the left. -/
-def far (k N : Nat) (n0 : Node) : Bool := ((Calm.run k n0).map fun n => decide (N ≤ deep n.L)).getD false
-
-theorem long_of_far {k N : Nat} {n0 : Node} (h0 : n0.cfg = blankCfg n0.q) (h : far k N n0 = true) :
-    ∃ c, steps Calm.trans N (blankCfg n0.q) = some c := by
-  unfold far at h
-  cases e : Calm.run k n0 with
-  | none => rw [e] at h; cases h
-  | some n =>
-    rw [e] at h
-    exact long_of_reach (by rw [← h0]; exact run_reach k e) (of_decide_eq_true h)
-
-deriving instance DecidableEq for Node
-
-/-- The test for a run in pieces: `k` moves lead from `n` to `m`. -/
-def piece (k : Nat) (n m : Node) : Bool := decide (Calm.run k n = some m)
-
-theorem reach_piece {q : Calm.St} {k : Nat} {n m : Node} (h : piece k n m = true)
-    (hn : ∃ T, steps Calm.trans T (blankCfg q) = some n.cfg) : ∃ T, steps Calm.trans T (blankCfg q) = some m.cfg := by
-  obtain ⟨T, hT⟩ := hn
-  obtain ⟨t, ht⟩ := run_reach k (of_decide_eq_true h)
-  exact ⟨_, steps_seq _ hT ht⟩
-
-/-- The empty tape in state B. -/
-def nodeB : Node := ⟨[], [], .B⟩
-
-theorem cfg_nodeB : nodeB.cfg = blankCfg .B := rfl
+/-! ## The machines themselves -/
 
 theorem steps_rename {Q R : Type} [DecidableEq Q] {δ : Q → Bool → Option (Bool × Dir × Q)} {δ' : R → Bool → Option (Bool × Dir × R)}
     {ρ : Q → R} (h : ∀ q b, δ' (ρ q) b = (δ q b).map (fun t => (t.1, t.2.1, ρ t.2.2))) :
@@ -284,7 +130,7 @@ theorem steps_rename {Q R : Type} [DecidableEq Q] {δ : Q → Bool → Option (B
   | 0, c, c', e => by cases e; rfl
   | n + 1, c, c', e => by
     cases hs : step δ c with
-    | none => simp [TM.steps, hs] at e
+    | none => simp [steps, hs] at e
     | some d =>
       rw [steps_succ_of_step _ _ hs] at e
       have h1 : step δ' (renameCfg ρ c) = some (renameCfg ρ d) := by
@@ -294,12 +140,26 @@ theorem steps_rename {Q R : Type} [DecidableEq Q] {δ : Q → Bool → Option (B
       rw [steps_succ_of_step _ _ h1]
       exact steps_rename h n e
 
-/-- **What a run of the stopped table says about the two machines** `1RB0LE_0RC1RA_1RD0RF_0LE1LD_1RA1LC_---0RE` and
-`1RB1RE_1RC0RF_0LD---_1LE1LD_1RA0LB_0RE0RF` from blank tape: the first runs as long, the second a third as long. -/
-theorem pair_lasts {N : Nat} (h : ∃ c, steps Calm.trans N (blankCfg .B) = some c) :
+/-- **Pair I.** While the stopped table runs from state A, so does `1RB1LD_1RC0LA_0RD1RB_1RE0RF_0LA1LE_---0RA`, and
+`1RB0LC_1RC1RA_1RD0RF_0LE---_1LA1LE_0RA0RF` for a third as many steps. -/
+theorem pairI {N : Nat} (h : ∃ c, steps Calm.trans N (blankCfg .A) = some c) :
+    (∀ t, t ≤ N → ∃ c, steps PairI.transY t (blankCfg .A) = some c) ∧
+      ∀ t, 3 * t + 30 ≤ N → ∃ c, steps PairI.transX t (blankCfg .A) = some c := by
+  obtain ⟨h1, h2⟩ := both (q := .A) PairI.start h
+  constructor
+  · intro t ht
+    obtain ⟨c, hc⟩ := h1 t ht
+    exact ⟨_, steps_rename PairI.renY t hc⟩
+  · intro t ht
+    obtain ⟨c, hc⟩ := h2 t ht
+    exact ⟨_, steps_rename PairI.renX t hc⟩
+
+/-- **Pair J.** While the stopped table runs from state B, so does `1RB0LE_0RC1RA_1RD0RF_0LE1LD_1RA1LC_---0RE`, and
+`1RB1RE_1RC0RF_0LD---_1LE1LD_1RA0LB_0RE0RF` for a third as many steps. -/
+theorem pairJ {N : Nat} (h : ∃ c, steps Calm.trans N (blankCfg .B) = some c) :
     (∀ t, t ≤ N → ∃ c, steps PairJ.transY t (blankCfg .A) = some c) ∧
       ∀ t, 3 * t + 33 ≤ N → ∃ c, steps PairJ.transX t (blankCfg .A) = some c := by
-  obtain ⟨h1, h2⟩ := both (p := .B) (q := .B) PairJ.start h
+  obtain ⟨h1, h2⟩ := both (q := .B) PairJ.start h
   constructor
   · intro t ht
     obtain ⟨c, hc⟩ := h1 t ht
@@ -308,6 +168,22 @@ theorem pair_lasts {N : Nat} (h : ∃ c, steps Calm.trans N (blankCfg .B) = some
     obtain ⟨c, hc⟩ := h2 t ht
     exact ⟨_, steps_rename PairJ.renX t hc⟩
 
+/-- **Pair K.** While the stopped table runs from state D, so does `1RB0RF_0LC1LB_1RD1LA_1RE0LC_0RA1RD_---0RC`, and
+`1RB0RF_0LC---_1LD1LC_1RE0LA_1RA1RD_0RD0RF` for a third as many steps. -/
+theorem pairK {N : Nat} (h : ∃ c, steps Calm.trans N (blankCfg .D) = some c) :
+    (∀ t, t ≤ N → ∃ c, steps PairK.transY t (blankCfg .A) = some c) ∧
+      ∀ t, 3 * t + 36 ≤ N → ∃ c, steps PairK.transX t (blankCfg .A) = some c := by
+  obtain ⟨h1, h2⟩ := both (q := .D) PairK.start h
+  constructor
+  · intro t ht
+    obtain ⟨c, hc⟩ := h1 t ht
+    exact ⟨_, steps_rename PairK.renY t hc⟩
+  · intro t ht
+    obtain ⟨c, hc⟩ := h2 t ht
+    exact ⟨_, steps_rename PairK.renX t hc⟩
+
 end CalmPair
 
-#print axioms CalmPair.pair_lasts
+#print axioms CalmPair.pairI
+#print axioms CalmPair.pairJ
+#print axioms CalmPair.pairK

@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "lean",
+ "title": "1RB0RE_1LC0LE: every ending of a phase, for any list behind",
+ "text": "What stands far to the right only counts the passes of the head, so the end of a phase is a calculation on a few numbers. Lean proves a table of 168 rows that covers every ending of a rebuild and of a build phase, for every block of at least 72 ones and any list of words behind that is long enough. The machine stays open.",
+ "rests": "kernel",
+ "machines": [
+  "1RB0RE_1LC0LE_---1LD_1LE1LB_1RA0LF_0RD1LA"
+ ]
+}

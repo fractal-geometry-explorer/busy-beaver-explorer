@@ -59,6 +59,12 @@
    "where": "<code>pA_l_a</code> &hellip; <code>pF_r_z</code>, <code>lean/Pairs.lean</code>"
   },
   {
+   "level": "kernel",
+   "title": "A visit simulator, proved sound",
+   "text": "<code>vrun</code> computes visit after visit: the region work on a small window (the region and at most three block pairs), then the step count of the crossing and the way home by formula. Lean's kernel proves it sound from the visit laws: if the machine is at a visit at step t, it is at the visit <code>vrun</code> computes, at the step it computes.",
+   "where": "<code>vrun_sound</code>, <code>lean/VisitSim.lean</code>"
+  },
+  {
    "level": "native",
    "title": "No halt in the first 10<sup>7</sup> steps",
    "text": "The same run, evaluated by compiled code.",
@@ -75,6 +81,12 @@
    "title": "A halt can only happen beyond the far end",
    "text": "Every configuration of the run from blank tape lies in a closed tape language (windows of six cells on each side of the head plus the parity of the distance to the next 0; 5,545 abstract configurations). In it, the halting transition can only fire with blank tape from the head on. So the machine halts if and only if F steps onto the blank tape right of everything.",
    "where": "<code>halt_at_edge</code>, <code>halts_iff_edge</code>, <code>lean/Edge.lean</code> (certificate from <code>py/fctl.py</code>)"
+  },
+  {
+   "level": "native",
+   "title": "No halt in the first 476,559,944,612 steps",
+   "text": "From the first visit, after 5 steps (kernel), 400,000 sweeps of the proved visit simulator, evaluated by compiled code.",
+   "where": "<code>no_halt_far</code>, <code>lean/Bound.lean</code>"
   },
   {
    "level": "trusted",

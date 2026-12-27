@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "evidence",
+ "title": "A machine whose left tapes give no proof",
+ "text": "The machine runs one huge counter with a short word in front of it. For every sequence of the counter's remainders by 3, the 5,689 words reached through words of at most 40 cells do not halt. But for a suitable starting counter every word seems to be reachable, also one that makes the machine halt. So a proof would have to follow the actual value of the counter. The machine is still open.",
+ "rests": "Replayed cases of one, two and three levels and random single steps; the general pattern is not proved.",
+ "machines": [
+  "1RB1RE_1LC0LE_1RD0LB_0RA1RC_0RC0RF_1RA---"
+ ]
+}

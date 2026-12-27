@@ -11,24 +11,24 @@
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.",
   "It is a counter in disguise. Each time the head reaches the left end, a solid block there has grown by six cells, and the next time takes four times as many steps. The head's excursions in between follow the carry pattern of a counter. A word on the right side of the tape changes a little at each overflow; when it is used up, the left block shrinks and a new epoch starts."
  ],
- "asof": "Status as of 25 December 2026.",
+ "asof": "Status as of 27 December 2026.",
  "verdict": [
   "<b>The question is open.</b> The exact halting condition is proved in Lean, with a token model that covers every case. No halt in the first 2<sup>99</sup> steps by the kernel alone, in the first 2<sup>1593</sup> with <code>native_decide</code>, and in the first 2<sup>1,746,030</sup> with an exact C program that skips whole stages.",
   "<b>Where a halt would come from.</b> Each time the digits run out the tape is a list of gaps. Lean proves that a <i>safe</i> list, a condition a 9-state automaton checks, cannot halt before the digits run out again. So a halt needs an unsafe list first. The last one seen is at 2<sup>186</sup> steps; the 21,542 lists after it are all safe.",
-  "<b>What a proof needs.</b> That every later list is safe too. How one list follows from the last is now known, but not a bound on how far the one odd gap made each time can travel. Since stage 64 it has always left at least 38% of the list between itself and the safe place."
+  "<b>What a proof needs.</b> That every later list is safe too. How one list follows from the last is now known, but not a bound on how far the one odd gap made each time can travel. Since stage 64 it has always left at least 38% of the list between itself and the safe place. The general form of the lists is not enough for this: with five runs of the real list of stage 50 made a little longer, the machine halts."
  ],
  "halting_odds": {
-  "asof": "25 December 2026",
-  "log10_p_ever": null,
-  "p_ever": "small (not quantified)",
+  "asof": "27 December 2026",
+  "log10_p_ever": -300,
+  "p_ever": "below 10^-300 (heuristic)",
   "p_hunt": "negligible: every list from 2^186 to 2^1,746,030 steps is safe",
   "outlook": "unlikely",
   "route": "proof",
   "target": "unknown",
-  "model": "Proved: a safe list of gaps cannot halt before the next list, so a halt needs an unsafe one. The 21,542 lists after the last unsafe one (stage 13) are all safe. To make a list unsafe the odd gap has to come to its safe place at the far end; in 13,002 stages it always left at least 38% of the list in between since stage 64. It can cross giant runs of gaps 5, which come again 2.5 times longer, so the trips have no known bound and the chance is not quantified.",
-  "proof": "A bound on how far the odd gap travels, using the law from one list of gaps to the next.",
-  "basis": "lean/Safe.lean; c/stage.cpp, 13,002 stages measured",
-  "confidence": "low"
+  "model": "Proved: a safe list of gaps cannot halt before the next list, so a halt needs an unsafe one. The 21,542 lists after the last unsafe one (stage 13) are all safe. To make a list unsafe the odd gap has to come to its safe place at the far end; in 13,002 stages it always left at least 38% of the list in between since stage 64. It can cross giant runs of gaps 5, which come again 2.5 times longer, so the trips have no known bound. A tested rule with seven states gives the way of the odd gap: a run 5^k acts only through k mod 4, which looks random, and each piece 5^k 2 2 or 5^k 2 8 stops it with chance 1/4. At least 2,966 untouched pieces have been left since stage 6,400: (3/4)^2966, about 10^-370.",
+  "proof": "A law for the lengths k of the runs 5^k modulo 4. Without one, lists of the same form that halt exist.",
+  "basis": "lean/Safe.lean; c/stage.cpp, 13,002 stages measured; c/oddgap.cpp, 12,000 stages",
+  "confidence": "medium"
  },
  "claims": [
   {
@@ -170,6 +170,12 @@
    "where": "<code>py/frames.py fit</code>"
   },
   {
+   "level": "trusted",
+   "title": "The way of the odd gap, and lists of the real form that halt",
+   "text": "A rule with seven states, which reads each gap only as 2 or 5 mod 6, gives the place where the odd gap stops in all of 11,979 stages. A run 5<sup>k</sup> acts only through k mod 4, and the four remainders come equally often. If five runs of the list of stage 50 are made 5 to 15 gaps longer, the machine halts after 1,486,435 steps, run cell by cell. So a proof has to use the exact lengths in the run from blank tape.",
+   "where": "<code>c/oddgap.cpp</code>, <code>py/changed_list.py</code>"
+  },
+  {
    "level": "heuristic",
    "title": "No finite frame map with scalar parameters",
    "text": "The frame-map method (stop at head turns, match the tape against finitely many templates with block-length parameters, fit affine cases) needs the tapes at head turns to fall into a bounded number of shapes. Here they do not: tokenizing the tape at every 7th head turn into maximal powers of words of length at most 4, the first 10<sup>7</sup> steps give 617,359 distinct shapes (exponents of 3 and more merged), 553,191 of them new in the last decade, and up to 34 tokens per tape; the number grows tenfold per decade of steps. For comparison the same count saturates at 32 shapes of at most 5 tokens for 1RB1LC_1LC1RD_1LA0LB_0RB1RE_1RF0RA_---0RC and at 89 for 1RB1RF_1LC1LF_0RE1LD_0LB1LD_---1RC_1RA0RD, where frame maps were proved. The cause is the counter itself: its digits form an arbitrary word, and the word of higher digits on the right grows too, so a frame needs a list parameter; the run-length frames above are such frames.",
@@ -197,7 +203,8 @@
  "check": [
   ". /etc/profile.d/lean.sh      # after scripts/setup-lean.sh",
   "holdouts/1RB1LD_1RC0RB_1LA1LE_1LC0LA_1LF0RD_0LB---/lean/check.sh",
-  "gcc -O2 -o triage tools/c/triage.c && ./triage 1RB1LD_1RC0RB_1LA1LE_1LC0LA_1LF0RD_0LB--- 1000000000"
+  "gcc -O2 -o triage tools/c/triage.c && ./triage 1RB1LD_1RC0RB_1LA1LE_1LC0LA_1LF0RD_0LB--- 1000000000",
+  "cd holdouts/1RB1LD_1RC0RB_1LA1LE_1LC0LA_1LF0RD_0LB--- && g++ -O2 -std=c++17 -o oddgap c/oddgap.cpp && ./oddgap walk 12000 && ./oddgap change 50 | python3 py/changed_list.py"
  ],
  "explainer": {
   "lede": "Nobody knows. Started on a blank tape, this machine runs a counter whose digits merge in powers of two. This page runs the real machine in your browser and lists what is known.",

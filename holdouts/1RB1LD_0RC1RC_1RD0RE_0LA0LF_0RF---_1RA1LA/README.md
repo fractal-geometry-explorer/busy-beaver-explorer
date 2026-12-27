@@ -96,8 +96,10 @@ The extension is checked, not proved.
   step 6,432,103,180 at the last), and so do 3,491 further rounds simulated in full (`check 1 45`), 74 of them with a long block in the zone.
 - **Real run.** 3,082,551 rounds in 540 seconds without a halt; n has 1,803,182 binary digits, which is about 10^1,085,600 steps (a run to length n
   takes about 12 n^2 steps). Remainders modulo 8 were always enough.
-- **Random rounds.** With n mod 8 drawn at random, 23,303,853 rounds (seeds 11, 12, 13) met no halt. The zone keeps returning to short shapes: 62% of the
-  rounds have at most three blocks other than `11`, and each extra block makes a zone about four to five times rarer.
+- **Random rounds** (corrected, see "The next length is fixed modulo 4"). n mod 4 is taken from the round before and the rest of n is random:
+  12,111,786 rounds (seeds 11, 12, 13, 200 seconds each) met no halt. The zone keeps returning to short shapes: 47% of the rounds have at most three blocks
+  other than `11`. Each extra block makes a zone about two times rarer; the most seen is 24. (An earlier version drew n mod 8 freely, 23,303,853 rounds
+  without a halt, and gave a factor of four to five; that was too optimistic about how rare varied zones are.)
 - **Aimed search.** `c/zone_search.cpp` expands zones that can really be reached with all 8 remainders, richest zones first. About 1.5 million rounds,
   up to 33 blocks other than `11`: no halt.
 - **Local rules are not enough.** `c/local_rule.cpp` collects the pieces of K neighbouring blocks that occur and then searches the zones made only
@@ -113,39 +115,53 @@ cannot, the reason must be a property of the whole zone and not of a few neighbo
 ## The zone is a stack (27 December 2026)
 
 A round rewrites only the right end of the zone: it takes some blocks off that end and puts others on. The blocks further left are not read. So the
-zone is a stack, and all zones the machine can reach, for every sequence of remainders, can be followed at once as a pushdown system.
-`c/zone_stack.cpp` does this. Its only limit is D, the number of zone cells one round may read.
+zone is a stack, and all zones the machine can reach can be followed at once as a pushdown system. `c/zone_stack.cpp` does this. Its only limit is D,
+the number of zone cells one round may read.
 
-| D | nodes | rounds tried | halts |
-|---|---|---|---|
-| 40 | 3,419 | 10,955 | 0 |
-| 60 | 24,814 | 109,256 | 0 |
-| 85 | 153,542 | 776,772 | 0 |
-| 125 | 1,178,126 | 6,752,477 | 0 |
+**The next length is fixed modulo 4.** A round gives n' = (3n + k)/2, where k depends on the zone and on n mod 8. If n grows by 8, n' grows by 12, so
+n' mod 4 is already fixed and only one bit of n' mod 8 is new. The first version of the program let n mod 8 be free in every round. That allows more than
+the machine can do, so its result (complete for D = 125, 6,752,477 rounds, no halt) still holds, but most of its zones are not reachable. The program now
+carries n mod 4 along:
 
-Every search ran to its end (D = 125: 22 minutes on 4 cores). So the machine cannot halt before some round reads more than 125 cells of its zone,
-whatever the remainders are and however long the zone is. This rests on a program: each round is simulated on a body of 16 units or
-more, and longer bodies are taken to act the same. With 40 units more, the search for D = 60 gives the same automaton.
+| D | nodes | rounds tried | halts | time, 4 cores |
+|---|---|---|---|---|
+| 60 | 3,896 | 5,516 | 0 | 1 s |
+| 85 | 19,008 | 28,987 | 0 | 5 s |
+| 115 | 73,979 | 117,516 | 0 | 27 s |
+| 160 | 283,137 | 443,993 | 0 | 140 s |
+| 220 | 1,027,516 | 1,549,337 | 0 | 671 s |
 
-- **Check.** The automaton for D = 60 contains all 2,488 zones that a direct search finds up to 45 cells.
+Every search in the table ran to its end. So the machine cannot halt before some round reads more than 220 cells of its zone, whatever the free bits are and
+however long the zone is. This rests on a program: each round is simulated on a body of 16 units or more, and longer bodies are taken to act the
+same. With 40 units more, the first version gave the same automaton for D = 60.
+
+- **Check on the real run.** Of its first 3,000 zones (with n mod 4), 2,996 are in the automaton for D = 220. The other 4 need a longer read earlier on.
+- **A false alarm.** With n mod 8 free, a deeper search found a chain of 18 rounds from the zone 3 to a halt (3 11 2^12 5 3 2^15 3 8 3, n = 1 mod 8). Every round
+  of it is right on its own, but no length n gives the remainders it needs, one after the other. This is how the missing condition was noticed.
+- **Deeper on risky endings.** `./zone_stack 130 1700 4 out risky_endings.txt` (list in `c/`) goes on past D = 130 with those endings first that lead to endings which often
+  halt behind random left parts (15 such endings of about 42 cells). 6,661,949 simulated rounds, reads up to about 310 cells, no halt; not complete.
+- **Check of the first version.** Its automaton for D = 60 contains all 2,488 zones that a direct search finds up to 45 cells.
 - **Short halting zones.** No zone up to 41 cells without an empty block, whose first block is a multiple of 3, whose other blocks are 0 or 2 mod 3
   and whose last is at least 3, halts in the next round, reachable or not.
-- **Not a proof for all D.** The strings a round can read keep getting more varied: 23,606 different patterns between 70 and 85 cells even after
-  repeated 2s are merged. So there is no finite list of cases yet, and a halt that needs a longer read is not excluded.
-- **Aimed search.** 820,000 rounds from zones of the D = 85 automaton, aimed at long reads: no halt.
+- **Not a proof for all D.** The list keeps growing with D, by a factor of about 1.2 to 1.3 for every 10 cells between 160 and 220. Different endings of 42
+  cells: 632 (D = 60), 1,535 (85), 2,384 (115), 2,900 (160), 3,458 (220). So there is no finite list of cases yet, and a halt that needs a longer read is not
+  excluded.
 
 ## Halting zones against reachable zones (27 December 2026)
 
 `c/halting_zones.cpp` walks at random among zones whose next round halts. From eight starting zones it collected 146,064 different ones, and it marks how
-much of each the automaton of `c/zone_stack.cpp` can build, read from the right end. No zone that halts is known to be reachable.
+much of each the automaton of `c/zone_stack.cpp` can build, read from the right end. No zone that halts is known to be reachable. The numbers here were
+found with n mod 8 free, except where it says "true rule".
 
 - **Short halting zones.** The shortest found has 68 cells: blocks 3 8 3 11 2 2 12 2 2 6 2 3, n = 6 mod 8. (Up to 41 cells there is none, see above; in
   between is not searched completely.)
-- **Longer reads, mostly 2s.** Halting zones contain long runs of 2s, so `./zone_stack 55 1700 4 out 1 4 6` counts a 2 as 1 and a block x as 4 + x/6
-  and allows weight 55. It is complete: 553,653 nodes, 3,500,765 rounds, reads up to about 260 cells, no halt (25 rounds were given up at the
+- **Longer reads, mostly 2s.** Halting zones contain long runs of 2s, so an earlier version of `c/zone_stack.cpp` also had a mode that counts a 2 as 1 and
+  a block x as 4 + x/6 and allows weight 55. It is complete: 553,653 nodes, 3,500,765 rounds, reads up to about 260 cells, no halt (25 rounds were given up at the
   program's size limits).
 - **Near misses.** For 18 2 8 2^13 3 2^5 3 2 2 11 3 (n = 1 mod 8, halts) the machine can build everything but the first two blocks. For 24 collected
   zones only a longer run of 2s is missing, for example a run of 28 in front of 3 2^6 5 3 2 2 2 3, where the automaton for D = 125 has runs up to 15.
+- **Near misses, true rule** (D = 220). Of the 146,064 zones, 3 lack only 2s, for example 28 of them in front of 3 2^6 5 3 2 2 2 3 (n = 5 mod 8); 156 lack one other
+  block, for example 2^13 8 in front of 3 3 2^5 3 2 2 11 3 (n = 1 mod 8). The ending of 122 cells in the next point can still be built.
 - **No rule about short endings.** The machine can build endings of 93 and 122 cells that halt behind other left parts. The ending
   3 2^5 3 2 2 11 3 is reachable, and 276 of 7,040 tested left parts in front of it halt; none of those reachable up to 139 cells does. So a proof that the
   machine never halts cannot look at the last 122 cells only.
@@ -158,8 +174,7 @@ much of each the automaton of `c/zone_stack.cpp` can build, read from the right 
 
 Stopped at: the round map is computed (see above) but not proved, and no reachable halting zone is known. Next steps:
 
-1. Work backwards from the near misses: which reachable zones, with a longer read, would give the missing two or three blocks.
-   Growing D further costs about 1.7 times more for every 10 cells.
+1. Estimate how likely a halt is with the true rule (importance splitting on varied zones). Varied zones are much more common than first thought.
 2. Look for a property that every string readable from the right end has and every halting one lacks.
 3. Prove the round map: the zone visits are finite runs with the body as a repeat, to be chained with `lean/Phase.lean`.
 
@@ -170,7 +185,7 @@ Open. Lean, kernel only: `lean/Rules.lean` (`growth_two_sweeps`, `stall_two_swee
 zone halts for n = 1 mod 4. `lean/Blank.lean`: the halting configurations (`step_none_iff`), no halt in 10,000 steps by the kernel, in 10,000,000 by `native_decide`. C
 (`tools/c/triage.c`): no halt in 10^9 steps; `c/phases.c`: no halt in 1.5·10^10 steps (32 phases). `py/fastsim.py`
 (macro simulator with unproved linear-cycle jumps): no halt to about 6·10^15 steps, length 7·10^7. `c/round_map.cpp`: no
-halt in 3,082,551 rounds, about 10^1,085,600 steps. `c/zone_stack.cpp`: no halt before a round reads more than 125 cells of the zone.
+halt in 3,082,551 rounds, about 10^1,085,600 steps. `c/zone_stack.cpp`: no halt before a round reads more than 220 cells of the zone.
 
 ## Pages
 
