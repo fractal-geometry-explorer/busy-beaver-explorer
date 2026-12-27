@@ -158,11 +158,6 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>A program for the exact map that takes a whole visit of the left end in a few operations, proved right in Lean. Three trips get the changed place past one clean block (<code>1<sup>b</sup> 00 1 00</code>, b odd) and give it 6 ones more (<code>sweep</code>), so the clean blocks stay in a queue that is raised by 6 all at once, and only the 10 to 50 trips left for the irregular end are carried out one by one. Steps are counted from below: a trip that turns back behind n words costs at least 8n steps. About 2.6&middot;10<sup>8</sup> visits, evaluated by compiled code (about 6 minutes).</p>
         <p class="where"><code>no_halt_far</code>, <code>lean/LongBound.lean</code>; <code>check_spec</code>, <code>lean/QueueRun.lean</code></p>
       </div>
-      <div class="card">
-        <h3>No halt in the first 10<sup>10</sup> steps</h3>
-        <p>A run on blocks of 6 cells that takes the block behind the head along and crosses equal blocks in one move. Every move comes from a table that Lean checks, and the theorem that such a run stands for the machine's own steps holds for any machine. Evaluated by compiled code. It says nothing about later steps.</p>
-        <p class="where"><code>tools/lean/far/Runs.lean</code>, <code>tools/lean/TM/CarryRun.lean</code></p>
-      </div>
     </div>
     <h3><span class="tag t-comp">trusted</span> Computed, not proved</h3>
     <div class="cards">
