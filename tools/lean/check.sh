@@ -215,6 +215,9 @@ build "$HERE" TM/PowSieve.lean
 # TM.DigitWord (one counter model for two tables: words of digits, trips over them, and a program that answers for a word) likewise.
 echo "== tools/lean/TM/DigitWord.lean"
 build "$HERE" TM/DigitWord.lean
+# TM.Stream (two halves of the tape that answer each other: a program for any machine, and its proof) likewise.
+echo "== tools/lean/TM/Stream.lean"
+build "$HERE" TM/Stream.lean
 # TM.CarryWave (a row of digits, each fed by the one below and settled for all time) is imported directly too.
 echo "== tools/lean/TM/CarryWave.lean"
 build "$HERE" TM/CarryWave.lean
