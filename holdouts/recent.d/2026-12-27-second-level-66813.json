@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "bound",
+ "title": "No halt before a step count with 5·10^769 digits",
+ "text": "The machine 1RB1LC_1RC0RF_1RD0LB_1RE0LD_1LF---_0RA1LA runs in levels. The second level starts with a store of at least 10^771 words, uses at most four per phase, and its main count at least triples every two phases. So it cannot halt in the first 10^(5*10^769) steps. How the second level ends, and with it whether the machine halts, stays open.",
+ "rests": "Lean, kernel (Level2Run.lean)",
+ "machines": [
+  "1RB1LC_1RC0RF_1RD0LB_1RE0LD_1LF---_0RA1LA"
+ ]
+}
