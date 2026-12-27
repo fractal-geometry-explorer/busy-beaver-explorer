@@ -16,16 +16,16 @@
   "<b>December 2026.</b> The era-jumping simulator has followed the run through 1000 changes of era, 3.7·10<sup>581</sup> events, with no halt. The kind of each change of era is the output of a 23-rule transducer over the words' phases (the same as for 1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RA_0LB--- up to B ≡ E), checked on 990 changes with no error; every entry into F at a change of era reads 0."
  ],
  "halting_odds": {
-  "asof": "8 December 2026",
-  "log10_p_ever": null,
-  "p_ever": "about 0 (structural, not proved)",
+  "asof": "27 December 2026",
+  "log10_p_ever": -200,
+  "p_ever": "about 10^-200 or less (rough model)",
   "p_hunt": "negligible",
-  "outlook": "unlikely",
+  "outlook": "negligible",
   "route": "proof",
-  "target": "regular",
-  "model": "A chain of binary counters whose era changes (a carry leaving the last word) are the only places a halt could come from; at every era change seen, the halting state is entered at the end of a leftward sweep that stops at a separator 01 and reads 0 (2,417 entries in 400 changes for the 0LB sibling), while the halting sibling with F0 = 1LB writes a 1 there. No random element decides the halt in this picture.",
-  "proof": "The decoded run has no random element: the halting configuration is excluded by the shape of the run, so a proof needs the shape as an invariant (a closed set or an induction on the decoded rules).",
-  "basis": "status claims 'The chain law' (Lean) and the era-jumping simulator: 1000 era changes, 3.7*10^581 events, no halt; every entry into F at an era change reads 0; missing lemma StageChanges",
+  "target": "walk",
+  "model": "At each change of era the room in the chain (binary digits less log2(3) times the words) gains about 1.9 bits on average and loses log2(3) bits per digit of a run of zeros and twos at the low end of the counter N. A halt needs a chain of small sizes again, so nearly all the room must be used up. N is always just wide enough for that, and its low digits look random in 880 changes of era.",
+  "proof": "Bounds on sizes cannot do it: a proof has to exclude long runs of zeros and twos among the base-3 digits of N, for which no method is known.",
+  "basis": "py/room.py of the 0LB sibling: 880 changes of era, room 1,697 bits (0LB) at the end, longest run 7 digits; independent changes with the gains seen give a decay of about 0.31 per bit. Room used up is not yet a halt.",
   "confidence": "low"
  },
  "claims": [
@@ -208,6 +208,12 @@
    "title": "The layout after a return, in one rule",
    "text": "Write N with its lowest digit first as 0^i d 2^j x and more digits, with d = 1 or 2 and x = 0 or 1. At the next full event these i + j + 2 digits are gone, the rest of N has gained 1, and i + j + 1 new words stand in front of the chain that <code>ret</code> gives. They hold k + 2 binary digits after a return in phase 1 and k + 1 after phase 2 or 3 (Z = 1^k before), and most of them are empty. If i + j is odd, every word changes its role (Q or P). The rule gives N and all word widths right at all 263 returns among the first 400 changes of era. The other changes end as ordinary events. In 3,000 random small layouts it is right in 2,840; in the failures looked at, the chain is so short that it fills again before the next full event. So the chain gains a constant number of binary digits per change, and only runs of zeros or twos at the low end of N, which add one word per digit, can use up its room.",
    "where": "<code>py/era_rule.py</code> in 1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RA_0LB---"
+  },
+  {
+   "level": "heuristic",
+   "title": "Sizes alone cannot exclude a halt",
+   "text": "The chain has room to spare: its binary digits less log2(3) times the number of its words. A run of zeros and twos at the low end of the counter N uses up log2(3) bits of it per digit. At each of 880 changes of era N was just wide enough to use up nearly all the room that way, within 4.2 bits. The runs seen are short, at most 8 digits together, as for random digits. So a proof needs a statement about the base-3 digits of N; a rough model puts the chance that the room is ever used up near 10<sup>-230</sup>.",
+   "where": "<code>py/room.py</code> of 1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RA_0LB---"
   },
   {
    "level": "open",

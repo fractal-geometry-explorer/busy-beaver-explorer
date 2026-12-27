@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "structure",
+ "title": "Two counters that sizes alone cannot settle",
+ "text": "These two machines keep a chain of binary counters next to one counter in base 3. They could only halt if the base-3 counter ended in a very long run of zeros and twos. Measured over 880 stages, that counter is always just wide enough for such a run to use up nearly all the spare room, so no argument about sizes can exclude it. Its digits look random, and a rough model puts the chance near 10^-230. A proof would have to say something about the digits themselves. Both machines stay open.",
+ "rests": "computation",
+ "machines": [
+  "1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RA_0LB---",
+  "1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RA_0LE---"
+ ]
+}

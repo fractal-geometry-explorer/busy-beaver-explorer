@@ -354,6 +354,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>Each new 110 at the front costs about 2 to 3 times the steps of the previous one, the signature of a counter; the rest of the tape changes everywhere between visits, so the counter's digits are not simply blocks.</p>
       </div>
       <div class="card">
+        <h3>Sizes alone cannot exclude a halt</h3>
+        <p>The chain has room to spare: its binary digits less log2(3) times the number of its words. A run of zeros and twos at the low end of the counter N uses up log2(3) bits of it per digit. At each of 880 changes of era N was just wide enough to use up nearly all the room that way, within 4.2 bits. The runs seen are short, at most 8 digits together, as for random digits. So a proof needs a statement about the base-3 digits of N; a rough model puts the chance that the room is ever used up near 10<sup>-230</sup>.</p>
+        <p class="where"><code>py/room.py</code></p>
+      </div>
+      <div class="card">
         <h3>No halt near 20,412 hand-built era changes</h3>
         <p>Every era change with Z of 2 to 4 digits, X of 0 to 3 digits, C of 5 digits about to wrap, R of 6 digits about to overflow and N from 81 to 107, followed for 12 events: none halts.</p>
         <p class="where"><code>python3 py/era_sweep.py sweep</code></p>

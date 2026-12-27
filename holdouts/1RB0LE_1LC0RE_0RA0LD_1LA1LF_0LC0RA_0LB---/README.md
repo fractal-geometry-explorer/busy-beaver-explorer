@@ -592,6 +592,19 @@ all 272 returns among the first 400 changes of era. The other changes end as ord
 the failures looked at, the chain is so short that it fills again before the next full event. So the chain gains a constant number of binary digits per
 change, and only runs of zeros or twos at the low end of N, which add one word per digit, can use up its room.
 
+**Why sizes alone cannot close the lemma** (`py/room.py`; measured, not proved). The room, the binary digits of the chain less log2(3) times its
+words, was compared with the width of N at each of 880 changes of era of this machine and of `1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RA_0LE---`, with no halt
+(the last era has about 2^1697 events; the rounds of `bbtools.push`, below, go further):
+
+- **N is always just wide enough to use up the room.** Room and log2(3) times the width of N differ by at most 4.2 bits, at every change. A run of
+  zeros and twos costs log2(3) bits per digit, so if nearly all digits of N belonged to such runs, the chain would be back at the sizes where layouts
+  halt. A bound by sizes cannot exclude this: a proof has to say something about the base-3 digits of N.
+- **Those digits look random.** Runs of zeros at the low end of lengths 0 to 4 are seen 598, 190, 68, 13 and 8 times (587, 196, 65, 22 and 7 expected for
+  random digits), runs of twos 602, 182, 57, 32 and 5 times. The longest run has 7 digits, where N has up to 1,071.
+- **So the danger fades but does not vanish.** The room grows by 1.9 bits per change on average. In a model with independent changes the chance that
+  it is ever used up from there is about 10^-230. The model is rough: words that merge give room back later, so changes are not
+  independent. Room used up is also not yet a halt: only a few of the small layouts halt.
+
 The files are written by `1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RA_0LB---/py/wave_port.py` from those of `1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_1LE---`. Its
 `check` compares the law with direct runs: 1,500 random chains, no mismatch. Narrower
 words and the lemma `StageChanges` are still open.
