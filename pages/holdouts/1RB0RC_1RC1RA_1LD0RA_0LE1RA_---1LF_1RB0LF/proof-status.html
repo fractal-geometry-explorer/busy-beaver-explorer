@@ -171,6 +171,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>The checked accelerated simulator of the shared library, in which every move and every jump is proved, runs this machine from blank tape past 10<sup>60</sup> steps without a halt, evaluated by compiled code.</p>
         <p class="where"><code>rsim_long</code>, <code>lean/RSimLong.lean</code>, checked by <code>lean/check_big.sh</code></p>
       </div>
+      <div class="card">
+        <h3>No halt in the first 10<sup>5000</sup> steps, in Lean</h3>
+        <p>A simulator of the game on two lists of numbers, in which every move, every crossing of a run and every jump over repeated stretches is proved, plays the run from blank tape past 10<sup>5000</sup> moves without a halt, evaluated by compiled code. Every move is at least one step.</p>
+        <p class="where"><code>run_big</code>, <code>holdouts/1RB0RC_1RC1RA_1LD0RA_0LE1RA_---1LF_1RB0LF/lean/FastRun.lean</code>, checked by <code>check_fast.sh</code> there</p>
+      </div>
     </div>
     <h3><span class="tag t-comp">trusted</span> Computed, not proved</h3>
     <div class="cards">
@@ -275,6 +280,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <h2 id="h-check">Check it yourself</h2>
     <pre><code>. /etc/profile.d/lean.sh      # after scripts/setup-lean.sh
 holdouts/1RB0RC_1RC1RA_1LD0RA_0LE1RA_---1LF_1RB0LF/lean/check.sh
+holdouts/1RB0RC_1RC1RA_1LD0RA_0LE1RA_---1LF_1RB0LF/lean/check_fast.sh      # 10^5000 steps, both machines, 6 minutes
 holdouts/1RB0RC_1RC1RA_1LD0RA_0LE1RA_---1LF_1RB0LF/lean/check_big.sh      # 10^60 steps, 53 s
 g++ -O2 -o macro holdouts/1RB0RC_1RC1RA_1LD0RA_0LE1RA_---1LF_1RB0LF/c/macro.cpp &amp;&amp; JUMP=10 ./macro 4000000000 1000000000
 gcc -O2 -o triage tools/c/triage.c &amp;&amp; ./triage 1RB0RC_1RC1RA_1LD0RA_0LE1RA_---1LF_1RB0LF 1000000000</code></pre>

@@ -56,6 +56,12 @@
    "where": "<code>rsim_long</code>, <code>lean/RSimLong.lean</code>, checked by <code>lean/check_big.sh</code>"
   },
   {
+   "level": "native",
+   "title": "No halt in the first 10<sup>5000</sup> steps, in Lean",
+   "text": "A simulator of the game on two lists of numbers, in which every move, every crossing of a run and every jump over repeated stretches is proved, plays the run from blank tape past 10<sup>5000</sup> moves without a halt, evaluated by compiled code. Every move is at least one step.",
+   "where": "<code>run_big</code>, <code>holdouts/1RB0RC_1RC1RA_1LD0RA_0LE1RA_---1LF_1RB0LF/lean/FastRun.lean</code>, checked by <code>check_fast.sh</code> there"
+  },
+  {
    "level": "kernel",
    "title": "Halting family",
    "text": "C going right over <code>1^(2n+2) 0</code> halts within 2n + 5 steps, for every n and every tape around: it erases the ones (C1 = 0RA, A1 = 0RC), writes a 1 on the 0 and turns into D going left, D reads the 0 just written and turns into E, and E reads another 0.",
@@ -203,12 +209,13 @@
  "check": [
   ". /etc/profile.d/lean.sh      # after scripts/setup-lean.sh",
   "holdouts/1RB0RC_1RC1RA_1LD0RA_0LE1RA_---1LF_1RB0LF/lean/check.sh",
+  "holdouts/1RB0RC_1RC1RA_1LD0RA_0LE1RA_---1LF_1RB0LF/lean/check_fast.sh      # 10^5000 steps, both machines, 6 minutes",
   "holdouts/1RB0RC_1RC1RA_1LD0RA_0LE1RA_---1LF_1RB0LF/lean/check_big.sh      # 10^60 steps, 53 s",
   "g++ -O2 -o macro holdouts/1RB0RC_1RC1RA_1LD0RA_0LE1RA_---1LF_1RB0LF/c/macro.cpp && JUMP=10 ./macro 4000000000 1000000000",
   "gcc -O2 -o triage tools/c/triage.c && ./triage 1RB0RC_1RC1RA_1LD0RA_0LE1RA_---1LF_1RB0LF 1000000000"
  ],
  "explainer": {
-  "lede": "Nobody knows. Started on a blank tape, this Turing machine bounces between the ends of its tape; the right end is a hierarchy of counters that drain into each other. It has run for 9.1&middot;10<sup>35</sup> steps (simulated with proved shift rules and cycle jumps) without stopping. This page runs the real machine in your browser, explains the decode, and lists what is known, each result marked by what it rests on.",
+  "lede": "Nobody knows. Started on a blank tape, this Turing machine bounces between the ends of its tape; the right end is a hierarchy of counters that drain into each other. It has run for 10<sup>5000</sup> steps (by a simulator proved in Lean) without stopping. This page runs the real machine in your browser, explains the decode, and lists what is known, each result marked by what it rests on.",
   "facts": [
    {
     "level": "trusted",
@@ -222,8 +229,8 @@
    },
    {
     "level": "native",
-    "value": "10<sup>60</sup> steps",
-    "text": "No halt, proved in Lean by a simulator whose moves and jumps are proved; the first 10,000 by the kernel alone."
+    "value": "10<sup>5000</sup> steps",
+    "text": "No halt, proved in Lean by a simulator whose moves and jumps are proved, evaluated by compiled code."
    },
    {
     "level": "trusted",

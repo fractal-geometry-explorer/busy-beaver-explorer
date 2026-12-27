@@ -146,9 +146,9 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>blank_runs_native</code>, <code>lean/Blank.lean</code></p>
       </div>
       <div class="card">
-        <h3>No halt in the first 10<sup>9</sup> steps</h3>
-        <p>A run on blocks of 8 cells that takes the block behind the head along and crosses equal blocks in one move. Every move comes from a table that Lean checks, and the theorem that such a run stands for the machine's own steps holds for any machine. Evaluated by compiled code. It says nothing about later steps.</p>
-        <p class="where"><code>tools/lean/far/Runs.lean</code>, <code>tools/lean/TM/CarryRun.lean</code></p>
+        <h3>No halt in the first 10<sup>5000</sup> steps, in Lean</h3>
+        <p>A simulator of the game on two lists of numbers, in which every move, every crossing of a run and every jump over repeated stretches is proved, plays the run from blank tape past 10<sup>5000</sup> moves without a halt, evaluated by compiled code. Every move is at least one step.</p>
+        <p class="where"><code>run_big_twin</code>, <code>holdouts/1RB0RC_1RC1RA_1LD0RA_0LE1RA_---1LF_1RB0LF/lean/FastRun.lean</code>, checked by <code>check_fast.sh</code> there</p>
       </div>
     </div>
     <h3><span class="tag t-comp">trusted</span> Computed, not proved</h3>
@@ -230,6 +230,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <h2 id="h-check">Check it yourself</h2>
     <pre><code>. /etc/profile.d/lean.sh      # after scripts/setup-lean.sh
 holdouts/1RB1RD_1LC0RD_0LE1RD_1RA0RB_---1LF_1RA0LF/lean/check.sh
+holdouts/1RB0RC_1RC1RA_1LD0RA_0LE1RA_---1LF_1RB0LF/lean/check_fast.sh      # 10^5000 steps, both machines, 6 minutes
 cd holdouts/1RB1RD_1LC0RD_0LE1RD_1RA0RB_---1LF_1RA0LF &amp;&amp; python3 py/validate.py
 gcc -O2 -o /tmp/accbig c/accbig.c &amp;&amp; /tmp/accbig 1RB1RD_1LC0RD_0LE1RD_1RA0RB_---1LF_1RA0LF 160 1000 3 11</code></pre>
   </section>

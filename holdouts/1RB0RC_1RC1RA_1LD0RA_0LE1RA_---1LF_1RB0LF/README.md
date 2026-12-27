@@ -223,6 +223,21 @@ Such rows are rare: 1 of 400,000 random rows of at most 20 words 101 within 20,0
 10^6 moves. The rows with at most 16 words do not halt within 10^5 steps. The empty row reaches, after
 one turn, the position of this machine's run from blank tape (`1 end`), so no property of all rows of 00 and 101 can prove that the machine runs forever.
 
+## No halt in 10<sup>5000</sup> steps, in Lean (27 December 2026)
+
+**Proved** (`lean/Fast.lean`; the long runs in `lean/FastRun.lean` with `native_decide`). The game of `lean/Game.lean` is played with runs of equal
+numbers kept as one entry. Four kinds of runs are crossed at once: 8s to the right (they become 10s on the left), 0s to the right (2s), 10s to the
+left (8s) and 2s to the left (0s). The 133 moves at the left end of the tape are the same after every trip and are done as one. When the lists
+change by constant amounts every ten trips, one such period is played with variables in place of the lengths, and all periods that fit are
+done at once. Every part is a theorem; only the choice of what to try is not.
+
+- `run_big`: this machine does not halt in the first 10<sup>5000</sup> steps.
+- `run_big_twin`: neither does the twin [`1RB1RD_1LC0RD_0LE1RD_1RA0RB_---1LF_1RA0LF`](../1RB1RD_1LC0RD_0LE1RD_1RA0RB_---1LF_1RA0LF/README.md).
+
+Together they take 6 minutes. The number counted is moves of the game, each at least one step, so the true step numbers are larger. The same program, compiled on its own,
+also went to 10<sup>10,000</sup> moves for both machines without a halt (7 minutes each; not in Lean).
+The section "No halt in 10<sup>60</sup> steps" below is the earlier bound: 53 s there, 1 s here.
+
 ## Kinds of tape ends, and a search for a small proof (27 December 2026)
 
 The same table started in another state is `1RB1RD_1LC0RD_0LE1RD_1RA0RB_---1LF_1RA0LF`; everything here was tried for both
@@ -268,7 +283,7 @@ excluded.
 ## Status
 
 Open. The macro behaviour is decoded (computed, and proved in Lean for the drain phase), the halting condition is
-known exactly, and no halt occurs in 9.1·10^35 steps, nor in 10^33,726 rounds of the right end played alone.
+known exactly, and no halt occurs in 10^5000 steps (Lean, compiled code), nor in 10^33,726 rounds of the right end played alone.
 
 - What is open: the epoch transitions (what happens when a counter runs out) are read off the simulation, not proved,
   and there is no proof that no separator word ever hands state C to a b-run. A proof would need the finite set of
@@ -306,6 +321,7 @@ holdouts/1RB0RC_1RC1RA_1LD0RA_0LE1RA_---1LF_1RB0LF/lean/check_big.sh      # 53 s
 
 ```sh
 . /etc/profile.d/lean.sh && holdouts/1RB0RC_1RC1RA_1LD0RA_0LE1RA_---1LF_1RB0LF/lean/check.sh
+holdouts/1RB0RC_1RC1RA_1LD0RA_0LE1RA_---1LF_1RB0LF/lean/check_fast.sh      # 10^5000 steps for both machines, 6 minutes
 g++ -O2 -o macro holdouts/1RB0RC_1RC1RA_1LD0RA_0LE1RA_---1LF_1RB0LF/c/macro.cpp && JUMP=10 ./macro 4000000000 1000000000
 python3 holdouts/1RB0RC_1RC1RA_1LD0RA_0LE1RA_---1LF_1RB0LF/py/gen_macro.py > Macro.lean   # regenerates lean/Macro.lean
 g++ -O3 -fopenmp -o /tmp/wordtapes holdouts/1RB0RC_1RC1RA_1LD0RA_0LE1RA_---1LF_1RB0LF/c/wordtapes.cpp && /tmp/wordtapes all 16 100000 00 101          # 15 s

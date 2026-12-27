@@ -1,7 +1,7 @@
 # 1RB1RD_1LC0RD_0LE1RD_1RA0RB_---1LF_1RA0LF
 
 bbchallenge id 71111. One of the six-state holdouts whose halting from blank tape is open (group G07).
-Family: **bouncer feeding a cascade of unary counters (Collatz-like)**. Decision: **open** (no halt in the first 9.53·10^2780 steps, exact accelerated simulation).
+Family: **bouncer feeding a cascade of unary counters (Collatz-like)**. Decision: **open** (no halt in the first 10^5000 steps, Lean; 9.53·10^2780 before, exact accelerated simulation).
 
 | state | read 0 | read 1 |
 |---|---|---|
@@ -120,6 +120,7 @@ Open.
 
 * **Kernel**: the halting configurations and 10^4 steps (`lean/Blank.lean`; 10^7 by `native_decide`); the three
   long crossings `bulk_right`, `bulk_left`, `list_left` for every length (`lean/Shifts.lean`, from `py/rules.py`).
+* **Lean, `native_decide`**: no halt in the first 10^5000 steps (see "An exact game on two lists").
 * **Trusted**: no halt in the first 9.53·10^2780 steps (`c/accbig.c`, validated as above; the cycle jumps rest on the
   argument in the header of that file, not on a machine-checked proof); the linear regime and the halting
   criterion above.
@@ -150,6 +151,9 @@ rounds) this run never shows `0 1 0'`, the pattern before both known halts. New 
 two runs, and 4,000 late lists of this run with a slow counter (m' or the last one) about to run out gave no halt. But lists of this run do reach a halt when only
 the lengths of counters of 12 or more change, each time by multiples of 12 (25 changes, `py/redraws.py` there; the last tape halts after 22,152,276 steps). So
 no invariant that knows the long counters only modulo 12 can prove that this machine runs forever.
+
+**In Lean:** no halt in the first 10^5000 steps from blank tape (`run_big_twin` in `lean/FastRun.lean` there, `native_decide`; 27 December 2026), by a
+proved simulator of the game. This replaces the unproved 10^2780 above as the best bound.
 
 ## Next steps
 
