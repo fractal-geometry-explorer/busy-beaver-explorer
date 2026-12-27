@@ -101,6 +101,5 @@ Method and limits: [`holdouts/HALT_SHAPES.md`](../HALT_SHAPES.md).
 ## Used here
 
 - No runnable outside map, so no simulation here uses one.
-- Deepest run in our ledger: 10^1,051 steps (trusted).
-- Our own model ran deeper, a run that the ledger does not count: 10^14,000 steps without a halt (`README.md`, computed; `tools/outside/our_depths.json`).
+- Deepest run in our ledger: 10^269,000 steps (native).
 - We have our own proved map: `lean/Map.lean` (state (side, n, k), halts when n odd and k = 1).

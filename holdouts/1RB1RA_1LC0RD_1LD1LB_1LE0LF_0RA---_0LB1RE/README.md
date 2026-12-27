@@ -228,35 +228,56 @@ A run of 27 minutes per start: no halt up to 4.86·10^13 steps from A, 2.3·10^1
 
 **The pattern.** At rest (head in A on the blank right end) cut the tape between equal neighbours into maximal
 alternating pieces and list the lengths. A block `S_k` is an odd piece of length 2k+3, a wall is a row of 1s, a
-leftover `00` sits between two even pieces. For example `3 4 4 3 1` is the tape `101 1010 0101 101 1`, which halts. The pattern, right of a
-leftover `00`: the piece just after it, then any number of pieces of length 1 mod 4, then
+leftover `00` sits between two even pieces. For example `3 4 4 3 1` is the tape `101 1010 0101 101 1`, which halts. Let d be the length of
+the piece just right of a leftover `00`. The pattern is one of these:
 
-- a piece of length 3 mod 4 followed by a piece of length 1, or
-- a piece of length 2 mod 4 that ends in another `00`;
+- d is 2 mod 4 and the next piece has length 1 (a wall);
+- d is 0 mod 4, then any number of pieces of length 1 mod 4 (single wall 1s included), then a piece of length 3 mod 4
+  followed by a piece of length 1, or a piece of length 2 mod 4 that ends in another `00`;
+- d = 1, three 0s in a row (if d is odd and larger, another `00` follows and the count starts again there).
 
-a piece of length 1 straight after the first piece also counts. `c/pattern.cpp` measures it by direct simulation:
+`c/pattern.cpp` measures it by direct simulation:
 
 | test | result |
 |---|---|
 | 20,000 random tapes without the pattern, 200,000 steps each | 0 halt |
-| 20,000 random tapes with it | 3,992 halt |
+| 20,000 random tapes with it | 6,236 halt |
 | stops of the run from A in 6·10^9 steps | pattern present at 0 of 31,475 |
 | the same from B and from C in 3·10^9 steps | 0 of 20,200 and 0 of 24,819 |
-| pairs of stops from 60,000 random tapes without it | it appears at 8 of 6,864,510; none of the 8 tapes halts within 6·10^6 more steps |
+| pairs of stops from 60,000 random tapes without it | it appears at 10 of 6,845,301; none of the 10 tapes halts within 6·10^6 more steps |
+
+How often single shapes halt (scratch runs, 1,000 to 2,000 random surroundings each, one leftover `00`):
+
+| right of the `00` | halts |
+|---|---|
+| d = 2, 6, 10, 14, then 1 | 76 to 79% |
+| d = 2, 6, 10, 14, then 3 or more | 0 |
+| d = 4, 8, 12, 16, then 3 1 | 46 to 49% |
+| the same with 9 before the 3 1 | 37 to 40% |
+| the same with one 5, 13 or 1 before the 3 1 | 3 to 7% |
+| the same with 5 5, 5 9, 1 1, 13 13 before the 3 1 | 0 |
+| d = 4, then 5 1 | 0 |
 
 **What a proof still needs.** A set of tapes that contains the start, is closed under the ten rules and has no
-`1000<B` in it. "The pattern is absent" is almost such a set, but not quite (the last row). Tried so far, all
-reaching `1000<B` through tapes that never occur:
+`1000<B` in it. "The pattern is absent" is almost such a set, but not quite. In 15.6 million stops of tapes with many
+blocks of length 5 the pattern appeared 110 times, in 98 of them as `4 4 5 5 3 1`, mostly at the right end (for example
+`7 5 5 5 5 5 3 3` becomes `1 13 9 4 4 5 4 4 5 5 3 1`), and it was gone again after 1 to 36 stops, usually 2. The table
+shows why these cases are harmless: with two such blocks before the `3 1` nothing halts. Searches tried so far, all
+reaching `1000<B` through tapes that never occur unless stated:
 
-- sets given by the 1 to 4 nearest pieces left of the head and runs right of it, with lengths up to a cap;
-- the same with lengths mod 8 and a flag on each piece for how far the pattern has formed (up to 3 pieces and 3 runs,
-  10.9 million configurations);
-- two automata, one for each side, learnt from which pairs of sides halt: they grow without settling (thousands of
-  states), because most right-hand sides they try never occur.
+- both sides given by the 1 to 4 nearest pieces or runs, with lengths up to a cap, or mod 8 with a flag for how far the
+  pattern has formed (10.9 million configurations), or with each run on the right remembering the flag on the left at
+  the time it was written (18.5 million). The word at the left edge has to be kept exactly for the first 6 to 12
+  cells; without that the head passes the edge region with the wrong walls;
+- one side kept exactly (as a pushdown stack) and the other by its nearest pieces with repeats folded: with the left
+  exact the first false halt comes after about 200,000 configurations with 4 folded tokens and 1.1 million with 6;
+- two automata, one for each side, learnt from which pairs of sides halt: they grow without settling, also when the
+  words are restricted to windows of 8 to 11 cells seen in the run.
 
-The false halts all use right-hand sides where a run of two 1s and one 0 is followed by `1 0`, `11 00` or
-`11 0`. In the run these come only from a turn at a leftover `00` with a particular piece after it, so the missing
-condition should link the piece after the leftover `00` on the left with the runs on the right.
+What random tapes show about the two sides: left of the head the pattern is absent, and the right side varies almost
+independently of that, except that a right side `1^(3 mod 4)` with a single 0 behind it was only seen when nothing on
+the left is open. So a set of the form "left good, right in a fixed language, plus a few pairs" looks right; the
+language of the right side is what has not been written down.
 
 ## Reproduce
 

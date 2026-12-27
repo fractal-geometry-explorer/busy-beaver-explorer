@@ -3,9 +3,11 @@
 // A tape at rest is a word that starts and ends in 1, with the head in state A on the blank cell right of it.  Cut it
 // between equal neighbours into maximal alternating pieces; the list of their lengths describes the tape (a block
 // S_k = 1 (01)^(k+1) is an odd piece of length 2k+3, a wall is a row of pieces of length 1, a leftover 00 is two
-// neighbouring pieces of even length).  The PATTERN, right of a leftover 00: the piece just after it, then any number
-// of pieces of length 1 mod 4, then either a piece of length 3 mod 4 and a piece of length 1, or a piece of length
-// 2 mod 4 that ends in another 00.  A piece of length 1 straight after the first piece counts as well.
+// neighbouring pieces of even length).  The PATTERN, right of a leftover 00, with d the length of the piece after it:
+//   d = 2 mod 4 and the next piece has length 1; or
+//   d = 0 mod 4, then any number of pieces of length 1 mod 4, then either a piece of length 3 mod 4 and a piece of
+//   length 1, or a piece of length 2 mod 4 that ends in another 00; or
+//   d = 1 (three 0s in a row).  If d is odd and larger, another 00 follows and the count starts again there.
 //
 //   g++ -O2 -std=c++17 -o pattern pattern.cpp
 //   ./pattern random SEED COUNT STEPS   COUNT random tapes with the pattern and COUNT without: how many of each halt
@@ -25,21 +27,26 @@ static const int MV[6][2] = {{1, 1}, {-1, 1}, {-1, -1}, {-1, -1}, {1, 1}, {-1, 1
 static const int NX[6][2] = {{1, 0}, {2, 3}, {3, 1}, {4, 5}, {0, -1}, {1, 4}};
 
 bool has_pattern(const vector<int> &pieces) {
-  enum { Outside, AtHole, First, AfterOne, AfterThree } s = Outside;
-  for (int n : pieces) switch (s) {
-      case Outside: if (n % 2 == 0) s = AtHole; break;
-      case AtHole: if (n % 2) return true; s = First; break;  // cannot happen on a tape: the 00 has an even piece on both sides
-      case First:
-      case AfterOne:
-        if (n == 1) { if (s == First) return true; s = AfterOne; }
-        else if (n % 4 == 2) return true;
-        else if (n % 4 == 0) s = AtHole;
-        else s = n % 4 == 1 ? AfterOne : AfterThree;
-        break;
-      case AfterThree:
+  enum { Outside, AtHole, AfterTwo, Chain, Ended } s = Outside;
+  for (int n : pieces) {
+    bool even = n % 2 == 0;
+    switch (s) {
+      case Outside: if (even) s = AtHole; break;
+      case AtHole:
         if (n == 1) return true;
-        s = n % 2 == 0 ? AtHole : Outside;
+        if (even) s = n % 4 == 2 ? AfterTwo : Chain;
+        break;
+      case Chain:
+        if (n % 4 == 2) return true;
+        if (n % 4 == 1) break;
+        s = even ? AtHole : Ended;
+        break;
+      case AfterTwo:
+      case Ended:
+        if (n == 1) return true;
+        s = even ? AtHole : Outside;
     }
+  }
   return false;
 }
 

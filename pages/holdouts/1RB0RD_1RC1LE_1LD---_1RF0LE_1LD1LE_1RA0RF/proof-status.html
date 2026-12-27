@@ -223,6 +223,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>The random model</h3>
         <p>For an ordinary turn of D on a 1, the next rightward ray reaches that cell in F 35% of the time (10<sup>13</sup> steps). Turns on 1100 come about 0.08 per doubling of the sweep count, so a halt has a chance of about 0.03 per doubling of the sweeps (a factor 4 in steps). The sum diverges; a hunt to 10<sup>17</sup> steps (about 3 more doublings of the sweeps) has a chance of about 0.1.</p>
       </div>
+      <div class="card">
+        <h3>The visits before a halt get rarer with size, on 1,500 made-up tapes</h3>
+        <p>The tape of the run with its long gaps changed at random was followed for eight machines with the same core. Four of 1,445 tapes halt between 10<sup>8</sup> and 10<sup>12</sup> steps, none of 79 between 10<sup>12</sup> and 10<sup>14</sup>. The second and third of the four visits that a halt needs become about a third rarer with every tenfold of steps. At this pace the chance that this machine ever halts is of the order of 1 in 1,000 or less. An extrapolation, not a proof.</p>
+        <p class="where"><code>holdouts/halving-cascade/README.md</code>, section 8; <code>tools/c/meetrun.cpp</code>, <code>stages</code></p>
+      </div>
     </div>
     <h3><span class="tag t-open">open</span> Open</h3>
     <div class="cards">

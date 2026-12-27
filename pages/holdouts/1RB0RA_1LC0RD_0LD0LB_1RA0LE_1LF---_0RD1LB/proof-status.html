@@ -420,6 +420,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>Starting from the neighbouring groups of units in the real run, random rows made only of allowed neighbours were run for 12 left-end visits and the new neighbours added, round after round: 4,640,000 tapes, no halt. The pairs of single units almost stop growing, but the groups that form when units collide keep growing, so the set is not known to be closed.</p>
         <p class="where"><code>units/neighbourmc.cpp</code>, <code>units/neighbours_out.txt</code></p>
       </div>
+      <div class="card">
+        <h3>20,000 made-up tapes close to the real one, none halts</h3>
+        <p>The long gaps of the tape of the run were changed at random by even numbers, to between half and one and a half times their length, and each tape was followed for two tenfolds of steps: 17,740 tapes from step 10<sup>6</sup>, 1,700 from 10<sup>8</sup>, 540 from 10<sup>9</sup> and 150 from 10<sup>10</sup>. None halts, so at these sizes a halt comes less than about once in 13,000 tenfolds of steps (95%). Its sister 1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LF---_0RA1LB does halt on such tapes.</p>
+        <p class="where"><code>tools/c/meetrun.cpp</code>, <code>./meetrun 1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LF---_0RD1LB tapes 1e6 1e8 17740 3 2</code></p>
+      </div>
     </div>
     <h3><span class="tag t-open">open</span> Open</h3>
     <div class="cards">

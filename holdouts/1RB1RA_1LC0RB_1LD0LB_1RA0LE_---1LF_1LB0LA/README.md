@@ -70,14 +70,38 @@ sweep rule for all sizes (`lean/Sweep.lean`, kernel), the phase reduction for ev
 (5000 phases, native). The deeper bounded run of the region-memo accelerator (2.16·10^163946 steps) is trusted
 code, not Lean.
 
+## The stack can halt (27 December 2026)
+
+The question left by the reduction was whether a phase-end walk can halt in the stack at all. **It can.**
+
+- **A halting tape of the machine's own shape.** From blank tape the first phase starts at `1^14 0^11 B>`. From
+  `1^14 0^Z B>` with Z = 2467935147916755435337625334137099029907334282785653761892540909653 the machine halts, in
+  phase 220. Lean, kernel: `halts_of_start`, `lean/HaltTape.lean`. `py/halting_start.py` finds Z (a phase needs only
+  z mod 4, and each binary digit of Z fixes one more phase) and runs each phase on the plain machine.
+- **What this rules out.** No set of stacks that contains `1^14` and is kept by phases of both residues avoids the
+  halt. A proof that the machine never halts would have to use the actual sequence z mod 4 of the 3z/2 map.
+- **How a halt happens.** Letter 3 is a phase with z = 3 mod 4, letter 1 one with z = 1 mod 4. Inner blocks of 1s are
+  almost always multiples of 6. Rare tops such as `0^2 1^6 0^2 1^6` make odd blocks, among them `1^5 0^1 1^k`. From
+  `.. 1^12 0^2 1^6 0^2 1^6` above such a place letter 1 leaves `1^3 0^1 1^22`, and one more letter 1 halts. Three of the
+  four halts found end with letter 1 on a top `1^3 0^1 1^k`; the fourth ends on `0^3 1^6 0^3 1^6`.
+- **Exact rules for the top of the stack** (checked against 400,000 random phases; they cover 99%). With the top
+  `1^p 0^m 1^k`: letter 3 gives `0^(m-4) 1^(k+8)` if m > 4 and `1^(p+k+8)` if m = 4; letter 1 gives
+  `0^(m-4) 1^6 0^(k-2) 1^6` if m > 4 and `1^(p+6) 0^(k-2) 1^6` if m = 4. The rest is almost all m = 2.
+- **How rare.** 690 million phases with random letters gave no halt. `c/leak.cpp`, which keeps going from kinds of
+  stacks it has not seen before, found four halting sequences (220 to 247 letters) in 50 seconds each. A
+  two-stage estimate through the places `1^5 0^1 1^k` (85 of them in 340 million random phases, then 3 million
+  continuations) gives about 3 * 10^-11 halts per phase. Only 5 of the 85 places led to a halt, so the figure is good
+  to a factor of a few at best, and it leaves out other routes.
+
+If z mod 4 behaves like fair coin tosses, the machine therefore halts, after something like 3 * 10^10 phases, which is
+about 10^(10^10) steps. This is a model, not a result: the run from blank tape has been followed for 5000 phases in
+Lean and for some 460,000 by the region-memo accelerator, and is open. A phase count near 10^10 with exact z (some 10^10 digits) is out of reach today.
+
 ## Next steps
 
-- With the reduction proved, the question is exactly about the map (stack, z mod 4) -> stack of `drive`: which
-  sequences of residues let a walk reach the left end of the stack, and whether a walk can halt there. That looks
-  like a question about the coin-toss sequence of a Collatz-like map, and may be out of reach; a first step is to
-  describe the stack as a word over a few block types and the walk as a rewriting of its right end.
-- `Orbit.lean` costs O(|P|) per phase; with a walk that only touches the end of the stack (a reversed list) it would
-  reach far more phases.
+- An exact run of 10^6 phases looks possible (z mod 4 needs z to about 10^6 binary digits), but by the estimate above
+  it would meet a halt with a chance of only about 1 in 30,000.
+- Improve the estimate of the halt rate by a multi-level search that is not tied to the place `1^5 0^1 1^k`.
 
 ## First look
 
@@ -100,6 +124,7 @@ start, 28,737 right), 22,701 ones.
 gcc -O2 -o phase holdouts/1RB1RA_1LC0RB_1LD0LB_1RA0LE_---1LF_1LB0LA/c/phase.c
 python3 holdouts/1RB1RA_1LC0RB_1LD0LB_1RA0LE_---1LF_1LB0LA/py/drive.py 200 out.txt       # the reduced phase map
 python3 holdouts/1RB1RA_1LC0RB_1LD0LB_1RA0LE_---1LF_1LB0LA/py/check_full.py out.txt 20 ./phase   # the first phases at full size
+python3 holdouts/1RB1RA_1LC0RB_1LD0LB_1RA0LE_---1LF_1LB0LA/py/halting_start.py             # the halting tape (3 s)
 ```
 
 ## Sweep transducers (23 December 2026)

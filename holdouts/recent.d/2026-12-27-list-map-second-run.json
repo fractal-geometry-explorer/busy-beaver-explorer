@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "run",
+ "title": "1RB1RF_1LC0LA_---0LD_1LE1RB_0RA0LB_1RE0RE: a program proved in Coq reaches the same halt",
+ "text": "The halt after phase 3,249,997 has a second full run from blank tape, by a separate program. That program is proved in Coq from the machine's table and extracted to OCaml; it ran 23 hours and gave the first engine's list at all ten phases compared, then HALT. The run is still a trusted computation, not a formal proof.",
+ "rests": "Coq kernel (the program); trusted computation (the run)",
+ "machines": [
+  "1RB1RF_1LC0LA_---0LD_1LE1RB_0RA0LB_1RE0RE"
+ ]
+}

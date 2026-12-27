@@ -2,6 +2,7 @@
 // Exact for pieces of every length: a complete search over a finite automaton that allows more than the machine does.
 //
 //   weight12 run ROUNDS EXACT ALLOWED    e.g. run 12 3 64; prints "proved" if the bound ALLOWED closes on itself
+//   weight12 fall ROUNDS EXACT ALLOWED   the same for pieces that were part of a last fall (no V) 1, 2, ..., ROUNDS rounds ago
 //   weight12 law                         the height law below, for every state of the one-round automaton
 //   weight12 check WORDS SEED            the bound, and the height law it is used with, on random words
 //
@@ -66,7 +67,7 @@ static Graph last_word() {
   return g;
 }
 
-static Graph round_before(const Graph &a) {
+static Graph round_before(const Graph &a, bool fall = false) {      // fall: words without V
   Graph b;
   vector<pair<State, int>> states;
   unordered_map<uint64_t, int> index;
@@ -85,7 +86,7 @@ static Graph round_before(const Graph &a) {
   for (size_t u = 0; u < states.size(); u++) {
     auto [s, p] = states[u];
     for (int t : {V, K, Q}) for (auto &r : steps(s, t)) {
-      if (r.gain) continue;
+      if (r.gain || (fall && t == V)) continue;
       vector<pair<int, int>> ends{{p, 0}};
       for (int o : r.out) {
         vector<pair<int, int>> next;
@@ -210,10 +211,17 @@ static Graph join(const Graph &g, bool past) {
   return r;
 }
 
-static void run(int rounds) {
+static void run(int rounds, bool fall) {
   Graph a;
-  long heaviest = 0;
+  long heaviest = 0, unit = 2 << EXACT;
   for (int j = 0; j <= rounds; j++) {
+    if (fall && j) {                                         // the first of the j rounds reads a fall
+      trim(round_before(a, true), heaviest);
+      bool closes = heaviest >= 0 && heaviest + ALLOWED <= ALLOWED * unit;
+      printf("%2d rounds after a fall: %s, at most %.4f\n", j, closes ? "proved" : "not proved", (double)(heaviest + ALLOWED) / unit);
+      fflush(stdout);
+      if (j == rounds) return;
+    }
     Graph g = j ? round_before(a) : last_word();
     size_t built = g.out.size(), edges = 0, size;
     a = trim(g, heaviest);
@@ -223,13 +231,14 @@ static void run(int rounds) {
       a = join(join(a, false), true);
     } while (a.out.size() < size);
     for (auto &v : a.out) edges += v.size();
+    if (fall) continue;
     printf("A_%d: %zu states built, %zu states and %zu edges kept, ", j, built, a.out.size(), edges);
     if (heaviest < 0) puts("a cycle has weight");
     else printf("heaviest run %.4f\n", (double)heaviest / (2 << EXACT));
     fflush(stdout);
   }
   if (heaviest < 0) { puts("not proved: a piece without a gain could collect weight without end"); return; }
-  long bound = heaviest + ALLOWED, unit = 2 << EXACT;
+  long bound = heaviest + ALLOWED;
   printf("%s: a piece without a gain in %d rounds weighs at most %.4f, if shorter ones weigh at most %d\n",
          bound <= ALLOWED * unit ? "proved" : "not proved", rounds, (double)bound / unit, ALLOWED);
 }
@@ -335,11 +344,11 @@ static void check(int words, int seed) {
 }  // namespace weighted
 
 int main(int c, char **v) {
-  if (c == 5 && !strcmp(v[1], "run")) {
+  if (c == 5 && (!strcmp(v[1], "run") || !strcmp(v[1], "fall"))) {
     weighted::EXACT = atoi(v[3]);
     weighted::ALLOWED = atoi(v[4]);
-    weighted::run(atoi(v[2]));
+    weighted::run(atoi(v[2]), !strcmp(v[1], "fall"));
   } else if (c == 2 && !strcmp(v[1], "law")) weighted::law();
   else if (c == 4 && !strcmp(v[1], "check")) weighted::check(atoi(v[2]), atoi(v[3]));
-  else puts("weight12 run ROUNDS EXACT ALLOWED | law | check WORDS SEED");
+  else puts("weight12 run | fall ROUNDS EXACT ALLOWED | law | check WORDS SEED");
 }

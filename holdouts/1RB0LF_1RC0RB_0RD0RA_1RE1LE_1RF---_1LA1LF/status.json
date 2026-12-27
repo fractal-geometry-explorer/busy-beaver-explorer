@@ -15,16 +15,16 @@
   "<b>The question is open.</b> The tape is a cascade of blocks: <code>(10)^B</code> at the left end, then blocks of about B/4, B/4, B/8, B/16, …, then an irregular end. The first five blocks are an exact <em>driver</em>: their shape repeats every 64 sweeps and they grow by exactly 64, 16, 16, 8 and 4 cells per 64 sweeps, at every sweep through 10<sup>10</sup> steps; 3 of every 16 sweeps go on into the irregular end. For the first two blocks this is now a Lean theorem: they go round for ever, for every tape beyond them, unless the head is lost out there. The same driver runs in 1RB0RA_1RC0RF_0RD1LE_0LE---_1LF1LE_1RA0LC and 1RB0RA_1RC0RF_1RD1LE_1RE---_1LF1LE_1RA0LE; the irregular ends differ. A halt needs a rightward sweep to enter a run of three or more 0s from its left end (proved rules plus the table); in 10<sup>10</sup> steps that never happens. See <code>holdouts/halving-cascade/README.md</code>."
  ],
  "halting_odds": {
-  "asof": "25 December 2026",
-  "log10_p_ever": -1.5,
-  "p_ever": "a few percent if the halt chain's stages keep getting rarer at the measured pace; near 1 if their rate levels off",
-  "p_hunt": "about 0.01 for 100 times the compute",
+  "asof": "27 December 2026",
+  "log10_p_ever": -3,
+  "p_ever": "of the order of 1 in 1,000 or less, if the visits before a halt keep getting rarer at the measured pace; near 1 if their rate levels off",
+  "p_hunt": "negligible",
   "outlook": "unlikely",
   "route": "proof",
   "target": "word",
-  "model": "A halt needs four visits of rightward sweeps to one place with the arrival state alternating. Pooled over eight of the nine machines with the same core (runs to between 1.5*10^15 and 7*10^18 steps): stage 1 came 385 times, stage 2 88 times, stage 3 12 times, a halt never. Beyond 10^12 steps stage 2 follows stage 1 in 7% of the cases (48% before 10^9), and stage 3 came once in about 43 factors of 10.",
+  "model": "A halt needs four visits of rightward sweeps to one place with the arrival state alternating. On made-up tapes close to those of eight machines with this core, visits 2 and 3 become about a third rarer with every tenfold of steps from 10^9 to 10^14, and about one visit 3 in 270 led to a halt (4 halts on 1,524 tapes). In the runs themselves visit 3 came 12 times, a halt never.",
   "proof": "Stage 2 never came when the head turned back before the place where the last head had turned (440 of 440), but on some tapes with 111 it can, so a proof needs a statement about the runs of 1s at the far end of the tape.",
-  "basis": "holdouts/halving-cascade/README.md, section 7; an extrapolation from few events",
+  "basis": "holdouts/halving-cascade/README.md, sections 7 and 8; an extrapolation of a trend over five tenfolds of steps",
   "confidence": "low"
  },
  "claims": [
@@ -165,6 +165,12 @@
    "title": "The only way to halt: a chain of four visits",
    "text": "If this machine halts from blank tape, its run comes through four fixed configurations in this order, each with the same tape R behind, where R contains a 1: <code>c&gt; 0 1 0 0 R</code>, <code>a&gt; 1 1 1 0 0 R</code>, <code>a&gt; 1 0 0 R</code>, <code>c&gt; 0 0 R</code> (a and c are the core's names of two states). This says what a halt needs; it does not decide the machine.",
    "where": "<code>H129932_chain</code>, <code>holdouts/halving-cascade/lean/NineChain.lean</code>; <code>Core.chain</code> in <code>Chain.lean</code>"
+  },
+  {
+   "level": "heuristic",
+   "title": "The visits before a halt get rarer with size, on 1,500 made-up tapes",
+   "text": "The tape of the run with its long gaps changed at random was followed for eight machines with the same core. Four of 1,445 tapes halt between 10<sup>8</sup> and 10<sup>12</sup> steps, none of 79 between 10<sup>12</sup> and 10<sup>14</sup>. The second and third of the four visits that a halt needs become about a third rarer with every tenfold of steps. At this pace the chance that this machine ever halts is of the order of 1 in 1,000 or less. An extrapolation, not a proof.",
+   "where": "<code>holdouts/halving-cascade/README.md</code>, section 8; <code>tools/c/meetrun.cpp</code>, <code>stages</code>"
   },
   {
    "level": "trusted",

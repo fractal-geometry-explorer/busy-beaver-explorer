@@ -3,7 +3,7 @@
  "prs": [],
  "kind": "structure",
  "title": "Ten rules, and the pattern a halt needs",
- "text": "The whole run of 1RB1RA_1LC0RD_1LD1LB_1LE0LF_0RA---_0LB1RE is now described by ten short rules, proved in Lean for every tape, with one place left where it can halt. Tests on random tapes show which pattern of blocks leads there: about one tape in five with the pattern halts, and none of 20,000 without it does. The pattern has never been present at a stop of the real run. A proof that it never forms would settle this machine and perhaps the two others with the same table. The no-halt bounds go up to 4.8·10^13 steps here and 9.6·10^14 for 1RB1RE_1RC0RF_0LD---_1LE1LD_1RA0LB_0RE1LC.",
+ "text": "The whole run of 1RB1RA_1LC0RD_1LD1LB_1LE0LF_0RA---_0LB1RE is now described by ten short rules, proved in Lean for every tape, with one place left where it can halt. Tests on random tapes show which pattern of blocks leads there: about three tapes in ten with the pattern halt, and none of 20,000 without it does. The pattern has never been present at a stop of the real run. A proof that it never forms would settle this machine and perhaps the two others with the same table. The no-halt bounds go up to 4.8·10^13 steps here and 9.6·10^14 for 1RB1RE_1RC0RF_0LD---_1LE1LD_1RA0LB_0RE1LC.",
  "rests": "Lean kernel (TenRules.lean) for the rules; programs for the pattern and the bounds",
  "machines": [
   "1RB1RA_1LC0RD_1LD1LB_1LE0LF_0RA---_0LB1RE",

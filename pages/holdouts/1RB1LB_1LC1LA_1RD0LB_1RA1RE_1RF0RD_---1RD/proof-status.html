@@ -83,12 +83,12 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB1LB_1LC1LA_1RD0LB_1RA1RE_1RF0RD_---1RD</p>
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.</p>
-    <p class="asof">Status as of 3 December 2026.</p>
+    <p class="asof">Status as of 27 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
-      <p><b>The question is open, and looks hard.</b> The run is a sequence of <em>epochs</em>; each multiplies a counter <i>Y</i> by about 5/2 (<i>Y</i> &rarr; 5&lfloor;<i>Y</i>/2&rfloor; + <i>c</i>, <i>c</i> &isin; {0, 5, 10}) and lets a carry, steered by the parity of <i>Y</i>, rewrite the front of a tail of digits. The machine can halt only if a carry runs through the whole tail. For some parity sequences that happens within ten epochs, so no argument that ignores the parities can work; along the real run the tail has grown to 1,311 digits by epoch 4,000 and no carry has gone deeper than three digits. Lean proves the rounds of an epoch, the epoch itself by induction, and several reset shapes.</p>
+      <p><b>The question is open, and looks hard.</b> The run is a sequence of <em>epochs</em>; each multiplies a counter <i>Y</i> by about 5/2 (<i>Y</i> &rarr; 5&lfloor;<i>Y</i>/2&rfloor; + <i>c</i>, <i>c</i> &isin; {0, 5, 10}) and lets a carry, steered by the parity of <i>Y</i>, rewrite the front of a tail of digits. Lean now proves this for every tail, so the machine halts from blank tape exactly if one explicit map of (<i>Y</i>, tail) reaches a halting epoch. The map does not halt in its first 2<sup>24</sup> epochs, which is more than 10<sup>13,352,000</sup> steps. The machine can halt only if a carry runs through the whole tail. With the same first tail, some other counters do halt within ten epochs, so no argument that ignores the value of <i>Y</i> can work.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -141,6 +141,21 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>reset_even</code>, <code>reset_odd3</code>, <code>carry_one</code>, <code>carry_three</code>, <code>lean/Rules.lean</code></p>
       </div>
       <div class="card">
+        <h3>Every reset, for every tail</h3>
+        <p>When the counter runs out the machine stands on the right of a wall of a's, with the tail in front of it. The run that follows is a run on the right of that wall alone. It leaves to the left in state B on a 1, and then comes back in state D with two more a's in the wall, or in state C on <code>11</code>, and then the next epoch starts. It leaves in no other way, for any tail: an invariant with six classes of left words and the next three cells, 72 situations in all, is checked by the kernel.</p>
+        <p class="where"><code>safe</code>, <code>exit_b</code>, <code>exit_c</code>, <code>emap_next</code>, <code>lean/Reset.lean</code></p>
+      </div>
+      <div class="card">
+        <h3>Halting is a question about one explicit map</h3>
+        <p>An epoch is a map (Y, T) &rarr; (5&lfloor;Y/2&rfloor; + c, T') in which c and T' depend only on the tail T and on the parity of Y. The machine halts from blank tape if and only if this map, started at Y = 5 with the tail <code>1^5 (01)^8 1^4 01</code>, reaches an epoch that halts. The same holds from every counter Y &ge; 2 and every finite tail.</p>
+        <p class="where"><code>halts_iff</code>, <code>halts_iff_iter</code>, <code>lean/Reset.lean</code></p>
+      </div>
+      <div class="card">
+        <h3>Tails and counters that do halt</h3>
+        <p>A tail that is one block of ones halts within one epoch whenever its length has the parity of Y. With the tail of the real run's own first epoch, every counter 512 + 1024 a halts in its tenth epoch (the real counter is 5). So a proof that the machine runs forever must use the value of Y, not only the tail.</p>
+        <p class="where"><code>halts_ones</code>, <code>lean/Reset.lean</code>; <code>halts_T0</code>, <code>lean/EpochFast.lean</code></p>
+      </div>
+      <div class="card">
         <h3>It can only halt on untouched tape at the right end</h3>
         <p>Mark the cells the head has never visited. If the run from blank tape halts, then at the halt the cell under the head and every cell to its right have never been visited. The proof is a certificate of 117 local situations, checked by the kernel against a general theorem.</p>
         <p class="where"><code>halt_untouched</code>, <code>lean/Untouched.lean</code>, <code>tools/lean/TM/Untouched.lean</code></p>
@@ -152,6 +167,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>No halt in the first 10<sup>7</sup> steps</h3>
         <p>The same run, evaluated by compiled code.</p>
         <p class="where"><code>blank_runs_native</code>, <code>lean/Blank.lean</code></p>
+      </div>
+      <div class="card">
+        <h3>No halt in the first 10<sup>13,352,000</sup> steps (2<sup>24</sup> epochs)</h3>
+        <p>k epochs see only Y mod 2<sup>k</sup> (<code>iter_shift</code>, kernel), so many epochs are made by halving, with the big number touched only a few times. 2<sup>24</sup> = 16,777,216 epochs of the proved map pass without a halt, and the epoch after them takes more than 10<sup>13,352,000</sup> steps. Evaluated by <code>native_decide</code> with compiled code loaded (<code>lean/check_long.sh</code>, about two minutes, 4.3 GB). This is a bounded run and says nothing about later steps.</p>
+        <p class="where"><code>epoch_long</code>, <code>lean/EpochLong.lean</code>, <code>lean/EpochFast.lean</code></p>
       </div>
       <div class="card">
         <h3>No halt in the first 10<sup>4,190</sup> steps (checked accelerated simulator)</h3>
@@ -203,7 +223,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <div class="cards">
       <div class="card open">
         <h3>Does it halt from blank tape?</h3>
-        <p>Equivalent to: does a reset carry ever run through the whole tail of digits (and then read <code>1 0 0</code> in state D)?</p>
+        <p>Equivalent to: does the epoch map, started at Y = 5 with the tail <code>1^5 (01)^8 1^4 01</code>, ever reach a halting epoch? That needs a reset whose run on the right goes through the whole tail.</p>
       </div>
     </div>
   </section>
@@ -211,6 +231,8 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <h2 id="h-check">Check it yourself</h2>
     <pre><code>. /etc/profile.d/lean.sh
 holdouts/1RB1LB_1LC1LA_1RD0LB_1RA1RE_1RF0RD_---1RD/lean/check.sh
+holdouts/1RB1LB_1LC1LA_1RD0LB_1RA1RE_1RF0RD_---1RD/lean/check_long.sh     # 2^24 epochs of the proved map (native_decide, about 2 minutes, 4.3 GB)
+python3 holdouts/1RB1LB_1LC1LA_1RD0LB_1RA1RE_1RF0RD_---1RD/py/zonemap.py 1500     # the proved map in Python, against epochs.py
 python3 holdouts/1RB1LB_1LC1LA_1RD0LB_1RA1RE_1RF0RD_---1RD/py/epochs.py --check 14     # the epoch map against the machine
 python3 holdouts/1RB1LB_1LC1LA_1RD0LB_1RA1RE_1RF0RD_---1RD/py/epochs.py 4000           # epochs: k, Y mod 2, digits of Y, tail length, carry depth
 holdouts/1RB1LB_1LC1LA_1RD0LB_1RA1RE_1RF0RD_---1RD/lean/check_big.sh</code></pre>

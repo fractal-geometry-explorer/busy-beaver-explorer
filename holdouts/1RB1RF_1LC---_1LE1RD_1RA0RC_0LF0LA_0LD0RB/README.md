@@ -153,6 +153,25 @@ C (`tools/c/triage.c`): no halt in 1,000,000,000 steps. Python: no halt in 10^30
 left-end map (`py/orbit.py`, more than 10^3,100 steps; the map is the one proved in `lean/Map.lean`, the
 iteration itself is Python).
 
+## The map in leaps (27 December 2026)
+
+`lean/Leap.lean` (kernel):
+
+* **The one way in** (`halts_iff_seven`): the machine halts iff the orbit of D(3, 0) reaches D(n, k) with n odd and
+  2k = n + 7. This settles the remark in "Does it halt?" that was read off the map.
+* **What an epoch does.** Let W = n + 2k and x = n/W. While n is odd, a step changes W by at most 6 (`weight`) and takes
+  x to 2x mod 1, up to that small drift. So the epoch reads the binary digits of x: 0 is a doubling, 1 a failed doubling,
+  which changes the state; a 0 read in A ends the epoch (n becomes even and the drain follows). An epoch starts at
+  D(3, k) or D(1, k), with x close to 0, so nearly all its steps are one run of doublings in D.
+* **Leaps.** That run has a closed form (`dbl`: i doublings take D(2h − 7, k) to D(2·2^i h − 7, k + h + i − 2^i h)), and
+  so has a run of drains (`drains`). `leap` does each in one go; about 19 leaps make an epoch, where `c/emap.c` needs
+  about 49,000 steps. `halts_iff_leap`: the machine halts iff the orbit under `leap` ends.
+* `drain_long`: draining j pairs takes at least 6 j² steps.
+
+`lean/LeapLong.lean` (`lean/check_long.sh`, `native_decide`, 5 minutes): 7,000,003 leaps, more than 375,000 epochs, so
+**no halt in the first 10^269,000 steps**. The leaps give the same epoch values as `py/orbit.py` (first 13 compared) and
+the same bit length after 40,000 epochs as `c/emap.c`.
+
 ## Long orbit run (16 November 2026)
 
 `c/emap.c` iterates `emap` of `lean/Map.lean` from D(3, 0) with GMP integers, case by case, with a run of drain

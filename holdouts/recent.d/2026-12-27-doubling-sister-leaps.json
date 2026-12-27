@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "lean",
+ "title": "The sister of the doubling machine checked past 10^216,000 steps",
+ "text": "1RB---_1RC1LE_0RD0RF_0RE0LA_1LF0LB_1LA1LD has the same table as 1RB1RF_1LC---_1LE1RD_1RA0RC_0LF0LA_0LD0RB but starts in another state. Its run follows a proved map on two counters, and it halts only if a chain of doublings lands on one exact value. Lean now does each long chain in one leap, about 8 leaps for a round of any size. With that it checks more than 615,000 rounds: no halt in the first 10^216,000 steps (10^22,434 before, by a program). The machine stays open.",
+ "rests": "Lean kernel (Leap); the 615,000 rounds by Lean native_decide (LeapLong)",
+ "machines": [
+  "1RB---_1RC1LE_0RD0RF_0RE0LA_1LF0LB_1LA1LD"
+ ]
+}

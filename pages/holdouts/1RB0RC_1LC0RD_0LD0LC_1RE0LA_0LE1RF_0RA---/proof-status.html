@@ -130,6 +130,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>With the head in state D on the first 1 at the left end, <code>0^&infin; D&gt; (1000)^(x+1) W (1000)^(y+1) R</code>, one sweep moves the first wall W one step along its cycle <code>1001 → 1001100 → 100110 → 10011 → 10010 → 1001</code>, for every x, y and every tape R (four theorems, one per shape that does not carry). From <code>10011</code> the sweep carries: it also moves the second wall one step (four theorems, one per shape of the second wall that does not carry on). The step counts are linear in x.</p>
         <p class="where"><code>sweep_w0</code> &hellip; <code>sweep_w4</code>, <code>carry_w0</code> &hellip; <code>carry_w4</code>, <code>lean/Walls.lean</code></p>
       </div>
+      <div class="card">
+        <h3>Sweeps over any number of walls, and the overflow</h3>
+        <p>One sweep for every number of carried walls and every gap (even empty ones): the head crosses the first run and each wall <code>10011</code>, bounces at the next wall, and comes back turning each crossed <code>10011</code> into <code>10010</code>, proved by induction over the list of walls. Bounces: one rule gives the steps <code>1001 &rarr; 1001100 &rarr; 100110 &rarr; 10011</code> at once; <code>10010</code> followed by a block; a single <code>0</code>; four rare merger bounces. The overflow (every wall <code>10011</code>, up to the final <code>1001</code>) for every number of walls: each wall becomes <code>0</code> with one more block on its left and a new wall <code>1001</code> is born at the left end; and the sweep after it. The overflow also happens inside the tape, at a <code>1001</code> followed by <code>000</code> or <code>010 1000</code> (left by mergers): <code>sweep_overflow_at</code> for any turning point.</p>
+        <p class="where"><code>sweep</code>, <code>sweep_m0</code>, <code>chain_w4</code>, <code>sweep_z</code>, <code>sweep_overflow</code>, <code>sweep_overflow_at</code>, <code>sweep_overflow_000</code>, <code>sweep_overflow_010</code>, <code>s_hat</code>, <code>lean/Sweep.lean</code></p>
+      </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
     <div class="cards">
@@ -150,6 +155,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>No halt in the first 10<sup>9</sup> steps</h3>
         <p>The C simulator <code>tools/c/triage.c</code> runs 10<sup>9</sup> steps without a halt; at the end 72,569 cells have been visited and 19,554 of them hold a 1.</p>
         <p class="where"><code>holdouts/triage.json</code></p>
+      </div>
+      <div class="card">
+        <h3>Almost every sweep of the run is one of these theorems</h3>
+        <p>Of the 254,226 sweeps in the first 10<sup>11</sup> steps, 254,224 are instances of the theorems of <code>lean/Sweep.lean</code>. The other two are sweeps at the end of the tape at steps 3,635 and 5,056, inside the 10,000 steps that <code>lean/Blank.lean</code> runs in the kernel.</p>
+        <p class="where"><code>python3 py/bounces.py 10000000000</code> (35 s; <code>c/ctx.c</code>), and <code>python3 py/bounces.py FILE</code> on a saved output of <code>c/ctx 100000000000 40</code> (6 minutes)</p>
       </div>
       <div class="card">
         <h3>No halt in the first 10<sup>10</sup> steps</h3>
@@ -204,7 +214,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <div class="cards">
       <div class="card open">
         <h3>Does it halt from blank tape?</h3>
-        <p>Not known. It would halt only if some merger of walls (or edge event) put E on a 1 followed by a 1. The mergers tried never do, which suggests it never halts; a proof needs a closed description of every configuration between samples (a regular language over walls and gaps), which is the next thing to try.</p>
+        <p>Not known. It would halt only if some merger of walls (or edge event) put E on a 1 followed by a 1. The mergers tried never do, which suggests it never halts; a proof needs a closed description of every configuration between samples (a regular language over walls and gaps), which is the next thing to try. <b>27 December 2026.</b> The sweeps are now Lean theorems for any number of walls, the overflow (at the end or inside the tape) included, and every sweep after step 5,056 up to 10<sup>11</sup> steps is one of them. The machine halts only if D reads a <code>0</code> with <code>11</code> right after it. What is left is the arithmetic of the counter: which walls meet when a gap closes, and that every merger word it makes is covered.</p>
       </div>
     </div>
   </section>

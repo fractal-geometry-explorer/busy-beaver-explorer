@@ -10,9 +10,9 @@
  "intro": [
   "This six-state, two-symbol Turing machine is one of the holdouts left open by the bbchallenge project. An exact computation, each step of which follows a rule proved in Lean, finds that it halts, astronomically late; the computation itself is not a formal proof. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 26 December 2026.",
+ "asof": "Status as of 27 December 2026.",
  "verdict": [
-  "<b>Halts, by computation; not yet a formal proof.</b> Read in blocks, the tape is a list of numbers, and each phase of the run turns the list into the next one by a Collatz-like rule. The rule is proved in Lean for all lengths, from the machine's own table (<code>lean/PhaseTok.lean</code>, <code>lean/PhaseTM.lean</code>). An exact run by it from blank tape halts in the phase after phase 3,249,997, near 10<sup>791,000</sup> steps. The end was replayed with an older engine and confirmed by two further programs, one on the published token rules alone and one that copies the proved rule. The run is a trusted computation: no Lean theorem says that the machine halts."
+  "<b>Halts, by computation; not yet a formal proof.</b> Read in blocks, the tape is a list of numbers, and each phase of the run turns the list into the next one by a Collatz-like rule. The rule is proved in Lean for all lengths, from the machine's own table (<code>lean/PhaseTok.lean</code>, <code>lean/PhaseTM.lean</code>). An exact run by it from blank tape halts in the phase after phase 3,249,997, near 10<sup>791,000</sup> steps. A second full run, by a program proved in Coq and extracted to OCaml, reaches the same halt. Both runs are trusted computations: no Lean or Coq theorem says that the machine halts."
  ],
  "halting_odds": {
   "asof": "26 December 2026",
@@ -24,7 +24,7 @@
   "target": "word",
   "model": "The tape is a list of numbers with an exact phase map, proved in Lean. A halt needs three neighbouring numbers at the young end of the list to run out in the same phase; that leaves a token 2 in the tail, and a later phase meets it. With the first number replaced by a random one after each phase this happened 18 times in 45.4 million phases.",
   "proof": "A formal proof would need the 3.25 million phases inside a proof checker, with numbers of up to 1.3 million bits.",
-  "basis": "lean/PhaseTok.lean and lean/PhaseTM.lean (the phase rule), phase/engine.cpp (exact run to the halt), phase/proved.py and phase/check_end.py (checks), phase/tail.cpp (random model)",
+  "basis": "lean/PhaseTok.lean and lean/PhaseTM.lean (the phase rule), phase/engine.cpp (exact run to the halt), phase/proved.py and phase/check_end.py (checks), the Coq-proved program on the busycoq fork (second full run), phase/tail.cpp (random model)",
   "confidence": "high"
  },
  "claims": [
@@ -115,8 +115,14 @@
   {
    "level": "trusted",
    "title": "Halts in the phase after phase 3,249,997",
-   "text": "An exact multi-precision run by the proved phase rule from blank tape. After 3,249,997 phases, when the first number has 1,314,248 bits (the tape has about 2<sup>1,314,000</sup> cells), a stray token 2 stands in the tail, and the next phase halts on it, near 10<sup>791,000</sup> steps. Checks: a replay of the last 22,158 phases with an older engine version, continued for 7 phases by the published token rules alone, gives the same list and the same halt; a second program, copied from the proved rule, gives the engine's list from blank tape to phase 20,000 (compared at seven phases) and over the last 7 phases, and the same halt. The whole run was made once, by one engine.",
+   "text": "An exact multi-precision run by the proved phase rule from blank tape. After 3,249,997 phases, when the first number has 1,314,248 bits (the tape has about 2<sup>1,314,000</sup> cells), a stray token 2 stands in the tail, and the next phase halts on it, near 10<sup>791,000</sup> steps. Checks: a replay of the last 22,158 phases with an older engine version, continued for 7 phases by the published token rules alone, gives the same list and the same halt; a second program, copied from the proved rule, gives the engine's list from blank tape to phase 20,000 (compared at seven phases) and over the last 7 phases, and the same halt. The next claim is a second full run.",
    "where": "<code>phase/README.md</code>, <code>phase/engine.cpp</code>, <code>phase/proved.py</code>, <code>phase/fromblank.py</code>, <code>phase/check_end.py</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "The same halt from a program proved in Coq",
+   "text": "The token rules, the phase rule and a program that does up to 24 phases at once are proved in Coq from the machine's table; the theorem <code>halts_of_rounds</code> says that if the program answers HALT, the machine halts from blank tape. Extracted to OCaml, the program ran from blank tape for 23 hours and answered HALT in the phase after phase 3,249,997, with the engine's list at all ten phases compared. Trusted: the extraction, OCaml, Zarith, GMP and three functions written by hand, one of them the sums of big numbers in C.",
+   "where": "<a href=\"https://github.com/fractal-geometry-explorer/busycoq/tree/halt-1RB1RF-list-map/verify\">busycoq fork, branch <code>halt-1RB1RF-list-map</code></a>: <code>Run_1RB1RF_1LC0LA_Phases.v</code>; <code>phase/README.md</code>"
   },
   {
    "level": "heuristic",

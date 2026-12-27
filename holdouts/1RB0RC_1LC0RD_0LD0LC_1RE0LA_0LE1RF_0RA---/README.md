@@ -70,6 +70,43 @@ walls at the end, 11,819 sweeps run exactly). This passes the region-memo run (1
 next to one of 8,481 (at about 10^39 steps): the mergers seen happen one at a time, never with a neighbouring gap
 anywhere near 0.
 
+## Sweeps over any number of walls, in Lean (27 December 2026)
+
+`lean/Sweep.lean`, kernel only (axioms `propext` and `Quot.sound`). A sweep is cut into pieces that hold for any tape
+around them, and the pieces are chained by induction over the list of walls the carry crosses:
+
+- *right pass* (`right_pass`): from the left end the head crosses the first run of blocks `1000` and then every wall
+  `10011` with its gap (6 steps a block, 13 a wall), for any number of walls and any gaps, even empty ones;
+- *bounce*: what comes next is settled by a short piece of tape (`b_*`);
+- *return* (`ret`): back to the left end (6 steps a block, 17 a crossed wall), turning each crossed `10011` into
+  `10010`.
+
+`sweep` puts them together for any bounce. With `1001`, `1001100`, `100110` read as `10011` followed by `000`, `00`,
+`0`, one bounce (`b_m0`: the `0` after a crossed wall joins it) gives all three steps of the digit cycle at once
+(`sweep_m0`); the others are `10010` followed by a block (`chain_w4`), a single `0` (`sweep_z`, `sweep_z0`), and four
+rare merger bounces. The overflow, where every wall the carry meets is `10011` and it reaches the final `1001`, is
+`sweep_overflow`: the head comes back in another loop (`o_ret`), each crossed wall becomes `0` with one more block
+on its left, and a new wall `1001` is born at the left end; `s_hat` is the sweep right after it.
+
+A merger of two walls can leave a `1001` followed by `000`, or by `010 1000`. When the carry reaches such a wall the
+head turns back in the overflow loop exactly as at the final `1001`, so the overflow happens inside the tape:
+`sweep_overflow_at` proves it for any number of crossed walls and any turning point, with the two cases
+`sweep_overflow_000` and `sweep_overflow_010` (all kernel-checked). The rest of the tape after that wall is left alone.
+
+`python3 py/bounces.py 10000000000` (35 s, with `c/ctx.c`) counts which bounce each sweep of the run from blank tape
+meets, and `python3 py/bounces.py FILE` reads a saved output of `c/ctx STEPS 40` instead (10^11 steps: 6 minutes).
+**Of the 254,226 sweeps of the first 10^11 steps, 254,224 are instances of these theorems.** The other two are sweeps
+at the end of the tape at steps 3,635 and 5,056, inside the first 10,000 steps that `Blank.lean` runs in the kernel.
+
+The machine can only halt in one way: F reads a 1 only right after E has read a 1, and that happens only when D reads
+a `0` with `11` just to its right (D writes 1 and steps right; E reads the first 1 and steps right; F reads the second).
+So it halts exactly when a sweep puts D on the `0` before the `11` of a wall in the wrong phase. A search over all
+bounce contexts up to 16 cells after the crossed run (`P` or `M` on the left) finds 60 halting ones, all ending in
+`1011`, and none of them occurs at a sample point of the run.
+
+What is left for a proof is the arithmetic of the counter: which walls meet when a gap between them closes, and
+that every merger word the run makes is one of those the theorems cover.
+
 ## Notes for later
 
 A non-halting proof looks within reach but is more than a day of work: describe the configurations at the sample points as walls and gaps (gaps as exact small values or a symbolic n + k), prove the sweep, carry, merger and edge rules for every combination that can occur (the merger runs of `py/collisions.py` are the start), and show the set is closed. A closed-tape-language search over macro tokens (blocks and walls instead of cells) is the other route; windows of cells (n-gram CPS up to 40) are not enough.
@@ -101,6 +138,7 @@ tie the two halting questions. All pairs of this kind: [`two-starts`](../two-sta
 python3 holdouts/1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_0RD---/py/walls.py 1RB0RC_1LC0RD_0LD0LC_1RE0LA_0LE1RF_0RA--- 1000000000
 python3 holdouts/1RB0RC_1LC0RD_0LD0LC_1RE0LA_0LE1RF_0RA---/py/wallrun.py check 3e8   # about 2 s
 python3 holdouts/1RB0RC_1LC0RD_0LD0LC_1RE0LA_0LE1RF_0RA---/py/wallrun.py run 300      # about 4 minutes
+python3 holdouts/1RB0RC_1LC0RD_0LD0LC_1RE0LA_0LE1RF_0RA---/py/bounces.py 10000000000  # 35 s
 ```
 
 <!-- related machines: written by holdouts/related.py -->

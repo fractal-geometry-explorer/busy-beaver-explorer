@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "lean",
+ "title": "A 5/2 counter machine becomes one map, followed for 10^13,352,000 steps",
+ "text": "Lean now proves that this holdout halts exactly if one explicit map of a counter and a tail reaches a halting epoch, for every tail. The map only sees whether the counter is odd or even, so many epochs can be made at once: 16.8 million of them pass without a halt, which is more than 10^13,352,000 steps. Other counters with the same first tail do halt, so a proof must use the counter's value.",
+ "rests": "native",
+ "machines": [
+  "1RB1LB_1LC1LA_1RD0LB_1RA1RE_1RF0RD_---1RD"
+ ]
+}

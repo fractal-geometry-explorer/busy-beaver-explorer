@@ -6,6 +6,8 @@
 //   ./meetrun MACHINE tapes PT STEPS N SEED PER        N made-up tapes: the run at step PT with every gap above 40 cells
 //                                                      changed at random by a multiple of PER (even), run STEPS more steps;
 //                                                      halts within 10^9 steps are repeated on a plain simulator
+//   ./meetrun MACHINE stages AC PT TENS N SEED PER SECONDS   for the machines of holdouts/halving-cascade: how often the
+//                                                      three places before a halt are met, per tenfold of steps (N = 0: in the run)
 //   ./meetrun MACHINE soup STEPS N SEED MODE G         N random tapes: 2 to 9 separators, gaps up to 2G cells, head at the
 //                                                      left end in state E (MODE 0: all separators 00; 1: 00 and 11 mixed)
 //
@@ -88,11 +90,13 @@ static LL parse(const string& s) {
   return x;
 }
 static vector<string> word;
+static size_t wordCells = 0;  // in all words together
 static unordered_map<string, int> wid;
 static int wordId(const string& s) {
   auto it = wid.find(s);
   if (it != wid.end()) return it->second;
   word.push_back(s);
+  wordCells += s.size();
   return wid[s] = word.size() - 1;
 }
 enum { EXIT, HALT, EDGE };
@@ -106,9 +110,23 @@ struct Piece {
   int from;           // cell where the steady travel starts
   int lo, hi;         // outermost cells whose value matters
   ll steps;
+  int st3[3] = {0, 0, 0};  // times the watched places were met (watch)
   vector<int> w;      // clusters left behind
   vector<int> a, b;   // their first and last cells
 };
+// Places to count, for the machines of holdouts/halving-cascade (MACHINE:ac, the two states a and c of the core): S1 = c> 0 1 0 0,
+// S2 = a> 1 1 1 0 0, S3 = a> 1 0 0, each with a 1 somewhere further right.
+static int watchA = -1, watchC = -1;
+static int watched(const vector<char>& t, int p, int s, bool rb) {
+  int n = t.size(), k = -1;
+  if (p + 5 >= n) return -1;
+  if (s == watchC && !t[p] && t[p + 1] && !t[p + 2] && !t[p + 3]) k = 0;
+  if (s == watchA && t[p] && t[p + 1] && t[p + 2] && !t[p + 3] && !t[p + 4]) k = 1;
+  if (s == watchA && t[p] && !t[p + 1] && !t[p + 2]) k = 2;
+  if (k < 0 || !rb) return k;
+  for (int x = p + (k == 0 ? 4 : k == 1 ? 5 : 3); x < n; x++) if (t[x]) return k;
+  return -1;
+}
 static const ll LIMIT = 1LL << 32;
 // cells t[0..], the piece proper is t[L..R]; the head is inside; lb/rb: blank tape on that side
 static Piece runPiece(vector<char>& t, int L, int R, int p, int s, bool lb, bool rb) {
@@ -127,6 +145,7 @@ static Piece runPiece(vector<char>& t, int L, int R, int p, int s, bool lb, bool
     if (p < 2 || p > n - 3) { q.kind = EDGE; q.edge = p >= 2; return q; }
     int c = (unsigned char)t[p];
     if (N[s][c] < 0) { q.kind = HALT; q.steps = k; q.from = p; return q; }
+    if (watchA >= 0) { int z = watched(t, p, s, rb); if (z >= 0) q.st3[z]++; }
     t[p] = W[s][c];
     p += D[s][c];
     s = N[s][c];
@@ -161,6 +180,7 @@ struct Tape {
   vector<int> cl;
   vector<LL> gap;  // gap[i] is left of cluster i; gap[0] and the last one are unused
   int i = 0, side = 0, s = 0, flip = 1;  // the head has just come to cluster i: on its first cell (side 0) or its last (side 1)
+  ll seen[3] = {0, 0, 0};  // watched places
   LL steps = 0;       // exact below 10^36; after that only size counts
   long double size = 0;
   LL since = 0;       // steps since the meetings in hist began
@@ -247,7 +267,18 @@ static bool tryJump(Tape& T, const Ev& e) {
   return false;
 }
 
+static vector<string> wordsOf(const Tape& T) {
+  vector<string> z;
+  for (int x : T.cl) z.push_back(word[x]);
+  return z;
+}
+static void clean(Tape& T) {  // forget the meetings and the words that are not on the tape, to save memory
+  const vector<string> z = wordsOf(T);
+  word.clear(), wordCells = 0, wid.clear(), pieces.clear(), memo.assign(memo.size(), -1), forget();
+  for (size_t j = 0; j < z.size(); j++) T.cl[j] = wordId(z[j]);
+}
 static bool step(Tape& T) {  // false: halts
+  if ((word.size() > 150000 || wordCells > 200000000) && T.cl.size() < 50000) clean(T);
   int i = T.i, K = T.cl.size();
   bool lb = i == 0, rb = i == K - 1;
   size_t key = (((((size_t)T.cl[i] * 2 + T.side) * 6 + T.s) * 2 + T.flip) * 2 + lb) * 2 + rb;
@@ -268,7 +299,9 @@ static bool step(Tape& T) {  // false: halts
   }
   const Piece& q = pieces[memo[key]];
   T.meetings++;
-  if (q.kind == EXIT && (lb || CTX - q.lo <= T.gap[i]) && (rb || q.hi - (CTX + len - 1) <= T.gap[i + 1])) {
+  if (watchA >= 0) {
+    ;  // places are counted: no jumps
+  } else if (q.kind == EXIT && (lb || CTX - q.lo <= T.gap[i]) && (rb || q.hi - (CTX + len - 1) <= T.gap[i + 1])) {
     Ev e{i, T.cl[i], (T.s * 2 + T.side) * 2 + T.flip, T.gap[i], T.gap[i + 1], CTX - q.lo, q.hi - (CTX + len - 1), T.since};
     if (tryJump(T, e)) return true;
     if (hist.size() > 400000) forget();
@@ -303,6 +336,7 @@ static bool step(Tape& T) {  // false: halts
     T.side = q.out;
     T.s = travel(q.st, q.rd, q.out, dist);
     T.flip = q.flip;
+    for (int z = 0; z < 3; z++) T.seen[z] += q.st3[z];
     add(T, (LL)q.steps + dist);
   };
   if (q.kind == EXIT && (lb || CTX - q.lo <= T.gap[i]) && (rb || q.hi - (CTX + len - 1) <= T.gap[i + 1])) {
@@ -318,6 +352,7 @@ static bool step(Tape& T) {  // false: halts
     T.side = q.out;
     T.s = travel(q.st, q.rd, q.out, dist);
     T.flip = q.flip;
+    for (int z = 0; z < 3; z++) T.seen[z] += q.st3[z];
     add(T, (LL)q.steps + dist);
     return true;
   }
@@ -526,15 +561,62 @@ static int run(int c, char** v) {
     }
     return 0;
   }
+  if (m == "stages") {  // stages AC PT TENS N SEED PER SECONDS: N made-up tapes from the run at step PT (N = 0: the run itself, from the start),
+    // each followed for TENS tenfolds of steps; how often the watched places come, per tenfold
+    watchA = v[2][0] - 'A', watchC = v[2][1] - 'A';
+    LL pt = (LL)strtold(v[3], 0);
+    int tens = atoi(v[4]), n = atoi(v[5]), seed = atoi(v[6]), per = atoi(v[7]);
+    double tl = atof(v[8]), t0 = now();
+    vector<array<ll, 5>> tab(40);
+    Tape T0 = start();
+    while (n && T0.steps < pt) if (!step(T0)) return puts("halts"), 0;
+    int done = 0;
+    const vector<string> words0 = wordsOf(T0);
+    for (int k = 0; k < max(n, 1) && now() - t0 < tl; k++) {
+      mt19937_64 rg((ll)seed * 1000003 + k);
+      Tape T = T0;
+      for (size_t j = 0; j < T.cl.size(); j++) T.cl[j] = wordId(words0[j]);
+      for (size_t j = 1; n && j < T.cl.size(); j++)
+        if (T.gap[j] > 40) {
+          LL g = T.gap[j], h = (LL)((long double)g * (0.5 + (rg() % 1000) / 1000.0));
+          h += ((g - h) % per + per) % per;
+          if (h > SPLIT) T.gap[j] = h;
+        }
+      for (int z = 0; z < 3; z++) T.seen[z] = 0;
+      LL lim = n ? pt : (LL)T.steps;
+      bool ok = true;
+      vector<array<ll, 5>> one;
+      try {
+        if (!n) lim = 100000, one.push_back({});
+        if (!n) while (ok && T.steps < lim) ok = step(T);
+        for (int d = 0; d < tens && ok; d++) {
+          ll b[3] = {T.seen[0], T.seen[1], T.seen[2]};
+          lim *= 10;
+          while (ok && T.steps < lim && (n || now() - t0 < tl)) ok = step(T);
+          one.push_back({1, T.seen[0] - b[0], T.seen[1] - b[1], T.seen[2] - b[2], !ok});
+          if (!n) printf("to %s: S1 %lld S2 %lld S3 %lld%s\n", str(T.steps).c_str(), T.seen[0], T.seen[1], T.seen[2], ok ? "" : " HALT");
+          if (!ok) printf("tape %d halts at step %s: %s\n", k, str(T.steps).c_str(), haltWord.c_str());
+          fflush(stdout);
+        }
+      } catch (int) { continue; }
+      if (n) for (size_t d = 0; d < one.size(); d++) for (int z = 0; z < 5; z++) tab[d][z] += one[d][z];
+      done++;
+    }
+    if (n) for (int d = 0; d < tens; d++)
+      printf("from %s x10^%d to x10^%d: tapes %lld S1 %lld S2 %lld S3 %lld halts %lld\n", str(pt).c_str(), d, d + 1, tab[d][0], tab[d][1], tab[d][2], tab[d][3], tab[d][4]);
+    return 0;
+  }
   if (m == "tapes") {
     LL pt = (LL)strtold(v[2], 0), len = (LL)strtold(v[3], 0);
     int n = atoi(v[4]), seed = atoi(v[5]), per = atoi(v[6]);
     Tape T0 = start();
     while (T0.steps < pt) step(T0);
     int halts = 0;
+    const vector<string> words0 = wordsOf(T0);
     for (int k = 0; k < n; k++) {
       mt19937_64 rg((ll)seed * 1000003 + k);
       Tape T = T0;
+      for (size_t j = 0; j < T.cl.size(); j++) T.cl[j] = wordId(words0[j]);
       for (size_t j = 1; j < T.cl.size(); j++)
         if (T.gap[j] > 40) {
           LL g = T.gap[j], h = (LL)((long double)g * (0.5 + (rg() % 1000) / 1000.0));
@@ -546,6 +628,7 @@ static int run(int c, char** v) {
       bool ok = true;
       while (ok && T.steps < pt + len) ok = step(T);
       if (k % 100 == 99) fprintf(stderr, "%d done\n", k + 1);
+      if (k % 10 == 9) fprintf(stderr, "%d done\n", k + 1);
       if (!ok) printf("tape %d halts %s steps later: %s\n", k, str(T.steps - T1.steps).c_str(), haltWord.c_str()), halts++, fflush(stdout);
       if (!ok && T.steps - T1.steps < 1000000000) {  // the same tape on the plain machine
         ll h = 0;

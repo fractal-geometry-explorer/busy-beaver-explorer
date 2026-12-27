@@ -330,6 +330,64 @@ gcc -O2 -o /tmp/turnleave holdouts/1RB1RE_1LC0RA_---1LD_1LA0LF_0LB0LC_1RB0LB/c/t
 python3 holdouts/1RB1RE_1LC0RA_---1LD_1LA0LF_0LB0LC_1RB0LB/py/defects.py   # 3 s
 ```
 
+## Looking for a closed set of endings (27 December 2026)
+
+The previous sections tested turns from the 67 endings seen in the run. A proof needs a set of endings that the round map provably keeps.
+
+**The endings alone are not closed.** One round from the 67 endings, with every list of 2 small pieces of I0 in front, gives 88 endings. 55 of them never occur in the run, among them `E 7 4`. That ending is behind most inside halts of synthetic tapes. So which endings come next depends on the pieces in front of the ending, and a closed set has to carry some of them.
+
+**The ending with the last 2 or 3 pieces closes.** `py/endclose.py` works on states made of the ending and the last M pieces in front of it:
+- large values are grouped: a from 16 on is kept mod 4, k from 9 on is kept mod 2;
+- it starts from the states seen at the 11,464 arrivals of the run;
+- for each state it runs one round with each of V random fillers of 12 pieces in I0 in front (`c/endclose.c`), and adds the new states until none comes.
+
+| M | fillers | states seen in the run | closed set after | endings in it (new) | halts | E endings with a = 3 mod 4 | E, a = 3 mod 4, with (a', 1), a' not 2 or 4, in plain reach |
+|---|---|---|---|---|---|---|---|
+| 2 | 6 | 1,792 | 7 rounds: 2,514 states | 69 (2) | 0 | from a = 11 | 0 |
+| 2 | 60 | 1,792 | 7 rounds: 5,685 states | 78 (11) | 0 | from a = 11 | 2 |
+| 2 | 400 | 1,792 | 7 rounds: 10,657 states | 159 (92) | 0 | from a = 11 | 2 |
+| 3 | 60 | 5,098 | 12 rounds: 68,208 states | 101 (34) | 0 | from a = 11 | 13 |
+
+So once the last 2 pieces are carried with the ending, the search stops after a few rounds. It never halts, and an ending in state E with a = 3 or a = 7 never comes. The new endings are all in state E with a at least 17. The closed set does hold a few states with an (8, 1)-type piece in plain reach of an E ending with a = 3 mod 4, and none of them halted with the fillers used.
+
+**What this is and is not.**
+- The fillers are a sample, not all lists.
+- Grouping large pieces is not shown to be exact.
+- The number of endings still grows with the number of fillers. The growth is only in state E with large a, and the grouping of a ≥ 16 in the ending would close it.
+
+A proof along these lines needs three things:
+1. fix the grouping;
+2. replace the fillers by the automaton of `py/bulkinv.py` (with the few bad pieces of `py/defects.py` allowed), so that every list is covered;
+3. check that the few (8, 1)-in-reach states of the closed set cannot halt, whatever stands further left.
+
+```sh
+gcc -O2 -o /tmp/endclose holdouts/1RB1RE_1LC0RA_---1LD_1LA0LF_0LB0LC_1RB0LB/c/endclose.c
+python3 holdouts/1RB1RE_1LC0RA_---1LD_1LA0LF_0LB0LC_1RB0LB/py/endclose.py 2 60 100 16 9 < /tmp/arrivals.txt   # 10 s (V = 400: 1 min; M = 3: 2 min)
+```
+
+## The closed set with every short front (27 December 2026)
+
+This replaces the random fillers of the previous section with every list of small pieces. `c/endclose.c` now also takes V = -L: in front of the state go 10 fixed pieces in I0, then every list of L pieces of I0 with a ≤ 12 and k ≤ 7 (25 pieces).
+
+| state carried | front | closed set after | endings in it (new) | halts | E endings with a = 3 mod 4 | (8, 1)-type piece in plain reach of such an ending |
+|---|---|---|---|---|---|---|
+| ending and last 2 pieces | every 1 piece (25 fronts) | 7 rounds: 4,182 states | 74 (7) | 0 | from a = 11 | 2 states |
+| ending and last 2 pieces | every 2 pieces (625 fronts) | 7 rounds: 10,088 states | 107 (40) | 0 | from a = 11 | 3 states |
+
+So with every front of 2 pieces, the 4 pieces nearest the end are covered exhaustively in each round, and the set still closes after 7 rounds. It never halts, and it never brings an ending in state E with a = 3 or 7.
+
+**The states with an (8, 1) in reach do not halt.** The closed sets of this and the previous section hold 15 states where an (8, 1) is in plain reach of an ending in state E with a = 3 mod 4. Examples are `E 11 7` behind `(8, 1) (18, 9)`, `E 15 10` behind `(8, 1) (4, 1)`, and `E 15 10` behind `(x, y) (8, 1) (6, 6)` for 11 different `(x, y)`. Each of the 15 was run against every front of 3 pieces (15,625 each, `/tmp/endclose 3 -3 0`), and none halted. They are the harmless kind of the pattern: as in section "One cascade halts inside only on one pattern", which pieces lie between the (8, 1) and the end decides it.
+
+**What is still missing for a proof.**
+1. A front of 2 pieces with fixed pieces behind it is not every list. The step from here is to drive the fronts with the automaton of `py/bulkinv.py` instead of listing them. That works because the turn reaches past 4 pieces only rarely (0.15% of turns in section "Whole turns from the real endings"), and those turns are stopped by stoppers.
+2. Grouping large pieces (a ≥ 16, k ≥ 9) is still not shown to be exact.
+3. The bad pieces that turns leave (section "What one turn leaves") must be allowed in the fronts too.
+
+```sh
+gcc -O2 -o /tmp/endclose holdouts/1RB1RE_1LC0RA_---1LD_1LA0LF_0LB0LC_1RB0LB/c/endclose.c
+python3 holdouts/1RB1RE_1LC0RA_---1LD_1LA0LF_0LB0LC_1RB0LB/py/endclose.py 2 -1 100 16 9 < /tmp/arrivals.txt   # 4 s (-2: 4 min)
+```
+
 ## First look
 
 Growth class **sqrt/sqrt** (left: sqrt, exponent 0.501; right: sqrt,
