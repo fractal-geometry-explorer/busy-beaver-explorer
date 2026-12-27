@@ -37,6 +37,16 @@ n-gram CPS (widths 3..7) fails. Open.
   `1RB0RF_1LC---_1RD0LC_0RE0RD_1LF1LC_1LE1RA` (the same shape of analysis: sample configurations at the regime
   ends, simulated for small n and extrapolated), then find which left words lead to F1.
 
+## No halt in 10<sup>30,000</sup> steps, in Lean (27 December 2026)
+
+`rsim_long` (`lean/RSimLong.lean`, `native_decide`): no halt in the first 10<sup>30,000</sup> steps from blank tape, by the
+checked accelerated simulator `tools/lean/TM/RSim.lean`, in which every move and every jump over repeated stretches is
+proved. It uses no rule of this folder. The bound in Lean was 10<sup>7</sup> before. The machine stays open.
+
+```sh
+holdouts/1RB1LB_0RC0LD_1LD1RE_1RC0LA_1RD1RF_0RD---/lean/check_big.sh      # about 4 minutes
+```
+
 ## Pages
 
 - [`pages/holdouts/1RB1LB_0RC0LD_1LD1RE_1RC0LA_1RD1RF_0RD---/explainer.html`](../../pages/holdouts/1RB1LB_0RC0LD_1LD1RE_1RC0LA_1RD1RF_0RD---/explainer.html)

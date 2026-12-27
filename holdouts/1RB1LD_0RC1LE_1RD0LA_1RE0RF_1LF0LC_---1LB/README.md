@@ -247,6 +247,16 @@ kernel. The rest of the proof is kernel only.
   `zig`/`cR1`/`cR2`/`dL` crossings, and jump over the k rounds of a phase. The halting pattern to watch for is
   E reading a 0 that has a 0 on its left (E0 -> 1LF, then F0).
 
+## No halt in 10<sup>1,500</sup> steps, in Lean (27 December 2026)
+
+`rsim_long` (`lean/RSimLong.lean`, `native_decide`): no halt in the first 10<sup>1,500</sup> steps from blank tape, by the
+checked accelerated simulator `tools/lean/TM/RSim.lean`, in which every move and every jump over repeated stretches is
+proved. It uses no rule of this folder. The bound in Lean was 10<sup>7</sup> before. The machine stays open.
+
+```sh
+holdouts/1RB1LD_0RC1LE_1RD0LA_1RE0RF_1LF0LC_---1LB/lean/check_big.sh      # about 2 minutes
+```
+
 ## Files
 
 - `py/list_map.py`: the map on block sizes, its check against the machine, the halting remainders and the situations at the left end.

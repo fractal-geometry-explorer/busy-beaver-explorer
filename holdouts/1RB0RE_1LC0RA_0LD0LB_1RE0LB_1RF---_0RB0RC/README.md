@@ -88,6 +88,16 @@ It drifts upward and the tail is already enormous, so the chance is tiny (about 
 
 - Whether the walk can leave the map (see "The walk, proved for every size").
 
+## No halt in 10<sup>22</sup> steps, in Lean (27 December 2026)
+
+`rsim_long` (`lean/RSimLong.lean`, `native_decide`): no halt in the first 10<sup>22</sup> steps from blank tape, by the
+checked accelerated simulator `tools/lean/TM/RSim.lean`, in which every move and every jump over repeated stretches is
+proved. It uses no rule of this folder. The bound in Lean was 10<sup>7</sup> before. The machine stays open.
+
+```sh
+holdouts/1RB0RE_1LC0RA_0LD0LB_1RE0LB_1RF---_0RB0RC/lean/check_big.sh      # about 2 minutes
+```
+
 ## Check
 
 ```sh

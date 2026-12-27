@@ -247,6 +247,16 @@ Observed, not proved: the accelerated simulator `rsim.py` ran 6.44x10^2890 steps
 python3 holdouts/1RB0LC_1RC1RA_1LD0RE_1LA1LD_0RA1RF_0LC---/py/rsim_screen.py 1RB1RF_1LC1LB_1RD1LD_1RE0RA_---0LB_0LF0RC 400
 ```
 
+## No halt in 10<sup>20,000</sup> steps, in Lean (27 December 2026)
+
+`rsim_long` (`lean/RSimLong.lean`, `native_decide`): no halt in the first 10<sup>20,000</sup> steps from blank tape, by the
+checked accelerated simulator `tools/lean/TM/RSim.lean`, in which every move and every jump over repeated stretches is
+proved. It uses no rule of this folder. The bound in Lean was 10<sup>7</sup> before. The machine stays open.
+
+```sh
+holdouts/1RB1RF_1LC1LB_1RD1LD_1RE0RA_---0LB_0LF0RC/lean/check_big.sh      # about 6 minutes
+```
+
 ## Pages
 
 - [`pages/holdouts/1RB1RF_1LC1LB_1RD1LD_1RE0RA_---0LB_0LF0RC/explainer.html`](../../pages/holdouts/1RB1RF_1LC1LB_1RD1LD_1RE0RA_---0LB_0LF0RC/explainer.html)

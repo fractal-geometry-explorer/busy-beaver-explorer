@@ -98,6 +98,44 @@ check times are those, so a check alone is faster).
 | `1RB1RD_1LC0LE_1LD0LB_0RB0RA_1RD1LF_0LC---` | 10^25 | 10^27 | 7 s |
 | `1RB0RD_1RC0RA_0LA0LE_1LC1RF_1LA1LC_0RB---` | 10^20 | unchanged | 5 s |
 
+## The machines without an accelerated run (27 December 2026)
+
+281 more open machines, whose bound in Lean was still 10^7 steps and which the passes above did not try, 15 s each
+(`rsim-checked-sweep-27dec.tsv`; the exponent is within one).
+
+| steps reached in 15 s | machines |
+|---|---|
+| ≥ 10^100 | 8 |
+| 10^20 to 10^100 | 5 |
+| 10^11 to 10^20 | 18 |
+| 10^9 or 10^10 | 99 |
+| < 10^9 | 128 |
+| no result within 100 s (five looked at: no jump, every step is made one by one) | 23 |
+
+No run halted. Bounds proved for 17 of them (`rsim_long`, `lean/check_big.sh`). Left out are machines other work
+was on, or whose Lean bound was already larger, such as `1RB---_1RC1RE_1LD0LE_1RF0LC_0RD0RA_0RB1RD` (2^1221241 steps by its
+stack map). The compiled check is a few times as fast as the sweep.
+
+| machine | bound | check time |
+|---|---|---|
+| `1RB1LE_1LB1LC_1RD0LE_---0RB_1RF1LA_0RA0RD` | 10^40000 | 251 s |
+| `1RB1LB_0RC0LD_1LD1RE_1RC0LA_1RD1RF_0RD---` | 10^30000 | 242 s |
+| `1RB1LC_1LA0RD_1LB1LF_1LE1RE_0LA0RB_0LB---` | 10^25000 | 272 s |
+| `1RB1RF_1LC1LB_1RD1LD_1RE0RA_---0LB_0LF0RC` | 10^20000 | 356 s |
+| `1RB1RD_1LC0RF_1LD0LB_1RE0RB_---1RA_0LA1RC` | 10^5000 | 161 s |
+| `1RB1LD_0RC1LE_1RD0LA_1RE0RF_1LF0LC_---1LB` | 10^1500 | 124 s |
+| `1RB0LD_0RC0RF_1LD0RB_1LE---_0LA0LB_0LE0RA` | 10^800 | 156 s |
+| `1RB1RE_1LC1LB_1LE0LD_1LE1LC_0RF1RA_---1RA` | 10^400 | 320 s |
+| `1RB1RE_1LC1RE_---1LD_1LE0LB_0RF0LD_1RD1RA` | 10^200 | 135 s |
+| `1RB0RC_1RC1RA_1LD0RA_0LE1RA_---1LF_1RB0LF` | 10^60 | 53 s |
+| `1RB---_0RC1RC_1RD0LE_1RE0RB_1LF0RA_1LC1LF` | 10^25 | 74 s |
+| `1RB0LC_0RC0RF_1RD0LE_1LA1RA_1LC1RB_0RB---` | 10^24 | 180 s |
+| `1RB1RA_1LC0RE_1LE0LD_0LB1LB_1RA0LF_1LD---` | 10^23 | 99 s |
+| `1RB0RE_1LC0RA_0LD0LB_1RE0LB_1RF---_0RB0RC` | 10^22 | 102 s |
+| `1RB1RA_1LC0RB_1LE0LD_0LB1LD_0RA0LF_---0RE` | 10^15 | 4 s |
+| `1RB0RE_0LC0RF_1LD1LC_1RA0LD_0RD1RE_---0LB` | 10^15 | 4 s |
+| `1RB0LC_1RC0RA_1LA0LD_1LE0RB_1LC1LF_0LA---` | 10^12 | 3 s |
+
 ## First pass (2 Dec 2026)
 
 ### Sweep

@@ -36,6 +36,16 @@ Only F1 halts. `python3 -m bbtools.cycles M 3 1e40`: 146 jumps, 78 rules, no hal
   and check the conjectured equivalence with `1RB1LB_0RC0LD_1LD1RE_1RC0LA_1RD1RF_0RD---` sample by sample.
 * The sister machine `1RB1LC_1LA0RD_0LB1LF_1RE1LC_1LC0RB_0LA---` (same A, B, D rows) is a 3n/2 map instead.
 
+## No halt in 10<sup>25,000</sup> steps, in Lean (27 December 2026)
+
+`rsim_long` (`lean/RSimLong.lean`, `native_decide`): no halt in the first 10<sup>25,000</sup> steps from blank tape, by the
+checked accelerated simulator `tools/lean/TM/RSim.lean`, in which every move and every jump over repeated stretches is
+proved. It uses no rule of this folder. The bound in Lean was 10<sup>7</sup> before. The machine stays open.
+
+```sh
+holdouts/1RB1LC_1LA0RD_1LB1LF_1LE1RE_0LA0RB_0LB---/lean/check_big.sh      # about 5 minutes
+```
+
 ## Pages
 
 - [`pages/holdouts/1RB1LC_1LA0RD_1LB1LF_1LE1RE_0LA0RB_0LB---/explainer.html`](../../pages/holdouts/1RB1LC_1LA0RD_1LB1LF_1LE1RE_0LA0RB_0LB---/explainer.html)

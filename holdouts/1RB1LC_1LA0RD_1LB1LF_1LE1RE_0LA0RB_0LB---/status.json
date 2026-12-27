@@ -47,6 +47,12 @@
    "where": "<code>blank_runs_native</code>, <code>lean/Blank.lean</code>"
   },
   {
+   "level": "native",
+   "title": "No halt in the first 10<sup>25,000</sup> steps, in Lean",
+   "text": "The checked accelerated simulator of the shared library, in which every move and every jump is proved, runs this machine from blank tape past 10<sup>25,000</sup> steps without a halt, evaluated by compiled code.",
+   "where": "<code>rsim_long</code>, <code>lean/RSimLong.lean</code>, checked by <code>lean/check_big.sh</code>"
+  },
+  {
    "level": "trusted",
    "title": "No halt in the first 10<sup>9</sup> steps",
    "text": "The C simulator <code>tools/c/triage.c</code> runs 10<sup>9</sup> steps without a halt; at the end 45,954 cells have been visited and 45,454 of them hold a 1.",
@@ -128,6 +134,7 @@
  "check": [
   ". /etc/profile.d/lean.sh      # after scripts/setup-lean.sh",
   "holdouts/1RB1LC_1LA0RD_1LB1LF_1LE1RE_0LA0RB_0LB---/lean/check.sh",
+  "holdouts/1RB1LC_1LA0RD_1LB1LF_1LE1RE_0LA0RB_0LB---/lean/check_big.sh      # 10^25000 steps, about 5 minutes",
   "gcc -O2 -o triage tools/c/triage.c && ./triage 1RB1LC_1LA0RD_1LB1LF_1LE1RE_0LA0RB_0LB--- 1000000000"
  ],
  "explainer": {

@@ -59,6 +59,12 @@
    "where": "<code>blank_runs_native</code>, <code>lean/Blank.lean</code>"
   },
   {
+   "level": "native",
+   "title": "No halt in the first 10<sup>5,000</sup> steps, in Lean",
+   "text": "The checked accelerated simulator of the shared library, in which every move and every jump is proved, runs this machine from blank tape past 10<sup>5,000</sup> steps without a halt, evaluated by compiled code.",
+   "where": "<code>rsim_long</code>, <code>lean/RSimLong.lean</code>, checked by <code>lean/check_big.sh</code>"
+  },
+  {
    "level": "trusted",
    "title": "No halt in 1.2&middot;10<sup>10</sup> steps",
    "text": "Direct C run; at step 7,293,164,582 the tape (133,715 cells) reads 11111 000 a 1111 a 00 1<sup>39759</sup> a 00 a<sup>7934</sup> 1111 a 00 1<sup>34254</sup> a 00 a<sup>584</sup> 11111 0 11111 0000 10 (a = 1111110).",
@@ -140,6 +146,7 @@
  "check": [
   ". /etc/profile.d/lean.sh      # after scripts/setup-lean.sh",
   "holdouts/1RB1RD_1LC0RF_1LD0LB_1RE0RB_---1RA_0LA1RC/lean/check.sh",
+  "holdouts/1RB1RD_1LC0RF_1LD0LB_1RE0RB_---1RA_0LA1RC/lean/check_big.sh      # 10^5000 steps, about 3 minutes",
   "cd holdouts/1RB1RD_1LC0RF_1LD0LB_1RE0RB_---1RA_0LA1RC/py && python3 rules.py | diff - ../lean/Rules.lean",
   "python3 test_ws.py 1RB1RD_1LC0RF_1LD0LB_1RE0RB_---1RA_0LA1RC 2e7 && python3 test_cyc.py 1RB1RD_1LC0RF_1LD0LB_1RE0RB_---1RA_0LA1RC 1e10",
   "python3 far.py 1RB1RD_1LC0RF_1LD0LB_1RE0RB_---1RA_0LA1RC 240      # 2^8269 steps, no halt (570 s: 2^17783)",
@@ -172,8 +179,8 @@
    },
    {
     "level": "native",
-    "value": "10<sup>7</sup> steps",
-    "text": "No halt, proved in Lean; the first 10,000 by the kernel alone."
+    "value": "10<sup>5,000</sup> steps",
+    "text": "No halt, proved in Lean by a simulator whose moves and jumps are proved; the first 10,000 by the kernel alone."
    }
   ],
   "presets": [

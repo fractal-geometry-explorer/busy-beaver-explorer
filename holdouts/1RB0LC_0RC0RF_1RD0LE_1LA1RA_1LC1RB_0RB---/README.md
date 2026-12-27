@@ -283,6 +283,16 @@ The rules of the frontier are now theorems, for every length and every tape arou
   halts. What is missing for the machine is such a set, and that the run from blank tape reaches the start form
   (computed, not in Lean).
 
+## No halt in 10<sup>24</sup> steps, in Lean (27 December 2026)
+
+`rsim_long` (`lean/RSimLong.lean`, `native_decide`): no halt in the first 10<sup>24</sup> steps from blank tape, by the
+checked accelerated simulator `tools/lean/TM/RSim.lean`, in which every move and every jump over repeated stretches is
+proved. It uses no rule of this folder. The bound in Lean was 10<sup>7</sup> before. The machine stays open.
+
+```sh
+holdouts/1RB0LC_0RC0RF_1RD0LE_1LA1RA_1LC1RB_0RB---/lean/check_big.sh      # about 3 minutes
+```
+
 ## Reproduce
 
 ```sh

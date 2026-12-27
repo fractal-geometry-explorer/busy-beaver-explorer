@@ -150,6 +150,16 @@ explicit map on lists of numbers. Next: the number theory of x0 + 3 at the start
 about an exponentially growing orbit, as for the cryptids), or a longer run of the proved map with `longrun`
 (`tools/sweep/gmp/gmpjob.py`).
 
+## No halt in 10<sup>200</sup> steps, in Lean (27 December 2026)
+
+`rsim_long` (`lean/RSimLong.lean`, `native_decide`): no halt in the first 10<sup>200</sup> steps from blank tape, by the
+checked accelerated simulator `tools/lean/TM/RSim.lean`, in which every move and every jump over repeated stretches is
+proved. It uses no rule of this folder. The bound in Lean was 10<sup>7</sup> before. The machine stays open.
+
+```sh
+holdouts/1RB1RE_1LC1RE_---1LD_1LE0LB_0RF0LD_1RD1RA/lean/check_big.sh      # about 2 minutes
+```
+
 ## Files
 
 - `lean/Map.lean`: the phase map (`State`, `next`), every state lands where `next` says (`landsA` ... `landsT`,

@@ -166,6 +166,16 @@ start, 31,625 right), 29,068 ones.
 - right, step 970,063,711: `0 1 0^2 1^4 0 1^4 0^2 1^4 0 1^4 0 1^4 0 1^4 0 1^4 0 1^4 0 1^4 0 1^4 0 1^4 0 1^4 0 1^4 0 1^4 0 1^4 0 1^4 0 1^4 0 1^4 0 1^4 0 1^4 0 1^4 0 1^4 0 1^4 0 1^4 0 1^4 0 1^4 0 1^4 0 1^4 0 1^4 0 1^4 0 1^4 0 1^4 0 1^4 0 1^4 0 1^4 0 1^4 0 1^4 0 1^4 0 1^4 0 1^4 0 1^4 0 1^4 0 1^4 0 1^4 0 1^4 0 1^4 0 1^4 0 1^4 0 1^`
 - right, step 985,818,289: `0 1 0^2 1^4 0 1^4 0^2 1^4 0 1^4 0 1^4 0 1^4 0 1^4 0 1^4 0 1^4 0 1^4 0 1^4 0 1^4 0 1^4 0 1^4 0 1^4 0 1^4 0 1^4 0 1^4 0 1^4 0 1^4 0 1^4 0 1^4 0 1^4 0 1^4 0 1^4 0 1^4 0 1^4 0 1^4 0 1^4 0 1^4 0 1^4 0 1^4 0 1^4 0 1^4 0 1^4 0 1^4 0 1^4 0 1^4 0 1^4 0 1^4 0 1^4 0 1^4 0 1^4 0 1^4 0 1^4 0 1^4 0 1^4 0 1^4 0 1^`
 
+## No halt in 10<sup>15</sup> steps, in Lean (27 December 2026)
+
+`rsim_long` (`lean/RSimLong.lean`, `native_decide`): no halt in the first 10<sup>15</sup> steps from blank tape, by the
+checked accelerated simulator `tools/lean/TM/RSim.lean`, in which every move and every jump over repeated stretches is
+proved. It uses no rule of this folder. The bound in Lean was 10<sup>7</sup> before. The machine stays open.
+
+```sh
+holdouts/1RB1RA_1LC0RB_1LE0LD_0LB1LD_0RA0LF_---0RE/lean/check_big.sh      # 4 s
+```
+
 ## Pages
 
 - [`pages/holdouts/1RB1RA_1LC0RB_1LE0LD_0LB1LD_0RA0LF_---0RE/explainer.html`](../../pages/holdouts/1RB1RA_1LC0RB_1LE0LD_0LB1LD_0RA0LF_---0RE/explainer.html)

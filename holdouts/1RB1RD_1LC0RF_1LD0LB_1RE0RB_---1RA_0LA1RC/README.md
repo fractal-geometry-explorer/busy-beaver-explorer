@@ -130,6 +130,16 @@ show (or refute) that the tail `5 4 12` is always entered in a non-halting phase
 proved cycle rules (`Acc.rules`), so the map can be read off them; proving it in Lean needs the level cycle split into
 kernel-sized pieces (the 21-piece chain was too heavy as one term).
 
+## No halt in 10<sup>5,000</sup> steps, in Lean (27 December 2026)
+
+`rsim_long` (`lean/RSimLong.lean`, `native_decide`): no halt in the first 10<sup>5,000</sup> steps from blank tape, by the
+checked accelerated simulator `tools/lean/TM/RSim.lean`, in which every move and every jump over repeated stretches is
+proved. It uses no rule of this folder. The bound in Lean was 10<sup>7</sup> before. The machine stays open.
+
+```sh
+holdouts/1RB1RD_1LC0RF_1LD0LB_1RE0RB_---1RA_0LA1RC/lean/check_big.sh      # about 3 minutes
+```
+
 ## Pages
 
 - [`pages/holdouts/1RB1RD_1LC0RF_1LD0LB_1RE0RB_---1RA_0LA1RC/explainer.html`](../../pages/holdouts/1RB1RD_1LC0RF_1LD0LB_1RE0RB_---1RA_0LA1RC/explainer.html)

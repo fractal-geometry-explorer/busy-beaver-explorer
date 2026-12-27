@@ -159,6 +159,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>blank_runs_native</code>, <code>lean/Blank.lean</code></p>
       </div>
       <div class="card">
+        <h3>No halt in the first 10<sup>15</sup> steps, in Lean</h3>
+        <p>The checked accelerated simulator of the shared library, in which every move and every jump is proved, runs this machine from blank tape past 10<sup>15</sup> steps without a halt, evaluated by compiled code.</p>
+        <p class="where"><code>rsim_long</code>, <code>lean/RSimLong.lean</code>, checked by <code>lean/check_big.sh</code></p>
+      </div>
+      <div class="card">
         <h3>A level that halts</h3>
         <p>The level with b = 60 and tail <code>1001111011110 (111100)^17 1111000111</code> halts after exactly 447,797 steps. This says nothing about the run from blank tape.</p>
         <p class="where"><code>holdouts/1RB0RE_0LC0RF_1LD1LC_1RA0LD_0RD1RE_---0LB/lean/HaltExample.lean</code></p>
@@ -247,6 +252,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <h2 id="h-check">Check it yourself</h2>
     <pre><code>. /etc/profile.d/lean.sh      # after scripts/setup-lean.sh
 holdouts/1RB0RE_0LC0RF_1LD1LC_1RA0LD_0RD1RE_---0LB/lean/check.sh   # Machine, Blank, Rules, Visits: ALL CHECKED in under a minute
+holdouts/1RB0RE_0LC0RF_1LD1LC_1RA0LD_0RD1RE_---0LB/lean/check_big.sh      # 10^15 steps, 4 s
 python3 holdouts/1RB0RE_0LC0RF_1LD1LC_1RA0LD_0RD1RE_---0LB/py/levelmap.py   # ALL OK
 python3 holdouts/1RB0RE_0LC0RF_1LD1LC_1RA0LD_0RD1RE_---0LB/py/counter.py    # ALL OK
 python3 holdouts/1RB0RE_0LC0RF_1LD1LC_1RA0LD_0RD1RE_---0LB/py/closure.py 300   # 91 cases pass, 2 fail, NOT CLOSED (about 1 min)

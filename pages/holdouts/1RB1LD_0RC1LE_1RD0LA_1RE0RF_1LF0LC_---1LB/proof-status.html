@@ -164,6 +164,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>blank_runs_native</code>, <code>lean/Blank.lean</code></p>
       </div>
       <div class="card">
+        <h3>No halt in the first 10<sup>1,500</sup> steps, in Lean</h3>
+        <p>The checked accelerated simulator of the shared library, in which every move and every jump is proved, runs this machine from blank tape past 10<sup>1,500</sup> steps without a halt, evaluated by compiled code.</p>
+        <p class="where"><code>rsim_long</code>, <code>lean/RSimLong.lean</code>, checked by <code>lean/check_big.sh</code></p>
+      </div>
+      <div class="card">
         <h3>The whole step from the 16 shapes that put a number away</h3>
         <p>From each of these 16 shapes, for every k from 200 and every m from 3k + 1200 on, the machine reaches the next shape. So with large numbers the step from all 43 shapes is known. The proof runs 5,616 cases, one for each set of remainders. In 654 of them the number that was put away is used up and the next shape is one of the 43 again. In the others a number stays in the front, and nothing is proved about the steps after that, so the machine stays open. The cases are run by compiled code (<code>native_decide</code>), so this rests on Lean's compiler too, not only on its kernel. All of them also agree with the machine itself, cell by cell, at a random size.</p>
         <p class="where"><code>whole_step</code>, <code>stack_step</code>, <code>lean/StackSteps.lean</code>, <code>py/stack_steps.py</code></p>
@@ -272,6 +277,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <h2 id="h-check">Check it yourself</h2>
     <pre><code>. /etc/profile.d/lean.sh      # after scripts/setup-lean.sh
 holdouts/1RB1LD_0RC1LE_1RD0LA_1RE0RF_1LF0LC_---1LB/lean/check.sh
+holdouts/1RB1LD_0RC1LE_1RD0LA_1RE0RF_1LF0LC_---1LB/lean/check_big.sh      # 10^1500 steps, about 2 minutes
 gcc -O2 -o triage tools/c/triage.c &amp;&amp; ./triage 1RB1LD_0RC1LE_1RD0LA_1RE0RF_1LF0LC_---1LB 1000000000
 PYTHONPATH=tools/py python3 holdouts/1RB1LD_0RC1LE_1RD0LA_1RE0RF_1LF0LC_---1LB/py/gen_rules.py   # rewrites lean/Rules.lean
 gcc -O2 -o tok holdouts/1RB1LD_0RC1LE_1RD0LA_1RE0RF_1LF0LC_---1LB/c/tok.c &amp;&amp; ./tok 1RB1LD_0RC1LE_1RD0LA_1RE0RF_1LF0LC_---1LB 100000000 at A L b=1111110,c=111110 1000000

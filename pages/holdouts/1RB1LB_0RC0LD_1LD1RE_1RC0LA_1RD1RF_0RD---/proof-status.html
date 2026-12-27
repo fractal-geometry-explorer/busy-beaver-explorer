@@ -140,6 +140,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>blank_runs_native</code>, <code>lean/Blank.lean</code></p>
       </div>
       <div class="card">
+        <h3>No halt in the first 10<sup>30,000</sup> steps, in Lean</h3>
+        <p>The checked accelerated simulator of the shared library, in which every move and every jump is proved, runs this machine from blank tape past 10<sup>30,000</sup> steps without a halt, evaluated by compiled code.</p>
+        <p class="where"><code>rsim_long</code>, <code>lean/RSimLong.lean</code>, checked by <code>lean/check_big.sh</code></p>
+      </div>
+      <div class="card">
         <h3>It never halts as long as the main block stays long enough</h3>
         <p>The map on (rung of a ladder of prefixes, main block) is proved in Lean for every prefix. This machine reaches rung 1 with main block 167 after 20,026 steps (compiled evaluation; the rest is checked by the kernel); if from there on the main block is at every stage at least as long as the climb needs, it never halts. The same condition also settles 1RB1RF_1RC0LD_1LB1RA_1RE1LE_0RC0LB_0RB---. That the ladder goes on forever and that the condition holds at every stage are open; it holds at the 30,000 stages computed.</p>
         <p class="where"><code>not_halts_sister2</code>, <code>not_halts_two</code>, <code>holdouts/1RB1RF_1RC0LD_1LB1RA_1RE1LE_0RC0LB_0RB---/lean/Ladder.lean</code> and <code>Stage.lean</code></p>
@@ -208,6 +213,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <h2 id="h-check">Check it yourself</h2>
     <pre><code>. /etc/profile.d/lean.sh      # after scripts/setup-lean.sh
 holdouts/1RB1LB_0RC0LD_1LD1RE_1RC0LA_1RD1RF_0RD---/lean/check.sh
+holdouts/1RB1LB_0RC0LD_1LD1RE_1RC0LA_1RD1RF_0RD---/lean/check_big.sh      # 10^30000 steps, about 4 minutes
 gcc -O2 -o triage tools/c/triage.c &amp;&amp; ./triage 1RB1LB_0RC0LD_1LD1RE_1RC0LA_1RD1RF_0RD--- 1000000000</code></pre>
   </section>
   <footer>

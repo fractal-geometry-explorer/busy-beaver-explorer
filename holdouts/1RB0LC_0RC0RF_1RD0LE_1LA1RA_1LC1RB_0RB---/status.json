@@ -48,6 +48,12 @@
    "where": "<code>blank_runs_native</code>, <code>lean/Blank.lean</code>"
   },
   {
+   "level": "native",
+   "title": "No halt in the first 10<sup>24</sup> steps, in Lean",
+   "text": "The checked accelerated simulator of the shared library, in which every move and every jump is proved, runs this machine from blank tape past 10<sup>24</sup> steps without a halt, evaluated by compiled code.",
+   "where": "<code>rsim_long</code>, <code>lean/RSimLong.lean</code>, checked by <code>lean/check_big.sh</code>"
+  },
+  {
    "level": "kernel",
    "title": "Sweep rules",
    "text": "Fifteen rules over words of 1 to 4 cells, each for every n and every tape around. Twelve are the rules of the same-table partner 1RB1LB_1LC0RE_0LE0LD_0LC---_1LA0RF_1RE1LC turned around; three were found here. Two of them make up almost all of the run: C, on a 1, goes left over (1110)<sup>n</sup> and leaves (1000)<sup>n</sup> (12 steps a word), and B, on a 0, goes right over (0100)<sup>n</sup> and leaves (0111)<sup>n</sup> (4 steps a word).",
@@ -195,6 +201,7 @@
  "check": [
   ". /etc/profile.d/lean.sh      # after scripts/setup-lean.sh",
   "holdouts/1RB0LC_0RC0RF_1RD0LE_1LA1RA_1LC1RB_0RB---/lean/check.sh",
+  "holdouts/1RB0LC_0RC0RF_1RD0LE_1LA1RA_1LC1RB_0RB---/lean/check_big.sh      # 10^24 steps, about 3 minutes",
   "python3 holdouts/1RB0LC_0RC0RF_1RD0LE_1LA1RA_1LC1RB_0RB---/py/events.py 2e10",
   "python3 holdouts/1RB0LC_0RC0RF_1RD0LE_1LA1RA_1LC1RB_0RB---/py/rules.py --check",
   "python3 holdouts/1RB0LC_0RC0RF_1RD0LE_1LA1RA_1LC1RB_0RB---/py/coverage.py 1e8"
@@ -219,8 +226,8 @@
    },
    {
     "level": "native",
-    "value": "10<sup>7</sup> steps",
-    "text": "No halt, proved in Lean (first 10,000 by the kernel)."
+    "value": "10<sup>24</sup> steps",
+    "text": "No halt, proved in Lean by a simulator whose moves and jumps are proved; the first 10,000 by the kernel alone."
    },
    {
     "level": "kernel",

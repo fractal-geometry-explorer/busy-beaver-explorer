@@ -60,6 +60,12 @@
    "where": "<code>blank_runs_native</code>, <code>lean/Blank.lean</code>"
   },
   {
+   "level": "native",
+   "title": "No halt in the first 10<sup>40,000</sup> steps, in Lean",
+   "text": "The checked accelerated simulator of the shared library, in which every move and every jump is proved, runs this machine from blank tape past 10<sup>40,000</sup> steps without a halt, evaluated by compiled code.",
+   "where": "<code>rsim_long</code>, <code>lean/RSimLong.lean</code>, checked by <code>lean/check_big.sh</code>"
+  },
+  {
    "level": "trusted",
    "title": "An exact accelerated simulator",
    "text": "<code>c/rle.h</code> runs the machine on a run-length tape and crosses a run in one move when the machine provably does the same thing on every cell of it (a sweep whose states cycle, or a 0 sliding through 1s); <code>c/rle_test.c</code> checks it against <code>tools/c/tm.h</code> after every move (state, head position) and on 3,000 cells each side every 1,000 moves, here over 2.3&middot;10<sup>8</sup> steps.",
@@ -153,6 +159,7 @@
  "check": [
   ". /etc/profile.d/lean.sh      # after scripts/setup-lean.sh",
   "holdouts/1RB1LE_1LB1LC_1RD0LE_---0RB_1RF1LA_0RA0RD/lean/check.sh",
+  "holdouts/1RB1LE_1LB1LC_1RD0LE_---0RB_1RF1LA_0RA0RD/lean/check_big.sh      # 10^40000 steps, about 4 minutes",
   "cd holdouts/1RB1LE_1LB1LC_1RD0LE_---0RB_1RF1LA_0RA0RD && python3 py/gen_rules.py | diff - lean/Rules.lean",
   "gcc -O2 -o rle_test c/rle_test.c && ./rle_test 1RB1LE_1LB1LC_1RD0LE_---0RB_1RF1LA_0RA0RD 300000",
   "gcc -O2 -o orbit c/orbit.c && ./orbit 30000000000",

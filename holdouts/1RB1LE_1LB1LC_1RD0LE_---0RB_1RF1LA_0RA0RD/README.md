@@ -104,6 +104,16 @@ n = 1.4·10^9 is of order 10^-4: probviously non-halting.
   fast to iterate.
 - The orbit run overflows 64-bit step counts near 9·10^18; switch `steps` to 128 bits to go further.
 
+## No halt in 10<sup>40,000</sup> steps, in Lean (27 December 2026)
+
+`rsim_long` (`lean/RSimLong.lean`, `native_decide`): no halt in the first 10<sup>40,000</sup> steps from blank tape, by the
+checked accelerated simulator `tools/lean/TM/RSim.lean`, in which every move and every jump over repeated stretches is
+proved. It uses no rule of this folder. The bound in Lean was 10<sup>7</sup> before. The machine stays open.
+
+```sh
+holdouts/1RB1LE_1LB1LC_1RD0LE_---0RB_1RF1LA_0RA0RD/lean/check_big.sh      # about 4 minutes
+```
+
 ## Check
 
 ```sh
