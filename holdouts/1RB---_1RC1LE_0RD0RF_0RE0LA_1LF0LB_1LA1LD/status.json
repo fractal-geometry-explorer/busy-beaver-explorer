@@ -10,21 +10,21 @@
  "intro": [
   "Nobody knows whether this machine halts from blank tape, and it may be hard to ever know: its run is a Collatz-like iteration. Each time the head, in state C, stands at the right end of the tape, the tape is <code>1^4 0 (10)^x 1^m</code> with the head on a cell s; a six-case map sends (x, m, s) to the next such moment, and one case of the map is the halt. Lean proves that this map describes the machine exactly: the machine halts from blank tape if and only if the orbit of (7, 1, 0) under the map reaches the halting case. This page explains the map and why the halting question becomes a question about powers of two."
  ],
- "asof": "Status as of 4 December 2026.",
+ "asof": "Status as of 27 December 2026.",
  "verdict": [
-  "<b>The question is open, and Collatz-like.</b> The run follows a map on (x, m, s), and Lean proves it: the machine halts from blank tape if and only if the map's orbit from (7, 1, 0) reaches the halting case. That happens exactly when, during a chain of doubling steps, x lands on one particular value; iterating the map shows no such landing in the first 10,000 rounds, which is far beyond 10<sup>100</sup> machine steps, but nothing rules it out in general."
+  "<b>The question is open, and Collatz-like.</b> The run follows a map on (x, m, s), and Lean proves it: the machine halts from blank tape if and only if the map's orbit from (7, 1, 0) reaches the halting case. That happens exactly when, during a chain of doubling steps, x lands on one particular value; Lean has followed the map through more than 615,000 rounds without such a landing, which gives no halt in the first 10<sup>216,000</sup> steps, but nothing rules it out in general."
  ],
  "halting_odds": {
-  "asof": "6 December 2026",
-  "log10_p_ever": -1700,
-  "p_ever": "below 10^-1700",
+  "asof": "27 December 2026",
+  "log10_p_ever": -108000,
+  "p_ever": "about 10^-108,000",
   "p_hunt": "negligible",
   "outlook": "negligible",
   "route": "proof",
   "target": "exact",
   "model": "Each doubling chain ending at h = (m+5)/2 halts with chance about 1/h; x gains about 0.58 bits per round.",
   "proof": "Two growing numbers must coincide exactly; no congruence can exclude that, so a proof needs control of sizes along a chaotic orbit (Collatz-hard).",
-  "basis": "status claim 'Why a halt looks very unlikely' (0.3187 summed, all but 10^-30 in the first 200 rounds, which Lean checks), evaluated after the 10,000 rounds iterated"
+  "basis": "status claim 'Why a halt looks very unlikely' (about 1/h per chain), evaluated after 615,798 rounds (x of about 359,000 bits, lean/LeapLong.lean)"
  },
  "claims": [
   {
@@ -114,6 +114,18 @@
    "hand": true
   },
   {
+   "level": "kernel",
+   "title": "The map in leaps",
+   "text": "A whole B phase has a closed form, and so does a chain of C steps with s = 0. A program does each at once: the B phase, and at the start of a round (m = 1 or 3) as many C steps as the bit lengths show to be safe. A leap is proved to be one or more steps of the map, so the machine halts from blank tape iff the orbit of (7, 1, 0) under the leaps ends. About 8 leaps make a round, whatever its size.",
+   "where": "<code>leap_spec</code>, <code>halts_iff_leap</code>, <code>lean/Leap.lean</code>"
+  },
+  {
+   "level": "native",
+   "title": "No halt in the first 10<sup>216,000</sup> steps",
+   "text": "5,000,009 leaps from (7, 1, 0), which is more than 615,000 rounds, do not halt; x then has a length of about 359,000 bits, and since a B phase over x pairs takes at least 6x<sup>2</sup> &minus; 2x steps (proved), the B phase that follows is still running at step 10<sup>216,000</sup>. Evaluated by <code>native_decide</code> with compiled code loaded. This is a bounded run and says nothing about later steps.",
+   "where": "<code>leap_long</code>, <code>lean/LeapLong.lean</code> (<code>lean/check_long.sh</code>)"
+  },
+  {
    "level": "native",
    "title": "No halt in the first 10<sup>234</sup> steps (checked accelerated simulator)",
    "text": "The accelerated simulator of <code>tools/lean/TM/RSim.lean</code>, in which every move is proved (runs of a word, crossing rules checked by a run of the machine, and jumps over many periods, each checked by running one period symbolically with the counts as linear forms), runs from blank tape past 10<sup>234</sup> steps without a halt. The theorem is <code>run_ok</code>: if the run accounts for N steps, the machine makes N steps from blank tape. Evaluated by <code>native_decide</code> with compiled code loaded (<code>lean/check_big.sh</code>). This is a bounded run and says nothing about later steps.",
@@ -170,7 +182,8 @@
   "python3 holdouts/1RB---_1RC1LE_0RD0RF_0RE0LA_1LF0LB_1LA1LD/py/samplemap.py small",
   "python3 holdouts/1RB---_1RC1LE_0RD0RF_0RE0LA_1LF0LB_1LA1LD/py/heuristic.py 1000",
   "holdouts/1RB---_1RC1LE_0RD0RF_0RE0LA_1LF0LB_1LA1LD/lean/check_big.sh",
-  "python3 tools/py/tame_witnesses.py check 1 3 5 1000"
+  "python3 tools/py/tame_witnesses.py check 1 3 5 1000",
+  "holdouts/1RB---_1RC1LE_0RD0RF_0RE0LA_1LF0LB_1LA1LD/lean/check_long.sh"
  ],
  "explainer": {
   "lede": "Nobody knows, and the answer may be as hard as a Collatz question. The run is a simple map on two numbers, and it stops exactly when one of them lands on a value just below a power of two.",
@@ -286,6 +299,6 @@
   ]
  },
  "family": "Collatz-like map on two counters (halts iff an orbit hits a near-power of 2)",
- "summary": "A six-case map on two counters, (10)^x and 1^m, proved in Lean to describe the run exactly; the machine halts iff a doubling chain of the map lands on x = (m+7)(2^(k+1)-1)/2 - k - 1, a Collatz-like condition (proved in Lean); the first 200 rounds are checked exactly in Lean's kernel, with no hit. Accelerated run: no halt in 1.75e22434 steps.",
+ "summary": "A six-case map on two counters, (10)^x and 1^m, proved in Lean to describe the run exactly; the machine halts iff a doubling chain of the map lands on x = (m+7)(2^(k+1)-1)/2 - k - 1, a Collatz-like condition (proved in Lean); Lean: no halt in the first 10<sup>216,000</sup> steps (615,000 rounds).",
  "decision": "open"
 }

@@ -99,6 +99,14 @@ for some k >= 0.
   tape without halting. These rounds carry 0.318695 of the heuristic sum below, all of it but less than 10^-30
   (every chain after round 200 ends at h > 2^115). `py/rounds.py chains 20` lists the 29 chains of the first 20
   rounds and their remainders; the closest call is round 10, remainder 16 of h = 1279.
+- Lean, kernel (`lean/Leap.lean`, 27 December 2026): **the map in leaps**. `leap` does a B phase at once, and at the
+  start of a round (m = 1 or 3, s = 0) as many C steps as the bit lengths show to be safe (`safe_ok`, `chain_steps_n`);
+  about 8 leaps make a round, whatever its size (`Early.lean` needs 12,815 jumps for 200 rounds, the leaps 1,681).
+  `leap_spec`, `halts_iff_leap`: the machine halts iff the orbit of (7, 1, 0) under `leap` ends. `bphase_long`: a B phase
+  over x pairs takes at least 6x² − 2x steps.
+- Lean, `native_decide` (`lean/LeapLong.lean`, `lean/check_long.sh`, 3.5 minutes): 5,000,009 leaps, more than 615,000
+  rounds, so **no halt in the first 10^216,000 steps**. The leaps pass through the same points as `Early.lean` at rounds
+  20 and 200.
 - Lean (`lean/Blank.lean`): no halt in 10^4 steps (kernel) and 10^7 (`native_decide`).
 - C + Python (`py/samplemap.py check`): every sample of the first 10^10 steps from step 216 on follows the map
   (51,486 B, 173 C, 43 A, 18 R steps; 22 samples show a solid tape: one inside each R step and 4 before step 216).
