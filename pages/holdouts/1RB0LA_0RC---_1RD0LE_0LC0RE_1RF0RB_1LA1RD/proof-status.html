@@ -210,6 +210,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>py/counter.py</code></p>
       </div>
       <div class="card">
+        <h3>The one defect and its rules</h3>
+        <p>Besides doublers <code>1010</code> and digits, a round word holds one defect of one or two cells (<code>10</code>, <code>0</code> or <code>1</code>). Most of its rules are re-readings of the same cells (for example <code>10 010 = 100 10</code>), so the gears do the work. The only real events are an absorber <code>0</code> before <code>010</code> taking one call (becoming <code>1010</code>) and runs of <code>110</code> (the ports). Checked: the 9 single-token rules for every count from 1 to 69, and the <code>110</code>-run rule for runs up to 7 long and counts 2 to 40. Every case gives doublers and digits again, with an exact count passed on and no halt.</p>
+        <p class="where"><code>py/defect.py</code></p>
+      </div>
+      <div class="card">
         <h3>Growth shape: exp/exp</h3>
         <p>Left of the start, the visited part of the tape grows like the logarithm of the step count: each new cell costs a roughly constant factor more time, the signature of a <em>counter</em> or of a Collatz-like map whose values are written on the tape (fitted exponent 0.051). Right of the start it grows like the logarithm of the step count: each new cell costs a roughly constant factor more time, the signature of a <em>counter</em> or of a Collatz-like map whose values are written on the tape (fitted exponent 0.062).</p>
         <p class="where"><code>tools/py/bbtools/triage.py</code></p>
