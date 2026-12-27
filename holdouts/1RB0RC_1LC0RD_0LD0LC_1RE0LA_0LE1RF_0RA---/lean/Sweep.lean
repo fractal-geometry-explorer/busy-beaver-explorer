@@ -31,6 +31,16 @@ theorem Reach.tr {a b d : Config} (h1 : Reach a b) (h2 : Reach b d) : Reach a d 
 
 theorem Reach.of {a b : Config} {t : Nat} (h : steps t a = some b) : Reach a b := ⟨t, h⟩
 
+/-- `c` reaches `c'` in at least one step. -/
+def Reach1 (a b : Config) : Prop := ∃ t, steps (t + 1) a = some b
+
+theorem Reach1.tr {a b d : Config} (h1 : Reach1 a b) (h2 : Reach b d) : Reach1 a d := by
+  obtain ⟨t1, e1⟩ := h1
+  obtain ⟨t2, e2⟩ := h2
+  exact ⟨t1 + t2, steps_congr trans (by omega) (steps_seq trans e1 e2)⟩
+
+theorem Reach1.reach {a b : Config} (h : Reach1 a b) : Reach a b := ⟨_, h.choose_spec⟩
+
 /-! The pieces. -/
 
 theorem s_start (R : Tape) : steps 11 ⟨blank, app c R, .D⟩ =
@@ -97,8 +107,8 @@ def LT (ns : List Nat) (x : Nat) : Tape :=
 /-- The right part on the way back. -/
 def RO (ns : List Nat) (R : Tape) : Tape := ns.foldl (fun R n => app [false, false, true, false, true] (rep n cp R)) R
 
-theorem right_start (x : Nat) (R : Tape) : Reach ⟨blank, rep (x + 1) c R, .D⟩ ⟨LT [] x, app [false, false, false] R, .D⟩ :=
-  (Reach.of (s_start (rep x c R))).tr (cross_gap_r x _ R)
+theorem right_start (x : Nat) (R : Tape) : Reach1 ⟨blank, rep (x + 1) c R, .D⟩ ⟨LT [] x, app [false, false, false] R, .D⟩ :=
+  Reach1.tr ⟨10, s_start (rep x c R)⟩ (cross_gap_r x _ R)
 
 theorem right_pass (x : Nat) (Z : Tape) : ∀ (gs ns : List Nat),
     Reach ⟨LT ns x, app [false, false, false] (CH w3 gs Z), .D⟩ ⟨LT (gs.reverse ++ ns) x, app [false, false, false] Z, .D⟩
@@ -138,7 +148,7 @@ theorem ro_read : ∀ (gs : List Nat) (R : Tape), app [true] (RO gs.reverse R) =
 theorem sweep {u u'' : List Bool}
     (hb : ∀ L R, Reach ⟨L, app ([false, false, false] ++ u) R, .D⟩ ⟨app [true, false, true] L, app ([false, false] ++ u'') R, .A⟩)
     (x : Nat) (gs : List Nat) (R : Tape) :
-    Reach ⟨blank, rep (x + 1) c (CH w3 gs (app u R)), .D⟩ ⟨blank, rep (x + 2) c (CH w4 gs (app (true :: u'') R)), .D⟩ := by
+    Reach1 ⟨blank, rep (x + 1) c (CH w3 gs (app u R)), .D⟩ ⟨blank, rep (x + 2) c (CH w4 gs (app (true :: u'') R)), .D⟩ := by
   have h1 := right_start x (CH w3 gs (app u R))
   have h2 := right_pass x (app u R) gs []
   have h3 := hb (LT (gs.reverse ++ []) x) R
@@ -149,7 +159,7 @@ theorem sweep {u u'' : List Bool}
 
 /-- The bounce at a single `0` (left by an overflow) takes a block from the run on its left: here the first run. -/
 theorem sweep_z0 (h : Nat) (R : Tape) :
-    Reach ⟨blank, rep (h + 2) c (app [false, true, false, false, false] R), .D⟩
+    Reach1 ⟨blank, rep (h + 2) c (app [false, true, false, false, false] R), .D⟩
       ⟨blank, rep (h + 2) c (app [true, false, false, true, true, false, false, false] R), .D⟩ := by
   have h1 := right_start (h + 1) (app [false, true, false, false, false] R)
   have h2 := Reach.of (b_z (LT [] h) R)
@@ -159,7 +169,7 @@ theorem sweep_z0 (h : Nat) (R : Tape) :
 
 /-- The bounce at a single `0` after carried walls: it takes a block from the last carried gap. -/
 theorem sweep_z (x g : Nat) (gs : List Nat) (R : Tape) :
-    Reach ⟨blank, rep (x + 1) c (CH w3 (gs ++ [g + 1]) (app [false, true, false, false, false] R)), .D⟩
+    Reach1 ⟨blank, rep (x + 1) c (CH w3 (gs ++ [g + 1]) (app [false, true, false, false, false] R)), .D⟩
       ⟨blank, rep (x + 2) c (CH w4 (gs ++ [g]) (app [true, false, false, true, true, false, false, false] R)), .D⟩ := by
   have h1 := right_start x (CH w3 (gs ++ [g + 1]) (app [false, true, false, false, false] R))
   have h2 := right_pass x (app [false, true, false, false, false] R) (gs ++ [g + 1]) []
@@ -178,22 +188,22 @@ carried walls) and any tape after. -/
 
 /-- `1001` followed by `10` (a block, or a wall: a merger) becomes `10011` followed by the rest. -/
 theorem chain_w0 (x : Nat) (gs : List Nat) (R : Tape) :
-    Reach ⟨blank, rep (x + 1) c (CH w3 gs (app [true, false, false, true, true, false] R)), .D⟩
+    Reach1 ⟨blank, rep (x + 1) c (CH w3 gs (app [true, false, false, true, true, false] R)), .D⟩
       ⟨blank, rep (x + 2) c (CH w4 gs (app [true, false, false, true, true] R)), .D⟩ := sweep hb_w0 x gs R
 
 /-- `1001100` becomes `100110`. -/
 theorem chain_w1 (x : Nat) (gs : List Nat) (R : Tape) :
-    Reach ⟨blank, rep (x + 1) c (CH w3 gs (app [true, false, false, true, true, false, false] R)), .D⟩
+    Reach1 ⟨blank, rep (x + 1) c (CH w3 gs (app [true, false, false, true, true, false, false] R)), .D⟩
       ⟨blank, rep (x + 2) c (CH w4 gs (app [true, false, false, true, true, false] R)), .D⟩ := sweep hb_w1 x gs R
 
 /-- `100110` becomes `10011` (the same cells as `1001` followed by `10`). -/
 theorem chain_w2 (x : Nat) (gs : List Nat) (R : Tape) :
-    Reach ⟨blank, rep (x + 1) c (CH w3 gs (app [true, false, false, true, true, false] R)), .D⟩
+    Reach1 ⟨blank, rep (x + 1) c (CH w3 gs (app [true, false, false, true, true, false] R)), .D⟩
       ⟨blank, rep (x + 2) c (CH w4 gs (app [true, false, false, true, true] R)), .D⟩ := chain_w0 x gs R
 
 /-- `10010` followed by a block becomes a block followed by `1001`: the block moves to the gap on its left. -/
 theorem chain_w4 (x : Nat) (gs : List Nat) (R : Tape) :
-    Reach ⟨blank, rep (x + 1) c (CH w3 gs (app [true, false, false, true, false, true, false, false, false] R)), .D⟩
+    Reach1 ⟨blank, rep (x + 1) c (CH w3 gs (app [true, false, false, true, false, true, false, false, false] R)), .D⟩
       ⟨blank, rep (x + 2) c (CH w4 gs (app [true, false, false, false, true, false, false, true] R)), .D⟩ := sweep hb_w4 x gs R
 
 /-- The bounce at a `0` right after a carried wall `10011`: the wall is not carried after all, and the `0` joins it
@@ -210,7 +220,7 @@ theorem CH_append (w : List Bool) (g : Nat) (Z : Tape) : ∀ gs : List Nat,
 /-- **The common sweep**: carried walls, then a wall `10011` followed by `0`; the carried walls become `10010` and the
 last one stays `10011`, eating the `0`. -/
 theorem sweep_m0 (x : Nat) (gs : List Nat) (R : Tape) :
-    Reach ⟨blank, rep (x + 1) c (CH w3 gs (app [true, false, false, true, true, false] R)), .D⟩
+    Reach1 ⟨blank, rep (x + 1) c (CH w3 gs (app [true, false, false, true, true, false] R)), .D⟩
       ⟨blank, rep (x + 2) c (CH w4 gs (app [true, false, false, true, true] R)), .D⟩ := by
   have e : CH w3 gs (app [true, false, false, true, true, false] R) = CH w3 (gs ++ [0]) (app [false] R) := by
     rw [CH_append]; rfl
@@ -232,7 +242,7 @@ theorem hb_w4w3 (L R : Tape) : Reach ⟨L, app ([false, false, false] ++ [true, 
     ⟨app [true, false, true] L, app ([false, false] ++ [false, false, false, true, false, false, false, true]) R, .A⟩ := .of (b_w4w3 L R)
 /-- `1001010011` becomes `100010001`. -/
 theorem chain_w4w3 (x : Nat) (gs : List Nat) (R : Tape) :
-    Reach ⟨blank, rep (x + 1) c (CH w3 gs (app [true, false, false, true, false, true, false, false, true, true] R)), .D⟩
+    Reach1 ⟨blank, rep (x + 1) c (CH w3 gs (app [true, false, false, true, false, true, false, false, true, true] R)), .D⟩
       ⟨blank, rep (x + 2) c (CH w4 gs (app [true, false, false, false, true, false, false, false, true] R)), .D⟩ := sweep hb_w4w3 x gs R
 
 theorem b_w4w4 (L R : Tape) : steps 55 ⟨L, app [false, false, false, true, false, false, true, false, true, false, false, true, false, true, false, false, false] R, .D⟩ =
@@ -241,7 +251,7 @@ theorem hb_w4w4 (L R : Tape) : Reach ⟨L, app ([false, false, false] ++ [true, 
     ⟨app [true, false, true] L, app ([false, false] ++ [false, false, false, true, false, false, false, true, false, false, true, true]) R, .A⟩ := .of (b_w4w4 L R)
 /-- `10010100101000` becomes `1000100010011`. -/
 theorem chain_w4w4 (x : Nat) (gs : List Nat) (R : Tape) :
-    Reach ⟨blank, rep (x + 1) c (CH w3 gs (app [true, false, false, true, false, true, false, false, true, false, true, false, false, false] R)), .D⟩
+    Reach1 ⟨blank, rep (x + 1) c (CH w3 gs (app [true, false, false, true, false, true, false, false, true, false, true, false, false, false] R)), .D⟩
       ⟨blank, rep (x + 2) c (CH w4 gs (app [true, false, false, false, true, false, false, false, true, false, false, true, true] R)), .D⟩ := sweep hb_w4w4 x gs R
 
 theorem b_one1 (L R : Tape) : steps 7 ⟨L, app [false, false, false, true, true] R, .D⟩ =
@@ -250,7 +260,7 @@ theorem hb_one1 (L R : Tape) : Reach ⟨L, app ([false, false, false] ++ [true, 
     ⟨app [true, false, true] L, app ([false, false] ++ []) R, .A⟩ := .of (b_one1 L R)
 /-- `11` becomes `1`. -/
 theorem chain_one1 (x : Nat) (gs : List Nat) (R : Tape) :
-    Reach ⟨blank, rep (x + 1) c (CH w3 gs (app [true, true] R)), .D⟩
+    Reach1 ⟨blank, rep (x + 1) c (CH w3 gs (app [true, true] R)), .D⟩
       ⟨blank, rep (x + 2) c (CH w4 gs (app [true] R)), .D⟩ := sweep hb_one1 x gs R
 
 theorem b_m101 (L R : Tape) : steps 25 ⟨L, app [false, false, false, true, false, true, false, false, false] R, .D⟩ =
@@ -259,7 +269,7 @@ theorem hb_m101 (L R : Tape) : Reach ⟨L, app ([false, false, false] ++ [true, 
     ⟨app [true, false, true] L, app ([false, false] ++ [false, false, true, true]) R, .A⟩ := .of (b_m101 L R)
 /-- `101000` becomes `10011`. -/
 theorem chain_m101 (x : Nat) (gs : List Nat) (R : Tape) :
-    Reach ⟨blank, rep (x + 1) c (CH w3 gs (app [true, false, true, false, false, false] R)), .D⟩
+    Reach1 ⟨blank, rep (x + 1) c (CH w3 gs (app [true, false, true, false, false, false] R)), .D⟩
       ⟨blank, rep (x + 2) c (CH w4 gs (app [true, false, false, true, true] R)), .D⟩ := sweep hb_m101 x gs R
 
 /-! The overflow: every wall the sweep meets is `10011`, and it reaches the final `1001` before blank tape. The head
@@ -315,7 +325,7 @@ theorem vo_read : ∀ (gs : List Nat) (R : Tape), app [true] (VO gs.reverse R) =
 /-- **The overflow sweep**: `(1000)^(x+1) (10011 (1000)^gᵢ)… 1001 0^inf` becomes
 `1001 (1000)^(x+1) (1000 0 (1000)^gᵢ)… 1000 1001 0^inf`. -/
 theorem sweep_overflow (x : Nat) (gs : List Nat) :
-    Reach ⟨blank, rep (x + 1) c (CH w3 gs (app [true, false, false, true] blank)), .D⟩
+    Reach1 ⟨blank, rep (x + 1) c (CH w3 gs (app [true, false, false, true] blank)), .D⟩
       ⟨blank, app [true, false, false, true] (rep (x + 1) c (CHO gs (app [true, false, false, false, true, false, false, true] blank))), .D⟩ := by
   have h1 := right_start x (CH w3 gs (app [true, false, false, true] blank))
   have h2 := right_pass x (app [true, false, false, true] blank) gs []
@@ -342,7 +352,7 @@ theorem ob_010 (L R : Tape) :
 theorem sweep_overflow_at {u u' : List Bool}
     (hb : ∀ L R, Reach ⟨L, app ([false, false, false] ++ u) R, .D⟩ ⟨app [false, true] L, app (true :: u') R, .D⟩)
     (x : Nat) (gs : List Nat) (R : Tape) :
-    Reach ⟨blank, rep (x + 1) c (CH w3 gs (app u R)), .D⟩
+    Reach1 ⟨blank, rep (x + 1) c (CH w3 gs (app u R)), .D⟩
       ⟨blank, app [true, false, false, true] (rep (x + 1) c (CHO gs (app (true :: u') R))), .D⟩ := by
   have h1 := right_start x (CH w3 gs (app u R))
   have h2 := right_pass x (app u R) gs []
@@ -359,13 +369,13 @@ theorem sweep_overflow_at {u u' : List Bool}
 /-- The overflow at `1001 000`: `(1000)^(x+1) (10011 (1000)^gᵢ)… 1001 000 R` becomes
 `1001 (1000)^(x+1) (1000 0 (1000)^gᵢ)… 1000 1001 R`. -/
 theorem sweep_overflow_000 (x : Nat) (gs : List Nat) (R : Tape) :
-    Reach ⟨blank, rep (x + 1) c (CH w3 gs (app [true, false, false, true, false, false, false] R)), .D⟩
+    Reach1 ⟨blank, rep (x + 1) c (CH w3 gs (app [true, false, false, true, false, false, false] R)), .D⟩
       ⟨blank, app [true, false, false, true] (rep (x + 1) c (CHO gs (app [true, false, false, false, true, false, false, true] R))), .D⟩ :=
   sweep_overflow_at (fun L R => .of (ob_000 L R)) x gs R
 
 /-- The overflow at `1001 010 1000`. -/
 theorem sweep_overflow_010 (x : Nat) (gs : List Nat) (R : Tape) :
-    Reach ⟨blank, rep (x + 1) c (CH w3 gs (app [true, false, false, true, false, true, false, true, false, false, false] R)), .D⟩
+    Reach1 ⟨blank, rep (x + 1) c (CH w3 gs (app [true, false, false, true, false, true, false, true, false, false, false] R)), .D⟩
       ⟨blank, app [true, false, false, true] (rep (x + 1) c
         (CHO gs (app [true, false, false, false, true, false, false, false, true, false, false, true] R))), .D⟩ :=
   sweep_overflow_at (fun L R => .of (ob_010 L R)) x gs R
