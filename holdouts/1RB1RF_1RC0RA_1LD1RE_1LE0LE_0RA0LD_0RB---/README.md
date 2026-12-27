@@ -645,6 +645,44 @@ up to about 5 in the first run. What the proof still has to carry along is the r
 python3 holdouts/1RB1RF_1RC0RA_1LD1RE_1LE0LE_0RA0LD_0RB---/py/wordmap.py rules 20000     # then: zeros 400, orbit 170, gap, loose 4000, cut 1500 (up to a minute each)
 ```
 
+## A number carried with every mark (27 December 2026, seventh pass)
+
+Behind a pair or a digit, a round acts on the rest of the word in a simple way: some hits e, then at most one event. With m = `000`, n = `001`, `!` = a single
+`1`, s = `01`, and a, b, c = `0001`, `0011`, `0010` the events are R(x) = e(`1`x), D(x) = e(`001`x), F(x) = e(`0`x). They pass through a word like this
+(compared with the map in 321,360 rounds, no difference):
+
+| next token | R | D | F |
+|---|---|---|---|
+| s x | s R(e(x)) | a R(x) | D(x) |
+| a x | s s R(x) | a D(x) | n s x |
+| b x | s m x | a s R(x) | b `!` x |
+| c x | s D(e(x)) | a s F(x) | b `0` x |
+
+So D and F at a pair lose a hit, and new marks (m, b`!`, b`0`, n) are made only at the places where an event stops. The machine halts only by R at a `!`, that is by D(b`!`x), F(s b`!`x)
+or R(a`!`x).
+
+*The statement.* [`c/marknumber.cpp`](c/marknumber.cpp) reads a word from the left and keeps the fewest hits that can come before each kind of event. It
+also works out how many pairs must still arrive in front of a place before the number behind it is safe. A round start is accepted if that number is 0 for the whole word.
+If the hits can run out at a mark that is not finished, the word that the event leaves is examined in the same way, two events deep.
+
+| tested on | number | result |
+|---|---|---|
+| round starts from random all-zero lists | 1,395,636 | all accepted |
+| the first 170 round starts of each of the three runs from blank tape | 510 | all accepted |
+| random words that are accepted | 322,053 | none halts in the next round, 13 are no longer accepted after it |
+
+The looser condition of the sixth pass still let in words that halt at once; none was found here. It is not a proof either: the set is not closed, because of those 13.
+
+*What is argued, on paper only.* When every mark in the word is finished, that is, when it is read as pairs and digits, one hit and each of the three events pass
+the statement on, for each of the tokens in the table. The case that is open is an event that reaches a mark before it is finished: R(m x) = s s e(x), D(m x) = a e(`00`x), and the same for n, `!` and b`0`.
+Looking further ahead does not close it: with four events instead of two, 12 of the 13 exceptions remain. In the one exception
+followed by hand the lost word asks for a safe D at m in front of `0011`, a D that the bounds do not exclude; that word itself ran for 300 more rounds. So the statement gives
+too much away there: it keeps the fewest hits before each kind of event, but not which event comes. A proof needs a rule for this case that does not look ahead.
+
+```sh
+g++ -O2 -o marknumber holdouts/1RB1RF_1RC0RA_1LD1RE_1LE0LE_0RA0LD_0RB---/c/marknumber.cpp && ./marknumber 1 50 words && ./marknumber 1 50 lists
+```
+
 ## Pages
 
 - [`pages/holdouts/1RB1RF_1RC0RA_1LD1RE_1LE0LE_0RA0LD_0RB---/explainer.html`](../../pages/holdouts/1RB1RF_1RC0RA_1LD1RE_1LE0LE_0RA0LD_0RB---/explainer.html)
