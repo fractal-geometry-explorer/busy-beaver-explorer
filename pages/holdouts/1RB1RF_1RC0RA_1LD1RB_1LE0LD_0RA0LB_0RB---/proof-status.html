@@ -88,7 +88,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
-      <p><b>The question is open.</b> Same table as 1RB0RA_0LC0RE_1LE1LD_0LE---_1LF0LC_1RA1LE (renamed, mirrored): a clock at the right end, block +2 per tick, 2^k trips of one word map P per tick (Lean, every k); exact accelerated run past 3.64·10<sup>202</sup> steps, no halt. A halt can only come at a phase end. Lean (kernel): it halts exactly when the phase map of this table, shared by three holdouts, reaches a halt from state C. The run now passes 10<sup>3,130</sup> steps. By computation, the word is the count itself written in blocks, and a halt needs a running sum over the blocks to fall back to about 3; it is 920 now and grows, so the machine almost surely never halts.</p>
+      <p><b>The question is open.</b> Same table as 1RB0RA_0LC0RE_1LE1LD_0LE---_1LF0LC_1RA1LE (renamed, mirrored): a clock at the right end, block +2 per tick, 2^k trips of one word map P per tick (Lean, every k); exact accelerated run past 3.64·10<sup>202</sup> steps, no halt. A halt can only come at a phase end. Lean (kernel): it halts exactly when the phase map of this table, shared by three holdouts, reaches a halt from state C. Lean proves that it does not halt in the first 2<sup>126,976</sup> steps (more than 10<sup>38,223</sup>), with compiled code. A computed run followed the word itself past 10<sup>3,130</sup> steps. By computation, the word is the count itself written in blocks, and a halt needs a running sum over the blocks to fall back to about 3; it is 920 now and grows, so the machine almost surely never halts.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -149,14 +149,14 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
     <div class="cards">
       <div class="card">
+        <h3>No halt in the first 2<sup>126,976</sup> steps (more than 10<sup>38,223</sup>)</h3>
+        <p>A simulator that jumps over whole counts, with compiled code (80 seconds and 8 GB for the three machines with this table). The tape is written as gaps on one side of the head and blocks of 1s on the other. A block 2c + 1 is a digit, which goes up by calling the word behind it 2<sup>c</sup> times; when the word stops answering, the calls made so far are written as gaps, one for each binary digit 1. The jumps and the simulator are proved in the kernel; the evaluation uses <code>native_decide</code>.</p>
+        <p class="where"><code>runs_C</code>, <code>holdouts/1RB0RA_0LC0RE_1LE1LD_0LE---_1LF0LC_1RA1LE/lean/LongRun.lean</code>, <code>holdouts/1RB0RA_0LC0RE_1LE1LD_0LE---_1LF0LC_1RA1LE/lean/check_long.sh</code>; <code>exit</code>, <code>climb</code>, <code>desc_one</code>, <code>holdouts/1RB0RA_0LC0RE_1LE1LD_0LE---_1LF0LC_1RA1LE/lean/Tokens.lean</code>; <code>ask_ok</code>, <code>runs_of_reaches</code>, <code>holdouts/1RB0RA_0LC0RE_1LE1LD_0LE---_1LF0LC_1RA1LE/lean/Runs.lean</code></p>
+      </div>
+      <div class="card">
         <h3>No halt in the first 10<sup>7</sup> steps</h3>
         <p>The same run, evaluated by compiled code.</p>
         <p class="where"><code>blank_runs_native</code>, <code>lean/Blank.lean</code></p>
-      </div>
-      <div class="card">
-        <h3>No halt in the first 10<sup>430</sup> steps</h3>
-        <p>A run that remembers what the head does in each part of the tape it has met before. The tape is a tree of blocks of 8 cells, so counters inside counters are crossed one digit at a time. Every remembered run carries its proof, and the theorem holds for any machine. Evaluated by compiled code. It says nothing about later steps.</p>
-        <p class="where"><code>tools/lean/far/Runs.lean</code>, <code>tools/lean/TM/Memo.lean</code></p>
       </div>
     </div>
     <h3><span class="tag t-comp">trusted</span> Computed, not proved</h3>
@@ -237,6 +237,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <h2 id="h-check">Check it yourself</h2>
     <pre><code>. /etc/profile.d/lean.sh      # after scripts/setup-lean.sh
 holdouts/1RB1RF_1RC0RA_1LD1RB_1LE0LD_0RA0LB_0RB---/lean/check.sh
+holdouts/1RB0RA_0LC0RE_1LE1LD_0LE---_1LF0LC_1RA1LE/lean/check_long.sh     # the long runs of the three machines with compiled code (90 seconds, 8 GB)
 gcc -O2 -o tmrun tools/c/tmrun.c &amp;&amp; ./tmrun 1RB1RF_1RC0RA_1LD1RB_1LE0LD_0RA0LB_0RB--- 20000000000 at B R 100000
 g++ -O2 -o transcount holdouts/1RB1RF_1RC0RA_1LD1RB_1LE0LD_0RA0LB_0RB---/c/transcount.cpp &amp;&amp; ./transcount 1RB1RF_1RC0RA_1LD1RB_1LE0LD_0RA0LB_0RB--- 10000000000 E0</code></pre>
   </section>

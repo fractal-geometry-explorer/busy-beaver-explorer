@@ -1,0 +1,13 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "structure",
+ "title": "Three clock machines: no halt in 2^126,976 steps each",
+ "text": "1RB0RA_0LC0RE_1LE1LD_0LE---_1LF0LC_1RA1LE, 1RB0RE_1LC1RA_1LD0LC_0RE0LA_1RA1RF_0RA--- and 1RB1RF_1RC0RA_1LD1RB_1LE0LD_0RA0LB_0RB--- share one table and start in different states. None of them halts in its first 2^126,976 steps (more than 10^38,223). A proved simulator does whole counts of the word at once, and when a count fails half way it writes the calls made so far as gaps in one go. The bounds proved before were 10^7 steps; computed runs had reached between 10^1,636 and 10^7,334. All three stay open.",
+ "rests": "Lean with native_decide (runs_A, runs_E, runs_C); the jumps and the simulator are proved in the kernel",
+ "machines": [
+  "1RB0RA_0LC0RE_1LE1LD_0LE---_1LF0LC_1RA1LE",
+  "1RB0RE_1LC1RA_1LD0LC_0RE0LA_1RA1RF_0RA---",
+  "1RB1RF_1RC0RA_1LD1RB_1LE0LD_0RA0LB_0RB---"
+ ]
+}

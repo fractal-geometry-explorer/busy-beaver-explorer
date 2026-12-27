@@ -105,6 +105,7 @@ phase end, and read off the map from one phase to the next.
 
 ```sh
 . /etc/profile.d/lean.sh && holdouts/1RB0RA_0LC0RE_1LE1LD_0LE---_1LF0LC_1RA1LE/lean/check.sh
+holdouts/1RB0RA_0LC0RE_1LE1LD_0LE---_1LF0LC_1RA1LE/lean/check_long.sh     # the long runs of the three machines with compiled code (90 seconds, 8 GB)
 ./tmrun 1RB0RA_0LC0RE_1LE1LD_0LE---_1LF0LC_1RA1LE 20000000000 at E L 1500
 python3 holdouts/1RB0RA_0LC0RE_1LE1LD_0LE---_1LF0LC_1RA1LE/py/clock.py 1RB0RA_0LC0RE_1LE1LD_0LE---_1LF0LC_1RA1LE tmcheck 2e10
 ```
@@ -250,6 +251,23 @@ python3 holdouts/R02-clock-word/py/farend.py check 1RB0RA_0LC0RE_1LE1LD_0LE---_1
 python3 holdouts/R02-clock-word/py/farend.py orbit 1RB0RA_0LC0RE_1LE1LD_0LE---_1LF0LC_1RA1LE 600 words.txt
 python3 holdouts/R02-clock-word/py/farend.py digits words.txt
 ```
+
+## A long proved run (27 December 2026)
+
+Lean now runs this machine, and the other two with this table, far beyond the computed runs: **no halt in the first 2^126,976 steps**
+(more than 10^38,223) for each of the three (`native_decide`, 80 seconds and 8 GB for all three, `lean/LongRun.lean`). The kernel alone gives
+2^126 steps for this machine (`runs_kernel`).
+
+- `lean/Tokens.lean` (kernel) writes the tape as gaps on the left of the head and blocks of 1s on its right. A block 2c + 1 is a digit: to go
+  up by one it calls the word behind it 2^c times (`exit`). So a digit crosses a gap g + 2m at once, if the word behind answers
+  2^(c+m) - 2^c calls (`climb`). On blank tape it climbs for as long as the word answers (`climb_inf`).
+- When the word stops answering after T < 2^c calls, every binary digit 1 of T leaves one gap on the left (`desc_one`).
+- `lean/Runs.lean` (kernel) proves a simulator with these jumps. Its function `ask n s` answers n calls of a word s, or says after
+  how many the word fails and in what state. When a call fails inside a digit, the rest of that digit is run on the spot, and the
+  question goes on. So one pass over the word is enough for each phase, and the calls are never counted one by one (`ask_ok`).
+
+The runs take 130 to 140 laps, a lap being one stay away from the blank left end. The question stays open: this is a bound, not a proof
+that the machine never halts.
 
 <!-- related machines: written by holdouts/related.py -->
 

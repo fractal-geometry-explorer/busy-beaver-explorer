@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "structure",
+ "title": "A binary counter in epochs: no halt in 2^44,592 steps",
+ "text": "1RB1LE_1LC0LF_1LA1RD_1LB0RD_0LC0LA_---1RA does not halt in its first 2^44,592 steps (more than 10^13,423). A faster proved simulator crosses whole stretches of gaps at once and does part of a count when the word behind cannot make all of it. The bound proved before was 2^455 steps, and an unproved run had reached 2^25,036. The machine stays open.",
+ "rests": "Lean with native_decide (runs_far); the simulator is proved in the kernel",
+ "machines": [
+  "1RB1LE_1LC0LF_1LA1RD_1LB0RD_0LC0LA_---1RA"
+ ]
+}

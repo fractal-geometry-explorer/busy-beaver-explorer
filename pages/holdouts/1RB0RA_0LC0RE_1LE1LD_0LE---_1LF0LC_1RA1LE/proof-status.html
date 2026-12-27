@@ -88,7 +88,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
-      <p><b>The question is open.</b> The clock is proved in Lean for every k and every word: if P takes the word through 2<sup>k</sup> trips, the tick happens, in an exactly known number of steps. What P does to the word over many trips, and what happens when a trip does not come back (the end of a phase), is not proved. An exact accelerated simulator, checked against the direct one at every visit of the left end in the first 2·10<sup>10</sup> steps, follows the run through 30 phases to 2.363·10<sup>194</sup> steps without a halt. The run now passes 10<sup>1,636</sup> steps. By computation, the word is the count itself written in blocks, and a halt needs a running sum over the blocks to fall back to about 3; it is 155 now and grows, so the machine almost surely never halts.</p>
+      <p><b>The question is open.</b> The clock is proved in Lean for every k and every word: if P takes the word through 2<sup>k</sup> trips, the tick happens, in an exactly known number of steps. What P does to the word over many trips, and what happens when a trip does not come back (the end of a phase), is not proved. An exact accelerated simulator, checked against the direct one at every visit of the left end in the first 2·10<sup>10</sup> steps, follows the run through 30 phases to 2.363·10<sup>194</sup> steps without a halt. Lean proves that it does not halt in the first 2<sup>126,976</sup> steps (more than 10<sup>38,223</sup>), with compiled code. A computed run followed the word itself past 10<sup>1,636</sup> steps. By computation, the word is the count itself written in blocks, and a halt needs a running sum over the blocks to fall back to about 3; it is 155 now and grows, so the machine almost surely never halts.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -126,6 +126,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>blank_runs_kernel</code>, <code>lean/Blank.lean</code></p>
       </div>
       <div class="card">
+        <h3>No halt in the first 2<sup>126</sup> steps</h3>
+        <p>The same simulator, evaluated by Lean's kernel alone.</p>
+        <p class="where"><code>runs_kernel</code>, <code>holdouts/1RB0RA_0LC0RE_1LE1LD_0LE---_1LF0LC_1RA1LE/lean/LongRun.lean</code></p>
+      </div>
+      <div class="card">
         <h3>Sweep rules</h3>
         <p>The self-loops of the table cross runs of any length: <code>sweep_A1</code>, for every length and every tape around.</p>
         <p class="where"><code>lean/Sweeps.lean</code> (written by <code>holdouts/1RB0RA_0LC0RE_1LE1LD_0LE---_1LF0LC_1RA1LE/py/sweeps.py</code>)</p>
@@ -154,14 +159,14 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
     <div class="cards">
       <div class="card">
+        <h3>No halt in the first 2<sup>126,976</sup> steps (more than 10<sup>38,223</sup>)</h3>
+        <p>A simulator that jumps over whole counts, with compiled code (80 seconds and 8 GB for the three machines with this table). The tape is written as gaps on one side of the head and blocks of 1s on the other. A block 2c + 1 is a digit, which goes up by calling the word behind it 2<sup>c</sup> times; when the word stops answering, the calls made so far are written as gaps, one for each binary digit 1. The jumps and the simulator are proved in the kernel; the evaluation uses <code>native_decide</code>.</p>
+        <p class="where"><code>runs_A</code>, <code>holdouts/1RB0RA_0LC0RE_1LE1LD_0LE---_1LF0LC_1RA1LE/lean/LongRun.lean</code>, <code>holdouts/1RB0RA_0LC0RE_1LE1LD_0LE---_1LF0LC_1RA1LE/lean/check_long.sh</code>; <code>exit</code>, <code>climb</code>, <code>desc_one</code>, <code>holdouts/1RB0RA_0LC0RE_1LE1LD_0LE---_1LF0LC_1RA1LE/lean/Tokens.lean</code>; <code>ask_ok</code>, <code>runs_of_reaches</code>, <code>holdouts/1RB0RA_0LC0RE_1LE1LD_0LE---_1LF0LC_1RA1LE/lean/Runs.lean</code></p>
+      </div>
+      <div class="card">
         <h3>No halt in the first 10<sup>7</sup> steps</h3>
         <p>The same run, evaluated by compiled code.</p>
         <p class="where"><code>blank_runs_native</code>, <code>lean/Blank.lean</code></p>
-      </div>
-      <div class="card">
-        <h3>No halt in the first 10<sup>497</sup> steps</h3>
-        <p>A run that remembers what the head does in each part of the tape it has met before. The tape is a tree of blocks of 8 cells, so counters inside counters are crossed one digit at a time. Every remembered run carries its proof, and the theorem holds for any machine. Evaluated by compiled code. It says nothing about later steps.</p>
-        <p class="where"><code>tools/lean/far/Runs.lean</code>, <code>tools/lean/TM/Memo.lean</code></p>
       </div>
     </div>
     <h3><span class="tag t-comp">trusted</span> Computed, not proved</h3>
@@ -237,6 +242,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <h2 id="h-check">Check it yourself</h2>
     <pre><code>. /etc/profile.d/lean.sh      # after scripts/setup-lean.sh
 holdouts/1RB0RA_0LC0RE_1LE1LD_0LE---_1LF0LC_1RA1LE/lean/check.sh
+holdouts/1RB0RA_0LC0RE_1LE1LD_0LE---_1LF0LC_1RA1LE/lean/check_long.sh     # the long runs of the three machines with compiled code (90 seconds, 8 GB)
 gcc -O2 -o triage tools/c/triage.c &amp;&amp; ./triage 1RB0RA_0LC0RE_1LE1LD_0LE---_1LF0LC_1RA1LE 1000000000
 ./tmrun 1RB0RA_0LC0RE_1LE1LD_0LE---_1LF0LC_1RA1LE 20000000000 at E L 1500     # the visits of the left end
 python3 holdouts/1RB0RA_0LC0RE_1LE1LD_0LE---_1LF0LC_1RA1LE/py/sweeps.py 1RB0RA_0LC0RE_1LE1LD_0LE---_1LF0LC_1RA1LE</code></pre>
