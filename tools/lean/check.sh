@@ -240,6 +240,10 @@ build "$HERE" TM/PlaneWalk.lean
 echo "== tools/lean/TM/Meet.lean, TM/MeetFind.lean"
 build "$HERE" TM/Meet.lean
 build "$HERE" TM/MeetFind.lean
+# TM.Span and TM.SpanFind (the same for any repeated words between the spots) are imported directly too.
+echo "== tools/lean/TM/Span.lean, TM/SpanFind.lean"
+build "$HERE" TM/Span.lean
+build "$HERE" TM/SpanFind.lean
 # TM.FuelRun (a machine that burns fuel cannot halt before the fuel is gone) is imported directly too.
 echo "== tools/lean/TM/FuelRun.lean"
 build "$HERE" TM/FuelRun.lean

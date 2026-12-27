@@ -59,6 +59,12 @@
    "where": "<code>rsim_long</code>, <code>lean/RSimLong.lean</code>, checked by <code>lean/check_big.sh</code>"
   },
   {
+   "level": "native",
+   "title": "No halt in the first 10<sup>35</sup> steps",
+   "text": "The tape is a list of irregular spots and of stretches between them, each one word repeated many times. Each meeting of the head with a spot is run once and remembered, and when the head repeats a cycle, the cycle is run once with the lengths as variables and then all the cycles that the lengths allow are done at once. The program that does this is proved right for every machine by the kernel. Evaluated by <code>native_decide</code> with compiled code loaded. This is a bounded run and says nothing about later steps.",
+   "where": "<code>no_halt_35</code>, <code>lean/SpanRun.lean</code> (<code>lean/check_spans.sh</code>); <code>Span.far_sound</code>, <code>tools/lean/TM/SpanFind.lean</code>"
+  },
+  {
    "level": "trusted",
    "title": "No halt in the first 10<sup>9</sup> steps",
    "text": "The C simulator <code>tools/c/triage.c</code> runs 10<sup>9</sup> steps without a halt; at the end 30,790 cells have been visited and 22,181 of them hold a 1.",
@@ -129,6 +135,7 @@
  "check": [
   ". /etc/profile.d/lean.sh      # after scripts/setup-lean.sh",
   "holdouts/1RB---_0RC1RC_1RD0LE_1RE0RB_1LF0RA_1LC1LF/lean/check.sh",
+  "holdouts/1RB---_0RC1RC_1RD0LE_1RE0RB_1LF0RA_1LC1LF/lean/check_spans.sh   # 10^35 steps, compiled code, 1 min",
   "holdouts/1RB---_0RC1RC_1RD0LE_1RE0RB_1LF0RA_1LC1LF/lean/check_big.sh      # 10^25 steps, 74 s",
   "gcc -O2 -o triage tools/c/triage.c && ./triage 1RB---_0RC1RC_1RD0LE_1RE0RB_1LF0RA_1LC1LF 1000000000",
   "python3 holdouts/1RB---_0RC1RC_1RD0LE_1RE0RB_1LF0RA_1LC1LF/py/route.py        # rewrites lean/Route.lean"
@@ -148,7 +155,7 @@
    },
    {
     "level": "native",
-    "value": "10<sup>25</sup> steps",
+    "value": "10<sup>35</sup> steps",
     "text": "No halt, proved in Lean by a simulator whose moves and jumps are proved; the first 10,000 by the kernel alone."
    },
    {

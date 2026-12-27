@@ -41,6 +41,7 @@ cc() {  # cc SRC_DIR FILE NAME
   fi
 }
 if (cd "$DIR" && grep -q "^import TM.MeetFind" $MODS); then for f in Meet MeetFind; do cc "$HERE" "TM/$f.lean" "TM_$f"; done; fi
+if (cd "$DIR" && grep -q "^import TM.SpanFind" $MODS); then for f in Meet Span SpanFind; do cc "$HERE" "TM/$f.lean" "TM_$f"; done; fi
 if (cd "$DIR" && grep -q "^import TM.DigitRun" $MODS); then cc "$HERE" TM/DigitRun.lean TM_DigitRun; fi
 if (cd "$DIR" && grep -q "^import TM.GapQueue" $MODS); then cc "$HERE" TM/GapQueue.lean TM_GapQueue; fi
 if (cd "$DIR" && grep -q "^import TM.GapQueueLong" $MODS); then cc "$HERE" TM/GapQueueLong.lean TM_GapQueueLong; fi
