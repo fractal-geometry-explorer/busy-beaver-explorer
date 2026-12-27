@@ -77,6 +77,20 @@ So halts stop as the last block of digits gets long. In the run this block has 1
 random digits, not a proof. (The eleven two-word sweepers, such as `1RB---_1LC0RF_0RA0LD_1LE1LA_1RF0LF_0LC0RA`, behave alike:
 there a stop needs one of a few digit strings in the whole last block, which is proved. Here such a statement is not proved.)
 
+**Why the visits do not run out inside the word (observed).** Plain visits double at a G and are divided by 3 at a digit. With the
+entries in state D the count changes in a second way: three digits turn into two G, which take the same 12 cells. In seven words
+followed for up to 260 rounds the number of digits only ever fell, by multiples of 3. Each such change multiplies the later visits
+by 4 · 27 = 108. `py/gain.py 1600 1` sends rounds through 1,600 random words and compares the visits that leave the word with the
+plain count: at worst they are smaller by a factor 2^8.3, whatever the length, and a block of 192 digits always gained at least
+2^150. In the run the visits that go past the old end of the word grow steadily: from round 19 to round 99 at least 2^20 in each round,
+and about 2^4000 in round 99.
+A halt in a round where many visits are left has not been seen; it is expected only where they run out.
+
+**A way to a proof.** Show from an exact table that (1) a round loses at most a fixed factor on any word, (2) a long block of digits
+gains, and (3) the visits that go past the end leave a new long block of digits. Then every round goes far past the end and none halts. The table looks
+small: with many visits, the entries into any later part of the word are runs of only five kinds, B, (B D), (B D D), (F D) and C, where D is repeated while
+the answer is E and C while the answer is B. None of (1) to (3) is proved, and with the worst digits in every round (3) may fail.
+
 ## External: DeepMind mixed-radix bi-stack model (Dec 2026)
 
 google-deepmind/cryptids `artifacts/bb6_mixed_radix_bistack` (merged as Cryptids #96, Lean 4 with Mathlib, not
@@ -108,12 +122,13 @@ that region showing the right stack never starts with `010` in rightward mode.
 ## Open questions
 
 - Whether some round halts. Random digits suggest that none does.
-- Which words let a round halt. A list of the digit strings that the last block would need is the next step.
+- The exact table of a round on G and digits in its five kinds of runs, and with it the three steps above.
 
 ## Scripts
 
 - `py/left.py`: the two rounds of the left end for every word; `check N` compares `c/rounds.cpp` with plain steps.
 - `c/rounds.cpp`: the rounds, many entries at once.
+- `py/gain.py`: how many visits leave a random word, against the plain count.
 - `c/cross.c`, `c/longrun.c`, `c/d1ev.c`, `c/vislaws.c` (as in 1RB0LE_1LC0RE_0RA0LD_1LA0LF_0LC0RA_0RE---).
 - `lean/VisitR.lean` was written by `py/gen_visit2.py MACHINE H65208 R py/odometer_rows.jsonl Machine "the first
   1,000,000,000 steps"`, the rows by `c/vislaws MACHINE 1000000000 R 359 4 > py/odometer_rows.jsonl`;

@@ -91,7 +91,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <div class="verdict">
       <p><b>The question is open, and a halt looks unlikely.</b> The run is two fixed maps on a word, applied in turn. No halt in 136 rounds, more than 10<sup>22175</sup> steps.</p>
       <p><b>Where a halt would come from.</b> Inside the word, when the visits of a round run out at a place where the word is out of step. With random digits this happens now and then in early rounds and no longer in rounds 29 to 41.</p>
-      <p><b>What is missing.</b> The exact words that let a round halt, and a reason why the run never makes one.</p>
+      <p><b>What is missing.</b> A proof that the visits of every round go well past the old end of the word. In all tests they do once the word is long.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -191,6 +191,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>A halt looks unlikely</h3>
         <p>With random digits in the word, a round of the first kind halts in 57 of 16,478 tries at rounds 19 to 27, and in none of 9,300 at rounds 29 to 41. Halts stop as the block of digits at the end of the word gets long, and in the run that block has 14,043 digits at round 133. This is an estimate, not a proof.</p>
         <p class="where"><code>README.md</code></p>
+      </div>
+      <div class="card">
+        <h3>The visits of a round grow on the way through the word</h3>
+        <p>Now and then three digits turn into two doubling pieces, and in the tests never back. In 1,600 random words the visits that leave the word were at worst 2<sup>8.3</sup> times fewer than the plain count, whatever the length, and blocks of 192 digits always gained at least 2<sup>150</sup>. In rounds 19 to 99 of the run at least 2<sup>20</sup> visits go past the old end of the word each time. If this holds in every round, the machine never halts. It is not proved.</p>
+        <p class="where"><code>py/gain.py</code></p>
       </div>
     </div>
     <h3><span class="tag t-open">open</span> Open</h3>

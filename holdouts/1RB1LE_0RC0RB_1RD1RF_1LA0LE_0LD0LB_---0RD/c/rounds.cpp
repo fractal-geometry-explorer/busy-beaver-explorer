@@ -8,10 +8,12 @@
 //
 //   g++ -O2 -std=c++17 -o rounds rounds.cpp -lgmpxx -lgmp -lpthread        (Ubuntu: apt-get install libgmp-dev)
 //   ./rounds run STATEFILE SECONDS     from the word of step 3,154,988 (round 0) or from the state file, if there is one
+//   ./rounds past                      the same input; prints log2 of the entries that go past the end of the word (-1: none), or HALT
 //   ./rounds test                      stdin: lines "KIND CELLS", KIND 0 or 1; prints the cells after one round, or HALT
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
+#include <cmath>
 #include <cstdint>
 #include <string>
 #include <vector>
@@ -137,13 +139,15 @@ static bool mend(size_t i,const Z&q,int r){
   if(v.k==1){const W&w=P[c.s].w;int al=w[c.i]>>3;c.b=v.b;c.ev.k=0;Z k=c.ops;c.ops+=1;l.c=c;l.marks.back().c=c;
     if(!(al>>v.s&1)){if(i==0)return false;return mend(i-1,k,v.s);}}
   return true;}
-static End all(const Prog&P0){
+static size_t last;static double past;  // the word's last block, and log2 of the entries that go on behind it
+static End all(const Prog&P0){past=-1;
   In0=P0;V.clear();End e{OK,0,0,0,0};size_t i=0;
   for(;;i++){
     if(i>=T.size())T.push_back({0,0});
     nEx++;Cur c{0,0,0,0,T[i].b,{0,0,0},T[i].h,0};Level*l=new Level;l->c=c;l->halt=false;l->marks.push_back({c,{}});V.push_back(l);
     if(!advance(i)){e.t=STOP;break;}
     if(i>=KEEP&&V[i-KEEP]){Level&o=*V[i-KEEP];T[i-KEEP]={o.c.b,o.c.h};if(o.halt)e.t=HALT;for(auto&s:o.out)maxbits=max(maxbits,mpz_sizeinbase(s.n.get_mpz_t(),2)-1);delete V[i-KEEP];V[i-KEEP]=nullptr;}
+    if(i+1==last&&!l->out.empty()){Z q=0;for(auto&g:l->out)q+=g.n*(unsigned long)g.w.size();long x;double m=mpz_get_d_2exp(&x,q.get_mpz_t());past=x+log2(m);}
     if(l->out.empty())break;}
   for(size_t k=0;k<V.size();k++)if(V[k]){Level&o=*V[k];T[k]={o.c.b,o.c.h};if(o.halt)e.t=HALT;for(auto&s:o.out)maxbits=max(maxbits,mpz_sizeinbase(s.n.get_mpz_t(),2)-1);delete V[k];}
   V.clear();return e;}
@@ -155,19 +159,20 @@ static Prog seq(int par){It x=D|(1<<A)<<3,y=B|(1<<D)<<3;Prog P;P.push_back({W{x,
 static void*go(void*){
   for(int i=0;i<6;i++)for(int b=0;b<2;b++){const char*q=TM+7*i+3*b;if(*q=='-'){TQ[i][b]=-1;continue;}TW[i][b]=q[0]-'0';TD[i][b]=q[1]=='R'?1:-1;TQ[i][b]=q[2]-'A';}
   size_t n=(size_t)1<<M;TE=(Ev*)calloc(n*8,sizeof(Ev));TB=(Ev*)calloc(n*64,sizeof(Ev));TC=(uint8_t*)calloc(n*16,1);TS=(uint8_t*)calloc(n*64,1);
-  if(!strcmp(argv_[1],"test")){ // lines "par cells" -> one round of each
-    char*l=nullptr;size_t z=0;while(getline(&l,&z,stdin)>0){int par=l[0]-'0';string s(l+2);while(!s.empty()&&s.back()=='\n')s.pop_back();load(s);End e=all(seq(par));puts(e.t==HALT?"HALT":e.t==STOP?"STOP":text().c_str());}
+  bool tail=!strcmp(argv_[1],"past");
+  if(tail||!strcmp(argv_[1],"test")){ // lines "par cells" -> one round of each
+    char*l=nullptr;size_t z=0;while(getline(&l,&z,stdin)>0){int par=l[0]-'0';string s(l+2);while(!s.empty()&&s.back()=='\n')s.pop_back();load(s);last=T.size();End e=all(seq(par));if(tail&&e.t==OK)printf("%.2f\n",past);else puts(e.t==HALT?"HALT":e.t==STOP?"STOP":text().c_str());}
     return 0;}
   static char buf[1<<27];int r=0,par=1;string s;
   for(const char*c="GGGGGGGGGGGcGGabGGcGGGaabaGaaGGGccbaaGcc";*c;c++)s+=*c=='G'?"011011":*c=='a'?"0111":*c=='b'?"0000":"0110";
   FILE*f=fopen(argv_[2],"r");if(f){if(fscanf(f,"%d %d %134000000s",&r,&par,buf)!=3){puts("bad state file");exit(2);}fclose(f);s=buf;}
   double lim=atof(argv_[3]);auto t0=chrono::steady_clock::now();
   for(;;){double el=chrono::duration<double>(chrono::steady_clock::now()-t0).count();if(el>lim)break;
-    u64 a=nEx,b=nRe;load(s);maxbits=0;End e=all(seq(par));double e2=chrono::duration<double>(chrono::steady_clock::now()-t0).count();
+    u64 a=nEx,b=nRe;load(s);last=T.size();maxbits=0;End e=all(seq(par));double e2=chrono::duration<double>(chrono::steady_clock::now()-t0).count();
     if(e.t==HALT){printf("HALT in round %d after %.1f s, visits over 2^%zu\n",r+1,e2,maxbits);fflush(stdout);break;}
     if(e.t==STOP){printf("another answer at the left end in round %d\n",r+1);break;}
     s="011011"+text();r++;par^=1;
-    printf("round %d  %.1f s  cells %zu  visits over 2^%zu  blocks %llu  mended %llu  learnt %zu  %s\n",r,e2,s.size(),maxbits,(unsigned long long)(nEx-a),(unsigned long long)(nRe-b),PRED.size(),sum64(s).c_str());fflush(stdout);
+    printf("round %d  %.1f s  cells %zu  visits over 2^%zu  past the end 2^%.1f  blocks %llu  mended %llu  learnt %zu  %s\n",r,e2,s.size(),maxbits,past,(unsigned long long)(nEx-a),(unsigned long long)(nRe-b),PRED.size(),sum64(s).c_str());fflush(stdout);
     string tmp=string(argv_[2])+".tmp";f=fopen(tmp.c_str(),"w");fprintf(f,"%d %d %s\n",r,par,s.c_str());fclose(f);rename(tmp.c_str(),argv_[2]);}
   return 0;}
 int main(int c,char**v){argv_=v;if(c<2||(!strcmp(v[1],"run")&&c<4)){puts("see the head of the file");return 1;}pthread_t t;pthread_attr_t a;pthread_attr_init(&a);pthread_attr_setstacksize(&a,(size_t)8<<30);if(pthread_create(&t,&a,go,0)){puts("no thread");return 1;}pthread_join(t,0);}
