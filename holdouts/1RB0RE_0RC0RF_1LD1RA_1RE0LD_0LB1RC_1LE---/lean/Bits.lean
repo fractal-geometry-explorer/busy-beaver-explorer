@@ -295,6 +295,21 @@ theorem bits_add : ∀ (p h r : Nat), bits (p + h) r = bits p r ++ bits h (r / 2
     simp only [bits, bits_add p h (r / 2), List.cons_append, Nat.div_div_eq_div_mul, Nat.pow_succ]
     rw [Nat.mul_comm 2 (2 ^ p)]
 
+/-- `bits`, 32 at a time: what compiled code runs, so that it does not keep a long number per bit. -/
+def bitsW (m r : Nat) : List Bool :=
+  if h : m ≤ 32 then bits m r else bits 32 (r % 2 ^ 32) ++ bitsW (m - 32) (r / 2 ^ 32)
+termination_by m
+
+@[csimp] theorem bits_eq : @bits = @bitsW := by
+  funext m
+  induction m using Nat.strongRecOn with
+  | _ m ih =>
+    funext r
+    unfold bitsW
+    split
+    · rfl
+    · rw [← ih (m - 32) (by omega), bits_mod, ← bits_add, show 32 + (m - 32) = m by omega]
+
 /-- **The cut.**  A counter whose bit `p` is 0 is the gaps of the bits below `p`, then the gaps of the bits above. -/
 theorem cz_split (m p r : Nat) (hp : p < m) (h0 : r / 2 ^ p % 2 = 0) (hl : r % 2 ^ p ≠ 0) :
     cz m r = ((czb (bits p r)).1, (czb (bits p r)).2 ++ zoneOf (bits (m - p - 1) (r / 2 ^ (p + 1)))) := by

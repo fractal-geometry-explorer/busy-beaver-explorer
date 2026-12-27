@@ -282,17 +282,48 @@ theorem mass_W (q a : Nat) (ds : List Nat) : mass (W q (a :: ds)).1 (W q (a :: d
 theorem T_pos (x : Nat) (r : List Nat) : 0 < T (x :: r) := by
   simp only [T]; exact Nat.mul_pos (Nat.two_pow_pos x) (by omega)
 
+theorem gpop_big : ∀ (us : List Nat) (n : Nat) (x : Nat × List Nat), gpop us n = some x → 4 ≤ x.1
+  | [], n, x, h => by simp only [gpop, Option.some.injEq] at h; subst h; simp only; omega
+  | 3 :: us, n, x, h => gpop_big us (n + 1) x h
+  | (u + 4) :: us, n, x, h => by simp only [gpop, Option.some.injEq] at h; subst h; simp only; omega
+  | [0], n, x, h => by simp only [gpop, Option.some.injEq] at h; subst h; simp only; omega
+  | 0 :: (w + 2) :: us, n, x, h => by simp only [gpop, Option.some.injEq] at h; subst h; simp only; omega
+  | 0 :: 0 :: us, n, x, h => by simp [gpop] at h
+  | 0 :: 1 :: us, n, x, h => by simp [gpop] at h
+  | 1 :: us, n, x, h => by simp [gpop] at h
+  | 2 :: us, n, x, h => by simp [gpop] at h
+
+/-- A sub-round takes at least one step: the last block changes between one cell and more. -/
+theorem subround_pos (q a : Nat) (ds : List Nat) (l : Nat) (us : List Nat) (x : Nat × List Nat)
+    (hx : gstep (l, us) = some x) :
+    ∃ n, 1 ≤ n ∧ steps n (enc q (a :: ds) l us) = some (enc (W q (a :: ds)).1 (W q (a :: ds)).2 x.1 x.2) := by
+  obtain ⟨n, h⟩ := subround q a ds l us x hx
+  refine ⟨n, Nat.pos_of_ne_zero fun h0 => ?_, h⟩
+  subst h0
+  have h := congrArg (fun c : Config => c.l 1) (Option.some.inj h)
+  match l, hx with
+  | b + 2, hx =>
+    simp only [gstep, Option.some.injEq] at hx
+    subst hx
+    exact absurd h (by simp [enc, rep_succ])
+  | 1, hx =>
+    have := gpop_big us 0 x hx
+    obtain ⟨c, hc⟩ : ∃ c, x.1 = c + 2 := ⟨x.1 - 2, by omega⟩
+    simp only [hc] at h
+    exact absurd h (by simp [enc, rep_succ])
+
 /-- **Between rebuilds.**  From `enc q D l us` the machine reaches the single block `3 (mass q D)` after exactly
-`T D` sub-rounds, the counter advanced `T D` times, if the counter meets no small gap on the way. -/
-theorem collapse (N : Nat) : ∀ (q : Nat) (D : List Nat) (x y : Nat × List Nat), T D = N → giter N x = some y →
-    ∃ n, steps n (enc q D x.1 x.2) = some (enc (mass q D) [] y.1 y.2) := by
+`T D` sub-rounds, the counter advanced `T D` times, if the counter meets no small gap on the way.  Each
+sub-round takes at least one step. -/
+theorem collapse_long (N : Nat) : ∀ (q : Nat) (D : List Nat) (x y : Nat × List Nat), T D = N → giter N x = some y →
+    ∃ n, N ≤ n ∧ steps n (enc q D x.1 x.2) = some (enc (mass q D) [] y.1 y.2) := by
   induction N with
   | zero =>
     intro q D x y hT hy
     simp only [giter, Option.some.injEq] at hy
     subst hy
     cases D with
-    | nil => exact ⟨0, by simp [mass]⟩
+    | nil => exact ⟨0, Nat.le_refl _, by simp [mass]⟩
     | cons a r => exact absurd hT (Nat.ne_of_gt (T_pos a r))
   | succ N ih =>
     intro q D x y hT hy
@@ -304,18 +335,23 @@ theorem collapse (N : Nat) : ∀ (q : Nat) (D : List Nat) (x y : Nat × List Nat
       | none => rw [hx] at hy; cases hy
       | some x' =>
         rw [hx, Option.bind_some] at hy
-        obtain ⟨n₁, h₁⟩ := subround q a ds x.1 x.2 x' hx
+        obtain ⟨n₁, l₁, h₁⟩ := subround_pos q a ds x.1 x.2 x' hx
         have hT' : T (W q (a :: ds)).2 = N := by have := T_W q a ds; omega
-        obtain ⟨n₂, h₂⟩ := ih _ _ _ _ hT' hy
+        obtain ⟨n₂, l₂, h₂⟩ := ih _ _ _ _ hT' hy
         rw [mass_W] at h₂
-        exact ⟨n₁ + n₂, steps_seq trans h₁ h₂⟩
+        exact ⟨n₁ + n₂, by omega, steps_seq trans h₁ h₂⟩
+
+theorem collapse (N : Nat) (q : Nat) (D : List Nat) (x y : Nat × List Nat) (hT : T D = N) (hy : giter N x = some y) :
+    ∃ n, steps n (enc q D x.1 x.2) = some (enc (mass q D) [] y.1 y.2) :=
+  (collapse_long N q D x y hT hy).imp fun _ h => h.2
 
 /-- `N` steps of `W`. -/
 def Witer : Nat → Nat × List Nat → Nat × List Nat
   | 0, x => x
   | N + 1, (q, D) => Witer N (W q D)
 
-/-- `N` sub-rounds, for `N` up to the collapse time, if the counter meets no small gap on the way. -/
+/-- `N` sub-rounds, for `N` up to the collapse time, if the counter meets no small gap on the way.  Each
+sub-round takes at least one step. -/
 theorem advance (N : Nat) : ∀ (q : Nat) (D : List Nat) (x y : Nat × List Nat), N ≤ T D → giter N x = some y →
     ∃ n, steps n (enc q D x.1 x.2) = some (enc (Witer N (q, D)).1 (Witer N (q, D)).2 y.1 y.2) := by
   induction N with

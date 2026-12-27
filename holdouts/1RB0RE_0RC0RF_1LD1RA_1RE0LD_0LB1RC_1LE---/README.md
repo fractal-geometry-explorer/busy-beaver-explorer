@@ -122,6 +122,31 @@ every tape further out) and the collapse as arithmetic (`giter_cz`, `T_append`),
 hints with Python mirrors of these functions, and `lean/MapRun.lean` has the kernel evaluate `rstep` once per rebuild,
 from the third single block to rebuild 200 (`single_map_200`; about 8 minutes, most of it in a few long transients).
 
+**The map by compiled code, to rebuild 9,500.** `lean/MapLong.lean` finds the hints inside Lean (`guess`, the search of `py/gen_map.py`; nothing is proved
+about it, because `rstep` checks every hint), so no list of hints is needed. An advance changes only the first digits of the list, so `segStep` cuts them off
+(`cutF`) and a long transient costs about as many operations as its list is long, not its square. `rstep_long` adds a lower bound on the time: each sub-round of a collapse
+takes a step (`subround_pos`), so a rebuild that ends at k takes at least 2^(k - 1) steps. `lean/MapFar.lean` (`native_decide`, `lean/check_far.sh`, 13 minutes):
+**no halt in the first 2^1,277,927 steps, more than 10^384,694**, through rebuild 9,500. The same code run as a program reached rebuild 12,500 (k = 1,603,184, more than
+10^482,606 steps, trusted). It agrees with `py/rebuild_map.py` at rebuild 2,000, and it is past the place where that run and `margins.py` had stopped (6,000).
+
+How close the words come to the top of the counter after rebuild 6,000, from the same program (largest 3J/m in each stretch; a halt needs about 1):
+
+| rebuilds | largest 3J/m | at the state of rebuild | J there | k at the end |
+|---|---|---|---|---|
+| 6,001 to 6,500 | 0.020 | 6,442 | 6,947 | 1,065,828 |
+| 6,501 to 7,000 | 0.034 | 6,792 | 12,530 | 1,145,368 |
+| 7,001 to 7,500 | 0.001 | 7,265 | 391 | 1,162,712 |
+| 7,501 to 8,000 | 0.008 | 7,713 | 3,396 | 1,195,932 |
+| 8,001 to 8,500 | 0.003 | 8,302 | 1,363 | 1,227,068 |
+| 8,501 to 9,000 | 0.001 | 8,903 | 681 | 1,249,076 |
+| 9,001 to 9,500 | 0.003 | 9,079 | 1,477 | 1,277,928 |
+| 9,501 to 10,000 | 0.001 | 9,692 | 748 | 1,302,684 |
+| 10,001 to 10,500 | under 0.001 | | | 1,321,436 |
+| 10,501 to 11,000 | 0.002 | 10,517 | 957 | 1,350,176 |
+| 11,001 to 11,500 | 0.013 | 11,154 | 6,323 | 1,447,728 |
+| 11,501 to 12,000 | 0.003 | 11,603 | 1,567 | 1,479,528 |
+| 12,001 to 12,500 | 0.026 | 12,442 | 13,799 | 1,603,184 |
+
 ### The law for every word (a symbolic case analysis, in Python)
 
 Fed the counter's bits three at a time, the transient stops between two groups at a *frontier*: the pass machine in
@@ -285,9 +310,7 @@ question is now the arithmetic of e(w), where the word's runs reappear, and of t
    end (the counter after the transient is the law's, round m - 3J + 1 with 2(Y - 1) sub-rounds left), chaining the
    cases along the automaton, and the closed form 2^(k+4J-1) - 1 - e(w) of the list's time left, with e depending
    only on the word.
-2. Lean: push the checked map past rebuild 200 (`py/gen_map.py R`). Most rebuilds cost the kernel well under a second,
-   but the cost grows fast with the length J of the word (rebuild 140, J = 883: 100 s), and one of rebuilds 901 to
-   1,000 reads 25,312 groups, so the long words need the law of item 1 rather than evaluation.
+2. Lean: the map runs by compiled code (`lean/MapFar.lean`). A run without a limit needs the law of item 1.
 3. The arithmetic of e(w): its runs of zeros mirror the word's runs of ones, and it decides when a drop happens and
    what the next words read. A bound on e and on the separators' alignments mod 3 could turn the heuristic of
    "Can the run outgrow its counter or its list?" into a proof, or find the rebuild where a word reaches the top.
@@ -313,6 +336,7 @@ python3 holdouts/1RB0RE_0RC0RF_1LD1RA_1RE0LD_0LB1RC_1LE---/py/passm.py check 300
 python3 holdouts/1RB0RE_0RC0RF_1LD1RA_1RE0LD_0LB1RC_1LE---/py/gen_map.py 200 > lean/MapRun.lean     # the hints of the checked map to rebuild 200
 python3 holdouts/1RB0RE_0RC0RF_1LD1RA_1RE0LD_0LB1RC_1LE---/py/rebuild_map.py check-run 200   # the map against the rebuild states of the run
 python3 holdouts/1RB0RE_0RC0RF_1LD1RA_1RE0LD_0LB1RC_1LE---/py/rebuild_map.py check-local 1000   # J, e, r' from the low bits alone
+holdouts/1RB0RE_0RC0RF_1LD1RA_1RE0LD_0LB1RC_1LE---/lean/check_far.sh     # 13 minutes: the map by compiled code to rebuild 9,500
 python3 holdouts/1RB0RE_0RC0RF_1LD1RA_1RE0LD_0LB1RC_1LE---/py/rebuild_map.py run 2000   # the map to rebuild 2,000 (7 minutes)
 python3 holdouts/1RB0RE_0RC0RF_1LD1RA_1RE0LD_0LB1RC_1LE---/py/sym_law.py cases        # the law for every word: every frontier shape and group, symbolically (6 seconds)
 python3 holdouts/1RB0RE_0RC0RF_1LD1RA_1RE0LD_0LB1RC_1LE---/py/sym_law.py check 1000   # the engine with concrete histories against the rebuild map (1 minute)

@@ -6,7 +6,7 @@
 set -e
 cd "$(dirname "$0")"
 python3 ../py/gen_cases.py .
-../../../tools/lean/check.sh . Machine.lean Blank.lean Rounds.lean Subround.lean Collapse.lean Run.lean Pass.lean General.lean Transient.lean Counter.lean Advance.lean Frame.lean Bits.lean Map.lean MapRun.lean Front.lean FrontCases.lean FrontLib.lean Cases/Defs.lean
+../../../tools/lean/check.sh . Machine.lean Blank.lean Rounds.lean Subround.lean Collapse.lean Run.lean Pass.lean General.lean Transient.lean Counter.lean Advance.lean Frame.lean Bits.lean Map.lean MapLong.lean MapRun.lean Front.lean FrontCases.lean FrontLib.lean Cases/Defs.lean
 LEAN=${LEAN:-lean}
 if [ -z "$LEANLIB" ]; then LEANLIB="$(dirname "$(command -v "$LEAN")")/../lib/lean"; fi
 export LEAN LEAN_PATH="$LEANLIB:$(cd ../../../tools/lean && pwd)/out:$PWD/out"

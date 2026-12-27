@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "bound",
+ "title": "The rebuild map of one open machine runs to rebuild 9,500 in Lean",
+ "text": "1RB0RE_0RC0RF_1LD1RA_1RE0LD_0LB1RC_1LE--- grows one block of 1s after another, and the step from one to the next is a map on three numbers that Lean checks. Lean now finds the hints for that check by itself and runs the map by compiled code, which shows that the machine does not halt in its first 10^384,694 steps. Before, Lean had 200 rebuilds and 10^5,425 steps. The machine stays open.",
+ "rests": "checked by Lean with compiled evaluation",
+ "machines": [
+  "1RB0RE_0RC0RF_1LD1RA_1RE0LD_0LB1RC_1LE---"
+ ]
+}
