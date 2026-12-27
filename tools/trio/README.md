@@ -8,7 +8,7 @@ where to cut the tape, when to read the tape in).
 It is an exact simulator, not a reduced game: it keeps the whole tape and the exact number of steps. The leaps are
 checked by comparison with the machine and argued below. Proved in Lean: the counter left of the seam for every width
 (`lean/Clock.lean`), the rule for a full block of any length (`lean/FullBlock.lean`), and for the third machine the first
-twelve cells right of the seam (`lean/Prefix3.lean`, below).
+twelve cells right of the seam and the four words after them (`lean/Prefix3.lean`, `lean/Digits3.lean`, below).
 
 ## Result (25 December 2026)
 
@@ -148,10 +148,27 @@ Every visit into `X` has to come back in `C`. So (`never_halts3`, `machine3_of_a
 answers, for every width `k ≥ 2`, `2 * 2^k` visits in `E` and then `2 * 2^k` visits in `F`, each back in `C`. From blank tape
 the machine reaches width 2 after 508 steps with `X0 = 1001 1001 1001 1` behind `P0` (`start3'`, `machine3'`), and halts
 exactly if it halts from there. `X0` is a block of `nd` digits of `FullBlock.lean` (`0, 0, 0`, then a top digit `1000`),
-which counts the `E` visits (`nblock`). What the `F` visits do to it, the wipe, is the next layer and is not proved.
+which counts the `E` visits (`nblock`). What the `F` visits do to it is the second layer, below.
 
 The other two machines do not have this layer: the first has a counter word and two cells that turn each `E` visit into
 two `F` visits, the second a block of three `pd` digits. The table was read off their runs to width 11 and is not in Lean.
+
+## The second layer of the third machine, in Lean (27 December 2026)
+
+`lean/Digits3.lean` (kernel only) peels off the next four words, for every width and whatever tape `Z` stands behind
+them. From width 3 on they are a block `blk v`: three `nd` digits showing `v < 27`, lowest first, and a top digit `1011`.
+
+* An `E` visit adds 1 to `v`; at the overflow from 26 the top digit sends one look in `C` into `Z` (`incE`, `incE26`).
+* `F` visits wipe the block: from `blk u` it is `blk 0` after `f u` visits (at most 6), and on the way it sends the looks
+  `W u` into `Z` (at most five, all in `C`; none for 13 of the 26 values). From `blk 0` every `F` visit goes on into `Z` as
+  two visits in `E` (`passF`, `wipe`).
+
+Each visit into `Z` has to come back in `B`. Every width starts with `blk 0`, so in width `k`, with `N = 2^k`, `Z` sees
+the word `sched N`: `2N / 27` looks in `C`, then `W (2N % 27)`, then `2 (2N - f (2N % 27))` visits in `E` (`width`). From
+blank tape the machine reaches width 3 after 1,998 steps with `Z = 0011 0001 0001` (`start3''`), and
+`machine3_of_sched` says it never halts if that tape answers `sched (2^k)` for every `k ≥ 3`. The 54 visit lemmas and
+the tables `W` and `f` are written by `digits3.py` (a symbolic run of each case with `Z` left open, checked by `rfl`).
+What the tape `Z` behind the block does is the third layer; it is not proved.
 
 ## Checks
 

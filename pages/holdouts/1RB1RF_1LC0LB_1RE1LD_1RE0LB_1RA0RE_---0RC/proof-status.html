@@ -180,6 +180,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>From width 2 on, the twelve cells right of the seam read 0110 1100 1101. Of the 3&middot;2<sup>k</sup> visits in A every third goes on twice in E, and of the 3&middot;2<sup>k</sup> visits in E two of each three go on in F, for every width and whatever stands behind. So the machine never halts if the tape behind them (1001 1001 1001 1 after 508 steps) answers 2&middot;2<sup>k</sup> visits in E and then 2&middot;2<sup>k</sup> in F, each coming back in C. The E visits only count there; what the F visits do is open.</p>
         <p class="where"><code>machine3_of_answers</code>, <code>tools/trio/lean/Prefix3.lean</code></p>
       </div>
+      <div class="card">
+        <h3>The four words after them: a base-3 block that counts, wipes and passes on</h3>
+        <p>From width 3 on, the next four words are three base-3 digits and a top digit. Visits in E count in them and pass on one look in C per 27; visits in F wipe them within six visits and then each go on as two visits in E, for every width and whatever stands behind. So the machine never halts if the tape behind them (0011 0001 0001 after 1,998 steps) answers an explicit word of looks and E visits in every width, each coming back in B.</p>
+        <p class="where"><code>machine3_of_sched</code>, <code>tools/trio/lean/Digits3.lean</code></p>
+      </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
     <div class="cards">

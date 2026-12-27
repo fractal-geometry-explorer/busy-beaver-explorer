@@ -269,6 +269,12 @@
    "where": "<code>machine3_of_answers</code>, <code>tools/trio/lean/Prefix3.lean</code>"
   },
   {
+   "level": "kernel",
+   "title": "The four words after them: a base-3 block that counts, wipes and passes on",
+   "text": "From width 3 on, the next four words are three base-3 digits and a top digit. Visits in E count in them and pass on one look in C per 27; visits in F wipe them within six visits and then each go on as two visits in E, for every width and whatever stands behind. So the machine never halts if the tape behind them (0011 0001 0001 after 1,998 steps) answers an explicit word of looks and E visits in every width, each coming back in B.",
+   "where": "<code>machine3_of_sched</code>, <code>tools/trio/lean/Digits3.lean</code>"
+  },
+  {
    "level": "trusted",
    "title": "Related holdouts",
    "text": "The same table as 1RB0LD_1RC0RB_1RD1RF_1LE0LD_1RB1LA_---0RE up to renaming, started in another state; no common configuration in the first 10<sup>7</sup> steps of each. The same table as 1RB0RA_1RC1RF_1LD0LC_1RA1LE_1RA0LC_---0RD up to renaming, started in another state; no common configuration in the first 10<sup>7</sup> steps of each.",
