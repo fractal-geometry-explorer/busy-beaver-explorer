@@ -135,6 +135,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>One sweep for every number of carried walls and every gap (even empty ones): the head crosses the first run and each wall <code>10011</code>, bounces at the next wall, and comes back turning each crossed <code>10011</code> into <code>10010</code>, proved by induction over the list of walls. Bounces: one rule gives the steps <code>1001 &rarr; 1001100 &rarr; 100110 &rarr; 10011</code> at once; <code>10010</code> followed by a block; a single <code>0</code>; four rare merger bounces. The overflow (every wall <code>10011</code>, up to the final <code>1001</code>) for every number of walls: each wall becomes <code>0</code> with one more block on its left and a new wall <code>1001</code> is born at the left end; and the sweep after it. The overflow also happens inside the tape, at a <code>1001</code> followed by <code>000</code> or <code>010 1000</code> (left by mergers): <code>sweep_overflow_at</code> for any turning point.</p>
         <p class="where"><code>sweep</code>, <code>sweep_m0</code>, <code>chain_w4</code>, <code>sweep_z</code>, <code>sweep_overflow</code>, <code>sweep_overflow_at</code>, <code>sweep_overflow_000</code>, <code>sweep_overflow_010</code>, <code>s_hat</code>, <code>lean/Sweep.lean</code></p>
       </div>
+      <div class="card">
+        <h3>Never halts if every sample point starts a proved sweep</h3>
+        <p>If every sample point (state D, nothing written to the left of the head, the head on a 1) of the run from blank tape at or after step 5,477 is the start of one of the proved sweeps (<code>Cov</code>: the first run, any carried walls <code>10011</code>, then one of the listed bounce words, an overflow at the end of the tape or inside it, a single <code>0</code>, or the tape left by an overflow), the machine never halts.</p>
+        <p class="where"><code>never_halts_of_cov</code>, <code>lean/Never.lean</code></p>
+      </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
     <div class="cards">
@@ -160,6 +165,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>Almost every sweep of the run is one of these theorems</h3>
         <p>Of the 254,226 sweeps in the first 10<sup>11</sup> steps, 254,224 are instances of the theorems of <code>lean/Sweep.lean</code>. The other two are sweeps at the end of the tape at steps 3,635 and 5,056, inside the 10,000 steps that <code>lean/Blank.lean</code> runs in the kernel.</p>
         <p class="where"><code>python3 py/bounces.py 10000000000</code> (35 s; <code>c/ctx.c</code>), and <code>python3 py/bounces.py FILE</code> on a saved output of <code>c/ctx 100000000000 40</code> (6 minutes)</p>
+      </div>
+      <div class="card">
+        <h3>The hypothesis holds for the first 10<sup>11</sup> steps</h3>
+        <p>All 254,191 sample points from step 5,477 up to 10<sup>11</sup> steps are <code>Cov</code>, checked directly on the run.</p>
+        <p class="where"><code>gcc -O2 -o cov c/cov.c && ./cov 100000000000 5477</code> (6 minutes)</p>
       </div>
       <div class="card">
         <h3>No halt in the first 10<sup>10</sup> steps</h3>
@@ -214,7 +224,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <div class="cards">
       <div class="card open">
         <h3>Does it halt from blank tape?</h3>
-        <p>Not known. It would halt only if some merger of walls (or edge event) put E on a 1 followed by a 1. The mergers tried never do, which suggests it never halts; a proof needs a closed description of every configuration between samples (a regular language over walls and gaps), which is the next thing to try. <b>27 December 2026.</b> The sweeps are now Lean theorems for any number of walls, the overflow (at the end or inside the tape) included, and every sweep after step 5,056 up to 10<sup>11</sup> steps is one of them. The machine halts only if D reads a <code>0</code> with <code>11</code> right after it. What is left is the arithmetic of the counter: which walls meet when a gap closes, and that every merger word it makes is covered.</p>
+        <p>Not known. It would halt only if some merger of walls (or edge event) put E on a 1 followed by a 1. The mergers tried never do, which suggests it never halts; a proof needs a closed description of every configuration between samples (a regular language over walls and gaps), which is the next thing to try. <b>27 December 2026.</b> The sweeps are now Lean theorems for any number of walls, the overflow (at the end or inside the tape) included, and every sweep after step 5,056 up to 10<sup>11</sup> steps is one of them. The machine halts only if D reads a <code>0</code> with <code>11</code> right after it. Lean reduces the question to one hypothesis: every sample point from step 5,477 on starts one of the proved sweeps (<code>never_halts_of_cov</code>), and it holds up to 10<sup>11</sup> steps. What is left is the arithmetic of the counter: which walls meet when a gap closes, and that every merger word it makes is covered.</p>
       </div>
     </div>
   </section>
