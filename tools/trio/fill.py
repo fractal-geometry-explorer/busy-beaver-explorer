@@ -7,6 +7,9 @@ usage: fill.py MACHINE                         lengths with nearly the same lead
           (or CASES of them, evenly spread); one line each: length, start width, counters, ok or HALT, last tape
        fill.py MACHINE sample CASES SEED [JOBS]
           random lengths from 60 to 420 with an error below 0.01, random counters, and 0 to 728 words more in the last run
+       fill.py MACHINE shorts CASES SEED [JOBS]
+          lengths 60 to 419 with an error below 0.01, random counters and 0 to 2999 words more in the last run, from 6 widths
+          before the filling to 40 behind it: short blocks (5 to 5000 words behind the full one) seen in any width, and the end
        fill.py MACHINE survey CASES SEED [JOBS]
           fillings that are not like the real one: any length from 40 to 99, any counters, any size of the last run; from 6
           widths before the filling to 14 behind it. TIMEOUT: not finished in 40 seconds
@@ -72,6 +75,19 @@ def survey(m, w, t):
     return f"{kind} | {w} {t} | {short(last)}"
 
 
+def shorts(m, length, front, back, more):
+    w, t = tape(m, length, 6, front, back, more)
+    try: o = subprocess.run([os.path.join(HERE, 'trio'), 'from', w, '46', t], capture_output=True, text=True, timeout=60).stdout
+    except subprocess.TimeoutExpired as e: o = (e.stdout or b'').decode() + '\nTIMEOUT'
+    lines = o.strip().split('\n')
+    kind = next((x.split()[0] for x in lines if x.startswith(('HALT', 'STOP', 'TIMEOUT'))), 'ok')
+    seen = set()
+    for x in lines:
+        r = x.split('right part ')[-1]; i = r.find(f'(0110)^{length} ')
+        if i >= 0: seen |= {int(s) for s in re.findall(r'\(0110\)\^(\d+)', r[i + len(f'(0110)^{length} '):]) if 5 <= int(s) <= 5000}
+    return f"{kind} short={sorted(seen)} | {length} {more} {front.split()[-1]} {back} | {short(lines[-1].split('right part ')[-1])}"
+
+
 def run(m, length, before, after, front, back, more=0):
     w, t = tape(m, length, before, front, back, more)
     o = subprocess.run([os.path.join(HERE, 'trio'), 'from', w, str(before + after), t], capture_output=True, text=True).stdout
@@ -89,6 +105,14 @@ if __name__ == '__main__':
         cases = [(rng.choice(lengths), rng.choice(MACHINES[m]['front']), rng.choice(counters(2)), rng.randrange(729)) for _ in range(n)]
         with ThreadPoolExecutor(int(sys.argv[5]) if len(sys.argv) > 5 else os.cpu_count()) as pool:
             for r in pool.map(lambda c: run(m, c[0], 10, 30, *c[1:]), cases): print(r, flush=True)
+        sys.exit()
+    if sys.argv[2:3] == ['shorts']:
+        m, n, seed = int(sys.argv[1]), int(sys.argv[3]), int(sys.argv[4])
+        rng = random.Random(seed)
+        lengths = [b for b, d in near(m, 60, 420, 360) if abs(d) < 0.01]
+        cases = [(rng.choice(lengths), rng.choice(MACHINES[m]['front']), rng.choice(counters(2)), rng.randrange(3000)) for _ in range(n)]
+        with ThreadPoolExecutor(int(sys.argv[5]) if len(sys.argv) > 5 else os.cpu_count()) as pool:
+            for r in pool.map(lambda c: shorts(m, *c), cases): print(r, flush=True)
         sys.exit()
     if sys.argv[2:3] == ['survey']:
         m, n, seed = int(sys.argv[1]), int(sys.argv[3]), int(sys.argv[4])
