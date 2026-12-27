@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "structure",
+ "title": "The weight need not shrink in one round, but seems to collapse in six",
+ "text": "For 1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC0LF_0LC--- and its three sisters, a proof that they never halt was sought through a weight that shrinks in every round. Weights that look only at neighbouring tokens cannot do that by 5% or more: ten repeated stretches of the word rule it out. But after six rounds the weight on a stretch seems to be at most about 2, however long the stretch is. If this holds for all lengths, what remains is a lower bound for the height of the word's path. The machines stay open.",
+ "rests": "computed (exact check of the ten stretches; random search for the six rounds)",
+ "machines": [
+  "1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC0LF_0LC---"
+ ]
+}

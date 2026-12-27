@@ -709,6 +709,43 @@ These three searches are experiments and not part of this folder; only `py/onest
     python3 py/onestep.py prove
     python3 py/onestep.py check 10000 1
 
+**Not one round, but six (27 December, evening).** The factor ρ < 1 for a single round is the wrong target for weights that look
+only at the neighbours of a token. Let the weight of a K or Q depend on its kind (K or Q behind several Vs, K or Q
+behind another K or Q, Q behind a single V, first or later tooth of an alternating stretch) and on whether a V follows.
+A stretch that starts and ends at the same level can be repeated any number of times, so with ρ < 1 its weight per copy must shrink by ρ.
+Ten such stretches of at most 42 letters cannot all do so with ρ = 0.95, whatever the weights are.
+`py/sixrounds.py oneround` checks this in exact arithmetic with a multiplier for each stretch. A simple case:
+with the weights used so far, a copy of VVKQVKVK weighs 1.5 now and 2 after one round.
+
+Over several rounds the picture is much better. Take a stretch that starts and ends at the same level and never goes below it, and follow the weight on its
+cells, in units of 2^−(old level). A stretch of weight 127 had weight 134 after one round and 0.3 after two. A search by random
+changes for stretches of up to 160 letters (300 for six rounds) found these largest weights:
+
+| rounds | 3 | 4 | 5 | 6 | 7 |
+|---|---|---|---|---|---|
+| largest weight found | 27.4 | 18.5 | 4.7 | 1.96 | 1.08 |
+
+After three rounds the largest weight still grows with the length (8.75 for 40 letters). After six it does not seem to:
+1.63 for 40 letters, 1.96 for 160, 1.82 for 300. All 167,000 repeated stretches tried (all up to 10 letters, random ones of 14 and
+24 letters) lost their whole weight within six rounds.
+
+*Conjecture: after six rounds the weight on the cells of such a stretch is at most C·2^−(old level), with C about 2, whatever its length.*
+
+What it would give: the part of a word in front of a cell is a chain of such stretches, one for each level, joined by single Vs. So
+after six rounds the weight in front of the cell would be about 2C·2^−m at most, where m is the lowest old height in front of it (behind the
+leading Vs). In 112,000 words of up to about 100 tokens, chosen by random improvement, it was at most 0.93·2^−m.
+By the bound for the losses, a round is defined if that weight is below 16/13. What would then remain is
+that m does not get small, the last fall of the word included; `py/floor.py` measures this. The conjecture does not say that the
+registers stay small: a stretch of the new word can run through several old levels, and g does grow along the run.
+
+How the weights were found and ruled out: the search with a stack was made about 30 times smaller (one to two million states) by dropping
+register values where the bound has room to spare, and by using that a large x-register comes with a large drop in weight. It then ended in words
+that are real, up to a loss of 19 where 16 was allowed, and refitting the weights to them ended in the ten stretches above.
+
+    python3 py/sixrounds.py oneround
+    python3 py/sixrounds.py follow VVKQVKVK
+    python3 py/sixrounds.py search 6 40 60 1
+
 What a proof needs is still the tree-automaton description proposed above: Im³ described by the subtree registers
 g and γ mod 2^k with bounded attributes, together with a bound of the form inner + descent < 1 on that description.
 
@@ -788,6 +825,7 @@ Open.
 - `py/floor.py all L ROUNDS` / `random SECONDS ROUNDS SEED`: the lowest height of the path in front of its last fall, by round.
 - `py/weights.py lemma N SEED` / `run N` / `prefix K [WORD..]` / `lowend H X N WORDS SEED < LIST`: the weight that bounds the losses of a round, along the run and in front of a cell; real words against the list of low ends.
 - `py/onestep.py prove` / `check WORDS SEED`: in one round the weight in front of a cell grows by at most 2·2^−h (complete search, exact).
+- `py/sixrounds.py follow S [ROUNDS]` / `search ROUNDS LETTERS SECONDS SEED` / `oneround`: the weight on the cells of a stretch over several rounds; why weights by neighbours cannot shrink in every round.
 - `c/lowend.cpp`: `H X N G [list]`: every form of the last part of a round word, from height H down, if the part in front loses little.
 - `c/stretches.cpp`: `run J [BITS HIGH]`, no stretch without a gain in 12 rounds keeps losing; `check WORDS SEED`.
 - `py/descent.py exhaustive L D` / `random N LMAX R SEED` / `hill D RESTARTS SEED`: at which round after an arbitrary start word a death can happen (0, 1 or 2 so far).
