@@ -2,9 +2,9 @@
 
 Made by `tools/outside/usage.py`. It covers the machines that are open here and have a DeepMind reduction. What each outside source says about one machine is in that machine's `OUTSIDE.md`.
 
-- 451 open machines have a DeepMind reduction.
-- 300 of them have a program that matches the direct run: `outside/dm_map.lean` in their folder, or for 16 one in `tools/outside/counters/`.
-- 83 reductions had long runs here before, 218 were run for the first time on 25 December 2026 (10 to 400 seconds each).
+- 450 open machines have a DeepMind reduction.
+- 299 of them have a program that matches the direct run: `outside/dm_map.lean` in their folder, or for 16 one in `tools/outside/counters/`.
+- 83 reductions had long runs here before, 217 were run for the first time on 25 December 2026 (10 to 400 seconds each).
 - 41 machines have a map we proved ourselves, which our analyses use instead.
 - 95 reductions are neither run, nor replaced by a map of ours, nor cited in our own notes; 49 more are cited but not run. For most of them the named rules leave out cases that are only inside the proofs, so they do not make a program.
 - On 48 machines DeepMind's stated reach is more than ten times ours. They do not say how it was reached.

@@ -186,6 +186,17 @@
     "holdouts/1RB1RF_1LC0LA_---0LD_1LE1RB_0RA0LB_1RE0RE/phase/proved.py",
     "holdouts/1RB1RF_1LC0LA_---0LD_1LE1RB_0RA0LB_1RE0RE/phase/README.md"
    ]
+  },
+  "1RB1RA_1LC0RB_1LD0LB_1RA0LE_---1LF_1LB0LA": {
+   "kind": "proof",
+   "text": "Lean theorem halts : HaltsFromBlank (27 December 2026). Kernel-checked lemmas (a phase needs z mod 4 and the stack, rules for the two usual phase ends, leaps over many phases on the low digits of z) reduce the halt to one closed statement evaluated by compiled Lean code (native_decide): 15,932,931,653 phases, then a phase that halts. c/leaps.cpp, run twice from blank tape, stops in the same phase; the step count, about 10^5,611,300,000, is an estimate and not part of the proof.",
+   "where": [
+    "holdouts/1RB1RA_1LC0RB_1LD0LB_1RA0LE_---1LF_1LB0LA/lean/Halt.lean",
+    "holdouts/1RB1RA_1LC0RB_1LD0LB_1RA0LE_---1LF_1LB0LA/lean/HaltRun.lean",
+    "holdouts/1RB1RA_1LC0RB_1LD0LB_1RA0LE_---1LF_1LB0LA/lean/check_halt.sh",
+    "holdouts/1RB1RA_1LC0RB_1LD0LB_1RA0LE_---1LF_1LB0LA/c/leaps.cpp",
+    "holdouts/1RB1RA_1LC0RB_1LD0LB_1RA0LE_---1LF_1LB0LA/notes/halt.txt"
+   ]
   }
  },
  "odds": {}

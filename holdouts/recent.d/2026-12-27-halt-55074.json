@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "halts",
+ "title": "1RB1RA_1LC0RB_1LD0LB_1RA0LE_---1LF_1LB0LA halts, after about 10^5,611,300,000 steps",
+ "text": "Each phase of this machine turns a block of z zeros into about 3z/2, and what happens at its end depends only on z mod 4 and a stack of older blocks. Leaps over many phases, proved in Lean, follow the run exactly to phase 15,932,931,654, where it halts. A separate C++ program stops in the same phase.",
+ "rests": "Lean, with one native_decide evaluation of 16 billion phases, which trusts the compiler; two runs of a C++ program agree.",
+ "machines": [
+  "1RB1RA_1LC0RB_1LD0LB_1RA0LE_---1LF_1LB0LA"
+ ]
+}

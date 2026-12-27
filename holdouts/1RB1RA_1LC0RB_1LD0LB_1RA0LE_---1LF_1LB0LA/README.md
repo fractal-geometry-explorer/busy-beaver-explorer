@@ -1,6 +1,9 @@
 # 1RB1RA_1LC0RB_1LD0LB_1RA0LE_---1LF_1LB0LA
 
-bbchallenge id 55074. One of the six-state holdouts whose halting from blank tape is open (group G07, family: **Collatz-like (3z/2) phases with a growing block stack**).
+<!-- decision note: written by holdouts/decision_banner.py -->
+> **Decided: it halts**, by a Lean proof that uses native_decide. Text below may date from before the decision and call the machine open. The details are in [`status.json`](status.json).
+
+bbchallenge id 55074. A six-state holdout that halts, after about 10^5,611,300,000 steps (group G07, family: **Collatz-like (3z/2) phases with a growing block stack**).
 
 | state | read 0 | read 1 |
 |---|---|---|
@@ -62,9 +65,35 @@ sweep, so a halt would have to come from a phase-end walk into the stack.
   bonuses (62 five times, 56, 98, 146, 26, 50 in the first 900 phases) and the stack length 4,056 after 900 phases
   are those of `py/drive.py`.
 
+## It halts (27 December 2026)
+
+From blank tape the machine halts in **phase 15,932,931,654**, after about 10^5,611,300,000 steps (a phase from `0^z`
+takes about z^2 steps, and z then has about 9.32 billion binary digits).
+
+- **Leaps.** A phase needs z mod 4 and the stack, and turns 4h more 0s into 6h more. So with 2^(n+1) h more 0s, n
+  phases end with 2 * 3^n h more and the same stack. To make n phases, cut z into its low n + 1 binary digits and the
+  rest, follow the low part, and give back 2 * 3^n times the rest; the same again for the low part.
+- **Rules for the usual phase ends**, proved for all lengths (`top3`, `top1`). With `0^m 1^k` at the end of the stack,
+  k even, k and m at least 4: z = 3 mod 4 gives `0^(m-4) 1^(k+8)`, z = 1 mod 4 gives `0^(m-4) 1^6 0^(k-2) 1^6`. They
+  cover 99% of the phases. For odd k they are wrong, and for k = 2 and z = 3 mod 4 the machine halts. (An early version
+  of the program used them for odd k too and reported a false halt.) The other phase ends are walked cell by cell.
+- **Lean.** `lean/Halt.lean` (kernel): the rules, the leaps, and `halts_of`: if the check `run` succeeds, the machine
+  halts from blank tape. `lean/HaltRun.lean`: `halts : HaltsFromBlank`, by `native_decide`, which trusts the compiler
+  (checked on 27 December 2026, 80 minutes).
+  The stack below the part in use is any tape, so only its near end is kept in memory.
+- **C++.** `c/leaps.cpp`, two runs from blank tape: steps of 2^30 phases, and steps of 2^31 with stricter conditions
+  on the rules. Same phase, same stack; z agrees at the points both print (`notes/halt.txt`). The second run also
+  follows z modulo 2^61 - 1 phase by phase from the residues it used, and compares it with the big number, last at 11 million phases before the halt.
+- **A separate check.** The thread "Decode the drain-and-rebuild machine" wrote its own program from the phase rules
+  and ran it on 27 December: it halts in phase 15,932,931,653 counted from 0, which is the same phase.
+- **The end.** The last stack ends with `1^6 0^32 1^6 0^8 1^3 0^1 1^68` and z = 1 mod 4: the pattern `1^3 0^1 1^k` of
+  the random halts below. The plain machine halts from this end with z = 401, 1001 and 4001.
+- **How likely it was.** `c/rate.cpp` estimates 1 * 10^-11 halts per phase with random residues (ten halts in 300 million
+  continuations). A halt within the first 1.6 * 10^10 phases then has a chance of about 1 in 7.
+
 ## Status
 
-Open. Proved in Lean: the halting configurations and 10^7 steps without a halt (`lean/Blank.lean`, generated), the
+Halts (Lean, `native_decide`). Before that, proved in Lean: the halting configurations and 10^7 steps without a halt (`lean/Blank.lean`, generated), the
 sweep rule for all sizes (`lean/Sweep.lean`, kernel), the phase reduction for every z of a residue
 (`lean/Phase.lean`, kernel), no halt in the first 10^319 steps (900 phases, kernel) and in the first 10^1763 steps
 (5000 phases, native). The deeper bounded run of the region-memo accelerator (2.16·10^163946 steps) is trusted
@@ -93,15 +122,7 @@ The question left by the reduction was whether a phase-end walk can halt in the 
   continuations) gives about 3 * 10^-11 halts per phase. Only 5 of the 85 places led to a halt, so the figure is good
   to a factor of a few at best, and it leaves out other routes.
 
-If z mod 4 behaves like fair coin tosses, the machine therefore halts, after something like 3 * 10^10 phases, which is
-about 10^(10^10) steps. This is a model, not a result: the run from blank tape has been followed for 5000 phases in
-Lean and for some 460,000 by the region-memo accelerator, and is open. A phase count near 10^10 with exact z (some 10^10 digits) is out of reach today.
-
-## Next steps
-
-- An exact run of 10^6 phases looks possible (z mod 4 needs z to about 10^6 binary digits), but by the estimate above
-  it would meet a halt with a chance of only about 1 in 30,000.
-- Improve the estimate of the halt rate by a multi-level search that is not tied to the place `1^5 0^1 1^k`.
+So a halt was to be expected after some 10^10 to 10^11 phases, and that is what happened (see above).
 
 ## First look
 
@@ -125,6 +146,8 @@ gcc -O2 -o phase holdouts/1RB1RA_1LC0RB_1LD0LB_1RA0LE_---1LF_1LB0LA/c/phase.c
 python3 holdouts/1RB1RA_1LC0RB_1LD0LB_1RA0LE_---1LF_1LB0LA/py/drive.py 200 out.txt       # the reduced phase map
 python3 holdouts/1RB1RA_1LC0RB_1LD0LB_1RA0LE_---1LF_1LB0LA/py/check_full.py out.txt 20 ./phase   # the first phases at full size
 python3 holdouts/1RB1RA_1LC0RB_1LD0LB_1RA0LE_---1LF_1LB0LA/py/halting_start.py             # the halting tape (3 s)
+holdouts/1RB1RA_1LC0RB_1LD0LB_1RA0LE_---1LF_1LB0LA/lean/check_halt.sh             # the halt (1 to 2 hours, 4 cores, 10 GB)
+g++ -std=c++20 -O3 -march=native -o leaps holdouts/1RB1RA_1LC0RB_1LD0LB_1RA0LE_---1LF_1LB0LA/c/leaps.cpp -lgmp -lpthread && ./leaps rules && ./leaps 16 30   # the same in C++ (25 minutes)
 ```
 
 ## Sweep transducers (23 December 2026)
