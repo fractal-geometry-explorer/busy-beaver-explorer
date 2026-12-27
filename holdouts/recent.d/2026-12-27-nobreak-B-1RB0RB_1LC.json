@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "reduction",
+ "title": "1RB0RB_1LC---_0LA1LD_1RE0LC_1RF1RE_1RA0RD is the Pascal list question",
+ "text": "Lean proves that this machine never halts if the Pascal table's list program never fails from EO [b, a, b, a] none 1, the hypothesis that also settles 1RB1RC_1RC1RB_1LD0RA_1LE1LD_1LF0LC_0LA---: the slow twin's no-break argument, so far only for start A, carried over to start B.",
+ "rests": "Lean (kernel)",
+ "machines": [
+  "1RB0RB_1LC---_0LA1LD_1RE0LC_1RF1RE_1RA0RD"
+ ]
+}
