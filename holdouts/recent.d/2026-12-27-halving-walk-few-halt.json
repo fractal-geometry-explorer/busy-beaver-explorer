@@ -1,0 +1,16 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "structure",
+ "title": "Few starts come near a halt for six more machines",
+ "text": "Five open machines follow the same kind of walk on two numbers, and a halt needs a close call between them. Lean now proves, once for all five, that two starts with the same history cannot both have a close call: of the sizes below 2^1,000,000, fewer than one in 10^19,000 has one within 40,000 rounds. The same argument bounds the halting starts of 1RB1LE_1LC0RA_0RF0LD_1LE1LA_1RC0LB_---1RC.",
+ "rests": "The phase maps, proved in Lean before (kernel only). It counts starts and does not decide the machines.",
+ "machines": [
+  "1RB1LE_1LC0RA_0RF0LD_1LE1LA_1RC0LB_---1RC",
+  "1RB1LE_1RC1RA_0LD1RB_1LE1LD_1RF0LA_---0RE",
+  "1RB1RD_0LC1RA_0RA1LC_1RA1LE_1RF0LD_---0RE",
+  "1RB1RD_0LC1RA_1LA1LC_1RA1LE_1RF0LD_---0RE",
+  "1RB1RD_0LC1RA_1RA1LC_0RB1LE_1RF0LD_---0RE",
+  "1RB1RF_1LC1LF_0RE1LD_0LB1LD_---1RC_1RA0RD"
+ ]
+}

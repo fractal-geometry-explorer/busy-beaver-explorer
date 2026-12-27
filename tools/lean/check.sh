@@ -157,6 +157,9 @@ build "$HERE" TM/History.lean
 # TM.PairWalk (a walk on pairs with doublings, counted with TM.History) is imported directly too.
 echo "== tools/lean/TM/PairWalk.lean"
 build "$HERE" TM/PairWalk.lean
+# TM.HalvingWalk (a walk on two numbers shared by five machines, counted with TM.History) is imported directly too.
+echo "== tools/lean/TM/HalvingWalk.lean"
+build "$HERE" TM/HalvingWalk.lean
 # TM.SameTable (the same table with the states renamed, or in a mirror, started in another state) is imported directly too.
 echo "== tools/lean/TM/SameTable.lean"
 build "$HERE" TM/SameTable.lean

@@ -100,6 +100,23 @@ For even exponents there are almost none. If the numbers go on falling like this
 earlier version of this page said 10^-300; that treated the counters as random numbers of their full size, which they are not. Both
 are heuristics.
 
+## Few starts halt (27 December 2026)
+
+Every level of the run starts at some `A(2, b)`. One can start DeepMind's map there with any b and ask how many b lead to a halt.
+
+**Lean (`few`, `lean/Few.lean`, kernel).** For every m and R: of the b with b + 6 < 2^m, fewer than **(3 (m + 2R) + 1)^(R + 1)** halt within
+R + 1 rounds. A round is a row of doublings (a < b) and the move after it. From every other b the machine makes at least R steps (`runs`).
+For example, of the b below 2^1,000,000 fewer than one in 10^14,000 halts within 44,000 rounds.
+
+**Why few halt.** Take b < b' whose runs make the same kinds of moves. In every `A(a, b)` the first run has the smaller b and at least as large
+an a. In every `B(a, b, c)` it has the same a, the larger b and the smaller c (`Lt`). The moves keep this. A halt needs a = b, which then
+cannot hold in both runs. So at most one start belongs to each history. The counting is `count` in `tools/lean/TM/History.lean`.
+
+**Counts** (`py/few.py`). Of the b in [2^j, 2^(j+1)) for j = 2, ..., 13, each followed until the tape is 2^20 times larger, 1, 1, 1, 2, 1, 1, 24, 1,
+12, 36, 12, 3 halt. A random b of 2,000 bits gains one bit in 2,000 rounds, with about 1,750 doublings a round. So for large b the bound
+speaks about the first part of the first level. The real run starts nearly every odd level from a special small number, and the theorem does not
+say whether that is one of the rare ones. The machine stays open.
+
 ## What is proved (Lean, kernel; `lean/check.sh` prints ALL CHECKED)
 
 - `lean/Halt.lean`: `blank_to_P` (blank tape reaches `P[1, 1, 1]` in 72 steps) and `single_halts` (`P[N]` halts for

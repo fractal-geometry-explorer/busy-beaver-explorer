@@ -12,7 +12,8 @@
  ],
  "asof": "Status as of 27 December 2026.",
  "verdict": [
-  "<b>The question is open, and Collatz-like.</b> Write <code>a = 10</code>, <code>b = 110</code>. At the moments the head, in B, extends the tape to the left, the tape is <code>B&gt; 0 0 a^k b a^m 1</code> (two blocks, one marker) or <code>B&gt; 0 0 a^k b a^m b a^n 1</code> (three blocks). The first block doubles, k &rarr; 2k + 3, and takes k + 2 pairs from the second block each time; when the second block is too short the marker runs off the end and the blocks are rebuilt from what is left. All of this is one explicit map on the lists [k, m] and [k, m, n] (eight cases, below). This block-list map is fitted (it agrees with a direct run on 1,053 small lists and at all 214 marker moments of the first 3.7&middot;10<sup>7</sup> steps), but DeepMind's map on the same tapes is proved here (<code>deepmind_halts_iff</code>, kernel), so halting is exactly a question about an explicit orbit. Proved in Lean: blank tape reaches the list [1, 1, 1] at step 72, and a block with no marker halts whatever its length. By the map, a block with no marker is produced exactly from two equal blocks [k, k], so the machine halts if and only if the orbit of [1, 1, 1] ever meets [k, k]. In DeepMind's coordinates: whether the orbit from A(2, 0) reaches some A(a, a). It has not in 3&middot;10<sup>9</sup> iterations (counters of 1,357 and 2,198 bits at the end); no residue pattern excludes it. Since 27 December 2026 the run is also followed level by level on small numbers (proved laws): no halt in 2&middot;10<sup>39,000</sup> steps (Lean, compiled code), and none in more than 10<sup>7,700,000,000</sup> steps by a program. The community tracker lists this machine as a cryptid (halting reduces to a Collatz-like question), which is what this map shows."
+  "<b>The question is open, and Collatz-like.</b> Write <code>a = 10</code>, <code>b = 110</code>. At the moments the head, in B, extends the tape to the left, the tape is <code>B&gt; 0 0 a^k b a^m 1</code> (two blocks, one marker) or <code>B&gt; 0 0 a^k b a^m b a^n 1</code> (three blocks). The first block doubles, k &rarr; 2k + 3, and takes k + 2 pairs from the second block each time; when the second block is too short the marker runs off the end and the blocks are rebuilt from what is left. All of this is one explicit map on the lists [k, m] and [k, m, n] (eight cases, below). This block-list map is fitted (it agrees with a direct run on 1,053 small lists and at all 214 marker moments of the first 3.7&middot;10<sup>7</sup> steps), but DeepMind's map on the same tapes is proved here (<code>deepmind_halts_iff</code>, kernel), so halting is exactly a question about an explicit orbit. Proved in Lean: blank tape reaches the list [1, 1, 1] at step 72, and a block with no marker halts whatever its length. By the map, a block with no marker is produced exactly from two equal blocks [k, k], so the machine halts if and only if the orbit of [1, 1, 1] ever meets [k, k]. In DeepMind's coordinates: whether the orbit from A(2, 0) reaches some A(a, a). It has not in 3&middot;10<sup>9</sup> iterations (counters of 1,357 and 2,198 bits at the end); no residue pattern excludes it. Since 27 December 2026 the run is also followed level by level on small numbers (proved laws): no halt in 2&middot;10<sup>39,000</sup> steps (Lean, compiled code), and none in more than 10<sup>7,700,000,000</sup> steps by a program. The community tracker lists this machine as a cryptid (halting reduces to a Collatz-like question), which is what this map shows.",
+  "<b>Halting starts are rare, and that is proved.</b> Of the starts A(2, b) with b below 2<sup>1,000,000</sup>, fewer than one in 10<sup>14,000</sup> halts within 44,000 rounds (Lean, kernel). This does not decide the machine."
  ],
  "halting_odds": {
   "asof": "27 December 2026",
@@ -23,7 +24,7 @@
   "route": "proof",
   "target": "exact",
   "model": "At an even level i a halt after T rounds needs 2^T | i + 2; over near misses (a - b < i) the chance of a = b is taken as 2^T / i.",
-  "proof": "Almost every odd level starts with a number that depends on the level alone, so the question is one on small numbers; a law for the last rounds of a long odd level is missing.",
+  "proof": "Almost every odd level starts with a number that depends on the level alone, so the question is one on small numbers; a law for the last rounds of a long odd level is missing. Lean bounds the number of starts A(2, b) with b + 6 below 2^m that halt within R + 1 rounds by (3(m + 2R) + 1)^(R + 1) (few, lean/Few.lean); nothing is proved about the starts of the real run.",
   "basis": "near misses counted for the levels up to 2^30 (c/levels.cpp hunt): 0.0047 expected halts for levels 2^19 to 2^20, falling to 0.0013 for 2^29 to 2^30; the run itself has no halt up to level 25,769,803,877. Replaces 10^-300, which treated the counters as random numbers of full size"
  },
  "claims": [
@@ -125,6 +126,12 @@
   },
   {
    "level": "kernel",
+   "title": "Few starts A(2, b) halt: fewer than (3(m + 2R) + 1)<sup>R + 1</sup> below 2<sup>m</sup>",
+   "text": "Of the b with b + 6 &lt; 2<sup>m</sup>, fewer than (3(m + 2R) + 1)<sup>R + 1</sup> lead from A(2, b) to a halt within R + 1 rounds; a round is a row of doublings and the move after it. Two starts whose runs make the same kinds of moves stay in order, so a = b cannot hold in both. This counts starts and does not say which kind the starts of the real run are.",
+   "where": "<code>few</code>, <code>runs</code>, <code>lt_turn</code>, <code>lt_halt</code>, <code>lean/Few.lean</code>; <code>count</code>, <code>tools/lean/TM/History.lean</code>; counts in <code>py/few.py</code>"
+  },
+  {
+   "level": "kernel",
    "title": "No halt in the first 2&middot;10<sup>70</sup> steps",
    "text": "The run by leaps and levels, evaluated by Lean's kernel.",
    "where": "<code>short_run</code>, <code>lean/LongRun.lean</code>"
@@ -166,7 +173,8 @@
   "python3 holdouts/1RB1LE_1LC0RA_0RF0LD_1LE1LA_1RC0LB_---1RC/py/map.py table",
   "python3 holdouts/1RB1LE_1LC0RA_0RF0LD_1LE1LA_1RC0LB_---1RC/py/map.py check 4e7",
   "python3 holdouts/1RB1LE_1LC0RA_0RF0LD_1LE1LA_1RC0LB_---1RC/py/map.py far 3e8",
-  "gcc -O2 -o triage tools/c/triage.c && ./triage 1RB1LE_1LC0RA_0RF0LD_1LE1LA_1RC0LB_---1RC 1000000000"
+  "gcc -O2 -o triage tools/c/triage.c && ./triage 1RB1LE_1LC0RA_0RF0LD_1LE1LA_1RC0LB_---1RC 1000000000",
+  "python3 holdouts/1RB1LE_1LC0RA_0RF0LD_1LE1LA_1RC0LB_---1RC/py/few.py sizes"
  ],
  "explainer": {
   "lede": "Nobody knows. Started on a blank tape, this Turing machine does not stop in the first 2&middot;10<sup>39,000</sup> steps (proved in Lean with compiled code). This page runs the real machine in your browser, shows the shape of its run, and lists what is known, each result marked by what it rests on.",
@@ -245,6 +253,17 @@
      "<p>Call the binary logarithm of the tape length the <em>level</em>. The run goes through the levels one after another, and at an even level it nearly always loses all memory of where it came from: the next level then starts with a number that depends only on which level it is. That part is proved in Lean.</p>",
      "<p>So each odd level can be tried by itself, on numbers of about the size of the level and not of the tape. A program went through all levels up to 2,147,483,588 in 15 minutes. The tape then has more than 2<sup>2,000,000,000</sup> cells.</p>",
      "<p>It also changes the odds. Two equal blocks are not a coincidence between two numbers with billions of digits, but one between numbers of the size of the level. Counting near misses, the chance that the machine halts later on is somewhat below one percent.</p>"
+    ]
+   },
+   {
+    "id": "few",
+    "eyebrow": "27 December 2026",
+    "heading": "Few starts lead to a halt",
+    "html": [
+     "<p>Every level of the run starts from the same kind of tape, with one number b that changes from level to level. One can start from any b and ask how many of these starts halt.</p>",
+     "<p>Take two starts whose runs make the same kinds of moves. One of the two numbers then stays smaller in the first run, and the other one stays at least as large. A halt needs both numbers to be equal, and that cannot happen in both runs. So two starts with the same history cannot both halt.</p>",
+     "<p>There are few histories. A round is a row of doublings, given by its length, and one of three kinds of moves after it. Lean adds them up: for b below 2<sup>1,000,000</sup>, fewer than one in 10<sup>14,000</sup> halts within 44,000 rounds.</p>",
+     "<p>A computer count finds 36 halting starts between 2<sup>11</sup> and 2<sup>12</sup>, and 3 between 2<sup>13</sup> and 2<sup>14</sup>. This counts starts. The real run uses special ones, and no proof says that they are not among the rare ones.</p>"
     ]
    },
    {
