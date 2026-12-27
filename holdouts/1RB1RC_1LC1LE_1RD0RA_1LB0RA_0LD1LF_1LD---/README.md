@@ -179,6 +179,27 @@ V = 2, 4, 8 and 16, roughly like 0.1/V to 0.2/V for the larger V. The first coun
 hundreds and the next ones in the thousands, so the chance of a halt still to come is more like 10<sup>-4</sup> than
 10<sup>-6</sup> for each of the four. This is an extrapolation, not a proof.
 
+## The run in Lean, all visits between two rebuilds at once (27 December 2026)
+
+**No halt in the first 10^2500 steps, for each of the four machines** (`lean/LongTwin.lean`, `LongSolid.lean`, `LongSweep.lean`,
+`LongDrain.lean`; `native_decide`, about 16 minutes each with `lean/check_long.sh`). The kernel alone does 10^12 steps (`twin_kernel`
+and its three neighbours). Before, the longest runs were unproved: 10^1757 visits here, 10^1240 and 10^703 for two of the others.
+
+`lean/Jump.lean` (kernel) has the proof. Send `T` carries to a counter whose separator is 0. Its parity flips between two of them,
+so every second carry goes on to the next counter, and each of the others takes one from that counter. Hence `T` carries at one counter
+are about `T/2` carries at the next, and one pass over the list gives the result of all `T` visits, for `T` as large as the counters
+allow. A separator 1 changes only the first carry that meets it.
+
+* `adv_succ`: the closed form for `T + 1` carries is one carry followed by the closed form for `T`, for every list. It follows by
+  induction on the list.
+* `adv_orbit`: so the closed form is `T` steps of the map `visit`, as long as every counter it touches stays positive.
+* `sim_sound`: the simulator proposes a `T` (`lim`, not proved, it can only be too small or be refused), jumps, and makes the next visit
+  with `visit` itself, rebuilds included. The number it returns is a number of visits without a halt.
+* `steps_of_orbit`: a visit takes at least one step. The true number of steps is far larger.
+
+The jumps agree with `py/accel.py` in the number of counters (665 after 10^200 visits). There are about 31 jumps per factor 10, and the
+list grows by about 3.3 counters per factor 10.
+
 ## Next steps
 
 * (Done on 25 December 2026, section above.) The rebuilds in Lean. They are not local on the tape: a carry that meets an emptied counter through F writes a 1
@@ -223,6 +244,7 @@ already O(m).
 
 ```sh
 . /etc/profile.d/lean.sh && holdouts/1RB1RC_1LC1LE_1RD0RA_1LB0RA_0LD1LF_1LD---/lean/check.sh
+holdouts/1RB1RC_1LC1LE_1RD0RA_1LB0RA_0LD1LF_1LD---/lean/check_long.sh     # 10^2500 steps for the four machines, about 16 minutes each
 cd holdouts/1RB1RC_1LC1LE_1RD0RA_1LB0RA_0LD1LF_1LD---/py
 python3 counters.py random 6000                                # the rule against the machine, random lists
 gcc -O2 -o tokvisits ../c/tokvisits.c && ./tokvisits 3000000000 > visits.txt && python3 counters.py visits visits.txt

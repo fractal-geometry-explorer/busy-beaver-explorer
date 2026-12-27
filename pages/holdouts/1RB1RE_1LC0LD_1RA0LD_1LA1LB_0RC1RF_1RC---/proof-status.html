@@ -88,7 +88,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
-      <p><b>The question is open.</b> The machine keeps a list of counters and is proved to halt exactly when one explicit map on such lists reaches a halting pattern. The map ran 10<sup>1240</sup> sweeps without a halt. A halt needs a counter of exactly 1 in one particular place, which looks very unlikely but is not excluded.</p>
+      <p><b>The question is open.</b> The machine keeps a list of counters and is proved to halt exactly when one explicit map on such lists reaches a halting pattern. Lean shows no halt in the first 10<sup>2500</sup> steps, by a run of the map with a proved closed form. A halt needs a counter of exactly 1 in one particular place, which looks very unlikely but is not excluded.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -154,9 +154,9 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>blank_runs_native</code>, <code>lean/Blank.lean</code></p>
       </div>
       <div class="card">
-        <h3>No halt in the first 10<sup>114</sup> steps</h3>
-        <p>A run that keeps the lengths of long runs of equal blocks as unknowns. What the head does between two visits of the same place is worked out once, for all lengths that meet its conditions, and used again whenever they are met; a pattern that only changes the lengths by fixed amounts is taken as many times as it fits in one step. Blocks of 4 cells. Every such rule carries its proof, and the theorem holds for any machine. Evaluated by compiled code. It says nothing about later steps.</p>
-        <p class="where"><code>tools/lean/far/Runs.lean</code>, <code>tools/lean/TM/SymFact.lean</code>, <code>tools/lean/TM/SymRun.lean</code></p>
+        <h3>No halt in the first 10<sup>2500</sup> steps</h3>
+        <p>The counter-list map that decides this machine, run in Lean with all visits between two rebuilds made at once. Between rebuilds the counters are a binary odometer: each counter is reached by half of the carries that reach its right neighbour and loses one at the other half, so the effect of any number of visits has a closed form. Lean's kernel proves the closed form for every list and every number of visits (<code>adv_orbit</code>) and that <i>n</i> visits take at least <i>n</i> steps (<code>steps_of_orbit</code>). The evaluation is compiled code (<code>native_decide</code>, about 16 minutes); 10<sup>12</sup> steps are checked by the kernel alone. It says nothing about later steps.</p>
+        <p class="where"><code>solid_long</code>, <code>LongSolid.lean</code>; <code>solid_kernel</code>, <code>adv_orbit</code>, <code>sim_sound</code>, <code>Jump.lean</code>, both in <code>holdouts/1RB1RC_1LC1LE_1RD0RA_1LB0RA_0LD1LF_1LD---/lean</code>; checked by <code>check_long.sh LongSolid</code> there</p>
       </div>
     </div>
     <h3><span class="tag t-comp">trusted</span> Computed, not proved</h3>
@@ -223,6 +223,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <pre><code>. /etc/profile.d/lean.sh      # after scripts/setup-lean.sh
 holdouts/1RB1RE_1LC0LD_1RA0LD_1LA1LB_0RC1RF_1RC---/lean/check.sh
 holdouts/1RB1RC_1LC1LE_1RD0RA_1LB0RA_0LD1LF_1LD---/lean/check.sh
+holdouts/1RB1RC_1LC1LE_1RD0RA_1LB0RA_0LD1LF_1LD---/lean/check_long.sh LongSolid     # 10^2500 steps, about 16 minutes
 python3 holdouts/1RB1RE_1LC0LD_1RA0LD_1LA1LB_0RC1RF_1RC---/py/via_twin.py check 3e6
 gcc -O2 -o triage tools/c/triage.c &amp;&amp; ./triage 1RB1RE_1LC0LD_1RA0LD_1LA1LB_0RC1RF_1RC--- 1000000000</code></pre>
   </section>

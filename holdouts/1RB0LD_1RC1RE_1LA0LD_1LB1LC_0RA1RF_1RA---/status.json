@@ -12,7 +12,7 @@
  ],
  "asof": "Status as of 27 December 2026.",
  "verdict": [
-  "<b>The question is open.</b> The run is described exactly (checked against direct simulation) by an item-level counter whose sweeps are a binary carry chain on the parities of the block lengths. The item simulator ran 5·10<sup>10</sup> sweeps (4.3·10<sup>21</sup> machine steps) without meeting a sweep it does not model; a halt needs one particular small pattern in the slowly changing tail of the list. Lean proves the main sweep rules for all block lengths, that the halting pattern does halt, and (through the mirror) the ordinary-visit counter rule of 1RB1RC_1LC1LE_1RD0RA_1LB0RA_0LD1LF_1LD--- for this machine."
+  "<b>The question is open.</b> The run is described exactly (checked against direct simulation) by an item-level counter whose sweeps are a binary carry chain on the parities of the block lengths. The item simulator ran 5·10<sup>10</sup> sweeps (4.3·10<sup>21</sup> machine steps) without meeting a sweep it does not model, and Lean shows no halt in the first 10<sup>2500</sup> steps by a proved closed form of the same map; a halt needs one particular small pattern in the slowly changing tail of the list. Lean proves the main sweep rules for all block lengths, that the halting pattern does halt, and (through the mirror) the ordinary-visit counter rule of 1RB1RC_1LC1LE_1RD0RA_1LB0RA_0LD1LF_1LD--- for this machine."
  ],
  "halting_odds": {
   "asof": "27 December 2026",
@@ -77,12 +77,6 @@
    "where": "<code>blank_runs_native</code>, <code>lean/Blank.lean</code>"
   },
   {
-   "level": "native",
-   "title": "No halt in the first 10<sup>126</sup> steps",
-   "text": "A run that keeps the lengths of long runs of equal blocks as unknowns. What the head does between two visits of the same place is worked out once, for all lengths that meet its conditions, and used again whenever they are met; a pattern that only changes the lengths by fixed amounts is taken as many times as it fits in one step. Blocks of 4 cells. Every such rule carries its proof, and the theorem holds for any machine. Evaluated by compiled code. It says nothing about later steps.",
-   "where": "<code>tools/lean/far/Runs.lean</code>, <code>tools/lean/TM/SymFact.lean</code>, <code>tools/lean/TM/SymRun.lean</code>"
-  },
-  {
    "level": "trusted",
    "title": "No halt in the first 2.12&times;10<sup>19</sup> steps (exact macro run)",
    "text": "A macro simulator (blocks of 8 cells, long runs of equal blocks crossed in one go; exact: every macro step is a run of the machine, counted step for step) ran from blank tape to step 21,232,769,995,818,091,144 without a halt. At this block size it gives the same state, head position and tape as the direct simulator after 2,000,014,160 steps. This is a bounded run and says nothing about later steps.",
@@ -137,6 +131,12 @@
    "where": "<code>c/family.cpp</code>, <code>py/smallpairs.py</code> of 1RB1RC_1LC1LE_1RD0RA_1LB0RA_0LD1LF_1LD---"
   },
   {
+   "level": "native",
+   "title": "No halt in the first 10<sup>2500</sup> steps",
+   "text": "The counter-list map that decides this machine, run in Lean with all visits between two rebuilds made at once. Between rebuilds the counters are a binary odometer: each counter is reached by half of the carries that reach its right neighbour and loses one at the other half, so the effect of any number of visits has a closed form. Lean's kernel proves the closed form for every list and every number of visits (<code>adv_orbit</code>) and that <i>n</i> visits take at least <i>n</i> steps (<code>steps_of_orbit</code>). The evaluation is compiled code (<code>native_decide</code>, about 16 minutes); 10<sup>12</sup> steps are checked by the kernel alone. It says nothing about later steps.",
+   "where": "<code>sweep_long</code>, <code>LongSweep.lean</code>; <code>sweep_kernel</code>, <code>adv_orbit</code>, <code>sim_sound</code>, <code>Jump.lean</code>, both in <code>holdouts/1RB1RC_1LC1LE_1RD0RA_1LB0RA_0LD1LF_1LD---/lean</code>; checked by <code>check_long.sh LongSweep</code> there"
+  },
+  {
    "level": "open",
    "title": "Does it halt from blank tape?",
    "text": "Not known. A proof of non-halting would need an invariant of the item lists that is closed under the sweep rules and excludes the unmodelled sweeps, and a Lean proof of the general sweep (any depth).",
@@ -158,6 +158,7 @@
  "check": [
   ". /etc/profile.d/lean.sh      # after scripts/setup-lean.sh",
   "holdouts/1RB0LD_1RC1RE_1LA0LD_1LB1LC_0RA1RF_1RA---/lean/check.sh",
+  "holdouts/1RB1RC_1LC1LE_1RD0RA_1LB0RA_0LD1LF_1LD---/lean/check_long.sh LongSweep     # 10^2500 steps, about 16 minutes",
   "python3 holdouts/1RB0LD_1RC1RE_1LA0LD_1LB1LC_0RA1RF_1RA---/py/items.py check",
   "gcc -O2 -o items holdouts/1RB0LD_1RC1RE_1LA0LD_1LB1LC_0RA1RF_1RA---/c/items.c && ./items 1e9 1e8"
  ],
@@ -165,9 +166,9 @@
   "lede": "Nobody knows. This machine builds an <em>odometer</em> out of blocks of <code>1 0 1 0 …</code>: every sweep of the head carries a signal to the right that skips blocks of odd length and shortens the block after the first even one, like the carry of a binary counter. We have an exact description of every sweep, and ran it far beyond direct simulation, but the far end of the tape keeps a few small blocks from its first moments, and whether they ever line up into the one pattern that halts is unknown.",
   "facts": [
    {
-    "level": "trusted",
-    "value": "4.3·10<sup>21</sup> steps",
-    "text": "No halt: 5·10<sup>10</sup> sweeps of the exact item model."
+    "level": "native",
+    "value": "10<sup>2500</sup> steps",
+    "text": "No halt, proved in Lean: all visits between two rebuilds are one operation."
    },
    {
     "level": "kernel",
@@ -275,6 +276,6 @@
   ]
  },
  "family": "counter: parity carry chain over (10)-blocks",
- "summary": "The tape is a list of blocks (10)^n; each sweep sends a signal right that passes blocks of odd length and decrements the block after the first even one (a binary carry chain on the parities), the front block grows by 3, and an emptied block makes the list shift; exact item model run for 5e10 sweeps with no halt. Every sweep is one visit of 1RB1RC_1LC1LE_1RD0RA_1LB0RA_0LD1LF_1LD--- on the mirrored tape, so that machine's exact counter rule applies: no halt in 10<sup>703</sup> sweeps.",
+ "summary": "The tape is a list of blocks (10)^n; each sweep sends a signal right that passes blocks of odd length and decrements the block after the first even one (a binary carry chain on the parities), the front block grows by 3, and an emptied block makes the list shift; exact item model run for 5e10 sweeps with no halt. Every sweep is one visit of 1RB1RC_1LC1LE_1RD0RA_1LB0RA_0LD1LF_1LD--- on the mirrored tape, so that machine's exact counter rule applies: no halt in 10<sup>2500</sup> steps (Lean).",
  "decision": "open"
 }

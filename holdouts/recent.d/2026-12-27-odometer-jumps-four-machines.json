@@ -1,0 +1,14 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "progress",
+ "title": "Four machines with one counter map: no halt in 10^2500 steps, proved in Lean",
+ "text": "These four machines run the same map on lists of counters from four different starts. Between two rebuilds the counters work like a binary odometer, and Lean now proves a closed form for any number of visits in between. With it, each of the four is shown not to halt in its first 10^2500 steps. The longest runs before were unproved and reached 10^1757 visits at most. Whether they ever halt stays open.",
+ "rests": "Lean, compiled evaluation (native_decide)",
+ "machines": [
+  "1RB1RC_1LC1LE_1RD0RA_1LB0RA_0LD1LF_1LD---",
+  "1RB1RE_1LC0LD_1RA0LD_1LA1LB_0RC1RF_1RC---",
+  "1RB0LD_1RC1RE_1LA0LD_1LB1LC_0RA1RF_1RA---",
+  "1RB0RE_1LC0RE_1LA1LD_0LB1LF_1RC1RA_1LB---"
+ ]
+}
