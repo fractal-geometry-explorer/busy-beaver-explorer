@@ -192,12 +192,14 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
 <div class="wrap">
 <header class="hero">
   <p class="crumb"><a href="../index.html">Busy Beaver Explorer</a> / holdouts / 1RB1RA_1LC0RC_---0LD_0LE0RF_1RE0RA_0LF1LB / explained</p>
-  <span class="eyebrow">A 6-state Busy Beaver machine · Status as of 5 December 2026.</span>
+  <span class="eyebrow">A 6-state Busy Beaver machine · Status as of 27 December 2026.</span>
   <h1>Does this machine ever halt?</h1>
   <p class="machine-id">1RB1RA_1LC0RC_---0LD_0LE0RF_1RE0RA_0LF1LB</p>
   <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
-  <div class="col"><p class="lede">Nobody knows. The tape is a few long solid blocks separated by single 0s; at the left end the first block is cut in the ratio 3 : 1 again and again, and at the right end the blocks are merged back into two.</p></div>
+  <div class="col"><p class="lede">This machine almost certainly halts, after about 10<sup>69</sup> steps, but nobody has proved it. The tape is a few long solid blocks separated by single 0s; at the left end the first block is cut in the ratio 3 : 1 again and again, and in the end the blocks are merged into one.</p></div>
   <div class="facts">
+    <div class="fact"><span class="ev c">Computed</span><b>about 10<sup>69</sup> steps</b><span class="small">Here it should halt: all of 1.9 million runs from neighbouring starts stop at one and the same tape.</span></div>
+    <div class="fact"><span class="ev n">native_decide</span><b>200,000 starts</b><span class="small">in a row below that point halt (Lean).</span></div>
     <div class="fact"><span class="ev c">Computed</span><b>3.03&middot;10<sup>21</sup> steps</b><span class="small">No halt in the run-length accelerator (proved cycle jumps, blocks of 2, a back symbol).</span></div>
     <div class="fact"><span class="ev c">Computed</span><b>10<sup>12</sup> steps</b><span class="small">No halt in an exact macro simulator (blocks of 12 cells).</span></div>
     <div class="fact"><span class="ev h">Heuristic</span><b>3 : 1</b><span class="small">The first block is cut again and again, keeping about three quarters each time.</span></div>
@@ -224,7 +226,7 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
     <div><span class="ev h">Heuristic</span> evidence and estimates</div>
     <div><span class="ev o">Open</span> not known</div>
   </div>
-  <nav class="toc" aria-label="Sections"><a href="#machine">The machine</a><a href="#run">Watch it run</a><a href="#glance">The run at a glance</a><a href="#structure">What the machine does</a><a href="#halting">Where a halt would have to come from</a><a href="#next">What to try next</a><a href="#shape">The shape of the run</a><a href="#ledger">What is known</a><a href="#check">Check it</a></nav>
+  <nav class="toc" aria-label="Sections"><a href="#machine">The machine</a><a href="#run">Watch it run</a><a href="#glance">The run at a glance</a><a href="#structure">What the machine does</a><a href="#halting">Where a halt would have to come from</a><a href="#halt69">Where it should halt</a><a href="#shape">The shape of the run</a><a href="#ledger">What is known</a><a href="#check">Check it</a></nav>
 </header>
 <section id="machine">
   <span class="eyebrow">The machine</span>
@@ -314,12 +316,16 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
   <span class="eyebrow">The halting transition</span>
   <h2>Where a halt would have to come from</h2>
 <p>The halting transition is C reading a 0. C is entered from B, reading 0 (<code>1LC</code>) or 1 (<code>0RC</code>). In the first 10<sup>8</sup> steps C was entered 16,645,884 times, every time on a 1, and 16,640,969 times at least 7 cells from the left end. A halt needs B to read a 0 or a 1 and then find a 0 where it lands: <code>0 B&gt;0</code> or <code>B&gt;1 0</code>, which never happened in the first 10<sup>8</sup> steps.</p>
-<p>Whether the cutting and merging ever produce that pattern is open.</p>
+<p>The cutting and merging do produce that pattern, but only for special block lengths: see the next section.</p>
 </section>
-<section id="next">
-  <span class="eyebrow">Next</span>
-  <h2>What to try next</h2>
-<p><b>Next step (5 December 2026).</b> Port the Lean list map of the F10 doubling machines (halts iff the map on block lists from [3, 1] gets stuck) to this 3 : 1 cutting, and check it against the block lists of the run. DeepMind's stack reduction (PR 58, compiled here) is a reduced system proved in Lean in which to state that map. The block-halving machines 1RB1LA_1LC0RA_0LF0LD_1RE1LD_1RE0RB_---0LC and 1RB1RD_1LC0LE_1RA0LB_1RB---_0LF0RC_0RA1LE look like the same mechanism with ratio 1 : 1 and should be screened for equivalence with it.</p>
+<section id="halt69">
+  <span class="eyebrow">A halt in sight</span>
+  <h2>Where it should halt</h2>
+<p>Again and again the tape is one solid block: <code>D&gt; 0 0 1<sup>n</sup></code> and nothing else. Then the block is cut up and merged again, and the next single block is a little longer, by 16 cells on average. The lengths begin 1, 4, 9, 12, 25, 28, 43, 59, 86, 94.</p>
+<p><b>Some lengths halt.</b> When two blocks are left and the right one has 2, 8, 32, 128, &hellip; cells (2 to an odd power), the machine halts, however long the left one is. That is a plain equation for n. A program solves it for all sorts of n at once, and finds 135 halting lengths from 128 up to 2<sup>117</sup>.</p>
+<p><b>Runs merge.</b> Two runs that start with nearly the same length soon come to the same single block and stay together. So to see where the run from blank tape goes, it is enough to start a little below, with many lengths in a row.</p>
+<p>For one of the halting lengths, H = 294,732,277,761,814,256,673,903 (about 2<sup>78</sup>), the merged run goes straight into it: every start from H &minus; 2,000,000 to H &minus; 100,001 ends at H, and there the machine halts. Judging by the growth of the tape, this is after about 10<sup>69</sup> steps.</p>
+<p><b>What is missing for a proof.</b> The run from blank tape must hit this row of lengths. It could miss it only by growing more than 1.9 million cells between two single blocks. In 120 million random tries the largest growth was 332, and each further 25 cells are about 3.7 times rarer. Nobody has a bound that holds for every length, and the run is far too long to follow (it was followed to 2<sup>42</sup>). Lean proves the rest: if no growth reaches 200,000 cells, the machine halts (<code>halts_of_gaps</code>).</p>
 </section>
 <section id="shape">
   <span class="eyebrow">First look</span>
@@ -333,7 +339,7 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
 <section id="ledger">
   <span class="eyebrow">What is known</span>
   <h2>Every result, by what it rests on</h2>
-  <div class="col"><p>Status as of 5 December 2026. The same list as the <a href="proof-status.html">proof-status page</a>, built from the same file.</p></div>
+  <div class="col"><p>Status as of 27 December 2026. The same list as the <a href="proof-status.html">proof-status page</a>, built from the same file.</p></div>
   <div class="lfilter" role="group" aria-label="Filter by evidence level">
     <button type="button" data-f="all" aria-pressed="true">All</button>
     <button type="button" data-f="kernel" aria-pressed="false">Kernel</button>
@@ -356,7 +362,12 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
     <div class="litem" data-level="heuristic"><div><span class="ev h">Heuristic</span><div class="w"><code>tools/c/tmrun.c</code> records</div></div><div><b>Cutting in the ratio 3 : 1</b><p>At the moments the head reaches a new cell on the left, between steps 8.68&middot;10<sup>7</sup> and 8.85&middot;10<sup>7</sup>, the first solid block went 997, 744, 557, 414, 391, 394, the cut-off pieces being 248, 187, 138: each cut keeps about three quarters.</p></div></div>
     <div class="litem" data-level="trusted"><div><span class="ev c">Computed</span><div class="w"><code>c/sstat.c</code></div></div><div><b>The halting state, seen from the run</b><p>In the first 10<sup>8</sup> steps state C was entered 16,645,884 times, always reading a 1 (C0 halts).</p></div></div>
     <div class="litem" data-level="trusted"><div><span class="ev c">Computed</span><div class="w"><code>holdouts/recent-proofs/followup/</code> (sweeps of 3 and 4 December, read for this machine on 5 December 2026)</div></div><div><b>What the December screens found</b><p>The best-mode accelerator (<code>rleaccel_rec.py auto</code>, 120 s, every block size and back width raced) reached 3.9&middot;10<sup>16</sup> steps with no halt and no proved cycle (<code>auto-sweep.tsv</code>). Order splits take the accelerator from 5.1&middot;10<sup>15</sup> to 2.3&middot;10<sup>16</sup> steps (<code>order-splits.tsv</code>). Drain jumps: 1.6&middot;10<sup>16</sup> steps in 30 s (<code>drain-jumps.tsv</code>). No whole-tape translated cycle (<code>globcycle</code>, K = 1, K = 1b2). Quick_Sim's proof system leaves it undecided (stopped at its loop limit after 50,000 loops; <code>iqs-sweep.tsv</code>). The level screen does not pass (no counter with levels at a tape end; <code>holdouts/levgram.json</code>). Closed-language searches (token grammars, one-counter closed languages, weighted FAR) do not close. Random-tape screen: tapes resampled from its own blocks never halt, while uniform random tapes halt 90% of the time (<code>fuzzscreen-sweep.tsv</code>; a signal, not a proof). Reduced systems: DeepMind's Lean files, compiled here, give a stack reduction (PR 58).</p></div></div>
-    <div class="litem" data-level="open"><div><span class="ev o">Open</span></div><div><b>Does it halt from blank tape?</b><p>Not known. <b>Next step (5 December 2026).</b> Port the Lean list map of the F10 doubling machines (halts iff the map on block lists from [3, 1] gets stuck) to this 3 : 1 cutting, and check it against the block lists of the run. DeepMind's stack reduction (PR 58, compiled here) is a reduced system proved in Lean in which to state that map. The block-halving machines 1RB1LA_1LC0RA_0LF0LD_1RE1LD_1RE0RB_---0LC and 1RB1RD_1LC0LE_1RA0LB_1RB---_0LF0RC_0RA1LE look like the same mechanism with ratio 1 : 1 and should be screened for equivalence with it.</p></div></div>
+    <div class="litem" data-level="native"><div><span class="ev n">native_decide</span><div class="w"><code>window_halts</code>, <code>H_halts</code>, <code>lean/Window.lean</code></div></div><div><b>It halts from 200,000 block lengths in a row</b><p>With H = 294,732,277,761,814,256,673,903: from <code>D&gt; 0 0 1^n</code> on blank tape the machine halts for every n with H - 300,000 &lt; n &le; H - 100,000. That it halts from H itself is checked by the kernel alone.</p></div></div>
+    <div class="litem" data-level="kernel"><div><span class="ev k">Kernel</span><div class="w"><code>jump_sound</code>, <code>jump_none</code>, <code>glide</code>, <code>bounce</code>, <code>lean/Window.lean</code></div></div><div><b>The block map with its two loops in one step</b><p>The jumping map used by the fast programs is right on every frame: each jump is a run of the machine, and where it is undefined the machine halts.</p></div></div>
+    <div class="litem" data-level="native"><div><span class="ev n">native_decide</span><div class="w"><code>halts_of_gaps</code>, <code>Gaps</code>, <code>lean/Window.lean</code></div></div><div><b>It halts from blank tape if no gain is huge</b><p>If from every single block of n cells, 94 &le; n &le; H - 300,000, the machine halts or comes to a single block that is longer by less than 200,000 cells, then it halts from blank tape. The condition is not proved.</p></div></div>
+    <div class="litem" data-level="trusted"><div><span class="ev c">Computed</span><div class="w"><code>classes/window.cpp</code>, <code>classes/solve.cpp</code>, <code>classes/rules.py</code></div></div><div><b>1,900,000 starts in a row all stop at the same length</b><p>All starts from H - 2,000,000 up to H - 100,001 lead to H, as one run from H - 99,752 on, with gains of at most 281, and the machine halts from H. A Python program with the rules from Lean confirms the last 416 single blocks.</p></div></div>
+    <div class="litem" data-level="heuristic"><div><span class="ev h">Heuristic</span><div class="w"><code>classes/window.cpp</code> (<code>tail</code>)</div></div><div><b>Gains are small</b><p>For 120 million random lengths near 2<sup>78</sup> the next single block is 15.7 cells longer on average and at most 332. Each further 25 cells are about 3.7 times rarer.</p></div></div>
+    <div class="litem" data-level="open"><div><span class="ev o">Open</span></div><div><b>Does it halt from blank tape?</b><p>Almost certainly yes, but it is not proved. Missing is a bound for the gains: no single block of n cells below H - 300,000 may lead to one that is 200,000 or more cells longer, or never come back to a single block.</p></div></div>
 </section>
 <section id="check">
   <span class="eyebrow">Check it yourself</span>
@@ -366,7 +377,9 @@ holdouts/1RB1RA_1LC0RC_---0LD_0LE0RF_1RE0RA_0LF1LB/lean/check.sh
 python3 holdouts/1RB1RA_1LC0RC_---0LD_0LE0RF_1RE0RA_0LF1LB/py/blockmap.py check 2000000      # the block map against the machine, step by step
 gcc -O2 -o triage tools/c/triage.c &amp;&amp; ./triage 1RB1RA_1LC0RC_---0LD_0LE0RF_1RE0RA_0LF1LB 1000000000
 gcc -O2 -o mrun holdouts/1RB1RA_1LC0RC_---0LD_0LE0RF_1RE0RA_0LF1LB/c/mrun.c &amp;&amp; ./mrun 1RB1RA_1LC0RC_---0LD_0LE0RF_1RE0RA_0LF1LB 12 1000000000000
-g++ -O2 -o rleaccel tools/c/rleaccel.cpp &amp;&amp; timeout 1800 ./rleaccel 1RB1RA_1LC0RC_---0LD_0LE0RF_1RE0RA_0LF1LB 2 1000000000000000 run.ck 300    # 30 minutes</code></pre>
+g++ -O2 -o rleaccel tools/c/rleaccel.cpp &amp;&amp; timeout 1800 ./rleaccel 1RB1RA_1LC0RC_---0LD_0LE0RF_1RE0RA_0LF1LB 2 1000000000000000 run.ck 300    # 30 minutes
+cd holdouts/1RB1RA_1LC0RC_---0LD_0LE0RF_1RE0RA_0LF1LB/classes &amp;&amp; g++ -O2 -DBIG -o window window.cpp &amp;&amp; ./window row 294732277761814256673903 2000000 1900000   # 3 seconds
+g++ -O2 -o solve solve.cpp &amp;&amp; ./solve 27 | sort -u &gt; sizes &amp;&amp; ./window on &lt; sizes   # which halting sizes lie on the run, 1 minute</code></pre>
 </section>
 <footer class="foot">
   <p>Built by <code>tools/pages/build_explainer.py</code> from <code>holdouts/1RB1RA_1LC0RC_---0LD_0LE0RF_1RE0RA_0LF1LB/status.json</code>; edit that file and rebuild rather than editing this page.</p>
