@@ -500,6 +500,28 @@ iff cell `top - 3j` is 0). `inG m T` says `T mod v^m` is a power of `1 + v`, and
 Not proved here: the step from cells to "a lone 1 needs an all-`110` segment at a turn" (the PRE-trip reading of the
 section above; `iso_birth` gives the local half), and anything about how often the depth comes close to the length.
 
+## No halt in 10¹⁴ steps, in Lean (27 December 2026, `lean/FarRun.lean`)
+
+`no_halt_1e14`: the machine makes 10¹⁴ steps from blank tape without halting (`native_decide`, `lean/check_far.sh`, 14 minutes, not part of
+`check.sh`). Before this, Lean had 10¹² (`lean/FastLong.lean`, one trip at a time) and the C run of `c/trips.c` had
+reached 5.2·10¹³.
+
+The program (`lean/FastTrips.lean`, `far_ok`) keeps the tape as one big number and does many round trips at once:
+
+* **One trip** (`nxt`) is `trip` of `Trip.lean` written with about 20 operations on the whole number: `x xor (x + 1)` finds the first `00`,
+  one shift and exclusive-or does the cells before it.
+* **Long stretches are left out** (`cut_run`, `lean/Cut.lean`). Between two walls all 0s lie in one class mod 3, so no trip can turn or meet a
+  lone 1 there. Leave out the middle of such a stretch (a multiple of 3 cells) and keep at least `3B + 3` cells on each side: then `B` trips of the short
+  tape are `B` trips of the full one. The middle itself follows `c[p] == c[p+3]` once for every trip that crosses it, and `2^k` of these are one
+  exclusive-or with the tape shifted by `3·2^k` cells (`it_twice`). The number of crossings is read from the list of turns.
+* **Blocks inside blocks** (`run'`): `128·8^k` trips are 8 times `128·8^(k-1)` trips on the shortened tape, which is shortened again. With about 40 walls, single
+  trips are done on some 30,000 cells instead of millions.
+* **Lone 1s** (`tok`): the few trips that meet one before their turn (all but the early ones near the right end) use the rule up to the lone 1 and the
+  machine's own table behind it.
+
+One round trip takes about 25 to 50 millionths of a second, so the steps grow with the square of the time. The step count is a lower bound (`2 Q + 3` for a trip that turns at
+cell `Q`; the true number is about half as large again). This decides nothing: the odds of a halt were already put at about 10^-240.
+
 ## A planted 10 defect halts about one time in eight (14 December 2026, `c/plant10.c`)
 
 Brainstorm item 14 of 14 December asked whether the danger pattern can be ruled out inside a `10` defect's lifetime by

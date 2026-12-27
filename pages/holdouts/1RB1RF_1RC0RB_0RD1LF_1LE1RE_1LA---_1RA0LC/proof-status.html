@@ -179,11 +179,6 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>blank_runs_native</code>, <code>lean/Blank.lean</code></p>
       </div>
       <div class="card">
-        <h3>No halt in the first 10<sup>12</sup> steps</h3>
-        <p>A run on blocks of 6 cells that takes the block behind the head along and crosses equal blocks in one move. Every move comes from a table that Lean checks, and the theorem that such a run stands for the machine's own steps holds for any machine. Evaluated by compiled code. It says nothing about later steps.</p>
-        <p class="where"><code>tools/lean/far/Runs.lean</code>, <code>tools/lean/TM/CarryRun.lean</code></p>
-      </div>
-      <div class="card">
         <h3>No halt in the first 10<sup>27</sup> steps</h3>
         <p>The run as a program on a short list of numbers, the lengths of the runs of pairs. All inner cycles of a round are made at once. Lean proves that the program follows the machine, and compiled code runs it for 2,113,619,106 frames. The steps are counted from below. It says nothing about later steps.</p>
         <p class="where"><code>no_halt_1e27</code>, <code>lean/LongBound.lean</code>; <code>lean/GoRun.lean</code>, <code>lean/GoProof.lean</code></p>

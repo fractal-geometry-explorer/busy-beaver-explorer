@@ -90,12 +90,6 @@
   },
   {
    "level": "native",
-   "title": "No halt in the first 10<sup>16</sup> steps",
-   "text": "A run on blocks of 12 cells that takes the block behind the head along and crosses equal blocks in one move. Every move comes from a table that Lean checks, and the theorem that such a run stands for the machine's own steps holds for any machine. Evaluated by compiled code. It says nothing about later steps.",
-   "where": "<code>tools/lean/far/Runs.lean</code>, <code>tools/lean/TM/CarryRun.lean</code>"
-  },
-  {
-   "level": "native",
    "title": "No halt in the first 10<sup>23</sup> steps",
    "text": "The automaton, ten digits at a time, runs the counter through the event at sweep 167,887. After it the first 30 digits repeat every 2<sup>30</sup> sweeps, so what they hand on is computed once and replayed 172 times: 184,683,593,728 sweeps after the event, which take at least 3V(V &minus; 1) steps for V sweeps. The programs are proved sound by the kernel and run as compiled code (about five minutes).",
    "where": "<code>no_halt_power</code>, <code>lean/Far.lean</code>; <code>lean/check_far.sh</code>"

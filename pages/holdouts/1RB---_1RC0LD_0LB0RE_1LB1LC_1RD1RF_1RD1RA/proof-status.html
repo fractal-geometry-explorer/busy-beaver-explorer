@@ -167,11 +167,6 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>blank_runs_native</code>, <code>lean/Blank.lean</code></p>
       </div>
       <div class="card">
-        <h3>No halt in the first 10<sup>12</sup> steps</h3>
-        <p>A run on blocks of 6 cells that takes the block behind the head along and crosses equal blocks in one move. Every move comes from a table that Lean checks, and the theorem that such a run stands for the machine's own steps holds for any machine. Evaluated by compiled code. It says nothing about later steps.</p>
-        <p class="where"><code>tools/lean/far/Runs.lean</code>, <code>tools/lean/TM/CarryRun.lean</code></p>
-      </div>
-      <div class="card">
         <h3>No halt in the first 10<sup>20000</sup> steps</h3>
         <p>A run on run-length tapes with counts of any size. Its moves are proved for this machine: whole main loops, all eat and all unwind rounds of a pass at once, five sweeps, and single steps. Evaluated by compiled code in about 10 minutes, separately from the usual check. It says nothing about later steps.</p>
         <p class="where"><code>lean/Long.lean</code>, <code>lean/LongRun.lean</code>, <code>lean/check_far.sh</code></p>
