@@ -54,11 +54,11 @@ Proof. unfold norm. rewrite norm_aux_lp. reflexivity. Qed.
 
 (* drop trailing zero runs: blank tape absorbs them *)
 Definition strip0 (p : PK) : PK :=
-  rev (match rev p with (false, _) :: q => q | q => q end).
+  rev' (match rev' p with (false, _) :: q => q | q => q end).
 Definition canon (p : PK) : PK := strip0 (norm p).
 Lemma strip0_tp p : tp (strip0 p) (const S0) = tp p (const S0).
 Proof.
-  unfold strip0. remember (rev p) as q eqn:Eq.
+  unfold strip0, rev'. rewrite <- !rev_alt. remember (rev p) as q eqn:Eq.
   assert (Hp : p = rev q) by (subst q; symmetry; apply rev_involutive). rewrite Hp. clear Hp Eq p.
   destruct q as [|[[|] k] q]; try reflexivity.
   cbn [rev]. rewrite tp_app. f_equal. unfold tp.

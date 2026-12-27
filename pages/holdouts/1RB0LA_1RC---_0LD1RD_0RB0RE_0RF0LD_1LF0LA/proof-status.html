@@ -126,8 +126,8 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>blank_runs_kernel</code>, <code>lean/Blank.lean</code></p>
       </div>
       <div class="card">
-        <h3>No halt in the first 400 rounds: more than 10<sup>1516</sup> steps (Coq)</h3>
-        <p>Each round is checked by computation against <code>Round.round</code>: a certificate lists the steps of the round, a verified checker tests every side condition and computes the next packet, and its soundness is proved once. Coq checks 400 rounds from blank tape and proves that the machine reaches, without halting, a restart whose packet spans more than 10<sup>1516</sup> cells, so it runs more than 10<sup>1516</sup> steps without halting.</p>
+        <h3>No halt in the first 1,500 rounds: more than 10<sup>5653</sup> steps (Coq)</h3>
+        <p>Each round is checked by computation against <code>Round.round</code>: a certificate lists the steps of the round, a verified checker tests every side condition and computes the next packet, and its soundness is proved once. Coq checks 1,500 rounds from blank tape and proves that the machine reaches, without halting, a restart whose packet spans more than 10<sup>5653</sup> cells, so it runs more than 10<sup>5653</sup> steps without halting.</p>
         <p class="where"><code>busycoq/parametric/Chain.v</code>, <code>busycoq/parametric/emit_chain.py</code>, <code>busycoq/parametric/check_chain.sh</code></p>
       </div>
       <div class="card">
