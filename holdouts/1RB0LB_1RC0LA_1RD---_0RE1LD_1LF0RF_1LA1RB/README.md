@@ -102,6 +102,25 @@ arrive during one of these rare, short pair episodes, and their rate falls (86 i
 the next 32 million). This is a measurement, not a bound: a proof still has to control the spacings the glider gun
 produces.
 
+**Where new gliders start** (`py/births.py 35e6`, same run). There were 112 births. 92 came from odd returns made by
+the right end in state `1^12`, one glider each (in the first 231 returns, while the tape was short, a few of them
+only 4 to 23 returns apart). The other 20 came in 10 *double births* at merged pairs near the left
+end (`1^12 0000 1^4 00` turning the head): a second odd return follows 4, 18 or 23 returns after the first. After 4
+returns the gaps are unchanged; after 18 or 23 returns the two new gliders stand 8 or 11 words apart, and they merge
+within about 20 returns (a close pair at gap 6, then one glider). So after the start-up the only births that start
+gliders close together are double births, and they start two, never three. Since return 35,000:
+
+- every other birth started its glider at least 532 words behind the glider ahead of it (at least 935 returns after
+  the previous birth, while that glider moves about 0.37 words a return);
+- in the double births that made a close pair (returns 678,374, 3,411,203 and 7,834,375), the glider ahead was
+  4,740, 547,288 and 645,819 words away.
+
+A triple therefore needs a third glider within a few words of a double birth, i.e. a birth within a few dozen returns
+of the previous one, or of two slow gliders far out while they merge. Neither happened after return 35,000: births
+get rarer as the right end grows (the intervals between them grow from thousands to millions of returns), so
+the gaps they leave grow too. To make this a proof, one would show that the right end makes odd returns ever more
+rarely, which is the counter at the slow end, and that pairs far out merge before a third glider can arrive.
+
 ## What is established
 
 | level | claim | where |
