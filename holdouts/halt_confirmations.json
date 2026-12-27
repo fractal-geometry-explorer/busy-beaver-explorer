@@ -178,7 +178,7 @@
   "1RB1RF_1LC0LA_---0LD_1LE1RB_0RA0LB_1RE0RE": {
    "kind": "exact-run",
    "ran": "here",
-   "text": "The phase rule on lists of numbers, proved in Lean for all lengths from the machine's table, iterated exactly from blank tape to the halt in the phase after phase 3,249,997; both ends checked by a second program and by the token rules.",
+   "text": "The phase rule on lists of numbers, proved in Lean for all lengths from the machine's table, iterated exactly from blank tape to the halt in the phase after phase 3,249,997; a second full run by a program proved in Coq and extracted to OCaml reaches the same halt.",
    "where": [
     "holdouts/1RB1RF_1LC0LA_---0LD_1LE1RB_0RA0LB_1RE0RE/lean/PhaseTok.lean",
     "holdouts/1RB1RF_1LC0LA_---0LD_1LE1RB_0RA0LB_1RE0RE/lean/PhaseTM.lean",

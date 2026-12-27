@@ -109,8 +109,21 @@ Every step of the run follows the machine, by theorems for all lengths (Lean, ke
 | 3,249,990 to 3,249,997 | same list, 128,582 words |
 | the next phase | HALT |
 
-What is trusted: the C++ engine (one full run, a replay of its last 22,158 phases, checksums, the comparisons above) and Python's integers. There is
-no Lean theorem that says the machine halts; it would need the 3.25 million phases inside Lean. A second full run by a separate program has not been made.
+## A second full run, by a program proved in Coq
+
+On the busycoq fork, branch [`halt-1RB1RF-list-map`](https://github.com/fractal-geometry-explorer/busycoq/tree/halt-1RB1RF-list-map/verify), the token rules, the phase rule and a program that does up to
+24 phases at once are proved in Coq from the machine's table (`Run_1RB1RF_1LC0LA.v`, `Run_1RB1RF_1LC0LA_Phases.v`). The theorem `halts_of_rounds`, without axioms, says: if
+the program answers HALT, the machine halts from blank tape. Extracted to OCaml, it ran from blank tape for 23 hours on 4 cores (26 and 27 December 2026)
+and answered **HALT in the phase after phase 3,249,997**. Its list was the engine's at all ten phases compared: 300, 1,000, 3,000, 9,000, 20,000, 100,000, 400,000,
+3,227,832, 3,249,990 and 3,249,997. It was resumed from saved states between two-hour parts (long job `1RB1RF_1LC0LA_---0LD_1LE1RB_0RA0LB_1RE0RE-coq-extracted-run`).
+
+It uses three functions written by hand in place of the extracted ones: the sums of big numbers (C, compared with the Coq definition on about 44,000 random rows), and
+two that keep their last result.
+
+## What is trusted
+
+For the first run the C++ engine and its checks above. For the second the extraction, OCaml, Zarith and GMP, and the three functions. There is no Lean or Coq theorem that says the machine
+halts; it would need the 3.25 million phases inside the proof checker.
 
 ## Files
 

@@ -42,8 +42,8 @@ cycle) reaches **9·10^11 steps** without a halt (`py/cycles_run.py`).
 It does happen, very much later. The large-scale map is a rule on a list of numbers, [`phase/README.md`](phase/README.md). It is Collatz-like
 (the first number times 4/3 minus the second, with the case chosen by its residue mod 3), and it is proved in Lean for all lengths, from the machine's table
 (`lean/PhaseTok.lean`, `lean/PhaseTM.lean`). **An exact run by this rule halts in the phase after phase 3,249,997**, near 10^791,000 steps
-([details](phase/README.md#the-halt), [why this decides the machine](phase/README.md#why-this-decides-the-machine)). The run is a trusted computation, made once in full
-and checked at both ends by separate programs; there is no Lean theorem that the machine halts.
+([details](phase/README.md#the-halt), [why this decides the machine](phase/README.md#why-this-decides-the-machine)). The run is a trusted computation, made twice in full
+by separate programs, the second one proved in Coq and extracted; there is no Lean or Coq theorem that the machine halts.
 
 ## Independent check on the machine itself (25 December 2026)
 
@@ -62,7 +62,7 @@ Made without the phase map of [`phase/README.md`](phase/README.md), from run-len
 
 ## For later
 
-A second full run by a separately written program would strengthen the result. A formal proof of the halt would need the 3.25 million phases inside a proof checker.
+A formal proof of the halt would need the 3.25 million phases inside a proof checker.
 
 ## Files
 
