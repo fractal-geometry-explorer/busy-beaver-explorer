@@ -457,6 +457,23 @@ gcc -O2 -o /tmp/macro holdouts/1RB1RE_1LC0RA_---1LD_1LA0LF_0LB0LC_1RB0LB/c/macro
 python3 holdouts/1RB1RE_1LC0RA_---1LD_1LA0LF_0LB0LC_1RB0LB/py/estep.py /tmp/macro /tmp/arrivals.txt   # 2 s
 ```
 
+## Arrivals in state E on pieces: one formula (27 December 2026)
+
+`py/emodel.py` gives the step from any arrival in state E to the next arrival as a map on pieces, built from the two bulk sweeps of `py/pairmap.py`. Let ps be the pieces before the ending `1^a 00 (10)^j 1`. A *stopper* here is a piece with x = 0 mod 4 other than (4, 1), or a (4, 1) followed by another (4, 1).
+
+1. If a = 1 mod 4, s = len(ps). Otherwise s is the index of the last stopper, and P = ps[s - 1] is the piece just before it.
+2. A defect starts at the ending and walks left over ps[s:]. Each piece (x, y) becomes (x + 2, y - 1). A (4, 1) is merged into the piece on its left, as (+4, +2). The ending becomes (a + 1, j).
+3. The leftward sweep writes these pieces as runs of ones (`left_sweep`). The rightward sweep (`right_sweep`, started with (1, 1)) reads them back as pieces o[0], o[1], and so on.
+4. The new tape is ps[:s - 1], then P + o[0] - (0, 1), then o[1:-2]. If the last piece built, o[-2] = (x, y), has x even, the new arrival is B (x - 1, y + 2). If x is odd, it is E (x + 2, y + 1).
+
+This covers both kinds of ending: for a = 1 mod 4 it gives the table of the section above. On 80,000 random lists of pieces of I0 behind (8, 3) (12, 5), with every ending in state E of the run, it agrees with `c/macro.c` every time. On 1,500 real arrivals in state E, iterated until the arrival in state B, it agrees along the whole chain in 1,481 cases. The other 19 have a (2, 1) between the stopper and the ending, written earlier in the same turn. In those, the rightward sweep meets a piece with k = 0 and starts a second turn inside (`turn_k0`), which the formula does not cover.
+
+So, on pieces of I0, a turn is now a map on lists that uses only the bulk sweeps, the shift of step 2 and the rule for the new ending. What remains for a proof is (i) to prove the formula as rules on pieces, as the Lean rules `odd_3`, `odd_3_k1` and `arrive_B_*` already do for its parts, (ii) to cover the (2, 1) case, and (iii) to run the closure over arrivals with the pieces in front cut down to classes. Step 3 reads x only through x mod 4 and run lengths mod 3, so those classes are x mod 24 and y mod 3, kept exact below a bound.
+
+```sh
+python3 holdouts/1RB1RE_1LC0RA_---1LD_1LA0LF_0LB0LC_1RB0LB/py/emodel.py /tmp/macro /tmp/arrivals.txt 40000 4   # 5 s
+```
+
 ## First look
 
 Growth class **sqrt/sqrt** (left: sqrt, exponent 0.501; right: sqrt,

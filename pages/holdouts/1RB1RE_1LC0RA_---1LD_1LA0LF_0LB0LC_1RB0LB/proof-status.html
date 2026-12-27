@@ -263,6 +263,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>Every turn in the run is a chain of 1 to 6 arrivals ending with one in state B. For each of the 27 endings in state E with a = 1 mod 4 that occur, the step to the next arrival leaves everything before the last piece alone, turns the last piece (x, y) into (x + 4, y + 1) and writes fixed pieces and a fixed new ending, on all 112 tapes tested. The 31 endings in state E with a = 3 mod 4 reach back over several pieces and are not of this form.</p>
         <p class="where"><code>c/macro.c</code>, <code>py/estep.py</code> in <code>holdouts/1RB1RE_1LC0RA_---1LD_1LA0LF_0LB0LC_1RB0LB/</code></p>
       </div>
+      <div class="card">
+        <h3>Arrivals in state E as a map on pieces</h3>
+        <p>The step from an arrival in state E to the next arrival is: find the last stopper, shift every piece after it by (+2, &minus;1) (a (4, 1) merges into its left neighbour), apply the bulk left and right sweeps of <code>py/pairmap.py</code>, add the first piece built to the piece before the stopper, and read the new ending off the last piece built. It agrees with the machine on 80,000 of 80,000 random lists of I0 pieces and along 1,481 of 1,500 real chains of arrivals. The 19 others have a (2, 1) written earlier in the same turn.</p>
+        <p class="where"><code>py/emodel.py</code> in <code>holdouts/1RB1RE_1LC0RA_---1LD_1LA0LF_0LB0LC_1RB0LB/</code></p>
+      </div>
     </div>
     <h3><span class="tag t-open">open</span> Open</h3>
     <div class="cards">
