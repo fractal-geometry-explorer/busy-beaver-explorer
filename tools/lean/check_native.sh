@@ -55,6 +55,7 @@ if (cd "$DIR" && grep -q "^import TM.Hybrid" $MODS); then cc "$HERE" TM/Hybrid.l
 if (cd "$DIR" && grep -q "^import TM.PowSieve" $MODS); then cc "$HERE" TM/PowSieve.lean TM_PowSieve; fi
 if (cd "$DIR" && grep -q "^import TM.CarryRun" $MODS); then cc "$HERE" TM/CarryRun.lean TM_CarryRun; fi
 if (cd "$DIR" && grep -q "^import TM.Tiling" $MODS); then cc "$HERE" TM/Tiling.lean TM_Tiling; fi
+if (cd "$DIR" && grep -q "^import TM.DigitWord" $MODS); then cc "$HERE" TM/DigitWord.lean TM_DigitWord; fi
 if (cd "$DIR" && grep -q "^import TM.CarryWave" $MODS); then cc "$HERE" TM/CarryWave.lean TM_CarryWave; fi
 if (cd "$DIR" && grep -q "^import TM.WallBlocks" $MODS); then cc "$HERE" TM/WallBlocks.lean TM_WallBlocks; fi
 if (cd "$DIR" && grep -q "^import TM.SameTable" $MODS); then cc "$HERE" TM/SameTable.lean TM_SameTable; fi

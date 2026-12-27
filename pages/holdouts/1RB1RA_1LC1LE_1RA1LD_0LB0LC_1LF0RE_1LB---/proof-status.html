@@ -84,12 +84,12 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.</p>
     <p>Its run is two binary counters sharing one head. At a tick the head adds one to a long counter <code>W</code> on the right (digits <code>1111</code> and <code>1010</code>) and then to a short counter <code>L</code> on the left (digits <code>0001</code> and <code>0000</code>); when <code>L</code> is full it gains a digit, so its period doubles, and <code>W</code> gains 2<sup>j&minus;1</sup> per period. When <code>W</code> itself runs out of digits the tape is rebuilt (a restructure) and a longer epoch starts.</p>
-    <p class="asof">Status as of 25 December 2026.</p>
+    <p class="asof">Status as of 27 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
-      <p><b>The question is open.</b> Lean proves no halt in the first 10<sup>7</sup> steps (<code>native_decide</code>); the C simulator finds no halt in the first 10<sup>11</sup> steps, and an exact accelerated simulator (checked against direct simulation to 1.58&middot;10<sup>11</sup>) runs to 3.36&middot;10<sup>23</sup> steps without a halt. Lean (kernel): it halts exactly when the phase map of this table, shared by four holdouts, reaches a halt from state D. A later run on an exact machine of two lists goes past step 10<sup>346</sup> without a halt.</p>
+      <p><b>The question is open.</b> Lean proves that it does not halt in the first 2<sup>258,047</sup> steps (more than 10<sup>77,679</sup>), with compiled code. Lean proves no halt in the first 10<sup>7</sup> steps (<code>native_decide</code>); the C simulator finds no halt in the first 10<sup>11</sup> steps, and an exact accelerated simulator (checked against direct simulation to 1.58&middot;10<sup>11</sup>) runs to 3.36&middot;10<sup>23</sup> steps without a halt. Lean (kernel): it halts exactly when the phase map of this table, shared by four holdouts, reaches a halt from state D. A later run on an exact machine of two lists goes past step 10<sup>346</sup> without a halt.</p>
       <p><b>What it does.</b> Two binary counters on one tick (decoded 9 December 2026). Lean (kernel) proves one tick for any counter values with room, the overflow tick, and the macro step <code>period</code>: from one overflow to the next, <code>L</code> gains a digit and <code>W</code> gains exactly 2<sup>j&minus;1</sup>. The earlier &ldquo;change sweeping through the word&rdquo; is the highest digit of <code>W</code> a carry reaches.</p>
       <p><b>Why it is hard.</b> The restructure that follows an overflow of <code>W</code> (at steps 1,354,998, 1.509&middot;10<sup>11</sup>, 1.944&middot;10<sup>15</sup>, 3.362&middot;10<sup>23</sup>) is not decoded: it rebuilds the tape with nested inner counters. A halt needs the head in B on a 1 with <code>1 0</code> on its left; no tick can make it, and in the first 1.6·10<sup>11</sup> steps the head was never even in B on a 1 with a 0 on its left.</p>
     </div>
@@ -129,6 +129,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>blank_runs_kernel</code>, <code>lean/Blank.lean</code></p>
       </div>
       <div class="card">
+        <h3>No halt in the first 2<sup>65</sup> steps</h3>
+        <p>The same program, evaluated by Lean's kernel alone.</p>
+        <p class="where"><code>kernel_D</code>, <code>holdouts/1RB---_1RC1RF_1LD1RE_1LB1LD_0RB0RC_1RA0LF/lean/Runs.lean</code></p>
+      </div>
+      <div class="card">
         <h3>One tick of the two counters</h3>
         <p>At a tick start the head is in state A on a 1 (<code>W0</code>); on its left <code>000111</code> and the digits of <code>L</code> (<code>0001</code> = 1, <code>0000</code> = 0, least significant nearest), on its right the digits of <code>W</code> (<code>1111</code> = 1, <code>1010</code> = 0, least significant first) and obstacles <code>&lt;&gt;</code> = <code>10111110</code>. For every <code>L</code> with a zero digit and every <code>W</code> whose carry meets a zero digit, the machine reaches the next tick start with <code>L + 1</code> and <code>W + 1</code> in exactly 42 + 18&middot;(carry length in L) + 8&middot;(carry length in W) + 34&middot;(obstacles crossed) steps. When <code>L</code> is all ones (j &minus; 1 digits, then <code>11</code> and blank tape) the tick ends with j zero digits instead, in 42 + 18j + &hellip; steps, passing the configuration <code>C&gt;0 1 0 1^(4j+1) 0 W</code>.</p>
         <p class="where"><code>w_inc</code>, <code>l_inc_succ</code>, <code>tick</code>, <code>tick_overflow</code>, <code>lean/Macro.lean</code>; segments found by <code>py/segments.py</code></p>
@@ -147,14 +152,14 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
     <div class="cards">
       <div class="card">
+        <h3>No halt in the first 2<sup>258,047</sup> steps (more than 10<sup>77,679</sup>)</h3>
+        <p>A program that does whole counts at once, with compiled code (80 seconds and 5 GB for the four machines with this table). The tape is read as gaps on one side of the head and blocks of 1s on the other. A block of 4d + 1 ones is a digit d, and one trip of the head over a word of digits applies a fixed map to it, so 2<sup>d</sup> trips over one digit are 2<sup>c</sup> trips over the word behind the next. When the word stops answering, the trips made so far are written as gaps, one for each binary digit 1. The map, the jumps and the program are proved in the kernel; the evaluation uses <code>native_decide</code>.</p>
+        <p class="where"><code>runs_D</code>, <code>holdouts/1RB---_1RC1RF_1LD1RE_1LB1LD_0RB0RC_1RA0LF/lean/LongRun.lean</code>, <code>holdouts/1RB---_1RC1RF_1LD1RE_1LB1LD_0RB0RC_1RA0LF/lean/check_long.sh</code>; <code>holdouts/1RB---_1RC1RF_1LD1RE_1LB1LD_0RB0RC_1RA0LF/lean/Digits.lean</code>; <code>ask_ok</code>, <code>tools/lean/TM/DigitWord.lean</code></p>
+      </div>
+      <div class="card">
         <h3>No halt in the first 10<sup>7</sup> steps</h3>
         <p>The same run, evaluated by compiled code.</p>
         <p class="where"><code>blank_runs_native</code>, <code>lean/Blank.lean</code></p>
-      </div>
-      <div class="card">
-        <h3>No halt in the first 10<sup>392</sup> steps</h3>
-        <p>A run that remembers what the head does in each part of the tape it has met before. The tape is a tree of blocks of 8 cells, so counters inside counters are crossed one digit at a time. Every remembered run carries its proof, and the theorem holds for any machine. Evaluated by compiled code. It says nothing about later steps.</p>
-        <p class="where"><code>tools/lean/far/Runs.lean</code>, <code>tools/lean/TM/Memo.lean</code></p>
       </div>
     </div>
     <h3><span class="tag t-comp">trusted</span> Computed, not proved</h3>
@@ -240,6 +245,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <h2 id="h-check">Check it yourself</h2>
     <pre><code>. /etc/profile.d/lean.sh      # after scripts/setup-lean.sh
 holdouts/1RB1RA_1LC1LE_1RA1LD_0LB0LC_1LF0RE_1LB---/lean/check.sh
+holdouts/1RB---_1RC1RF_1LD1RE_1LB1LD_0RB0RC_1RA0LF/lean/check_long.sh     # the long runs of the four machines with compiled code (2 minutes, 5 GB)
 python3 holdouts/1RB1RA_1LC1LE_1RA1LD_0LB0LC_1LF0RE_1LB---/py/segments.py
 python3 holdouts/1RB1RA_1LC1LE_1RA1LD_0LB0LC_1LF0RE_1LB---/py/accel.py 1.6e11 1e6 /tmp/dump.txt /tmp/acc.txt
 gcc -O3 -o near holdouts/1RB1RA_1LC1LE_1RA1LD_0LB0LC_1LF0RE_1LB---/c/near.c &amp;&amp; ./near 160000000000

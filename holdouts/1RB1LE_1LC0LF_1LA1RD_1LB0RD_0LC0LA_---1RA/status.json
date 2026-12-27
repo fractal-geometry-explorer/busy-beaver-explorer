@@ -13,7 +13,7 @@
  ],
  "asof": "Status as of 27 December 2026.",
  "verdict": [
-  "<b>The question is open.</b> The exact halting condition is proved in Lean, with a token model that covers every case. No halt in the first 2<sup>83</sup> steps by the kernel alone, and in the first 2<sup>44,592</sup> with <code>native_decide</code>.",
+  "<b>The question is open.</b> The exact halting condition is proved in Lean, with a token model that covers every case. No halt in the first 2<sup>83</sup> steps by the kernel alone, and in the first 2<sup>817,512</sup> with <code>native_decide</code>.",
   "<b>Where a halt would come from.</b> State E meets a gap of exactly one 0 with another 0 behind the next 1. The digits of the counter forbid this. The odd block made each time the right end is used up does no harm by itself, which is now proved: a halt needs an irregular list of gaps at such a time, later than step 2<sup>83</sup>.",
   "<b>What a proof needs.</b> A measured law says when the odd block disappears in time: always, unless a small number m at the right end has counted down to 1. The law holds only for lists with a long right end, and it is not proved. Half of it is: once the tape holds only digits right of the head and no nonzero gap left of it, the next list is regular. What is missing is that such a moment is always reached. After m = 1 the list is irregular, and short lists exist that halt then, but with the right end of the real run none of 935,523 random visits halted. A long right end alone is not enough, which is proved: a list with the right end of the real run and a heavy run of gaps further left leads to an irregular one. The real run has stayed far from that shape."
  ],
@@ -57,9 +57,9 @@
   },
   {
    "level": "native",
-   "title": "No halt in the first 2<sup>44,592</sup> steps (more than 10<sup>13,423</sup>)",
-   "text": "A faster simulator with compiled code (5 minutes). A digit crosses a whole stretch of gaps at once, because the trips it asks of the word behind it add up to one number. When the word can make only part of them, that part is made at once and leaves one gap for each binary digit 1. The simulator is proved in the kernel; the evaluation uses <code>native_decide</code>.",
-   "where": "<code>runs_far</code>, <code>lean/LongRun.lean</code>, <code>lean/check_long.sh</code>; <code>eat_sound</code>, <code>desc_sound</code>, <code>runs_of_reaches2</code>, <code>lean/Runs.lean</code>",
+   "title": "No halt in the first 2<sup>817,512</sup> steps (more than 10<sup>246,095</sup>)",
+   "text": "A program that does whole counts at once, with compiled code (1 minute, 5 GB). A digit crosses a whole stretch of gaps at once, because the trips it asks of the word behind it add up to one number. When the word can make only part of them, that part is made at once and leaves one gap for each binary digit 1. The program is proved in the kernel and shared with four machines of another table; the evaluation uses <code>native_decide</code>.",
+   "where": "<code>runs_far</code>, <code>lean/LongRun.lean</code>, <code>lean/check_long.sh</code>; <code>lean/Runs.lean</code>; <code>ask_ok</code>, <code>tools/lean/TM/DigitWord.lean</code>",
    "hand": true
   },
   {
@@ -216,7 +216,7 @@
  "check": [
   ". /etc/profile.d/lean.sh      # after scripts/setup-lean.sh",
   "holdouts/1RB1LE_1LC0LF_1LA1RD_1LB0RD_0LC0LA_---1RA/lean/check.sh",
-  "holdouts/1RB1LE_1LC0LF_1LA1RD_1LB0RD_0LC0LA_---1RA/lean/check_long.sh     # the long run with compiled code (5 minutes, 1 GB)",
+  "holdouts/1RB1LE_1LC0LF_1LA1RD_1LB0RD_0LC0LA_---1RA/lean/check_long.sh     # the long run with compiled code (1 minute, 5 GB)",
   "gcc -O2 -o triage tools/c/triage.c && ./triage 1RB1LE_1LC0LF_1LA1RD_1LB0RD_0LC0LA_---1RA 1000000000"
  ],
  "explainer": {
@@ -224,8 +224,8 @@
   "facts": [
    {
     "level": "native",
-    "value": "2<sup>44,592</sup> steps",
-    "text": "No halt, proved in Lean with compiled code: a faster simulator that crosses whole stretches of gaps at once."
+    "value": "2<sup>817,512</sup> steps",
+    "text": "No halt, proved in Lean with compiled code: a program that does whole counts of the word at once."
    },
    {
     "level": "kernel",
@@ -377,6 +377,6 @@
   ]
  },
  "family": "binary counter with epochs",
- "summary": "A binary counter in epochs with a complete token model proved in Lean: it halts exactly when state E meets a gap 1 with a gap of at least 1 behind it. Digits 1^(4d+1) merge in 2^d trips, which gives exponential jumps. No halt in 2^83 steps (kernel), 2^455 (native), 2^25036 (C++). Lean (native_decide): no halt in 2^44592 steps.",
+ "summary": "A binary counter in epochs with a complete token model proved in Lean: it halts exactly when state E meets a gap 1 with a gap of at least 1 behind it. Digits 1^(4d+1) merge in 2^d trips, which gives exponential jumps. No halt in 2^83 steps (kernel), 2^455 (native), 2^25036 (C++). Lean (native_decide): no halt in 2^817512 steps.",
  "decision": "open"
 }

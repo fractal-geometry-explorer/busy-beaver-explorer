@@ -54,6 +54,7 @@ Derive round and rebuild rules on block lists with the `c/blk.c` of 1RB1RA_1RC1L
 ```sh
 . /etc/profile.d/lean.sh      # after scripts/setup-lean.sh
 holdouts/1RB1RE_1LC1RD_1LA1LC_0RA0RB_1RF0LE_1RA---/lean/check.sh
+holdouts/1RB---_1RC1RF_1LD1RE_1LB1LD_0RB0RC_1RA0LF/lean/check_long.sh     # the long runs of the four machines with compiled code (2 minutes, 5 GB)
 gcc -O2 -o tmrun tools/c/tmrun.c && ./tmrun 1RB1RE_1LC1RD_1LA1LC_0RA0RB_1RF0LE_1RA--- 30000000000 at B R 100000
 gcc -O2 -o triage tools/c/triage.c && ./triage 1RB1RE_1LC1RD_1LA1LC_0RA0RB_1RF0LE_1RA--- 1000000000
 ```
@@ -79,6 +80,13 @@ The words of the clock lie in the small language L1 (runs of 1s of length 1 or 2
 
 Check: the map's tick starts, computed by `R02-clock-word/py/cwmodel.py`, all occur in order in the plain run: 48 map steps in the first 6·10^6 steps (`R02-clock-word/py/orbitcheck.py`). The map runs past 10^142 steps (1,304 map steps, 15 failed ticks) without a halt.
 Whether the orbit reaches `halt` is open.
+
+## A long proved run (27 December 2026)
+
+**No halt in the first 2^258,047 steps** (more than 10^77,679), proved in Lean with `native_decide` (`runs_B`,
+[`lean/LongRun.lean`](../1RB---_1RC1RF_1LD1RE_1LB1LD_0RB0RC_1RA0LF/lean/LongRun.lean) of `1RB---_1RC1RF_1LD1RE_1LB1LD_0RB0RC_1RA0LF`). The run is that of the shared table from state B of its mirror
+image, carried over to this machine. A digit of the word asks for 2^c trips of the head at once, and the program behind this is proved in the
+kernel. The method is explained in the [README](../1RB---_1RC1RF_1LD1RE_1LB1LD_0RB0RC_1RA0LF/README.md) of that machine. The question stays open.
 
 <!-- related machines: written by holdouts/related.py -->
 

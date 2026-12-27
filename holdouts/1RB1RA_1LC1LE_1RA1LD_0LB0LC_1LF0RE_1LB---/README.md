@@ -144,6 +144,7 @@ restructure halts. Beyond the checked range the accelerated run is computed but 
 
 ```sh
 . /etc/profile.d/lean.sh && holdouts/1RB1RA_1LC1LE_1RA1LD_0LB0LC_1LF0RE_1LB---/lean/check.sh
+holdouts/1RB---_1RC1RF_1LD1RE_1LB1LD_0RB0RC_1RA0LF/lean/check_long.sh     # the long runs of the four machines with compiled code (2 minutes, 5 GB)
 python3 holdouts/1RB1RA_1LC1LE_1RA1LD_0LB0LC_1LF0RE_1LB---/py/segments.py
 python3 holdouts/1RB1RA_1LC1LE_1RA1LD_0LB0LC_1LF0RE_1LB---/py/accel.py 1.6e11 1e6 /tmp/dump.txt /tmp/acc.txt
 gcc -O3 -o snaps holdouts/1RB1RA_1LC1LE_1RA1LD_0LB0LC_1LF0RE_1LB---/c/snaps.c && ./snaps $(awk '{print $2}' /tmp/acc.txt | head -40)
@@ -167,6 +168,13 @@ The two counters of this page are the clock seen from outside: the left counter 
 
 Check: the map's tick starts, computed by `R02-clock-word/py/cwmodel.py`, all occur in order in the plain run: 65 map steps in the first 6·10^6 steps (`R02-clock-word/py/orbitcheck.py`). The accelerated simulator agrees with `tools/c/tmrun.c` at all 66 visits of the clock end in 2·10^9 steps, and the map runs past 10^38 steps (522 map steps, 11 failed ticks) without a halt.
 Whether the orbit reaches `halt` is open.
+
+## A long proved run (27 December 2026)
+
+**No halt in the first 2^258,047 steps** (more than 10^77,679), proved in Lean with `native_decide` (`runs_D`,
+[`lean/LongRun.lean`](../1RB---_1RC1RF_1LD1RE_1LB1LD_0RB0RC_1RA0LF/lean/LongRun.lean) of `1RB---_1RC1RF_1LD1RE_1LB1LD_0RB0RC_1RA0LF`). The run is that of the shared table from state D of its mirror
+image, carried over to this machine. A digit of the word asks for 2^c trips of the head at once, and the program behind this is proved in the
+kernel. The method is explained in the [README](../1RB---_1RC1RF_1LD1RE_1LB1LD_0RB0RC_1RA0LF/README.md) of that machine. The question stays open.
 
 <!-- related machines: written by holdouts/related.py -->
 

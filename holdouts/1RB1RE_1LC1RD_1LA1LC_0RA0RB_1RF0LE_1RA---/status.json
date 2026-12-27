@@ -10,9 +10,9 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 25 December 2026.",
+ "asof": "Status as of 27 December 2026.",
  "verdict": [
-  "<b>The question is open.</b> Same table as 1RB---_1RC1RF_1LD1RE_1LB1LD_0RB0RC_1RA0LF (renamed): a clock at the right end, block +4 per tick, 2^k trips of one word map P per tick (Lean, every k); exact accelerated run past 1.27·10<sup>139</sup> steps, no halt. A halt can only come at a phase end. Lean (kernel): it halts exactly when the phase map of this table, shared by four holdouts, reaches a halt from state B. A later run on an exact machine of two lists goes past step 10<sup>278</sup> without a halt."
+  "<b>The question is open.</b> Lean proves that it does not halt in the first 2<sup>258,047</sup> steps (more than 10<sup>77,679</sup>), with compiled code. Same table as 1RB---_1RC1RF_1LD1RE_1LB1LD_0RB0RC_1RA0LF (renamed): a clock at the right end, block +4 per tick, 2^k trips of one word map P per tick (Lean, every k); exact accelerated run past 1.27·10<sup>139</sup> steps, no halt. A halt can only come at a phase end. Lean (kernel): it halts exactly when the phase map of this table, shared by four holdouts, reaches a halt from state B. A later run on an exact machine of two lists goes past step 10<sup>278</sup> without a halt."
  ],
  "halting_odds": {
   "asof": "25 December 2026",
@@ -42,15 +42,23 @@
   },
   {
    "level": "native",
-   "title": "No halt in the first 10<sup>7</sup> steps",
-   "text": "The same run, evaluated by compiled code.",
-   "where": "<code>blank_runs_native</code>, <code>lean/Blank.lean</code>"
+   "title": "No halt in the first 2<sup>258,047</sup> steps (more than 10<sup>77,679</sup>)",
+   "text": "A program that does whole counts at once, with compiled code (80 seconds and 5 GB for the four machines with this table). The tape is read as gaps on one side of the head and blocks of 1s on the other. A block of 4d + 1 ones is a digit d, and one trip of the head over a word of digits applies a fixed map to it, so 2<sup>d</sup> trips over one digit are 2<sup>c</sup> trips over the word behind the next. When the word stops answering, the trips made so far are written as gaps, one for each binary digit 1. The map, the jumps and the program are proved in the kernel; the evaluation uses <code>native_decide</code>.",
+   "where": "<code>runs_B</code>, <code>holdouts/1RB---_1RC1RF_1LD1RE_1LB1LD_0RB0RC_1RA0LF/lean/LongRun.lean</code>, <code>holdouts/1RB---_1RC1RF_1LD1RE_1LB1LD_0RB0RC_1RA0LF/lean/check_long.sh</code>; <code>holdouts/1RB---_1RC1RF_1LD1RE_1LB1LD_0RB0RC_1RA0LF/lean/Digits.lean</code>; <code>ask_ok</code>, <code>tools/lean/TM/DigitWord.lean</code>",
+   "hand": true
+  },
+  {
+   "level": "kernel",
+   "title": "No halt in the first 2<sup>65</sup> steps",
+   "text": "The same program, evaluated by Lean's kernel alone.",
+   "where": "<code>kernel_B</code>, <code>holdouts/1RB---_1RC1RF_1LD1RE_1LB1LD_0RB0RC_1RA0LF/lean/Runs.lean</code>",
+   "hand": true
   },
   {
    "level": "native",
-   "title": "No halt in the first 10<sup>278</sup> steps",
-   "text": "A run that remembers what the head does in each part of the tape it has met before. The tape is a tree of blocks of 8 cells, so counters inside counters are crossed one digit at a time. Every remembered run carries its proof, and the theorem holds for any machine. Evaluated by compiled code. It says nothing about later steps.",
-   "where": "<code>tools/lean/far/Runs.lean</code>, <code>tools/lean/TM/Memo.lean</code>"
+   "title": "No halt in the first 10<sup>7</sup> steps",
+   "text": "The same run, evaluated by compiled code.",
+   "where": "<code>blank_runs_native</code>, <code>lean/Blank.lean</code>"
   },
   {
    "level": "trusted",
@@ -140,12 +148,18 @@
  "check": [
   ". /etc/profile.d/lean.sh      # after scripts/setup-lean.sh",
   "holdouts/1RB1RE_1LC1RD_1LA1LC_0RA0RB_1RF0LE_1RA---/lean/check.sh",
+  "holdouts/1RB---_1RC1RF_1LD1RE_1LB1LD_0RB0RC_1RA0LF/lean/check_long.sh     # the long runs of the four machines with compiled code (2 minutes, 5 GB)",
   "gcc -O2 -o tmrun tools/c/tmrun.c && ./tmrun 1RB1RE_1LC1RD_1LA1LC_0RA0RB_1RF0LE_1RA--- 30000000000 at B R 100000",
   "gcc -O2 -o triage tools/c/triage.c && ./triage 1RB1RE_1LC1RD_1LA1LC_0RA0RB_1RF0LE_1RA--- 1000000000"
  ],
  "explainer": {
   "lede": "Nobody knows. This machine is a two-level counter: a fast counter at the right end of the tape needs twice as long for each round, and each round makes one small change in a slow list of blocks on its left; rarely the slow list is rebuilt. This page runs the machine and shows the rounds.",
   "facts": [
+   {
+    "level": "native",
+    "value": "2<sup>258,047</sup> steps",
+    "text": "No halt, proved in Lean with compiled code: a program that does whole counts of the word at once."
+   },
    {
     "level": "trusted",
     "value": "1.70&middot;10<sup>10</sup> steps",
@@ -218,6 +232,6 @@
   ]
  },
  "family": "two-level block counter (fast tail, walkers in a list of 1-mod-4 blocks, rebuilds)",
- "summary": "Same table as 1RB---_1RC1RF_1LD1RE_1LB1LD_0RB0RC_1RA0LF (renamed): a clock at the right end, block +4 per tick, 2^k trips of one word map P per tick (Lean, every k); exact accelerated run past 1.27·10<sup>139</sup> steps, no halt. A halt can only come at a phase end. Accelerated run: no halt in 1.70e10 steps. Lean (kernel): it halts exactly when the phase map of this table, shared by four holdouts, reaches a halt from state B.",
+ "summary": "Same table as 1RB---_1RC1RF_1LD1RE_1LB1LD_0RB0RC_1RA0LF (renamed): a clock at the right end, block +4 per tick, 2^k trips of one word map P per tick (Lean, every k); exact accelerated run past 1.27·10<sup>139</sup> steps, no halt. A halt can only come at a phase end. Accelerated run: no halt in 1.70e10 steps. Lean (kernel): it halts exactly when the phase map of this table, shared by four holdouts, reaches a halt from state B. Lean (native_decide): no halt in 2^258047 steps.",
  "decision": "open"
 }

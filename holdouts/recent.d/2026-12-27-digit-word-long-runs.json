@@ -1,0 +1,15 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "structure",
+ "title": "Five counters, two tables, one proved program: no halt in 2^258,047 steps and more",
+ "text": "1RB1LE_1LC0LF_1LA1RD_1LB0RD_0LC0LA_---1RA does not halt in its first 2^817,512 steps (more than 10^246,095). 1RB---_1RC1RF_1LD1RE_1LB1LD_0RB0RC_1RA0LF, 1RB0LA_1RC---_1RD1RA_1LE1RF_1LC1LE_0RC0RD, 1RB1RE_1LC1RD_1LA1LC_0RA0RB_1RF0LE_1RA--- and 1RB1RA_1LC1LE_1RA1LD_0LB0LC_1LF0RE_1LB--- do not halt in their first 2^258,047 steps (more than 10^77,679). The four share one table, the first has another, but away from the ends of the tape both follow the same rules for gaps and blocks. So one program, proved once in Lean, runs all five. It asks the word beside the head for whole powers of two of trips at once. The bounds proved before were 2^455 and at most 10^11 steps; computed runs had reached 2^25,036 and at most 10^346. All five stay open.",
+ "rests": "Lean with native_decide (runs_far; runs_A, runs_F, runs_B, runs_D); the rules and the program are proved in the kernel",
+ "machines": [
+  "1RB1LE_1LC0LF_1LA1RD_1LB0RD_0LC0LA_---1RA",
+  "1RB---_1RC1RF_1LD1RE_1LB1LD_0RB0RC_1RA0LF",
+  "1RB0LA_1RC---_1RD1RA_1LE1RF_1LC1LE_0RC0RD",
+  "1RB1RE_1LC1RD_1LA1LC_0RA0RB_1RF0LE_1RA---",
+  "1RB1RA_1LC1LE_1RA1LD_0LB0LC_1LF0RE_1LB---"
+ ]
+}
