@@ -70,9 +70,14 @@ X(b', c') or halt, and the 11 configurations X(b, c) of the run from blank tape 
   **`halts_iff_pow2`: the machine halts from blank tape iff some `Fit k` is a power of two**, where
   `Fit 0 = 6`, `Fit (k+1) = F (Fit k)`.
 - `lean/Bound.lean`: `Fit_kernel`: none of the first 20,000 terms is a power of two.
+- `lean/Steps.lean` (27 December 2026): the run passes through `X(D - 3, 1)` for every term D before the first
+  power of two, and a 1 in cell D - 3 takes at least D - 3 steps to write (`time_ge`). So the checked terms bound the
+  steps: `no_halt_kernel`, no halt in the first 2^18000 steps.
 
 **Proved in Lean with `native_decide`:** `Fit_native`, none of the first 300,000 terms is a power of two
-(`lean/Bound.lean`); no halt in 10^7 steps (`lean/Blank.lean`). `lean/Axioms.lean` prints the axioms of each.
+(`lean/Bound.lean`); no halt in 10^7 steps (`lean/Blank.lean`); no halt in the first 2^282000 steps (`no_halt_native`,
+`lean/Steps.lean`). With the first 10^6 terms, run once with compiled code: **no halt in the first 2^938000 steps**,
+more than 10^282,363 (`no_halt_long`, `lean/Long.lean`, `lean/check_long.sh`, about 7 minutes). `lean/Axioms.lean` prints the axioms of the others.
 
 **Computed** (trusted C):
 
@@ -105,6 +110,8 @@ sequence; no method for this is known.
 | `lean/Collatz.lean` | Doucette's map, `halts_iff_pow2` |
 | `lean/Bound.lean` | the first 20,000 (kernel) and 300,000 (`native_decide`) terms |
 | `lean/Axioms.lean` | the axioms of the main theorems |
+| `lean/Steps.lean` | the terms as steps: no halt in 2^18000 (kernel) and 2^282000 (`native_decide`) steps |
+| `lean/Long.lean`, `lean/check_long.sh` | a million terms with compiled code: no halt in 2^938000 steps |
 | `py/gen_rules.py` | writes `lean/Rules.lean` |
 | `py/exact.py` | the rule table with step counts against direct simulation |
 | `c/verify.c` | the macro rules against a direct run |

@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "lean",
+ "title": "Space Needle: the checked terms as proved steps",
+ "text": "Space Needle halts only if Doucette's sequence reaches a power of two. Each term is also a tape that wide, and writing a 1 that far out takes at least that many steps. So Lean now turns the checked terms into steps: no halt in the first 2^938,000 steps, more than 10^282,363 (a million terms, compiled code; 2^18,000 by the kernel alone). The best proved bound before was 10^7 steps. It stays open.",
+ "rests": "Lean, with compiled code (native_decide) for the million terms",
+ "machines": [
+  "1RB1LA_1LC0RE_1LF1LD_0RB0LA_1RC1RE_---0LD"
+ ]
+}
