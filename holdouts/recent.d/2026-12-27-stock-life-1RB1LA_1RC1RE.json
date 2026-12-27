@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "progress",
+ "title": "1RB1LA_1RC1RE_1RD0RD_1LA1RC_1RF0LE_1RA---: new stocks are used up in only two ways",
+ "text": "Many different strings of cells can stand beside an erased gap: 100 random small rows gave 88 of them. But they lead to few outcomes. Either no new stock is made, or the new stock soon falls into one of two known rhythms, for example 11 words for every 2 new digits. This is proved in Lean for all 38 cases seen, for stocks of every length. By this rule the first new stock of the real run is enough for about 7*10^20 digits, and the old row has only 2,386,495. Not proved is that no other case can occur. The machine stays open.",
+ "rests": "Lean, kernel only (lean/StockLife.lean, lean/RightEnds.lean); the strings come from random small rows, followed by jumps (py/after/random_rows.py)",
+ "machines": [
+  "1RB1LA_1RC1RE_1RD0RD_1LA1RC_1RF0LE_1RA---"
+ ]
+}

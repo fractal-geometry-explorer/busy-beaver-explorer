@@ -396,6 +396,29 @@ one word more where the string beside it begins with a word w. The other places 
 **What is not proved.** The rule says what a given string does. It does not say which strings can occur, so it does not exclude that some later string leads to a halt. A string with k copies of a word or a very long run of ones
 needs its loop to be found first; that was done by hand. That the real run has these strings at these places is computed (`py/after/after.py`), not proved, and it was followed for about 60 of 2,386,495 digits.
 
+### Which strings can occur, and what they lead to (27 December 2026)
+
+There is no short list of the strings that can stand left of a gap. But all that were seen lead to the same few outcomes.
+
+**The strings** (computed, not a theorem). 100 random small rows (4 to 14 blocks of random length, strings K, I5, I6, J between them, the real left edge) were followed after their collapse by jumps.
+No run halted, and none came back to the left edge before the whole row was erased (30 of them were stopped by the time limit before that). The head arrived 271 times at a new gap, with 88 different strings between the last block and the gap.
+`planOf` and `end2Of` decide all 88: 35 become a part of the counter and make no stock, 53 turn the block behind them into a stock.
+In two of these the carry that makes the stock crosses it at once before it comes back; that case was missing in the last section and is now covered (`any_stock2`).
+`py/after/random_rows.py` repeats this with new rows: 39 more rows gave 48 strings, all decided, and again no visit to the left edge.
+
+**Every new stock ends in one of two rounds.** Right of a new stock stands a string C. The 53 cases have 32 different strings C, the 39 rows add four, the real run and `litP` two. For all 38 the carries come, after at most 57 words of the stock, to one of the two kinds
+of rounds that were known from the first stocks: 11 words for 2 digits (28 strings), or 27 words for 4 digits (10 strings). `lean/StockLife.lean` has a procedure that follows the carries from any string C to one of the rounds
+(`startOf`), and the proof that its programs are right for a stock of any length (`lprog_sound`), also when a packet crosses the stock several times in one carry (`bounce`). `lean/RightEnds.lean` has the 38 programs (`right_ends_ok`).
+
+**How long a stock lasts** (`lifeA`, `lifeB`, `life_gap`; kernel). From there on r rounds follow, for every r, as long as there are words. They make 2 r digits and need more than 4^(2 r) / 16 packets. So the
+stock is used up by the number of digits, not by the size of the gap: m words are enough for about 2 m / 11 new digits. The first new stock of the real run has 4,043,944,235,002,553,696,744 words. That is enough for about
+7*10^20 digits. The whole old row has 2,386,495 digits, for which 13 million words would do.
+
+**Older stocks are shielded.** In the random rows a stock lost between 0 and 12 words while the head worked further right, most often none. Only packets that cross all newer stocks can reach it.
+
+**What is not proved.** That only these strings C occur; the 39 rows still brought new ones. The rules ask that the tape behind the stock answers the crossing packets; `behind_all` says when it does. A proof that the whole old row is erased before the head comes to the left edge
+needs a bound on the words that all strings K together take from the first stock. The numbers leave a lot of room: 88,000 strings of this kind in the old row, if they are as frequent as in the part that was looked at, could take 4*10^16 words each.
+
 ## The second counter (24 December 2026)
 
 What the rebuild leaves, read from snapshots of the exact run (`c/msimh.c` prints the tape on a geometric grid of
@@ -915,7 +938,7 @@ string) and the feeding on the run of w.
 
 ## Status
 
-Open. Lean: `lean/Counter.lean`, `lean/Induct.lean`, `lean/Second.lean`, `lean/Zone.lean`, `lean/Nested.lean` (the counter rule, the bottom moves and the nested counter, see above), `lean/Regular.lean` (the left end that never runs out), `lean/Collapse.lean` (what a collapse does), `lean/GapStock.lean` (how a gap becomes a stock), `lean/Copies.lean` and `lean/GapCopies.lean` (the same with many copies of a word left of the gap), `lean/AnyGap.lean` (the same for any string left of the gap), `lean/GapPlaces.lean` (the strings of the real run), `lean/Behind.lean` (the block behind a new stock), `lean/Gap.lean` (the way back over a string that stopped it), `lean/Parity.lean` and `lean/Inside.lean` (the parity set at the left edge, no halt away from it), `lean/Front.lean` (what a halt needs), `lean/Edge.lean` and `lean/Return.lean` (no halt before the next visit to the left edge, from any return to the right end), `lean/Collapses.lean` (the first sweep of a collapse is survived), `lean/AnyRow.lean` (any row on the grid is crossed), `lean/Survive.lean` (the collapse at the end of all stocks is survived), `lean/Blank.lean` (halting configurations, no halt in 10^4 steps by the kernel, 10^7 by
+Open. Lean: `lean/Counter.lean`, `lean/Induct.lean`, `lean/Second.lean`, `lean/Zone.lean`, `lean/Nested.lean` (the counter rule, the bottom moves and the nested counter, see above), `lean/Regular.lean` (the left end that never runs out), `lean/Collapse.lean` (what a collapse does), `lean/GapStock.lean` (how a gap becomes a stock), `lean/Copies.lean` and `lean/GapCopies.lean` (the same with many copies of a word left of the gap), `lean/AnyGap.lean` (the same for any string left of the gap), `lean/GapPlaces.lean` (the strings of the real run), `lean/Behind.lean` (the block behind a new stock), `lean/StockLife.lean` and `lean/RightEnds.lean` (how a new stock is used up), `lean/Gap.lean` (the way back over a string that stopped it), `lean/Parity.lean` and `lean/Inside.lean` (the parity set at the left edge, no halt away from it), `lean/Front.lean` (what a halt needs), `lean/Edge.lean` and `lean/Return.lean` (no halt before the next visit to the left edge, from any return to the right end), `lean/Collapses.lean` (the first sweep of a collapse is survived), `lean/AnyRow.lean` (any row on the grid is crossed), `lean/Survive.lean` (the collapse at the end of all stocks is survived), `lean/Blank.lean` (halting configurations, no halt in 10^4 steps by the kernel, 10^7 by
 `native_decide`), `lean/Rules.lean`. No halt in the first 10^1436813 steps
 (`lean/WholeRun.lean`, `native_decide`). The only halting
 transition is F reading 1: the machine halts exactly when A reads a 0 that is followed by `1 0 1`.
@@ -936,7 +959,7 @@ transition is F reading 1: the machine halts exactly when A reads a 0 that is fo
   The whole chain of the real run is followed to the left edge by a simulator proved in Lean (`lean/Chain.lean`, `lean/WholeRun.lean`).
   The collapse there is survived (`lean/Survive.lean`), and a second sweep follows it.
   On model rows the whole old row is erased before the next visit to the left edge; the real row begins the same way.
-  That a gap turns into a stock is proved for five strings left of the gap (`lean/GapStock.lean`). Strings with k copies of a word are done for two gaps of the real run (`lean/GapCopies.lean`). One rule covers any string left of a gap (`lean/AnyGap.lean`), and with it all seven stocks seen in the real run (`lean/GapPlaces.lean`, `lean/Behind.lean`). Next: which strings can occur at all, that is, the walk of the counter from one string K to the next.
+  That a gap turns into a stock is proved for five strings left of the gap (`lean/GapStock.lean`). Strings with k copies of a word are done for two gaps of the real run (`lean/GapCopies.lean`). One rule covers any string left of a gap (`lean/AnyGap.lean`), and with it all seven stocks seen in the real run (`lean/GapPlaces.lean`, `lean/Behind.lean`). The strings that occur are many, but the 38 right ends of new stocks seen so far all lead to one of two rounds (`lean/RightEnds.lean`). Next: a bound on what all strings K of the old row together can take from the first new stock.
 * The left end: which left ends halt, collapse or become regular (section "Left ends"). What a full collapse does is
   proved (section "What a collapse does"), also where a string K stops it. The way back over that
   string is proved for all lengths as long as the left part answers (section "The way back over the string"). The run on
