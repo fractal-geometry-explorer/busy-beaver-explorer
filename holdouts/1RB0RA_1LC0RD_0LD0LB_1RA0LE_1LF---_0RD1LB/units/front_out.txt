@@ -13,5 +13,49 @@ in front of a group of 3 or more: close groups, pieces that are no whole unit: t
   3 close groups in front: first at step 1760351, last at step 1711460143
   4 close groups in front: first at step 1788441, last at step 1790211
 whole units in front (50: 50 or more): 9:14 10:63 11:36 12:128 14:350 15:1157 16:655 17:672 18:413 19:828 20:723 21:3605 22:3552 23:2137 24:5835 25:4021 26:1197 27:2387 28:6499 29:21 34:7168 35:5376 36:39267 37:226 38:535 39:9564 41:371 42:91 50:43771
+whole units behind a group of 3 or more (9: 9 or more), by decade of steps:
+  10^6 to 10^7: 0 behind: 117
+  10^6 to 10^7: 1 behind: 14
+  10^6 to 10^7: 5 behind: 44
+  10^7 to 10^8: 0 behind: 1824
+  10^7 to 10^8: 3 behind: 33
+  10^7 to 10^8: 4 behind: 33
+  10^8 to 10^9: 0 behind: 2471
+  10^8 to 10^9: 2 behind: 44
+  10^8 to 10^9: 3 behind: 1335
+  10^8 to 10^9: 4 behind: 357
+  10^8 to 10^9: 5 behind: 156
+  10^8 to 10^9: 6 behind: 259
+  10^9 to 10^10: 0 behind: 16653
+  10^9 to 10^10: 2 behind: 1344
+  10^9 to 10^10: 3 behind: 2655
+  10^9 to 10^10: 5 behind: 434
+  10^10 to 10^11: 0 behind: 16084
+  10^11 to 10^12: 0 behind: 39760
+  10^11 to 10^12: 9 behind: 5644
+  10^12 to 10^13: 0 behind: 44121
+  10^12 to 10^13: 8 behind: 7168
+  10^13 to 10^14: 0 behind: 112
+from 10^10 steps, groups of 3 or more with no whole unit behind: the right end from its last gap of 28 or more free cells to the last cell, by 10^11 steps:
+  0 to 1 times 10^11: at most 140 cells: 13083
+  0 to 1 times 10^11: longer than 140 cells: 3001
+  1 to 2 times 10^11: at most 140 cells: 39447
+  4 to 5 times 10^11: at most 140 cells: 313
+  16 to 17 times 10^11: at most 140 cells: 462
+  29 to 30 times 10^11: at most 140 cells: 896
+  29 to 30 times 10^11: longer than 140 cells: 896
+  31 to 32 times 10^11: longer than 140 cells: 7515
+  32 to 33 times 10^11: longer than 140 cells: 17670
+  33 to 34 times 10^11: at most 140 cells: 336
+  33 to 34 times 10^11: longer than 140 cells: 16346
+  496 to 497 times 10^11: at most 140 cells: 103
+  496 to 497 times 10^11: longer than 140 cells: 9
+from 10^10 steps, groups of 3 or more with whole units behind: times, first and last step, units behind, most close groups in front
+  0v 6 3u 12 4v: 268, 636880078029 to 637576431197, 11, 2
+  1u 12 1u 12 4v: 1197, 1223630464537 to 1227860785053, 8, 0
+  1u 12 4v 8 1u: 4212, 618953596359 to 629862090843, 11, 0
+  3v 6 6u 12 4v: 4772, 1232114198399 to 1249077016601, 8, 0
+  5u 12 1u 12 4v: 1199, 1227866774247 to 1232105946047, 8, 0
+  6u 12 4v 8 1u: 1164, 629868729173 to 632896027681, 11, 0
 with 4 or more close groups in front, 1 times: 0u 232 1v 468 0u 12 4v 112 1u 146 0v 6 2u 74 0u 62 0v 10 2v 46 3v 2 6u 20 5u 8 1u 12 4u
 with 4 or more close groups in front, 1 times: 2u 232 1v 468 0u 12 4v 112 1u 146 0v 6 2u 74 0u 62 0v 10 2v 46 3v 2 6u 20 5u 8 1u 12 4u
