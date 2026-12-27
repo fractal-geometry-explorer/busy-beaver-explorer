@@ -233,8 +233,8 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
       </div>
       <div class="card">
         <h3>No stretch goes on losing calls without a gain</h3>
-        <p>A round can only break down if the calls of the round get lost on the way. A complete search over a finite automaton shows, for round words of every length: a stretch of the tape with no gain in 12 rounds in a row, whose path keeps returning to its lowest height, loses only finitely many calls in the last of them. Each gain makes later losses eight times smaller. Still open: how much such a stretch can lose, and what happens in the last fall of the path at the end of the word.</p>
-        <p class="where"><code>c/stretches.cpp</code>, README "The same for every word"</p>
+        <p>A round can only break down if the calls of the round get lost on the way. A complete search over a finite automaton shows, for round words of every length: a stretch of the tape with no gain in 12 rounds in a row, whose path keeps returning to its lowest height, loses only finitely many calls in the last of them. Each gain makes later losses eight times smaller. Still open: how much such a stretch can lose, and a proof that the path keeps rising. In all start words tried (27,106), round r ≥ 8 never comes back below height r/2 − 1 before the last fall of its path.</p>
+        <p class="where"><code>c/stretches.cpp</code>, <code>py/floor.py</code>, README "The same for every word" and "The path rises from every start"</p>
       </div>
       <div class="card">
         <h3>A word that breaks down after three rounds</h3>

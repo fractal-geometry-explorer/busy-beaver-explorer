@@ -595,6 +595,26 @@ the path down again.
     ./stretches run 14 2 3        # the same with the path followed up to height 3
     ./stretches check 300 1
 
+**The path rises from every start (27 December 2026, computed).** Call the lowest height of the path between the leading
+Vs and the last V the *floor* of a word; the last fall, a run of K and Q, does not count. Lowest floor F(r) found after r rounds:
+
+| r | 0 | 2 | 4 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 18 | 20 | 24 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| all 13,529 start words of up to 11 tokens (from r = 16 on: 2,045 of up to 9) | 0 | 0 | 1 | 1 | 2 | 3 | 4 | 4 | 5 | 6 | 6 | 6 | 7 | 8 | 8 | 10 | |
+| 13,577 random words v xⁿ s, up to a few hundred tokens | 1 | 1 | 1 | 1 | 4 | 4 | 5 | 5 | 6 | 7 | 7 | 7 | 8 | 9 | 9 | 11 | 13 |
+
+Words that grew past 1,500 tokens were not followed further. The low values come from tiny words such as `V` and `VKVKVV`, not from long ones. So the data fit
+
+> *for every start word and every r ≥ 8, if round r exists, its floor is at least r/2 − 1.*
+
+This is a guess, not a theorem. The late losses of a round then all happen high up, where they weigh at most 2^(−r/2); together with a
+bound on how many there are, that would settle the four machines. The losses inside a stretch are the subject of the section above.
+The two statements may need each other: the last fall writes new Vs where x still has nonzero low bits, and
+those bits come from the losses and roundings before it.
+
+    python3 py/floor.py all 11 15          # 40 seconds
+    python3 py/floor.py random 80 24 1
+
 What a proof needs is still the tree-automaton description proposed above: Im³ described by the subtree registers
 g and γ mod 2^k with bounded attributes, together with a bound of the form inner + descent < 1 on that description.
 
@@ -671,6 +691,7 @@ Open.
   `repeat D SECONDS SEED MAXREP [X]`: the same for long words a xⁿ b;
   `patterns L [PART PARTS]`: the loss per copy, by round, of every repeating pattern of L tokens;
   `fate L [PART PARTS]`: after how many rounds each of them gains or becomes (VK)^m.
+- `py/floor.py all L ROUNDS` / `random SECONDS ROUNDS SEED`: the lowest height of the path in front of its last fall, by round.
 - `c/stretches.cpp`: `run J [BITS HIGH]`, no stretch without a gain in 12 rounds keeps losing; `check WORDS SEED`.
 - `py/descent.py exhaustive L D` / `random N LMAX R SEED` / `hill D RESTARTS SEED`: at which round after an arbitrary start word a death can happen (0, 1 or 2 so far).
 - `py/potential.py rounds N` / `random N` / `laws N` / `margin N` / `structure N` / `psi N`: the potential σ and the sum Λ on the round words, the claim
