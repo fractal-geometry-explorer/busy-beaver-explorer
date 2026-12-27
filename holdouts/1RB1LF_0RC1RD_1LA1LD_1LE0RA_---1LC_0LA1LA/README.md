@@ -123,6 +123,15 @@ a pair that halts, and no proof can rest on remainders alone. The run from blank
   depends on m. `lean/AnyModulus.lean` checks it by one finite computation.
 - `py/any_modulus.py` builds the start for m = 1 to 30 and runs each to its halt (up to 8,090 rounds).
 
+## A billion rounds, by whole blocks (27 December 2026)
+
+`tools/c/subtriple_blocks.cpp` finds long blocks of rounds from the leading digits of the two counts and applies each to the
+exact counts as one affine map. **10^9 rounds** from blank tape, about 10 minutes on one core: no halt. The two counts then have
+306,419,577 and 306,419,577 bits, and the longest row of subtractions is 18.
+The test that accepts a block is a theorem only for the related machine [`1RB1RC_1LC1LC_1RE0LD_1LB1RF_---1RA_0RD1RD`](../1RB1RC_1LC1LC_1RE0LD_1LB1RF_---1RA_0RD1RD/README.md); here it is a tested rule: the run agrees with round-by-round runs in both counts (modulo 10^9 + 7) after 1,000 and 60,001 rounds and in their lengths after 2*10^7. Computed (trusted), not in Lean.
+
+    g++ -O2 -o subtriple_blocks tools/c/subtriple_blocks.cpp -lgmpxx -lgmp && ./subtriple_blocks 2 1000000000 3000
+
 ## Long orbit run (16 November 2026)
 
 `tools/c/redmaps.c mapc` iterates `mapc` of `lean/Map.lean` from (74, 30) with GMP integers, case by case as in the

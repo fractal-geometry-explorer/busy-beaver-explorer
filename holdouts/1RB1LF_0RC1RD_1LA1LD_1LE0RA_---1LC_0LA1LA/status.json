@@ -15,16 +15,16 @@
   "<b>The question is open, and reduced to a map.</b> Lean's kernel proves, with no extra assumption, that the machine halts from blank tape if and only if the orbit of an explicit two-variable map from (74, 30) reaches one of four exact differences. The orbit has been followed for 2&middot;10<sup>7</sup> rounds without halting; the numbers then have about 6&middot;10<sup>6</sup> bits, and the chance of a later hit is astronomically small, but no proof is known. Remainders alone can never prove it: for every modulus Lean gives a round start with the same remainders as the machine's own from which the machine halts."
  ],
  "halting_odds": {
-  "asof": "6 December 2026",
-  "log10_p_ever": -1800000,
-  "p_ever": "about 10^-1,800,000",
+  "asof": "27 December 2026",
+  "log10_p_ever": -92000000,
+  "p_ever": "about 10^-92,000,000",
   "p_hunt": "negligible",
   "outlook": "negligible",
   "route": "proof",
   "target": "exact",
   "model": "|c - a| must equal one of four small values; about 4/c per round.",
   "proof": "Two growing numbers must coincide exactly; no congruence can exclude that (Lean, for every modulus: halts_every_modulus), so a proof needs control of sizes along a chaotic orbit (Collatz-hard).",
-  "basis": "status claim, evaluated after 2*10^7 rounds (numbers of about 6.1*10^6 bits)"
+  "basis": "chance per round about 1/(size of the counts), summed after 10^9 rounds (about 3.06*10^8 bits)"
  },
  "claims": [
   {
@@ -116,6 +116,12 @@
    "title": "No modulus can prove that it never halts",
    "text": "For every m &ge; 1 there is a round start <code>K[a, c]</code> with a &equiv; 74 and c &equiv; 30 (mod m), the remainders of the machine's own first round start <code>K[74, 30]</code>, from which the machine halts. So no set of pairs given by remainders alone separates the run from a halt. This says nothing about the run from blank tape itself.",
    "where": "<code>halts_every_modulus</code>, <code>lean/NoModulus.lean</code>; <code>lean/AnyModulus.lean</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "No halt in the first 10<sup>9</sup> rounds",
+   "text": "Blocks of rounds are found from the leading digits of the two counts and applied to the exact counts as one affine map. 10<sup>9</sup> rounds pass without a halt; the counts then have 306,419,577 and 306,419,577 bits. The rule that accepts a block is proved in Lean only for the related machine 1RB1RC_1LC1LC_1RE0LD_1LB1RF_---1RA_0RD1RD; here it is tested against round-by-round runs. This is a bounded run.",
+   "where": "<code>tools/c/subtriple_blocks.cpp</code>"
   },
   {
    "level": "open",

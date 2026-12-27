@@ -190,6 +190,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>DeepMind's reduction of this machine (google-deepmind/cryptids, Lean; our plain copy is <code>outside/dm_map.lean</code>), compiled and run by <code>tools/outside/run_maps.py</code> from its start, makes 3,145,727 macro steps without a halt, in 200 seconds. The largest number in its state then has 290,079 digits. The tape is as wide as that number up to a factor of 100 (compared in the first 120 states), and the head has visited every written cell, so that is more than 10<sup>290,076</sup> machine steps. The copy is tested, not proved: its first 20 tapes occur, in order, in the direct run. It says nothing about later steps.</p>
         <p class="where"><code>python3 tools/outside/run_maps.py 200 1RB1RB_1LC0RE_---1LD_0RA1LB_1RA1LF_0LE1LE</code></p>
       </div>
+      <div class="card">
+        <h3>No halt in the first 10<sup>9</sup> rounds</h3>
+        <p>Blocks of rounds are found from the leading digits of the two counts and applied to the exact counts as one affine map. 10<sup>9</sup> rounds pass without a halt; the counts then have 306,423,377 and 306,423,379 bits. The rule that accepts a block is proved in Lean for the related machine 1RB1RC_1LC1LC_1RE0LD_1LB1RF_---1RA_0RD1RD, which has the same map with another start. This is a bounded run.</p>
+        <p class="where"><code>tools/c/subtriple_blocks.cpp</code></p>
+      </div>
     </div>
     <h3><span class="tag t-heur">heuristic</span> Evidence only</h3>
     <div class="cards">
