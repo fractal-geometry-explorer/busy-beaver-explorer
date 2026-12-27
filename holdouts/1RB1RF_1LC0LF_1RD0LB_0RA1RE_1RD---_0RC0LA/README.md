@@ -405,6 +405,27 @@ pass, so it is gone some 6,000 passes later, while the next overflow is millions
 lines needs a lower bound on what a pass reads (which depends on the one-cell shift) and a lower bound on the passes
 between overflows; neither is in the Lean files yet.
 
+## Only the overflows are left (27 December 2026)
+
+`lean/Close.lean` (kernel) proves that the token pass `spass` never gets stuck except possibly at an overflow. Two
+properties of a frame are kept by every pass (`step_ok`):
+
+- the groups are well formed (`GD`): every group has p ≥ 1 and q ≥ 1, and a group with p = 1 that a carry cannot pass
+  stands last;
+- the old tape reads as tokens after its first cell, which is 0 (`J`; `tk` is the token reading).
+
+A return or an E-turn reads a token word without failing and leaves a token word behind (`scan_ok`); the groups it
+makes are well formed (`core_GD`). With well-formed groups every other pass is an overflow (`Ovf`): the carry runs
+through all groups to a last group `1.q`. The overflow writes words that read as tokens (`tk_cv0`, `tk_cv1`, `tk_z`)
+in front of the old tape, and needs one thing from it: that it also reads as tokens from its first cell (`K`). So
+(`never_halt_A_ovf`, `never_halt_E_ovf`) **the four machines never halt if, at every overflow, the old tape reads as
+tokens from its first cell.**
+
+The old tape never holds two 1s side by side (20,000 passes from each start), so the token reading can fail only at
+`000` followed later by a 1. In 600 million passes from each start there are 14 overflows (`xpass_fast -tok`), and at
+each the old tape is blank or `0101`: the counter has taken it all in by then. Why it is always used up before an
+overflow is the question that is left.
+
 ## Does it halt?
 
 The only halt is E reading 1, and E is entered only from D reading 1 (D1 = 1RE): the machine stops exactly when the
@@ -450,6 +471,7 @@ applies whole sweeps symbolically, so that the run can go beyond 10^11.
   `lean/XPass.lean`: the extended pass (`xpass_sound`); `py/xpass.py`: its Python twin, checked against the macro model.
 - `lean/Scan.lean`: the end move as four token rules (`spass`).
 - `lean/Turns.lean`: the turns are always defined on good groups (`spass_total`, `never_halt_A''`).
+- `lean/Close.lean`: `spass` is stuck only at an overflow whose old tape does not read as tokens.
 - `lean/Union.lean`, `lean/Link.lean`, `lean/Start.lean`: the shared table, the four machines that follow it, the start from
   blank tape; `py/xpass_fast.cpp`, `py/xpass_fast_check.py`: the pass compiled, and its comparison with `py/xpass.py`.
 - `py/shape_screen.py`: the shape screen (random counter words, and tapes of the run with runs and digits
