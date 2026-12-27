@@ -5,6 +5,7 @@
 
    Three things are shortened: a pattern that repeats more than 4 times is read 4 or 5 times (same parity); a run of more than 100 equal digits keeps its length mod 42; and blocks.
    In the real row the block of a digit is four times as long as the one before it.  Here this holds for the last few digits before the gap, 2*4^E words for the nearest one; blocks further left are short.
+   ./whole_row items.txt 5 2 fronts | grep ^1 > fronts.txt      only the strings between a gap and the first long run left of it: kind of the run (1 or 10), string, number of gaps, first gap (for long_strings.lean)
    One line for each gap: number, place in the shortened row, what happens until the gap is full, cells of the string left of it, cells it leaves for the next gap.  Last line: the totals.
      no stock      the string goes on to the next gap
      A, B          a stock with one of the two slow rounds (11 words for 2 digits, 27 for 4)
@@ -42,15 +43,20 @@ static S scale(const S&s,int last,int E,mt19937&rng,bool&any){
   i=j;}
  return o;}
 
+// the string in front of the first run of at least 260 cells
+static bool front(const S&s,S&kind,S&f){
+ for(size_t i=0;i+1<s.size();i++)for(int p=0;p<2;p++){S w=p?"11":"10";if(s.compare(i,2,w))continue;size_t j=i;while(s.compare(j,2,w)==0)j+=2;if(j-i>=260){kind=p?"1":"10";f=s.substr(0,i);return true;}}
+ return false;}
+
 int main(int argc,char**argv){
  if(argc<4){puts("usage: whole_row items.txt E seed");return 1;}
  setvbuf(stdout,0,_IOLBF,0);int E=atoi(argv[2]);mt19937 rng(atoi(argv[3]));GROW=true;
  segs=readRow(argv[1],4);while(gs<segs.size()&&!(segs[gs].it.size()==1&&segs[gs].it[0].m==K1))gs++;
- digits=0;S R=sweep(),P=litP;map<S,int>total;double room=3*pow(4,E);unordered_map<S,pair<S,S>>memo; // room: packets until the gap is full
+ digits=0;S R=sweep(),P=litP;map<S,int>total;bool fr=argc>4;map<pair<S,S>,pair<int,int>>fronts;double room=3*pow(4,E);unordered_map<S,pair<S,S>>memo; // room: packets until the gap is full
  for(int z=0;gs<segs.size();z++){
   size_t e=R.find('1');if(e==S::npos)break;R=R.substr(e);
-  S st;int w,p;long nd;char c=cross_(4+e%4,R,st,w,p,nd);if(c){printf("the row ends here (%c)\n",c);break;}
-  long zeros=R.find('1');bool any;S s=scale(st,((zeros+10)/6-40)/2,E,rng,any)+P;S key=st+"/"+P,kind,rest;auto it=memo.find(key);
+  S st;int w,p;long nd;char c=cross_(4+e%4,R,st,w,p,nd);if(c){if(!fr)printf("the row ends here (%c)\n",c);break;}
+  long zeros=R.find('1');bool any;S s=scale(st,((zeros+10)/6-40)/2,E,rng,any)+P;if(any){S t,f;if(front(s,t,f)){auto&x=fronts.insert({{t,f},{0,z}}).first->second;x.first++;}}S key=st+"/"+P,kind,rest;auto it=memo.find(key);
   if(it!=memo.end()){kind=it->second.first;rest=it->second.second;}
   else{
    bool stock=true;
@@ -62,5 +68,6 @@ int main(int argc,char**argv){
      n+=pow(4,lev);char r=carry(x,F,q);if(r=='R')continue;if(r=='C')stock=true;else kind=S("not settled ")+r;break;}}
    if(stock){Fate f=settle(s);kind=f.kind=='0'?"no stock":S(1,f.kind);rest=f.P;}
    memo[key]={kind,rest};}
-  printf("%d %zu %s %zu %zu\n",z,gs,kind.c_str(),s.size(),rest.size());total[kind]++;P=rest;}
+  if(!fr)printf("%d %zu %s %zu %zu\n",z,gs,kind.c_str(),s.size(),rest.size());total[kind]++;P=rest;}
+ if(fr){for(auto&x:fronts)printf("%s %s %d %d\n",x.first.first.c_str(),x.first.second.c_str(),x.second.first,x.second.second);return 0;}
  printf("total:");for(auto&x:total)printf(" %s %d;",x.first.c_str(),x.second);puts("");}

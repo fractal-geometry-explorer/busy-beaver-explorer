@@ -571,8 +571,33 @@ the string is used up more and more slowly. In all 20 stretches the gap was full
 **Two more cases with E = 5.** At one gap the short string `1101011111111101` is left next to the new stock. `pass_all` (kernel) proves that this stock loses nothing and that every packet goes on to the stock behind it. In one run a string with many copies of a word was used up just before the gap was full. The new stock then made
 90 digits in 3,000 packets without losing a word, and was not followed further.
 
-**What is not proved.** The row itself is computed by jumps. The real blocks are far longer than 2*4^5 words, and the gap that is full first is seen for these lengths only. In the exceptional cases more packets reach the stock behind the newest one than usual, and that was not followed over many gaps. The theorems ask that the tape behind the
+**What is not proved.** The row itself is computed by jumps. The real blocks are far longer than 2*4^5 words. For most of the long strings the next section proves that the gap is full first, for blocks of any length. In the exceptional cases more packets reach the stock behind the newest one than usual, and that was not followed over many gaps. The theorems ask that the tape behind the
 stock answers the crossing packets.
+
+### A long run is not used up in its gap, for blocks of any length (Lean, 27 December 2026)
+
+For 195 of the 254 gaps with a long run of cells on the left, Lean now proves that a part of the run is still there after 7 n packets, for every block length n from 1,000 words on. The gap is full after about 6 n packets.
+
+**What stands there.** A digit with a block of n words was erased, and its block left a run of 6 n + 7 ones (or (10)^k with k about 3 n). Between the gap and this run stands a string that does not depend on the lengths. `./whole_row items.txt 5 2 fronts` lists these strings: 69 kinds in 254 gaps, and the same 69 in the runs with E = 4.
+The block behind the gap has about 4 n words, so the gap is full after about 1.5*4 n = 6 n packets (computed).
+
+**How the run is used up** (`lean/LongString.lean`, kernel).
+
+1. The first packet that reaches the ones walks over them, turns behind the run, and leaves `(10)^k` there (`hit`). This holds for every length of the run, if the cells `010` follow behind it.
+2. After some packets the string in front of the run is the same as before, only the run is a few words shorter. This cycle then repeats (`cycles`). The most frequent string needs 19 packets for 24 words 10, and three digits stand in front of it. So 24 words last for 64*19 = 1,216 packets.
+3. `ten_long`, `one_long`: if the packets of a cycle pass a simple test, the run lasts longer than 7 n packets for all n >= 1000.
+
+**The certificates** (`lean/LongStrings.lean`, `long_ones`, `long_tens`). `py/after/long_strings.lean` looks for the cycle, and Lean checks it for each string:
+
+| kinds of strings | gaps | |
+|---|---|---|
+| 27 | 195 | proved: the run lasts longer than the gap |
+| 34 | 38 | the first packet that reaches the run erases it, and with it the runs behind it |
+| 8 | 21 | the cycle has no digit in front and is too short for this test (5 kinds), or no cycle was found (3 kinds) |
+
+Of the 20 stretches of the second pattern 12 are in the first line.
+
+**What is not proved.** The last two lines of the table. In the run with E = 5 and seed 2 the string was used up in 4 of these 59 gaps. Three got a stock with slow rounds, and one the stock of `pass_all`. The number of packets that fit into a gap (6 n) and the list of the 69 strings are computed. After the gap is full, the rest of the run is still in the string of the next gap, and that was only computed.
 
 ## The second counter (24 December 2026)
 
@@ -1114,7 +1139,7 @@ transition is F reading 1: the machine halts exactly when A reads a 0 that is fo
   The whole chain of the real run is followed to the left edge by a simulator proved in Lean (`lean/Chain.lean`, `lean/WholeRun.lean`).
   The collapse there is survived (`lean/Survive.lean`), and a second sweep follows it.
   On model rows the whole old row is erased before the next visit to the left edge; the real row begins the same way.
-  That a gap turns into a stock is proved for five strings left of the gap (`lean/GapStock.lean`). Strings with k copies of a word are done for two gaps of the real run (`lean/GapCopies.lean`). One rule covers any string left of a gap (`lean/AnyGap.lean`), and with it all seven stocks seen in the real run (`lean/GapPlaces.lean`, `lean/Behind.lean`). The strings that occur are many, but the 38 right ends of new stocks seen so far all lead to one of two rounds (`lean/RightEnds.lean`). The second new stock and the 35 digits behind it keep everything away from the first one for more than 10^21 rounds (`lean/Shield.lean`). Whatever happens right of a stock, only ordinary packets get through it (`lean/Touch.lean`), so the first stock is safe for more than 5*10^20 touches of the second one. Some strings left of a gap would use their stock up fast (`lean/Steady.lean`); none was seen in 264 random rows. The machine's own strings are made of a few pieces, and all 1,016 short combinations lead to slow rounds (`lean/Pieces.lean`, 12 of them by Lean). In 97 % of the old row only four strings occur, for any number of digits (`lean/Pattern.lean`). The whole old row was followed gap by gap with shortened repeats, and no new stock is used up before its gap is full (`py/after/whole_row.cpp`; `lean/LastStocks.lean` for the stocks with other rounds). Next: a proof that a long string is not used up before the gap is full, for blocks of the real length. Then the number of touches is bounded, and the head cannot come to the left edge before the old row is erased.
+  That a gap turns into a stock is proved for five strings left of the gap (`lean/GapStock.lean`). Strings with k copies of a word are done for two gaps of the real run (`lean/GapCopies.lean`). One rule covers any string left of a gap (`lean/AnyGap.lean`), and with it all seven stocks seen in the real run (`lean/GapPlaces.lean`, `lean/Behind.lean`). The strings that occur are many, but the 38 right ends of new stocks seen so far all lead to one of two rounds (`lean/RightEnds.lean`). The second new stock and the 35 digits behind it keep everything away from the first one for more than 10^21 rounds (`lean/Shield.lean`). Whatever happens right of a stock, only ordinary packets get through it (`lean/Touch.lean`), so the first stock is safe for more than 5*10^20 touches of the second one. Some strings left of a gap would use their stock up fast (`lean/Steady.lean`); none was seen in 264 random rows. The machine's own strings are made of a few pieces, and all 1,016 short combinations lead to slow rounds (`lean/Pieces.lean`, 12 of them by Lean). In 97 % of the old row only four strings occur, for any number of digits (`lean/Pattern.lean`). The whole old row was followed gap by gap with shortened repeats, and no new stock is used up before its gap is full (`py/after/whole_row.cpp`; `lean/LastStocks.lean` for the stocks with other rounds). For 195 of 254 long strings this is proved for blocks of any length (`lean/LongString.lean`, `lean/LongStrings.lean`). Next: the strings whose long run is erased by the first packet that reaches it (38 gaps), and 21 gaps with short cycles. Then the number of touches is bounded, and the head cannot come to the left edge before the old row is erased.
 * The left end: which left ends halt, collapse or become regular (section "Left ends"). What a full collapse does is
   proved (section "What a collapse does"), also where a string K stops it. The way back over that
   string is proved for all lengths as long as the left part answers (section "The way back over the string"). The run on
