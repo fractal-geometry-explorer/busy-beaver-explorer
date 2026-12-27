@@ -125,7 +125,7 @@ b − 4x = 6 to 9 in these sizes (b = q − 1). The smallest values met were 3, 
 
 - **m = 3j + 1:** the carry never halts (if 4y > b). The head comes back to the end of the tape.
 - **m = 3j + 2:** the carry halts exactly if b is one of the numbers t0 < t1 < t2 < ... (if 5y ≥ 2b + 2). Otherwise the head comes back.
-- **m = 3j:** the mark melts into the gap behind it, so this depends on the next mark. Not covered.
+- **m = 3j:** the mark melts into the gap behind it, so this depends on the next mark. See [the melting marks](#the-melting-marks) below.
 
 The numbers come from a small map. With B = 5x + 3j + 7 = 4k + r:
 
@@ -146,6 +146,22 @@ as the whole tail stood before the old one.
 meets, new marks included. This is the count the estimate above uses, so the machine still halts only by a coincidence. The law does not exclude one.
 
     python3 holdouts/1RB0LD_1RC1RE_1LA0RA_1LE1LC_1RF1RC_---1RA/py/carry_law.py tails        # the law against single moves, 30 s
+
+### The melting marks
+
+`melt_never` and `melt_law` in `lean/Melting.lean` (kernel), for all sizes. A mark m = 3j is worn down to a plain group `110`. The gaps before and behind it become one block, and the head goes on to the next mark. An old mark 3i + 1
+melts in the same way when the head comes to it with such a block. So the head passes a row of melting marks (of any length), until it meets a mark that does not melt. Let that mark have a long gap behind it.
+
+- **It is 3i + 2:** the carry never halts.
+- **It is 3i:** the mark turns the whole block round, and the carry halts exactly if b = P + c, for a sparse list of numbers c. P is what the tail pays on the way, and B is the length of the block that is turned round:
+
+      P = 4x + 2j + 4 + 2 · (the sum of i over the melting marks) + 2i
+      B + 1 = 5x + 3j + 6 + y + (the sum of 3i + 1 + gap behind it over the melting marks) + 3i
+      c = B mod 2,  or  c = 1 + (B mod 2) + t(n)(x', j')  with x', j' from B as above
+
+With this the law covers every kind of mark, as long as the gap behind the last mark that the tail meets is long. In the computed run the mark was 3j only once in 403 deep carries.
+
+    python3 holdouts/1RB0LD_1RC1RE_1LA0RA_1LE1LC_1RF1RC_---1RA/py/carry_law.py melts        # 10,311 cases against single moves, 25 s
 
 ## Status and evidence
 
@@ -188,7 +204,7 @@ g++ -O2 -std=c++17 -o stacks holdouts/1RB0LD_1RC1RE_1LA0RA_1LE1LC_1RF1RC_---1RA/
 
 1. A proof needs to exclude a few exact tail lengths at every deep carry. The parities alone do not do it: q - 4x takes the
    values around the bad ones freely in the random lists. No invariant is known.
-2. (Done for the marks 3j + 1 and 3j + 2, 27 December 2026.) Follow a tail over several old marks, and over the marks 3j that melt into the gap behind them.
+2. (Done for every kind of mark with a long gap behind it, 27 December 2026.) Follow a tail over several old marks 3j + 2 that stand close together.
 
 ## Accelerated run
 

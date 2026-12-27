@@ -4,6 +4,7 @@ marked group.
 usage: python3 carry_law.py blank [STEPS=300000]   the map against the machine from blank tape, every operation
        python3 carry_law.py law                     for each mark and gap: the short tails that halt
        python3 carry_law.py tails                   the halting tails of lean/DeepCarry.lean against single moves
+       python3 carry_law.py melts                   the same for lean/Melting.lean: marks 3j, which melt into the gap behind them
 """
 import os, sys
 
@@ -105,7 +106,31 @@ def tails():
     for x, m in ((0, 2), (7, 2), (7, 5)): print(f'  x = {x}, m = {m}: q - 4x =', [tail(n, x, m // 3) + 1 - 4*x for n in range(5)])
 
 
+def melts():
+    """`melt_never` and `melt_law`: a mark 3j, then one or no melting mark 3i + 1, then a mark that does not melt and a long gap"""
+    cases = found = 0
+    for x in (0, 1, 3):
+        for j in (0, 1, 2):
+            for y in (0, 1, 2, 5):
+                for row in ([], [(1, 2)], [(2, 3)]):
+                    for m in (0, 2, 3, 5):
+                        i = m // 3
+                        P = 4*x + 2*j + 4 + sum(2*a for a, _ in row) + 2*i
+                        B = 5*x + 3*j + 5 + y + sum(3*a + 1 + g for a, g in row) + 3*i
+                        k, r = divmod(B, 4)
+                        law = {P + r % 2} | {P + 1 + r % 2 + tail(n, 5*k + (0, 2, 3, 5)[r], 1 if r < 2 else 0) for n in range(3)}
+                        if m % 3: law = set()
+                        for b in list(range(P + 8)) + [c + e for c in law if P + 8 <= c < 400 for e in (-1, 0, 1)]:
+                            z = k + 2 + 2*max(b - P, 0) // 5 + b // 4
+                            L = [1] * (b + 1) + [0] + [1] * x + [3*j] + [1] * y
+                            for a, g in row: L += [3*a + 1] + [1] * g
+                            assert halts(L + [m] + [1] * z + [5]) == (b in law), (x, j, y, row, m, b)
+                            cases += 1; found += b in law
+    print(f'{found} halting tails among {cases}, all as in the law')
+
+
 if __name__ == '__main__':
     if sys.argv[1] == 'blank': blank(int(float(sys.argv[2])) if len(sys.argv) > 2 else 300000)
     elif sys.argv[1] == 'tails': tails()
+    elif sys.argv[1] == 'melts': melts()
     else: law()

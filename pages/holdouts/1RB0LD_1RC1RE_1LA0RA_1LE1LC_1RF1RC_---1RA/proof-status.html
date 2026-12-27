@@ -142,8 +142,13 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
       </div>
       <div class="card">
         <h3>Exactly which tails halt, for every size</h3>
-        <p>Take a tail of b + 1 groups, a gap of x groups, a mark m and a long enough gap behind it. For m = 3j + 1 the carry never halts. For m = 3j + 2 it halts exactly if b is in a list of numbers t<sub>0</sub> &lt; t<sub>1</sub> &lt; ... given by a small recursion, with t<sub>n</sub> &gt; 4&middot;6<sup>n</sup>x; for every other b the head comes back to the end of the tape. Marks m = 3j melt into the gap behind them and are not covered.</p>
+        <p>Take a tail of b + 1 groups, a gap of x groups, a mark m and a long enough gap behind it. For m = 3j + 1 the carry never halts. For m = 3j + 2 it halts exactly if b is in a list of numbers t<sub>0</sub> &lt; t<sub>1</sub> &lt; ... given by a small recursion, with t<sub>n</sub> &gt; 4&middot;6<sup>n</sup>x; for every other b the head comes back to the end of the tape. Marks m = 3j are in the next claim.</p>
         <p class="where"><code>carry_law</code>, <code>carry_never</code>, <code>far_apart</code>, <code>lean/DeepCarry.lean</code>; <code>py/carry_law.py tails</code></p>
+      </div>
+      <div class="card">
+        <h3>Marks that melt into the gap behind them</h3>
+        <p>A mark m = 3j becomes part of the gap, and the head goes on, over any row of old marks 3i + 1, to the first mark that does not melt. If that is 3i + 2 the carry never halts. If it is 3i the carry halts exactly for a sparse list of tails, given by the same recursion. Needs a long gap behind that last mark.</p>
+        <p class="where"><code>melt_never</code>, <code>melt_law</code>, <code>lean/Melting.lean</code>; <code>py/carry_law.py melts</code></p>
       </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>

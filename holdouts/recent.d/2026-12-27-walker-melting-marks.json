@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "lean",
+ "title": "The walker and carry machine: the last kind of mark",
+ "text": "For 1RB0LD_1RC1RE_1LA0RA_1LE1LC_1RF1RC_---1RA, the law of the halting tails now covers the marks that melt into the gap behind them as well, so every kind of mark with a long gap behind it is settled in Lean. The machine stays open.",
+ "rests": "Lean kernel",
+ "machines": [
+  "1RB0LD_1RC1RE_1LA0RA_1LE1LC_1RF1RC_---1RA"
+ ]
+}
