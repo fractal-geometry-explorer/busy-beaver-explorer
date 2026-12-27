@@ -1,0 +1,14 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "bound",
+ "title": "Four holdouts on one table: no halt in the first 10^2,906,000 to 10^3,842,000 steps, proved in Lean",
+ "text": "The round map shared by four holdouts now comes with a proved step count and a fast proved program. Lean follows 97 rounds of each, the last on words of 28 to 37 million tokens, and finds no halt in the first 10^3,842,000 steps of 1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC0LF_0LC---, 10^2,906,000 of 1RB0RB_1LC0LE_1RD1LB_1RA0RD_1LB0LF_0LB---, 10^3,104,600 of 1RB0RE_1LC1RA_1LD0LC_1LA0LA_1RA0RF_0RA--- and 10^3,616,500 of 1RB0RF_1RC0RA_1LD1RB_1LE0LD_1LB0LB_0RB---. Before, Lean had 10^7 steps and unchecked runs about 10^21,000 to 10^26,000. All four stay open.",
+ "rests": "Lean with native_decide (RoundFar.lean)",
+ "machines": [
+  "1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC0LF_0LC---",
+  "1RB0RB_1LC0LE_1RD1LB_1RA0RD_1LB0LF_0LB---",
+  "1RB0RE_1LC1RA_1LD0LC_1LA0LA_1RA0RF_0RA---",
+  "1RB0RF_1RC0RA_1LD1RB_1LE0LD_1LB0LB_0RB---"
+ ]
+}

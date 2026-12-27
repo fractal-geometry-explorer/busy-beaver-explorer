@@ -123,6 +123,12 @@ state E; that machine's round theorem (`next_sound`, about the table) applies fr
 `VQQ`.** It is defined for 50 rounds (a word of 49,576 tokens; `native_decide`). The round map, its potential and why
 the calls should never die out are described in [that README](../1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC0LF_0LC---/README.md).
 
+## A long run in Lean (27 December 2026)
+
+Native: `startE_still_running` in `holdouts/1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC0LF_0LC---/lean/RoundFar.lean` proves that this
+machine makes at least 10^3,616,500 steps from blank tape: 97 rounds of the round map from `VQQ`, with a fast proved
+program for the round (`RoundFast.lean`). Whether a later round breaks down is open.
+
 <!-- related machines: written by holdouts/related.py -->
 
 ## Related machines

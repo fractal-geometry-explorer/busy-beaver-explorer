@@ -210,6 +210,25 @@ pieces of 6, 7 and 6 steps, each checked by `rfl`.
 The Lean map gives the same words as `roundmap.py`; rounds 0 to 7 were compared, as well as the lengths at rounds
 20, 34, 50 and 61.
 
+**97 rounds in Lean (27 December 2026).** Each call into a token costs at least one step, so the number of calls is a
+proved lower bound for the steps of a round (`costW`; `Tokens.lean`, `Counts.lean` and `Round.lean` carry it along).
+`lean/RoundFast.lean` is a fast program for the round, proved to follow the machine (`round_sound`, `far_sound`). It
+makes three passes over the word: the D-units, the modes from the far end, the C-calls. The two counts reach
+12.7 million binary digits, but a token only looks at their low digits: a block of b tokens treats n + 2^e·y (e ≥ b)
+as n and just moves y (`run_split`). So blocks of 28 · 2^k tokens are cut in halves down to 28 tokens, where the
+low part is a machine word. A round then costs about 0.7 microseconds per token.
+
+`lean/RoundFar.lean` (`native_decide`, `lean/check_big.sh`, about 13 minutes) runs 97 rounds for each start:
+
+| holdout | no halt in the first | tokens before the last round | theorem |
+|---|---:|---:|---|
+| `1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC0LF_0LC---` | 10^3,842,000 steps | 37,500,926 | `still_running` |
+| `1RB0RB_1LC0LE_1RD1LB_1RA0RD_1LB0LF_0LB---` | 10^2,906,000 steps | 28,384,496 | `startB_still_running` |
+| `1RB0RE_1LC1RA_1LD0LC_1LA0LA_1RA0RF_0RA---` | 10^3,104,600 steps | 30,310,490 | `startC_still_running` |
+| `1RB0RF_1RC0RA_1LD1RB_1LE0LD_1LB0LB_0RB---` | 10^3,616,500 steps | 35,319,238 | `startE_still_running` |
+
+The program agrees with `next` on the word lengths at round 50 of the three siblings.
+
 **What keeps the calls alive.** Read the word as a path: each V is a step up and each K or Q a step down. h_i is the
 height before token i, with h_0 = 0. Every round word of the run is a balanced path (a Dyck word) of a special
 shape:
@@ -932,7 +951,8 @@ Open.
 - Lean, kernel (`lean/Round.lean`): `round_step` (the machine follows the round map on every word that meets its
   conditions), `next_sound`, `blank_to_round0`, `nonhalt_of_rounds` (the round map defined on every round word
   implies no halt from blank tape). Lean, `native_decide`: `reaches_round61` (the machine reaches round 61, a word of
-  254,324 tokens, without halting).
+  254,324 tokens, without halting). `lean/RoundFar.lean`: no halt in the first 10^3,842,000 steps, and long bounds
+  for the three siblings (97 rounds each).
 - Trusted computation: `py/potential.py`, the potential σ ≥ 2 − Λ at every token of rounds 0 to 47, Λ < 2 on each
   round word, and the round defined on 3,000 random balanced words with Λ < 2.
 - Trusted computation: `py/descent.py`, deaths of the round map only at rounds 0, 1 and 2 after any start word of at most
@@ -1013,6 +1033,7 @@ has Λ(u) < 2. Left:
 
 ```sh
 . /etc/profile.d/lean.sh && holdouts/1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC0LF_0LC---/lean/check.sh
+holdouts/1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC0LF_0LC---/lean/check_big.sh    # 97 rounds for each of the four machines, 13 min, 4 GB
 ./tmrun 1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC0LF_0LC--- 20000000000 at C L 1500
 python3 holdouts/1RB0RA_0LC0RE_1LE1LD_0LE---_1LF0LC_1RA1LE/py/clock.py 1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC0LF_0LC--- tmcheck 2e10
 python3 holdouts/1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC0LF_0LC---/py/roundmap.py direct 7

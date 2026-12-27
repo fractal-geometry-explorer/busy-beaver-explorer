@@ -169,9 +169,9 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>blank_runs_native</code>, <code>lean/Blank.lean</code></p>
       </div>
       <div class="card">
-        <h3>No halt in the first 10<sup>423</sup> steps</h3>
-        <p>A run that remembers what the head does in each part of the tape it has met before. The tape is a tree of blocks of 8 cells, so counters inside counters are crossed one digit at a time. Every remembered run carries its proof, and the theorem holds for any machine. Evaluated by compiled code. It says nothing about later steps.</p>
-        <p class="where"><code>tools/lean/far/Runs.lean</code>, <code>tools/lean/TM/Memo.lean</code></p>
+        <h3>No halt in the first 10<sup>3,842,000</sup> steps (97 rounds of the proved round map)</h3>
+        <p>The round map of this table, proved for every word, is run for 97 rounds from the first round word <code>VKQ</code>; the last one starts from a word of 37,500,926 tokens. The program (<code>RoundFast.lean</code>, proved to follow the machine) goes over the word with the two counts, which have millions of binary digits, and handles them in blocks, because a token sees only their low digits. Each round is proved to take more steps than the number of calls into its tokens, and the largest count of the last round alone gives 10<sup>3,842,000</sup> steps. Evaluated by <code>native_decide</code> with compiled code loaded. This is a bounded run and says nothing about later rounds.</p>
+        <p class="where"><code>still_running</code>, <code>lean/RoundFar.lean</code> (<code>check_big.sh</code> there), <code>RoundFast.lean</code></p>
       </div>
       <div class="card">
         <h3>Lean reaches round 61 without a halt</h3>
@@ -307,7 +307,8 @@ gcc -O2 -o triage tools/c/triage.c &amp;&amp; ./triage 1RB0RA_1RC0RC_1LD0LE_1RA1
 python3 holdouts/1RB0RA_0LC0RE_1LE1LD_0LE---_1LF0LC_1RA1LE/py/sweeps.py 1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC0LF_0LC---
 python3 holdouts/1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC0LF_0LC---/py/roundmap.py direct 7      # round map = plain run, rounds 0-6
 python3 holdouts/1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC0LF_0LC---/py/roundmap.py run 62      # the deep run (about half an hour)
-cd holdouts/1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC0LF_0LC---/py &amp;&amp; python3 qweight.py law 30 &amp;&amp; python3 qweight.py random 100000      # the Q-weight law and the survival test</code></pre>
+cd holdouts/1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC0LF_0LC---/py &amp;&amp; python3 qweight.py law 30 &amp;&amp; python3 qweight.py random 100000      # the Q-weight law and the survival test
+holdouts/1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC0LF_0LC---/lean/check_big.sh      # the 97 rounds of all four machines with this table</code></pre>
   </section>
   <footer>
     <p>Built by <code>tools/pages/build_status.py</code> from <code>holdouts/1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC0LF_0LC---/status.json</code>; edit that file and rebuild rather than editing this page.</p>

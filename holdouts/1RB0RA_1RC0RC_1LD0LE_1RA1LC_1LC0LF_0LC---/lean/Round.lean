@@ -15,7 +15,7 @@ the word read from the head outwards, then blank.  For a word `u` of tokens V = 
 
 `round_step`: if every V gets at least one C-call (`okW`), the first token answers A and the D-units and C-calls
 die out inside the word (pad it with Ks, which are blank cells), the machine goes from `rcfg (cellsW u)` to
-`rcfg ([true, true, false] ++ finW u 0 2)`.  Every piece comes from the count rules of `Counts.lean`. -/
+`rcfg ([true, true, false] ++ finW u 0 2)`, in more than `costW u 0 2` steps (one for each call).  Every piece comes from the count rules of `Counts.lean`. -/
 
 namespace H130046
 
@@ -101,11 +101,16 @@ def okW : List Tok → Nat → Nat → Bool
 
 /-! Composing segments along the tape. -/
 
-theorem Seg.cat {i m o : List Call} {w w' v v' : List Bool} (h₁ : Seg i m w w') (h₂ : Seg m o v v') :
-    Seg i o (w ++ v) (w' ++ v') := by
-  intro L L' h
-  rw [← app_app, ← app_app]
-  exact h₁ _ _ (h₂ L L' h)
+/-- The number of calls of a round into the tokens of `u`: a lower bound for its steps. -/
+def costW : List Tok → Nat → Nat → Nat
+  | [], _, _ => 0
+  | t :: u, x, n =>
+    x + n + costW u (xnext t x) (nnext t (isQ t x) (modeW u (xnext t x)) n)
+
+theorem pw_length (n : Nat) (c : Call) : (pw n [c]).length = n := by
+  induction n with
+  | zero => rfl
+  | succ n ih => rw [pw, List.length_append, ih]; simp; omega
 
 theorem pw_d_cons (k : Nat) (r : List Call) : pw k [.d] ++ (.d :: r) = pw (k + 1) [.d] ++ r := by
   rw [pw_succ_right]; simp
@@ -217,18 +222,22 @@ theorem tokSeg (t : Tok) (x n : Nat) (ml : Md) (hV : t = .V → 0 < n) :
 theorem modeW_cons (t : Tok) (u : List Tok) (x : Nat) :
     modeW (t :: u) x = ownMode (isQ t x) (modeW u (xnext t x)) := rfl
 
-/-- A whole word. -/
-theorem wordSeg (u : List Tok) (x n : Nat) (h : okW u x n = true) :
-    Seg (pw x [.d] ++ pw n [(modeW u x).call]) (pw (xOut u x) [.d] ++ pw (nOut u x n) [.ca])
-      (cellsW u) (finW u x n) := by
+/-- A whole word, in at least `costW` steps. -/
+theorem wordSeg (u : List Tok) (x n : Nat) (h : okW u x n = true) (L L' : Tape) (s : Nat)
+    (hs : Side (pw (xOut u x) [.d] ++ pw (nOut u x n) [.ca]) s L L') :
+    Side (pw x [.d] ++ pw n [(modeW u x).call]) (s + costW u x n) (app (cellsW u) L) (app (finW u x n) L') := by
   induction u generalizing x n with
-  | nil => exact fun _ _ h => h
+  | nil => exact hs
   | cons t u ih =>
     simp only [okW, Bool.and_eq_true] at h
     have hV : t = .V → 0 < n := by
       intro e; subst e; simpa using h.1
     rw [modeW_cons]
-    exact Seg.cat (tokSeg t x n (modeW u (xnext t x)) hV) (ih _ _ h.2)
+    have h2 := tokSeg t x n (modeW u (xnext t x)) hV _ _ _ (ih _ _ h.2 hs)
+    rw [List.length_append, pw_length, pw_length, app_app, app_app] at h2
+    rw [costW, show s + (x + n + costW u (xnext t x) (nnext t (isQ t x) (modeW u (xnext t x)) n)) =
+      s + costW u (xnext t x) (nnext t (isQ t x) (modeW u (xnext t x)) n) + (x + n) by omega]
+    exact h2
 
 def rcfg (w : List Bool) : Config := ⟨cons false (app w blank), blank, .A⟩
 
@@ -242,15 +251,12 @@ theorem hub3 (L : Tape) : steps 6 ⟨L, app [true, false, true, false] blank, .A
 /-- **The round.** -/
 theorem round_step (u : List Tok) (hok : okW u 0 2 = true) (hm : modeW u 0 = .A) (hx : xOut u 0 = 0)
     (hn : nOut u 0 2 = 0) :
-    ∃ k, 0 < k ∧ steps k (rcfg (cellsW u)) = some (rcfg ([true, true, false] ++ finW u 0 2)) := by
-  have hs := wordSeg u 0 2 hok
-  rw [hm, hx, hn] at hs
-  have hside := hs blank blank rfl
-  obtain ⟨L1, c1, L2, c2, e⟩ := hside
-  simp only at e
-  subst e
-  obtain ⟨k1, e1⟩ := c1 (app [true, false, true, true] blank)
-  obtain ⟨k2, e2⟩ := c2 (app [true, false, true, false] blank)
+    ∃ k, costW u 0 2 < k ∧ steps k (rcfg (cellsW u)) = some (rcfg ([true, true, false] ++ finW u 0 2)) := by
+  have hs := wordSeg u 0 2 hok blank blank 0 (by rw [hx, hn]; exact ⟨rfl, rfl⟩)
+  rw [hm] at hs
+  obtain ⟨a, _, hc, L1, c1, b, _, rfl, L2, c2, rfl, rfl⟩ := hs
+  obtain ⟨k1, g1, e1⟩ := c1 (app [true, false, true, true] blank)
+  obtain ⟨k2, g2, e2⟩ := c2 (app [true, false, true, false] blank)
   refine ⟨6 + (k1 + (7 + (k2 + 6))), by omega, ?_⟩
   refine steps_seq trans (hub1 _) (steps_seq trans e1 (steps_seq trans (hub2 _) (steps_seq trans e2 ?_)))
   exact hub3 _
@@ -335,7 +341,7 @@ theorem next_sound (u u' : List Tok) (h : next u = some u') :
   · rename_i hc
     obtain ⟨h1, h2, h3, h4⟩ := hc
     obtain ⟨k, hk, e⟩ := round_step (padW u) h1 h2 h3 h4
-    refine ⟨k, hk, ?_⟩
+    refine ⟨k, Nat.zero_lt_of_lt hk, ?_⟩
     have ep : rcfg (cellsW (padW u)) = rcfg (cellsW u) := by
       apply rcfg_congr; rw [padW, cellsW_append, cellsW_Ks, app_pad]
     have eq : rcfg ([true, true, false] ++ finW (padW u) 0 2) = rcfg (cellsW u') := by

@@ -137,6 +137,12 @@ state B; that machine's round theorem (`next_sound`, about the table) applies fr
 `KQ`.** It is defined for 50 rounds (a word of 39,592 tokens; `native_decide`). The round map, its potential and why
 the calls should never die out are described in [that README](../1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC0LF_0LC---/README.md).
 
+## A long run in Lean (27 December 2026)
+
+Native: `startB_still_running` in `holdouts/1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC0LF_0LC---/lean/RoundFar.lean` proves that this
+machine makes at least 10^2,906,000 steps from blank tape: 97 rounds of the round map from `KQ`, with a fast proved
+program for the round (`RoundFast.lean`). Whether a later round breaks down is open.
+
 <!-- related machines: written by holdouts/related.py -->
 
 ## Related machines
