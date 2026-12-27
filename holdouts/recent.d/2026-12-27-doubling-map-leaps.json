@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "lean",
+ "title": "A doubling machine checked past 10^269,000 steps",
+ "text": "The tape of 1RB1RF_1LC---_1LE1RD_1RA0RC_0LF0LA_0LD0RB is always a block of ones followed by a row of 01 pairs, and the machine halts only if a doubling of the ones uses up all pairs but one. Lean now proves that this is the only way to halt. It also proves that each epoch of the run reads the binary digits of one fraction, so that about 49,000 small moves can be replaced by 19 leaps. With the leaps Lean checks more than 375,000 epochs: no halt in the first 10^269,000 steps (about 10^28,700 before, by a program). The machine stays open.",
+ "rests": "Lean kernel (Leap); the 375,000 epochs by Lean native_decide (LeapLong)",
+ "machines": [
+  "1RB1RF_1LC---_1LE1RD_1RA0RC_0LF0LA_0LD0RB"
+ ]
+}
