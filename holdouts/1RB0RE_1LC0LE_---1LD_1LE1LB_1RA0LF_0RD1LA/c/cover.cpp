@@ -1,6 +1,6 @@
-// How much of the run from blank tape do the proved rules of lean/Rebuild.lean and lean/Chain.lean cover?
-// At each canonical visit (state A at the left end, tape P X) a rule that fits X is chosen and its result is predicted;
-// the direct run goes on until the tape is the predicted one.  A prediction that is never met is reported.
+// How much of the run from blank tape do the proved rules of lean/Rebuild.lean, lean/Ends.lean and lean/Chain.lean
+// cover? At each canonical visit (state A at the left end, tape P X) a rule that fits X is chosen and its result is
+// predicted; the direct run goes on until the tape is the predicted one.  A prediction that is never met is reported.
 // usage: cover STEPS [LIST]   (LIST > 0: print the start of up to LIST tapes that no rule fits)
 #include <algorithm>
 #include <cstdio>
@@ -21,6 +21,60 @@ static const Words JUNK[12] = {{6, 4, 0, 0, 5}, {0, 0, 5, 6, 5},     {6, 4},    
 static const int LOSE[12] = {3, 3, 4, 5, 2, 1, 1, 5, 3, 3, 2, 2};
 static const int GAIN[12] = {10, 10, 45, 55, 10, 25, 10, 35, 20, 30, 25, 15};
 static const int NEED[12] = {4, 4, 9, 11, 2, 5, 2, 7, 4, 6, 5, 3};
+
+// The tables `ends` and `direct` of lean/Ends.lean.
+struct Last {
+  int need, a;
+  Words J;
+  int out, be;
+};
+struct End {
+  Words sep;
+  int r, a, cut;
+  Last last[2];
+};
+struct Direct {
+  Words sep;
+  int r, a, b;
+  Words J;
+  int cut;
+};
+static const End ENDS[] = {{{4}, 2, 4, 2, {{2, 2, {0, 0, 15}, 2, 10}, {2, 2, {0, 0, 15, 0, 0, 10}, 1, 10}}},
+                           {{4}, 3, 4, 2, {{6, 4, {0, 0, 10}, 2, 30}, {11, 3, {0, 0, 5}, 6, 55}}},
+                           {{4}, 5, 4, 2, {{9, 2, {4, 0, 0, 5, 0, 0, 5}, 4, 45}, {5, 3, {0, 0, 5, 6, 10}, 2, 25}}},
+                           {{4, 6}, 0, 3, 2, {{6, 1, {4, 6, 11}, 3, 30}, {5, 3, {4, 0, 0, 5, 0, 0, 5}, 2, 25}}},
+                           {{4, 6}, 3, 2, 3, {{2, 1, {0, 0, 10}, 2, 10}, {2, 1, {0, 0, 10, 0, 0, 10}, 1, 10}}},
+                           {{4, 6}, 4, 3, 3, {{6, 4, {0, 0, 5}, 2, 30}, {8, 1, {4, 4, 0, 0, 5}, 5, 40}}},
+                           {{4, 6, 6}, 1, 1, 3, {{3, 1, {4, 0, 0, 5}, 2, 15}, {2, 1, {4, 6, 11}, 1, 10}}},
+                           {{4, 6, 6}, 4, 1, 4, {{2, 1, {0, 0, 5}, 2, 10}, {2, 1, {0, 0, 5, 0, 0, 10}, 1, 10}}},
+                           {{4, 6, 6}, 5, 1, 4, {{3, 1, {4, 4, 0, 0, 5}, 1, 15}, {2, 1, {4, 0, 0, 8, 5}, 1, 10}}},
+                           {{4, 4}, 0, 3, 1, {{1, 2, {0, 0, 15}, 2, 5}, {2, 2, {0, 0, 15, 6, 0, 0, 5}, 1, 10}}},
+                           {{4, 4}, 2, 3, 2, {{1, 2, {0, 0, 18}, 1, 5}, {2, 2, {0, 0, 18, 0, 0, 5}, 1, 10}}},
+                           {{4, 4}, 3, 1, 2, {{1, 1, {0, 0, 13, 5}, 0, 5}, {5, 2, {0, 0, 5}, 3, 25}}},
+                           {{4, 4}, 4, 3, 2, {{1, 2, {0, 0, 15, 6, 4}, 0, 5}, {3, 2, {0, 0, 15, 0, 0, 5}, 2, 15}}},
+                           {{4, 4}, 5, 1, 2, {{3, 0, {}, 5, 15}, {2, 2, {0, 0, 15}, 1, 10}}},
+                           {{4, 4, 6}, 0, 1, 2, {{2, 0, {}, 5, 10}, {2, 3, {0, 0, 10}, 1, 10}}},
+                           {{4, 4, 6}, 1, 1, 2, {{1, 1, {0, 0, 10}, 2, 5}, {2, 1, {0, 0, 10, 6, 0, 0, 5}, 1, 10}}},
+                           {{4, 4, 6}, 3, 1, 3, {{1, 1, {0, 0, 13}, 1, 5}, {2, 1, {0, 0, 13, 0, 0, 5}, 1, 10}}},
+                           {{4, 4, 6}, 4, 1, 3, {{1, 2, {0, 0, 8, 5}, 0, 5}, {2, 3, {4, 5}, 1, 10}}},
+                           {{4, 4, 6}, 5, 1, 3, {{1, 1, {0, 0, 10, 6, 4}, 0, 5}, {3, 1, {0, 0, 10, 0, 0, 5}, 2, 15}}},
+                           {{4, 4, 6, 6}, 0, 1, 3, {{1, 2, {0, 0, 5, 6, 4}, 0, 5}, {3, 2, {0, 0, 5, 0, 0, 5}, 2, 15}}},
+                           {{4, 4, 6, 6}, 1, 1, 3, {{1, 0, {}, 5, 5}, {2, 4, {0, 0, 5}, 1, 10}}},
+                           {{4, 4, 6, 6}, 2, 1, 3, {{1, 2, {0, 0, 5}, 2, 5}, {2, 2, {0, 0, 5, 6, 0, 0, 5}, 1, 10}}},
+                           {{4, 4, 6, 6}, 4, 1, 4, {{1, 2, {0, 0, 8}, 1, 5}, {2, 2, {0, 0, 8, 0, 0, 5}, 1, 10}}}};
+static const Direct DIRECT[] = {{{4}, 0, 3, 2, {0, 0, 15, 6}, 1},
+                                {{4}, 1, 3, 2, {0, 0, 15, 0, 0}, 2},
+                                {{4}, 4, 3, 2, {0, 0, 15, 4}, 2},
+                                {{4, 6}, 1, 2, 2, {0, 0, 10, 6}, 2},
+                                {{4, 6}, 2, 2, 2, {0, 0, 10, 0, 0}, 3},
+                                {{4, 6}, 5, 2, 2, {0, 0, 10, 4}, 3},
+                                {{4, 6, 6}, 0, 1, 2, {0, 0, 5, 4}, 3},
+                                {{4, 6, 6}, 2, 1, 2, {0, 0, 5, 6}, 3},
+                                {{4, 6, 6}, 3, 1, 2, {0, 0, 5, 0, 0}, 4},
+                                {{4, 4}, 1, 3, 2, {0, 0, 15, 0, 0, 10}, 1},
+                                {{4, 4, 6}, 2, 2, 2, {0, 0, 10, 0, 0, 10}, 2},
+                                {{4, 4, 6, 6}, 3, 1, 2, {0, 0, 5, 0, 0, 10}, 3},
+                                {{4, 4, 6, 6}, 5, 1, 3, {9}, 4}};
 
 static int count(const Words& x, size_t i, int k) {
   int n = 0;
@@ -82,6 +136,50 @@ static int rule(const Words& x, Words& y) {
       return 4;
     }
   }
+  if (a >= 1 && at(x, i) == 4) {
+    // the end of a build phase: w^a sep 0 0 1^N 0, then words or a barrier
+    size_t j = i;
+    Words sep;
+    while (j < x.size() && x[j] && sep.size() < 5) sep.push_back(x[j++]);
+    if (j + 3 >= x.size() || x[j] || x[j + 1]) return 0;
+    int N = x[j + 2], u = N / 6 - 1, r = N % 6;
+    size_t e = j + 3;
+    bool bar = at(x, e) == 6 && at(x, e + 1) == 10;
+    if (bar) e += 2;
+    int c = count(x, e, 6);
+    e += c;
+    if (u < 0 || c < (bar ? 4 : 2) || at(x, e) || at(x, e + 1) || e >= x.size()) return 0;
+    for (const End& t : ENDS) {
+      if (t.sep != sep || t.r != r) continue;
+      int p = (u + t.cut) % 2, m = (u + t.cut) / 2;
+      const Last& l = t.last[p];
+      int n = (bar ? 1 : c - 1) + m - l.need, k = a - t.a;
+      if (n < 0 || k < 0) return 0;
+      y.assign(k + l.a, 6);
+      y.insert(y.end(), l.J.begin(), l.J.end());
+      y.insert(y.end(), n + l.out, 6);
+      y.push_back(0), y.push_back(0);
+      if (bar) {
+        y.push_back(l.be + 5 * m);
+        y.insert(y.end(), c - 2, 6);
+        y.push_back(0), y.push_back(0), y.push_back(20 + at(x, e + 2));
+      } else {
+        y.push_back(l.be + 5 * m + 5 + at(x, e + 2));
+      }
+      rest(e + 3);
+      return 5;
+    }
+    for (const Direct& t : DIRECT) {
+      if (t.sep != sep || t.r != r || bar || a < t.a) continue;
+      y.assign(a - t.a + t.b, 6);
+      y.insert(y.end(), t.J.begin(), t.J.end());
+      y.insert(y.end(), u + t.cut, 5);
+      y.insert(y.end(), c - 1, 6);
+      y.push_back(0), y.push_back(0), y.push_back(5 + at(x, e + 2));
+      rest(e + 3);
+      return 5;
+    }
+  }
   return 0;
 }
 
@@ -94,7 +192,7 @@ int main(int argc, char** argv) {
   int list = argc > 2 ? atoi(argv[2]) : 0;
   const ll M = 1 << 22;
   vector<signed char> t(2 * M, 0);
-  ll p = M, lo = M, hi = M, last = 0, n = 0, covered[5] = {0}, uses[5] = {0}, bare = 0, nbare = 0, missed = 0;
+  ll p = M, lo = M, hi = M, last = 0, n = 0, covered[6] = {0}, uses[6] = {0}, bare = 0, nbare = 0, missed = 0;
   int q = 0, pending = -1;
   Words want;
   map<string, pair<ll, ll>> shapes;  // front of a tape without a rule: times, steps
@@ -155,9 +253,9 @@ int main(int argc, char** argv) {
       }
     }
   }
-  static const char* NAME[5] = {"", "rebuild", "rebuild at a barrier", "drain", "build"};
+  static const char* NAME[6] = {"", "rebuild", "rebuild at a barrier", "drain", "build", "end of a build"};
   double all = last;
-  for (int r = 1; r < 5; r++)
+  for (int r = 1; r < 6; r++)
     printf("%-22s %8lld uses  %6.2f%% of the steps\n", NAME[r], uses[r], 100 * covered[r] / all);
   printf("%-22s %8lld parts %6.2f%% of the steps\n", "no rule", nbare, 100 * bare / all);
   vector<pair<ll, string>> o;

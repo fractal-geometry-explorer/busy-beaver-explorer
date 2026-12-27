@@ -115,8 +115,8 @@ where it could happen.
 
 ## Notes for later
 
-- Prove the end of a build phase, `w^n 4 w^i 00 1^N`, i = 0, 1, 2 (new openings and closings for the runner in
-  `lean/SymRun.lean`; the rounds are there).
+- Describe the sweep to the right over the block behind the ones on its own (what it leaves and in which state it comes
+  back), for blocks that start with short junk. The openings of `Rebuild.lean` and `Ends.lean` would then need no list of blocks.
 - Find an invariant grammar of the level lists (the junk words J_r and the three tails) closed under the rules; with
   the edge theorem it would prove non-halting.
 
@@ -163,10 +163,47 @@ predicted, and the direct run is compared with it. Every prediction came true:
 | build (all rounds at once) | 7 | 34.1% |
 | no rule fits | 30 stretches | 34.3% |
 
-**What is missing.** Most of the uncovered steps are of two kinds: the end of a build phase, `w^n 4 w^i 00 1^N` with `i = 0, 1, 2`, which
-starts a rebuild of N ones from another prefix, and a rebuild in front of a level that starts with short junk such as `5 5 00 5`.
-The rounds are the same there, so only new openings and closings are needed. The junk in front of a level is what keeps the list of
-cases from closing: a proof that the machine never halts still needs a finite description of all level lists.
+**What is missing.** The uncovered steps are in the end of a build phase, `w^n 4 w^i 00 1^N` with `i = 0, 1, 2` (next section), and in a rebuild in
+front of a level that starts with short junk such as `5 5 00 5`. The junk in front of a level is what keeps the list of cases from
+closing: a proof that the machine never halts still needs a finite description of all level lists.
+
+## The end of a build phase, proved for every size (27 December 2026)
+
+A build phase moves words three at a time across the separator `4` or `4 4`, and stops at `w^k sep w^i 00 1^N 0 ...` with `i = 0, 1, 2`.
+Then the N ones are rebuilt in place, with the words `w^k` still on their left.
+
+**Lean, kernel** (`lean/Ends.lean`, tables found by `py/ends.py`). Write `N = 6(u+1) + r`, `r < 6`. All 36 combinations of separator, i and r are
+covered (`all_cases`), for every u, for k above a small limit, and for every tape behind:
+
+- `build_end` (23 combinations): in front of a level `w^c 00 1^d`, the ones turn into words by the same rounds as in a rebuild, and
+  the result is `w^(k') J w^(c+j+const) 00 1^(d+5j+const)`, where j is about N/12.
+- `build_end_barrier`: the same 23 combinations in front of a barrier `6 10`, where a new level of about N/12 words is made.
+- `build_end_direct` (13 combinations): the head is back at the left end after one sweep, and the ones stand there as pieces `x`:
+  `w^(k') J x^m w^(c-1) 00 1^(d+5)`, with m about N/6.
+
+The junk J, for an even and an odd number of pieces, or "then x^m" for a direct case (the constants are in the tables of the Lean file):
+
+Separator `4`:
+
+| words i | r = 0 | r = 1 | r = 2 | r = 3 | r = 4 | r = 5 |
+|---|---|---|---|---|---|---|
+| 0 | `00 15 6` then x^m | `00 15 00` then x^m | `00 15` / `00 15 00 10` | `00 10` / `00 5` | `00 15 4` then x^m | `4 00 5 00 5` / `00 5 6 10` |
+| 1 | `4 6 11` / `4 00 5 00 5` | `00 10 6` then x^m | `00 10 00` then x^m | `00 10` / `00 10 00 10` | `00 5` / `4 4 00 5` | `00 10 4` then x^m |
+| 2 | `00 5 4` then x^m | `4 00 5` / `4 6 11` | `00 5 6` then x^m | `00 5 00` then x^m | `00 5` / `00 5 00 10` | `4 4 00 5` / `4 00 8 5` |
+
+Separator `4 4`:
+
+| words i | r = 0 | r = 1 | r = 2 | r = 3 | r = 4 | r = 5 |
+|---|---|---|---|---|---|---|
+| 0 | `00 15` / `00 15 6 00 5` | `00 15 00 10` then x^m | `00 18` / `00 18 00 5` | `00 13 5` / `00 5` | `00 15 6 4` / `00 15 00 5` | (none) / `00 15` |
+| 1 | (none) / `00 10` | `00 10` / `00 10 6 00 5` | `00 10 00 10` then x^m | `00 13` / `00 13 00 5` | `00 8 5` / `4 5` | `00 10 6 4` / `00 10 00 5` |
+| 2 | `00 5 6 4` / `00 5 00 5` | (none) / `00 5` | `00 5` / `00 5 6 00 5` | `00 5 00 10` then x^m | `00 8` / `00 8 00 5` | `9` then x^m |
+
+**What it covers** (`c/cover.cpp`, first 10^9 steps, computed): these rules fit once there and raise the coverage only from 65.7% to 67.3%.
+The guess of the section above, that the end of the build phase is most of what is missing, was wrong. In the long uncovered stretches the block
+behind the N ones does not start with words or a barrier, but with short junk such as `00 10`, `6 15 6` or `5 5 00 5`, mostly a different one each time.
+The same junk stops the rebuild rule. So the next thing to prove is not another phase. It is one statement about how the sweep to the right
+acts on whatever stands behind the ones, separate from what happens on the left.
 
 ## Pages
 
@@ -183,6 +220,7 @@ g++ -O3 -o /tmp/cover ../c/cover.cpp && /tmp/cover 1000000000 20    # how much t
 python3 test_ws.py 1RB0RE_1LC0LE_---1LD_1LE1LB_1RA0LF_0RD1LA 3e6       # ws.Sim against a cell-by-cell run
 python3 far.py 1RB0RE_1LC0LE_---1LD_1LE1LB_1RA0LF_0RD1LA 240           # the accelerated run, 4 minutes
 python3 visits.py 240 | python3 phases.py > /tmp/ph.txt && python3 fit.py /tmp/ph.txt   # the phase map
+python3 ends.py                                                        # the tables of Ends.lean, 9 s
 python3 fronts.py 12                                                   # no short front breaks the prefix
 ```
 
