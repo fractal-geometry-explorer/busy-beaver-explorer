@@ -114,6 +114,18 @@
    "where": "<code>StepPairs.PairJ.in_step</code>, <code>holdouts/1RB1LD_1RC0LA_0RD1RB_1RE0RF_0LA1LE_---0RA/lean/StepPairs.lean</code>"
   },
   {
+   "level": "kernel",
+   "title": "No halt in the first 2<sup>25</sup> steps, through a stricter table",
+   "text": "A stricter copy of table H halts as soon as one of the three events comes up. Every rule of the macro engine holds for it, and both machines of the pair run on while it does (<code>CalmPair.pair_lasts</code>). Lean's kernel runs its engine from the empty tape for 20,000 moves, in ten pieces, so this machine does not halt in its first 2<sup>25</sup> steps. Axioms <code>propext</code>, <code>Classical.choice</code> and <code>Quot.sound</code>.",
+   "where": "<code>CalmRun.second_lasts</code>, <code>holdouts/1RB1LD_1RC0LA_0RD1RB_1RE0RF_0LA1LE_---0RA/lean/CalmRun.lean</code>"
+  },
+  {
+   "level": "native",
+   "title": "No halt in the first 10<sup>184</sup> steps, proved with compiled evaluation",
+   "text": "The same run for 6,000,000 moves, evaluated by <code>native_decide</code> (trusts Lean's compiler): the stricter table has not halted after 2<sup>616</sup> steps, so neither machine of the pair halts and no event comes up before that. This machine does not halt in its first 10<sup>184</sup> steps.",
+   "where": "<code>CalmLong.second_lasts</code>, <code>holdouts/1RB1LD_1RC0LA_0RD1RB_1RE0RF_0LA1LE_---0RA/lean/CalmLong.lean</code> (<code>lean/check_long.sh</code>)"
+  },
+  {
    "level": "trusted",
    "title": "Every unbatched step of PR 93's engine through 30,442,000 fast steps: nine shapes, none near a halt but one",
    "text": "<code>engine/rawlog.ml</code> logs every raw step of the engine from blank tape. Through fast step 30,442,000 there are 65 raw stretches of nine shapes, and the run from the 30.4M checkpoint to 47,000,000 fast steps shows no other shape. Every D step reading 0 in them comes right after B1 = <code>0RD</code>, which leaves a 0 beside it, so it cannot halt. The only step on the leftward route to the halt is <code>C&lt;0</code> in the event where PR 93's own machine halts (its F1, 9 times to 30.4M); there the cell after the two 0s is always a 1, so the route stops one 0 short. No halt in 47,000,000 fast steps.",

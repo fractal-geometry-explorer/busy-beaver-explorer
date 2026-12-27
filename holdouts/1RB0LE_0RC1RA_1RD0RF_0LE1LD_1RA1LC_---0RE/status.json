@@ -113,10 +113,16 @@
    "where": "<code>StepPairs.PairJ.in_step</code>, <code>holdouts/1RB1LD_1RC0LA_0RD1RB_1RE0RF_0LA1LE_---0RA/lean/StepPairs.lean</code>"
   },
   {
-   "level": "trusted",
-   "title": "No halt in the first 10^185 steps",
-   "text": "The native engine makes 6,000,000 moves from the empty tape in state B without stopping; the tape is then 2^616 cells long, and every cell takes at least one step.",
-   "where": "<code>lean/bigrun.sh</code>, <code>lean/BigRun.lean</code> in the folder of <code>1RB1LD_1RC0LA_0RD1RB_1RE0RF_0LA1LE_---0RA</code>"
+   "level": "kernel",
+   "title": "No halt in the first 2<sup>27</sup> steps, through a stricter table",
+   "text": "A stricter copy of table H halts as soon as one of the three events comes up. Every rule of the macro engine holds for it, and both machines of the pair run on while it does (<code>CalmPair.pair_lasts</code>). Lean's kernel runs its engine from the empty tape for 20,000 moves, in ten pieces, so this machine does not halt in its first 2<sup>27</sup> steps. Axioms <code>propext</code>, <code>Classical.choice</code> and <code>Quot.sound</code>.",
+   "where": "<code>CalmRun.first_lasts</code>, <code>holdouts/1RB1LD_1RC0LA_0RD1RB_1RE0RF_0LA1LE_---0RA/lean/CalmRun.lean</code>"
+  },
+  {
+   "level": "native",
+   "title": "No halt in the first 10<sup>185</sup> steps, proved with compiled evaluation",
+   "text": "The same run for 6,000,000 moves, evaluated by <code>native_decide</code> (trusts Lean's compiler): the stricter table has not halted after 2<sup>616</sup> steps, so neither machine of the pair halts and no event comes up before that. This machine does not halt in its first 10<sup>185</sup> steps.",
+   "where": "<code>CalmLong.first_lasts</code>, <code>holdouts/1RB1LD_1RC0LA_0RD1RB_1RE0RF_0LA1LE_---0RA/lean/CalmLong.lean</code> (<code>lean/check_long.sh</code>)"
   },
   {
    "level": "open",

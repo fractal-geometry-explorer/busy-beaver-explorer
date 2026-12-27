@@ -145,6 +145,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>This machine and 1RB1RE_1RC0RF_0LD---_1LE1LD_1RA0LB_0RE0RF have different tables. Their runs from blank tape come, for ever, to positions where the two tapes are the same except for one extra cell next to one of the heads (11 kinds of position, 50 with two more cells on each side), whatever stands farther out, unless the cells next to the heads show one of three events. At the first event one machine halts, at the second the other, after the third they can part. So either neither machine halts, or one of the events comes up first. No hypothesis; axioms <code>propext</code>, <code>Classical.choice</code> and <code>Quot.sound</code>. In terms of table H alone: neither machine halts if every 0 that its state C reads starts <code>000</code> or <code>0110</code> (<code>neither_halts</code>). This is not a proof that the two halt together, and the question of each stays open. Trusted computation: no event in the first 11,000,000 moves of the proved engine of table H (a tape of 2<sup>874</sup> cells).</p>
         <p class="where"><code>StepPairs.PairJ.in_step</code>, <code>holdouts/1RB1LD_1RC0LA_0RD1RB_1RE0RF_0LA1LE_---0RA/lean/StepPairs.lean</code></p>
       </div>
+      <div class="card">
+        <h3>No halt in the first 2<sup>27</sup> steps, through a stricter table</h3>
+        <p>A stricter copy of table H halts as soon as one of the three events comes up. Every rule of the macro engine holds for it, and both machines of the pair run on while it does (<code>CalmPair.pair_lasts</code>). Lean's kernel runs its engine from the empty tape for 20,000 moves, in ten pieces, so this machine does not halt in its first 2<sup>27</sup> steps. Axioms <code>propext</code>, <code>Classical.choice</code> and <code>Quot.sound</code>.</p>
+        <p class="where"><code>CalmRun.first_lasts</code>, <code>holdouts/1RB1LD_1RC0LA_0RD1RB_1RE0RF_0LA1LE_---0RA/lean/CalmRun.lean</code></p>
+      </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
     <div class="cards">
@@ -152,6 +157,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>No halt in the first 10<sup>7</sup> steps</h3>
         <p>The same run, evaluated by compiled code.</p>
         <p class="where"><code>blank_runs_native</code>, <code>lean/Blank.lean</code></p>
+      </div>
+      <div class="card">
+        <h3>No halt in the first 10<sup>185</sup> steps, proved with compiled evaluation</h3>
+        <p>The same run for 6,000,000 moves, evaluated by <code>native_decide</code> (trusts Lean's compiler): the stricter table has not halted after 2<sup>616</sup> steps, so neither machine of the pair halts and no event comes up before that. This machine does not halt in its first 10<sup>185</sup> steps.</p>
+        <p class="where"><code>CalmLong.first_lasts</code>, <code>holdouts/1RB1LD_1RC0LA_0RD1RB_1RE0RF_0LA1LE_---0RA/lean/CalmLong.lean</code> (<code>lean/check_long.sh</code>)</p>
       </div>
     </div>
     <h3><span class="tag t-comp">trusted</span> Computed, not proved</h3>
@@ -170,11 +180,6 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>No halt in the first 10<sup>185</sup> steps</h3>
         <p>The macro engine that Lean proves to follow this machine, compiled to a native program, makes 6,000,000 moves from the empty tape in state B without stopping. Its tape is then about 2<sup>616</sup> cells long, and a tape of N cells takes at least N steps. The engine's rules are kernel-checked; the run itself is a computation (25 December 2026).</p>
         <p class="where"><code>holdouts/1RB1LD_1RC0LA_0RD1RB_1RE0RF_0LA1LE_---0RA/lean/BigRun.lean</code></p>
-      </div>
-      <div class="card">
-        <h3>No halt in the first 10^185 steps</h3>
-        <p>The native engine makes 6,000,000 moves from the empty tape in state B without stopping; the tape is then 2^616 cells long, and every cell takes at least one step.</p>
-        <p class="where"><code>lean/bigrun.sh</code>, <code>lean/BigRun.lean</code> in the folder of <code>1RB1LD_1RC0LA_0RD1RB_1RE0RF_0LA1LE_---0RA</code></p>
       </div>
       <div class="card">
         <h3>Related holdouts</h3>
