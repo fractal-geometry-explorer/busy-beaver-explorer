@@ -38,6 +38,9 @@ steps there are 38 such visits and never more than 3 odd numbers.
 
 **Proved in Lean with `native_decide`**: no halt in the first 10,000,000 steps (`blank_runs_10M`); the macro machine does not get stuck in its first 10⁸ steps, so no halt in the first 10⁸ machine steps
 (`macro_runs_100M`, `blank_runs_macro_100M`, `lean/MacroRun.lean`).
+No halt in the first 10<sup>13</sup> steps (`blank_runs_1e13`, `lean/StacksRun.lean`): the macro machine kept as two stacks, with a proved
+lower bound for the machine's steps in every round (`srun_sound`, `lean/Stacks.lean`, kernel). The same loop from another start gives
+10<sup>13</sup> steps for `1RB1RD_1LC---_1RF0LD_0RE1LC_1RA1RF_1RE0LF`, which is this table started in state D (`lean/StacksRunD.lean`).
 
 **Computed** (trusted C/Python, tested): no halt in the first 10¹⁰ steps (`tools/c/tmrun.c`, 313 ones, 642 cells);
 every one of the 344,806,676 pass starts in the first 10¹⁰ steps is the macro configuration `mstep` predicts, and
@@ -79,6 +82,9 @@ have never been more than 4 of them at once.
 | `lean/Counter.lean` | the counter Φ: kept by interior steps, changed only at the ends of the tape (kernel) |
 | `lean/Parity.lean` | all-even configurations are safe; odd numbers are born only at the left end (kernel) |
 | `lean/MacroRun.lean` | the macro machine run 10⁸ steps from M0 (`native_decide`), with the tail-recursive check proved equal to `mrun` |
+| `lean/Stacks.lean` | the two-stack form as a loop that counts machine steps, proved sound (kernel) |
+| `lean/StacksRun.lean`, `lean/StacksRunD.lean` | the runs to 10<sup>13</sup> steps from states A and D (`native_decide`); `lean/check_stacks.sh` checks them, 15 minutes each |
+| `lean/StacksData.lean`, `lean/StacksDataD.lean` | the way points between the pieces of these runs, written by `c/stacks.c` (not trusted) |
 | `lean/Axioms.lean` | prints what each theorem rests on |
 | `lean/check.sh` | compiles the shared library, then the files above |
 | `py/blank.py` | the run from blank tape on the shared simulator: summary, records, D reading a 0 |
@@ -89,6 +95,9 @@ have never been more than 4 of them at once.
 | `py/perturb.py` | configurations of the run with a few even numbers changed by 2, run on: some get stuck |
 | `c/twostack.c` | the two-stack form in C, frames followed by identity (flips, near misses); `perturb` runs the control |
 | `c/fastrun.c` | the two-stack form in plain C without frame identities, about twice as fast; saved states, near misses with their rows |
+| `c/stacks.c` | the loop of `lean/Stacks.lean` in C, about 1.3·10<sup>10</sup> machine steps a second; writes the way points |
+| `c/stackhunt.c` | the same loop as a resumable halt hunt (longrun jobs `…-stack-hunt`), about 1.6·10<sup>10</sup> machine steps a second |
+| `py/stackhunt_start.py` | a start file for `stackhunt` from a Lean way point or from a state of the token map hunt of the same table |
 | `py/accel.py` | the two-stack form with frames memoized on their inspected inputs: exact, but the memo grows almost as fast as the run |
 | `py/normalform.py` | the even part as powers of one map, undone uniquely; reading numbers off lazily costs about as much as the run |
 | `tests/test_accel.py` | `fastrun.c` and `accel.py` against `twostack.zstep` step by step, and against each other |
@@ -111,6 +120,7 @@ sections go in the `explainer.sections` list of `status.json`, so the page stays
 ```sh
 bash scripts/setup-lean.sh && . /etc/profile.d/lean.sh
 bb6-1RB0LF_1RC0LB/lean/check.sh
+bb6-1RB0LF_1RC0LB/lean/check_stacks.sh   # the two runs to 10^13 steps, about 15 minutes each on 4 cores
 python3 bb6-1RB0LF_1RC0LB/tests/test_machine.py
 python3 bb6-1RB0LF_1RC0LB/tests/test_passes.py
 # after editing status.json:

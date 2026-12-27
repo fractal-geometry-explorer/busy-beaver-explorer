@@ -14,7 +14,7 @@ bbchallenge id 139327. One of the six-state holdouts whose halting from blank ta
 ## Status
 
 Open. Decoded (9 December 2026, see "Decode"): a two-stack token machine, with `halts_iff` in Lean reducing the
-question to the token map. Lean (`lean/Blank.lean`): the halting configurations (`step_none_iff`), no halt in 10,000 steps by the kernel, in 10,000,000 by `native_decide`. C (`tools/c/tmrun.c`): no halt in 10,000,000,000 steps; the token map (`c/macro.c`): no halt in 10^12 steps.
+question to the token map. Lean (`lean/Blank.lean`): the halting configurations (`step_none_iff`), no halt in 10,000 steps by the kernel, in 10,000,000 by `native_decide`. C (`tools/c/tmrun.c`): no halt in 10,000,000,000 steps; the token map (`c/macro.c`): no halt in 10^12 steps. Lean, `native_decide` through a proved two-stack loop: no halt in 10^13 steps (`BB6e.FromD.blank_runs_1e13`, [`StacksRunD.lean`](../../bb6-1RB0LF_1RC0LB/lean/StacksRunD.lean), in the folder of the same table started in another state).
 
 ## What it does
 

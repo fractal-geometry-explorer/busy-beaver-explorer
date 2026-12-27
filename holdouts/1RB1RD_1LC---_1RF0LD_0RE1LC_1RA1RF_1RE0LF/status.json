@@ -56,6 +56,12 @@
    "where": "<code>tools/lean/far/Runs.lean</code>, <code>tools/lean/TM/CarryRun.lean</code>"
   },
   {
+   "level": "native",
+   "title": "No halt in the first 10<sup>13</sup> steps",
+   "text": "This table is that of <a href=\"../../1RB0LF_1RC0LB/explainer.html\"><code>1RB0LF_1RC0LB_1RD1RB_1RE1RF_1LA---_0RC1LA</code></a> with the states renamed, started in its state D. The two-stack form of that machine, a loop proved sound by the kernel that also counts machine steps, runs from this start in compiled Lean: 1.74&middot;10<sup>11</sup> rounds in 87 pieces.",
+   "where": "<code>BB6e.FromD.blank_runs_1e13</code>, <code>bb6-1RB0LF_1RC0LB/lean/StacksRunD.lean</code>; <code>srun_sound</code>, <code>bb6-1RB0LF_1RC0LB/lean/Stacks.lean</code>"
+  },
+  {
    "level": "kernel",
    "title": "The token map decides the machine (halts_iff)",
    "text": "A token state is a phase (C starting a left sweep, or F, D, E at the start of a zero run) with the stack of closed blocks on the left and the zero runs on the right. <code>next_sound</code>: each value of the token map <code>next</code> is a run of at least one machine step. <code>halts_iff</code>: the machine halts from blank tape iff the orbit of <code>start</code> stops; <code>next_none_iff</code>: it stops exactly at F on a run of three 0s or E on a run of two 0s.",

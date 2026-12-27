@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "bound",
+ "title": "No halt in 10^13 steps in Lean for two machines with the same table",
+ "text": "1RB0LF_1RC0LB_1RD1RB_1RE1RF_1LA---_0RC1LA (before: 10^8 steps) and 1RB1RD_1LC---_1RF0LD_0RE1LC_1RA1RF_1RE0LF (before: 10^9) have the same table and start in different states. Their common compact form, two stacks of small numbers, is now a proved loop in Lean that also counts the machine's steps. Compiled Lean ran it for both starts, in 87 pieces each. Neither halts in its first 10^13 steps. Both stay open.",
+ "rests": "Lean, native_decide (StacksRun.lean, StacksRunD.lean); rules by the kernel (Stacks.lean)",
+ "machines": [
+  "1RB1RD_1LC---_1RF0LD_0RE1LC_1RA1RF_1RE0LF"
+ ]
+}
