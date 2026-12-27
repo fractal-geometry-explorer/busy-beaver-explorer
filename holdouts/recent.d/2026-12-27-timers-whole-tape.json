@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "structure",
+ "title": "The whole tape of a counter followed as a list of timers",
+ "text": "A new program follows every block on this machine's tape as a timer, including the ones that are born on the way, and only runs the few blocks around a change exactly. It agrees with the full tape through ten changes. It shows a second pattern on top of the known one of 14 cycles: for a while the changes themselves repeat every 8,476 cycles, and each round adds the same 596 blocks. After 76,515 cycles the program no longer knows enough of the block lengths to be sure what comes next. The machine stays open.",
+ "rests": "computation",
+ "machines": [
+  "1RB0LF_1LC0RC_1RA1LD_0RB0LE_1LC0LB_---1LA"
+ ]
+}
