@@ -18,7 +18,7 @@
   "asof": "27 December 2026",
   "log10_p_ever": -0.1,
   "p_ever": "likely, if this run behaves like random starts",
-  "p_hunt": "about 1 in 8 each time the exponent of the number of sweeps doubles; the next doubling needs more memory than the 15 GB machine used so far",
+  "p_hunt": "about 1 in 8 each time the exponent of the number of sweeps doubles; that takes hours to days of computing",
   "outlook": "probably-halts-unreachable",
   "route": "hunt",
   "target": "coin",
