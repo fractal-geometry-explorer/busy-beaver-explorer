@@ -92,6 +92,14 @@ The round map of `1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC0LF_0LC---` describes the same 
 Check: the map's tick starts, computed by `R02-clock-word/py/cwmodel.py`, all occur in order in the plain run: 22 map steps in the first 6·10^6 steps (`R02-clock-word/py/orbitcheck.py`).
 Whether the orbit reaches `halt` is open.
 
+## A round-map question, in Lean (27 December 2026)
+
+Kernel: `startC_nonhalt_of_rounds` in `holdouts/1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC0LF_0LC---/lean/RoundStarts.lean`. This machine is the table of `1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC0LF_0LC---` started in its
+state C; that machine's round theorem (`next_sound`, about the table) applies from this run's first round word
+`KVQ` (step 22, by `rfl`): **this machine never halts if the round map is defined on every round word from
+`KVQ`.** It is defined for 50 rounds (a word of 42,978 tokens; `native_decide`). The round map, its potential and why
+the calls should never die out are described in [that README](../1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC0LF_0LC---/README.md).
+
 <!-- related machines: written by holdouts/related.py -->
 
 ## Related machines

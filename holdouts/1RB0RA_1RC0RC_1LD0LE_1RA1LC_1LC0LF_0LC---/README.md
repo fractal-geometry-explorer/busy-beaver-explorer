@@ -153,6 +153,21 @@ can halt only after a round in which the C-calls die out before the last V or Q 
 nowhere near dying out. After the first 16 tokens, the C-count never drops below 2^15 (rounds 5 to 30). At the far end of
 the word it is about 2^710 at round 30, and it falls by at most 316 bits along the word.
 
+**The round theorem for the other starts (27 December 2026).** `lean/RoundStarts.lean` (kernel) carries
+`nonhalt_of_rounds` to the three holdouts that are this table started in another state: each never halts if the
+round map is defined on every round word from its own first round word, and the map is defined for 50 rounds from
+each (`native_decide`):
+
+| holdout | start | first round word | theorem | tokens at round 50 |
+|---|---|---|---|---:|
+| `1RB0RB_1LC0LE_1RD1LB_1RA0RD_1LB0LF_0LB---` | B | `KQ`, step 8 | `startB_nonhalt_of_rounds` | 39,592 |
+| `1RB0RE_1LC1RA_1LD0LC_1LA0LA_1RA0RF_0RA---` | C | `KVQ`, step 22 | `startC_nonhalt_of_rounds` | 42,978 |
+| `1RB0RF_1RC0RA_1LD1RB_1LE0LD_1LB0LB_0RB---` | E | `VQQ`, step 34 | `startE_nonhalt_of_rounds` | 49,576 |
+
+`next_sound` is about the table, not the start, so only the first round word (by `rfl` from blank tape) and the
+renaming or mirror of `Starts.lean` are new. The four orbits are different (no common round word in the first
+3·10^5 steps of the runs from A and B), so the potential argument has to hold for each.
+
 **The deep run.** `python3 py/roundmap.py run 62` follows the run for 61 rounds in about half an hour. Round 61
 starts after about 10^22,683 steps, so there is no halt in the first 10^22,682 steps. The word of round 61 has
 254,324 tokens. In every round of the run, exactly half of the tokens

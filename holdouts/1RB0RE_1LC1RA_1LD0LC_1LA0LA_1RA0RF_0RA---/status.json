@@ -10,7 +10,7 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 25 December 2026.",
+ "asof": "Status as of 27 December 2026.",
  "verdict": [
   "<b>The question is open.</b> Same table as 1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC0LF_0LC--- (renamed, mirrored): a clock at the right end, block +2 per tick, 2^k trips of one word map P per tick (Lean, every k); exact accelerated run past 2.72·10<sup>177</sup> steps, no halt. A halt can only come at a phase end. Lean (kernel): it halts exactly when the phase map of this table, shared by four holdouts, reaches a halt from state C."
  ],
@@ -111,6 +111,12 @@
    "title": "Does it halt from blank tape?",
    "text": "Not known. See the heuristic claims above for what a halt would need.",
    "where": ""
+  },
+  {
+   "level": "kernel",
+   "title": "A round-map question",
+   "text": "This machine never halts if the round map of 1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC0LF_0LC--- is defined on every round word from <code>KVQ</code>, the word its run reaches at step 22; the map is defined for 50 rounds (<code>native_decide</code>).",
+   "where": "<code>startC_nonhalt_of_rounds</code>, <code>holdouts/1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC0LF_0LC---/lean/RoundStarts.lean</code>"
   },
   {
    "level": "trusted",
