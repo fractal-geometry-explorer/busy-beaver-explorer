@@ -270,6 +270,13 @@ older engine's saved states at 5.0x10^137 and 2.0x10^261 steps. The far-end coll
 the oldest digit now holds 1,011 blocks, where the drain law gives about 1,021. Method, checks and limits:
 [`../1RB0LB_1RC0LA_1LB0RD_1RE1RD_1RB1RF_1LA---/README.md`](../1RB0LB_1RC0LA_1LB0RD_1RE1RD_1RB1RF_1LA---/README.md).
 
+## The whole run as a list of gaps, and 10^2300 and 10^2500 steps in Lean (27 December 2026)
+
+This machine is the table of `1RB0LB_1RC0LA_1LB0RD_1RE1RD_1RB1RF_1LA---` started in state B (`twin_steps` in `lean/Starts.lean` of [its folder](../1RB0LB_1RC0LA_1LB0RD_1RE1RD_1RB1RF_1LA---/README.md)). For that table Lean now proves
+a map of the whole run on the list of gaps between the ones, together with the cycles of its front part. `long_run_twin` in `lean/LongBound.lean` there proves, with compiled code:
+**no halt in the first 10^2500 steps** (Lean had 10^7; the unproved program of 25 December reaches 10^2607). The machine halts exactly when, behind leading gaps 3 and 0, the list goes on with `1, 0`.
+It stays open, and the odds do not change. Details are in the section with the same title there.
+
 ## What is proved, and how firmly
 
 | level | claim | where |

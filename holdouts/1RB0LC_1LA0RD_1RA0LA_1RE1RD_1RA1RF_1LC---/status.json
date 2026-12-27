@@ -10,9 +10,9 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 25 December 2026.",
+ "asof": "Status as of 27 December 2026.",
  "verdict": [
-  "<b>The question is open.</b> At each new cell on the right the tape is <code>2 3^16 5 3 5 3^a1 5 3^a2 ... 5 3^am TAIL</code> (lengths of runs of 1s), and the counts a<sub>i</sub> follow a closed-form law P<sub>n</sub> &rarr; Q<sub>n</sub> &rarr; R<sub>n</sub> &rarr; P<sub>n+1</sub>, checked against direct simulation on every event to 10<sup>9</sup> steps. An exact model of the whole tape as one ternary counter follows the machine through the first collapse (2.5&times;10<sup>18</sup> steps) and the middle collapse at 2.06&times;10<sup>35</sup>; a lean accelerator (17 November 2026) carries it on through a second middle collapse at 2.58&times;10<sup>54</sup> steps and the collapse of the third regime's oldest segment (2.8&times;10<sup>54</sup> to 3.0&times;10<sup>54</sup>; the end counter goes 3 &rarr; 4), and on (18 November) through about 87 more middle collapses and the end counter running out at 4.8&times;10<sup>54</sup> (down to 1 block, merged into the oldest segment (290 &rarr; 291)) to 6.1&times;10<sup>135</sup> steps, with no halt. A new engine on the proved digit rules (25 December 2026) runs from blank tape to 10<sup>2607</sup> steps, still with no halt."
+  "<b>The question is open.</b> At each new cell on the right the tape is <code>2 3^16 5 3 5 3^a1 5 3^a2 ... 5 3^am TAIL</code> (lengths of runs of 1s), and the counts a<sub>i</sub> follow a closed-form law P<sub>n</sub> &rarr; Q<sub>n</sub> &rarr; R<sub>n</sub> &rarr; P<sub>n+1</sub>, checked against direct simulation on every event to 10<sup>9</sup> steps. An exact model of the whole tape as one ternary counter follows the machine through the first collapse (2.5&times;10<sup>18</sup> steps) and the middle collapse at 2.06&times;10<sup>35</sup>; a lean accelerator (17 November 2026) carries it on through a second middle collapse at 2.58&times;10<sup>54</sup> steps and the collapse of the third regime's oldest segment (2.8&times;10<sup>54</sup> to 3.0&times;10<sup>54</sup>; the end counter goes 3 &rarr; 4), and on (18 November) through about 87 more middle collapses and the end counter running out at 4.8&times;10<sup>54</sup> (down to 1 block, merged into the oldest segment (290 &rarr; 291)) to 6.1&times;10<sup>135</sup> steps, with no halt. A new engine on the proved digit rules (25 December 2026) runs from blank tape to 10<sup>2607</sup> steps, still with no halt. Since 27 December 2026 Lean proves that this run does not halt in the first 10<sup>2500</sup> steps."
  ],
  "halting_odds": {
   "asof": "8 December 2026",
@@ -197,6 +197,12 @@
    "where": "<code>python3 holdouts/1RB0LB_1RC0LA_1LB0RD_1RE1RD_1RB1RF_1LA---/py/ruletable.py table</code>, <code>data/rule_table_b1.txt</code>, <code>data/rule_table_b2.txt</code>"
   },
   {
+   "level": "native",
+   "title": "No halt in the first 10<sup>2500</sup> steps, in Lean",
+   "text": "Proved for the table of 1RB0LB_1RC0LA_1LB0RD_1RE1RD_1RB1RF_1LA--- started in state B, which is this machine step by step (<code>twin_steps</code>, kernel): 2.3 million leaps with 38 proved cycles, evaluated by compiled code.",
+   "where": "<code>long_run_twin</code>, <code>lean/LongBound.lean</code> of <code>holdouts/1RB0LB_1RC0LA_1LB0RD_1RE1RD_1RB1RF_1LA---</code>"
+  },
+  {
    "level": "open",
    "title": "Does it halt from blank tape?",
    "text": "Not known. Halting needs the head in state D on a 0 with <code>1 1</code> to its right (D0 &rarr; 1RE, E1 &rarr; 1RF, F1 halts). The law never produces it, and neither did the first collapse, the middle collapses at 2.06&times;10<sup>35</sup> and 2.58&times;10<sup>54</sup> steps, or the oldest-segment collapse at 2.8&ndash;3.0&times;10<sup>54</sup> (exact runs). Nor did the end counter running out at 4.8&times;10<sup>54</sup> or about 87 further middle collapses to 6.1&times;10<sup>135</sup> steps. The oldest segment holds 118 blocks and loses 2 per collapse; at the current rate it runs out near 10<sup>192</sup> steps (a fit).",
@@ -224,9 +230,9 @@
   "lede": "Nobody knows yet, but its run is understood exactly far beyond any direct simulation. The tape is a list of counters that drain at rates 3, 9, 27, &hellip; while new ones are born at the far end. Counters run out one after another, and each time the machine has settled into a new pattern of the same kind instead of halting: at 2.5&times;10<sup>18</sup> steps, at 2.06&times;10<sup>35</sup> and, so far, all the way to 2.58&times;10<sup>54</sup> steps. This page explains the counters, the law they follow and what is proved.",
   "facts": [
    {
-    "level": "trusted",
-    "value": "5.7&times;10<sup>259</sup> steps",
-    "text": "No halt (exact whole-tape run with closed-form jumps), through every collapse so far."
+    "level": "native",
+    "value": "10<sup>2500</sup> steps",
+    "text": "No halt, proved in Lean with compiled code."
    },
    {
     "level": "trusted",
@@ -311,6 +317,15 @@
     ]
    },
    {
+    "id": "gaps",
+    "eyebrow": "The long run",
+    "heading": "A front that keeps coming back",
+    "html": [
+     "<p>Seen from the left end, the tape is a list of gaps between single ones. Most gaps are 3, and a long run of them is a digit of the counter. The front of the list, a few dozen numbers, is a small machine of its own. It comes back to itself again and again while the run of gaps 3 behind it grows.</p>",
+     "<p>Lean proves each such cycle by running it once, without knowing the rest of the tape. Then it can use the cycle any number of times in one go. That gives a proof that the machine does not halt in its first 10<sup>2500</sup> steps. It halts only if a gap 1 comes to stand directly before a gap 0 at the wrong moment, and whether that ever happens is open.</p>"
+    ]
+   },
+   {
     "id": "related-machines",
     "eyebrow": "Family",
     "heading": "Related machines",
@@ -321,7 +336,7 @@
    }
   ]
  },
- "summary": "A nested ternary counter: the tape is a list of segments of 111-blocks drained by 3<sup>j</sup> per event; segments run out one after another (collapses), and after each the counter settles into a new regime of the same kind. Exact runs pass collapses at 2.5&times;10<sup>18</sup>, 2.06&times;10<sup>35</sup>, 2.58&times;10<sup>54</sup> and 2.8&ndash;3.0&times;10<sup>54</sup> steps without halting 4.8&times;10<sup>54</sup> and about 87 more middle collapses, and reach 6.1&times;10<sup>135</sup>. Deepest run so far: no halt in 4.96&middot;10<sup>137</sup> steps (21 November 2026).",
+ "summary": "A nested ternary counter: the tape is a list of segments of 111-blocks drained by 3<sup>j</sup> per event; segments run out one after another (collapses), and after each the counter settles into a new regime of the same kind. Exact runs pass collapses at 2.5&times;10<sup>18</sup>, 2.06&times;10<sup>35</sup>, 2.58&times;10<sup>54</sup> and 2.8&ndash;3.0&times;10<sup>54</sup> steps without halting 4.8&times;10<sup>54</sup> and about 87 more middle collapses, and reach 6.1&times;10<sup>135</sup>. Deepest run so far: no halt in 4.96&middot;10<sup>137</sup> steps (21 November 2026). No halt in 10<sup>2500</sup> steps (Lean, compiled code).",
  "family": "Nested ternary counter with an exact regime law (segments drained by 3^j per event)",
  "decision": "open"
 }

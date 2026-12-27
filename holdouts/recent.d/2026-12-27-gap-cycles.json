@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "lean",
+ "title": "Two machines with one table: no halt in 10^2300 and 10^2500 steps, in Lean",
+ "text": "1RB0LB_1RC0LA_1LB0RD_1RE1RD_1RB1RF_1LA--- and 1RB0LC_1LA0RD_1RA0LA_1RE1RD_1RA1RF_1LC--- run one table from two states. Their tape is a list of gaps, and its front keeps coming back to itself. Lean proves such a cycle by running it once with an unknown rest behind it, and then uses it any number of times at once. Result: no halt in the first 10^2300 and 10^2500 steps (Lean had 10^7). Both stay open.",
+ "rests": "Lean kernel for the map and the cycles, compiled code for the step count",
+ "machines": [
+  "1RB0LB_1RC0LA_1LB0RD_1RE1RD_1RB1RF_1LA---",
+  "1RB0LC_1LA0RD_1RA0LA_1RE1RD_1RA1RF_1LC---"
+ ]
+}

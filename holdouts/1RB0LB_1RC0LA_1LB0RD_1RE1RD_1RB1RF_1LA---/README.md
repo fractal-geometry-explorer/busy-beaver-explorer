@@ -913,6 +913,62 @@ under `(b1_1 b3_1)`, `b2_4` or `b3_7` when the run between `b5_3` and `O` is 0 o
 `b3_2`, `b2_1` once they are no longer at the end. A closed set has to show that these cases never come up, which
 needs facts about the runs of neighbouring digits, not only about the walls.
 
+## The whole run as a list of gaps, and 10^2300 and 10^2500 steps in Lean (27 December 2026)
+
+**Lean, with compiled code: no halt in the first 10^2300 steps for this machine and in the first 10^2500 steps for its twin `1RB0LC_1LA0RD_1RA0LA_1RE1RD_1RA1RF_1LC---`.**
+Until now Lean had 10^7 steps. The programs behind the older bounds (10^2336 and 10^2607 steps) go slightly further, but they are not proved. Both machines stay open.
+
+**One list for everything.** Take the visits at which the head reaches a new cell at the left end in state A with the first 1 two cells away. The tape is then a row of single
+ones separated by gaps of zeros, and the list of gaps is the whole state of the machine: a run of gaps 3 is a counter digit's run of blocks. Between two visits the head makes one *pass*: in through the list, a turn, and back.
+
+| the pass meets | what becomes of it |
+|---|---|
+| 3 | stays; the pass goes on |
+| 0 | goes away, and the pass goes on. If it comes back as kind S, the next gap gains 2 and the kind becomes F. If it comes back as F, the kind becomes S |
+| 1, s | becomes 0, s − 1; the pass turns (kind S) |
+| 2, s | becomes s + 1; the pass turns (kind S) |
+| 4 or more | g becomes 1, g − 4; the pass turns (kind S) |
+| the end | a gap 1 is added; the pass turns (kind S) |
+
+A pass of kind S puts a 3 in front of the list, one of kind F puts 1, 1 there. **The machine halts exactly when, behind leading gaps 3 and 0, the list goes on with `1, 0`.**
+`py/gapcycles.py check` compares the rules with the machine on 25,584 short lists, 1,068 of which halt.
+
+**The passes nest.** Three passes over `1, 1, 3^m, z` are one pass over z and use up one of the m gaps 3. So the many passes up to the next one of kind F cost about as many
+operations as the list has entries.
+
+**The front comes back.** Kind F comes often, because the front of the list is a small machine of its own. But that front returns to itself. The shortest cycle is `1^2 3^7 5 3^22 2^2`: while the rest of the list takes one
+pass, the run of gaps 3 between front and rest gains 18. Longer cycles contain shorter ones:
+
+| leaps in the cycle | passes over the rest | gaps 3 gained |
+|---|---|---|
+| 2 | 1 | 18 |
+| 23 | 44 | 7,304 |
+| 95 | 171, 259, 347 or 435 | 255,958 to 651,430 |
+| 475 | 1,383, 1,471, 1,559 or 1,647 | 2,070,734 to 2,466,206 |
+
+(44 passes and 7,304 gaps are the period of the third regime above, 1,383 that of the fourth.) Lean proves a cycle by running it once with a *hole* in place of the unknown rest of the list, and then uses it as
+many times at once as the rest allows.
+
+- `lean/GapPass.lean` (kernel): the rules of a pass for all lists, far end included (`rec_pass`).
+- `lean/FastPass.lean` (kernel): `layer`, `checkRule_valid` (a cycle checked once with a hole holds for every rest and every number of repetitions), `no_halt_of_run`.
+- `lean/Starts.lean` (kernel): both starts, 2^60 steps from each, and `twin_steps` (the twin is this table started in state B).
+- `lean/LongBound.lean` (compiled code, `check_long.sh`): `long_run_A` (2.1 million leaps, 32 cycles) and `long_run_twin` (2.3 million leaps, 38 cycles).
+- `lean/FindRules.lean`: the search for the cycles; nothing depends on it, because Lean checks every cycle that it finds.
+- `py/gapcycles.py direct`: the jumps land on 404 and 409 visits of the direct run in a row (4 million steps).
+
+**Where it slows down.** Shortly after these bounds, near 10^2326 steps (this machine) and 10^2597 (twin), the front enters a cycle of about 60,000 leaps with 102,904 or 201,714 passes over the rest.
+It comes in many versions, and each has to be found once. The older engine stopped at almost the same two places. So this wall belongs to the machine and not to the program.
+
+The bound does not change the odds: whether a later collapse can bring a gap 1 next to a gap 0 is the same open question as before.
+
+```sh
+cd holdouts/1RB0LB_1RC0LA_1LB0RD_1RE1RD_1RB1RF_1LA---
+python3 py/gapcycles.py check          # 30 s
+python3 py/gapcycles.py run A 60       # finds its cycles on the way
+lean/check_long.sh                     # 3 minutes
+lean/check_long.sh find A 7641 rules.txt
+```
+
 ## What is proved, and how firmly
 
 | level | claim | where |
