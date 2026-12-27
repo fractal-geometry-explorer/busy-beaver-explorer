@@ -51,14 +51,12 @@ Ordered by how much further DeepMind says it got. On the first 3 that is more th
 | `1RB1LD_0RC0RF_1LC0LA_0LE1LD_1LA---_0RB0LF` | no | no | no | 10^28.0 | - | 10^7.4 |
 | `1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC` | no | no | no | 10^31.0 | - | 10^3.2 |
 | `1RB0RE_1LC0RA_1LA1LD_1LA---_0RF0LB_0LD1RE` (studied in [`bb6-holdout`](../bb6-holdout/README.md)) | no | no | no | 10^37.2 | - | 10^9.2 |
-| `1RB0LD_1RC1RE_1LA0LD_1LB1LC_0RA1RF_1RA---` | no | no | no | 10^177.4 | 10,000,000,000 sweeps | 10^141.1 |
 | `1RB1RC_1LC0RC_0RA0LD_0LE---_0LF1LD_1LC1LE` | no | no | no | 10^70.0 | - | 10^12.9 |
 | `1RB0LA_0RC1RF_0LD1RE_1LA0RB_0RD---_1RA1RD` | no | no | no | 10^924.0 | - | 10^306.7 |
 | `1RB0LC_1LC0RB_0LE1LD_1LB1LA_0RA1LF_0LA---` | no | no | no | 10^899.0 | - | 10^277.0 |
 | `1RB0LE_0RC1RA_1RD0RF_0LE1LD_1RA1LC_---0RE` | no | no | no | 10^1,131 | - | 10^158.5 |
 | `1RB1LF_1RC0RA_0RD1RA_1RE1LA_0LA---_1RF0LD` | no | no | no | 10^2,000 | - | 10^475.6 |
 | `1RB0RE_0RC1RE_1RD1LE_0LE---_1RA1LF_1RF0LC` | no | no | no | 10^2,000 | - | 10^397.1 |
-| `1RB1RC_1LC1LE_1RD0RA_1LB0RA_0LD1LF_1LD---` | no | no | no | 10^109.0 | 10^1757 visits of the right end | 10^146.7 |
 | `1RB0LD_1RC0RB_1RD1RF_1LE0LD_1RB1LA_---0RE` | no | no | no | 10^2,680 | 8,900 rounds | 10^980.4 |
 | `1RB0LB_1RC0LA_1LB0RD_1RE1RD_1RB1RF_1LA---` | no | no | no | 10^2,336 | 7,000,000 sweeps | 10^378.2 |
 | `1RB0RD_1LC0RA_1LA0LB_1RE0LC_1RA1RF_0RB---` | no | no | no | 10^2,279 | 6,000 rounds | 10^78.3 |
@@ -70,6 +68,8 @@ Ordered by how much further DeepMind says it got. On the first 3 that is more th
 | `1RB0LC_1RC0RA_1LA0LD_1LE0RB_1RD1LF_0LA---` | no | no | no | 10^2,425 | 6,000 rounds | 10^83.7 |
 | `1RB0RD_1LC0RA_1LA0LB_1RE0LC_1LC1RF_0RB---` | no | no | no | 10^2,450 | 6,000 rounds | 10^104.9 |
 | `1RB0RD_1LC0RA_1LA0LB_1RE0LC_1LD1RF_0RB---` | no | no | no | 10^2,467 | 6,000 rounds | 10^120.3 |
+| `1RB1RC_1LC1LE_1RD0RA_1LB0RA_0LD1LF_1LD---` | no | no | no | 10^2,500 | - | 10^146.7 |
+| `1RB0LD_1RC1RE_1LA0LD_1LB1LC_0RA1RF_1RA---` | no | no | no | 10^2,500 | 10,000,000,000 sweeps | 10^141.1 |
 | `1RB1LC_1LA0RE_0LD---_1RE0LF_1RF0RD_1LD0LB` | no | no | no | 10^2,498 | 1,000,000,000 sweeps | 10^67.8 |
 | `1RB0LE_1LC0RA_1LD0RC_1LE1LF_1LA0LC_0LA---` | no | no | no | 10^2,000 | 10^2708 sweeps | 10^76.4 |
 | `1RB0RA_1RC1RF_1LD0LC_1RA1LE_1RA0LC_---0RD` | no | no | no | 10^3,612 | - | 10^871.9 |
@@ -132,7 +132,7 @@ Ordered by how much further DeepMind says it got. On the first 3 that is more th
 | `1RB0LC_1RC0RF_1LA0LD_0LE0RA_0RB1LD_0LA---` | no | no | no | 10^57.0 | 77,075,018,636 rounds | 10^10.2 |
 | `1RB0LD_0RC0RF_1LD0RB_1LE---_0LA0LB_0LE0RA` | no | no | no | 10^25,469 | - | 10^13,855 |
 | `1RB0LE_0RC---_1RD0LA_1RE0RA_1LC0LF_0RC1LC` | no | no | no | 10^30.0 | - | 10^8.3 |
-| `1RB0LE_0RC0RA_1RD1RB_0LA0RB_1LF---_1LD1LF` | no | no | no | 10^11.0 | 300,000 sweeps | 10^3.0 |
+| `1RB0LE_0RC0RA_1RD1RB_0LA0RB_1LF---_1LD1LF` | no | no | no | 10^17.0 | 60,100,000 rounds | 10^3.0 |
 | `1RB0LE_1RC---_0RD0RE_1LE0RB_0LA0LF_0RC0LD` | no | no | no | 10^25,144 | - | 10^14,556 |
 | `1RB0LE_1RC1RF_1RD0RA_1LE0RC_1LC0LD_0RD---` | no | no | no | 10^2,573 | - | 10^55.7 |
 | `1RB0LF_0LC1LB_0RD1LA_1RE0RA_---1RD_1RC1LF` | no | no | no | 10^41.0 | - | 10^23.8 |
@@ -142,7 +142,7 @@ Ordered by how much further DeepMind says it got. On the first 3 that is more th
 | `1RB0RC_1LC0RB_1RE1LD_0LB0LF_---0RA_1LB1LD` | no | no | no | 10^13.0 | 406,479 turns | not given |
 | `1RB0RE_1LC---_0RA0LD_1LC1LD_1RF0LA_1RC1RE` | no | no | no | 10^16.0 | - | 10^2.6 |
 | `1RB0RE_1LC0RA_1LA1LD_1LC1LF_0LC0LB_1LE---` | no | no | no | 10^114,345,000 | 100,000,000 phases | 10^40,443 |
-| `1RB0RE_1LC0RE_1LA1LD_0LB1LF_1RC1RA_1LB---` | no | no | no | 10^176.9 | 3,400 rebuilds | 10^123.8 |
+| `1RB0RE_1LC0RE_1LA1LD_0LB1LF_1RC1RA_1LB---` | no | no | no | 10^2,500 | 3,400 rebuilds | 10^123.8 |
 | `1RB0RE_1LC1LF_1RA1LD_0LB---_1RF1LE_0LB0RA` | no | no | no | 10^6,000 | 110,000 rounds | 10^332.1 |
 | `1RB0RE_1RC0RF_1LD1RA_1LB1LD_1RA1LB_---0LD` | no | no | no | 10^11,817,000 | 33,554,432 phases | 10^5,411 |
 | `1RB0RF_1LC0RD_1LA0LD_1LE0RA_0LB---_0LB1RB` | no | no | no | 10^30.0 | - | 10^8.2 |
@@ -161,7 +161,7 @@ Ordered by how much further DeepMind says it got. On the first 3 that is more th
 | `1RB1RD_1LC0LE_1RA0LB_1RB---_0LF0RC_0RA1LE` | no | no | no | 10^57.0 | 77,075,018,896 rounds | 10^9.2 |
 | `1RB1RE_0LC0LF_0LA0LD_1LE1LC_1RA0LB_---0RE` | no | no | no | 10^16,670 | - | 10^359.0 |
 | `1RB1RE_0LC1RF_---1LD_1LE0LD_1LA1LB_1RF0RA` | no | no | no | 10^16.0 | - | 10^11.8 |
-| `1RB1RE_1LC0LD_1RA0LD_1LA1LB_0RC1RF_1RC---` | no | no | no | 10^177.7 | 3,199 rebuilds | 10^140.6 |
+| `1RB1RE_1LC0LD_1RA0LD_1LA1LB_0RC1RF_1RC---` | no | no | no | 10^2,500 | 3,199 rebuilds | 10^140.6 |
 | `1RB1RE_1LC0RA_---1LD_1LA0LF_0LB0LC_1RB0LB` | no | no | no | 10^13.0 | 11,584 sweeps | not given |
 | `1RB1RE_1LC0RF_1LA0LD_1LE1LC_0RA0LC_1RA---` | no | no | no | 10^100,000 | 205,632 overflows | 10^46.9 |
 | `1RB1RE_1LC1RE_---1LD_1LE0LB_0RF0LD_1RD1RA` | no | no | no | 10^330,000 | 6,934,011 rounds | 10^4,330 |
