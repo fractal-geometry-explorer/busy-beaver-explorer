@@ -5,3 +5,5 @@
 set -e
 cd "$(dirname "$0")"
 ../../../tools/lean/check_native.sh . "Machine.lean RSimRun.lean" RSimLong.lean
+# The first 10^9 rounds by whole blocks (Blocks.lean): about 28 minutes, 1.2 GB of memory.
+../../../tools/lean/check_native.sh . "Machine.lean Blank.lean Rules.lean Rounds.lean Small.lean Map.lean Blocks.lean" BlocksLong.lean

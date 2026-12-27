@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "lean",
+ "title": "1RB0RE_1LC0LE: the end of a build phase is proved",
+ "text": "The second large phase of this machine ends in 36 ways, by the separator, the words left over and a remainder mod 6. Lean proves all of them for every size. In the first billion steps the proved rules now cover 67%. The rest is mostly the same phases in front of blocks that start with short junk. The machine stays open.",
+ "rests": "kernel",
+ "machines": [
+  "1RB0RE_1LC0LE_---1LD_1LE1LB_1RA0LF_0RD1LA"
+ ]
+}

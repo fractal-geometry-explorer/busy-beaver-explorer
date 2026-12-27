@@ -44,9 +44,9 @@ def block (B : Nat) (X : Tape) : Config := ⟨blank, app P1 (rep B [true] X), .A
 def Z : Nat → List Nat
   | 0 => [13, 6, 4, 6] | 1 => [13, 7, 11] | 2 => [12, 5, 2, 6] | 3 => [12, 6, 9] | 4 => [13, 6, 4, 4] | _ => [12, 5, 5, 6]
 
-/-- Inside a rebuild: `Z_r x^m w^k 11 B> 0 T`. -/
-def mid (r m k : Nat) (T : Tape) : Config :=
-  ⟨app [true, true] (rep k W' (rep m X' (app (word (Z r)).reverse blank))), cons false T, .B⟩
+/-- Inside a rebuild: `L x^m w^k 11 B> 0 T`, and the same with the word `Z_r` at the left end. -/
+def midL (L : Tape) (m k : Nat) (T : Tape) : Config := ⟨app [true, true] (rep k W' (rep m X' L)), cons false T, .B⟩
+def mid (r : Nat) : Nat → Nat → Tape → Config := midL (app (word (Z r)).reverse blank)
 
 /-- `B = 6(u+1) + r` ones are cut into `u + cut r` pieces. -/
 def cut : Nat → Nat
@@ -75,16 +75,26 @@ def start (r : Nat) (t : List Item) : List Item :=
 /-- The left side inside a rebuild. -/
 def inside (r : Nat) (s : List Item) : List Item := cs [true, true] ++ (s ++ cs (word (Z r)).reverse)
 
-def nOpen : Nat → Nat
-  | 0 => 428 | 1 => 487 | 2 => 394 | 3 => 415 | 4 => 506 | _ => 407
+def nOpen : Nat → Nat × Nat
+  | 0 => (144, 29)
+  | 1 => (155, 29)
+  | 2 => (141, 29)
+  | 3 => (143, 29)
+  | 4 => (162, 29)
+  | _ => (152, 29)
 
 theorem openW_run : ∀ r < 6, check (δ := trans) (nOpen r)
     ⟨[] ++ cs (List.replicate 30 false), start r (.r W 2 2 :: cs [false, false]), .A⟩
     ⟨inside r [.r W' 2 1, .r X' 1 (cut r)] ++ cs (List.replicate 27 false), .c false :: cs (List.replicate 5 true), .B⟩ = true := by
   decide +kernel
 
-def nBarrier : Nat → Nat
-  | 0 => 1237 | 1 => 1296 | 2 => 1203 | 3 => 1224 | 4 => 1315 | _ => 1216
+def nBarrier : Nat → Nat × Nat
+  | 0 => (375, 32)
+  | 1 => (382, 32)
+  | 2 => (349, 32)
+  | 3 => (351, 32)
+  | 4 => (365, 32)
+  | _ => (356, 32)
 
 set_option maxRecDepth 100000 in
 theorem openB_run : ∀ r < 6, check (δ := trans) (nBarrier r)
@@ -93,14 +103,25 @@ theorem openB_run : ∀ r < 6, check (δ := trans) (nBarrier r)
       cs [false, false] ++ .r W 2 2 :: (cs [false, false] ++ cs (List.replicate 20 true)), .B⟩ = true := by
   decide +kernel
 
-theorem round_run : check (δ := trans) 82
+theorem round_run : check (δ := trans) (49, 29)
     ⟨cs [true, true] ++ [.r W' 1 1, .r X' 0 2], [.c false], .B⟩
     ⟨cs [true, true] ++ [.r W' 1 2], .c false :: cs (List.replicate 5 true), .B⟩ = true := by
   decide +kernel
 
-def nClose : Nat → Nat × Nat
-  | 0 => (405, 25) | 1 => (402, 25) | 2 => (3870, 7) | 3 => (5219, 9) | 4 => (254, 25) | 5 => (1207, 21)
-  | 6 => (240, 25) | 7 => (2074, 20) | 8 => (1163, 17) | 9 => (1582, 21) | 10 => (935, 25) | _ => (724, 21)
+/-- The runner's moves and the blank cells left over. -/
+def nClose : Nat → (Nat × Nat) × Nat
+  | 0 => ((102, 7), 25)
+  | 1 => ((101, 22), 25)
+  | 2 => ((432, 32), 7)
+  | 3 => ((560, 11), 9)
+  | 4 => ((82, 23), 25)
+  | 5 => ((199, 10), 21)
+  | 6 => ((62, 11), 25)
+  | 7 => ((299, 29), 20)
+  | 8 => ((168, 13), 17)
+  | 9 => ((246, 28), 21)
+  | 10 => ((190, 3), 25)
+  | _ => ((116, 32), 21)
 
 set_option maxRecDepth 100000 in
 theorem close_run : ∀ s < 12, check (δ := trans) (nClose s).1
@@ -110,11 +131,11 @@ theorem close_run : ∀ s < 12, check (δ := trans) (nClose s).1
   decide +kernel
 
 theorem small_run :
-    (check (δ := trans) 210 ⟨[] ++ cs (List.replicate 30 false), cs P ++ cs [false, false], .A⟩
+    (check (δ := trans) (6, 18) ⟨[] ++ cs (List.replicate 30 false), cs P ++ cs [false, false], .A⟩
       ⟨[] ++ cs (List.replicate 26 false), cs P1 ++ cs six, .A⟩ &&
-    check (δ := trans) 456 ⟨[] ++ cs (List.replicate 30 false), cs P ++ .r W 0 1 :: cs [false, false], .A⟩
+    check (δ := trans) (14, 8) ⟨[] ++ cs (List.replicate 30 false), cs P ++ .r W 0 1 :: cs [false, false], .A⟩
       ⟨[] ++ cs (List.replicate 22 false), cs P ++ (cs [false, false] ++ cs (List.replicate 15 true)), .A⟩ &&
-    check (δ := trans) 606 ⟨[] ++ cs (List.replicate 30 false), cs P ++ .r W 1 2 :: cs [false, false], .A⟩
+    check (δ := trans) (181, 17) ⟨[] ++ cs (List.replicate 30 false), cs P ++ .r W 1 2 :: cs [false, false], .A⟩
       ⟨[] ++ cs (List.replicate 22 false), cs P ++ .r W 1 1 :: (cs [false, false] ++ cs (List.replicate 15 true)), .A⟩)
       = true := by
   decide +kernel
@@ -135,17 +156,17 @@ theorem six_ones (n : Nat) (T : Tape) : rep n six T = rep (6 * n) [true] T := by
   | succ n ih =>
     rw [rep_succ, ih, ones_add]; congr 1; omega
 
-theorem start_den (u y r : Nat) (T : Tape) (t : List Item) :
-    den u y T (start r t) = app P1 (rep (6 * (u + 1) + r) [true] (cons false (den u y T t))) := by
+theorem start_den (u y p r : Nat) (T : Tape) (t : List Item) :
+    den u y p T (start r t) = app P1 (rep (6 * (u + 1) + r) [true] (cons false (den u y p T t))) := by
   unfold start
   rw [den_cs]
-  show app P1 (rep (u + 1) six (den u y T (cs (List.replicate r true) ++ .c false :: t))) = _
+  show app P1 (rep (u + 1) six (den u y p T (cs (List.replicate r true) ++ .c false :: t))) = _
   rw [den_cs, six_ones, ones, ← rep_add]; rfl
 
-theorem inside_den (x y r : Nat) (s : List Item) :
-    den x y blank (inside r s) = app [true, true] (den x y (app (word (Z r)).reverse blank) s) := by
+theorem inside_den (x y p r : Nat) (s : List Item) :
+    den x y p blank (inside r s) = app [true, true] (den x y p (app (word (Z r)).reverse blank) s) := by
   unfold inside
-  have e := den_cs x y blank (word (Z r)).reverse []
+  have e := den_cs x y p blank (word (Z r)).reverse []
   rw [List.append_nil] at e
   rw [den_cs, den_app, e]; rfl
 
@@ -153,7 +174,7 @@ theorem inside_den (x y r : Nat) (s : List Item) :
 theorem openW {r : Nat} (hr : r < 6) (u c : Nat) (T : Tape) :
     Goes (block (6 * (u + 1) + r) (cons false (rep (c + 2) W (cons false (cons false T)))))
       (mid r (u + cut r) (c + 1) (rep 5 [true] T)) := by
-  have h := rule (l := []) (openW_run r hr) u c T
+  have h := rule (l := []) (openW_run r hr) u c 0 T
   rw [start_den, inside_den] at h
   exact h
 
@@ -161,27 +182,28 @@ theorem openW {r : Nat} (hr : r < 6) (u c : Nat) (T : Tape) :
 theorem openB {r : Nat} (hr : r < 6) (u c : Nat) (T : Tape) :
     Goes (block (6 * (u + 1) + r) (cons false (app (word [6, 10]) (rep (c + 4) W (cons false (cons false T))))))
       (mid r (u + cut r) 1 (cons false (rep (c + 2) W (cons false (cons false (rep 20 [true] T)))))) := by
-  have h := rule (l := []) (openB_run r hr) u c T
+  have h := rule (l := []) (openB_run r hr) u c 0 T
   rw [start_den, inside_den, den_cs] at h
   exact h
 
 /-- One round: `x x` becomes `w`, and five 1s go to the next run. -/
-theorem round1 (r m k : Nat) (T : Tape) : Goes (mid r (m + 2) (k + 1) T) (mid r m (k + 2) (rep 5 [true] T)) :=
-  check_sound round_run k 0 (rep m X' (app (word (Z r)).reverse blank)) T
+theorem round1 (L : Tape) (m k : Nat) (T : Tape) :
+    Goes (midL L (m + 2) (k + 1) T) (midL L m (k + 2) (rep 5 [true] T)) :=
+  check_sound round_run k 0 0 (rep m X' L) T
 
-theorem rounds (r m : Nat) : ∀ (j k : Nat) (T : Tape),
-    Goes (mid r (m + 2 * j) (k + 1) T) (mid r m (k + 1 + j) (rep (5 * j) [true] T))
+theorem rounds (L : Tape) (m : Nat) : ∀ (j k : Nat) (T : Tape),
+    Goes (midL L (m + 2 * j) (k + 1) T) (midL L m (k + 1 + j) (rep (5 * j) [true] T))
   | 0, _, _ => .refl _
   | j + 1, k, T => by
-    have h := rounds r m j (k + 1) (rep 5 [true] T)
+    have h := rounds L m j (k + 1) (rep 5 [true] T)
     rw [← rep_add, show k + 1 + 1 + j = k + 1 + (j + 1) by omega] at h
-    exact .trans (round1 r (m + 2 * j) k T) h
+    exact .trans (round1 L (m + 2 * j) k T) h
 
 /-- What is left is worked off until the head is back at the left end in front of the prefix `P`. -/
 theorem close1 {s : Nat} (hs : s < 12) (k : Nat) (T : Tape) :
     Goes (mid (s % 6) (odd s) (k + K s) T)
       (canon (app (word (J s)) (rep (k + Out s) W (cons false (cons false (rep (Be s) [true] T)))))) := by
-  have h := rule (close_run s hs) k 0 T
+  have h := rule (close_run s hs) k 0 0 T
   rw [inside_den, den_cs, den_cs] at h
   simp only [SymRun.den] at h
   rw [den_cs, ← List.append_nil (cs (List.replicate (Be s) true)), den_cs, ones] at h
@@ -194,17 +216,17 @@ theorem drain_all : ∀ (a : Nat) (T : Tape),
   | 0, T => by
     have h := small_run
     simp only [Bool.and_eq_true] at h
-    exact rule (l := []) (l' := []) h.1.1 0 0 T
+    exact rule (l := []) (l' := []) h.1.1 0 0 0 T
   | 1, T => by
     have h := small_run
     simp only [Bool.and_eq_true] at h
-    refine .trans (rule (l := []) (l' := []) h.1.2 0 0 T) ?_
+    refine .trans (rule (l := []) (l' := []) h.1.2 0 0 0 T) ?_
     have k := drain_all 0 (rep 15 [true] T)
     unfold block at k ⊢; rw [← rep_add] at k; exact k
   | a + 2, T => by
     have h := small_run
     simp only [Bool.and_eq_true] at h
-    refine .trans (rule (l := []) (l' := []) h.2 a 0 T) ?_
+    refine .trans (rule (l := []) (l' := []) h.2 a 0 0 T) ?_
     have k := drain_all (a + 1) (rep 15 [true] T)
     unfold block at k ⊢
     rw [← rep_add, show 15 * (a + 1) + 6 + 15 = 15 * (a + 2) + 6 by omega] at k; exact k
@@ -232,10 +254,10 @@ theorem finish {s : Nat} (hs : s < 12) (q c : Nat) (hq : 1 ≤ q) (hc : need s �
         (canon (app (word (J s)) (rep (c + 2 + q - lose s) W
           (cons false (cons false (rep (5 * q + gain s - 5) [true] T)))))) := fun u j k h1 h2 h3 h4 h5 =>
     (⟨u, h1, by
-      have a := rounds (s % 6) (odd s) j c T
+      have a := rounds (app (word (Z (s % 6))).reverse blank) (odd s) j c T
       have b := close1 hs k (rep (5 * j) [true] T)
       rw [← rep_add, h4, h5] at b
-      rw [h2]; rw [h3] at a; exact a.trans b⟩)
+      rw [h2]; rw [h3] at a; exact .trans a b⟩)
   have : s = 0 ∨ s = 1 ∨ s = 2 ∨ s = 3 ∨ s = 4 ∨ s = 5 ∨ s = 6 ∨ s = 7 ∨ s = 8 ∨ s = 9 ∨ s = 10 ∨ s = 11 := by omega
   rcases this with h | h | h | h | h | h | h | h | h | h | h | h <;> subst h <;>
     simp only [cut, odd, K, Out, Be, lose, gain, need, Nat.reduceMod] at key hc ⊢

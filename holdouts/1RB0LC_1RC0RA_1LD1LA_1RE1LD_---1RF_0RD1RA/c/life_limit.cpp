@@ -46,10 +46,11 @@ int strip(Word &w) {
 }
 
 int steps(int seed, double seconds, int max_block) {
-    enum { LIMIT, LIMIT_ONE, TWO_ONE, STRIP, TICKS, ENDING, CELLS, GAP, DROP, KINDS };
+    enum { LIMIT, LIMIT_ONE, TWO_ONE, STRIP, TICKS, ENDING, CELLS, GAP, DROP, FULL, GROWS, KINDS };
     const char *name[] = {"N + 2 <= B",         "N + 3 <= B for a last block 1", "[P, 2, 1] lasts as long as P",
                           "strips of 4 cells",  "ticks before a clock breaks",   "last block after a trip",
-                          "cells after a break", "F - F(P) - p >= 5",            "that gap drops by 2 or more"};
+                          "cells after a break", "F - F(P) - p >= 5",            "that gap drops by 2 or more",
+                          "N + 3 <= 0.51 B if F = cells",  "N + 3 <= 0.71 B if F = cells + 1"};
     long tested[KINDS] = {}, failed[KINDS] = {};
     auto check = [&](int kind, bool ok, const Word &w) {
         tested[kind]++;
@@ -68,6 +69,8 @@ int steps(int seed, double seconds, int max_block) {
         while (true) {
             check(LIMIT, n + 2 <= B_of(f), w);
             if (w.back() == 1) check(LIMIT_ONE, n + 3 <= B_of(f), w);
+            if (f >= 13 && f == cells(w)) check(FULL, n + 3 <= 0.51 * B_of(f), w);
+            if (f >= 13 && f == cells(w) + 1) check(GROWS, n + 3 <= 0.71 * B_of(f), w);
             int y = w.size();
             if (y > 2 && w[y - 1] == 1 && w[y - 2] == 2) {
                 long n2;

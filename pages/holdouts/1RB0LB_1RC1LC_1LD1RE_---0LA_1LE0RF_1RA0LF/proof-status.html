@@ -88,7 +88,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
-      <p><b>The question is open.</b> Lean proves no halt in the first 10,000 steps by the kernel alone and in the first 10<sup>7</sup> with <code>native_decide</code>; the C simulator finds no halt in the first 10<sup>9</sup> steps. An exact block macro run (validated against the direct simulator) finds no halt in the first 3.43&middot;10<sup>18</sup> steps; the irregular zone collapses at tape widths growing by a factor 2.400. Lean proves that a halt needs the regular blocks at the left end of the tape to run out first; this has not happened in the first 2.2&middot;10<sup>10</sup> steps.</p>
+      <p><b>The question is open.</b> Lean proves no halt in the first 10,000 steps by the kernel alone and in the first 10<sup>18</sup> with <code>native_decide</code>; the C simulator finds no halt in the first 10<sup>9</sup> steps. An exact block macro run (validated against the direct simulator) finds no halt in the first 3.43&middot;10<sup>18</sup> steps; the irregular zone collapses at tape widths growing by a factor 2.400. Lean proves that a halt needs the regular blocks at the left end of the tape to run out first; this has not happened in the first 2.2&middot;10<sup>10</sup> steps.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -140,6 +140,21 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>On a tape of runs of 1s between single 0s (left of the head) and of the letters 01 and 10 (right of it), a trip to the right is an automaton with seven states that reads letters, and a trip to the left one with four states that reads run lengths. Every rule holds for all surrounding tapes; the rules for words of letters and for runs of any length are proved by induction.</p>
         <p class="where"><code>right_word</code>, <code>turn_F4</code>, <code>turn_F6</code>, <code>left_A_odd</code> and the other <code>left_*</code>, <code>lean/LeftEnd.lean</code></p>
       </div>
+      <div class="card">
+        <h3>The whole machine on two lists, with the exact condition for a halt</h3>
+        <p>On the left the lengths of the runs of 1s, on the right the letters 01 and 10: one map on these two lists gives the whole run from step 80 on, both blank ends included. The machine halts from blank tape if and only if the map comes to a trip to the left that has used up the whole left list and is in state D or D3.</p>
+        <p class="where"><code>next_steps</code>, <code>halts_iff</code>, <code>lean/ListMachine.lean</code></p>
+      </div>
+      <div class="card">
+        <h3>Two runs of three 1s are never neighbours</h3>
+        <p>In the whole run a run of three 1s is always followed by a run of 2, 5, 8, ... ones. A trip to the left can write a long repeat of 1001 only by reading many runs of three in a row, so one trip never does.</p>
+        <p class="where"><code>threes</code>, <code>lean/ListMachine.lean</code></p>
+      </div>
+      <div class="card">
+        <h3>Several trips can build a longer repeat of 1001</h3>
+        <p>There are lists that obey the law of the runs of three and have no two different letters side by side, from which the machine makes 12 alternating letters. So this law does not keep the repeats short. Whether the run from blank tape meets such lists is not known.</p>
+        <p class="where"><code>repeats_grow</code>, <code>lean/ListMachine.lean</code></p>
+      </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
     <div class="cards">
@@ -147,6 +162,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>No halt in the first 10<sup>7</sup> steps</h3>
         <p>The same run, evaluated by compiled code.</p>
         <p class="where"><code>blank_runs_native</code>, <code>lean/Blank.lean</code></p>
+      </div>
+      <div class="card">
+        <h3>No halt in the first 10<sup>18</sup> steps</h3>
+        <p>A run on blocks of 8 cells that takes the block behind the head along and crosses equal blocks in one move. Every move comes from a table that Lean checks, and the theorem holds for any machine: if the run accounts for N steps, the machine makes N steps from blank tape. Evaluated by compiled code in about half an hour. It says nothing about later steps.</p>
+        <p class="where"><code>far_no_halt</code>, <code>lean/FarLong.lean</code> (<code>lean/check_far.sh</code>), <code>tools/lean/TM/CarryRun.lean</code></p>
       </div>
       <div class="card">
         <h3>A halt needs the regular blocks at the left end to run out first</h3>
@@ -196,6 +216,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>In the first 3&middot;10<sup>9</sup> steps 17,764 arrivals at a block of 2 words or more are in state D and 12 in state A; none is in B or D3.</p>
         <p class="where"><code>c/arrivals.c</code></p>
       </div>
+      <div class="card">
+        <h3>The longest repeat of 1001 grows slowly</h3>
+        <p>In 2.08&middot;10<sup>11</sup> steps the longest stretch of alternating letters has 13 letters. Each further letter makes a stretch several times rarer, without a cut-off, so a fixed bound is not to be expected.</p>
+        <p class="where"><code>c/two_lists.cpp</code>, README</p>
+      </div>
     </div>
     <h3><span class="tag t-heur">heuristic</span> Evidence only</h3>
     <div class="cards">
@@ -242,7 +267,8 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <h2 id="h-check">Check it yourself</h2>
     <pre><code>. /etc/profile.d/lean.sh      # after scripts/setup-lean.sh
 holdouts/1RB0LB_1RC1LC_1LD1RE_---0LA_1LE0RF_1RA0LF/lean/check.sh
-gcc -O2 -o triage tools/c/triage.c &amp;&amp; ./triage 1RB0LB_1RC1LC_1LD1RE_---0LA_1LE0RF_1RA0LF 1000000000</code></pre>
+gcc -O2 -o triage tools/c/triage.c &amp;&amp; ./triage 1RB0LB_1RC1LC_1LD1RE_---0LA_1LE0RF_1RA0LF 1000000000
+holdouts/1RB0LB_1RC1LC_1LD1RE_---0LA_1LE0RF_1RA0LF/lean/check_far.sh      # half an hour</code></pre>
   </section>
   <footer>
     <p>Built by <code>tools/pages/build_status.py</code> from <code>holdouts/1RB0LB_1RC1LC_1LD1RE_---0LA_1LE0RF_1RA0LF/status.json</code>; edit that file and rebuild rather than editing this page.</p>

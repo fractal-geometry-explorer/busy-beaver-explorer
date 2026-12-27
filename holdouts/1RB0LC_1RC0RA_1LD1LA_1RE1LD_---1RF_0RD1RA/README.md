@@ -430,10 +430,13 @@ are met exactly, for example by the word 11 and by the word 1.
   one broken clock to the next (by 3 if both have the same p, seen in every test). So the ticks of all these clocks with p >= 6 add
   up to less than 0.22 B(F). A clock with p = 5 comes last and is followed by a word that ends in 2, 1, which leaves room enough.
 
-Missing: how long the word lasts once the last clock has broken. 0.78 B(F) would be enough, or 0.80 B(F) if the full row of P has a
-block of 2. Real words with P of up to 17 cells stay at 0.68 (`./life_limit breaks 17`), and those with a block of 2 at 0.27. But the
-bound 0.80 is false in general: a clock with p = 6 that breaks at once behind the even blocks 6 4 4 6 4 4 6 4 18 20 18 4 6 6 2 leaves a word
-that lasts 0.8314 B(F), F = 149. In such words P is close to its end, so its own clock ticks little. A proof has to use that.
+Missing: how long the word lasts once the last clock has broken. Let x be its share, (N + 3)/B(F), right after that break. The first
+bound to try, x <= 0.80, is false: a clock with p = 6 that breaks at once behind the even blocks 6 4 4 6 4 4 6 4 18 20 18 4 6 6 2 leaves
+a word with x = 0.8314, F = 149. But a large share needs a word that still grows. Words with F = cells have a share of at most 0.51,
+words with F = cells + 1 at most 0.71, words with F = cells + 2 at most 0.75 (F >= 13, all words of up to 20 cells). A break leaves at least
+F(P) + p + 5 cells, so x > 0.75 means g >= 8, and then all clocks together take less than 0.14 B(F). **So x <= 0.86 would be enough.** In
+11.8 million random cases, made-up readings included, 2.4 million reached a full row of 25 cells or more without a later break. There x was
+never above 0.8334 and the total never above 0.90.
 
 ## A trip past a block of any length (Lean, 25 December 2026)
 

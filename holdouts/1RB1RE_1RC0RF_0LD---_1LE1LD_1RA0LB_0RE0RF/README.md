@@ -283,7 +283,15 @@ heads show one of three events: the first makes one machine halt, the second the
 part. So neither machine can halt before one of the three comes up. The events can be read off
 one table: neither machine halts if every 0 that state C of [`1RB1LD_1RC0LA_0RD1RB_1RE0RF_0LA1LE_---0RA`](../1RB1LD_1RC0LA_0RD1RB_1RE0RF_0LA1LE_---0RA/README.md)'s table reads is the start of `000` or `0110`
 (`neither_halts`). No event came up in the real runs as far as they were followed: 11,000,000 moves of that table's proved engine, to a tape
-of 2<sup>874</sup> cells. So the two machines still share one run there, and a proof that no event ever comes up would settle both. The same holds for two more pairs of machines with these two tables; see
+of 2<sup>874</sup> cells. So the two machines still share one run there, and a proof that no event ever comes up would settle both.
+
+**A proved bound.** [`CalmMachine.lean`](../1RB1LD_1RC0LA_0RD1RB_1RE0RF_0LA1LE_---0RA/lean/CalmMachine.lean) has a stricter copy of that table, which halts as soon as an event comes up. Every
+rule of the macro engine holds for the copy too, with the same proofs, and `CalmPair.lean` proves that both machines of the
+pair run on for as long as the copy does (the one of table W for a third as many steps). Lean's kernel runs the engine for
+20,000 moves: this machine does not halt in its first 2<sup>25</sup> steps (`CalmRun.second_lasts`, no compiled code). With compiled code
+(`native_decide`) it makes 6,000,000 moves, and this machine **does not halt in its first 10<sup>184</sup> steps** (`CalmLong.second_lasts`).
+
+The same holds for two more pairs of machines with these two tables; see
 [EQUIVALENCES.md](../EQUIVALENCES.md#two-tables-in-step-three-pairs-of-open-machines-27-december-2026).
 
 ## Pages
@@ -295,6 +303,7 @@ of 2<sup>874</sup> cells. So the two machines still share one run there, and a p
 
 ```sh
 . /etc/profile.d/lean.sh && holdouts/1RB1RE_1RC0RF_0LD---_1LE1LD_1RA0LB_0RE0RF/lean/check.sh
+holdouts/1RB1LD_1RC0LA_0RD1RB_1RE0RF_0LA1LE_---0RA/lean/check_long.sh     # 10^184 steps, 10 minutes
 ```
 
 <!-- related machines: written by holdouts/related.py -->

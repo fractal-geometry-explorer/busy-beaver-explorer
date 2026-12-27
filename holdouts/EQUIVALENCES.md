@@ -781,6 +781,16 @@ direct run of 1.2·10<sup>10</sup> steps sees none of this. For the first and th
 events is therefore gone. On 24 made-up tapes of the same shape the two tables did not come back to a near-equal
 position within 2·10<sup>6</sup> steps. For the second pair it is open.
 
+**The third pair, proved further.** That the run rules of the engine cannot hide an event is now a theorem: a stricter copy of
+table H halts as soon as an event comes up ([`CalmMachine.lean`](1RB1LD_1RC0LA_0RD1RB_1RE0RF_0LA1LE_---0RA/lean/CalmMachine.lean)), and every rule of the engine
+holds for it with the same proofs (`lean/mkcalm.sh` only changes the name of the table). While the copy runs, table H runs, and table W
+runs for a third as many steps ([`CalmPair.lean`](1RB1LD_1RC0LA_0RD1RB_1RE0RF_0LA1LE_---0RA/lean/CalmPair.lean)). For the pair without an event this gives bounds:
+
+| machine | no halt before (Lean's kernel, `CalmRun.lean`) | no halt before (`native_decide`, `CalmLong.lean`) |
+|---|---|---|
+| `1RB0LE_0RC1RA_1RD0RF_0LE1LD_1RA1LC_---0RE` | 2^27 steps | 10^185 steps |
+| `1RB1RE_1RC0RF_0LD---_1LE1LD_1RA0LB_0RE0RF` | 2^25 steps | 10^184 steps |
+
 **What this is not.** This is not one halting question. Started at event 0 on made-up tapes, H halted within 4,000
 steps in 675 of 1,200 cases; started at event 1, W halted in 533 of 1,200; from event 2, one halted without the other
 in 608. Nor does a small closed set of tapes keep the events out: lists of the cells near the head do not (9 cells on both

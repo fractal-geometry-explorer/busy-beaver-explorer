@@ -186,6 +186,12 @@
    "where": "<code>holdouts/halving-cascade/lean/Made.lean</code>, <code>Law.lean</code>, section 12 of the README there"
   },
   {
+   "level": "kernel",
+   "title": "A short shape on the tape that sends three of the four heads",
+   "text": "If a head turns at the <code>00000</code> of <code>0000&middot;101&middot;00000</code> and then makes the pair that a halt needs, three of the four heads of the halt follow by themselves, for gaps of any length. With a <code>00</code> at the right place further left the fourth comes too and the machine halts. That row keeps the rule of the claim above. In the runs no pair has been made this way so far.",
+   "where": "<code>holdouts/halving-cascade/lean/Danger.lean</code> (<code>three_of_four</code>, <code>nine_halt_from_shape</code>), section 13 of the README there"
+  },
+  {
    "level": "native",
    "title": "No halt in the first 10<sup>12</sup> steps (Lean)",
    "text": "The tape is kept as a row of defects and gap lengths, and a gap is crossed at once. Lean proves that this is the machine's own run, with its exact number of steps, and evaluates it from blank tape by compiled code.",

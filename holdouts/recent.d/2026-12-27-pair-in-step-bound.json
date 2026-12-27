@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "bound",
+ "title": "Two open machines in step do not halt in their first 10^184 steps",
+ "text": "Of the three pairs of open machines that run in step, one has never shown the small pattern where the partners can part. A stricter copy of one of their tables, which halts at such a pattern, now has a proved fast engine. As long as the copy runs, both machines run. Its run proves that the first does not halt in its first 10^185 steps and the second not in its first 10^184. Both stay open.",
+ "rests": "checked by Lean; the long run uses compiled evaluation, the bounds 2^27 and 2^25 only Lean's kernel",
+ "machines": [
+  "1RB0LE_0RC1RA_1RD0RF_0LE1LD_1RA1LC_---0RE",
+  "1RB1RE_1RC0RF_0LD---_1LE1LD_1RA0LB_0RE0RF"
+ ]
+}

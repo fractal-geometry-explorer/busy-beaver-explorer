@@ -11,10 +11,10 @@
   "This is <b>Space Needle</b>, a six-state machine found by mxdys in January 2025 and listed by the bbchallenge community as a <em>cryptid</em>: its halting from blank tape is equivalent to an open number-theory question. This page records what is established here, sorted by what each result rests on.",
   "The tape is a few long blocks of 1s. From one visit of the left edge to the next, the machine applies mxdys's map to the lengths (b, c) of the two blocks of <code>0^&infin; A&gt;0 1^b 0 0 1^c 0^&infin;</code>. Lean proves the map, for all b and c, and proves that the machine halts exactly when Katelyn Doucette's one-variable sequence 6, 10, 17, 41, 101, 251, ... reaches a power of two."
  ],
- "asof": "Status as of 18 November 2026.",
+ "asof": "Status as of 27 December 2026.",
  "verdict": [
   "<b>The question is open, and equivalent to a question about a simple sequence.</b> Lean proves, checked by the kernel alone, that the machine halts from blank tape if and only if some term of the sequence D<sub>0</sub> = 6, D<sub>k+1</sub> = D<sub>k</sub> + v + 3a, where D<sub>k</sub> = 2<sup>v</sup>(2a+1), is a power of two (<code>halts_iff_pow2</code>).",
-  "<b>None of the first 300,000 terms is</b> (Lean, <code>native_decide</code>; the first 20,000 by the kernel), nor of the first 3&middot;10<sup>6</sup> (C). The terms grow by a factor of about 1.92 per step and their number of factors 2 stays small (at most 24 so far), so a power of two would be an extraordinary coincidence: the machine is <em>probviously</em> non-halting. A proof would need control of the 2-adic valuations of a sequence defined by additions, which is beyond current methods."
+  "<b>None of the first 300,000 terms is</b> (Lean, <code>native_decide</code>; the first 20,000 by the kernel), nor of the first 3&middot;10<sup>6</sup> (C). Lean turns the terms into steps: the machine does not halt in its first 2<sup>938,000</sup> steps (10<sup>6</sup> terms, compiled code; 2<sup>18,000</sup> by the kernel alone). The terms grow by a factor of about 1.92 per step and their number of factors 2 stays small (at most 24 so far), so a power of two would be an extraordinary coincidence: the machine is <em>probviously</em> non-halting. A proof would need control of the 2-adic valuations of a sequence defined by additions, which is beyond current methods."
  ],
  "halting_odds": {
   "asof": "6 December 2026",
@@ -84,6 +84,20 @@
    "where": "<code>blank_runs_native</code>, <code>lean/Blank.lean</code>"
   },
   {
+   "level": "kernel",
+   "title": "No halt in the first 2<sup>18,000</sup> steps",
+   "text": "The run passes through X(D &minus; 3, 1) for every term D of the sequence before the first power of two, and that tape has a 1 in cell D &minus; 3. A 1 that far out takes at least that many steps to write. With the 20,000 terms checked by the kernel, whose last term is above 2<sup>18,000</sup>, the machine runs at least 2<sup>18,000</sup> steps without halting.",
+   "where": "<code>no_halt_kernel</code>, <code>runs_Fit</code>, <code>time_ge</code>, <code>lean/Steps.lean</code>",
+   "hand": true
+  },
+  {
+   "level": "native",
+   "title": "No halt in the first 2<sup>938,000</sup> steps (more than 10<sup>282,363</sup>)",
+   "text": "The same with the first 10<sup>6</sup> terms, run once with compiled code (about 6 minutes): none is a power of two, and the last is above 2<sup>938,000</sup>. With the 300,000 terms of <code>Fit_native</code>: 2<sup>282,000</sup> steps.",
+   "where": "<code>no_halt_long</code>, <code>lean/Long.lean</code>, <code>lean/check_long.sh</code>; <code>no_halt_native</code>, <code>lean/Steps.lean</code>",
+   "hand": true
+  },
+  {
    "level": "trusted",
    "title": "No halt in the first 10<sup>334,355</sup> steps (accelerated run, DeepMind's reduction)",
    "text": "DeepMind's reduction of this machine (google-deepmind/cryptids, Lean; our plain copy is <code>outside/dm_map.lean</code>), compiled and run by <code>tools/outside/run_maps.py</code> from its start, makes 1,179,647 macro steps without a halt, in 200 seconds. The largest number in its state then has 334,358 digits. The tape is as wide as that number up to a factor of 100 (compared in the first 120 states), and the head has visited every written cell, so that is more than 10<sup>334,355</sup> machine steps. The copy is tested, not proved: its first 11 tapes occur, in order, in the direct run. It says nothing about later steps.",
@@ -132,7 +146,8 @@
   "cd holdouts/1RB1LA_1LC0RE_1LF1LD_0RB0LA_1RC1RE_---0LD && python3 py/gen_rules.py | diff - lean/Rules.lean",
   "gcc -O2 -o verify c/verify.c && ./verify 30000000000 | tail -3",
   "gcc -O2 -o doucette c/doucette.c && ./doucette 3000000 500000",
-  "pip install gmpy2 && python3 tools/doucette/djump.py SN 100000000 | head -5"
+  "pip install gmpy2 && python3 tools/doucette/djump.py SN 100000000 | head -5",
+  "holdouts/1RB1LA_1LC0RE_1LF1LD_0RB0LA_1RC1RE_---0LD/lean/check_long.sh      # about 7 minutes"
  ],
  "explainer": {
   "lede": "Space Needle is one of the community's cryptids: whether it halts is equivalent to whether a simple sequence of numbers, 6, 10, 17, 41, 101, 251, 626, ..., ever reaches a power of two. This page shows how the machine computes that sequence, and what is proved about it.",
@@ -146,6 +161,11 @@
     "level": "kernel",
     "value": "Halts &hArr; 2<sup>n</sup>",
     "text": "Lean: halts from blank tape iff Doucette's sequence hits a power of two."
+   },
+   {
+    "level": "native",
+    "value": "2<sup>938,000</sup> steps",
+    "text": "No halt, proved in Lean from the first 10<sup>6</sup> terms: each term is a tape that wide, and writing it takes that many steps."
    },
    {
     "level": "native",
@@ -263,6 +283,6 @@
   ]
  },
  "family": "Collatz-like map on block lengths (2-adic valuation map)",
- "summary": "Space Needle: halts iff Doucette's sequence 6, 10, 17, 41, 101, ... (D -> D + v + 3a for D = 2^v(2a+1)) hits a power of two; proved equivalent in Lean, probviously non-halting. Accelerated run: no halt in 1.00e334355 steps.",
+ "summary": "Space Needle: halts iff Doucette's sequence 6, 10, 17, 41, 101, ... (D -> D + v + 3a for D = 2^v(2a+1)) hits a power of two; proved equivalent in Lean, probviously non-halting. Accelerated run: no halt in 1.00e334355 steps. Proved in Lean: no halt in the first 2<sup>938,000</sup> steps (10<sup>6</sup> terms, compiled code).",
  "decision": "open"
 }

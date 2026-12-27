@@ -101,7 +101,7 @@ List the phases (which word, which blocks, what a visit does to the counts) and 
 - `py/closure/accel.py`: accelerated simulator (shift rules, cycle rules proved by symbolic runs).
 - `py/closure/screen.py rules MAXSTEPS SECONDS | cycle ['CFG'] | checkpoints AT MAXSTEPS N`: the accelerated run and its rules, a tail cycle proved from a configuration, the comparison with `c/at.c`.
 - `c/at.c`: plain simulator that prints the tape at given step counts.
-- `c/cuts.c`: the run of the list rules, counting cuts; `c/windows.cpp`: the search for a closed set of windows.
+- `c/cuts.c`: the run of the list rules, counting cuts; `c/windows.cpp`: the search for a closed set of windows; `c/stress.cpp`: how many deliberately changed tapes halt; `c/learn.cpp`: the search for a closed set with two learned automata.
 
 ## The tape as two lists of run lengths (27 December 2026)
 
@@ -137,6 +137,35 @@ Read outwards from the head, each side of the tape is the list of the lengths of
 | E | `1RB1RE_1RC0RF_0LD---_1LE1LD_1RA0LB_0RE1RF` | 161,531 | 12,640 | 72 | 8,252 |
 
 **Not a proof.** Sets of windows on the lists do not exclude the halt (`c/windows.cpp`): with 2 to 8 runs seen on each side, and longer runs reduced to a residue, every size tried reached the halt or grew past 6 million windows.
+
+### Can such a cut be excluded? (27 December 2026)
+
+**Result: not yet. Every test points to "never", but no finite rule about the shape of the lists was found that proves it, and all the difficulty sits at the left end of the tape.**
+
+**Changed tapes** (`c/stress.cpp`). Taking tapes of the run and changing them on purpose shows how much slack there is:
+
+| change | tapes that halt |
+|---|---|
+| every repeated word gets a new random number of copies | 0 of 3,000 (followed for 3·10<sup>6</sup> or 2·10<sup>7</sup> rules) |
+| the left list becomes a random list 0, odd, 0, odd, .. | 0 of 3,000 (3·10<sup>5</sup> rules) |
+| the right list becomes a random list of 1s and 2s | 2 of 3,000 |
+| mode C, empty left list, random 1s and 2s on the right, 16 / 20 / 32 runs | 17 / 6 / 1 of 10<sup>6</sup> (10<sup>4</sup> rules) |
+| the same with 24 or 64 runs | 0 of 10<sup>6</sup> |
+| the same with 2,000 runs | 0 of 10<sup>4</sup> (3·10<sup>6</sup> rules) |
+
+So most of the detail of a tape does not matter, and the halts that do occur are rare accidents on short lists, for example `2,1,1,1,1,2,1,1,2,2,1,1,2,2,1,5` (nearest first), which halts after 1,072 rules. A proof has to use that the lists of the real run are long when an end is reached.
+
+**Learned automata** (`c/learn.cpp`). The program learns one finite automaton for each list, told apart by which changed tapes halt, and looks for a set of (mode, left state, right state) that is closed under the rules and never halts. Such a set would be a proof.
+
+| question | states, left and right, when stopped | closed? |
+|---|---|---|
+| whole tape from blank, starts A, C, D, E | 165 and 83, 200 and 98, 152 and 125, 247 and 142 (about 200 s each) | no, still growing |
+| left end only: empty left list, any endless list of 1s and 2s on the right | 385 and 365 (170 s) | no, still growing |
+| the same from `1, 0, 1` on the left, the list that comes back again and again | 585 and 568 (170 s) | no, still growing |
+
+The second question leaves out the right end altogether and is already as hard as the whole. Run lengths matter there up to a remainder: keeping lengths from 12 up only modulo 12 never mixed up a halting and a non-halting tape in these searches, modulo 2, 4, 6 or 8 did. This does not show that no such set exists. A next attempt should describe what one visit to the left end does to an arbitrary right list, instead of asking for a finite set of shapes.
+
+### Other descriptions
 
 The token rules of DeepMind ([`OUTSIDE.md`](OUTSIDE.md)) and the eleven rules of the section below describe the same table in other words; the list rules, the four starts and `halt_needs_cut` were proved here independently.
 

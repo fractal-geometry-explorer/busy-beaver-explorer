@@ -1,0 +1,9 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "lemma",
+ "title": "The visit frame of a three-machine family, in Lean",
+ "text": "For 1RB1RC_1LC0RE_1LD0LB_1RA1LC_1RA0RF_---0RC, 1RB1RC_1LC0RE_1LD0LB_1RA1LC_1RA0RF_---1RE and 1RB1RC_1LC0RE_1LD0LB_1RA1LC_1RA1RF_---1RD, Lean's kernel proves the crossing of the block, the way home and the event for every block length, and puts them together: a region run that comes back onto the block's last cell leads to the next visit with one more pair (or, after an event, to a fresh reservoir), whatever the block length. A 48-rule pair table is proved too. The machines stay open.",
+ "rests": "Lean kernel",
+ "machines": ["1RB1RC_1LC0RE_1LD0LB_1RA1LC_1RA0RF_---0RC", "1RB1RC_1LC0RE_1LD0LB_1RA1LC_1RA0RF_---1RE", "1RB1RC_1LC0RE_1LD0LB_1RA1LC_1RA1RF_---1RD"]
+}

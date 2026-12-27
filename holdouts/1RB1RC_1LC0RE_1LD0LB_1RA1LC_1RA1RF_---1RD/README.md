@@ -77,6 +77,26 @@ the next 0* (98 left states, 50 right states, 5,545 abstract configurations; fou
 So between events the machine provably cannot halt (the sweeps that turn inside the chain or the junk never see
 the far end); everything is decided when a pass reaches the far end of the junk.
 
+## The visit frame in Lean (27 December 2026)
+
+Kernel only, for every block length and any tape `R` on the right (the three machines of the family share the text;
+their E1 and F rows do not enter):
+
+| rule | from | to | steps |
+|---|---|---|---|
+| `out` | `0^inf D> 0 (11)^n R` | `0^inf 1 (01)^n A> R` | 4n+1 |
+| `home` | `0^inf 1 (01)^n 0 D> 1 R` | `0^inf D> 0 (11)^(n+2) R` | 2n+4 |
+| `event` | `0^inf 1 (01)^n 0 C> 1 R` | `0^inf D> 0 1 1 (01)^(n+1) 0 R` | 2n+5 |
+
+(`lean/Frame.lean`, generated with `bbtools.symtm` by
+`holdouts/1RB1RC_1LC0RE_1LD0LB_1RA1LC_1RA0RF_---0RC/py/gen_frame.py`.)  `lean/Visit.lean` puts them together:
+if the work in the region, started in state A with a 1 on its left, comes back onto that cell in state D without
+going further left (for every tape beyond it), the visit with n+1 pairs reaches the visit with n+2 pairs and the
+new region (`visit_next`); coming back in state C, it reaches the visit with one pair and region
+`(01)^(n+1) 0 R'` (`visit_event`).  This is the README's "what happens in R does not depend on n", as a theorem.
+`lean/Pairs.lean` has the pair table (`py/pairs.py`) as 48 Lean rules for any tapes on both sides: what each state
+does to `a` = 01, `b` = 11, `c` = 10, `z` = 00, entering from the left (`_l`) or from the right (`_r`).
+
 ## Status
 
 Open (cryptid-like, but with an exact description of everything except the junk).

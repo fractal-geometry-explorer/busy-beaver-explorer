@@ -83,12 +83,12 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB---_1LC1RE_0LD0LC_1RD0RB_1RF0RB_0LF1RA</p>
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state machine halts from blank tape. Like <code>1RB---_1RC0RD_1RD1RA_1LE1RB_0LF0LE_1RF0RD</code> it runs two binary counters: a long block of 1s at the right end that counts to 2<sup>j</sup>, and the single 0s between the blocks on its left, which receive 2<sup>j</sup> at each full count. Its overflows are different from that machine's; the rule for them is now proved. This page lists what has been established, sorted by what each result rests on.</p>
-    <p class="asof">Status as of 25 December 2026.</p>
+    <p class="asof">Status as of 27 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
-      <p><b>The question is open, and it is now exactly a question about an integer map.</b> Lean proves (kernel) that the machine halts from blank tape <em>if and only if</em> the orbit of an explicit map on three numbers, started at (7, 103, 1), meets <code>Y = 2C + 1</code> (<code>halts_iff</code>). Y is the value of the bit string left of the head and C the counter right of it. In 30,000,000 overflows (about 10<sup>3.2·10<sup>9</sup></sup> steps) the orbit never meets it, but no proof that it never does is known.</p>
+      <p><b>The question is open, and it is now exactly a question about an integer map.</b> Lean proves (kernel) that the machine halts from blank tape <em>if and only if</em> the orbit of an explicit map on three numbers, started at (7, 103, 1), meets <code>Y = 2C + 1</code> (<code>halts_iff</code>). Y is the value of the bit string left of the head and C the counter right of it. Lean also proves that it does not halt in its first 2<sup>1,037,000</sup> steps (10,000 overflows, compiled code; 2<sup>170,000</sup> by the kernel alone). In 30,000,000 overflows (about 10<sup>3.2·10<sup>9</sup></sup> steps) the orbit never meets it, but no proof that it never does is known.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -155,6 +155,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>There is always room for the counts of an overflow unless ⌊Y/2⌋ = C. Then the string overflows a second time: for Y = 2C + 1 the head meets <code>0 1 1</code> and halts, for Y = 2C it goes on. Axioms: propext, Classical.choice, Quot.sound.</p>
         <p class="where"><code>halts_iff</code>, <code>halts_of_eq</code>, <code>even_reach</code>, <code>lean/Phase.lean</code></p>
       </div>
+      <div class="card">
+        <h3>No halt in the first 2<sup>170,000</sup> steps</h3>
+        <p>Before an overflow from (M, Y, C) the string counts from Y up to 2<sup>M</sup> two at a time, and each count changes the configuration, so it takes a step or more. Once the orbit reaches (M, Y, C), the run is therefore defined for 2<sup>M&minus;1</sup> &minus; 1 &minus; Y/2 steps. The kernel evaluates 2,000 overflows (M = 170,625).</p>
+        <p class="where"><code>no_halt_kernel</code>, <code>runs_of_orbit</code>, <code>count_ge</code>, <code>lean/Steps.lean</code></p>
+      </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
     <div class="cards">
@@ -162,6 +167,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>No halt in the first 10<sup>7</sup> steps</h3>
         <p>The same run, evaluated by compiled code.</p>
         <p class="where"><code>blank_runs_native</code>, <code>lean/Blank.lean</code></p>
+      </div>
+      <div class="card">
+        <h3>No halt in the first 2<sup>1,037,000</sup> steps (more than 10<sup>312,170</sup>)</h3>
+        <p>The same with 10,000 overflows (M = 1,037,350), evaluated with compiled code (<code>native_decide</code>, 40 seconds; the kernel runs out of stack this far).</p>
+        <p class="where"><code>no_halt_long</code>, <code>lean/Long.lean</code>, <code>lean/check_long.sh</code></p>
       </div>
     </div>
     <h3><span class="tag t-comp">trusted</span> Computed, not proved</h3>
@@ -230,7 +240,8 @@ python3 holdouts/1RB---_1LC1RE_0LD0LC_1RD0RB_1RF0RB_0LF1RA/py/phasemap.py machin
 g++ -O2 -o phasefast holdouts/1RB---_1LC1RE_0LD0LC_1RD0RB_1RF0RB_0LF1RA/c/phasefast.cpp &amp;&amp; ./phasefast 30000000
 gcc -O2 -o triage tools/c/triage.c &amp;&amp; ./triage 1RB---_1LC1RE_0LD0LC_1RD0RB_1RF0RB_0LF1RA 1000000000
 python3 holdouts/1RB---_1RC0RD_1RD1RA_1LE1RB_0LF0LE_1RF0RD/py/bitmodel.py exhaust 1RB---_1LC1RE_0LD0LC_1RD0RB_1RF0RB_0LF1RA E 6
-./tmrun 1RB---_1LC1RE_0LD0LC_1RD0RB_1RF0RB_0LF1RA 400000000000 at E R 400 &gt; log &amp;&amp; python3 holdouts/1RB---_1RC0RD_1RD1RA_1LE1RB_0LF0LE_1RF0RD/py/bitmodel.py events 1RB---_1LC1RE_0LD0LC_1RD0RB_1RF0RB_0LF1RA E log</code></pre>
+./tmrun 1RB---_1LC1RE_0LD0LC_1RD0RB_1RF0RB_0LF1RA 400000000000 at E R 400 &gt; log &amp;&amp; python3 holdouts/1RB---_1RC0RD_1RD1RA_1LE1RB_0LF0LE_1RF0RD/py/bitmodel.py events 1RB---_1LC1RE_0LD0LC_1RD0RB_1RF0RB_0LF1RA E log
+holdouts/1RB---_1LC1RE_0LD0LC_1RD0RB_1RF0RB_0LF1RA/lean/check_long.sh      # 2 minutes</code></pre>
   </section>
   <footer>
     <p>Built by <code>tools/pages/build_status.py</code> from <code>holdouts/1RB---_1LC1RE_0LD0LC_1RD0RB_1RF0RB_0LF1RA/status.json</code>; edit that file and rebuild rather than editing this page.</p>

@@ -115,6 +115,9 @@ build "$HERE" TM/Multiplier.lean
 # TM.MultiplierUnits (what those odometers do to a word read in units of three cells) is imported directly too.
 echo "== tools/lean/TM/MultiplierUnits.lean"
 build "$HERE" TM/MultiplierUnits.lean
+# TM.PairBlocks (whole blocks of rounds for the maps that subtract the smaller count and triple it) is imported directly too.
+echo "== tools/lean/TM/PairBlocks.lean"
+build "$HERE" TM/PairBlocks.lean
 # TM.MovingShield (two runs that differ in a finite part of a growing end halt together) is imported directly too.
 echo "== tools/lean/TM/MovingShield.lean"
 build "$HERE" TM/MovingShield.lean
@@ -136,6 +139,9 @@ build "$HERE" TM/FrontStop.lean
 # TM.DfaPair (closed sets given by two deterministic automata, for large certificates) is imported directly too.
 echo "== tools/lean/TM/DfaPair.lean"
 build "$HERE" TM/DfaPair.lean
+# TM.CarryRun (a fast run on blocks of 8 cells, one block carried behind the head) is imported directly too.
+echo "== tools/lean/TM/CarryRun.lean"
+build "$HERE" TM/CarryRun.lean
 # TM.DfaPairExit (the same with exits: a halt comes only after an exit) is imported directly too.
 echo "== tools/lean/TM/DfaPairExit.lean"
 build "$HERE" TM/DfaPairExit.lean

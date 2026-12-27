@@ -1,4 +1,5 @@
 import WholeStock
+import SecondStock
 
 /-!
 # No halt in the first 10^688695 steps, and the next stock: 1RB1LA_1RC1RE_1RD0RD_1LA1RC_1RF0LE_1RA---
@@ -26,26 +27,6 @@ theorem ten_le : 10 ^ 688695 ≤ 4 ^ (9 + 2 * 571945) := by
 theorem long_run (n : Nat) (h : n ≤ 10 ^ 688695) : ∃ c, steps n init = some c :=
   all_steps (long_run_of _ _ _ _ _ reach_ok) n (Nat.le_trans h ten_le)
 
-/-- The string left of the second stock. -/
-def e2 : List Bool :=
-  [true, true, false, true, false, true, false, true, true, true, true, true, true, true, true, true, false, true, true,
-   true, true, true, true, true, false, true, false, true, true, true, false, true, false, true, false, true, true, true,
-   true, true, true, true, true, true, false, true, false, true, false, true, false, true, false, true, true, true, false,
-   true, false, true, false, true, true, true, false, true, false, true, false, true, true, true, false, true, false, true,
-   false, true, false, true, false, true, false, true, false, true, true, true, true, true, true, true, false, true, false,
-   true, true, true, true, true, true, true, true, true, false, true, false, true, true, true, true, true, true, true, false,
-   true, false, true, false, true, false, true, true, true, true, true, true, true, true, true, false, true, true, true,
-   true, true, true, true, false, true, true, true, false, true, false, true, true, true, true, true, true, true, true, true,
-   false, true, false, true, true, true, true, true, true, true, false, true, false, true, false, true, false, true, true,
-   true, true, true, true, true, true, true, false, true, true, true, true, true, true, true, false, true, true, true, false,
-   true, false, true, true, true, false, true, false, true, true, true, true, true, true, true, true, true, false, true,
-   true, true, false, true, false, true, false, true, false, true, false, true, false, true]
-
-/-- The counter left of the second stock. -/
-def gamma : List It :=
-  [.lev 3 1143890, .ink 0, .lev 1 285963, .lev 3 71490, .ink 0, .lev 0 17865, .lev 2 4466, .ink 0, .lev 0 1109, .lev 0 277,
-   .ink 0, .lev 2 62, .lev 0 15, .zone 5 1572808 3]
-
 /-- The end of the first stock, computed: 571,945 packets, 2,287,796 steps of the conversion, and three packets of the last window. -/
 theorem end_ok : (itN 571945 betaZ).bind (endN 2287789 [1, 1, 1] 0) = some (e2, gamma) := by native_decide
 
@@ -57,7 +38,24 @@ theorem second_stock : ∃ s f L, 4 ^ 1143900 ≤ s ∧ Row 1143903 f ∧
   rw [show top.length = 9 from rfl, show 9 + 2 * 571945 + 1 = 1143900 by omega, show 9 + 1 + 2 * 571945 + 3 = 1143903 by omega] at h
   exact h
 
+/-- The tape left of the second stock, computed: 207,980 crossings are answered. -/
+theorem second_ok : chain2.isSome = true := by native_decide
+
+/-- The second stock lasts for 207,980 rounds of two levels each. -/
+theorem longer_run_of : ∃ s c, 4 ^ (1143903 + 2 * 207979) ≤ s ∧ steps s init = some c := by
+  obtain ⟨s1, f1, L, -, r1, k1⟩ := second_stock
+  exact run_on (q := 207979) r1 (second_answers second_ok L) k1
+
+theorem ten_le2 : 10 ^ 939129 ≤ 4 ^ (1143903 + 2 * 207979) := by
+  apply Nat.le_of_ble_eq_true
+  decide +kernel
+
+/-- **No halt in the first 10^939129 steps from blank tape.** -/
+theorem longer_run (n : Nat) (h : n ≤ 10 ^ 939129) : ∃ c, steps n init = some c :=
+  all_steps longer_run_of n (Nat.le_trans h ten_le2)
+
 end H60438
 
 #print axioms H60438.long_run
 #print axioms H60438.second_stock
+#print axioms H60438.longer_run

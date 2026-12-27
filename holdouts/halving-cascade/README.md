@@ -492,7 +492,7 @@ In the 608 rows left of the pairs it holds for 3,181 of 3,185 `0000`.
 | | shortest row from which the four heads come without help from outside |
 |---|---|
 | all rows | 4 defects |
-| rows that keep the rule | 13 defects (5 rows of about 10^9; two of them checked on single cells) |
+| rows that keep the rule (touching defects: section 13) | 13 defects (5 rows of about 10^9; two of them checked on single cells) |
 
 **This is why real pairs are safer than planted ones.** Of the 144,000 pairs of section 11 (`c/plant.cpp`, only the nearest defect tested):
 
@@ -505,10 +505,41 @@ In the 608 rows left of the pairs it holds for 3,181 of 3,185 `0000`.
 distance. That needs a third defect at the place, and it left a trace in 4 of 3,185 cases.
 
 **What is left.** A halt in one of the nine needs a broken rule near a new pair, or at least 13 defects in the right order, or the right heads from the left end of the tape. None of the three is excluded, so all nine stay open.
-The made-up tapes of section 8 change gaps by multiples of 100, which keeps the rule, so the odds there stand.
+(Corrected in section 13: the made-up tapes of section 8 change gaps by even numbers, so about half of the changes break the rule. Tapes made with multiples of 4, which keep it, halt about as often.)
+
+## 13. How touching defects get round the rule: the shape `0000 101 00000` (27 December 2026)
+
+**What breaks the rule.** On random dense tapes with many touching defects (`py/broken.py`) every broken place has one of two causes: a `000` next to the `0000` vanished when a head turned at it, or the `0000` is
+what is left of a run of six or more 0s. In plain runs of 5·10^9 steps no head ever turned at a run of six 0s, so only the first cause is left. It comes 15 to 59 times in each of eight machines (never in
+`1RB0RA_1RC0RF_0RD1LE_0LE---_1LF1LE_1RA0LC`), and in all but 6 of 286 cases the `000` had been a `00000` there that lost two cells to an earlier head. The broken place lasts until the next
+head gets there. The 4 cases of section 12 are such places that were still standing when a new pair was made.
+
+**There is no simple stronger rule.** A search for a conserved sum over the defects (kind, side, colour, place mod 4 or 8, and the state of the head) finds nothing beyond trivial ones once touching defects are included.
+
+**The dangerous shape.** Halts from tapes that keep the rule do exist, and about half of all halts found come one way. 4,146 made-up tapes were made as in section 8 but with gaps changed by multiples of 4, and followed from 10^8 to 10^11 steps:
+11 halts. On 3,272 with even changes: 14. In 13 of these 25 the pair was made beside a `000` that stands right of a `0000`. The reason (Lean, kernel only, `lean/Danger.lean`):
+
+* A head turns at the `00000` of `0000 101 00000` and leaves `000`. If it then makes a pair at the next `11`, **three of the four heads of a halt follow by themselves** (`three_of_four`), for gaps of any length and
+  whatever stands further left and behind the pair. They turn at the `000`, which vanishes, at the `0000`, and at the `00` that this leaves.
+* Then one more head in the turning phase is enough (`fourth_stops`).
+* If the next defect to the left is a `00`, 1 cell mod 4 from the `0000`, this head comes too: **all nine machines halt from there** (`nine_halt_from_shape`), in the smallest case after 124 to 176 steps.
+  This row keeps the rule of section 12, so that rule alone can never prove that a machine runs on forever.
+* With 14 random defects that keep the rule further left, 53% of 4,000 such rows halt before the head leaves the row (`py/shape.py`).
+
+**How often it comes.** On a third set of tapes (3,002, multiples of 4; from 10^8 to 10^11 steps):
+
+| what stands next to the new pair | pairs | a first, second, third head turned | halts |
+|---|---|---|---|
+| `0000 101 000` | 6 | 6, 6, 6 | 3 |
+| `000`, something else behind it | 12 | 11, 8, 6 | 0 |
+| no `000` | 94,356 | 48,173, 11,924, 1,363 | 2 |
+
+None of the 608 pairs of the real runs has a `000` next to it. At the rate of the table one would expect 0.1, so this says nothing against it. The way to a halt is thus known in every step, and it is short: what keeps the
+machines running is that a pair is rarely made just after a head turned at a `00000`. Nothing found so far in the rules forbids it. All nine stay open.
 
 ## Files
 
+* `lean/Danger.lean`, `py/shape.py`, `py/broken.py`: section 13.
 * `lean/Made.lean`, `lean/Law.lean`, `py/rule.py`, `c/rows.cpp`: section 12.
 * `lean/Local.lean`, `py/senders.py`, `c/plant.cpp`, `c/nine.txt`: section 11.
 * `lean/Touching.lean`, `py/touching.py`: section 10.

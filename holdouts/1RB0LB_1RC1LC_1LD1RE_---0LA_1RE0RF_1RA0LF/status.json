@@ -12,7 +12,7 @@
  ],
  "asof": "Status as of 27 December 2026.",
  "verdict": [
-  "<b>The question is open.</b> Lean proves no halt in the first 10,000 steps by the kernel alone and in the first 10<sup>7</sup> with <code>native_decide</code>; the C simulator finds no halt in the first 10<sup>9</sup> steps. An exact block macro run (validated against the direct simulator) finds no halt in the first 1.04&middot;10<sup>18</sup> steps; the irregular zone collapses at tape widths growing by a factor about 2.671. Lean proves that a halt needs the regular blocks at the left end of the tape to run out first; this has not happened in the first 2.2&middot;10<sup>10</sup> steps."
+  "<b>The question is open.</b> Lean proves no halt in the first 10,000 steps by the kernel alone and in the first 10<sup>18</sup> with <code>native_decide</code>; the C simulator finds no halt in the first 10<sup>9</sup> steps. An exact block macro run (validated against the direct simulator) finds no halt in the first 1.04&middot;10<sup>18</sup> steps; the irregular zone collapses at tape widths growing by a factor about 2.671. Lean proves that a halt needs the regular blocks at the left end of the tape to run out first; this has not happened in the first 2.2&middot;10<sup>10</sup> steps."
  ],
  "halting_odds": {
   "asof": "27 December 2026",
@@ -23,7 +23,7 @@
   "route": "proof",
   "target": "unknown",
   "model": "A regular block at the left end protects the only place where the machine can halt. Now and then it is replaced by a new block, always in the same way. A halt needs a new block to start while the last ones are still short.",
-  "proof": "Find a property of the irregular field that every trip keeps and that rules out the few fields behind which a replacement leads to a halt.",
+  "proof": "Find a property of the irregular field at the moment of a replacement that rules out the few fields behind which a replacement leads to a halt. Short repeats of 1001 are not enough: they seem to grow slowly.",
   "basis": "status claims 'A halt needs the regular blocks at the left end to run out first' and 'Blocks are replaced in one fixed way'",
   "confidence": "low"
  },
@@ -45,6 +45,12 @@
    "title": "No halt in the first 10<sup>7</sup> steps",
    "text": "The same run, evaluated by compiled code.",
    "where": "<code>blank_runs_native</code>, <code>lean/Blank.lean</code>"
+  },
+  {
+   "level": "native",
+   "title": "No halt in the first 10<sup>18</sup> steps",
+   "text": "A run on blocks of 8 cells that takes the block behind the head along and crosses equal blocks in one move. Every move comes from a table that Lean checks, and the theorem holds for any machine: if the run accounts for N steps, the machine makes N steps from blank tape. Evaluated by compiled code in about half an hour. It says nothing about later steps.",
+   "where": "<code>far_no_halt</code>, <code>lean/FarLong.lean</code> (<code>lean/check_far.sh</code>), <code>tools/lean/TM/CarryRun.lean</code>"
   },
   {
    "level": "trusted",
@@ -155,6 +161,30 @@
    "where": "<code>holdouts/1RB0LB_1RC1LC_1LD1RE_---0LA_1LE0RF_1RA0LF/c/after_replacement.cpp</code>, README"
   },
   {
+   "level": "kernel",
+   "title": "The whole machine on two lists, with the exact condition for a halt",
+   "text": "On the left the lengths of the runs of 1s, on the right the letters 01 and 10: one map on these two lists gives the whole run from step 74 on, both blank ends included. The machine halts from blank tape if and only if the map comes to a trip to the left that has used up the whole left list and is in state D or D3.",
+   "where": "<code>next_steps</code>, <code>halts_iff</code>, <code>lean/ListMachine.lean</code>"
+  },
+  {
+   "level": "kernel",
+   "title": "Two runs of three 1s are never neighbours",
+   "text": "In the whole run a run of three 1s is always followed by a run of 2, 5, 8, ... ones. A trip to the left can write a long repeat of 1001 only by reading many runs of three in a row, so one trip never does.",
+   "where": "<code>threes</code>, <code>lean/ListMachine.lean</code>"
+  },
+  {
+   "level": "kernel",
+   "title": "Several trips can build a longer repeat of 1001",
+   "text": "There are lists that obey the law of the runs of three and have no two different letters side by side, from which the machine makes 14 alternating letters. So this law does not keep the repeats short. Whether the run from blank tape meets such lists is not known.",
+   "where": "<code>repeats_grow</code>, <code>lean/ListMachine.lean</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "The longest repeat of 1001 grows slowly",
+   "text": "In 2.07&middot;10<sup>11</sup> steps the longest stretch of alternating letters has 14 letters. Each further letter makes a stretch several times rarer, without a cut-off, so a fixed bound is not to be expected.",
+   "where": "<code>holdouts/1RB0LB_1RC1LC_1LD1RE_---0LA_1LE0RF_1RA0LF/c/two_lists.cpp</code>, README"
+  },
+  {
    "level": "open",
    "title": "Does it halt from blank tape?",
    "text": "Not known. The decider pipeline of bbchallenge left it open; no proof either way is recorded here yet.",
@@ -164,7 +194,8 @@
  "check": [
   ". /etc/profile.d/lean.sh      # after scripts/setup-lean.sh",
   "holdouts/1RB0LB_1RC1LC_1LD1RE_---0LA_1RE0RF_1RA0LF/lean/check.sh",
-  "gcc -O2 -o triage tools/c/triage.c && ./triage 1RB0LB_1RC1LC_1LD1RE_---0LA_1RE0RF_1RA0LF 1000000000"
+  "gcc -O2 -o triage tools/c/triage.c && ./triage 1RB0LB_1RC1LC_1LD1RE_---0LA_1RE0RF_1RA0LF 1000000000",
+  "holdouts/1RB0LB_1RC1LC_1LD1RE_---0LA_1RE0RF_1RA0LF/lean/check_far.sh      # half an hour"
  ],
  "explainer": {
   "lede": "Nobody knows. Started on a blank tape, this Turing machine has run for 10<sup>9</sup> steps without stopping. This page runs the real machine in your browser, shows the shape of its run, and lists what is known, each result marked by what it rests on.",
@@ -181,7 +212,7 @@
    },
    {
     "level": "native",
-    "value": "10<sup>7</sup> steps",
+    "value": "10<sup>18</sup> steps",
     "text": "No halt, proved in Lean; the first 10,000 by the kernel alone."
    },
    {

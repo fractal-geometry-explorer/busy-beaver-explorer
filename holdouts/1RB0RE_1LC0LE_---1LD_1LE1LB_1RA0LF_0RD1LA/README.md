@@ -115,8 +115,7 @@ where it could happen.
 
 ## Notes for later
 
-- Prove the end of a build phase, `w^n 4 w^i 00 1^N`, i = 0, 1, 2 (new openings and closings for the runner in
-  `lean/SymRun.lean`; the rounds are there).
+- Write the phase rules (drain, build, rebuild) on the lists of `lean/Lists.lean`, where the block behind the ones can be any list.
 - Find an invariant grammar of the level lists (the junk words J_r and the three tails) closed under the rules; with
   the edge theorem it would prove non-halting.
 
@@ -163,10 +162,95 @@ predicted, and the direct run is compared with it. Every prediction came true:
 | build (all rounds at once) | 7 | 34.1% |
 | no rule fits | 30 stretches | 34.3% |
 
-**What is missing.** Most of the uncovered steps are of two kinds: the end of a build phase, `w^n 4 w^i 00 1^N` with `i = 0, 1, 2`, which
-starts a rebuild of N ones from another prefix, and a rebuild in front of a level that starts with short junk such as `5 5 00 5`.
-The rounds are the same there, so only new openings and closings are needed. The junk in front of a level is what keeps the list of
-cases from closing: a proof that the machine never halts still needs a finite description of all level lists.
+**What is missing.** The uncovered steps are in the end of a build phase, `w^n 4 w^i 00 1^N` with `i = 0, 1, 2` (next section), and in a rebuild in
+front of a level that starts with short junk such as `5 5 00 5`. The junk in front of a level is what keeps the list of cases from
+closing: a proof that the machine never halts still needs a finite description of all level lists.
+
+## The end of a build phase, proved for every size (27 December 2026)
+
+A build phase moves words three at a time across the separator `4` or `4 4`, and stops at `w^k sep w^i 00 1^N 0 ...` with `i = 0, 1, 2`.
+Then the N ones are rebuilt in place, with the words `w^k` still on their left.
+
+**Lean, kernel** (`lean/Ends.lean`, tables found by `py/ends.py`). Write `N = 6(u+1) + r`, `r < 6`. All 36 combinations of separator, i and r are
+covered (`all_cases`), for every u, for k above a small limit, and for every tape behind:
+
+- `build_end` (23 combinations): in front of a level `w^c 00 1^d`, the ones turn into words by the same rounds as in a rebuild, and
+  the result is `w^(k') J w^(c+j+const) 00 1^(d+5j+const)`, where j is about N/12.
+- `build_end_barrier`: the same 23 combinations in front of a barrier `6 10`, where a new level of about N/12 words is made.
+- `build_end_direct` (13 combinations): the head is back at the left end after one sweep, and the ones stand there as pieces `x`:
+  `w^(k') J x^m w^(c-1) 00 1^(d+5)`, with m about N/6.
+
+The junk J, for an even and an odd number of pieces, or "then x^m" for a direct case (the constants are in the tables of the Lean file):
+
+Separator `4`:
+
+| words i | r = 0 | r = 1 | r = 2 | r = 3 | r = 4 | r = 5 |
+|---|---|---|---|---|---|---|
+| 0 | `00 15 6` then x^m | `00 15 00` then x^m | `00 15` / `00 15 00 10` | `00 10` / `00 5` | `00 15 4` then x^m | `4 00 5 00 5` / `00 5 6 10` |
+| 1 | `4 6 11` / `4 00 5 00 5` | `00 10 6` then x^m | `00 10 00` then x^m | `00 10` / `00 10 00 10` | `00 5` / `4 4 00 5` | `00 10 4` then x^m |
+| 2 | `00 5 4` then x^m | `4 00 5` / `4 6 11` | `00 5 6` then x^m | `00 5 00` then x^m | `00 5` / `00 5 00 10` | `4 4 00 5` / `4 00 8 5` |
+
+Separator `4 4`:
+
+| words i | r = 0 | r = 1 | r = 2 | r = 3 | r = 4 | r = 5 |
+|---|---|---|---|---|---|---|
+| 0 | `00 15` / `00 15 6 00 5` | `00 15 00 10` then x^m | `00 18` / `00 18 00 5` | `00 13 5` / `00 5` | `00 15 6 4` / `00 15 00 5` | (none) / `00 15` |
+| 1 | (none) / `00 10` | `00 10` / `00 10 6 00 5` | `00 10 00 10` then x^m | `00 13` / `00 13 00 5` | `00 8 5` / `4 5` | `00 10 6 4` / `00 10 00 5` |
+| 2 | `00 5 6 4` / `00 5 00 5` | (none) / `00 5` | `00 5` / `00 5 6 00 5` | `00 5 00 10` then x^m | `00 8` / `00 8 00 5` | `9` then x^m |
+
+**What it covers** (`c/cover.cpp`, first 10^9 steps, computed): these rules fit once there and raise the coverage only from 65.7% to 67.3%.
+The guess of the section above, that the end of the build phase is most of what is missing, was wrong. In the long uncovered stretches the block
+behind the N ones does not start with words or a barrier, but with short junk such as `00 10`, `6 15 6` or `5 5 00 5`, mostly a different one each time.
+The same junk stops the rebuild rule. So the next thing to prove is not another phase. It is one statement about how the sweep to the right
+acts on whatever stands behind the ones, separate from what happens on the left.
+
+## Fourteen rules on two lists of numbers (27 December 2026)
+
+Write `[a, b, c, ...]` for the tape `1^a 0 1^b 0 1^c 0 ...`. Cut the tape at the head into two such lists, nearest block first. Then the
+whole machine is fourteen rules on the two lists (`lean/Lists.lean`, `next`). `l+k` adds k to the first number of l, and an empty list counts as 0.
+
+| state | the number read | rule |
+|---|---|---|
+| A, right list | a+1 | the block moves to the left list: `A l, (a+1) r` to `A 1 (l+a), r` |
+| | 0, then 0 | `A l, 0 0 r` to `C l+1, r+1` |
+| | 0, then b+1 | `A l, 0 (b+1) r` to `E l+1, 0 b r` |
+| C, left list | 0 | **halt** |
+| | 1 | `E l, r+2` |
+| | 2 | `C l, r+3` |
+| | 3 | `E l+2, 0 (r+1)` |
+| | 4 | `A l+1, 1 (r+2)` |
+| | 5 | `E l+1, 0 0 0 (r+2)` |
+| | 6 | `E l+1, 0 0 0 0 0 (r+1)` |
+| | m+7 | `C (m+1) l, 4 (r+1)` |
+| E, left list | 0 | `A l+1, r` |
+| | 1 | `A l+1, r+1` |
+| | 2 | `E l+1, 0 0 r` |
+| | m+3 | `A (m+1) l, 1 r` |
+
+In the rows for C and E, l is what stands behind the number read.
+
+**Lean, kernel** (`lean/Lists.lean`, 1 s):
+
+- `next_reach`: every rule is a run of the machine, for all lists. `halts_iff`: the machine halts from blank tape **exactly when** the rules,
+  started from two empty lists, reach state C with a left list that is empty or starts with 0.
+- `cross`: in A the head carries **any** list of blocks to its left side as they are, `A 1 l, ks r` to `A 1 (reverse ks) l, r`, as long as no block of
+  ks is 0. So the sweep to the right does not depend on what stands behind the ones. It only looks for the first two zeros in a row.
+- `turn0`, `turn1`: the turn there. Two empty blocks: `A 1 l, 0 0 r` to `C l, r+4`. One: `A 1 (a+2) l, 0 (b+1) r` to `C (a+1) l, 4 b r`.
+- `crossC`: on the way back C cuts a block of any size into fives, `C (m+1+6(q+1)) l, r` to `C (m+1) l, 4 5^q (r+1)`.
+- `sweep0`, `sweep1`: these put together, from E over any list of blocks and back.
+
+This is the statement that the section above asked for. The cases in `Rebuild.lean` and `Ends.lean` by what stands behind the ones came from
+fixing the list `ks` in advance.
+
+**Checks** (computed): `py/lists.py` compares the rules with the machine cell by cell, 6,000 rules from blank tape and 6,000 random pairs of lists,
+halts included. `c/lists.cpp` runs on the lists alone: the first 10^9 steps are 124,863,691 rules (0.9 s) and the first 10^11 steps are
+12,498,455,352 rules (88 s), about 8 steps per rule. In 99.98% of the turns to 10^11 the way back is exactly 3 rules long, so nearly all the work is
+one short pattern repeated.
+
+**What it does not do.** The rules describe the machine completely, but they do not decide it: they only restate the halting question
+in smaller terms. The percentage of steps covered (67% above) is still the right measure for the *large* rules, those that jump over a whole phase.
+
+**The twin.** `1RB1RD_1LC0RF_1LD0LB_1RE0RB_---1RA_0LA1RC` has the same table in a mirror, so the rules hold for it too; only its start is different.
 
 ## Pages
 
@@ -183,6 +267,9 @@ g++ -O3 -o /tmp/cover ../c/cover.cpp && /tmp/cover 1000000000 20    # how much t
 python3 test_ws.py 1RB0RE_1LC0LE_---1LD_1LE1LB_1RA0LF_0RD1LA 3e6       # ws.Sim against a cell-by-cell run
 python3 far.py 1RB0RE_1LC0LE_---1LD_1LE1LB_1RA0LF_0RD1LA 240           # the accelerated run, 4 minutes
 python3 visits.py 240 | python3 phases.py > /tmp/ph.txt && python3 fit.py /tmp/ph.txt   # the phase map
+python3 lists.py                                                       # the rules on lists against the machine, 3 s
+g++ -O2 -std=c++17 -o /tmp/lists ../c/lists.cpp && /tmp/lists 1e9      # the run on lists alone, 1 s
+python3 ends.py                                                        # the tables of Ends.lean, 9 s
 python3 fronts.py 12                                                   # no short front breaks the prefix
 ```
 

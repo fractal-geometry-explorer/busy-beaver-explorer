@@ -74,7 +74,8 @@ that folder makes 300,000 engine moves without stopping, to a tape of about 5.9Â
 The engine of the section above, compiled to a native program (`lean/bigrun.sh`, `lean/BigRun.lean` in that folder), makes
 6,000,000 moves from the empty tape in state B without stopping. Its tape is then 2^616 cells long, more than 10^185, so
 **this machine does not halt in its first 10^185 steps** (a tape of N cells takes at least N steps). That the engine follows the
-machine is a kernel theorem (`halts_iff_node`); that this run did not stop is a computation. An
+machine is a kernel theorem (`halts_iff_node`); that this run did not stop is a computation, and since 27 December
+also a theorem by compiled evaluation (next section). An
 older run of busycoq PR 93's engine, moved to this table, got to a tape of about 10^553 cells (`holdouts/REDUCED_EQUIVALENCE_SCREEN.md`);
 that engine is not proved for this table.
 
@@ -87,7 +88,15 @@ heads show one of three events: the first makes one machine halt, the second the
 part. So neither machine can halt before one of the three comes up. The events can be read off
 one table: neither machine halts if every 0 that state C of [`1RB1LD_1RC0LA_0RD1RB_1RE0RF_0LA1LE_---0RA`](../1RB1LD_1RC0LA_0RD1RB_1RE0RF_0LA1LE_---0RA/README.md)'s table reads is the start of `000` or `0110`
 (`neither_halts`). No event came up in the real runs as far as they were followed: 11,000,000 moves of that table's proved engine, to a tape
-of 2<sup>874</sup> cells. So the two machines still share one run there, and a proof that no event ever comes up would settle both. The same holds for two more pairs of machines with these two tables; see
+of 2<sup>874</sup> cells. So the two machines still share one run there, and a proof that no event ever comes up would settle both.
+
+**A proved bound.** [`CalmMachine.lean`](../1RB1LD_1RC0LA_0RD1RB_1RE0RF_0LA1LE_---0RA/lean/CalmMachine.lean) has a stricter copy of that table, which halts as soon as an event comes up. Every
+rule of the macro engine holds for the copy too, with the same proofs, and `CalmPair.lean` proves that both machines of the
+pair run on for as long as the copy does (the one of table W for a third as many steps). Lean's kernel runs the engine for
+20,000 moves: this machine does not halt in its first 2<sup>27</sup> steps (`CalmRun.first_lasts`, no compiled code). With compiled code
+(`native_decide`) it makes 6,000,000 moves, and this machine **does not halt in its first 10<sup>185</sup> steps** (`CalmLong.first_lasts`).
+
+The same holds for two more pairs of machines with these two tables; see
 [EQUIVALENCES.md](../EQUIVALENCES.md#two-tables-in-step-three-pairs-of-open-machines-27-december-2026).
 
 ## Pages
@@ -99,6 +108,7 @@ of 2<sup>874</sup> cells. So the two machines still share one run there, and a p
 
 ```sh
 holdouts/1RB1LD_1RC0LA_0RD1RB_1RE0RF_0LA1LE_---0RA/lean/check.sh && holdouts/1RB1LD_1RC0LA_0RD1RB_1RE0RF_0LA1LE_---0RA/lean/bigrun.sh /tmp/bigrun && /tmp/bigrun 6000000 100000 B   # minutes
+holdouts/1RB1LD_1RC0LA_0RD1RB_1RE0RF_0LA1LE_---0RA/lean/check_long.sh     # 10^185 steps, 10 minutes
 . /etc/profile.d/lean.sh && holdouts/1RB0LE_0RC1RA_1RD0RF_0LE1LD_1RA1LC_---0RE/lean/check.sh
 ```
 

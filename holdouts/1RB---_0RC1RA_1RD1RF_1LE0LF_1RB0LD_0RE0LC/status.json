@@ -143,6 +143,12 @@
    "where": "<code>inv_step2</code>, <code>inv_overflow2</code>, <code>inv_iter2</code>, <code>lean/FarEnd2.lean</code>"
   },
   {
+   "level": "kernel",
+   "title": "An epoch start reads only a short window of the old tape",
+   "text": "Each pass early in an epoch reads about one group of the old counter. Lean proves that the first n passes of an epoch start depend only on the part of the old tape they read: for the last known epoch starts of start A (after pass 94,887,320) and start E (after 13,988,797), the first 42 and 30 old top groups fix the far end that the epoch builds, whatever lies deeper. In Python runs, not in Lean, a window of 60 to 120 old top groups also predicts the top at the next overflow, and in the predicted later epochs the far end enters the widened far-end invariant before the overflow and stays in it.",
+   "where": "<code>tIter_window</code>, <code>epA4_window</code>, <code>epE4_window</code>, <code>lean/Window.lean</code>"
+  },
+  {
    "level": "open",
    "title": "Does it halt from blank tape?",
    "text": "Not known. The self-similar structure is described here, but its rules were not derived or proved; this machine was left at a first analysis. <b>Next step (5 December 2026).</b> Its run is step for step the run of 1RB0LD_0RC1RA_1RD1RF_1LA0LE_0RA0LC_0RA--- (<code>holdouts/related.json</code>), and on 5 December DeepMind's one-sided word-stack reduction (PR 68) was compiled here for both. Read the rebuilds off that reduced system: the counter passes are pushes and pops of the stack, so a rebuild should be a recognisable stack event. A re-sync proof between the two tables (<code>tools/py/syncpair.py</code>) would make it one question.",

@@ -144,6 +144,12 @@
    "where": "<code>c/cuts.c</code>, <code>c/windows.cpp</code>"
   },
   {
+   "level": "trusted",
+   "title": "No finite rule found that excludes the cut",
+   "text": "Of 6,000 tapes of the run with new repeat counts or a random simple left list none halts; with a random right list 2 of 3,000 do, and halts from an empty left side die out for long right lists. A search with two learned automata, one for each list, did not close in about 200 seconds from any of the four starts, and did not close for the left end of the tape alone. It is not shown that no such rule exists.",
+   "where": "<code>c/stress.cpp</code>, <code>c/learn.cpp</code>"
+  },
+  {
    "level": "open",
    "title": "Does it halt from blank tape?",
    "text": "Not known. Inside the tape, separators of two 0s are common in the rightward form, so a third 0 next to them is the danger. The run never produced one in 10<sup>9</sup> steps, but no invariant that forbids it is known.",

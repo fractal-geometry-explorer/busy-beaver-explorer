@@ -10,8 +10,8 @@
 // The leading digits of (u, v) force the next rounds, so a block of rounds is found on short numbers and applied to the
 // long ones as one affine map; blocks are multiplied together in a balanced way (the method of the fast Euclidean
 // algorithm).  A block is accepted when it ends with v >= 0 and u much larger than 3^(longest row of subtractions).
-// For machine 0 that is a theorem (`follow`, lean/Sizes.lean of its folder), and lean/Blocks.lean is a proved version
-// of this program; machine 1 has the same map; for machine 2 the test is only checked against round-by-round runs.
+// That is a theorem in Lean for all three machines, with a slightly larger bound, and the run is proved there too:
+// lean/Sizes.lean and lean/Blocks.lean of machine 0, tools/lean/TM/PairBlocks.lean for machines 1 and 2.
 //
 // build: g++ -O2 -o subtriple_blocks tools/c/subtriple_blocks.cpp -lgmpxx -lgmp
 // usage: subtriple_blocks MACHINE ROUNDS SECONDS     (10^6 rounds: under a second; 10^9: about 10 minutes, 1.5 GB)

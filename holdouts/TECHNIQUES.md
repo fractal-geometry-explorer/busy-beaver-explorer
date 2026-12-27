@@ -169,6 +169,8 @@ The proofs that closed this month all started from a rule statement short enough
   (#146).
 - **Checked accelerated simulators.** `TM/RLE.lean`, `TM/RSim.lean` and `TM/MacroRun.lean` let one evaluation stand in
   for 10^197282 steps (the 63 halt certificates). Use them for deep "no halt before N" statements as well.
+  `TM/CarryRun.lean` is the one for tapes that repeat in blocks of 8 cells while the head steps back a little on its way: about
+  2·10^7 moves a second, one move for a whole run of equal blocks.
 - **Kernel only when it is cheap, `native_decide` when it is not, and say which.** Split big `decide +kernel` goals into
   chunks. Use the shared build cache (`/mnt/project-files/notes/lean-cache.md`), and run `LEAN_CACHE=off` once before
   queuing a patch.

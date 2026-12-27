@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "progress",
+ "title": "Two block machines: no halt in 10^18 steps, proved in Lean",
+ "text": "For 1RB0LB_1RC1LC_1LD1RE_---0LA_1LE0RF_1RA0LF and its sister with E0 = 1RE the bound proved in Lean goes from 10^7 to 10^18 steps. A new shared module runs a machine on blocks of 8 cells, takes the block behind the head along and crosses equal blocks in one move, with every move checked. Both machines stay open.",
+ "rests": "Lean with native_decide (compiled evaluation, about half an hour each)",
+ "machines": [
+  "1RB0LB_1RC1LC_1LD1RE_---0LA_1LE0RF_1RA0LF",
+  "1RB0LB_1RC1LC_1LD1RE_---0LA_1RE0RF_1RA0LF"
+ ]
+}

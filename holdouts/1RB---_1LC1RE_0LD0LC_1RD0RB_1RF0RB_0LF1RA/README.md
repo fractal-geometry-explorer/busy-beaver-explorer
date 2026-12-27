@@ -93,6 +93,11 @@ the difference of the two, so no invariant on a fixed number of low digits is in
 - Trusted: no halt in 4e11 steps (`tmrun ... at E R`); the exact accelerated run to step 1.649·10^12 (third overflow).
 - Lean (kernel): `Bits.lean`, `Overflow.lean` (every rule at an overflow), `Phase.lean` (the map, `phase_ok`, **`halts_iff`**), `OrbitCheck.lean`
   (the orbit evaluated; axioms propext, Classical.choice, Quot.sound).
+- Lean (kernel, 27 December 2026): `Steps.lean`. Each count before an overflow changes the configuration, so it takes a step
+  (`count_ge`), and the run is defined for 2^(M-1) - 1 - Y/2 steps once the orbit reaches (M, Y, C) (`runs_of_orbit`).
+  With 2,000 overflows (M = 170,625): no halt in the first 2^170000 steps (`no_halt_kernel`, in `check.sh`, 20 s).
+  `Long.lean`, `check_long.sh`: 10,000 overflows (M = 1,037,350), **no halt in the first 2^1037000 steps**, more than
+  10^312,170, with compiled code (`native_decide`, 40 s; the kernel runs out of stack this far).
 - Trusted: 30,000,000 overflows of the map without a halt.
 - Open: whether the orbit ever meets `Y = 2 C + 1`.
 
