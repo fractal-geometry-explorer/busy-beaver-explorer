@@ -99,6 +99,17 @@ python3 holdouts/1RB0RD_0RC1RE_1RD0LA_1LE1LC_1RF0LD_---0RA/py/steps.py     # the
 cd holdouts/1RB0RD_0RC1RE_1RD0LA_1LE1LC_1RF0LD_---0RA/lean && python3 rules.py | diff - Rules.lean
 ```
 
+## The present fuel lasts: no halt in 10^(1.7·10^2901) steps (27 December 2026)
+
+After 6,819 phases the machine is in the third cycle, with a stack of more than 8.28·10^2901 words. A phase uses up at most two words, and only an (almost) used up
+supply can lead to a halt. So the next rounds are safe whatever the parities or remainders do, and each multiplies the
+number on the tape by at least 8/3. A number written as a block of cells takes at least as many steps to write. Together:
+
+**Lean (`no_halt_fuel`, `lean/Fuel.lean`, part of `lean/check.sh`): no halt in the first 2^(5.8·10^2901) > 10^(1.7·10^2901) steps.**
+The start of the third cycle is evaluated by `decide` in the kernel; the rest is the general theorem `burn_steps`
+(`tools/lean/TM/FuelRun.lean`, kernel), shared by seven machines that burn a fuel counter. The bounds before were
+10^2,899 (Lean) and 10^81,027 (computed) steps. This says nothing about what happens when the supply is gone.
+
 ## Pages
 
 - [`pages/holdouts/1RB0RD_0RC1RE_1RD0LA_1LE1LC_1RF0LD_---0RA/explainer.html`](../../pages/holdouts/1RB0RD_0RC1RE_1RD0LA_1LE1LC_1RF0LD_---0RA/explainer.html)

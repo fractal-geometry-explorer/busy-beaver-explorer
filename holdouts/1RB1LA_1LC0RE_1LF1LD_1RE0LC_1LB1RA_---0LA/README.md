@@ -106,6 +106,17 @@ model, after a tower of exponentials of steps.
 * The residue table as Lean statements (it is read off `next`, which is proved).
 * Phase 3: the residue mod 4 of the ((c−1)/2)-th iterate of x ↦ floor(3x/2)+7 from 6; no method known.
 
+## The present fuel lasts: no halt in 10^(2·10^100) steps (27 December 2026)
+
+After 585 terms of the orbit the machine is in phase 3, with a countdown c > 2.31·10^101. A step takes 2 off the countdown, and only an (almost) used up
+supply can lead to a halt. So the next rounds are safe whatever the parities or remainders do, and each multiplies the
+number on the tape by at least 3/2. A number written as a block of cells takes at least as many steps to write. Together:
+
+**Lean (`no_halt_fuel`, `lean/Fuel.lean`, part of `lean/check.sh`): no halt in the first 2^(6.7·10^100) > 10^(2·10^100) steps.**
+The start of phase 3 is evaluated by `decide` in the kernel; the rest is the general theorem `burn_steps`
+(`tools/lean/TM/FuelRun.lean`, kernel), shared by seven machines that burn a fuel counter. The bounds before were
+10^108,000 (Lean) and 10^186,632 (computed) steps. This says nothing about what happens when the supply is gone.
+
 ## Pages
 
 - [`pages/holdouts/1RB1LA_1LC0RE_1LF1LD_1RE0LC_1LB1RA_---0LA/explainer.html`](../../pages/holdouts/1RB1LA_1LC0RE_1LF1LD_1RE0LC_1LB1RA_---0LA/explainer.html)

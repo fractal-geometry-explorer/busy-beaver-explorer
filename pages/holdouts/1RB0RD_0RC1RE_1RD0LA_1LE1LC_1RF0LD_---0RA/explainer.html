@@ -192,15 +192,14 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
 <div class="wrap">
 <header class="hero">
   <p class="crumb"><a href="../index.html">Busy Beaver Explorer</a> / holdouts / 1RB0RD_0RC1RE_1RD0LA_1LE1LC_1RF0LD_---0RA / explained</p>
-  <span class="eyebrow">A 6-state Busy Beaver machine · Status as of 5 December 2026.</span>
+  <span class="eyebrow">A 6-state Busy Beaver machine · Status as of 27 December 2026.</span>
   <h1>Does this machine ever halt?</h1>
   <p class="machine-id">1RB0RD_0RC1RE_1RD0LA_1LE1LC_1RF0LD_---0RA</p>
   <p class="stand cryptid"><b>Open: a cryptid</b><span>Its halting is thought to come down to a Collatz-like question that no known method decides (the community's label, not a result).</span></p>
   <div class="col"><p class="lede">Nobody knows, and now we know exactly why. Lean proves that this machine's whole run is the orbit of a two-number map: a block of ones grows by a factor of about 8/3 each phase while a stack of <code>1011</code> words drains. It halts only if the stack runs out in one particular way, a residue question about a Collatz-like sequence. Twice it has not; the third chance comes after about 10<sup>2901</sup> phases.</p></div>
   <div class="facts">
-    <div class="fact"><span class="ev c">Computed</span><b>10<sup>81,027</sup> steps</b><span class="small">No halt; the deepest run in the ledger below.</span></div>
+    <div class="fact"><span class="ev k">Kernel</span><b>10<sup>1.7&middot;10<sup>2901</sup></sup> steps</b><span class="small">No halt, proved in Lean: the third cycle lasts at least this long.</span></div>
     <div class="fact"><span class="ev k">Kernel</span><b>halts ⇔ map hits (1, n≡1)</b><span class="small">The run from blank tape is the orbit of an explicit map, proved in Lean.</span></div>
-    <div class="fact"><span class="ev n">native_decide</span><b>10<sup>2899</sup> steps</b><span class="small">No halt: two full cycles of the map evaluated by compiled code.</span></div>
     <div class="fact"><span class="ev h">Heuristic</span><b>1/5 per cycle</b><span class="small">Chance that a cycle ends in a halt, if residues are random.</span></div>
   </div>
   <div class="else" aria-label="Other proofs and outside reports">
@@ -242,7 +241,7 @@ Start: C(0, 0, 0, 0), reached after 2 raw TM steps</pre>
     <div><span class="ev h">Heuristic</span> evidence and estimates</div>
     <div><span class="ev o">Open</span> not known</div>
   </div>
-  <nav class="toc" aria-label="Sections"><a href="#machine">The machine</a><a href="#run">Watch it run</a><a href="#glance">The run at a glance</a><a href="#tape">A stack, a block, and a bouncer</a><a href="#map">The map, case by case</a><a href="#rules">Exact tapes, exact step counts</a><a href="#cycles">Cycles, each astronomically longer than the last</a><a href="#next">What to try next</a><a href="#shape">The shape of the run</a><a href="#ledger">What is known</a><a href="#check">Check it</a></nav>
+  <nav class="toc" aria-label="Sections"><a href="#machine">The machine</a><a href="#run">Watch it run</a><a href="#glance">The run at a glance</a><a href="#tape">A stack, a block, and a bouncer</a><a href="#map">The map, case by case</a><a href="#rules">Exact tapes, exact step counts</a><a href="#cycles">Cycles, each astronomically longer than the last</a><a href="#next">What to try next</a><a href="#fuel-lasts">Why a halt cannot come soon</a><a href="#shape">The shape of the run</a><a href="#ledger">What is known</a><a href="#check">Check it</a></nav>
 </header>
 <section id="machine">
   <span class="eyebrow">The machine</span>
@@ -354,13 +353,20 @@ Start: C(0, 0, 0, 0), reached after 2 raw TM steps</pre>
   <span class="eyebrow">What happens</span>
   <h2>Cycles, each astronomically longer than the last</h2>
 <p>From blank tape the orbit starts at <code>(14, 5)</code>. The stack of 14 drains in 8 phases (block: 5, 35, 115, 325, 885, 2371, 6341, 16931) and ends at <code>m = 1</code> with <code>r = 2</code>: a reset, to a stack of 11,292 words, at step 445,346,602.</p>
-<p>That stack drains in 6,811 phases, while the block grows to 2,903 digits. It ends at <code>m = 0</code>: a reset again, to a stack of about 8.3·10<sup>2901</sup> words. Draining that takes some 5·10<sup>2901</sup> phases, and nobody can compute that far. Lean checks the two cycles (by compiled evaluation) and concludes that the machine runs at least 10<sup>2899</sup> steps without halting.</p>
+<p>That stack drains in 6,811 phases, while the block grows to 2,903 digits. It ends at <code>m = 0</code>: a reset again, to a stack of about 8.3·10<sup>2901</sup> words. Draining that takes some 5·10<sup>2901</sup> phases, and nobody can compute that far. Lean checks the two cycles (by compiled evaluation) and concludes that the machine runs at least 10<sup>2899</sup> steps without halting (now more than 10<sup>1.7&middot;10<sup>2901</sup></sup>, see below).</p>
 <p>So the question is whether some future cycle ends in the bold cell, <code>m = 1</code> with <code>r = 1</code>. If the residues mod 3 behave like dice, a cycle ends that way with probability 1/5, and the machine eventually halts with probability 1, after a tower of exponentials of steps. This is the same kind of question as for the cryptid Antihydra: easy to state, hopeless to prove with current mathematics.</p>
 </section>
 <section id="next">
   <span class="eyebrow">Next</span>
   <h2>What to try next</h2>
 <p><b>Next step (5 December 2026).</b> Parked with family R15 (Collatz-like maps): halting is the proved question whether the orbit of (14, 5) reaches (1, n) with n &equiv; 1 (mod 3), and the third cycle needs about 5&middot;10<sup>2901</sup> phases of the map. Computation cannot get there and no residue argument is in sight, so nothing concrete is planned beyond keeping the page's heuristic estimate up to date.</p>
+</section>
+<section id="fuel-lasts">
+  <span class="eyebrow">27 December 2026</span>
+  <h2>Why a halt cannot come soon</h2>
+<p>The machine pays for every round from a supply, and it can halt only when the supply is almost gone. At the moment it is in the third cycle, with a stack of more than 8.28·10<sup>2901</sup> words. A phase uses up at most two words. So nothing can go wrong for a very long time, no matter how the numbers in between turn out.</p>
+<p>Meanwhile a number on the tape is multiplied by at least 8/3 in every round. Writing a number as a row of cells takes at least as many steps as the row is long. Lean puts the two facts together: the machine runs for more than 10<sup>1.7&middot;10<sup>2901</sup></sup> steps without halting. No simulation could ever get there.</p>
+<p>This does not settle the machine. When the supply does run out, it may halt or start again with an even larger one, and nobody knows how to tell.</p>
 </section>
 <section id="shape">
   <span class="eyebrow">First look</span>
@@ -374,7 +380,7 @@ Start: C(0, 0, 0, 0), reached after 2 raw TM steps</pre>
 <section id="ledger">
   <span class="eyebrow">What is known</span>
   <h2>Every result, by what it rests on</h2>
-  <div class="col"><p>Status as of 5 December 2026. The same list as the <a href="proof-status.html">proof-status page</a>, built from the same file.</p></div>
+  <div class="col"><p>Status as of 27 December 2026. The same list as the <a href="proof-status.html">proof-status page</a>, built from the same file.</p></div>
   <div class="lfilter" role="group" aria-label="Filter by evidence level">
     <button type="button" data-f="all" aria-pressed="true">All</button>
     <button type="button" data-f="kernel" aria-pressed="false">Kernel</button>
@@ -385,6 +391,7 @@ Start: C(0, 0, 0, 0), reached after 2 raw TM steps</pre>
   </div>
     <div class="litem" data-level="kernel"><div><span class="ev k">Kernel</span><div class="w"><code>step_none_iff</code>, <code>lean/Blank.lean</code></div></div><div><b>The halting configurations</b><p>The machine stops exactly when it reads the symbol of a halting transition (F0); the generated statement covers every configuration.</p></div></div>
     <div class="litem" data-level="kernel"><div><span class="ev k">Kernel</span><div class="w"><code>blank_runs_kernel</code>, <code>lean/Blank.lean</code></div></div><div><b>No halt in the first 10,000 steps</b><p>The list simulator of the shared library, proved to agree with the machine's semantics, runs 10,000 steps from blank tape without a halt, evaluated by Lean's kernel.</p></div></div>
+    <div class="litem" data-level="kernel"><div><span class="ev k">Kernel</span><div class="w"><code>no_halt_fuel</code>, <code>lean/Fuel.lean</code>; <code>burn_steps</code>, <code>tools/lean/TM/FuelRun.lean</code></div></div><div><b>No halt in the first 10<sup>1.7&middot;10<sup>2901</sup></sup> steps: the present fuel lasts</b><p>After 6,819 phases the machine is in the third cycle, with a stack of more than 8.28·10<sup>2901</sup> words. A phase uses up at most two words, only an almost used up supply can lead to a halt, and each round multiplies a number written on the tape by at least 8/3. So the machine makes more than 10<sup>1.7&middot;10<sup>2901</sup></sup> steps before a halt is possible. Everything is checked by the kernel. This is a bound, not a decision: it says nothing about the end of the supply.</p></div></div>
     <div class="litem" data-level="native"><div><span class="ev n">native_decide</span><div class="w"><code>blank_runs_native</code>, <code>lean/Blank.lean</code></div></div><div><b>No halt in the first 10<sup>7</sup> steps</b><p>The same run, evaluated by compiled code.</p></div></div>
     <div class="litem" data-level="trusted"><div><span class="ev c">Computed</span><div class="w"><code>holdouts/triage.json</code></div></div><div><b>No halt in the first 10<sup>9</sup> steps</b><p>The C simulator <code>tools/c/triage.c</code> runs 10<sup>9</sup> steps without a halt; at the end 105,361 cells have been visited and 82,022 of them hold a 1.</p></div></div>
     <div class="litem" data-level="trusted"><div><span class="ev c">Computed</span><div class="w"><code>python3 tools/py/bbtools/rleaccel_auto.py 1RB0RD_0RC1RE_1RD0LA_1LE1LC_1RF0LD_---0RA --replay '4b2:c@0' --macro 2112000</code></div></div><div><b>No halt in the first 1.89&middot;10<sup>70,398</sup> steps (accelerated run, best mode)</b><p>The run-length simulator <code>tools/py/bbtools/rleaccel_rec.py</code> (runs crossed in one step, cycle jumps used only after a symbolic proof of the one-cycle rule, proofs that may apply earlier rules, one-cycle Collatz rules for residue classes, exact step counts), driven by the best-mode driver <code>tools/py/bbtools/rleaccel_auto.py</code>: every setting (block size, back window, motif tape, rule options) starts from blank tape and the better half goes on each round; when the winner stalls, its tape is converted to every other setting and they race again. Each conversion is checked cell for cell against the tape it replaces, and leaves the step count unchanged. Schedule: blocks of 4 with 2 blocks carried behind, no Collatz rules from the start. It runs 2,112,000 macro steps from blank tape without a halt, in 101 seconds. That is more than 1.89&middot;10<sup>70,398</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.</p></div></div>

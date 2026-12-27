@@ -83,12 +83,13 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB0LC_1LC0RD_1LF1LA_1LB1RE_1RB1LE_---0LE</p>
     <p class="stand cryptid"><b>Open: a cryptid</b><span>Its halting is thought to come down to a Collatz-like question that no known method decides (the community's label, not a result).</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.</p>
-    <p class="asof">Status as of 3 December 2026.</p>
+    <p class="asof">Status as of 27 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
       <p><b>The question is open, and it is a Collatz-type question.</b> Lean proves (kernel) that the machine halts from blank tape exactly when an explicit four-counter map, started at (15, 7, 7, 1), reaches its halting case. The map has survived four ends of its budget; the budget now holds a number of pairs with 399,947 binary digits, and whether the machine halts when that runs out depends on two parities that behave like coin flips.</p>
+      <p><b>A halt is far away, and that is proved.</b> Lean shows that the fifth budget lasts for more than 10<sup>10<sup>120,394</sup></sup> steps without a halt (<code>no_halt_fuel</code>, <code>native_decide</code> for the start).</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -142,6 +143,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
     <div class="cards">
+      <div class="card">
+        <h3>No halt in the first 10<sup>10<sup>120,394</sup></sup> steps: the present fuel lasts</h3>
+        <p>After 683,748 phases the machine is in the fifth budget, with a 399,947-bit number of pairs. A phase costs two pairs, only an almost used up supply can lead to a halt, and each round multiplies a number written on the tape by at least 3/2. So the machine makes more than 10<sup>10<sup>120,394</sup></sup> steps before a halt is possible. The first part of the run is evaluated by <code>native_decide</code>, the rest is a kernel proof. This is a bound, not a decision: it says nothing about the end of the supply.</p>
+        <p class="where"><code>no_halt_fuel</code>, <code>lean/Fuel.lean</code>; <code>burn_steps</code>, <code>tools/lean/TM/FuelRun.lean</code></p>
+      </div>
       <div class="card">
         <h3>No halt in the first 10<sup>7</sup> steps</h3>
         <p>The same run, evaluated by compiled code.</p>

@@ -10,10 +10,11 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape. Its run is a sequence of <em>epochs</em>; each epoch is a Collatz-like countdown, and the way it ends decides whether the machine halts, runs away forever, or starts a bigger epoch."
  ],
- "asof": "Status as of 3 December 2026.",
+ "asof": "Status as of 27 December 2026.",
  "verdict": [
   "<b>The question is open, and is now a question about a 3/2 map.</b> In configurations <code>X(k, m) = A&gt;0 0 (10)^k 1^m 0</code> (blank on both sides) the machine sends <i>k</i> to about 3<i>k</i>/2 and <i>m</i> down by 2 or 3 according to the parity of <i>k</i>. When <i>m</i> runs out the machine halts, runs right forever on blank tape, or starts a new epoch with <i>m</i> ≈ 3<i>k</i>.",
-  "<b>Where the run is.</b> Exactly computed: epochs start with m = 6, 41, 16,169 and then a 1,139-digit number. The fourth epoch would take about 10<sup>1138</sup> macro steps, far out of reach, so the outcome cannot be computed. With fair-coin parities each epoch ends in a halt with probability 1/5, in a run to infinity with probability 3/10 and in a new epoch with probability 1/2: overall the machine halts with probability 2/5 (Racheline's estimate on the bbchallenge wiki, recovered here exactly)."
+  "<b>Where the run is.</b> Exactly computed: epochs start with m = 6, 41, 16,169 and then a 1,139-digit number. The fourth epoch would take about 10<sup>1138</sup> macro steps, far out of reach, so the outcome cannot be computed. With fair-coin parities each epoch ends in a halt with probability 1/5, in a run to infinity with probability 3/10 and in a new epoch with probability 1/2: overall the machine halts with probability 2/5 (Racheline's estimate on the bbchallenge wiki, recovered here exactly).",
+  "<b>A halt is far away, and that is proved.</b> Lean shows that the fourth epoch lasts for more than 10<sup>6&middot;10<sup>1136</sup></sup> steps without a halt (<code>no_halt_fuel</code>, kernel)."
  ],
  "halting_odds": {
   "asof": "6 December 2026",
@@ -39,6 +40,12 @@
    "title": "No halt in the first 10,000 steps",
    "text": "The list simulator of the shared library, proved to agree with the machine's semantics, runs 10,000 steps from blank tape without a halt, evaluated by Lean's kernel.",
    "where": "<code>blank_runs_kernel</code>, <code>lean/Blank.lean</code>"
+  },
+  {
+   "level": "kernel",
+   "title": "No halt in the first 10<sup>6&middot;10<sup>1136</sup></sup> steps: the present fuel lasts",
+   "text": "After 6,479 rounds the machine is in the fourth epoch, with a countdown with 1,139 digits. A round takes at most 3 off the countdown, only an almost used up supply can lead to a halt, and each round multiplies a number written on the tape by at least 3/2. So the machine makes more than 10<sup>6&middot;10<sup>1136</sup></sup> steps before a halt is possible. Everything is checked by the kernel. This is a bound, not a decision: it says nothing about the end of the supply.",
+   "where": "<code>no_halt_fuel</code>, <code>lean/Fuel.lean</code>; <code>burn_steps</code>, <code>tools/lean/TM/FuelRun.lean</code>"
   },
   {
    "level": "native",
@@ -112,9 +119,9 @@
   "lede": "Nobody knows whether it halts, and nobody can find out by running it. This machine plays a game in rounds: a number is multiplied by about 3/2 while a countdown ticks down by 2 or 3, depending on whether the number is even or odd. When the countdown runs out, the machine either halts, runs off to the right forever, or starts a new, enormously longer round. The round it is in now has a countdown with 1,139 digits.",
   "facts": [
    {
-    "level": "trusted",
-    "value": "8.79&middot;10<sup>90,396</sup> steps",
-    "text": "No halt in the run-length accelerator (proved cycle jumps, blocks of 2)."
+    "level": "kernel",
+    "value": "10<sup>6&middot;10<sup>1136</sup></sup> steps",
+    "text": "No halt, proved in Lean: the fourth epoch lasts at least this long."
    },
    {
     "level": "trusted",
@@ -125,16 +132,6 @@
     "level": "heuristic",
     "value": "2/5",
     "text": "Chance it ever halts if parities are fair coins; 3/5 it runs right forever."
-   },
-   {
-    "level": "trusted",
-    "value": "10<sup>9</sup> steps",
-    "text": "No halt in the C simulator."
-   },
-   {
-    "level": "native",
-    "value": "10<sup>106,000</sup> steps",
-    "text": "No halt, proved in Lean by the checked accelerated simulator (compiled evaluation)."
    }
   ],
   "presets": [
@@ -155,11 +152,21 @@
      "<svg viewBox=\"0 0 640 120\" role=\"img\" aria-label=\"the tape at a macro configuration\" style=\"width:100%;max-width:640px;height:auto;font:12px var(--mono)\">\n<polygon points=\"8,40 20,57 8,74\" fill=\"var(--head)\"/><text x=\"4\" y=\"92\" fill=\"var(--head)\">A</text>\n<rect x=\"24\" y=\"40\" width=\"22\" height=\"34\" fill=\"var(--cell0)\" stroke=\"var(--line-strong)\"/>\n<rect x=\"50\" y=\"40\" width=\"330\" height=\"34\" fill=\"var(--accent-soft)\" stroke=\"var(--accent)\"/><text x=\"215\" y=\"62\" text-anchor=\"middle\" fill=\"var(--fg)\">(10)^k — the number</text>\n<rect x=\"384\" y=\"40\" width=\"220\" height=\"34\" fill=\"var(--sunk)\" stroke=\"var(--line-strong)\"/><text x=\"494\" y=\"62\" text-anchor=\"middle\" fill=\"var(--fg)\">1^m — the countdown</text>\n<text x=\"215\" y=\"28\" text-anchor=\"middle\" fill=\"var(--fg2)\">k → about 3k/2 each step</text><text x=\"494\" y=\"28\" text-anchor=\"middle\" fill=\"var(--fg2)\">m → m−2 (k even) or m−3 (k odd)</text>\n<text x=\"320\" y=\"108\" text-anchor=\"middle\" fill=\"var(--fg2)\">blank tape on both sides</text></svg>",
      "<div class=\"col\"><p>Between two such moments the head sweeps back and forth about <i>k</i>/2 times: each sweep eats two <code>10</code> pairs at the right of the number and pushes a run of 0s at the left a little further out; at the end the run of 0s is rewritten as a new, longer number. The result is a simple rule: <b>k = 2j becomes 3j + 3 and the countdown loses 2; k = 2j + 1 becomes 3j + 5 and it loses 3</b>. Written with y = k + 6, the number just goes y ↦ ⌈3y/2⌉.</p><p>Each round starts at k = 2, so the numbers are always the same sequence 2, 6, 12, 21, 35, 56, 87, 134, …; only the countdown differs. When the countdown reaches 0, 1, 2 or 3 the round ends in one of three ways, decided by the last parities:</p><ul><li><b>halt</b> (countdown 2, number odd);</li><li><b>run away</b>: the tape is wiped and state D walks right over blank tape forever, writing 1s (countdown 1 with the number even, or 0 with it odd);</li><li><b>a new round</b> with countdown about 3 times the number.</li></ul><p>From blank tape the rounds start with countdowns 6, 41 and 16,169. The third round lasts 6,456 steps of the game, in which the number grows to 1,138 digits, and then ends with a new round whose countdown has <b>1,139 digits</b>. That round would take about 10<sup>1138</sup> steps of the game, each one a full sweep of an astronomically long tape. No computer will ever play it out, and nobody knows how to predict the parities of a 3/2 map without playing it out.</p><p>If the parities behave like fair coins, a round ends in a halt with probability 1/5, runs away with probability 3/10, and starts a new round with probability 1/2. So the machine halts with probability 2/5.</p></div>"
     ]
+   },
+   {
+    "id": "fuel-lasts",
+    "eyebrow": "27 December 2026",
+    "heading": "Why a halt cannot come soon",
+    "html": [
+     "<p>The machine pays for every round from a supply, and it can halt only when the supply is almost gone. At the moment it is in the fourth epoch, with a countdown with 1,139 digits. A round takes at most 3 off the countdown. So nothing can go wrong for a very long time, no matter how the numbers in between turn out.</p>",
+     "<p>Meanwhile a number on the tape is multiplied by at least 3/2 in every round. Writing a number as a row of cells takes at least as many steps as the row is long. Lean puts the two facts together: the machine runs for more than 10<sup>6&middot;10<sup>1136</sup></sup> steps without halting. No simulation could ever get there.</p>",
+     "<p>This does not settle the machine. When the supply does run out, it may halt, run to the right forever, or start again with an even larger supply, and nobody knows how to tell.</p>"
+    ]
    }
   ],
   "title": "A countdown that the 3/2 map keeps winding back up"
  },
  "family": "Collatz-like epochs (y ↦ ⌈3y/2⌉ countdown)",
  "decision": "open",
- "summary": "Epochs: a countdown m loses 2 or 3 per step of y ↦ ⌈3y/2⌉ by parity; each epoch ends in a halt, an endless run right, or a new epoch with m ≈ 3y. The current epoch ends in a reset to m with 1,139 digits, so deciding it means 10^1138 parity steps; open. Deepest run so far: no halt in 3.85&middot;10<sup>213,008</sup> steps (region-memo accelerator)."
+ "summary": "Epochs: a countdown m loses 2 or 3 per step of y ↦ ⌈3y/2⌉ by parity; each epoch ends in a halt, an endless run right, or a new epoch with m ≈ 3y. The current epoch ends in a reset to m with 1,139 digits, so deciding it means 10^1138 parity steps; open. No halt in the first 10<sup>6&middot;10<sup>1136</sup></sup> steps (proved in Lean)."
 }

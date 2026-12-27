@@ -160,6 +160,9 @@ build "$HERE" TM/PowSieve.lean
 # TM.CarryWave (a row of digits, each fed by the one below and settled for all time) is imported directly too.
 echo "== tools/lean/TM/CarryWave.lean"
 build "$HERE" TM/CarryWave.lean
+# TM.FuelRun (a machine that burns fuel cannot halt before the fuel is gone) is imported directly too.
+echo "== tools/lean/TM/FuelRun.lean"
+build "$HERE" TM/FuelRun.lean
 if [ $# -eq 0 ]; then
   mkdir -p "$HERE/out/Test"
   for f in BB2 BB4 Loop2 Loop2Cert Examples ListFrame Sync Cycle PdsBB4 Cover DfaPair; do

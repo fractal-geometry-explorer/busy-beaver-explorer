@@ -192,18 +192,15 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
 <div class="wrap">
 <header class="hero">
   <p class="crumb"><a href="../index.html">Busy Beaver Explorer</a> / holdouts / 1RB0LC_1LC0RD_1LF1LA_1LB1RE_1RB1LE_---0LE / explained</p>
-  <span class="eyebrow">A 6-state Busy Beaver machine · Status as of 3 December 2026.</span>
+  <span class="eyebrow">A 6-state Busy Beaver machine · Status as of 27 December 2026.</span>
   <h1>Does this machine ever halt?</h1>
   <p class="machine-id">1RB0LC_1LC0RD_1LF1LA_1LB1RE_1RB1LE_---0LE</p>
   <p class="stand cryptid"><b>Open: a cryptid</b><span>Its halting is thought to come down to a Collatz-like question that no known method decides (the community's label, not a result).</span></p>
   <div class="col"><p class="lede">Nobody knows, and it is a Collatz-type problem. The machine runs a counter that grows by half each phase and pays two pairs of a budget per phase; when the budget runs out it either halts or refills it, depending on parities that behave like coin flips. Lean proves that this description is exact.</p></div>
   <div class="facts">
-    <div class="fact"><span class="ev c">Computed</span><b>9.20&middot;10<sup>130,534</sup> steps</b><span class="small">No halt (region-memo accelerator); the deepest run in the ledger below.</span></div>
-    <div class="fact"><span class="ev n">native_decide</span><b>10<sup>102,000</sup> steps</b><span class="small">No halt, proved in Lean by the checked accelerated simulator (compiled evaluation).</span></div>
+    <div class="fact"><span class="ev n">native_decide</span><b>10<sup>10<sup>120,394</sup></sup> steps</b><span class="small">No halt, proved in Lean: the fifth budget lasts at least this long.</span></div>
     <div class="fact"><span class="ev k">Kernel</span><b>halts &hArr; map halts</b><span class="small">Proved in Lean: the machine is exactly the four-counter map below.</span></div>
     <div class="fact"><span class="ev c">Computed</span><b>4 budget ends</b><span class="small">survived; the fifth budget holds a 399,947-bit number of pairs.</span></div>
-    <div class="fact"><span class="ev c">Computed</span><b>10<sup>9</sup> steps</b><span class="small">No halt in the C simulator; 25,918 cells visited.</span></div>
-    <div class="fact"><span class="ev n">native_decide</span><b>10<sup>7</sup> steps</b><span class="small">No halt, proved in Lean; the first 10,000 by the kernel alone.</span></div>
   </div>
   <div class="else" aria-label="Other proofs and outside reports">
     <div class="proof wide"><strong>Independently formalized here and in DeepMind cryptids</strong>Both this repository and DeepMind's cryptids repository prove in Lean that the machine halts from blank tape if and only if an explicit map on a few numbers reaches its halting case. The two proofs were written separately, with different variables and file layouts: theirs is <a href="https://github.com/google-deepmind/cryptids/blob/b4d84c3/BusyBeaver/BB6/Accelerations/FixedArityReduction/M_1RB0LC_1LC0RD_1LF1LA_1LB1RE_1RB1LE_HHH0LE.lean">M_1RB0LC_1LC0RD_1LF1LA_1LB1RE_1RB1LE_HHH0LE.lean</a> in <a href="https://github.com/google-deepmind/cryptids">google-deepmind/cryptids</a> (commit <code>b4d84c3</code>, 13 December 2026). We built it with Lean v4.35.0-rc4 on 2026-12-24 (<code>BusyBeaver.M_1RB0LC_1LC0RD_1LF1LA_1LB1RE_1RB1LE_HHH0LE.isHalt_iff_acceleration</code>); it rests only on the axioms propext, Classical.choice, Quot.sound, and its transition table was checked against this machine.<details class="detail"><summary>Their description of the file</summary>
@@ -245,7 +242,7 @@ Start: C(2, 0, 0, 0), reached after 118 raw TM steps</pre>
     <div><span class="ev h">Heuristic</span> evidence and estimates</div>
     <div><span class="ev o">Open</span> not known</div>
   </div>
-  <nav class="toc" aria-label="Sections"><a href="#machine">The machine</a><a href="#run">Watch it run</a><a href="#glance">The run at a glance</a><a href="#counters">Two blocks, a budget and a suffix</a><a href="#rules">Exact tapes, exact step counts</a><a href="#budget">A budget that runs out</a><a href="#shape">The shape of the run</a><a href="#ledger">What is known</a><a href="#check">Check it</a></nav>
+  <nav class="toc" aria-label="Sections"><a href="#machine">The machine</a><a href="#run">Watch it run</a><a href="#glance">The run at a glance</a><a href="#counters">Two blocks, a budget and a suffix</a><a href="#rules">Exact tapes, exact step counts</a><a href="#budget">A budget that runs out</a><a href="#fuel-lasts">Why a halt cannot come soon</a><a href="#shape">The shape of the run</a><a href="#ledger">What is known</a><a href="#check">Check it</a></nav>
 </header>
 <section id="machine">
   <span class="eyebrow">The machine</span>
@@ -383,6 +380,13 @@ budget is down to its last pair the parity of b decides.</p>
 })();
 </script>
 </section>
+<section id="fuel-lasts">
+  <span class="eyebrow">27 December 2026</span>
+  <h2>Why a halt cannot come soon</h2>
+<p>The machine pays for every round from a supply, and it can halt only when the supply is almost gone. At the moment it is in the fifth budget, with a 399,947-bit number of pairs. A phase costs two pairs. So nothing can go wrong for a very long time, no matter how the numbers in between turn out.</p>
+<p>Meanwhile a number on the tape is multiplied by at least 3/2 in every round. Writing a number as a row of cells takes at least as many steps as the row is long. Lean puts the two facts together: the machine runs for more than 10<sup>10<sup>120,394</sup></sup> steps without halting. No simulation could ever get there.</p>
+<p>This does not settle the machine. When the supply does run out, it may halt or start again with an even larger one, and nobody knows how to tell.</p>
+</section>
 <section id="shape">
   <span class="eyebrow">First look</span>
   <h2>The shape of the run</h2>
@@ -395,7 +399,7 @@ budget is down to its last pair the parity of b decides.</p>
 <section id="ledger">
   <span class="eyebrow">What is known</span>
   <h2>Every result, by what it rests on</h2>
-  <div class="col"><p>Status as of 3 December 2026. The same list as the <a href="proof-status.html">proof-status page</a>, built from the same file.</p></div>
+  <div class="col"><p>Status as of 27 December 2026. The same list as the <a href="proof-status.html">proof-status page</a>, built from the same file.</p></div>
   <div class="lfilter" role="group" aria-label="Filter by evidence level">
     <button type="button" data-f="all" aria-pressed="true">All</button>
     <button type="button" data-f="kernel" aria-pressed="false">Kernel</button>
@@ -406,6 +410,7 @@ budget is down to its last pair the parity of b decides.</p>
   </div>
     <div class="litem" data-level="kernel"><div><span class="ev k">Kernel</span><div class="w"><code>step_none_iff</code>, <code>lean/Blank.lean</code></div></div><div><b>The halting configurations</b><p>The machine stops exactly when it reads the symbol of a halting transition (F0); the generated statement covers every configuration.</p></div></div>
     <div class="litem" data-level="kernel"><div><span class="ev k">Kernel</span><div class="w"><code>blank_runs_kernel</code>, <code>lean/Blank.lean</code></div></div><div><b>No halt in the first 10,000 steps</b><p>The list simulator of the shared library, proved to agree with the machine's semantics, runs 10,000 steps from blank tape without a halt, evaluated by Lean's kernel.</p></div></div>
+    <div class="litem" data-level="native"><div><span class="ev n">native_decide</span><div class="w"><code>no_halt_fuel</code>, <code>lean/Fuel.lean</code>; <code>burn_steps</code>, <code>tools/lean/TM/FuelRun.lean</code></div></div><div><b>No halt in the first 10<sup>10<sup>120,394</sup></sup> steps: the present fuel lasts</b><p>After 683,748 phases the machine is in the fifth budget, with a 399,947-bit number of pairs. A phase costs two pairs, only an almost used up supply can lead to a halt, and each round multiplies a number written on the tape by at least 3/2. So the machine makes more than 10<sup>10<sup>120,394</sup></sup> steps before a halt is possible. The first part of the run is evaluated by <code>native_decide</code>, the rest is a kernel proof. This is a bound, not a decision: it says nothing about the end of the supply.</p></div></div>
     <div class="litem" data-level="native"><div><span class="ev n">native_decide</span><div class="w"><code>blank_runs_native</code>, <code>lean/Blank.lean</code></div></div><div><b>No halt in the first 10<sup>7</sup> steps</b><p>The same run, evaluated by compiled code.</p></div></div>
     <div class="litem" data-level="trusted"><div><span class="ev c">Computed</span><div class="w"><code>holdouts/triage.json</code></div></div><div><b>No halt in the first 10<sup>9</sup> steps</b><p>The C simulator <code>tools/c/triage.c</code> runs 10<sup>9</sup> steps without a halt; at the end 25,918 cells have been visited and 25,890 of them hold a 1.</p></div></div>
     <div class="litem" data-level="heuristic"><div><span class="ev h">Heuristic</span><div class="w"><code>tools/py/bbtools/triage.py</code></div></div><div><b>Growth shape: fixed/sqrt</b><p>Left of the start, the visited part of the tape grows like the square root of the step count, the signature of a head sweeping back and forth across the whole tape and adding a cell or a few at the end of each sweep (a <em>bouncer</em>-like shape) (fitted exponent 0.527). Right of the start it stopped growing in the second half of the run (bounded so far, or growing so slowly that no record fell in the last half).</p></div></div>

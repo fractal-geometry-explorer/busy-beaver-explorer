@@ -10,9 +10,10 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 3 December 2026.",
+ "asof": "Status as of 27 December 2026.",
  "verdict": [
-  "<b>The question is open, and it is a Collatz-type question.</b> Lean proves (kernel) that the machine halts from blank tape exactly when an explicit four-counter map, started at (15, 7, 7, 1), reaches its halting case. The map has survived four ends of its budget; the budget now holds a number of pairs with 399,947 binary digits, and whether the machine halts when that runs out depends on two parities that behave like coin flips."
+  "<b>The question is open, and it is a Collatz-type question.</b> Lean proves (kernel) that the machine halts from blank tape exactly when an explicit four-counter map, started at (15, 7, 7, 1), reaches its halting case. The map has survived four ends of its budget; the budget now holds a number of pairs with 399,947 binary digits, and whether the machine halts when that runs out depends on two parities that behave like coin flips.",
+  "<b>A halt is far away, and that is proved.</b> Lean shows that the fifth budget lasts for more than 10<sup>10<sup>120,394</sup></sup> steps without a halt (<code>no_halt_fuel</code>, <code>native_decide</code> for the start)."
  ],
  "halting_odds": {
   "asof": "6 December 2026",
@@ -38,6 +39,12 @@
    "title": "No halt in the first 10,000 steps",
    "text": "The list simulator of the shared library, proved to agree with the machine's semantics, runs 10,000 steps from blank tape without a halt, evaluated by Lean's kernel.",
    "where": "<code>blank_runs_kernel</code>, <code>lean/Blank.lean</code>"
+  },
+  {
+   "level": "native",
+   "title": "No halt in the first 10<sup>10<sup>120,394</sup></sup> steps: the present fuel lasts",
+   "text": "After 683,748 phases the machine is in the fifth budget, with a 399,947-bit number of pairs. A phase costs two pairs, only an almost used up supply can lead to a halt, and each round multiplies a number written on the tape by at least 3/2. So the machine makes more than 10<sup>10<sup>120,394</sup></sup> steps before a halt is possible. The first part of the run is evaluated by <code>native_decide</code>, the rest is a kernel proof. This is a bound, not a decision: it says nothing about the end of the supply.",
+   "where": "<code>no_halt_fuel</code>, <code>lean/Fuel.lean</code>; <code>burn_steps</code>, <code>tools/lean/TM/FuelRun.lean</code>"
   },
   {
    "level": "native",
@@ -122,14 +129,9 @@
   "lede": "Nobody knows, and it is a Collatz-type problem. The machine runs a counter that grows by half each phase and pays two pairs of a budget per phase; when the budget runs out it either halts or refills it, depending on parities that behave like coin flips. Lean proves that this description is exact.",
   "facts": [
    {
-    "level": "trusted",
-    "value": "4.94&middot;10<sup>73,642</sup> steps",
-    "text": "No halt in the run-length accelerator (proved cycle jumps, blocks of 2, a back symbol)."
-   },
-   {
     "level": "native",
-    "value": "10<sup>102,000</sup> steps",
-    "text": "No halt, proved in Lean by the checked accelerated simulator (compiled evaluation)."
+    "value": "10<sup>10<sup>120,394</sup></sup> steps",
+    "text": "No halt, proved in Lean: the fifth budget lasts at least this long."
    },
    {
     "level": "kernel",
@@ -140,16 +142,6 @@
     "level": "trusted",
     "value": "4 budget ends",
     "text": "survived; the fifth budget holds a 399,947-bit number of pairs."
-   },
-   {
-    "level": "trusted",
-    "value": "10<sup>9</sup> steps",
-    "text": "No halt in the C simulator; 25,918 cells visited."
-   },
-   {
-    "level": "native",
-    "value": "10<sup>7</sup> steps",
-    "text": "No halt, proved in Lean; the first 10,000 by the kernel alone."
    }
   ],
   "presets": [
@@ -195,6 +187,16 @@
     ]
    },
    {
+    "id": "fuel-lasts",
+    "eyebrow": "27 December 2026",
+    "heading": "Why a halt cannot come soon",
+    "html": [
+     "<p>The machine pays for every round from a supply, and it can halt only when the supply is almost gone. At the moment it is in the fifth budget, with a 399,947-bit number of pairs. A phase costs two pairs. So nothing can go wrong for a very long time, no matter how the numbers in between turn out.</p>",
+     "<p>Meanwhile a number on the tape is multiplied by at least 3/2 in every round. Writing a number as a row of cells takes at least as many steps as the row is long. Lean puts the two facts together: the machine runs for more than 10<sup>10<sup>120,394</sup></sup> steps without halting. No simulation could ever get there.</p>",
+     "<p>This does not settle the machine. When the supply does run out, it may halt or start again with an even larger one, and nobody knows how to tell.</p>"
+    ]
+   },
+   {
     "id": "shape",
     "eyebrow": "First look",
     "heading": "The shape of the run",
@@ -208,6 +210,6 @@
    }
   ]
  },
- "summary": "Antihydra-like: a 3/2 map on one counter, paid for from a budget of 01 pairs; it halts iff a budget ends at a = 1 with b even (survived 4 budget ends; the 5th budget holds a 399,947-bit number of pairs). Deepest run so far: no halt in 9.20&middot;10<sup>130,534</sup> steps (region-memo accelerator).",
+ "summary": "Antihydra-like: a 3/2 map on one counter, paid for from a budget of 01 pairs; it halts iff a budget ends at a = 1 with b even (survived 4 budget ends; the 5th budget holds a 399,947-bit number of pairs). No halt in the first 10<sup>10<sup>120,394</sup></sup> steps (proved in Lean).",
  "decision": "open"
 }

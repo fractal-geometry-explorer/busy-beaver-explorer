@@ -86,6 +86,17 @@ start, 13 right), 25,890 ones.
 - left, step 970,199,046: `E>0 1^12333 0 1 0 1^13108 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1^4 0 1^4 0 1^2`
 - left, step 985,832,341: `E>0 1^11903 0 1 0 1^13753 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1^4 0 1^4 0 1^2`
 
+## The present fuel lasts: no halt in 10^(10^120394) steps (27 December 2026)
+
+After 683,748 phases the machine is in the fifth budget, with a 399,947-bit number of pairs. A phase costs two pairs, and only an (almost) used up
+supply can lead to a halt. So the next rounds are safe whatever the parities or remainders do, and each multiplies the
+number on the tape by at least 3/2. A number written as a block of cells takes at least as many steps to write. Together:
+
+**Lean (`no_halt_fuel`, `lean/Fuel.lean`, part of `lean/check.sh`): no halt in the first 2^(2^399944) > 10^(10^120394) steps.**
+The start of the fifth budget is evaluated by `native_decide`; the rest is the general theorem `burn_steps`
+(`tools/lean/TM/FuelRun.lean`, kernel), shared by seven machines that burn a fuel counter. The bounds before were
+10^102,000 (Lean) and 10^130,534 (computed) steps. This says nothing about what happens when the supply is gone.
+
 ## Pages
 
 - [`pages/holdouts/1RB0LC_1LC0RD_1LF1LA_1LB1RE_1RB1LE_---0LE/explainer.html`](../../pages/holdouts/1RB0LC_1LC0RD_1LF1LA_1LB1RE_1RB1LE_---0LE/explainer.html)

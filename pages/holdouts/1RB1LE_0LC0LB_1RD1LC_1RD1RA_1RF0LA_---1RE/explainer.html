@@ -192,17 +192,15 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
 <div class="wrap">
 <header class="hero">
   <p class="crumb"><a href="../index.html">Busy Beaver Explorer</a> / holdouts / 1RB1LE_0LC0LB_1RD1LC_1RD1RA_1RF0LA_---1RE / explained</p>
-  <span class="eyebrow">A 6-state Busy Beaver machine · Status as of 3 December 2026.</span>
+  <span class="eyebrow">A 6-state Busy Beaver machine · Status as of 27 December 2026.</span>
   <h1>A countdown that the 3/2 map keeps winding back up</h1>
   <p class="machine-id">1RB1LE_0LC0LB_1RD1LC_1RD1RA_1RF0LA_---1RE</p>
   <p class="stand cryptid"><b>Open: a cryptid</b><span>Its halting is thought to come down to a Collatz-like question that no known method decides (the community's label, not a result).</span></p>
   <div class="col"><p class="lede">Nobody knows whether it halts, and nobody can find out by running it. This machine plays a game in rounds: a number is multiplied by about 3/2 while a countdown ticks down by 2 or 3, depending on whether the number is even or odd. When the countdown runs out, the machine either halts, runs off to the right forever, or starts a new, enormously longer round. The round it is in now has a countdown with 1,139 digits.</p></div>
   <div class="facts">
-    <div class="fact"><span class="ev c">Computed</span><b>3.85&middot;10<sup>213,008</sup> steps</b><span class="small">No halt (region-memo accelerator); the deepest run in the ledger below.</span></div>
+    <div class="fact"><span class="ev k">Kernel</span><b>10<sup>6&middot;10<sup>1136</sup></sup> steps</b><span class="small">No halt, proved in Lean: the fourth epoch lasts at least this long.</span></div>
     <div class="fact"><span class="ev c">Computed</span><b>m = 6, 41, 16169, …</b><span class="small">Countdown lengths of the epochs, computed exactly; the next has 1,139 digits.</span></div>
     <div class="fact"><span class="ev h">Heuristic</span><b>2/5</b><span class="small">Chance it ever halts if parities are fair coins; 3/5 it runs right forever.</span></div>
-    <div class="fact"><span class="ev c">Computed</span><b>10<sup>9</sup> steps</b><span class="small">No halt in the C simulator.</span></div>
-    <div class="fact"><span class="ev n">native_decide</span><b>10<sup>106,000</sup> steps</b><span class="small">No halt, proved in Lean by the checked accelerated simulator (compiled evaluation).</span></div>
   </div>
   <div class="else" aria-label="Other proofs and outside reports">
     <div class="proof wide"><strong>A halts-iff map in DeepMind's Lean, compiled here</strong><a href="https://github.com/google-deepmind/cryptids/blob/3647718/BusyBeaver/BB6/M_1RB1LE_0LC0LB_1RD1LC_1RD1RA_1RF0LA_HHH1RE.lean">M_1RB1LE_0LC0LB_1RD1LC_1RD1RA_1RF0LA_HHH1RE.lean</a> in <a href="https://github.com/google-deepmind/cryptids">google-deepmind/cryptids</a> (commit <code>3647718</code>, 12 November 2026) proves <code>IsHalt target &harr; CollatzHalts next start</code>: the machine halts from blank tape if and only if an explicit map reaches its halting case. We built it with Lean v4.35.0-rc4 on 2026-11-17 (<code>BusyBeaver.M_1RB1LE_0LC0LB_1RD1LC_1RD1RA_1RF0LA_HHH1RE.isHalt_iff_acceleration</code>); it rests only on the axioms propext, Classical.choice, Quot.sound, and its transition table was checked against this machine. This repository has no finished halts-iff map for this machine. Halting itself stays open.<details class="detail"><summary>Their description of the file</summary>
@@ -224,7 +222,7 @@ Run(a) := 0<sup>∞</sup> 1<sup>a</sup> D&gt; 0<sup>∞</sup>.</pre>
     <div><span class="ev h">Heuristic</span> evidence and estimates</div>
     <div><span class="ev o">Open</span> not known</div>
   </div>
-  <nav class="toc" aria-label="Sections"><a href="#machine">The machine</a><a href="#run">Watch it run</a><a href="#glance">The run at a glance</a><a href="#epochs">Rounds of a 3/2 game</a><a href="#ledger">What is known</a><a href="#check">Check it</a></nav>
+  <nav class="toc" aria-label="Sections"><a href="#machine">The machine</a><a href="#run">Watch it run</a><a href="#glance">The run at a glance</a><a href="#epochs">Rounds of a 3/2 game</a><a href="#fuel-lasts">Why a halt cannot come soon</a><a href="#ledger">What is known</a><a href="#check">Check it</a></nav>
 </header>
 <section id="machine">
   <span class="eyebrow">The machine</span>
@@ -316,10 +314,17 @@ Run(a) := 0<sup>∞</sup> 1<sup>a</sup> D&gt; 0<sup>∞</sup>.</pre>
 <text x="320" y="108" text-anchor="middle" fill="var(--fg2)">blank tape on both sides</text></svg>
 <div class="col"><p>Between two such moments the head sweeps back and forth about <i>k</i>/2 times: each sweep eats two <code>10</code> pairs at the right of the number and pushes a run of 0s at the left a little further out; at the end the run of 0s is rewritten as a new, longer number. The result is a simple rule: <b>k = 2j becomes 3j + 3 and the countdown loses 2; k = 2j + 1 becomes 3j + 5 and it loses 3</b>. Written with y = k + 6, the number just goes y ↦ ⌈3y/2⌉.</p><p>Each round starts at k = 2, so the numbers are always the same sequence 2, 6, 12, 21, 35, 56, 87, 134, …; only the countdown differs. When the countdown reaches 0, 1, 2 or 3 the round ends in one of three ways, decided by the last parities:</p><ul><li><b>halt</b> (countdown 2, number odd);</li><li><b>run away</b>: the tape is wiped and state D walks right over blank tape forever, writing 1s (countdown 1 with the number even, or 0 with it odd);</li><li><b>a new round</b> with countdown about 3 times the number.</li></ul><p>From blank tape the rounds start with countdowns 6, 41 and 16,169. The third round lasts 6,456 steps of the game, in which the number grows to 1,138 digits, and then ends with a new round whose countdown has <b>1,139 digits</b>. That round would take about 10<sup>1138</sup> steps of the game, each one a full sweep of an astronomically long tape. No computer will ever play it out, and nobody knows how to predict the parities of a 3/2 map without playing it out.</p><p>If the parities behave like fair coins, a round ends in a halt with probability 1/5, runs away with probability 3/10, and starts a new round with probability 1/2. So the machine halts with probability 2/5.</p></div>
 </section>
+<section id="fuel-lasts">
+  <span class="eyebrow">27 December 2026</span>
+  <h2>Why a halt cannot come soon</h2>
+<p>The machine pays for every round from a supply, and it can halt only when the supply is almost gone. At the moment it is in the fourth epoch, with a countdown with 1,139 digits. A round takes at most 3 off the countdown. So nothing can go wrong for a very long time, no matter how the numbers in between turn out.</p>
+<p>Meanwhile a number on the tape is multiplied by at least 3/2 in every round. Writing a number as a row of cells takes at least as many steps as the row is long. Lean puts the two facts together: the machine runs for more than 10<sup>6&middot;10<sup>1136</sup></sup> steps without halting. No simulation could ever get there.</p>
+<p>This does not settle the machine. When the supply does run out, it may halt, run to the right forever, or start again with an even larger supply, and nobody knows how to tell.</p>
+</section>
 <section id="ledger">
   <span class="eyebrow">What is known</span>
   <h2>Every result, by what it rests on</h2>
-  <div class="col"><p>Status as of 3 December 2026. The same list as the <a href="proof-status.html">proof-status page</a>, built from the same file.</p></div>
+  <div class="col"><p>Status as of 27 December 2026. The same list as the <a href="proof-status.html">proof-status page</a>, built from the same file.</p></div>
   <div class="lfilter" role="group" aria-label="Filter by evidence level">
     <button type="button" data-f="all" aria-pressed="true">All</button>
     <button type="button" data-f="kernel" aria-pressed="false">Kernel</button>
@@ -330,6 +335,7 @@ Run(a) := 0<sup>∞</sup> 1<sup>a</sup> D&gt; 0<sup>∞</sup>.</pre>
   </div>
     <div class="litem" data-level="kernel"><div><span class="ev k">Kernel</span><div class="w"><code>step_none_iff</code>, <code>lean/Blank.lean</code></div></div><div><b>The halting configurations</b><p>The machine stops exactly when it reads the symbol of a halting transition (F0); the generated statement covers every configuration.</p></div></div>
     <div class="litem" data-level="kernel"><div><span class="ev k">Kernel</span><div class="w"><code>blank_runs_kernel</code>, <code>lean/Blank.lean</code></div></div><div><b>No halt in the first 10,000 steps</b><p>The list simulator of the shared library, proved to agree with the machine's semantics, runs 10,000 steps from blank tape without a halt, evaluated by Lean's kernel.</p></div></div>
+    <div class="litem" data-level="kernel"><div><span class="ev k">Kernel</span><div class="w"><code>no_halt_fuel</code>, <code>lean/Fuel.lean</code>; <code>burn_steps</code>, <code>tools/lean/TM/FuelRun.lean</code></div></div><div><b>No halt in the first 10<sup>6&middot;10<sup>1136</sup></sup> steps: the present fuel lasts</b><p>After 6,479 rounds the machine is in the fourth epoch, with a countdown with 1,139 digits. A round takes at most 3 off the countdown, only an almost used up supply can lead to a halt, and each round multiplies a number written on the tape by at least 3/2. So the machine makes more than 10<sup>6&middot;10<sup>1136</sup></sup> steps before a halt is possible. Everything is checked by the kernel. This is a bound, not a decision: it says nothing about the end of the supply.</p></div></div>
     <div class="litem" data-level="native"><div><span class="ev n">native_decide</span><div class="w"><code>blank_runs_native</code>, <code>lean/Blank.lean</code></div></div><div><b>No halt in the first 10<sup>7</sup> steps</b><p>The same run, evaluated by compiled code.</p></div></div>
     <div class="litem" data-level="trusted"><div><span class="ev c">Computed</span><div class="w"><code>holdouts/triage.json</code></div></div><div><b>No halt in the first 10<sup>9</sup> steps</b><p>The C simulator <code>tools/c/triage.c</code> runs 10<sup>9</sup> steps without a halt; at the end 74,958 cells have been visited and 44,545 of them hold a 1.</p></div></div>
     <div class="litem" data-level="trusted"><div><span class="ev c">Computed</span><div class="w"><code>py/macro.py check</code></div></div><div><b>The macro rules</b><p>For X(k, m) = 0^∞ A&gt;0 0 (10)^k 1^m 0 0^∞ and k ≥ 1: for m ≥ 4, or m = 3 and k even, k = 2j goes to X(3j + 3, m − 2) and k = 2j + 1 to X(3j + 5, m − 3); m = 3 and k = 2j + 1 goes to X(3j + 4, 1); m = 2: k even gives X(2, 3k + 5), k odd halts; m = 1: k odd gives X(2, 3k + 3), k even leaves D running right on blank tape forever (D reads 0, writes 1, moves right, stays in D); m = 0: k even gives X(2, 3k), k odd runs right forever. Checked against direct simulation for every 1 ≤ k &lt; 40 and m &lt; 14. Inside a step the head makes k/2 passes, each eating two <code>10</code> pairs at the right and pushing a run of 0s at the left out by 6; the 0s are rewritten as the new <code>(10)^k'</code> on the way back.</p></div></div>
