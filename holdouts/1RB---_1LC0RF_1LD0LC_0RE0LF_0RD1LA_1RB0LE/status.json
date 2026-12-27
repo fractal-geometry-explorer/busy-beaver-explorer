@@ -59,6 +59,12 @@
    "where": "<code>g++ -O2 -o rleaccel tools/c/rleaccel.cpp && ./rleaccel 1RB---_1LC0RF_1LD0LC_0RE0LF_0RD1LA_1RB0LE 5b 685200000</code>"
   },
   {
+   "level": "trusted",
+   "title": "No halt in the first 1.28&times;10<sup>18</sup> steps (exact macro run, 30-cell blocks)",
+   "text": "The macro simulator <code>tools/msim12/msimc.c</code> (blocks of 30 cells, long runs of equal blocks crossed in one go; exact: every macro step is a run of the machine, counted step for step) ran from blank tape to step 1,279,487,217,542,297,420 without a halt, in 90 seconds. At this block size it gives the same state, head position and tape as the direct simulator <code>tools/c/tmrun.c</code> after 100,013,014 steps. Blocks of 30 cells were the best of 12, 16, 18, 20, 24 and 30 in a short screen. This is a bounded run and says nothing about later steps.",
+   "where": "<code>python3 tools/msim12/run.py 90 1RB---_1LC0RF_1LD0LC_0RE0LF_0RD1LA_1RB0LE:30</code>; <code>tools/msim12/results.json</code>"
+  },
+  {
    "level": "heuristic",
    "title": "Growth shape: fixed/sqrt",
    "text": "Left of the start, the visited part of the tape grows like the square root of the step count, the signature of a head sweeping back and forth across the whole tape and adding a cell or a few at the end of each sweep (a <em>bouncer</em>-like shape) (fitted exponent 0.494). Right of the start it stopped growing in the second half of the run (bounded so far, or growing so slowly that no record fell in the last half).",

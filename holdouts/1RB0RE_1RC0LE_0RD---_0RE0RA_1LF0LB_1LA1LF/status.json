@@ -47,6 +47,12 @@
    "where": "<code>python3 tools/py/bbtools/rleaccel_auto.py 1RB0RE_1RC0LE_0RD---_0RE0RA_1LF0LB_1LA1LF --replay '8b2:c@0,8b2:co@13278000' --macro 13713000</code>"
   },
   {
+   "level": "trusted",
+   "title": "No halt in the first 5.56&times;10<sup>16</sup> steps (exact macro run, 24-cell blocks)",
+   "text": "The macro simulator <code>tools/msim12/msimc.c</code> (blocks of 24 cells, long runs of equal blocks crossed in one go; exact: every macro step is a run of the machine, counted step for step) ran from blank tape to step 55,621,763,724,564,086 without a halt, in 90 seconds (it stopped there because the tape no longer compresses into few enough runs of blocks). At this block size it gives the same state, head position and tape as the direct simulator <code>tools/c/tmrun.c</code> after 100,012,725 steps. Blocks of 24 cells were the best of 12, 16, 18, 20, 24 and 30 in a short screen. This is a bounded run and says nothing about later steps.",
+   "where": "<code>python3 tools/msim12/run.py 90 1RB0RE_1RC0LE_0RD---_0RE0RA_1LF0LB_1LA1LF:24</code>; <code>tools/msim12/results.json</code>"
+  },
+  {
    "level": "kernel",
    "title": "Shift rules",
    "text": "<code>e_right</code>: E runs right over a block of <code>10</code> words. <code>d_right</code>: D runs right over a block of <code>110</code> words, shifting it by one cell. Both hold for every n and every surrounding tape.",

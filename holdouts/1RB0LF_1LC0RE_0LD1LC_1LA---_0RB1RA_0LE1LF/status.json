@@ -48,6 +48,12 @@
   },
   {
    "level": "trusted",
+   "title": "No halt in the first 1.99&times;10<sup>14</sup> steps (exact macro run, 30-cell blocks)",
+   "text": "The macro simulator <code>tools/msim12/msimc.c</code> (blocks of 30 cells, long runs of equal blocks crossed in one go; exact: every macro step is a run of the machine, counted step for step) ran from blank tape to step 198,908,376,496,608 without a halt, in 90 seconds. At this block size it gives the same state, head position and tape as the direct simulator <code>tools/c/tmrun.c</code> after 100,000,555 steps. Blocks of 30 cells were the best of 12, 16, 18, 20, 24 and 30 in a short screen. This is a bounded run and says nothing about later steps.",
+   "where": "<code>python3 tools/msim12/run.py 90 1RB0LF_1LC0RE_0LD1LC_1LA---_0RB1RA_0LE1LF:30</code>; <code>tools/msim12/results.json</code>"
+  },
+  {
+   "level": "trusted",
    "title": "Tape shape",
    "text": "At the last side switches before 10<sup>9</sup> steps the tape is, at the left end, <code>0 (10)^23 (11010)^228 1 10 0 10 (11010)^398 10 10 11010 1 10 0 10 1 10</code> (step 997,741,579); at the right end, <code>… (11000)^626 1 11000 0000 (11000)^2 1 10</code> after a disordered stretch of 49 cells (step 998,388,962). The two runs of <code>11010</code> at the left (224 + 402, then 228 + 398) add up to the run of <code>11000</code> at the right (626 both times).",
    "where": "<code>py/shape.py</code>, <code>py/switches.py</code> on a <code>tmrun … records</code> log"

@@ -172,6 +172,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>python3 tools/py/bbtools/rleaccel_auto.py 1RB1RD_1LC1RA_---1LD_1LE0RA_1LF0LE_0RB0LB --replay '8:c@0,8:co@6728000,8b:c@9850000,8b2:c@10446000' --macro 10719000</code></p>
       </div>
       <div class="card">
+        <h3>No halt in the first 1.08&times;10<sup>18</sup> steps (exact macro run, 16-cell blocks)</h3>
+        <p>The macro simulator <code>tools/msim12/msimc.c</code> (blocks of 16 cells, long runs of equal blocks crossed in one go; exact: every macro step is a run of the machine, counted step for step) ran from blank tape to step 1,078,334,004,626,454,070 without a halt, in 90 seconds. At this block size it gives the same state, head position and tape as the direct simulator <code>tools/c/tmrun.c</code> after 100,006,332 steps. Blocks of 16 cells were the best of 12, 16, 18, 20, 24 and 30 in a short screen. This is a bounded run and says nothing about later steps.</p>
+        <p class="where"><code>python3 tools/msim12/run.py 90 1RB1RD_1LC1RA_---1LD_1LE0RA_1LF0LE_0RB0LB:16</code>; <code>tools/msim12/results.json</code></p>
+      </div>
+      <div class="card">
         <h3>Every sweep but six has the form of the theorem</h3>
         <p>Every sweep of the true run to visit 9,400, and of the run with the block cut to 10 words to visit 4,000,000, satisfies the hypothesis of <code>sweep</code>, except the event sweeps after visits 1, 5, 24, 91, 94 and 9,305 (the return reaches the block in state D and turns it into a new reservoir). At every visit the region is a string of pairs (x,1).</p>
         <p class="where"><code>c/sweepcheck.c</code></p>

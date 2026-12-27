@@ -139,6 +139,12 @@
   },
   {
    "level": "trusted",
+   "title": "No halt in the first 1.53&times;10<sup>16</sup> steps (exact macro run, 16-cell blocks)",
+   "text": "The macro simulator <code>tools/msim12/msimc.c</code> (blocks of 16 cells, long runs of equal blocks crossed in one go; exact: every macro step is a run of the machine, counted step for step) ran from blank tape to step 15,256,491,220,184,434 without a halt, in 90 seconds (it stopped there because the tape no longer compresses into few enough runs of blocks). At this block size it gives the same state, head position and tape as the direct simulator <code>tools/c/tmrun.c</code> after 100,000,890 steps. Blocks of 16 cells were the best of 12, 16, 18, 20, 24 and 30 in a short screen. This is a bounded run and says nothing about later steps.",
+   "where": "<code>python3 tools/msim12/run.py 90 1RB1RE_1RC0LD_1LB---_1RA1LD_1RA0RF_1RE0LC:16</code>; <code>tools/msim12/results.json</code>"
+  },
+  {
+   "level": "trusted",
    "title": "The block loses at most one word a round",
    "text": "The same round lemma computed with the left side as its top 3 pairs (<code>region/roundsafe.py</code>, 292 transitions, for every k &ge; 1), and a second computation (<code>region/blockloss.py</code>, the block kept as one stack symbol that only <code>sweep_right</code> may read, 12,044 transitions) showing that for every region a round started with k &ge; 2 ends with k&prime; &ge; k &minus; 1.",
    "where": "<code>region/roundsafe.py</code>, <code>region/blockloss.py</code>"
