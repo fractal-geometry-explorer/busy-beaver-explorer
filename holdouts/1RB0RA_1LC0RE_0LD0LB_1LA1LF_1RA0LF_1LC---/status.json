@@ -2,7 +2,7 @@
  "generated": false,
  "group": "G09",
  "family": "ternary counter on runs of alternating cells",
- "summary": "An exact ternary counter, least significant digit at the left end, whose digits are pairs of long runs of alternating cells read mod 4; the increment is proved in Lean for every carry depth, and so is the shuttle that moves a run to the right end when a shrinking run runs out. Open: the whole transfer (it nests) and an invariant; tapes with the same residues and short runs do halt. Exact run on symbolic lengths: no halt in 10^79 steps. Runs of 16 or more cells seem to matter only through their remainder mod 4, but no closed set was found.",
+ "summary": "An exact ternary counter, least significant digit at the left end, whose digits are pairs of long runs of alternating cells read mod 4; the increment is proved in Lean for every carry depth, and so is the shuttle that moves a run to the right end when a shrinking run runs out. Open: the whole transfer (it nests) and an invariant; tapes with the same residues and short runs do halt. Exact run on symbolic lengths: no halt in 10^79 steps. Knowing lengths of 16 or more only mod 4 is not enough for a proof: a halt is then reachable from blank tape.",
  "decision": "open",
  "title": "What is known about 1RB0RA_1LC0RE_0LD0LB_1LA1LF_1RA0LF_1LC---",
  "description": "Proof status of the six-state BB(6) holdout 1RB0RA_1LC0RE_0LD0LB_1LA1LF_1RA0LF_1LC---.",
@@ -27,7 +27,7 @@
   "route": "proof",
   "target": "receding",
   "model": "An exact ternary counter of run pairs read mod 4 with transfers that move a long run to the right end; a halt needs D to read 1 after a 1 on an alternating stretch of one cell, i.e. several long runs short at once, and the runs grow while the closest approaches (stretches of 2 or 3 cells) become rarer per trip.",
-  "proof": "Approaches to the halting configuration die out as the numbers grow; a size or monotonicity lemma is the natural route.",
+  "proof": "A size lemma is needed: the moved run of a transfer against the number of runs behind it. Finite automata that see lengths of 16 or more only mod 4 are excluded, because a halt is reachable for them.",
   "basis": "status claims 'How close it comes to halting' (158 of length 2, 17 of length 3 in 3*10^12 steps), 'Every transfer of the first 10^14 steps ends saturated' (218 and 21 in 3,153,668 trips), and 'Tapes with the same residues and short runs halt' (no halt with every long run at least 8); my ratio: 2.2*10^-4 per trip to 3*10^12 steps, 2.5*10^-5 per trip after; one table with three sister machines started in other states; no halt to 10^79 steps, and none of 20,000 runs from blank tape halts when every run of 16 or more cells is redrawn mod 4 at every move",
   "confidence": "low"
  },
@@ -196,8 +196,8 @@
   },
   {
    "level": "heuristic",
-   "title": "Lengths of 16 or more seem to matter only mod 4",
-   "text": "Every run of at least 16 cells is given a new random length with the same remainder mod 4 at every move. From blank tape none of 20,000 such runs of 100 trips halts, from random tapes with long runs none of 10,000. With threshold 8 instead of 16, 61 of 10,000 halt. So a proof by a finite description of the tape looks possible.",
+   "title": "Forgetting long lengths rarely leads to a halt",
+   "text": "Every run of at least 16 cells is given a new random length with the same remainder mod 4 at every move. From blank tape none of 20,000 such runs of 100 trips halts, from random tapes with long runs none of 10,000. With threshold 8 instead of 16, 61 of 10,000 halt. These choices are random; the worst choices do lead to a halt, see the claim on remainders below.",
    "where": "<code>c/resample.cpp</code>"
   },
   {
@@ -207,10 +207,10 @@
    "where": "<code>c/places.cpp</code>"
   },
   {
-   "level": "heuristic",
-   "title": "A search for a closed set did not finish",
-   "text": "The program summarises both sides of the tape by automata and learns from every false halt. In four settings the sets passed 50 to 260 million configurations, and every finished one still contained a halt that the real run never shows. This says nothing about whether the machine halts.",
-   "where": "<code>c/both_sides.cpp</code>"
+   "level": "trusted",
+   "title": "Remainders of long lengths are not enough for a proof",
+   "text": "Suppose a run of T or more cells is known only by its remainder mod M and may have any such length at every move. Then a halt is reachable from blank tape for T = 8, 12 and 16 with M = 4 (it needs 11, 13 and 15 runs), and for T = M = 8. So no set of tapes of this kind that is closed under the machine avoids a halt, and no finite automaton that sees lengths this way proves non-halting. The way to each halt was checked step by step by a second program. This does not mean that the machine halts.",
+   "where": "<code>c/reach.cpp</code>, <code>py/way_check.py</code>"
   },
   {
    "level": "open",
@@ -244,7 +244,9 @@
   "python3 holdouts/1RB0RA_1LC0RE_0LD0LB_1LA1LF_1RA0LF_1LC---/py/deep_check.py ./deep 1 300",
   "g++ -O2 -o resample holdouts/1RB0RA_1LC0RE_0LD0LB_1LA1LF_1RA0LF_1LC---/c/resample.cpp && ./resample 9 20000 100 16 .5 1 6",
   "g++ -O2 -o places holdouts/1RB0RA_1LC0RE_0LD0LB_1LA1LF_1RA0LF_1LC---/c/places.cpp && ./places 3 1 400 400",
-  "g++ -O2 -std=c++17 -o both_sides holdouts/1RB0RA_1LC0RE_0LD0LB_1LA1LF_1RA0LF_1LC---/c/both_sides.cpp && ./both_sides 1 0 16 300 tests"
+  "g++ -O2 -std=c++17 -o both_sides holdouts/1RB0RA_1LC0RE_0LD0LB_1LA1LF_1RA0LF_1LC---/c/both_sides.cpp && ./both_sides 1 0 16 300 tests",
+  "g++ -O2 -std=c++17 -o reach holdouts/1RB0RA_1LC0RE_0LD0LB_1LA1LF_1RA0LF_1LC---/c/reach.cpp && ./reach 12 13 60000000 A way12",
+  "python3 holdouts/1RB0RA_1LC0RE_0LD0LB_1LA1LF_1RA0LF_1LC---/py/way_check.py way12 12"
  ],
  "explainer": {
   "lede": "Nobody knows yet. This machine counts in base 3, least significant digit at the left end. Its tape is a row of long runs of alternating cells; each pair of neighbouring runs is a digit, valued by the run lengths mod 4, and every trip of the head from the left end and back adds one. The increment is proved, and so is the shuttle that carries a run to the far end when a digit's run is used up; the full transfer and an invariant are not.",
