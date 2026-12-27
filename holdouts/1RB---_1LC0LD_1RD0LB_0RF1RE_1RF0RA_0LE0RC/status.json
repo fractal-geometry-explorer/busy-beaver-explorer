@@ -60,6 +60,12 @@
   },
   {
    "level": "kernel",
+   "title": "No halt in the first 10<sup>50</sup> steps, by Lean&rsquo;s kernel alone",
+   "text": "Lean&rsquo;s kernel checks a table of 94 rules, each for a stretch of tape of any length around the head, and then runs the table for 20,480 uses of rules from the blank tape. Unlike the longer compiled run above, this does not trust the compiler.",
+   "where": "<code>long_run</code>, <code>lean/LongKernel.lean</code>; <code>Tab.Reached.runs</code>, <code>tools/lean/TM/RuleTable.lean</code>"
+  },
+  {
+   "level": "kernel",
    "title": "The exact map of one trip",
    "text": "Read the tape as segments: a marker (110110, 11011110 or 110100), then t cars 1110, then j pairs 10. One trip of the head from a new right-end cell to the next either eats one car (or one marker 11011110), or, when it meets the marker 110100 first, turns every plain row right of it back into trains in one pass. The theorem holds for every word on which the map is defined and for any tape left of it. The proof is in the folder of the holdout with the same table, 1RB0LF_0RC1RD_0LD0RA_1RC0RE_1RF---_1LA0LB, of which this machine is the start in state E.",
    "where": "<code>next_run</code>, <code>holdouts/1RB0LF_0RC1RD_0LD0RA_1RC0RE_1RF---_1LA0LB/lean/Trains.lean</code>"
@@ -194,6 +200,11 @@
    },
    {
     "level": "kernel",
+    "value": "10<sup>50</sup> steps",
+    "text": "No halt, checked by Lean&rsquo;s kernel alone."
+   },
+   {
+    "level": "kernel",
     "value": "1 row decides",
     "text": "Only the last row can lead to a halt; all the others are always long enough."
    },
@@ -306,6 +317,6 @@
    }
   ]
  },
- "summary": "Rows of 10 and trains of 1110 between three markers that count like an odometer. Lean proves the exact map, and that only the last row can lead to a halt: it would have to be 0, 2 or 4 long when it is read, or use up the last marker b. After 10 million reloads it has more than two million binary digits.",
+ "summary": "Rows of 10 and trains of 1110 between three markers that count like an odometer. Lean proves the exact map, and that only the last row can lead to a halt: it would have to be 0, 2 or 4 long when it is read, or use up the last marker b. After 10 million reloads it has more than two million binary digits. Lean's kernel alone: no halt in the first 10^50 steps.",
  "decision": "open"
 }

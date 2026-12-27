@@ -85,6 +85,12 @@
    "where": "<code>rsim_long</code>, <code>lean/RSimLong.lean</code> (<code>lean/check_big.sh</code>)"
   },
   {
+   "level": "kernel",
+   "title": "No halt in the first 10<sup>50</sup> steps, by Lean&rsquo;s kernel alone",
+   "text": "Lean&rsquo;s kernel checks a table of 530 rules, each for a stretch of tape of any length around the head, and then runs the table for 4,096 uses of rules from the blank tape. Unlike the longer compiled run above, this does not trust the compiler.",
+   "where": "<code>long_run</code>, <code>lean/LongKernel.lean</code>; <code>Tab.Reached.runs</code>, <code>tools/lean/TM/RuleTable.lean</code>"
+  },
+  {
    "level": "trusted",
    "title": "Rounds: growth then stall, length &times; about 3/2",
    "text": "In a direct C simulation to 1.5&middot;10<sup>10</sup> steps the run is a strict alternation of growth phases and stall phases (32 phases); at the start of each round the tape is a zone of under 50 cells followed by (110)<sup>k</sup>, and the length goes 252, 372, 546, 817, 1221, 1824, 2731, 4087, 6114, 9162, 13727, 20592, 30881, 46319, 69474, 104203 at the stall-phase starts: L&prime; = 3L/2 minus a few cells taken by the zone.",
@@ -228,6 +234,11 @@
     "text": "No halt in 3,082,551 rounds, each computed in one step from the zone and the length modulo 8 (checked against direct simulation, not proved)."
    },
    {
+    "level": "kernel",
+    "value": "10<sup>50</sup> steps",
+    "text": "No halt, checked by Lean&rsquo;s kernel alone."
+   },
+   {
     "level": "trusted",
     "value": "1.37&middot;10<sup>22,057</sup> steps",
     "text": "No halt in the run-length accelerator (proved cycle jumps, best-mode driver: every block size, back window, motif tape and rule option tried, switched when the run stalls)."
@@ -325,6 +336,6 @@
    }
   ]
  },
- "summary": "A bouncer on a tape of 110-units: each round, a growth phase turns every four units into six and a stall phase re-reads the tape, so the length grows by about 3/2 per round, while a short zone of defects at the left end is rewritten; the zone's rule is not decoded. Accelerated run: no halt in 1.37e22057 steps.",
+ "summary": "A bouncer on a tape of 110-units: each round, a growth phase turns every four units into six and a stall phase re-reads the tape, so the length grows by about 3/2 per round, while a short zone of defects at the left end is rewritten; the zone's rule is not decoded. Accelerated run: no halt in 1.37e22057 steps. Lean's kernel alone: no halt in the first 10^50 steps.",
  "decision": "open"
 }

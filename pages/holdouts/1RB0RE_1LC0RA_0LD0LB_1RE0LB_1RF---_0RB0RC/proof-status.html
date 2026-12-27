@@ -127,6 +127,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>blank_runs_kernel</code>, <code>lean/Blank.lean</code></p>
       </div>
       <div class="card">
+        <h3>No halt in the first 10<sup>100</sup> steps, by Lean&rsquo;s kernel alone</h3>
+        <p>Lean&rsquo;s kernel checks a table of 110 rules, each for a stretch of tape of any length around the head, and then runs the table for 14,336 uses of rules from the blank tape. This is further than the compiled runs above, and it does not trust the compiler.</p>
+        <p class="where"><code>long_run</code>, <code>lean/LongKernel.lean</code>; <code>Tab.Reached.runs</code>, <code>tools/lean/TM/RuleTable.lean</code></p>
+      </div>
+      <div class="card">
         <h3>Shift rules of the sweep</h3>
         <p>The pieces of a sweep (<code>wall_right</code>, <code>ones_left</code>, <code>fill</code>) and the two whole sweeps, for every size and any tape to the left. Mode Q: <code>L 1^4 (10)^(b+2) 0 1 0 0 (10)^(c+1) A&gt;</code> to <code>L (10)^(b+4) 0 1 0 0 (10)^(c+2) A&gt;</code> in 8b + 4c + 38 steps. Mode P: <code>L 1 1 (10)^(b+1) A&gt;</code> to <code>L (10)^(b+3) A&gt;</code> in 4b + 10 steps.</p>
         <p class="where"><code>sweep</code>, <code>sweep_p</code>, <code>lean/Rules.lean</code></p>

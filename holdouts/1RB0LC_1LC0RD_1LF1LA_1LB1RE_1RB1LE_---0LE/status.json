@@ -60,6 +60,12 @@
    "where": "<code>blank_runs_native</code>, <code>lean/Blank.lean</code>"
   },
   {
+   "level": "kernel",
+   "title": "No halt in the first 10<sup>970</sup> steps, by Lean&rsquo;s kernel alone",
+   "text": "Lean&rsquo;s kernel checks a table of 108 rules, each for a whole family of tapes, and then runs the table for 27,648 uses of rules from the blank tape. Unlike the longer compiled run above, this does not trust the compiler.",
+   "where": "<code>long_run</code>, <code>lean/LongKernel.lean</code>; <code>Tab.Reached.runs</code>, <code>tools/lean/TM/RuleTable.lean</code>"
+  },
+  {
    "level": "trusted",
    "title": "No halt in the first 10<sup>9</sup> steps",
    "text": "The C simulator <code>tools/c/triage.c</code> runs 10<sup>9</sup> steps without a halt; at the end 25,918 cells have been visited and 25,890 of them hold a 1.",
@@ -139,6 +145,11 @@
     "level": "native",
     "value": "10<sup>10<sup>120,394</sup></sup> steps",
     "text": "No halt, proved in Lean: the fifth budget lasts at least this long."
+   },
+   {
+    "level": "kernel",
+    "value": "10<sup>970</sup> steps",
+    "text": "No halt, checked by Lean&rsquo;s kernel alone."
    },
    {
     "level": "kernel",
@@ -231,6 +242,6 @@
    }
   ]
  },
- "summary": "Antihydra-like: a 3/2 map on one counter, paid for from a budget of 01 pairs; it halts iff a budget ends at a = 1 with b even (survived 4 budget ends; the 5th budget holds a 399,947-bit number of pairs). No halt in the first 10<sup>10<sup>120,394</sup></sup> steps (proved in Lean).",
+ "summary": "Antihydra-like: a 3/2 map on one counter, paid for from a budget of 01 pairs; it halts iff a budget ends at a = 1 with b even (survived 4 budget ends; the 5th budget holds a 399,947-bit number of pairs). No halt in the first 10<sup>10<sup>120,394</sup></sup> steps (proved in Lean). Lean's kernel alone: no halt in the first 10^970 steps.",
  "decision": "open"
 }

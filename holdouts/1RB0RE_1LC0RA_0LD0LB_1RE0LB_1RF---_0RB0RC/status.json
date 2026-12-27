@@ -54,6 +54,12 @@
    "where": "<code>rsim_long</code>, <code>lean/RSimLong.lean</code>, checked by <code>lean/check_big.sh</code>"
   },
   {
+   "level": "kernel",
+   "title": "No halt in the first 10<sup>100</sup> steps, by Lean&rsquo;s kernel alone",
+   "text": "Lean&rsquo;s kernel checks a table of 110 rules, each for a stretch of tape of any length around the head, and then runs the table for 14,336 uses of rules from the blank tape. This is further than the compiled runs above, and it does not trust the compiler.",
+   "where": "<code>long_run</code>, <code>lean/LongKernel.lean</code>; <code>Tab.Reached.runs</code>, <code>tools/lean/TM/RuleTable.lean</code>"
+  },
+  {
    "level": "trusted",
    "title": "No halt in the first 10<sup>9</sup> steps",
    "text": "The C simulator <code>tools/c/triage.c</code> runs 10<sup>9</sup> steps without a halt; at the end 66,103 cells have been visited and 44,834 of them hold a 1.",
@@ -157,6 +163,11 @@
     "text": "The rule for every round, proved in Lean for every size."
    },
    {
+    "level": "kernel",
+    "value": "10<sup>100</sup> steps",
+    "text": "No halt, checked by Lean&rsquo;s kernel alone."
+   },
+   {
     "level": "trusted",
     "value": "100,000,008 rounds",
     "text": "k never came back down; it now has 16,090,312 binary digits, after more than 10<sup>9.6·10<sup>6</sup></sup> steps."
@@ -258,6 +269,6 @@
   ]
  },
  "family": "nested counters",
- "summary": "Nested counters. Proved in Lean for every size: the run is a Collatz-like walk on one number k (times 5/2 or 1/2, by its last digit), and the machine never halts unless k falls back to a small value or a segment is used up. Neither happened in 100,000,008 rounds (more than 10^(9.6*10^6) steps); open. One walk for three holdouts.",
+ "summary": "Nested counters. Proved in Lean for every size: the run is a Collatz-like walk on one number k (times 5/2 or 1/2, by its last digit), and the machine never halts unless k falls back to a small value or a segment is used up. Neither happened in 100,000,008 rounds (more than 10^(9.6*10^6) steps); open. One walk for three holdouts. Lean's kernel alone: no halt in the first 10^100 steps.",
  "decision": "open"
 }

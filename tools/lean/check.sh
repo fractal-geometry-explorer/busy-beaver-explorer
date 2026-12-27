@@ -133,6 +133,9 @@ build "$HERE" TM/KRun.lean
 # TM.PairRun (the maps of TM.PairBlocks in Lean's kernel) is imported directly too.
 echo "== tools/lean/TM/PairRun.lean"
 build "$HERE" TM/PairRun.lean
+# TM.RuleTable (long runs in Lean's kernel from a table of rules found by tools/py/ruletable) is imported directly too.
+echo "== tools/lean/TM/RuleTable.lean"
+build "$HERE" TM/RuleTable.lean
 # TM.MovingShield (two runs that differ in a finite part of a growing end halt together) is imported directly too.
 echo "== tools/lean/TM/MovingShield.lean"
 build "$HERE" TM/MovingShield.lean

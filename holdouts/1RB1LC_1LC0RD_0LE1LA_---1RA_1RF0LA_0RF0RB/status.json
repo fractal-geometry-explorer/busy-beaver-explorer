@@ -10,7 +10,7 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 25 December 2026.",
+ "asof": "Status as of 27 December 2026.",
  "verdict": [
   "<b>The question is open.</b> The machine is an exact map on lists of block lengths, with ten cases, and it halts if and only if the orbit of the empty list ends (Lean). A halt also needs a round that starts with a first block of 1, 3 or 5 (Lean). In the real run the last such round among the first 499,245 is round 5, and by then the tape has about 10<sup>26,371</sup> cells. Other lists do come down to such a small block and halt, and nothing yet proves that the real run never does."
  ],
@@ -69,6 +69,12 @@
    "title": "No halt in the first 10<sup>8,000</sup> steps",
    "text": "The same run, evaluated by compiled code (about 10 seconds).",
    "where": "<code>runs_native</code>, <code>lean/FastRun.lean</code>"
+  },
+  {
+   "level": "kernel",
+   "title": "No halt in the first 10<sup>110</sup> steps, by Lean&rsquo;s kernel alone",
+   "text": "Lean&rsquo;s kernel checks a table of 438 rules, each for a whole family of tapes, and then runs the table for 40,960 uses of rules from the blank tape. Unlike the longer compiled run above, this does not trust the compiler.",
+   "where": "<code>long_run</code>, <code>lean/LongKernel.lean</code>; <code>Tab.Reached.runs</code>, <code>tools/lean/TM/RuleTable.lean</code>"
   },
   {
    "level": "trusted",
@@ -169,6 +175,11 @@
    },
    {
     "level": "kernel",
+    "value": "10<sup>110</sup> steps",
+    "text": "No halt, checked by Lean&rsquo;s kernel alone."
+   },
+   {
+    "level": "kernel",
     "value": "1, 3 or 5",
     "text": "A halt needs a later round that starts with a first block of this size."
    },
@@ -232,6 +243,6 @@
    }
   ]
  },
- "summary": "Blocks of 1s crossed by a travelling hole (3/2 at the left end, 1:3 split per sweep); halts iff the head meets a block of length 1 or 2 at the wrong moment; exact accelerated simulator finds no halt in 10^2000 steps. Accelerated run: no halt in 1.25e6130 steps.",
+ "summary": "Blocks of 1s crossed by a travelling hole (3/2 at the left end, 1:3 split per sweep); halts iff the head meets a block of length 1 or 2 at the wrong moment; exact accelerated simulator finds no halt in 10^2000 steps. Accelerated run: no halt in 1.25e6130 steps. Lean's kernel alone: no halt in the first 10^110 steps.",
  "decision": "open"
 }
