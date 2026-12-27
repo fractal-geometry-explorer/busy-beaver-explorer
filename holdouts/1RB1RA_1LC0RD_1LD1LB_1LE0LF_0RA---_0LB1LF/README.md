@@ -40,6 +40,10 @@ keeps growing while the rest churns.
 - Lean, kernel only (`lean/LearnedRules.lean`, written by `py/prove_prules.py`): the 100 most used of the halving-chain
   engine's learned rules, for every count (see [A halving-chain engine](#a-halving-chain-engine-22-november-2026)).
 
+- Lean, kernel only (`lean/ShortRules.lean`): eleven rules that cover every step of the run, and a halt exactly when
+  `1000<B` is met (`next_form`, `halts_iff`, `blank_halts_iff`); see
+  [Eleven rules](#eleven-rules-and-what-a-halt-seems-to-need-27-december-2026).
+
 Everything else above is measured on runs (heuristic), not proved.
 
 ## Open
@@ -247,6 +251,57 @@ measured.** The question stays open. The 10^18 bound still rests on the accelera
   understood. The engine is written for this table; `c/hce.cpp` holds G's table in three arrays at the top (TW, TM, TQ) and the halt test in `rawsim`,
   which is where a sibling table would change it.
 
+## Eleven rules and what a halt seems to need (27 December 2026)
+
+**Result: eleven short rules describe the whole run, and they are proved in Lean for every tape. A halt means exactly
+that one local pattern is met. Measured: a simple condition on the tape holds at every stop of the real runs, and no
+test tape that satisfied it halted. No proof that the machine never halts came out of this.**
+
+`X>` and `<X` mean that the head is in state X on the first cell right (left) of the mark. The rules
+(`lean/ShortRules.lean`):
+
+| rule | | rule | |
+|---|---|---|---|
+| `A>1 → 1A>` | | `10<B → <B11` | |
+| `A>00 → <B11` | | `100<B → <F011` | |
+| `A>010 → 101A>` | | `0000<B → 0A>111` | |
+| `A>011 → 01A>0` | | `1<F → <F1` | |
+| `1<B0 → 01A>` | | `0<F → <B0` | |
+| `1<B1 → <B00` | | **`1000<B` halts** | |
+
+`next_form` says that one of the rules always applies, and
+`halts_iff` that a configuration of this form halts exactly when it meets `1000<B` (`blank_halts_iff`: from blank tape).
+
+**The tape as a list.** Look at the moments when the head stands in state A at the right end. Cut the tape between equal
+neighbours into maximal alternating pieces and write down their lengths. A leftover `00` is the cut between two pieces
+of even length. A piece of length 1 stands between two cuts.
+
+**A learned automaton.** `data/rest_automaton.txt` is a finite automaton with 485 states that reads this list and says
+whether the run from that tape halts. It was learned from runs of 8,000 steps. It is close but not exact: on 80,000 new
+random lists (15,806 of which halt within 20,000 steps) it missed 763 halts and predicted 383 that did
+not come.
+
+**Seven states are enough for the real runs.** In 10<sup>10</sup> steps from blank tape (43,354 stops) the lists lead
+through only 7 of the 485 states, and so do those of the runs started in states B, C and D (73,923 stops in
+5·10<sup>9</sup> steps each; these are the three related holdouts below). A list stays in the seven states exactly
+when none of these four things occurs in it (checked against the table on 400,000 random lists). Here d is the length of
+the first even piece right of a leftover `00`:
+
+1. a piece of length 1 mod 4 between the `00` and that even piece (only lengths 3 mod 4 may stand there);
+2. d ≡ 2 mod 4 or d = 4, and the next piece has length 1;
+3. d ≡ 0 mod 4, and after it any number of pieces of length 1 mod 4, then a piece of length 2 mod 4, or one of length
+   3 mod 4 followed by one of length 1;
+4. outside the stretches of items 1 and 3, a piece of length 1 straight after an odd piece of length 5 or more.
+
+Of the 80,000 random lists, 35,529 stay in the seven states and **none of them halts**; of the other 44,471,
+15,806 do.
+
+**Why this is not a proof.** The seven states are not closed: from 60,000 random lists inside them, followed over
+5.2 million stops, the list left them 26 times (it came back each time, and nothing halted). The set also says nothing
+about the configurations between two stops. Using the learned automaton for the left part of the tape and the exact right
+part, a search for a closed set reaches a halt for all four starts. Learning the left part anew from the mistakes of such
+a search kept growing: 3,908 and 1,190 states after 34 rounds, for the starts A and B, without closing.
+
 ## Reproduce
 
 ```sh
@@ -267,6 +322,11 @@ NOBLK=1 ./hce check 1e5 1e7 1e8 3e8                    # tape equals direct simu
 NOBLK=1 NOCYC=1 ./hce export 1e13 rules13.txt          # 15 seconds; the learned rules
 python3 holdouts/1RB1RA_1LC0RD_1LD1LB_1LE0LF_0RA---_0LB1LF/py/prove_prules.py rules13.txt LearnedRules.lean 100   # symtm proofs
 NOBLK=1 NOCYC=1 ./hce export 2e17 rules.txt            # 27 minutes, no jumps
+D=holdouts/1RB1RA_1LC0RD_1LD1LB_1LE0LF_0RA---_0LB1LF
+g++ -O2 -std=c++17 -o rest_automaton $D/c/rest_automaton.cpp
+./rest_automaton $D/data/rest_automaton.txt test 77 40000 20000      # and seed 78: the automaton against direct runs
+./rest_automaton $D/data/rest_automaton.txt run A 1e10               # 75 seconds; B, C and D with 5e9
+./rest_automaton $D/data/rest_automaton.txt carry 9 60000 100000     # how often the seven states are left
 gcc -O2 -o tmrun tools/c/tmrun.c && ./tmrun 1RB1RA_1LC0RD_1LD1LB_1LE0LF_0RA---_0LB1LF 1000000500000   # about 70 minutes
 ```
 

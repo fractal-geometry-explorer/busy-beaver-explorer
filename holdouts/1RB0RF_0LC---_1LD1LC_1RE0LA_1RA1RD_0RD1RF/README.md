@@ -102,6 +102,13 @@ List the phases (which word, which blocks, what a visit does to the counts) and 
 - `py/closure/screen.py rules MAXSTEPS SECONDS | cycle ['CFG'] | checkpoints AT MAXSTEPS N`: the accelerated run and its rules, a tail cycle proved from a configuration, the comparison with `c/at.c`.
 - `c/at.c`: plain simulator that prints the tape at given step counts.
 
+## Eleven rules (27 December 2026)
+
+This is the table of `1RB1RA_1LC0RD_1LD1LB_1LE0LF_0RA---_0LB1LF` started in state D (in a mirror). Eleven rules proved
+there for every tape describe that table, and a halt means meeting one local pattern. The run of this machine was
+followed there for 5·10<sup>9</sup> steps. See
+[that machine's section](../1RB1RA_1LC0RD_1LD1LB_1LE0LF_0RA---_0LB1LF/README.md#eleven-rules-and-what-a-halt-seems-to-need-27-december-2026).
+
 ## Pages
 
 - [`pages/holdouts/1RB0RF_0LC---_1LD1LC_1RE0LA_1RA1RD_0RD1RF/explainer.html`](../../pages/holdouts/1RB0RF_0LC---_1LD1LC_1RE0LA_1RA1RD_0RD1RF/explainer.html)
