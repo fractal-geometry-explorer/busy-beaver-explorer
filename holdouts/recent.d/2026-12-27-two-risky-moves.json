@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "lean",
+ "title": "A halt would need one of two rare moves first",
+ "text": "Lean proves that 1RB0RF_1LC1RD_1LA1LC_1RA1RE_1RB0RB_---0LC can only halt after one of two rare moves. Neither happens in the first 3\u00b710^11 steps. They are not impossible: on made-up tapes the first one often leads to a halt, so the machine stays open.",
+ "rests": "kernel",
+ "machines": [
+  "1RB0RF_1LC1RD_1LA1LC_1RA1RE_1RB0RB_---0LC"
+ ]
+}

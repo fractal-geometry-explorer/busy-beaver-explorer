@@ -341,4 +341,142 @@ theorem orbit_shape : ∀ n s, orbit next start n = some s → Shape s.last s.a
     | none => rw [e] at h; cases h
     | some t => rw [e] at h; exact next_shape (orbit_shape n t e) h
 
+/-! ### What has to happen before a halt -/
+
+/-- The tape starts with a single 1. -/
+def Lone (r : Tape) : Prop := r 0 = true ∧ r 1 = false
+
+/-- No single 1 stands between two blanks. -/
+def Safe (r : Tape) : Prop := ∀ i, r i = false → r (i + 1) = true → r (i + 2) = true
+
+theorem safe_blank : Safe blank := fun _ _ h => by cases h
+
+theorem safe_tail {r : Tape} (h : Safe r) : Safe (tail r) := fun i => h (i + 1)
+
+theorem safe_true {r : Tape} (h : Safe r) : Safe (cons true r) := by
+  intro i a b
+  cases i with
+  | zero => cases a
+  | succ i => exact h i a b
+
+theorem safe_false {r : Tape} (h : Safe r) (l : ¬ Lone r) : Safe (cons false r) := by
+  intro i a b
+  cases i with
+  | zero =>
+    have b : r 0 = true := b
+    show r 1 = true
+    cases e : r 1 with
+    | true => rfl
+    | false => exact absurd ⟨b, e⟩ l
+  | succ i => exact h i a b
+
+theorem safe_trues {r : Tape} (h : Safe r) : ∀ n, Safe (rep n [true] r)
+  | 0 => h
+  | n + 1 => safe_true (safe_trues h n)
+
+theorem safe_falses {r : Tape} (h : Safe r) (l : ¬ Lone r) : ∀ n, Safe (rep n [false] r)
+  | 0 => h
+  | 1 => safe_false h l
+  | n + 2 => safe_false (safe_falses h l (n + 1)) (fun x => by cases x.1)
+
+/-- Safe, or a single 1 stands behind exactly two blanks and all is safe after it. -/
+def Good (r : Tape) : Prop := Safe r ∨ ∃ q, r = cons false (cons false (cons true q)) ∧ Safe q
+
+/-- The two moves that can prepare a halt: `110` before a blank with more than a single 1 left of the head, and `011` on a run of
+exactly three ones. -/
+def Risky (s : Pos) : Prop :=
+  (s.r 0 = true ∧ s.r 1 = true ∧ s.r 2 = false ∧ s.r 3 = false ∧ s.last ≠ 1) ∨
+  (s.r 0 = false ∧ s.r 1 = true ∧ s.r 2 = true ∧ s.r 3 = true ∧ s.r 4 = false)
+
+theorem good_not_none {s : Pos} (g : Good s.r) : next s ≠ none := by
+  intro h
+  obtain ⟨h0, h1, h2⟩ := (next_none s).1 h
+  rcases g with g | ⟨q, e, _⟩
+  · have := g 0 h0 h1
+    rw [h2] at this
+    cases this
+  · rw [e] at h1
+    cases h1
+
+theorem good_next {s t : Pos} (g : Good s.r) (d : ¬ Risky s) (h : next s = some t) : Good t.r := by
+  rcases g with g | ⟨q, e, sq⟩
+  · have sq : Safe (tail (tail (tail s.r))) := safe_tail (safe_tail (safe_tail g))
+    have t0 : (tail (tail (tail s.r))) 0 = s.r 3 := rfl
+    have t1 : (tail (tail (tail s.r))) 1 = s.r 4 := rfl
+    have st : Safe (s.eat2 (tail (tail (tail s.r)))).r :=
+      safe_falses (safe_trues sq _) (fun x => by cases x.2) _
+    unfold next at h
+    cases h0 : s.r 0 <;> cases h1 : s.r 1 <;> cases h2 : s.r 2 <;> simp only [h0, h1, h2] at h
+    · injection h with h; subst h; exact Or.inl st
+    · injection h with h; subst h; exact Or.inl sq
+    · cases h
+    · injection h with h; subst h
+      refine Or.inl (safe_falses sq ?_ _)
+      intro x
+      exact d (Or.inr ⟨h0, h1, h2, x.1, x.2⟩)
+    · injection h with h; subst h; exact Or.inl st
+    · injection h with h; subst h; exact Or.inl sq
+    · injection h with h; subst h
+      cases h3 : s.r 3 with
+      | true =>
+        refine Or.inl (safe_falses (safe_true sq) ?_ _)
+        intro x
+        have : s.r 3 = false := x.2
+        rw [h3] at this
+        cases this
+      | false =>
+        have hl : s.last = 1 := Classical.byContradiction fun hl => d (Or.inl ⟨h0, h1, h2, h3, hl⟩)
+        refine Or.inr ⟨_, ?_, sq⟩
+        simp only [Pos.eat1, hl]
+        rfl
+    · injection h with h; subst h; exact Or.inl sq
+  · have h0 : s.r 0 = false := by rw [e]; rfl
+    have h1 : s.r 1 = false := by rw [e]; rfl
+    have h2 : s.r 2 = true := by rw [e]; rfl
+    unfold next at h
+    simp only [h0, h1, h2] at h
+    injection h with h
+    subst h
+    refine Or.inl ?_
+    show Safe (tail (tail (tail s.r)))
+    rw [e]
+    exact sq
+
+/-- From a good tape: a halt after n moves needs a risky move before. -/
+theorem risky_first {s0 : Pos} {m : Nat} (g : ∀ s, orbit next s0 m = some s → Good s.r) (some0 : ∃ s, orbit next s0 m = some s) :
+    ∀ n, (∀ k s, k < m + n → orbit next s0 k = some s → ¬ Risky s) → ∃ s, orbit next s0 (m + n) = some s ∧ Good s.r
+  | 0, _ => by obtain ⟨s, h⟩ := some0; exact ⟨s, h, g s h⟩
+  | n + 1, d => by
+    obtain ⟨s, h, gs⟩ := risky_first g some0 n (fun k s hk => d k s (by omega))
+    have e : orbit next s0 (m + (n + 1)) = next s := by
+      show orbit next s0 ((m + n) + 1) = _
+      simp only [orbit, h]
+      rfl
+    cases ht : next s with
+    | none => exact absurd ht (good_not_none gs)
+    | some t => exact ⟨t, e.trans ht, good_next gs (d _ s (by omega) h) ht⟩
+
+/-- **If the machine halts from blank tape, it first makes one of the two risky moves.** -/
+theorem halt_needs_risky (h : HaltsFromBlank) : ∃ k s, orbit next start k = some s ∧ Risky s := by
+  obtain ⟨n, hn⟩ := halts_iff.1 h
+  apply Classical.byContradiction
+  intro no
+  have s1 : orbit next start 1 = some ⟨2, [], rep 5 [true] (cons true blank)⟩ := rfl
+  obtain ⟨s, hs, _⟩ := risky_first (s0 := start) (m := 1)
+    (fun s hs => by
+      rw [s1] at hs
+      injection hs with hs
+      subst hs
+      exact Or.inl (safe_trues (safe_true safe_blank) 5)) ⟨_, s1⟩ n (fun k s _ hs hr => no ⟨k, s, hs, hr⟩)
+  have up : ∀ j, orbit next start (n + j) = none := by
+    intro j
+    induction j with
+    | zero => exact hn
+    | succ j ih =>
+      show orbit next start ((n + j) + 1) = none
+      simp only [orbit, ih]
+      rfl
+  rw [Nat.add_comm, up 1] at hs
+  cases hs
+
 end H103931

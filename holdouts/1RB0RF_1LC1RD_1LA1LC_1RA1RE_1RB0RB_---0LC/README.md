@@ -168,9 +168,7 @@ and 1RB1RE_1RC0RF_1LD1RA_1LB1LD_1RC0RC_---0LD. 1RB0RF_1LC1RD_1LA1LC_1RA1RE_0RB0L
 
 **The lengths mod 3 are fixed.** `orbit_shape` (kernel): all along the run, the leftmost run is 0 mod 3, every other run left of the last one is
 2 mod 3, and the last run is 1 mod 3 (or 2 mod 3 when it is itself the leftmost). So the move `110` leaves a gap l + 1 that is 2 mod 3, or 0 mod 3 at the
-left end, and never 1 mod 3. That move makes nearly all single 1s, and a halt needs a single 1 behind a gap of 1.
-What is not excluded: a later pass can change the gap in front of a single 1 to another class mod 3, and `0 111 0` read by the leftmost run gives a single 1 behind a gap of
-1 mod 3 (that has not been seen). Ruling out both would prove that the machine never halts.
+left end, and never 1 mod 3. That move makes nearly all single 1s, and a halt needs a single 1 behind a gap of 1. Whether that is enough is the subject of the next section.
 
 **In the real runs** (`c/three.cpp`, trusted, compared move by move with the plain machine) single 1s are common and always harmless:
 
@@ -181,6 +179,27 @@ What is not excluded: a later pass can change the gap in front of a single 1 to 
 | D | 1.0·10^12 | 658,427 | 353,902 | 0 |
 
 In shorter runs (25 seconds each) every single 1 came from the move `110`, and it was met behind a gap of 2 or of 0, never 1.
+
+## What has to happen before a halt (27 December 2026)
+
+**One of two rare moves** (`halt_needs_risky` in `lean/Three.lean`, kernel). If the machine halts from blank tape, then before that it makes
+
+- the move `110` with a blank after the three cells and **more than one 1** directly left of the head, or
+- the move `011` on a run of **exactly three** ones.
+
+Every other move keeps the right side free of single 1s, except for one kind: `110` with exactly one 1 left of the head makes a single 1 behind two
+blanks, and the next move removes it.
+
+**The real runs never make them** (`c/risky.cpp`, trusted). In 3.1·10^11 steps from state A, 2.9·10^11 from C and 2.8·10^11 from D both counts are 0, against
+312,063, 339,335 and 425,249 single 1s of the harmless kind.
+
+**But they are not excluded, and they can lead to a halt** (`py/lone.py`, all small cases). If `110` is made with 7 ones left of the head and at most three runs
+beyond them, the head meets the single 1 behind a gap of 1, and so halts, in more than half of the 585 cases tried. So being near the left end
+protects nothing. A proof has to show that the run never makes a risky move, or never makes one with few runs left; that depends on the
+irregular part of the tape. An invariant on the lengths mod 3 alone cannot do it.
+
+**The right side has a regular far part** (observed). When the left end is reached, the outer 56 to 58% of the frames on the right repeat one block again and again
+(seen at 1.4·10^10, 2.9·10^10 and 8.0·10^10 steps). The inner part looks irregular and grows in proportion.
 
 ## The left end as rules (26 December 2026)
 
@@ -224,7 +243,7 @@ These counts only see a 1 that is still there when the head is back at a turn; t
 
 ## For later
 
-Find a tape that starts with the end word, goes on with regular frames and halts, or show that no excursion from the cycle leaves a lone `1` on the right. Best start now: the map of `lean/Three.lean`; show that the head never meets a single 1 behind a gap of 1 mod 3. Older plan (done): decode the left end in general, the base cases of the recursion, where the leftmost block `1^(3e)` is consumed and rebuilt and
+Find a tape that starts with the end word, goes on with regular frames and halts, or show that no excursion from the cycle leaves a lone `1` on the right. Best start now: the map of `lean/Three.lean`; show that the run never makes one of the two risky moves (`Risky`). Older plan (done): decode the left end in general, the base cases of the recursion, where the leftmost block `1^(3e)` is consumed and rebuilt and
 the cell alignment of the round trip shifts by one or two. A halt can only come from there. Useful starting points:
 `py/sweepmap.py run` (in 1RB0RF_1LC1RD_1LA1LC_1RA1RE_0RB0LD_---0LC) steps the machine only in those places, and the
 base calls seen in the first 10^7 steps have e ∈ {1, 3, 5, …, 11} and at most one block between the leftmost block
@@ -246,8 +265,10 @@ and the call. Then prove the base cases in Lean the way `lean/Sweep.lean` proves
 | `c/endcycle.c` | counts the returns of the cycle in a long run |
 | `c/escape.cpp`, `c/lockin.c` | random tapes: how often the cycle breaks, how often a run falls into it |
 | `c/rightside.c` | the real run: is the tape right of the end word regular |
-| `lean/Three.lean` | the whole machine as a map on the next three cells, `halts_iff`, `orbit_shape` (kernel), written by `py/three.py` and `py/three_tail.lean` |
+| `lean/Three.lean` | the whole machine as a map on the next three cells, `halts_iff`, `orbit_shape`, `halt_needs_risky` (kernel), written by `py/three.py` and `py/three_tail.lean` |
 | `c/three.cpp` | the same map as a fast program, checked against the plain machine |
+| `c/risky.cpp` | counts the two moves that can prepare a halt |
+| `py/lone.py` | what becomes of a single 1 when few runs are left of the head |
 | `lean/LeftEnd.lean` | the 16 rules of the left end for gaps of at least 12, and the halt (kernel), generated by `py/leftend.py` |
 | `c/leftend.cpp` | fast exact simulator with the stack rules; checks of the 16 rules; how often a lone 1 appears |
 | `c/fallback.cpp` | where runs go that leave the cycle, with halts |
