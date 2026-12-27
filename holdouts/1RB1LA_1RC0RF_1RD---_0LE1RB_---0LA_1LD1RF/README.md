@@ -73,6 +73,26 @@ program (about 1.5 times on average, 2·10^8 moves per second or more). It gives
 10,005,000,000,016 moves, and the same result as single moves (`PLAIN=1`) on 400 random starts, 54 of which halt. The run goes on from the end state
 above to 10^14 moves as the long job `1RB1LA_1RC0RF_1RD---_0LE1RB_---0LA_1LD1RF-table-hunt`, 5 days or so on one core.
 
+## Few starting lists halt (27 December 2026)
+
+A state of the map is a pair of lists (L, R), and the run starts at ([2], []). One can vary **any one number of the left list**, keep all others fixed, and ask how many values
+lead to a halt.
+
+**Lean (`few`, `lean/Few.lean`, kernel).** For all lists A, B and R, where A does not begin with 0, and every n: of **all** x, fewer than **5^(n + 1)** halt from
+(A ++ (x + 1) :: B, R) within n + 1 moves. The machine does the same (`halts`, `runs`). For example, of the x below 2^1,000,000 fewer than one in 10^21,000 halts within
+400,000 moves. The real run has A = [], x = 1, B = [] and R = [].
+
+**Why few halt.** Take two starts whose moves have the same kinds (four kinds). Then the lists always have the same lengths, every number of the first is at most the number of
+the second, and the left lists differ (`Ord`), because halving the first number hands the difference on to its left neighbour. A halt needs the left list [0], so not both can halt.
+At most one start belongs to each history.
+
+A number of the right list cannot be used in this way: ([1], b :: R) halts for all b and R (`right_free`).
+
+**Counts** (`py/few.py late`). Of the 4,096 starts ([x + 1], []) with x < 2^12, 9, 75, 300 and 791 halt within 10, 100, 1,000 and 10,000 moves.
+
+This speaks about the early part of a run with one long block. It fits the estimate above that the machine probably halts, maybe very late. It counts starts and does not say whether
+x = 1 is one of the rare ones. The machine stays open.
+
 ## Halting
 
 Two halting transitions, C1 and E0. Lean (`lean/LeftEdge.lean`, a closed tape language of windows of 6 cells from `bbtools.ctl`, closure by `native_decide`): every halt from blank tape has exactly `1 1 1 1 1` and then blank tape to the left of the head (`halt_left`), i.e. it happens within six cells of the left end. The block map is above.

@@ -83,12 +83,13 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB1LA_1RC0RF_1RD---_0LE1RB_---0LA_1LD1RF</p>
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.</p>
-    <p class="asof">Status as of 26 December 2026.</p>
+    <p class="asof">Status as of 27 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
       <p><b>Open, and it probably halts in the end.</b> The tape is a short list of blocks of 1s, and one simple rule on their lengths gives the whole run. Lean proves that the machine halts exactly when a single block whose length is a power of two (at least 2) stands alone on the left of the head with something on the right. With the exact step count of every move it proves no halt in the first 4&middot;10<sup>25</sup> steps (<code>native_decide</code>). Nothing seems to protect these lengths: runs from random starts halt at about 80% of the rate the lengths alone suggest. The chance is only a few percent for each factor 10 of moves. No halt in the first 10<sup>13</sup> moves, about 5&middot;10<sup>36</sup> machine steps (estimated).</p>
+      <p><b>Halting starts are rare, and that is proved.</b> Take any starting lists and vary the length of one block on the left. Of the lengths below 2<sup>1,000,000</sup>, fewer than one in 10<sup>21,000</sup> halts within 400,000 moves of the map (Lean, kernel). The theorem does not decide the lists of the real run.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -147,6 +148,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>The exact step count of every move</h3>
         <p>Each move of the block map is a run of the machine of a known length: halving a left block of 2q + e + 1 ones takes 2q<sup>2</sup> + (2e + 9)q steps, and pouring the right half back to the left takes 1 + &Sigma;(e + 4) over its blocks. Adding the counts along the orbit from blank tape gives a run of the machine of that length (<code>runs_of_go</code>).</p>
         <p class="where"><code>mcost</code>, <code>cost_rel</code>, <code>halveC</code>, <code>pourC</code>, <code>runs_of_go</code>, <code>lean/Cost.lean</code></p>
+      </div>
+      <div class="card">
+        <h3>Few starting lists halt: fewer than 5<sup>n + 1</sup> of all lengths of a left block</h3>
+        <p>For every state of the block map with one number of the left list varied and all others fixed, fewer than 5<sup>n + 1</sup> of all its values halt within n + 1 moves. Two starts whose moves have the same kinds stay in order entry by entry with different left lists, and a halt needs the left list [0]. The blank tape gives ([2], []). This counts starts and does not decide the machine.</p>
+        <p class="where"><code>few</code>, <code>halts</code>, <code>runs</code>, <code>right_free</code>, <code>lean/Few.lean</code>; <code>count_all</code>, <code>tools/lean/TM/History.lean</code>; counts in <code>py/few.py</code></p>
       </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
@@ -227,7 +233,8 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
 holdouts/1RB1LA_1RC0RF_1RD---_0LE1RB_---0LA_1LD1RF/lean/check.sh
 holdouts/1RB1LA_1RC0RF_1RD---_0LE1RB_---0LA_1LD1RF/lean/check_long.sh   # about 8 minutes
 gcc -O2 -o triage tools/c/triage.c &amp;&amp; ./triage 1RB1LA_1RC0RF_1RD---_0LE1RB_---0LA_1LD1RF 1000000000
-cd tools/py &amp;&amp; python3 -m bbtools.ctl 1RB1LA_1RC0RF_1RD---_0LE1RB_---0LA_1LD1RF 6 lean H118184 &gt; ../../holdouts/1RB1LA_1RC0RF_1RD---_0LE1RB_---0LA_1LD1RF/lean/EdgeCert.lean   # then add set_option maxRecDepth 100000 before the namespace</code></pre>
+cd tools/py &amp;&amp; python3 -m bbtools.ctl 1RB1LA_1RC0RF_1RD---_0LE1RB_---0LA_1LD1RF 6 lean H118184 &gt; ../../holdouts/1RB1LA_1RC0RF_1RD---_0LE1RB_---0LA_1LD1RF/lean/EdgeCert.lean   # then add set_option maxRecDepth 100000 before the namespace
+python3 holdouts/1RB1LA_1RC0RF_1RD---_0LE1RB_---0LA_1LD1RF/py/few.py bound</code></pre>
   </section>
   <footer>
     <p>Built by <code>tools/pages/build_status.py</code> from <code>holdouts/1RB1LA_1RC0RF_1RD---_0LE1RB_---0LA_1LD1RF/status.json</code>; edit that file and rebuild rather than editing this page.</p>

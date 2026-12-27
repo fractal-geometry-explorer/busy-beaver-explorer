@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "structure",
+ "title": "Halting starts are rare for a third machine that works on growing lists",
+ "text": "The machine 1RB1LA_1RC0RF_1RD---_0LE1RB_---0LA_1LD1RF halves the blocks of two lists and probably halts very late. Take any starting lists and vary the length of one block on the left. Lean now proves that two starts with the same history cannot both halt. Of the lengths below 2^1,000,000, fewer than one in 10^21,000 halts within 400,000 moves.",
+ "rests": "The block map, proved in Lean before (kernel only). It counts starts and does not decide the machine.",
+ "machines": [
+  "1RB1LA_1RC0RF_1RD---_0LE1RB_---0LA_1LD1RF"
+ ]
+}
