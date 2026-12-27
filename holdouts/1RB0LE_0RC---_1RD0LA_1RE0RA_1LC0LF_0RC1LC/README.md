@@ -521,6 +521,20 @@ about 2·10^22 steps, an estimate. The tape is then 40,000,709,757 blocks.
 So in this range the two markers behave as the section on several markers describes. The inner one stays at
 places 3 to 5. The outer one goes 117,965 → 307,341 → 802,449, a factor of 2.6 at each flip of both levels.
 
+### On to bounce 4.4·10^11: the third double flip (27 December 2026)
+
+The run went on under the long-run tool (job `…-wall-6e11`, from the state at 8·10^10, checkpointed in the project
+folder). By bounce 442,123,681,792 (221,063,158,688 blocks) every bounce still had a rule.
+
+- The third flip of both levels came at bounce 439,705,790,064, where the ratios of the two before (6.8, 6.7) put it.
+  The inner marker is `<0>` at place 5. The outer marker moves from place 802,449 to 2,082,503, a factor of 2.6 once
+  more. The stretch after the flip is 2 (it was 1 after the two earlier flips).
+- Still exactly two irregular blocks besides the final `<0>`; no third one, so the span stays undefined.
+
+So the flips of both levels come at bounces 9.6·10^9, 6.5·10^10 and 4.4·10^11 (about ×6.8 each time), and the outer
+marker goes 117,965 → 307,341 → 802,449 → 2,082,503 (×2.6). If the pattern holds, the next flip is near bounce
+3·10^12, out of reach for this run.
+
 ## Status and evidence
 
 - **Lean** (`lean/Blank.lean`, generated):
