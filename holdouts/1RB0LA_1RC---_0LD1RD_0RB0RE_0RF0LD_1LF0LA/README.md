@@ -310,6 +310,24 @@ the climb's exact counter arithmetic.
   right in front, at `d = -6` with one gap of 30 between (example in `halt_law_check.py`). With two or more stairs in front no run halted.
 - **What this leaves:** non-halting still needs the exact value of `d` in every odd gap where a walker reaches its maximum.
 
+### Near misses of a given counter length stop early (27 December 2026)
+
+`py/late_gaps.py` runs the exact round map of `round_check.py` through 9,000 rounds; every side condition of `Round.v` holds in each. For every gap in which a
+counter of `n` digits reaches its maximum it records the distance to a halt: `|d - 3|` in an odd gap, `|J - 2|` in an even one, numbers of size up to `4^n`
+(`data/late_gaps_9000.txt`). Trusted computation:
+
+- **Each length meets only finitely many distances, and early.** Lengths 6 to 16 meet nothing new after round 46, lengths up to 34 after round 176, up to 105 after
+  round 724, up to 284 after round 3,004. Later rounds of these lengths repeat old values exactly. New values after round 3,004 all belong to counters of 285 digits or more.
+- **In odd gaps nothing comes near.** The smallest `|d - 3|` there is of the size of `4^n` or larger for every length.
+- **In even gaps small distances occur, in regular families.** For `n` = 6, 15, 33, 69, 141, 285 the smallest `J - 2` is `2n + 15` = 27, 45, 81, 153, 297, 585, the first
+  overflow of a steady level; from there the distance grows about 16-fold per step (the law `u' = 16u + 27 - 6n` proved in `LevelLaw.v`) until it reaches `4^n`.
+  Two filling levels also have distances far below `4^n`: 10^270 at `n` = 570 (`4^n` is 10^343) and 10^1339 at `n` = 2286 (10^1376). These grow from round to round too.
+- **So the distances are not spread evenly over `4^n`,** and an estimate that divides the number of values by `4^n` is not justified. The figure 10^-80 above assumed
+  that the values left open behave like random numbers; it is a guess, not a bound.
+
+What stays open is how each new level starts and fills: no filling may start at `J = 2`, and no odd gap may give `d = 3`. The steady part of every level is proved. No
+invariant of shape can settle the rest, since stacks of the same shape with other gap sizes do halt.
+
 ## Pages
 
 - [`pages/holdouts/1RB0LA_1RC---_0LD1RD_0RB0RE_0RF0LD_1LF0LA/explainer.html`](../../pages/holdouts/1RB0LA_1RC---_0LD1RD_0RB0RE_0RF0LD_1LF0LA/explainer.html)

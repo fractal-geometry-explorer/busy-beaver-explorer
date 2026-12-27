@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "bound",
+ "title": "1RB0LA_1RC---_0LD1RD_0RB0RE: 9,000 rounds without a halt, and what a proof would need",
+ "text": "For 1RB0LA_1RC---_0LD1RD_0RB0RE_0RF0LD_1LF0LA, a round of the run is proved safe whenever its counters pass a list of checks. All checks hold in the first 9,000 rounds. Counters of up to 284 digits meet no new gap sizes after round 3,004. The near misses are not random: they form regular families that grow about 16-fold per step, as an earlier proved law says. What is open is how each new counter level starts and fills. The machine stays open.",
+ "rests": "trusted computation",
+ "machines": [
+  "1RB0LA_1RC---_0LD1RD_0RB0RE_0RF0LD_1LF0LA"
+ ]
+}

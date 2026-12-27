@@ -15,16 +15,16 @@
   "<b>The question is open, and now has a precise shape.</b> The run is a binary counter of epochs: each epoch restarts from the same seed on a blank left half, climbs a translated base-4 counter through a stack of gap &ldquo;packets&rdquo; right of the head, peaks, descends and sweeps a new packet onto the stack. Epoch j peaks at a counter whose length depends only on how often 2 divides j (7, 15, 7, 31, 7, 16, 7, 67, &hellip;, 136 digits), checked by jump simulation through 32 epochs (not a proof). Lean proves the bounded runs and that the machine halts if and only if the run reaches <code>C&gt;1 0 1</code>; outside the fixed seed that never happens in the simulation."
  ],
  "halting_odds": {
-  "asof": "8 December 2026",
+  "asof": "27 December 2026",
   "log10_p_ever": null,
   "p_ever": "small, not quantified",
   "p_hunt": "negligible",
   "outlook": "unlikely",
   "route": "proof",
   "target": "regular",
-  "model": "A binary counter of epochs, each restarting from the same seed and climbing a translated base-4 counter; C> 1 0 1, the only way to halt, never occurs outside the fixed restart seed, so the halt looks structurally excluded, observed through 32 epochs.",
-  "proof": "The decoded run has no random element: the halting configuration is excluded by the shape of the run, so a proof needs the shape as an invariant (a closed set or an induction on the decoded rules).",
-  "basis": "status claims 'C reads a 1 with a 0 next to it only at restarts' (2*10^9 macro steps), 'A binary counter of epochs' and 'Restart, descent and trail laws through 32 epochs'",
+  "model": "A round is proved safe (Coq) when its side conditions hold. They fail only when a counter reaches its maximum in a gap of almost exactly one size. All rounds to 9,000 pass. The near misses are not random: they form regular families that grow, so no probability is derived from them.",
+  "proof": "Not a question of shape alone: stacks of the same shape with other gap sizes halt. The steady part of every level is proved. Open is that no new level ever starts or fills with the one bad value, a statement about infinitely many explicit integers.",
+  "basis": "py/late_gaps.py, 27 December 2026 (data/late_gaps_9000.txt); Round.v, LevelLaw.v and Halt.v in busycoq/parametric",
   "confidence": "medium"
  },
  "claims": [
@@ -164,6 +164,12 @@
    "text": "In 2&middot;10<sup>9</sup> macro steps of the jump simulator (32 restarts) state C reads a 1 148,028,491 times. The next cell is a 1 148,028,206 times and blank tape 13 times. When a 0 follows, the next 1 is 4, 5 or 19 cells away (32 times each, always inside the restart seed, the same three tapes at every restart) or at least 10,409 cells away (176 times). So <code>C&gt;1 0 1</code>, the only way to halt, never occurs, nor any <code>C&gt;1 0^k 1</code> with k &lt; 4.",
    "where": "<code>py/packets.py nearmiss 2e9</code>",
    "hand": true
+  },
+  {
+   "level": "trusted",
+   "title": "9,000 rounds pass every check, and short counters meet nothing new after round 3,004",
+   "text": "The exact round map (each round is a theorem in Coq once its side conditions hold) runs through 9,000 rounds, and every side condition holds. A counter is in danger only when it reaches its maximum inside a gap of nearly one certain size. For counters of up to 284 digits, all sizes that turn up in these rounds have turned up by round 3,004. In odd gaps the distance to the halting size is always about 4<sup>n</sup> or more for n digits. In even gaps it can be small, but the small distances form regular families: they start at 2n + 15 and grow about 16-fold per step, as the proved law for steady levels says.",
+   "where": "<code>py/late_gaps.py</code>, <code>data/late_gaps_9000.txt</code>, <code>busycoq/parametric/LevelLaw.v</code>"
   },
   {
    "level": "open",
