@@ -879,8 +879,41 @@ What reading costs, measured with full rounds behind a fixed far end:
 So long walls are harmless, and the far stretch, which closes up into one wall, costs nothing. A gap costs at most about 2 to the
 size beyond it, and every cluster in between halves that cost against what is left. Only clusters ending in `3.3` work
 against this. `tau` writes none on a tape without a, d and F (all words of up to 6 such tokens tried), so it takes one of these
-three digits near the end of a cluster. **Open:** a bound on how often that happens. It would settle the race. A lower bound for the places
+three digits near the end of a cluster. The next section proves
+the costs, and bounds how often that happens. A lower bound for the places
 of the digits themselves is not proved either; only the upper one is.
+
+### The cost of reading, token by token, and the clusters that end in `3.3` (27 December 2026)
+
+Both are in the kernel, for every old tape of the usual tokens.
+
+**The cost** (`lean/Cost.lean`). The margin `X` is a lower bound for the carries that are left, in units fixed by a table. A token `t` turns it
+into `2^sl X - co`, where `sl` and `co` depend on `t` and on what stands before it (`sl`, `coT`; four classes). While `X` stays at least 4, the
+old tape is used up before the next overflow (`in_el`). At the end a small amount must be left for the `0101`'s behind the tape.
+
+- A wall `w w w ...` costs nothing, however long (`kp_wall`).
+- A gap costs one for each W after its first two (`kp_gap`).
+- The first W after a cluster doubles the margin, a `3.3` does so if a token other than W follows, and every digit does so too.
+- The other costs are constants, at most 25.
+
+`race_far` is the result for a whole tape: it begins with `a w f w w f` or `g f f`, as in all later rounds, and any `T` may follow. The margin
+starts at 15 or 13. If it lasts along `T`, the race is won. The table comes from an integer program over the 564 ways in which one pass can
+read; the kernel checks it (`tab_ok`).
+
+`py/read_cost.py margin` follows it along the first 120 tokens of rounds 1 to 16 of both starts. In rounds 9 to 16 it never falls below
+where it starts, and it ends between 3.1 and 7.4 times 2 to the number of doublings. The far words change little from round to round, and so does
+the margin on them (`far_margin`). In earlier rounds it fails for some words (start A rounds 2 and 5, start E rounds 4, 6 and 8; rounds 1 of
+A and 2 of E have another far end). The certificate of `lean/FarCert.lean` or that of `lean/ReadCert.lean` covers those that were tried.
+
+**Clusters ending in `3.3`** (`lean/Ends.lean`). `tau` writes the pair P W at most once for each a, d or F of the old tape (`ends_tau`), and never on
+a tape without them. So in the part of the next tape that `tau` writes, at most that many clusters end in `3.3` (`ends_few`). In 12 rounds
+of both starts (words cut to 60 tokens) there was at most one, with up to 6 of these digits in the tape before.
+
+**What is still open.** The race is now a condition on one word: the margin along `T` must last in every round. For that a gap must be shorter
+than the margin in front of it. `run_bound` bounds a gap by a constant times 2 to the size beyond it, and the margin grows by the same powers
+of 2 and once more for every cluster that does not end in `3.3`. So deep in the tape there is room, as long as the good clusters
+outnumber the bad ones. Bad ones are now bounded by the digits, but the good ones are not yet bounded from below: near the far end the gaps close
+and clusters merge.
 
 ### Each epoch start reads only a short window of the old tape (27 December 2026)
 
