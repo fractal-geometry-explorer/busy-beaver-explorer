@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "progress",
+ "title": "Three machines on one table: no halt in 5*10^36 steps, in Lean",
+ "text": "1RB1RD_1LC0LE_1RA0LB_1RB---_0LF0RC_0RA1LE, 1RB0LC_1RC0RF_1LA0LD_0LE0RA_0RB1LD_0LA--- and 1RB0RE_1LC0RA_1LA1LD_1LA---_0RF0LB_0LD1RE run the same rules from three different starts. Lean now proves that none of them halts in the first 5*10^36 steps; before, it had 10^12 steps for the first two. The proof checks every clean tape up to a width of 2^45 cells and counts the steps each one costs. All three stay open.",
+ "rests": "proved in Lean; the long run uses native_decide, the kernel alone gives 7*10^12 steps",
+ "machines": [
+  "1RB1RD_1LC0LE_1RA0LB_1RB---_0LF0RC_0RA1LE",
+  "1RB0LC_1RC0RF_1LA0LD_0LE0RA_0RB1LD_0LA---"
+ ]
+}

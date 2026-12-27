@@ -192,14 +192,14 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
 <div class="wrap">
 <header class="hero">
   <p class="crumb"><a href="../index.html">Busy Beaver Explorer</a> / holdouts / 1RB0LC_1RC0RF_1LA0LD_0LE0RA_0RB1LD_0LA--- / explained</p>
-  <span class="eyebrow">A 6-state Busy Beaver machine · Status as of 26 December 2026.</span>
+  <span class="eyebrow">A 6-state Busy Beaver machine · Status as of 27 December 2026.</span>
   <h1>Does this machine ever halt?</h1>
   <p class="machine-id">1RB0LC_1RC0RF_1LA0LD_0LE0RA_0RB1LD_0LA---</p>
   <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
   <div class="col"><p class="lede">Nobody knows, but the rule is known: the machine does what the well-studied table of <code>1RB0RE_1LC0RA_1LA1LD_1LA---_0RF0LB_0LD1RE</code> does from another start. Its tape is an alternating stretch with a few marks that cut it in halves and thirds, until it is one piece again.</p></div>
   <div class="facts">
-    <div class="fact"><span class="ev n">native_decide</span><b>10<sup>12</sup> steps</b><span class="small">No halt, proved in Lean; the deepest Lean bound in the ledger below.</span></div>
     <div class="fact"><span class="ev c">Computed</span><b>10<sup>57</sup> steps</b><span class="small">No halt before the tape is 2<sup>65</sup> cells wide (checked for every run of the table; step count estimated).</span></div>
+    <div class="fact"><span class="ev n">native_decide</span><b>5&middot;10<sup>36</sup> steps</b><span class="small">No halt, proved in Lean (compiled evaluation; the kernel alone gives 7&middot;10<sup>12</sup>).</span></div>
     <div class="fact"><span class="ev k">Kernel</span><b>3 machines</b><span class="small">share one table: they start it in the states A, B and C, and their runs never meet.</span></div>
     <div class="fact"><span class="ev c">Computed</span><b>1.09&middot;10<sup>22</sup> steps</b><span class="small">No halt in the run-length accelerator (proved cycle jumps, blocks of 2, a back symbol).</span></div>
     <div class="fact"><span class="ev c">Computed</span><b>3,558</b><span class="small">Width of the tape at its last extension before step 10<sup>9</sup>.</span></div>
@@ -348,7 +348,7 @@ step 998,967,199   R  1 (10)^890 1 (10)^888</pre>
 <section id="ledger">
   <span class="eyebrow">What is known</span>
   <h2>Every result, by what it rests on</h2>
-  <div class="col"><p>Status as of 26 December 2026. The same list as the <a href="proof-status.html">proof-status page</a>, built from the same file.</p></div>
+  <div class="col"><p>Status as of 27 December 2026. The same list as the <a href="proof-status.html">proof-status page</a>, built from the same file.</p></div>
   <div class="lfilter" role="group" aria-label="Filter by evidence level">
     <button type="button" data-f="all" aria-pressed="true">All</button>
     <button type="button" data-f="kernel" aria-pressed="false">Kernel</button>
@@ -359,6 +359,8 @@ step 998,967,199   R  1 (10)^890 1 (10)^888</pre>
   </div>
     <div class="litem" data-level="kernel"><div><span class="ev k">Kernel</span><div class="w"><code>m2_halts_iff</code>, <code>bb6-holdout/lean/BB6/Starts.lean</code></div></div><div><b>One table, another start</b><p>The machine halts from blank tape if and only if the table of <code>1RB0RE_1LC0RA_1LA1LD_1LA---_0RF0LB_0LD1RE</code> halts from blank tape started in state B. Where that table writes a 1 and turns, this machine leaves a 0 and puts the 1 back with two extra steps. Otherwise the two runs go step for step, in the mirror.</p></div></div>
     <div class="litem" data-level="kernel"><div><span class="ev k">Kernel</span><div class="w"><code>m2_halt_clean</code>, <code>bb6-holdout/lean/thm/OtherStarts.lean</code></div></div><div><b>What a halt needs</b><p>If the machine halts, its run first reaches a clean tape (one gap, one marker at the end) of width W &ge; 65,540, W &equiv; 2 (mod 6), with W/2 in a class that the partner's tree of cases leaves open at every depth, and halts from there.</p></div></div>
+    <div class="litem" data-level="native"><div><span class="ev n">native_decide</span><div class="w"><code>m2_no_halt_far</code>, <code>bb6-holdout/lean/thm/StartStepsFar.lean</code>; <code>m2_no_halt</code>, <code>bb6-holdout/lean/thm/StartSteps.lean</code></div></div><div><b>No halt in the first 5&middot;10<sup>36</sup> steps</b><p>From the clean tape of width 512 on, every clean tape below width 2<sup>45</sup> leads to a wider one, at most 1000 cells wider, without a halt. The check goes through residue classes of the width with the partner's rules and runs the few members of the classes that stay open one by one; it is proved correct for the machine. A clean tape of width W costs at least about 3W<sup>2</sup>/8 steps before the next one, so width 2<sup>45</sup> is not reached before step 5&middot;10<sup>36</sup>. Evaluated by compiled code (about half an hour); up to width 2<sup>36</sup>, 10<sup>29</sup> steps, in half a minute.</p></div></div>
+    <div class="litem" data-level="kernel"><div><span class="ev k">Kernel</span><div class="w"><code>m2_no_halt_kernel</code>, <code>bb6-holdout/lean/thm/StartSteps.lean</code></div></div><div><b>No halt in the first 7&middot;10<sup>12</sup> steps</b><p>The same check up to width 2<sup>18</sup>, with hops of at most 300 cells, evaluated by Lean's kernel alone.</p></div></div>
     <div class="litem" data-level="kernel"><div><span class="ev k">Kernel</span><div class="w"><code>starts_never_meet</code>, <code>bb6-holdout/lean/BB6/Starts.lean</code></div></div><div><b>Three runs that never meet</b><p>The runs of the table from blank tape in the states A, B and C (three open machines: <code>1RB0RE_1LC0RA_1LA1LD_1LA---_0RF0LB_0LD1RE</code>, <code>1RB0LC_1RC0RF_1LA0LD_0LE0RA_0RB1LD_0LA---</code> and <code>1RB1RD_1LC0LE_1RA0LB_1RB---_0LF0RC_0RA1LE</code>) have no configuration in common, not even shifted: the number of 1s plus a weight of the state is fixed mod 3 and differs.</p></div></div>
     <div class="litem" data-level="trusted"><div><span class="ev c">Computed</span><div class="w"><code>bb6-holdout/dfs/merged64.txt</code></div></div><div><b>No halt before width 2<sup>65</sup>, about 10<sup>57</sup> steps</b><p>The exhaustive check for the partner took every clean tape below width 2<sup>65</sup> to a wider one without a halt; it covers all runs of the table. The step count is an estimate from the measured growth, 0.0224 W<sup>3</sup>.</p></div></div>
     <div class="litem" data-level="trusted"><div><span class="ev c">Computed</span><div class="w"><code>bb6-holdout/blankrun/three.c</code>, <code>bb6-holdout/blankrun/cells.c</code></div></div><div><b>Its own run by the rule, to width 2<sup>38</sup></b><p>The mark rules, run from this machine's first clean tape, reach the clean tape of width 274,877,906,948 without a halt after 15,152,774,812 clean tapes and 77,075,018,636 rounds. In the first 10<sup>10</sup> steps every round start agrees with the plain machine.</p></div></div>
@@ -383,6 +385,7 @@ step 998,967,199   R  1 (10)^890 1 (10)^888</pre>
   <pre><code>. /etc/profile.d/lean.sh      # after scripts/setup-lean.sh
 holdouts/1RB0LC_1RC0RF_1LA0LD_0LE0RA_0RB1LD_0LA---/lean/check.sh
 bb6-holdout/lean/check_starts.sh      # the link to the partner table, about a minute
+bb6-holdout/lean/check_steps.sh --far      # no halt in 5*10^36 steps, about 40 minutes (without --far: 10^29 steps, 5 minutes)
 gcc -O2 -o triage tools/c/triage.c &amp;&amp; ./triage 1RB0LC_1RC0RF_1LA0LD_0LE0RA_0RB1LD_0LA--- 1000000000
 gcc -O2 -o tmrun tools/c/tmrun.c &amp;&amp; ./tmrun 1RB0LC_1RC0RF_1LA0LD_0LE0RA_0RB1LD_0LA--- 1000000000 records 100000 &gt; rec.txt &amp;&amp; python3 holdouts/1RB0LC_1RC0RF_1LA0LD_0LE0RA_0RB1LD_0LA---/py/shape.py rec.txt a=10 &amp;&amp; python3 holdouts/1RB0LC_1RC0RF_1LA0LD_0LE0RA_0RB1LD_0LA---/py/switches.py rec.txt a=10
 g++ -O2 -o rleaccel tools/c/rleaccel.cpp &amp;&amp; timeout 1800 ./rleaccel 1RB0LC_1RC0RF_1LA0LD_0LE0RA_0RB1LD_0LA--- 6 1000000000000000 run.ck 300    # 30 minutes</code></pre>

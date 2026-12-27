@@ -156,6 +156,14 @@ mark rules interactively.
   it covers all three. `blankrun/cells.c` compares the mark model with each machine cell by cell (10¹⁰ steps), `blankrun/three.c`
   follows the three runs in the model.
 
+- *A lower bound on the steps* (`lean/BB6/HopSteps.lean`, `lean/BB6/Sweep.lean`, `lean/thm/StartSteps.lean`,
+  `lean/thm/StartStepsFar.lean`; 27 December): from blank tape in each of the states A, B and C there is no halt in the first
+  7 · 10¹² steps (kernel only), 10²⁹ steps and 5 · 10³⁶ steps (`native_decide`, half a minute and 26 minutes). The other theorems here count
+  rounds and leave the number of steps open. The first gap of a round start with one marker bounces to the end marker, at least
+  6⌊(W − 6)/4⌋² steps (`clean_first_round`); `sweep`, the clean-tape explorer with the members of its open classes run
+  directly, checks that every clean tape of width in [512, 2⁴⁵) reaches a wider one at most J = 1000 cells wider; together that is
+  at least about 2¹³⁵/(8 J) steps to width 2⁴⁵ (`hop_chain`). The real run takes about 180 times as many.
+
 **Proved by certificates with independent checkers** (`cert/`): the exact end of the loop (40,991 classes; 83,699
 for starts in either phase), the short exit from the loop (358 classes), and the route tree to 36 and 40 digits.
 Every endgame, any-phase and exit leaf also checks through the Lean-verified symbolic model (`lean/CheckEndgame.lean`,
