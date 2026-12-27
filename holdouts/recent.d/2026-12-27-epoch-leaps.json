@@ -1,0 +1,14 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "evidence",
+ "title": "Four open machines: no halt in 10^140,359,000 steps",
+ "text": "The four open machines of one table run a counter that grows by ten for every three ones. Lean now proves this for whole epochs, and that 2^d epochs can be made in one leap. With 134 million epochs each, none of the four halts within the first 10^140,359,000 steps. They stay open.",
+ "rests": "Kernel-checked maps; the last evaluation is native_decide, which trusts the compiler.",
+ "machines": [
+  "1RB---_1RC1RE_1LD0LE_1RF0LC_0RD0RA_0RB1RD",
+  "1RB0LD_0RC1RA_1RD1RE_1LA0LE_0RA0RF_1RC---",
+  "1RB1RE_1LC0LE_1RD0LB_0RA1RC_0RC0RF_1RA---",
+  "1RB0RE_1LC0RA_0LD1LB_1LA1LE_0LB0LF_1LD---"
+ ]
+}

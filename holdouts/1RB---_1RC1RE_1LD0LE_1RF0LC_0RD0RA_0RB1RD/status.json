@@ -137,6 +137,20 @@
    "where": "<code>py/odds.py chain 60</code> (in holdouts/1RB---_1RC1RE_1LD0LE_1RF0LC_0RD0RA_0RB1RD)"
   },
   {
+   "level": "kernel",
+   "title": "The epoch map, and leaps over 2<sup>d</sup> epochs",
+   "text": "An epoch starts at a counter of x ones above a word P. Three more ones at the start give ten more at the end and the same new word, so 2<sup>d</sup> epochs can be made at once by splitting the counter. Proved for all sizes, together with a lower bound on the steps.",
+   "where": "<code>epoch_shift</code>, <code>iter_shift</code>, <code>leap_spec</code>, <code>trips_time</code>, <code>holdouts/1RB---_1RC1RE_1LD0LE_1RF0LC_0RD0RA_0RB1RD/lean/Epochs.lean</code>",
+   "added": true
+  },
+  {
+   "level": "native",
+   "title": "No halt in the first 10<sup>140,359,000</sup> steps",
+   "text": "2<sup>27</sup> epochs (134,217,728) from the first counter of 8 ones, by proved leaps, evaluated by compiled code.",
+   "where": "<code>long78977</code>, <code>holdouts/1RB---_1RC1RE_1LD0LE_1RF0LC_0RD0RA_0RB1RD/lean/EpochsRun.lean</code>",
+   "added": true
+  },
+  {
    "level": "open",
    "title": "Does it halt from blank tape?",
    "text": "It halts only if the orbit of the stack map phi reaches a stack that phi does not cover (kernel). A finite list of extra lemmas would not close it: the stacks above level 1 that the map can reach form an infinite set (1,214,567 different ones within 60 cells), and each small case leads to new shapes. Closing it needs a statement about every stack, for instance that no tape with the head in state C at its right end ever halts (checked for every excursion that reads at most 60 cells, in the README of 1RB1RE_1LC0LE_1RD0LB_0RA1RC_0RC0RF_1RA---).",
@@ -246,6 +260,6 @@
    }
   ]
  },
- "summary": "A counter n multiplied by about 10/3 per phase, whose residue mod 3 edits a word P of blocks on the tape; no halting word found (a Collatz-type word dynamics, open).",
+ "summary": "A counter n multiplied by about 10/3 per phase, whose residue mod 3 edits a word P of blocks on the tape; no halting word found (a Collatz-type word dynamics, open). Proved in Lean: no halt in the first 10<sup>140,359,000</sup> steps (compiled evaluation).",
  "decision": "open"
 }

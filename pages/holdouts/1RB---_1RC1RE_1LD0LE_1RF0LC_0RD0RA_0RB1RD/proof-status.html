@@ -140,6 +140,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p><code>phi_time</code>: the first move of each step of phi alone (a trip, a rebuild or the start of a carry) takes at least m steps when level 1 has m units; <code>halt_time</code> adds these up along the orbit into a lower bound on the halting time. For 1RB0RE_1LC0RA_0LD1LB_1LA1LE_0LB0LF_1LD--- this gives more than 2<sup>81352</sup> steps (kernel) and 2<sup>1221241</sup> (compiled evaluation).</p>
         <p class="where"><code>phi_time</code>, <code>halt_time</code>, <code>halt_time145615_kernel</code>, <code>lean/StackTime.lean</code>; <code>halt_time145615_native</code>, <code>lean/StackTimeNative.lean</code></p>
       </div>
+      <div class="card">
+        <h3>The epoch map, and leaps over 2<sup>d</sup> epochs</h3>
+        <p>An epoch starts at a counter of x ones above a word P. Three more ones at the start give ten more at the end and the same new word, so 2<sup>d</sup> epochs can be made at once by splitting the counter. Proved for all sizes, together with a lower bound on the steps.</p>
+        <p class="where"><code>epoch_shift</code>, <code>iter_shift</code>, <code>leap_spec</code>, <code>trips_time</code>, <code>holdouts/1RB---_1RC1RE_1LD0LE_1RF0LC_0RD0RA_0RB1RD/lean/Epochs.lean</code></p>
+      </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
     <div class="cards">
@@ -147,6 +152,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>No halt in the first 10<sup>7</sup> steps</h3>
         <p>The same run, evaluated by compiled code.</p>
         <p class="where"><code>blank_runs_native</code>, <code>lean/Blank.lean</code></p>
+      </div>
+      <div class="card">
+        <h3>No halt in the first 10<sup>140,359,000</sup> steps</h3>
+        <p>2<sup>27</sup> epochs (134,217,728) from the first counter of 8 ones, by proved leaps, evaluated by compiled code.</p>
+        <p class="where"><code>long78977</code>, <code>holdouts/1RB---_1RC1RE_1LD0LE_1RF0LC_0RD0RA_0RB1RD/lean/EpochsRun.lean</code></p>
       </div>
     </div>
     <h3><span class="tag t-comp">trusted</span> Computed, not proved</h3>
