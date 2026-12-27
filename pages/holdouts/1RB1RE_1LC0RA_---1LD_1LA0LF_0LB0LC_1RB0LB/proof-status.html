@@ -238,6 +238,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>One full round from each of the 67 real endings in front of every list of 4 small bulk pieces (26,171,875 rounds): no halt, and the only bad pieces left are (2, 1), (8, 1) and pieces (a, 4), at most 4 on one tape, all within 14 pieces of the right end. Exhaustively on the bulk abstraction, two bad pieces of this family give at most two after a round, only of the family, and pieces (a, 4) die in one round: the bad pieces never multiply in the bulk.</p>
         <p class="where"><code>c/turnleave.c</code>, <code>py/defects.py</code> in <code>holdouts/1RB1RE_1LC0RA_---1LD_1LA0LF_0LB0LC_1RB0LB/</code></p>
       </div>
+      <div class="card">
+        <h3>A closed set of endings with their last pieces</h3>
+        <p>The endings alone are not closed (one round from the 67 real endings with arbitrary small pieces in front makes 55 new ones, among them E 7 4). Carrying the last 2 or 3 pieces with the ending, and grouping large pieces, the successor search from the states of the run closes within 7 to 12 rounds for 6 to 400 random fillers: no halt, and no ending in state E with a = 3 or 7. A few states of the closed set have an (8, 1)-type piece in plain reach of an E ending with a = 3 mod 4; none halted.</p>
+        <p class="where"><code>c/endclose.c</code>, <code>py/endclose.py</code> in <code>holdouts/1RB1RE_1LC0RA_---1LD_1LA0LF_0LB0LC_1RB0LB/</code></p>
+      </div>
     </div>
     <h3><span class="tag t-open">open</span> Open</h3>
     <div class="cards">

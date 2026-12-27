@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "progress",
+ "title": "A closed set of endings, with their last pieces, for a pair-list machine",
+ "text": "For 1RB1RE_1LC0RA_---1LD_1LA0LF_0LB0LC_1RB0LB the endings at the right end are not closed on their own, but together with the last 2 or 3 pieces they close after a few rounds in tests with random fillers, with no halt and no dangerous small ending; making this exhaustive is the next step toward a proof.",
+ "rests": "heuristic tests (C and Python)",
+ "machines": [
+  "1RB1RE_1LC0RA_---1LD_1LA0LF_0LB0LC_1RB0LB"
+ ]
+}
