@@ -83,7 +83,7 @@ bool good(const V& s) {
 struct Au {
   unordered_map<long, vector<int>> bw;
   vector<vector<pair<int, int>>> in;
-  map<int, vector<int>> any;
+  vector<int> top[4];  // nodes where the zone ends when n = c mod 4
 } A;
 int NN = 0;
 void load(const char* f) {
@@ -96,18 +96,16 @@ void load(const char* f) {
       NN = max(NN, max(a, d) + 1);
       if ((int)A.in.size() < NN) A.in.resize(NN + NN / 2);
       A.in[d].push_back({b, a});
-      A.any[b].push_back(a);
-    } else
-      i >> a;
+    } else {
+      i >> a >> b;
+      A.top[b].push_back(a);
+    }
   }
-  for (auto& x : A.any) {
-    sort(x.second.begin(), x.second.end());
-    x.second.erase(unique(x.second.begin(), x.second.end()), x.second.end());
-  }
+  for (int c = 0; c < 4; c++) A.top[c].push_back(1 + c);
 }
 // cost of the part left of the longest readable suffix
-double brk(const V& s, int& suf) {
-  vector<int> cur{1}, nx;
+double brk(const V& s, int ctl, int& suf) {
+  vector<int> cur = A.top[ctl], nx;
   static vector<int> mk;
   static int stamp = 0;
   mk.resize(A.in.size(), 0);
@@ -207,7 +205,7 @@ int main(int c, char** v) {
   }
   for (auto& w : H) {
     int sf = 0;
-    if (c > 6) brk(w, sf);
+    if (c > 6) brk(w, r % 4, sf);
     printf("r%d", r);
     for (int i = 0; i < (int)w.size(); i++) printf("%s%d", i == (int)w.size() - sf ? " | " : " ", w[i]);
     puts("");

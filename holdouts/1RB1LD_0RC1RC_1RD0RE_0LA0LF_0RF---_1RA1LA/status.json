@@ -14,18 +14,18 @@
  "verdict": [
   "<b>The question is open.</b> The machine's two bulk phases are proved in Lean for every length (<code>growth_phase</code>, <code>stall_phase</code> in <code>lean/Phase.lean</code>): they cannot halt. What is left is the short zone at the left end of the tape, which the head rewrites in every round; it is the only place a halt could happen.",
   "The rule for a whole round is now computed directly (27 December): the next zone depends only on the zone and on the length modulo 8. Followed this way, the real run makes 3,082,551 rounds without a halt, about 10<sup>1,085,600</sup> steps. The rule is checked against direct simulation, not proved.",
-  "The zone keeps coming back to a few short shapes, so it behaves like a random walk that starts again and again. Some zones do make the machine halt; the simplest, an empty zone with a length 1 mod 4, is proved in Lean (<code>pure_halts</code>). Whether the run can ever reach one is not known. A round only rewrites the right end of the zone, like a stack, so all reachable zones can be followed at once: no halt is possible before some round reads more than 125 cells of the zone (by program, not proved in Lean)."
+  "The zone keeps coming back to a few short shapes, so it behaves like a random walk that starts again and again. Some zones do make the machine halt; the simplest, an empty zone with a length 1 mod 4, is proved in Lean (<code>pure_halts</code>). Whether the run can ever reach one is not known. A round only rewrites the right end of the zone, like a stack, so all reachable zones can be followed at once: no halt is possible before some round reads more than 220 cells of the zone (by program, not proved in Lean)."
  ],
  "halting_odds": {
   "asof": "27 December 2026",
   "log10_p_ever": null,
-  "p_ever": "about 1 if a halting zone can be reached and the length modulo 8 behaves like a fair die; 0 if none can be reached; which of the two holds is not known",
+  "p_ever": "about 1 if a halting zone can be reached and the new bit of the length in each round behaves like a fair coin; 0 if none can be reached; which of the two holds is not known",
   "p_hunt": "small",
   "outlook": "unknown",
   "route": "decode",
   "target": "unknown",
-  "model": "Each round maps (zone, length mod 8) to the next zone. With the remainder drawn at random the zone returns to a few short shapes again and again, and zones with k blocks other than 11 get about five times rarer for each extra block (one round in a million has 13). No halt in 23,303,853 random rounds, so the chance of a halt is below about 1.3*10^-7 per round (95%).",
-  "proof": "Rules on 4 or 5 neighbouring blocks, as learned from sampled zones, allow zones that halt. A round that starts with an empty zone halts for every length 1 mod 4 (proved). A proof needs a property of the whole zone. Followed as a stack, no reachable zone halts as long as no round reads more than 125 cells of it, but the strings read keep getting more varied, so this does not close. A rule about the last 122 cells of the zone cannot be enough: the machine builds such endings, and they halt behind other left parts.",
+  "model": "Each round maps (zone, length mod 8) to the next zone and fixes the next length mod 4; one bit is new in every round. With that bit drawn at random the zone returns to a few short shapes again and again, and zones with k blocks other than 11 get about two times rarer for each extra block (two rounds in a thousand have 13 or more). No halt in 12,111,786 random rounds, so the chance of a halt is below about 2.5*10^-7 per round (95%).",
+  "proof": "Rules on 4 or 5 neighbouring blocks, as learned from sampled zones, allow zones that halt. A round that starts with an empty zone halts for every length 1 mod 4 (proved). A proof needs a property of the whole zone. Followed as a stack, no reachable zone halts as long as no round reads more than 220 cells of it, but the list of cases keeps growing with the limit, so this does not close. A rule about the last 122 cells of the zone cannot be enough: the machine builds such endings, and they halt behind other left parts.",
   "basis": "c/round_map.cpp (real run and random rounds), c/zone_search.cpp (aimed search), c/local_rule.cpp (local rules), README 'Whole rounds in one step', c/zone_stack.cpp (all reachable zones, README 'The zone is a stack'), c/halting_zones.cpp (halting zones compared with reachable ones)",
   "confidence": "low"
  },
@@ -152,8 +152,8 @@
   },
   {
    "level": "heuristic",
-   "title": "The zone returns to short shapes; no halt in 23 million random rounds",
-   "text": "With n mod 8 drawn at random every round, three walks of 7.8 million rounds each (23,303,853 in all) met no halt. In 62% of the rounds the zone has at most three blocks other than <code>11</code>; each extra block makes a zone about four to five times rarer. A search over the zones that can really be reached, taking the richest first (up to 33 such blocks), met no halt either in about 1.5 million rounds.",
+   "title": "The zone returns to short shapes; no halt in 12 million random rounds",
+   "text": "A round fixes the next length modulo 4. With the rest of the length drawn at random every round, three walks of about 4 million rounds each (12,111,786 in all) met no halt. In 47% of the rounds the zone has at most three blocks other than <code>11</code>; each extra block makes a zone about two times rarer, and the most seen is 24. (An earlier version drew the length modulo 8 freely and called varied zones much rarer than they are.) A search that takes the richest zones first, with all 8 remainders allowed (up to 33 such blocks), met no halt either in about 1.5 million rounds.",
    "where": "<code>c/round_map.cpp</code> (<code>rand</code>), <code>c/zone_search.cpp</code>"
   },
   {
@@ -164,15 +164,15 @@
   },
   {
    "level": "heuristic",
-   "title": "No halt before a round reads more than 125 cells of the zone",
-   "text": "A round takes some blocks off the right end of the zone and puts others on; it does not read further left. So the zone is a stack, and all zones reachable from blank tape, for every sequence of remainders modulo 8, can be followed at once. With at most 125 cells read per round the search ends after 6,752,477 rounds (1,178,126 nodes) and none of them halts. It takes for granted that a longer body acts like the short one simulated; bodies 40 units longer gave the same result for 60 cells. Zones that need a longer read are not covered, so the question stays open.",
-   "where": "<code>c/zone_stack.cpp</code> (<code>./zone_stack 125 1720</code>, 22 minutes on 4 cores)"
+   "title": "No halt before a round reads more than 220 cells of the zone",
+   "text": "A round takes some blocks off the right end of the zone and puts others on; it does not read further left. So the zone is a stack, and all zones reachable from blank tape can be followed at once. A round also fixes the next length modulo 4, so only one bit of the length modulo 8 is new each time. With at most 220 cells read per round the search ends after 1,549,337 rounds (1,027,516 nodes) and none of them halts. 2,996 of the first 3,000 zones of the real run are in the list; the other 4 need a longer read. A further search that puts risky endings first, with reads up to about 310 cells, met no halt either in 6.7 million simulated rounds, but it is not complete. It is taken for granted that a longer body acts like the short one simulated. Zones that need a longer read are not covered, so the question stays open.",
+   "where": "<code>c/zone_stack.cpp</code> (<code>./zone_stack 220 1700</code>, 11 minutes on 4 cores)"
   },
   {
    "level": "heuristic",
    "title": "Halting zones come close to what the machine can build",
-   "text": "A random walk among zones that halt in the next round collected 146,064 of them; the shortest has 68 cells. None is known to be reachable, but some are close: for one with 27 blocks the machine can build the last 25, and 24 others lack only a longer run of <code>11</code> blocks. A second complete search, which counts such blocks as short and so allows reads up to about 260 cells, met no halt in 3,500,765 rounds (25 rounds were given up at size limits). The machine can build endings of up to 122 cells that halt behind other left parts, so no rule about the last 122 cells alone can prove that it never halts.",
-   "where": "<code>c/halting_zones.cpp</code>, <code>c/zone_stack.cpp</code> (<code>./zone_stack 55 1700 4 out 1 4 6</code>); README, &ldquo;Halting zones against reachable zones&rdquo;"
+   "text": "A random walk among zones that halt in the next round collected 146,064 of them; the shortest has 68 cells. None is known to be reachable, but some are close: 3 lack only a longer run of <code>11</code> blocks in front of an ending the machine builds, and 156 lack one other block. The machine can build an ending of 122 cells that halts behind another left part, so no rule about the last 122 cells alone can prove that it never halts.",
+   "where": "<code>c/halting_zones.cpp</code>, <code>c/zone_stack.cpp</code>; README, &ldquo;Halting zones against reachable zones&rdquo;"
   },
   {
    "level": "open",
