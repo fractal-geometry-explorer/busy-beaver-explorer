@@ -19,6 +19,10 @@ counter itself (a chain of base-4 units that gains new top digits) is described 
 lie right of the head cell, that is, the head has come back to the last block `1^10` of the tape. The counter does
 send it there at a top-level overflow (the last one at step 193,765,310; the next at about 1.37·10^15 by
 `py/units.py`, below), so this settles the run between overflows; the overflows themselves are still open.
+**Counter epochs (27 December 2026, Lean):** the same holds for every counter, the inner ones included. From any
+round start of the counter's shape (B on a 0 with 20 or more 0s on its left, then odd blocks with single 0s and a
+last block of even length at least 4), the machine can halt only after the head has come to the last block or to a
+blank stretch on its left (`epoch_needs_end`).
 
 ## What it does
 
@@ -174,3 +178,28 @@ compared with the records; the counts must stay at or above the symbolic thresho
 - **The step bound before this.** The exact bound was 2.48·10^15 from the 6-cell macro run. The engine's
   reach of 1.372·10^15 is below it. The jumps themselves are checked against direct simulation only up to
   1.8·10^11 steps; past that, exactness rests on the symbolic runs and the checks before each jump.
+
+## Counter epochs (27 December 2026)
+
+The odd-run automata assume the right end `1^10` of the first counter. `py/epochs.py` writes `lean/Epochs.lean`
+with automata that fit every counter: on the left a run of 16 or more 0s counts as blank, so what lies beyond a
+blank stretch does not matter (3,175 states), and on the right any last block of an even length of 4 or more is
+allowed (1,317 states). Exits are a left state not of the form, a run of 15 or more 0s among the three runs
+nearest the head on the left, or the head near the last block. Lean computes the set from the configuration after
+2·10^8 steps (74,972 abstract configurations, 7,253 of them exits, none failing) and checks it is closed and
+halt-free except at exits.
+
+`lean/EpochsProof.lean` proves (compiled evaluation for the five tables, the kernel for the rest):
+
+- `epoch_exit`: from any configuration in the set, a halt comes only after an exit.
+- `round_start_mem`: every round start `0^z u  B> 0 1^b1 0 1^b2 0 ... 0 1^e` with z ≥ 20, all b odd and e even,
+  e ≥ 4, is in the set or already a right exit. A small automaton `shapeAuto` recognizes the shape, and the
+  product with the right automaton (`pairs`) is checked closed.
+- `epoch_needs_end`: so from such a round start the machine can halt only after the head reaches a left exit (a
+  blank stretch) or has at most two blocks of 1s on its right.
+
+The first counter starts from blank tape (`halts_needs_exit`). The inner counters that `py/units.py drun` finds
+after the first top-level overflow start in front of blank stretches of 2,464 cells and more, with round starts of
+this shape (checked on 6,019 sampled configurations of an inner epoch: all in the set, no exits). What is left is
+the events between epochs: the overflows, the crush of the 21-unit chain and the erasing of blocks into blank
+stretches. Check: `lean/check.sh` (5 minutes) or `tools/lean/check_native.sh` with `TM/DfaPairExit` (26 s).
