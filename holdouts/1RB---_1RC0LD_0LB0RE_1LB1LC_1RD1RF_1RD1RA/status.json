@@ -74,6 +74,12 @@
    "where": "<code>main_loop</code>, <code>main_loops</code>, <code>cycle</code>, <code>lean/MainLoop.lean</code>"
   },
   {
+   "level": "kernel",
+   "title": "One pass, proved",
+   "text": "Lean proves the rounds of a pass (eat, close, convert with an even or odd block of words 110, unwind) for any tape around them, and the closed form of one pass from a left-end tape <code>B&gt;0 (10)^x 0 10 (110)^y R</code> for every long head: x = 2n+2 with n &ge; 6, and x = 2n+1 with n &ge; 7 for both parities of y+n, all three endings, every tape <i>R</i> beyond. The counts are those of <code>c/pass/pass_model.py</code>. Short heads, the heads <code>(10)^2 (110)^m (10)^x</code>, the tail as first block and the nested passes of the transitions are not covered.",
+   "where": "<code>lean/Rounds.lean</code>, <code>lean/PassForm.lean</code> (<code>pass_even</code>, <code>pass_oddE</code>, <code>pass_oddO</code>)"
+  },
+  {
    "level": "trusted",
    "title": "Growing phases",
    "text": "Loops start at (x, y, z, c) = (10, 1, 80, 18) at step 256,267, (10, 1, 319, 71) at step 8,230,627, and (10, 1, 1232, 274) at step 501,539,030: z and c grow by a factor near 3.9 per phase. A loop runs until z is used up (about z/2 cycles); then a transition phase, in which the tape holds long blocks of 1s, builds the next loop.",
