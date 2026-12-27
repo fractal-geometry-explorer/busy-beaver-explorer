@@ -208,17 +208,7 @@ Tape samples (periodic notation, `w^k` is the word w repeated k times; `X>b` is 
 
 ## Status
 
-Open. Proved in Lean: the halting configurations, no halt in 10^7 steps (`lean/Blank.lean`), one double cycle of the
-growth phase (`lean/Rules.lean`). Observed (not proved): the phase structure. Not understood: the irregular region
-between phases and how it makes the next run of ones, so there is no macro map yet.
-
-### Next steps
-
-- Decode what happens when the pumped run X reaches 0, as rewriting rules on a window of the run list (the
-  list is too long and irregular for whole-tape shapes), then build a run-list simulator with local rules.
-- Restate `eat` in a normal form (`rep_rotate`) and iterate it, as for the other machines of this batch.
-- Study the irregular region between phases: record it at each phase start and look for a rewriting system (it
-  resembles the digit lists of 1RB1RF_1LC1LF_---1LD_1LE0RA_1RE1LB_1RD0LD).
+Open. Lean, kernel: the halting configurations, where a halt can come from, the growth phase. Lean, compiled evaluation: no halt in the first 10^9 steps. The same table started in another state (`1RB1RA_1LC0RD_1LD1LB_1LE0LF_0RA---_0LB1RE`, mirrored) is covered by ten rules proved in Lean for every tape, with a halt exactly when the head coming back to the left meets `1000` (see *Ten rules cover the whole run*). Trusted: no halt in 9.6·10^14 steps of an exact simulator built on those rules, 7.22·10^13 steps of plain simulation. Missing: a proof that the block pattern a halt seems to need never forms.
 
 ## Deciders tried (F11, 13 November 2026)
 

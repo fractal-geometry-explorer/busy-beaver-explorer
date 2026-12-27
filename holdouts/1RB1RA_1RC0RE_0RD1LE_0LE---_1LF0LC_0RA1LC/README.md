@@ -27,8 +27,7 @@ Interior run lengths are 2^k - 1 in 259,121 of 260,035 samples (heuristic). Equa
 
 ## Status
 
-Open. Kernel: halting configurations, no halt in 10^4 steps (10^7 native), the five crossing rules. Halting needs D
-to read a 1 (D is entered from C0 at a run boundary). CTL (K = 2..5) and NGramCPS (widths 2-8, -H, -U) fail.
+Open, parked as Collatz-like (25 December 2026). Lean, kernel: halting configurations, the crossing rules, 25 trips over run lists of any length (`lean/Trips.lean`), the re-cut lemma, and that a halt needs `2 2` in the word of run lengths at some earlier time (`lean/HaltNeeds22.lean`). Lean, compiled evaluation: **no halt in the first 10^13 steps** (blocks of 12 cells with a checked table). DeepMind's kernel-checked stack reduction gives that the machine halts iff B meets `0 0 1` (see *Stack model*). Measured: no `2 2` in 300 million trips. Words of the shape the run uses can halt when the distances between fronts are tuned (a train of six fronts halts after 18,315,244,834 steps), so a proof needs a law for those distances in the run from blank tape.
 
 ## Decode (14 December 2026)
 

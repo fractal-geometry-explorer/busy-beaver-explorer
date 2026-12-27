@@ -13,7 +13,7 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 5 December 2026.",
+ "asof": "Status as of 27 December 2026.",
  "verdict": [
   "<b>The question is open, but reduced to arithmetic.</b> Lean proves (kernel) that the machine halts from blank tape exactly when an explicit map on lists of numbers reaches <code>none</code>: when a carry wave arrives at the left end of the tape with the value 1, i.e. when the value carried onto the leftmost digit is of the form 2<sup>t</sup>&minus;1. The digits can be settled one by one for all time, which gives no halt in the first 10<sup>60</sup> steps (Lean, <code>native_decide</code>); heuristically the chance of a later halt is about 10<sup>&minus;30</sup>. <b>Same question as</b> 1RB0LD_1LC1RD_0LE1LA_0RB1RD_---0LF_1RA1LF (group G05): Lean proves (kernel) that it halts iff this map reaches none."
  ],

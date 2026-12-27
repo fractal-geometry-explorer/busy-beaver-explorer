@@ -10,9 +10,9 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 7 December 2026.",
+ "asof": "Status as of 27 December 2026.",
  "verdict": [
-  "<b>The question is open.</b> The machine is a sweep counter: each sweep adds a 1 to the youngest block and moves a one or two 1s between older blocks at a place fixed by the binary digits of the sweep number. Lean proves ten whole-sweep rules for every block length (the generic parity patterns), and that the run from blank tape reaches such a sweep; the C simulator finds no halt in the first 1.03&middot;10<sup>11</sup> steps (226,517 sweeps)."
+  "<b>The question is open.</b> The machine is a sweep counter: each sweep adds a 1 to the youngest block and moves one or two 1s between older blocks at a place set by the binary digits of the sweep number. Lean proves ten whole-sweep rules for every block length, that this machine and <code>1RB---_0RC0RF_0RD0RA_1RE0LB_1LF0LE_1RC0LE</code> halt together, and that the growing side only sends a fixed signal of 4 crossings per period, so the whole question lies in the other side. There the crossings of every gap become periodic with periods that double with depth (measured to about 310 cells), so a halt can only come from the far end, which has not settled. Tests support the conjecture that a tape whose gaps between 1s are all 2 or 3 never halts (no halt among all such words tried); that conjecture would settle both machines. No halt in the first 1.03&middot;10<sup>11</sup> steps (C), and in 10<sup>11</sup> steps of the irregular side alone (about 3&middot;10<sup>15</sup> steps of the full run, estimated)."
  ],
  "halting_odds": {
   "asof": "8 December 2026",

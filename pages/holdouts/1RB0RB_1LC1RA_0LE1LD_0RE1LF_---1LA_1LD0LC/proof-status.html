@@ -83,12 +83,12 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB0RB_1LC1RA_0LE1LD_0RE1LF_---1LA_1LD0LC</p>
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.</p>
-    <p class="asof">Status as of 5 December 2026.</p>
+    <p class="asof">Status as of 27 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
-      <p><b>The question is open.</b> Lean proves the left-going pass and its endings by block length mod 3, including the halting one (a leftmost block of length 3n+3), and the counter configuration at step 235,323. Started on the same tape with a short counter (6 to 10 pairs instead of 333) the machine <b>halts</b> (Lean, <code>native_decide</code>, for 6, 7, 8 and 10), so the route to a halt through the left end is live. The macro simulator finds no halt from blank tape in 10<sup>16</sup> steps.</p>
+      <p><b>The question is open.</b> Every excursion of the head sends a pass to the left that rewrites the 1s three at a time and stops at the first block whose length is 0 or 1 mod 3. The deepest passes creep towards the left end like a counter. Lean proves the pass and all its endings, that a halt can only come on untouched tape at the left end (a pass ending on the leftmost block while its length is a multiple of 3), and no halt in the first 10<sup>16</sup> steps (compiled evaluation). The same tape with a short counter (6 to 10 pairs instead of 333) halts (Lean), so this road to a halt is real. The run is a sequence of stages, each ending at the left end in a halt or in a new, longer stage; 41 of 293 short stages halted. If long stages behave alike, the machine halts with probability near 1, the present stage ending after roughly 10<sup>49</sup> steps with a chance of about 1/8 of a halt (estimate, not proved).</p>
     </div>
   </section>
   <section aria-labelledby="h-else">

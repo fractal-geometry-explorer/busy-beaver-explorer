@@ -10,9 +10,9 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 7 December 2026.",
+ "asof": "Status as of 27 December 2026.",
  "verdict": [
-  "<b>The question is open.</b> Each sweep of the head lengthens a block of the background 1010&hellip; at the left end by one cell; behind it, a slowly growing region of defects is rearranged a cell at a time, and nobody has found the rule it follows."
+  "<b>The question is open.</b> Each sweep lengthens a block of the background 1010&hellip; at the left end by one cell; behind it a slowly growing region of defects is rearranged one cell at a time. Lean proves that this machine and <code>1RB0RA_1LC0RA_0LF0LD_1LE---_0LC0LB_1LA0RE</code> halt together, and that the growing side only sends a fixed periodic signal, so the question lies in the region of defects. There the crossings of every gap become periodic with periods that double with depth (a binary counter seen from a fixed place), so a halt can only come from the far end, which has not settled. Tests support the conjecture that a tape whose gaps between 1s are all 2 or 3 never halts, which would settle both machines; nobody has found a rule for the defects."
  ],
  "halting_odds": {
   "asof": "8 December 2026",
@@ -261,6 +261,6 @@
    }
   ]
  },
- "summary": "A bouncer whose first block grows by one cell per sweep; behind it a region of defects in the 1010... background, moved one cell at a time by a zig-zagging head, grows about logarithmically and looks irregular. Accelerated run: no halt in 5.18e13 steps.",
+ "summary": "A bouncer whose first block grows by one cell per sweep; behind it a region of defects in the 1010... background, rearranged a cell at a time, whose crossings become periodic with periods doubling with depth. Same halting question as 1RB0RA_1LC0RA_0LF0LD_1LE---_0LC0LB_1LA0RE (Lean). Accelerated run: no halt in 5.18e13 steps.",
  "decision": "open"
 }
