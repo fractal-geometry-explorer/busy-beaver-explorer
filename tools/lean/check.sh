@@ -104,6 +104,9 @@ build "$HERE" TM/Tiling.lean
 # TM.GapQueue (maps that read low digits and write one digit at the top, run with a queue) is imported directly too.
 echo "== tools/lean/TM/GapQueue.lean"
 build "$HERE" TM/GapQueue.lean
+# TM.GapQueueLong (the same for maps that now and then read very many digits) is imported directly too.
+echo "== tools/lean/TM/GapQueueLong.lean"
+build "$HERE" TM/GapQueueLong.lean
 # TM.Untouched (machines that can only halt on untouched tape) is imported directly too.
 echo "== tools/lean/TM/Untouched.lean"
 build "$HERE" TM/Untouched.lean
