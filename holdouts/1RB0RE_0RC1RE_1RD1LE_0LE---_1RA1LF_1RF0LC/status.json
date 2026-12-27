@@ -101,6 +101,12 @@
    "where": "<code>visit_annihilate</code>, <code>turn_annihilate</code>, <code>lean/Macro.lean</code>"
   },
   {
+   "level": "kernel",
+   "title": "Every visit, and no halt while the word map is defined",
+   "text": "Lean proves the whole rule table of the visit for every list of walls and gaps: walls and <code>000</code> pairs passed on the way out, a turn at a wall <code>1</code>, an annihilation or the overflow, and the way back in normal mode or in D-mode (a pair switches the mode, the overflow returns in D-mode, a D-mode return adds a new lowest wall). The result is a map on wall words; the machine never halts if this map can be applied for ever from the word reached at step 38. The map is undefined only where a halt can start (a pair returned in normal mode with a gap of 1 in front, or three walls <code>00</code> with no gaps). Checked against the machine on 13,920 random words and for 200,000 visits from blank tape.",
+   "where": "<code>wstep_sound</code>, <code>never_halts_of_wIter</code>, <code>lean/Visit.lean</code>; <code>py/word_twin.py</code>"
+  },
+  {
    "level": "trusted",
    "title": "The whole word model is exact to 3&middot;10<sup>8</sup> steps",
    "text": "The visit rules, with three more for the rare events (a <code>000</code> pair <code>a [0] 0 [0] b</code> becomes <code>(a-1) [1] 2 [0] b</code> and switches the return to D-mode, or vanishes into <code>a+b</code> when met in D-mode; overflow at the right end appends <code>[1] 1</code>; a D-mode return adds a new lowest digit, <code>a0 &rarr; 0 [0] (a0+1)</code>) and the step counts (<code>6S+16</code>, <code>+19</code>, <code>+3</code>, <code>+7</code>), reproduce the direct simulation at every one of the 23,920 visits up to 3&middot;10<sup>8</sup> steps: same word, same step. The rare rules are checked on the events that occur there (31, 1 and 49 of them), not proved for all gaps.",
