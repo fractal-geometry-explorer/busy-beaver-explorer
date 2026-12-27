@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "run",
+ "title": "No halt until the tape is 10^13,165 cells long, and a halt looks very unlikely",
+ "text": "The tape of this machine is a short list of blocks with huge counts. A faster exact program follows it until the tape is about 10^13,165 cells long (before: 10^649), without a halt. The halting tapes we know need several small blocks side by side. With counts of two digits two small neighbours do occur; with three digits or more they never did, in more than 10 million passes. So the machine very probably never halts. We also found that some small tapes of the same shape lock into a loop that grows for ever. All of this is measured, not proved.",
+ "rests": "computed runs",
+ "machines": [
+  "1RB---_1RC0LD_0LB0RE_1LB1LC_1RD1RF_1RD1RA"
+ ]
+}
