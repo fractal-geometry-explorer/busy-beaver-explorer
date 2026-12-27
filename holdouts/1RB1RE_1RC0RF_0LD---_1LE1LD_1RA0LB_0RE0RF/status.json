@@ -110,20 +110,20 @@
   {
    "level": "kernel",
    "title": "In step with a machine of another table until one of three events",
-   "text": "This machine and 1RB0LE_0RC1RA_1RD0RF_0LE1LD_1RA1LC_---0RE have different tables. Their runs from blank tape come, for ever, to positions where the two tapes are the same except for one extra cell next to one of the heads (11 kinds of position, 50 with two more cells on each side), whatever stands farther out, unless the cells next to the heads show one of three events. At the first event one machine halts, at the second the other, after the third they can part. So either neither machine halts, or one of the events comes up first. No hypothesis; axioms <code>propext</code>, <code>Classical.choice</code> and <code>Quot.sound</code>. In terms of table H alone: neither machine halts if every 0 that its state C reads starts <code>000</code> or <code>0110</code> (<code>neither_halts</code>). This is not a proof that the two halt together, and the question of each stays open. Trusted computation: no event in the first 11,000,000 moves of the proved engine of table H (a tape of 2<sup>874</sup> cells).",
+   "text": "This machine and 1RB0LE_0RC1RA_1RD0RF_0LE1LD_1RA1LC_---0RE have different tables. Their runs from blank tape come, for ever, to positions where the two tapes are the same except for one extra cell next to one of the heads (11 kinds of position, 50 with two more cells on each side), whatever stands farther out, unless the cells next to the heads show one of three events. At the first event one machine halts, at the second the other, after the third they can part. So either neither machine halts, or one of the events comes up first. No hypothesis; axioms <code>propext</code>, <code>Classical.choice</code> and <code>Quot.sound</code>. In terms of table H alone: neither machine halts if every 0 that its state C reads starts <code>000</code> or <code>0110</code> (<code>neither_halts</code>). This is not a proof that the two halt together, and the question of each stays open. Trusted computation: the third event does come up, after 74,886,931 rules of the faster proved engine of table H, at a tape of about 2<sup>1400</sup> cells, so from there the two can part.",
    "where": "<code>StepPairs.PairJ.in_step</code>, <code>holdouts/1RB1LD_1RC0LA_0RD1RB_1RE0RF_0LA1LE_---0RA/lean/StepPairs.lean</code>"
   },
   {
    "level": "kernel",
    "title": "No halt in the first 2<sup>25</sup> steps, through a stricter table",
-   "text": "A stricter copy of table H halts as soon as one of the three events comes up. Every rule of the macro engine holds for it, and both machines of the pair run on while it does (<code>CalmPair.pair_lasts</code>). Lean's kernel runs its engine from the empty tape for 20,000 moves, in ten pieces, so this machine does not halt in its first 2<sup>25</sup> steps. Axioms <code>propext</code>, <code>Classical.choice</code> and <code>Quot.sound</code>.",
+   "text": "A stricter copy of table H halts as soon as one of the three events comes up. Every rule of the macro engine holds for it, and both machines of the pair run on while it does (<code>CalmPair.pairJ</code>). Lean's kernel runs its engine from the empty tape for 20,000 moves, in ten pieces, so this machine does not halt in its first 2<sup>25</sup> steps. Axioms <code>propext</code>, <code>Classical.choice</code> and <code>Quot.sound</code>.",
    "where": "<code>CalmRun.second_lasts</code>, <code>holdouts/1RB1LD_1RC0LA_0RD1RB_1RE0RF_0LA1LE_---0RA/lean/CalmRun.lean</code>"
   },
   {
    "level": "native",
-   "title": "No halt in the first 10<sup>184</sup> steps, proved with compiled evaluation",
-   "text": "The same run for 6,000,000 moves, evaluated by <code>native_decide</code> (trusts Lean's compiler): the stricter table has not halted after 2<sup>616</sup> steps, so neither machine of the pair halts and no event comes up before that. This machine does not halt in its first 10<sup>184</sup> steps.",
-   "where": "<code>CalmLong.second_lasts</code>, <code>holdouts/1RB1LD_1RC0LA_0RD1RB_1RE0RF_0LA1LE_---0RA/lean/CalmLong.lean</code> (<code>lean/check_long.sh</code>)"
+   "title": "No halt in the first 10<sup>420</sup> steps, up to the event of the pair",
+   "text": "A copy of table H that halts at an event has a proved macro engine (<code>Fast.lean</code>), and both machines of the pair run on while the copy does (<code>CalmPair.pairJ</code>). From the empty tape the copy makes 74,886,931 rules, to a tape of 2<sup>1400</sup> cells, and then stops at the third event. So this machine does not halt in its first 10<sup>420</sup> steps. The run is evaluated by <code>native_decide</code> (trusts Lean's compiler).",
+   "where": "<code>CalmLong.secondJ</code>, <code>holdouts/1RB1LD_1RC0LA_0RD1RB_1RE0RF_0LA1LE_---0RA/lean/CalmLong.lean</code> (<code>lean/check_long.sh</code>)"
   },
   {
    "level": "trusted",

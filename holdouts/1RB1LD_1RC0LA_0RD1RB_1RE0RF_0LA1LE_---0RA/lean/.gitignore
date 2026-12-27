@@ -4,3 +4,5 @@ CalmLevels.lean
 CalmMacro.lean
 CalmCalls.lean
 CalmEngine.lean
+CalmFast.lean
+CalmFar.lean

@@ -119,6 +119,18 @@
    "where": "<code>StepPairs.PairK.in_step</code>, <code>holdouts/1RB1LD_1RC0LA_0RD1RB_1RE0RF_0LA1LE_---0RA/lean/StepPairs.lean</code>"
   },
   {
+   "level": "native",
+   "title": "No halt in the first 10<sup>181</sup> steps, up to the event of the pair",
+   "text": "A copy of table H that halts at an event has a proved macro engine (<code>Fast.lean</code>), and both machines of the pair run on while the copy does (<code>CalmPair.pairK</code>). From the empty tape the copy makes 13,475,309 rules, to a tape of 2<sup>602</sup> cells, and then stops at the third event. So this machine does not halt in its first 10<sup>181</sup> steps. The run is evaluated by <code>native_decide</code> (trusts Lean's compiler).",
+   "where": "<code>CalmLong.firstK</code>, <code>holdouts/1RB1LD_1RC0LA_0RD1RB_1RE0RF_0LA1LE_---0RA/lean/CalmLong.lean</code> (<code>lean/check_long.sh</code>)"
+  },
+  {
+   "level": "native",
+   "title": "No halt in the first 10<sup>647</sup> steps",
+   "text": "The faster engine for this machine's own table (<code>Fast.lean</code>, <code>run_sound</code>) makes 150,000,000 rules from the empty tape and is then on a tape of at least 2<sup>2150</sup> cells. Every cell takes at least one step. The run is evaluated by <code>native_decide</code> (trusts Lean's compiler).",
+   "where": "<code>FastLong.longK</code>, <code>holdouts/1RB1LD_1RC0LA_0RD1RB_1RE0RF_0LA1LE_---0RA/lean/FastLong.lean</code> (<code>lean/check_long.sh</code>)"
+  },
+  {
    "level": "trusted",
    "title": "No halt in the first 10<sup>408</sup> steps",
    "text": "The proved macro engine of 1RB1LD_1RC0LA_0RD1RB_1RE0RF_0LA1LE_---0RA, started on the empty tape in state D, made 29,425,705 moves without stopping (compiled, resumable run under the longrun tool, 27 December 2026); its tape is then 2<sup>1357</sup> cells long, and a tape of N cells takes at least N steps. That the engine follows this machine is the kernel theorem halts_iff_node; the run itself is a computation. (Before: 6,000,000 moves, 2<sup>676</sup> cells, 10<sup>203</sup> steps.)",

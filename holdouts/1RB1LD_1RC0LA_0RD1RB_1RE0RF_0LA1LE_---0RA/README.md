@@ -400,10 +400,15 @@ part. So neither machine can halt before one of the three comes up. The events c
 one table: neither machine halts if every 0 that this machine's state C reads is the start of `000` or `0110`
 (`neither_halts`). **In the real runs an event does come up**, the third one, after 808,640 moves of that table's proved engine, at a tape of
 about 2<sup>241</sup> cells. Up to there the two machines share one run; from there they can part, so their questions stay
-two questions. For the pair `1RB0LE_0RC1RA_1RD0RF_0LE1LD_1RA1LC_---0RE` and `1RB1RE_1RC0RF_0LD---_1LE1LD_1RA0LB_0RE0RF`, where no event is
-known, `lean/CalmMachine.lean` has a stricter copy of this table that halts at an event; all rules of the engine hold for it, and
-the run of its engine proves that those two machines do not halt in their first 10<sup>185</sup> and 10<sup>184</sup> steps (`lean/CalmPair.lean`, `lean/CalmLong.lean`,
-compiled evaluation; `lean/CalmRun.lean` has 2<sup>27</sup> and 2<sup>25</sup> steps in the kernel). All three pairs with these two tables are described in
+two questions.
+
+**How long both run (Lean).** [`Fast.lean`](lean/Fast.lean) is a faster macro engine for that table, proved for every tape: a rule costs the same for every
+block length, and calls to the far end skip the blocks between. Run on a copy of the table that halts at an event
+([`CalmMachine.lean`](lean/CalmMachine.lean), [`CalmPair.lean`](lean/CalmPair.lean)), it gets to the event itself, and with that this machine **does not halt in its first 10<sup>72</sup> steps**
+(`CalmLong.firstI`, `native_decide`). The engine for the table itself goes on: 150,000,000 rules, a tape of 2<sup>1955</sup> cells, so **no halt in
+the first 10<sup>588</sup> steps** (`FastLong.longI`, `native_decide`).
+
+All three pairs with these two tables are described in
 [EQUIVALENCES.md](../EQUIVALENCES.md#two-tables-in-step-three-pairs-of-open-machines-27-december-2026).
 
 ## Pages
@@ -422,7 +427,7 @@ python3 -B holdouts/1RB1LD_1RC0LA_0RD1RB_1RE0RF_0LA1LE_---0RA/py/steppairs.py --
 g++ -O2 -o /tmp/steppairs holdouts/1RB1LD_1RC0LA_0RD1RB_1RE0RF_0LA1LE_---0RA/engine/steppairs.cpp && /tmp/steppairs /tmp/moves.txt 0 1e9     # follow a real pair with them
 python3 -B holdouts/1RB1LD_1RC0LA_0RD1RB_1RE0RF_0LA1LE_---0RA/py/calmrun.py     # writes lean/CalmRun.lean (after check.sh)
 python3 -B holdouts/1RB1LD_1RC0LA_0RD1RB_1RE0RF_0LA1LE_---0RA/py/rulecheck.py     # the run rules of the engine cannot hide an event
-holdouts/1RB1LD_1RC0LA_0RD1RB_1RE0RF_0LA1LE_---0RA/lean/check_long.sh     # the long run of the pair without an event (10 minutes)
+holdouts/1RB1LD_1RC0LA_0RD1RB_1RE0RF_0LA1LE_---0RA/lean/check_long.sh     # the long runs of the six machines (15 minutes)
 holdouts/1RB1LD_1RC0LA_0RD1RB_1RE0RF_0LA1LE_---0RA/lean/bigrun.sh /tmp/bigrun && /tmp/bigrun 900000 100000 A     # the event of the first pair (2 minutes)
 python3 holdouts/1RB1LD_1RC0LA_0RD1RB_1RE0RF_0LA1LE_---0RA/py/phasemap.py                 # levels at the logged phase changes
 ```

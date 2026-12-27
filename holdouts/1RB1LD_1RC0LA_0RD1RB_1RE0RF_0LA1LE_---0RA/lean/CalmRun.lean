@@ -5,12 +5,13 @@ import CalmPair
 
 Written by `py/calmrun.py`.  The run of the engine for the stopped table from blank tape in state B, 20,000 moves in 10
 pieces of 2,000 moves each, every piece evaluated by the kernel (`decide +kernel`, 10 to 30 s a piece, no compiled code
-in the proof).  `CalmLong.lean` goes much further with compiled code.
+in the proof).  `CalmLong.lean` goes
+much further with compiled code and the faster engine.
 -/
 
 namespace CalmRun
 
-open TM CalmPair Calm
+open TM Calm Calm.Far
 
 set_option maxRecDepth 100000
 
@@ -21,7 +22,7 @@ def n1 : Node :=
   [.bits [true, true, false, true, true, true, true, true, true, true, true, true, true, true, true, true, true,
     true, true, true, true, true, false]], .E⟩
 
-theorem p1 : piece 2000 nodeB n1 = true := by decide +kernel
+theorem p1 : piece 2000 (start .B) n1 = true := by decide +kernel
 
 def n2 : Node :=
   ⟨[.bits [true, false, true, true, true, true, false, false], .run .D 2 1, .run .D 22 1, .run .D 20 1, .run .D 6 1,
@@ -144,7 +145,7 @@ theorem reached : ∃ T, TM.steps Calm.trans T (blankCfg .B) = some n10.cfg :=
   reach_piece p4 <|
   reach_piece p3 <|
   reach_piece p2 <|
-  reach_piece p1 <| ⟨0, by rw [cfg_nodeB]; rfl⟩
+  reach_piece p1 <| ⟨0, by rw [cfg_start]; rfl⟩
 
 theorem deep10 : 2 ^ 27 ≤ deep n10.L := by
   apply of_decide_eq_true
@@ -152,11 +153,11 @@ theorem deep10 : 2 ^ 27 ≤ deep n10.L := by
 
 /-- **No halt of `1RB0LE_0RC1RA_1RD0RF_0LE1LD_1RA1LC_---0RE` in the first 2^27 steps from blank tape.** -/
 theorem first_lasts (t : Nat) (h : t ≤ 2 ^ 27) : ∃ c, TM.steps StepPairs.PairJ.transY t (blankCfg .A) = some c :=
-  (pair_lasts (long_of_reach reached deep10)).1 t h
+  (CalmPair.pairJ (long_of_reach reached deep10)).1 t h
 
 /-- **No halt of `1RB1RE_1RC0RF_0LD---_1LE1LD_1RA0LB_0RE0RF` in the first 2^25 steps from blank tape.** -/
 theorem second_lasts (t : Nat) (h : t ≤ 2 ^ 25) : ∃ c, TM.steps StepPairs.PairJ.transX t (blankCfg .A) = some c :=
-  (pair_lasts (long_of_reach reached deep10)).2 t (by omega)
+  (CalmPair.pairJ (long_of_reach reached deep10)).2 t (by omega)
 
 end CalmRun
 

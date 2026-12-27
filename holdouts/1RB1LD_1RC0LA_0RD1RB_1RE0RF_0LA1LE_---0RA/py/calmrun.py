@@ -16,7 +16,7 @@ LEAN_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "lean"
 LIB = os.path.join(LEAN_DIR, "..", "..", "..", "tools", "lean", "out")
 
 DUMP = """import CalmPair
-open CalmPair Calm
+open Calm Calm.Far
 def cells (w : List Bool) : String := "[" ++ String.intercalate ", " (w.map fun x => if x then "true" else "false") ++ "]"
 def item : Item → String
   | .bits w => s!".bits {cells w}"
@@ -29,7 +29,7 @@ def go : Nat → Node → IO Unit
     | some y => do
       IO.println s!"{items y.L}\\n{items y.R}\\n{((repr y.q).pretty.splitOn ".").getLast!} {(deep y.L).log2}"
       go c y
-#eval go PIECES nodeB
+#eval go PIECES (start .B)
 """
 
 HEAD = """import CalmPair
@@ -39,12 +39,13 @@ HEAD = """import CalmPair
 
 Written by `py/calmrun.py`.  The run of the engine for the stopped table from blank tape in state B, {total:,} moves in {p}
 pieces of {m:,} moves each, every piece evaluated by the kernel (`decide +kernel`, 10 to 30 s a piece, no compiled code
-in the proof).  `CalmLong.lean` goes much further with compiled code.
+in the proof).  `CalmLong.lean` goes
+much further with compiled code and the faster engine.
 -/
 
 namespace CalmRun
 
-open TM CalmPair Calm
+open TM Calm Calm.Far
 
 set_option maxRecDepth 100000
 """
@@ -55,11 +56,11 @@ TAIL = """theorem deep{p} : 2 ^ {e} ≤ deep n{p}.L := by
 
 /-- **No halt of `1RB0LE_0RC1RA_1RD0RF_0LE1LD_1RA1LC_---0RE` in the first 2^{e} steps from blank tape.** -/
 theorem first_lasts (t : Nat) (h : t ≤ 2 ^ {e}) : ∃ c, TM.steps StepPairs.PairJ.transY t (blankCfg .A) = some c :=
-  (pair_lasts (long_of_reach reached deep{p})).1 t h
+  (CalmPair.pairJ (long_of_reach reached deep{p})).1 t h
 
 /-- **No halt of `1RB1RE_1RC0RF_0LD---_1LE1LD_1RA0LB_0RE0RF` in the first 2^{f} steps from blank tape.** -/
 theorem second_lasts (t : Nat) (h : t ≤ 2 ^ {f}) : ∃ c, TM.steps StepPairs.PairJ.transX t (blankCfg .A) = some c :=
-  (pair_lasts (long_of_reach reached deep{p})).2 t (by omega)
+  (CalmPair.pairJ (long_of_reach reached deep{p})).2 t (by omega)
 
 end CalmRun
 
@@ -118,11 +119,11 @@ def main():
         body = ["⟨" + left + ",", right + f", .{state.split()[0]}⟩"]
         fill = [textwrap.fill(x, 116, initial_indent="  ", subsequent_indent="    ", break_long_words=False) for x in body]
         out.append(f"def n{i} : Node :=\n" + "\n".join(fill) + "\n")
-        before = "nodeB" if i == 1 else f"n{i - 1}"
+        before = "(start .B)" if i == 1 else f"n{i - 1}"
         out.append(f"theorem p{i} : piece {moves} {before} n{i} = true := by decide +kernel\n")
     out.append(f"theorem reached : ∃ T, TM.steps Calm.trans T (blankCfg .B) = some n{pieces}.cfg :=")
     out += [f"  reach_piece p{i} <|" for i in range(pieces, 1, -1)]
-    out.append("  reach_piece p1 <| ⟨0, by rw [cfg_nodeB]; rfl⟩\n")
+    out.append("  reach_piece p1 <| ⟨0, by rw [cfg_start]; rfl⟩\n")
     out.append(TAIL.format(p=pieces, e=e, f=e - 2))
     open(os.path.join(LEAN_DIR, "CalmRun.lean"), "w").write("\n".join(out))
 

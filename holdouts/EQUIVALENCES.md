@@ -766,37 +766,34 @@ the heads show one of three events:
 in step until an event comes up (`PairI.in_step`, `PairJ.in_step`, `PairK.in_step`). The events can be read off table H
 alone: if every 0 that its state C reads starts `000` or `0110`, neither machine of the pair halts (`neither_halts`).
 
-**The events are real.** Table H has a proved macro engine, and its run rules pass a 0 under C only on `0110`
-(`py/rulecheck.py`, counts 0 to 6), so an event shows as a single cell step of the engine. The compiled engine
-(`lean/BigRun.lean`) looks for one (computation, not a kernel proof):
+**The events are real, in all three pairs.** A stricter copy of table H halts as soon as an event comes up
+([`CalmMachine.lean`](1RB1LD_1RC0LA_0RD1RB_1RE0RF_0LA1LE_---0RA/lean/CalmMachine.lean)). Every rule of the two proved macro engines of table H
+([`Engine.lean`](1RB1LD_1RC0LA_0RD1RB_1RE0RF_0LA1LE_---0RA/lean/Engine.lean), [`Fast.lean`](1RB1LD_1RC0LA_0RD1RB_1RE0RF_0LA1LE_---0RA/lean/Fast.lean)) holds for the copy with the same proof, so no rule can hide an event, and while the
+copy runs, table H runs, and table W runs for a third as many steps ([`CalmPair.lean`](1RB1LD_1RC0LA_0RD1RB_1RE0RF_0LA1LE_---0RA/lean/CalmPair.lean)). The copy halts in all three runs, each
+time at event 2 (computation):
 
-| pair | first event | tape there |
-|---|---|---|
-| `1RB0LC_1RC1RA_1RD0RF_0LE---_1LA1LE_0RA0RF` / `1RB1LD_1RC0LA_0RD1RB_1RE0RF_0LA1LE_---0RA` | event 2 after 808,640 moves | about 2^241 cells |
-| `1RB1RE_1RC0RF_0LD---_1LE1LD_1RA0LB_0RE0RF` / `1RB0LE_0RC1RA_1RD0RF_0LE1LD_1RA1LC_---0RE` | none in 11,000,000 moves | 2^874 cells |
-| `1RB0RF_0LC---_1LD1LC_1RE0LA_1RA1RD_0RD0RF` / `1RB0RF_0LC1LB_1RD1LA_1RE0LC_0RA1RD_---0RC` | event 2 after 5,062,417 moves | about 2^602 cells |
+| pair (W / H) | event 2 after | tape there | W does not halt before | H does not halt before |
+|---|---|---|---|---|
+| `1RB0LC_1RC1RA_1RD0RF_0LE---_1LA1LE_0RA0RF` / `1RB1LD_1RC0LA_0RD1RB_1RE0RF_0LA1LE_---0RA` | 2,174,898 rules | about 2^241 cells | 10^72 steps | 10^588 steps |
+| `1RB1RE_1RC0RF_0LD---_1LE1LD_1RA0LB_0RE0RF` / `1RB0LE_0RC1RA_1RD0RF_0LE1LD_1RA1LC_---0RE` | 74,886,931 rules | about 2^1400 cells | 10^420 steps | 10^1131 steps |
+| `1RB0RF_0LC---_1LD1LC_1RE0LA_1RA1RD_0RD0RF` / `1RB0RF_0LC1LB_1RD1LA_1RE0LC_0RA1RD_---0RC` | 13,475,309 rules | about 2^602 cells | 10^180 steps | 10^647 steps |
 
-Both events look alike: an even run of 1s to the left of the head and `0111 0110110101010101110110` from the head on. A
-direct run of 1.2·10<sup>10</sup> steps sees none of this. For the first and the third pair the hope of ruling out the
-events is therefore gone. On 24 made-up tapes of the same shape the two tables did not come back to a near-equal
-position within 2·10<sup>6</sup> steps. For the second pair it is open.
+The bounds are Lean theorems by `native_decide` (`CalmLong.lean` for W, up to the event; `FastLong.lean` for H, where the faster engine goes
+on past it). For the second pair Lean's kernel alone gives 2^25 and 2^27 steps (`CalmRun.lean`). The second pair takes longest to reach its event: 11,000,000
+moves of the older engine (2^874 cells) do not get there. A different program had
+met the same place before: busycoq PR 93's engine sees the configuration where its own machine halts at a tape of about 2^1400 cells
+(README of `1RB1RE_1RC0RF_0LD---_1LE1LD_1RA0LB_0RE0RF`).
 
-**The third pair, proved further.** That the run rules of the engine cannot hide an event is now a theorem: a stricter copy of
-table H halts as soon as an event comes up ([`CalmMachine.lean`](1RB1LD_1RC0LA_0RD1RB_1RE0RF_0LA1LE_---0RA/lean/CalmMachine.lean)), and every rule of the engine
-holds for it with the same proofs (`lean/mkcalm.sh` only changes the name of the table). While the copy runs, table H runs, and table W
-runs for a third as many steps ([`CalmPair.lean`](1RB1LD_1RC0LA_0RD1RB_1RE0RF_0LA1LE_---0RA/lean/CalmPair.lean)). For the pair without an event this gives bounds:
-
-| machine | no halt before (Lean's kernel, `CalmRun.lean`) | no halt before (`native_decide`, `CalmLong.lean`) |
-|---|---|---|
-| `1RB0LE_0RC1RA_1RD0RF_0LE1LD_1RA1LC_---0RE` | 2^27 steps | 10^185 steps |
-| `1RB1RE_1RC0RF_0LD---_1LE1LD_1RA0LB_0RE0RF` | 2^25 steps | 10^184 steps |
+The events look alike: ones to the left of the head and `0111 01` from the head on. A direct run of 1.2·10<sup>10</sup> steps
+sees none of this. So the hope of ruling out the events is gone for all three pairs, and from the event on the two
+machines of a pair can part. On 24 made-up tapes of the same shape the two tables did not come back to a near-equal
+position within 2·10<sup>6</sup> steps.
 
 **What this is not.** This is not one halting question. Started at event 0 on made-up tapes, H halted within 4,000
 steps in 675 of 1,200 cases; started at event 1, W halted in 533 of 1,200; from event 2, one halted without the other
 in 608. Nor does a small closed set of tapes keep the events out: lists of the cells near the head do not (9 cells on both
 sides, or 12 on one side and 5 on the other), and two automata of up to 6 states each for the two halves of the tape do
-not exist for any of the three starts (SAT; for the first and the third pair the computation above says that there is
-none of any size).
+not exist for any of the three starts (SAT; the computation above says that there is none of any size).
 
 One more hit was not followed: `1RB1LB_1RC1LD_1LA1RE_1RD0LA_0RB0RF_0RA---` with
 `1RB1LF_1LC1RD_1RA1LA_0RA0RE_0RC---_1RF0LC` (tapes that differ by one inserted word).

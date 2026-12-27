@@ -31,6 +31,8 @@ open TM
 
 inductive Kind where
   | D | S | P | Z
+  /-- `10`, and a single `1`: only `Fast.lean` uses these two. -/
+  | T | U
   deriving DecidableEq, Repr
 
 /-- A list repeated `n` times. -/
@@ -51,6 +53,8 @@ def word : Kind → Nat → List Bool
   | .S, n => lrep (n + 1) [true, false] ++ [true]
   | .P, n => lrep (n + 4) [true, false] ++ (lrep n [true, true] ++ [true, false, true, true, false, true])
   | .Z, _ => [true, true, false]
+  | .T, _ => [true, false]
+  | .U, _ => [true]
 
 /-- A word in front of a tape. -/
 def wt : Kind → Nat → Tape → Tape
@@ -58,6 +62,8 @@ def wt : Kind → Nat → Tape → Tape
   | .S, n => Swt n
   | .P, n => PLt n
   | .Z, _ => Zt
+  | .T, _ => app [true, false]
+  | .U, _ => cons true
 
 theorem app_word (kd : Kind) (n : Nat) (T : Tape) : app (word kd n) T = wt kd n T := by
   cases kd <;> simp [word, wt, app_lrep, Dt, Swt, PLt, Zt]

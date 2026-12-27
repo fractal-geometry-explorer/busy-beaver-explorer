@@ -7,8 +7,8 @@ The same moves as the table of `Machine.lean`, with four more states that are D,
 They remember that 0, so the machine can halt as soon as the cells after it are neither `0 0` nor `1 1 0`, which is
 where one of the three events of `StepPairs.lean` stands on the tape.  `CalmPair.lean` proves what this gives.
 
-`mkcalm.sh` writes the engine for this table: `Rules.lean`, `Levels.lean`, `Macro.lean`, `Calls.lean` and
-`Engine.lean` with the name of the table changed and nothing else.  That their proofs go through says that no run rule
+`mkcalm.sh` writes the engines for this table: `Rules.lean`, `Levels.lean`, `Macro.lean`, `Calls.lean`, `Engine.lean`,
+`Fast.lean` and `Far.lean` with the name of the table changed and nothing else.  That their proofs go through says that no run rule
 of the engine passes an event.
 -/
 
