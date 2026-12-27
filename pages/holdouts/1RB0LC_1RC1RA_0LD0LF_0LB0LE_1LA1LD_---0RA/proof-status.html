@@ -88,7 +88,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
-      <p><b>Open, and probably never halting.</b> The table is decoded: the tape is two lists of numbers, runs of 1s left of the head and runs of <code>10</code> from the head on, and Lean's kernel proves exact rules for them. <b>The machine halts exactly when these rules run out</b>, which happens when a pass over an odd run meets a run of exactly two 1s. Lean proves that they do not run out in the first 10<sup>16,818</sup> steps.</p>
+      <p><b>Open, and probably never halting.</b> The table is decoded: the tape is two lists of numbers, runs of 1s left of the head and runs of <code>10</code> from the head on, and Lean's kernel proves exact rules for them. <b>The machine halts exactly when these rules run out</b>, which happens when a pass over an odd run meets a run of exactly two 1s. Lean proves that they do not run out in the first 10<sup>16,818</sup> steps. Lean also proves what a halt would need: a <em>contact</em> of two long runs with no single 1 between them, after those steps.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -126,6 +126,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>halts_sister_iff</code>, <code>holdouts/1RB1RE_0LC0LF_0LA0LD_1LE1LC_1RA0LB_---0RE/lean/Lists.lean</code></p>
       </div>
       <div class="card">
+        <h3>A halt needs a contact of two long runs</h3>
+        <p>A pattern of remainders mod 3 and mod 2 in the lists is kept by every rule, and with it there is always a rule, unless there is a <em>contact</em>: the first run, longer than 2, is pushed down while it stands directly on an even run or, at the bottom, on a run that is 3 mod 6. So from any stage with the pattern the machine can halt only after a contact. The real run has the pattern again after its early contacts: if it halts from blank tape, a contact comes after more than 2<sup>68</sup> steps.</p>
+        <p class="where"><code>inv_step</code>, <code>halt_needs_contact</code>, <code>sister_contact_kernel</code>, <code>holdouts/1RB1RE_0LC0LF_0LA0LD_1LE1LC_1RA0LB_---0RE/lean/Contact.lean</code></p>
+      </div>
+      <div class="card">
         <h3>No halt in the first 10<sup>20</sup> steps</h3>
         <p>The same program, 10,000 moves evaluated by the kernel itself: more than 2<sup>68</sup> steps, without trust in a compiler.</p>
         <p class="where"><code>sister_kernel</code>, <code>holdouts/1RB1RE_0LC0LF_0LA0LD_1LE1LC_1RA0LB_---0RE/lean/Leap.lean</code></p>
@@ -154,6 +159,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
     <div class="cards">
       <div class="card">
+        <h3>The contact would come after more than 10<sup>16,818</sup> steps</h3>
+        <p>After ten million moves (2<sup>55,870</sup> steps) the pattern holds, checked by compiled code. So a halt needs a contact after that.</p>
+        <p class="where"><code>sister_contact_native</code>, <code>holdouts/1RB1RE_0LC0LF_0LA0LD_1LE1LC_1RA0LB_---0RE/lean/Far.lean</code></p>
+      </div>
+      <div class="card">
         <h3>No halt in the first 10<sup>16,818</sup> steps (Lean)</h3>
         <p>A program makes many of the exact rules at once, with big numbers. Lean's kernel proves that each of its moves follows the machine and never counts too many steps; ten million moves from blank tape are evaluated by compiled code. That is more than 2<sup>55,870</sup> steps.</p>
         <p class="where"><code>sister_native</code>, <code>holdouts/1RB1RE_0LC0LF_0LA0LD_1LE1LC_1RA0LB_---0RE/lean/Far.lean</code>; <code>Leap.lean</code>, <code>move_sound</code></p>
@@ -172,7 +182,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>python3 holdouts/1RB1RE_0LC0LF_0LA0LD_1LE1LC_1RA0LB_---0RE/py/lists.py run 60</code>, <code>check 300</code>, <code>fast 60</code></p>
       </div>
       <div class="card">
-        <h3>A pattern mod 3 that keeps the halt away, but is not an invariant</h3>
+        <h3>How often the pattern breaks, on 1,500 starts</h3>
         <p>In both holdouts with this table, from rule 16 on, only runs that are 2 mod 3 were pushed down in S (outside the bottom of the list), so no deeper run was 2 mod 3 and none could be the run of two 1s that a halt needs. The rules alone do not force this: 332 of the 1,500 starts S = [s] with s up to 1,500 break the pattern. In all 332 it breaks at most four moves after a <em>contact</em>: an even run stands directly on the bottom run 3, an exact equality of two numbers. This machine's own run has its last contact at move 13. None of the 1,500 starts halts in 20,000 moves.</p>
         <p class="where"><code>python3 holdouts/1RB1RE_0LC0LF_0LA0LD_1LE1LC_1RA0LB_---0RE/py/lists.py starts 1500</code>, <code>run 60</code></p>
       </div>
