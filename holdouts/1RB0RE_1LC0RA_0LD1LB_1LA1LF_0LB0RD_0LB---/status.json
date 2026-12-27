@@ -185,6 +185,12 @@
    "where": "<code>pass_append</code>, <code>pass_eat</code>, <code>step_tail</code>, <code>overflow_tail</code>, <code>tail_iter</code>, <code>lean/TailInv.lean</code>"
   },
   {
+   "level": "kernel",
+   "title": "The far invariant while the old tape is read",
+   "text": "Lean proves that the four known later epoch starts (start A after passes 11,853 and 94,887,320, start E after 2,210 and 13,988,797) reach the far invariant: after 66, 32, 38 and 20 passes the groups are, after at most 3 nearest groups, a deep part in the deep set followed by a far part of the tail invariant or the widened far-end invariant, whatever lies deeper in the old tape. It also proves that a pass reading the old tape keeps this form, or overflows at the far end, provided that the groups it reads from the old tape lie in the deep set. In the runs they do after each epoch start, but reading alone does not ensure it, so this last step is open: it needs the pass type tied to the reading phase.",
+   "where": "<code>ep_fit</code>, <code>lean/TailInv.lean</code>; <code>xf_step</code>, <code>lean/OldTape.lean</code>"
+  },
+  {
    "level": "open",
    "title": "Does it halt from blank tape?",
    "text": "Not known. The halting pattern <code>1 D&gt; 1</code> could arise at the markers between u-blocks or at the turn; the markers' rule (how a group of gaps is rewritten when the head passes) was not derived. <b>Next step (5 December 2026).</b> 1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RD---_0RC0LA writes the same tape at every new cell (<code>holdouts/related.json</code>, same_tapes), so a re-sync proof (<code>tools/py/syncpair.py</code>) would make one question of the two. Then state the marker rule in DeepMind's one-sided word-stack reduction (PR 68, compiled here), with u and v as stack letters: every defect gap in the random-tape screen is even, which suggests the markers move in steps of two cells. The sibling 1RB0RE_1LC0RA_0LD1LB_1LA1LE_0LB0LF_1LD--- should be checked against the same rule.",

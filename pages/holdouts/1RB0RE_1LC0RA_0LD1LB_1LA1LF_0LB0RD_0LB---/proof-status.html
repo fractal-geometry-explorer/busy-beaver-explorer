@@ -175,6 +175,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>Before the far end of a later epoch settles into the widened far-end invariant, it has the form S (3.2 2.1)^k E with E = 5.2 1.3 or 6.8 1.3: the epoch start writes one unit 3.2 2.1 per old group it reads, and the epoch's carries eat them one at a time. Lean proves that a pass turning before the tail carries it along unchanged and that a pass over S eats one unit, and on top of that an invariant for every k at once with 6 tail states: every pass leads again to a tail state or, once no unit is left, into the widened far-end invariant, and every overflow has slot 2.5 or 2.6. In all six predicted later epochs of the Python runs, checked at every pass, the far end is in one of the two invariants from pass 109 at the latest until the overflow. Not shown: that the real run reaches them after each epoch start.</p>
         <p class="where"><code>pass_append</code>, <code>pass_eat</code>, <code>step_tail</code>, <code>overflow_tail</code>, <code>tail_iter</code>, <code>lean/TailInv.lean</code></p>
       </div>
+      <div class="card">
+        <h3>The far invariant while the old tape is read</h3>
+        <p>Lean proves that the four known later epoch starts (start A after passes 11,853 and 94,887,320, start E after 2,210 and 13,988,797) reach the far invariant: after 66, 32, 38 and 20 passes the groups are, after at most 3 nearest groups, a deep part in the deep set followed by a far part of the tail invariant or the widened far-end invariant, whatever lies deeper in the old tape. It also proves that a pass reading the old tape keeps this form, or overflows at the far end, provided that the groups it reads from the old tape lie in the deep set. In the runs they do after each epoch start, but reading alone does not ensure it, so this last step is open: it needs the pass type tied to the reading phase.</p>
+        <p class="where"><code>ep_fit</code>, <code>lean/TailInv.lean</code>; <code>xf_step</code>, <code>lean/OldTape.lean</code></p>
+      </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
     <div class="cards">

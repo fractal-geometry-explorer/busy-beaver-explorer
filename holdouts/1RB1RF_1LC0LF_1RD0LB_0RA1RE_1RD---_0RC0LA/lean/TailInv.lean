@@ -389,4 +389,82 @@ theorem tail_iter (f : Frame) (hf : TInv f ∨ Inv2 f) (j : Nat) :
       · exact Or.inl ⟨f', by simp [passIter, hp, h'], hf'⟩
       · exact Or.inr ⟨i + 1, by omega, f', by simp [passIter, hp, h'], rest⟩
 
+/-! ## The known epoch starts reach the two invariants
+
+`fitXF gs`: after dropping at most three near groups, the groups are a deep part in `Dset2` followed by a tail state
+and its tail, or by a far shape of `RF2`. -/
+
+def tEnds : List (List Grp) := [[(5, 2), (1, 3)], [(6, 8), (1, 3)]]
+
+/-- `l` is `X ++ (3.2 2.1)^k` with `splitT E X`, for some `k ≤ n`. -/
+def stripFit (E : List Grp) : Nat → List Grp → Bool
+  | 0, l => splitT E l
+  | n + 1, l => splitT E l || (l.drop (l.length - 2) == tU && stripFit E n (l.take (l.length - 2)))
+
+def tailFit (l : List Grp) : Bool :=
+  splitOK l || tEnds.any fun E => l.drop (l.length - 2) == E && stripFit E l.length (l.take (l.length - 2))
+
+def fitXF (gs : List Grp) : Bool := (List.range 4).any fun j => tailFit (gs.drop j)
+
+theorem stripFit_spec (E : List Grp) : ∀ (n : Nat) (l : List Grp), stripFit E n l = true →
+    ∃ X k, l = X ++ (List.replicate k tU).flatten ∧ splitT E X = true
+  | 0, l, h => ⟨l, 0, by simp, h⟩
+  | n + 1, l, h => by
+    simp only [stripFit, Bool.or_eq_true, Bool.and_eq_true, beq_iff_eq] at h
+    rcases h with h | ⟨h1, h2⟩
+    · exact ⟨l, 0, by simp, h⟩
+    · obtain ⟨X, k, hX, hs⟩ := stripFit_spec E n _ h2
+      refine ⟨X, k + 1, ?_, hs⟩
+      rw [List.replicate_succ', List.flatten_append, List.flatten_singleton, ← List.append_assoc, ← hX, ← h1,
+        List.take_append_drop]
+
+theorem tailFit_spec (l : List Grp) (h : tailFit l = true) :
+    ∃ d rest, l = d ++ rest ∧ (∀ x ∈ d, inD2 x = true) ∧ FarRes rest := by
+  simp only [tailFit, Bool.or_eq_true, List.any_eq_true, Bool.and_eq_true, beq_iff_eq] at h
+  rcases h with h | ⟨E, hE, h1, h2⟩
+  · obtain ⟨d, fw, he, hd, hf⟩ := splitOK_spec l h
+    exact ⟨d, fw, he, hd, Or.inr hf⟩
+  · obtain ⟨X, k, hX, hs⟩ := stripFit_spec E _ _ h2
+    obtain ⟨d, S, rfl, hd, hS⟩ := splitT_spec E X hs
+    refine ⟨d, S ++ tail k E, ?_, hd, Or.inl ⟨S, E, k, hS, rfl⟩⟩
+    rw [← List.take_append_drop (l.length - 2) l, hX, h1]
+    simp [tail]
+
+theorem fitXF_spec (gs : List Grp) (h : fitXF gs = true) :
+    ∃ j ≤ 3, ∃ d rest, gs = gs.take j ++ d ++ rest ∧ (∀ x ∈ d, inD2 x = true) ∧ FarRes rest := by
+  simp only [fitXF, List.any_eq_true, List.mem_range] at h
+  obtain ⟨j, hj, h⟩ := h
+  obtain ⟨d, rest, he, hd, hr⟩ := tailFit_spec _ h
+  exact ⟨j, by omega, d, rest, by rw [List.append_assoc, ← he, List.take_append_drop], hd, hr⟩
+
+theorem window_fit (n : Nat) (w : List Bool) (h : (tIter n ⟨[], w⟩).map (fun f => fitXF f.gs) = some true)
+    (r : List Bool) : ∃ f, sIter n ⟨[], w ++ r⟩ = some f ∧
+      ∃ j ≤ 3, ∃ d rest, f.gs = f.gs.take j ++ d ++ rest ∧ (∀ x ∈ d, inD2 x = true) ∧ FarRes rest := by
+  obtain ⟨f, hf, hF⟩ := Option.map_eq_some_iff.1 h
+  exact ⟨_, tIter_window n [] w r f hf, fitXF_spec _ hF⟩
+
+/-- The first 75 old top groups (farthest first) at start A's overflow at pass 11,853. -/
+def oldA3 : List Grp := [(2, 5), (2, 3), (3, 5), (3, 3), (2, 2), (2, 3), (4, 3), (2, 3), (2, 2), (2, 2), (4, 3), (2, 2), (2, 2), (2, 3), (2, 2), (2, 2), (2, 5), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 3), (2, 2), (2, 2), (4, 3), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 5), (2, 3), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2)]
+
+/-- The first 45 old top groups at start E's overflow at pass 2,210. -/
+def oldE3 : List Grp := [(2, 6), (3, 5), (3, 5), (2, 2), (4, 3), (2, 2), (2, 5), (2, 3), (2, 2), (2, 2), (2, 2), (4, 3), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 5), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 5), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2)]
+
+theorem epA3_fit_c : (tIter 66 ⟨[], epWin oldA3⟩).map (fun f => fitXF f.gs) = some true := by decide +kernel
+theorem epA4_fit_c : (tIter 32 ⟨[], epWin oldA4⟩).map (fun f => fitXF f.gs) = some true := by decide +kernel
+theorem epE3_fit_c : (tIter 38 ⟨[], epWin oldE3⟩).map (fun f => fitXF f.gs) = some true := by decide +kernel
+theorem epE4_fit_c : (tIter 20 ⟨[], epWin oldE4⟩).map (fun f => fitXF f.gs) = some true := by decide +kernel
+
+/-- At the four later epoch starts, whatever lies deeper in the old tape, after 66, 32, 38 and 20 passes the groups
+are at most three near groups, a deep part in `Dset2`, and a far part of the tail invariant or of `RF2`. -/
+theorem ep_fit (r : List Bool) :
+    (∃ f, sIter 66 ⟨[], epWin oldA3 ++ r⟩ = some f ∧
+      ∃ j ≤ 3, ∃ d rest, f.gs = f.gs.take j ++ d ++ rest ∧ (∀ x ∈ d, inD2 x = true) ∧ FarRes rest) ∧
+    (∃ f, sIter 32 ⟨[], epWin oldA4 ++ r⟩ = some f ∧
+      ∃ j ≤ 3, ∃ d rest, f.gs = f.gs.take j ++ d ++ rest ∧ (∀ x ∈ d, inD2 x = true) ∧ FarRes rest) ∧
+    (∃ f, sIter 38 ⟨[], epWin oldE3 ++ r⟩ = some f ∧
+      ∃ j ≤ 3, ∃ d rest, f.gs = f.gs.take j ++ d ++ rest ∧ (∀ x ∈ d, inD2 x = true) ∧ FarRes rest) ∧
+    (∃ f, sIter 20 ⟨[], epWin oldE4 ++ r⟩ = some f ∧
+      ∃ j ≤ 3, ∃ d rest, f.gs = f.gs.take j ++ d ++ rest ∧ (∀ x ∈ d, inD2 x = true) ∧ FarRes rest) :=
+  ⟨window_fit _ _ epA3_fit_c r, window_fit _ _ epA4_fit_c r, window_fit _ _ epE3_fit_c r, window_fit _ _ epE4_fit_c r⟩
+
 end U89727
