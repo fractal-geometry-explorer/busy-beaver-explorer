@@ -12,20 +12,20 @@
  ],
  "asof": "Status as of 27 December 2026.",
  "verdict": [
-  "<b>The question is open; it is now, provably, a question about one explicit map.</b> Lean's kernel proves that the machine halts from blank tape if and only if the orbit of an explicit map on C(k, a, b) = <code>0^&infin; (10101)^k C&gt; 0 1 0 1^a 0 1^b 0^&infin;</code> from C(0, 2, 0) reaches a halting case (<code>halts_iff</code>, <code>lean/DMMap.lean</code>). The map is the one DeepMind's cryptids repository proves with Mathlib; the proof here is a separate one, on this repository's machine semantics, with core Lean only. Iterating the equivalent round map from blank tape gives no halt in 1,000,000 rounds (the block then has about 205,000 digits); a halt needs a number on the orbit to be a base-6 repunit or the like, which is astronomically unlikely but not excluded.",
+  "<b>The question is open; it is now, provably, a question about one explicit map.</b> Lean's kernel proves that the machine halts from blank tape if and only if the orbit of an explicit map on C(k, a, b) = <code>0^&infin; (10101)^k C&gt; 0 1 0 1^a 0 1^b 0^&infin;</code> from C(0, 2, 0) reaches a halting case (<code>halts_iff</code>, <code>lean/DMMap.lean</code>). The map is the one DeepMind's cryptids repository proves with Mathlib; the proof here is a separate one, on this repository's machine semantics, with core Lean only. Lean follows the map until the block a has more than 50 million decimal digits, without a halt (compiled evaluation), so there is no halt in the first 10<sup>50,000,000</sup> steps; a halt needs a number on the orbit to be a base-6 repunit or the like, which is astronomically unlikely but not excluded.",
   "<b>Halting blocks are rare, and that is proved.</b> Of the single blocks shorter than 2<sup>1,000,000</sup>, fewer than one in 10<sup>13,000</sup> halts within 340,000 turns of the map (Lean, kernel). This does not decide the machine."
  ],
  "halting_odds": {
-  "asof": "6 December 2026",
-  "log10_p_ever": -205000,
-  "p_ever": "about 10^-205,000",
+  "asof": "27 December 2026",
+  "log10_p_ever": -50000000,
+  "p_ever": "about 10^-50,000,000",
   "p_hunt": "negligible",
   "outlook": "negligible",
   "route": "proof",
   "target": "power",
   "model": "The block must be a base-6 repunit (or a nested variant): chance 6^-D for D base-6 digits.",
   "proof": "The halting set is a residue-type condition (a power of 2 or a relative), so an invariant on the low digits could in principle exclude it; this is where a structural proof is most plausible. Lean bounds the number of blocks a that halt within R + 1 turns by 7^(R + 1) (few, lean/Few.lean); nothing is proved about the blocks on the real run.",
-  "basis": "status claim 'Why a halt is unlikely', at the block of about 205,000 digits after 10^6 rounds"
+  "basis": "status claim 'Why a halt is unlikely', at the block of more than 50 million digits where the Lean run (lean/JumpRun.lean) ends"
  },
  "claims": [
   {
@@ -90,6 +90,12 @@
   },
   {
    "level": "native",
+   "title": "No halt in the first 10<sup>50,000,000</sup> steps",
+   "text": "The proved map from C(0, 2, 0), many steps at once. It looks at a and b modulo 2 and 6. From a state with one large number n on, all numbers are m n' + b, where n' are the base-6 digits of n not yet read, so the run is a walk on the one number n', and its last digits decide many steps together. Followed until a is larger than 10<sup>50,000,000</sup>; the tape then has that many ones in a row. Compiled code, 13 minutes. It says nothing about later steps.",
+   "where": "<code>no_halt_jump</code>, <code>lean/JumpRun.lean</code> (<code>lean/check_jump.sh</code>); <code>rule</code>, <code>far_sound</code>, <code>lean/Jump.lean</code>; <code>run_sound</code>, <code>tools/lean/TM/RadixWalk.lean</code>"
+  },
+  {
+   "level": "native",
    "title": "No halt in the first 10<sup>86,900</sup> steps (checked accelerated simulator)",
    "text": "The accelerated simulator of <code>tools/lean/TM/RSim.lean</code>, in which every move is proved (runs of a word, crossing rules checked by a run of the machine, and jumps over many periods, each checked by running one period symbolically with the counts as linear forms), runs from blank tape past 10<sup>86,900</sup> steps without a halt. The theorem is <code>run_ok</code>: if the run accounts for N steps, the machine makes N steps from blank tape. Evaluated by <code>native_decide</code> with compiled code loaded (<code>lean/check_big.sh</code>). This is a bounded run and says nothing about later steps.",
    "where": "<code>rsim_long</code>, <code>lean/RSimLong.lean</code> (<code>lean/check_big.sh</code>)"
@@ -134,6 +140,7 @@
  "check": [
   ". /etc/profile.d/lean.sh      # after scripts/setup-lean.sh",
   "holdouts/1RB1RD_1LC0RD_1RF1RB_1LE0RA_0LB0LE_---0RC/lean/check.sh",
+  "holdouts/1RB1RD_1LC0RD_1RF1RB_1LE0RA_0LB0LE_---0RC/lean/check_jump.sh      # 10^50,000,000 steps, 13 minutes",
   "python3 holdouts/1RB1RD_1LC0RD_1RF1RB_1LE0RA_0LB0LE_---0RC/py/rounds.py check 2000",
   "python3 holdouts/1RB1RD_1LC0RD_1RF1RB_1LE0RA_0LB0LE_---0RC/py/roundmap.py check 3000 40 4",
   "python3 holdouts/1RB1RD_1LC0RD_1RF1RB_1LE0RA_0LB0LE_---0RC/py/roundmap.py orbit 100000",
@@ -150,8 +157,8 @@
    },
    {
     "level": "native",
-    "value": "10<sup>86,900</sup> steps",
-    "text": "No halt, proved in Lean by the checked accelerated simulator (compiled evaluation)."
+    "value": "10<sup>50,000,000</sup> steps",
+    "text": "No halt, proved in Lean: the proved map, many steps at once (compiled evaluation)."
    },
    {
     "level": "kernel",

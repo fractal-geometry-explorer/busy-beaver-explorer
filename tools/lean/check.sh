@@ -150,6 +150,9 @@ build "$HERE" TM/MixedWalk.lean
 # TM.FallWalk (the same for passes that can make the number smaller) is imported directly too.
 echo "== tools/lean/TM/FallWalk.lean"
 build "$HERE" TM/FallWalk.lean
+# TM.RadixWalk (the same in any number base, independent of the others) is imported directly too.
+echo "== tools/lean/TM/RadixWalk.lean"
+build "$HERE" TM/RadixWalk.lean
 # TM.LeadWalk (maps on two numbers that compare them, many steps at once from the leading digits) is imported directly too.
 echo "== tools/lean/TM/LeadWalk.lean"
 build "$HERE" TM/LeadWalk.lean

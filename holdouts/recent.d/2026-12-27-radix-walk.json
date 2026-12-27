@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "bound",
+ "title": "A map read in base 6 as a walk on one number: no halt in 10^50,000,000 steps, proved in Lean",
+ "text": "1RB1RD_1LC0RD_1RF1RB_1LE0RA_0LB0LE_---0RC is a proved map on three numbers that looks at them modulo 2 and 6. All three are multiples of the same unread base-6 digits plus small numbers, so the run is a walk on one number, and a new library follows such walks in any number base, many steps at once. No halt in the first 10^50,000,000 steps from blank tape; before, Lean had 10^86,900. The machine stays open.",
+ "rests": "Lean with native_decide (no_halt_jump)",
+ "machines": [
+  "1RB1RD_1LC0RD_1RF1RB_1LE0RA_0LB0LE_---0RC"
+ ]
+}

@@ -132,6 +132,17 @@ starts that come to one of them, such as a = 4.
 
 The theorem counts starts. It does not say whether the blocks on the run from blank tape are among the rare ones. The machine stays open.
 
+## No halt in 10^50,000,000 steps, in Lean (27 December 2026)
+
+The map `next` of `lean/DMMap.lean` looks at a and b modulo 2 and 6 and divides by them. From a state with one large number n on, k, a and b are all m·n' + b,
+where n' are the base-6 digits of n not yet read, so they can be kept as pairs (m, b) in the state of a walk on the one number n'.
+
+- `tools/lean/TM/RadixWalk.lean`: such walks in any number base. The last half of the digits decides the first half of the passes, and so on down; every jump is proved
+  (`run_sound`, kernel).
+- `lean/Jump.lean`: the map as such a walk in base 6 (`rule`). The loops `a → a − 6` and `a → a − 2` are made at once, and the recursion of `drainB` one call at a time.
+- `lean/JumpRun.lean` (`native_decide`, compiled code, 13 minutes, `lean/check_jump.sh`): 602 steps from C(0, 2, 0) one by one, then jumps until a is larger than 10^50,000,000. The tape
+  then holds a ones in a row, so **there is no halt in the first 10^50,000,000 steps.** Before: 10^86,900 in Lean, and 1,000,000 rounds (205,000 digits) by a program.
+
 ## For later
 
 1. Done differently: `lean/DMMap.lean` proves a halts-iff map one sweep at a time (see above), so the round map of
@@ -162,6 +173,7 @@ Open. See above; the claims with what each rests on are in `status.json` and the
 
 ```sh
 . /etc/profile.d/lean.sh && holdouts/1RB1RD_1LC0RD_1RF1RB_1LE0RA_0LB0LE_---0RC/lean/check.sh
+holdouts/1RB1RD_1LC0RD_1RF1RB_1LE0RA_0LB0LE_---0RC/lean/check_jump.sh      # 10^50,000,000 steps, 13 minutes
 python3 holdouts/1RB1RD_1LC0RD_1RF1RB_1LE0RA_0LB0LE_---0RC/lean/rules.py | diff - holdouts/1RB1RD_1LC0RD_1RF1RB_1LE0RA_0LB0LE_---0RC/lean/Rules.lean
 python3 holdouts/1RB1RD_1LC0RD_1RF1RB_1LE0RA_0LB0LE_---0RC/py/rounds.py check 2000
 python3 holdouts/1RB1RD_1LC0RD_1RF1RB_1LE0RA_0LB0LE_---0RC/py/roundmap.py check 3000 40 4
