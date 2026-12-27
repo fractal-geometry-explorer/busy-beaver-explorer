@@ -83,12 +83,12 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB0LC_1LA0RE_0LD0LB_1RA1LD_0RC1RF_0RA---</p>
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.</p>
-    <p class="asof">Status as of 7 December 2026.</p>
+    <p class="asof">Status as of 27 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
-      <p><b>The question is open.</b> Lean proves no halt in the first 10,000 steps by the kernel alone and in the first 10<sup>7</sup> with <code>native_decide</code>; the C simulator finds no halt in the first 10<sup>9</sup> steps.</p>
+      <p><b>The question is open.</b> Lean proves no halt in the first 10,000 steps by the kernel alone and in the first 10<sup>7</sup> with <code>native_decide</code>; the C simulator finds no halt in the first 10<sup>9</sup> steps. The rules of the table are known and proved in the folder of 1RB1LA_1RC0LD_1LB0RE_0LA0LC_0RD1RF_0RB---; a proved program built on them shows that there is no halt in the first 10<sup>5000</sup> steps (compiled code).</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -144,9 +144,9 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>blank_runs_native</code>, <code>lean/Blank.lean</code></p>
       </div>
       <div class="card">
-        <h3>No halt in the first 10<sup>15</sup> steps</h3>
-        <p>A run on blocks of 6 cells that takes the block behind the head along and crosses equal blocks in one move. Every move comes from a table that Lean checks, and the theorem that such a run stands for the machine's own steps holds for any machine. Evaluated by compiled code. It says nothing about later steps.</p>
-        <p class="where"><code>tools/lean/far/Runs.lean</code>, <code>tools/lean/TM/CarryRun.lean</code></p>
+        <h3>No halt in the first 10<sup>5000</sup> steps</h3>
+        <p>This machine is the table of 1RB1LA_1RC0LD_1LB0RE_0LA0LC_0RD1RF_0RB--- started in state B, so both run by the same rules. The rounds of that table are written as a program on groups of equal runs: whole countdowns, a marker crossing a group of runs, and the generator are done at once, everything else cell by cell. Lean proves (kernel) that the machine makes every move of the program, for all tapes. The program is then evaluated by compiled code from blank tape. It meets a marker with more than 10<sup>2500</sup> words on its left and nothing on its right, and that takes at least 24&middot;10<sup>5000</sup> steps. The check takes about 5 minutes; a shorter one, to 10<sup>200</sup> steps, is part of <code>lean/check.sh</code> there.</p>
+        <p class="where"><code>next_sound</code>, <code>no_halt</code> (<code>holdouts/1RB1LA_1RC0LD_1LB0RE_0LA0LC_0RD1RF_0RB---/lean/GroupSound.lean</code>), <code>B_200</code> (<code>GroupBounds.lean</code>), <code>B_5000</code> (<code>GroupFarB.lean</code>, <code>lean/check_far.sh</code>)</p>
       </div>
     </div>
     <h3><span class="tag t-comp">trusted</span> Computed, not proved</h3>
@@ -194,6 +194,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>At 10^9 steps the visits to the tape ends follow 56 kinds of change, and the 10 most common cover 98% of them, so the run inside a phase is a short rule table (below). Changes stay near the ends (only 0% of visits reach the far half; median 3 words changed). The accelerated run (rleaccel_rec, setting 6b) reached about 10^9 steps; between its phase starts there are 20 kinds of change in 34 phases. Commonest kinds: R-end visits B→B (6433 times): x0 at N1 → x0 + 1, rewriting 1 to 0 at N2 | R-end visits B→B (6431 times): x0 at N3 → x0 − 1; x1 at N1 → x1 + 2, rewriting 0 to 1 at N2 | R-end visits B→B (1918 times): x0 at M → x0 − 1; x1 at M → x1 + 3; x2 at N1 → x2 − 1, rewriting 0 to 1 at M.</p>
         <p class="where"><code>holdouts/1RB0LC_1LA0RE_0LD0LB_1RA1LD_0RC1RF_0RA---/DRAFT_RULES.md</code>, <code>tools/ruledraft/</code></p>
       </div>
+      <div class="card">
+        <h3>A halt by the known way is out of reach by now</h3>
+        <p>In the halts studied so far for this table, two markers meet at the very moment when a new one is born, which freezes the wall <code>1 1</code>. For that the reservoir has to be one exact number when the markers meet. The program was followed to a tape of about 2<sup>1840</sup> cells: the reservoir left at such meetings grows with the run and was never below 2<sup>1300</sup> in the last half of the moves, and no wall <code>1 1</code> was frozen. So the chance of a halt in this way is far below 10<sup>-300</sup>. This is a measurement and a rough estimate, not a proof, and other ways to halt are not excluded.</p>
+        <p class="where"><code>holdouts/1RB1LA_1RC0LD_1LB0RE_0LA0LC_0RD1RF_0RB---/lean/WallCensus.lean</code>, <code>holdouts/1RB1LA_1RC0LD_1LB0RE_0LA0LC_0RD1RF_0RB---/data/wall_census.txt</code></p>
+      </div>
     </div>
     <h3><span class="tag t-open">open</span> Open</h3>
     <div class="cards">
@@ -207,6 +212,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <h2 id="h-check">Check it yourself</h2>
     <pre><code>. /etc/profile.d/lean.sh      # after scripts/setup-lean.sh
 holdouts/1RB0LC_1LA0RE_0LD0LB_1RA1LD_0RC1RF_0RA---/lean/check.sh
+holdouts/1RB1LA_1RC0LD_1LB0RE_0LA0LC_0RD1RF_0RB---/lean/check_far.sh    # about 5 minutes on 3 cores: no halt in 10^5000 steps, for this machine and its two partners
 gcc -O2 -o triage tools/c/triage.c &amp;&amp; ./triage 1RB0LC_1LA0RE_0LD0LB_1RA1LD_0RC1RF_0RA--- 1000000000</code></pre>
   </section>
   <footer>

@@ -13,6 +13,11 @@ bbchallenge id 126204.
 
 ## Status
 
+**27 December 2026.** No halt in the first 10^5000 steps (Lean, `native_decide`). This machine is the table of `1RB1LA_1RC0LD_1LB0RE_0LA0LC_0RD1RF_0RB---` started in C, seen in a mirror. That folder has the
+proved rules of the table and a proved program for whole groups of equal blocks, which runs all three machines of the
+table (`C_200` and `C_5000`; see "A program for whole groups of runs" in
+[its README](../1RB1LA_1RC0LD_1LB0RE_0LA0LC_0RD1RF_0RB---/README.md)). The known way to a halt gets ever less likely there. The machine is still open.
+
 **25 December 2026.** The table is 18 turn rules with one halting pattern (section "Turn rules"), and closed sets defined by short neighbouring pieces of tape are excluded for the settings tested there. The machine is still open.
 
 **24 December 2026.** The run is now an exact table of ten local rewrite rules at the visits to the left end (section "Visit rules"), checked against simulation and shared with the two other holdouts of this transition table. The machine is still open.

@@ -1,0 +1,13 @@
+{
+ "date": "2026-12-27",
+ "prs": [],
+ "kind": "lean",
+ "title": "Nested countdowns: no halt in 10^5000 steps for three machines",
+ "text": "Three open machines share one table and differ only in the state they start in. Their tape is a nest of countdowns, with rows of thousands of equal blocks. Lean now has a program that moves such rows as a whole, with a proof that the machine makes every move of it, and none of the three halts in its first 10^5000 steps. Before, the longest proved bound was 10^7 steps, and the longest computed one about 10^73. The runs also show that the known way to a halt, two markers meeting at the exact moment a third is born, gets less likely as the tape grows. All three stay open.",
+ "rests": "Lean, with compiled code (native_decide) for the runs; the remark on how a halt gets less likely is a measurement",
+ "machines": [
+  "1RB1LA_1RC0LD_1LB0RE_0LA0LC_0RD1RF_0RB---",
+  "1RB0LC_1LA0RE_0LD0LB_1RA1LD_0RC1RF_0RA---",
+  "1RB0LC_1LA0RD_0LD1LF_0RE0RA_1LB1RE_0LB---"
+ ]
+}
